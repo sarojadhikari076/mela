@@ -24,6 +24,50 @@ set -a
 . ./.env.e2e
 set +a
 
+# Every git worktree of this repository shares Docker's containers, the `mela_e2e` database, Redis
+# database 1 and the ports below, so only one run may go at a time across all of them (decision
+# 462). The port check further down is not enough on its own: it runs minutes before the servers
+# bind, so two runs started together both pass it, and the second one's `DROP DATABASE … WITH
+# (FORCE)` destroys the first one's database mid-run. A directory in the shared git directory is
+# the lock, because `mkdir` either creates it or fails, in one step, on every filesystem.
+LOCK_DIR="$(cd "$(git rev-parse --git-common-dir 2>/dev/null || printf '%s' "${TMPDIR:-/tmp}")" && pwd)/mela-e2e.lock"
+LOCK_WAIT_MINUTES="${E2E_LOCK_WAIT_MINUTES:-90}"
+
+release_lock() {
+  if [[ "$(cat "$LOCK_DIR/pid" 2>/dev/null)" == "$$" ]]; then
+    rm -rf "$LOCK_DIR"
+  fi
+}
+
+acquire_lock() {
+  local waited=0 holder
+  until mkdir "$LOCK_DIR" 2>/dev/null; do
+    holder="$(cat "$LOCK_DIR/pid" 2>/dev/null || true)"
+    # A holder that has gone, or a lock whose holder died before writing its pid a minute ago,
+    # is cleared rather than waited on forever.
+    if { [[ -n "$holder" ]] && ! kill -0 "$holder" 2>/dev/null; } ||
+      { [[ -z "$holder" ]] && [[ -n "$(find "$LOCK_DIR" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; }; then
+      echo "Clearing a browser-run lock left by a run that is no longer going."
+      rm -rf "$LOCK_DIR"
+      continue
+    fi
+    if ((waited == 0)); then
+      echo "Another browser run is going, in $(cat "$LOCK_DIR/where" 2>/dev/null || echo 'another worktree'). Waiting for it to finish."
+    fi
+    if ((waited >= LOCK_WAIT_MINUTES * 60)); then
+      echo "Gave up after $LOCK_WAIT_MINUTES minutes waiting for the other browser run." >&2
+      exit 1
+    fi
+    sleep 10
+    ((waited += 10))
+  done
+  printf '%s' "$$" >"$LOCK_DIR/pid"
+  printf '%s' "$PWD" >"$LOCK_DIR/where"
+}
+
+acquire_lock
+trap release_lock EXIT
+
 # The ports come from the URLs, so `.env.e2e` is the only place they are written down.
 port_of() { printf '%s' "${1##*:}"; }
 WEB_PORT="$(port_of "$WEB_URL")"
@@ -65,7 +109,14 @@ if [ -n "$(stray_workers)" ]; then
   exit 1
 fi
 
-pnpm services:up
+# Compose resolves the storage service's bind-mounted config against this checkout, so `up` from a
+# second worktree would recreate the storage container under the owner's running `pnpm dev`. When
+# every service is already running there is nothing to start, so leave them alone.
+configured="$("${COMPOSE[@]}" config --services | sort)"
+running="$("${COMPOSE[@]}" ps --status running --services 2>/dev/null | sort)"
+if [[ "$configured" != "$running" ]]; then
+  pnpm services:up
+fi
 
 # Turborepo filters a task's environment to the variables it declares (decision 290), so a run can
 # seed the development database while reporting success. So prove it, rather than trusting it: the
@@ -136,7 +187,7 @@ stop() {
   kill -KILL "${pids[@]}" 2>/dev/null || true
   wait 2>/dev/null || true
 }
-trap stop EXIT
+trap 'stop; release_lock' EXIT
 
 (cd apps/api && exec node --env-file-if-exists=../../.env dist/main-http.js) >"$LOGS/api.log" 2>&1 &
 pids+=($!)

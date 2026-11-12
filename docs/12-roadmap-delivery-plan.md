@@ -240,6 +240,65 @@ diaspora organisers in two countries sell on Mela.
 
 After the exit test, hire one Kathmandu-based operations and sales person (decision 426).
 
+## Parallel streams (decision 462)
+
+The rest of Phase N, Phase 7's discovery, platform controls the owner asked for, and doc 20's open
+items, built as four streams at once. Each stream owns its files and its decision numbers; doc 13
+has how they meet on `main`. Slices 7 and 8c wait on test accounts; Phase 7's AI assistant,
+following and alerts are not in this round. Tick an item in the commit that finishes it.
+
+**A, money (lead session, decisions 462-489)**
+
+- [ ] A1: an append-only ledger per organisation and currency, for money Mela collects (rupee
+  orders) and fees owed to it (box office): sale proceeds, refunds, box office fees, payouts and
+  returned payouts, and audited adjustments, unique per source so a replay changes nothing.
+  Backfilled. A Payouts page with balance, held amounts, statement and CSV. Stripe orders stay out
+- [ ] A2: organiser identity checks: individual or company, PAN, documents in the private bucket,
+  bank account encrypted; a Checks queue in the platform console; bank changes go back to review
+- [ ] A3: payouts (asked for or weekly, only once checked; requested, approved, sent with a bank
+  CSV, paid or failed), holds by trust level from B1's policy, advances for trusted organisers,
+  and `fee_settled_at` stamped on the box office fees a payout nets
+- [ ] A4: refunds of rupee orders: Khalti without sending a refund twice, eSewa through a
+  refund-by-hand queue in the console (late payments too), a 7-day clock, ledger entries
+- [ ] A5 (slice 12): Nepal's VAT and PAN, buyers' tax invoices numbered without gaps per fiscal
+  year, Mela's monthly fee invoice to organisers, the entertainment-tax report
+
+**B, platform controls (decisions 490-519)**
+
+- [ ] B1: platform settings (typed, cached, audited) and a policy per organisation: trust level,
+  limit and feature overrides, payout hold and advance limit, and fee overrides per currency in
+  typed, checked columns. Orders record the fee schedule they were charged on. SMS prices and the
+  public pricing page read the settings
+- [ ] B2: limits on organisations per account, events, ticket types, team, guest emails a day, SMS
+  a day, images and sellers, lower for new organisers, refused as `LIMIT_REACHED`; usage in Settings
+- [ ] B3: feature toggles per organisation, with a platform-wide switch each: SMS, box office, each
+  payment provider, discovery listing, guest lists, attendee reports
+- [ ] B4: view as organiser, read-only and audited, for 30 minutes at a time
+- [ ] B5: the console's Settings page, and announcements to organisers
+- [ ] B6 (slice 12): a complaints desk for buyers, with a 15-day clock and a console queue
+
+**C, discovery (decisions 520-549)**
+
+- [ ] C1: cities, venues and artists shared across the platform; an event's city, venue and
+  lineup; Postgres search (a `simple` tsvector and trigrams); the listing's indexes; a keyset-paged
+  public search; cards with category and an all-in "from" price, one per event
+- [ ] C2: the home page's sections, `/events` with filters and search, city, artist, venue and
+  organiser pages, in English and Nepali, with structured data and sitemaps
+- [ ] C3: city, venue and lineup in the event form, the organiser's public profile, and a Discovery
+  page in the console to feature events and merge duplicates
+
+**D, gaps and currencies (decisions 550-579)**
+
+- [ ] D1: bounded, single-line inputs in `packages/contracts`, strict query schemas, a refund
+  request that can't contradict itself
+- [ ] D2: doc 20's bugs: the event's minimum age, the buyer name split, calendar folding, email
+  suggestions, server field errors on forms, input lost before hydration, email dark mode
+- [ ] D3: keyset paging for long lists, a paged door manifest, the outbox relay's transaction, a
+  checkout with no holds, `webhook_event` retention
+- [ ] D4: USD, CAD, EUR, NZD and JPY (with zero-decimal amounts), and a currency per event
+- [ ] D5: the API image's health check and size, Actions pinned by commit, the boundaries rule's
+  test, docs that describe plans as built
+
 ## Phase 5: Payment plans
 
 The sharpest differentiator. Keep it as robust as payments themselves.

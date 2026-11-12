@@ -22,7 +22,10 @@
 
 ## Git
 
-- One branch only: `main`. No feature branches and no pull requests.
+- One shared branch: `main`. No pull requests, and nothing but `main` is ever pushed. When sessions
+  build in parallel, each works in its own worktree on a local branch, and its slices are rebased
+  onto `main` and fast-forwarded in once they pass the gate, so `main`'s history stays a line
+  (decision 462).
 - Conventional Commits: `feat(checkout): add promo code validation`. Enforced by commitlint in a `commit-msg` hook. `subject-case` is off, because it cannot tell prose written in Sentence case from a subject that opens with a proper noun, and HeroUI, Prisma, Stripe and PostgreSQL all start subjects here.
 - Build one vertical slice, then commit it locally. Repeat until the full feature flow is complete.
 - Each commit leaves the app building and its tests passing.
@@ -87,6 +90,14 @@ published Moonlight Jazz Night came to be seeded rather than published by an own
 
 `pnpm test:e2e:dev` is the exception, for quick iteration against a running `pnpm dev`. It writes to
 the owner's data, and `pnpm db:reset` is how they get it back.
+
+**Worktrees** (decision 462). Several sessions can build at once, each in its own git worktree, and
+they all share the one set of Docker containers. `pnpm worktree:setup` makes a new worktree ready:
+it installs, copies the main checkout's `.env` and points both database addresses at a database of
+the worktree's own, `mela_wt_<worktree>`, so a migration made there never reaches `mela`.
+Integration tests and coverage run in every worktree at once, on random ports. `pnpm test:e2e`
+takes a lock in the shared git directory, so a second worktree's run waits for the first instead
+of dropping its database; `pnpm dev` and `pnpm db:reset` stay in the main checkout.
 
 ### Local data
 

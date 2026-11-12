@@ -713,15 +713,18 @@ usage accrues rather than stopping. Check the plan and the card before a real on
 stops mid-event for billing is indistinguishable from an outage.
 
 
-**`CLAUDE.md` line 38 is stale and contradicts reality.** It still says *"Everything stays on this
-machine for now. Don't create a GitHub repository, push or deploy until the owner opens the release
-gate"*, when the repository exists, is deployed, and a push to `main` ships. Claude cannot edit
-`CLAUDE.md` — the harness blocks it as self-modification — so the owner has to. Suggested wording:
+**`CLAUDE.md` still says "Work only on `main`. No feature branches"**, which decision 462 relaxed
+for parallel sessions, and its command table lacks `pnpm worktree:setup`. Claude cannot edit
+`CLAUDE.md` (the harness blocks it as self-modification), so the owner has to. Suggested wording
+for the first bullet of "How work happens":
 
-> - **The release gate is open.** The code is on GitHub at `sarojadhikari076/mela`, private, and
->   deployed on Neon, Railway, Vercel and Cloudflare. **A push to `main` ships**: it runs CI and
->   Vercel rebuilds all three apps from it, so push when work is ready to be live, not as a
->   checkpoint. Commit locally as you go, and ask the owner before pushing.
+> - Only `main` is ever pushed, and there are no pull requests. A session working alone commits on
+>   `main`. Sessions building in parallel each work in their own worktree on a local branch, run
+>   `pnpm worktree:setup` first, and hand finished slices to the lead session, which rebases them
+>   onto `main` (decision 462).
+
+And a row for the commands table: `pnpm worktree:setup` | Readies a worktree: installs, copies
+`.env` and gives it its own database, `mela_wt_<worktree>`. `--seed` seeds it too.
 
 
 These do not block local development. Each is needed at the point shown.

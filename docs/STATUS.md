@@ -12,22 +12,22 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**Phase N, Nepal and Nepalis abroad, is being built** a slice at a time (426-445). **Committed:**
-a currency per event (430), totals per currency (431), fees and NPR's lakh and crore (432), an
-organisation's currency (433), a provider seam (434), every screen in its currency (435), Khalti
-(436), eSewa (437), BS dates (439), buying in Nepali (440) with its emails and PDF (441), the
-dashboard's language with its frame, sign-in and Home (442, 443), messages per area (`bf4ab9c`),
-every page, the door app and every email in Nepali (443, 444). **Pushed, and deployed on 12 Nov.**
-**Slice 8, tickets by phone, is committed, not pushed** (447-455): the buyer pays a fee per order
-to have tickets texted, in 7 countries (Sparrow for Nepal, Twilio for the rest, Mailpit locally);
-Find my tickets and My data by a proved number. **Slice 11, the box office, is committed, not
-pushed** (456-459): door staff and a new Seller role sell in the door app, priced exactly as
-online with Mela's fee owed; several tickets set aside per seller in one save; tickets on screen,
-printed, by SMS or email; takings by seller. Then the owner's review: Paid by as cards, Scan and
-Sell as a bottom bar, ⌘K reaching settings and the account menu. Doc 19 items 17 to 28.
-**Shutdown is fixed, committed, not pushed** (460, 461): with a dashboard tab open, the old API
-exits within a second of a rebuild instead of staying down, and a request or job under way when
-either process stops keeps its database and Redis until it finishes. Doc 19, Live updates 13.
+**Phase N, Nepal and Nepalis abroad** (426-445): currencies, the provider seam, Khalti, eSewa, BS
+dates and Nepali everywhere are **pushed and deployed (12 Nov)**. **Committed, not pushed:**
+slice 8, tickets by phone (447-455: SMS the buyer pays for, in 7 countries; Find my tickets and My
+data by a proved number); slice 11, the box office (456-459: door staff and Sellers sell in the
+door app, priced as online with Mela's fee owed; allocations, printing, takings by seller); the
+shutdown fixes (460, 461). Doc 19 items 17 to 28, and Live updates 13.
+
+## Streams (decision 462)
+
+Four streams build at once, each in its own worktree (doc 13, "Several sessions at once"); doc 12's
+"Parallel streams" has their checklists. **Each stream edits only its own line.**
+
+- **A, money** (lead, decisions 462-489): slice 10, then 12. Step 0 done (e2e lock, worktree setup); A1, the ledger, next.
+- **B, platform controls** (490-519): B1 settings and per-organisation policy first. Not started.
+- **C, discovery** (520-549): C1 cities, artists, venues and search first. Not started.
+- **D, gaps and currencies** (550-579): D1 contracts first; currencies after B1. Not started.
 
 **The whole-repository pass (413-424) is deployed:** tenant keys and CHECKs, the door app's
 cache, abuse limits and encrypted OAuth tokens, refunds that can't stall, fewer statements on hot
@@ -36,9 +36,9 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**Owner tests slices 8 and 11** (doc 19, items 17 to 28) and opens Sparrow and Twilio accounts
-(doc 17). Then **slice 10, payouts in NPR**, which also collects the box office's owed fee (doc 20).
-**CI is out of free minutes** (446). Railway: `main`.
+**Owner tests slices 8 and 11** (doc 19, items 17 to 28) while the streams build; nothing merges
+into `main` until they say so. Each stream's next step is on its line above. **CI is down until
+GitHub billing is fixed** (doc 20). Railway: `main`.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 28. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the
@@ -70,6 +70,6 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
+- Planned the rest of Phase N, discovery, platform controls and doc 20 as four streams (462).
 - Shutdown: the hung dev restart (460), then the database and Redis closing last (461).
 - Slice 11, the box office (456-459), then the owner's review: cards, bottom bar, ⌘K.
-- Slice 8: designed (447-450), 8a built (451, 452), then reworked: buyer pays, 7 countries, 8b (453-455).
