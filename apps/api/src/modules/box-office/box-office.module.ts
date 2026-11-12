@@ -18,6 +18,7 @@ import { BoxOfficeBuyers } from './application/box-office-buyers.js';
 import { BoxOfficeEvents } from './application/box-office-events.service.js';
 import { BoxOfficeReports } from './application/box-office-reports.service.js';
 import { BoxOfficeSales } from './application/box-office-sales.service.js';
+import { SellerUsage } from './application/seller-usage.js';
 import { AllocationsRepository } from './infrastructure/allocations.repository.js';
 import { BoxOfficeOrdersRepository } from './infrastructure/box-office-orders.repository.js';
 
@@ -46,6 +47,7 @@ import { BoxOfficeOrdersRepository } from './infrastructure/box-office-orders.re
     BoxOfficeEvents,
     BoxOfficeOrdersRepository,
     BoxOfficeReports,
+    SellerUsage,
     BoxOfficeSales,
     SmsSender,
   ],

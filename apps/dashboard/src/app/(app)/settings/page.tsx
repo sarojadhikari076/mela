@@ -1,4 +1,4 @@
-import { CircleInfo, CreditCard, Percent, Server } from '@gravity-ui/icons';
+import { ChartBar, CircleInfo, CreditCard, Percent, Server } from '@gravity-ui/icons';
 import { getApiClient, getReadiness } from '@mela/api-client';
 import { roleCan, taxRulesFor } from '@mela/contracts';
 import { SystemStatus, SystemStatusSkeleton } from '@mela/ui';
@@ -12,12 +12,14 @@ import { BrandColorForm } from '../../../components/settings/brand-color-form';
 import { OrganizationCurrencyForm } from '../../../components/settings/organization-currency-form';
 import { OrganizationNameForm } from '../../../components/settings/organization-name-form';
 import { PayoutsCard } from '../../../components/settings/payouts-card';
+import { PlanAndLimits } from '../../../components/settings/plan-and-limits';
 import { VatSettingsForm } from '../../../components/settings/vat-settings-form';
 import { getOrganizerCheck } from '../../../lib/server/ledger';
 import {
   getActiveMembership,
   getOrganizationPayouts,
   getOrganizationVat,
+  getPlan,
 } from '../../../lib/server/session';
 import { Fact } from '../../../shared/fact';
 import { Panel } from '../../../shared/panel';
@@ -51,13 +53,14 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   // Mela collects rupees itself and pays organisers out (decision 427), so it checks who they are
   // first (decision 464). Elsewhere Stripe does that, and the card below is all there is.
   const collectsRupees = organization?.currency === 'NPR';
-  const [vat, payouts, check] = organization
+  const [vat, payouts, check, plan] = organization
     ? await Promise.all([
         getOrganizationVat(organization.id),
         getOrganizationPayouts(organization.id),
         collectsRupees ? getOrganizerCheck(organization.id) : null,
+        getPlan(organization.id).catch(() => null),
       ])
-    : [null, null, null];
+    : [null, null, null, null];
 
   const tabs = [
     {
@@ -161,6 +164,16 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
                 />
               </Panel>
             ),
+          },
+        ]
+      : []),
+    ...(organization && plan
+      ? [
+          {
+            id: 'plan',
+            label: t('tabs.plan'),
+            icon: <ChartBar aria-hidden className={TAB_ICON} />,
+            content: <PlanAndLimits currency={organization.currency} plan={plan} />,
           },
         ]
       : []),

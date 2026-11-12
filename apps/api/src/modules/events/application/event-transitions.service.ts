@@ -7,15 +7,18 @@ import { LivePublisher } from '#core/live/live.publisher.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
+import { Clock } from '#core/time/clock.js';
 
 import { MediaService } from '../../media/index.js';
 import { writeTeamNotice } from '../../organizations/index.js';
+import { OrganizationLimits } from '../../platform-settings/index.js';
 import {
   EventEditConflictError,
   EventNotEditableError,
   EventNotFoundError,
 } from '../domain/event-errors.js';
 import { AUDIT_ACTION_OF, EDITABLE_STATUSES, nextStatus } from '../domain/event-lifecycle.js';
+import { countLiveEvents } from '../infrastructure/event-counts.js';
 import { toView, WITH_OCCURRENCES } from '../infrastructure/event-rows.js';
 import { EventsRepository } from '../infrastructure/events.repository.js';
 
@@ -38,6 +41,8 @@ export class EventTransitions {
     private readonly tenant: TenantContext,
     private readonly media: MediaService,
     private readonly live: LivePublisher,
+    private readonly limits: OrganizationLimits,
+    private readonly clock: Clock,
   ) {}
 
   /** An organiser's own edit. A fee-mode change is audited, because it changes what buyers pay. */
@@ -87,6 +92,16 @@ export class EventTransitions {
 
     const view = await this.database.$transaction(async (transaction) => {
       const status = nextStatus(action);
+
+      // Decision 496: publishing takes a live place, checked here so two publishes can't both fit.
+      if (status === 'PUBLISHED') {
+        await this.limits.assertRoom(transaction, {
+          organizationId,
+          key: 'eventsLive',
+          count: () => countLiveEvents(transaction, organizationId, this.clock.now()),
+        });
+      }
+
       const before = await transaction.event.findFirst({
         where: { id, organizationId },
         select: { status: true, name: true },

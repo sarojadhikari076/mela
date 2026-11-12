@@ -5,6 +5,7 @@ import { orNull } from './nullable.js';
 import {
   featureSwitchesSchema,
   feeScheduleSchema,
+  LIMIT_KEYS,
   limitOverridesSchema,
   trustLevelSchema,
 } from './platform-settings.js';
@@ -92,6 +93,14 @@ export const platformOrganizationPolicySchema = z.object({
   feeOverrides: z.array(feeOverrideSchema),
   /** The hold this organisation's payouts get now, from its override or its trust level. */
   payoutHoldDays: z.number().int(),
+  /** Each limit as it applies now, and how much of it is used (null for a per-event one). */
+  limits: z.array(
+    z.object({
+      key: z.enum(LIMIT_KEYS),
+      limit: z.number().int(),
+      used: z.number().int().nullable(),
+    }),
+  ),
 });
 
 /**
@@ -101,6 +110,17 @@ export const platformOrganizationPolicySchema = z.object({
 export const organizationPlanSchema = z.object({
   trustLevel: trustLevelSchema,
   fees: z.array(effectiveFeeSchema),
+  /**
+   * Each limit and how much of it is used: today's for a daily one, null for one that applies to
+   * each event separately (decision 496).
+   */
+  limits: z.array(
+    z.object({
+      key: z.enum(LIMIT_KEYS),
+      limit: z.number().int(),
+      used: z.number().int().nullable(),
+    }),
+  ),
 });
 
 /** Mela's standard fees and SMS prices, which the storefront's pricing page quotes. */

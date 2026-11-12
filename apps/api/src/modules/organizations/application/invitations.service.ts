@@ -18,6 +18,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { UserDirectory } from '../../identity/index.js';
+import { OrganizationLimits } from '../../platform-settings/index.js';
 import { invitationIdOf, verifyInvitation } from '../domain/invitation-token.js';
 import {
   AlreadyMemberError,
@@ -54,6 +55,7 @@ export class InvitationsService {
     private readonly tenant: TenantContext,
     private readonly clock: Clock,
     private readonly env: EnvService,
+    private readonly limits: OrganizationLimits,
   ) {}
 
   private expiry(): Date {
@@ -116,6 +118,13 @@ export class InvitationsService {
   private async createInvitation(invitation: NewInvitation): Promise<InvitationRecord> {
     try {
       return await this.prisma.$transaction(async (transaction) => {
+        await this.limits.assertRoom(transaction, {
+          organizationId: invitation.organizationId,
+          key: 'teamMembers',
+          count: () =>
+            this.invitations.countTeam(transaction, invitation.organizationId, this.clock.now()),
+        });
+
         const record = await this.invitations.insert(transaction, invitation);
 
         await writeInvitationSent(transaction, record.id);
@@ -229,6 +238,11 @@ export class InvitationsService {
     }
 
     const accepted = await this.prisma.$transaction(async (transaction) => {
+      // Joining counts against the person's own limit; the team's place was held by the invitation.
+      await this.limits.assertAccountRoom(transaction, user.id, () =>
+        transaction.member.count({ where: { userId: user.id } }),
+      );
+
       if (!(await this.invitations.accept(transaction, record, user.id))) {
         return false;
       }

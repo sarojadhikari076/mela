@@ -45,8 +45,60 @@ export const ORGANIZATION_LIMITS = {
   boxOfficeSellers: { ceiling: 200, standard: 50, new: 5 },
 } as const satisfies Record<string, { ceiling: number; standard: number; new: number }>;
 
-export type LimitKey = keyof typeof ORGANIZATION_LIMITS;
-export const LIMIT_KEYS = Object.keys(ORGANIZATION_LIMITS) as LimitKey[];
+/** In the order the organiser's Plan and limits page lists them. */
+export const LIMIT_KEYS = [
+  'eventsLive',
+  'eventsTotal',
+  'ticketTypesPerEvent',
+  'teamMembers',
+  'guestEmailsPerDay',
+  'smsPerDay',
+  'imagesPerEvent',
+  'boxOfficeSellers',
+] as const satisfies readonly (keyof typeof ORGANIZATION_LIMITS)[];
+
+export type LimitKey = (typeof LIMIT_KEYS)[number];
+
+/** Limits counted per day rather than as rows, each against a ledger of the day's use (B2). */
+export const DAILY_LIMIT_KEYS = [
+  'guestEmailsPerDay',
+  'smsPerDay',
+] as const satisfies readonly LimitKey[];
+
+/** Limits that apply to each event separately, so an organisation has no single "used" for them. */
+export const PER_EVENT_LIMIT_KEYS = [
+  'ticketTypesPerEvent',
+  'imagesPerEvent',
+] as const satisfies readonly LimitKey[];
+
+/** Every limit a refusal can name: an organisation's, and organisations per account. */
+export const REFUSABLE_LIMITS = [...LIMIT_KEYS, 'organizationsPerAccount'] as const;
+export type RefusableLimit = (typeof REFUSABLE_LIMITS)[number];
+
+/**
+ * What a `LIMIT_REACHED` problem carries in `meta` (B2): which limit, how much is used and the most
+ * allowed, so the dashboard can say "You have 3 of 3 live events" in the person's language.
+ */
+export const limitReachedMetaSchema = z.object({
+  limit: z.enum(REFUSABLE_LIMITS),
+  used: z.number().int(),
+  max: z.number().int(),
+});
+
+export type LimitReachedMeta = z.infer<typeof limitReachedMetaSchema>;
+
+/** How the API names each limit in English; the dashboard has its own words in each language. */
+export const LIMIT_LABELS: Record<RefusableLimit, string> = {
+  eventsLive: 'live events',
+  eventsTotal: 'events',
+  ticketTypesPerEvent: 'tickets on one event',
+  teamMembers: 'team members and open invitations',
+  guestEmailsPerDay: 'guest emails a day',
+  smsPerDay: 'texts a day',
+  imagesPerEvent: 'images on one event',
+  boxOfficeSellers: 'box office sellers',
+  organizationsPerAccount: 'organisations on one account',
+};
 
 /** How many organisations one account may own or join, which no organisation's policy changes. */
 export const ORGANIZATIONS_PER_ACCOUNT = { ceiling: 50, standard: 5 } as const;

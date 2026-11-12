@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 
 import { SmsSender } from '#core/sms/sms-sender.js';
 
+import { PlatformSettingsModule } from '../platform-settings/index.js';
+
 import { CodeAllowance } from './application/code-allowance.service.js';
 import { PaidMessages } from './application/paid-messages.service.js';
 import { MessagesRepository } from './infrastructure/messages.repository.js';
@@ -12,6 +14,7 @@ import { MessagesRepository } from './infrastructure/messages.repository.js';
  * (tickets) share it.
  */
 @Module({
+  imports: [PlatformSettingsModule],
   providers: [SmsSender, MessagesRepository, PaidMessages, CodeAllowance],
   exports: [SmsSender, MessagesRepository, PaidMessages, CodeAllowance],
 })

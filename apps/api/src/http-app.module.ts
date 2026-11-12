@@ -26,6 +26,7 @@ import { OrganizationsModule } from './modules/organizations/index.js';
 import { PaymentsModule } from './modules/payments/index.js';
 import { PayoutsModule } from './modules/payouts/index.js';
 import { PlatformAdminModule } from './modules/platform-admin/index.js';
+import { PlatformSettingsHttpModule } from './modules/platform-settings/index.js';
 import { PrivacyModule } from './modules/privacy/index.js';
 import { PromotionsModule } from './modules/promotions/index.js';
 import { RefundsModule } from './modules/refunds/index.js';
@@ -58,6 +59,7 @@ import { TicketingModule } from './modules/ticketing/index.js';
     RefundsModule,
     AuditModule,
     PlatformAdminModule,
+    PlatformSettingsHttpModule,
   ],
   providers: [
     // Who a request is counted as is set by `RateLimitModule`'s `getTracker`, not by subclassing.

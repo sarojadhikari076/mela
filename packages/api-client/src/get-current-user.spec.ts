@@ -99,12 +99,23 @@ describe('attempt', () => {
       message: 'That ticket has gone.',
       code: 'SOLD_OUT',
       status: 409,
+      meta: null,
+    });
+  });
+
+  it('carries the problem’s meta, such as which limit refused it', async () => {
+    const meta = { limit: 'eventsLive', used: 3, max: 3 };
+    const refusal = { title: 'Over a limit', code: 'LIMIT_REACHED', meta };
+
+    await expect(attempt(request(409, refusal))).resolves.toMatchObject({
+      code: 'LIMIT_REACHED',
+      meta,
     });
   });
 
   it('says nothing changed when the server can’t be reached', async () => {
     await expect(
       attempt(() => Promise.reject(new TypeError('down')), 'Try again'),
-    ).resolves.toEqual({ ok: false, message: 'Try again', code: null, status: null });
+    ).resolves.toEqual({ ok: false, message: 'Try again', code: null, status: null, meta: null });
   });
 });

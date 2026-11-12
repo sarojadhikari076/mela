@@ -8,6 +8,7 @@ import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { Public, RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
+import { OrganizationLimits } from '../application/organization-limits.js';
 import { OrganizationPolicies } from '../application/organization-policies.js';
 import { PublicFeesService } from '../application/public-fees.js';
 
@@ -39,17 +40,21 @@ export class PublicFeesController {
 @ApiProblems('unauthorized', 'forbidden', 'notFound')
 @Controller('organizations/:orgId/plan')
 export class OrganizationPlanController {
-  constructor(private readonly policies: OrganizationPolicies) {}
+  constructor(
+    private readonly policies: OrganizationPolicies,
+    private readonly limits: OrganizationLimits,
+  ) {}
 
   @Get()
   @RequireAbility('read', 'Organization')
   @ZodResponse({ type: OrganizationPlanDto })
   async describe(@Param('orgId') organizationId: string): Promise<OrganizationPlan> {
-    const [{ trustLevel }, fees] = await Promise.all([
+    const [{ trustLevel }, fees, limits] = await Promise.all([
       this.policies.policyFor(organizationId),
       this.policies.effectiveFees(organizationId),
+      this.limits.usage(organizationId),
     ]);
 
-    return { trustLevel, fees };
+    return { trustLevel, fees, limits };
   }
 }

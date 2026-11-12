@@ -20,6 +20,7 @@ import { pageWindow, toPage } from '#core/http/pagination.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { UserDirectory } from '../../identity/index.js';
+import { OrganizationLimits } from '../../platform-settings/index.js';
 import {
   MemberNotFoundError,
   OrganizationNotFoundError,
@@ -46,10 +47,16 @@ export class OrganizationsService {
     private readonly users: UserDirectory,
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
+    private readonly limits: OrganizationLimits,
   ) {}
 
+  /** Decision 496: within how many organisations one account may belong to. */
   create(input: CreateOrganizationInput, ownerId: string): Promise<Organization> {
-    return this.organizations.createWithOwner(input, ownerId);
+    return this.organizations.createWithOwner(input, ownerId, (transaction) =>
+      this.limits.assertAccountRoom(transaction, ownerId, () =>
+        transaction.member.count({ where: { userId: ownerId } }),
+      ),
+    );
   }
 
   listMemberships(userId: string): Promise<Membership[]> {

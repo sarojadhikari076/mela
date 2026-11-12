@@ -176,7 +176,9 @@ describe('Stripe payouts', () => {
     owner = await createAccount(app);
   });
 
+  // A new owner each time: one account may belong to only so many organisations (decision 496).
   beforeEach(async () => {
+    owner = await createAccount(app);
     ({ id: organizationId } = await createOrganization(app, owner));
     stripe.state = NEEDS_DETAILS;
     stripe.isDown = false;

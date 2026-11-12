@@ -16,6 +16,7 @@ import { BasketService } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
 import { HoldsService } from '../../inventory/index.js';
 import { EventStaffRepository } from '../../organizations/index.js';
+import { OrganizationLimits } from '../../platform-settings/index.js';
 import {
   AllocationBelowSoldError,
   BoxOfficeTicketUnavailableError,
@@ -76,6 +77,7 @@ export class AllocationsService {
     private readonly tenant: TenantContext,
     private readonly audit: AuditLog,
     private readonly live: LivePublisher,
+    private readonly limits: OrganizationLimits,
   ) {}
 
   async list(eventId: string): Promise<AllocationList> {
@@ -103,6 +105,17 @@ export class AllocationsService {
     const seller = { organizationId, eventId: event.id, userId };
 
     const saved = await this.prisma.$transaction(async (transaction) => {
+      // Decision 496: a new seller takes one of the organisation's places; one already selling
+      // anywhere in it doesn't take another.
+      const sellers = await this.allocations.sellers(transaction, organizationId);
+
+      await this.limits.assertRoom(transaction, {
+        organizationId,
+        key: 'boxOfficeSellers',
+        adding: sellers.includes(userId) ? 0 : 1,
+        count: async () => (await this.allocations.sellers(transaction, organizationId)).length,
+      });
+
       const current = await this.allocations.lockSeller(transaction, seller);
       const changes = lines.map(({ ticket, quantity }) => {
         const locked = current.get(ticket.id);

@@ -12,9 +12,11 @@ const POLICIES: readonly {
   slug: string;
   trustLevel: TrustLevel;
   advanceLimits?: Record<string, number>;
+  limitOverrides?: Record<string, number>;
 }[] = [
   { slug: 'riverside-events', trustLevel: 'TRUSTED', advanceLimits: { GBP: 500_000 } },
-  { slug: 'harbour-sound', trustLevel: 'STANDARD' },
+  // A festival circuit that runs more at once than the standard limit allows (decision 496).
+  { slug: 'harbour-sound', trustLevel: 'STANDARD', limitOverrides: { eventsLive: 150 } },
   { slug: 'saptarangi-events', trustLevel: 'STANDARD' },
   { slug: 'dhun-live', trustLevel: 'STANDARD' },
 ];
@@ -36,14 +38,14 @@ const OVERRIDE = {
 export async function seedPolicies(prisma: PrismaClient): Promise<void> {
   const admin = await prisma.user.findUniqueOrThrow({ where: { email: 'admin@mela.com' } });
 
-  for (const { slug, trustLevel, advanceLimits = {} } of POLICIES) {
+  for (const { slug, trustLevel, advanceLimits = {}, limitOverrides = {} } of POLICIES) {
     const organization = await prisma.organization.findUnique({ where: { slug } });
 
     if (organization) {
       await prisma.organizationPolicy.upsert({
         where: { organizationId: organization.id },
         update: {},
-        create: { organizationId: organization.id, trustLevel, advanceLimits },
+        create: { organizationId: organization.id, trustLevel, advanceLimits, limitOverrides },
       });
     }
   }

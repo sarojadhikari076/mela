@@ -48,6 +48,20 @@ export class AllocationsRepository {
    * order, as a sale locks them, so two managers changing it can't both read it and a sale and a
    * change can't each wait on the other (doc 07, "Box office").
    */
+  /** Everyone with tickets set aside anywhere in the organisation: what the sellers limit counts. */
+  async sellers(
+    client: Pick<Prisma.TransactionClient, 'allocation'>,
+    organizationId: string,
+  ): Promise<string[]> {
+    const rows = await client.allocation.findMany({
+      where: { organizationId },
+      distinct: ['userId'],
+      select: { userId: true },
+    });
+
+    return rows.map(({ userId }) => userId);
+  }
+
   async lockSeller(
     transaction: Prisma.TransactionClient,
     { organizationId, eventId, userId }: SellerKey,

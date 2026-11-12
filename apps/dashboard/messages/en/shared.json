@@ -215,6 +215,18 @@
     "TWO_FACTOR_REQUIRED": "Set up two-step verification to continue",
     "VERSION_REQUIRED": "Send the version you are editing in If-Match",
     "WEBHOOK_SIGNATURE_INVALID": "The webhook's signature doesn't match",
-    "NO_DOOR_FEES_OWED": "This organisation owes no door fees in that currency."
+    "NO_DOOR_FEES_OWED": "This organisation owes no door fees in that currency.",
+    "LIMIT_REACHED": "Your plan allows {max, number, count} {limit}, and you have {used, number, count}. Mela support can raise it."
+  },
+  "limits": {
+    "eventsLive": "live events",
+    "eventsTotal": "events",
+    "ticketTypesPerEvent": "tickets on one event",
+    "teamMembers": "team members and open invitations",
+    "guestEmailsPerDay": "guest emails a day",
+    "smsPerDay": "texts a day",
+    "imagesPerEvent": "images on one event",
+    "boxOfficeSellers": "box office sellers",
+    "organizationsPerAccount": "organisations on one account"
   }
 }

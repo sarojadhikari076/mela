@@ -1,10 +1,17 @@
 'use client';
 
+import { limitReachedMetaSchema } from '@mela/contracts';
 import { useLocale, useMessages, useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 
 /** A refused or failed request, as `attempt` and `problemOf` give it. */
-export type Failure = { message: string; code: string | null; status?: number | null };
+export type Failure = {
+  message: string;
+  code: string | null;
+  status?: number | null;
+  /** The problem's own detail, such as which limit refused it. */
+  meta?: unknown;
+};
 
 type ProblemWords = ReturnType<typeof useMessages>['problem'];
 
@@ -23,11 +30,21 @@ function isProblemCode(words: ProblemWords, code: string): code is keyof Problem
  */
 export function useProblem(): (failure: Failure, unreachable?: string) => string {
   const t = useTranslations('problem');
+  const limits = useTranslations('limits');
   const language = useLocale();
   const { problem } = useMessages();
 
   return useCallback(
-    ({ message, code, status = null }: Failure, unreachable?: string) => {
+    ({ message, code, status = null, meta }: Failure, unreachable?: string) => {
+      // A limit names itself and its numbers, said in the person's language (decision 496).
+      const limit = code === 'LIMIT_REACHED' ? limitReachedMetaSchema.safeParse(meta) : null;
+
+      if (limit?.success) {
+        const { used, max } = limit.data;
+
+        return t('LIMIT_REACHED', { used, max, limit: limits(limit.data.limit) });
+      }
+
       if (language === 'en') {
         return message;
       }
@@ -38,6 +55,6 @@ export function useProblem(): (failure: Failure, unreachable?: string) => string
 
       return isProblemCode(problem, code) ? t(code) : message;
     },
-    [language, problem, t],
+    [language, limits, problem, t],
   );
 }

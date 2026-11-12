@@ -18,12 +18,6 @@ export class InvalidImageError extends DomainError {
   readonly title = 'That file isn’t a JPEG, PNG or WebP image we can use';
 }
 
-export class TooManyImagesError extends DomainError {
-  readonly code = 'TOO_MANY_IMAGES';
-  readonly status = 422;
-  readonly title = 'This event has as many images as it can hold';
-}
-
 export class ImageNotUsableError extends DomainError {
   readonly code = 'IMAGE_NOT_USABLE';
   readonly status = 422;

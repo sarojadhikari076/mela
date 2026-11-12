@@ -429,8 +429,12 @@ A setting's value is checked against its own key's schema, so a refusal lists fi
 currency is 409 `FEE_OVERRIDE_OVERLAPS`, and one starting in the past is 422
 `FEE_OVERRIDE_IN_PAST` (decisions 490 and 494). `GET /v1/public/fees` is public and cached for a
 minute: Mela's standard fee and SMS prices per currency, which the storefront's pricing page
-quotes. `GET /v1/organizations/:orgId/plan`, for every member, is the organisation's trust level
-and its fee in each currency with where it comes from, which the dashboard's price previews use.
+quotes. `GET /v1/organizations/:orgId/plan`, for every member, is the organisation's trust level,
+its fee in each currency with where it comes from, which the dashboard's price previews use, and
+each limit with how much is used (today's for a daily one, null for a per-event one). A create, a
+publish, an invitation or a send that would pass a limit is 409 `LIMIT_REACHED` with
+`meta: { limit, used, max }` (decisions 496 and 497); the console's policy read carries the same
+limits.
 
 Across every organisation. Each change writes an append-only `platform_audit_entry` in its own transaction. `GET /v1/organizations/:orgId/events/:eventId` also takes an event's slug, which the dashboard's addresses use (decision 275).
 

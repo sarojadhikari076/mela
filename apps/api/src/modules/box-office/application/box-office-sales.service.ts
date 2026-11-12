@@ -27,7 +27,7 @@ import { InvoiceIssuer } from '../../invoices/index.js';
 import { newOrderCode, ORDER_PAID_TOPIC, OrdersRepository, signOrder } from '../../orders/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
 import { LedgerService } from '../../payouts/index.js';
-import { OrganizationPolicies } from '../../platform-settings/index.js';
+import { OrganizationLimits, OrganizationPolicies } from '../../platform-settings/index.js';
 import { TicketIssuer, TicketQrs } from '../../ticketing/index.js';
 import {
   AllocationSoldOutError,
@@ -62,6 +62,7 @@ export class BoxOfficeSales {
     private readonly allocations: AllocationsRepository,
     private readonly organizations: OrganizationsService,
     private readonly policies: OrganizationPolicies,
+    private readonly limits: OrganizationLimits,
     private readonly buyers: BoxOfficeBuyers,
     private readonly issuer: TicketIssuer,
     private readonly qrs: TicketQrs,
@@ -101,6 +102,11 @@ export class BoxOfficeSales {
       });
     const buyer = this.buyers.read(input.buyer, price(null).totalMinor);
     const priced = price(buyer.textedTo);
+
+    // Decision 497: past the organisation's texts for today, staff sell with email or a printout.
+    if (buyer.textedTo !== null) {
+      await this.limits.assertDailyRoom(this.tenant.organizationId, 'smsPerDay');
+    }
 
     for (let attempt = 1; ; attempt += 1) {
       try {

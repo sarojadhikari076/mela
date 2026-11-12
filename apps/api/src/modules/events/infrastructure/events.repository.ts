@@ -21,7 +21,9 @@ import {
 
 import { MediaService } from '../../media/index.js';
 import { assignEventCreator } from '../../organizations/index.js';
+import { OrganizationLimits } from '../../platform-settings/index.js';
 
+import { countEvents } from './event-counts.js';
 import { detailsOf, SEARCHED_FIELDS, toView, WITH_OCCURRENCES } from './event-rows.js';
 
 export type EventCopy = { name: string; slug: string; startsAt: Date; endsAt: Date };
@@ -43,11 +45,19 @@ export class EventsRepository {
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
     private readonly media: MediaService,
+    private readonly limits: OrganizationLimits,
   ) {}
 
   async create(input: EventInput, slug: string, currency: CurrencyCode): Promise<EventView> {
     const id = this.newEventId();
+    const organizationId = this.tenant.organizationId;
     const row = await this.prisma.client.$transaction(async (transaction) => {
+      await this.limits.assertRoom(transaction, {
+        organizationId,
+        key: 'eventsTotal',
+        count: () => countEvents(transaction, organizationId),
+      });
+
       const created = await transaction.event.create({
         data: {
           ...detailsOf(input),

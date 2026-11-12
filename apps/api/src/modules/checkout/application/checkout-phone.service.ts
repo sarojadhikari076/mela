@@ -13,6 +13,7 @@ import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
 import { CodeAllowance, PaidMessages } from '../../messaging/index.js';
+import { LimitReachedError, OrganizationLimits } from '../../platform-settings/index.js';
 import {
   contactOf,
   hashPhoneCode,
@@ -59,6 +60,7 @@ export class CheckoutPhone {
     private readonly sms: SmsSender,
     private readonly env: EnvService,
     private readonly clock: Clock,
+    private readonly limits: OrganizationLimits,
   ) {}
 
   private get secret(): string {
@@ -80,6 +82,7 @@ export class CheckoutPhone {
       const now = this.clock.now();
 
       this.assertMayAsk(record, now);
+      await this.assertOrganizationMayText(record.organizationId);
       await this.assertAllowed(phone);
 
       const code = newPhoneCode();
@@ -134,6 +137,15 @@ export class CheckoutPhone {
 
     if (phoneCodesSent >= PHONE_CODES_PER_CHECKOUT || isTooSoon) {
       throw new PhoneCodeLimitError();
+    }
+  }
+
+  /** Decision 497: past the organisation's texts for today, SMS isn't on offer until tomorrow. */
+  private async assertOrganizationMayText(organizationId: string): Promise<void> {
+    try {
+      await this.limits.assertDailyRoom(organizationId, 'smsPerDay');
+    } catch (error) {
+      throw error instanceof LimitReachedError ? new SmsUnavailableError() : error;
     }
   }
 

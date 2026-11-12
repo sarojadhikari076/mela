@@ -32,10 +32,16 @@ export async function createAccount(
   };
 }
 
+/**
+ * An organisation as most tests want one: established, so it works within the standard limits.
+ * A new one is `NEW`, with lower limits (decision 496); `organization-limits.test.ts` passes
+ * `{ trustLevel: 'NEW' }` to test exactly that.
+ */
 export async function createOrganization(
   app: INestApplication<App>,
   owner: Account,
   currency: CurrencyCode = 'GBP',
+  { trustLevel = 'STANDARD' }: { trustLevel?: 'NEW' | 'STANDARD' } = {},
 ): Promise<{ id: string; slug: string }> {
   const slug = `org-${randomUUID()}`;
   const response = await request(app.getHttpServer())
@@ -44,8 +50,15 @@ export async function createOrganization(
     .set('Origin', DASHBOARD_ORIGIN)
     .send({ name: 'Riverside Festival', slug, currency })
     .expect(201);
+  const id = (response.body as { id: string }).id;
 
-  return { id: (response.body as { id: string }).id, slug };
+  if (trustLevel !== 'NEW') {
+    await app
+      .get(PrismaService)
+      .organizationPolicy.create({ data: { organizationId: id, trustLevel } });
+  }
+
+  return { id, slug };
 }
 
 /** Adds a member directly, so a test that isn't about invitations needn't send one. */

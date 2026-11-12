@@ -5,7 +5,7 @@ import {
   imageSchema,
   imageUploadSchema,
   MAX_IMAGE_BYTES,
-  MAX_IMAGES_PER_EVENT,
+  PLATFORM_SETTINGS,
   problemSchema,
   ticketTypeSchema,
 } from '@mela/contracts';
@@ -220,18 +220,23 @@ describe('event images', () => {
       await complete(upload.id).expect(404);
     });
 
-    it('limits how many images an event can hold', async () => {
+    it('limits how many images an event can hold, at the organisation’s limit', async () => {
+      const max = PLATFORM_SETTINGS['limits.standard'].default.imagesPerEvent;
+
       await app.get(PrismaService).media.createMany({
-        data: Array.from({ length: MAX_IMAGES_PER_EVENT }, () => ({
+        data: Array.from({ length: max }, () => ({
           organizationId,
           eventId,
           kind: 'EVENT_COVER' as const,
         })),
       });
 
-      const response = await askToUpload().expect(422);
+      const response = await askToUpload().expect(409);
 
-      expect(problemSchema.parse(response.body).code).toBe('TOO_MANY_IMAGES');
+      expect(problemSchema.parse(response.body)).toMatchObject({
+        code: 'LIMIT_REACHED',
+        meta: { limit: 'imagesPerEvent', used: max, max },
+      });
     });
 
     it('only signs for the configured uploads bucket', async () => {

@@ -273,7 +273,7 @@ following and alerts are not in this round. Tick an item in the commit that fini
   limit and feature overrides, payout hold and advance limit, and fee overrides per currency in
   typed, checked columns. Orders record the fee schedule they were charged on. SMS prices and the
   public pricing page read the settings
-- [ ] B2: limits on organisations per account, events, ticket types, team, guest emails a day, SMS
+- [x] B2: limits on organisations per account, events, ticket types, team, guest emails a day, SMS
   a day, images and sellers, lower for new organisers, refused as `LIMIT_REACHED`; usage in Settings
 - [ ] B3: feature toggles per organisation, with a platform-wide switch each: SMS, box office, each
   payment provider, discovery listing, guest lists, attendee reports

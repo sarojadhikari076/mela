@@ -57,6 +57,8 @@ test.describe('an organisation’s terms in the platform console', () => {
     ).toBeVisible();
     await expect(terms(page).getByText('In force')).toBeVisible();
     await expect(terms(page).getByText('Default').first()).toBeVisible();
+    // The seeded override lets Harbour run more live events than the standard limit.
+    await expect(terms(page).getByText('Set for it')).toBeVisible();
     await terms(page).screenshot({ path: `${SHOTS}/b1-terms-desktop.png` });
 
     const { violations } = await new AxeBuilder({ page })

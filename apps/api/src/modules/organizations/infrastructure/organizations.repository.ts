@@ -69,14 +69,23 @@ function toMembership(organization: ToMembershipArgs, role: string): Membership 
 export class OrganizationsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createWithOwner(input: CreateOrganizationInput, ownerId: string): Promise<Organization> {
+  /** `beforeCreate` runs in the same transaction, which is where the account's limit is checked. */
+  async createWithOwner(
+    input: CreateOrganizationInput,
+    ownerId: string,
+    beforeCreate: (transaction: Prisma.TransactionClient) => Promise<void>,
+  ): Promise<Organization> {
     try {
-      return toOrganization(
-        await this.prisma.organization.create({
-          data: { ...input, members: { create: { userId: ownerId, role: 'owner' } } },
-          select: ORGANIZATION_VIEW,
-        }),
-      );
+      return await this.prisma.$transaction(async (transaction) => {
+        await beforeCreate(transaction);
+
+        return toOrganization(
+          await transaction.organization.create({
+            data: { ...input, members: { create: { userId: ownerId, role: 'owner' } } },
+            select: ORGANIZATION_VIEW,
+          }),
+        );
+      });
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new OrganizationSlugTakenError();

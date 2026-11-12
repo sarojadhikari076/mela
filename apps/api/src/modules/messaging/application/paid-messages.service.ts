@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { SmsNotSentError, SmsSender } from '#core/sms/sms-sender.js';
 import { Clock } from '#core/time/clock.js';
 
+import { OrganizationLimits } from '../../platform-settings/index.js';
 import { MessagesRepository, type MessagePurpose } from '../infrastructure/messages.repository.js';
 
 export type PaidMessage = {
@@ -44,6 +45,7 @@ export class PaidMessages {
     private readonly messages: MessagesRepository,
     private readonly sms: SmsSender,
     private readonly clock: Clock,
+    private readonly limits: OrganizationLimits,
   ) {}
 
   async send(message: PaidMessage): Promise<PaidMessageOutcome> {
@@ -82,6 +84,8 @@ export class PaidMessages {
         reference: result.reference,
         at: this.clock.now(),
       });
+      // Counted once sent, never refused here: the buyer has paid (decision 497).
+      await this.limits.recordDaily(organizationId, 'smsPerDay', 1);
 
       return 'SENT';
     } catch (error) {

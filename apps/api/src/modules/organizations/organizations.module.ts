@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 
 import { IdentityModule } from '../identity/index.js';
+import { PlatformSettingsModule } from '../platform-settings/index.js';
 
 import { InvitationsController } from './api/invitations.controller.js';
 import { MeController } from './api/me.controller.js';
@@ -9,12 +10,13 @@ import { OrganizationsController } from './api/organizations.controller.js';
 import { PolicyGuard } from './api/policy.guard.js';
 import { InvitationsService } from './application/invitations.service.js';
 import { OrganizationsService } from './application/organizations.service.js';
+import { TeamUsage } from './application/team-usage.js';
 import { EventStaffRepository } from './infrastructure/event-staff.repository.js';
 import { InvitationsRepository } from './infrastructure/invitations.repository.js';
 import { OrganizationsRepository } from './infrastructure/organizations.repository.js';
 
 @Module({
-  imports: [IdentityModule],
+  imports: [IdentityModule, PlatformSettingsModule],
   controllers: [InvitationsController, MeController, OrganizationsController],
   providers: [
     EventStaffRepository,
@@ -22,6 +24,7 @@ import { OrganizationsRepository } from './infrastructure/organizations.reposito
     InvitationsService,
     OrganizationsRepository,
     OrganizationsService,
+    TeamUsage,
     { provide: APP_GUARD, useClass: PolicyGuard },
   ],
   exports: [EventStaffRepository, OrganizationsService],

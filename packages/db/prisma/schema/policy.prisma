@@ -68,3 +68,18 @@ model OrganizationFeeOverride {
   @@index([organizationId, currency, validFrom])
   @@map("organization_fee_override")
 }
+
+// How much of a daily limit an organisation has used, one row per limit per day (decision 497).
+// A send adds to it in one statement that refuses to pass the limit, so two sends racing at the
+// limit can't both go. `day` is the UTC date.
+model OrganizationDailyUsage {
+  organizationId String   @map("organization_id") @db.Uuid
+  key            String
+  day            DateTime @db.Date
+  used           Int
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, key, day])
+  @@map("organization_daily_usage")
+}

@@ -75,6 +75,25 @@ export class InvitationsRepository {
     );
   }
 
+  /**
+   * Members and invitations still open, which is what the team limit counts: an invitation holds
+   * a place until it is accepted, revoked or runs out (decision 496).
+   */
+  async countTeam(
+    client: Pick<Prisma.TransactionClient, 'member' | 'invitation'>,
+    organizationId: string,
+    now: Date,
+  ): Promise<number> {
+    const [members, invited] = await Promise.all([
+      client.member.count({ where: { organizationId } }),
+      client.invitation.count({
+        where: { organizationId, status: PENDING, expiresAt: { gt: now } },
+      }),
+    ]);
+
+    return members + invited;
+  }
+
   async listPending(organizationId: string): Promise<InvitationRecord[]> {
     const rows = await this.prisma.invitation.findMany({
       where: { organizationId, status: PENDING },

@@ -4,7 +4,7 @@ const UNREACHABLE = "We couldn't reach the server. Nothing has changed.";
 
 export type Attempt<Data> =
   | { ok: true; data: Data | undefined }
-  | { ok: false; message: string; code: string | null; status: number | null };
+  | { ok: false; message: string; code: string | null; status: number | null; meta: unknown };
 
 /** The API's own words for a refused request, or the fallback when it gave none. */
 export function problemMessage(problem: unknown, fallback: string = UNREACHABLE): string {
@@ -20,13 +20,18 @@ export function problemMessage(problem: unknown, fallback: string = UNREACHABLE)
 export function problemOf(
   error: unknown,
   unreachable: string = UNREACHABLE,
-): { message: string; code: string | null; status: number | null } {
-  const { code, status } = (error ?? {}) as { code?: string; status?: number };
+): { message: string; code: string | null; status: number | null; meta: unknown } {
+  const { code, status, meta } = (error ?? {}) as {
+    code?: string;
+    status?: number;
+    meta?: unknown;
+  };
 
   return {
     message: problemMessage(error, unreachable),
     code: code ?? null,
     status: typeof status === 'number' ? status : null,
+    meta: meta ?? null,
   };
 }
 
@@ -45,15 +50,17 @@ export async function attempt<Data>(
       return { ok: true, data };
     }
 
-    const { code } = (error ?? {}) as { code?: string };
+    // `meta` is the problem's own detail, such as which limit refused it (decision 496).
+    const { code, meta } = (error ?? {}) as { code?: string; meta?: unknown };
 
     return {
       ok: false,
       message: problemMessage(error, unreachable),
       code: code ?? null,
       status: response?.status ?? null,
+      meta: meta ?? null,
     };
   } catch {
-    return { ok: false, message: unreachable, code: null, status: null };
+    return { ok: false, message: unreachable, code: null, status: null, meta: null };
   }
 }

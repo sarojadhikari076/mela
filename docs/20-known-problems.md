@@ -632,9 +632,17 @@ Each row is a thing the product does not do, with what a reader needs to know be
 
 - **Settings can only be changed through the API until B5.** `PUT /v1/platform/settings/:key`
   works and is logged, but the console's Settings page is slice B5.
-- **Limits and feature switches are stored but not enforced yet.** `ORGANIZATION_LIMITS`, the
-  `limits.*` and `features` settings and a policy's overrides are typed and saved; B2 enforces the
-  limits and B3 the switches, and the console's Terms panel gains those sections then.
+- **Feature switches are stored but not enforced yet.** The `features` setting and a policy's
+  feature overrides are typed and saved; B3 enforces them and adds them to the Terms panel.
+- **The SMS limit can be passed by the texts already in flight.** Texts are counted when sent and
+  never refused there, because the buyer has paid (decision 497); what stops at the limit is the
+  next phone code and the next texted box office sale. A few checkouts proving a number at the
+  moment the limit is reached can still each send one.
+- **Lowering a limit below what is used refuses only what comes next.** Nothing is unpublished or
+  removed; an organisation at 5 live events with a new limit of 3 keeps all 5 and can't publish a
+  sixth until two end.
+- **A daily limit resets at midnight UTC**, which is 5:45 in Nepal and 0:00 or 1:00 in the UK. The
+  Plan page says so.
 - **The payout hold and advance limit do nothing on their own.** They are read through
   `OrganizationPolicies.payoutHoldDaysFor` and `policyFor`, for stream A's payouts (A3).
 - **The organisers page, the organiser terms and the home page's product pictures still quote the

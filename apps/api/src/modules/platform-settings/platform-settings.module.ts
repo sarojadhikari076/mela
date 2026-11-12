@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { OrganizationPlanController, PublicFeesController } from './api/fees.controller.js';
+import { OrganizationLimits } from './application/organization-limits.js';
 import { OrganizationPolicies } from './application/organization-policies.js';
 import { PlatformSettings } from './application/platform-settings.js';
 import { PublicFeesService } from './application/public-fees.js';
@@ -12,21 +13,24 @@ const PROVIDERS = [
   SettingsChanges,
   PlatformSettings,
   OrganizationPolicies,
+  OrganizationLimits,
   PlatformSettingsRepository,
   OrganizationPolicyRepository,
 ];
 
 /**
  * Mela's settings and each organisation's terms, read by every module that prices, limits or
- * switches something off (decisions 490 to 495). Staff change them through `platform-admin`.
+ * switches something off (decisions 490 to 497), in the API and the worker alike. It has no
+ * routes, so both load the one module and share one cache. Staff change them through
+ * `platform-admin`.
  */
-@Module({
-  controllers: [PublicFeesController, OrganizationPlanController],
-  providers: [...PROVIDERS, PublicFeesService],
-  exports: PROVIDERS,
-})
+@Module({ providers: PROVIDERS, exports: PROVIDERS })
 export class PlatformSettingsModule {}
 
-/** The same reads for the worker, which serves no routes. */
-@Module({ providers: PROVIDERS, exports: PROVIDERS })
-export class PlatformSettingsWorkerModule {}
+/** The routes: Mela's public fees, and an organisation's own plan. The API alone loads these. */
+@Module({
+  imports: [PlatformSettingsModule],
+  controllers: [PublicFeesController, OrganizationPlanController],
+  providers: [PublicFeesService],
+})
+export class PlatformSettingsHttpModule {}

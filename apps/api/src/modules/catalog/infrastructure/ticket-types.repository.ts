@@ -8,6 +8,7 @@ import {
 } from '#core/tenancy/tenant-prisma.service.js';
 
 import { PoolsService } from '../../inventory/index.js';
+import { OrganizationLimits } from '../../platform-settings/index.js';
 import {
   CategoryNotFoundError,
   TicketTypeEditConflictError,
@@ -24,6 +25,7 @@ export class TicketTypesRepository {
     private readonly prisma: TenantPrismaService,
     private readonly tenant: TenantContext,
     private readonly pools: PoolsService,
+    private readonly limits: OrganizationLimits,
   ) {}
 
   async list(eventId: string): Promise<TicketTypeRecord[]> {
@@ -140,6 +142,13 @@ export class TicketTypesRepository {
     const { categoryId, ownCapacity, poolIds, name } = input;
 
     return this.prisma.client.$transaction(async (transaction) => {
+      // Decision 496: archived tickets still count, because they still sit on the event.
+      await this.limits.assertRoom(transaction, {
+        organizationId,
+        key: 'ticketTypesPerEvent',
+        scope: eventId,
+        count: () => transaction.ticketType.count({ where: { eventId } }),
+      });
       await this.lockCategory(transaction, categoryId, eventId);
 
       const ownPool =

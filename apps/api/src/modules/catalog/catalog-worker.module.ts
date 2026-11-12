@@ -5,7 +5,7 @@ import { EventsWorkerModule } from '../events/index.js';
 import { InventoryWorkerModule } from '../inventory/index.js';
 import { MediaModule } from '../media/index.js';
 import { PaymentsWorkerModule } from '../payments/index.js';
-import { PlatformSettingsWorkerModule } from '../platform-settings/index.js';
+import { PlatformSettingsModule } from '../platform-settings/index.js';
 
 import { CatalogSnapshots } from './application/catalog-snapshots.js';
 import { EventLifecycleService } from './application/event-lifecycle.service.js';
@@ -25,7 +25,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     InventoryWorkerModule,
     MediaModule,
     PaymentsWorkerModule,
-    PlatformSettingsWorkerModule,
+    PlatformSettingsModule,
     BullModule.registerQueue({ name: PUBLISH_SCHEDULED_QUEUE }),
   ],
   providers: [

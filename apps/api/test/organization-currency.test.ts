@@ -12,7 +12,7 @@ import {
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   addMember,
@@ -52,6 +52,10 @@ const setCurrency = (organizationId: string, currency: CurrencyCode, account = o
 
 beforeAll(async () => {
   app = await createHttpApp();
+});
+
+// Each test makes its own organisation, and one account may belong to only so many (decision 496).
+beforeEach(async () => {
   owner = await createAccount(app);
 });
 

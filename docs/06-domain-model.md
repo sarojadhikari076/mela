@@ -170,7 +170,13 @@ organization_policy        organization_id (PK, FK cascade), trust_level, limit_
                            feature_overrides JSONB, payout_hold_days, advance_limits JSONB, updated_at
 organization_fee_override  organization_id, currency, percent_bp, fixed_minor, cap_minor,
                            valid_from, valid_to, reason, created_by_id, created_by_name
+organization_daily_usage   organization_id, key, day (UTC date), used   PK(organization_id, key, day)
 ```
+
+`organization_daily_usage` is the ledger for daily limits (decision 497): a send adds to it in one
+statement that refuses to pass the limit, and `used` is never negative. Count limits have no table:
+each is counted from its own rows inside the transaction that writes, under an advisory lock
+(decision 496).
 
 A setting with no row has its default in `PLATFORM_SETTINGS` (contracts), and every value is parsed
 through its key's schema. An organisation with no policy row is `NEW` with nothing overridden;

@@ -7,7 +7,8 @@
       "general": "General",
       "payouts": "Payouts",
       "vat": "VAT",
-      "system": "System"
+      "system": "System",
+      "plan": "Plan and limits"
     },
     "general": {
       "title": "Organisation",
@@ -118,6 +119,35 @@
           "0": "PAN only, no VAT"
         }
       }
+    },
+    "plan": {
+      "title": "Plan and limits",
+      "description": "What your organisation can do on Mela. Mela support can raise a limit.",
+      "trustLevel": "Account standing",
+      "trust": {
+        "NEW": "New: lower limits while you get started",
+        "STANDARD": "Standard",
+        "TRUSTED": "Trusted"
+      },
+      "fee": "Mela’s fee in {currency}",
+      "limitsTitle": "Limits",
+      "used": "{used, number, count} of {limit, number, count}",
+      "perEvent": "Up to {limit, number, count} on each event",
+      "today": "Resets at midnight UTC",
+      "full": "At the limit",
+      "names": {
+        "eventsLive": "live events",
+        "eventsTotal": "events",
+        "ticketTypesPerEvent": "tickets on one event",
+        "teamMembers": "team members and open invitations",
+        "guestEmailsPerDay": "guest emails a day",
+        "smsPerDay": "texts a day",
+        "imagesPerEvent": "images on one event",
+        "boxOfficeSellers": "box office sellers",
+        "organizationsPerAccount": "organisations on one account"
+      },
+      "feeTerms": "{percent}% + {fixed}, at most {cap} a ticket",
+      "feePercentOnly": "{percent}%, at most {cap} a ticket"
     }
   },
   "team": {

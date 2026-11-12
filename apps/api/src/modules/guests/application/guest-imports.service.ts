@@ -17,6 +17,7 @@ import { BasketService } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
 import { InsufficientCapacityError } from '../../inventory/index.js';
 import { GuestOrdersRepository } from '../../orders/index.js';
+import { OrganizationLimits } from '../../platform-settings/index.js';
 import { parseCsv } from '../domain/csv.js';
 import { GuestImportInvalidError, GuestTicketNotAllowedError } from '../domain/guest-errors.js';
 import { readGuestRows } from '../domain/guest-rows.js';
@@ -40,6 +41,7 @@ export class GuestImportsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
+    private readonly limits: OrganizationLimits,
   ) {}
 
   /** Two example rows that use one of this event's own tickets, so it imports as it is. */
@@ -127,6 +129,14 @@ export class GuestImportsService {
     const { id, orderIds } = await this.writer
       .withCodeRetry(() =>
         this.prisma.$transaction(async (transaction) => {
+          // Decision 497: every email the file sends comes out of today's allowance, or none does.
+          await this.limits.consumeDaily(
+            transaction,
+            this.tenant.organizationId,
+            'guestEmailsPerDay',
+            input.sendEmail ? ready.filter(({ email }) => email !== '').length : 0,
+          );
+
           const record = await this.imports.create(transaction, {
             organizationId: this.tenant.organizationId,
             eventId,

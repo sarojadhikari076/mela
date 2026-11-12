@@ -215,6 +215,18 @@
     "TWO_FACTOR_REQUIRED": "जारी राख्न दुई-चरण प्रमाणीकरण मिलाउनुहोस्",
     "VERSION_REQUIRED": "तपाईंले सम्पादन गरिरहेको संस्करण If-Match मा पठाउनुहोस्",
     "WEBHOOK_SIGNATURE_INVALID": "webhook को हस्ताक्षर मिलेन",
-    "NO_DOOR_FEES_OWED": "यो संस्थाले त्यो मुद्रामा कुनै ढोका शुल्क तिर्न बाँकी छैन।"
+    "NO_DOOR_FEES_OWED": "यो संस्थाले त्यो मुद्रामा कुनै ढोका शुल्क तिर्न बाँकी छैन।",
+    "LIMIT_REACHED": "तपाईंको योजनाले {limit} {max, number, count} सम्म दिन्छ, र तपाईंसँग {used, number, count} छन्। मेला सहयोगले यो बढाउन सक्छ।"
+  },
+  "limits": {
+    "eventsLive": "चालु कार्यक्रम",
+    "eventsTotal": "कार्यक्रम",
+    "ticketTypesPerEvent": "एउटा कार्यक्रमका टिकट",
+    "teamMembers": "टोली सदस्य र खुला निमन्त्रणा",
+    "guestEmailsPerDay": "दिनको अतिथि इमेल",
+    "smsPerDay": "दिनको SMS",
+    "imagesPerEvent": "एउटा कार्यक्रमका तस्बिर",
+    "boxOfficeSellers": "बक्स अफिस बिक्रेता",
+    "organizationsPerAccount": "एउटा खातामा संस्था"
   }
 }

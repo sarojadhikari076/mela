@@ -75,11 +75,11 @@ afterAll(async () => {
 });
 
 describe('the policy', () => {
-  it('starts a new organisation as NEW, on the default fee', async () => {
+  it('reads an established organisation as STANDARD, on the default fee', async () => {
     const described = await policy();
 
-    expect(described.policy).toMatchObject({ trustLevel: 'NEW', limitOverrides: {} });
-    expect(described.payoutHoldDays).toBe(7);
+    expect(described.policy).toMatchObject({ trustLevel: 'STANDARD', limitOverrides: {} });
+    expect(described.payoutHoldDays).toBe(2);
     expect(await nprFee()).toEqual({
       currency: 'NPR',
       percentBp: 500,
@@ -94,7 +94,7 @@ describe('the policy', () => {
       (await sale.asOwner('get', '/plan').expect(200)).body,
     );
 
-    expect(plan.trustLevel).toBe('NEW');
+    expect(plan.trustLevel).toBe('STANDARD');
     expect(plan.fees.find(({ currency }) => currency === 'NPR')?.source).toBe('DEFAULT');
   });
 
@@ -111,27 +111,27 @@ describe('the policy', () => {
       .expect(422);
   });
 
-  it('changes it, logs before and after, and shortens the hold that follows', async () => {
+  it('changes it, logs before and after, and lengthens the hold that follows', async () => {
     await staff(admin, 'patch', '/policy')
-      .send({ trustLevel: 'STANDARD', reason: 'Sold two events cleanly' })
+      .send({ trustLevel: 'NEW', reason: 'Chargebacks on its first event' })
       .expect(204);
 
     const described = await policy();
     const log = platformAuditListSchema.parse(
       (
         await http()
-          .get('/v1/platform/audit-log?q=cleanly')
+          .get('/v1/platform/audit-log?q=chargebacks')
           .set('Cookie', support.cookie)
           .expect(200)
       ).body,
     );
 
-    expect(described.policy.trustLevel).toBe('STANDARD');
-    expect(described.payoutHoldDays).toBe(2);
+    expect(described.policy.trustLevel).toBe('NEW');
+    expect(described.payoutHoldDays).toBe(7);
     expect(log.items[0]).toMatchObject({
       action: 'ORGANIZATION_POLICY_CHANGED',
       targetId: sale.organizationId,
-      details: { trustLevel: 'NEW → STANDARD' },
+      details: { trustLevel: 'STANDARD → NEW' },
     });
   });
 });

@@ -21,6 +21,7 @@ import { Clock } from '#core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { HoldsService } from '../../inventory/index.js';
 import { GuestOrdersRepository, OrdersRepository } from '../../orders/index.js';
+import { OrganizationLimits } from '../../platform-settings/index.js';
 import { TicketsRepository } from '../../ticketing/index.js';
 import {
   GuestAlreadyAdmittedError,
@@ -51,6 +52,7 @@ export class GuestsService {
     private readonly events: EventsService,
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
+    private readonly limits: OrganizationLimits,
     private readonly live: LivePublisher,
     private readonly clock: Clock,
   ) {}
@@ -78,6 +80,15 @@ export class GuestsService {
 
     const id = await this.writer.withCodeRetry(() =>
       this.prisma.$transaction(async (transaction) => {
+        if (input.sendEmail && input.email !== '') {
+          await this.limits.consumeDaily(
+            transaction,
+            this.tenant.organizationId,
+            'guestEmailsPerDay',
+            1,
+          );
+        }
+
         const orderId = await this.writer.insert(
           transaction,
           event,

@@ -1,5 +1,4 @@
 import type { ImageKind } from '@mela/contracts';
-import { MAX_IMAGES_PER_EVENT } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -8,7 +7,7 @@ import {
   type TenantTransaction,
 } from '#core/tenancy/tenant-prisma.service.js';
 
-import { TooManyImagesError } from '../domain/media-errors.js';
+import { OrganizationLimits } from '../../platform-settings/index.js';
 
 export type MediaRecord = {
   id: string;
@@ -27,15 +26,20 @@ export class MediaRepository {
   constructor(
     private readonly prisma: TenantPrismaService,
     private readonly tenant: TenantContext,
+    private readonly limits: OrganizationLimits,
   ) {}
 
+  /** Decision 496: within the event's image limit, whose ceiling is `MAX_IMAGES_PER_EVENT`. */
   create(eventId: string, kind: ImageKind): Promise<MediaRecord> {
     const { organizationId } = this.tenant;
 
     return this.prisma.client.$transaction(async (transaction) => {
-      if ((await transaction.media.count({ where: { eventId } })) >= MAX_IMAGES_PER_EVENT) {
-        throw new TooManyImagesError();
-      }
+      await this.limits.assertRoom(transaction, {
+        organizationId,
+        key: 'imagesPerEvent',
+        scope: eventId,
+        count: () => transaction.media.count({ where: { eventId } }),
+      });
 
       return transaction.media.create({
         data: { eventId, kind, organizationId },
