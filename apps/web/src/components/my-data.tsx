@@ -5,7 +5,7 @@ import { Button, Form, Heading, Paragraph, Tabs } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, buyerDataControllerRequest } from '@mela/api-client';
 import { languageOf, type BuyerDataPurpose, type LookupContactInput } from '@mela/contracts';
-import { Problem, PendingButton } from '@mela/ui';
+import { Problem, PendingButton, FieldsetUntilHydrated } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -69,33 +69,35 @@ function ContactStep({ purpose, onSent }: ContactStepProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(send)(event)}
     >
-      <LookupContactFields
-        control={control}
-        labels={{
-          switch: t('how'),
-          byEmail: t('byEmail'),
-          byPhone: t('byPhone'),
-          email: t('email'),
-          emailHint: t('emailHint'),
-          phone: t('phone'),
-          phoneHint: t('phoneHint'),
-          country: t('country'),
-        }}
-        onKindChange={() => {
-          clearErrors();
-          setError(null);
-        }}
-      />
-      {error && <Problem message={error} />}
-      <PendingButton
-        icon={Envelope}
-        fullWidth
-        isPending={formState.isSubmitting}
-        size="lg"
-        type="submit"
-      >
-        {isByPhone ? t('sendCodeSms') : t('sendCode')}
-      </PendingButton>
+      <FieldsetUntilHydrated>
+        <LookupContactFields
+          control={control}
+          labels={{
+            switch: t('how'),
+            byEmail: t('byEmail'),
+            byPhone: t('byPhone'),
+            email: t('email'),
+            emailHint: t('emailHint'),
+            phone: t('phone'),
+            phoneHint: t('phoneHint'),
+            country: t('country'),
+          }}
+          onKindChange={() => {
+            clearErrors();
+            setError(null);
+          }}
+        />
+        {error && <Problem message={error} />}
+        <PendingButton
+          icon={Envelope}
+          fullWidth
+          isPending={formState.isSubmitting}
+          size="lg"
+          type="submit"
+        >
+          {isByPhone ? t('sendCodeSms') : t('sendCode')}
+        </PendingButton>
+      </FieldsetUntilHydrated>
     </Form>
   );
 }

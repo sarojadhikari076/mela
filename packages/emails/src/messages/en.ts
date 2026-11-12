@@ -104,7 +104,7 @@ export const en = {
     oneEachTitle: 'One code per person',
     oneEachDetail:
       'Each QR code lets one person in, once. Send friends their own from your tickets page.',
-    idTitle: 'Bring ID if you look under 25',
+    idTitle: 'Bring ID if you look under {challengeAge, number}',
     idDetail: 'It’s {age, number} and over, and the door may check.',
     journeyTitle: 'Plan the journey',
     journeyDetail: '<link>Get directions</link> to {venue}.',

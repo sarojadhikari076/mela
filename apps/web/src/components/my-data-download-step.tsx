@@ -5,7 +5,7 @@ import { Form, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, buyerDataControllerExportFor } from '@mela/api-client';
 import { buyerDataExportSchema, lookupCodeSchema, type LookupContactInput } from '@mela/contracts';
-import { Announce, Problem, saveBlob, PendingButton } from '@mela/ui';
+import { Announce, Problem, saveBlob, PendingButton, FieldsetUntilHydrated } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -62,25 +62,27 @@ export function DownloadStep({ contact }: DownloadStepProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(download)(event)}
     >
-      <CodeSent contact={contact} />
-      <CodeField control={control} isTexted={'phone' in contact} name="code" />
-      {error && <Problem message={error} />}
-      {/* A file saving is the one thing on this page with nothing on screen to show it. */}
-      <Announce message={isDone ? t('downloaded') : ''} />
-      {isDone && (
-        <Paragraph size="sm" className="text-success-soft-foreground">
-          {t('downloaded')}
-        </Paragraph>
-      )}
-      <PendingButton
-        icon={ArrowDownToLine}
-        fullWidth
-        isPending={formState.isSubmitting}
-        size="lg"
-        type="submit"
-      >
-        {t('download')}
-      </PendingButton>
+      <FieldsetUntilHydrated>
+        <CodeSent contact={contact} />
+        <CodeField control={control} isTexted={'phone' in contact} name="code" />
+        {error && <Problem message={error} />}
+        {/* A file saving is the one thing on this page with nothing on screen to show it. */}
+        <Announce message={isDone ? t('downloaded') : ''} />
+        {isDone && (
+          <Paragraph size="sm" className="text-success-soft-foreground">
+            {t('downloaded')}
+          </Paragraph>
+        )}
+        <PendingButton
+          icon={ArrowDownToLine}
+          fullWidth
+          isPending={formState.isSubmitting}
+          size="lg"
+          type="submit"
+        >
+          {t('download')}
+        </PendingButton>
+      </FieldsetUntilHydrated>
     </Form>
   );
 }

@@ -34,8 +34,26 @@ export function Eyebrow({ children, color }: EyebrowProps) {
   const accent = useAccent();
 
   return (
-    <Text style={{ ...text.label, color: color ?? accent, marginBottom: '10px' }}>{children}</Text>
+    <Text
+      className={eyebrowClass(color)}
+      style={{ ...text.label, color: color ?? accent, marginBottom: '10px' }}
+    >
+      {children}
+    </Text>
   );
+}
+
+/** Which dark-mode rule re-tints this eyebrow, so no colour stays at its light-page contrast. */
+function eyebrowClass(color: string | undefined): string | undefined {
+  if (color === undefined) {
+    return CLASS.accent;
+  }
+
+  return {
+    [COLORS.accent]: CLASS.accent,
+    [COLORS.danger]: CLASS.danger,
+    [COLORS.muted]: CLASS.muted,
+  }[color];
 }
 
 export type HeadingProps = { children: ReactNode };

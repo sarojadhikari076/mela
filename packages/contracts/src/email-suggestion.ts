@@ -17,6 +17,51 @@ const COMMON_DOMAINS = [
   'protonmail.com',
 ];
 
+/**
+ * Real providers that sit within two edits of a name above, so they would be "corrected" into
+ * somebody else's mailbox: `mac.com` is two from `me.com`, `msn.com` and `mail.com` are near
+ * `live.com` and `aol.com`, and `gmx.com` is near `gmail.com`. A listed address is left alone, as
+ * the common ones are. A wrong "correction" costs a buyer their tickets, so this list errs long.
+ */
+const OTHER_REAL_DOMAINS = [
+  'gmx.com',
+  'gmx.net',
+  'gmx.co.uk',
+  'gmx.de',
+  'mail.com',
+  'msn.com',
+  'mac.com',
+  'ymail.com',
+  'rocketmail.com',
+  'proton.me',
+  'pm.me',
+  'zoho.com',
+  'fastmail.com',
+  'hey.com',
+  'tutanota.com',
+  'mail.ru',
+  'yandex.com',
+  'qq.com',
+  '163.com',
+  'naver.com',
+  'att.net',
+  'comcast.net',
+  'verizon.net',
+  'ntlworld.com',
+  'virginmedia.com',
+  'talktalk.net',
+  'blueyonder.co.uk',
+  'outlook.co.uk',
+  'hotmail.it',
+  'hotmail.fr',
+  'hotmail.de',
+  'live.com.au',
+  'bigpond.com',
+  'optusnet.com.au',
+  'xtra.co.nz',
+  'telus.net',
+];
+
 const MAX_TYPOS = 2;
 
 /** How many single-letter edits turn one word into the other. */
@@ -49,7 +94,13 @@ function distance(first: string, second: string): number {
 export function suggestEmail(email: string): string | null {
   const [name, domain, ...rest] = email.trim().toLowerCase().split('@');
 
-  if (!name || !domain || rest.length > 0 || COMMON_DOMAINS.includes(domain)) {
+  if (
+    !name ||
+    !domain ||
+    rest.length > 0 ||
+    COMMON_DOMAINS.includes(domain) ||
+    OTHER_REAL_DOMAINS.includes(domain)
+  ) {
     return null;
   }
 

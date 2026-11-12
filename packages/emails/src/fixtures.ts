@@ -9,6 +9,8 @@ import {
 } from './account-emails.js';
 import {
   renderAttendeeEmail,
+  renderBuyerDataEmail,
+  renderErasureCodeEmail,
   renderEventReminderEmail,
   renderOrderEmail,
   renderTicketLookupEmail,
@@ -180,6 +182,10 @@ function buyerFixtures(language: Language): Record<string, () => Promise<Rendere
       }),
     'find-my-tickets-code': () =>
       renderTicketLookupEmail({ site: PREVIEW_SITE, language, code: 'K7M2QX', minutes: 15 }),
+    'my-data-copy-code': () =>
+      renderBuyerDataEmail({ site: PREVIEW_SITE, language, code: 'R4T9WP', minutes: 15 }),
+    'my-data-erasure-code': () =>
+      renderErasureCodeEmail({ site: PREVIEW_SITE, language, code: 'R4T9WP', minutes: 15 }),
   };
 }
 

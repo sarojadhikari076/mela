@@ -138,7 +138,7 @@ export const teamEn = {
       yourRole: 'Your role',
       eyebrow: 'Team invitation',
       footer:
-        "This link works for 7 days. If you weren't expecting it, you can ignore this email, and nothing will change.",
+        "This link works for {days, number} days. If you weren't expecting it, you can ignore this email, and nothing will change.",
       heading: 'Join {organisation}',
       body: '{inviter} invited you to help run events at {organisation} as {role}. Accept with this address, or make an account with it first.',
       preview: '{inviter} invited you to {organisation} on Mela.',

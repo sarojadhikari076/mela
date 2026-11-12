@@ -20083,6 +20083,22 @@
           "feeMode": {
             "type": "string"
           },
+          "nameFields": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "firstName",
+              "lastName"
+            ],
+            "additionalProperties": false
+          },
           "addressFields": {
             "type": "object",
             "properties": {
@@ -20421,6 +20437,7 @@
           "refunds",
           "invoice",
           "feeMode",
+          "nameFields",
           "addressFields",
           "address",
           "isEmailed",

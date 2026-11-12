@@ -25,7 +25,7 @@ import {
   type TicketLookupResult,
   ticketLookupResultSchema,
 } from '@mela/contracts';
-import { Announce, EmptyState, Problem, useFocusOnChange } from '@mela/ui';
+import { Announce, EmptyState, Problem, useFocusOnChange, FieldsetUntilHydrated } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -115,27 +115,29 @@ function ContactStep({ onSent }: ContactStepProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(send)(event)}
     >
-      <LookupContactFields
-        control={control}
-        labels={{
-          switch: t('how'),
-          byEmail: t('byEmail'),
-          byPhone: t('byPhone'),
-          email: t('email'),
-          phone: t('phone'),
-          phoneHint: t('phoneHint'),
-          country: t('country'),
-        }}
-        onKindChange={() => {
-          clearErrors();
-          setError(null);
-        }}
-      />
-      {error && <Problem message={error} />}
-      <Submit
-        isPending={formState.isSubmitting}
-        label={isByPhone ? t('sendCodeSms') : t('sendCode')}
-      />
+      <FieldsetUntilHydrated>
+        <LookupContactFields
+          control={control}
+          labels={{
+            switch: t('how'),
+            byEmail: t('byEmail'),
+            byPhone: t('byPhone'),
+            email: t('email'),
+            phone: t('phone'),
+            phoneHint: t('phoneHint'),
+            country: t('country'),
+          }}
+          onKindChange={() => {
+            clearErrors();
+            setError(null);
+          }}
+        />
+        {error && <Problem message={error} />}
+        <Submit
+          isPending={formState.isSubmitting}
+          label={isByPhone ? t('sendCodeSms') : t('sendCode')}
+        />
+      </FieldsetUntilHydrated>
     </Form>
   );
 }
@@ -178,44 +180,46 @@ function CodeStep({ contact, onFound, onBack }: CodeStepProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(verify)(event)}
     >
-      {/* Said out loud by the one live region in `FindTickets`, which outlives this step. */}
-      <Paragraph size="sm" className="text-muted">
-        {byPhone
-          ? t('codeSentSms', { phone: contactShown(contact) })
-          : t('codeSent', { email: contactShown(contact) })}
-      </Paragraph>
-      {error && <Problem message={error} />}
-      <Controller
-        control={control}
-        name="code"
-        render={({ field, fieldState }) => (
-          <TextField
-            fullWidth
-            isInvalid={fieldState.invalid}
-            isRequired
-            name={field.name}
-            validationBehavior="aria"
-            value={field.value}
-            onBlur={field.onBlur}
-            onChange={field.onChange}
-          >
-            <Label>{t('code')}</Label>
-            <Input
-              ref={field.ref}
-              autoCapitalize="characters"
-              autoComplete="one-time-code"
-              className="font-mono tracking-widest"
-              inputMode={byPhone ? 'numeric' : 'text'}
-              maxLength={LOOKUP_CODE_LENGTH}
-            />
-            <FieldError>{codeError(fieldState.error?.message)}</FieldError>
-          </TextField>
-        )}
-      />
-      <Submit isPending={formState.isSubmitting} label={t('showTickets')} />
-      <Button className="self-center" variant="ghost" onPress={onBack}>
-        {t('back')}
-      </Button>
+      <FieldsetUntilHydrated>
+        {/* Said out loud by the one live region in `FindTickets`, which outlives this step. */}
+        <Paragraph size="sm" className="text-muted">
+          {byPhone
+            ? t('codeSentSms', { phone: contactShown(contact) })
+            : t('codeSent', { email: contactShown(contact) })}
+        </Paragraph>
+        {error && <Problem message={error} />}
+        <Controller
+          control={control}
+          name="code"
+          render={({ field, fieldState }) => (
+            <TextField
+              fullWidth
+              isInvalid={fieldState.invalid}
+              isRequired
+              name={field.name}
+              validationBehavior="aria"
+              value={field.value}
+              onBlur={field.onBlur}
+              onChange={field.onChange}
+            >
+              <Label>{t('code')}</Label>
+              <Input
+                ref={field.ref}
+                autoCapitalize="characters"
+                autoComplete="one-time-code"
+                className="font-mono tracking-widest"
+                inputMode={byPhone ? 'numeric' : 'text'}
+                maxLength={LOOKUP_CODE_LENGTH}
+              />
+              <FieldError>{codeError(fieldState.error?.message)}</FieldError>
+            </TextField>
+          )}
+        />
+        <Submit isPending={formState.isSubmitting} label={t('showTickets')} />
+        <Button className="self-center" variant="ghost" onPress={onBack}>
+          {t('back')}
+        </Button>
+      </FieldsetUntilHydrated>
     </Form>
   );
 }

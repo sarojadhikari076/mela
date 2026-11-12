@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { INVITATION_VALID_DAYS } from '@mela/contracts';
 import type { PrismaClient } from '@mela/db';
 
 type SeedUserArgs = { name: string; email: string };
@@ -30,7 +31,7 @@ export async function seedUser(
   return id;
 }
 
-const INVITATION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1_000;
+const INVITATION_LIFETIME_MS = INVITATION_VALID_DAYS * 24 * 60 * 60 * 1_000;
 
 /** Shows the Team page's pending list. Nobody can use it, because its link was never sent. */
 export async function seedInvitation(

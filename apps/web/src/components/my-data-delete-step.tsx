@@ -10,7 +10,7 @@ import {
   type ErasureResult,
   type LookupContactInput,
 } from '@mela/contracts';
-import { Problem, PendingButton } from '@mela/ui';
+import { Problem, PendingButton, FieldsetUntilHydrated } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -74,60 +74,62 @@ export function DeleteStep({ contact }: DeleteStepProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(erase)(event)}
     >
-      <CodeSent contact={contact} />
-      <CodeField control={control} isTexted={'phone' in contact} name="code" />
-      <Controller
-        control={control}
-        name="confirmed"
-        render={({ field, fieldState }) => (
-          <div className="flex flex-col gap-1">
-            {/*
+      <FieldsetUntilHydrated>
+        <CodeSent contact={contact} />
+        <CodeField control={control} isTexted={'phone' in contact} name="code" />
+        <Controller
+          control={control}
+          name="confirmed"
+          render={({ field, fieldState }) => (
+            <div className="flex flex-col gap-1">
+              {/*
               This box is the gate on an erasure that can't be undone, so the reason for a refused
               submit has to reach the box itself: a paragraph beside it leaves a screen reader
               with a ticked-looking control and no word about why nothing happened.
             */}
-            <Checkbox
-              aria-describedby={fieldState.error ? CONFIRM_ERROR_ID : undefined}
-              // React Aria's own ref to the input, which is what the resolver's focus needs.
-              inputRef={field.ref}
-              isInvalid={fieldState.invalid}
-              isSelected={field.value}
-              validationBehavior="aria"
-              onBlur={field.onBlur}
-              onChange={field.onChange}
-            >
-              <Checkbox.Content>
-                <Checkbox.Control>
-                  <Checkbox.Indicator />
-                </Checkbox.Control>
-                <Label>{t('understand')}</Label>
-              </Checkbox.Content>
-            </Checkbox>
-            {/* Not FieldError, which only shows inside a form field (see `code-input.tsx`). */}
-            {fieldState.error && (
-              <Paragraph
-                size="sm"
-                className="text-danger-soft-foreground"
-                id={CONFIRM_ERROR_ID}
-                role="alert"
+              <Checkbox
+                aria-describedby={fieldState.error ? CONFIRM_ERROR_ID : undefined}
+                // React Aria's own ref to the input, which is what the resolver's focus needs.
+                inputRef={field.ref}
+                isInvalid={fieldState.invalid}
+                isSelected={field.value}
+                validationBehavior="aria"
+                onBlur={field.onBlur}
+                onChange={field.onChange}
               >
-                {fieldState.error.message}
-              </Paragraph>
-            )}
-          </div>
-        )}
-      />
-      {error && <Problem message={error} />}
-      <PendingButton
-        icon={TrashBin}
-        fullWidth
-        isPending={formState.isSubmitting}
-        size="lg"
-        type="submit"
-        variant="danger"
-      >
-        {t('delete')}
-      </PendingButton>
+                <Checkbox.Content>
+                  <Checkbox.Control>
+                    <Checkbox.Indicator />
+                  </Checkbox.Control>
+                  <Label>{t('understand')}</Label>
+                </Checkbox.Content>
+              </Checkbox>
+              {/* Not FieldError, which only shows inside a form field (see `code-input.tsx`). */}
+              {fieldState.error && (
+                <Paragraph
+                  size="sm"
+                  className="text-danger-soft-foreground"
+                  id={CONFIRM_ERROR_ID}
+                  role="alert"
+                >
+                  {fieldState.error.message}
+                </Paragraph>
+              )}
+            </div>
+          )}
+        />
+        {error && <Problem message={error} />}
+        <PendingButton
+          icon={TrashBin}
+          fullWidth
+          isPending={formState.isSubmitting}
+          size="lg"
+          type="submit"
+          variant="danger"
+        >
+          {t('delete')}
+        </PendingButton>
+      </FieldsetUntilHydrated>
     </Form>
   );
 }

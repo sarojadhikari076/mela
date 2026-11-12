@@ -2,7 +2,7 @@
 
 import { withFieldMessages, type SayRefusal } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import type { FieldValues, Resolver } from 'react-hook-form';
 
 import en from '../../../messages/en/validation.json';
@@ -80,6 +80,25 @@ function reworded<Values extends FieldValues, Context, Transformed>(
 
     return { values: {}, errors };
   };
+}
+
+/**
+ * Says one of the API's field refusals in the account's language, for `applyFieldProblems`: the
+ * API writes the shared schemas' English, so the same key lookup as a form's own resolver finds
+ * its words, and a message with no translation stays English.
+ */
+export function useSayFieldProblem(): (message: string) => string {
+  const t = useTranslations('validation');
+  const language = useLocale();
+
+  return useCallback(
+    (message) => {
+      const found = language === 'en' ? undefined : validationKeyFor(message);
+
+      return found ? t(found.key, found.values) : message;
+    },
+    [language, t],
+  );
 }
 
 /**

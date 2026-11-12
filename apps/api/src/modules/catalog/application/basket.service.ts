@@ -44,6 +44,7 @@ export class BasketService {
         allPoolIds: byId.get(ticket.id)?.poolIds ?? [],
       })),
       catalog.optionGroups,
+      event.minimumAge,
     );
   }
 

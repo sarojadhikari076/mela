@@ -182,11 +182,17 @@ function assertLimits(tickets: ReadonlyMap<string, BasketTicket>, lines: Checkou
   }
 }
 
-/** Everything a basket must satisfy. Unlisted tickets pass, because their link is the point. */
+/**
+ * Everything a basket must satisfy. Unlisted tickets pass, because their link is the point.
+ *
+ * `eventMinimumAge` is a floor for every ticket (decision 553): an event page that says "18+"
+ * means everyone in the order, so the basket asks for the older of that and the oldest ticket's.
+ */
 export function resolveBasket(
   input: CheckoutLineInput[],
   tickets: readonly BasketTicket[],
   groups: readonly BasketGroup[],
+  eventMinimumAge: number | null = null,
 ): Basket {
   const byId = new Map(tickets.map((ticket) => [ticket.id, ticket]));
 
@@ -225,7 +231,10 @@ export function resolveBasket(
     );
   }
 
-  const ages = input.flatMap(({ ticketTypeId }) => byId.get(ticketTypeId)?.minimumAge ?? []);
+  const ages = [
+    ...(eventMinimumAge === null ? [] : [eventMinimumAge]),
+    ...input.flatMap(({ ticketTypeId }) => byId.get(ticketTypeId)?.minimumAge ?? []),
+  ];
 
   return {
     lines,

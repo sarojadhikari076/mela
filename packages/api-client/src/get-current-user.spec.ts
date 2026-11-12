@@ -100,6 +100,7 @@ describe('attempt', () => {
       code: 'SOLD_OUT',
       status: 409,
       meta: null,
+      fields: [],
     });
   });
 
@@ -113,9 +114,36 @@ describe('attempt', () => {
     });
   });
 
+  it('carries the fields a validation failure named, so a form can show each one', async () => {
+    const refusal = {
+      title: 'Check the form',
+      code: 'VALIDATION_FAILED',
+      meta: { fields: [{ path: 'email', message: 'Enter a valid email address' }] },
+    };
+
+    await expect(attempt(request(422, refusal))).resolves.toMatchObject({
+      ok: false,
+      status: 422,
+      fields: [{ path: 'email', message: 'Enter a valid email address' }],
+    });
+  });
+
+  it('ignores a `meta.fields` that is not a list of fields, rather than throwing', async () => {
+    const refusal = { code: 'VALIDATION_FAILED', meta: { fields: 'nope' } };
+
+    await expect(attempt(request(422, refusal))).resolves.toMatchObject({ fields: [] });
+  });
+
   it('says nothing changed when the server can’t be reached', async () => {
     await expect(
       attempt(() => Promise.reject(new TypeError('down')), 'Try again'),
-    ).resolves.toEqual({ ok: false, message: 'Try again', code: null, status: null, meta: null });
+    ).resolves.toEqual({
+      ok: false,
+      message: 'Try again',
+      code: null,
+      status: null,
+      meta: null,
+      fields: [],
+    });
   });
 });

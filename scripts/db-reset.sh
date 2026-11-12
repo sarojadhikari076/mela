@@ -18,13 +18,13 @@ from_env_file() {
 
 DIRECT_DATABASE_URL="${DIRECT_DATABASE_URL:-$(from_env_file DIRECT_DATABASE_URL)}"
 
-case "$DIRECT_DATABASE_URL" in
-  postgresql://*@localhost:*|postgresql://*@127.0.0.1:*) ;;
-  *)
-    echo "Refusing to reset: DIRECT_DATABASE_URL is not a local database." >&2
-    exit 1
-    ;;
-esac
+# shellcheck source=scripts/local-database.sh
+source scripts/local-database.sh
+
+if ! is_local_database "$DIRECT_DATABASE_URL"; then
+  echo "Refusing to reset: DIRECT_DATABASE_URL is not a local database." >&2
+  exit 1
+fi
 
 DATABASE="${DIRECT_DATABASE_URL##*/}"
 DATABASE="${DATABASE%%\?*}"

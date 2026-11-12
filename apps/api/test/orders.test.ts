@@ -38,6 +38,7 @@ type SeededOrder = {
   eventId?: string;
   organizationId?: string;
   firstName?: string;
+  lastName?: string;
   email?: string;
   totalMinor?: number;
   status?: OrderStatus;
@@ -279,6 +280,14 @@ describe('orders in the dashboard', () => {
     expect(body.tickets).toHaveLength(1);
     expect(JSON.stringify(response.body)).not.toContain('credential');
     expect(JSON.stringify(response.body)).not.toContain('tp1.');
+  });
+
+  it('gives the name as the two fields it was stored in, so a two-word first name survives an edit', async () => {
+    const order = await addOrder({ firstName: 'Mary Jane', lastName: 'Watson' });
+    const body = orderDetailSchema.parse((await get(`/orders/${order.id}`).expect(200)).body);
+
+    expect(body.buyerName).toBe('Mary Jane Watson');
+    expect(body.nameFields).toEqual({ firstName: 'Mary Jane', lastName: 'Watson' });
   });
 
   it('adds up real orders, by ticket', async () => {

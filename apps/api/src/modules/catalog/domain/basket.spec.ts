@@ -66,6 +66,26 @@ const line = (
   textAnswers: { optionGroupId: string; text: string }[] = [],
 ) => ({ ticketTypeId, quantity, choiceIds, textAnswers });
 
+describe('resolveBasket and the minimum age', () => {
+  it('asks for the oldest ticket age, as before', () => {
+    const older = { ...pass, minimumAge: 21 };
+
+    expect(resolveBasket([line(PASS)], [older], []).minimumAge).toBe(21);
+    expect(resolveBasket([line(PASS)], [pass], []).minimumAge).toBeNull();
+  });
+
+  it('takes the event age as a floor for tickets that name none', () => {
+    expect(resolveBasket([line(PASS)], [pass], [], 18).minimumAge).toBe(18);
+  });
+
+  it('takes the older of the event and the ticket', () => {
+    const older = { ...pass, minimumAge: 21 };
+
+    expect(resolveBasket([line(PASS)], [older], [], 18).minimumAge).toBe(21);
+    expect(resolveBasket([line(PASS)], [{ ...pass, minimumAge: 16 }], [], 18).minimumAge).toBe(18);
+  });
+});
+
 describe('resolveBasket', () => {
   it('holds every pool a ticket draws on', () => {
     const { lines, holdItems } = resolveBasket([line(PASS, 2)], [pass], []);

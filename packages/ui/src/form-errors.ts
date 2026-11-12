@@ -1,4 +1,12 @@
-import type { FieldError, FieldErrors, FieldValues, Resolver } from 'react-hook-form';
+import type { FieldProblem } from '@mela/contracts';
+import type {
+  FieldError,
+  FieldErrors,
+  FieldValues,
+  Path,
+  Resolver,
+  UseFormReturn,
+} from 'react-hook-form';
 
 /** One field's refusal, as the schema wrote it, for a form to give in its page's language. */
 export type FieldRefusal = {
@@ -59,4 +67,42 @@ export function withFieldMessages<Values extends FieldValues, Context = unknown,
 
     return { values: {}, errors: rewrite(result.errors, say, []) as FieldErrors<Values> };
   };
+}
+
+/** Whether a dotted path, such as `attendees.0.email`, holds anything in a form's values. */
+function hasValueAt(values: unknown, path: string): boolean {
+  let at = values;
+
+  for (const key of path.split('.')) {
+    if (typeof at !== 'object' || at === null || !(key in at)) {
+      return false;
+    }
+
+    at = (at as Record<string, unknown>)[key];
+  }
+
+  return true;
+}
+
+/**
+ * Puts the fields an API refusal named against their own fields, so "Enter a valid email" appears
+ * under the email and not as a line above the form. Only a path the form holds is applied, because
+ * an error set on a name nothing renders is never seen. `say` words one in the page's language.
+ *
+ * Returns whether any landed: when none did, the caller still shows the form-level message, which
+ * is what a refusal about the request as a whole needs.
+ */
+export function applyFieldProblems<Values extends FieldValues>(
+  form: Pick<UseFormReturn<Values>, 'getValues' | 'setError'>,
+  fields: readonly FieldProblem[],
+  say: (message: string) => string = (message) => message,
+): boolean {
+  const values: unknown = form.getValues();
+  const known = fields.filter(({ path }) => hasValueAt(values, path));
+
+  for (const { path, message } of known) {
+    form.setError(path as Path<Values>, { type: 'server', message: say(message) });
+  }
+
+  return known.length > 0;
 }

@@ -96,22 +96,27 @@ export async function buyTicket(page: Page) {
   await buyer.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
   await buyer.getByLabel('Town or city').fill('Bristol');
   await buyer.getByLabel('Postcode').fill('BS1 5TR');
+  // The event is 18+, which every ticket in it now asks for, whatever the ticket's own age (553).
+  await buyer.getByText(/Everyone in this order will be 18 or over/).click();
   await buyer.getByRole('button', { name: 'Get tickets' }).click();
   await buyer.getByRole('link', { name: 'View your tickets' }).click();
   await expect(buyer).toHaveURL(/\/orders\/ME-/);
 
   const { pathname, hash } = new URL(buyer.url());
   const code = pathname.split('/').pop() ?? '';
-  const read = async () =>
-    orderTicketsSchema.parse(
-      await (
-        await fetch(`${API}/orders/${code}`, { headers: { 'x-order-token': hash.slice(1) } })
-      ).json(),
-    );
+  // A busy machine answers with a problem before the order exists, so only a 200 is read, and
+  // anything else is waited out rather than parsed.
+  const read = async () => {
+    const response = await fetch(`${API}/orders/${code}`, {
+      headers: { 'x-order-token': hash.slice(1) },
+    });
 
-  await expect.poll(async () => (await read()).tickets.length).toBe(1);
+    return response.ok ? orderTicketsSchema.parse(await response.json()) : null;
+  };
 
-  const ticket = (await read()).tickets[0];
+  await expect.poll(async () => (await read())?.tickets.length).toBe(1);
+
+  const ticket = (await read())?.tickets[0];
 
   await buyer.close();
 

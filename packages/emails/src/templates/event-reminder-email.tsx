@@ -1,3 +1,5 @@
+import { CHALLENGE_AGE } from '@mela/contracts';
+
 import { Actions, Button, TextLink } from '../components/actions.js';
 import { Block, Divider, Heading, Paragraph, SectionTitle, Steps } from '../components/blocks.js';
 import { EventFactList, EventHero, type EventFacts } from '../components/event.js';
@@ -101,7 +103,7 @@ export function EventReminderEmail({
               ? []
               : [
                   {
-                    title: t('reminder.idTitle'),
+                    title: t('reminder.idTitle', { challengeAge: CHALLENGE_AGE }),
                     detail: t('reminder.idDetail', { age: minimumAge }),
                   },
                 ]),

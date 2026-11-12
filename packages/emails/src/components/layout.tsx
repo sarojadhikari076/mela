@@ -18,7 +18,7 @@ import {
 import { useLanguage, useWords } from '../i18n.js';
 
 import { accentOf, BrandProvider } from './brand.js';
-import { CLASS, COLORS, DARK_MODE_CSS, FONT_STYLESHEET, FONTS, text } from './theme.js';
+import { CLASS, COLORS, darkModeCss, FONT_STYLESHEET, FONTS, text } from './theme.js';
 
 /** Where the email's own links and images point, from the API's environment. */
 export type EmailSite = { webUrl: string; dashboardUrl: string };
@@ -68,6 +68,7 @@ function Wordmark({ site, isLarge = false }: WordmarkProps) {
           </td>
           <td style={{ verticalAlign: 'middle' }}>
             <Text
+              className={isLarge ? undefined : CLASS.muted}
               style={{
                 color: isLarge ? COLORS.stageInk : COLORS.muted,
                 fontSize: isLarge ? '18px' : '14px',
@@ -140,7 +141,7 @@ export function EmailLayout({
         <meta content="light dark" name="supported-color-schemes" />
         <meta content="telephone=no, date=no, address=no, email=no" name="format-detection" />
         <link href={FONT_STYLESHEET} rel="stylesheet" />
-        <style>{DARK_MODE_CSS}</style>
+        <style>{darkModeCss(accent)}</style>
       </Head>
       <Preview>{preview}</Preview>
       <Body
@@ -217,7 +218,10 @@ export function EmailLayout({
             >
               {footer}
             </Text>
-            <Text style={{ ...text.small, fontSize: '13px', marginTop: '16px' }}>
+            <Text
+              className={CLASS.muted}
+              style={{ ...text.small, fontSize: '13px', marginTop: '16px' }}
+            >
               {links.map((link, index) => (
                 <span key={link.word}>
                   {index > 0 && <span style={{ color: COLORS.line, padding: '0 8px' }}>|</span>}

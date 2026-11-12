@@ -10,6 +10,7 @@ export {
   type GlobalErrorProps,
 } from './global-error-document.js';
 export { HydrationMarker } from './hydration-marker.js';
+export { FieldsetUntilHydrated } from './until-hydrated.js';
 export { IconButton, type IconButtonProps } from './icon-button.js';
 export { PendingButton, type PendingButtonProps } from './pending-button.js';
 export {
@@ -61,4 +62,9 @@ export {
   type PendingWorkProviderProps,
 } from './page-rail.js';
 export { type PendingWorkStore } from './pending-work.js';
-export { withFieldMessages, type FieldRefusal, type SayRefusal } from './form-errors.js';
+export {
+  applyFieldProblems,
+  withFieldMessages,
+  type FieldRefusal,
+  type SayRefusal,
+} from './form-errors.js';

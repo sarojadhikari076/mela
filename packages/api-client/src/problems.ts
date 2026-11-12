@@ -1,10 +1,21 @@
+import { fieldProblemsOf, type FieldProblem } from '@mela/contracts';
+
 import type { Reply } from './client.js';
 
 const UNREACHABLE = "We couldn't reach the server. Nothing has changed.";
 
 export type Attempt<Data> =
   | { ok: true; data: Data | undefined }
-  | { ok: false; message: string; code: string | null; status: number | null; meta: unknown };
+  | {
+      ok: false;
+      message: string;
+      code: string | null;
+      status: number | null;
+      /** The problem's own detail, such as which limit refused it (decision 496). */
+      meta: unknown;
+      /** The fields a validation failure named, so a form can show each against its own field. */
+      fields: FieldProblem[];
+    };
 
 /** The API's own words for a refused request, or the fallback when it gave none. */
 export function problemMessage(problem: unknown, fallback: string = UNREACHABLE): string {
@@ -59,8 +70,9 @@ export async function attempt<Data>(
       code: code ?? null,
       status: response?.status ?? null,
       meta: meta ?? null,
+      fields: fieldProblemsOf(error),
     };
   } catch {
-    return { ok: false, message: unreachable, code: null, status: null, meta: null };
+    return { ok: false, message: unreachable, code: null, status: null, meta: null, fields: [] };
   }
 }

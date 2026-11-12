@@ -272,6 +272,7 @@ export class OrdersService {
       },
       timeline: order.timeline.map(toOrderEvent),
       feeMode: order.feeMode,
+      nameFields: { firstName: order.firstName, lastName: order.lastName },
       addressFields: {
         addressLine1: order.addressLine1,
         addressLine2: order.addressLine2,

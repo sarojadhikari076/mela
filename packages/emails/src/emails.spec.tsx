@@ -1,3 +1,4 @@
+import { CHALLENGE_AGE, INVITATION_VALID_DAYS } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -8,6 +9,8 @@ import {
 } from './account-emails.js';
 import {
   renderAttendeeEmail,
+  renderBuyerDataEmail,
+  renderErasureCodeEmail,
   renderEventReminderEmail,
   renderOrderEmail,
   renderTicketLookupEmail,
@@ -192,6 +195,14 @@ describe('event reminder', () => {
     expect(text).not.toContain('Bring ID');
   });
 
+  it("says the door's challenge age from the constant, in both languages", async () => {
+    const english = await renderEventReminderEmail({ ...props, minimumAge: 18 });
+    const nepali = await renderEventReminderEmail({ ...props, language: 'ne', minimumAge: 18 });
+
+    expect(english.text).toContain(`look under ${String(CHALLENGE_AGE)}`);
+    expect(nepali.text).toContain('२५');
+  });
+
   it('mentions ID only for an age-limited event', async () => {
     const { text } = await renderEventReminderEmail({ ...props, minimumAge: 18 });
 
@@ -294,6 +305,66 @@ describe('buyer notices', () => {
     expect(subject).toBe('K7M2QX is your Mela code');
     expect(text).toContain('K7M2QX');
     expect(text).toContain('15 minutes');
+  });
+});
+
+describe('my data code emails', () => {
+  const args = { site, language: 'en', code: 'R4T9WP', minutes: 15 } as const;
+
+  it('shows the code as text, and how long it works', async () => {
+    const { subject, text } = await renderBuyerDataEmail(args);
+
+    expect(subject).toBe('R4T9WP is your Mela code');
+    expect(text).toContain('R4T9WP');
+    expect(text).toContain('15 minutes');
+  });
+
+  it('says a copy is a download, and that nobody can see it without the code', async () => {
+    const { text } = await renderBuyerDataEmail(args);
+
+    expect(text).toContain('download everything we hold about you');
+    expect(text).toContain('Nobody can see your data without this code');
+    expect(text).not.toContain('cannot be undone');
+  });
+
+  it('warns that deleting cannot be undone, and says what has to stay', async () => {
+    const { text } = await renderErasureCodeEmail(args);
+
+    expect(text).toContain('cannot be undone');
+    expect(text).toContain('Nobody can delete your data without this code');
+    expect(text).not.toContain('download everything');
+  });
+
+  it('is told apart from a copy by its eyebrow, so nobody deletes by accident', async () => {
+    const copy = await renderBuyerDataEmail(args);
+    const erasure = await renderErasureCodeEmail(args);
+
+    expect(copy.html).toContain('Your data');
+    expect(erasure.html).toContain('Delete my data');
+    expect(copy.html).not.toContain('Delete my data');
+  });
+
+  it('is in Nepali for a Nepali reader, from the code to the warning', async () => {
+    const { subject, text } = await renderErasureCodeEmail({ ...args, language: 'ne' });
+
+    expect(subject).toContain('R4T9WP');
+    expect(text).toMatch(/[\u0900-\u097F]/);
+    expect(text).toContain('R4T9WP');
+  });
+});
+
+describe('numbers the code owns', () => {
+  it('says how many days an invitation works, from the constant the API enforces', async () => {
+    const { text } = await renderInvitationEmail({
+      site,
+      language: 'en',
+      organizationName: 'Riverside Events',
+      inviterName: 'Alex Morgan',
+      role: 'door_staff',
+      url: `${site.dashboardUrl}/invite#token`,
+    });
+
+    expect(text).toContain(`This link works for ${String(INVITATION_VALID_DAYS)} days`);
   });
 });
 

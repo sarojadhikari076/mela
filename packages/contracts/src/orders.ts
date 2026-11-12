@@ -302,6 +302,8 @@ export const orderDetailSchema = orderSummarySchema.extend({
   /** Its tax invoice, for a rupee order an organiser with a PAN sold (decision 468). */
   invoice: orderInvoiceSchema.nullable(),
   feeMode: z.string(),
+  /** The two fields behind `buyerName`, so a name like "Mary Jane" + "Watson" isn't re-split. */
+  nameFields: z.object({ firstName: z.string(), lastName: z.string() }),
   /** The fields behind `address`, so the buyer's details can be edited. */
   addressFields: z.object({
     addressLine1: z.string(),

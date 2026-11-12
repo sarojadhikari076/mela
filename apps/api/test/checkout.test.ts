@@ -303,6 +303,31 @@ describe('checkout', () => {
     ).expect(409);
   });
 
+  describe('the event’s own minimum age', () => {
+    it('asks for the event’s own age, even when no ticket names one (decision 553)', async () => {
+      const adults = await publishedEvent();
+
+      await prisma.event.update({ where: { id: adults.event.id }, data: { minimumAge: 18 } });
+
+      const ticket = await addTicket({}, adults.event.id, adults.categoryId);
+      const body: unknown = (
+        await start(
+          [{ ticketTypeId: ticket.id, quantity: 1, choiceIds: [] }],
+          randomUUID(),
+          adults.event.slug,
+        ).expect(201)
+      ).body;
+      const { id, token, minimumAge } = createdCheckoutSchema.parse(body);
+      const call = () => withToken(http().patch(`/v1/checkouts/${id}`), token);
+
+      expect(minimumAge).toBe(18);
+      await call().send(buyer).expect(422);
+      await call()
+        .send({ ...buyer, ageConfirmed: true })
+        .expect(200);
+    });
+  });
+
   describe('with a token', () => {
     it('reads and updates it, trimming the email', async () => {
       const { id, token } = await started(await addTicket());

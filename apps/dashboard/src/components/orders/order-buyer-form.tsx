@@ -6,11 +6,10 @@ import { attempt, ordersControllerUpdateBuyer } from '@mela/api-client';
 import {
   type OrderDetail,
   orderDetailSchema,
-  splitName,
   type UpdateOrderBuyer,
   updateOrderBuyerSchema,
 } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { applyFieldProblems, FormTextField, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -18,7 +17,7 @@ import type { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
-import { useResolver } from '../../lib/browser/use-resolver';
+import { useResolver, useSayFieldProblem } from '../../lib/browser/use-resolver';
 
 type BuyerFields = z.input<typeof updateOrderBuyerSchema>;
 
@@ -37,20 +36,22 @@ export function OrderBuyerForm({ organizationId, order, onDone, onBack }: OrderB
   const tCommon = useTranslations('common');
   const sayProblem = useProblem();
   const [problem, setProblem] = useState<string | null>(null);
-  const {
-    control,
-    handleSubmit,
-    formState: { isSubmitting },
-  } = useForm<BuyerFields, unknown, UpdateOrderBuyer>({
+  const sayField = useSayFieldProblem();
+  const form = useForm<BuyerFields, unknown, UpdateOrderBuyer>({
     resolver: useResolver(RESOLVER),
     defaultValues: {
-      ...splitName(order.buyerName),
+      ...order.nameFields,
       email: order.email,
       phone: order.phone,
       ...order.addressFields,
       country: updateOrderBuyerSchema.shape.country.safeParse(order.addressFields.country).data,
     },
   });
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = form;
 
   const save = handleSubmit(async (values) => {
     setProblem(null);
@@ -67,7 +68,12 @@ export function OrderBuyerForm({ organizationId, order, onDone, onBack }: OrderB
     if (!result.ok) {
       // The version went out of date while this was open, so saving would write over whoever got
       // there first. The API refuses it, and this says so instead of showing its bare words.
-      setProblem(result.status === 409 ? t('conflict') : sayProblem(result));
+      if (result.status === 409) {
+        setProblem(t('conflict'));
+      } else if (!applyFieldProblems(form, result.fields, sayField)) {
+        setProblem(sayProblem(result));
+      }
+
       return;
     }
 

@@ -60,6 +60,7 @@ export function FallbackLink({ href, label }: FallbackLinkProps) {
     <Text className={CLASS.muted} style={{ ...text.small, fontSize: '13px', marginTop: '16px' }}>
       {label ?? t('layout.orOpen')}:{' '}
       <Link
+        className={CLASS.muted}
         href={href}
         style={{ color: COLORS.muted, textDecoration: 'underline', wordBreak: 'break-all' }}
       >

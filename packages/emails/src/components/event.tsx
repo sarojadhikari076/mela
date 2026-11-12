@@ -156,7 +156,9 @@ export function TicketStub({
     >
       <Row>
         <Column style={{ padding: '18px 20px 16px', verticalAlign: 'top' }}>
-          <Text style={{ ...text.label, color: accent }}>{t('event.admitOne')}</Text>
+          <Text className={CLASS.accent} style={{ ...text.label, color: accent }}>
+            {t('event.admitOne')}
+          </Text>
           <Text className={CLASS.ink} style={{ ...text.title, marginTop: '4px' }}>
             {name}
           </Text>

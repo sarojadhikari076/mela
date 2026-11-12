@@ -7,7 +7,7 @@ import type {
   InviteMemberInput,
   Membership,
 } from '@mela/contracts';
-import { canGrantRole, isUuid } from '@mela/contracts';
+import { canGrantRole, INVITATION_VALID_DAYS, isUuid } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
@@ -38,7 +38,7 @@ import { OrganizationsRepository } from '../infrastructure/organizations.reposit
 
 import { OrganizationsService } from './organizations.service.js';
 
-const EXPIRY_MS = 7 * 24 * 60 * 60 * 1_000;
+const EXPIRY_MS = INVITATION_VALID_DAYS * 24 * 60 * 60 * 1_000;
 const NONCE_BYTES = 32;
 const STATES: Record<string, InvitationState> = { revoked: 'REVOKED', accepted: 'ACCEPTED' };
 

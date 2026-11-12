@@ -1,4 +1,4 @@
-import type { Language, OrganizationRole } from '@mela/contracts';
+import { INVITATION_VALID_DAYS, type Language, type OrganizationRole } from '@mela/contracts';
 
 import type { EmailSite } from './components/layout.js';
 import { translatorFor } from './i18n.js';
@@ -43,7 +43,7 @@ export function renderInvitationEmail({
         { label: t('team.canDo'), value: t(`team.roles.${role}.can`) },
       ]}
       eyebrow={t('team.invitation.eyebrow')}
-      footer={t('team.invitation.footer')}
+      footer={t('team.invitation.footer', { days: INVITATION_VALID_DAYS })}
       heading={t('team.invitation.heading', { organisation })}
       paragraphs={[
         t('team.invitation.body', {

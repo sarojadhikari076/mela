@@ -295,7 +295,7 @@ following and alerts are not in this round. Tick an item in the commit that fini
 
 - [x] D1: bounded, single-line inputs in `packages/contracts`, strict query schemas, a refund
   request that can't contradict itself
-- [ ] D2: doc 20's bugs: the event's minimum age, the buyer name split, calendar folding, email
+- [x] D2: doc 20's bugs: the event's minimum age, the buyer name split, calendar folding, email
   suggestions, server field errors on forms, input lost before hydration, email dark mode
 - [ ] D3: keyset paging for long lists, a paged door manifest, the outbox relay's transaction, a
   checkout with no holds, `webhook_event` retention
