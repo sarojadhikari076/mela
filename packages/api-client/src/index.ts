@@ -38,6 +38,7 @@ export {
   getArtist,
   getCity,
   getOrganizer,
+  getSitemapPages,
   getVenue,
   listCities,
   listPublicEvents,

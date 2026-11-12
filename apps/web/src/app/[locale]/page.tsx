@@ -1,8 +1,7 @@
-import { Calendar } from '@gravity-ui/icons';
 import { buttonVariants, Heading, Paragraph, Skeleton } from '@heroui/react';
 import type { Language, PublicEventCard } from '@mela/contracts';
 import { formatEventDay } from '@mela/i18n';
-import { arriveAfter, artworkGradient, EmptyState } from '@mela/ui';
+import { artworkGradient } from '@mela/ui';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { connection } from 'next/server';
@@ -11,11 +10,18 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { AppLink } from '../../components/app-link';
+import { CategoryTiles, CityTiles } from '../../components/discovery/browse-tiles';
+import { EventListSkeleton } from '../../components/discovery/event-list';
+import {
+  AbroadShelf,
+  FeaturedShelf,
+  OnSaleShelf,
+  ThisWeekShelf,
+} from '../../components/discovery/home-sections';
 import { HeroSection } from '../../components/hero-section';
 import { Link } from '../../i18n/navigation';
-import { getUpcomingEvents } from '../../lib/public-events';
-
-const CARD_SKELETONS = 3;
+import { getEvents } from '../../lib/discovery';
+import { pageAddresses } from '../../lib/page-alternates';
 
 type EventDayArgs = Pick<PublicEventCard, 'startsAt' | 'timezone'> & { language: Language };
 
@@ -24,9 +30,24 @@ function eventDay({ startsAt, timezone: timeZone, language }: EventDayArgs): str
   return formatEventDay(startsAt, { timeZone, language });
 }
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/' },
-};
+/** Each language's home names itself as canonical, so `/ne` is no longer folded into `/`. */
+export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
+  const { locale } = await params;
+
+  return pageAddresses('/', locale);
+}
+
+/**
+ * The poster beside the hero: staff's first choice, or the soonest event (decision 528). Made on
+ * request: read while the build prerenders, with no API, it would cache an empty shelf.
+ */
+async function leadEvent(): Promise<PublicEventCard | undefined> {
+  await connection();
+
+  const { items } = await getEvents({ featured: 'true', limit: 1 });
+
+  return items[0];
+}
 
 /**
  * The soonest event, as a poster beside the hero's words. Doc 04 says the artwork brings the
@@ -38,14 +59,16 @@ export const metadata: Metadata = {
 async function FeaturedEvent() {
   await connection();
 
-  const [event] = await getUpcomingEvents();
+  const event = await leadEvent();
 
   if (!event) {
     return null;
   }
 
   const [t, language] = await Promise.all([getTranslations('home'), getLocale()]);
-  const { id, slug, name, venueName, city, coverImageUrl } = event;
+  const { id, slug, name, venueName, coverImageUrl, place } = event;
+  // The city's own name in the page's language, when Mela knows the city.
+  const city = place ? (language === 'ne' ? place.nameNe : place.name) : event.city;
 
   return (
     <AppLink
@@ -95,94 +118,17 @@ function FeaturedSkeleton() {
   return <Skeleton aria-label={t('loadingNext')} className="aspect-4/5 rounded-xl" />;
 }
 
-export type EventCardProps = { event: PublicEventCard; position: number; language: Language };
+/** The featured shelf leaves out the event already on the poster. */
+async function Featured() {
+  const lead = await leadEvent();
 
-function EventCard({ event, position, language }: EventCardProps) {
-  const { slug, name, venueName, city, coverImageUrl } = event;
-
-  return (
-    <li className="arrive" style={arriveAfter(position * 70)}>
-      <AppLink
-        className="group lift press flex flex-col gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-focus"
-        href={`/e/${slug}`}
-      >
-        <div
-          className="relative aspect-[2/1] overflow-hidden rounded-lg"
-          style={coverImageUrl ? undefined : { backgroundImage: artworkGradient(event.id) }}
-        >
-          {coverImageUrl && (
-            <Image
-              fill
-              alt=""
-              className="object-cover transition-transform duration-(--duration-base) ease-move group-hover:scale-[1.02] motion-reduce:transition-none"
-              sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
-              src={coverImageUrl}
-            />
-          )}
-        </div>
-        <div className="flex flex-col gap-0.5">
-          <Paragraph size="sm" className="font-medium text-muted">
-            {eventDay({ ...event, language })}
-          </Paragraph>
-          <Paragraph className="text-lg font-semibold break-words group-hover:underline">
-            {name}
-          </Paragraph>
-          <Paragraph size="sm" className="text-muted">
-            {venueName}, {city}
-          </Paragraph>
-        </div>
-      </AppLink>
-    </li>
-  );
+  return <FeaturedShelf skip={lead ? [lead] : []} />;
 }
 
-async function UpcomingEvents() {
-  // Made on request, from the minute-long cache of events. Built ahead, the list would be whatever
-  // the build saw, which with no API is nothing on sale.
-  await connection();
+function ShelfSkeleton() {
+  const t = useTranslations('discovery');
 
-  const [events, t, language] = await Promise.all([
-    getUpcomingEvents(),
-    getTranslations('home'),
-    getLocale(),
-  ]);
-
-  if (events.length === 0) {
-    return (
-      <EmptyState icon={Calendar} size="lg" title={t('nothingOnSale')}>
-        {t('nothingOnSaleBody')}
-      </EmptyState>
-    );
-  }
-
-  return (
-    <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-      {events.map((event, position) => (
-        <EventCard key={event.id} event={event} language={language} position={position} />
-      ))}
-    </ul>
-  );
-}
-
-function EventsSkeleton() {
-  const t = useTranslations('home');
-
-  return (
-    <div
-      aria-busy="true"
-      aria-label={t('loadingEvents')}
-      className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3"
-      role="status"
-    >
-      {Array.from({ length: CARD_SKELETONS }, (_, index) => (
-        <div key={index} className="flex flex-col gap-3">
-          <Skeleton className="aspect-2/1 rounded-lg" />
-          <Skeleton className="h-5 w-3/4 rounded-md" />
-          <Skeleton className="h-4 w-1/2 rounded-md" />
-        </div>
-      ))}
-    </div>
-  );
+  return <EventListSkeleton label={t('loading')} layout="shelf" />;
 }
 
 export default function HomePage() {
@@ -209,14 +155,23 @@ export default function HomePage() {
         </Suspense>
       </HeroSection>
       <div className="mx-auto flex w-full max-w-site flex-1 flex-col gap-12 px-4 py-12 sm:px-8 sm:py-16">
-        <section aria-label={t('upcoming')} className="flex flex-col gap-6">
-          <Heading level={2} className="text-xl">
-            {t('onSaleNow')}
-          </Heading>
-          <Suspense fallback={<EventsSkeleton />}>
-            <UpcomingEvents />
-          </Suspense>
-        </section>
+        {/* Each shelf streams on its own, and one with nothing in it leaves the page. */}
+        <Suspense fallback={<ShelfSkeleton />}>
+          <Featured />
+        </Suspense>
+        <Suspense fallback={<ShelfSkeleton />}>
+          <ThisWeekShelf />
+        </Suspense>
+        <Suspense fallback={null}>
+          <CityTiles />
+        </Suspense>
+        <CategoryTiles />
+        <Suspense fallback={<ShelfSkeleton />}>
+          <AbroadShelf />
+        </Suspense>
+        <Suspense fallback={<ShelfSkeleton />}>
+          <OnSaleShelf />
+        </Suspense>
         <aside
           aria-label={t('forOrganisers')}
           className="reveal flex flex-col items-start justify-between gap-4 rounded-xl border border-separator p-6 sm:flex-row sm:items-center sm:p-8"

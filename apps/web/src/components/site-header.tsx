@@ -5,6 +5,8 @@ import { AppLink } from './app-link';
 import { LanguageSwitch } from './language-switch';
 
 const LINKS = [
+  // Wide screens only: a 375 px header has no room left, and a phone reaches it from the home page.
+  { href: '/events', label: 'events', wide: true },
   { href: '/organisers', label: 'forOrganisers', wide: true },
   { href: '/pricing', label: 'pricing', wide: true },
   { href: '/find-tickets', label: 'myTickets', wide: false },

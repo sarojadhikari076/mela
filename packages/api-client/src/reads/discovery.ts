@@ -5,6 +5,7 @@ import {
   publicDiscoveryControllerCity,
   publicDiscoveryControllerList,
   publicDiscoveryControllerOrganizer,
+  publicDiscoveryControllerSitemap,
   publicDiscoveryControllerVenue,
 } from '../generated/sdk.gen.js';
 import type {
@@ -14,6 +15,7 @@ import type {
   PublicDiscoveryControllerListData,
   PublicEventListDtoOutput,
   PublicOrganizerDtoOutput,
+  PublicSitemapDtoOutput,
   PublicVenueDtoOutput,
 } from '../generated/types.gen.js';
 
@@ -86,4 +88,15 @@ export async function getOrganizer(
     'the organiser',
     await publicDiscoveryControllerOrganizer({ client, path: { slug }, signal: signal() }),
   );
+}
+
+/** Returns null when the API can't be reached, so the sitemap still lists everything else. */
+export async function getSitemapPages(client: ApiClient): Promise<PublicSitemapDtoOutput | null> {
+  try {
+    const { data } = await publicDiscoveryControllerSitemap({ client, signal: signal() });
+
+    return data ?? null;
+  } catch {
+    return null;
+  }
 }

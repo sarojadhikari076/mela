@@ -15,6 +15,8 @@ export type CityRow = {
   upcomingCount: number;
 };
 
+export type SitemapRow = { slug: string; updatedAt: Date };
+
 export type ArtistRow = { slug: string; name: string; upcomingCount: number };
 
 export type VenueRow = {
@@ -106,6 +108,29 @@ export class DiscoveryPagesRepository {
       WHERE o.slug = ${slug} AND o.suspended_at IS NULL AND ${everListed(theirs)}`;
 
     return row ?? null;
+  }
+
+  /**
+   * Artists and venues with a listed event still to come, which are the pages worth a crawler's
+   * visit. A merged one is left out: its address only sends people on.
+   */
+  async sitemap(now: Date): Promise<{ artists: SitemapRow[]; venues: SitemapRow[] }> {
+    const [artists, venues] = await Promise.all([
+      this.prisma.$queryRaw<SitemapRow[]>`
+        SELECT a.slug, a.updated_at AS "updatedAt" FROM artist a
+        WHERE a.merged_into_id IS NULL AND ${upcomingCount(
+          now,
+          Prisma.sql`EXISTS (
+            SELECT 1 FROM event_artist ea WHERE ea.event_id = e.id AND ea.artist_id = a.id)`,
+        )} > 0
+        ORDER BY a.slug`,
+      this.prisma.$queryRaw<SitemapRow[]>`
+        SELECT v.slug, v.updated_at AS "updatedAt" FROM venue v
+        WHERE v.merged_into_id IS NULL AND ${upcomingCount(now, Prisma.sql`e.venue_id = v.id`)} > 0
+        ORDER BY v.slug`,
+    ]);
+
+    return { artists, venues };
   }
 
   /** For the event page, which is reachable by its link whether or not it is listed. */

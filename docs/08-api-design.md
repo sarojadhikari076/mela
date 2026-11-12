@@ -97,6 +97,7 @@ GET  /v1/public/cities/:slug
 GET  /v1/public/artists/:slug
 GET  /v1/public/venues/:slug
 GET  /v1/public/organizers/:slug
+GET  /v1/public/sitemap                 the artist and venue pages with something on
 ```
 
 Availability uses a short CDN cache of 2-5 seconds. It is advisory only, because the hold decides the truth.

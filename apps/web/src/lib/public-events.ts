@@ -2,21 +2,9 @@ import {
   getApiClient,
   getPublicAvailability,
   getPublicEvent as fetchPublicEvent,
-  listPublicEvents,
 } from '@mela/api-client';
-import {
-  googleCalendarUrl,
-  publicAvailabilitySchema,
-  publicEventListSchema,
-  publicEventSchema,
-} from '@mela/contracts';
-import type {
-  Language,
-  PublicAvailability,
-  PublicEvent,
-  PublicEventCard,
-  PublicTicket,
-} from '@mela/contracts';
+import { googleCalendarUrl, publicAvailabilitySchema, publicEventSchema } from '@mela/contracts';
+import type { Language, PublicAvailability, PublicEvent, PublicTicket } from '@mela/contracts';
 import { formatEventWhen, formatMoney } from '@mela/i18n';
 import type { EventPageContent, EventPageSection, EventPageTicket } from '@mela/ui';
 import { cacheLife, cacheTag } from 'next/cache';
@@ -41,17 +29,6 @@ export async function getPublicEvent(slug: string): Promise<PublicEvent | null> 
 
   // The generated client types a plain nullable string as unknown.
   return event && publicEventSchema.parse(event);
-}
-
-/** A minute at most, like an event's page. An empty list here isn't worth an error. */
-export async function getUpcomingEvents(): Promise<PublicEventCard[]> {
-  'use cache';
-
-  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
-
-  const events = await listPublicEvents(getApiClient());
-
-  return events ? publicEventListSchema.parse(events).items : [];
 }
 
 /** Once per request, however many parts of the page ask. Never cached across buyers. */

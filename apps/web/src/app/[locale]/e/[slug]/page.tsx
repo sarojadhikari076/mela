@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { EventLinks } from '../../../../components/event/event-links';
 import { TicketPicker } from '../../../../components/event/ticket-picker';
 import { EventImage } from '../../../../components/event-image';
 import { Link } from '../../../../i18n/navigation';
@@ -216,6 +217,7 @@ export default async function PublicEventPage({ params }: Props) {
           </Suspense>
         }
       />
+      <EventLinks event={event} language={words.language} />
       {/* Storefront only, so the dashboard's preview doesn't offer it. Decision 265. */}
       <aside
         aria-label={t('helpRegion')}

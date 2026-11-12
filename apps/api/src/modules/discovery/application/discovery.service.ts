@@ -7,6 +7,7 @@ import type {
   PublicEventList,
   PublicEventSearch,
   PublicOrganizer,
+  PublicSitemap,
   PublicVenue,
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
@@ -24,6 +25,7 @@ import { decodeCursor, encodeCursor } from '../domain/listing-cursor.js';
 import {
   DiscoveryPagesRepository,
   type EventPlaces,
+  type SitemapRow,
 } from '../infrastructure/discovery-pages.repository.js';
 import {
   ListingSearchRepository,
@@ -144,6 +146,16 @@ export class DiscoveryService {
     const { logo, ...organizer } = row;
 
     return { ...organizer, logoUrl: safeLogo(logo) };
+  }
+
+  async sitemap(): Promise<PublicSitemap> {
+    const { artists, venues } = await this.pages.sitemap(this.clock.now());
+    const toPage = ({ slug, updatedAt }: SitemapRow) => ({
+      slug,
+      updatedAt: updatedAt.toISOString(),
+    });
+
+    return { artists: artists.map(toPage), venues: venues.map(toPage) };
   }
 
   /** The event page's links to its city, venue, lineup and organiser. */

@@ -1,4 +1,4 @@
-import { publicCityListSchema, publicCitySchema } from '@mela/contracts';
+import { publicCityListSchema, publicCitySchema, publicSitemapSchema } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -176,6 +176,16 @@ describe('what discovery may show', () => {
     await get(`venues/${lonely.venue}`).expect(404);
     await get(`organizers/${place.hiddenOrganizer}`).expect(404);
     await get('cities/nowhere').expect(404);
+  });
+
+  it('puts in the sitemap only artists and venues with something listed to come', async () => {
+    const { artists, venues } = publicSitemapSchema.parse((await get('sitemap').expect(200)).body);
+    const slugs = (pages: { slug: string }[]) => pages.map(({ slug }) => slug);
+
+    expect(slugs(artists)).toContain(place.artist);
+    expect(slugs(artists)).not.toContain(lonely.artist);
+    expect(slugs(venues)).toContain(place.venue);
+    expect(slugs(venues)).not.toContain(lonely.venue);
   });
 
   it('answers a missing page the same way as a hidden one', async () => {

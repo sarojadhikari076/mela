@@ -86,9 +86,19 @@ export const publicOrganizerSchema = z.object({
   upcomingCount: z.number().int(),
 });
 
+/** An artist or venue page a sitemap should list, with when it last changed. */
+const sitemapPageSchema = z.object({ slug: z.string(), updatedAt: z.iso.datetime() });
+
+/** The artist and venue pages with a listed event still to come, for the storefront's sitemap. */
+export const publicSitemapSchema = z.object({
+  artists: z.array(sitemapPageSchema),
+  venues: z.array(sitemapPageSchema),
+});
+
 export type PublicEventSearch = z.infer<typeof publicEventSearchSchema>;
 export type PublicCity = z.infer<typeof publicCitySchema>;
 export type PublicCityList = z.infer<typeof publicCityListSchema>;
 export type PublicArtist = z.infer<typeof publicArtistSchema>;
 export type PublicVenue = z.infer<typeof publicVenueSchema>;
 export type PublicOrganizer = z.infer<typeof publicOrganizerSchema>;
+export type PublicSitemap = z.infer<typeof publicSitemapSchema>;

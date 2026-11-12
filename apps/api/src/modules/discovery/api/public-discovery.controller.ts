@@ -5,6 +5,7 @@ import {
   publicEventListSchema,
   publicEventSearchSchema,
   publicOrganizerSchema,
+  publicSitemapSchema,
   publicVenueSchema,
 } from '@mela/contracts';
 import type {
@@ -13,6 +14,7 @@ import type {
   PublicCityList,
   PublicEventList,
   PublicOrganizer,
+  PublicSitemap,
   PublicVenue,
 } from '@mela/contracts';
 import { Controller, Get, Param, Query } from '@nestjs/common';
@@ -32,6 +34,7 @@ class PublicCityListDto extends createZodDto(publicCityListSchema) {}
 class PublicArtistDto extends createZodDto(publicArtistSchema) {}
 class PublicVenueDto extends createZodDto(publicVenueSchema) {}
 class PublicOrganizerDto extends createZodDto(publicOrganizerSchema) {}
+class PublicSitemapDto extends createZodDto(publicSitemapSchema) {}
 
 /**
  * The public listing and search, and the pages that browse it (decisions 525 and 526). No
@@ -58,6 +61,13 @@ export class PublicDiscoveryController {
   @ZodResponse({ type: PublicCityListDto })
   cities(): Promise<PublicCityList> {
     return this.discovery.cities();
+  }
+
+  @Get('sitemap')
+  @Public()
+  @ZodResponse({ type: PublicSitemapDto })
+  sitemap(): Promise<PublicSitemap> {
+    return this.discovery.sitemap();
   }
 
   @Get('cities/:slug')

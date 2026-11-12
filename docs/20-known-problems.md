@@ -441,6 +441,20 @@ Decision 424 fixed the rest of this group. What it left:
   - **An organiser's logo** is the organisation's `logo` column, which nothing sets yet, so every
     organiser page shows its initial. Uploading one is slice C3.
   - **Following an artist, venue or organiser, and alerts**, are not in this round (doc 12).
+- **Discovery, slice C2 (decisions 529 to 531).**
+  - **A city, artist, venue or organiser page shows its first 48 dates**, with no paging; a city
+    page links to `/events` with its filter for the rest. Nothing has that many yet.
+  - **`/events` can't be filtered by artist, venue or organiser from its own chips**; their pages
+    are the way in. The API takes all three (decision 525).
+  - **"This weekend" is Saturday and Sunday** everywhere, though Nepal's weekend is Saturday.
+  - **The sitemap stops at 4,800 events** (100 pages of 48), well inside a sitemap's 50,000.
+  - **The header's Events link shows only from `sm` up**: at 375 px the header had no room for
+    it beside My tickets, the language and the theme. A phone reaches `/events` from the home
+    page's See all links.
+  - **`/events` blocks rather than streams** (`instant = false`), so its results are in the HTML
+    and work without JavaScript; it shows no skeleton while a search loads.
+  - **Instant search replaces the address on each pause in typing**, so the back button goes to
+    the page before the search, not to each word typed. That is on purpose.
 
 Each row is a thing the product does not do, with what a reader needs to know before changing it.
 

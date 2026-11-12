@@ -12,10 +12,13 @@ async function fillBuyer(page: Page, email: string) {
   await page.getByLabel('Postcode').fill('BS1 5TR');
 }
 
-test('the home page lists what is on sale', async ({ page }) => {
+test('the home page lists what is on sale, and what is on lists everything', async ({ page }) => {
   await page.goto(STOREFRONT);
 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'On sale now' })).toBeVisible();
+  // The home page shows the soonest few; the listing behind "See all" has the rest.
+  await page.goto(`${STOREFRONT}/events`);
   await page.getByRole('link', { name: /Riverside Festival 2027/ }).click();
   await expect(page).toHaveURL(/\/e\/riverside-festival-2027$/);
 });
@@ -144,8 +147,9 @@ test('search engines can read the storefront, and not private pages', async ({ p
 
   const data = await page.locator('#event-ld').textContent();
 
+  // A festival is a schema.org Festival, a kind of Event (decision 530).
   expect(JSON.parse(data ?? '{}')).toMatchObject({
-    '@type': 'Event',
+    '@type': 'Festival',
     name: 'Riverside Festival 2027',
     offers: { priceCurrency: 'GBP' },
   });

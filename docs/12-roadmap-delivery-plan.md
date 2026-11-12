@@ -286,7 +286,7 @@ following and alerts are not in this round. Tick an item in the commit that fini
 - [x] C1: cities, venues and artists shared across the platform; an event's city, venue and
   lineup; Postgres search (a `simple` tsvector and trigrams); the listing's indexes; a keyset-paged
   public search; cards with category and an all-in "from" price, one per event
-- [ ] C2: the home page's sections, `/events` with filters and search, city, artist, venue and
+- [x] C2: the home page's sections, `/events` with filters and search, city, artist, venue and
   organiser pages, in English and Nepali, with structured data and sitemaps
 - [ ] C3: city, venue and lineup in the event form, the organiser's public profile, and a Discovery
   page in the console to feature events and merge duplicates
@@ -333,14 +333,14 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 
 **Discovery**
 
-- [ ] Public homepage, browse, filters, search
+- [x] Public homepage, browse, filters, search (stream C, slice C2)
 - [x] Event listing opt-in, moderation queue (an organiser asks to be listed and staff approve it, and an event is listed only with both, by decisions 274 and 307)
 - [x] Structured data, sitemaps, Open Graph images
 
 **Nepal and the diaspora** (doc 03's should-haves, decision 428)
 
-- [ ] City pages for Kathmandu, Pokhara and diaspora cities, and following an artist, venue or organiser, with SMS or push alerts
-- [ ] Artist pages listing dates at home and abroad
+- [ ] City pages for Kathmandu, Pokhara and diaspora cities (built in stream C, slice C2), and following an artist, venue or organiser, with SMS or push alerts (not in this round)
+- [x] Artist pages listing dates at home and abroad (stream C, slice C2)
 - [ ] Promoter links that track each promoter's sales and commission
 - [ ] Group and couple tickets, and club table bookings
 - [ ] A community rate for registered samaj and charities

@@ -1,5 +1,8 @@
 import type { PublicAvailability, PublicEvent } from '@mela/contracts';
 
+import { schemaTypeOf } from './schema-types';
+import { siteUrl } from './site';
+
 const SALE_STATUS = {
   OPEN: 'https://schema.org/EventScheduled',
   ENDED: 'https://schema.org/EventScheduled',
@@ -9,7 +12,8 @@ const SALE_STATUS = {
 const MINOR_UNITS = 100;
 
 /**
- * schema.org's Event, so search results can show the date, place and price. Called on each request,
+ * schema.org's Event, or its most specific kind (decision 530), so search results can show the
+ * date, place, lineup and price. Called on each request,
  * because the status and the price mustn't lag behind what the page itself shows.
  */
 export function eventStructuredData(
@@ -19,7 +23,7 @@ export function eventStructuredData(
 ) {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Event',
+    '@type': schemaTypeOf(event.eventType),
     name: event.name,
     description: event.summary || event.description,
     startDate: event.startsAt,
@@ -31,13 +35,25 @@ export function eventStructuredData(
     location: {
       '@type': 'Place',
       name: event.venueName,
+      ...(event.venue && { url: `${siteUrl()}/venues/${event.venue.slug}` }),
       address: {
         '@type': 'PostalAddress',
         streetAddress: event.venueAddress,
         addressLocality: event.city,
       },
     },
-    organizer: { '@type': 'Organization', name: event.organiserName },
+    organizer: {
+      '@type': 'Organization',
+      name: event.organiserName,
+      url: `${siteUrl()}/o/${event.organiserSlug}`,
+    },
+    ...(event.lineup.length > 0 && {
+      performer: event.lineup.map(({ slug, name }) => ({
+        '@type': 'Person',
+        name,
+        url: `${siteUrl()}/artists/${slug}`,
+      })),
+    }),
     ...(saleStatus === 'OPEN' &&
       fromPrice && {
         offers: {
