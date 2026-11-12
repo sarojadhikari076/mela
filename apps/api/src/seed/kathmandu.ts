@@ -59,7 +59,7 @@ const KATHMANDU_EVENT: SeedEvent = {
       pools: ['Hall'],
     },
     {
-      // Free, so the SMS checkout can be tried end to end without a wallet (decision 448).
+      // Free, so a free order can be seen getting email only, with no SMS on offer (decision 453).
       name: 'Student entry',
       category: 'Entry',
       description: 'Free with a student card at the door.',

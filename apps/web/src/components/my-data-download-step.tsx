@@ -4,42 +4,40 @@ import { ArrowDownToLine } from '@gravity-ui/icons';
 import { Form, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, buyerDataControllerExportFor } from '@mela/api-client';
-import {
-  buyerDataExportSchema,
-  type VerifyBuyerData,
-  verifyBuyerDataSchema,
-} from '@mela/contracts';
+import { buyerDataExportSchema, lookupCodeSchema, type LookupContactInput } from '@mela/contracts';
 import { Announce, Problem, saveBlob, PendingButton } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 
 import { browserApi } from '../lib/browser-api';
 import { inLanguage } from '../lib/field-messages';
 
 import { CodeField, CodeSent } from './my-data-code';
 
-const RESOLVER = zodResolver(verifyBuyerDataSchema);
+const codeFormSchema = z.object({ code: lookupCodeSchema });
+const RESOLVER = zodResolver(codeFormSchema);
 
-export type DownloadStepProps = { email: string };
+type CodeForm = z.infer<typeof codeFormSchema>;
 
-export function DownloadStep({ email }: DownloadStepProps) {
+export type DownloadStepProps = { contact: LookupContactInput };
+
+export function DownloadStep({ contact }: DownloadStepProps) {
   const t = useTranslations('myData');
   const language = useLocale();
   const [error, setError] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
-  const { control, handleSubmit, formState } = useForm<VerifyBuyerData>({
-    resolver: inLanguage(RESOLVER, language, ({ field }) =>
-      field === 'code' ? t('errors.code') : t('errors.email'),
-    ),
-    defaultValues: { email, code: '' },
+  const { control, handleSubmit, formState } = useForm<CodeForm>({
+    resolver: inLanguage(RESOLVER, language, () => t('errors.code')),
+    defaultValues: { code: '' },
   });
 
-  async function download(body: VerifyBuyerData) {
+  async function download({ code }: CodeForm) {
     setError(null);
 
     const result = await attempt(
-      () => buyerDataControllerExportFor({ client: browserApi, body }),
+      () => buyerDataControllerExportFor({ client: browserApi, body: { ...contact, code } }),
       t('unreachable'),
     );
 
@@ -64,8 +62,8 @@ export function DownloadStep({ email }: DownloadStepProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(download)(event)}
     >
-      <CodeSent email={email} />
-      <CodeField control={control} name="code" />
+      <CodeSent contact={contact} />
+      <CodeField control={control} isTexted={'phone' in contact} name="code" />
       {error && <Problem message={error} />}
       {/* A file saving is the one thing on this page with nothing on screen to show it. */}
       <Announce message={isDone ? t('downloaded') : ''} />

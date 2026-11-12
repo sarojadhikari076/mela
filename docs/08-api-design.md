@@ -111,31 +111,36 @@ DELETE /v1/checkouts/:id
 POST   /v1/checkouts/:id/seats                            (planned) seating, doc 12 Phase 6
 ```
 
-Slice 8a (doc 07, "Tickets by phone"):
+Tickets by phone (doc 07, decisions 453 and 454):
 
 ```
-POST   /v1/checkouts/:id/phone-code                       { phone, channel }: saves the number and texts it a code
+POST   /v1/checkouts/:id/phone-code                       { phone, country, channel }: texts the number a code
 POST   /v1/checkouts/:id/phone-code/verify                { code }: the updated checkout, phone verified
 ```
 
-`PATCH` takes `phoneChannel`, and email may be empty. Starting a payment refuses `CONTACT_REQUIRED`
-with neither an email nor a verified number. A code is refused `PHONE_CODE_LIMIT` (429) past three
-a checkout, one a minute or five an hour a number; `SMS_UNAVAILABLE` (503) past Mela's daily
-ceiling or when the gateway fails; `PHONE_UNREACHABLE` when it refuses the number;
-`PHONE_NOT_NEPALI` and `PHONE_CHANNEL_NOT_OFFERED` (422); and a wrong, used or expired code is
-`PHONE_CODE_NOT_VALID`. Both routes have their own per-address limit, ten in ten minutes.
+A checkout says `sms`: the countries this server can text, the event currency's own country, and
+the fee at home and abroad, or null on a free order or where no gateway is set up. Its totals carry
+`messageFee`, which joins `total` once the number is proved. `PATCH` takes `phoneCountry` and
+`phoneChannel`, and email may be empty. Starting a payment refuses `CONTACT_REQUIRED` with neither
+an email nor a number proved on an order with something to pay. A code is refused
+`PHONE_CODE_LIMIT` (429) past three a checkout, one a minute or five an hour a number;
+`SMS_UNAVAILABLE` (503) past Mela's daily ceiling or when the gateway fails; `PHONE_UNREACHABLE`
+when it refuses the number; `PHONE_NOT_TEXTABLE` (422) for anything but a mobile in a country Mela
+texts; `PHONE_CHANNEL_NOT_OFFERED` (422) on a free order or a country no gateway here texts; and a
+wrong, used or expired code is `PHONE_CODE_NOT_VALID`. Both routes have their own per-address
+limit, ten in ten minutes. An order's detail carries `messageFee` beside `bookingFee`.
 
 Each checkout has a secret token, so only the buyer holding it can access it. A checkout lists the ways it can be paid in `paymentProviders`; starting a payment names one, or takes the first (decision 437). Making a checkout and starting its payment both take the buyer's `language`, `en` or `ne` (decision 440).
 
 ### Buyer
 
 ```
-POST /v1/ticket-lookups                 asks for a code by email, and answers the same for any address
+POST /v1/ticket-lookups                 asks for a code by email, or by a mobile and its country (455)
 POST /v1/ticket-lookups/verify          spends the code, and returns the orders it opens
 GET  /v1/orders/:code                   with a signed x-order-token: the email's, or an SMS's shorter one
 GET  /v1/orders/:code/tickets.pdf       with the same token
 POST /v1/buyer-data                     asks for a code, with a purpose (decisions 315 and 319)
-POST /v1/buyer-data/export              everything held about an address
+POST /v1/buyer-data/export              everything held about an email or a proved mobile
 POST /v1/buyer-data/erasure             and the irreversible half, behind its own purpose
 POST /v1/events/:slug/issues            public, rate limited. With x-order-token and orderCode, linked to that order
 GET  /v1/issues/:reference              with x-issue-token: status and the public thread
@@ -211,11 +216,15 @@ routes use. `GET /v1/me` is a different thing entirely — the signed-in **organ
 /v1/organizations/:orgId/events/:eventId/attendees/export
 PATCH /v1/organizations/:orgId/orders/:orderId/tickets/:ticketId        who a ticket is for, with If-Match
 POST  /v1/organizations/:orgId/orders/:orderId/tickets/:ticketId/send   emails it to that person
-POST  /v1/ticket-lookups          public, always 202, emails a code if the address has orders, in the page's `language`
-POST  /v1/ticket-lookups/verify   public, swaps a code for that address's orders and their tokens
-POST  /v1/buyer-data              public, always 202, emails a code if the address is known at all
-                                  takes purpose: access | erasure, and emails that purpose's code
-POST  /v1/buyer-data/export       public, swaps an access code for everything held about that address
+POST  /v1/ticket-lookups          public, 202, `{ email }` or `{ phone, country }`: sends a code if the
+                                  contact has orders, in the page's `language`. A mobile is texted
+                                  only if an order proved it; one Mela can't text is 422
+                                  `PHONE_NOT_TEXTABLE`, and one no gateway here texts 503
+POST  /v1/ticket-lookups/verify   public, swaps a code for that contact's orders and their tokens
+POST  /v1/buyer-data              public, 202, the same contact and purpose: access | erasure, and
+                                  sends that purpose's code if the contact is known at all
+POST  /v1/buyer-data/export       public, swaps an access code for everything held about that
+                                  contact; the file says `email` or `phone`, whichever asked
 POST  /v1/buyer-data/erasure      public, spends an erasure code, pseudonymises the person, returns counts
 /v1/organizations/:orgId/orders/export
 /v1/organizations/:orgId/orders/:orderId

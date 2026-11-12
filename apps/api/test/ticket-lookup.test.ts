@@ -8,23 +8,21 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import { Clock } from '#core/time/clock.js';
 
-import { OrdersRepository, signOrder } from '../src/modules/orders/index.js';
-import { TicketLookupEmailHandler } from '../src/modules/ticketing/application/ticket-lookup-email.handler.js';
+import { signOrder } from '../src/modules/orders/index.js';
+import type { TicketLookupCodeHandler } from '../src/modules/ticketing/application/ticket-lookup-code.handler.js';
 import { TICKET_LOOKUP_REQUESTED_TOPIC } from '../src/modules/ticketing/application/ticket-lookup.service.js';
-import { TicketLookupsRepository } from '../src/modules/ticketing/infrastructure/ticket-lookups.repository.js';
 
 import { connectPayouts, createAccount, createOrganization } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { fakeEmails } from './support/emails.js';
-import { NO_REGISTRY } from './support/handlers.js';
+import { lookupCodeHandlers } from './support/handlers.js';
 import { eventPayload } from './support/payloads.js';
 
 describe('find my tickets', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
-  let handler: TicketLookupEmailHandler;
+  let handler: TicketLookupCodeHandler;
   let secret: string;
   let eventId: string;
   let organizationId: string;
@@ -72,14 +70,7 @@ describe('find my tickets', () => {
     app = await createHttpApp();
     prisma = app.get(PrismaService);
     secret = app.get(EnvService, { strict: false }).get('TICKET_SIGNING_SECRET');
-    handler = new TicketLookupEmailHandler(
-      NO_REGISTRY,
-      app.get(TicketLookupsRepository, { strict: false }),
-      app.get(OrdersRepository, { strict: false }),
-      emails.sender,
-      app.get(EnvService, { strict: false }),
-      app.get(Clock, { strict: false }),
-    );
+    handler = lookupCodeHandlers(app, emails.sender).tickets;
 
     const owner = await createAccount(app);
 

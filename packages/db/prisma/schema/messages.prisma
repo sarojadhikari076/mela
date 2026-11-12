@@ -1,5 +1,6 @@
-// Owned by the messaging module. One paid message Mela sent for an event, such as an SMS, and what
-// the organiser is charged for it (decisions 447 and 448). See doc 06, "Messages".
+// Owned by the messaging module. One message Mela sent about an event, such as an SMS, through
+// which gateway and in how many segments, so Mela can see what it spends (decisions 448 and 453).
+// The buyer paid for it with their order's message fee. See doc 06, "Messages".
 
 model Message {
   id                String    @id @default(uuid(7)) @db.Uuid
@@ -8,20 +9,19 @@ model Message {
   // The order its tickets went to, or null for a code sent during checkout.
   orderId           String?   @map("order_id") @db.Uuid
   // The checkout a code was sent for. No foreign key, because closed checkouts are deleted after
-  // 30 days and the charge outlives them.
+  // 30 days and the record of a text outlives them.
   checkoutId        String?   @map("checkout_id") @db.Uuid
   // `SMS` now; `WHATSAPP` and `VIBER` in slice 8c. Checked by `message_channel_known`.
   channel           String
   // `CODE`, `TICKETS` or `RESEND`. Checked by `message_purpose_known`; an order's first `TICKETS`
   // is unique, so a retried job never sends it twice.
   purpose           String
-  // `PENDING` while the gateway is asked, then `SENT` or `FAILED`. Only `SENT` is charged.
+  // `PENDING` while the gateway is asked, then `SENT` or `FAILED`.
   status            String    @default("PENDING")
   segments          Int       @default(0)
-  chargeMinor       Int       @default(0) @map("charge_minor")
-  currency          String    @db.Char(3)
+  // `SPARROW`, `TWILIO` or `MAILPIT` (decision 454).
   provider          String
-  // The gateway's own id for it, where it gives one. Sparrow's v2 SMS API does not.
+  // The gateway's own id for it, where it gives one: Twilio's `SM...`. Sparrow's v2 does not.
   providerReference String?   @map("provider_reference")
   // Why the gateway refused it, in its own words. Never the number or the text.
   failure           String?
@@ -30,9 +30,8 @@ model Message {
 
   event         Event  @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
   order         Order? @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
-  eventCurrency Event  @relation("MessageCurrency", fields: [eventId, currency], references: [id, currency], onDelete: NoAction, onUpdate: NoAction)
 
-  // An event's charges, for its money page and for payouts.
+  // What an event's texts cost Mela.
   @@index([eventId, status])
   @@index([organizationId, createdAt])
   @@index([orderId])

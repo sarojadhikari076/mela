@@ -29,7 +29,7 @@ import { OrganizationsService } from '../../organizations/index.js';
 import { PaymentProviders, storedPayment, toStoredPayment } from '../../payments/index.js';
 import { PromoCodeNotValidError, PromoRedemptionsService } from '../../promotions/index.js';
 import { resolveAttendees } from '../domain/checkout-attendees.js';
-import { contactOf, offeredChannels } from '../domain/checkout-contact.js';
+import { contactOf } from '../domain/checkout-contact.js';
 import {
   AgeNotConfirmedError,
   CheckoutClosedError,
@@ -47,6 +47,7 @@ import {
 import { CheckoutAccess } from './checkout-access.js';
 import { CheckoutPayments } from './checkout-payments.service.js';
 import { CheckoutViews } from './checkout-views.js';
+import { smsOfferFor } from './sms-offer.js';
 
 @Injectable()
 export class CheckoutsService {
@@ -114,7 +115,6 @@ export class CheckoutsService {
         minimumAge: basket.minimumAge,
         currency: basket.currency,
         feeMode: event.feeMode,
-        ticketChannels: offeredChannels(event.ticketChannels, this.sms.isAvailable),
         vatRateBp,
         language: language ?? DEFAULT_LANGUAGE,
         expiresAt: new Date(this.clock.now().getTime() + HOLD_DURATION_MS),
@@ -195,13 +195,13 @@ export class CheckoutsService {
       }
 
       const { organizationId } = record;
-      const { answers, attendees, ...given } = details;
+      const { answers, attendees, phoneCountry, ...given } = details;
       const contact = {
         ...given,
-        ...contactOf(record.ticketChannels, {
-          phone: given.phone,
-          phoneChannel: given.phoneChannel ?? null,
-        }),
+        ...contactOf(
+          { phone: given.phone, phoneCountry, phoneChannel: given.phoneChannel ?? null },
+          smsOfferFor(record, this.sms),
+        ),
       };
       const questions = await this.views.questionsFor(record);
       const orderAnswers = resolveOrderAnswers(questions, answers);

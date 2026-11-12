@@ -4,17 +4,30 @@ import { ClsService } from 'nestjs-cls';
 import { EnvService } from '#core/config/env.service.js';
 import type { EmailSender } from '#core/email/email-sender.js';
 import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+import { SmsSender } from '#core/sms/sms-sender.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../src/modules/events/index.js';
-import { PaidMessages } from '../../src/modules/messaging/index.js';
+import {
+  CodeAllowance,
+  MessagesRepository,
+  PaidMessages,
+} from '../../src/modules/messaging/index.js';
 import { OrdersRepository, OrderTimeline } from '../../src/modules/orders/index.js';
+import { BuyerDataCodeHandler } from '../../src/modules/privacy/application/buyer-data-code.handler.js';
+import { BuyerDataRepository } from '../../src/modules/privacy/infrastructure/buyer-data.repository.js';
+import { LookupCodeIssuer } from '../../src/modules/ticketing/application/lookup-code-issuer.service.js';
 import { OrderEmailService } from '../../src/modules/ticketing/application/order-email.service.js';
 import { OrderPaidHandler } from '../../src/modules/ticketing/application/order-paid.handler.js';
 import { OrderTexts } from '../../src/modules/ticketing/application/order-text.service.js';
+import { TicketLookupCodeHandler } from '../../src/modules/ticketing/application/ticket-lookup-code.handler.js';
 import { TicketPdfService } from '../../src/modules/ticketing/application/ticket-pdf.service.js';
-import { TicketIssuer, TicketsRepository } from '../../src/modules/ticketing/index.js';
+import {
+  TicketIssuer,
+  TicketLookupsRepository,
+  TicketsRepository,
+} from '../../src/modules/ticketing/index.js';
 
 /**
  * Doc 18's Phase 5, item 2, and doc 14, decision 333.
@@ -57,6 +70,7 @@ export function orderPaidHandler(
     ),
     new OrderTexts(
       app.get(PaidMessages, { strict: false }),
+      app.get(MessagesRepository, { strict: false }),
       app.get(OrderTimeline, { strict: false }),
       app.get(TicketsRepository, { strict: false }),
       app.get(EventsService, { strict: false }),
@@ -65,4 +79,36 @@ export function orderPaidHandler(
       app.get(EnvService, { strict: false }),
     ),
   );
+}
+
+/**
+ * The handlers that send Find my tickets' and My data's codes, on one issuer with the senders you
+ * give them (decision 455). SMS defaults to whatever the app was built with.
+ */
+export function lookupCodeHandlers(
+  app: INestApplicationContext,
+  emails: EmailSender,
+  sms: SmsSender = app.get(SmsSender, { strict: false }),
+) {
+  const issuer = new LookupCodeIssuer(
+    app.get(TicketLookupsRepository, { strict: false }),
+    emails,
+    sms,
+    app.get(CodeAllowance, { strict: false }),
+    app.get(EnvService, { strict: false }),
+    app.get(Clock, { strict: false }),
+  );
+
+  return {
+    tickets: new TicketLookupCodeHandler(
+      NO_REGISTRY,
+      issuer,
+      app.get(OrdersRepository, { strict: false }),
+    ),
+    buyerData: new BuyerDataCodeHandler(
+      NO_REGISTRY,
+      issuer,
+      app.get(BuyerDataRepository, { strict: false }),
+    ),
+  };
 }

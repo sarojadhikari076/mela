@@ -23,7 +23,7 @@ import { AcceptanceNote } from './acceptance-note';
 import { AttendeeFields } from './attendee-fields';
 import { BuyerContactFields } from './buyer-contact-fields';
 import { CountryField } from './country-field';
-import { contactProblemOf, countryFor } from './details-contact';
+import { contactProblemOf, countryFor, phoneCountryFor } from './details-contact';
 import { inLanguage } from './details-errors';
 import { DetailsSubmit } from './details-submit';
 import { ticketPlaces } from './ticket-places';
@@ -69,8 +69,7 @@ export function DetailsForm({
   const [showAttendees, setShowAttendees] = useState(
     places.length > 1 || places.some(({ attendee }) => attendee.name || attendee.email),
   );
-  // How the organiser lets tickets go (decision 447), and the number this buyer has proved.
-  const offersEmail = checkout.ticketChannels.includes('EMAIL');
+  // The number this buyer has proved, which SMS goes to (decision 453).
   const [provedNumber, setProvedNumber] = useState(
     checkout.isPhoneVerified ? checkout.phone : null,
   );
@@ -78,7 +77,7 @@ export function DetailsForm({
   const schema = useMemo(
     () =>
       checkoutDetailsSchema.superRefine(({ answers, ageConfirmed, ...contact }, context) => {
-        const contactProblem = contactProblemOf(contact, { offersEmail, provedNumber });
+        const contactProblem = contactProblemOf(contact, provedNumber);
 
         if (contactProblem) {
           context.addIssue({
@@ -108,7 +107,7 @@ export function DetailsForm({
           }
         });
       }),
-    [questions, minimumAge, t, offersEmail, provedNumber],
+    [questions, minimumAge, t, provedNumber],
   );
   // The schema's messages are English, so a Nepali page says its own (decision 440).
   const resolver = useMemo(
@@ -122,7 +121,8 @@ export function DetailsForm({
       lastName: checkout.lastName,
       email: checkout.email,
       phone: checkout.phone,
-      phoneChannel: checkout.phoneChannel ?? (offersEmail ? null : 'SMS'),
+      phoneCountry: phoneCountryFor(checkout),
+      phoneChannel: checkout.sms ? checkout.phoneChannel : null,
       addressLine1: checkout.addressLine1,
       addressLine2: checkout.addressLine2,
       city: checkout.city,

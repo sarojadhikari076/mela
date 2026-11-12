@@ -177,13 +177,21 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
             />
           )}
           <Row label={t('bookingFee')} value={formatMoney(order.bookingFee)} />
+          {/* The buyer's own, for their tickets by SMS, and Mela's: it is inside Mela's fee below. */}
+          {order.messageFee.amountMinor > 0 && (
+            <Row label={t('messageFee')} value={formatMoney(order.messageFee)} />
+          )}
           <Row label={t('buyerPaid')} tone="total" value={formatMoney(order.total)} />
           {order.refunded.amountMinor > 0 && (
             <Row label={t('refunded')} tone="minus" value={`−${formatMoney(order.refunded)}`} />
           )}
           {/* A subtraction, written as one: these are the lines between what the buyer paid and
               what reaches the organiser, and a plain figure makes them look like additions. */}
-          <Row label={t('melaFee')} tone="minus" value={`−${formatMoney(order.platformFee)}`} />
+          <Row
+            label={t(order.messageFee.amountMinor > 0 ? 'melaFeeWithSms' : 'melaFee')}
+            tone="minus"
+            value={`−${formatMoney(order.platformFee)}`}
+          />
           <Row label={t('youReceive')} tone="total" value={formatMoney(order.organiserReceives)} />
           <Row label={t('vatIncluded')} value={formatMoney(order.vat)} />
         </dl>

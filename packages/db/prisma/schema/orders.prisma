@@ -50,7 +50,10 @@ model Order {
   buyerFeeMinor            Int         @map("buyer_fee_minor")
   vatMinor                 Int         @map("vat_minor")
   totalMinor               Int         @map("total_minor")
+  // Everything Mela keeps, the message fee included.
   platformFeeMinor         Int         @map("platform_fee_minor")
+  // What the buyer paid for SMS delivery, kept apart so a receipt can name it (decision 453).
+  messageFeeMinor          Int         @default(0) @map("message_fee_minor")
   currency                 String      @db.Char(3)
   feeMode                  String      @map("fee_mode")
   vatRateBp                Int         @map("vat_rate_bp")
@@ -103,6 +106,9 @@ model Order {
   @@index([eventId, paidAt(sort: Desc), id(sort: Desc)])
   @@index([organizationId, paidAt(sort: Desc), id(sort: Desc)])
   @@index([organizationId, email])
+  // Find my tickets and My data find a buyer across every organisation. A proved phone has its
+  // own partial index, in SQL, since Prisma can't say "only where it was proved" (decision 453).
+  @@index([email], map: "order_buyer_email_idx")
   @@index([eventId, kind])
   // Order search is a contains match on these, which only a trigram index can serve. See doc 06.
   @@index([code(ops: raw("gin_trgm_ops"))], type: Gin)
@@ -234,15 +240,16 @@ model OrderEvent {
   @@map("order_event")
 }
 
-// A buyer proving they own an email address. It spans organisations, because a buyer does. Both
-// values are hashes, so this table alone can't name anyone or open anything. See doc 09.
+// A buyer proving they own an email address or a Nepali mobile (decision 453). It spans
+// organisations, because a buyer does. Both values are hashes, so this table alone can't name
+// anyone or open anything. See doc 09.
 model TicketLookup {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  emailHash String   @unique @map("email_hash")
-  codeHash  String   @map("code_hash")
-  attempts  Int      @default(0)
-  expiresAt DateTime @map("expires_at") @db.Timestamptz
-  createdAt DateTime @map("created_at") @db.Timestamptz
+  id          String   @id @default(uuid(7)) @db.Uuid
+  contactHash String   @unique @map("contact_hash")
+  codeHash    String   @map("code_hash")
+  attempts    Int      @default(0)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz
+  createdAt   DateTime @map("created_at") @db.Timestamptz
 
   @@index([expiresAt])
   @@map("ticket_lookup")

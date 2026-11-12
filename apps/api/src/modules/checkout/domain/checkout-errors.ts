@@ -90,18 +90,11 @@ export class ContactRequiredError extends DomainError {
   readonly title = 'Add where your tickets should go';
 }
 
-/** A paid channel this checkout's event doesn't send tickets by. */
+/** A paid channel this checkout is not offered: a free order, or a number no gateway here texts. */
 export class PhoneChannelNotOfferedError extends DomainError {
   readonly code = 'PHONE_CHANNEL_NOT_OFFERED';
   readonly status = 422;
-  readonly title = "This event doesn't send tickets that way";
-}
-
-/** Only Nepali mobiles are texted, so nobody can make Mela pay for another number. */
-export class PhoneNotNepaliError extends DomainError {
-  readonly code = 'PHONE_NOT_NEPALI';
-  readonly status = 422;
-  readonly title = 'Enter a Nepali mobile number';
+  readonly title = "Tickets for this order can't be sent that way";
 }
 
 /**
@@ -112,13 +105,6 @@ export class PhoneCodeLimitError extends DomainError {
   readonly code = 'PHONE_CODE_LIMIT';
   readonly status = 429;
   readonly title = 'Wait a moment before asking for another code';
-}
-
-/** Mela's daily ceiling on codes was reached. The buyer can still use email. */
-export class SmsUnavailableError extends DomainError {
-  readonly code = 'SMS_UNAVAILABLE';
-  readonly status = 503;
-  readonly title = "We can't send a code right now";
 }
 
 /** The gateway refused the number, so it can't be texted at all. */
@@ -134,3 +120,5 @@ export class PhoneCodeNotValidError extends DomainError {
   readonly status = 422;
   readonly title = "That code didn't work";
 }
+
+export { PhoneNotTextableError, SmsUnavailableError } from '#core/sms/sms-errors.js';

@@ -1,13 +1,10 @@
 import { createHmac, randomInt } from 'node:crypto';
 
-import {
-  isPhoneChannel,
-  toNepaliMobile,
-  type PhoneChannel,
-  type TicketChannel,
-} from '@mela/contracts';
+import type { PhoneChannel, SmsCountry } from '@mela/contracts';
 
-import { PhoneChannelNotOfferedError, PhoneNotNepaliError } from './checkout-errors.js';
+import { toTextableNumber } from '#core/sms/phone-numbers.js';
+
+import { PhoneChannelNotOfferedError, PhoneNotTextableError } from './checkout-errors.js';
 
 /** How long a texted code works, and how many guesses it gets (doc 07, "Tickets by phone"). */
 export const PHONE_CODE_TTL_MS = 10 * 60 * 1_000;
@@ -18,68 +15,66 @@ export const PHONE_CODE_GAP_MS = 60 * 1_000;
 const CODE_RANGE = 1_000_000;
 
 /**
- * The event's channels as this checkout can use them: a paid channel only where this server can
- * send it, and email when that leaves nothing, so a checkout always has a way to send tickets.
+ * What decides whether a checkout may get its tickets by SMS (decision 453): only an order with
+ * something to pay, because the buyer pays for it, and only to a number a gateway here texts.
  */
-export function offeredChannels(
-  channels: readonly TicketChannel[],
-  isSmsAvailable: boolean,
-): TicketChannel[] {
-  const usable = channels.filter((channel) => isSmsAvailable || !isPhoneChannel(channel));
-
-  return usable.length > 0 ? usable : ['EMAIL'];
-}
+export type SmsOffer = {
+  /** What the order costs before any message fee. Zero is a free order, which is email only. */
+  payableMinor: number;
+  canText: (phone: string) => boolean;
+};
 
 type ContactState = {
-  ticketChannels: readonly string[];
   email: string;
   phoneChannel: string | null;
   phoneVerifiedAt: Date | null;
 };
 
 /**
- * Whether the order this would make can reach its buyer (decision 448): an email where email is
- * offered, or a proved number on a paid channel the checkout was offered. Checked when payment
- * starts, never only in the browser.
+ * Whether the order this would make can reach its buyer: an email, or a number proved on a paid
+ * channel the order can still have. Checked when payment starts, never only in the browser.
  */
-export function hasContact({
-  ticketChannels,
-  email,
-  phoneChannel,
-  phoneVerifiedAt,
-}: ContactState): boolean {
-  const byEmail = ticketChannels.includes('EMAIL') && email !== '';
-  const byPhone =
-    phoneChannel !== null && ticketChannels.includes(phoneChannel) && phoneVerifiedAt !== null;
-
-  return byEmail || byPhone;
+export function hasContact(
+  { email, phoneChannel, phoneVerifiedAt }: ContactState,
+  { payableMinor }: Pick<SmsOffer, 'payableMinor'>,
+): boolean {
+  return email !== '' || (phoneChannel !== null && phoneVerifiedAt !== null && payableMinor > 0);
 }
 
-type ContactInput = { phone: string; phoneChannel: PhoneChannel | null };
+type ContactInput = {
+  phone: string;
+  /** The country the phone field was set to, which a number typed without `+` is read in. */
+  phoneCountry?: SmsCountry | undefined;
+  phoneChannel: PhoneChannel | null;
+};
+
+type Contact = { phone: string; phoneChannel: PhoneChannel | null };
 
 /**
- * The number as the checkout keeps it. With a paid channel it must be a Nepali mobile, stored in
- * one form, so typing it again differently doesn't unprove it.
+ * The number as the checkout keeps it. A mobile Mela can text is kept in one form, E.164, so
+ * typing it again differently, or unticking SMS and ticking it again, doesn't unprove it, and an
+ * organiser reads every such number the same way. With a paid channel it must be one, and the
+ * channel must be offered; without one, any number is kept as typed.
  */
 export function contactOf(
-  ticketChannels: readonly string[],
-  { phone, phoneChannel }: ContactInput,
-): ContactInput {
+  { phone, phoneCountry, phoneChannel }: ContactInput,
+  offer: SmsOffer,
+): Contact {
+  const textable = phoneCountry ? toTextableNumber(phone, phoneCountry) : null;
+
   if (phoneChannel === null) {
-    return { phone, phoneChannel };
+    return { phone: textable ?? phone, phoneChannel };
   }
 
-  if (!ticketChannels.includes(phoneChannel)) {
+  if (!textable) {
+    throw new PhoneNotTextableError();
+  }
+
+  if (offer.payableMinor === 0 || !offer.canText(textable)) {
     throw new PhoneChannelNotOfferedError();
   }
 
-  const mobile = toNepaliMobile(phone);
-
-  if (!mobile) {
-    throw new PhoneNotNepaliError();
-  }
-
-  return { phone: mobile, phoneChannel };
+  return { phone: textable, phoneChannel };
 }
 
 /** Six digits, from the operating system's random source, so a phone's number pad can type it. */

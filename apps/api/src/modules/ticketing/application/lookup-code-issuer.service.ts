@@ -1,0 +1,146 @@
+import type { Language, LookupContact } from '@mela/contracts';
+import { lookupCodeSms, type EmailSite, type RenderedEmail } from '@mela/emails';
+import { Injectable, Logger } from '@nestjs/common';
+
+import { EnvService } from '#core/config/env.service.js';
+import { EmailSender } from '#core/email/email-sender.js';
+import { SmsSender } from '#core/sms/sms-sender.js';
+import { Clock } from '#core/time/clock.js';
+
+import { CodeAllowance } from '../../messaging/index.js';
+import {
+  hashLookupCode,
+  hashLookupContact,
+  type LookupPurpose,
+  newLookupCode,
+} from '../domain/lookup-code.js';
+import { TicketLookupsRepository } from '../infrastructure/ticket-lookups.repository.js';
+
+/** How long a code works, by email or by SMS. */
+const LOOKUP_CODE_MINUTES = 15;
+
+const MINUTE_MS = 60_000;
+
+export type CodeEmailFacts = { site: EmailSite; language: Language; code: string; minutes: number };
+
+export type CodeEmail = {
+  tag: string;
+  render: (facts: CodeEmailFacts) => Promise<RenderedEmail>;
+};
+
+export type CodeRequest = {
+  contact: LookupContact;
+  purpose: LookupPurpose;
+  language: Language;
+  /** Whether there is anything for the code to open. Nothing is sent when there isn't. */
+  isKnown: () => Promise<boolean>;
+  /** How it reads by email. By SMS it is `lookupCodeSms`, which names no event. */
+  email: CodeEmail;
+};
+
+/**
+ * Makes and sends the code that proves a buyer owns an address or a number, for Find my tickets
+ * and both halves of My data (decision 455). Here, in the worker, and not in the request, so the
+ * answer takes as long whether or not the contact is known, and the code is never in the outbox.
+ *
+ * A contact with nothing to open gets nothing, and asking again within a minute sends nothing, so
+ * this can't fill a stranger's inbox or text a stranger. A number passes the same hourly and daily
+ * limits as checkout's codes too, because each SMS is Mela's own cost.
+ */
+@Injectable()
+export class LookupCodeIssuer {
+  private readonly logger = new Logger(LookupCodeIssuer.name);
+
+  constructor(
+    private readonly lookups: TicketLookupsRepository,
+    private readonly email: EmailSender,
+    private readonly sms: SmsSender,
+    private readonly allowance: CodeAllowance,
+    private readonly env: EnvService,
+    private readonly clock: Clock,
+  ) {}
+
+  async issue(request: CodeRequest): Promise<void> {
+    const { contact, purpose } = request;
+    const now = this.clock.now();
+    const secret = this.env.get('TICKET_SIGNING_SECRET');
+    const contactHash = hashLookupContact(contact, secret, purpose);
+    const existing = await this.lookups.find(contactHash);
+
+    await this.lookups.deleteExpired(now);
+
+    if (
+      (existing && now.getTime() - existing.createdAt.getTime() < MINUTE_MS) ||
+      !(await request.isKnown()) ||
+      !(await this.mayText(contact))
+    ) {
+      return;
+    }
+
+    const code = newLookupCode(contact);
+
+    await this.lookups.replace({
+      contactHash,
+      codeHash: hashLookupCode(contact, code, secret, purpose),
+      expiresAt: new Date(now.getTime() + LOOKUP_CODE_MINUTES * MINUTE_MS),
+      createdAt: now,
+    });
+
+    try {
+      if (!(await this.deliver(request, code))) {
+        await this.lookups.remove(contactHash);
+      }
+    } catch (error) {
+      // Or the job's retry would count as asking again within the minute.
+      await this.lookups.remove(contactHash);
+      throw error;
+    }
+  }
+
+  /** An address always may; a number only within the per-number and daily limits. */
+  private async mayText(contact: LookupContact): Promise<boolean> {
+    if ('email' in contact) {
+      return true;
+    }
+
+    const answer = await this.allowance.take(contact.phone);
+
+    if (answer !== 'ALLOWED') {
+      this.logger.warn(`A lookup code was not texted: ${answer}`);
+    }
+
+    return answer === 'ALLOWED';
+  }
+
+  /** False when the gateway refused the number for good, which no retry would change. */
+  private async deliver(
+    { contact, purpose, language, email }: CodeRequest,
+    code: string,
+  ): Promise<boolean> {
+    const minutes = LOOKUP_CODE_MINUTES;
+
+    if ('email' in contact) {
+      await this.email.send({
+        to: contact.email,
+        tag: email.tag,
+        ...(await email.render({ site: this.email.site, language, code, minutes })),
+      });
+
+      return true;
+    }
+
+    const result = await this.sms.send({
+      to: contact.phone,
+      text: lookupCodeSms({ language, code, purpose, minutes }),
+      tag: `${email.tag}-sms`,
+    });
+
+    if (result.outcome === 'REFUSED') {
+      this.logger.warn(`A lookup code was refused by ${result.provider}: ${result.reason}`);
+
+      return false;
+    }
+
+    return true;
+  }
+}

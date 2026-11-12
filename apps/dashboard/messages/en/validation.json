@@ -12,7 +12,7 @@
     "passwordUnchanged": "Choose a password you’re not using now",
     "backupCode": "Enter one of your backup codes, like abcde-12345",
     "appCode": "Enter the 6-digit code from your app",
-    "emailedCode": "Enter the {count, number, count} characters we emailed",
+    "sentCode": "Enter the {count, number, count} characters we sent you",
     "atLeastCharacters": "Use at least {count, number, count} characters",
     "charactersOrFewer": "Use {count, number, count} characters or fewer",
     "shorterName": "Use a shorter name",
@@ -94,9 +94,6 @@
     "message": "Write a message",
     "note": "Write a note",
     "reason": "Say why, in at least {count, number, count} characters",
-    "phoneCode": "Enter the 6-digit code",
-    "nepaliMobile": "Enter a Nepali mobile number, like 98XXXXXXXX",
-    "ticketChannelNeeded": "Send tickets one way at least",
-    "ticketChannelOnce": "Name each channel once"
+    "phoneCode": "Enter the 6-digit code"
   }
 }

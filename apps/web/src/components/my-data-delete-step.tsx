@@ -4,7 +4,12 @@ import { TrashBin } from '@gravity-ui/icons';
 import { Checkbox, Form, Heading, Label, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, buyerDataControllerErase } from '@mela/api-client';
-import { erasureResultSchema, type ErasureResult, verifyBuyerDataSchema } from '@mela/contracts';
+import {
+  erasureResultSchema,
+  lookupCodeSchema,
+  type ErasureResult,
+  type LookupContactInput,
+} from '@mela/contracts';
 import { Problem, PendingButton } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -20,7 +25,8 @@ import { CodeField, CodeSent } from './my-data-code';
 const CONFIRM_ERROR_ID = 'erasure-confirm-error';
 
 /** The box has to be ticked, and the message for not ticking it comes from the same resolver. */
-const confirmErasureSchema = verifyBuyerDataSchema.extend({
+const confirmErasureSchema = z.object({
+  code: lookupCodeSchema,
   confirmed: z.literal(true, { error: 'Tick the box to confirm you want this' }),
 });
 
@@ -28,29 +34,25 @@ const RESOLVER = zodResolver(confirmErasureSchema);
 
 type ConfirmErasure = z.infer<typeof confirmErasureSchema>;
 
-export type DeleteStepProps = { email: string };
+export type DeleteStepProps = { contact: LookupContactInput };
 
-export function DeleteStep({ email }: DeleteStepProps) {
+export function DeleteStep({ contact }: DeleteStepProps) {
   const t = useTranslations('myData');
   const language = useLocale();
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<ErasureResult | null>(null);
   const { control, handleSubmit, formState } = useForm<ConfirmErasure>({
     resolver: inLanguage(RESOLVER, language, ({ field }) =>
-      field === 'confirmed'
-        ? t('confirmRequired')
-        : field === 'code'
-          ? t('errors.code')
-          : t('errors.email'),
+      field === 'confirmed' ? t('confirmRequired') : t('errors.code'),
     ),
-    defaultValues: { email, code: '', confirmed: false as true },
+    defaultValues: { code: '', confirmed: false as true },
   });
 
-  async function erase({ confirmed: _confirmed, ...body }: ConfirmErasure) {
+  async function erase({ code }: ConfirmErasure) {
     setError(null);
 
     const result = await attempt(
-      () => buyerDataControllerErase({ client: browserApi, body }),
+      () => buyerDataControllerErase({ client: browserApi, body: { ...contact, code } }),
       t('unreachable'),
     );
 
@@ -72,8 +74,8 @@ export function DeleteStep({ email }: DeleteStepProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(erase)(event)}
     >
-      <CodeSent email={email} />
-      <CodeField control={control} name="code" />
+      <CodeSent contact={contact} />
+      <CodeField control={control} isTexted={'phone' in contact} name="code" />
       <Controller
         control={control}
         name="confirmed"

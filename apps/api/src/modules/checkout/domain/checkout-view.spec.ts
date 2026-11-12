@@ -36,7 +36,6 @@ const EVENT: EventView = {
   refundPolicy: 'UP_TO_7_DAYS',
   refundPolicyDetails: '',
   feeMode: 'PASS_ON',
-  ticketChannels: ['EMAIL'],
   currency: 'GBP',
   coverImageUrl: null,
   logoImageUrl: null,
@@ -71,7 +70,6 @@ const args = (change: Partial<CheckoutViewArgs> = {}): CheckoutViewArgs => ({
     lastName: 'Byron',
     email: 'ada@example.com',
     phone: '07700 900123',
-    ticketChannels: ['EMAIL'],
     phoneChannel: null,
     phoneVerifiedAt: null,
     addressLine1: '1 Clifton Road',
@@ -97,6 +95,7 @@ const args = (change: Partial<CheckoutViewArgs> = {}): CheckoutViewArgs => ({
   questions: [],
   now: NOW,
   paymentProviders: ['STRIPE'],
+  smsCountries: ['NP', 'GB'],
   ...change,
 });
 
@@ -213,5 +212,53 @@ describe('a checkout as the buyer sees it', () => {
     const view = toCheckoutView(args({ order: { code: 'RF-4821', token: 'signed-token' } }));
 
     expect(view).toMatchObject({ orderCode: 'RF-4821', orderToken: 'signed-token' });
+  });
+});
+
+describe('getting the tickets by SMS', () => {
+  const proved = { phone: '+447400123456', phoneChannel: 'SMS', phoneVerifiedAt: NOW };
+
+  it('offers it on an order with a payment, with the fee at home and abroad', () => {
+    expect(toCheckoutView(args()).sms).toEqual({
+      countries: ['NP', 'GB'],
+      homeCountry: 'GB',
+      feeAtHome: { amountMinor: 25, currency: 'GBP' },
+      feeAbroad: { amountMinor: 40, currency: 'GBP' },
+    });
+  });
+
+  it('does not offer it on a free order, which is email only', () => {
+    expect(
+      toCheckoutView(args({ record: { ...args().record, items: [line('a', 'Free entry', 0)] } }))
+        .sms,
+    ).toBeNull();
+  });
+
+  it('does not offer it where no gateway texts anyone', () => {
+    expect(toCheckoutView(args({ smsCountries: [] })).sms).toBeNull();
+  });
+
+  it('adds the fee to the total once the number is proved, at home', () => {
+    const without = toCheckoutView(args());
+    const view = toCheckoutView(args({ record: { ...args().record, ...proved } }));
+
+    expect(view.messageFee).toEqual({ amountMinor: 25, currency: 'GBP' });
+    expect(view.total.amountMinor).toBe(without.total.amountMinor + 25);
+  });
+
+  it('charges the fee abroad for a number outside the event currency’s country', () => {
+    const view = toCheckoutView(
+      args({ record: { ...args().record, ...proved, phone: '+9779812345678' } }),
+    );
+
+    expect(view.messageFee.amountMinor).toBe(40);
+  });
+
+  it('charges nothing until the number is proved', () => {
+    const view = toCheckoutView(
+      args({ record: { ...args().record, ...proved, phoneVerifiedAt: null } }),
+    );
+
+    expect(view.messageFee.amountMinor).toBe(0);
   });
 });

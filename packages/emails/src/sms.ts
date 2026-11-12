@@ -78,3 +78,21 @@ export function codeSms({ language, eventName, code }: CodeSmsFacts) {
 
   return fitted(eventName, (event) => t('sms.code', { code, event }));
 }
+
+/** What a code proves a buyer's number for, as the API's lookup purposes name it (decision 453). */
+export type LookupCodePurpose = 'tickets' | 'privacy' | 'erasure';
+
+export type LookupCodeSmsFacts = {
+  language: Language;
+  code: string;
+  purpose: LookupCodePurpose;
+  minutes: number;
+};
+
+/**
+ * The code that opens a buyer's orders or their data by phone. Names no event, so it always fits:
+ * one SMS in English, two in Nepali. Erasure's warns, because it is the code to undo nothing with.
+ */
+export function lookupCodeSms({ language, code, purpose, minutes }: LookupCodeSmsFacts) {
+  return translatorFor(language)(`sms.lookup.${purpose}`, { code, minutes });
+}

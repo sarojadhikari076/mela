@@ -4,7 +4,7 @@ import { ISSUE_KINDS, ISSUE_STATUSES } from './issues.js';
 import { LANGUAGES } from './languages.js';
 import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
-import { lookupCodeSchema, lookupEmailSchema } from './ticket-lookup.js';
+import { byContact, lookupCodeSchema } from './ticket-lookup.js';
 
 /**
  * What the code being asked for is for. They are separate codes, hashed separately, so a code
@@ -13,18 +13,14 @@ import { lookupCodeSchema, lookupEmailSchema } from './ticket-lookup.js';
  */
 export const BUYER_DATA_PURPOSES = ['access', 'erasure'] as const;
 
-export const requestBuyerDataSchema = z.strictObject({
-  email: lookupEmailSchema,
+export const requestBuyerDataSchema = byContact({
   /** Defaulted, so a caller that only knows about the export still asks for the right code. */
   purpose: z.enum(BUYER_DATA_PURPOSES).default('access'),
   /** The page's, so the code arrives in the language it will be typed into (decision 441). */
   language: z.enum(LANGUAGES).optional(),
 });
 
-export const verifyBuyerDataSchema = z.strictObject({
-  email: lookupEmailSchema,
-  code: lookupCodeSchema,
-});
+export const verifyBuyerDataSchema = byContact({ code: lookupCodeSchema });
 
 const exportedAnswerSchema = z.object({
   question: z.string(),
@@ -96,7 +92,9 @@ const exportedReportSchema = z.object({
  * answers from them would not be one.
  */
 export const buyerDataExportSchema = z.object({
-  email: z.string(),
+  /** Whichever was proved: the address, or the Nepali mobile (decision 453). */
+  email: orNull(z.string()),
+  phone: orNull(z.string()),
   requestedAt: z.iso.datetime(),
   /** Set only if the address also has a sign-in account, which most buyers do not. */
   account: orNull(z.object({ name: z.string(), createdAt: z.iso.datetime() })),

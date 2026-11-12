@@ -10,7 +10,7 @@ const PSEUDONYM_LENGTH = 12;
 export const ERASED_NAME = 'Erased';
 
 export type Pseudonym = {
-  /** Keyed to the address, so one person's orders still group as one person. */
+  /** Keyed to the contact, so one person's orders still group as one person. */
   email: string;
   firstName: string;
   lastName: string;
@@ -19,12 +19,12 @@ export type Pseudonym = {
 
 /**
  * Doc 09 asks for personal fields to be pseudonymised rather than deleted, because the money has
- * to stay explainable for years. This is the replacement: derived from the address with the
- * signing secret, so it is stable for one person and reveals nothing without the secret.
+ * to stay explainable for years. This is the replacement: derived from the address or number they
+ * proved with the signing secret, so it is stable for one person and reveals nothing without it.
  */
-export function pseudonymFor(email: string, secret: string): Pseudonym {
+export function pseudonymFor(contact: string, secret: string): Pseudonym {
   const digest = createHmac('sha256', secret)
-    .update(`erased:${email.trim().toLowerCase()}`)
+    .update(`erased:${contact.trim().toLowerCase()}`)
     .digest('hex')
     .slice(0, PSEUDONYM_LENGTH);
 

@@ -18,8 +18,9 @@ organisation's currency (433), a provider seam (434), every screen in its curren
 (436), eSewa (437), BS dates (439), buying in Nepali (440) with its emails and PDF (441), the
 dashboard's language with its frame, sign-in and Home (442, 443), messages per area (`bf4ab9c`),
 every page, the door app and every email in Nepali (443, 444). **Pushed, and deployed on 12 Nov.**
-**Slice 8a, tickets by SMS, is committed, not pushed** (447-451): organiser channels, a code to a
-Nepali mobile, Sparrow (Mailpit locally), charges per SMS, share buttons. Doc 19 items 17 to 22.
+**Slice 8, tickets by phone, is committed, not pushed** (447-455): the buyer pays a fee per order
+to have tickets texted, on any event, to a mobile in 7 countries (Sparrow for Nepal, Twilio for the
+rest, Mailpit locally); Find my tickets and My data by a proved number. Doc 19 items 17 to 24.
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
   Two migrations, deployed with 420. Packages (414): `'GBP'` and London spelled once.
@@ -40,9 +41,9 @@ Nepali mobile, Sparrow (Mailpit locally), charges per SMS, share buttons. Doc 19
 
 ## Next step
 
-**Owner tests 8a** (doc 19, items 17 to 22), **then build 8b**: Find my tickets and My data by a
-proved number (doc 07, "8b"), and push 8a and 8b together. **CI is out of free minutes** (446);
-then re-run it and check the language switch and email on the deploy. Railway is linked to `main`.
+**Build the box office** (Phase N slice 11: cash and QR sales at the door, outlets and agents,
+printable tickets), designed first in doc 07. **Owner tests slice 8** (doc 19, items 17 to 24) and
+opens Sparrow and Twilio accounts (doc 17). **CI is out of free minutes** (446). Railway: `main`.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the
@@ -64,8 +65,8 @@ secrets by hand (doc 20).
 
 ## Local data and test data
 
-- `pnpm db:seed`: 6 organisations (Dhun Live sells in rupees, sends SMS, and has `admin@` as an
-  admin; Saptarangi sells in dollars), 5 role accounts, 3 Riverside events, each full, partial or
+- `pnpm db:seed`: 6 organisations (Dhun Live sells in rupees, has an order whose buyer paid for
+  SMS, and has `admin@` as an admin; Saptarangi sells in dollars), 5 role accounts, 3 Riverside events, each full, partial or
   empty so every screen is seen in each state (19). **The deployed database is separate.**
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `support@mela.com`, all `Admin@123`.
   **`pnpm db:reset` restores the seed, taking anything made by hand with it.**
@@ -74,6 +75,5 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
-- Slice 8 designed (447-450); 8a built (451) and reworked on review: Charges card, phones (452).
+- Slice 8: designed (447-450), 8a built (451, 452), then reworked: buyer pays, 7 countries, 8b (453-455).
 - Phase N slices 1 to 6, 9a, 9b, 9c: currencies, wallets, BS, Nepali, emails. 430-444.
-- Nepal strategy: research in doc 02; Nepal and the diaspora come first, as Phase N. 426 to 429.

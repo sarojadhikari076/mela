@@ -7,8 +7,9 @@ import { PaidMessages } from './application/paid-messages.service.js';
 import { MessagesRepository } from './infrastructure/messages.repository.js';
 
 /**
- * Paid messages, such as SMS, and what each costs the organiser (decisions 447 and 448). No
- * controllers, so the HTTP process (checkout codes) and the worker (tickets) share it.
+ * Messages a buyer pays to get their tickets by, such as SMS, and the codes that prove their
+ * number (decisions 448 and 453). No controllers, so the HTTP process (codes) and the worker
+ * (tickets) share it.
  */
 @Module({
   providers: [SmsSender, MessagesRepository, PaidMessages, CodeAllowance],

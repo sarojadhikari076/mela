@@ -248,6 +248,7 @@ export class OrdersService {
       discount: money(order.discountMinor),
       promoCode: order.promoCode,
       bookingFee: money(order.buyerFeeMinor),
+      messageFee: money(order.messageFeeMinor),
       platformFee: money(order.platformFeeMinor - platformFeeRefundedMinor),
       vat: money(order.vatMinor),
       organiserReceives: money(

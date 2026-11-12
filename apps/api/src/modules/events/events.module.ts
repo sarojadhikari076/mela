@@ -1,7 +1,5 @@
 import { Module } from '@nestjs/common';
 
-import { SmsSender } from '#core/sms/sms-sender.js';
-
 import { MediaModule } from '../media/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
 
@@ -22,7 +20,6 @@ import { PublicEventsRepository } from './infrastructure/public-events.repositor
     EventTransitions,
     EventsService,
     EventCreation,
-    SmsSender,
   ],
   exports: [EventsService],
 })

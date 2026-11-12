@@ -1,8 +1,10 @@
+import { messageFeeFor, type MessageDestination } from './messages.js';
+
 /**
  * The calculation in docs/07-critical-flows.md. Raise this when a change would produce a
  * different result, because each order stores the version that priced it.
  */
-export const PRICING_VERSION = 2;
+export const PRICING_VERSION = 3;
 
 const BASIS_POINTS = 10_000;
 
@@ -56,12 +58,20 @@ export type PriceLine = {
   readonly discount?: Discount;
 };
 
+/** A paid channel the buyer chose to get their tickets on, and where the number is. */
+export type MessageChoice = {
+  readonly channel: string;
+  readonly destination: MessageDestination;
+};
+
 export type PriceInput = {
   readonly lines: readonly PriceLine[];
   readonly currency: string;
   readonly feeMode: FeeMode;
   readonly feeSchedule: FeeSchedule;
   readonly vatRateBp: number;
+  /** Absent or null for email alone. */
+  readonly message?: MessageChoice | null;
 };
 
 export type PricedLine = {
@@ -79,6 +89,9 @@ export type PriceResult = {
   readonly subtotalMinor: number;
   readonly discountMinor: number;
   readonly buyerFeeMinor: number;
+  /** What the buyer pays for a paid channel. Part of `platformFeeMinor` and `totalMinor`. */
+  readonly messageFeeMinor: number;
+  /** Everything Mela keeps: each line's fee, and the message fee. */
   readonly platformFeeMinor: number;
   readonly vatMinor: number;
   readonly totalMinor: number;
@@ -146,6 +159,7 @@ export function calculatePrice({
   feeMode,
   feeSchedule,
   vatRateBp,
+  message,
 }: PriceInput): PriceResult {
   if (lines.length === 0) {
     throw new RangeError('A price needs at least one line');
@@ -177,6 +191,7 @@ export function calculatePrice({
   const discountMinor = sum((line) => line.discountMinor);
   const buyerFeeMinor = sum((line) => line.buyerFeeMinor);
   const chargedMinor = subtotalMinor - discountMinor;
+  const messageFeeMinor = messageFeeOf(message, currency, chargedMinor + buyerFeeMinor);
 
   return {
     pricingVersion: PRICING_VERSION,
@@ -186,9 +201,33 @@ export function calculatePrice({
     subtotalMinor,
     discountMinor,
     buyerFeeMinor,
-    platformFeeMinor: sum((line) => line.platformFeeMinor),
+    messageFeeMinor,
+    // Mela's, so a payment's application fee, a payout and a refund with fees all carry it.
+    platformFeeMinor: sum((line) => line.platformFeeMinor) + messageFeeMinor,
     // Prices include VAT, so this is the portion inside them, for reporting.
     vatMinor: divideRounded(chargedMinor * vatRateBp, BASIS_POINTS + vatRateBp),
-    totalMinor: chargedMinor + buyerFeeMinor,
+    totalMinor: chargedMinor + buyerFeeMinor + messageFeeMinor,
   };
+}
+
+/**
+ * Nothing on a free order: there is no payment to add it to, and no card or wallet takes one as
+ * small as a text (decision 453). A channel with no fee in this currency is a bug, never free.
+ */
+function messageFeeOf(
+  message: MessageChoice | null | undefined,
+  currency: string,
+  payableMinor: number,
+): number {
+  if (!message || payableMinor === 0) {
+    return 0;
+  }
+
+  const fee = messageFeeFor(currency, message.channel, message.destination);
+
+  if (fee === null) {
+    throw new RangeError(`No ${message.channel} fee in ${currency}`);
+  }
+
+  return fee;
 }

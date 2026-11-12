@@ -145,27 +145,31 @@ checkout_item  checkout_id, ticket_type_id, name, unit_price_minor, quantity, ch
 
 A payment is three columns, on the checkout and then on the order: `payment_provider` (`STRIPE`, checked by `*_payment_provider_known`), `payment_reference`, the provider's own id for it, and `payment_account_id`, the account the money landed in: the organiser's Stripe account, or null where Mela collects. The provider and the reference are both set or both null (`*_payment_named`). The account is kept, not read from the organisation, so a payment is always asked about where it was made, even after the organiser reconnects Stripe (decision 434). `payment_provider` is `STRIPE`, `KHALTI` or `ESEWA` (decision 437). `checkout.language` and `order.language` are the buyer's language, `en` or `ne`, checked by `*_language_known`: set when the checkout is made and when payment starts, and copied to the order (decision 440). `checkout.payment_url` is where the buyer pays a payment the provider hosts, Khalti's, so Pay goes back to an open link rather than starting a second (decision 436).
 
-**Slice 8a (decisions 447 and 448).** `event.ticket_channels` is the set of channels its
-tickets go by, `EMAIL` and `SMS` (`WHATSAPP` and `VIBER` in 8c), CHECKed to hold at least one and
-to hold a paid channel only when the event's currency is `NPR`. `checkout.phone_channel` is the
-paid channel the buyer picked, or null, and `checkout.phone_verified_at` is when they proved the
-number; changing `phone` clears it. `checkout.ticket_channels` is the event's as it was when the
-checkout started. The live code is `phone_code_hash`, `phone_code_expires_at`,
-`phone_code_attempts`, `phone_codes_sent` and `phone_code_sent_at`, each step one statement. The order copies both, and `order.email` may be empty only
-when the order has a verified number or is a guest, which a CHECK holds.
+**Tickets by phone (decisions 448, 453 and 454).** `checkout.phone_channel` is the paid channel
+the buyer picked, `SMS` (`WHATSAPP` and `VIBER` in 8c), or null, and `checkout.phone_verified_at` is
+when they proved the number; changing `phone` clears it. A number in a country Mela texts is kept as
+E.164 (`+9779812345678`), whatever channel is chosen, so ticking SMS again keeps its proof. The live
+code is `phone_code_hash`, `phone_code_expires_at`, `phone_code_attempts`, `phone_codes_sent` and
+`phone_code_sent_at`, each step one statement. The order copies the channel and the proof only when
+it paid the message fee, and `order.email` may be empty only when the order has a proved number or
+is a guest, which `order_contact_present` holds. `order.message_fee_minor` is what the buyer paid
+for SMS: part of `platform_fee_minor`, never more (`order_message_fee_within_platform_fee`), and
+kept apart only so a receipt can name it. There is no organiser setting: every event offers SMS
+on an order with something to pay (decision 453).
 
 ### Messages
 
-**Slice 8a.** `message` is one paid message sent for an event: `organization_id`,
-`event_id`, `order_id` or `checkout_id`, `channel`, `purpose` (`CODE`, `TICKETS` or `RESEND`),
-`segments`, `charge_minor` and `currency`, `provider` and `provider_reference`, `status`
-(`PENDING`, `SENT` or `FAILED`) and `created_at`. It holds no number and no text, so erasure has
-nothing to find in it, and the charge outlives a price change. Composite keys tie it to its event,
-organisation and currency (decisions 413 and 430); `checkout_id` has no foreign key, because closed
-checkouts are deleted after 30 days. CHECKs hold the channel, purpose and status, a charge only on
-`SENT`, and a code to a checkout and tickets to an order; `message_order_tickets_once` lets an
-order's tickets go once per channel by themselves. Payouts (slice 10) read the `SENT` rows'
-charges.
+`message` is one SMS Mela sent about an event: `organization_id`, `event_id`, `order_id` or
+`checkout_id`, `channel`, `purpose` (`CODE`, `TICKETS` or `RESEND`), `segments`, `provider`
+(`SPARROW`, `TWILIO` or `MAILPIT`, checked by `message_provider_known`) and `provider_reference`,
+`status` (`PENDING`, `SENT` or `FAILED`) and `created_at`. It charges nobody (decision 453): it is
+how a retry never sends twice, and how Mela sees what it spends by gateway. It holds no number and
+no text, so erasure has nothing to find in it. Composite keys tie it to its event and organisation
+(decision 413); `checkout_id` has no foreign key, because closed checkouts are deleted after 30
+days. CHECKs hold the channel, purpose and status, and a code to a checkout and tickets to an
+order; `message_order_tickets_once` lets an order's tickets go once per channel by themselves, and
+an order's resends are capped at three. Codes for Find my tickets and My data are not recorded
+here: they belong to no event.
 
 ### Tickets
 
@@ -223,7 +227,7 @@ The reporter follows it at `/issues/:reference#token`. The token is an HMAC of t
 
 ### Ticket lookups
 
-`ticket_lookup` holds one live code per address: `email_hash`, `code_hash`, `attempts`, `expires_at`, `created_at`. It has no `organization_id`, because a buyer's orders cross organisations, and the code proves the address. Both values are HMACs, the code's tied to its address. Rows go when used, and expired ones are removed on the next request. In slice 8b it hashes a verified phone number the same way, so the address column becomes a contact (doc 07, "Tickets by phone").
+`ticket_lookup` holds one live code per contact and purpose: `contact_hash`, `code_hash`, `attempts`, `expires_at`, `created_at`. It has no `organization_id`, because a buyer's orders cross organisations, and the code proves the contact: an email address, or a mobile proved at checkout (decision 455). Both values are HMACs, the code's tied to its contact; an email's hash is what it was before phones, so a code sent across a deploy still works. Rows go when used, and expired ones are removed on the next request. A buyer is found across organisations by `order_buyer_email_idx`, `checkout_email_idx`, `issue_reporter_email_idx`, and the partial `order_verified_phone_idx` and `checkout_verified_phone_idx`, which hold only proved numbers.
 
 ### Order timeline
 

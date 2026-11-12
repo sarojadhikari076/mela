@@ -5,7 +5,6 @@ import {
   ADDRESS_LINE_MAX_LENGTH,
   answeredQuestionSchema,
   BUYER_NAME_MAX_LENGTH,
-  phoneSchema,
   POSTCODE_MAX_LENGTH,
   UK_POSTCODE_PATTERN,
 } from './checkout.js';
@@ -15,6 +14,7 @@ import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 import { paymentSummarySchema } from './payments.js';
+import { phoneSchema } from './phone.js';
 
 /** A guest is an order nobody paid for, so it never counts as a sale (doc 14). */
 export const ORDER_KINDS = ['SALE', 'GUEST'] as const;
@@ -222,7 +222,9 @@ export const orderDetailSchema = orderSummarySchema.extend({
   discount: moneySchema,
   promoCode: orNull(z.string()),
   bookingFee: moneySchema,
-  /** What Mela keeps, after any given back by a refund. */
+  /** SMS delivery, which the buyer chose and paid Mela for. Zero for most orders (decision 453). */
+  messageFee: moneySchema,
+  /** What Mela keeps, after any given back by a refund. The message fee is part of it. */
   platformFee: moneySchema,
   vat: moneySchema,
   /** What reaches the organiser's Stripe balance, before Stripe's own processing fee. */
@@ -353,22 +355,6 @@ export const sensitiveAnswersSchema = z.object({
   items: z.array(answeredQuestionSchema.extend({ orderItemId: z.uuid().nullable() })),
 });
 
-/** The kinds of charge an organiser can run up beside Mela's fee: paid messages, for now. */
-export const CHARGE_KINDS = PHONE_CHANNELS;
-
-/** One kind of charge on an event, such as its SMS. */
-export const chargeSchema = z.object({
-  kind: z.enum(CHARGE_KINDS),
-  /** How many were sent, and how many the gateway refused, which cost nothing. */
-  sent: z.number().int(),
-  failed: z.number().int(),
-  /** What was charged for: SMS segments, which a long or Nepali SMS has two of. */
-  units: z.number().int(),
-  /** What one unit costs today. Past charges keep the price they were made at. */
-  unitPrice: orNull(moneySchema),
-  total: moneySchema,
-});
-
 export const salesSummarySchema = z.object({
   ...currencyChoiceShape,
   orderCount: z.number().int(),
@@ -384,12 +370,6 @@ export const salesSummarySchema = z.object({
       revenue: moneySchema,
     }),
   ),
-  /**
-   * What the organiser is charged on top of Mela's fee, taken from what Mela pays out (decision
-   * 447): one entry per kind of charge, SMS now, more as Mela adds paid services. Empty for an
-   * organisation's figures, and for an event that has never had one.
-   */
-  charges: z.array(chargeSchema),
 });
 
 /** Amounts and counts for one calendar day, in the event's timezone. Quiet days are zero. */
@@ -511,4 +491,3 @@ export type AudienceList = z.infer<typeof audienceListSchema>;
 export type ListAudienceQuery = z.infer<typeof listAudienceQuerySchema>;
 export type SalesSummary = z.infer<typeof salesSummarySchema>;
 export type SalesQuery = z.infer<typeof salesQuerySchema>;
-export type Charge = z.infer<typeof chargeSchema>;

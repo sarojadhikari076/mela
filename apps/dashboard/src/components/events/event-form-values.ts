@@ -5,7 +5,6 @@ import {
   eventDetailsSchema,
   FEE_MODES,
   REFUND_POLICIES,
-  TICKET_CHANNELS,
   type EventInput,
   type EventView,
 } from '@mela/contracts';
@@ -38,7 +37,6 @@ export const eventFormSchema = (t: EventFormErrorWords) =>
       refundPolicy: z.string(),
       refundPolicyDetails: z.string().trim(),
       feeMode: z.enum(FEE_MODES),
-      ticketChannels: z.array(z.enum(TICKET_CHANNELS)).min(1, t('channelsNeeded')),
       isListed: z.boolean(),
     })
     .refine(
@@ -69,7 +67,6 @@ export function toFormValues(event: EventView): EventFormValues {
     refundPolicy: event.refundPolicy ?? NO_SELECTION,
     refundPolicyDetails: event.refundPolicyDetails,
     feeMode: event.feeMode,
-    ticketChannels: event.ticketChannels,
     isListed: event.isListed,
     startsAt: instantToWallClock(event.startsAt, timezone),
     endsAt: instantToWallClock(event.endsAt, timezone),
@@ -102,7 +99,6 @@ export const EMPTY_VALUES: EventFormValues = {
   refundPolicy: NO_SELECTION,
   refundPolicyDetails: '',
   feeMode: 'PASS_ON',
-  ticketChannels: ['EMAIL'],
   isListed: false,
   startsAt: '',
   endsAt: '',
@@ -126,7 +122,6 @@ export const FIELD_TABS: Record<keyof EventFormValues, string> = {
   refundPolicy: 'rules',
   refundPolicyDetails: 'rules',
   feeMode: 'rules',
-  ticketChannels: 'rules',
   isListed: 'rules',
 };
 

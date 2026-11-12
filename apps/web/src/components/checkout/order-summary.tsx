@@ -69,6 +69,12 @@ function Lines({ checkout }: LinesProps) {
             <span className="tabular-nums">{formatMoney(checkout.bookingFee)}</span>
           </li>
         )}
+        {checkout.messageFee.amountMinor > 0 && (
+          <li className="flex justify-between gap-4 text-sm text-muted">
+            <span>{t('messageFee')}</span>
+            <span className="tabular-nums">{formatMoney(checkout.messageFee)}</span>
+          </li>
+        )}
       </ul>
       <Paragraph className="flex items-baseline justify-between gap-4 border-t border-separator pt-3 text-lg font-semibold">
         <span>{t('total')}</span>

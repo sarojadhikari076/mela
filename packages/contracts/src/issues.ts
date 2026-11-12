@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-import { phoneSchema } from './checkout.js';
 import { LANGUAGES } from './languages.js';
 import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
+import { phoneSchema } from './phone.js';
 
 /**
  * Attendee reports about one event: lost and found, safety and other problems. See doc 06,

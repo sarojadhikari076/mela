@@ -1,26 +1,27 @@
-import { checkoutSchema, eventSchema, orderDetailSchema, problemSchema } from '@mela/contracts';
+import { checkoutSchema, orderDetailSchema, problemSchema } from '@mela/contracts';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EnvService } from '#core/config/env.service.js';
 import { SmsNotSentError } from '#core/sms/sms-sender.js';
 import { Clock } from '#core/time/clock.js';
 
-import { createOrganization, DASHBOARD_ORIGIN } from './support/accounts.js';
-import { eventPayload } from './support/payloads.js';
 import { phoneSaleSteps, startPhoneSale, type PhoneSale } from './support/phone-sale.js';
+import { BUYER_PAYS_MINOR } from './support/rupees.js';
 
 const MINUTE_MS = 60_000;
+/** Rs 10 for a Nepali number on a rupee event, and Rs 50 for one abroad (decision 453). */
+const FEE_AT_HOME = 1_000;
+const FEE_ABROAD = 5_000;
 
 /**
- * Decisions 447 and 448: an organiser lets a rupee event's tickets go by SMS, and a buyer proves
- * the number with a texted code before paying, after which the email may be left out. Every code is
- * a paid SMS, so each limit is proved here, and so is what the organiser is charged. Texting the
+ * Decisions 453 and 454: any buyer on any event with something to pay can have their tickets
+ * texted, for a fee, to a mobile in a country Mela texts, once they prove it with a code. Every
+ * code is Mela's cost until the order pays the fee, so each limit is proved here. Texting the
  * tickets themselves is `ticket-texts.test.ts`.
  */
 let phoneSale: PhoneSale;
 
 const {
-  http,
   askCode,
   verify,
   saveDetails,
@@ -28,10 +29,13 @@ const {
   newCheckout,
   proved,
   nextNumber,
+  nextUkNumber,
   e164,
-  setChannels,
-  withToken,
+  pay,
 } = phoneSaleSteps(() => phoneSale);
+
+const codeProblem = async (response: Promise<{ body: unknown }>) =>
+  problemSchema.parse((await response).body).code;
 
 beforeAll(async () => {
   phoneSale = await startPhoneSale();
@@ -49,56 +53,40 @@ afterAll(async () => {
   await phoneSale.app.close();
 });
 
-describe('choosing how tickets go', () => {
-  it('lets a rupee event send tickets by SMS', async () => {
-    const event = eventSchema.parse(
-      (
-        await http()
-          .get(
-            `/v1/organizations/${phoneSale.sale.organizationId}/events/${phoneSale.sale.event.id}`,
-          )
-          .set('Cookie', phoneSale.sale.owner.cookie)
-          .set('Origin', DASHBOARD_ORIGIN)
-          .expect(200)
-      ).body,
+describe('offering SMS', () => {
+  it('offers it on an order with something to pay, priced at home and abroad', async () => {
+    expect((await newCheckout()).sms).toEqual({
+      countries: ['NP', 'GB', 'IE', 'US', 'CA', 'AU', 'NZ'],
+      homeCountry: 'NP',
+      feeAtHome: { amountMinor: FEE_AT_HOME, currency: 'NPR' },
+      feeAbroad: { amountMinor: FEE_ABROAD, currency: 'NPR' },
+    });
+  });
+
+  it('does not offer it on a free order, nor text a code for one', async () => {
+    const checkout = await newCheckout(phoneSale.freeTicketId);
+
+    expect(checkout.sms).toBeNull();
+    expect(await codeProblem(askCode(checkout, nextNumber()).expect(422))).toBe(
+      'PHONE_CHANNEL_NOT_OFFERED',
     );
-
-    expect(event.ticketChannels).toEqual(['EMAIL', 'SMS']);
+    expect(phoneSale.sms.sent).toHaveLength(0);
   });
 
-  it('refuses SMS on an event in pounds, where Mela has no payout to take the charge from', async () => {
-    const { id: organizationId } = await createOrganization(
-      phoneSale.app,
-      phoneSale.sale.owner,
-      'GBP',
-    );
-    const refused = await http()
-      .post(`/v1/organizations/${organizationId}/events`)
-      .set('Cookie', phoneSale.sale.owner.cookie)
-      .set('Origin', DASHBOARD_ORIGIN)
-      .send(eventPayload({ ticketChannels: ['EMAIL', 'SMS'] }))
-      .expect(422);
+  it('offers only the countries a gateway here texts', async () => {
+    phoneSale.sms.offline.add('NP');
 
-    expect(problemSchema.parse(refused.body).code).toBe('TICKET_CHANNEL_NOT_OFFERED');
-  });
-
-  it('refuses an event with no way to send tickets at all', async () => {
-    await setChannels([], 422);
-  });
-
-  it('gives a new checkout the channels the event has when it starts', async () => {
     const checkout = await newCheckout();
 
-    expect(checkout).toMatchObject({
-      ticketChannels: ['EMAIL', 'SMS'],
-      phoneChannel: null,
-      isPhoneVerified: false,
-    });
+    expect(checkout.sms?.countries).toEqual(['GB', 'IE', 'US', 'CA', 'AU', 'NZ']);
+    expect(await codeProblem(askCode(checkout, nextNumber()).expect(422))).toBe(
+      'PHONE_CHANNEL_NOT_OFFERED',
+    );
   });
 });
 
 describe('proving the number', () => {
-  it('texts a six-digit code, and charges the organiser for it', async () => {
+  it('texts a six-digit code through Sparrow, and records it without charging anyone', async () => {
     const checkout = await newCheckout();
     const phone = nextNumber();
 
@@ -115,10 +103,25 @@ describe('proving the number', () => {
         purpose: 'CODE',
         status: 'SENT',
         segments: 1,
-        chargeMinor: 200,
-        currency: 'NPR',
+        provider: 'SPARROW',
       },
     ]);
+  });
+
+  it('texts a UK mobile through Twilio, read in the country its field was set to', async () => {
+    const checkout = await newCheckout();
+    const phone = nextUkNumber();
+
+    await askCode(checkout, phone, 'GB').expect(200);
+
+    const view = checkoutSchema.parse(
+      (await verify(checkout, phoneSale.sms.codeFor(phone, 'GB') ?? '').expect(200)).body,
+    );
+
+    expect(view).toMatchObject({ phone: `+44${phone.slice(1)}`, isPhoneVerified: true });
+    expect(
+      await phoneSale.prisma.message.findFirstOrThrow({ where: { checkoutId: checkout.id } }),
+    ).toMatchObject({ provider: 'TWILIO' });
   });
 
   it('proves the number with the right code, in whatever form it was typed', async () => {
@@ -143,9 +146,7 @@ describe('proving the number', () => {
     const code = phoneSale.sms.codeFor(phone) ?? '';
     const wrong = code === '000000' ? '111111' : '000000';
 
-    expect(problemSchema.parse((await verify(checkout, wrong).expect(422)).body).code).toBe(
-      'PHONE_CODE_NOT_VALID',
-    );
+    expect(await codeProblem(verify(checkout, wrong).expect(422))).toBe('PHONE_CODE_NOT_VALID');
     await verify(checkout, code).expect(200);
     await verify(checkout, code).expect(422);
   });
@@ -187,9 +188,9 @@ describe('the limits on codes', () => {
       await askCode(await newCheckout(), phone).expect(200);
     }
 
-    const refused = await askCode(await newCheckout(), phone).expect(429);
-
-    expect(problemSchema.parse(refused.body).code).toBe('PHONE_CODE_LIMIT');
+    expect(await codeProblem(askCode(await newCheckout(), phone).expect(429))).toBe(
+      'PHONE_CODE_LIMIT',
+    );
     expect(phoneSale.sms.sent).toHaveLength(5);
   });
 
@@ -201,20 +202,18 @@ describe('the limits on codes', () => {
       key === 'SMS_DAILY_LIMIT' ? 0 : get(key),
     );
 
-    const refused = await askCode(await newCheckout(), nextNumber()).expect(503);
-
-    expect(problemSchema.parse(refused.body).code).toBe('SMS_UNAVAILABLE');
+    expect(await codeProblem(askCode(await newCheckout(), nextNumber()).expect(503))).toBe(
+      'SMS_UNAVAILABLE',
+    );
     expect(phoneSale.sms.sent).toHaveLength(0);
   });
 
-  it('charges nothing and says so when the gateway is down', async () => {
+  it('records nothing and says so when the gateway is down', async () => {
     const checkout = await newCheckout();
 
     phoneSale.sms.send.mockRejectedValueOnce(new SmsNotSentError('No Credits Available'));
 
-    const refused = await askCode(checkout, nextNumber()).expect(503);
-
-    expect(problemSchema.parse(refused.body).code).toBe('SMS_UNAVAILABLE');
+    expect(await codeProblem(askCode(checkout, nextNumber()).expect(503))).toBe('SMS_UNAVAILABLE');
     expect(await phoneSale.prisma.message.findMany({ where: { checkoutId: checkout.id } })).toEqual(
       [],
     );
@@ -228,10 +227,7 @@ describe('the limits on codes', () => {
       clock.mockReturnValue(new Date(Date.now() + minutes * MINUTE_MS));
 
     await askCode(checkout, phone).expect(200);
-
-    const tooSoon = await askCode(checkout, phone).expect(429);
-
-    expect(problemSchema.parse(tooSoon.body).code).toBe('PHONE_CODE_LIMIT');
+    expect(await codeProblem(askCode(checkout, phone).expect(429))).toBe('PHONE_CODE_LIMIT');
 
     at(2);
     await askCode(checkout, phone).expect(200);
@@ -242,38 +238,40 @@ describe('the limits on codes', () => {
     expect(phoneSale.sms.sent).toHaveLength(3);
   });
 
-  it('refuses a number that is not a Nepali mobile without texting it', async () => {
-    const checkout = await newCheckout();
-
-    await askCode(checkout, '+447700900123').expect(422);
+  it.each([
+    ['a landline', '01 4412345', 'NP'],
+    ['a country Mela does not text', '+91 98123 45678', 'NP'],
+    ['a Caribbean number that shares +1', '+1 876 555 0123', 'US'],
+  ] as const)('refuses %s without texting it', async (_what, phone, country) => {
+    expect(await codeProblem(askCode(await newCheckout(), phone, country).expect(422))).toBe(
+      'PHONE_NOT_TEXTABLE',
+    );
     expect(phoneSale.sms.sent).toHaveLength(0);
   });
 
-  it('says so when the gateway refuses the number, and charges nothing', async () => {
+  it('says so when the gateway refuses the number', async () => {
     const checkout = await newCheckout();
     const phone = nextNumber();
 
     phoneSale.sms.refused.add(e164(phone));
 
-    const refused = await askCode(checkout, phone).expect(422);
-
-    expect(problemSchema.parse(refused.body).code).toBe('PHONE_UNREACHABLE');
+    expect(await codeProblem(askCode(checkout, phone).expect(422))).toBe('PHONE_UNREACHABLE');
     expect(
       await phoneSale.prisma.message.findMany({ where: { checkoutId: checkout.id } }),
-    ).toMatchObject([{ status: 'FAILED', chargeMinor: 0 }]);
+    ).toMatchObject([{ status: 'FAILED' }]);
   });
 
-  it('forgets the proof when the buyer changes the number', async () => {
+  it('keeps the proof for the same number however it is typed, and forgets it for another', async () => {
     const checkout = await newCheckout();
     const phone = nextNumber();
 
     await proved(checkout, phone);
 
-    const same = checkoutSchema.parse(
-      (await saveDetails(checkout, { phone, phoneChannel: 'SMS', email: '' }).expect(200)).body,
+    const unticked = checkoutSchema.parse(
+      (await saveDetails(checkout, { phone: e164(phone), phoneChannel: null }).expect(200)).body,
     );
 
-    expect(same.isPhoneVerified).toBe(true);
+    expect(unticked.isPhoneVerified).toBe(true);
 
     const changed = checkoutSchema.parse(
       (
@@ -287,7 +285,7 @@ describe('the limits on codes', () => {
   });
 });
 
-describe('paying with a number and no email', () => {
+describe('paying for SMS', () => {
   it('refuses to start a payment with no email and no proved number', async () => {
     const checkout = await newCheckout();
 
@@ -295,33 +293,32 @@ describe('paying with a number and no email', () => {
       200,
     );
 
-    const refused = await startPayment(checkout).expect(422);
-
-    expect(problemSchema.parse(refused.body).code).toBe('CONTACT_REQUIRED');
+    expect(await codeProblem(startPayment(checkout).expect(422))).toBe('CONTACT_REQUIRED');
     expect(phoneSale.khalti.latestFor(checkout.id)).toBeUndefined();
   });
 
-  it('takes a payment once the number is proved, and the order keeps the proof', async () => {
+  it('adds the fee to what the buyer pays and to Mela’s fee, and the order keeps both', async () => {
     const checkout = await newCheckout();
     const phone = nextNumber();
 
     await proved(checkout, phone);
-    await saveDetails(checkout, { phone, phoneChannel: 'SMS', email: '' }).expect(200);
-    await startPayment(checkout).expect(200);
-    phoneSale.khalti.pay(phoneSale.khalti.latestFor(checkout.id)?.[0] ?? '');
-    await withToken(http().post(`/v1/checkouts/${checkout.id}/payment/confirm`), checkout).expect(
-      200,
+
+    const priced = checkoutSchema.parse(
+      (await saveDetails(checkout, { phone, phoneChannel: 'SMS', email: '' }).expect(200)).body,
     );
 
-    const order = await phoneSale.prisma.order.findFirstOrThrow({
-      where: { checkoutId: checkout.id },
-    });
+    expect(priced.messageFee.amountMinor).toBe(FEE_AT_HOME);
+    expect(priced.total.amountMinor).toBe(BUYER_PAYS_MINOR + FEE_AT_HOME);
+
+    const order = await pay(checkout);
 
     expect(order).toMatchObject({
       email: '',
       phone: e164(phone),
       phoneChannel: 'SMS',
       sendEmail: false,
+      messageFeeMinor: FEE_AT_HOME,
+      totalMinor: BUYER_PAYS_MINOR + FEE_AT_HOME,
     });
     expect(order.phoneVerifiedAt).not.toBeNull();
 
@@ -329,51 +326,61 @@ describe('paying with a number and no email', () => {
       (await phoneSale.sale.asOwner('get', `/orders/${order.id}`).expect(200)).body,
     );
 
-    expect(detail).toMatchObject({ phoneChannel: 'SMS', isPhoneVerified: true });
+    // The organiser's share is the same as without SMS: the fee is Mela's.
+    expect(detail).toMatchObject({
+      phoneChannel: 'SMS',
+      isPhoneVerified: true,
+      messageFee: { amountMinor: FEE_AT_HOME },
+      organiserReceives: { amountMinor: 150_000 },
+    });
   });
 
-  it('refuses an email-only buyer once the organiser has turned email off', async () => {
-    await setChannels(['SMS']);
+  it('charges the fee abroad for a number outside Nepal', async () => {
+    const checkout = await newCheckout();
+    const phone = nextUkNumber();
 
-    try {
-      const checkout = await newCheckout();
+    await proved(checkout, phone, 'GB');
+    await saveDetails(checkout, {
+      phone,
+      phoneCountry: 'GB',
+      phoneChannel: 'SMS',
+      email: '',
+    }).expect(200);
 
-      await saveDetails(checkout, { phone: nextNumber(), email: 'ada@example.com' }).expect(200);
-
-      const refused = await startPayment(checkout).expect(422);
-
-      expect(problemSchema.parse(refused.body).code).toBe('CONTACT_REQUIRED');
-    } finally {
-      await setChannels(['EMAIL', 'SMS']);
-    }
+    expect((await pay(checkout)).messageFeeMinor).toBe(FEE_ABROAD);
   });
 
-  it('refuses SMS on a checkout whose event never offered it', async () => {
-    await setChannels(['EMAIL']);
+  it('charges nothing, and texts nothing, when the buyer has an email and leaves SMS off', async () => {
+    const checkout = await newCheckout();
+    const phone = nextNumber();
 
-    try {
-      const checkout = await newCheckout();
+    await proved(checkout, phone);
+    await saveDetails(checkout, { phone, phoneChannel: null, email: 'ada@example.com' }).expect(
+      200,
+    );
 
-      expect(
-        problemSchema.parse((await askCode(checkout, nextNumber()).expect(422)).body).code,
-      ).toBe('PHONE_CHANNEL_NOT_OFFERED');
-      expect(phoneSale.sms.sent).toHaveLength(0);
-    } finally {
-      await setChannels(['EMAIL', 'SMS']);
-    }
+    expect(await pay(checkout)).toMatchObject({
+      messageFeeMinor: 0,
+      phoneChannel: null,
+      totalMinor: BUYER_PAYS_MINOR,
+    });
+  });
+
+  it('asks a free order’s buyer for an email, because SMS is only on an order with a payment', async () => {
+    const checkout = await newCheckout(phoneSale.freeTicketId);
+
+    await saveDetails(checkout, { phone: nextNumber(), phoneChannel: null, email: '' }).expect(200);
+
+    expect(await codeProblem(startPayment(checkout).expect(422))).toBe('CONTACT_REQUIRED');
+    expect(
+      await codeProblem(
+        saveDetails(checkout, { phone: nextNumber(), phoneChannel: 'SMS', email: '' }).expect(422),
+      ),
+    ).toBe('PHONE_CHANNEL_NOT_OFFERED');
   });
 });
 
-describe('the postcode', () => {
-  it('is optional outside the UK', async () => {
-    const checkout = await newCheckout();
-
-    await saveDetails(checkout, { country: 'NP', postcode: '' }).expect(200);
-  });
-
-  it('is still required for a UK address', async () => {
-    const checkout = await newCheckout();
-
-    await saveDetails(checkout, { country: 'GB', postcode: '' }).expect(422);
-  });
+it('asks for a postcode only for a UK address', async () => {
+  await saveDetails(await newCheckout(), { country: 'NP', postcode: '' }).expect(200);
+  await saveDetails(await newCheckout(), { country: 'GB', postcode: '' }).expect(422);
 });

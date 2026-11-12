@@ -20,27 +20,38 @@ import {
 } from '@mela/api-client';
 import {
   LOOKUP_CODE_LENGTH,
-  type RequestTicketLookup,
-  requestTicketLookupSchema,
+  lookupCodeSchema,
+  type LookupContactInput,
   type TicketLookupResult,
   ticketLookupResultSchema,
-  type VerifyTicketLookup,
-  verifyTicketLookupSchema,
 } from '@mela/contracts';
 import { Announce, EmptyState, Problem, useFocusOnChange } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
 
 import { browserApi } from '../lib/browser-api';
+import { inLanguage } from '../lib/field-messages';
 import { useProblemText } from '../lib/use-problem-text';
 
 import { Orders } from './found-orders';
+import {
+  contactShown,
+  LookupContactFields,
+  lookupContactFormSchema,
+  newContactForm,
+  toContactInput,
+  type LookupContactForm,
+} from './lookup-contact';
+
+const CONTACT_RESOLVER = zodResolver(lookupContactFormSchema);
+const codeFormSchema = z.object({ code: lookupCodeSchema });
+
+type CodeForm = z.infer<typeof codeFormSchema>;
 
 /** The schema's messages are English, so a Nepali page says its own (decision 440). */
-function useFieldError(
-  key: 'emailError' | 'codeError',
-): (message: string | undefined) => string | undefined {
+function useFieldError(key: 'codeError'): (message: string | undefined) => string | undefined {
   const t = useTranslations('tickets.find');
   const locale = useLocale();
 
@@ -62,29 +73,37 @@ function Submit({ isPending, label }: SubmitProps) {
   );
 }
 
-export type EmailStepProps = { onSent: (email: string) => void };
+export type ContactStepProps = { onSent: (contact: LookupContactInput) => void };
 
-function EmailStep({ onSent }: EmailStepProps) {
+/** An email or a mobile, which gets the code (decision 455). */
+function ContactStep({ onSent }: ContactStepProps) {
   const t = useTranslations('tickets.find');
   const language = useLocale();
   const problemText = useProblemText();
-  const emailError = useFieldError('emailError');
   const [error, setError] = useState<string | null>(null);
-  const { control, handleSubmit, formState } = useForm<RequestTicketLookup>({
-    resolver: zodResolver(requestTicketLookupSchema),
-    defaultValues: { email: '' },
+  const { control, handleSubmit, formState, clearErrors } = useForm<LookupContactForm>({
+    resolver: inLanguage(CONTACT_RESOLVER, language, ({ field }) =>
+      field === 'phone' ? t('phoneError') : t('emailError'),
+    ),
+    defaultValues: newContactForm(language),
   });
+  const isByPhone = useWatch({ control, name: 'kind' }) === 'phone';
 
-  async function send(body: RequestTicketLookup) {
+  async function send(values: LookupContactForm) {
     setError(null);
 
+    const contact = toContactInput(values);
     const result = await attempt(
-      () => ticketLookupsControllerRequest({ client: browserApi, body: { ...body, language } }),
+      () =>
+        ticketLookupsControllerRequest({
+          client: browserApi,
+          body: { ...contact, language: language === 'ne' ? 'ne' : 'en' },
+        }),
       t('unreachable'),
     );
 
     if (result.ok) {
-      onSent(body.email);
+      onSent(contact);
     } else {
       setError(problemText(result));
     }
@@ -96,54 +115,53 @@ function EmailStep({ onSent }: EmailStepProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(send)(event)}
     >
-      {error && <Problem message={error} />}
-      <Controller
+      <LookupContactFields
         control={control}
-        name="email"
-        render={({ field, fieldState }) => (
-          <TextField
-            fullWidth
-            isInvalid={fieldState.invalid}
-            isRequired
-            name={field.name}
-            type="email"
-            validationBehavior="aria"
-            value={field.value}
-            onBlur={field.onBlur}
-            onChange={field.onChange}
-          >
-            <Label>{t('email')}</Label>
-            <Input ref={field.ref} autoComplete="email" />
-            <FieldError>{emailError(fieldState.error?.message)}</FieldError>
-          </TextField>
-        )}
+        labels={{
+          switch: t('how'),
+          byEmail: t('byEmail'),
+          byPhone: t('byPhone'),
+          email: t('email'),
+          phone: t('phone'),
+          phoneHint: t('phoneHint'),
+          country: t('country'),
+        }}
+        onKindChange={() => {
+          clearErrors();
+          setError(null);
+        }}
       />
-      <Submit isPending={formState.isSubmitting} label={t('sendCode')} />
+      {error && <Problem message={error} />}
+      <Submit
+        isPending={formState.isSubmitting}
+        label={isByPhone ? t('sendCodeSms') : t('sendCode')}
+      />
     </Form>
   );
 }
 
 export type CodeStepProps = {
-  email: string;
+  contact: LookupContactInput;
   onFound: (result: TicketLookupResult) => void;
   onBack: () => void;
 };
 
-function CodeStep({ email, onFound, onBack }: CodeStepProps) {
+function CodeStep({ contact, onFound, onBack }: CodeStepProps) {
   const t = useTranslations('tickets.find');
   const problemText = useProblemText();
   const codeError = useFieldError('codeError');
   const [error, setError] = useState<string | null>(null);
-  const { control, handleSubmit, formState } = useForm<VerifyTicketLookup>({
-    resolver: zodResolver(verifyTicketLookupSchema),
-    defaultValues: { email, code: '' },
+  const byPhone = 'phone' in contact;
+  const { control, handleSubmit, formState } = useForm<CodeForm>({
+    resolver: zodResolver(codeFormSchema),
+    defaultValues: { code: '' },
   });
 
-  async function verify(body: VerifyTicketLookup) {
+  async function verify({ code }: CodeForm) {
     setError(null);
 
     const result = await attempt(
-      () => ticketLookupsControllerVerify({ client: browserApi, body }),
+      () => ticketLookupsControllerVerify({ client: browserApi, body: { ...contact, code } }),
       t('unreachable'),
     );
 
@@ -162,7 +180,9 @@ function CodeStep({ email, onFound, onBack }: CodeStepProps) {
     >
       {/* Said out loud by the one live region in `FindTickets`, which outlives this step. */}
       <Paragraph size="sm" className="text-muted">
-        {t('codeSent', { email })}
+        {byPhone
+          ? t('codeSentSms', { phone: contactShown(contact) })
+          : t('codeSent', { email: contactShown(contact) })}
       </Paragraph>
       {error && <Problem message={error} />}
       <Controller
@@ -185,6 +205,7 @@ function CodeStep({ email, onFound, onBack }: CodeStepProps) {
               autoCapitalize="characters"
               autoComplete="one-time-code"
               className="font-mono tracking-widest"
+              inputMode={byPhone ? 'numeric' : 'text'}
               maxLength={LOOKUP_CODE_LENGTH}
             />
             <FieldError>{codeError(fieldState.error?.message)}</FieldError>
@@ -199,11 +220,11 @@ function CodeStep({ email, onFound, onBack }: CodeStepProps) {
   );
 }
 
-type Step = 'email' | 'code' | 'orders' | 'none';
+type Step = 'contact' | 'code' | 'orders' | 'none';
 
 /** What each step just did, which the heading above it doesn't say, by its message's key. */
 const SAID = {
-  email: null,
+  contact: null,
   code: 'saidCode',
   orders: 'saidOrders',
   none: 'saidNone',
@@ -219,10 +240,10 @@ function saidAt(step: Step, t: (key: NonNullable<(typeof SAID)[Step]>) => string
 /** Nothing is kept: a reload starts again, and the links only live on this page. */
 export function FindTickets() {
   const t = useTranslations('tickets.find');
-  const [email, setEmail] = useState<string | null>(null);
+  const [contact, setContact] = useState<LookupContactInput | null>(null);
   const [result, setResult] = useState<TicketLookupResult | null>(null);
   const hasOrders = result !== null && result.orders.length > 0;
-  const step: Step = result ? (hasOrders ? 'orders' : 'none') : email ? 'code' : 'email';
+  const step: Step = result ? (hasOrders ? 'orders' : 'none') : contact ? 'code' : 'contact';
   // The page swaps the whole of itself, so a step change starts the reader at the new heading.
   const heading = useFocusOnChange(step);
 
@@ -240,7 +261,7 @@ export function FindTickets() {
           <Envelope aria-hidden />
           {hasOrders ? t('yourOrders') : t('title')}
         </Heading>
-        {!result && !email && <Paragraph className="text-muted">{t('intro')}</Paragraph>}
+        {!result && !contact && <Paragraph className="text-muted">{t('intro')}</Paragraph>}
       </div>
       {result ? (
         hasOrders ? (
@@ -252,7 +273,7 @@ export function FindTickets() {
                 variant="secondary"
                 onPress={() => {
                   setResult(null);
-                  setEmail(null);
+                  setContact(null);
                 }}
               >
                 <ArrowLeft aria-hidden />
@@ -263,19 +284,19 @@ export function FindTickets() {
             size="lg"
             title={t('noneTitle')}
           >
-            {t('noneBody', { email: email ?? '' })}
+            {t('noneBody', { contact: contact ? contactShown(contact) : '' })}
           </EmptyState>
         )
-      ) : email ? (
+      ) : contact ? (
         <CodeStep
-          email={email}
+          contact={contact}
           onBack={() => {
-            setEmail(null);
+            setContact(null);
           }}
           onFound={setResult}
         />
       ) : (
-        <EmailStep onSent={setEmail} />
+        <ContactStep onSent={setContact} />
       )}
     </div>
   );

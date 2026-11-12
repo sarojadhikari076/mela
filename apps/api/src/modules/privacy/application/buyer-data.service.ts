@@ -1,5 +1,6 @@
 import {
   DEFAULT_LANGUAGE,
+  lookupContactOf,
   type BuyerDataExport,
   type RequestBuyerData,
   type VerifyBuyerData,
@@ -10,7 +11,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { Clock } from '#core/time/clock.js';
 
-import { LookupCodeVerifier } from '../../ticketing/index.js';
+import { LookupCodeVerifier, LookupContacts } from '../../ticketing/index.js';
 import { BUYER_DATA_REQUESTED_TOPIC } from '../domain/privacy-topics.js';
 import { BuyerDataRepository } from '../infrastructure/buyer-data.repository.js';
 
@@ -26,39 +27,46 @@ function attendeesOf(value: unknown): Record<string, unknown>[] {
 }
 
 /**
- * The UK GDPR right of access, self-service (doc 09). A buyer has no account, so the address is
- * proved with an emailed code, exactly as finding their tickets is.
+ * The UK GDPR right of access, self-service (doc 09). A buyer has no account, so the address or
+ * the number is proved with a code, exactly as finding their tickets is (decision 455).
  */
 @Injectable()
 export class BuyerDataService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly codes: LookupCodeVerifier,
+    private readonly contacts: LookupContacts,
     private readonly buyer: BuyerDataRepository,
     private readonly clock: Clock,
   ) {}
 
   /**
-   * Answers the same for every address and for either purpose, so nobody can test who has bought
-   * what. Which code gets emailed, and whether anything is emailed at all, is the handler's.
+   * Answers the same for every contact and for either purpose, so nobody can test who has bought
+   * what. Which code is sent, and whether anything is sent at all, is the handler's.
    */
-  async request({ email, purpose, language = DEFAULT_LANGUAGE }: RequestBuyerData): Promise<void> {
+  async request(body: RequestBuyerData): Promise<void> {
+    const contact = this.contacts.readReachable(lookupContactOf(body));
+    const { purpose, language = DEFAULT_LANGUAGE } = body;
+
     await this.prisma.$transaction((transaction) =>
-      writeOutboxEvent(transaction, BUYER_DATA_REQUESTED_TOPIC, { email, purpose, language }),
+      writeOutboxEvent(transaction, BUYER_DATA_REQUESTED_TOPIC, { ...contact, purpose, language }),
     );
   }
 
-  async exportFor({ email, code }: VerifyBuyerData): Promise<BuyerDataExport> {
-    await this.codes.spend(email, code, 'privacy');
+  async exportFor(body: VerifyBuyerData): Promise<BuyerDataExport> {
+    const contact = this.contacts.read(lookupContactOf(body));
+
+    await this.codes.spend(contact, body.code, 'privacy');
 
     const [orders, reports, account] = await Promise.all([
-      this.buyer.ordersFor(email),
-      this.buyer.reportsFor(email),
-      this.buyer.accountFor(email),
+      this.buyer.ordersFor(contact),
+      this.buyer.reportsFor(contact),
+      this.buyer.accountFor(contact),
     ]);
 
     return {
-      email,
+      email: 'email' in contact ? contact.email : null,
+      phone: 'phone' in contact ? contact.phone : null,
       requestedAt: this.clock.now().toISOString(),
       account: account && { name: account.name, createdAt: account.createdAt.toISOString() },
       orders: orders.map((order) => ({

@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
 import { EnvService } from '#core/config/env.service.js';
+import { SmsSender } from '#core/sms/sms-sender.js';
 import { Clock } from '#core/time/clock.js';
 
 import { BasketService, type BasketGroup } from '../../catalog/index.js';
@@ -27,6 +28,7 @@ export class CheckoutViews {
     private readonly baskets: BasketService,
     private readonly orders: OrdersRepository,
     private readonly providers: PaymentProviders,
+    private readonly sms: SmsSender,
     private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
@@ -50,6 +52,7 @@ export class CheckoutViews {
       paymentProviders: this.providers
         .offered(z.enum(SUPPORTED_CURRENCIES).parse(record.currency))
         .map(({ id }) => id),
+      smsCountries: this.sms.countries,
       order: order && {
         code: order.code,
         token: signOrder(order.id, this.env.get('TICKET_SIGNING_SECRET')),

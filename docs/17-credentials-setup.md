@@ -166,28 +166,55 @@ deployment's secrets, with `ESEWA_FORM_URL=https://epay.esewa.com.np/api/epay/ma
 `ESEWA_STATUS_URL=https://esewa.com.np/api/epay/transaction/status/`, and `SUPPORT_EMAIL` must be
 set, or money owed back is only logged.
 
-## Sparrow SMS
+## SMS: Sparrow for Nepal, Twilio for the rest
 
-Tickets and checkout codes go by SMS through Sparrow SMS (doc 14, decisions 447 and 448). **You
-don't need it to build or test locally:** with no token, every SMS lands in Mailpit at
-http://localhost:8025 as an email to `977<number>@sms.localhost`, and a deployment without a token
-offers no SMS at all. **Cost:** about NPR 1 to 1.5 an SMS, prepaid credits. **Works on localhost:**
-yes, but it texts real phones.
+Tickets and codes go by SMS to mobiles in the countries Mela texts (doc 14, decisions 448, 453
+and 454): Nepal through Sparrow SMS, and the UK, Ireland, the US, Canada, Australia and New
+Zealand through Twilio. The buyer pays a fee per order for it. **You need neither to build or test
+locally:** a gateway left unset sends its countries' SMS to Mailpit at http://localhost:8025, as an
+email to `<number>@sms.localhost` (`9779812345678@sms.localhost`). A deployment without a
+gateway's credentials doesn't offer SMS to that gateway's countries.
+
+### Sparrow SMS
+
+**Cost:** about NPR 1 to 1.5 an SMS, prepaid credits. **Works on localhost:** yes, but it texts
+real phones.
 
 1. Create an account at sparrowsms.com and buy a few credits, or ask whether test credits come
    with it.
 2. Ask Sparrow three things, in writing: whether the token works **without a list of IP
    addresses** (its API answers `1001 Invalid IP Address` otherwise, and Railway's outbound
-   address isn't fixed on the current plan); the price per SMS, which sets `messagePriceFor` in
+   address isn't fixed on the current plan); the price per SMS, which bears on the buyer's fee in
    `packages/pricing/src/messages.ts`; and what a `MELA` sender ID needs (the Nepal company's
    papers, by vendor accounts).
 3. Put the token from Sparrow's dashboard in `.env` as `SPARROW_SMS_TOKEN`, and the sender it gave
    you as `SPARROW_SMS_FROM`. Both or neither: the API refuses to start with one.
-4. Restart `pnpm dev`. Codes and tickets now reach real phones, and each one is a charge on the
-   event's organiser in the `message` table.
+4. Restart `pnpm dev`. Nepali numbers now get real texts, recorded in the `message` table.
 
-`SMS_DAILY_LIMIT` caps the codes Mela sends in a day (2,000 unless set). Past it, a code is refused
-with `SMS_UNAVAILABLE` and Sentry hears of it once.
+### Twilio
+
+**Cost:** pay as you go, from under 1 US cent a text in the US to about 5 in the UK, plus a
+monthly number where a country needs one. **Works on localhost:** yes; its test credentials send
+nothing.
+
+1. Create an account at twilio.com. The Console's **Account Info** shows the Account SID (`AC…`)
+   and the Auth Token.
+2. Under **Messaging → Services**, make a Messaging Service and add a sender to it: an
+   alphanumeric sender such as `Mela` for the UK and Ireland, which needs no number; a number for
+   the US and Canada, which carriers require to be registered (toll-free verification, or A2P
+   10DLC); and check Australia's and New Zealand's rules for sender names before relying on one.
+   The service's SID starts `MG`.
+3. Under **Messaging → Settings → Geo permissions**, allow only the six countries above, so a
+   mistake elsewhere can't text the world.
+4. Put the three values in `.env`: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM`
+   (the `MG…` service, or a sender name or number). All three or none: the API refuses to start
+   with some.
+5. Restart `pnpm dev`. To try it without sending, use the **test credentials** from the Console
+   instead: they accept `+15005550006` as `TWILIO_FROM` and refuse its other magic numbers with the
+   codes Mela reads (`21211`, `21612`, `21614`, `21610`, `21408`).
+
+`SMS_DAILY_LIMIT` caps the codes Mela sends in a day across both gateways (2,000 unless set).
+Past it, a code is refused with `SMS_UNAVAILABLE` and Sentry hears of it once.
 
 ## Deploying: what Claude needs from you
 

@@ -34,7 +34,7 @@ import {
   DetailsMissingError,
   PaymentsUnavailableError,
 } from '../domain/checkout-errors.js';
-import { priceOf } from '../domain/checkout-price.js';
+import { payableOf, priceOf } from '../domain/checkout-price.js';
 import {
   CheckoutsRepository,
   type CheckoutRecord,
@@ -117,8 +117,8 @@ export class CheckoutPayments {
         throw new DetailsMissingError();
       }
 
-      // The order must be able to reach its buyer, by email or a proved number (decision 448).
-      if (!hasContact(record)) {
+      // The order must reach its buyer: by email, or by a proved number it pays to text (453).
+      if (!hasContact(record, { payableMinor: payableOf(priceOf(record)) })) {
         throw new ContactRequiredError();
       }
 

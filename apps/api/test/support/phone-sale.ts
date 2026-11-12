@@ -1,43 +1,58 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
-import { createdCheckoutSchema, type CreatedCheckout, type TicketChannel } from '@mela/contracts';
+import { createdCheckoutSchema, type CreatedCheckout, type SmsCountry } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
-import { DASHBOARD_ORIGIN } from './accounts.js';
 import { createHttpApp } from './create-http-app.js';
 import { FakeKhalti } from './fake-khalti.js';
 import { fakeSms, type FakeSms } from './fake-sms.js';
-import { buyerPayload, eventPayload } from './payloads.js';
+import { buyerPayload, ticketTypePayload } from './payloads.js';
 import { rupeeSale, type RupeeSale } from './rupees.js';
 
-/** A rupee event that sends tickets by SMS, with the gateway and Khalti both faked (448). */
+/** A rupee event a buyer can pay to get their tickets on by SMS, with the gateways faked (453). */
 export type PhoneSale = {
   app: INestApplication<App>;
   prisma: PrismaService;
   sms: FakeSms;
   khalti: FakeKhalti;
   sale: RupeeSale;
+  /** A free ticket on the same event, whose orders are email only (decision 453). */
+  freeTicketId: string;
 };
 
 export async function startPhoneSale(): Promise<PhoneSale> {
   const sms = fakeSms();
   const khalti = new FakeKhalti();
   const app = await createHttpApp(undefined, undefined, { khalti, sms: sms.sender });
-  const phoneSale = {
+  const sale = await rupeeSale(app);
+  const category = await sale
+    .asOwner('post', `/events/${sale.event.id}/ticket-categories`)
+    .send({ name: 'Free', description: '' })
+    .expect(201);
+  const free = await sale
+    .asOwner('post', `/events/${sale.event.id}/ticket-types`)
+    .send(
+      ticketTypePayload((category.body as { id: string }).id, {
+        name: 'Free entry',
+        kind: 'FREE',
+        priceMinor: 0,
+        currency: 'NPR',
+      }),
+    )
+    .expect(201);
+
+  return {
     app,
     prisma: app.get(PrismaService),
     sms,
     khalti,
-    sale: await rupeeSale(app),
+    sale,
+    freeTicketId: (free.body as { id: string }).id,
   };
-
-  await phoneSaleSteps(() => phoneSale).setChannels(['EMAIL', 'SMS']);
-
-  return phoneSale;
 }
 
 /**
@@ -50,12 +65,13 @@ export function phoneSaleSteps(current: () => PhoneSale) {
     call.set('x-checkout-token', token);
   // Redis is shared by every file in a run, and a number may have five codes an hour, so each
   // file's numbers start somewhere of their own.
-  const base = randomInt(1_000, 9_999) * 10_000;
+  const base = randomInt(100, 999) * 10_000;
   let numbers = 0;
 
-  const askCode = (checkout: CreatedCheckout, phone: string) =>
+  const askCode = (checkout: CreatedCheckout, phone: string, country: SmsCountry = 'NP') =>
     withToken(http().post(`/v1/checkouts/${checkout.id}/phone-code`), checkout).send({
       phone,
+      country,
       channel: 'SMS',
     });
   const verify = (checkout: CreatedCheckout, code: string) =>
@@ -64,60 +80,61 @@ export function phoneSaleSteps(current: () => PhoneSale) {
     });
   const saveDetails = (checkout: CreatedCheckout, change: Record<string, unknown>) =>
     withToken(http().patch(`/v1/checkouts/${checkout.id}`), checkout).send(
-      buyerPayload({ country: 'NP', postcode: '', ...change }),
+      buyerPayload({ country: 'NP', postcode: '', phoneCountry: 'NP', ...change }),
     );
   const startPayment = (checkout: CreatedCheckout) =>
     withToken(http().post(`/v1/checkouts/${checkout.id}/payment`), checkout);
 
-  async function newCheckout(): Promise<CreatedCheckout> {
-    const { sale } = current();
+  /** A checkout for one ticket, or for one of `ticketTypeId`, such as a free one. */
+  async function newCheckout(ticketTypeId = current().sale.ticketId): Promise<CreatedCheckout> {
     const created = await http()
       .post('/v1/checkouts')
       .send({
-        eventSlug: sale.event.slug,
+        eventSlug: current().sale.event.slug,
         clientKey: randomUUID(),
         deviceKey: randomUUID(),
-        lines: [{ ticketTypeId: sale.ticketId, quantity: 1, choiceIds: [] }],
+        lines: [{ ticketTypeId, quantity: 1, choiceIds: [] }],
       })
       .expect(201);
 
     return createdCheckoutSchema.parse(created.body);
   }
 
-  async function proved(checkout: CreatedCheckout, phone: string) {
-    await askCode(checkout, phone).expect(200);
-    await verify(checkout, current().sms.codeFor(phone) ?? '').expect(200);
+  async function proved(checkout: CreatedCheckout, phone: string, country: SmsCountry = 'NP') {
+    await askCode(checkout, phone, country).expect(200);
+    await verify(checkout, current().sms.codeFor(phone, country) ?? '').expect(200);
   }
 
-  /** Edits the sale's event, as its owner does in the dashboard, and expects `status`. */
-  async function setChannels(channels: TicketChannel[], status = 200) {
-    const { prisma, sale } = current();
-    const { version } = await prisma.event.findUniqueOrThrow({ where: { id: sale.event.id } });
+  /** Pays a checkout with Khalti's stand-in, and returns the order it became. */
+  async function pay(checkout: CreatedCheckout) {
+    const { khalti, prisma } = current();
 
-    return http()
-      .patch(`/v1/organizations/${sale.organizationId}/events/${sale.event.id}`)
-      .set('Cookie', sale.owner.cookie)
-      .set('Origin', DASHBOARD_ORIGIN)
-      .set('If-Match', String(version))
-      .send(eventPayload({ refundPolicy: 'UP_TO_7_DAYS', ticketChannels: channels }))
-      .expect(status);
-  }
-
-  /** A paid order from a buyer who proved `phone` and gave no email. */
-  async function paidByPhone(phone: string) {
-    const { khalti, prisma, sms } = current();
-    const checkout = await newCheckout();
-
-    await proved(checkout, phone);
-    await saveDetails(checkout, { phone, phoneChannel: 'SMS', email: '' }).expect(200);
     await startPayment(checkout).expect(200);
     khalti.pay(khalti.latestFor(checkout.id)?.[0] ?? '');
     await withToken(http().post(`/v1/checkouts/${checkout.id}/payment/confirm`), checkout).expect(
       200,
     );
-    sms.reset();
 
     return prisma.order.findFirstOrThrow({ where: { checkoutId: checkout.id } });
+  }
+
+  /** A paid order from a buyer who proved `phone` and gave no email. */
+  async function paidByPhone(phone: string, country: SmsCountry = 'NP') {
+    const checkout = await newCheckout();
+
+    await proved(checkout, phone, country);
+    await saveDetails(checkout, {
+      phone,
+      phoneCountry: country,
+      phoneChannel: 'SMS',
+      email: '',
+    }).expect(200);
+
+    const order = await pay(checkout);
+
+    current().sms.reset();
+
+    return order;
   }
 
   return {
@@ -129,11 +146,12 @@ export function phoneSaleSteps(current: () => PhoneSale) {
     startPayment,
     newCheckout,
     proved,
-    /** A Nepali mobile no other test in the run has used, as its owner types it. */
-    nextNumber: () => `98${String(base + (numbers += 1)).padStart(8, '0')}`,
+    pay,
+    /** A Nepali mobile no other test in the run has used, as its owner types it, on Ncell's 980. */
+    nextNumber: () => `980${String(base + (numbers += 1)).padStart(7, '0')}`,
+    /** A UK mobile no other test in the run has used, as its owner types it. */
+    nextUkNumber: () => `074${String(base + (numbers += 1)).padStart(8, '0')}`,
     e164: (local: string) => `+977${local}`,
-
-    setChannels,
     paidByPhone,
   };
 }

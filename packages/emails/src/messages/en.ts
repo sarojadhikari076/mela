@@ -282,6 +282,14 @@ export const en = {
     tickets:
       '{count, plural, one {Mela: 1 ticket} other {Mela: {count, number} tickets}} for {event}, {when}. Show at the door: {url}',
     code: '{code} is your Mela code for {event}. It works for 10 minutes. Never share it.',
+    lookup: {
+      tickets:
+        '{code} is your Mela code to find your tickets. It works for {minutes, number} minutes. Never share it.',
+      privacy:
+        '{code} is your Mela code to download your data. It works for {minutes, number} minutes. Never share it.',
+      erasure:
+        '{code} is your Mela code to DELETE your data, which cannot be undone. If you did not ask, ignore it.',
+    },
   },
 } as const;
 

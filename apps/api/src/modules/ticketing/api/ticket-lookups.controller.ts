@@ -18,7 +18,7 @@ class RequestTicketLookupDto extends createZodDto(requestTicketLookupSchema) {}
 class VerifyTicketLookupDto extends createZodDto(verifyTicketLookupSchema) {}
 class TicketLookupResultDto extends createZodDto(ticketLookupResultSchema) {}
 
-/** Public, because guests have no accounts. The emailed code proves the address is theirs. */
+/** Public, because guests have no accounts. The code proves the address or number is theirs. */
 @ApiTags('Orders')
 @Throttle(TICKET_LOOKUP_LIMIT)
 @Controller('ticket-lookups')

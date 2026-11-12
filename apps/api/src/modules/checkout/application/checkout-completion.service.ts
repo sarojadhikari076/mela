@@ -1,3 +1,4 @@
+import type { PriceResult } from '@mela/pricing';
 import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
@@ -71,8 +72,8 @@ export class CheckoutCompletion {
     const { id, organizationId, eventId, firstName, lastName, email, phone } = record;
     const { addressLine1, addressLine2, city, postcode, country } = record;
     const { currency, feeMode, vatRateBp, items, promoCode, promoCodeId, language } = record;
-    const phoneProof = proofOf(record);
     const price = priceOf(record);
+    const phoneProof = proofOf(record, price);
 
     const written = await this.prisma.$transaction(async (transaction) => {
       if (!(await this.checkouts.finish(transaction, organizationId, id))) {
@@ -91,7 +92,7 @@ export class CheckoutCompletion {
         email,
         phone,
         ...phoneProof,
-        sendEmail: email !== '' && record.ticketChannels.includes('EMAIL'),
+        sendEmail: email !== '',
         addressLine1,
         addressLine2,
         city,
@@ -104,6 +105,7 @@ export class CheckoutCompletion {
         vatMinor: price.vatMinor,
         totalMinor: price.totalMinor,
         platformFeeMinor: price.platformFeeMinor,
+        messageFeeMinor: price.messageFeeMinor,
         currency,
         feeMode,
         vatRateBp,
@@ -255,12 +257,11 @@ export class CheckoutCompletion {
 }
 
 /**
- * A number counts only if it was proved on a channel this checkout was offered, so an order never
- * texts a number nobody proved (decision 448).
+ * A number counts only if it was proved, and only on an order the buyer paid its message fee on,
+ * so an order never texts a number nobody proved, nor one nobody paid to text (decision 453).
  */
-function proofOf({ ticketChannels, phoneChannel, phoneVerifiedAt }: CheckoutRecord) {
-  const isProved =
-    phoneChannel !== null && phoneVerifiedAt !== null && ticketChannels.includes(phoneChannel);
+function proofOf({ phoneChannel, phoneVerifiedAt }: CheckoutRecord, price: PriceResult) {
+  const isProved = phoneChannel !== null && phoneVerifiedAt !== null && price.messageFeeMinor > 0;
 
   return isProved
     ? { phoneChannel, phoneVerifiedAt }

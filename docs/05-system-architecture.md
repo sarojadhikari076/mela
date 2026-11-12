@@ -79,6 +79,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Password hashing | @node-rs/argon2 | 2.2 | Argon2id, as doc 09 requires. Prebuilt binaries, so no install script |
 | Payments | Stripe, Accounts v2 | SDK 23.1, Stripe.js 10.2, React Stripe.js 7.0 | See doc 07 |
 | Email | Resend + React Email | 6.35 / 6.11 | Templates in code. React Email 6 ships as one package |
+| SMS | Sparrow SMS, Twilio, libphonenumber-js | REST v2 / REST 2010-04-01 / 1.13 | Sparrow for Nepal, Twilio for six other countries, each through its REST API with `fetch`; libphonenumber-js's mobile metadata on the API only (decision 454) |
 | Files | Cloudflare R2 | n/a | Cheap, no egress fees. SeaweedFS `chrislusf/seaweedfs:4.50` locally, because the MinIO images are gone from Docker Hub and quay.io |
 | Search | PostgreSQL `pg_trgm` | n/a | Contains-matching on orders and attendees today. Full text search is (planned), with discovery |
 | AI (planned) | Claude API | Claude 5 family | Not installed. Doc 12, Phase 7 |
@@ -176,7 +177,7 @@ builds them, so a reader can tell intent from reality.
 | `refunds` | Refunds and cancelling an order. Sits above `orders`, `ticketing`, `inventory`, `promotions` and `payments`, and its provider calls go through `PaymentProviders`, to the provider the order was paid through |
 | `payment-plans` | **(planned, doc 12 Phase 5)** Schedules, instalments, retries, default handling |
 | `ticketing` | Issued tickets, QR signing, PDFs, and texting an order's tickets (`OrderTexts`) |
-| `messaging` | Paid messages and what each costs the organiser: the `message` table, `PaidMessages`, which sends an SMS at most once through `SmsSender` in `core/sms` (Sparrow SMS, or Mailpit locally), and `CodeAllowance`, the per-number and daily limits on codes, in Redis (decisions 447 and 448). No routes, so the API and the worker share it |
+| `messaging` | Messages the buyer pays to get their tickets by: the `message` table, `PaidMessages`, which sends an SMS at most once through `SmsSender` in `core/sms`, and `CodeAllowance`, the per-number and daily limits on codes, in Redis (decisions 448 and 453). `SmsSender` picks a gateway by the number's country: Sparrow for Nepal, Twilio for the rest, Mailpit locally; `core/sms/phone-numbers.ts` reads a typed number with libphonenumber-js's mobile rules, on the server only (decision 454). No routes, so the API and the worker share it |
 | `checkin` | Scans, gates, offline sync |
 | `notifications` | **(planned, doc 12 Phase 4)** Preferences and attendee messaging. Until then each module sends the emails its own changes cause, and `organizations` owns the `team.notice` topic (doc 14, decision 255) |
 | `issues` | Attendee reports: lost and found, safety, accessibility and other problems at an event, with their threads. Sits above `events` and `orders`, and only reads them |

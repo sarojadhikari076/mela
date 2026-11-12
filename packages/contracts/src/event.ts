@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { brandColorSchema } from './branding.js';
 import { FEE_MODES, OPTION_GROUP_TYPES } from './catalog.js';
 import { SUPPORTED_CURRENCIES } from './currency.js';
-import { TICKET_CHANNELS, ticketChannelsSchema } from './messaging.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
 export const EVENT_STATUSES = ['DRAFT', 'PUBLISHED', 'CANCELLED', 'ARCHIVED'] as const;
@@ -113,11 +112,6 @@ export const eventDetailsSchema = z.strictObject({
   /** Left out, an edit keeps what's set and a new event passes the fee on (doc 14, decision 056). */
   feeMode: z.enum(FEE_MODES).optional(),
   /**
-   * How tickets reach buyers (decision 447). Left out, an edit keeps what's set and a new event
-   * sends email alone. A paid channel is refused on an event whose currency doesn't allow it.
-   */
-  ticketChannels: ticketChannelsSchema.optional(),
-  /**
    * Whether the organiser wants the event listed on Mela's own pages. Off by default: a
    * private event sells through its link and must not appear on the home page. Staff still have
    * to approve it, so this is permission to be considered, not a listing.
@@ -161,7 +155,6 @@ export const eventSchema = z.object({
   refundPolicy: z.enum(REFUND_POLICIES).nullable(),
   refundPolicyDetails: z.string(),
   feeMode: z.enum(FEE_MODES),
-  ticketChannels: z.array(z.enum(TICKET_CHANNELS)),
   /** Every price, order and refund on the event is in this one currency (decision 430). */
   currency: z.enum(SUPPORTED_CURRENCIES),
   coverImageUrl: z.url().nullable(),

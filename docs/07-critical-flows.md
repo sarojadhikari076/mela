@@ -13,7 +13,8 @@ Calculation order:
 3. Calculate the platform fee, with its percentage, fixed part and cap.
 4. If the fee is passed on, add it to the buyer's price.
 5. Work out VAT portions for reporting.
-6. Round each step explicitly, to the minor unit.
+6. If the buyer chose SMS and the order isn't free, add the message fee to the total and to Mela's fee (decision 453).
+7. Round each step explicitly, to the minor unit.
 
 The storefront shows the **all-in price** per ticket from the first view. A breakdown can appear on request, but always alongside the total.
 
@@ -176,31 +177,51 @@ Short manual codes are stored separately and looked up online, for damaged scree
 
 ### Tickets by phone
 
-Phase N's slice 8 (decisions 447 to 451). It comes in three parts: **8a is built**: SMS, the
-organiser's choice of channels, the charges and share buttons; 8b, finding tickets and my data by
-phone, is next; 8c is WhatsApp and Viber sent by Mela, once the accounts exist.
+Phase N's slice 8 (decisions 447 to 455). **8a is built and reworked**: SMS for every event and
+every buyer whose number Mela can text, paid for by the buyer, plus share buttons; **8b**, finding
+tickets and my data by a proved number, is built with it; 8c is WhatsApp and Viber, once the
+accounts exist, paid for by the buyer the same way.
 
-**The organiser chooses the channels.** An event's settings say how its tickets go:
-`ticket_channels`, a set of `EMAIL` and the paid channels, `SMS` now and `WHATSAPP` and `VIBER`
-in 8c. At least one is on. Email is free and on by default. A paid channel is offered only on an
-event selling in rupees, where Mela collects the money (decision 436), and is off until the
-organiser turns it on, beside its price per message. Email can be turned off only while a paid
-channel is on. A change applies to checkouts started after it.
+**The buyer chooses, and pays** (decision 453). Every event offers SMS; organisers have no setting
+and pay nothing. On the details step the phone field has a country (it starts as the event
+currency's own country: Nepal for rupees, the UK for pounds, Australia for dollars) and, when Mela
+can text that number, offers **Send my tickets by SMS · Rs 10**. Ticking it offers **Text me a
+code**. Email becomes optional once the number is proved. The fee joins the order: one line,
+**SMS delivery**, beside the booking fee. It is offered only when there is something to pay
+anyway, because a free order has no payment to add it to and no wallet or card takes a payment as
+small as one text; a free order is email only, and a promo code that makes an order free drops the
+SMS choice and asks for an email again. Starting a payment refuses `CONTACT_REQUIRED` while the
+checkout has neither an email nor a number proved on a channel it is offered; the browser's form is
+never the guard. A postcode is asked for only on a UK address (decision 450).
 
-**The buyer picks one paid channel.** On the details step, the phone field the checkout already
-asks for gains "Send my tickets to this number by SMS" when the event offers SMS and the number
-is a Nepali mobile (`+977` then `9[678]` and eight digits). Ticking it offers **Text me a code**. Email
-becomes optional once the number is verified, and is not asked at all when the organiser turned
-email off, when the box is ticked and can't be unticked. On a rupee checkout the country starts as
-Nepal, and a postcode is asked for only on a UK address (decision 450).
-In 8c the choice becomes SMS, WhatsApp or Viber, one of them, so no order pays for the same
-tickets twice. Starting a payment refuses `CONTACT_REQUIRED` while the checkout has neither an
-email nor a verified number; the browser's form is never the guard. The same step asks for a
-postcode only on a UK address, where its format is checked; elsewhere it is optional, because many
-Nepali buyers don't know theirs (decision 450).
+**The fee** is one amount per order, not per text, so the buyer knows it before choosing: the
+event currency's price for a number in that currency's own country, or a higher one for a number
+abroad, from `messageFeeFor` in `@mela/pricing` (stand-ins until the gateways' quotes, doc 20):
+
+| Currency | Number at home | Number abroad |
+|---|---|---|
+| NPR | Rs 10 (Nepal) | Rs 50 |
+| GBP | 25p (UK) | 40p |
+| AUD | A$0.40 (Australia) | A$0.70 |
+
+It covers the order's code texts and its tickets text. It is **part of Mela's fee**: the price
+calculation adds it to the total and to `platform_fee_minor`, and the order keeps it apart in
+`message_fee_minor` so a receipt can show it. So Stripe takes it in the application fee, a rupee
+payout (slice 10) never includes it, the organiser's net is unchanged, and a refund treats it as
+the booking fee is treated: a full refund with fees gives it back, and anything less keeps it. A
+code sent for a checkout nobody finished, and an organiser's resend, are Mela's own cost.
+
+**Which numbers** (decision 454). A mobile in one of the countries Mela texts,
+`SMS_COUNTRIES` in `@mela/contracts`: Nepal through **Sparrow SMS**, and the UK, Ireland, the US,
+Canada, Australia and New Zealand through **Twilio**. Each was chosen for a price under the fee and
+no sender registration Mela lacks; more join as each is checked (doc 16). The browser sends the
+country and the number as typed, and the API reads them with libphonenumber-js's mobile rules,
+which are too large for the storefront's budget (doc 11): a valid mobile in a listed country is
+stored as E.164 (`+9779812345678`), and anything else is refused with `PHONE_NOT_TEXTABLE` on the
+field. So nobody can make Mela text a landline, a premium number or a country it can't price.
 
 **Why the number is proved first.** A mistyped number sends someone else's tickets, and the
-buyer's name, to a stranger, and in 8b the number becomes the key to the buyer's orders. So:
+buyer's name, to a stranger, and the number is the key to the buyer's orders (8b). So:
 
 | Rule | Value |
 |---|---|
@@ -208,24 +229,22 @@ buyer's name, to a stranger, and in 8b the number becomes the key to the buyer's
 | Lives | 10 minutes, 5 attempts, spent before it is compared, as `LookupCodeVerifier` does |
 | Bound to | The checkout and the number, hashed with purpose `checkout-phone`. A changed number is unverified, in the same statement that saves it |
 | Sends | 3 per checkout, at least 60 seconds apart; 5 an hour per number across checkouts; the public limit per address on top |
-| Numbers | Nepali mobiles only, so nobody can make Mela text premium or foreign numbers |
+| Numbers | Mobiles in `SMS_COUNTRIES` only |
 | Ceiling | `SMS_DAILY_LIMIT` codes a day across Mela. Past it a code is refused with `SMS_UNAVAILABLE`, the buyer is told to use email, and Sentry alerts. Ticket messages are bounded by orders and are exempt |
 
-The checkout keeps `phone_channel` and `phone_verified_at`, and the order copies both, but only
-for a number proved on a channel the checkout was offered. The checkout also keeps the event's
-channels as they were when it started (`checkout.ticket_channels`), less SMS where this server
-can't send it.
+The checkout keeps `phone_channel` and `phone_verified_at`, and the order copies both, but only for
+a number proved on a channel the checkout is offered.
 
 **Sending the tickets.** `order.paid` issues the tickets as now; the handler then emails them when
-the order has an address and texts them when it has a verified number and the SMS channel.
-Each SMS is one row in `message`, written `PENDING` before the gateway is called and marked `SENT`
-or `FAILED` after. An order's first `TICKETS` row is unique per channel
-(`message_order_tickets_once`), so a retried job finds it and never sends again: a paid message is
-sent at most once. If nothing reached the gateway (no connection, no credits, Mela's own setup) the
-row is deleted and the job retries; if the gateway might have sent it (a timeout) the row stays
+the order has an address and texts them when it has a proved number and the SMS channel. Each SMS
+is one row in `message`, written `PENDING` before the gateway is called and marked `SENT` or
+`FAILED` after, with its gateway and its segments, so Mela can see what it spends. An order's first
+`TICKETS` row is unique per channel (`message_order_tickets_once`), so a retried job finds it and
+never sends again. If nothing reached the gateway (no connection, no credits, Mela's own setup)
+the row is deleted and the job retries; if the gateway might have sent it (a timeout) the row stays
 `PENDING` and the organiser can resend. An organiser's **Resend tickets** emails them if the order
-has an address and texts them as a new `RESEND` charge. The timeline says `TICKETS_TEXTED` or
-`TICKETS_TEXT_FAILED`, with the number.
+has an address and texts them as a `RESEND`, at most three times an order. The timeline says
+`TICKETS_TEXTED` or `TICKETS_TEXT_FAILED`, with the number.
 
 **What the SMS says.** In the buyer's language (decision 441): English held to one SMS, 160
 characters, and Nepali to two, 134, since Devanagari fits 70 to an SMS. A test holds every
@@ -243,40 +262,45 @@ by length), so the link needs no redirect, and like the email's it never reaches
 `https://` is left off, because phones link a bare domain and it would take eight of the 160. The
 code's SMS says only the code, the event and that it must not be shared.
 
-**The gateway is Sparrow SMS** (decision 448), behind `SmsSender` in `core/sms`, as `EmailSender`
-is for email: `POST https://api.sparrowsms.com/v2/sms/` with `token`, `from` (the registered
-sender), `to` (the 10-digit number) and `text`, with a 10-second timeout. Its docs show `http`;
-`https` answers too. A `200` means queued, and v2 gives no delivery report. Its refusals are
-read by code: `1007` and `1011` (an invalid receiver) fail the row, with no charge and no retry;
-`1012` and `1013` (no credits) and `1001` to `1006` (Mela's own setup) retry and alert. With no
-`SPARROW_SMS_TOKEN`, as locally and in tests, an SMS is delivered to Mailpit as an email to
-`<number>@sms.localhost` tagged `sms`, so the owner sees every SMS there and browser tests read
-codes as they read emailed ones.
+**The gateways** sit behind `SmsSender` in `core/sms`, as `EmailSender` is for email, which picks
+one by the number's country:
 
-**Charges** (decision 447). A message the gateway accepted is charged to the event's organiser:
-its segments times the channel's price in the event's currency, from `messageChargeFor` in
-`@mela/pricing`, beside the fee schedule. The row keeps the charge, so a later price change
-rewrites nothing. A failed message is free. Checkout codes count, because the organiser chose
-SMS; codes for finding tickets and my data (8b) are Mela's own cost. The event's overview has a
-**Charges** card beside its tickets, one row per kind of charge (SMS now, more as Mela adds paid
-services), with what was sent, the price each and the total; the API returns them as a list,
-`charges`, for that reason (decision 452). Payouts (slice 10) deduct them; an organiser with only free events
-has nothing to deduct from, and is invoiced once invoices exist (slice 12). Until a payout exists
-nothing is collected.
+- **Sparrow** for `+977`: `POST https://api.sparrowsms.com/v2/sms/` with `token`, `from` (the
+  registered sender), `to` (the 10-digit number) and `text`. A `200` means queued. `1007` and
+  `1011` (an invalid receiver) fail the row with no retry; `1012` and `1013` (no credits) and
+  `1001` to `1006` (Mela's own setup) retry and alert.
+- **Twilio** for the rest: `POST https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json`,
+  basic auth, with `To`, `Body`, and `MessagingServiceSid` when `TWILIO_FROM` starts `MG` or
+  `From` otherwise. A `201` means queued. `21211`, `21612`, `21614` and `21610` (a number it can't
+  or won't text) fail the row; `21408` (a country not enabled), an auth failure, `429` and `5xx`
+  retry and alert. Its test credentials and magic numbers prove the refusals without sending.
+- **Mailpit** wherever a country's gateway has no credentials, as locally and in tests: an email
+  to `<number>@sms.localhost` tagged `sms`, so the owner sees every SMS and browser tests read codes
+  as they read emailed ones. A deployment without a gateway's credentials doesn't offer SMS to that
+  gateway's countries.
+
+Every call has a 10-second timeout.
 
 **Sharing.** Every order's tickets page, in any currency, gets **Send to WhatsApp**
 (`https://wa.me/?text=`) and **Send to Viber** (`viber://forward?text=`), each opening the buyer's
 own app with the link above, under a line saying anyone with the link can open the tickets. Mela
 sends nothing and pays nothing for these.
 
-**8b, by phone instead of email.** Find my tickets and my data take a number as well as an
-address: the code goes by SMS, `ticket_lookup` hashes whichever was given, and only orders whose
-number was **verified** are found, exported or erased, so a number someone mistyped opens nothing.
+**8b, by phone instead of email** (decision 455). Find my tickets and My data ask for an email or
+a mobile, chosen by a switch above one field, and the mobile has its country beside it. The code
+for a number is 6 digits by SMS; for an email it stays 6 letters and digits by email. Both are
+held in `ticket_lookup` under a hash of whichever was given (`contact_hash`), and spent by
+`LookupCodeVerifier` as before. **Only a number proved at checkout is a key**: an order or
+checkout is found, exported or erased by phone only where `phone_verified_at` is set, so a number
+someone mistyped opens nothing, and a number that opens nothing is never texted. These texts are
+Mela's cost, and pass the same per-number and daily limits as checkout codes. Erasure by a number
+pseudonymises everything that number was proved on, including the email beside it, because proving
+the number at checkout proved that the person who typed both was its owner.
 
-**8c, WhatsApp and Viber.** Through Sparrow's `ent-api` (`/v1/whatsapp/messages/` with a template
-id and parameters, and its Viber equivalent): a ticket template and a code template each, approved
-by Meta and Viber, on accounts that need the Nepal company. There is no test mode, so it waits on
-the accounts as slice 7 waits on ConnectIPS (decision 438).
+**8c, WhatsApp and Viber.** Through Sparrow's `ent-api` for Nepal and Twilio elsewhere, each with
+a ticket template and a code template approved by Meta and Viber, on accounts that need the Nepal
+company. The buyer pays for them as for SMS. There is no test mode, so it waits on the accounts as
+slice 7 waits on ConnectIPS (decision 438).
 
 ## 6. Refunds and cancellations
 

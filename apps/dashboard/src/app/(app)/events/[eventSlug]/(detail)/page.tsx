@@ -7,7 +7,6 @@ import type { Metadata, Route } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { EventAttentionPanel } from '../../../../../components/events/event-attention-panel';
-import { EventChargesPanel } from '../../../../../components/events/event-charges-panel';
 import { EventDetailsPanel } from '../../../../../components/events/event-details-panel';
 import { EventOverviewKpis } from '../../../../../components/events/event-overview-kpis';
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
@@ -235,13 +234,6 @@ export default async function EventPage({ params, searchParams }: EventPageProps
         </div>
 
         <div className="flex flex-col gap-6">
-          {/* Money first: what the event costs the organiser beside what it earns them. */}
-          <EventChargesPanel
-            channels={event.ticketChannels}
-            charges={sales?.charges ?? []}
-            currency={event.currency}
-            settingsHref={`${base}/settings?tab=rules`}
-          />
           <EventDetailsPanel
             base={base}
             canEdit={canEdit}

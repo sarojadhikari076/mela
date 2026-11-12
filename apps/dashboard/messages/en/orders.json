@@ -468,9 +468,11 @@
     "ticketsAndItems": "Tickets and items",
     "promoCode": "Promo code {code}",
     "bookingFee": "Booking fee",
+    "messageFee": "SMS delivery",
     "buyerPaid": "Buyer paid",
     "refunded": "Refunded",
     "melaFee": "Mela fee",
+    "melaFeeWithSms": "Mela fee, with SMS",
     "youReceive": "You receive",
     "vatIncluded": "VAT included",
     "receiptNote": {

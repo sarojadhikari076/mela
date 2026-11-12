@@ -1,13 +1,19 @@
-import { SUPPORTED_CURRENCIES, toPhoneChannel, toTicketChannels } from '@mela/contracts';
-import type { CheckoutView, EventView, PaymentProviderId } from '@mela/contracts';
-import { inCurrency } from '@mela/pricing';
+import { homeSmsCountryOf, SUPPORTED_CURRENCIES, toPhoneChannel } from '@mela/contracts';
+import type {
+  CheckoutView,
+  CurrencyCode,
+  EventView,
+  PaymentProviderId,
+  SmsCountry,
+} from '@mela/contracts';
+import { inCurrency, messageFeeFor, type PriceResult } from '@mela/pricing';
 import { z } from 'zod';
 
 import type { BasketGroup } from '../../catalog/index.js';
 
 import { parseItemAnswers, parseOrderAnswers } from './checkout-answers.js';
 import { parseAttendees } from './checkout-attendees.js';
-import { priceOf } from './checkout-price.js';
+import { payableOf, priceOf } from './checkout-price.js';
 
 /**
  * The parts of a checkout row this reads. Structural, like `priceOf`'s, because `domain/` holds
@@ -22,10 +28,6 @@ type Viewable = Omit<Parameters<typeof priceOf>[0], 'items'> & {
   firstName: string;
   lastName: string;
   email: string;
-  phone: string;
-  ticketChannels: string[];
-  phoneChannel: string | null;
-  phoneVerifiedAt: Date | null;
   addressLine1: string;
   addressLine2: string;
   city: string;
@@ -55,7 +57,40 @@ export type CheckoutViewArgs = {
   now: Date;
   /** What the buyer may pay with, from the providers set up for its currency (decision 437). */
   paymentProviders: readonly PaymentProviderId[];
+  /** The countries this server can text, which SMS is offered to (decision 454). */
+  smsCountries: readonly SmsCountry[];
 };
+
+/**
+ * What SMS would cost this order, or null where it isn't offered: a free order has no payment to
+ * add the fee to (decision 453), and a server with no gateway texts nobody.
+ */
+function smsOf(
+  currency: CurrencyCode,
+  price: PriceResult,
+  countries: readonly SmsCountry[],
+): CheckoutView['sms'] {
+  const feeAtHome = messageFeeFor(currency, 'SMS', 'HOME');
+  const feeAbroad = messageFeeFor(currency, 'SMS', 'ABROAD');
+
+  if (
+    payableOf(price) === 0 ||
+    countries.length === 0 ||
+    feeAtHome === null ||
+    feeAbroad === null
+  ) {
+    return null;
+  }
+
+  const money = inCurrency(currency);
+
+  return {
+    countries: [...countries],
+    homeCountry: homeSmsCountryOf(currency),
+    feeAtHome: money(feeAtHome),
+    feeAbroad: money(feeAbroad),
+  };
+}
 
 /**
  * One checkout as a buyer's page reads it: the basket priced by `priceOf`, the questions with the
@@ -69,6 +104,7 @@ export function toCheckoutView({
   questions,
   now,
   paymentProviders,
+  smsCountries,
 }: CheckoutViewArgs): CheckoutView {
   const { id, firstName, lastName, email, phone, ageConfirmed, minimumAge } = record;
   const { addressLine1, addressLine2, city, postcode, country } = record;
@@ -95,7 +131,7 @@ export function toCheckoutView({
     lastName,
     email,
     phone,
-    ticketChannels: toTicketChannels(record.ticketChannels),
+    sms: smsOf(currency, price, smsCountries),
     phoneChannel: toPhoneChannel(record.phoneChannel),
     isPhoneVerified: record.phoneVerifiedAt !== null,
     addressLine1,
@@ -140,6 +176,7 @@ export function toCheckoutView({
     promoCode: record.promoCode,
     discount: money(price.discountMinor),
     bookingFee: money(price.buyerFeeMinor),
+    messageFee: money(price.messageFeeMinor),
     total: money(price.totalMinor),
     paymentProviders: [...paymentProviders],
     orderCode: order?.code ?? null,

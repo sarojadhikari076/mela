@@ -11,6 +11,7 @@ export {
   type Discount,
   type FeeMode,
   type FeeSchedule,
+  type MessageChoice,
   type PriceInput,
   type PriceLine,
   type PriceResult,
@@ -18,4 +19,4 @@ export {
   type TicketQuote,
 } from './calculate.js';
 export { formatAmount, parseAmount } from './parse-amount.js';
-export { messageCharge, messagePriceFor } from './messages.js';
+export { MESSAGE_FEES, messageFeeFor, type MessageDestination } from './messages.js';

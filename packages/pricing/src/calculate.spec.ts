@@ -402,3 +402,79 @@ describe('feeScheduleFor', () => {
     expect(() => feeScheduleFor('XXX')).toThrow('No fee schedule for "XXX"');
   });
 });
+
+describe('a paid channel the buyer chose', () => {
+  const base = { currency: 'GBP', feeSchedule: schedule, vatRateBp: 0 } as const;
+  const sms = { channel: 'SMS', destination: 'HOME' } as const;
+  const lines = [{ unitPriceMinor: 2000, quantity: 2 }];
+
+  it('adds its fee once to what the buyer pays and to what Mela keeps', () => {
+    const without = calculatePrice({ ...base, feeMode: 'PASS_ON', lines });
+    const withSms = calculatePrice({ ...base, feeMode: 'PASS_ON', lines, message: sms });
+
+    expect(withSms.messageFeeMinor).toBe(25);
+    expect(withSms.totalMinor).toBe(without.totalMinor + 25);
+    expect(withSms.platformFeeMinor).toBe(without.platformFeeMinor + 25);
+    // The lines and the booking fee are the tickets', and don't move.
+    expect(withSms.buyerFeeMinor).toBe(without.buyerFeeMinor);
+    expect(withSms.lines).toEqual(without.lines);
+  });
+
+  it('charges a number abroad the higher fee', () => {
+    expect(
+      calculatePrice({
+        ...base,
+        feeMode: 'PASS_ON',
+        lines,
+        message: { channel: 'SMS', destination: 'ABROAD' },
+      }).messageFeeMinor,
+    ).toBe(40);
+  });
+
+  it('leaves the organiser’s share alone, whoever pays the booking fee', () => {
+    for (const feeMode of ['PASS_ON', 'ABSORB'] as const) {
+      const without = calculatePrice({ ...base, feeMode, lines });
+      const withSms = calculatePrice({ ...base, feeMode, lines, message: sms });
+
+      expect(withSms.totalMinor - withSms.platformFeeMinor).toBe(
+        without.totalMinor - without.platformFeeMinor,
+      );
+    }
+  });
+
+  it('costs nothing on a free order, which is email only', () => {
+    const free = calculatePrice({
+      ...base,
+      feeMode: 'PASS_ON',
+      lines: [{ unitPriceMinor: 0, quantity: 1 }],
+      message: sms,
+    });
+
+    expect(free).toMatchObject({ messageFeeMinor: 0, totalMinor: 0, platformFeeMinor: 0 });
+  });
+
+  it('costs nothing on an order a discount made free', () => {
+    expect(
+      calculatePrice({
+        ...base,
+        feeMode: 'PASS_ON',
+        lines: [
+          { unitPriceMinor: 2000, quantity: 1, discount: { type: 'PERCENT', percentBp: 10_000 } },
+        ],
+        message: sms,
+      }).messageFeeMinor,
+    ).toBe(0);
+  });
+
+  it('refuses a channel with no fee in the currency rather than sending it free', () => {
+    expect(() =>
+      calculatePrice({
+        ...base,
+        currency: 'USD',
+        feeMode: 'PASS_ON',
+        lines,
+        message: sms,
+      }),
+    ).toThrow(/USD/);
+  });
+});

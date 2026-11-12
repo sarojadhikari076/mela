@@ -1,32 +1,39 @@
-import { languageOf, storefrontPath, toCurrencyCode, toPhoneChannel } from '@mela/contracts';
+import { languageOf, storefrontPath, toPhoneChannel } from '@mela/contracts';
 import { ticketsSms } from '@mela/emails';
 import { formatEventStart } from '@mela/i18n';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { EnvService } from '#core/config/env.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { EventsService } from '../../events/index.js';
-import { PaidMessages } from '../../messaging/index.js';
+import { MessagesRepository, PaidMessages } from '../../messaging/index.js';
 import { OrderTimeline, signOrderLink, type OrderRecord } from '../../orders/index.js';
 import { TicketsRepository } from '../infrastructure/tickets.repository.js';
 
 /** Phones linkify a bare domain, and the scheme would take eight of an SMS's 160 places. */
 const SECURE_SCHEME = 'https://';
 
+/** Resends Mela pays for on one order, after the buyer's own fee covered the first text. */
+const MAX_RESENDS = 3;
+
 /**
  * An order's tickets by SMS, to the number its buyer proved at checkout (decision 448). The text
  * carries a link to the tickets page rather than the tickets: the newest state of each is what
  * shows at the door, and the short token in its fragment never reaches a server's logs.
  *
- * Each SMS is a paid message the organiser is charged for (decision 447), so `PaidMessages` sends
- * an order's first one at most once, and a resend only when someone asks for it.
+ * The buyer paid for the text with the order (decision 453), so `PaidMessages` sends an order's
+ * first one at most once, and a resend only when someone asks for it, at most `MAX_RESENDS` times:
+ * each is Mela's own cost.
  */
 @Injectable()
 export class OrderTexts {
+  private readonly logger = new Logger(OrderTexts.name);
+
   constructor(
     private readonly messages: PaidMessages,
+    private readonly sent: MessagesRepository,
     private readonly timeline: OrderTimeline,
     private readonly tickets: TicketsRepository,
     private readonly events: EventsService,
@@ -51,12 +58,17 @@ export class OrderTexts {
       return;
     }
 
+    if (purpose === 'RESEND' && (await this.sent.countResends(order.id, channel)) >= MAX_RESENDS) {
+      this.logger.warn(`Order ${order.code} has been texted again ${String(MAX_RESENDS)} times`);
+
+      return;
+    }
+
     const event = await this.eventOf(order);
     const language = languageOf(order.language);
     const outcome = await this.messages.send({
       organizationId: order.organizationId,
       eventId: order.eventId,
-      currency: toCurrencyCode(order.currency),
       channel,
       purpose,
       orderId: order.id,

@@ -54,4 +54,12 @@ export type { AttendeeEmailProps } from './templates/attendee-email.js';
 export type { EventReminderEmailProps, StartsIn } from './templates/event-reminder-email.js';
 export type { OrderEmailProps, OrderEmailTicket } from './templates/order-email.js';
 export type { OrderNoticeEmailProps } from './templates/order-notice-email.js';
-export { codeSms, ticketsSms, type CodeSmsFacts, type TicketsSmsFacts } from './sms.js';
+export {
+  codeSms,
+  lookupCodeSms,
+  ticketsSms,
+  type CodeSmsFacts,
+  type LookupCodePurpose,
+  type LookupCodeSmsFacts,
+  type TicketsSmsFacts,
+} from './sms.js';

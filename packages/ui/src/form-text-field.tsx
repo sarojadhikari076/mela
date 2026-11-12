@@ -12,6 +12,8 @@ export type FormTextFieldProps<Values extends FieldValues> = {
   description?: ReactNode;
   type?: ComponentProps<typeof TextField>['type'];
   autoComplete?: string;
+  /** Which keyboard a phone shows, such as `numeric` for a texted code. */
+  inputMode?: ComponentProps<typeof Input>['inputMode'];
   /** Most fields are required, so a field says when it isn't. */
   isRequired?: boolean;
   isDisabled?: boolean;
@@ -34,6 +36,7 @@ export function FormTextField<Values extends FieldValues>({
   description,
   type = 'text',
   autoComplete,
+  inputMode,
   isRequired = true,
   isDisabled,
   multiline = false,
@@ -68,7 +71,7 @@ export function FormTextField<Values extends FieldValues>({
           {multiline ? (
             <TextArea ref={field.ref} rows={rows} />
           ) : (
-            <Input ref={field.ref} autoComplete={autoComplete} />
+            <Input ref={field.ref} autoComplete={autoComplete} inputMode={inputMode} />
           )}
           {description && !fieldState.invalid && <Description>{description}</Description>}
           <FieldError>{fieldState.error?.message}</FieldError>

@@ -226,7 +226,7 @@ export class EventsRepository {
     const source = await transaction.event.findUniqueOrThrow({ where: { id: sourceId } });
     const { eventType, summary, description, venueName, venueAddress, city } = source;
     const { timezone, minimumAge, refundPolicy, refundPolicyDetails, feeMode } = source;
-    const { isListed, currency, ticketChannels } = source;
+    const { isListed, currency } = source;
     const { id } = await transaction.event.create({
       data: {
         id: this.newEventId(),
@@ -245,7 +245,6 @@ export class EventsRepository {
         refundPolicy,
         refundPolicyDetails,
         feeMode,
-        ticketChannels,
         isListed,
         occurrences: { create: { startsAt, endsAt } },
       },

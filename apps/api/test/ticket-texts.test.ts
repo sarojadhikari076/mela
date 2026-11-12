@@ -1,4 +1,4 @@
-import { problemSchema, salesSummarySchema } from '@mela/contracts';
+import { problemSchema } from '@mela/contracts';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { DASHBOARD_ORIGIN } from './support/accounts.js';
@@ -7,10 +7,10 @@ import { orderPaidHandler } from './support/handlers.js';
 import { phoneSaleSteps, startPhoneSale, type PhoneSale } from './support/phone-sale.js';
 
 /**
- * Decision 448: an order's tickets go by SMS to the number its buyer proved, once by themselves
- * and again when the organiser resends, each a paid message the organiser is charged for, with a
- * short link that opens that order and no other. And an organiser can't leave such an order with
- * no way to reach its buyer.
+ * Decisions 448 and 453: an order's tickets go by SMS to the number its buyer proved and paid to
+ * have them texted to, once by themselves and again when the organiser resends, up to three times,
+ * with a short link that opens that order and no other. And an organiser can't leave such an order
+ * with no way to reach its buyer.
  */
 let phoneSale: PhoneSale;
 
@@ -36,7 +36,7 @@ describe('texting the tickets', () => {
     emails.reset();
   });
 
-  it('texts the tickets once, with a short link that opens them, and charges for it', async () => {
+  it('texts the tickets once, with a short link that opens them', async () => {
     const phone = nextNumber();
     const order = await paidByPhone(phone);
 
@@ -57,7 +57,7 @@ describe('texting the tickets', () => {
       .set('x-order-token', link?.[1] ?? '')
       .expect(200);
     expect(await phoneSale.prisma.message.findMany({ where: { orderId: order.id } })).toMatchObject(
-      [{ purpose: 'TICKETS', status: 'SENT', chargeMinor: 200, currency: 'NPR' }],
+      [{ purpose: 'TICKETS', status: 'SENT', provider: 'SPARROW', segments: 1 }],
     );
     expect(
       await phoneSale.prisma.orderEvent.findMany({
@@ -66,13 +66,21 @@ describe('texting the tickets', () => {
     ).toHaveLength(1);
   });
 
-  it('texts them again when the organiser resends, as a new charge', async () => {
+  it('texts them again when the organiser resends, three times at most', async () => {
     const order = await paidByPhone(nextNumber());
 
     await handler().handle({ orderId: order.id });
-    await handler().resend({ orderId: order.id });
 
-    expect(phoneSale.sms.sent.map(({ tag }) => tag)).toEqual(['tickets', 'tickets-resent']);
+    for (let resend = 0; resend < 4; resend += 1) {
+      await handler().resend({ orderId: order.id });
+    }
+
+    expect(phoneSale.sms.sent.map(({ tag }) => tag)).toEqual([
+      'tickets',
+      'tickets-resent',
+      'tickets-resent',
+      'tickets-resent',
+    ]);
     expect(emails.sent).toHaveLength(0);
     expect(
       (
@@ -80,44 +88,11 @@ describe('texting the tickets', () => {
           where: { orderId: order.id },
           orderBy: { createdAt: 'asc' },
         })
-      ).map(({ purpose, chargeMinor }) => [purpose, chargeMinor]),
-    ).toEqual([
-      ['TICKETS', 200],
-      ['RESEND', 200],
-    ]);
+      ).map(({ purpose }) => purpose),
+    ).toEqual(['TICKETS', 'RESEND', 'RESEND', 'RESEND']);
   });
 
-  it("lists the event's SMS as a charge, priced per SMS, with refusals free", async () => {
-    const order = await paidByPhone(nextNumber());
-    const refused = nextNumber();
-    const before = salesSummarySchema.parse(
-      (await phoneSale.sale.asOwner('get', `/events/${phoneSale.sale.event.id}/sales`).expect(200))
-        .body,
-    ).charges;
-
-    const second = await paidByPhone(refused);
-
-    await handler().handle({ orderId: order.id });
-    phoneSale.sms.refused.add(e164(refused));
-    await handler().handle({ orderId: second.id });
-
-    const [sms] = salesSummarySchema.parse(
-      (await phoneSale.sale.asOwner('get', `/events/${phoneSale.sale.event.id}/sales`).expect(200))
-        .body,
-    ).charges;
-    const [earlier] = before;
-
-    expect(sms).toMatchObject({
-      kind: 'SMS',
-      failed: (earlier?.failed ?? 0) + 1,
-      unitPrice: { amountMinor: 200, currency: 'NPR' },
-    });
-    // Since `before`: the second buyer's code and the first one's tickets, one segment at Rs 2 each.
-    expect((sms?.sent ?? 0) - (earlier?.sent ?? 0)).toBe(2);
-    expect((sms?.total.amountMinor ?? 0) - (earlier?.total.amountMinor ?? 0)).toBe(400);
-  });
-
-  it('records a number the gateway refuses, and charges nothing', async () => {
+  it('records a number the gateway refuses', async () => {
     const phone = nextNumber();
     const order = await paidByPhone(phone);
 
@@ -125,7 +100,7 @@ describe('texting the tickets', () => {
     await handler().handle({ orderId: order.id });
 
     expect(await phoneSale.prisma.message.findMany({ where: { orderId: order.id } })).toMatchObject(
-      [{ status: 'FAILED', chargeMinor: 0 }],
+      [{ status: 'FAILED' }],
     );
     expect(
       await phoneSale.prisma.orderEvent.findMany({

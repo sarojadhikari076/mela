@@ -468,9 +468,11 @@
     "ticketsAndItems": "टिकट र सामान",
     "promoCode": "प्रोमो कोड {code}",
     "bookingFee": "बुकिङ शुल्क",
+    "messageFee": "SMS बाट टिकट",
     "buyerPaid": "किन्नेले तिर्नुभयो",
     "refunded": "पैसा फिर्ता",
     "melaFee": "मेला शुल्क",
+    "melaFeeWithSms": "मेला शुल्क, SMS सहित",
     "youReceive": "तपाईंले पाउने",
     "vatIncluded": "VAT समावेश",
     "receiptNote": {

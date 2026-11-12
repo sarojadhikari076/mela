@@ -1,20 +1,23 @@
+import type { LookupContact } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
+import { buyerKeysOf } from './buyer-keys.js';
+
 /**
  * A person is not a tenant, so these reads cross organisations on purpose and use the raw client,
- * as `OrdersRepository.listForBuyer` does. Every one is keyed on an address the caller has already
- * proved with an emailed code.
+ * as `OrdersRepository.listForBuyer` does. Every one is keyed on a contact the caller has already
+ * proved with a code, through `buyerKeysOf`.
  */
 @Injectable()
 export class BuyerDataRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Orders the address bought, with everything hanging off them that holds a person's words. */
-  ordersFor(email: string) {
+  /** Orders the contact bought, with everything hanging off them that holds a person's words. */
+  ordersFor(contact: LookupContact) {
     return this.prisma.order.findMany({
-      where: { email },
+      where: buyerKeysOf(contact).orders,
       select: {
         code: true,
         status: true,
@@ -45,11 +48,17 @@ export class BuyerDataRepository {
 
   /**
    * Reports the address raised. Internal messages are left out: an organiser's private notes are
-   * the organiser's, and the reporter was never shown them (doc 09).
+   * the organiser's, and the reporter was never shown them (doc 09). A number reaches none.
    */
-  reportsFor(email: string) {
+  async reportsFor(contact: LookupContact) {
+    const where = buyerKeysOf(contact).reports;
+
+    if (where === null) {
+      return [];
+    }
+
     return this.prisma.issue.findMany({
-      where: { reporterEmail: email },
+      where,
       select: {
         reference: true,
         kind: true,
@@ -75,24 +84,29 @@ export class BuyerDataRepository {
   }
 
   /**
-   * Whether the address is known at all. Checked before a code is emailed, so this cannot be used
-   * to fill a stranger's inbox, and an unknown address is told nothing either way.
+   * Whether the contact is known at all. Checked before a code is sent, so this cannot be used to
+   * fill a stranger's inbox or text a stranger, and an unknown contact is told nothing either way.
    */
-  async isKnown(email: string): Promise<boolean> {
-    const [orders, reports, account] = await Promise.all([
-      this.prisma.order.findFirst({ where: { email }, select: { id: true } }),
-      this.prisma.issue.findFirst({ where: { reporterEmail: email }, select: { id: true } }),
-      this.prisma.user.findUnique({ where: { email }, select: { id: true } }),
+  async isKnown(contact: LookupContact): Promise<boolean> {
+    const keys = buyerKeysOf(contact);
+    const [order, checkout, report, account] = await Promise.all([
+      this.prisma.order.findFirst({ where: keys.orders, select: { id: true } }),
+      // A checkout nobody finished still holds what they typed, which erasure takes too.
+      this.prisma.checkout.findFirst({ where: keys.checkouts, select: { id: true } }),
+      keys.reports && this.prisma.issue.findFirst({ where: keys.reports, select: { id: true } }),
+      keys.accountEmail &&
+        this.prisma.user.findUnique({ where: { email: keys.accountEmail }, select: { id: true } }),
     ]);
 
-    return Boolean(orders ?? reports ?? account);
+    return Boolean(order ?? checkout ?? report ?? account);
   }
 
-  /** Most buyers have no account, so this is usually null. */
-  accountFor(email: string) {
-    return this.prisma.user.findUnique({
-      where: { email },
-      select: { name: true, createdAt: true },
-    });
+  /** Most buyers have no account, so this is usually null, and always for a number. */
+  accountFor(contact: LookupContact) {
+    const email = buyerKeysOf(contact).accountEmail;
+
+    return email === null
+      ? null
+      : this.prisma.user.findUnique({ where: { email }, select: { name: true, createdAt: true } });
   }
 }

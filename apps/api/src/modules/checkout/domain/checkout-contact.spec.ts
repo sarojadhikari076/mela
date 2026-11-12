@@ -1,102 +1,82 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  contactOf,
-  hasContact,
-  hashPhoneCode,
-  newPhoneCode,
-  offeredChannels,
-} from './checkout-contact.js';
-import { PhoneChannelNotOfferedError, PhoneNotNepaliError } from './checkout-errors.js';
+import { contactOf, hasContact, hashPhoneCode, newPhoneCode } from './checkout-contact.js';
+import { PhoneChannelNotOfferedError, PhoneNotTextableError } from './checkout-errors.js';
 
 const SECRET = 'a-secret-that-is-long-enough-for-hmac-1234';
 const CHECKOUT = '019a0000-0000-7000-8000-000000000001';
 const NUMBER = '+9779812345678';
-
-describe('offeredChannels', () => {
-  it('keeps what the organiser chose when the server can send SMS', () => {
-    expect(offeredChannels(['EMAIL', 'SMS'], true)).toEqual(['EMAIL', 'SMS']);
-  });
-
-  it('drops SMS where the server cannot send it', () => {
-    expect(offeredChannels(['EMAIL', 'SMS'], false)).toEqual(['EMAIL']);
-  });
-
-  it('falls back to email rather than leave a checkout with no way to send tickets', () => {
-    expect(offeredChannels(['SMS'], false)).toEqual(['EMAIL']);
-  });
-});
+const PAID = { payableMinor: 150_000, canText: () => true };
+const FREE = { ...PAID, payableMinor: 0 };
 
 describe('hasContact', () => {
-  const email = { ticketChannels: ['EMAIL'], email: 'a@example.com', phoneChannel: null };
+  const proved = { email: '', phoneChannel: 'SMS', phoneVerifiedAt: new Date() };
 
-  it('accepts an email where email is offered', () => {
-    expect(hasContact({ ...email, phoneVerifiedAt: null })).toBe(true);
+  it('accepts an email, on any order', () => {
+    expect(hasContact({ ...proved, email: 'a@example.com' }, FREE)).toBe(true);
   });
 
-  it('accepts a proved number on the SMS channel, with no email', () => {
-    expect(
-      hasContact({
-        ticketChannels: ['EMAIL', 'SMS'],
-        email: '',
-        phoneChannel: 'SMS',
-        phoneVerifiedAt: new Date(),
-      }),
-    ).toBe(true);
+  it('accepts a proved number on the SMS channel, with no email, on an order with a payment', () => {
+    expect(hasContact(proved, PAID)).toBe(true);
   });
 
   it('refuses a number nobody proved', () => {
-    expect(
-      hasContact({
-        ticketChannels: ['EMAIL', 'SMS'],
-        email: '',
-        phoneChannel: 'SMS',
-        phoneVerifiedAt: null,
-      }),
-    ).toBe(false);
+    expect(hasContact({ ...proved, phoneVerifiedAt: null }, PAID)).toBe(false);
   });
 
-  it('refuses an email when the organiser turned email off', () => {
-    expect(hasContact({ ...email, ticketChannels: ['SMS'], phoneVerifiedAt: null })).toBe(false);
-  });
-
-  it('refuses a proved number on a channel the checkout was never offered', () => {
-    expect(
-      hasContact({
-        ticketChannels: ['EMAIL'],
-        email: '',
-        phoneChannel: 'SMS',
-        phoneVerifiedAt: new Date(),
-      }),
-    ).toBe(false);
+  it('refuses a proved number on a free order, which is email only', () => {
+    expect(hasContact(proved, FREE)).toBe(false);
   });
 });
 
 describe('contactOf', () => {
   it('stores a number for SMS in one form, however it was typed', () => {
-    expect(contactOf(['EMAIL', 'SMS'], { phone: '9812345678', phoneChannel: 'SMS' })).toEqual({
-      phone: NUMBER,
-      phoneChannel: 'SMS',
-    });
+    expect(
+      contactOf({ phone: '981-2345678', phoneCountry: 'NP', phoneChannel: 'SMS' }, PAID),
+    ).toEqual({ phone: NUMBER, phoneChannel: 'SMS' });
   });
 
-  it('leaves a number with no paid channel as the buyer typed it', () => {
-    expect(contactOf(['EMAIL'], { phone: '07700900123', phoneChannel: null })).toEqual({
-      phone: '07700900123',
+  it('reads a number in the country its field was set to', () => {
+    expect(
+      contactOf({ phone: '07400123456', phoneCountry: 'GB', phoneChannel: 'SMS' }, PAID),
+    ).toEqual({ phone: '+447400123456', phoneChannel: 'SMS' });
+  });
+
+  it('keeps a textable number in one form even without SMS, so ticking it again keeps the proof', () => {
+    expect(
+      contactOf({ phone: '9812345678', phoneCountry: 'NP', phoneChannel: null }, FREE),
+    ).toEqual({ phone: NUMBER, phoneChannel: null });
+  });
+
+  it('leaves any other number, with no paid channel, as the buyer typed it', () => {
+    expect(
+      contactOf({ phone: '02079460000', phoneCountry: 'GB', phoneChannel: null }, PAID),
+    ).toEqual({ phone: '02079460000', phoneChannel: null });
+    expect(contactOf({ phone: '0123456789', phoneChannel: null }, PAID)).toEqual({
+      phone: '0123456789',
       phoneChannel: null,
     });
   });
 
-  it('refuses a channel the checkout was not offered', () => {
-    expect(() => contactOf(['EMAIL'], { phone: '9812345678', phoneChannel: 'SMS' })).toThrow(
-      PhoneChannelNotOfferedError,
-    );
+  it('refuses SMS to a number Mela does not text', () => {
+    for (const [phone, phoneCountry] of [
+      ['02079460000', 'GB'],
+      ['+919812345678', 'NP'],
+      ['9812345678', undefined],
+    ] as const) {
+      expect(() => contactOf({ phone, phoneCountry, phoneChannel: 'SMS' }, PAID)).toThrow(
+        PhoneNotTextableError,
+      );
+    }
   });
 
-  it('refuses SMS to a number that is not a Nepali mobile', () => {
-    expect(() =>
-      contactOf(['EMAIL', 'SMS'], { phone: '+447700900123', phoneChannel: 'SMS' }),
-    ).toThrow(PhoneNotNepaliError);
+  it('refuses SMS on a free order, and to a number no gateway here texts', () => {
+    const sms = { phone: '9812345678', phoneCountry: 'NP', phoneChannel: 'SMS' } as const;
+
+    expect(() => contactOf(sms, FREE)).toThrow(PhoneChannelNotOfferedError);
+    expect(() => contactOf(sms, { ...PAID, canText: () => false })).toThrow(
+      PhoneChannelNotOfferedError,
+    );
   });
 });
 

@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { SmsSender } from '#core/sms/sms-sender.js';
+
 import { EventsModule } from '../events/index.js';
 import { OrdersModule } from '../orders/index.js';
 
@@ -9,6 +11,7 @@ import {
 } from './api/order-tickets.controller.js';
 import { TicketLookupsController } from './api/ticket-lookups.controller.js';
 import { LookupCodeVerifier } from './application/lookup-code-verifier.service.js';
+import { LookupContacts } from './application/lookup-contacts.js';
 import { OrderTicketsService } from './application/order-tickets.service.js';
 import { TicketIssuer } from './application/ticket-issuer.service.js';
 import { TicketLookupService } from './application/ticket-lookup.service.js';
@@ -25,13 +28,15 @@ import { TicketsRepository } from './infrastructure/tickets.repository.js';
   ],
   providers: [
     LookupCodeVerifier,
+    LookupContacts,
     OrderTicketsService,
+    SmsSender,
     TicketLookupService,
     TicketLookupsRepository,
     TicketIssuer,
     TicketPdfService,
     TicketsRepository,
   ],
-  exports: [LookupCodeVerifier, TicketIssuer, TicketsRepository],
+  exports: [LookupCodeVerifier, LookupContacts, TicketIssuer, TicketsRepository],
 })
 export class TicketingModule {}

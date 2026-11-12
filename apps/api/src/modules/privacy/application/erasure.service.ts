@@ -1,10 +1,10 @@
-import type { ErasureResult, VerifyBuyerData } from '@mela/contracts';
+import { lookupContactOf, type ErasureResult, type VerifyBuyerData } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
 import { Clock } from '#core/time/clock.js';
 
-import { LookupCodeVerifier } from '../../ticketing/index.js';
+import { contactValue, LookupCodeVerifier, LookupContacts } from '../../ticketing/index.js';
 import { ERASED_NAME, pseudonymFor } from '../domain/erasure.js';
 import { ErasureRepository, type ScrubTerm } from '../infrastructure/erasure.repository.js';
 
@@ -17,21 +17,28 @@ import { ErasureRepository, type ScrubTerm } from '../infrastructure/erasure.rep
 export class ErasureService {
   constructor(
     private readonly codes: LookupCodeVerifier,
+    private readonly contacts: LookupContacts,
     private readonly erasure: ErasureRepository,
     private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
 
-  async erase({ email, code }: VerifyBuyerData): Promise<ErasureResult> {
-    await this.codes.spend(email, code, 'erasure');
+  /**
+   * By a number, everything that number was proved on goes, the email beside it included: proving
+   * the number at checkout proved that whoever typed both was its owner (decision 455).
+   */
+  async erase(body: VerifyBuyerData): Promise<ErasureResult> {
+    const contact = this.contacts.read(lookupContactOf(body));
 
-    const pseudonym = pseudonymFor(email, this.env.get('TICKET_SIGNING_SECRET'));
-    const identifiers = await this.erasure.identifiersFor(email);
+    await this.codes.spend(contact, body.code, 'erasure');
+
+    const pseudonym = pseudonymFor(contactValue(contact), this.env.get('TICKET_SIGNING_SECRET'));
+    const { emails, others } = await this.erasure.identifiersFor(contact);
     const terms: ScrubTerm[] = [
-      [email, pseudonym.email],
-      ...identifiers.map((term): ScrubTerm => [term, ERASED_NAME]),
+      ...emails.map((email): ScrubTerm => [email, pseudonym.email]),
+      ...others.map((term): ScrubTerm => [term, ERASED_NAME]),
     ];
 
-    return this.erasure.erase(email, { pseudonym, terms, now: this.clock.now() });
+    return this.erasure.erase(contact, { pseudonym, terms, now: this.clock.now() });
   }
 }

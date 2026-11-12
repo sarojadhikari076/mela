@@ -1,10 +1,13 @@
-import type { ErasureResult } from '@mela/contracts';
+import type { ErasureResult, LookupContact } from '@mela/contracts';
 import { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
+import { spellingsOf } from '#core/sms/phone-numbers.js';
 
 import { ERASED_NAME, type Pseudonym, scrubText } from '../domain/erasure.js';
+
+import { buyerKeysOf, type BuyerKeys } from './buyer-keys.js';
 
 /** A term that appears in free text, and what replaces it. */
 export type ScrubTerm = readonly [string, string];
@@ -25,9 +28,21 @@ const REWRITE_CHUNK = 500;
 
 type TimelineEntry = { id: string; actorName: string; data: Prisma.JsonValue };
 
-/** The empty address fields an erased order and checkout are left with. */
+/** What a person's free text may name them by, read before anything is changed. */
+export type Identifiers = {
+  /** Every address on their rows, which become the pseudonym's. */
+  emails: string[];
+  /** Names and every spelling of their numbers, which become `ERASED_NAME`. */
+  others: string[];
+};
+
+/**
+ * The empty address fields an erased order and checkout are left with. A number goes with its
+ * proof, so nothing erased can be found by a number again.
+ */
 const NO_ADDRESS = {
   phone: '',
+  phoneVerifiedAt: null,
   addressLine1: '',
   addressLine2: '',
   city: '',
@@ -51,8 +66,8 @@ function scrubData(data: Prisma.JsonValue, terms: readonly ScrubTerm[]): Prisma.
 
 /**
  * The UK GDPR right to erasure (doc 09). A person is not a tenant, so like `BuyerDataRepository`
- * these writes cross organisations on purpose and use the raw client. Every one is keyed on an
- * address the caller has already proved with an emailed code.
+ * these writes cross organisations on purpose and use the raw client. Every one is keyed on a
+ * contact the caller has already proved with a code, through `buyerKeysOf` (decision 455).
  *
  * Nothing is deleted that the money depends on: an order keeps its code, its totals, its fees and
  * its payment, and loses the person. What goes is the identity — the name, address, phone, the
@@ -64,55 +79,66 @@ export class ErasureRepository {
 
   /**
    * Every spelling of this person that free text might hold, read before anything is changed. The
-   * names and phone numbers come from their own rows, because that is where they typed them.
+   * names and numbers come from their own rows, because that is where they typed them; a number
+   * is also looked for as people write it at home, `07400 123456` as well as `+447400123456`.
    */
-  async identifiersFor(email: string): Promise<string[]> {
+  async identifiersFor(contact: LookupContact): Promise<Identifiers> {
+    const keys = buyerKeysOf(contact);
+    const person = { firstName: true, lastName: true, phone: true, email: true } as const;
     const [orders, checkouts, issues] = await Promise.all([
-      this.prisma.order.findMany({
-        where: { email },
-        select: { firstName: true, lastName: true, phone: true },
-      }),
-      this.prisma.checkout.findMany({
-        where: { email },
-        select: { firstName: true, lastName: true, phone: true },
-      }),
-      this.prisma.issue.findMany({
-        where: { reporterEmail: email },
-        select: { reporterName: true, reporterPhone: true },
-      }),
+      this.prisma.order.findMany({ where: keys.orders, select: person }),
+      this.prisma.checkout.findMany({ where: keys.checkouts, select: person }),
+      keys.reports === null
+        ? []
+        : this.prisma.issue.findMany({
+            where: keys.reports,
+            select: { reporterName: true, reporterPhone: true },
+          }),
     ]);
 
-    const terms = new Set<string>();
+    const emails = new Set('email' in contact ? [contact.email] : []);
+    const others = new Set<string>();
+    const addPhone = (phone: string) => {
+      for (const spelling of phone === '' ? [] : spellingsOf(phone)) {
+        others.add(spelling);
+      }
+    };
 
-    for (const { firstName, lastName, phone } of [...orders, ...checkouts]) {
+    for (const { firstName, lastName, phone, email } of [...orders, ...checkouts]) {
       // The full name first, so "Ada Byron" is replaced once rather than as two separate words.
-      terms.add(`${firstName} ${lastName}`.trim());
-      terms.add(firstName);
-      terms.add(lastName);
-      terms.add(phone);
+      others.add(`${firstName} ${lastName}`.trim());
+      others.add(firstName);
+      others.add(lastName);
+      addPhone(phone);
+      emails.add(email);
     }
 
     for (const { reporterName, reporterPhone } of issues) {
-      terms.add(reporterName);
-      terms.add(reporterPhone);
+      others.add(reporterName);
+      addPhone(reporterPhone);
     }
 
-    terms.delete('');
+    others.delete('');
+    emails.delete('');
 
     // Longest first, so a full name is taken out before either half of it is.
-    return [...terms].sort((a, b) => b.length - a.length);
+    const byLength = (a: string, b: string) => b.length - a.length;
+
+    return { emails: [...emails].sort(byLength), others: [...others].sort(byLength) };
   }
 
   /**
    * One transaction, because a half-erased person is worse than either end of it: the rows that
    * still name them would have no copy of their data left to explain why.
    */
-  erase(email: string, write: ErasureWrite): Promise<ErasureResult> {
+  erase(contact: LookupContact, write: ErasureWrite): Promise<ErasureResult> {
+    const keys = buyerKeysOf(contact);
+
     return this.prisma.$transaction(async (transaction) => {
-      const [orders, tickets, answers] = await this.eraseOrders(transaction, email, write);
-      const checkouts = await this.eraseCheckouts(transaction, email, write);
-      const reports = await this.eraseReports(transaction, email, write);
-      const account = await this.eraseAccount(transaction, email);
+      const [orders, tickets, answers] = await this.eraseOrders(transaction, keys, write);
+      const checkouts = await this.eraseCheckouts(transaction, keys, write);
+      const reports = await this.eraseReports(transaction, keys, write);
+      const account = await this.eraseAccount(transaction, keys);
 
       return {
         erasedAt: write.now.toISOString(),
@@ -132,11 +158,11 @@ export class ErasureRepository {
    */
   private async eraseOrders(
     transaction: Prisma.TransactionClient,
-    email: string,
+    keys: BuyerKeys,
     { pseudonym, terms, now }: ErasureWrite,
   ): Promise<[number, number, number]> {
     const orders = await transaction.order.findMany({
-      where: { email },
+      where: keys.orders,
       select: { id: true, organizationId: true, guestNote: true },
     });
 
@@ -238,11 +264,11 @@ export class ErasureRepository {
    */
   private async eraseCheckouts(
     transaction: Prisma.TransactionClient,
-    email: string,
+    keys: BuyerKeys,
     { pseudonym }: ErasureWrite,
   ): Promise<number> {
     const checkouts = await transaction.checkout.findMany({
-      where: { email },
+      where: keys.checkouts,
       select: { id: true },
     });
 
@@ -280,11 +306,15 @@ export class ErasureRepository {
    */
   private async eraseReports(
     transaction: Prisma.TransactionClient,
-    email: string,
+    keys: BuyerKeys,
     { pseudonym, terms }: ErasureWrite,
   ): Promise<number> {
+    if (keys.reports === null) {
+      return 0;
+    }
+
     const issues = await transaction.issue.findMany({
-      where: { reporterEmail: email },
+      where: keys.reports,
       select: {
         id: true,
         summary: true,
@@ -338,14 +368,18 @@ export class ErasureRepository {
   /**
    * A buyer's sign-in account goes with their data. An organiser's does not: it is how they run
    * their events, and deleting it would take their team membership with it, so the page says so
-   * and they close the organisation first.
+   * and they close the organisation first. A number has no account.
    */
   private async eraseAccount(
     transaction: Prisma.TransactionClient,
-    email: string,
+    { accountEmail }: BuyerKeys,
   ): Promise<ErasureResult['account']> {
+    if (accountEmail === null) {
+      return 'none';
+    }
+
     const user = await transaction.user.findUnique({
-      where: { email },
+      where: { email: accountEmail },
       select: {
         id: true,
         platformRole: true,

@@ -1,4 +1,4 @@
-import type { OrderEventType, OrderStatus } from '@mela/contracts';
+import type { LookupContact, OrderEventType, OrderStatus } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
@@ -7,6 +7,8 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import type { Page } from '#core/queue/batches.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
+
+import { buyerOrdersWhere } from './buyer-orders.js';
 
 const BUYER_ORDERS_LIMIT = 100;
 const WITH_ITEMS = { items: { orderBy: { id: 'asc' } } } as const;
@@ -134,14 +136,19 @@ export class OrdersRepository {
     return this.prisma.order.findUnique({ where: { code }, include: WITH_ITEMS });
   }
 
-  /** For a buyer who has proved their address, so it crosses organisations as they do. */
-  async hasBuyer(email: string): Promise<boolean> {
-    return (await this.prisma.order.count({ where: { email }, take: 1 })) > 0;
+  /** For a buyer who has proved their contact, so it crosses organisations as they do. */
+  async hasBuyer(contact: LookupContact): Promise<boolean> {
+    const found = await this.prisma.order.findFirst({
+      where: buyerOrdersWhere(contact),
+      select: { id: true },
+    });
+
+    return found !== null;
   }
 
-  listForBuyer(email: string) {
+  listForBuyer(contact: LookupContact) {
     return this.prisma.order.findMany({
-      where: { email },
+      where: buyerOrdersWhere(contact),
       include: {
         event: {
           select: {

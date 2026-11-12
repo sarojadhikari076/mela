@@ -1,28 +1,25 @@
 import { describe, expect, it } from 'vitest';
 
-import { messageCharge, messagePriceFor } from './messages.js';
+import { messageFeeFor } from './messages.js';
 
-describe('messagePriceFor', () => {
-  it('prices an SMS in rupees, per segment, in paisa', () => {
-    expect(messagePriceFor('NPR', 'SMS')).toBe(200);
+describe('messageFeeFor', () => {
+  it('prices SMS once per order, at home and abroad, in each currency’s minor units', () => {
+    expect(messageFeeFor('NPR', 'SMS', 'HOME')).toBe(1_000);
+    expect(messageFeeFor('NPR', 'SMS', 'ABROAD')).toBe(5_000);
+    expect(messageFeeFor('GBP', 'SMS', 'HOME')).toBe(25);
+    expect(messageFeeFor('AUD', 'SMS', 'ABROAD')).toBe(70);
   });
 
-  it('has no price where paid channels are not offered', () => {
-    expect(messagePriceFor('GBP', 'SMS')).toBeNull();
-    expect(messagePriceFor('AUD', 'SMS')).toBeNull();
-  });
-});
-
-describe('messageCharge', () => {
-  it('charges each segment the gateway accepted', () => {
-    expect(messageCharge('NPR', 'SMS', 2)).toBe(400);
+  it('charges more abroad than at home, everywhere', () => {
+    for (const currency of ['NPR', 'GBP', 'AUD']) {
+      expect(messageFeeFor(currency, 'SMS', 'ABROAD')).toBeGreaterThan(
+        messageFeeFor(currency, 'SMS', 'HOME') ?? Number.POSITIVE_INFINITY,
+      );
+    }
   });
 
-  it('charges nothing for a message that was never accepted', () => {
-    expect(messageCharge('NPR', 'SMS', 0)).toBe(0);
-  });
-
-  it('refuses a currency with no price rather than charging nothing', () => {
-    expect(() => messageCharge('GBP', 'SMS', 1)).toThrow(/GBP/);
+  it('has no price for a currency or channel it does not offer', () => {
+    expect(messageFeeFor('USD', 'SMS', 'HOME')).toBeNull();
+    expect(messageFeeFor('NPR', 'WHATSAPP', 'HOME')).toBeNull();
   });
 });

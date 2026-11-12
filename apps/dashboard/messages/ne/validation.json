@@ -12,7 +12,7 @@
     "passwordUnchanged": "अहिले प्रयोग नगरिरहेको पासवर्ड छान्नुहोस्",
     "backupCode": "आफ्नो एउटा ब्याकअप कोड हाल्नुहोस्, जस्तै abcde-12345",
     "appCode": "आफ्नो एपको ६ अङ्कको कोड हाल्नुहोस्",
-    "emailedCode": "हामीले इमेल गरेका {count, number, count} अक्षर हाल्नुहोस्",
+    "sentCode": "हामीले पठाएका {count, number, count} अक्षर हाल्नुहोस्",
     "atLeastCharacters": "कम्तीमा {count, number, count} अक्षर प्रयोग गर्नुहोस्",
     "charactersOrFewer": "{count, number, count} वा कम अक्षर प्रयोग गर्नुहोस्",
     "shorterName": "अलि छोटो नाम हाल्नुहोस्",
@@ -94,9 +94,6 @@
     "message": "सन्देश लेख्नुहोस्",
     "note": "टिप्पणी लेख्नुहोस्",
     "reason": "कारण कम्तीमा {count, number, count} अक्षरमा भन्नुहोस्",
-    "phoneCode": "६ अङ्कको कोड हाल्नुहोस्",
-    "nepaliMobile": "98XXXXXXXX जस्तो नेपाली मोबाइल नम्बर हाल्नुहोस्",
-    "ticketChannelNeeded": "टिकट कम्तीमा एउटा तरिकाले पठाउनुहोस्",
-    "ticketChannelOnce": "हरेक तरिका एक पटक मात्र छान्नुहोस्"
+    "phoneCode": "६ अङ्कको कोड हाल्नुहोस्"
   }
 }

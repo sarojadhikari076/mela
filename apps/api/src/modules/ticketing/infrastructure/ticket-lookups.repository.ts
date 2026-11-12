@@ -4,29 +4,29 @@ import { PrismaService } from '#core/database/prisma.service.js';
 
 const MAX_LOOKUP_ATTEMPTS = 5;
 
-type NewLookup = { emailHash: string; codeHash: string; expiresAt: Date; createdAt: Date };
+type NewLookup = { contactHash: string; codeHash: string; expiresAt: Date; createdAt: Date };
 
 @Injectable()
 export class TicketLookupsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  find(emailHash: string) {
-    return this.prisma.ticketLookup.findUnique({ where: { emailHash } });
+  find(contactHash: string) {
+    return this.prisma.ticketLookup.findUnique({ where: { contactHash } });
   }
 
-  /** One live code per address, so a new one replaces the last and its used attempts. */
+  /** One live code per contact, so a new one replaces the last and its used attempts. */
   async replace(lookup: NewLookup): Promise<void> {
     await this.prisma.ticketLookup.upsert({
-      where: { emailHash: lookup.emailHash },
+      where: { contactHash: lookup.contactHash },
       create: lookup,
       update: { ...lookup, attempts: 0 },
     });
   }
 
   /** Counted before the code is compared, so parallel guesses can't share one attempt. */
-  async spendAttempt(emailHash: string, now: Date): Promise<boolean> {
+  async spendAttempt(contactHash: string, now: Date): Promise<boolean> {
     const { count } = await this.prisma.ticketLookup.updateMany({
-      where: { emailHash, expiresAt: { gt: now }, attempts: { lt: MAX_LOOKUP_ATTEMPTS } },
+      where: { contactHash, expiresAt: { gt: now }, attempts: { lt: MAX_LOOKUP_ATTEMPTS } },
       data: { attempts: { increment: 1 } },
     });
 
@@ -40,8 +40,8 @@ export class TicketLookupsRepository {
     return count > 0;
   }
 
-  async remove(emailHash: string): Promise<void> {
-    await this.prisma.ticketLookup.deleteMany({ where: { emailHash } });
+  async remove(contactHash: string): Promise<void> {
+    await this.prisma.ticketLookup.deleteMany({ where: { contactHash } });
   }
 
   async deleteExpired(now: Date): Promise<void> {

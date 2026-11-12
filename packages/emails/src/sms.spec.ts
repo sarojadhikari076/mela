@@ -1,7 +1,7 @@
 import { isGsmText, smsSegments } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { codeSms, ticketsSms } from './sms.js';
+import { codeSms, lookupCodeSms, ticketsSms } from './sms.js';
 
 /** As long as an event's name can be (`EVENT_NAME_MAX_LENGTH`). */
 const LONGEST_NAME = 'The Kathmandu Valley Winter Music and Food Festival '.repeat(3).slice(0, 150);
@@ -110,5 +110,33 @@ describe('codeSms', () => {
 
     expect(smsSegments(text)).toBeLessThanOrEqual(2);
     expect(text.startsWith('048213 ')).toBe(true);
+  });
+});
+
+describe('lookupCodeSms', () => {
+  const PURPOSES = ['tickets', 'privacy', 'erasure'] as const;
+
+  it.each(PURPOSES)('fits one plain SMS in English, for %s', (purpose) => {
+    const text = lookupCodeSms({ language: 'en', code: '048213', purpose, minutes: 15 });
+
+    expect(isGsmText(text)).toBe(true);
+    expect(smsSegments(text)).toBe(1);
+    expect(text.startsWith('048213 ')).toBe(true);
+  });
+
+  it.each(PURPOSES)(
+    'fits two SMS in Nepali, for %s, with the code in digits a keypad types',
+    (purpose) => {
+      const text = lookupCodeSms({ language: 'ne', code: '048213', purpose, minutes: 15 });
+
+      expect(smsSegments(text)).toBeLessThanOrEqual(2);
+      expect(text.startsWith('048213 ')).toBe(true);
+    },
+  );
+
+  it('says how long it works for', () => {
+    expect(
+      lookupCodeSms({ language: 'en', code: '048213', purpose: 'tickets', minutes: 15 }),
+    ).toContain('15 minutes');
   });
 });

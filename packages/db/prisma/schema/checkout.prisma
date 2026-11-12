@@ -28,9 +28,7 @@ model Checkout {
   lastName              String         @default("") @map("last_name")
   email                 String         @default("")
   phone                 String         @default("")
-  // The event's channels when this checkout was made, so a later change can't move a buyer's
-  // tickets mid-purchase, and the paid one the buyer picked (decision 447).
-  ticketChannels        String[]       @default(["EMAIL"]) @map("ticket_channels")
+  // The paid channel the buyer picked, which they pay for (decision 453).
   phoneChannel          String?        @map("phone_channel")
   // When the buyer proved `phone` with a code. A changed number clears it (decision 448).
   phoneVerifiedAt       DateTime?      @map("phone_verified_at") @db.Timestamptz
@@ -84,6 +82,9 @@ model Checkout {
   @@unique([eventId, clientKey])
   @@unique([paymentProvider, paymentReference])
   @@index([organizationId])
+  // My data finds what a buyer typed across every organisation, by email or, in SQL, a proved
+  // phone (decision 453).
+  @@index([email])
   // Counting what one device or one address is holding, on every checkout a buyer starts.
   @@index([deviceKey, status, expiresAt])
   @@index([clientAddress, status, expiresAt])

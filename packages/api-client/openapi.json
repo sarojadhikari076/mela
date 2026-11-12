@@ -13898,16 +13898,6 @@
               "PASS_ON"
             ]
           },
-          "ticketChannels": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "EMAIL",
-                "SMS"
-              ]
-            }
-          },
           "currency": {
             "type": "string",
             "enum": [
@@ -13990,7 +13980,6 @@
           "refundPolicy",
           "refundPolicyDetails",
           "feeMode",
-          "ticketChannels",
           "currency",
           "coverImageUrl",
           "logoImageUrl",
@@ -14102,16 +14091,6 @@
                     "PASS_ON"
                   ]
                 },
-                "ticketChannels": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "enum": [
-                      "EMAIL",
-                      "SMS"
-                    ]
-                  }
-                },
                 "currency": {
                   "type": "string",
                   "enum": [
@@ -14194,7 +14173,6 @@
                 "refundPolicy",
                 "refundPolicyDetails",
                 "feeMode",
-                "ticketChannels",
                 "currency",
                 "coverImageUrl",
                 "logoImageUrl",
@@ -14312,17 +14290,6 @@
               "ABSORB",
               "PASS_ON"
             ]
-          },
-          "ticketChannels": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "EMAIL",
-                "SMS"
-              ]
-            }
           },
           "isListed": {
             "default": false,
@@ -18113,91 +18080,6 @@
               ],
               "additionalProperties": false
             }
-          },
-          "charges": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "SMS"
-                  ]
-                },
-                "sent": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "failed": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "units": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "unitPrice": {
-                  "type": "object",
-                  "properties": {
-                    "amountMinor": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
-                    "currency": {
-                      "type": "string",
-                      "enum": [
-                        "GBP",
-                        "AUD",
-                        "NPR"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "amountMinor",
-                    "currency"
-                  ],
-                  "additionalProperties": false,
-                  "nullable": true
-                },
-                "total": {
-                  "type": "object",
-                  "properties": {
-                    "amountMinor": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
-                    "currency": {
-                      "type": "string",
-                      "enum": [
-                        "GBP",
-                        "AUD",
-                        "NPR"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "amountMinor",
-                    "currency"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "required": [
-                "kind",
-                "sent",
-                "failed",
-                "units",
-                "unitPrice",
-                "total"
-              ],
-              "additionalProperties": false
-            }
           }
         },
         "required": [
@@ -18207,8 +18089,7 @@
           "itemCount",
           "gross",
           "organiserReceives",
-          "byTicket",
-          "charges"
+          "byTicket"
         ],
         "additionalProperties": false
       },
@@ -19061,6 +18942,29 @@
             ],
             "additionalProperties": false
           },
+          "messageFee": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "GBP",
+                  "AUD",
+                  "NPR"
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
           "platformFee": {
             "type": "object",
             "properties": {
@@ -19595,6 +19499,7 @@
           "discount",
           "promoCode",
           "bookingFee",
+          "messageFee",
           "platformFee",
           "vat",
           "organiserReceives",
@@ -20631,6 +20536,21 @@
           "email": {
             "type": "string"
           },
+          "phone": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "NP",
+              "GB",
+              "IE",
+              "US",
+              "CA",
+              "AU",
+              "NZ"
+            ]
+          },
           "language": {
             "type": "string",
             "enum": [
@@ -20639,9 +20559,6 @@
             ]
           }
         },
-        "required": [
-          "email"
-        ],
         "additionalProperties": false
       },
       "VerifyTicketLookupDto": {
@@ -20650,6 +20567,21 @@
           "email": {
             "type": "string"
           },
+          "phone": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "NP",
+              "GB",
+              "IE",
+              "US",
+              "CA",
+              "AU",
+              "NZ"
+            ]
+          },
           "code": {
             "type": "string",
             "minLength": 6,
@@ -20657,7 +20589,6 @@
           }
         },
         "required": [
-          "email",
           "code"
         ],
         "additionalProperties": false
@@ -20895,15 +20826,93 @@
           "phone": {
             "type": "string"
           },
-          "ticketChannels": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "EMAIL",
-                "SMS"
-              ]
-            }
+          "sms": {
+            "type": "object",
+            "properties": {
+              "countries": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "NP",
+                    "GB",
+                    "IE",
+                    "US",
+                    "CA",
+                    "AU",
+                    "NZ"
+                  ]
+                }
+              },
+              "homeCountry": {
+                "type": "string",
+                "enum": [
+                  "NP",
+                  "GB",
+                  "IE",
+                  "US",
+                  "CA",
+                  "AU",
+                  "NZ",
+                  null
+                ],
+                "nullable": true
+              },
+              "feeAtHome": {
+                "type": "object",
+                "properties": {
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "GBP",
+                      "AUD",
+                      "NPR"
+                    ]
+                  }
+                },
+                "required": [
+                  "amountMinor",
+                  "currency"
+                ],
+                "additionalProperties": false
+              },
+              "feeAbroad": {
+                "type": "object",
+                "properties": {
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "GBP",
+                      "AUD",
+                      "NPR"
+                    ]
+                  }
+                },
+                "required": [
+                  "amountMinor",
+                  "currency"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "countries",
+              "homeCountry",
+              "feeAtHome",
+              "feeAbroad"
+            ],
+            "additionalProperties": false,
+            "nullable": true
           },
           "phoneChannel": {
             "type": "string",
@@ -21209,6 +21218,29 @@
             ],
             "additionalProperties": false
           },
+          "messageFee": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "GBP",
+                  "AUD",
+                  "NPR"
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
           "total": {
             "type": "object",
             "properties": {
@@ -21266,7 +21298,7 @@
           "lastName",
           "email",
           "phone",
-          "ticketChannels",
+          "sms",
           "phoneChannel",
           "isPhoneVerified",
           "addressLine1",
@@ -21281,6 +21313,7 @@
           "promoCode",
           "discount",
           "bookingFee",
+          "messageFee",
           "total",
           "paymentProviders",
           "orderCode",
@@ -21362,15 +21395,93 @@
           "phone": {
             "type": "string"
           },
-          "ticketChannels": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "EMAIL",
-                "SMS"
-              ]
-            }
+          "sms": {
+            "type": "object",
+            "properties": {
+              "countries": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "NP",
+                    "GB",
+                    "IE",
+                    "US",
+                    "CA",
+                    "AU",
+                    "NZ"
+                  ]
+                }
+              },
+              "homeCountry": {
+                "type": "string",
+                "enum": [
+                  "NP",
+                  "GB",
+                  "IE",
+                  "US",
+                  "CA",
+                  "AU",
+                  "NZ",
+                  null
+                ],
+                "nullable": true
+              },
+              "feeAtHome": {
+                "type": "object",
+                "properties": {
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "GBP",
+                      "AUD",
+                      "NPR"
+                    ]
+                  }
+                },
+                "required": [
+                  "amountMinor",
+                  "currency"
+                ],
+                "additionalProperties": false
+              },
+              "feeAbroad": {
+                "type": "object",
+                "properties": {
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "GBP",
+                      "AUD",
+                      "NPR"
+                    ]
+                  }
+                },
+                "required": [
+                  "amountMinor",
+                  "currency"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "countries",
+              "homeCountry",
+              "feeAtHome",
+              "feeAbroad"
+            ],
+            "additionalProperties": false,
+            "nullable": true
           },
           "phoneChannel": {
             "type": "string",
@@ -21676,6 +21787,29 @@
             ],
             "additionalProperties": false
           },
+          "messageFee": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "GBP",
+                  "AUD",
+                  "NPR"
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
           "total": {
             "type": "object",
             "properties": {
@@ -21730,7 +21864,7 @@
           "lastName",
           "email",
           "phone",
-          "ticketChannels",
+          "sms",
           "phoneChannel",
           "isPhoneVerified",
           "addressLine1",
@@ -21745,6 +21879,7 @@
           "promoCode",
           "discount",
           "bookingFee",
+          "messageFee",
           "total",
           "paymentProviders",
           "orderCode",
@@ -21770,6 +21905,18 @@
           },
           "phone": {
             "type": "string"
+          },
+          "phoneCountry": {
+            "type": "string",
+            "enum": [
+              "NP",
+              "GB",
+              "IE",
+              "US",
+              "CA",
+              "AU",
+              "NZ"
+            ]
           },
           "phoneChannel": {
             "type": "string",
@@ -22161,6 +22308,18 @@
           "phone": {
             "type": "string"
           },
+          "country": {
+            "type": "string",
+            "enum": [
+              "NP",
+              "GB",
+              "IE",
+              "US",
+              "CA",
+              "AU",
+              "NZ"
+            ]
+          },
           "channel": {
             "type": "string",
             "enum": [
@@ -22170,6 +22329,7 @@
         },
         "required": [
           "phone",
+          "country",
           "channel"
         ],
         "additionalProperties": false
@@ -22308,6 +22468,21 @@
           "email": {
             "type": "string"
           },
+          "phone": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "NP",
+              "GB",
+              "IE",
+              "US",
+              "CA",
+              "AU",
+              "NZ"
+            ]
+          },
           "purpose": {
             "default": "access",
             "type": "string",
@@ -22324,9 +22499,6 @@
             ]
           }
         },
-        "required": [
-          "email"
-        ],
         "additionalProperties": false
       },
       "VerifyBuyerDataDto": {
@@ -22335,6 +22507,21 @@
           "email": {
             "type": "string"
           },
+          "phone": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "NP",
+              "GB",
+              "IE",
+              "US",
+              "CA",
+              "AU",
+              "NZ"
+            ]
+          },
           "code": {
             "type": "string",
             "minLength": 6,
@@ -22342,7 +22529,6 @@
           }
         },
         "required": [
-          "email",
           "code"
         ],
         "additionalProperties": false
@@ -22351,7 +22537,12 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
           },
           "requestedAt": {
             "type": "string",
@@ -22639,6 +22830,7 @@
         },
         "required": [
           "email",
+          "phone",
           "requestedAt",
           "account",
           "orders",

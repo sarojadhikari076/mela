@@ -196,9 +196,10 @@ with fees per currency and NPR's lakh and crore, (4) the payment-provider seam, 
 (12) invoices, tax and complaints. The diaspora's currencies arrive with (3). Slice (9) comes before
 (7), which waits for test accounts from NCHL and the owner's choice of QR network (decision 438),
 and is three: (9a) Bikram Sambat dates, (9b) Nepali for buyers, (9c) Nepali in the dashboard (439).
-Slice (8) is three too, designed in doc 07's "Tickets by phone": (8a) SMS, the organiser's choice
-of channels, the charges and share buttons, (8b) finding tickets and my data by phone, pushed with
-8a, and (8c) WhatsApp and Viber, once the accounts exist (447 to 449).
+Slice (8) is three too, designed in doc 07's "Tickets by phone": (8a) SMS, which the buyer pays
+for, to mobiles in seven countries through Sparrow and Twilio, and share buttons, (8b) finding
+tickets and my data by a proved phone, pushed with 8a, and (8c) WhatsApp and Viber, once the
+accounts exist (447 to 455).
 
 **Shared foundation**
 
@@ -215,8 +216,8 @@ of channels, the charges and share buttons, (8b) finding tickets and my data by 
 - [ ] Fonepay or NepalPay dynamic QR, and ConnectIPS
 - [ ] Refunds of rupee orders, which come with payouts
 - [ ] NPR throughout, with lakh and crore grouping
-- [x] 8a: the organiser chooses email and paid channels per rupee event, the buyer proves a Nepali mobile with a code before paying, tickets go by SMS through Sparrow in the buyer's language, each message is charged to the organiser, every tickets page has Send to WhatsApp and Viber, and a postcode is required only for UK addresses (decisions 447, 448 and 450)
-- [ ] 8b: Find my tickets and my data by a verified phone number (decision 449)
+- [x] 8a: on every event, a buyer with something to pay can have their tickets texted for a fee they pay, to a mobile in Nepal (Sparrow) or the UK, Ireland, the US, Canada, Australia or New Zealand (Twilio), proved with a code before paying, in the buyer's language; every tickets page has Send to WhatsApp and Viber; a postcode is required only for UK addresses (decisions 448, 450, 453 and 454)
+- [x] 8b: Find my tickets and My data by a mobile proved at checkout, with the code by SMS (decision 455)
 - [ ] 8c: tickets and codes sent by Mela through WhatsApp and Viber, once the business accounts and templates exist (decision 449)
 - [x] Bikram Sambat dates beside AD, for events in Nepal, wherever a buyer sees the date (decision 439)
 - [x] Nepali on the buyer's pages, from the event to the tickets, under `/ne` (decision 440)

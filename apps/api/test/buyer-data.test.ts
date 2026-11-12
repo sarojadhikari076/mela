@@ -6,28 +6,23 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import { Clock } from '#core/time/clock.js';
 
-import { OrdersRepository } from '../src/modules/orders/index.js';
-import { BuyerDataEmailHandler } from '../src/modules/privacy/application/buyer-data-email.handler.js';
+import type { BuyerDataCodeHandler } from '../src/modules/privacy/application/buyer-data-code.handler.js';
 import { BUYER_DATA_REQUESTED_TOPIC } from '../src/modules/privacy/domain/privacy-topics.js';
-import { BuyerDataRepository } from '../src/modules/privacy/infrastructure/buyer-data.repository.js';
-import { TicketLookupEmailHandler } from '../src/modules/ticketing/application/ticket-lookup-email.handler.js';
-import { TicketLookupsRepository } from '../src/modules/ticketing/infrastructure/ticket-lookups.repository.js';
+import type { TicketLookupCodeHandler } from '../src/modules/ticketing/application/ticket-lookup-code.handler.js';
 
 import { connectPayouts, createAccount, createOrganization } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { fakeEmails } from './support/emails.js';
-import { NO_REGISTRY } from './support/handlers.js';
+import { lookupCodeHandlers } from './support/handlers.js';
 import { eventPayload } from './support/payloads.js';
 
 describe('a buyer asks for their own data', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
-  let handler: BuyerDataEmailHandler;
-  let ticketHandler: TicketLookupEmailHandler;
+  let handler: BuyerDataCodeHandler;
+  let ticketHandler: TicketLookupCodeHandler;
   let eventId: string;
   let organizationId: string;
   const emails = fakeEmails();
@@ -162,25 +157,7 @@ describe('a buyer asks for their own data', () => {
     app = await createHttpApp();
     prisma = app.get(PrismaService);
 
-    const registry = NO_REGISTRY;
-    const sender = emails.sender;
-
-    handler = new BuyerDataEmailHandler(
-      registry,
-      app.get(TicketLookupsRepository, { strict: false }),
-      app.get(BuyerDataRepository, { strict: false }),
-      sender,
-      app.get(EnvService, { strict: false }),
-      app.get(Clock, { strict: false }),
-    );
-    ticketHandler = new TicketLookupEmailHandler(
-      registry,
-      app.get(TicketLookupsRepository, { strict: false }),
-      app.get(OrdersRepository, { strict: false }),
-      sender,
-      app.get(EnvService, { strict: false }),
-      app.get(Clock, { strict: false }),
-    );
+    ({ buyerData: handler, tickets: ticketHandler } = lookupCodeHandlers(app, emails.sender));
 
     const owner = await createAccount(app);
 

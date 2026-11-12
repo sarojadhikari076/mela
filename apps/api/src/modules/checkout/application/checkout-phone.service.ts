@@ -1,6 +1,5 @@
 import {
   languageOf,
-  toCurrencyCode,
   type CheckoutView,
   type PhoneCodeRequest,
   type PhoneCodeVerify,
@@ -9,6 +8,7 @@ import { codeSms } from '@mela/emails';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
+import { SmsSender } from '#core/sms/sms-sender.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
@@ -36,11 +36,13 @@ import {
 
 import { CheckoutAccess } from './checkout-access.js';
 import { CheckoutViews } from './checkout-views.js';
+import { smsOfferFor } from './sms-offer.js';
 
 /**
  * Proving the number a buyer wants their tickets texted to (decision 448). A mistyped number
  * would send someone else's tickets, and the buyer's name, to a stranger, so the code comes first.
- * Each code is an SMS the organiser pays for, so every limit is checked before one is sent.
+ * Each code is an SMS Mela pays for until the buyer pays the order's message fee (decision 453),
+ * so every limit is checked before one is sent.
  */
 @Injectable()
 export class CheckoutPhone {
@@ -54,6 +56,7 @@ export class CheckoutPhone {
     private readonly events: EventsService,
     private readonly allowance: CodeAllowance,
     private readonly messages: PaidMessages,
+    private readonly sms: SmsSender,
     private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
@@ -70,10 +73,10 @@ export class CheckoutPhone {
     return this.access.open(id, token, async (record) => {
       this.access.assertOpen(record);
 
-      const { phone } = contactOf(record.ticketChannels, {
-        phone: request.phone,
-        phoneChannel: request.channel,
-      });
+      const { phone } = contactOf(
+        { phone: request.phone, phoneCountry: request.country, phoneChannel: request.channel },
+        smsOfferFor(record, this.sms),
+      );
       const now = this.clock.now();
 
       this.assertMayAsk(record, now);
@@ -148,14 +151,13 @@ export class CheckoutPhone {
 
   /** A gateway that fails is the buyer's cue to try again in a minute, or to use email. */
   private async text(record: CheckoutRecord, phone: string, code: string) {
-    const { organizationId, eventId, currency, language } = record;
+    const { organizationId, eventId, language } = record;
     const { name } = await this.events.find(eventId);
 
     try {
       return await this.messages.send({
         organizationId,
         eventId,
-        currency: toCurrencyCode(currency),
         channel: 'SMS',
         purpose: 'CODE',
         checkoutId: record.id,

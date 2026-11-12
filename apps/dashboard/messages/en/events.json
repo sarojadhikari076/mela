@@ -165,20 +165,6 @@
       "free": "Free",
       "stockLabel": "{name}: {available, number, count} of {capacity, number, count} left",
       "stock": "{available} <muted>of {capacity}</muted>"
-    },
-    "charges": {
-      "title": "Charges",
-      "description": "On top of Mela’s fee, and taken from your payout.",
-      "manage": "Manage",
-      "kind": {
-        "SMS": "SMS"
-      },
-      "sentAt": "{sent, plural, one {{sent, number, count} sent} other {{sent, number, count} sent}} at {price} each",
-      "sentCharged": "{sent, number, count} sent, charged as {units, number, count} at {price} each, since a long or Nepali SMS counts as two",
-      "failed": "{failed, plural, one {{failed, number, count} couldn’t be delivered, so it’s free} other {{failed, number, count} couldn’t be delivered, so they’re free}}",
-      "none": "Nothing yet.",
-      "noneYet": "Nothing yet. Each SMS costs {price}.",
-      "total": "Total"
     }
   },
   "eventActions": {
@@ -280,12 +266,7 @@
       "melaFee": "Mela fee",
       "feeExample": "Prices are in {currency}. On a {price} ticket, buyers pay {buyerPays} and you receive {receives}, before any payment processing fee. A change only affects future sales.",
       "listed": "List this event on Mela",
-      "listedHint": "Off by default. Your event's own link always works, whether it's listed or not. Turning this on asks Mela to list it; we check each one first.",
-      "sendTicketsBy": "Send tickets by",
-      "emailChannel": "Email",
-      "emailChannelHint": "Free. Buyers who turn on SMS can leave their email out.",
-      "smsChannel": "SMS",
-      "smsChannelHint": "{price} a message, taken from your payout. Buyers prove their Nepali mobile with a texted code before they pay."
+      "listedHint": "Off by default. Your event's own link always works, whether it's listed or not. Turning this on asks Mela to list it; we check each one first."
     },
     "errors": {
       "startsRequired": "Choose when the event starts",
@@ -293,8 +274,7 @@
       "summaryLong": "Use {max, number, count} characters or fewer",
       "minimumAge": "Enter an age from 1 to 99, or leave it empty",
       "refundDetails": "Describe your refund policy",
-      "endAfterStart": "End the event after it starts",
-      "channelsNeeded": "Turn one on, so tickets can reach buyers"
+      "endAfterStart": "End the event after it starts"
     },
     "images": {
       "cover": "Cover image",

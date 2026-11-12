@@ -4,9 +4,10 @@ import { moneySchema, OPTION_GROUP_TYPES } from './catalog.js';
 import { COUNTRY_CODES } from './countries.js';
 import { LANGUAGES } from './languages.js';
 import { MAX_ANSWER_LENGTH } from './limits.js';
-import { PHONE_CHANNELS, TICKET_CHANNELS } from './messaging.js';
+import { PHONE_CHANNELS } from './messaging.js';
 import { orNull } from './nullable.js';
 import { PAYMENT_PROVIDERS } from './payments.js';
+import { phoneSchema, SMS_COUNTRY_CODES } from './phone.js';
 import { PROMO_CODE_MAX_LENGTH } from './promotion.js';
 
 const MAX_LINES = 20;
@@ -16,8 +17,6 @@ const MAX_ORDER_QUESTIONS = 50;
 export const BUYER_NAME_MAX_LENGTH = 100;
 export const ADDRESS_LINE_MAX_LENGTH = 200;
 export const POSTCODE_MAX_LENGTH = 12;
-/** E.164 allows 15 digits, and the shortest real numbers have about 7. */
-const PHONE_PATTERN = /^\+?\d{7,15}$/;
 export const UK_POSTCODE_PATTERN = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/;
 
 export const CHECKOUT_STATUSES = ['OPEN', 'COMPLETED', 'EXPIRED', 'CANCELLED', 'REFUNDED'] as const;
@@ -64,11 +63,6 @@ export const MAX_ACTIVE_CHECKOUTS_PER_DEVICE = 3;
 export const MAX_ACTIVE_CHECKOUTS_PER_ADDRESS = 10;
 
 /** People type numbers with spaces and brackets, so those go before it's checked. */
-export const phoneSchema = z
-  .string()
-  .transform((phone) => phone.replace(/[\s().-]/g, ''))
-  .pipe(z.string().regex(PHONE_PATTERN, 'Enter a phone number, like 07700 900123'));
-
 /** Loose on purpose: every refusal gets the same answer, including for nonsense. */
 export const applyPromoCodeSchema = z.strictObject({
   code: z.string().trim().min(1).max(PROMO_CODE_MAX_LENGTH),
@@ -123,8 +117,8 @@ export const checkoutDetailsSchema = z
     firstName: z.string().trim().min(1, 'Enter your first name').max(BUYER_NAME_MAX_LENGTH),
     lastName: z.string().trim().min(1, 'Enter your last name').max(BUYER_NAME_MAX_LENGTH),
     /**
-     * Blank only for a buyer who proved a phone to get their tickets on instead (decision 448).
-     * Which of the two a checkout needs depends on its event, so starting a payment decides.
+     * Blank only for a buyer who proved a phone to get their tickets on instead (decision 453).
+     * Whether that phone counts depends on the order, so starting a payment decides.
      */
     email: z
       .string()
@@ -132,7 +126,9 @@ export const checkoutDetailsSchema = z
       .toLowerCase()
       .pipe(z.union([z.literal(''), z.email('Enter an email address like you@example.com')])),
     phone: phoneSchema,
-    /** The paid channel the buyer wants their tickets on, or null for email alone (decision 447). */
+    /** The country the phone field was set to, which a number to text is read in (decision 454). */
+    phoneCountry: z.enum(SMS_COUNTRY_CODES).optional(),
+    /** The paid channel the buyer wants their tickets on, or null for email alone (decision 453). */
     phoneChannel: z.enum(PHONE_CHANNELS).nullable().optional(),
     addressLine1: z
       .string()
@@ -214,8 +210,19 @@ export const checkoutSchema = z.object({
   lastName: z.string(),
   email: z.string(),
   phone: z.string(),
-  /** How the organiser lets this checkout's tickets go, fixed when it was made (decision 447). */
-  ticketChannels: z.array(z.enum(TICKET_CHANNELS)),
+  /**
+   * What getting the tickets by SMS would cost, and the countries this server can text. Null when
+   * SMS isn't offered: on a free order, or where no gateway is set up (decision 453).
+   */
+  sms: orNull(
+    z.object({
+      countries: z.array(z.enum(SMS_COUNTRY_CODES)),
+      /** The event currency's own country, where the phone field starts and the fee is lower. */
+      homeCountry: orNull(z.enum(SMS_COUNTRY_CODES)),
+      feeAtHome: moneySchema,
+      feeAbroad: moneySchema,
+    }),
+  ),
   phoneChannel: z.enum(PHONE_CHANNELS).nullable(),
   /** Whether the buyer has proved `phone` with a code, which a paid channel needs. */
   isPhoneVerified: z.boolean(),
@@ -233,6 +240,8 @@ export const checkoutSchema = z.object({
   promoCode: orNull(z.string()),
   discount: moneySchema,
   bookingFee: moneySchema,
+  /** SMS delivery, which the buyer chose and pays for. Zero when they didn't (decision 453). */
+  messageFee: moneySchema,
   total: moneySchema,
   /**
    * The ways this checkout can be paid, in the order to offer them: Stripe alone for pounds and

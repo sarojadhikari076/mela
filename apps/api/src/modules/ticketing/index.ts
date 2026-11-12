@@ -1,11 +1,8 @@
-export {
-  hashLookupCode,
-  hashLookupEmail,
-  newLookupCode,
-  type LookupPurpose,
-} from './domain/lookup-code.js';
+export { contactValue, type LookupPurpose } from './domain/lookup-code.js';
 export { publicKeyFor, signTicket, verifyTicket } from './domain/ticket-credential.js';
+export { LookupCodeIssuer } from './application/lookup-code-issuer.service.js';
 export { LookupCodeVerifier } from './application/lookup-code-verifier.service.js';
+export { LookupContacts } from './application/lookup-contacts.js';
 export { TicketIssuer } from './application/ticket-issuer.service.js';
 export { TicketLookupsRepository } from './infrastructure/ticket-lookups.repository.js';
 export { TicketsRepository } from './infrastructure/tickets.repository.js';

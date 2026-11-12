@@ -13,7 +13,6 @@ import { FormSwitch } from '../../shared/forms/form-switch';
 import { TimezoneField } from '../../shared/forms/timezone-field';
 
 import type { EventFormValues } from './event-form-values';
-import { TicketChannelsField } from './ticket-channels-field';
 
 const EXAMPLE_PRICE_MINOR = 2000;
 
@@ -194,7 +193,6 @@ export function EventRulesFields({
         options={FEE_MODES.map((value) => ({ value, label: labels(`feeMode.${value}`) }))}
         isDisabled={isDisabled}
       />
-      <TicketChannelsField control={control} currency={currency} isDisabled={isDisabled} />
       <FormSwitch
         control={control}
         description={t('listedHint')}

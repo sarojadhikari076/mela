@@ -23,6 +23,7 @@ export * from './languages.js';
 export * from './limits.js';
 export * from './live.js';
 export * from './messaging.js';
+export * from './phone.js';
 export * from './media.js';
 export * from './names.js';
 export * from './nullable.js';

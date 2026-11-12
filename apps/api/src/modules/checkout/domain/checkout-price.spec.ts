@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { priceOf } from './checkout-price.js';
+import { payableOf, priceOf } from './checkout-price.js';
 
 /**
  * Doc 18's Phase 5, item 4. `@mela/pricing` has its own specs for the arithmetic, and
@@ -24,6 +24,9 @@ const basket = (change: object = {}) => ({
   discountType: null,
   discountValue: null,
   discountTicketTypeIds: [],
+  phone: '',
+  phoneChannel: null,
+  phoneVerifiedAt: null,
   ...change,
 });
 
@@ -105,5 +108,29 @@ describe('pricing a checkout', () => {
         basket({ discountType: 'BOGOF', discountValue: 1, discountTicketTypeIds: ['weekend'] }),
       ),
     ).toThrow();
+  });
+});
+
+describe('a checkout whose buyer chose SMS', () => {
+  const proved = { phoneChannel: 'SMS', phoneVerifiedAt: new Date() };
+
+  it('pays the fee at home for a number in the currency’s own country', () => {
+    expect(priceOf(basket({ ...proved, phone: '+447400123456' })).messageFeeMinor).toBe(25);
+  });
+
+  it('pays the fee abroad for any other', () => {
+    expect(priceOf(basket({ ...proved, phone: '+9779812345678' })).messageFeeMinor).toBe(40);
+  });
+
+  it('pays nothing for a number not yet proved', () => {
+    expect(
+      priceOf(basket({ ...proved, phone: '+447400123456', phoneVerifiedAt: null })).messageFeeMinor,
+    ).toBe(0);
+  });
+
+  it('keeps what is payable apart from the fee, so a free order is still free', () => {
+    const price = priceOf(basket({ ...proved, phone: '+447400123456' }));
+
+    expect(payableOf(price)).toBe(price.totalMinor - 25);
   });
 });

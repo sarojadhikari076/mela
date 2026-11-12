@@ -52,6 +52,7 @@
     "express": "catalog:",
     "helmet": "catalog:",
     "ioredis": "catalog:",
+    "libphonenumber-js": "catalog:",
     "nestjs-cls": "catalog:",
     "nestjs-pino": "catalog:",
     "nestjs-zod": "catalog:",
