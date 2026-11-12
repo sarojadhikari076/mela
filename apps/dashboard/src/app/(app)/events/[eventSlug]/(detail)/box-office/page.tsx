@@ -52,7 +52,7 @@ export default async function EventBoxOfficePage({ params }: EventRouteProps) {
       report={report}
       tickets={tickets
         .filter(({ status, saleMode }) => status === 'ACTIVE' && saleMode === 'STANDALONE')
-        .map(({ id, name }) => ({ value: id, label: name }))}
+        .map(({ id, name, stock }) => ({ value: id, label: name, available: stock.available }))}
     />
   );
 }

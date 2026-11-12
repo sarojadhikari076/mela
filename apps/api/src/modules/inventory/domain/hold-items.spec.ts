@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
-import { normalizeDoorSaleItems, normalizeHoldItems } from './hold-items.js';
+import { normalizeDoorSaleItems, normalizeHoldItems, normalizePoolChanges } from './hold-items.js';
 
 const itemFields = {
   poolId: fc.constantFrom('a', 'b', 'c', 'd'),
@@ -81,5 +81,26 @@ describe('normalizeDoorSaleItems', () => {
         );
       }),
     );
+  });
+});
+
+describe('normalizePoolChanges', () => {
+  it('nets each pool, drops the ones that end unchanged, and sorts by id', () => {
+    expect(
+      normalizePoolChanges([
+        { poolId: 'c', change: 2 },
+        { poolId: 'a', change: -3 },
+        { poolId: 'b', change: 4 },
+        { poolId: 'b', change: -4 },
+        { poolId: 'a', change: 1 },
+      ]),
+    ).toEqual([
+      { poolId: 'a', change: -2 },
+      { poolId: 'c', change: 2 },
+    ]);
+  });
+
+  it('refuses a change that is not a whole number', () => {
+    expect(() => normalizePoolChanges([{ poolId: 'a', change: 1.5 }])).toThrow(RangeError);
   });
 });

@@ -49,3 +49,27 @@ export function normalizeDoorSaleItems(items: readonly DoorSaleItem[]): DoorPool
     return { poolId, open: quantity - fromAllocations, allocated: fromAllocations };
   });
 }
+
+/** A change to what is set aside on one pool: up takes places, down hands them back. */
+export type PoolChange = { poolId: string; change: number };
+
+/**
+ * Changes to several allocations at once, netted per pool, without the pools that end unchanged,
+ * and in the pool id order every hold takes (decision 459).
+ */
+export function normalizePoolChanges(items: readonly PoolChange[]): PoolChange[] {
+  const changes = new Map<string, number>();
+
+  for (const { poolId, change } of items) {
+    if (!Number.isSafeInteger(change)) {
+      throw new RangeError(`A pool change must be a whole number, got ${change}`);
+    }
+
+    changes.set(poolId, (changes.get(poolId) ?? 0) + change);
+  }
+
+  return [...changes]
+    .filter(([, change]) => change !== 0)
+    .map(([poolId, change]) => ({ poolId, change }))
+    .sort((a, b) => (a.poolId < b.poolId ? -1 : 1));
+}

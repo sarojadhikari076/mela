@@ -94,6 +94,7 @@
     "message": "Write a message",
     "note": "Write a note",
     "reason": "Say why, in at least {count, number, count} characters",
-    "phoneCode": "Enter the 6-digit code"
+    "phoneCode": "Enter the 6-digit code",
+    "eachTicketOnce": "Name each ticket once"
   }
 }

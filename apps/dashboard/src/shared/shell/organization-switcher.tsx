@@ -1,15 +1,13 @@
 'use client';
 
 import { Persons, Plus } from '@gravity-ui/icons';
-import { toast } from '@heroui/react';
 import type { Membership } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { authClient, runAuthCall } from '../../lib/browser/auth-client';
-
 import { SidebarPicker, type SidebarPickerItem } from './sidebar-picker';
 import { useSidebar } from './sidebar-state';
+import { useSwitchOrganization } from './use-account-actions';
 
 const NEW_ORGANIZATION = 'new-organization';
 
@@ -40,19 +38,9 @@ export function OrganizationSwitcher({ organizations, activeId }: OrganizationSw
   const t = useTranslations('pickers');
   const roles = useTranslations('roles');
   const router = useRouter();
+  const switchTo = useSwitchOrganization();
   const { isCollapsed, onNavigate } = useSidebar();
   const active = organizations.find(({ id }) => id === activeId);
-
-  async function switchTo(organizationId: string) {
-    const failure = await runAuthCall(() => authClient.organization.setActive({ organizationId }));
-
-    if (failure) {
-      toast.danger(failure);
-      return;
-    }
-
-    router.refresh();
-  }
 
   return (
     <SidebarPicker

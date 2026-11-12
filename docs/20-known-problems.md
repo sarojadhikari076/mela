@@ -371,7 +371,10 @@ Decision 424 fixed the rest of this group. What it left:
   a tab's open live stream (`/live`) keeps from finishing. The dashboard then shows nothing new and
   calls to port 4000 are refused. Close the tab or end the old process (`kill -9` the
   `main-http.js` whose parent is the `node --watch`); the new one starts at once. Seen while
-  building decision 436; not fixed, because the shutdown would have to end open streams itself.
+  building decision 436, and again after `pnpm test:e2e`'s build in slice 11, with the two open
+  connections the dashboard's own `/v1` proxy held. Not fixed: `LiveHub` already ends its streams
+  on shutdown, so the proxy's upstream connection is the likelier culprit, and Nest's
+  `forceCloseConnections` would also cut a sale or checkout in flight on a deploy.
 
 - **The four-command gate was not what CI runs, and `b31d104` went red on `main` because of it.
   Fixed.** `pnpm check` left out `knip` and `jscpd`, and the gate named `pnpm test:integration`,

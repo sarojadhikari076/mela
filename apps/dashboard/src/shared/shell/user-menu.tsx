@@ -12,16 +12,14 @@ import {
   DropdownSection,
   DropdownTrigger,
   Label,
-  toast,
 } from '@heroui/react';
 import type { OrganizationRole, PlatformRole } from '@mela/contracts';
 import { ThemeSegment } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { authClient, runAuthCall } from '../../lib/browser/auth-client';
-
 import { LanguageSegment } from './language-segment';
+import { useSignOut } from './use-account-actions';
 
 function initials(name: string): string {
   return name
@@ -45,18 +43,7 @@ export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
   const nav = useTranslations('nav');
   const roles = useTranslations('roles');
   const router = useRouter();
-
-  async function signOut() {
-    const failure = await runAuthCall(() => authClient.signOut());
-
-    if (failure) {
-      toast.danger(failure);
-      return;
-    }
-
-    router.replace('/sign-in');
-    router.refresh();
-  }
+  const signOut = useSignOut();
 
   function onAction(key: string | number) {
     if (key === 'sign-out') {

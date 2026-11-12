@@ -88,7 +88,23 @@
     "move": "Move",
     "open": "Open",
     "close": "Close",
-    "loadingEvents": "Loading events"
+    "loadingEvents": "Loading events",
+    "settings": {
+      "payouts": "Settings: Payouts",
+      "vat": "Settings: VAT",
+      "system": "Settings: System"
+    },
+    "settingsKeywords": {
+      "payouts": "stripe khalti esewa bank wallet connect money",
+      "vat": "tax",
+      "system": "status health"
+    },
+    "switchTo": "Switch to {name}",
+    "language": "Language: {name}",
+    "theme": "Theme: {name}",
+    "doorApp": "Open the door app",
+    "doorKeywords": "scan sell box office check-in",
+    "securityKeywords": "password two-factor 2fa"
   },
   "pickers": {
     "organisation": "Organisation: {name}. Switch organisation",

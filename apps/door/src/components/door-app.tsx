@@ -9,7 +9,7 @@ import { unsentScans, useSession } from '../lib/use-session';
 
 import { ScanFlow, SellFlow, type Place } from './door-flows';
 import { EventList } from './event-list';
-import { ModeSwitch, type DoorMode } from './mode-switch';
+import type { DoorMode } from './mode-switch';
 import { SignInScreen } from './sign-in-screen';
 import { SignOutDialog } from './sign-out-dialog';
 
@@ -89,17 +89,16 @@ export function DoorApp() {
         events={events}
         problem={eventsProblem}
         sellList={sellList}
-        switcher={
-          canSell &&
-          canScan && (
-            <ModeSwitch
-              mode={mode}
-              onChange={(next) => {
-                saveMode(next);
-                setMode(next);
-              }}
-            />
-          )
+        modes={
+          canSell && canScan
+            ? {
+                mode: isSelling ? 'sell' : 'scan',
+                onChange: (next) => {
+                  saveMode(next);
+                  setMode(next);
+                },
+              }
+            : undefined
         }
         user={session.user}
         onChoose={(chosen) => {

@@ -284,7 +284,7 @@ Doc 07, "Box office", decisions 456 to 458:
 /v1/organizations/:orgId/box-office/events                            GET, events this person can sell at, what they can sell, each at its all-in price
 /v1/organizations/:orgId/events/:eventId/box-office/sales             POST { key, lines, payment, buyer?, language? }: a sale; the same key answers with the same sale
 /v1/organizations/:orgId/events/:eventId/box-office/report            GET, takings by seller and how paid, and Mela's fee owed; one's own for anyone who can't set places aside
-/v1/organizations/:orgId/events/:eventId/allocations                  GET, PUT { userId, ticketTypeId, quantity }
+/v1/organizations/:orgId/events/:eventId/allocations                  GET, PUT { userId, items: [{ ticketTypeId, quantity }] }: one seller's, whole or not at all
 /v1/orders/:code/tickets.pdf?format=receipt                           the tickets at 80 mm wide, one slip each, for a counter's thermal printer
 ```
 

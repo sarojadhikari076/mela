@@ -110,9 +110,18 @@ function CancelDialog({ organizationId, order, onClose, onDone }: CancelDialogPr
 
 type Resend = { texted: string; word: 'resend' | 'resendTickets' | 'resendSms' };
 
-/** A resend goes by email to an address and by SMS to a proved number, each the order has (448). */
-function resendOf({ email, phone, phoneChannel, isPhoneVerified }: OrderDetail): Resend {
+/**
+ * A resend goes by email to an address and by SMS to a proved number, each the order has (448).
+ * Null when there is no live ticket to send, or nowhere to send it, as at a box office where the
+ * buyer gave neither.
+ */
+function resendOf(order: OrderDetail, hasTickets: boolean): Resend | null {
+  const { email, phone, phoneChannel, isPhoneVerified, status } = order;
   const texted = phoneChannel !== null && isPhoneVerified ? phone : '';
+
+  if (!LIVE_STATUSES.has(status) || !hasTickets || (email === '' && texted === '')) {
+    return null;
+  }
 
   if (texted === '') {
     return { texted, word: 'resend' };
@@ -145,11 +154,10 @@ export function OrderActions({
   const [isSending, setIsSending] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const path = { orgId: organizationId, orderId: order.id };
-  const isLive = LIVE_STATUSES.has(order.status);
   const hasTickets = order.tickets.some(({ status }) => status === 'VALID');
   const isRefundInProgress = order.refunds.some(({ status }) => status === 'PENDING');
 
-  const { texted, word: resendWord } = resendOf(order);
+  const resendTo = resendOf(order, hasTickets);
 
   async function resend() {
     setIsSending(true);
@@ -159,7 +167,9 @@ export function OrderActions({
     setIsSending(false);
 
     if (result.ok) {
-      toast.success(t('sending', { email: [order.email, texted].filter(Boolean).join(', ') }));
+      toast.success(
+        t('sending', { email: [order.email, resendTo?.texted].filter(Boolean).join(', ') }),
+      );
     } else {
       toast.danger(sayProblem(result));
     }
@@ -204,7 +214,7 @@ export function OrderActions({
           {t('refund')}
         </Button>
       )}
-      {isLive && hasTickets && (
+      {resendTo && (
         <PendingButton
           icon={Envelope}
           isPending={isSending}
@@ -212,7 +222,7 @@ export function OrderActions({
           variant="secondary"
           onPress={() => void resend()}
         >
-          {t(resendWord)}
+          {t(resendTo.word)}
         </PendingButton>
       )}
       {hasTickets && (

@@ -1,5 +1,5 @@
 import {
-  allocationSchema,
+  allocationListSchema,
   boxOfficeEventListSchema,
   boxOfficeReportSchema,
   problemSchema,
@@ -17,7 +17,9 @@ import { BUYER_PAYS_MINOR } from './support/rupees.js';
  */
 let office: BoxOffice;
 
-const { as, sell, allocate, report, events, pool } = boxOfficeSteps(() => office);
+const { as, sell, allocate, setAside, report, events, pool } = boxOfficeSteps(() => office);
+/** A second ticket, on its own pool, which `sells no ticket…` makes. */
+let doorPriceId: string;
 const codeOf = (body: unknown) => problemSchema.parse(body).code;
 
 beforeAll(async () => {
@@ -39,9 +41,9 @@ describe('a seller', () => {
 
   it('sells what was set aside for them, which online buyers can no longer take', async () => {
     const before = await pool();
-    const allocation = allocationSchema.parse((await allocate(office.seller, 3).expect(200)).body);
+    const saved = allocationListSchema.parse((await allocate(office.seller, 3).expect(200)).body);
 
-    expect(allocation).toMatchObject({ quantity: 3, sold: 0, left: 3 });
+    expect(saved.items).toEqual([expect.objectContaining({ quantity: 3, sold: 0, left: 3 })]);
     expect((await pool()).allocated).toBe(before.allocated + 3);
 
     const [listed] = boxOfficeEventListSchema.parse(
@@ -80,8 +82,10 @@ describe('a seller', () => {
         }),
       )
       .expect(201);
+    doorPriceId = (other.body as { id: string }).id;
+
     const refused = await sell(office.seller, 1, {
-      lines: [{ ticketTypeId: (other.body as { id: string }).id, quantity: 1 }],
+      lines: [{ ticketTypeId: doorPriceId, quantity: 1 }],
     }).expect(403);
 
     expect(codeOf(refused.body)).toBe('NOT_ALLOCATED');
@@ -108,8 +112,59 @@ describe('a seller', () => {
     await as(office.seller, 'get', '/checkin/events').expect(403);
     await as(office.seller, 'get', '/orders').expect(403);
     await as(office.seller, 'put', `/events/${office.sale.event.id}/allocations`)
-      .send({ userId: office.seller.id, ticketTypeId: office.sale.ticketId, quantity: 9 })
+      .send({
+        userId: office.seller.id,
+        items: [{ ticketTypeId: office.sale.ticketId, quantity: 9 }],
+      })
       .expect(403);
+  });
+});
+
+describe('several tickets at once', () => {
+  it('are set aside in one save, or none of them if one can’t be', async () => {
+    const before = await pool();
+    const both = (doorPrice: number) => [
+      { ticketTypeId: office.sale.ticketId, quantity: 4 },
+      { ticketTypeId: doorPriceId, quantity: doorPrice },
+    ];
+
+    // More Door price than there is refuses the save whole, so the first ticket doesn't move.
+    const refused = await setAside(office.seller, both(100_000)).expect(409);
+
+    expect(codeOf(refused.body)).toBe('INSUFFICIENT_CAPACITY');
+    expect((await pool()).allocated).toBe(before.allocated);
+
+    const saved = allocationListSchema.parse(
+      (await setAside(office.seller, both(2)).expect(200)).body,
+    );
+
+    expect(saved.items.map(({ ticketTypeId, quantity }) => [ticketTypeId, quantity])).toEqual(
+      expect.arrayContaining([
+        [office.sale.ticketId, 4],
+        [doorPriceId, 2],
+      ]),
+    );
+    expect((await pool()).allocated).toBe(before.allocated + 2);
+
+    // None of a ticket they sold none of takes it off their list.
+    await setAside(office.seller, [{ ticketTypeId: doorPriceId, quantity: 0 }]).expect(200);
+
+    const listed = allocationListSchema.parse(
+      (
+        await as(office.sale.owner, 'get', `/events/${office.sale.event.id}/allocations`).expect(
+          200,
+        )
+      ).body,
+    );
+
+    expect(listed.items.map(({ ticketTypeId }) => ticketTypeId)).toEqual([office.sale.ticketId]);
+  });
+
+  it('can’t name a ticket twice', async () => {
+    await setAside(office.seller, [
+      { ticketTypeId: doorPriceId, quantity: 1 },
+      { ticketTypeId: doorPriceId, quantity: 2 },
+    ]).expect(422);
   });
 });
 

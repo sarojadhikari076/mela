@@ -12,12 +12,11 @@ const WITH_NAMES = {
 
 export type AllocationRecord = Prisma.AllocationGetPayload<{ include: typeof WITH_NAMES }>;
 
-type AllocationKey = {
-  organizationId: string;
-  eventId: string;
-  userId: string;
-  ticketTypeId: string;
-};
+type SellerKey = { organizationId: string; eventId: string; userId: string };
+
+type AllocationKey = SellerKey & { ticketTypeId: string };
+
+export type LockedAllocation = { id: string; quantity: number; sold: number };
 
 /**
  * Places set aside for sellers (decision 457). Reads go through the tenant client, so an event
@@ -44,19 +43,24 @@ export class AllocationsRepository {
     });
   }
 
-  /** Locked for the rest of the transaction, so two managers changing it can't both read it. */
-  async lock(
+  /**
+   * Everything one seller has at one event, by ticket, locked for the rest of the transaction in id
+   * order, as a sale locks them, so two managers changing it can't both read it and a sale and a
+   * change can't each wait on the other (doc 07, "Box office").
+   */
+  async lockSeller(
     transaction: Prisma.TransactionClient,
-    { organizationId, eventId, userId, ticketTypeId }: AllocationKey,
-  ): Promise<{ id: string; quantity: number; sold: number } | null> {
-    const [row] = await transaction.$queryRaw<{ id: string; quantity: number; sold: number }[]>`
-      SELECT id::text, quantity, sold FROM allocation
+    { organizationId, eventId, userId }: SellerKey,
+  ): Promise<Map<string, LockedAllocation>> {
+    const rows = await transaction.$queryRaw<(LockedAllocation & { ticketTypeId: string })[]>`
+      SELECT id::text, ticket_type_id::text AS "ticketTypeId", quantity, sold FROM allocation
       WHERE organization_id = ${organizationId}::uuid AND event_id = ${eventId}::uuid
-        AND user_id = ${userId}::uuid AND ticket_type_id = ${ticketTypeId}::uuid
+        AND user_id = ${userId}::uuid
+      ORDER BY id
       FOR UPDATE
     `;
 
-    return row ?? null;
+    return new Map(rows.map(({ ticketTypeId, ...row }) => [ticketTypeId, row]));
   }
 
   async save(
@@ -72,6 +76,11 @@ export class AllocationsRepository {
       update: { quantity },
       include: WITH_NAMES,
     });
+  }
+
+  /** An allocation with nothing left and nothing sold, taken off the list. */
+  remove(transaction: Prisma.TransactionClient, id: string): Promise<AllocationRecord> {
+    return transaction.allocation.delete({ where: { id }, include: WITH_NAMES });
   }
 
   /** False when it would sell more than was set aside, which `allocation_sold_within` forbids too. */

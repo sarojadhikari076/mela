@@ -1,11 +1,10 @@
 'use client';
 
 import { CloudSlash } from '@gravity-ui/icons';
-import { Button, Label, Paragraph, Radio, RadioGroup, Spinner } from '@heroui/react';
+import { Button, Paragraph, Spinner } from '@heroui/react';
 import { attempt, boxOfficeControllerSell } from '@mela/api-client';
 import {
   boxOfficeSaleSchema,
-  DOOR_PAYMENTS,
   languageOf,
   type BoxOfficeSale,
   type DoorPayment,
@@ -18,6 +17,7 @@ import { browserApi } from '../../lib/browser-api';
 import type { SellableEvent } from '../../lib/use-box-office';
 
 import { BuyerFields, type DoorBuyer } from './buyer-fields';
+import { PaymentChoice } from './payment-choice';
 import { TicketStepper } from './ticket-stepper';
 
 /** Refusals said in the seller's words; anything else keeps the server's own. */
@@ -163,40 +163,6 @@ export function SaleForm({ event, onSold }: SaleFormProps) {
         )}
       </Button>
     </>
-  );
-}
-
-type PaymentChoiceProps = { payment: DoorPayment; onChange: (payment: DoorPayment) => void };
-
-function isDoorPayment(value: string): value is DoorPayment {
-  return (DOOR_PAYMENTS as readonly string[]).includes(value);
-}
-
-function PaymentChoice({ payment, onChange }: PaymentChoiceProps) {
-  const t = useTranslations('sell');
-
-  return (
-    <RadioGroup
-      orientation="horizontal"
-      value={payment}
-      onChange={(value) => {
-        if (isDoorPayment(value)) {
-          onChange(value);
-        }
-      }}
-    >
-      <Label>{t('paidBy')}</Label>
-      {DOOR_PAYMENTS.map((option) => (
-        <Radio key={option} value={option}>
-          <Radio.Control>
-            <Radio.Indicator />
-          </Radio.Control>
-          <Radio.Content>
-            <Label>{t(`payment.${option}`)}</Label>
-          </Radio.Content>
-        </Radio>
-      ))}
-    </RadioGroup>
   );
 }
 

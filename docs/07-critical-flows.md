@@ -451,8 +451,9 @@ capacity`, so online buyers can never take what an outlet was promised. Selling 
 from `allocated` to `sold` in one conditional statement per pool, and the `allocation` row's
 `sold` rises under its own CHECK, `sold <= quantity`. Lowering an allocation hands places back to
 everyone, never below what it has sold; raising it takes them in the same conditional update a hold
-uses, so it fails cleanly when they are gone. A member with an allocation for a ticket sells from it
-first; a Seller can sell nothing else. **Lock order:** a sale and a change to an allocation both
+uses, so it fails cleanly when they are gone. One save sets several tickets for a seller, whole or
+not at all (decision 459), and a ticket set to none with nothing sold leaves their list. A member
+with an allocation for a ticket sells from it first; a Seller can sell nothing else. **Lock order:** a sale and a change to an allocation both
 lock `allocation` rows first, then pools, each in id order, which is the order every checkout
 takes pools in. So a seller selling while a manager edits their allocation can't deadlock, and two
 devices racing for a seller's last place are told `ALLOCATION_SOLD_OUT`.

@@ -163,7 +163,13 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
           )}
         </div>
         <Paragraph size="xs" className="text-muted">
-          {order.email ? (order.isEmailed ? t('emailSent') : t('emailNotSent')) : t('noEmail')}
+          {order.email
+            ? order.isEmailed
+              ? t('emailSent')
+              : t('emailNotSent')
+            : order.phoneChannel
+              ? t('noEmail')
+              : t('noContact')}
         </Paragraph>
         {order.phoneChannel && order.isPhoneVerified && (
           <Paragraph size="xs" className="text-muted">

@@ -194,7 +194,9 @@ async function seedSale(
       eventId: event.id,
       code: `ME-${seededCode(CODE_INDEX + index, 6, 3)}`,
       ...sale.buyer,
+      // Bought at a counter with nothing sent, as `BoxOfficeSales` writes a sale with no email.
       email: '',
+      sendEmail: false,
       subtotalMinor: price.subtotalMinor,
       discountMinor: 0,
       buyerFeeMinor: price.buyerFeeMinor,

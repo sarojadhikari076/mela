@@ -21,9 +21,10 @@ every page, the door app and every email in Nepali (443, 444). **Pushed, and dep
 **Slice 8, tickets by phone, is committed, not pushed** (447-455): the buyer pays a fee per order
 to have tickets texted, in 7 countries (Sparrow for Nepal, Twilio for the rest, Mailpit locally);
 Find my tickets and My data by a proved number. **Slice 11, the box office, is committed, not
-pushed** (456-458): door staff and a new Seller role sell in the door app, priced exactly as
-online with Mela's fee owed; places set aside per seller; tickets on screen, printed, by SMS or
-email; takings by seller. Doc 19 items 17 to 27.
+pushed** (456-459): door staff and a new Seller role sell in the door app, priced exactly as
+online with Mela's fee owed; several tickets set aside per seller in one save; tickets on screen,
+printed, by SMS or email; takings by seller. Then the owner's review: Paid by as cards, Scan and
+Sell as a bottom bar, ⌘K reaching settings and the account menu. Doc 19 items 17 to 28.
 
 **The whole-repository pass (413-424) is deployed:** tenant keys and CHECKs, the door app's
 cache, abuse limits and encrypted OAuth tokens, refunds that can't stall, fewer statements on hot
@@ -32,12 +33,12 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**Owner tests slices 8 and 11** (doc 19, items 17 to 27) and opens Sparrow and Twilio accounts
+**Owner tests slices 8 and 11** (doc 19, items 17 to 28) and opens Sparrow and Twilio accounts
 (doc 17). Then **slice 10, payouts in NPR**, which also collects the box office's owed fee (doc 20).
 **CI is out of free minutes** (446). Railway: `main`.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
-to 27. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the
+to 28. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the
 oversell gate** (2FA off on a deployed organiser, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`),
 Outlook and Apple Mail, LCP. **Going public waits on the name** (doc 16).
 
@@ -66,6 +67,6 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
-- Slice 11, the box office: sales, allocations, the Seller role, receipts, takings (456-458).
+- Slice 11, the box office (456-459), then the owner's review: cards, bottom bar, ⌘K.
 - Slice 8: designed (447-450), 8a built (451, 452), then reworked: buyer pays, 7 countries, 8b (453-455).
 - Phase N slices 1 to 6, 9a, 9b, 9c: currencies, wallets, BS, Nepali, emails. 430-444.

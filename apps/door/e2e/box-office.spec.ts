@@ -18,16 +18,18 @@ test('a seller sells what was set aside for them, and shows the tickets to photo
     page.getByRole('heading', { name: 'Which event are you selling at?' }),
   ).toBeVisible();
   // A Seller can't scan, so there is nothing to switch to.
-  await expect(page.getByRole('button', { name: 'Scan tickets' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Scan tickets' })).toHaveCount(0);
 
   await page.getByRole('button', { name: /Dhun Nights: Kathmandu/ }).click();
-  await expect(page.getByText(/of yours left/)).toBeVisible();
+  // The dashboard's suite may have set aside a second ticket for them by now.
+  await expect(page.getByText(/of yours left/).first()).toBeVisible();
 
   const more = page.getByRole('button', { name: 'One more General entry' });
 
   await more.click();
   await more.click();
   await page.getByText('QR or wallet', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'QR or wallet' })).toBeChecked();
   await page.getByRole('button', { name: /^Complete sale · Rs/ }).click();
 
   await expect(page.getByRole('heading', { name: /^Sold · ME-/ })).toBeVisible({ timeout: 15_000 });
@@ -40,7 +42,12 @@ test('a seller sells what was set aside for them, and shows the tickets to photo
 
 test('door staff switch from scanning to selling, and sell from open stock', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('button', { name: 'Sell tickets' }).click();
+  // Scanning and selling are the bottom bar's two tabs, as in the scanner.
+  await expect(page.getByRole('tab', { name: 'Scan tickets' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await page.getByRole('tab', { name: 'Sell tickets' }).click();
   await expect(
     page.getByRole('heading', { name: 'Which event are you selling at?' }),
   ).toBeVisible();

@@ -110,7 +110,11 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                     <CommandPalette
                       canEditEvents={canEditEvents}
                       canReadOrders={canReadOrders}
+                      doorUrl={process.env.DOOR_URL ?? ''}
+                      memberships={memberships}
                       organizationId={active.id}
+                      platformRole={user.platformRole}
+                      role={active.role}
                     />
                     <NotificationsMenu issues={bell.issues} items={bell.items} />
                     <UserMenu

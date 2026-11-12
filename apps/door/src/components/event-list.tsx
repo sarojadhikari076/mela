@@ -10,14 +10,16 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import type { DoorUser, ScannableEvent } from '../lib/use-session';
 
+import { ModeTabs, type ModeTabsProps } from './mode-switch';
+
 export type EventListProps = {
   user: DoorUser;
   events: ScannableEvent[] | null;
   problem: 'noSignal' | null;
   onChoose: (event: ScannableEvent) => void;
   onSignOut: () => void;
-  /** Scan or sell, for someone who may do both. */
-  switcher?: ReactNode;
+  /** Scan or sell, for someone who may do both: a bar at the bottom, as in the scanner. */
+  modes?: Omit<ModeTabsProps, 'children'>;
   /** The events to sell at, shown instead of the events to scan when this person is selling. */
   sellList?: ReactNode;
 };
@@ -32,15 +34,13 @@ export function EventList({
   problem,
   onChoose,
   onSignOut,
-  switcher,
+  modes,
   sellList,
 }: EventListProps) {
   const isSelling = sellList !== undefined;
   const t = useTranslations('events');
-  const language = languageOf(useLocale());
-
-  return (
-    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 p-4" id="main">
+  const content = (
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-6 p-4">
       <header className="flex items-center justify-between gap-4 pt-2">
         <Logo />
         <Button size="sm" variant="ghost" onPress={onSignOut}>
@@ -56,9 +56,31 @@ export function EventList({
           {t('signedInAs', { email: user.email })}
         </Paragraph>
       </div>
-      {switcher}
-      {sellList}
-      {!isSelling && problem !== null && (
+      {sellList ?? <ScanList events={events} problem={problem} onChoose={onChoose} />}
+    </div>
+  );
+
+  return (
+    <main className="flex h-dvh flex-col" id="main">
+      {modes ? (
+        <ModeTabs {...modes}>{content}</ModeTabs>
+      ) : (
+        <div className="flex-1 overflow-y-auto">{content}</div>
+      )}
+    </main>
+  );
+}
+
+type ScanListProps = Pick<EventListProps, 'events' | 'problem' | 'onChoose'>;
+
+/** The events to scan at, or why there are none to show. */
+function ScanList({ events, problem, onChoose }: ScanListProps) {
+  const t = useTranslations('events');
+  const language = languageOf(useLocale());
+
+  return (
+    <>
+      {problem !== null && (
         <Paragraph
           size="sm"
           className="rounded-lg bg-warning-soft p-3 text-warning-soft-foreground"
@@ -67,7 +89,7 @@ export function EventList({
           {t(problem)}
         </Paragraph>
       )}
-      {isSelling ? null : events === null ? (
+      {events === null ? (
         <Spinner aria-label={t('loading')} />
       ) : events.length === 0 ? (
         <Paragraph className="text-muted">{t('empty')}</Paragraph>
@@ -98,6 +120,6 @@ export function EventList({
           ))}
         </ul>
       )}
-    </main>
+    </>
   );
 }

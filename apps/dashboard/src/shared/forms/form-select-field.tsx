@@ -10,6 +10,8 @@ type FormSelectFieldProps<Values extends FieldValues> = {
   description?: string;
   options: readonly { value: string; label: string }[];
   isDisabled?: boolean;
+  /** Called with the new choice, after the form has it. */
+  onValueChange?: (value: string) => void;
 };
 
 /** Empty strings can't be keys in a collection, so "none" travels as this. */
@@ -22,6 +24,7 @@ export function FormSelectField<Values extends FieldValues>({
   description,
   options,
   isDisabled,
+  onValueChange,
 }: FormSelectFieldProps<Values>) {
   return (
     <Controller
@@ -35,7 +38,10 @@ export function FormSelectField<Values extends FieldValues>({
           name={field.name}
           validationBehavior="aria"
           value={field.value}
-          onChange={field.onChange}
+          onChange={(value) => {
+            field.onChange(value);
+            onValueChange?.(String(value));
+          }}
         >
           <Label>{label}</Label>
           <Select.Trigger>

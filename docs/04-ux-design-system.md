@@ -225,6 +225,7 @@ Moments worth investing in, all built:
 - Hold created: the clock icon is a ring that drains as the hold does.
 - Purchase success: a burst of ticket stubs across the page, and the ticket prints and tears off, one after another.
 - Scanner: instant full-screen green or red, overshooting, with distinct haptics and sound.
+- Door app: what someone switches between (Scan, Search, Stats in the scanner; Scan tickets and Sell tickets on the home screen) is one bar of tabs at the bottom, 64 points tall for gloves. A choice made at a counter, such as how a buyer paid, is a row of radio cards with icons, not small radios (decision 459).
 
 ### The storefront's hero and column
 
@@ -363,7 +364,7 @@ Settings
 
 | Pattern | Use |
 |---|---|
-| Command palette | `⌘K` to search events, pages and actions, grouped, with the current event's pages first and keyboard hints in the footer. Orders and attendees join it as they arrive |
+| Command palette | `⌘K` to search events, pages and actions, grouped, with the current event's pages first and keyboard hints in the footer. Orders and attendees join it as they arrive. It also reaches the settings tabs and does everything the account menu and organisation picker do: switch organisation, language and theme, open the door app, sign out. **A new page or account action is added here in the same change** |
 | Setup checklist | Guides a new organiser through publishing, at the top of a draft's overview. It shows the API's readiness checks, so it can't disagree with what publishing accepts, and each open step links to where it's done |
 | Live page preview | Side-by-side editing of the event page, as the Preview tab. Prices are all-in and follow an unsaved fee choice. Phones switch between Edit and Preview. It's always dark, like the storefront, but uses the dashboard's type until the storefront's event page exists |
 | Ticket board | A full-height page of Kanban columns by category. Only columns scroll, inside a fixed title and an "Add ticket" footer, and each column is a flat list with a line between tickets. Cards move by mouse, touch, arrow keys or a menu. Grips and menus sit at the end of the row and appear on hover where a device can hover, keeping their space while hidden so nothing shifts or looks indented. The category's count sits beside its name. Fee notes live in a tooltip beside the page title, which a tap also opens. Filtering turns dragging off, because positions in a filtered list mean nothing |

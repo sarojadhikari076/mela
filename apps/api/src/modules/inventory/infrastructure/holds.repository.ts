@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
-import type { DoorPoolSale, HoldItem } from '../domain/hold-items.js';
+import type { DoorPoolSale, HoldItem, PoolChange } from '../domain/hold-items.js';
 import { InsufficientCapacityError, PoolNotInEventError } from '../domain/pool-errors.js';
 
 /** One transaction's worth of lapsed holds, which `claimDue` locks. */
@@ -196,39 +196,26 @@ export class HoldsRepository {
   }
 
   /**
-   * Sets places aside for a box office seller (decision 457), with the same guard as a hold, so
-   * an allocation can't take what online buyers already hold or bought.
+   * Changes what box office sellers have set aside (decisions 457 and 459), one pool at a time in
+   * the order given. Taking places keeps the guard every hold keeps, so an allocation can't take
+   * what online buyers hold or bought; handing them back has `pool_allocated_not_negative`.
    */
-  async allocate(
+  async reallocate(
     transaction: Prisma.TransactionClient,
     organizationId: string,
-    items: readonly HoldItem[],
+    pools: readonly PoolChange[],
   ): Promise<void> {
-    for (const { poolId, quantity } of items) {
+    for (const { poolId, change } of pools) {
       const updated = await transaction.$executeRaw`
-        UPDATE inventory_pool SET allocated = allocated + ${quantity}
+        UPDATE inventory_pool SET allocated = allocated + ${change}
         WHERE id = ${poolId}::uuid
           AND organization_id = ${organizationId}::uuid
-          AND held + sold + allocated + ${quantity} <= capacity
+          AND (${change} < 0 OR held + sold + allocated + ${change} <= capacity)
       `;
 
       if (updated === 0) {
         throw await this.whyNot(transaction, { organizationId, poolId });
       }
-    }
-  }
-
-  /** Hands set-aside places back to everyone. `pool_allocated_not_negative` is the guard. */
-  async unallocate(
-    transaction: Prisma.TransactionClient,
-    organizationId: string,
-    items: readonly HoldItem[],
-  ): Promise<void> {
-    for (const { poolId, quantity } of items) {
-      await transaction.$executeRaw`
-        UPDATE inventory_pool SET allocated = allocated - ${quantity}
-        WHERE id = ${poolId}::uuid AND organization_id = ${organizationId}::uuid
-      `;
     }
   }
 

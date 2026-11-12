@@ -75,6 +75,28 @@ export const NAV_GROUPS: NavGroup[] = [
 /** Flat, for the command palette. */
 export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap(({ items }) => items);
 
+/** Each part of an address the crumbs name, by the page's name in `nav`. */
+export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {
+  events: 'events',
+  new: 'newEvent',
+  tickets: 'tickets',
+  options: 'options',
+  capacity: 'capacity',
+  orders: 'orders',
+  attendees: 'attendees',
+  guests: 'guestList',
+  issues: 'issues',
+  door: 'door',
+  'box-office': 'boxOffice',
+  promotions: 'promotions',
+  preview: 'preview',
+  audience: 'audience',
+  'audit-log': 'auditLog',
+  finance: 'finance',
+  team: 'team',
+  settings: 'settings',
+};
+
 export function eventNavItems(eventSlug: string, canEditEvents: boolean): NavItem[] {
   const base = `/events/${eventSlug}`;
   const items: NavItem[] = [

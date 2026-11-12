@@ -1,13 +1,11 @@
 import {
   allocationListSchema,
-  allocationSchema,
   boxOfficeEventListSchema,
   boxOfficeReportSchema,
   boxOfficeSaleInputSchema,
   boxOfficeSaleSchema,
-  setAllocationSchema,
+  setAllocationsSchema,
   type AllocationList,
-  type AllocationView,
   type BoxOfficeEventList,
   type BoxOfficeReport,
   type BoxOfficeSale,
@@ -28,8 +26,7 @@ class BoxOfficeSaleInputDto extends createZodDto(boxOfficeSaleInputSchema) {}
 class BoxOfficeSaleDto extends createZodDto(boxOfficeSaleSchema) {}
 class BoxOfficeReportDto extends createZodDto(boxOfficeReportSchema) {}
 class AllocationListDto extends createZodDto(allocationListSchema) {}
-class AllocationDto extends createZodDto(allocationSchema) {}
-class SetAllocationDto extends createZodDto(setAllocationSchema) {}
+class SetAllocationsDto extends createZodDto(setAllocationsSchema) {}
 
 /**
  * Selling at the gate, at a counter and through outlets (doc 07, "Box office"). The door app
@@ -84,11 +81,11 @@ export class BoxOfficeController {
   /** Sets how many one member may sell of one ticket, setting places aside or handing them back. */
   @Put('events/:eventId/allocations')
   @RequireAbility('write', 'Allocation')
-  @ZodResponse({ type: AllocationDto })
-  setAllocation(
+  @ZodResponse({ type: AllocationListDto })
+  setAllocations(
     @Param('eventId') eventId: string,
-    @Body() body: SetAllocationDto,
-  ): Promise<AllocationView> {
+    @Body() body: SetAllocationsDto,
+  ): Promise<AllocationList> {
     return this.allocations.set(eventId, body);
   }
 }

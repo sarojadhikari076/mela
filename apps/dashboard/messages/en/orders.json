@@ -513,6 +513,7 @@
     "editHolder": "Edit the holder of ticket {code}",
     "timeline": "Timeline",
     "noEmail": "No email: the buyer chose SMS",
+    "noContact": "Nothing sent: the buyer gave no email or mobile",
     "ticketsBySms": "Tickets go by SMS to this number, which the buyer proved with a code."
   },
   "ordersPage": {
@@ -730,22 +731,23 @@
       "emptyTitle": "Nothing set aside yet",
       "emptyHint": "Invite an outlet or agent as a Seller in Team, then set tickets aside for them here.",
       "counts": "{sold, number, count} of {quantity, number, count} sold · {left, number, count} left",
-      "change": "Change what is set aside for {name}: {ticket}"
+      "change": "Change what is set aside for {name}"
     },
     "drawer": {
       "addTitle": "Set tickets aside",
-      "changeTitle": "{ticket} for {name}",
+      "changeTitle": "Tickets for {name}",
       "who": "Seller",
       "whoHint": "Sellers, door staff and event managers. Invite an outlet as a Seller in Team.",
       "candidate": "{name} ({role}) · {email}",
-      "ticket": "Ticket",
-      "quantity": "How many",
-      "newQuantityHint": "They come out of what is on sale online, and nobody else can buy them.",
-      "quantityHint": "{sold, number, count} sold already, so no fewer than that. Fewer hands the rest back to online sale.",
       "chooseWho": "Choose who sells them",
-      "chooseTicket": "Choose a ticket",
       "wholeNumber": "Enter a whole number",
-      "saved": "Saved"
+      "saved": "Saved",
+      "ticketsLabel": "How many of each",
+      "ticketsHint": "They come out of what is on sale online, and nobody else can buy them. Leave a ticket empty to set none aside.",
+      "fieldHint": "{available, number, count} more on sale to set aside",
+      "fieldSoldHint": "{sold, number, count} sold, so no fewer · {available, number, count} more on sale",
+      "nothingChanged": "Nothing has changed.",
+      "noTickets": "This event has no tickets on sale to set aside."
     },
     "takings": {
       "title": "Takings",

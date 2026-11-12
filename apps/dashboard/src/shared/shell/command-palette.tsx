@@ -18,6 +18,7 @@ import {
   Spinner,
   useFilter,
 } from '@heroui/react';
+import type { Membership, OrganizationRole, PlatformRole } from '@mela/contracts';
 import { useBrowserValue } from '@mela/ui';
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
@@ -27,31 +28,44 @@ import { Autocomplete, Button as AriaButton } from 'react-aria-components';
 
 import { eventFromPath, eventNavItems, NAV_ITEMS } from '../../lib/navigation';
 
+import { COMMAND } from './command-items';
 import { CommandSection, Hint, type CommandItem } from './command-section';
 import { useSidebar } from './sidebar-state';
+import { useAccountCommands } from './use-account-commands';
 import { useCommandSearch } from './use-command-search';
 
 const isMacPlatform = () => /Mac/.test(navigator.platform);
 
-const COLLAPSE_SIDEBAR = 'action:sidebar';
 const NEW_EVENT_HREF: Route = '/events/new';
 /** An event's Overview also appears under Events, and ids must be unique in one list. */
 const HERE_PREFIX = 'here:';
 
 export type CommandPaletteProps = {
   organizationId: string;
+  role: OrganizationRole;
+  memberships: Membership[];
+  platformRole: PlatformRole | null;
+  doorUrl: string;
   canEditEvents: boolean;
   canReadOrders: boolean;
 };
 
-/** Jumps to events, orders, pages and actions. Past two letters, it asks the server. */
+/**
+ * Jumps to events, orders, pages and actions, and does what the account menu does. Past two
+ * letters, it asks the server.
+ */
 export function CommandPalette({
   organizationId,
+  role,
+  memberships,
+  platformRole,
+  doorUrl,
   canEditEvents,
   canReadOrders,
 }: CommandPaletteProps) {
   const t = useTranslations('palette');
   const nav = useTranslations('nav');
+  const accountWords = useTranslations('account');
   const router = useRouter();
   const pathname = usePathname();
   const { isCollapsed, toggle } = useSidebar();
@@ -75,6 +89,13 @@ export function CommandPalette({
     };
   }, []);
 
+  const account = useAccountCommands({
+    role,
+    memberships,
+    activeId: organizationId,
+    platformRole,
+    doorUrl,
+  });
   const { events, query, setQuery, results } = useCommandSearch({
     organizationId,
     canReadOrders,
@@ -116,18 +137,17 @@ export function CommandPalette({
     }),
   );
 
-  const pages: CommandItem[] = NAV_ITEMS.map(({ href, label, icon }) => ({
-    id: href,
-    label: nav(label),
-    icon,
-  }));
+  const pages: CommandItem[] = [
+    ...NAV_ITEMS.map(({ href, label, icon }) => ({ id: href, label: nav(label), icon })),
+    ...account.settings,
+  ];
 
   const actions: CommandItem[] = [
     ...(canEditEvents
       ? [{ id: NEW_EVENT_HREF, label: nav('newEvent'), keywords: 'new add', icon: CirclePlus }]
       : []),
     {
-      id: COLLAPSE_SIDEBAR,
+      id: COMMAND.sidebar,
       label: nav(isCollapsed ? 'expandSidebar' : 'collapseSidebar'),
       keywords: 'toggle hide show',
       detail: isMac ? '⌘B' : 'Ctrl B',
@@ -141,9 +161,9 @@ export function CommandPalette({
     setIsOpen(false);
     setQuery('');
 
-    if (id === COLLAPSE_SIDEBAR) {
+    if (id === COMMAND.sidebar) {
       toggle();
-    } else {
+    } else if (!account.run(id)) {
       router.push(id.replace(HERE_PREFIX, '') as Route);
     }
   }
@@ -225,6 +245,7 @@ export function CommandPalette({
                   <CommandSection title={t('events')} items={eventItems} />
                   <CommandSection title={t('pages')} items={pages} />
                   <CommandSection title={t('actions')} items={actions} />
+                  <CommandSection title={accountWords('account')} items={account.account} />
                 </ListBox>
                 <footer className="flex items-center gap-4 border-t border-separator bg-default/40 px-4 py-2 text-xs text-muted">
                   <Hint keys="↑↓">{t('move')}</Hint>

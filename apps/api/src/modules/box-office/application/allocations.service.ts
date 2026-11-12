@@ -2,8 +2,9 @@ import {
   isEventScoped,
   type AllocationList,
   type AllocationView,
-  type SetAllocation,
+  type SetAllocations,
 } from '@mela/contracts';
+import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
@@ -23,7 +24,16 @@ import {
 import {
   AllocationsRepository,
   type AllocationRecord,
+  type LockedAllocation,
 } from '../infrastructure/allocations.repository.js';
+
+type SellerAt = { organizationId: string; eventId: string; userId: string; eventName: string };
+
+type AllocationChange = {
+  ticket: { id: string; name: string };
+  quantity: number;
+  locked: LockedAllocation | undefined;
+};
 
 function toView({
   id,
@@ -74,10 +84,12 @@ export class AllocationsService {
     return { items: (await this.allocations.list(eventId)).map(toView) };
   }
 
-  async set(
-    eventId: string,
-    { userId, ticketTypeId, quantity }: SetAllocation,
-  ): Promise<AllocationView> {
+  /**
+   * Sets aside several tickets for one seller in one transaction, which lands whole or not at all
+   * (decision 459). The seller's allocations are locked, then every pool changes in id order: the
+   * order a sale takes them in. A ticket set to none, with nothing sold, is taken off the list.
+   */
+  async set(eventId: string, { userId, items }: SetAllocations): Promise<AllocationList> {
     const event = await this.events.find(eventId);
     const { organizationId } = this.tenant;
     const role = await this.staff.scopedRoleOf(organizationId, userId);
@@ -86,37 +98,46 @@ export class AllocationsService {
       throw new NotASellerError();
     }
 
-    const ticket = (await this.catalog.boxOfficeTickets(event.id)).find(
-      ({ id }) => id === ticketTypeId,
-    );
-
-    if (!ticket) {
-      throw new BoxOfficeTicketUnavailableError();
-    }
-
+    const lines = await this.linesFor(event.id, items);
     const isOnEvent = (await this.staff.eventIdsFor(organizationId, userId)).includes(event.id);
-    const key = { organizationId, eventId: event.id, userId, ticketTypeId };
+    const seller = { organizationId, eventId: event.id, userId };
+
     const saved = await this.prisma.$transaction(async (transaction) => {
-      const current = await this.allocations.lock(transaction, key);
-      const before = current?.quantity ?? 0;
+      const current = await this.allocations.lockSeller(transaction, seller);
+      const changes = lines.map(({ ticket, quantity }) => {
+        const locked = current.get(ticket.id);
 
-      if (quantity < (current?.sold ?? 0)) {
-        throw new AllocationBelowSoldError();
+        if (quantity < (locked?.sold ?? 0)) {
+          throw new AllocationBelowSoldError();
+        }
+
+        return { ticket, quantity, locked };
+      });
+
+      await this.holds.reallocate(
+        transaction,
+        organizationId,
+        changes.flatMap(({ ticket, quantity, locked }) =>
+          ticket.poolIds.map((poolId) => ({ poolId, change: quantity - (locked?.quantity ?? 0) })),
+        ),
+      );
+
+      const allocations: AllocationRecord[] = [];
+
+      for (const change of changes) {
+        const allocation = await this.write(
+          transaction,
+          { ...seller, eventName: event.name },
+          change,
+        );
+
+        if (allocation) {
+          allocations.push(allocation);
+        }
       }
-
-      const change = quantity - before;
-      const items = ticket.poolIds.map((poolId) => ({ poolId, quantity: Math.abs(change) }));
-
-      if (change > 0) {
-        await this.holds.allocate(transaction, organizationId, items);
-      } else if (change < 0) {
-        await this.holds.unallocate(transaction, organizationId, items);
-      }
-
-      const allocation = await this.allocations.save(transaction, key, quantity);
 
       // A seller works only the events they're on, so being given tickets puts them on it.
-      if (!isOnEvent) {
+      if (!isOnEvent && allocations.length > 0) {
         await this.staff.assign(transaction, {
           organizationId,
           eventId: event.id,
@@ -126,20 +147,77 @@ export class AllocationsService {
         });
       }
 
-      await this.audit.record(transaction, {
-        organizationId,
-        action: 'ALLOCATION_CHANGED',
-        targetId: allocation.id,
-        targetLabel: `${ticket.name} for ${allocation.user.email} at ${event.name}`,
-        before: { quantity: String(before) },
-        after: { quantity: String(quantity) },
-      });
-
-      return allocation;
+      return allocations;
     });
 
     this.live.publish(organizationId, { topic: 'inventory', eventId: event.id });
 
-    return toView(saved);
+    return { items: saved.map(toView) };
+  }
+
+  /** The tickets named, as the box office sells them. One that isn't sold there refuses it all. */
+  private async linesFor(eventId: string, items: SetAllocations['items']) {
+    const tickets = new Map(
+      (await this.catalog.boxOfficeTickets(eventId)).map((ticket) => [ticket.id, ticket]),
+    );
+
+    return items.map(({ ticketTypeId, quantity }) => {
+      const ticket = tickets.get(ticketTypeId);
+
+      if (!ticket) {
+        throw new BoxOfficeTicketUnavailableError();
+      }
+
+      return { ticket, quantity };
+    });
+  }
+
+  /**
+   * One ticket's new number, audited when it changed. Null when the seller is left with none of
+   * it and sold none, which takes it off the list rather than leaving "0 of 0".
+   */
+  private async write(
+    transaction: Prisma.TransactionClient,
+    { eventName, ...seller }: SellerAt,
+    { ticket, quantity, locked }: AllocationChange,
+  ): Promise<AllocationRecord | null> {
+    const before = locked?.quantity ?? 0;
+    const label = (email: string) => `${ticket.name} for ${email} at ${eventName}`;
+
+    if (quantity === 0 && (locked?.sold ?? 0) === 0) {
+      if (locked) {
+        const removed = await this.allocations.remove(transaction, locked.id);
+
+        await this.audit.record(transaction, {
+          organizationId: seller.organizationId,
+          action: 'ALLOCATION_CHANGED',
+          targetId: locked.id,
+          targetLabel: label(removed.user.email),
+          before: { quantity: String(before) },
+          after: { quantity: '0' },
+        });
+      }
+
+      return null;
+    }
+
+    const allocation = await this.allocations.save(
+      transaction,
+      { ...seller, ticketTypeId: ticket.id },
+      quantity,
+    );
+
+    if (quantity !== before) {
+      await this.audit.record(transaction, {
+        organizationId: seller.organizationId,
+        action: 'ALLOCATION_CHANGED',
+        targetId: allocation.id,
+        targetLabel: label(allocation.user.email),
+        before: { quantity: String(before) },
+        after: { quantity: String(quantity) },
+      });
+    }
+
+    return allocation;
   }
 }

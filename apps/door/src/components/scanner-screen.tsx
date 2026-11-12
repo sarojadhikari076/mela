@@ -217,6 +217,26 @@ export function ScannerScreen({
             }
           }}
         >
+          {/*
+            At the bottom, where a thumb reaches them, and big enough for gloves. First in the
+            markup, as React Aria needs the tabs before their panels, and drawn last by `order`.
+          */}
+          <Tabs.ListContainer className="order-last pb-[env(safe-area-inset-bottom)]">
+            <Tabs.List aria-label={t('tabsLabel')} className="w-full">
+              {TABS.map(({ id, icon: Icon }) => (
+                <Tabs.Tab key={id} className="h-16 flex-1 gap-2 text-lg font-semibold" id={id}>
+                  <Icon aria-hidden />
+                  {t(id)}
+                  {id === 'stats' && state && state.conflicts.length > 0 && (
+                    <Chip color="warning" size="sm">
+                      {state.conflicts.length}
+                    </Chip>
+                  )}
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+          </Tabs.ListContainer>
           <Tabs.Panel className="flex min-h-0 flex-1 flex-col" id="scan">
             {needsSignal ?? <CameraReader isPaused={shown !== null || isChecking} onCode={read} />}
           </Tabs.Panel>
@@ -252,24 +272,6 @@ export function ScannerScreen({
                 gettingList
               ))}
           </Tabs.Panel>
-
-          {/* At the bottom, where a thumb reaches them, and big enough for gloves. */}
-          <Tabs.ListContainer className="pb-[env(safe-area-inset-bottom)]">
-            <Tabs.List aria-label={t('tabsLabel')} className="w-full">
-              {TABS.map(({ id, icon: Icon }) => (
-                <Tabs.Tab key={id} className="h-16 flex-1 gap-2 text-lg font-semibold" id={id}>
-                  <Icon aria-hidden />
-                  {t(id)}
-                  {id === 'stats' && state && state.conflicts.length > 0 && (
-                    <Chip color="warning" size="sm">
-                      {state.conflicts.length}
-                    </Chip>
-                  )}
-                  <Tabs.Indicator />
-                </Tabs.Tab>
-              ))}
-            </Tabs.List>
-          </Tabs.ListContainer>
         </Tabs>
       </main>
 

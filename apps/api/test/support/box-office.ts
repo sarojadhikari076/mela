@@ -69,12 +69,17 @@ export function boxOfficeSteps(current: () => BoxOffice) {
         payment: 'CASH',
         ...change,
       }),
-    /** The owner sets aside `quantity` for `account`. */
+    /** The owner sets aside several tickets for `account` in one save. */
+    setAside: (account: Account, items: { ticketTypeId: string; quantity: number }[]) =>
+      as(current().sale.owner, 'put', `${eventPath()}/allocations`).send({
+        userId: account.id,
+        items,
+      }),
+    /** The owner sets aside `quantity` of the event's ticket for `account`. */
     allocate: (account: Account, quantity: number) =>
       as(current().sale.owner, 'put', `${eventPath()}/allocations`).send({
         userId: account.id,
-        ticketTypeId: current().sale.ticketId,
-        quantity,
+        items: [{ ticketTypeId: current().sale.ticketId, quantity }],
       }),
     report: (account: Account) => as(account, 'get', `${eventPath()}/box-office/report`),
     events: (account: Account) => as(account, 'get', '/box-office/events'),

@@ -136,11 +136,31 @@ export const allocationSchema = z.object({
 
 export const allocationListSchema = z.object({ items: z.array(allocationSchema) });
 
-/** Sets how many one member may sell of one ticket. Never below what they have sold. */
-export const setAllocationSchema = z.strictObject({
+/** The most tickets one save sets aside for a seller: more than any event sells. */
+export const MAX_ALLOCATION_TICKETS = 50;
+
+/**
+ * Sets how many one member may sell of each of several tickets, in one save that lands whole or
+ * not at all (decision 459). Never below what they have sold of each; a ticket left out is left
+ * as it is.
+ */
+export const setAllocationsSchema = z.strictObject({
   userId: z.string().min(1),
-  ticketTypeId: z.uuid(),
-  quantity: z.number().int().min(0).max(100_000),
+  items: z
+    .array(
+      z.strictObject({
+        ticketTypeId: z.uuid(),
+        quantity: z.number().int().min(0).max(100_000),
+      }),
+    )
+    .min(1)
+    .max(MAX_ALLOCATION_TICKETS)
+    .refine(
+      (items) => new Set(items.map(({ ticketTypeId }) => ticketTypeId)).size === items.length,
+      {
+        message: 'Name each ticket once',
+      },
+    ),
 });
 
 export type BoxOfficeTicket = z.infer<typeof boxOfficeTicketSchema>;
@@ -153,4 +173,4 @@ export type BoxOfficeReport = z.infer<typeof boxOfficeReportSchema>;
 export type SellerTakings = z.infer<typeof sellerTakingsSchema>;
 export type AllocationView = z.infer<typeof allocationSchema>;
 export type AllocationList = z.infer<typeof allocationListSchema>;
-export type SetAllocation = z.infer<typeof setAllocationSchema>;
+export type SetAllocations = z.infer<typeof setAllocationsSchema>;
