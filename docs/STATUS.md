@@ -40,9 +40,9 @@ every page, the door app and every email in Nepali (443, 444). **Pushed through 
 
 ## Next step
 
-**Check the deploy once CI is green.** `ff48efa` passed every job but one race: my-data's "Delete
-it" tab, pressed before its part of the page hydrated, now `chooseTab`. The Stripe (445), byte,
-font, prefetch and LCP fixes are in; doc 11 has the numbers. Slow RSC answers: doc 20, 16.
+**CI on the latest push decides the API deploy.** Vercel is live with 9c (`/ne`, Nepali sign-in);
+Railway waits for CI, so `PATCH /v1/me` 404s until it is green (doc 20). Then check language
+switching, emails and a `/ne` checkout live. Stripe (445), byte, font, LCP fixes: doc 11.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the

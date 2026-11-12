@@ -215,8 +215,12 @@ export const RATCHETED = {
 export const base = defineConfig(
   // Build and test output. `test-results` is here because opening a Playwright trace unpacks the
   // page's own sources into it, and a failed run would then fail the next lint as well.
+  // `dist.next` and `dist.old` are the API build's staging directories (`apps/api/build.sh`): CI
+  // lints while it builds, and a directory renamed mid-scan failed the lint with ENOENT.
   globalIgnores([
     '**/dist/**',
+    '**/dist.next/**',
+    '**/dist.old/**',
     '**/.next/**',
     '**/coverage/**',
     '**/generated/**',

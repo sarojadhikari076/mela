@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { Browser, Page } from '@playwright/test';
 
-import { expect, MAILPIT_API, STORAGE_STATE, test } from './support';
+import { chooseFromMenu, expect, MAILPIT_API, STORAGE_STATE, test } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
@@ -89,8 +89,7 @@ test('a new person joins from the email, and the owner can manage them', async (
     0,
   );
 
-  await page.getByRole('button', { name: `Actions for ${name}` }).click();
-  await page.getByRole('menuitem', { name: 'Change role' }).click();
+  await chooseFromMenu(page, `Actions for ${name}`, 'Change role');
 
   const dialog = page.getByRole('dialog', { name: `Change ${name}'s role` });
 

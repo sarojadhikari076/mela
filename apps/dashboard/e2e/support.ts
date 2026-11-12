@@ -187,6 +187,20 @@ export async function chooseFilter(page: Page, label: string, option: string) {
 }
 
 /**
+ * Opens a row's menu, pressing again until it shows `item`, and chooses it. The same window as a
+ * tab's: a row menu is the route's own client component, so the first press can be lost.
+ */
+export async function chooseFromMenu(page: Page, menu: string, item: string) {
+  const option = page.getByRole('menuitem', { name: item });
+
+  await expect(async () => {
+    await page.getByRole('button', { name: menu }).click();
+    await expect(option).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await option.click();
+}
+
+/**
  * Chooses a tab, pressing again until it is chosen. Tabs are a route's own client component, so a
  * press can land after the shell has hydrated and before they have (see `untilHydrated`), and is
  * then lost: the first tab stays chosen and nothing retries. Seen on CI's slower runners.
