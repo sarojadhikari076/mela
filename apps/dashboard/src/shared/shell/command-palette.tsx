@@ -27,6 +27,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Autocomplete, Button as AriaButton } from 'react-aria-components';
 
 import { eventFromPath, eventNavItems, NAV_ITEMS } from '../../lib/navigation';
+import { useFeatures } from '../plan/plan-provider';
 
 import { COMMAND } from './command-items';
 import { CommandSection, Hint, type CommandItem } from './command-section';
@@ -64,6 +65,7 @@ export function CommandPalette({
   canReadOrders,
 }: CommandPaletteProps) {
   const t = useTranslations('palette');
+  const features = useFeatures();
   const nav = useTranslations('nav');
   const accountWords = useTranslations('account');
   const router = useRouter();
@@ -109,7 +111,7 @@ export function CommandPalette({
   }, [events, pathname]);
 
   const inThisEvent: CommandItem[] = currentEvent
-    ? eventNavItems(currentEvent.slug, canEditEvents).map(({ href, label, icon }) => ({
+    ? eventNavItems(currentEvent.slug, canEditEvents, features).map(({ href, label, icon }) => ({
         id: `${HERE_PREFIX}${href}`,
         label: nav(label),
         keywords: currentEvent.name,

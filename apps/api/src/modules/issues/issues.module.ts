@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { EventsModule } from '../events/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
+import { PlatformSettingsModule } from '../platform-settings/index.js';
 
 import { IssuesController } from './api/issues.controller.js';
 import { ReporterIssuesController } from './api/reporter-issues.controller.js';
@@ -15,7 +16,7 @@ import { IssuesRepository } from './infrastructure/issues.repository.js';
  * `orders` and `organizations`, and only reads them. Doc 14, decision 264.
  */
 @Module({
-  imports: [EventsModule, OrdersModule, OrganizationsModule],
+  imports: [EventsModule, OrdersModule, OrganizationsModule, PlatformSettingsModule],
   controllers: [IssuesController, ReporterIssuesController],
   providers: [IssuesRepository, IssuesService, ReporterIssuesService],
   // The bell shows how many reports wait, beside catalog's alerts (decision 286).

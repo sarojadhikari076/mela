@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { PlatformSettingsModule } from '../platform-settings/index.js';
+
 import { StripeWebhooksController } from './api/stripe-webhooks.controller.js';
 import { StripeController } from './api/stripe.controller.js';
 import { AccountReconciliation } from './application/account-reconciliation.service.js';
@@ -20,6 +22,7 @@ import { StripePayments } from './infrastructure/stripe-payments.js';
 import { WebhookEventsRepository } from './infrastructure/webhook-events.repository.js';
 
 @Module({
+  imports: [PlatformSettingsModule],
   controllers: [StripeController, StripeWebhooksController],
   providers: [
     AccountReconciliation,

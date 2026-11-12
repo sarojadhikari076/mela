@@ -5,6 +5,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import {
+  FeatureGate,
   OrganizationLimits,
   OrganizationPolicies,
   OrganizationPolicyRepository,
@@ -19,6 +20,7 @@ export class PlatformPolicyReadService {
     private readonly prisma: PrismaService,
     private readonly policies: OrganizationPolicies,
     private readonly limits: OrganizationLimits,
+    private readonly gate: FeatureGate,
     private readonly store: OrganizationPolicyRepository,
     private readonly clock: Clock,
   ) {}
@@ -38,10 +40,11 @@ export class PlatformPolicyReadService {
       this.store.find(organizationId),
       this.store.allOverrides(organizationId),
     ]);
-    const [fees, payoutHoldDays, limits] = await Promise.all([
+    const [fees, payoutHoldDays, limits, features] = await Promise.all([
       this.policies.effectiveFees(organizationId),
       this.policies.payoutHoldDaysFor(organizationId),
       this.limits.usage(organizationId),
+      this.gate.featuresFor(organizationId),
     ]);
     const now = this.clock.now();
 
@@ -50,6 +53,7 @@ export class PlatformPolicyReadService {
       fees,
       payoutHoldDays,
       limits,
+      features,
       feeOverrides: overrides.map(({ validFrom, validTo, createdAt, ...override }) => ({
         ...override,
         currency: override.currency as PlatformOrganizationPolicy['fees'][number]['currency'],

@@ -20,13 +20,16 @@ import { pageWindow, toPage } from '#core/http/pagination.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { UserDirectory } from '../../identity/index.js';
-import { OrganizationLimits } from '../../platform-settings/index.js';
+import { FeatureGate, OrganizationLimits } from '../../platform-settings/index.js';
 import {
   MemberNotFoundError,
   OrganizationNotFoundError,
   RoleNotAllowedError,
 } from '../domain/organization-errors.js';
-import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
+import {
+  OrganizationsRepository,
+  type MembershipRow,
+} from '../infrastructure/organizations.repository.js';
 import { writeMemberRemoved, writeMemberRoleChanged } from '../infrastructure/team-notices.js';
 
 /** Who answers for an organisation. Finance and the event-scoped roles are not told. */
@@ -48,6 +51,7 @@ export class OrganizationsService {
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
     private readonly limits: OrganizationLimits,
+    private readonly features: FeatureGate,
   ) {}
 
   /** Decision 496: within how many organisations one account may belong to. */
@@ -59,8 +63,21 @@ export class OrganizationsService {
     );
   }
 
-  listMemberships(userId: string): Promise<Membership[]> {
-    return this.organizations.listMemberships(userId);
+  /** With what Mela has switched on for each, so the dashboard hides what is off (decision 498). */
+  async listMemberships(userId: string): Promise<Membership[]> {
+    return Promise.all(
+      (await this.organizations.listMemberships(userId)).map((row) => this.withFeatures(row)),
+    );
+  }
+
+  async findMembership(organizationId: string, userId: string): Promise<Membership | null> {
+    const row = await this.organizations.findMembership(organizationId, userId);
+
+    return row && this.withFeatures(row);
+  }
+
+  private async withFeatures(row: MembershipRow): Promise<Membership> {
+    return { ...row, features: await this.features.featuresFor(row.id) };
   }
 
   async current(): Promise<Organization> {

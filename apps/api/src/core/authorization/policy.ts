@@ -2,6 +2,7 @@ import {
   PLATFORM_ROLES,
   type AbilityAction,
   type AbilitySubject,
+  type Feature,
   type PlatformRole,
 } from '@mela/contracts';
 import { applyDecorators, SetMetadata } from '@nestjs/common';
@@ -10,6 +11,7 @@ import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 export const POLICY_KEY = 'mela:policy';
 export const SUSPENSION_KEY = 'mela:allowed-while-suspended';
 export const EVENT_SLUG_KEY = 'mela:accepts-event-slug';
+export const FEATURE_KEY = 'mela:requires-feature';
 
 export type Policy =
   | { kind: 'public' }
@@ -58,3 +60,10 @@ export const AllowWhileSuspended = () => SetMetadata(SUSPENSION_KEY, true);
  * rather than letting it reach a uuid column. Decision 420.
  */
 export const AcceptsEventSlug = () => SetMetadata(EVENT_SLUG_KEY, true);
+
+/**
+ * This route works only while Mela has the feature on for the `:orgId` organisation (decision
+ * 498). Checked by `PolicyGuard` after membership, so an outsider still learns nothing; refused
+ * with 403 `FEATURE_OFF`.
+ */
+export const RequireFeature = (feature: Feature) => SetMetadata(FEATURE_KEY, feature);

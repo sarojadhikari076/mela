@@ -1,6 +1,7 @@
-import type { CurrencyCode, PaymentProviderId } from '@mela/contracts';
+import { PROVIDER_FEATURES, type CurrencyCode, type PaymentProviderId } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import { FeatureGate } from '../../platform-settings/index.js';
 import { EsewaPayments } from '../infrastructure/esewa-payments.js';
 import { KhaltiPayments } from '../infrastructure/khalti-payments.js';
 import type { PaymentProvider } from '../infrastructure/payment-provider.js';
@@ -17,7 +18,12 @@ export class PaymentProviders {
   private readonly all: readonly PaymentProvider[];
   private readonly byId: ReadonlyMap<PaymentProviderId, PaymentProvider>;
 
-  constructor(stripe: StripePayments, khalti: KhaltiPayments, esewa: EsewaPayments) {
+  constructor(
+    stripe: StripePayments,
+    khalti: KhaltiPayments,
+    esewa: EsewaPayments,
+    private readonly features: FeatureGate,
+  ) {
     this.all = [stripe, khalti, esewa];
     this.byId = new Map(this.all.map((provider) => [provider.id, provider]));
   }
@@ -31,9 +37,23 @@ export class PaymentProviders {
     return this.all.filter((provider) => provider.isSetUp && provider.sellsIn(currency));
   }
 
+  /**
+   * What this organisation's buyers may pay with: those offered in the currency, less any Mela has
+   * switched off for it (decision 498). Read from cached settings, so a checkout view can ask.
+   */
+  async offeredTo(organizationId: string, currency: CurrencyCode): Promise<PaymentProvider[]> {
+    const features = await this.features.featuresFor(organizationId);
+
+    return this.offered(currency).filter(({ id }) => features[PROVIDER_FEATURES[id]]);
+  }
+
   /** The buyer's choice if it is offered, or the first offered; null when there is none. */
-  choose(currency: CurrencyCode, id?: PaymentProviderId): PaymentProvider | null {
-    const offered = this.offered(currency);
+  async choose(
+    organizationId: string,
+    currency: CurrencyCode,
+    id?: PaymentProviderId,
+  ): Promise<PaymentProvider | null> {
+    const offered = await this.offeredTo(organizationId, currency);
 
     return (id === undefined ? offered[0] : offered.find((provider) => provider.id === id)) ?? null;
   }
@@ -51,7 +71,7 @@ export class PaymentProviders {
 
   /** What publishing anything paid, and every basket with a price, asks first: can anyone pay? */
   async canCharge(organizationId: string, currency: CurrencyCode): Promise<boolean> {
-    for (const provider of this.offered(currency)) {
+    for (const provider of await this.offeredTo(organizationId, currency)) {
       if ((await provider.payee(organizationId)) !== null) {
         return true;
       }

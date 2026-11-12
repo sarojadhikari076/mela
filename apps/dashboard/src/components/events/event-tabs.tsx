@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { eventNavItems } from '../../lib/navigation';
+import { useFeatures } from '../../shared/plan/plan-provider';
 import { useProgressRouter } from '../../shared/use-progress-router';
 
 export type EventTabsProps = {
@@ -37,7 +38,8 @@ export function EventTabs({ eventSlug, canEdit }: EventTabsProps) {
   const pathname = usePathname();
   const router = useProgressRouter();
   const t = useTranslations('nav');
-  const tabs = eventNavItems(eventSlug, canEdit);
+  const features = useFeatures();
+  const tabs = eventNavItems(eventSlug, canEdit, features);
   // A page under a tab, such as one ticket, keeps that tab marked rather than falling back to the
   // overview; the longest matching address wins, since every other one starts with the overview's.
   const current = tabs.reduce<string | undefined>((best, { href }) => {

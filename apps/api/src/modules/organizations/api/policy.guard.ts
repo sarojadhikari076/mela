@@ -1,4 +1,4 @@
-import { abilityFor, isEventScoped } from '@mela/contracts';
+import { abilityFor, isEventScoped, type Feature } from '@mela/contracts';
 import {
   ForbiddenException,
   Injectable,
@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { AuditLog } from '#core/audit/audit-log.js';
 import {
   EVENT_SLUG_KEY,
+  FEATURE_KEY,
   POLICY_KEY,
   SUSPENSION_KEY,
   type Policy,
@@ -21,6 +22,7 @@ import { EventIdRequiredError, EventNotAssignedError } from '#core/tenancy/event
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { TwoFactorPolicy, UserDirectory, type SessionUser } from '../../identity/index.js';
+import { FeatureGate } from '../../platform-settings/index.js';
 import {
   OrganizationNotFoundError,
   OrganizationSuspendedError,
@@ -56,6 +58,7 @@ export class PolicyGuard implements CanActivate {
     private readonly audit: AuditLog,
     private readonly twoFactor: TwoFactorPolicy,
     private readonly users: UserDirectory,
+    private readonly features: FeatureGate,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -103,6 +106,15 @@ export class PolicyGuard implements CanActivate {
 
     if (access.isSuspended && !READS.has(request.method) && !allowedWhileSuspended) {
       throw new OrganizationSuspendedError();
+    }
+
+    const feature = this.reflector.getAllAndOverride<Feature | undefined>(FEATURE_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (feature !== undefined && request.params.orgId !== undefined) {
+      await this.features.assertOn(request.params.orgId, feature);
     }
 
     return true;

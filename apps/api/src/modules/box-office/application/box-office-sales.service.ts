@@ -27,7 +27,11 @@ import { InvoiceIssuer } from '../../invoices/index.js';
 import { newOrderCode, ORDER_PAID_TOPIC, OrdersRepository, signOrder } from '../../orders/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
 import { LedgerService } from '../../payouts/index.js';
-import { OrganizationLimits, OrganizationPolicies } from '../../platform-settings/index.js';
+import {
+  FeatureGate,
+  OrganizationLimits,
+  OrganizationPolicies,
+} from '../../platform-settings/index.js';
 import { TicketIssuer, TicketQrs } from '../../ticketing/index.js';
 import {
   AllocationSoldOutError,
@@ -63,6 +67,7 @@ export class BoxOfficeSales {
     private readonly organizations: OrganizationsService,
     private readonly policies: OrganizationPolicies,
     private readonly limits: OrganizationLimits,
+    private readonly features: FeatureGate,
     private readonly buyers: BoxOfficeBuyers,
     private readonly issuer: TicketIssuer,
     private readonly qrs: TicketQrs,
@@ -105,6 +110,7 @@ export class BoxOfficeSales {
 
     // Decision 497: past the organisation's texts for today, staff sell with email or a printout.
     if (buyer.textedTo !== null) {
+      await this.features.assertOn(this.tenant.organizationId, 'sms');
       await this.limits.assertDailyRoom(this.tenant.organizationId, 'smsPerDay');
     }
 

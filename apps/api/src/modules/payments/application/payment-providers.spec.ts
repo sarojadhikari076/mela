@@ -1,5 +1,7 @@
+import type { FeatureMap } from '@mela/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { FeatureGate } from '../../platform-settings/index.js';
 import type { EsewaApi } from '../infrastructure/esewa-api.js';
 import { EsewaPayments } from '../infrastructure/esewa-payments.js';
 import type { KhaltiApi } from '../infrastructure/khalti-api.js';
@@ -22,8 +24,24 @@ const ACTIVE = {
 
 type SetUp = { stripe?: boolean; khalti?: boolean; esewa?: boolean };
 
+/** Every switch on, as for an organisation nobody has changed, unless a test says otherwise. */
+const ALL_ON: FeatureMap = {
+  sms: true,
+  boxOffice: true,
+  stripe: true,
+  khalti: true,
+  esewa: true,
+  discovery: true,
+  guestLists: true,
+  attendeeReports: true,
+};
+
 /** Stripe over an organisation whose account is `account`, and Nepal's wallets, set up or not. */
-function providers(account: typeof ACTIVE | null = ACTIVE, setUp: SetUp = {}) {
+function providers(
+  account: typeof ACTIVE | null = ACTIVE,
+  setUp: SetUp = {},
+  switches: Partial<FeatureMap> = {},
+) {
   const {
     stripe: isStripeSetUp = true,
     khalti: isKhaltiSetUp = true,
@@ -36,7 +54,9 @@ function providers(account: typeof ACTIVE | null = ACTIVE, setUp: SetUp = {}) {
   const esewa = new EsewaPayments({ isConfigured: isEsewaSetUp } as EsewaApi);
 
   return {
-    all: new PaymentProviders(stripe, khalti, esewa),
+    all: new PaymentProviders(stripe, khalti, esewa, {
+      featuresFor: () => Promise.resolve({ ...ALL_ON, ...switches }),
+    } as unknown as FeatureGate),
     stripe,
     khalti,
     esewa,
@@ -67,14 +87,26 @@ describe('PaymentProviders', () => {
     expect(noKhalti.all.offered('NPR')).toEqual([noKhalti.esewa]);
   });
 
-  it("charges through the buyer's choice, or the first offered, and nothing else", () => {
+  it("charges through the buyer's choice, or the first offered, and nothing else", async () => {
     const { all, stripe, khalti, esewa } = providers();
 
-    expect(all.choose('GBP')).toBe(stripe);
-    expect(all.choose('NPR')).toBe(khalti);
-    expect(all.choose('NPR', 'ESEWA')).toBe(esewa);
-    expect(all.choose('NPR', 'STRIPE')).toBeNull();
-    expect(providers(ACTIVE, { khalti: false }).all.choose('NPR', 'KHALTI')).toBeNull();
+    await expect(all.choose('org-1', 'GBP')).resolves.toBe(stripe);
+    await expect(all.choose('org-1', 'NPR')).resolves.toBe(khalti);
+    await expect(all.choose('org-1', 'NPR', 'ESEWA')).resolves.toBe(esewa);
+    await expect(all.choose('org-1', 'NPR', 'STRIPE')).resolves.toBeNull();
+    await expect(
+      providers(ACTIVE, { khalti: false }).all.choose('org-1', 'NPR', 'KHALTI'),
+    ).resolves.toBeNull();
+  });
+
+  it('offers nothing Mela has switched off for the organisation (decision 498)', async () => {
+    const { all, esewa } = providers(ACTIVE, {}, { khalti: false });
+
+    await expect(all.offeredTo('org-1', 'NPR')).resolves.toEqual([esewa]);
+    await expect(all.choose('org-1', 'NPR', 'KHALTI')).resolves.toBeNull();
+    await expect(
+      providers(ACTIVE, {}, { stripe: false }).all.canCharge('org-1', 'GBP'),
+    ).resolves.toBe(false);
   });
 
   it('finds the provider a stored payment names', () => {

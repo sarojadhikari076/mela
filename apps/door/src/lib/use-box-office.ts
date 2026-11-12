@@ -23,7 +23,10 @@ async function loadSellable(): Promise<SellableEvent[]> {
   const { data } = await organizationsControllerList({ client: browserApi, throwOnError: true });
   const memberships = membershipListSchema
     .parse(data)
-    .items.filter(({ role }) => roleCan(role, 'write', 'BoxOffice'));
+    // Only where Mela has the box office on, which the API would refuse otherwise (decision 498).
+    .items.filter(
+      ({ role, features }) => roleCan(role, 'write', 'BoxOffice') && features.boxOffice,
+    );
   const lists = await Promise.all(
     memberships.map(async ({ id, name }) => {
       const reply = await boxOfficeControllerListEvents({

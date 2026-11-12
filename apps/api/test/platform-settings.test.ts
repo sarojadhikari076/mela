@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import {
   platformAuditListSchema,
   platformSettingListSchema,
@@ -173,6 +175,22 @@ describe('changing platform settings', () => {
     }).expect(204);
 
     expect(await app.get(PrismaService).platformAuditEntry.count()).toBe(before);
+  });
+
+  it('switches a feature off for every organisation from one setting (decision 498)', async () => {
+    const { FeatureGate } = await import('../src/modules/platform-settings/index.js');
+    const gate = app.get(FeatureGate, { strict: false });
+    const anyOrganization = randomUUID();
+
+    await put(admin, 'features', {
+      value: { attendeeReports: false },
+      reason: 'Pausing attendee reports everywhere',
+    }).expect(204);
+
+    expect(await gate.featuresFor(anyOrganization)).toMatchObject({
+      attendeeReports: false,
+      sms: true,
+    });
   });
 
   it('falls back to the default for a stored value that no longer parses', async () => {

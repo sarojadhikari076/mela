@@ -1,5 +1,7 @@
 export { overrideState } from './domain/fee-resolution.js';
+export { FeatureGate } from './application/feature-gate.js';
 export { OrganizationLimits } from './application/organization-limits.js';
+export { FeatureOffError } from './domain/feature-off-error.js';
 export { OrganizationPolicies } from './application/organization-policies.js';
 export { LimitReachedError } from './domain/limit-reached-error.js';
 export { PlatformSettings } from './application/platform-settings.js';

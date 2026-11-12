@@ -92,7 +92,7 @@ export class CheckoutPayments {
     currency: CurrencyCode,
     chosen: StartPayment['provider'],
   ): Promise<{ provider: PaymentProvider; payee: Payee }> {
-    const provider = this.providers.choose(currency, chosen);
+    const provider = await this.providers.choose(organizationId, currency, chosen);
     const payee = provider && (await provider.payee(organizationId));
 
     if (!provider || !payee) {

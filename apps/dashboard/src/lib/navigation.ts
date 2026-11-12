@@ -19,6 +19,7 @@ import {
   Ticket,
   Wallet,
 } from '@gravity-ui/icons';
+import type { Feature, FeatureMap } from '@mela/contracts';
 import type { Route } from 'next';
 import type { ComponentType, SVGProps } from 'react';
 
@@ -46,6 +47,8 @@ export type NavItem = {
   needsEventEditor?: boolean;
   /** Stays unmarked on the pages underneath, which have navigation of their own. */
   isExact?: boolean;
+  /** Hidden while Mela has this switched off for the organisation (decision 498). */
+  feature?: Feature;
 };
 
 export type NavGroup = { label: NavWord; items: NavItem[] };
@@ -100,7 +103,11 @@ export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {
   settings: 'settings',
 };
 
-export function eventNavItems(eventSlug: string, canEditEvents: boolean): NavItem[] {
+export function eventNavItems(
+  eventSlug: string,
+  canEditEvents: boolean,
+  features: FeatureMap | null = null,
+): NavItem[] {
   const base = `/events/${eventSlug}`;
   const items: NavItem[] = [
     { href: base as Route, label: 'overview', icon: LayoutHeaderCellsLarge },
@@ -109,16 +116,30 @@ export function eventNavItems(eventSlug: string, canEditEvents: boolean): NavIte
     { href: `${base}/capacity` as Route, label: 'capacity', icon: Layers },
     { href: `${base}/orders` as Route, label: 'orders', icon: Receipt },
     { href: `${base}/attendees` as Route, label: 'attendees', icon: Persons },
-    { href: `${base}/guests` as Route, label: 'guestList', icon: PersonPlus },
+    {
+      href: `${base}/guests` as Route,
+      label: 'guestList',
+      icon: PersonPlus,
+      feature: 'guestLists',
+    },
     { href: `${base}/promotions` as Route, label: 'promotions', icon: Percent },
     { href: `${base}/door` as Route, label: 'door', icon: QrCode },
-    { href: `${base}/box-office` as Route, label: 'boxOffice', icon: ShoppingCart },
+    {
+      href: `${base}/box-office` as Route,
+      label: 'boxOffice',
+      icon: ShoppingCart,
+      feature: 'boxOffice',
+    },
     { href: `${base}/issues` as Route, label: 'issues', icon: Flag },
     { href: `${base}/preview` as Route, label: 'preview', icon: Eye },
     { href: `${base}/settings` as Route, label: 'settings', icon: Gear, needsEventEditor: true },
   ];
 
-  return items.filter(({ needsEventEditor }) => canEditEvents || !needsEventEditor);
+  return items.filter(
+    ({ needsEventEditor, feature }) =>
+      (canEditEvents || !needsEventEditor) &&
+      (feature === undefined || features === null || features[feature]),
+  );
 }
 
 const EVENT_PATH = /^\/events\/([\da-z]+(?:-[\da-z]+)*)(\/.*)?$/;

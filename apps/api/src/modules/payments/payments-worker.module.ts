@@ -3,6 +3,8 @@ import { Module } from '@nestjs/common';
 
 import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
 
+import { PlatformSettingsModule } from '../platform-settings/index.js';
+
 import {
   ACCOUNT_RECONCILIATION_QUEUE,
   AccountReconciliationProcessor,
@@ -27,7 +29,11 @@ import { WebhookEventsRepository } from './infrastructure/webhook-events.reposit
 
 /** The worker's side of payments. It has no controllers, so no HTTP code loads here. */
 @Module({
-  imports: [BullModule.registerQueue({ name: ACCOUNT_RECONCILIATION_QUEUE }), OutboxWorkerModule],
+  imports: [
+    BullModule.registerQueue({ name: ACCOUNT_RECONCILIATION_QUEUE }),
+    OutboxWorkerModule,
+    PlatformSettingsModule,
+  ],
   providers: [
     AccountReconciliation,
     AccountReconciliationProcessor,

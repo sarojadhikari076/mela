@@ -1,3 +1,4 @@
+import type { Feature } from '@mela/contracts';
 import { ForbiddenException, NotFoundException, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { describe, expect, it } from 'vitest';
@@ -9,10 +10,12 @@ import {
   Public,
   RequirePlatformRole,
   RequireAbility,
+  RequireFeature,
 } from '#core/authorization/policy.js';
 import type { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import type { TwoFactorPolicy, UserDirectory } from '../../identity/index.js';
+import { FeatureOffError, type FeatureGate } from '../../platform-settings/index.js';
 import { OrganizationSuspendedError } from '../domain/organization-errors.js';
 import type { EventStaffRepository } from '../infrastructure/event-staff.repository.js';
 import type { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
@@ -56,6 +59,12 @@ class Routes {
   refund(): void {
     return undefined;
   }
+
+  @RequireAbility('read', 'Organization')
+  @RequireFeature('guestLists')
+  guests(): void {
+    return undefined;
+  }
 }
 
 function contextFor(handler: keyof Routes, method = 'GET'): ExecutionContext {
@@ -72,12 +81,14 @@ type GuardForArgs = {
   platformRole?: 'ADMIN' | 'SUPPORT' | null;
   isDisabled?: boolean;
   isSuspended?: boolean;
+  featureOn?: boolean;
 };
 
 function guardFor({
   platformRole = null,
   isDisabled = false,
   isSuspended = false,
+  featureOn = true,
 }: GuardForArgs = {}) {
   return new PolicyGuard(
     new Reflector(),
@@ -94,10 +105,21 @@ function guardFor({
     {
       platformAccess: () => Promise.resolve({ role: platformRole, isDisabled }),
     } as unknown as UserDirectory,
+    {
+      assertOn: (_organizationId: string, feature: Feature) =>
+        featureOn ? Promise.resolve() : Promise.reject(new FeatureOffError(feature)),
+    } as unknown as FeatureGate,
   );
 }
 
 describe('PolicyGuard', () => {
+  it('refuses a route whose feature Mela has switched off, after the member checks', async () => {
+    await expect(guardFor().canActivate(contextFor('guests'))).resolves.toBe(true);
+    await expect(
+      guardFor({ featureOn: false }).canActivate(contextFor('guests')),
+    ).rejects.toBeInstanceOf(FeatureOffError);
+  });
+
   it('denies a route that declares no policy', async () => {
     await expect(guardFor().canActivate(contextFor('undeclared'))).rejects.toBeInstanceOf(
       ForbiddenException,

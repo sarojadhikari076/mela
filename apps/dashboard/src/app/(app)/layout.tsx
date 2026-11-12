@@ -92,7 +92,7 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
     <SidebarProvider defaultCollapsed={cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'}>
       <QueryProvider>
         <PendingWorkProvider>
-          <PlanProvider plan={plan}>
+          <PlanProvider features={active.features} plan={plan}>
             <LiveProvider events={events} organizationId={active.id}>
               <div className="flex h-dvh overflow-hidden">
                 <DesktopSidebar header={<SidebarBrand />}>{navigation}</DesktopSidebar>

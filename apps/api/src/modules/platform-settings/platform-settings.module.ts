@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { OrganizationPlanController, PublicFeesController } from './api/fees.controller.js';
+import { FeatureGate } from './application/feature-gate.js';
 import { OrganizationLimits } from './application/organization-limits.js';
 import { OrganizationPolicies } from './application/organization-policies.js';
 import { PlatformSettings } from './application/platform-settings.js';
@@ -14,6 +15,7 @@ const PROVIDERS = [
   PlatformSettings,
   OrganizationPolicies,
   OrganizationLimits,
+  FeatureGate,
   PlatformSettingsRepository,
   OrganizationPolicyRepository,
 ];

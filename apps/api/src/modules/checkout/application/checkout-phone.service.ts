@@ -13,7 +13,11 @@ import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
 import { CodeAllowance, PaidMessages } from '../../messaging/index.js';
-import { LimitReachedError, OrganizationLimits } from '../../platform-settings/index.js';
+import {
+  FeatureGate,
+  LimitReachedError,
+  OrganizationLimits,
+} from '../../platform-settings/index.js';
 import {
   contactOf,
   hashPhoneCode,
@@ -61,6 +65,7 @@ export class CheckoutPhone {
     private readonly env: EnvService,
     private readonly clock: Clock,
     private readonly limits: OrganizationLimits,
+    private readonly features: FeatureGate,
   ) {}
 
   private get secret(): string {
@@ -142,6 +147,11 @@ export class CheckoutPhone {
 
   /** Decision 497: past the organisation's texts for today, SMS isn't on offer until tomorrow. */
   private async assertOrganizationMayText(organizationId: string): Promise<void> {
+    // Decision 498: with SMS switched off for the organisation, no code goes either.
+    if (!(await this.features.isOn(organizationId, 'sms'))) {
+      throw new SmsUnavailableError();
+    }
+
     try {
       await this.limits.assertDailyRoom(organizationId, 'smsPerDay');
     } catch (error) {

@@ -17,6 +17,7 @@ import { describeFee, FEE_OVERRIDE_STATE_LABELS, FEE_SOURCE_LABELS } from '../..
 
 import { FeeOverrideDialog } from './fee-override-dialog';
 import { PolicyControls } from './policy-controls';
+import { PolicyFeatures } from './policy-features';
 import { PolicyLimits } from './policy-limits';
 import { ReasonDialog } from './reason-dialog';
 import { run, useDone } from './use-staff-action';
@@ -43,6 +44,7 @@ export function PolicyPanel(props: PolicyPanelProps) {
       <PolicyControls {...props} />
       <FeesNow fees={props.described.fees} />
       <PolicyLimits {...props} />
+      <PolicyFeatures {...props} />
 
       <section aria-labelledby="overrides-heading" className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">

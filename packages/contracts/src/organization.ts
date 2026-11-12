@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { brandColorSchema } from './branding.js';
 import { SUPPORTED_CURRENCIES } from './currency.js';
+import { featureMapSchema } from './features.js';
 import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 
@@ -99,6 +100,8 @@ export const membershipSchema = organizationSchema.extend({
   role: organizationRoleSchema,
   /** Set by Mela. The team can read and refund, and nothing sells. */
   suspension: z.object({ at: z.iso.datetime(), reason: z.string() }).nullable(),
+  /** What Mela has switched on for it, so the dashboard and door app hide what is off (493). */
+  features: featureMapSchema,
 });
 
 export const membershipListSchema = z.object({ items: z.array(membershipSchema) });

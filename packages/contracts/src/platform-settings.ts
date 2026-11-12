@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { SUPPORTED_CURRENCIES } from './currency.js';
+import { featureSwitchesSchema } from './features.js';
 import { MAX_IMAGES_PER_EVENT } from './media.js';
 import { orNull } from './nullable.js';
 import { platformReasonTextSchema } from './platform.js';
@@ -120,25 +121,6 @@ const limitDefaults = (level: 'new' | 'standard') =>
     number
   >;
 
-/**
- * What can be switched off, platform-wide and per organisation (decision 493). B3 enforces them.
- * A switch nobody has touched is on, so a new feature isn't hidden by a missing row.
- */
-export const FEATURES = [
-  'sms',
-  'boxOffice',
-  'stripe',
-  'khalti',
-  'esewa',
-  'discovery',
-  'guestLists',
-  'attendeeReports',
-] as const;
-export type Feature = (typeof FEATURES)[number];
-export const featureSchema = z.enum(FEATURES);
-
-export const featureSwitchesSchema = z.partialRecord(featureSchema, z.boolean());
-
 /** Fees and SMS prices set by staff, per currency. A currency left out keeps the code's default. */
 export const feeSchedulesSettingSchema = z.partialRecord(currencySchema, feeScheduleSchema);
 export const smsFeesSettingSchema = z.partialRecord(currencySchema, smsFeesSchema);
@@ -206,4 +188,3 @@ export type SmsFees = z.infer<typeof smsFeesSchema>;
 export type TrustLevel = (typeof TRUST_LEVELS)[number];
 export type LimitValues = z.infer<typeof limitValuesSchema>;
 export type LimitOverrides = z.infer<typeof limitOverridesSchema>;
-export type FeatureSwitches = z.infer<typeof featureSwitchesSchema>;

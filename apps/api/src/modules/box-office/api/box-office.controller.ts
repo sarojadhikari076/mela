@@ -14,7 +14,7 @@ import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
 import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireAbility } from '#core/authorization/policy.js';
+import { RequireAbility, RequireFeature } from '#core/authorization/policy.js';
 
 import { AllocationsService } from '../application/allocations.service.js';
 import { BoxOfficeEvents } from '../application/box-office-events.service.js';
@@ -35,6 +35,8 @@ class SetAllocationsDto extends createZodDto(setAllocationsSchema) {}
 @ApiTags('Box office')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
+// Decision 498: the whole box office, sales and places set aside alike, while Mela has it on.
+@RequireFeature('boxOffice')
 @Controller('organizations/:orgId')
 export class BoxOfficeController {
   constructor(

@@ -13,7 +13,7 @@ import { Clock } from '#core/time/clock.js';
 
 import { BasketService } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
-import { OrganizationPolicies } from '../../platform-settings/index.js';
+import { FeatureGate, OrganizationPolicies } from '../../platform-settings/index.js';
 import { AllocationsRepository } from '../infrastructure/allocations.repository.js';
 
 /** Enough for any organiser's season; the door app lists what is selling now. */
@@ -30,6 +30,7 @@ export class BoxOfficeEvents {
     private readonly catalog: BasketService,
     private readonly allocations: AllocationsRepository,
     private readonly policies: OrganizationPolicies,
+    private readonly features: FeatureGate,
     private readonly sms: SmsSender,
     private readonly tenant: TenantContext,
     private readonly clock: Clock,
@@ -48,10 +49,11 @@ export class BoxOfficeEvents {
 
   private async eventFor(event: EventView): Promise<BoxOfficeEvent> {
     const { userId, role } = this.tenant.member;
-    const [tickets, allocations, terms] = await Promise.all([
+    const [tickets, allocations, terms, features] = await Promise.all([
       this.catalog.boxOfficeTickets(event.id),
       this.allocations.forSeller(event.id, userId),
       this.policies.chargeTermsFor(this.tenant.organizationId, event.currency),
+      this.features.featuresFor(this.tenant.organizationId),
     ]);
     const byTicket = new Map(
       allocations.map((allocation) => [allocation.ticketTypeId, allocation]),
@@ -81,7 +83,7 @@ export class BoxOfficeEvents {
           },
         ];
       }),
-      smsCountries: this.sms.countries,
+      smsCountries: features.sms ? this.sms.countries : [],
       smsFeeAtHome: money(terms.sms?.home ?? 0),
       smsFeeAbroad: money(terms.sms?.abroad ?? 0),
       homeCountry: homeSmsCountryOf(event.currency),

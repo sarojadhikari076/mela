@@ -53,7 +53,10 @@ type ToMembershipArgs = OrganizationRow & {
   suspendedReason: string | null;
 };
 
-function toMembership(organization: ToMembershipArgs, role: string): Membership {
+/** A membership as stored. The service adds what Mela has switched on for it. */
+export type MembershipRow = Omit<Membership, 'features'>;
+
+function toMembership(organization: ToMembershipArgs, role: string): MembershipRow {
   const { suspendedAt, suspendedReason, ...rest } = organization;
 
   return {
@@ -122,7 +125,7 @@ export class OrganizationsRepository {
     );
   }
 
-  async listMemberships(userId: string): Promise<Membership[]> {
+  async listMemberships(userId: string): Promise<MembershipRow[]> {
     const members = await this.prisma.member.findMany({
       where: { userId },
       orderBy: { createdAt: 'asc' },
@@ -132,7 +135,7 @@ export class OrganizationsRepository {
     return members.map(({ role, organization }) => toMembership(organization, role));
   }
 
-  async findMembership(organizationId: string, userId: string): Promise<Membership | null> {
+  async findMembership(organizationId: string, userId: string): Promise<MembershipRow | null> {
     const member = await this.prisma.member.findUnique({
       where: { organizationId_userId: { organizationId, userId } },
       select: { role: true, organization: { select: ORGANIZATION_WITH_SUSPENSION } },

@@ -8,6 +8,7 @@ import { Clock } from '#core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { AccountControls } from '../../identity/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
+import { FeatureGate } from '../../platform-settings/index.js';
 import {
   CannotChangeOwnAccessError,
   PlatformTargetNotFoundError,
@@ -35,6 +36,7 @@ export class PlatformActionsService {
     private readonly accounts: AccountControls,
     private readonly system: PlatformSystemService,
     private readonly clock: Clock,
+    private readonly features: FeatureGate,
   ) {}
 
   suspendOrganization(id: string, reason: string): Promise<void> {
@@ -98,6 +100,11 @@ export class PlatformActionsService {
   decideDiscovery(eventId: string, { decision, reason }: DiscoveryDecision): Promise<void> {
     return this.prisma.$transaction(async (transaction) => {
       const event = found(await this.events.setDiscovery(transaction, eventId, decision));
+
+      // Decision 498: listing waits while discovery is off for the organisation; the write rolls back.
+      if (decision === 'APPROVED') {
+        await this.features.assertOn(event.organizationId, 'discovery');
+      }
 
       await this.log.record(transaction, {
         action: decision === 'APPROVED' ? 'EVENT_DISCOVERY_APPROVED' : 'EVENT_DISCOVERY_REJECTED',

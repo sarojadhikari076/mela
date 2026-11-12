@@ -16027,6 +16027,46 @@
             ],
             "additionalProperties": false,
             "nullable": true
+          },
+          "features": {
+            "type": "object",
+            "properties": {
+              "sms": {
+                "type": "boolean"
+              },
+              "boxOffice": {
+                "type": "boolean"
+              },
+              "stripe": {
+                "type": "boolean"
+              },
+              "khalti": {
+                "type": "boolean"
+              },
+              "esewa": {
+                "type": "boolean"
+              },
+              "discovery": {
+                "type": "boolean"
+              },
+              "guestLists": {
+                "type": "boolean"
+              },
+              "attendeeReports": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "sms",
+              "boxOffice",
+              "stripe",
+              "khalti",
+              "esewa",
+              "discovery",
+              "guestLists",
+              "attendeeReports"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -16036,7 +16076,8 @@
           "brandColor",
           "currency",
           "role",
-          "suspension"
+          "suspension",
+          "features"
         ],
         "additionalProperties": false
       },
@@ -16165,6 +16206,46 @@
                   ],
                   "additionalProperties": false,
                   "nullable": true
+                },
+                "features": {
+                  "type": "object",
+                  "properties": {
+                    "sms": {
+                      "type": "boolean"
+                    },
+                    "boxOffice": {
+                      "type": "boolean"
+                    },
+                    "stripe": {
+                      "type": "boolean"
+                    },
+                    "khalti": {
+                      "type": "boolean"
+                    },
+                    "esewa": {
+                      "type": "boolean"
+                    },
+                    "discovery": {
+                      "type": "boolean"
+                    },
+                    "guestLists": {
+                      "type": "boolean"
+                    },
+                    "attendeeReports": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "sms",
+                    "boxOffice",
+                    "stripe",
+                    "khalti",
+                    "esewa",
+                    "discovery",
+                    "guestLists",
+                    "attendeeReports"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -16174,7 +16255,8 @@
                 "brandColor",
                 "currency",
                 "role",
-                "suspension"
+                "suspension",
+                "features"
               ],
               "additionalProperties": false
             }
@@ -16280,6 +16362,46 @@
                   ],
                   "additionalProperties": false,
                   "nullable": true
+                },
+                "features": {
+                  "type": "object",
+                  "properties": {
+                    "sms": {
+                      "type": "boolean"
+                    },
+                    "boxOffice": {
+                      "type": "boolean"
+                    },
+                    "stripe": {
+                      "type": "boolean"
+                    },
+                    "khalti": {
+                      "type": "boolean"
+                    },
+                    "esewa": {
+                      "type": "boolean"
+                    },
+                    "discovery": {
+                      "type": "boolean"
+                    },
+                    "guestLists": {
+                      "type": "boolean"
+                    },
+                    "attendeeReports": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "sms",
+                    "boxOffice",
+                    "stripe",
+                    "khalti",
+                    "esewa",
+                    "discovery",
+                    "guestLists",
+                    "attendeeReports"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -16289,7 +16411,8 @@
                 "brandColor",
                 "currency",
                 "role",
-                "suspension"
+                "suspension",
+                "features"
               ],
               "additionalProperties": false
             }
@@ -33099,6 +33222,46 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "features": {
+            "type": "object",
+            "properties": {
+              "sms": {
+                "type": "boolean"
+              },
+              "boxOffice": {
+                "type": "boolean"
+              },
+              "stripe": {
+                "type": "boolean"
+              },
+              "khalti": {
+                "type": "boolean"
+              },
+              "esewa": {
+                "type": "boolean"
+              },
+              "discovery": {
+                "type": "boolean"
+              },
+              "guestLists": {
+                "type": "boolean"
+              },
+              "attendeeReports": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "sms",
+              "boxOffice",
+              "stripe",
+              "khalti",
+              "esewa",
+              "discovery",
+              "guestLists",
+              "attendeeReports"
+            ],
+            "additionalProperties": false
+          },
           "limits": {
             "type": "array",
             "items": {
@@ -33143,6 +33306,7 @@
           "fees",
           "feeOverrides",
           "payoutHoldDays",
+          "features",
           "limits"
         ],
         "additionalProperties": false

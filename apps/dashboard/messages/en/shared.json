@@ -216,7 +216,8 @@
     "VERSION_REQUIRED": "Send the version you are editing in If-Match",
     "WEBHOOK_SIGNATURE_INVALID": "The webhook's signature doesn't match",
     "NO_DOOR_FEES_OWED": "This organisation owes no door fees in that currency.",
-    "LIMIT_REACHED": "Your plan allows {max, number, count} {limit}, and you have {used, number, count}. Mela support can raise it."
+    "LIMIT_REACHED": "Your plan allows {max, number, count} {limit}, and you have {used, number, count}. Mela support can raise it.",
+    "FEATURE_OFF": "Mela has switched this off for your organisation. Ask Mela support if you need it."
   },
   "limits": {
     "eventsLive": "live events",

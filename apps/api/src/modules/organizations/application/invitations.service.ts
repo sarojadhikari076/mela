@@ -36,6 +36,8 @@ import {
 } from '../infrastructure/invitations.repository.js';
 import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
 
+import { OrganizationsService } from './organizations.service.js';
+
 const EXPIRY_MS = 7 * 24 * 60 * 60 * 1_000;
 const NONCE_BYTES = 32;
 const STATES: Record<string, InvitationState> = { revoked: 'REVOKED', accepted: 'ACCEPTED' };
@@ -56,6 +58,7 @@ export class InvitationsService {
     private readonly clock: Clock,
     private readonly env: EnvService,
     private readonly limits: OrganizationLimits,
+    private readonly memberships: OrganizationsService,
   ) {}
 
   private expiry(): Date {
@@ -262,7 +265,7 @@ export class InvitationsService {
       throw new InvitationUnavailableError();
     }
 
-    const membership = await this.organizations.findMembership(record.organizationId, user.id);
+    const membership = await this.memberships.findMembership(record.organizationId, user.id);
 
     if (!membership) {
       throw new InvitationUnavailableError();

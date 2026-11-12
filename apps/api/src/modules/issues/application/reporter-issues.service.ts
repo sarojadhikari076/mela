@@ -21,6 +21,7 @@ import { Clock } from '#core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { OrdersRepository, verifyOrder } from '../../orders/index.js';
 import { writeTeamNotice } from '../../organizations/index.js';
+import { FeatureGate } from '../../platform-settings/index.js';
 import { verifyIssue } from '../domain/issue-access.js';
 import {
   IssueClosedError,
@@ -61,6 +62,7 @@ export class ReporterIssuesService {
     private readonly env: EnvService,
     private readonly live: LivePublisher,
     private readonly clock: Clock,
+    private readonly features: FeatureGate,
   ) {}
 
   async report(
@@ -69,6 +71,9 @@ export class ReporterIssuesService {
     orderToken: string | undefined,
   ): Promise<ReportedIssue> {
     const { id: eventId, organizationId } = await this.events.findPublicBySlug(slug);
+
+    // Decision 498: with attendee reports off, a buyer is told so rather than writing to nobody.
+    await this.features.assertOn(organizationId, 'attendeeReports');
 
     // A filled trap field is a bot. It's told the same as a person, and nothing is saved.
     if (input.website !== '') {

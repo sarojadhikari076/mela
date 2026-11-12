@@ -632,8 +632,12 @@ Each row is a thing the product does not do, with what a reader needs to know be
 
 - **Settings can only be changed through the API until B5.** `PUT /v1/platform/settings/:key`
   works and is logged, but the console's Settings page is slice B5.
-- **Feature switches are stored but not enforced yet.** The `features` setting and a policy's
-  feature overrides are typed and saved; B3 enforces them and adds them to the Terms panel.
+- **A switched-off feature is hidden in the dashboard and door app, not yet in the storefront.**
+  The storefront's report form still shows with attendee reports off, and says so when sent; an
+  event already listed stays listed when discovery is switched off, because only approving one is
+  refused (stream C owns the listing). Organisers keep reading reports already made.
+- **There is no platform-wide switch screen yet.** The `features` setting works through the API;
+  the console's Settings page is B5.
 - **The SMS limit can be passed by the texts already in flight.** Texts are counted when sent and
   never refused there, because the buyer has paid (decision 497); what stops at the limit is the
   next phone code and the next texted box office sale. A few checkouts proving a number at the

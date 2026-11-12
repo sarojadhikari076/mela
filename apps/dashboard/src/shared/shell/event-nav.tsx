@@ -13,6 +13,7 @@ import {
   SIDEBAR_EVENT_COOKIE,
 } from '../../lib/navigation';
 import { shownSidebarEvent, type SidebarEvent } from '../../lib/sidebar-event';
+import { useFeatures } from '../plan/plan-provider';
 import { useProgressRouter } from '../use-progress-router';
 
 import { EventPicker } from './event-picker';
@@ -33,6 +34,7 @@ export type EventNavProps = {
  */
 export function EventNav({ events, defaultEventId, canEditEvents }: EventNavProps) {
   const t = useTranslations('nav');
+  const features = useFeatures();
   const pathname = usePathname();
   const router = useProgressRouter();
   const { isCollapsed, onNavigate } = useSidebar();
@@ -92,7 +94,7 @@ export function EventNav({ events, defaultEventId, canEditEvents }: EventNavProp
       />
       {eventSlug && (
         <div className="flex flex-col gap-0.5">
-          {eventNavItems(eventSlug, canEditEvents).map(({ href, label, icon }, index) => (
+          {eventNavItems(eventSlug, canEditEvents, features).map(({ href, label, icon }, index) => (
             <SidebarLink
               key={href}
               prefetchOnHover

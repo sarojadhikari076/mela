@@ -34,7 +34,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireAbility } from '#core/authorization/policy.js';
+import { RequireAbility, RequireFeature } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { GUEST_IMPORT_LIMIT, GUEST_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
@@ -55,6 +55,7 @@ class GuestImportResultDto extends createZodDto(guestImportResultSchema) {}
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
 @ApiProblems('unauthorized', 'forbidden', 'notFound')
+@RequireFeature('guestLists')
 @Controller('organizations/:orgId/events/:eventId/guests')
 export class GuestsController {
   constructor(

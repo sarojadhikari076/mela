@@ -216,7 +216,8 @@
     "VERSION_REQUIRED": "तपाईंले सम्पादन गरिरहेको संस्करण If-Match मा पठाउनुहोस्",
     "WEBHOOK_SIGNATURE_INVALID": "webhook को हस्ताक्षर मिलेन",
     "NO_DOOR_FEES_OWED": "यो संस्थाले त्यो मुद्रामा कुनै ढोका शुल्क तिर्न बाँकी छैन।",
-    "LIMIT_REACHED": "तपाईंको योजनाले {limit} {max, number, count} सम्म दिन्छ, र तपाईंसँग {used, number, count} छन्। मेला सहयोगले यो बढाउन सक्छ।"
+    "LIMIT_REACHED": "तपाईंको योजनाले {limit} {max, number, count} सम्म दिन्छ, र तपाईंसँग {used, number, count} छन्। मेला सहयोगले यो बढाउन सक्छ।",
+    "FEATURE_OFF": "मेलाले तपाईंको संस्थाका लागि यो बन्द गरेको छ। चाहिएमा मेला सहयोगलाई सोध्नुहोस्।"
   },
   "limits": {
     "eventsLive": "चालु कार्यक्रम",

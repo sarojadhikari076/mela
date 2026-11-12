@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 import { SUPPORTED_CURRENCIES } from './currency.js';
+import { featureMapSchema, featureSwitchesSchema } from './features.js';
 import { orNull } from './nullable.js';
 import {
-  featureSwitchesSchema,
   feeScheduleSchema,
   LIMIT_KEYS,
   limitOverridesSchema,
@@ -93,6 +93,8 @@ export const platformOrganizationPolicySchema = z.object({
   feeOverrides: z.array(feeOverrideSchema),
   /** The hold this organisation's payouts get now, from its override or its trust level. */
   payoutHoldDays: z.number().int(),
+  /** Every switch as it applies now: its override, else the platform's, else on. */
+  features: featureMapSchema,
   /** Each limit as it applies now, and how much of it is used (null for a per-event one). */
   limits: z.array(
     z.object({
