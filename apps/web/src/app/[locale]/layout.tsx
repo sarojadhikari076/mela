@@ -28,12 +28,14 @@ const displayFont = Archivo({
 });
 
 /**
- * Nepali, behind both faces, for the letters neither has (decision 440). Only the Devanagari
- * subset, so a browser fetches it only for a page with Nepali on it.
+ * Nepali, behind both faces, for the letters neither has (decision 440). Not preloaded: its
+ * `unicode-range` is Devanagari's alone, so a browser fetches it only for a page with Nepali on
+ * it, while a preload would put it ahead of every English page's first paint (doc 11's LCP).
  */
 const nepaliFont = Noto_Sans_Devanagari({
   subsets: ['devanagari'],
   variable: '--font-devanagari-face',
+  preload: false,
 });
 
 /** As `<html lang>` and share cards name each language. */

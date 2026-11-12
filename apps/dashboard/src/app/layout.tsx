@@ -20,6 +20,9 @@ const bodyFont = Inter({ subsets: ['latin'], variable: '--font-body-face' });
 const nepaliFont = Noto_Sans_Devanagari({
   subsets: ['devanagari'],
   variable: '--font-devanagari-face',
+  // Its `unicode-range` fetches it only where Nepali is drawn; a preload would cost every English
+  // page its bytes before first paint.
+  preload: false,
 });
 // With the width axis, for the event editor's preview, which is drawn in the Stage theme.
 const displayFont = Archivo({

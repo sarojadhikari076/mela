@@ -9,6 +9,16 @@ const LOOK =
   'inline-flex min-h-11 items-center text-sm whitespace-nowrap text-muted transition-colors hover:text-foreground';
 
 /**
+ * On an English page the link reads "नेपाली", and in the page's own faces that one word would fetch
+ * the 120 KB Nepali web font ahead of every English page's content (doc 11's LCP). Every phone and
+ * computer has a Devanagari face of its own, so the word is drawn in the system's, and the web
+ * font is fetched only by a page with Nepali in it.
+ */
+function lookFor(other: string): string {
+  return other === 'ne' ? `${LOOK} [font-family:system-ui,sans-serif]` : LOOK;
+}
+
+/**
  * The same page in the other language (decision 440). It names the language in that language,
  * "नेपाली" or "English", because a buyer looking for it may not read the one they are in.
  *
@@ -26,7 +36,7 @@ function SamePageLink() {
     // Named by its own word alone, in its own language, so what is seen is what is said (WCAG
     // 2.5.3), and a screen reader says "नेपाली" in Nepali.
     <a
-      className={LOOK}
+      className={lookFor(other)}
       href={getPathname({ href: pathname, locale: other })}
       hrefLang={other}
       lang={other}
@@ -43,9 +53,10 @@ function SamePageLink() {
  */
 export function LanguageSwitch() {
   const t = useTranslations('site');
+  const other = useLocale() === 'en' ? 'ne' : 'en';
 
   return (
-    <Suspense fallback={<span className={LOOK}>{t('otherLanguage')}</span>}>
+    <Suspense fallback={<span className={lookFor(other)}>{t('otherLanguage')}</span>}>
       <SamePageLink />
     </Suspense>
   );
