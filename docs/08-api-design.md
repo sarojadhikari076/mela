@@ -111,6 +111,17 @@ DELETE /v1/checkouts/:id
 POST   /v1/checkouts/:id/seats                            (planned) seating, doc 12 Phase 6
 ```
 
+Planned in slice 8a (doc 07, "Tickets by phone"):
+
+```
+POST   /v1/checkouts/:id/phone-code                       { channel }: texts a code to the checkout's phone
+POST   /v1/checkouts/:id/phone-code/verify                { code }: the updated checkout, phone verified
+```
+
+`PATCH` takes `phoneChannel`, and email is optional once the number is verified. Starting a payment
+refuses `CONTACT_REQUIRED` with neither an email nor a verified number, and a code past Mela's
+daily ceiling is refused `SMS_UNAVAILABLE`.
+
 Each checkout has a secret token, so only the buyer holding it can access it. A checkout lists the ways it can be paid in `paymentProviders`; starting a payment names one, or takes the first (decision 437). Making a checkout and starting its payment both take the buyer's `language`, `en` or `ne` (decision 440).
 
 ### Buyer
@@ -120,6 +131,7 @@ POST /v1/ticket-lookups                 asks for a code by email, and answers th
 POST /v1/ticket-lookups/verify          spends the code, and returns the orders it opens
 GET  /v1/orders/:code                   with a signed x-order-token
 GET  /v1/orders/:code/tickets.pdf       with the same token
+GET  /v1/orders/:code/links/:tag        (planned, 8a) an SMS link's tag, rate limited: the full token and language
 POST /v1/buyer-data                     asks for a code, with a purpose (decisions 315 and 319)
 POST /v1/buyer-data/export              everything held about an address
 POST /v1/buyer-data/erasure             and the irreversible half, behind its own purpose

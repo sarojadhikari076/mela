@@ -196,6 +196,9 @@ with fees per currency and NPR's lakh and crore, (4) the payment-provider seam, 
 (12) invoices, tax and complaints. The diaspora's currencies arrive with (3). Slice (9) comes before
 (7), which waits for test accounts from NCHL and the owner's choice of QR network (decision 438),
 and is three: (9a) Bikram Sambat dates, (9b) Nepali for buyers, (9c) Nepali in the dashboard (439).
+Slice (8) is three too, designed in doc 07's "Tickets by phone": (8a) SMS, the organiser's choice
+of channels, the charges and share buttons, (8b) finding tickets and my data by phone, pushed with
+8a, and (8c) WhatsApp and Viber, once the accounts exist (447 to 449).
 
 **Shared foundation**
 
@@ -212,7 +215,9 @@ and is three: (9a) Bikram Sambat dates, (9b) Nepali for buyers, (9c) Nepali in t
 - [ ] Fonepay or NepalPay dynamic QR, and ConnectIPS
 - [ ] Refunds of rupee orders, which come with payouts
 - [ ] NPR throughout, with lakh and crore grouping
-- [ ] Checkout with a phone number and a one-time code, and tickets by SMS with WhatsApp and Viber links
+- [ ] 8a: the organiser chooses email and paid channels per rupee event, the buyer proves a Nepali mobile with a code before paying, tickets go by SMS through Sparrow in the buyer's language, each message is charged to the organiser, and every tickets page has Send to WhatsApp and Viber (decisions 447 and 448)
+- [ ] 8b: Find my tickets and my data by a verified phone number (decision 449)
+- [ ] 8c: tickets and codes sent by Mela through WhatsApp and Viber, once the business accounts and templates exist (decision 449)
 - [x] Bikram Sambat dates beside AD, for events in Nepal, wherever a buyer sees the date (decision 439)
 - [x] Nepali on the buyer's pages, from the event to the tickets, under `/ne` (decision 440)
 - [x] Nepali in the buyer's emails, calendar entries and ticket PDF, in the language they bought in (decision 441)

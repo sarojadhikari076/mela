@@ -103,7 +103,8 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 | ICO registration | Register and pay the data protection fee **Legal review** |
 | Privacy notice | Separate notices for buyers and organisers |
 | Data processing agreement | Part of organiser terms |
-| Subprocessor list | Publish Stripe, hosting, email, Sentry and so on |
+| Subprocessor list | Publish Stripe, hosting, email, Sentry and so on. From slice 8, Sparrow SMS in Nepal, which receives a buyer's number and the text of their code or ticket SMS (decision 448). The ticket SMS carries a link that opens the order, as the email does, over a channel that isn't encrypted; the number is proved first, so it reaches only its owner |
+| Phone codes | Six digits, ten minutes, five attempts, hashed and bound to their checkout or purpose, with limits per checkout, number and address and a daily ceiling across Mela; only Nepali mobiles are texted. No log line carries a number (decision 370). Doc 07, "Tickets by phone" |
 | Records of processing | Keep a simple register |
 | DPIA | Complete one, particularly for dietary or accessibility questions |
 | Special category data | Warn organisers when collecting health-related answers, and restrict access. An option group's `is_sensitive` flag marks them, and the access and dietary presets set it. Only owners, admins and event managers can read the answers, through a route of their own (doc 14, decision 181). Finance can read an order and not these. They never appear on tickets or emails, door staff will see only what they need at the gate, they're left out of exports unless asked for, and they're deleted 30 days after the event ends (doc 14, decision 082). A daily job removes them, and closed checkouts after 30 days |

@@ -210,7 +210,7 @@ Decisions 426 to 429. The must-haves are doc 12's Phase N; doc 01 has the layers
 | Khalti, eSewa, Fonepay or NepalPay QR and ConnectIPS at checkout, behind the same holds and orders | M | MN |
 | Platform console and reports total each currency separately | M | MN |
 | Prices, totals, reports and payouts in NPR, written with lakh and crore grouping | M | MN |
-| Checkout with a phone number and a one-time code; tickets by SMS, with WhatsApp and Viber links | M | MN |
+| Checkout with a phone number and a one-time code; tickets by SMS, WhatsApp or Viber as the organiser chooses and pays for, and share links to WhatsApp and Viber (decisions 447 to 449) | M | MN |
 | Nepali on buyer pages and in the dashboard | M | MN |
 | Bikram Sambat dates beside AD dates | M | MN |
 | Organiser identity checks and NPR bank payouts, with payouts held for new organisers | M | MN |

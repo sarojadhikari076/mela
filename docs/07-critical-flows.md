@@ -174,6 +174,96 @@ Short manual codes are stored separately and looked up online, for damaged scree
 
 **Anti-screenshot option:** the web ticket can show a QR that rotates with a time-based token. It needs a network at the gate, so it stays optional per event.
 
+### Tickets by phone
+
+Phase N's slice 8 (decisions 447 to 449). **Designed, not built.** It comes in three parts: 8a is
+SMS, the organiser's choice of channels, the charges and share buttons; 8b is finding tickets and
+my data by phone; 8c is WhatsApp and Viber sent by Mela, once the accounts exist.
+
+**The organiser chooses the channels.** An event's settings say how its tickets go:
+`ticket_channels`, a set of `EMAIL` and the paid channels, `SMS` now and `WHATSAPP` and `VIBER`
+in 8c. At least one is on. Email is free and on by default. A paid channel is offered only on an
+event selling in rupees, where Mela collects the money (decision 436), and is off until the
+organiser turns it on, beside its price per message. Email can be turned off only while a paid
+channel is on. A change applies to checkouts started after it.
+
+**The buyer picks one paid channel.** On the details step, the phone field the checkout already
+asks for gains "Send my tickets to this number by SMS" when the event offers SMS and the number
+is a Nepali mobile (`+977` then `9[678]` and eight digits). Ticking it sends a code. Email becomes
+optional once the number is verified, and is not asked at all when the organiser turned email off.
+In 8c the choice becomes SMS, WhatsApp or Viber, one of them, so no order pays for the same
+tickets twice. Starting a payment refuses `CONTACT_REQUIRED` while the checkout has neither an
+email nor a verified number; the browser's form is never the guard.
+
+**Why the number is proved first.** A mistyped number sends someone else's tickets, and the
+buyer's name, to a stranger, and in 8b the number becomes the key to the buyer's orders. So:
+
+| Rule | Value |
+|---|---|
+| Code | 6 digits, typed on a number pad (`inputmode="numeric"`, `autocomplete="one-time-code"`) |
+| Lives | 10 minutes, 5 attempts, spent before it is compared, as `LookupCodeVerifier` does |
+| Bound to | The checkout and the number, hashed with purpose `checkout`. A changed number is unverified |
+| Sends | 3 per checkout, at least 60 seconds apart; 5 an hour per number across checkouts; the public limit per address on top |
+| Numbers | Nepali mobiles only, so nobody can make Mela text premium or foreign numbers |
+| Ceiling | `SMS_DAILY_LIMIT` codes a day across Mela. Past it a code is refused with `SMS_UNAVAILABLE`, the buyer is told to use email, and Sentry alerts. Ticket messages are bounded by orders and are exempt |
+
+The checkout keeps `phone_channel` and `phone_verified_at`, and the order copies both.
+
+**Sending the tickets.** `order.paid` issues the tickets as now; the handler then emails them when
+the order has an address and texts them when it has a verified number and the SMS channel.
+Each SMS is one row in `message`, written `PENDING` before the gateway is called and marked `SENT`
+or `FAILED` after. A retry finds the row and never sends again, so a paid message is sent at most
+once; a row left `PENDING` by a crash reads as unconfirmed after ten minutes, and the organiser
+and the buyer can resend. An organiser's Resend sends again on the order's channels.
+
+**What the SMS says.** In the buyer's language (decision 441): English held to one SMS, 160
+characters, and Nepali to two, 134, since Devanagari fits 70 to an SMS. A test holds every
+template at its ceiling with the longest event name, which is shortened to fit:
+
+```
+Mela: 2 tickets for Dhun Live Night, Sat 6 Dec. Open them at the door:
+melatickets.com/t/ME-ABC123/Xq3kP9fWm2LcRt7Z
+```
+
+The link is the order code and a 16-character tag, the first 96 bits of an HMAC of the order id
+under purpose `sms-link`: short enough for an SMS, and useless as any other token. `/t/:code/:tag`
+on the storefront asks the API, which checks the tag, rate-limited, and answers with the order's
+full token and language, and the page redirects to the tickets page in that language. The code's
+SMS says only the code, the event and that Mela never asks for it.
+
+**The gateway is Sparrow SMS** (decision 448), behind `SmsSender` in `core/sms`, as `EmailSender`
+is for email: `POST https://api.sparrowsms.com/v2/sms/` with `token`, `from` (the registered
+sender), `to` (the 10-digit number) and `text`, with a 10-second timeout. Its docs show `http`;
+`https` answers too. A `200` means queued, and v2 gives no delivery report. Its refusals are
+read by code: `1007` and `1011` (an invalid receiver) fail the row, with no charge and no retry;
+`1012` and `1013` (no credits) and `1001` to `1006` (Mela's own setup) retry and alert. With no
+`SPARROW_SMS_TOKEN`, as locally and in tests, an SMS is delivered to Mailpit as an email to
+`<number>@sms.localhost` tagged `sms`, so the owner sees every SMS there and browser tests read
+codes as they read emailed ones.
+
+**Charges** (decision 447). A message the gateway accepted is charged to the event's organiser:
+its segments times the channel's price in the event's currency, from `messageChargeFor` in
+`@mela/pricing`, beside the fee schedule. The row keeps the charge, so a later price change
+rewrites nothing. A failed message is free. Checkout codes count, because the organiser chose
+SMS; codes for finding tickets and my data (8b) are Mela's own cost. The event's money page shows
+the messages and their total. Payouts (slice 10) deduct them; an organiser with only free events
+has nothing to deduct from, and is invoiced once invoices exist (slice 12). Until a payout exists
+nothing is collected.
+
+**Sharing.** Every order's tickets page, in any currency, gets **Send to WhatsApp**
+(`https://wa.me/?text=`) and **Send to Viber** (`viber://forward?text=`), each opening the buyer's
+own app with the link above, under a line saying anyone with the link can open the tickets. Mela
+sends nothing and pays nothing for these.
+
+**8b, by phone instead of email.** Find my tickets and my data take a number as well as an
+address: the code goes by SMS, `ticket_lookup` hashes whichever was given, and only orders whose
+number was **verified** are found, exported or erased, so a number someone mistyped opens nothing.
+
+**8c, WhatsApp and Viber.** Through Sparrow's `ent-api` (`/v1/whatsapp/messages/` with a template
+id and parameters, and its Viber equivalent): a ticket template and a code template each, approved
+by Meta and Viber, on accounts that need the Nepal company. There is no test mode, so it waits on
+the accounts as slice 7 waits on ConnectIPS (decision 438).
+
 ## 6. Refunds and cancellations
 
 | Action | Rules |
