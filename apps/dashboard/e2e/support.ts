@@ -187,6 +187,20 @@ export async function chooseFilter(page: Page, label: string, option: string) {
 }
 
 /**
+ * Chooses a tab, pressing again until it is chosen. Tabs are a route's own client component, so a
+ * press can land after the shell has hydrated and before they have (see `untilHydrated`), and is
+ * then lost: the first tab stays chosen and nothing retries. Seen on CI's slower runners.
+ */
+export async function chooseTab(page: Page, name: string) {
+  const tab = page.getByRole('tab', { name });
+
+  await expect(async () => {
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: 1_000 });
+  }).toPass();
+}
+
+/**
  * Clicks a link and waits for the page to actually leave, pressing again if it did not.
  *
  * A link inside a client component is a real `<a href>` in the server's HTML long before

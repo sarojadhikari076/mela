@@ -1,4 +1,4 @@
-import { expect, MAILPIT_API, STOREFRONT, test, type Page } from './support';
+import { chooseTab, expect, MAILPIT_API, STOREFRONT, test, type Page } from './support';
 
 /**
  * A buyer in the seed, so the export has orders in it rather than an empty shell. The seed builds
@@ -146,7 +146,7 @@ test('says what is wrong with an address instead of doing nothing', async ({ pag
  */
 test('a buyer asks to be forgotten, and the money stays', async ({ page }) => {
   await page.goto(`${STOREFRONT}/my-data`);
-  await page.getByRole('tab', { name: 'Delete it' }).click();
+  await chooseTab(page, 'Delete it');
 
   // What they are agreeing to, before they have typed anything.
   await expect(page.getByText('Your orders stay, with nobody attached to them')).toBeVisible();

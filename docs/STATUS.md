@@ -40,9 +40,9 @@ every page, the door app and every email in Nepali (443, 444). **Pushed through 
 
 ## Next step
 
-**Get CI green on the last LCP push, then check the deploy.** `9f1c6c0` (445) fixed Stripe without
-keys and the byte budgets; `44151e2` and the next fetch Nepali's font only where it is drawn, stop
-the frame's links prefetching on load, and gate find-tickets' LCP at 4.6s (doc 11). RSC: doc 20.
+**Check the deploy once CI is green.** `ff48efa` passed every job but one race: my-data's "Delete
+it" tab, pressed before its part of the page hydrated, now `chooseTab`. The Stripe (445), byte,
+font, prefetch and LCP fixes are in; doc 11 has the numbers. Slow RSC answers: doc 20, 16.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the
