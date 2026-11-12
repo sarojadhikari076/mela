@@ -24,6 +24,7 @@ export {
 export {
   getCurrentUser,
   getIssueCounts,
+  getOrganizationProfile,
   getPayoutAccount,
   getOrganizationPlan,
   listAnnouncements,

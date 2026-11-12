@@ -63,9 +63,23 @@ export const PLATFORM_ACTIONS = [
   'VIEW_AS_ORGANIZER_ENDED',
   'ANNOUNCEMENT_PUBLISHED',
   'ANNOUNCEMENT_ENDED',
+  // Discovery's curation (decision 533).
+  'DISCOVERY_FEATURED_CHANGED',
+  'ARTIST_MERGED',
+  'VENUE_MERGED',
+  'CITY_ADDED',
+  'CITY_CHANGED',
 ] as const;
 
-export const PLATFORM_TARGETS = ['ORGANIZATION', 'EVENT', 'USER', 'SYSTEM'] as const;
+export const PLATFORM_TARGETS = [
+  'ORGANIZATION',
+  'EVENT',
+  'USER',
+  'SYSTEM',
+  'ARTIST',
+  'VENUE',
+  'CITY',
+] as const;
 
 const REASON_MIN_LENGTH = 10;
 const REASON_MAX_LENGTH = 500;

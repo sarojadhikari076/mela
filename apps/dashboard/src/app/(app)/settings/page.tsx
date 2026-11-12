@@ -1,4 +1,4 @@
-import { ChartBar, CircleInfo, CreditCard, Percent, Server } from '@gravity-ui/icons';
+import { ChartBar, CircleInfo, CreditCard, Globe, Percent, Server } from '@gravity-ui/icons';
 import { getApiClient, getReadiness } from '@mela/api-client';
 import { roleCan, taxRulesFor } from '@mela/contracts';
 import { SystemStatus, SystemStatusSkeleton } from '@mela/ui';
@@ -11,6 +11,7 @@ import { OrganizerCheckPanel } from '../../../components/payouts/organizer-check
 import { BrandColorForm } from '../../../components/settings/brand-color-form';
 import { OrganizationCurrencyForm } from '../../../components/settings/organization-currency-form';
 import { OrganizationNameForm } from '../../../components/settings/organization-name-form';
+import { OrganizationProfileForm } from '../../../components/settings/organization-profile-form';
 import { PayoutsCard } from '../../../components/settings/payouts-card';
 import { PlanAndLimits } from '../../../components/settings/plan-and-limits';
 import { VatSettingsForm } from '../../../components/settings/vat-settings-form';
@@ -18,6 +19,7 @@ import { getOrganizerCheck } from '../../../lib/server/ledger';
 import {
   getActiveMembership,
   getOrganizationPayouts,
+  getOrganizationPublicProfile,
   getOrganizationVat,
   getPlan,
 } from '../../../lib/server/session';
@@ -53,14 +55,15 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   // Mela collects rupees itself and pays organisers out (decision 427), so it checks who they are
   // first (decision 464). Elsewhere Stripe does that, and the card below is all there is.
   const collectsRupees = organization?.currency === 'NPR';
-  const [vat, payouts, check, plan] = organization
+  const [vat, payouts, check, plan, profile] = organization
     ? await Promise.all([
         getOrganizationVat(organization.id),
         getOrganizationPayouts(organization.id),
         collectsRupees ? getOrganizerCheck(organization.id) : null,
         getPlan(organization.id).catch(() => null),
+        getOrganizationPublicProfile(organization.id),
       ])
-    : [null, null, null, null];
+    : [null, null, null, null, null];
 
   const tabs = [
     {
@@ -113,6 +116,28 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
         </Panel>
       ),
     },
+    ...(organization && profile
+      ? [
+          {
+            id: 'profile',
+            label: t('tabs.profile'),
+            icon: <Globe aria-hidden className={TAB_ICON} />,
+            content: (
+              <Panel
+                className="max-w-3xl"
+                description={t('profile.description')}
+                title={t('profile.title')}
+              >
+                <OrganizationProfileForm
+                  canEdit={roleCan(organization.role, 'write', 'Organization')}
+                  organizationId={organization.id}
+                  profile={profile}
+                />
+              </Panel>
+            ),
+          },
+        ]
+      : []),
     ...(organization && payouts
       ? [
           {

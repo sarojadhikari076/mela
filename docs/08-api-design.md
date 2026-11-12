@@ -175,6 +175,10 @@ routes use. `GET /v1/me` is a different thing entirely — the signed-in **organ
 ```
 /v1/organizations/:orgId                           PATCH takes any of name, brandColor and currency
 /v1/organizations/:orgId/vat
+/v1/organizations/:orgId/profile                   GET, PUT {about, links}: the public profile (decision 527)
+/v1/organizations/:orgId/discovery/cities          GET: the cities an event can be listed in
+/v1/organizations/:orgId/discovery/venues?q=&cityId=   GET: shared venues, for the event form
+/v1/organizations/:orgId/discovery/artists?q=      GET: shared artists, for the lineup
 /v1/organizations/:orgId/members
 /v1/organizations/:orgId/members/:memberId
 /v1/organizations/:orgId/invitations
@@ -438,6 +442,13 @@ Server-Sent Events. The stream opens with `ready`, carrying `retry: 3000`, then 
 /v1/platform/view/end                                 POST, staff
 /v1/platform/announcements                            GET, staff; POST {…, reason}, admin
 /v1/platform/announcements/:id/end                    POST {reason}, admin
+/v1/platform/discovery                                GET, staff: the featured shelf, listed events, cities
+/v1/platform/discovery/featured                       PUT {eventIds}, admin: the whole shelf, in order
+/v1/platform/discovery/artists?q= and venues?q=       GET, staff: candidates to merge
+/v1/platform/discovery/artists/:id/merge              POST {intoId}, admin
+/v1/platform/discovery/venues/:id/merge               POST {intoId}, admin
+/v1/platform/discovery/cities                         POST {slug, name, nameNe, countryCode, timezone}, admin
+/v1/platform/discovery/cities/:id                     PUT, the same but the slug stays, admin
 ```
 
 Viewing an organisation (decision 499) lets the member of staff call that organisation's read
@@ -459,6 +470,8 @@ the organisation that they haven't dismissed, and `POST /v1/announcements/:id/di
 away for that person (decision 500).
 
 Across every organisation. Each change writes an append-only `platform_audit_entry` in its own transaction. `GET /v1/organizations/:orgId/events/:eventId` also takes an event's slug, which the dashboard's addresses use (decision 275).
+
+An event's `POST` and `PATCH` take `cityId`, `venueId` and `lineup` (`[{artistId | null, name}]`), each optional, so an edit that leaves one out keeps it. A null `venueId` with a city finds or makes the venue named in `venueName` there; a chosen venue brings its city. An unknown city, venue or artist is 422 `UNKNOWN_PLACE`. The event's own `GET` answers with its `lineup`; other reads leave it empty (decision 532). `GET /v1/organizations/:orgId/events/:eventId` also takes an event's slug, which the dashboard's addresses use (decision 275).
 
 ### Inbound webhooks
 

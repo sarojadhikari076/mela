@@ -56,7 +56,7 @@ export const REFUND_DETAILS_MAX_LENGTH = 1_000;
 const VENUE_TEXT_MAX_LENGTH = 200;
 const MAX_MINIMUM_AGE = 99;
 
-function isTimeZone(value: string): boolean {
+export function isTimeZone(value: string): boolean {
   try {
     new Intl.DateTimeFormat('en-GB', { timeZone: value });
 
@@ -85,6 +85,15 @@ type HasCustomDetailsArgs = {
 
 const hasCustomDetails = ({ refundPolicy, refundPolicyDetails }: HasCustomDetailsArgs) =>
   refundPolicy !== 'CUSTOM' || refundPolicyDetails.length > 0;
+
+/** The most a lineup holds: a festival's bill, and not a directory. */
+export const LINEUP_MAX = 30;
+export const ARTIST_NAME_MAX_LENGTH = 120;
+
+export const lineupEntrySchema = z.strictObject({
+  artistId: z.uuid().nullable(),
+  name: requiredText('Enter the artist', ARTIST_NAME_MAX_LENGTH),
+});
 
 export const eventDetailsSchema = z.strictObject({
   name: requiredText('Enter the event name', EVENT_NAME_MAX_LENGTH),
@@ -118,6 +127,18 @@ export const eventDetailsSchema = z.strictObject({
    * to approve it, so this is permission to be considered, not a listing.
    */
   isListed: z.boolean().default(false),
+  /**
+   * Where Mela lists it, a city it knows (decision 532). Left out, an edit keeps what's set; null
+   * takes it out of every city.
+   */
+  cityId: z.uuid().nullable().optional(),
+  /**
+   * A shared venue chosen from the search. Null with a city finds or makes the venue named above in
+   * that city, so organisers search or create in one field. Left out, an edit keeps what's set.
+   */
+  venueId: z.uuid().nullable().optional(),
+  /** Billing order. An artist chosen from the search has its id; a new one is made by name. */
+  lineup: z.array(lineupEntrySchema).max(LINEUP_MAX).optional(),
 });
 
 const END_AFTER_START = { path: ['endsAt'], message: 'End the event after it starts' };
@@ -169,6 +190,9 @@ export const eventSchema = z.object({
   discovery: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
   /** Set when Mela has taken it down, which stops its page and its sales. */
   takedown: z.object({ at: z.iso.datetime(), reason: z.string() }).nullable(),
+  cityId: z.uuid().nullable(),
+  venueId: z.uuid().nullable(),
+  lineup: z.array(z.object({ artistId: z.uuid(), name: z.string() })),
 });
 
 export const eventReadinessCheckSchema = z.object({
@@ -350,6 +374,7 @@ export type EventReadiness = z.infer<typeof eventReadinessSchema>;
 export type EventScheduleInput = z.infer<typeof eventScheduleSchema>;
 export type EventDuplicateInput = z.infer<typeof eventDuplicateSchema>;
 export type EventInput = z.infer<typeof eventInputSchema>;
+export type LineupEntry = z.infer<typeof lineupEntrySchema>;
 export type EventView = z.infer<typeof eventSchema>;
 export type EventList = z.infer<typeof eventListSchema>;
 export type PublicEvent = z.infer<typeof publicEventSchema>;

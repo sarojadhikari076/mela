@@ -140,7 +140,7 @@ export async function fillEvent(page: Page, name: string) {
   await fillDateTime(page, 'Ends', '040720272200');
   await page.getByLabel('Venue').fill('Riverside Park');
   await page.getByLabel('Address').fill('1 River Road');
-  await page.getByLabel('City').fill('Bristol');
+  await page.getByRole('textbox', { name: /^City/ }).fill('Bristol');
 }
 
 /**

@@ -34,3 +34,10 @@ export class InvalidCursorError extends DomainError {
   readonly status = 422;
   readonly title = 'This page of results no longer exists';
 }
+
+/** An event can only be placed in a city, at a venue, with an artist that exists. */
+export class UnknownPlaceError extends DomainError {
+  readonly code = 'UNKNOWN_PLACE';
+  readonly status = 422;
+  readonly title = 'That city, venue or artist no longer exists';
+}

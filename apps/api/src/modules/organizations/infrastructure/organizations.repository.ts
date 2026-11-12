@@ -9,6 +9,7 @@ import {
   type Organization,
   type OrganizationRole,
   type UpdateOrganizationInput,
+  type OrganizationProfile,
   type VatSettings,
 } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
@@ -189,6 +190,23 @@ export class OrganizationsRepository {
     });
 
     return row && toOrganization(row);
+  }
+
+  /** The public profile at /o/<slug> (decision 527). */
+  async findProfile(organizationId: string): Promise<OrganizationProfile> {
+    const { about, profileLinks } = await this.prisma.organization.findUniqueOrThrow({
+      where: { id: organizationId },
+      select: { about: true, profileLinks: true },
+    });
+
+    return { about, links: profileLinks };
+  }
+
+  async setProfile(organizationId: string, { about, links }: OrganizationProfile): Promise<void> {
+    await this.prisma.organization.update({
+      where: { id: organizationId },
+      data: { about, profileLinks: links },
+    });
   }
 
   async findVatSettings(organizationId: string): Promise<VatSettings> {

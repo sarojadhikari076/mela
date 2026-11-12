@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 import { brandColorSchema } from './branding.js';
-import { EVENT_TYPES, publicPlaceSchema } from './event.js';
+import { EVENT_TYPES, isTimeZone, publicPlaceSchema } from './event.js';
+import { orNull } from './nullable.js';
 
 /** A page of the public listing. Small, because each card carries an image. */
 export const DISCOVERY_PAGE_SIZE = 24;
@@ -95,6 +96,93 @@ export const publicSitemapSchema = z.object({
   venues: z.array(sitemapPageSchema),
 });
 
+/** A city as an organiser picks one for an event. */
+export const discoveryCitySchema = publicPlaceSchema.extend({
+  id: z.uuid(),
+  countryCode: z.string().length(2),
+  timezone: z.string(),
+});
+
+export const discoveryCityListSchema = z.object({ items: z.array(discoveryCitySchema) });
+
+/** What an organiser searching for a venue or an artist is offered. */
+export const venueOptionSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  address: z.string(),
+  cityId: z.uuid(),
+  cityName: z.string(),
+});
+
+export const artistOptionSchema = z.object({ id: z.uuid(), name: z.string() });
+
+export const nameSearchSchema = z.strictObject({
+  q: z.string().trim().min(1).max(100),
+  cityId: z.uuid().optional(),
+});
+
+export const venueOptionListSchema = z.object({ items: z.array(venueOptionSchema) });
+export const artistOptionListSchema = z.object({ items: z.array(artistOptionSchema) });
+
+/** An organisation's public profile, as it edits it (decision 527). */
+export const organizationProfileSchema = z.strictObject({
+  about: z.string().trim().max(PROFILE_ABOUT_MAX_LENGTH, 'Use 2000 characters or fewer'),
+  links: z
+    .array(
+      z
+        .url('Enter a full address, starting https://')
+        .refine((link) => link.startsWith('https://'), 'Enter a full address, starting https://'),
+    )
+    .max(PROFILE_LINKS_MAX, 'Add up to 5 links'),
+});
+
+/** An event on the console's Discovery page. */
+export const discoveryEventSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  slug: z.string(),
+  organiserName: z.string(),
+  startsAt: z.iso.datetime(),
+  cityName: orNull(z.string()),
+});
+
+/** The console's Discovery page: the shelf in order, what could join it, and the cities. */
+export const platformDiscoverySchema = z.object({
+  featured: z.array(discoveryEventSchema),
+  listed: z.array(discoveryEventSchema),
+  cities: z.array(discoveryCitySchema.extend({ upcomingCount: z.number().int() })),
+});
+
+/** The whole shelf, in order. Sent whole, so two staff can't interleave a half of each. */
+export const featuredOrderSchema = z
+  .strictObject({ eventIds: z.array(z.uuid()).max(FEATURED_LIMIT) })
+  .refine(({ eventIds }) => new Set(eventIds).size === eventIds.length, {
+    message: 'Feature each event once',
+    path: ['eventIds'],
+  });
+
+/** Folds one artist or venue into another: its events move, its address forwards. */
+export const mergeInputSchema = z.strictObject({ intoId: z.uuid() });
+
+/** An artist or venue as staff find one to merge, with how many events use it. */
+export const mergeCandidateSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  slug: z.string(),
+  detail: z.string(),
+  eventCount: z.number().int(),
+});
+
+export const mergeCandidateListSchema = z.object({ items: z.array(mergeCandidateSchema) });
+
+export const cityInputSchema = z.strictObject({
+  slug: z.string().trim().max(60).regex(SLUG, 'Use lowercase letters, numbers and hyphens'),
+  name: z.string().trim().min(1, 'Enter the name').max(80),
+  nameNe: z.string().trim().min(1, 'Enter the Nepali name').max(80),
+  countryCode: z.string().regex(/^[A-Z]{2}$/, 'Use a two-letter country code, such as NP'),
+  timezone: z.string().refine(isTimeZone, 'Choose a timezone'),
+});
+
 export type PublicEventSearch = z.infer<typeof publicEventSearchSchema>;
 export type PublicCity = z.infer<typeof publicCitySchema>;
 export type PublicCityList = z.infer<typeof publicCityListSchema>;
@@ -102,3 +190,17 @@ export type PublicArtist = z.infer<typeof publicArtistSchema>;
 export type PublicVenue = z.infer<typeof publicVenueSchema>;
 export type PublicOrganizer = z.infer<typeof publicOrganizerSchema>;
 export type PublicSitemap = z.infer<typeof publicSitemapSchema>;
+export type DiscoveryCity = z.infer<typeof discoveryCitySchema>;
+export type DiscoveryCityList = z.infer<typeof discoveryCityListSchema>;
+export type VenueOption = z.infer<typeof venueOptionSchema>;
+export type ArtistOption = z.infer<typeof artistOptionSchema>;
+export type VenueOptionList = z.infer<typeof venueOptionListSchema>;
+export type ArtistOptionList = z.infer<typeof artistOptionListSchema>;
+export type OrganizationProfile = z.infer<typeof organizationProfileSchema>;
+export type DiscoveryEvent = z.infer<typeof discoveryEventSchema>;
+export type PlatformDiscovery = z.infer<typeof platformDiscoverySchema>;
+export type FeaturedOrder = z.infer<typeof featuredOrderSchema>;
+export type MergeInput = z.infer<typeof mergeInputSchema>;
+export type MergeCandidate = z.infer<typeof mergeCandidateSchema>;
+export type MergeCandidateList = z.infer<typeof mergeCandidateListSchema>;
+export type CityInput = z.infer<typeof cityInputSchema>;

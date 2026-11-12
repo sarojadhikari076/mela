@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { DiscoveryWorkerModule } from '../discovery/index.js';
 import { MediaModule } from '../media/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 
@@ -10,7 +11,7 @@ import { PublicEventsRepository } from './infrastructure/public-events.repositor
 
 /** The worker's side of events. It has no controllers, so no HTTP code loads here. */
 @Module({
-  imports: [MediaModule, PlatformSettingsModule],
+  imports: [DiscoveryWorkerModule, MediaModule, PlatformSettingsModule],
   providers: [EventsRepository, PublicEventsRepository, EventTransitions, EventsService],
   exports: [EventsService],
 })

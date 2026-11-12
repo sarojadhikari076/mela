@@ -148,7 +148,7 @@ test('saving an edit updates the page', async ({ page }) => {
   const editor = await openEditor(page, 'Date and place');
 
   for (const city of ['Bath', 'Leeds']) {
-    await editor.getByLabel('City').fill(city);
+    await editor.getByRole('textbox', { name: /^City/ }).fill(city);
     await editor.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByRole('main').getByText(`, ${city}`).first()).toBeVisible();
   }
@@ -168,15 +168,15 @@ test('a second tab that saves late is told, and nothing is overwritten', async (
 
   const staleEditor = await openEditor(stale, 'Date and place');
 
-  await expect(staleEditor.getByLabel('City')).toHaveValue('Bristol');
+  await expect(staleEditor.getByRole('textbox', { name: /^City/ })).toHaveValue('Bristol');
 
   const editor = await openEditor(page, 'Date and place');
 
-  await editor.getByLabel('City').fill('Bath');
+  await editor.getByRole('textbox', { name: /^City/ }).fill('Bath');
   await editor.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Event saved')).toBeVisible();
 
-  await staleEditor.getByLabel('City').fill('Leeds');
+  await staleEditor.getByRole('textbox', { name: /^City/ }).fill('Leeds');
   await staleEditor.getByRole('button', { name: 'Save changes' }).click();
   await expect(stale.getByText('Someone else changed this event.')).toBeVisible();
 

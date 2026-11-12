@@ -1,4 +1,5 @@
 import type {
+  OrganizationProfile,
   OrganizationRole,
   CreateOrganizationInput,
   ListMembersQuery,
@@ -95,6 +96,16 @@ export class OrganizationsService {
     }
 
     return organization;
+  }
+
+  profile(): Promise<OrganizationProfile> {
+    return this.organizations.findProfile(this.tenant.organizationId);
+  }
+
+  async setProfile(profile: OrganizationProfile): Promise<OrganizationProfile> {
+    await this.organizations.setProfile(this.tenant.organizationId, profile);
+
+    return profile;
   }
 
   vatSettings(): Promise<VatSettings> {

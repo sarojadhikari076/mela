@@ -45,6 +45,9 @@ const EVENT: EventView = {
   isListed: false,
   discovery: 'APPROVED',
   takedown: null,
+  cityId: null,
+  venueId: null,
+  lineup: [],
 };
 
 const NOW = new Date('2030-06-01T12:00:00.000Z');

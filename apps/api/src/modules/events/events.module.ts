@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { DiscoveryModule } from '../discovery/index.js';
 import { MediaModule } from '../media/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
@@ -14,7 +15,7 @@ import { EventsRepository } from './infrastructure/events.repository.js';
 import { PublicEventsRepository } from './infrastructure/public-events.repository.js';
 
 @Module({
-  imports: [MediaModule, OrganizationsModule, PlatformSettingsModule],
+  imports: [DiscoveryModule, MediaModule, OrganizationsModule, PlatformSettingsModule],
   controllers: [EventImagesController, EventsController],
   providers: [
     EventsRepository,

@@ -9,6 +9,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
+import { EventPlacement } from '../../discovery/index.js';
 import { MediaService } from '../../media/index.js';
 import { writeTeamNotice } from '../../organizations/index.js';
 import { OrganizationLimits } from '../../platform-settings/index.js';
@@ -43,19 +44,25 @@ export class EventTransitions {
     private readonly live: LivePublisher,
     private readonly limits: OrganizationLimits,
     private readonly clock: Clock,
+    private readonly placement: EventPlacement,
   ) {}
 
-  /** An organiser's own edit. A fee-mode change is audited, because it changes what buyers pay. */
-  update(id: string, version: number, input: EventInput): Promise<EventView> {
+  /**
+   * An organiser's own edit. A fee-mode change is audited, because it changes what buyers pay. The
+   * venue and artists are found or made first, outside the transaction (decision 532).
+   */
+  async update(id: string, version: number, input: EventInput): Promise<EventView> {
+    const placement = await this.placement.resolve(input);
+
     return this.prisma.client.$transaction(async (transaction) => {
       const before = await this.events.detailsIn(transaction, id);
-      const count = await this.events.updateDetails(
-        transaction,
+      const count = await this.events.updateDetails(transaction, {
         id,
         version,
         input,
-        EDITABLE_STATUSES,
-      );
+        editableStatuses: EDITABLE_STATUSES,
+        placement,
+      });
 
       if (count === 0) {
         if (!before) {
@@ -77,6 +84,8 @@ export class EventTransitions {
           after: { feeMode: input.feeMode },
         });
       }
+
+      await this.placement.writeLineup(transaction, id, this.tenant.organizationId, placement);
 
       return this.events.viewIn(transaction, id);
     });

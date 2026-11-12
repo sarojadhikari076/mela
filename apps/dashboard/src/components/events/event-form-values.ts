@@ -4,6 +4,8 @@ import {
   EVENT_TYPES,
   eventDetailsSchema,
   FEE_MODES,
+  LINEUP_MAX,
+  lineupEntrySchema,
   REFUND_POLICIES,
   type EventInput,
   type EventView,
@@ -38,6 +40,11 @@ export const eventFormSchema = (t: EventFormErrorWords) =>
       refundPolicyDetails: z.string().trim(),
       feeMode: z.enum(FEE_MODES),
       isListed: z.boolean(),
+      // A city as the select holds it, NO_SELECTION for none; the venue chosen, or null for one
+      // typed; the lineup in billing order (decision 532).
+      cityId: z.string(),
+      venueId: z.string().nullable(),
+      lineup: z.array(lineupEntrySchema).max(LINEUP_MAX),
     })
     .refine(
       ({ refundPolicy, refundPolicyDetails }) =>
@@ -68,6 +75,9 @@ export function toFormValues(event: EventView): EventFormValues {
     refundPolicyDetails: event.refundPolicyDetails,
     feeMode: event.feeMode,
     isListed: event.isListed,
+    cityId: event.cityId ?? NO_SELECTION,
+    venueId: event.venueId,
+    lineup: event.lineup.map(({ artistId, name }) => ({ artistId, name })),
     startsAt: instantToWallClock(event.startsAt, timezone),
     endsAt: instantToWallClock(event.endsAt, timezone),
   };
@@ -81,6 +91,7 @@ export function toInput(values: EventFormValues): EventInput {
     minimumAge: values.minimumAge === '' ? null : Number(values.minimumAge),
     refundPolicy,
     refundPolicyDetails: refundPolicy === 'CUSTOM' ? values.refundPolicyDetails : '',
+    cityId: values.cityId === NO_SELECTION ? null : values.cityId,
     startsAt: wallClockToInstant(values.startsAt, values.timezone),
     endsAt: wallClockToInstant(values.endsAt, values.timezone),
   };
@@ -100,6 +111,9 @@ export const EMPTY_VALUES: EventFormValues = {
   refundPolicyDetails: '',
   feeMode: 'PASS_ON',
   isListed: false,
+  cityId: NO_SELECTION,
+  venueId: null,
+  lineup: [],
   startsAt: '',
   endsAt: '',
 };
@@ -118,6 +132,9 @@ export const FIELD_TABS: Record<keyof EventFormValues, string> = {
   venueName: 'schedule',
   venueAddress: 'schedule',
   city: 'schedule',
+  cityId: 'schedule',
+  venueId: 'schedule',
+  lineup: 'details',
   minimumAge: 'rules',
   refundPolicy: 'rules',
   refundPolicyDetails: 'rules',

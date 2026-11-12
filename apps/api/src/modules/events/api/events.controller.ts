@@ -47,7 +47,7 @@ export class EventsController {
   @AcceptsEventSlug()
   @ZodResponse({ type: EventDto })
   find(@Param('eventId') eventId: string): Promise<EventView> {
-    return this.events.find(eventId);
+    return this.events.find(eventId, true);
   }
 
   @Patch(':eventId')

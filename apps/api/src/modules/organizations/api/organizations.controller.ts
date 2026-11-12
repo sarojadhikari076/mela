@@ -1,4 +1,5 @@
 import {
+  organizationProfileSchema,
   createOrganizationSchema,
   listMembersQuerySchema,
   memberListSchema,
@@ -8,7 +9,13 @@ import {
   updateMemberRoleSchema,
   vatSettingsSchema,
 } from '@mela/contracts';
-import type { MemberList, MembershipList, Organization, VatSettings } from '@mela/contracts';
+import type {
+  MemberList,
+  MembershipList,
+  Organization,
+  OrganizationProfile,
+  VatSettings,
+} from '@mela/contracts';
 import {
   Body,
   Controller,
@@ -38,6 +45,7 @@ class MemberListDto extends createZodDto(memberListSchema) {}
 class ListMembersQueryDto extends createZodDto(listMembersQuerySchema) {}
 class UpdateMemberRoleDto extends createZodDto(updateMemberRoleSchema) {}
 class VatSettingsDto extends createZodDto(vatSettingsSchema) {}
+class OrganizationProfileDto extends createZodDto(organizationProfileSchema) {}
 
 @ApiTags('Organizations')
 @ApiCookieAuth()
@@ -80,6 +88,24 @@ export class OrganizationsController {
   @ApiProblems('forbidden', 'notFound')
   update(@Body() body: UpdateOrganizationDto): Promise<Organization> {
     return this.organizations.update(body);
+  }
+
+  @Get(':orgId/profile')
+  @RequireAbility('read', 'Organization')
+  @ApiParam({ name: 'orgId', type: String })
+  @ZodResponse({ type: OrganizationProfileDto })
+  @ApiProblems('notFound')
+  profile(): Promise<OrganizationProfile> {
+    return this.organizations.profile();
+  }
+
+  @Put(':orgId/profile')
+  @RequireAbility('write', 'Organization')
+  @ApiParam({ name: 'orgId', type: String })
+  @ZodResponse({ type: OrganizationProfileDto })
+  @ApiProblems('forbidden', 'notFound')
+  setProfile(@Body() body: OrganizationProfileDto): Promise<OrganizationProfile> {
+    return this.organizations.setProfile(body);
   }
 
   @Get(':orgId/vat')

@@ -38,3 +38,10 @@ export class FeeOverrideNotFoundError extends DomainError {
   readonly status = 404;
   readonly title = 'This organisation has no such fee override';
 }
+
+/** A city's address is its slug, so two can't share one. */
+export class CitySlugTakenError extends DomainError {
+  readonly code = 'CITY_SLUG_TAKEN';
+  readonly status = 409;
+  readonly title = 'Another city already has that address';
+}

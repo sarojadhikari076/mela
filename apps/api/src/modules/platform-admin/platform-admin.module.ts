@@ -2,11 +2,13 @@ import { Module } from '@nestjs/common';
 
 import { HealthModule } from '#core/health/health.module.js';
 
+import { DiscoveryModule } from '../discovery/index.js';
 import { EventsModule } from '../events/index.js';
 import { IdentityModule } from '../identity/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 
+import { PlatformDiscoveryController } from './api/platform-discovery.controller.js';
 import {
   PlatformAnnouncementsController,
   PlatformOrganizationPolicyController,
@@ -21,6 +23,7 @@ import {
 } from './api/platform.controllers.js';
 import { PlatformActionsService } from './application/platform-actions.service.js';
 import { PlatformAnnouncementsService } from './application/platform-announcements.service.js';
+import { PlatformDiscoveryService } from './application/platform-discovery.service.js';
 import { PlatformPolicyActionsService } from './application/platform-policy-actions.service.js';
 import { PlatformPolicyReadService } from './application/platform-policy-read.service.js';
 import { PlatformReadService } from './application/platform-read.service.js';
@@ -39,6 +42,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     OrganizationsModule,
     EventsModule,
     PlatformSettingsModule,
+    DiscoveryModule,
   ],
   controllers: [
     PlatformController,
@@ -49,6 +53,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformOrganizationPolicyController,
     PlatformViewController,
     PlatformAnnouncementsController,
+    PlatformDiscoveryController,
   ],
   providers: [
     PlatformOrganizationsRepository,
@@ -57,6 +62,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformAuditRepository,
     PlatformReadService,
     PlatformActionsService,
+    PlatformDiscoveryService,
     PlatformSystemService,
     PlatformPolicyActionsService,
     PlatformPolicyReadService,

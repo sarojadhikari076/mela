@@ -438,9 +438,16 @@ Decision 424 fixed the rest of this group. What it left:
     city, and don't appear in "abroad". Staff add cities in the console (slice C3).
   - **"Abroad" means a known city outside Nepal**, not "for Nepalis": a British gig in London
     would count once London has one. Good enough while diaspora cities are the curated ones.
-  - **An organiser's logo** is the organisation's `logo` column, which nothing sets yet, so every
-    organiser page shows its initial. Uploading one is slice C3.
+  - **An organiser's logo** is the organisation's `logo` column, which nothing sets yet (see C3).
   - **Following an artist, venue or organiser, and alerts**, are not in this round (doc 12).
+- **Discovery, slice C3 (decisions 532 to 534).**
+  - **An organiser's logo can't be uploaded yet**: the profile has words and links, and the page
+    shows the organisation's initial. Uploads are per event today (doc 06, Media).
+  - **A merge can't be undone from the console**, and a city can't be deleted. Both are rare and
+    safer done in the database by someone who has read decision 533.
+  - **A venue or artist made by a save that then fails stays**, unused, until staff merge it.
+  - **Venue and artist search match a name containing the words**, not a typo; the console's merge
+    finds the typos people actually made.
 - **Discovery, slice C2 (decisions 529 to 531).**
   - **A city, artist, venue or organiser page shows its first 48 dates**, with no paging; a city
     page links to `/events` with its filter for the rest. Nothing has that many yet.

@@ -100,8 +100,16 @@ export function EventForm({
     [onValuesChange, subscribe],
   );
 
-  const details = <EventDetailsFields control={control} isDisabled={isDisabled} />;
-  const schedule = <EventScheduleFields control={control} isDisabled={isDisabled} />;
+  const details = (
+    <EventDetailsFields control={control} isDisabled={isDisabled} organizationId={organizationId} />
+  );
+  const schedule = (
+    <EventScheduleFields
+      control={control}
+      isDisabled={isDisabled}
+      organizationId={organizationId}
+    />
+  );
   const rules = (
     <EventRulesFields
       control={control}

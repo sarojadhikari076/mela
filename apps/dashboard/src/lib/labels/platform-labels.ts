@@ -12,6 +12,7 @@ import {
   Server,
   ShieldCheck,
   Wallet,
+  Star,
 } from '@gravity-ui/icons';
 import type {
   BankPayoutStatus,
@@ -33,6 +34,7 @@ export const PLATFORM_NAV: { href: Route; label: string; icon: NavIcon; isExact?
   { href: '/platform', label: 'Overview', icon: House, isExact: true },
   { href: '/platform/organizations', label: 'Organisations', icon: Briefcase },
   { href: '/platform/events', label: 'Events', icon: Calendar },
+  { href: '/platform/discovery', label: 'Discovery', icon: Star },
   { href: '/platform/users', label: 'People', icon: Persons },
   { href: '/platform/checks', label: 'Organiser checks', icon: ShieldCheck },
   { href: '/platform/payouts', label: 'Payouts', icon: Wallet },
@@ -108,6 +110,11 @@ export const PLATFORM_ACTION_LABELS: Record<PlatformAction, string> = {
   VIEW_AS_ORGANIZER_ENDED: 'Stopped viewing',
   ANNOUNCEMENT_PUBLISHED: 'Published the notice',
   ANNOUNCEMENT_ENDED: 'Ended the notice',
+  DISCOVERY_FEATURED_CHANGED: 'Changed the featured events:',
+  ARTIST_MERGED: 'Merged the artist',
+  VENUE_MERGED: 'Merged the venue',
+  CITY_ADDED: 'Added the city',
+  CITY_CHANGED: 'Changed the city',
 };
 
 export const PAYOUT_STATUS_LABELS: Record<BankPayoutStatus, string> = {

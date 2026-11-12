@@ -111,6 +111,14 @@
     "noticeMessage": "Write the message",
     "noticeOrganizations": "Choose at least one organisation",
     "priceCurrency": "Give a currency with a top price",
-    "datesEnd": "End the dates after they start"
+    "datesEnd": "End the dates after they start",
+    "artistRequired": "Enter the artist",
+    "httpsAddress": "Enter a full address, starting https://",
+    "upToLinks": "Add up to {count, number, count} links",
+    "featureOnce": "Feature each event once",
+    "slugFormat": "Use lowercase letters, numbers and hyphens",
+    "nameRequired": "Enter the name",
+    "nepaliNameRequired": "Enter the Nepali name",
+    "countryCode": "Use a two-letter country code, such as NP"
   }
 }

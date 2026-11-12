@@ -9,6 +9,7 @@ import {
   getOrganizationPlan,
   listAnnouncements,
   getPayoutAccount,
+  getOrganizationProfile,
   getVatSettings,
   listAllocations,
   listAttendees,
@@ -145,6 +146,10 @@ export async function getAudience(organizationId: string, query: ListAudienceQue
 
 export async function getOrganizationPayouts(organizationId: string) {
   return getPayoutAccount(getApiClient(), await getCookie(), organizationId);
+}
+
+export async function getOrganizationPublicProfile(organizationId: string) {
+  return getOrganizationProfile(getApiClient(), await getCookie(), organizationId);
 }
 
 export async function getOrganizationVat(organizationId: string) {

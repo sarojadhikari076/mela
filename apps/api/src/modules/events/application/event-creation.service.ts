@@ -1,6 +1,9 @@
 import type { EventInput, EventView } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
+import { EventPlacement } from '../../discovery/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
 
 import { EventsService } from './events.service.js';
@@ -15,11 +18,20 @@ export class EventCreation {
   constructor(
     private readonly events: EventsService,
     private readonly organizations: OrganizationsService,
+    private readonly placement: EventPlacement,
+    private readonly tenant: TenantContext,
   ) {}
 
   async create(input: EventInput): Promise<EventView> {
-    const { currency } = await this.organizations.current();
+    const [{ currency }, placement] = await Promise.all([
+      this.organizations.current(),
+      this.placement.resolve(input),
+    ]);
 
-    return this.events.create(input, currency);
+    return this.events.create(input, currency, {
+      placement,
+      writeLineup: (transaction, eventId) =>
+        this.placement.writeLineup(transaction, eventId, this.tenant.organizationId, placement),
+    });
   }
 }

@@ -288,7 +288,7 @@ following and alerts are not in this round. Tick an item in the commit that fini
   public search; cards with category and an all-in "from" price, one per event
 - [x] C2: the home page's sections, `/events` with filters and search, city, artist, venue and
   organiser pages, in English and Nepali, with structured data and sitemaps
-- [ ] C3: city, venue and lineup in the event form, the organiser's public profile, and a Discovery
+- [x] C3: city, venue and lineup in the event form, the organiser's public profile, and a Discovery
   page in the console to feature events and merge duplicates
 
 **D, gaps and currencies (decisions 550-579)**

@@ -8,7 +8,8 @@
       "payouts": "Payouts",
       "vat": "VAT",
       "system": "System",
-      "plan": "Plan and limits"
+      "plan": "Plan and limits",
+      "profile": "Public profile"
     },
     "general": {
       "title": "Organisation",
@@ -148,6 +149,20 @@
       },
       "feeTerms": "{percent}% + {fixed}, at most {cap} a ticket",
       "feePercentOnly": "{percent}%, at most {cap} a ticket"
+    },
+    "profile": {
+      "title": "Public profile",
+      "description": "Shown on your page on Mela once something you sell is listed.",
+      "about": "About",
+      "aboutHint": "A few lines on who you are and what you put on.",
+      "links": "Links",
+      "linksHint": "Your website and social pages: up to five, each starting https://",
+      "link": "Link {number}",
+      "addLink": "Add a link",
+      "removeLink": "Remove link {number}",
+      "submit": "Save profile",
+      "saved": "Profile saved",
+      "viewPage": "See your page"
     }
   },
   "team": {

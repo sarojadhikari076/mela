@@ -266,7 +266,21 @@
       "melaFee": "Mela fee",
       "feeExample": "Prices are in {currency}. On a {price} ticket, buyers pay {buyerPays} and you receive {receives}, before any payment processing fee. A change only affects future sales.",
       "listed": "List this event on Mela",
-      "listedHint": "Off by default. Your event's own link always works, whether it's listed or not. Turning this on asks Mela to list it; we check each one first."
+      "listedHint": "Off by default. Your event's own link always works, whether it's listed or not. Turning this on asks Mela to list it; we check each one first.",
+      "listCity": "Listed in",
+      "listCityHint": "Buyers browsing a city on Mela find your event there.",
+      "noCity": "Not in a city",
+      "venueHint": "Pick a venue Mela knows, or type a new one, made in the city above when you save.",
+      "lineup": "Lineup",
+      "lineupHint": "In billing order. Pick an artist Mela knows, or type a new name.",
+      "artistSearch": "Find or add an artist",
+      "addArtist": "Add",
+      "newArtist": "New",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "removeArtist": "Remove {name}",
+      "noArtists": "No one on the lineup yet.",
+      "searchEmpty": "Nothing Mela knows matches yet. What you type is kept as new."
     },
     "errors": {
       "startsRequired": "Choose when the event starts",

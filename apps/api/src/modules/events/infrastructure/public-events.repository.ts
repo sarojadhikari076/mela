@@ -92,6 +92,16 @@ export class PublicEventsRepository {
     return event;
   }
 
+  /** Staff merged one venue into another (decision 533): every event at it moves. */
+  async moveVenue(transaction: Prisma.TransactionClient, fromId: string, toId: string) {
+    const { count } = await transaction.event.updateMany({
+      where: { venueId: fromId },
+      data: { venueId: toId },
+    });
+
+    return count;
+  }
+
   /**
    * A reason takes it down, and null restores it. Returns what it was, or null if it's missing.
    * The organisation's name comes back too, because the notice staff send names both (doc 18,

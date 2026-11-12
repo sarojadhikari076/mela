@@ -51,7 +51,8 @@ export default async function EventLayout({ params, children }: EventLayoutProps
               <Chip color={chip.color} size="sm" variant="soft">
                 {chip.label}
               </Chip>
-              {event.status === 'PUBLISHED' && !event.takedown && (
+              {/* Nothing about listing for an event its organiser hasn't asked to list. */}
+              {event.status === 'PUBLISHED' && !event.takedown && event.isListed && (
                 <Chip color={LISTING_COLORS[event.discovery]} size="sm" variant="soft">
                   {labels(`listing.${event.discovery}`)}
                 </Chip>

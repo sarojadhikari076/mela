@@ -14,6 +14,7 @@ import { TimezoneField } from '../../shared/forms/timezone-field';
 import { useFeeSchedules } from '../../shared/plan/plan-provider';
 
 import type { EventFormValues } from './event-form-values';
+import { EventPlaceFields, LineupField } from './event-place-fields';
 
 const EXAMPLE_PRICE_MINOR = 2000;
 
@@ -50,7 +51,10 @@ export type EventFieldsProps = {
   isDisabled: boolean;
 };
 
-export function EventDetailsFields({ control, isDisabled }: EventFieldsProps) {
+/** The groups that search Mela's cities, venues and artists, which belong to an organisation. */
+export type PlacedFieldsProps = EventFieldsProps & { organizationId: string };
+
+export function EventDetailsFields({ control, isDisabled, organizationId }: PlacedFieldsProps) {
   const t = useTranslations('eventForm.fields');
   const labels = useTranslations('eventLabels');
 
@@ -80,11 +84,12 @@ export function EventDetailsFields({ control, isDisabled }: EventFieldsProps) {
         isDisabled={isDisabled}
         isRequired={false}
       />
+      <LineupField control={control} isDisabled={isDisabled} organizationId={organizationId} />
     </>
   );
 }
 
-export function EventScheduleFields({ control, isDisabled }: EventFieldsProps) {
+export function EventScheduleFields({ control, isDisabled, organizationId }: PlacedFieldsProps) {
   const t = useTranslations('eventForm.fields');
 
   return (
@@ -116,12 +121,7 @@ export function EventScheduleFields({ control, isDisabled }: EventFieldsProps) {
         </div>
       </div>
       <TimezoneField control={control} name="timezone" isDisabled={isDisabled} />
-      <FormTextField
-        control={control}
-        name="venueName"
-        label={t('venue')}
-        isDisabled={isDisabled}
-      />
+      <EventPlaceFields control={control} isDisabled={isDisabled} organizationId={organizationId} />
       <FormTextField
         control={control}
         name="venueAddress"

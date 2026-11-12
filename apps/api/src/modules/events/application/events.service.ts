@@ -24,7 +24,11 @@ import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';
 
 import { MediaService } from '../../media/index.js';
 import { EventNotFoundError } from '../domain/event-errors.js';
-import { EventsRepository, type EventCopy } from '../infrastructure/events.repository.js';
+import {
+  EventsRepository,
+  type EventCopy,
+  type Placed,
+} from '../infrastructure/events.repository.js';
 import { PublicEventsRepository } from '../infrastructure/public-events.repository.js';
 
 import { EventTransitions } from './event-transitions.service.js';
@@ -47,9 +51,14 @@ export class EventsService {
     private readonly media: MediaService,
   ) {}
 
-  /** In `currency` for good: an event keeps the one it is made in (decision 430). */
-  create(input: EventInput, currency: CurrencyCode): Promise<EventView> {
-    return this.withFreeSlug(input.name, (slug) => this.events.create(input, slug, currency));
+  /**
+   * In `currency` for good: an event keeps the one it is made in (decision 430). Placed where
+   * discovery resolved (decision 532), with its lineup written in the same transaction.
+   */
+  create(input: EventInput, currency: CurrencyCode, placed: Placed): Promise<EventView> {
+    return this.withFreeSlug(input.name, (slug) =>
+      this.events.create(input, slug, currency, placed),
+    );
   }
 
   /**
@@ -85,11 +94,12 @@ export class EventsService {
   }
 
   /** By id, or by its web address, which the dashboard uses in its own URLs. */
-  async find(idOrSlug: string): Promise<EventView> {
+  /** `withLineup` for the organiser's own read; every other caller leaves the lineup empty. */
+  async find(idOrSlug: string, withLineup = false): Promise<EventView> {
     const event = isUuid(idOrSlug)
-      ? await this.events.find(idOrSlug)
+      ? await this.events.find(idOrSlug, withLineup)
       : SLUG_PATTERN.test(idOrSlug) && idOrSlug.length <= SLUG_MAX_LENGTH
-        ? await this.events.findBySlug(idOrSlug)
+        ? await this.events.findBySlug(idOrSlug, withLineup)
         : null;
 
     if (!event) {
@@ -212,6 +222,10 @@ export class EventsService {
   }
 
   /** Takes an event down with a reason, or restores it with null. */
+  moveVenue(transaction: Prisma.TransactionClient, fromId: string, toId: string) {
+    return this.public_.moveVenue(transaction, fromId, toId);
+  }
+
   setTakedown(transaction: Prisma.TransactionClient, id: string, reason: string | null) {
     return this.public_.setTakedown(transaction, id, reason);
   }

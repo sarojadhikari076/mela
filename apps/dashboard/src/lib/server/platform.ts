@@ -4,6 +4,7 @@ import {
   platformControllerDescribeSystem,
   platformControllerOrders,
   platformControllerOverview,
+  platformDiscoveryControllerOverview,
   platformEventsControllerList,
   platformAnnouncementsControllerList,
   platformOrganizationPolicyControllerPolicy,
@@ -15,6 +16,7 @@ import {
 } from '@mela/api-client';
 import {
   platformAuditListSchema,
+  platformDiscoverySchema,
   platformEventListSchema,
   platformOrderListSchema,
   platformOrganizationDetailSchema,
@@ -68,6 +70,15 @@ export async function read<Schema extends z.ZodType>(
   }
 
   return schema.parse(data);
+}
+
+/** The Discovery page: the featured shelf, what could join it, and the cities (decision 533). */
+export async function getPlatformDiscovery() {
+  return read(
+    platformDiscoverySchema,
+    'discovery',
+    platformDiscoveryControllerOverview(await signedIn()),
+  );
 }
 
 /** In one currency at a time; left out, the one with the most orders (decision 431). */

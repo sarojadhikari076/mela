@@ -493,6 +493,12 @@ column (decision 522). `event.city` stays as the address line's town.
 
 `organization` gains its public profile: `about` and up to five `profile_links` (decision 527).
 
+`event_artist` is tenant-owned, so it is written through the organiser's transaction on the
+tenant client, row by row because that client refuses `createMany`. Venues and artists are found
+or made before it, on the platform client, as they belong to nobody (decision 532). Staff merges
+forward one row to another with `merged_into_id` and never delete, so an old link still lands
+(decision 533).
+
 ### Issue
 
 ```mermaid

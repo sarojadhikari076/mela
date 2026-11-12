@@ -1,5 +1,6 @@
 import { required, signedIn, unlessForbidden, type ApiClient } from '../client.js';
 import {
+  organizationsControllerProfile,
   attentionControllerList,
   auditControllerList,
   invitationsControllerList,
@@ -13,6 +14,7 @@ import {
   stripeControllerCurrent,
 } from '../generated/sdk.gen.js';
 import type {
+  OrganizationProfileDtoOutput,
   AttentionListDtoOutput,
   AuditControllerListData,
   AuditListDtoOutput,
@@ -91,6 +93,18 @@ export async function getPayoutAccount(
   return unlessForbidden(
     'payouts',
     await stripeControllerCurrent({ ...signedIn(client, cookie), path: { orgId } }),
+  );
+}
+
+/** The public profile at /o/<slug> (decision 527). */
+export async function getOrganizationProfile(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+): Promise<OrganizationProfileDtoOutput | null> {
+  return unlessForbidden(
+    'the public profile',
+    await organizationsControllerProfile({ ...signedIn(client, cookie), path: { orgId } }),
   );
 }
 

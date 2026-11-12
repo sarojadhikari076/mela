@@ -19,12 +19,13 @@ import {
   type TenantTransaction,
 } from '#core/tenancy/tenant-prisma.service.js';
 
+import type { Placement } from '../../discovery/index.js';
 import { MediaService } from '../../media/index.js';
 import { assignEventCreator } from '../../organizations/index.js';
 import { OrganizationLimits } from '../../platform-settings/index.js';
 
 import { countEvents } from './event-counts.js';
-import { detailsOf, SEARCHED_FIELDS, toView, WITH_OCCURRENCES } from './event-rows.js';
+import { detailsOf, SEARCHED_FIELDS, toView, WITH_LINEUP, WITH_OCCURRENCES } from './event-rows.js';
 
 export type EventCopy = { name: string; slug: string; startsAt: Date; endsAt: Date };
 
@@ -38,6 +39,29 @@ type SetCopiedArtworkArgs = { coverImageId: string | null; logoImageId: string |
  * event or signal the dashboard are in `application/event-transitions.service.ts`: this file does
  * data access and nothing else.
  */
+/** An organiser's edit: which event, at which version, and what it may still be changed from. */
+type UpdateDetailsArgs = {
+  id: string;
+  version: number;
+  input: EventInput;
+  editableStatuses: readonly EventView['status'][];
+  placement: Placement;
+};
+
+/** A new event's place, and the step that writes its lineup inside the same transaction. */
+export type Placed = {
+  placement: Placement;
+  writeLineup: (transaction: TenantTransaction, eventId: string) => Promise<void>;
+};
+
+/** The city and venue columns a placement sets; one it doesn't mention is left as it is. */
+function placementColumns({ cityId, venueId }: Placement) {
+  return {
+    ...(cityId !== undefined && { cityId }),
+    ...(venueId !== undefined && { venueId }),
+  };
+}
+
 @Injectable()
 export class EventsRepository {
   constructor(
@@ -48,7 +72,12 @@ export class EventsRepository {
     private readonly limits: OrganizationLimits,
   ) {}
 
-  async create(input: EventInput, slug: string, currency: CurrencyCode): Promise<EventView> {
+  async create(
+    input: EventInput,
+    slug: string,
+    currency: CurrencyCode,
+    placed: Placed,
+  ): Promise<EventView> {
     const id = this.newEventId();
     const organizationId = this.tenant.organizationId;
     const row = await this.prisma.client.$transaction(async (transaction) => {
@@ -58,9 +87,10 @@ export class EventsRepository {
         count: () => countEvents(transaction, organizationId),
       });
 
-      const created = await transaction.event.create({
+      await transaction.event.create({
         data: {
           ...detailsOf(input),
+          ...placementColumns(placed.placement),
           id,
           organizationId: this.tenant.organizationId,
           slug,
@@ -69,12 +99,12 @@ export class EventsRepository {
             create: { startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt) },
           },
         },
-        include: WITH_OCCURRENCES,
       });
 
       await this.assignCreator(transaction, id);
+      await placed.writeLineup(transaction, id);
 
-      return created;
+      return transaction.event.findUniqueOrThrow({ where: { id }, include: WITH_LINEUP });
     });
 
     return toView(row, this.media);
@@ -158,20 +188,20 @@ export class EventsRepository {
     return rows.map((row) => toView(row, this.media));
   }
 
-  async find(id: string): Promise<EventView | null> {
+  async find(id: string, withLineup = false): Promise<EventView | null> {
     const row = await this.prisma.client.event.findUnique({
       where: { id },
-      include: WITH_OCCURRENCES,
+      include: withLineup ? WITH_LINEUP : WITH_OCCURRENCES,
     });
 
     return row && toView(row, this.media);
   }
 
   /** Scoped like `find`, so another organisation's address answers as missing. */
-  async findBySlug(slug: string): Promise<EventView | null> {
+  async findBySlug(slug: string, withLineup = false): Promise<EventView | null> {
     const row = await this.prisma.client.event.findUnique({
       where: { slug },
-      include: WITH_OCCURRENCES,
+      include: withLineup ? WITH_LINEUP : WITH_OCCURRENCES,
     });
 
     return row && toView(row, this.media);
@@ -188,7 +218,7 @@ export class EventsRepository {
   /** The view as it stands inside a transaction, which is what every write answers with. */
   async viewIn(transaction: TenantTransaction, id: string): Promise<EventView> {
     return toView(
-      await transaction.event.findUniqueOrThrow({ where: { id }, include: WITH_OCCURRENCES }),
+      await transaction.event.findUniqueOrThrow({ where: { id }, include: WITH_LINEUP }),
       this.media,
     );
   }
@@ -199,14 +229,11 @@ export class EventsRepository {
    */
   async updateDetails(
     transaction: TenantTransaction,
-    id: string,
-    version: number,
-    input: EventInput,
-    editableStatuses: readonly EventView['status'][],
+    { id, version, input, editableStatuses, placement }: UpdateDetailsArgs,
   ): Promise<number> {
     const { count } = await transaction.event.updateMany({
       where: { id, version, status: { in: [...editableStatuses] } },
-      data: { ...detailsOf(input), version: { increment: 1 } },
+      data: { ...detailsOf(input), ...placementColumns(placement), version: { increment: 1 } },
     });
 
     // Events have one occurrence until multi-day scheduling arrives.
