@@ -215,7 +215,7 @@ of channels, the charges and share buttons, (8b) finding tickets and my data by 
 - [ ] Fonepay or NepalPay dynamic QR, and ConnectIPS
 - [ ] Refunds of rupee orders, which come with payouts
 - [ ] NPR throughout, with lakh and crore grouping
-- [ ] 8a: the organiser chooses email and paid channels per rupee event, the buyer proves a Nepali mobile with a code before paying, tickets go by SMS through Sparrow in the buyer's language, each message is charged to the organiser, and every tickets page has Send to WhatsApp and Viber (decisions 447 and 448)
+- [ ] 8a: the organiser chooses email and paid channels per rupee event, the buyer proves a Nepali mobile with a code before paying, tickets go by SMS through Sparrow in the buyer's language, each message is charged to the organiser, every tickets page has Send to WhatsApp and Viber, and a postcode is required only for UK addresses (decisions 447, 448 and 450)
 - [ ] 8b: Find my tickets and my data by a verified phone number (decision 449)
 - [ ] 8c: tickets and codes sent by Mela through WhatsApp and Viber, once the business accounts and templates exist (decision 449)
 - [x] Bikram Sambat dates beside AD, for events in Nepal, wherever a buyer sees the date (decision 439)

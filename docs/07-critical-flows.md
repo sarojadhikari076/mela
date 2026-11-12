@@ -193,7 +193,9 @@ is a Nepali mobile (`+977` then `9[678]` and eight digits). Ticking it sends a c
 optional once the number is verified, and is not asked at all when the organiser turned email off.
 In 8c the choice becomes SMS, WhatsApp or Viber, one of them, so no order pays for the same
 tickets twice. Starting a payment refuses `CONTACT_REQUIRED` while the checkout has neither an
-email nor a verified number; the browser's form is never the guard.
+email nor a verified number; the browser's form is never the guard. The same step asks for a
+postcode only on a UK address, where its format is checked; elsewhere it is optional, because many
+Nepali buyers don't know theirs (decision 450).
 
 **Why the number is proved first.** A mistyped number sends someone else's tickets, and the
 buyer's name, to a stranger, and in 8b the number becomes the key to the buyer's orders. So:

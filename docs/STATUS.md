@@ -40,8 +40,8 @@ every page, the door app and every email in Nepali (443, 444). **Pushed, and dep
 
 ## Next step
 
-**Build slice 8a** (doc 07, "Tickets by phone", 447-449), then 8b, and push both together; ask
-about the postcode first (doc 20). **CI is out of free minutes** until GitHub's cycle resets (446);
+**Build slice 8a** (doc 07, "Tickets by phone", 447-450, a UK-only postcode included), then 8b,
+and push both together. **CI is out of free minutes** until GitHub's cycle resets (446);
 then re-run it and check the language switch and email on the deploy. Railway is linked to `main`.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
@@ -74,6 +74,6 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
-- Slice 8 designed: organiser-chosen channels, SMS via Sparrow, charges, 8a/8b/8c. 447-449.
+- Slice 8 designed: organiser-chosen channels, SMS via Sparrow, charges, 8a/8b/8c. 447-450.
 - Phase N slices 1 to 6, 9a, 9b, 9c: currencies, wallets, BS, Nepali, emails. 430-444.
 - Nepal strategy: research in doc 02; Nepal and the diaspora come first, as Phase N. 426 to 429.
