@@ -321,6 +321,18 @@ Decision 464. The owner writes (`write PayoutAccount`); admins and finance read:
 /v1/platform/organizer-checks/:id/decision                  POST { decision, note }, ADMIN; a note of 10+ characters to refuse or ask for changes
 ```
 
+### Refunds to send
+
+Decision 465. Any member of staff reads; an admin marks:
+
+```
+/v1/platform/refunds?view=waiting|done&page=   GET, refunds sent by hand, waiting oldest first, each with its due date
+/v1/platform/refunds/:id/sent                  POST { reference }, ADMIN: sent from the wallet's portal; settles it
+/v1/platform/refunds/:id/failed                POST { reason }, ADMIN: couldn't be sent; fails it with the reason
+```
+
+Order details' refunds carry `byHand`. A refund already settled answers `REFUND_NOT_WAITING` (409).
+
 ### Live updates
 
 ```

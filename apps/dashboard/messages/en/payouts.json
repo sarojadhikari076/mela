@@ -29,6 +29,7 @@
       "SALE_PROCEEDS": "Order paid",
       "BOX_OFFICE_FEE": "Box office fee",
       "BOX_OFFICE_FEE_REVERSED": "Box office fee returned",
+      "REFUND": "Refund",
       "ADJUSTMENT": "Adjustment by Mela"
     },
     "now": "Now",

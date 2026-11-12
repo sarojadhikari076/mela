@@ -13,6 +13,7 @@ export const LEDGER_KINDS = [
   'SALE_PROCEEDS',
   'BOX_OFFICE_FEE',
   'BOX_OFFICE_FEE_REVERSED',
+  'REFUND',
   'ADJUSTMENT',
 ] as const;
 

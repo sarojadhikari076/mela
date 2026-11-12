@@ -1,4 +1,5 @@
 import {
+  ArrowUturnCcwLeft,
   Briefcase,
   Calendar,
   ClockArrowRotateLeft,
@@ -11,6 +12,7 @@ import {
 import type {
   EventDiscovery,
   OrganizerCheckStatus,
+  PaymentProviderId,
   VerificationDocumentKind,
   PayoutStatus,
   PlatformAction,
@@ -28,6 +30,7 @@ export const PLATFORM_NAV: { href: Route; label: string; icon: NavIcon; isExact?
   { href: '/platform/events', label: 'Events', icon: Calendar },
   { href: '/platform/users', label: 'People', icon: Persons },
   { href: '/platform/checks', label: 'Organiser checks', icon: ShieldCheck },
+  { href: '/platform/refunds', label: 'Refunds to send', icon: ArrowUturnCcwLeft },
   { href: '/platform/orders', label: 'Orders', icon: Receipt },
   { href: '/platform/audit-log', label: 'Platform log', icon: ClockArrowRotateLeft },
   { href: '/platform/system', label: 'System', icon: Server },
@@ -80,6 +83,14 @@ export const PLATFORM_ACTION_LABELS: Record<PlatformAction, string> = {
   ORGANIZER_CHECK_CHANGES_REQUESTED: 'Asked for changes to the identity check of',
   ORGANIZER_CHECK_REJECTED: 'Refused the identity check of',
   ORGANIZER_ACCOUNT_REVEALED: 'Opened the bank account number of',
+  REFUND_SENT_BY_HAND: 'Sent a refund by hand for',
+  REFUND_BY_HAND_FAILED: "Couldn't send a refund for",
+};
+
+export const PAYMENT_PROVIDER_LABELS: Record<PaymentProviderId, string> = {
+  STRIPE: 'Stripe',
+  KHALTI: 'Khalti',
+  ESEWA: 'eSewa',
 };
 
 export const CHECK_STATUS_LABELS: Record<OrganizerCheckStatus, string> = {

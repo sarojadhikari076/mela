@@ -76,6 +76,13 @@ model Refund {
   // When the sweeper last tried it, so one it can't settle goes to the back of the queue.
   sweptAt          DateTime?    @map("swept_at") @db.Timestamptz
   noticeSentAt     DateTime?    @map("notice_sent_at") @db.Timestamptz
+  // Sent from the wallet's merchant portal by Mela's staff rather than by a provider's call
+  // (decision 465): every eSewa refund, and part of a Khalti payment. The sweeper leaves these.
+  byHand           Boolean      @default(false) @map("by_hand")
+  // The wallet's reference for the refund once sent, and who said so.
+  handReference    String?      @map("hand_reference")
+  handledByName    String?      @map("handled_by_name")
+  handledAt        DateTime?    @map("handled_at") @db.Timestamptz
   createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz
 
   order Order      @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict)
@@ -89,5 +96,7 @@ model Refund {
   // A refund run counts and lists its event's refunds on every step.
   @@index([eventId, status])
   @@index([runId])
+  // The console's queue of refunds to send by hand, oldest first.
+  @@index([byHand, status, createdAt])
   @@map("refund")
 }

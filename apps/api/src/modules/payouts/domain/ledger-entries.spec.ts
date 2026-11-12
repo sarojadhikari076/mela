@@ -4,6 +4,8 @@ import {
   entriesForPaidOrder,
   entryForAdjustment,
   entryForCancelledOrder,
+  entryForRefund,
+  feeGivenBack,
   isCollectedByMela,
   type OrderForLedger,
 } from './ledger-entries.js';
@@ -145,5 +147,49 @@ describe('an adjustment', () => {
 
     expect(() => entryForAdjustment({ ...base, amountMinor: 0n, memo: 'Why' })).toThrow(RangeError);
     expect(() => entryForAdjustment({ ...base, amountMinor: 1n, memo: '  ' })).toThrow(RangeError);
+  });
+});
+
+describe('a refund of an order Mela collected', () => {
+  const base = {
+    id: '00000000-0000-4000-8000-0000000000ee',
+    organizationId: ORG,
+    currency: 'NPR',
+    orderId: ORDER,
+    occurredAt: PAID,
+  };
+
+  it("debits the organiser what went back, less any of Mela's fee that went with it", () => {
+    expect(entryForRefund({ ...base, amountMinor: 157_500, feeShareMinor: 7500 })).toMatchObject({
+      kind: 'REFUND',
+      amountMinor: -150_000n,
+      sourceKey: `REFUND:${base.id}`,
+    });
+  });
+
+  it("writes nothing when only Mela's fee went back", () => {
+    expect(entryForRefund({ ...base, amountMinor: 500, feeShareMinor: 500 })).toBeNull();
+  });
+});
+
+describe("Mela's fee given back", () => {
+  const order = { totalMinor: 157_500, platformFeeMinor: 7500, platformFeeRefundedMinor: 0 };
+
+  it('is all of it when the whole order goes back with its fees', () => {
+    expect(feeGivenBack(order, { refundedAfterMinor: 157_500, includeFees: true })).toBe(7500);
+  });
+
+  it('is its share when part goes back, and adds up to the whole over several', () => {
+    const half = feeGivenBack(order, { refundedAfterMinor: 78_750, includeFees: true });
+    const all = feeGivenBack(
+      { ...order, platformFeeRefundedMinor: half },
+      { refundedAfterMinor: 157_500, includeFees: true },
+    );
+
+    expect([half, all]).toEqual([3750, 7500]);
+  });
+
+  it('is nothing more when the fee stays with Mela', () => {
+    expect(feeGivenBack(order, { refundedAfterMinor: 157_500, includeFees: false })).toBe(0);
   });
 });

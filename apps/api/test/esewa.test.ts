@@ -190,7 +190,8 @@ describe('eSewa: paying', () => {
       currency: 'NPR',
     });
     expect(detail.payment).toEqual({ provider: 'ESEWA', reference: transactionOf(started) });
-    expect(detail.refundable.amountMinor).toBe(0);
+    // Refunded by Mela's staff from eSewa's portal, so still the organiser's to ask for (465).
+    expect(detail.refundable.amountMinor).toBe(BUYER_PAYS_MINOR);
   });
 
   it('writes no order while eSewa has the payment pending', async () => {

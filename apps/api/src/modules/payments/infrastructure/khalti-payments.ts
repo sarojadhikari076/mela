@@ -11,6 +11,7 @@ import {
   type PaymentRef,
   type PaymentState,
   type PaymentToStart,
+  type RefundAsked,
   type RefundState,
   type StartedPayment,
 } from './payment-provider.js';
@@ -20,9 +21,6 @@ const OVER: ReadonlySet<KhaltiStatus> = new Set(['Expired', 'User canceled']);
 /** Money that has moved, whether or not it has since gone back. */
 const TAKEN: ReadonlySet<KhaltiStatus> = new Set(['Completed', 'Refunded', 'Partially Refunded']);
 const GIVEN_BACK: ReadonlySet<KhaltiStatus> = new Set(['Refunded', 'Partially Refunded']);
-
-const NOT_YET =
-  'Refunds through Khalti come with rupee payouts. To take the tickets back, cancel the order.';
 
 /**
  * Khalti as a provider, for rupees (decision 436). Mela collects (427), so the payee has no account,
@@ -97,12 +95,42 @@ export class KhaltiPayments extends PaymentProvider {
     }
   }
 
-  createRefund(): Promise<RefundState> {
-    return Promise.reject(new RefundRefusedError(NOT_YET));
+  /**
+   * Only the whole of a payment nothing has gone back from (decision 465). Khalti's refund call
+   * takes no key, so a repeat can't be told from a second refund, and its lookup says only that
+   * some went back, never how much. A whole refund is safe on both counts: Khalti refunds a
+   * transaction once, and its lookup then says `Refunded`. Anything less is sent by hand.
+   */
+  sendsRefund({ amountMinor, totalMinor, refundedMinor }: RefundAsked): boolean {
+    return refundedMinor === 0 && amountMinor === totalMinor;
   }
 
-  retrieveRefund(): Promise<RefundState> {
-    return Promise.reject(new Error('Khalti refunds are not made through Mela yet'));
+  /**
+   * Asks Khalti first, so a refund that went before a crash isn't sent twice. The transaction is
+   * the refund's id: Khalti refunds each once, so there is only ever one.
+   */
+  async createRefund({ reference }: PaymentRef): Promise<RefundState> {
+    const { status, transactionId } = await this.api.lookup(reference);
+
+    if (transactionId === null) {
+      throw new RefundRefusedError('Khalti has no completed payment to refund.');
+    }
+
+    if (status === 'Completed') {
+      await this.api.refundAll(transactionId);
+    } else if (!GIVEN_BACK.has(status)) {
+      throw new RefundRefusedError(
+        `Khalti says this payment is ${status}, so it can't be refunded.`,
+      );
+    }
+
+    return { id: transactionId, status: 'succeeded', failureReason: null };
+  }
+
+  async retrieveRefund({ reference }: PaymentRef, id: string): Promise<RefundState> {
+    const { status } = await this.api.lookup(reference);
+
+    return { id, status: GIVEN_BACK.has(status) ? 'succeeded' : 'pending', failureReason: null };
   }
 
   feeRefunded(): Promise<number> {

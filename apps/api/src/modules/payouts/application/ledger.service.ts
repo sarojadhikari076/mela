@@ -18,7 +18,9 @@ import { NEW_ORGANISER_HOLD, releaseAt, summarise } from '../domain/ledger-balan
 import {
   entriesForPaidOrder,
   entryForCancelledOrder,
+  entryForRefund,
   type OrderForLedger,
+  type RefundForLedger,
 } from '../domain/ledger-entries.js';
 import { LedgerRepository, type StatementRow } from '../infrastructure/ledger.repository.js';
 
@@ -65,6 +67,12 @@ export class LedgerService {
     cancelledAt: Date,
   ) {
     const entry = entryForCancelledOrder(order, cancelledAt);
+
+    await this.ledger.append(transaction, entry ? [entry] : []);
+  }
+
+  async recordRefund(transaction: Prisma.TransactionClient, refund: RefundForLedger) {
+    const entry = entryForRefund(refund);
 
     await this.ledger.append(transaction, entry ? [entry] : []);
   }

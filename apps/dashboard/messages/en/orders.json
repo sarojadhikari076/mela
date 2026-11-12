@@ -514,7 +514,8 @@
     "timeline": "Timeline",
     "noEmail": "No email: the buyer chose SMS",
     "noContact": "Nothing sent: the buyer gave no email or mobile",
-    "ticketsBySms": "Tickets go by SMS to this number, which the buyer proved with a code."
+    "ticketsBySms": "Tickets go by SMS to this number, which the buyer proved with a code.",
+    "refundByHand": "Mela sends this back from the wallet within 7 days, and emails the buyer when it has."
   },
   "ordersPage": {
     "title": "Orders",

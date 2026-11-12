@@ -10,6 +10,7 @@ type RefundRow = {
   includeFees: boolean;
   actorName: string;
   failureReason: string | null;
+  byHand: boolean;
   createdAt: Date;
 };
 

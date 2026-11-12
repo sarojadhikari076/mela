@@ -103,6 +103,11 @@ export class StripePayments extends PaymentProvider {
     return this.api.refundPayment(accountOf(payment), payment.reference);
   }
 
+  /** Stripe refunds any part, keyed so a repeat can't refund twice. */
+  sendsRefund(): boolean {
+    return true;
+  }
+
   createRefund(payment: PaymentRef, refund: RefundToSend): Promise<RefundState> {
     return this.api.createRefund({
       refundId: refund.refundId,

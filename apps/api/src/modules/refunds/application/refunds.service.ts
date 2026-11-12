@@ -20,7 +20,7 @@ import { Clock } from '#core/time/clock.js';
 
 import { HoldsService } from '../../inventory/index.js';
 import { OrderNotFoundError, OrdersRepository, toRefundView } from '../../orders/index.js';
-import { refundsThrough, storedPayment } from '../../payments/index.js';
+import { PaymentProviders, refundsThrough, storedPayment } from '../../payments/index.js';
 import { LedgerService } from '../../payouts/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { TicketsRepository } from '../../ticketing/index.js';
@@ -70,6 +70,7 @@ export class RefundsService {
     private readonly clock: Clock,
     private readonly live: LivePublisher,
     private readonly ledger: LedgerService,
+    private readonly providers: PaymentProviders,
   ) {}
 
   private async lock(transaction: Prisma.TransactionClient, id: string) {
@@ -97,7 +98,7 @@ export class RefundsService {
 
     if (!refundsThrough(order.paymentProvider)) {
       throw new OrderNotRefundableError(
-        'Refunds through Khalti come with rupee payouts. To take the tickets back, cancel the order.',
+        "It wasn't paid through a provider Mela can refund through. To take the tickets back, cancel the order.",
       );
     }
   }
@@ -155,6 +156,16 @@ export class RefundsService {
 
       this.refuseScanned(order, ticketIds, overrideScanned);
 
+      const pendingMinor = order.refunds.reduce((sum, pending) => sum + pending.amountMinor, 0);
+      // A person sends what the provider's own call can't (decision 465), so it isn't submitted.
+      const provider = storedPayment(order)?.provider;
+      const byHand =
+        provider !== undefined &&
+        !this.providers.get(provider).sendsRefund({
+          amountMinor,
+          totalMinor: order.totalMinor,
+          refundedMinor: order.refundedMinor + pendingMinor,
+        });
       const refund = await transaction.refund.create({
         data: {
           organizationId: order.organizationId,
@@ -173,6 +184,7 @@ export class RefundsService {
           actorName: this.audit.actorName,
           runId: run?.id ?? null,
           runAttempt: run?.attempt ?? null,
+          byHand,
         },
       });
 
@@ -211,7 +223,7 @@ export class RefundsService {
       this.live.publish(order.organizationId, { topic: 'orders', eventId: order.eventId });
     }
 
-    if (isNew && payment) {
+    if (isNew && payment && !refund.byHand) {
       await this.settlement.submit(refund, payment);
     }
 

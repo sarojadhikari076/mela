@@ -191,7 +191,7 @@ refund  organization_id, event_id, order_id, client_key, status, kind, reason, a
 
 `refund_run` is one per event: `status` (`RUNNING` or `FINISHED`), `attempt`, `started_by_name`. `refund.run_id` and `run_attempt` link the refunds it made. Progress and failures are read from those rows, never stored.
 
-`status` is `PENDING`, `SUCCEEDED` or `FAILED`. `kind` is `FULL`, `ITEMS` or `AMOUNT`. `client_key` comes from the browser, so a double click refunds once. `order.refunded_minor` only counts money that has gone, and `CHECK` constraints stop it passing `total_minor`, or `order_item.refunded_quantity` passing `quantity`. `order_item.pool_ids` keeps the pools one item drew from, so its place goes back to the right ones however the ticket has changed since. `order.version` moves on with each edit to the buyer, for `If-Match`.
+`status` is `PENDING`, `SUCCEEDED` or `FAILED`. `kind` is `FULL`, `ITEMS` or `AMOUNT`. `by_hand` marks a refund Mela's staff send from a wallet's merchant portal (decision 465); `hand_reference`, `handled_by_name` and `handled_at` say what they did, and `refund_sent_by_hand_named` holds a reference to who gave it. `client_key` comes from the browser, so a double click refunds once. `order.refunded_minor` only counts money that has gone, and `CHECK` constraints stop it passing `total_minor`, or `order_item.refunded_quantity` passing `quantity`. `order_item.pool_ids` keeps the pools one item drew from, so its place goes back to the right ones however the ticket has changed since. `order.version` moves on with each edit to the buyer, for `If-Match`.
 
 ### Ledger
 
@@ -205,7 +205,8 @@ ledger_entry  organization_id, currency, kind, amount_minor BIGINT signed, order
 
 `kind` is `SALE_PROCEEDS` (+, an order Mela collected, less everything Mela keeps),
 `BOX_OFFICE_FEE` (-, Mela's fee on a door sale the organiser was paid for), `BOX_OFFICE_FEE_REVERSED`
-(+, the same, given back when that sale is cancelled) or `ADJUSTMENT` (either sign, with a memo
+(+, the same, given back when that sale is cancelled), `REFUND` (-, money given back on an order
+Mela collected, less any of Mela's fee that went back with it; decision 465) or `ADJUSTMENT` (either sign, with a memo
 and an actor). `ledger_entry_sign` holds each kind's sign. `source_key` is `<KIND>:<source id>`,
 so whatever writes a row, a confirmation, a webhook or a retry, writes it once. Rows are written
 in the transaction that pays or cancels the order, and triggers refuse UPDATE, DELETE and TRUNCATE:

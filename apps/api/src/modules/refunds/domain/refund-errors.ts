@@ -35,3 +35,10 @@ export class TicketAlreadyUsedError extends DomainError {
   readonly status = 409;
   readonly title = 'A ticket on this order has already been used at the door';
 }
+
+/** A refund sent by hand that is already done, or isn't one (decision 465). */
+export class RefundNotWaitingError extends DomainError {
+  readonly code = 'REFUND_NOT_WAITING';
+  readonly status = 409;
+  readonly title = 'That refund is not waiting to be sent';
+}

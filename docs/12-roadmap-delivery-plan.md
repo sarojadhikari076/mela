@@ -214,7 +214,7 @@ accounts exist (447 to 455).
 - [x] Khalti, in Khalti's sandbox: paying, confirming, reconciling, and giving a late payment back (decision 436). Live needs the merchant agreement and the lawyer's view
 - [x] eSewa, on eSewa's test server, beside Khalti, with the buyer choosing: paying, confirming, reconciling, and owing a late payment back by hand (decision 437). Live needs the merchant agreement and the lawyer's view
 - [ ] Fonepay or NepalPay dynamic QR, and ConnectIPS
-- [ ] Refunds of rupee orders, which come with payouts
+- [x] Refunds of rupee orders: a whole Khalti payment through Khalti, the rest by hand from the console (decision 465)
 - [ ] NPR throughout, with lakh and crore grouping
 - [x] 8a: on every event, a buyer with something to pay can have their tickets texted for a fee they pay, to a mobile in Nepal (Sparrow) or the UK, Ireland, the US, Canada, Australia or New Zealand (Twilio), proved with a code before paying, in the buyer's language; every tickets page has Send to WhatsApp and Viber; a postcode is required only for UK addresses (decisions 448, 450, 453 and 454)
 - [x] 8b: Find my tickets and My data by a mobile proved at checkout, with the code by SMS (decision 455)
@@ -258,7 +258,7 @@ following and alerts are not in this round. Tick an item in the commit that fini
 - [ ] A3: payouts (asked for or weekly, only once checked; requested, approved, sent with a bank
   CSV, paid or failed), holds by trust level from B1's policy, advances for trusted organisers,
   and `fee_settled_at` stamped on the box office fees a payout nets
-- [ ] A4: refunds of rupee orders: Khalti without sending a refund twice, eSewa through a
+- [x] A4: refunds of rupee orders: Khalti without sending a refund twice, eSewa through a
   refund-by-hand queue in the console (late payments too), a 7-day clock, ledger entries
 - [ ] A5 (slice 12): Nepal's VAT and PAN, buyers' tax invoices numbered without gaps per fiscal
   year, Mela's monthly fee invoice to organisers, the entertainment-tax report

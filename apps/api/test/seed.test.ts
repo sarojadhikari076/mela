@@ -122,6 +122,7 @@ describe('the seed against an empty database', () => {
       ledgerDoorFees: await prisma.ledgerEntry.count({ where: { kind: 'BOX_OFFICE_FEE' } }),
       organizerChecks: await prisma.organizerVerification.count(),
       checkDocuments: await prisma.verificationDocument.count(),
+      refundsByHand: await prisma.refund.count({ where: { byHand: true } }),
     };
 
     // Named rather than counted, so a seed step that silently stops writing is a failure with the

@@ -101,6 +101,8 @@ export const refundSchema = z.object({
   actorName: z.string(),
   /** Stripe's words or ours, to show the organiser. */
   failureReason: orNull(z.string()),
+  /** Sent by Mela's staff from the wallet's portal, within seven days (decision 465). */
+  byHand: z.boolean(),
   createdAt: z.iso.datetime(),
 });
 

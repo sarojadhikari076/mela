@@ -124,3 +124,60 @@ export function entryForAdjustment(input: AdjustmentInput): LedgerDraft {
     occurredAt: input.occurredAt,
   };
 }
+
+export type RefundForLedger = {
+  id: string;
+  organizationId: string;
+  currency: string;
+  orderId: string;
+  amountMinor: number;
+  /** The part of Mela's own fee that went back with it. */
+  feeShareMinor: number;
+  occurredAt: Date;
+};
+
+/**
+ * Money given back on an order Mela collected comes off what Mela owes the organiser, less any of
+ * Mela's own fee that went back with it, which is Mela's to give (decision 465). Once per refund.
+ */
+export function entryForRefund(refund: RefundForLedger): LedgerDraft | null {
+  const owedBackMinor = refund.amountMinor - refund.feeShareMinor;
+
+  if (owedBackMinor <= 0) {
+    return null;
+  }
+
+  return {
+    organizationId: refund.organizationId,
+    currency: refund.currency,
+    kind: 'REFUND',
+    amountMinor: -BigInt(owedBackMinor),
+    orderId: refund.orderId,
+    sourceKey: `REFUND:${refund.id}`,
+    memo: '',
+    actorId: null,
+    occurredAt: refund.occurredAt,
+  };
+}
+
+type FeeOrder = { totalMinor: number; platformFeeMinor: number; platformFeeRefundedMinor: number };
+
+type FeeGivenBackArgs = { refundedAfterMinor: number; includeFees: boolean };
+
+/**
+ * How much of Mela's fee has gone back once a refund settles, as a running total. With the fee
+ * included, Mela gives back the share of its fee that the money refunded so far is of the order;
+ * without it, Mela keeps its fee. Never less than already given, never more than the fee.
+ */
+export function feeGivenBack(
+  order: FeeOrder,
+  { refundedAfterMinor, includeFees }: FeeGivenBackArgs,
+): number {
+  if (!includeFees || order.totalMinor === 0) {
+    return order.platformFeeRefundedMinor;
+  }
+
+  const due = Math.floor((order.platformFeeMinor * refundedAfterMinor) / order.totalMinor);
+
+  return Math.max(order.platformFeeRefundedMinor, Math.min(order.platformFeeMinor, due));
+}

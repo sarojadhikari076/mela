@@ -1,10 +1,7 @@
-import { randomUUID } from 'node:crypto';
-
 import {
   checkoutPaymentSchema,
   eventReadinessSchema,
   orderDetailSchema,
-  problemSchema,
   type CreatedCheckout,
 } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
@@ -179,24 +176,15 @@ describe('Khalti: completing a payment', () => {
 });
 
 describe("Khalti: an organiser's refund", () => {
-  it("can't be refunded by an organiser yet, so it reads as not refundable", async () => {
+  it('reads as refundable by its organiser, since rupee refunds came with the ledger (465)', async () => {
     const started = await paid();
 
     await confirm(started).expect(200);
 
     const { id } = await prisma.order.findUniqueOrThrow({ where: { checkoutId: started.id } });
     const order = orderDetailSchema.parse((await asOwner('get', `/orders/${id}`).expect(200)).body);
-    const refused = await asOwner('post', `/orders/${id}/refunds`)
-      .send({
-        clientKey: randomUUID(),
-        reason: 'REQUESTED_BY_CUSTOMER',
-        kind: 'FULL',
-        includeFees: true,
-      })
-      .expect(409);
 
-    expect(order.refundable.amountMinor).toBe(0);
+    expect(order.refundable.amountMinor).toBe(order.total.amountMinor);
     expect(order.payment).toEqual({ provider: 'KHALTI', reference: pidxOf(started) });
-    expect(problemSchema.parse(refused.body).code).toBe('ORDER_NOT_REFUNDABLE');
   });
 });

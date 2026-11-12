@@ -240,6 +240,9 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
                 <span className="flex justify-between gap-4">
                   <span className="min-w-0">
                     {t('refundLine', { amount: formatMoney(refund.amount), status: refund.status })}
+                    {refund.byHand && refund.status === 'PENDING' && (
+                      <span className="block text-xs text-muted">{t('refundByHand')}</span>
+                    )}
                   </span>
                   <span className="shrink-0 text-xs text-muted">
                     {formatDateTimeIn(refund.createdAt, zone)}

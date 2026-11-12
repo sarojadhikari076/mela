@@ -333,6 +333,18 @@ Rules that apply throughout:
 - A `refund_run` is one per event, and a sweep every few seconds advances it. Each order takes the same path as a refund from the drawer, keyed on the run, attempt and order, so a crash can't refund twice. One order failing doesn't stop the rest. A run finishes when nothing is left to try and nothing is pending. A retry raises `attempt`, which tries only what's still owed.
 - Orders paid some other way than through a provider are left out, and counted for a person to sort out.
 
+### Refunds of rupee orders
+
+Decision 465. An organiser refunds a rupee order as any other. When the refund is made, the
+provider says whether its own call can send it (`sendsRefund`): Khalti sends only the whole of a
+payment nothing has gone back from, after asking its lookup whether it already has; everything
+else, part of a Khalti payment and every eSewa refund, is made `by_hand`, never submitted, and left
+by the sweeper. Mela's staff send it from the wallet's merchant portal within seven days and mark it
+in the console's **Refunds to send**, with the wallet's reference, or as not sent, with a reason;
+either hands it to `RefundSettlement`, so the tickets, the order, the buyer's email and the ledger
+follow as for any refund. A settled refund of an order Mela collected writes a `REFUND` ledger row
+for the organiser's part: with fees included, Mela gives back its own fee's share.
+
 ### Reminders
 
 A job every 15 minutes finds published events starting 2 to 30 hours from now, across every organisation, and emails each order on them once: paid or partly refunded, with email on, and paid over 12 hours ago. `order.reminder_sent_at` and a `REMINDER_EMAILED` timeline entry record it. The email links to the tickets page and has no QR code. Each run walks every such event and every order still owed, a page at a time by id, for up to 12 minutes; the next run carries on. One failed address is logged, passed, and tried again on the next run (doc 14, decisions 256 and 419).

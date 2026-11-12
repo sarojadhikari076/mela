@@ -117,6 +117,11 @@ export class EsewaPayments extends PaymentProvider {
     return Promise.reject(new Error('eSewa has no refund call, so this is sent back by hand'));
   }
 
+  /** eSewa has no refund call, so every refund is sent from its merchant portal by a person. */
+  sendsRefund(): boolean {
+    return false;
+  }
+
   createRefund(): Promise<RefundState> {
     return Promise.reject(new RefundRefusedError(NOT_YET));
   }

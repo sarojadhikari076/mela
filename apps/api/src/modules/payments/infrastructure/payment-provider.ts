@@ -69,6 +69,9 @@ export type RefundState = {
  * reconnect while a payment is still out. Opening accounts, onboarding and webhooks are each
  * provider's own business and stay out of it.
  */
+/** A refund about to be made, against the order it comes from. */
+export type RefundAsked = { amountMinor: number; totalMinor: number; refundedMinor: number };
+
 export abstract class PaymentProvider {
   abstract readonly id: PaymentProviderId;
 
@@ -110,6 +113,12 @@ export abstract class PaymentProvider {
 
   /** All of it back, for a paid checkout that can't become an order. Asked only if `sendsRefunds`. */
   abstract refundPayment(payment: PaymentRef): Promise<void>;
+
+  /**
+   * Whether this provider's own call can send this refund, or a person must (decision 465). Asked
+   * when the refund is made, from what's stored: the order's total and what has gone back so far.
+   */
+  abstract sendsRefund(refund: RefundAsked): boolean;
 
   /** Throws `RefundRefusedError` when the provider says no. Anything else may be worth repeating. */
   abstract createRefund(payment: PaymentRef, refund: RefundToSend): Promise<RefundState>;

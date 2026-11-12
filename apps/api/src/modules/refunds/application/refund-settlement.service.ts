@@ -18,6 +18,7 @@ import {
   storedPayment,
   type PaymentRef,
 } from '../../payments/index.js';
+import { feeGivenBack, isCollectedByMela, LedgerService } from '../../payouts/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { TicketsRepository } from '../../ticketing/index.js';
 import { RefundsRepository } from '../infrastructure/refunds.repository.js';
@@ -73,6 +74,7 @@ export class RefundSettlement {
     private readonly cls: ClsService,
     private readonly clock: Clock,
     private readonly live: LivePublisher,
+    private readonly ledger: LedgerService,
   ) {}
 
   /** Keyed on the refund, so sending it again can't refund twice. */
@@ -164,12 +166,30 @@ export class RefundSettlement {
       items: after.items,
       tickets: after.tickets,
     });
+    // Where Mela took the money, Mela decides its own fee's share and the organiser's ledger
+    // carries the rest (decision 465). Stripe says what it gave back of an application fee.
+    const collected = isCollectedByMela(order);
+    const platformFeeRefundedMinor = collected
+      ? feeGivenBack(order, { refundedAfterMinor: refundedMinor, includeFees: refund.includeFees })
+      : feeRefunded;
 
     await this.orders.applyRefund(transaction, order.id, {
       refundedMinor,
       status,
-      platformFeeRefundedMinor: feeRefunded,
+      platformFeeRefundedMinor,
     });
+
+    if (collected) {
+      await this.ledger.recordRefund(transaction, {
+        id: refund.id,
+        organizationId: refund.organizationId,
+        currency: refund.currency,
+        orderId: order.id,
+        amountMinor: refund.amountMinor,
+        feeShareMinor: platformFeeRefundedMinor - order.platformFeeRefundedMinor,
+        occurredAt: now,
+      });
+    }
 
     if (status === 'REFUNDED') {
       await this.redemptions.giveBack(transaction, refund.organizationId, order.checkoutId);

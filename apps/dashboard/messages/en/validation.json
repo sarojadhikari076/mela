@@ -102,6 +102,7 @@
     "fileName": "Name the file",
     "oneLine": "Use a single line, without special characters",
     "accountNumber": "Use the account number as your bank writes it, {min, number, count} to {max, number, count} characters",
-    "pan": "A PAN is nine digits"
+    "pan": "A PAN is nine digits",
+    "walletReference": "Enter the reference the wallet gave the refund"
   }
 }

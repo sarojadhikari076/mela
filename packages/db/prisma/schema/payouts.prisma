@@ -11,6 +11,8 @@ enum LedgerKind {
   BOX_OFFICE_FEE
   // + the same fee given back, when that sale is cancelled and its money returned by hand.
   BOX_OFFICE_FEE_REVERSED
+  // - an order's money given back, less any of Mela's fee given back with it (decision 465).
+  REFUND
   // +/- a correction by Mela's staff, with a reason, so nobody fixes the database by hand.
   ADJUSTMENT
 

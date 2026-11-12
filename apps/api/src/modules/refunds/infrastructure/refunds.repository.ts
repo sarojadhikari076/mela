@@ -28,7 +28,7 @@ export class RefundsRepository {
    */
   stale(before: Date) {
     return this.prisma.refund.findMany({
-      where: { status: 'PENDING', createdAt: { lte: before } },
+      where: { status: 'PENDING', byHand: false, createdAt: { lte: before } },
       orderBy: [{ sweptAt: { sort: 'asc', nulls: 'first' } }, { createdAt: 'asc' }],
       take: SWEEP_BATCH_SIZE,
     });

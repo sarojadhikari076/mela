@@ -91,9 +91,52 @@ describe('KhaltiPayments', () => {
     expect(refunded.api.refundAll).not.toHaveBeenCalled();
   });
 
-  it("refuses an organiser's refund until rupee payouts", async () => {
-    await expect(khaltiAt('Completed').payments.createRefund()).rejects.toBeInstanceOf(
+  it('sends back only the whole of a payment nothing has gone back from (decision 465)', () => {
+    const { payments } = khaltiAt('Completed');
+
+    expect(
+      payments.sendsRefund({ amountMinor: 157_500, totalMinor: 157_500, refundedMinor: 0 }),
+    ).toBe(true);
+    expect(
+      payments.sendsRefund({ amountMinor: 50_000, totalMinor: 157_500, refundedMinor: 0 }),
+    ).toBe(false);
+    expect(
+      payments.sendsRefund({ amountMinor: 107_500, totalMinor: 157_500, refundedMinor: 50_000 }),
+    ).toBe(false);
+  });
+
+  it("refunds a completed payment, named by Khalti's transaction", async () => {
+    const { api, payments } = khaltiAt('Completed');
+    await expect(payments.createRefund(PAYMENT)).resolves.toEqual({
+      id: 't1',
+      status: 'succeeded',
+      failureReason: null,
+    });
+    expect(api.refundAll).toHaveBeenCalledWith('t1');
+  });
+
+  it("doesn't refund again a payment Khalti says has already gone back", async () => {
+    const { api, payments } = khaltiAt('Refunded');
+    await expect(payments.createRefund(PAYMENT)).resolves.toMatchObject({
+      status: 'succeeded',
+    });
+    expect(api.refundAll).not.toHaveBeenCalled();
+  });
+
+  it('refuses to refund a payment that never completed', async () => {
+    await expect(khaltiAt('Expired').payments.createRefund(PAYMENT)).rejects.toBeInstanceOf(
       RefundRefusedError,
     );
+  });
+
+  it("reads a refund's state from Khalti's lookup", async () => {
+    await expect(khaltiAt('Refunded').payments.retrieveRefund(PAYMENT, 't1')).resolves.toEqual({
+      id: 't1',
+      status: 'succeeded',
+      failureReason: null,
+    });
+    await expect(
+      khaltiAt('Completed').payments.retrieveRefund(PAYMENT, 't1'),
+    ).resolves.toMatchObject({ status: 'pending' });
   });
 });
