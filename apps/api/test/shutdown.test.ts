@@ -2,13 +2,23 @@ import { once } from 'node:events';
 import { Agent, get, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
+import { getQueueToken } from '@nestjs/bullmq';
 import type { BeforeApplicationShutdown, INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import type { Queue } from 'bullmq';
+import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { PrismaService } from '#core/database/prisma.service.js';
+import { HealthService } from '#core/health/health.service.js';
+import { HEARTBEAT_QUEUE } from '#core/heartbeat/heartbeat.constants.js';
+import { HeartbeatProcessor } from '#core/heartbeat/heartbeat.processor.js';
 import { LiveHub } from '#core/live/live-hub.js';
+import { RedisService } from '#core/redis/redis.service.js';
 
 import { HttpAppModule } from '../src/http-app.module.js';
+import { WorkerAppModule } from '../src/worker-app.module.js';
 
 import { createAccount, createOrganization } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
@@ -130,6 +140,102 @@ describe('stopping the API with a live stream open', () => {
     // Straight away, not after Node's 5-second keep-alive timeout, which each request resets.
     await within(dropped, 'the connection to close', 1_000);
     await within(closed, 'the server to close', 1_000);
+  });
+});
+
+/**
+ * Both processes let running work finish when they stop: the API its requests, the worker its
+ * jobs. Nest tells every module to stop (`onModuleDestroy`) before it closes the server, and the
+ * database and Redis used to close there, so that work finished without them (decision 461).
+ */
+describe('stopping with work in flight', () => {
+  /** A test holds its request or job part way, and lets it go here too should it fail meanwhile. */
+  let letWorkGo = () => {};
+
+  afterEach(() => {
+    letWorkGo();
+    vi.restoreAllMocks();
+  });
+
+  function hold() {
+    const started = Promise.withResolvers<undefined>();
+    const held = Promise.withResolvers<undefined>();
+
+    letWorkGo = () => {
+      held.resolve(undefined);
+    };
+
+    return {
+      started: started.promise,
+      wait: async () => {
+        started.resolve(undefined);
+        await held.promise;
+      },
+    };
+  }
+
+  it('the API keeps the database and Redis until its last request is answered', async () => {
+    const app = await createHttpApp();
+
+    await app.listen(0);
+
+    const server = app.getHttpServer() as unknown as Server;
+    const health = app.get(HealthService);
+    const readiness = health.readiness.bind(health);
+    const call = hold();
+
+    vi.spyOn(health, 'readiness').mockImplementation(async () => {
+      await call.wait();
+      return readiness();
+    });
+
+    // Under way when the API is told to stop. The check reads the database.
+    const answer = request(server)
+      .get('/health/ready')
+      .then((response) => response);
+
+    await call.started;
+
+    const closing = app.close();
+
+    // Every module has been told to stop, and the server waits for this request.
+    await vi.waitFor(() => {
+      expect(server.listening).toBe(false);
+    });
+    await expect(app.get(RedisService).ping()).resolves.toBe('PONG');
+    letWorkGo();
+
+    const { status, body } = (await answer) as { status: number; body: unknown };
+
+    expect(status).toBe(200);
+    expect(body).toMatchObject({ checks: { database: 'up', redis: 'up' } });
+    await within(closing, 'the API to stop');
+  });
+
+  it('the worker keeps the database and Redis until its last job has finished', async () => {
+    const job = hold();
+
+    // On the prototype, because the worker binds `process` as it starts.
+    vi.spyOn(HeartbeatProcessor.prototype, 'process').mockImplementation(job.wait);
+
+    const moduleRef = await Test.createTestingModule({ imports: [WorkerAppModule] }).compile();
+    const worker = await moduleRef.init();
+    const heartbeat = worker.get(HeartbeatProcessor, { strict: false });
+    const stopping = vi.spyOn(heartbeat.worker, 'close');
+
+    await worker.get<Queue>(getQueueToken(HEARTBEAT_QUEUE), { strict: false }).add('beat', {});
+    await job.started;
+
+    const closing = worker.close();
+
+    // The worker has been told to stop taking jobs, and waits for this one.
+    await vi.waitFor(() => {
+      expect(stopping).toHaveBeenCalled();
+    });
+    await expect(worker.get(RedisService).ping()).resolves.toBe('PONG');
+    await expect(worker.get(PrismaService).$queryRaw`SELECT 1`).resolves.toBeDefined();
+    letWorkGo();
+    await within(closing, 'the worker to stop');
   });
 });
 

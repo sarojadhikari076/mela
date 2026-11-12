@@ -30,7 +30,7 @@ export class QueryLog {
   }
 
   /** Nest calls this on the provider it replaces, so the pool closes with the app. */
-  onModuleDestroy(): Promise<void> {
+  onApplicationShutdown(): Promise<void> {
     return this.client.$disconnect();
   }
 }

@@ -1,5 +1,5 @@
 import type { PlatformQueue, PlatformSystem } from '@mela/contracts';
-import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 
@@ -21,7 +21,7 @@ const RECENT_FAILURES = 15;
  * by itself.
  */
 @Injectable()
-export class PlatformSystemService implements OnModuleDestroy {
+export class PlatformSystemService implements OnApplicationShutdown {
   private connection: Redis | null = null;
   private readonly queues = new Map<string, Queue>();
 
@@ -31,7 +31,8 @@ export class PlatformSystemService implements OnModuleDestroy {
     private readonly health: HealthService,
   ) {}
 
-  async onModuleDestroy(): Promise<void> {
+  /** After the server has closed, so a console request under way still reads the queues. */
+  async onApplicationShutdown(): Promise<void> {
     await Promise.all([...this.queues.values()].map((queue) => queue.close()));
     this.connection?.disconnect();
   }

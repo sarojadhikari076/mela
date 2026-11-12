@@ -66,12 +66,12 @@ export async function createHttpApp(
   }
 
   if (queries) {
-    // Lifecycle hooks are called on the value, so `onModuleDestroy` reaches the log, not the client.
-    builder
-      .overrideProvider(PrismaService)
-      .useValue(
-        Object.assign(queries.client, { onModuleDestroy: () => queries.onModuleDestroy() }),
-      );
+    // Lifecycle hooks are called on the value, so `onApplicationShutdown` reaches the log, not the client.
+    builder.overrideProvider(PrismaService).useValue(
+      Object.assign(queries.client, {
+        onApplicationShutdown: () => queries.onApplicationShutdown(),
+      }),
+    );
   }
 
   const moduleRef = await builder.compile();
