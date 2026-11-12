@@ -3,14 +3,12 @@ import {
   healthControllerReady,
   publicEventsControllerAvailability,
   publicEventsControllerFind,
-  publicEventsControllerList,
   publicFeesControllerDescribe,
   signInMethodsControllerMethods,
 } from '../generated/sdk.gen.js';
 import type {
   PublicAvailabilityDtoOutput,
   PublicEventDtoOutput,
-  PublicEventListDtoOutput,
   PublicFeesDtoOutput,
   ReadinessDtoOutput,
 } from '../generated/types.gen.js';
@@ -67,22 +65,6 @@ export async function getPublicEvent(
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     }),
   );
-}
-
-/** Returns null when the API can't be reached, so a home page never fails over a list. */
-export async function listPublicEvents(
-  client: ApiClient,
-): Promise<PublicEventListDtoOutput | null> {
-  try {
-    const { data } = await publicEventsControllerList({
-      client,
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-
-    return data ?? null;
-  } catch {
-    return null;
-  }
 }
 
 /** Returns null when there's nothing to show, which the page explains rather than failing. */

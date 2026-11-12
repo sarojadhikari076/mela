@@ -1,6 +1,7 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 
+import { DiscoveryWorkerModule } from '../discovery/index.js';
 import { EventsWorkerModule } from '../events/index.js';
 import { InventoryWorkerModule } from '../inventory/index.js';
 import { MediaModule } from '../media/index.js';
@@ -9,6 +10,12 @@ import { PlatformSettingsModule } from '../platform-settings/index.js';
 
 import { CatalogSnapshots } from './application/catalog-snapshots.js';
 import { EventLifecycleService } from './application/event-lifecycle.service.js';
+import { PublicEventPrices } from './application/public-event-prices.js';
+import {
+  PUBLIC_EVENT_PRICES_QUEUE,
+  PublicEventPricesProcessor,
+} from './application/public-event-prices.processor.js';
+import { PublicEventsService } from './application/public-events.service.js';
 import {
   PUBLISH_SCHEDULED_QUEUE,
   PublishScheduledEventsProcessor,
@@ -16,24 +23,31 @@ import {
 import { ScheduledPublisher } from './application/scheduled-publisher.js';
 import { TicketTypesService } from './application/ticket-types.service.js';
 import { OptionGroupsRepository } from './infrastructure/option-groups.repository.js';
+import { TicketCategoriesRepository } from './infrastructure/ticket-categories.repository.js';
 import { TicketTypesRepository } from './infrastructure/ticket-types.repository.js';
 
 /** The worker's side of catalog. It has no controllers, so no HTTP code loads here. */
 @Module({
   imports: [
+    DiscoveryWorkerModule,
     EventsWorkerModule,
     InventoryWorkerModule,
     MediaModule,
     PaymentsWorkerModule,
     PlatformSettingsModule,
     BullModule.registerQueue({ name: PUBLISH_SCHEDULED_QUEUE }),
+    BullModule.registerQueue({ name: PUBLIC_EVENT_PRICES_QUEUE }),
   ],
   providers: [
     CatalogSnapshots,
     EventLifecycleService,
     OptionGroupsRepository,
+    PublicEventPrices,
+    PublicEventPricesProcessor,
+    PublicEventsService,
     PublishScheduledEventsProcessor,
     ScheduledPublisher,
+    TicketCategoriesRepository,
     TicketTypesRepository,
     TicketTypesService,
   ],

@@ -283,7 +283,7 @@ following and alerts are not in this round. Tick an item in the commit that fini
 
 **C, discovery (decisions 520-549)**
 
-- [ ] C1: cities, venues and artists shared across the platform; an event's city, venue and
+- [x] C1: cities, venues and artists shared across the platform; an event's city, venue and
   lineup; Postgres search (a `simple` tsvector and trigrams); the listing's indexes; a keyset-paged
   public search; cards with category and an all-in "from" price, one per event
 - [ ] C2: the home page's sections, `/events` with filters and search, city, artist, venue and

@@ -91,8 +91,9 @@ describe('the seed against an empty database', () => {
     const organization = await prisma.organization.findUniqueOrThrow({
       where: { slug: 'dhun-live' },
     });
+    // Named, because discovery's seed gives Dhun Live more events, with no orders of their own.
     const event = await prisma.event.findFirstOrThrow({
-      where: { organizationId: organization.id },
+      where: { organizationId: organization.id, slug: 'dhun-nights-kathmandu-2027' },
     });
 
     expect(organization.currency).toBe('NPR');

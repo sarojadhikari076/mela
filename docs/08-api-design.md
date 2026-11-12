@@ -91,11 +91,22 @@ that builds it. Everything unmarked is live today, and
 ```
 GET  /v1/public/events/:slug
 GET  /v1/public/events/:slug/availability
-GET  /v1/public/events?city=&from=&category=&q=&cursor=   (planned) discovery, doc 12 Phase 7
-GET  /v1/public/organizers/:slug                          (planned) the organiser page, doc 12 Phase 7
+GET  /v1/public/events?q=&city=&artist=&venue=&organizer=&category=&from=&to=&price=&maxPrice=&currency=&abroad=&featured=&cursor=&limit=
+GET  /v1/public/cities
+GET  /v1/public/cities/:slug
+GET  /v1/public/artists/:slug
+GET  /v1/public/venues/:slug
+GET  /v1/public/organizers/:slug
 ```
 
 Availability uses a short CDN cache of 2-5 seconds. It is advisory only, because the hold decides the truth.
+
+The listing is one card per event at its next date, soonest first, keyset paged: `nextCursor` asks
+for the page after, and is null on the last. A card's `fromPrice` is all-in and may be a minute
+behind the event page (decision 523). Unknown parameters, a `maxPrice` without a `currency` and a
+cursor that doesn't read back are refused with 422. An artist, venue or organiser page exists only
+once something listed points at it, and answers 404 otherwise, exactly as for no such slug
+(decision 526). None of these send `Cache-Control`, for the reason doc 20 gives.
 
 ### Checkout
 

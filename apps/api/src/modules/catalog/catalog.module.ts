@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { DiscoveryModule } from '../discovery/index.js';
 import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
 import { IssuesModule } from '../issues/index.js';
@@ -22,6 +23,7 @@ import { EventCopier } from './application/event-copier.service.js';
 import { EventDuplicationService } from './application/event-duplication.service.js';
 import { EventLifecycleService } from './application/event-lifecycle.service.js';
 import { OptionGroupsService } from './application/option-groups.service.js';
+import { PublicEventPrices } from './application/public-event-prices.js';
 import { PublicEventsService } from './application/public-events.service.js';
 import { ScheduledPublisher } from './application/scheduled-publisher.js';
 import { TicketCategoriesService } from './application/ticket-categories.service.js';
@@ -32,6 +34,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
 
 @Module({
   imports: [
+    DiscoveryModule,
     EventsModule,
     InventoryModule,
     IssuesModule,
@@ -59,6 +62,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     EventLifecycleService,
     OptionGroupsRepository,
     OptionGroupsService,
+    PublicEventPrices,
     PublicEventsService,
     ScheduledPublisher,
     TicketCategoriesRepository,

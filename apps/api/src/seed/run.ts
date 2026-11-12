@@ -6,6 +6,7 @@ import { createStorageClient } from '../modules/media/infrastructure/object-stor
 import { seedAuditLog } from './audit.js';
 import { seedBoxOffice } from './box-office.js';
 import { seedDiaspora } from './diaspora.js';
+import { seedDiscovery } from './discovery.js';
 import { seedDoor, seedEventManagers } from './door.js';
 import { EVENTS } from './event-data.js';
 import { seedEvent } from './events.js';
@@ -122,6 +123,7 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedRefundsByHand(prisma);
   await seedPolicies(prisma);
   await seedAnnouncements(prisma);
+  await seedDiscovery(prisma, storage);
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);
 }

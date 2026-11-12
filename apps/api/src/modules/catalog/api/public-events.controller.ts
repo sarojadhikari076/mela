@@ -1,9 +1,5 @@
-import {
-  publicAvailabilitySchema,
-  publicEventListSchema,
-  publicEventSchema,
-} from '@mela/contracts';
-import type { PublicAvailability, PublicEvent, PublicEventList } from '@mela/contracts';
+import { publicAvailabilitySchema, publicEventSchema } from '@mela/contracts';
+import type { PublicAvailability, PublicEvent } from '@mela/contracts';
 import { Controller, Get, Header, Param } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
@@ -15,7 +11,6 @@ import { ApiProblems } from '#core/http/problem-responses.js';
 import { PublicEventsService } from '../application/public-events.service.js';
 
 class PublicEventDto extends createZodDto(publicEventSchema) {}
-class PublicEventListDto extends createZodDto(publicEventListSchema) {}
 class PublicAvailabilityDto extends createZodDto(publicAvailabilitySchema) {}
 
 /** Doc 08: a few seconds at the CDN, so an on-sale rush doesn't reach the database for each view. */
@@ -28,13 +23,6 @@ const AVAILABILITY_CACHE = 'public, max-age=3';
 @Controller('public/events')
 export class PublicEventsController {
   constructor(private readonly events: PublicEventsService) {}
-
-  @Get()
-  @Public()
-  @ZodResponse({ type: PublicEventListDto })
-  list(): Promise<PublicEventList> {
-    return this.events.listUpcoming();
-  }
 
   @Get(':slug')
   @Public()

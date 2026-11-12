@@ -35,12 +35,20 @@ export {
   listMembers,
 } from './reads/organization.js';
 export {
+  getArtist,
+  getCity,
+  getOrganizer,
+  getVenue,
+  listCities,
+  listPublicEvents,
+  type PublicEventQuery,
+} from './reads/discovery.js';
+export {
   getPublicAvailability,
   getPublicFees,
   getPublicEvent,
   getReadiness,
   getSignInMethods,
-  listPublicEvents,
 } from './reads/public.js';
 export {
   getLedgerStatement,

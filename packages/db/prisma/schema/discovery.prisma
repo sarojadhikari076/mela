@@ -1,0 +1,96 @@
+// Owned by the discovery module. Cities, venues and artists are shared across the platform, not
+// owned by an organisation: two promoters booking the same band at the same hall point at one
+// artist and one venue, which is what lets a buyer follow either from page to page (decision 520).
+
+// Curated by Mela's staff, because a city is where the listing is browsed from and a typo would
+// split it in two. The Nepali name is what `/ne` pages show; the timezone is the default for a
+// new event there.
+model City {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  slug        String   @unique
+  name        String
+  nameNe      String   @map("name_ne")
+  countryCode String   @map("country_code") @db.Char(2)
+  timezone    String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  events Event[]
+  venues Venue[]
+
+  @@map("city")
+}
+
+// Organisers search for a venue and create it when it isn't there; staff merge duplicates. A
+// venue with a `mergedIntoId` keeps its slug, so an old link can still be sent on.
+model Venue {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  slug         String   @unique
+  name         String
+  address      String   @default("")
+  cityId       String   @map("city_id") @db.Uuid
+  mergedIntoId String?  @map("merged_into_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  city       City    @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  mergedInto Venue?  @relation("VenueMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+  merged     Venue[] @relation("VenueMerge")
+  events     Event[]
+
+  @@index([cityId])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@map("venue")
+}
+
+// The same shape as a venue: shared, searched for, created when missing, merged by staff.
+model Artist {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  slug         String   @unique
+  name         String
+  mergedIntoId String?  @map("merged_into_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  mergedInto Artist?       @relation("ArtistMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+  merged     Artist[]      @relation("ArtistMerge")
+  lineup     EventArtist[]
+
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@map("artist")
+}
+
+// An event's lineup, in billing order. Tenant-owned: it is part of the organiser's event, and the
+// composite key holds it to that event's organisation.
+model EventArtist {
+  eventId        String @map("event_id") @db.Uuid
+  artistId       String @map("artist_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  position       Int
+
+  event  Event  @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Restrict)
+
+  @@id([eventId, artistId])
+  @@unique([eventId, position])
+  @@index([artistId])
+  @@map("event_artist")
+}
+
+// What the public listing needs about an event that is not the event itself: the all-in "from"
+// price, worked out by the catalog every minute (decision 523), and the place staff gave it on
+// the home page. One row per event that has been priced or featured; none is not an error.
+model EventListing {
+  eventId        String    @id @map("event_id") @db.Uuid
+  // Buyer pays, fees included, for the cheapest ticket on sale. Null when nothing is on sale.
+  fromPriceMinor Int?      @map("from_price_minor")
+  pricedAt       DateTime? @map("priced_at") @db.Timestamptz
+  // Lower first. Null is not featured.
+  featuredRank   Int?      @map("featured_rank")
+  featuredAt     DateTime? @map("featured_at") @db.Timestamptz
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([pricedAt])
+  @@map("event_listing")
+}

@@ -16,6 +16,7 @@ export * from './checkout.js';
 export * from './ticket-lookup.js';
 export * from './countries.js';
 export * from './currency.js';
+export * from './discovery.js';
 export * from './email-suggestion.js';
 export * from './event.js';
 export * from './features.js';

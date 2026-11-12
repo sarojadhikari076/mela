@@ -174,12 +174,17 @@ the rule goes in the doc that owns it.
   up (decision 118), which is a moderation delay rather than a stale listing. `:slug/availability`
   carries `max-age=3` because three seconds of a sold-out count is harmless. If a CDN is put in
   front at the gate, decide the take-down window first.
-- **The discovery listing's filter cannot seek its index.** `public-events.repository.ts` filters
-  `endsAt > now` while `Occurrence` is indexed on `startsAt`, so Postgres walks from the earliest
-  occurrence forward and discards past ones — a cost that grows with history rather than with
-  results. An index on `(endsAt, startsAt)` and a partial index for the listed-and-approved
-  predicate are the candidates; neither was added, because with three seeded events `EXPLAIN` shows
-  a sequential scan either way and doc 11 asks for a measurement rather than a guess.
+- **Search's venue and artist arms scan their tables.** Measured in decision 524: at 2,000
+  venues and 5,000 artists the planner seq-scans both rather than use `venue_name_idx` and
+  `artist_name_idx`, because it costs pg_trgm's word similarity like a cheap comparison. Through
+  the index the artist arm takes 11 ms; scanned, 30 ms for a Latin word and up to 86 ms for a
+  Devanagari one, so a whole search is 61 to 126 ms on that data. Harmless at today's size, where
+  both tables hold tens of rows. The candidates are raising the operator function's cost (an
+  extension object, so it needs checking on Neon) or an exact-word arm on a `tsvector` of names.
+- **The card price job prices 200 events a minute.** Decision 523. Every listed event still to
+  come is priced again once its price is a minute old, so at more than about 200 listed events a
+  price can lag by a few minutes, and each costs four statements. Raise `PRICING_BATCH` or price
+  on catalog changes as well, once listings number in the hundreds.
 - **Twelve tables carry a lone `@@index([organizationId])` that the planner is unlikely to use.**
   One distinct value per tenant on the leading column, and several are already subsumed by a
   composite starting with the same column. Each still costs write amplification and disk. Settle it
@@ -425,6 +430,17 @@ Decision 424 fixed the rest of this group. What it left:
 | If `src/core/**` ever reads 0% coverage again | The `resolve.alias` for `#core/*` in `apps/api/vitest.config.ts` has stopped matching and the suites are running `dist/` instead of the source. Check `src/core/tenancy/tenant-context.ts` in `apps/api/coverage/coverage-summary.json` |
 
 ## Accepted limits and deliberate omissions
+
+- **Discovery, slice C1 (decisions 520 to 528).** Deliberately left for later slices or out:
+  - **A card's from price can be a minute behind its page** (decision 523); the page is always
+    live, and checkout prices on the server either way.
+  - **Bristol, Bath and Leeds are not cities**, so Riverside's events are listed but not under a
+    city, and don't appear in "abroad". Staff add cities in the console (slice C3).
+  - **"Abroad" means a known city outside Nepal**, not "for Nepalis": a British gig in London
+    would count once London has one. Good enough while diaspora cities are the curated ones.
+  - **An organiser's logo** is the organisation's `logo` column, which nothing sets yet, so every
+    organiser page shows its initial. Uploading one is slice C3.
+  - **Following an artist, venue or organiser, and alerts**, are not in this round (doc 12).
 
 Each row is a thing the product does not do, with what a reader needs to know before changing it.
 

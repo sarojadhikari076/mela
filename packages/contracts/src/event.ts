@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { brandColorSchema } from './branding.js';
 import { FEE_MODES, OPTION_GROUP_TYPES } from './catalog.js';
 import { SUPPORTED_CURRENCIES } from './currency.js';
+import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
 export const EVENT_STATUSES = ['DRAFT', 'PUBLISHED', 'CANCELLED', 'ARCHIVED'] as const;
@@ -193,6 +194,16 @@ export const listEventsQuerySchema = pageQuerySchema.extend({
 });
 
 /** Named field by field, so nothing about sales, stock or versions can reach a buyer by accident. */
+/** Where a listed event is browsed from: a city Mela knows, named in English and in Nepali. */
+export const publicPlaceSchema = z.object({
+  slug: z.string(),
+  name: z.string(),
+  nameNe: z.string(),
+});
+
+/** A shared venue or artist, as an event page links to it. */
+export const publicNamedLinkSchema = z.object({ slug: z.string(), name: z.string() });
+
 export const publicEventSchema = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -213,6 +224,13 @@ export const publicEventSchema = z.object({
   brandColor: brandColorSchema,
   startsAt: z.iso.datetime(),
   endsAt: z.iso.datetime(),
+  /** What kind of event, so search engines are told a gig is a MusicEvent. */
+  eventType: z.enum(EVENT_TYPES),
+  organiserSlug: z.string(),
+  place: publicPlaceSchema.nullable(),
+  venue: publicNamedLinkSchema.nullable(),
+  /** Billing order. */
+  lineup: z.array(publicNamedLinkSchema),
 });
 
 export const PUBLIC_SALE_STATUSES = ['OPEN', 'ENDED', 'CANCELLED'] as const;
@@ -269,21 +287,39 @@ export const publicAddOnSchema = publicTicketSchema.extend({
   maxPerParent: z.number().int().nullable(),
 });
 
-/** One event in the public list. Prices stay on its page, where they're always live. */
-export const publicEventCardSchema = publicEventSchema.pick({
-  id: true,
-  name: true,
-  slug: true,
-  summary: true,
-  venueName: true,
-  city: true,
-  timezone: true,
-  coverImageUrl: true,
-  organiserName: true,
-  startsAt: true,
-});
+/**
+ * One event in the public list, however many dates it has (decision 525). `fromPrice` is all-in,
+ * worked out on the server for the cheapest ticket on sale, and may be a minute behind the event's
+ * own page, where prices are always live. Null when nothing is on sale or it isn't priced yet.
+ */
+export const publicEventCardSchema = publicEventSchema
+  .pick({
+    id: true,
+    name: true,
+    slug: true,
+    summary: true,
+    venueName: true,
+    city: true,
+    timezone: true,
+    coverImageUrl: true,
+    organiserName: true,
+    startsAt: true,
+    endsAt: true,
+  })
+  .extend({
+    category: z.enum(EVENT_TYPES),
+    organiserSlug: z.string(),
+    place: publicPlaceSchema.nullable(),
+    fromPrice: publicMoneySchema.nullable(),
+    /** When the event itself last changed, for a sitemap's `lastmod`. */
+    updatedAt: z.iso.datetime(),
+  });
 
-export const publicEventListSchema = z.object({ items: z.array(publicEventCardSchema) });
+/** A page of cards. `nextCursor` asks for the page after this one, and is null on the last. */
+export const publicEventListSchema = z.object({
+  items: z.array(publicEventCardSchema),
+  nextCursor: orNull(z.string()),
+});
 
 /** Advisory, because the hold decides the truth. Never includes how many are left. */
 export const publicAvailabilitySchema = z.object({

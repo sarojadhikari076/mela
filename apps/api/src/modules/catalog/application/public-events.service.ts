@@ -4,7 +4,6 @@ import type {
   OptionGroupView,
   PublicAvailability,
   PublicEvent,
-  PublicEventList,
   PublicTicket,
   TicketTypeView,
 } from '@mela/contracts';
@@ -14,6 +13,7 @@ import { ClsService } from 'nestjs-cls';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
+import { DiscoveryService } from '../../discovery/index.js';
 import { EventsService } from '../../events/index.js';
 import { TicketCategoriesRepository } from '../infrastructure/ticket-categories.repository.js';
 
@@ -28,8 +28,6 @@ const PUBLIC_STATES: Partial<Record<TicketTypeView['salesState'], PublicTicket['
   PAUSED: 'PAUSED',
   SOLD_OUT: 'SOLD_OUT',
 };
-
-const UPCOMING_LIMIT = 24;
 
 /** Who sells an event, and the colour their page is accented with. */
 type Organiser = { name: string; brandColor: BrandColorId };
@@ -67,6 +65,7 @@ export class PublicEventsService {
     private readonly snapshots: CatalogSnapshots,
     private readonly categories: TicketCategoriesRepository,
     private readonly clock: Clock,
+    private readonly discovery: DiscoveryService,
   ) {}
 
   private async asEventTenant<Result>(
@@ -82,17 +81,20 @@ export class PublicEventsService {
     });
   }
 
-  /** Only what a card needs, soonest first, across every organiser. */
-  async listUpcoming(): Promise<PublicEventList> {
-    return { items: await this.events.listUpcomingPublic(this.clock.now(), UPCOMING_LIMIT) };
-  }
-
   find(slug: string): Promise<PublicEvent> {
-    return this.asEventTenant(slug, async (id, organiser) => ({
-      ...(await this.events.find(id)),
-      organiserName: organiser.name,
-      brandColor: organiser.brandColor,
-    }));
+    return this.asEventTenant(slug, async (id, organiser) => {
+      const [event, places] = await Promise.all([
+        this.events.find(id),
+        this.discovery.eventPlaces(id),
+      ]);
+
+      return {
+        ...event,
+        ...places,
+        organiserName: organiser.name,
+        brandColor: organiser.brandColor,
+      };
+    });
   }
 
   availability(slug: string): Promise<PublicAvailability> {

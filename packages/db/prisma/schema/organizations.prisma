@@ -36,6 +36,9 @@ model Organization {
   // Set by Mela. A suspended organisation sells nothing and can only read and refund.
   suspendedAt     DateTime?  @map("suspended_at") @db.Timestamptz
   suspendedReason String?    @map("suspended_reason")
+  // The public profile at /o/<slug> (decision 527): a few paragraphs, and up to five https links.
+  about           String     @default("")
+  profileLinks    String[]   @default([]) @map("profile_links")
   createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz
 
   members          Member[]

@@ -10,7 +10,6 @@ import type {
   EventView,
   ImageUpload,
   ImageUploadInput,
-  PublicEventCard,
   ImageView,
   ListEventsQuery,
 } from '@mela/contracts';
@@ -98,10 +97,6 @@ export class EventsService {
     }
 
     return event;
-  }
-
-  listUpcomingPublic(now: Date, limit: number): Promise<PublicEventCard[]> {
-    return this.public_.listUpcoming(now, limit);
   }
 
   organiser(id: string) {

@@ -475,6 +475,24 @@ An event is on the public pages only while it is `APPROVED` **and** `is_listed`.
 switch off un-lists it without troubling staff, and the review queue only ever shows events
 somebody asked to have listed, so staff never see a private one.
 
+### Discovery tables
+
+Owned by the `discovery` module (decisions 520 to 528). Cities, venues and artists are shared by
+every organiser, not tenant-owned; an event's lineup is.
+
+| Table | Holds |
+|---|---|
+| `city` | Slug, English and Nepali names, country and timezone. Reference data written by the migration; staff edit them |
+| `venue` | Slug, name, address and city. `merged_into_id` points at the venue it was merged into, and the slug keeps working |
+| `artist` | Slug and name, with `merged_into_id` the same way |
+| `event_artist` | An event's lineup in billing order: `(event_id, artist_id)`, a unique `position`, and `(event_id, organization_id)` → `event` |
+| `event_listing` | One row per priced or featured event: the all-in `from_price_minor` and when it was worked out (decision 523), and `featured_rank` |
+
+`event` gains `city_id` and `venue_id`, which may be null, and `search_vector`, a stored generated
+column (decision 522). `event.city` stays as the address line's town.
+
+`organization` gains its public profile: `about` and up to five `profile_links` (decision 527).
+
 ### Issue
 
 ```mermaid
@@ -503,7 +521,8 @@ stateDiagram-v2
 | Due instalments | Partial on `instalment(due_at) WHERE status = 'SCHEDULED'` |
 | Outbox relay | Partial on `outbox_event(created_at) WHERE published_at IS NULL` |
 | Order search | A case-insensitive match on buyer name, email and order code, served by a GIN trigram index on each column, in `pg_trgm` |
-| Discovery | GIN on event search vector, B-tree on `(status, starts_at)` |
+| The public listing | `occurrence(ends_at, starts_at)` for dates still to end, and the partial `event_listed_idx` on `event(city_id, event_type)` for what may be listed (decision 524) |
+| Search | GIN on `event.search_vector`, and GIN trigram indexes on event, venue and artist names (decision 522) |
 
 Order search reads code, email, phone and names, each with a trigram index; the phone's (`order_phone_idx`) came with decision 452, for buyers who gave only a number.
 

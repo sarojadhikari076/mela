@@ -1,11 +1,9 @@
-import type { BrandColorId, PublicEventCard } from '@mela/contracts';
+import type { BrandColorId } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 import type { Page } from '#core/queue/batches.js';
-
-import { MediaService } from '../../media/index.js';
 
 import { REACHABLE } from './event-rows.js';
 
@@ -25,56 +23,7 @@ type TakedownResult = {
  */
 @Injectable()
 export class PublicEventsRepository {
-  constructor(
-    private readonly database: PrismaService,
-    private readonly media: MediaService,
-  ) {}
-
-  /** Public, so it spans organisers, and asks for nothing a card doesn't show. */
-  async listUpcoming(now: Date, limit: number): Promise<PublicEventCard[]> {
-    const rows = await this.database.occurrence.findMany({
-      // Both sides have to agree: the organiser asked to be listed, and staff approved it. A
-      // link works either way, which is how a private event sells without appearing here.
-      where: {
-        endsAt: { gt: now },
-        event: { status: 'PUBLISHED', isListed: true, discovery: 'APPROVED', ...REACHABLE },
-      },
-      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
-      take: limit,
-      // Named rather than included, because `include` reads every column and `description` has no
-      // length limit: a listing of cards would carry each event's full prose and then drop it.
-      select: {
-        startsAt: true,
-        event: {
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            summary: true,
-            venueName: true,
-            city: true,
-            timezone: true,
-            organizationId: true,
-            coverImageId: true,
-            organization: { select: { name: true } },
-          },
-        },
-      },
-    });
-
-    return rows.map(({ startsAt, event }) => ({
-      id: event.id,
-      name: event.name,
-      slug: event.slug,
-      summary: event.summary,
-      venueName: event.venueName,
-      city: event.city,
-      timezone: event.timezone,
-      coverImageUrl: this.media.publicUrlIn(event.organizationId, event.coverImageId),
-      organiserName: event.organization.name,
-      startsAt: startsAt.toISOString(),
-    }));
-  }
+  constructor(private readonly database: PrismaService) {}
 
   /** Who sells this event, and the colour their emails and pages are accented with. */
   async organiser(id: string): Promise<{ name: string; brandColor: BrandColorId }> {

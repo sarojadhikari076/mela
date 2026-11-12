@@ -109,6 +109,8 @@
     "overrideEnd": "End it after it starts",
     "noticeTitle": "Write a title",
     "noticeMessage": "Write the message",
-    "noticeOrganizations": "Choose at least one organisation"
+    "noticeOrganizations": "Choose at least one organisation",
+    "priceCurrency": "Give a currency with a top price",
+    "datesEnd": "End the dates after they start"
   }
 }

@@ -52,6 +52,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   ],
   checkin: ['Gate', 'Scan'],
   checkout: ['Checkout', 'CheckoutItem'],
+  discovery: ['Artist', 'City', 'EventArtist', 'EventListing', 'Venue'],
   events: ['Event', 'Occurrence'],
   guests: ['GuestImport'],
   identity: ['Account', 'Session', 'TwoFactor', 'User', 'Verification'],
@@ -132,6 +133,13 @@ const FOREIGN_READS: Record<string, string> = {
     'amounts and the organiser’s PAN (decision 468), and its PDF lists the order’s lines.',
   'invoices:Organization':
     'The seller on an invoice is the organiser, by the name and PAN it has as the order is paid.',
+  'discovery:Event':
+    'The public listing and search read events across every organiser: what is listed, its name, ' +
+    'its search column and where it is (decisions 524 and 525). Writes stay with `events`.',
+  'discovery:Occurrence': 'A card is an event at its next date, and the listing pages by it.',
+  'discovery:Organization':
+    'What may be listed depends on the organiser not being suspended, and the organiser page is ' +
+    'their public profile (decision 526). Writes to the profile go through `organizations`.',
   'orders:Event': 'An order belongs to an event, and every order list shows the event it is on.',
   'orders:IssuedTicket':
     'The attendee list and its CSV are a reading of an order by its tickets, and the guest list ' +

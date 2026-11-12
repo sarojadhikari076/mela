@@ -26,7 +26,7 @@ Four streams build at once, each in its own worktree (doc 13, "Several sessions 
 
 - **A, money** (lead, decisions 462-489): A1 ledger (463), A2 checks (464), A4 rupee refunds (465) and A3 payouts (466) committed; trust-level holds and advances bind to B1's policy at merge. A5a, PAN, VAT and buyers' invoices (467, 468), committed. A5c, the entertainment-tax report (469), and A5b, door fees owed to Mela (470), committed. Stream A is complete; next is integrating every stream once B and D finish. Owner: merge into main only once all four streams are complete.
 - **B, platform controls** (490-519): B1 to B4 committed (490-499). B5 settings page and notices (500) built; B6 complaints desk next.
-- **C, discovery** (520-549): C1 cities, artists, venues and search first. Not started.
+- **C, discovery** (520-549): C1 committed (cities, venues, artists, search, keyset listing, card prices; 520-528); C2, the storefront, next.
 - **D, gaps and currencies** (550-579): D1 contracts first; currencies after B1. Not started.
 
 **The whole-repository pass (413-424) is deployed:** tenant keys and CHECKs, the door app's
