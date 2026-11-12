@@ -183,7 +183,17 @@ platform_view_grant        staff_user_id, organization_id, reason, started_at, e
 platform_announcement      title_en, body_en, title_ne, body_ne, severity, audience, currency,
                            organization_ids, starts_at, ends_at, created_by_id, created_by_name
 announcement_dismissal     announcement_id, user_id, dismissed_at   PK(announcement_id, user_id)
+complaint                  reference (UNIQUE), name, email, phone, order_code, organization_id,
+                           category, message, language, status, assignee_id, assignee_name,
+                           due_at, created_at, resolved_at
+complaint_reply            complaint_id (FK cascade), author_id, author_name, body, created_at
 ```
+
+A complaint (decision 501) is `OPEN`, `ANSWERED` once staff reply, or `RESOLVED`. CHECKs hold its
+reference to `CMP-` and six characters, its language and category to the known ones, `due_at` to
+exactly 15 days after `created_at`, and `resolved_at` to being set exactly when it is resolved.
+`organization_id` is the organiser of the order it names, found when it is sent, and has no foreign
+key, so a complaint outlives an organisation.
 
 A notice's audience is `EVERYONE`, `CURRENCY` with `currency` set, or `ORGANIZATIONS` with
 `organization_ids` set, which `platform_announcement_currency_named` and

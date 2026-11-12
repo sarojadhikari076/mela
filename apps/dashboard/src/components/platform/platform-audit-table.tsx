@@ -60,7 +60,9 @@ export function AuditSentence({ entry }: AuditSentenceProps) {
       ? `/platform/organizations/${entry.targetId}`
       : entry.targetType === 'USER'
         ? `/platform/users/${entry.targetId}`
-        : null;
+        : entry.targetType === 'COMPLAINT'
+          ? `/platform/complaints/${entry.targetId}`
+          : null;
   const details = Object.entries(entry.details ?? {}).filter(([key]) => key !== 'organizationId');
 
   return (

@@ -2,12 +2,14 @@ import { Module } from '@nestjs/common';
 
 import { HealthModule } from '#core/health/health.module.js';
 
+import { ComplaintsModule } from '../complaints/index.js';
 import { DiscoveryModule } from '../discovery/index.js';
 import { EventsModule } from '../events/index.js';
 import { IdentityModule } from '../identity/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 
+import { PlatformComplaintsController } from './api/platform-complaints.controller.js';
 import { PlatformDiscoveryController } from './api/platform-discovery.controller.js';
 import {
   PlatformAnnouncementsController,
@@ -23,6 +25,7 @@ import {
 } from './api/platform.controllers.js';
 import { PlatformActionsService } from './application/platform-actions.service.js';
 import { PlatformAnnouncementsService } from './application/platform-announcements.service.js';
+import { PlatformComplaintsService } from './application/platform-complaints.service.js';
 import { PlatformDiscoveryService } from './application/platform-discovery.service.js';
 import { PlatformPolicyActionsService } from './application/platform-policy-actions.service.js';
 import { PlatformPolicyReadService } from './application/platform-policy-read.service.js';
@@ -43,6 +46,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     EventsModule,
     PlatformSettingsModule,
     DiscoveryModule,
+    ComplaintsModule,
   ],
   controllers: [
     PlatformController,
@@ -54,6 +58,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformViewController,
     PlatformAnnouncementsController,
     PlatformDiscoveryController,
+    PlatformComplaintsController,
   ],
   providers: [
     PlatformOrganizationsRepository,
@@ -68,6 +73,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformPolicyReadService,
     PlatformViewService,
     PlatformAnnouncementsService,
+    PlatformComplaintsService,
   ],
 })
 export class PlatformAdminModule {}

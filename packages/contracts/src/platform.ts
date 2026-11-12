@@ -69,6 +69,10 @@ export const PLATFORM_ACTIONS = [
   'VENUE_MERGED',
   'CITY_ADDED',
   'CITY_CHANGED',
+  // The complaints desk (decision 501).
+  'COMPLAINT_ASSIGNED',
+  'COMPLAINT_REPLIED',
+  'COMPLAINT_RESOLVED',
 ] as const;
 
 export const PLATFORM_TARGETS = [
@@ -79,6 +83,7 @@ export const PLATFORM_TARGETS = [
   'ARTIST',
   'VENUE',
   'CITY',
+  'COMPLAINT',
 ] as const;
 
 const REASON_MIN_LENGTH = 10;

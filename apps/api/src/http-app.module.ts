@@ -16,6 +16,7 @@ import { BoxOfficeModule } from './modules/box-office/index.js';
 import { CatalogModule } from './modules/catalog/index.js';
 import { CheckinModule } from './modules/checkin/index.js';
 import { CheckoutModule } from './modules/checkout/index.js';
+import { ComplaintsModule } from './modules/complaints/index.js';
 import { DiscoveryModule } from './modules/discovery/index.js';
 import { EventsModule } from './modules/events/index.js';
 import { GuestsModule } from './modules/guests/index.js';
@@ -51,6 +52,7 @@ import { TicketingModule } from './modules/ticketing/index.js';
     PromotionsModule,
     CatalogModule,
     DiscoveryModule,
+    ComplaintsModule,
     CheckoutModule,
     PrivacyModule,
     TicketingModule,

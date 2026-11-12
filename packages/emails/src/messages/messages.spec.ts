@@ -1,6 +1,8 @@
 import { translationProblems } from '@mela/i18n';
 import { describe, expect, it } from 'vitest';
 
+import { complaintsNe } from './complaints-ne.js';
+import { complaintsEn } from './complaints.js';
 import { en } from './en.js';
 import { moneyNe } from './money-ne.js';
 import { moneyEn } from './money.js';
@@ -26,6 +28,7 @@ describe('the team’s and accounts’ emails in Nepali', () => {
     expect(translationProblems(teamEn, teamNe)).toEqual([]);
     expect(translationProblems(moneyEn, moneyNe)).toEqual([]);
     expect(translationProblems(staffEn, staffNe)).toEqual([]);
+    expect(translationProblems(complaintsEn, complaintsNe)).toEqual([]);
   });
 
   it('share no namespace with a buyer’s, so neither overwrites the other', () => {
@@ -34,6 +37,7 @@ describe('the team’s and accounts’ emails in Nepali', () => {
       ...Object.keys(teamEn),
       ...Object.keys(moneyEn),
       ...Object.keys(staffEn),
+      ...Object.keys(complaintsEn),
     ];
 
     expect(namespaces.filter((name, index) => namespaces.indexOf(name) !== index)).toEqual([]);

@@ -122,6 +122,10 @@
     "countryCode": "Use a two-letter country code, such as NP",
     "refundNothing": "Choose at least one ticket or add-on to refund",
     "singleLine": "Use one line of text",
-    "refundOnlyWhatItUses": "Send only what this kind of refund uses"
+    "refundOnlyWhatItUses": "Send only what this kind of refund uses",
+    "complaintReply": "Write the reply",
+    "complaintMessage": "Tell us what happened",
+    "complaintCategory": "Choose what it is about",
+    "complaintOrderCode": "Enter the order code as it is on your tickets, like ME-7K3M9Q"
   }
 }

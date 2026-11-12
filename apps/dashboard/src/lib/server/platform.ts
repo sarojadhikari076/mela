@@ -7,6 +7,8 @@ import {
   platformDiscoveryControllerOverview,
   platformEventsControllerList,
   platformAnnouncementsControllerList,
+  platformComplaintsControllerFind,
+  platformComplaintsControllerList,
   platformOrganizationPolicyControllerPolicy,
   platformSettingsControllerList,
   platformOrganizationsControllerFind,
@@ -22,6 +24,9 @@ import {
   platformOrganizationDetailSchema,
   platformOrganizationListSchema,
   platformAnnouncementListSchema,
+  platformComplaintDetailSchema,
+  platformComplaintListSchema,
+  type ListPlatformComplaintsQuery,
   platformOrganizationPolicySchema,
   platformSettingListSchema,
   platformOverviewSchema,
@@ -179,5 +184,21 @@ export async function getPlatformAnnouncements() {
     platformAnnouncementListSchema,
     'the notices',
     platformAnnouncementsControllerList(await signedIn()),
+  );
+}
+
+export async function getPlatformComplaints(query: ListPlatformComplaintsQuery) {
+  return read(
+    platformComplaintListSchema,
+    'complaints',
+    platformComplaintsControllerList({ ...(await signedIn()), query }),
+  );
+}
+
+export async function getPlatformComplaint(id: string) {
+  return read(
+    platformComplaintDetailSchema,
+    'the complaint',
+    platformComplaintsControllerFind({ ...(await signedIn()), path: { id } }),
   );
 }

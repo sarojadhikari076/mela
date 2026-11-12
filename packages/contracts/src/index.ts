@@ -13,6 +13,7 @@ export * from './entry-window.js';
 export * from './gate-rules.js';
 export * from './guests.js';
 export * from './checkout.js';
+export * from './complaints.js';
 export * from './ticket-lookup.js';
 export * from './countries.js';
 export * from './currency.js';

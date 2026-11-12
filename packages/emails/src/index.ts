@@ -65,3 +65,4 @@ export {
   type LookupCodeSmsFacts,
   type TicketsSmsFacts,
 } from './sms.js';
+export { renderComplaintReceivedEmail, renderComplaintReplyEmail } from './complaint-emails.js';

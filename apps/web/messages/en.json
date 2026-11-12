@@ -27,7 +27,8 @@
       "cookies": "Cookies",
       "account": "Your account",
       "signIn": "Organiser sign in",
-      "startSelling": "Start selling"
+      "startSelling": "Start selling",
+      "complaints": "Make a complaint"
     },
     "notFound": {
       "metaTitle": "Page not found",
@@ -962,5 +963,49 @@
       "organiser": "Organiser"
     },
     "allIn": "See them all with filters"
+  },
+  "complaints": {
+    "metaTitle": "Make a complaint",
+    "heading": "Make a complaint to Mela",
+    "lead": "If something went wrong with a ticket, a refund, an event or a payment, tell us here. We answer every complaint within 15 days, by email.",
+    "choose": "Choose one",
+    "category": "What it is about",
+    "categories": {
+      "TICKETS": "Tickets or getting in",
+      "REFUND": "A refund",
+      "EVENT": "An event or its organiser",
+      "PAYMENT": "A payment",
+      "PRIVACY": "Your personal data",
+      "OTHER": "Something else"
+    },
+    "message": "What happened",
+    "orderCode": "Order code",
+    "orderCodeHint": "If it is about an order, the code on your tickets, like ME-7K3M9Q",
+    "name": "Your name",
+    "email": "Email",
+    "emailHint": "We answer here",
+    "phone": "Phone",
+    "send": "Send complaint",
+    "unreachable": "We couldn't send it. Check your connection and try again.",
+    "tooMany": "That's a lot of complaints from here. Wait a few minutes and try again.",
+    "sent": {
+      "heading": "We have your complaint",
+      "body": "Your reference is <mono>{reference}</mono>. We will answer by email by {date}.",
+      "email": "We've emailed you the reference. Reply to that email to add anything."
+    },
+    "errors": {
+      "name": "Enter your name",
+      "email": "Enter an email address, like you@example.com",
+      "phone": "Enter a phone number we can reach",
+      "orderCode": "Enter the order code as it is on your tickets, like ME-7K3M9Q",
+      "category": "Choose what it is about",
+      "message": "Tell us what happened",
+      "tooLong": "That's too long"
+    },
+    "officer": {
+      "heading": "Complaints and grievances",
+      "body": "Send a complaint through our <link>complaints page</link>. We answer every one within 15 days.",
+      "named": "Our grievance officer is {name}, at {email}."
+    }
   }
 }

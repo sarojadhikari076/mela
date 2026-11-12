@@ -691,6 +691,16 @@ Each row is a thing the product does not do, with what a reader needs to know be
 - **A cache can be up to 30 seconds behind if a Redis message is lost.** Every process drops its
   cached settings and terms when one changes, over Redis; a reconnect drops everything. A message
   lost without a reconnect waits out the 30-second time to live.
+- **Nothing deletes complaints,** resolved or not, until their retention is decided (doc 16).
+- **A complaint's order code is not proved.** Anyone can name any order; the console shows the
+  organiser it belongs to, so staff should check the email against the order before acting on it.
+  A code that matches no order is kept as written, with no organiser.
+- **The console's overview has no count of overdue complaints;** staff find them through the
+  queue's **Overdue** filter. Nothing emails staff when one comes in or goes overdue.
+- **A buyer can't reply on the page.** They answer by email, which goes to `EMAIL_REPLY_TO` (or
+  `EMAIL_FROM`), not into the complaint; staff read that inbox and carry anything new across by hand.
+- **The grievance officer is named nowhere until the owner sets `LEGAL_GRIEVANCE_OFFICER_NAME`**
+  (and its email) on the storefront.
 
 ### Legal and marketing
 

@@ -155,6 +155,7 @@ POST /v1/buyer-data                     asks for a code, with a purpose (decisio
 POST /v1/buyer-data/export              everything held about an email or a proved mobile
 POST /v1/buyer-data/erasure             and the irreversible half, behind its own purpose
 POST /v1/events/:slug/issues            public, rate limited. With x-order-token and orderCode, linked to that order
+POST /v1/complaints                     public, rate limited as issue reports → {reference, dueAt} (decision 501)
 GET  /v1/issues/:reference              with x-issue-token: status and the public thread
 POST /v1/issues/:reference/messages     with x-issue-token: the reporter replies
 
@@ -439,6 +440,11 @@ Server-Sent Events. The stream opens with `ready`, carrying `retry: 3000`, then 
 /v1/platform/discovery/venues/:id/merge               POST {intoId}, admin
 /v1/platform/discovery/cities                         POST {slug, name, nameNe, countryCode, timezone}, admin
 /v1/platform/discovery/cities/:id                     PUT, the same but the slug stays, admin
+/v1/platform/complaints                               GET ?filter=open|overdue|mine|resolved, staff
+/v1/platform/complaints/:id                           GET, staff
+/v1/platform/complaints/:id/assign                    POST {isMine}, staff
+/v1/platform/complaints/:id/replies                   POST {body}, staff; emailed to the buyer
+/v1/platform/complaints/:id/resolve                   POST {reason}, staff; again changes nothing
 ```
 
 Viewing an organisation (decision 499) lets the member of staff call that organisation's read

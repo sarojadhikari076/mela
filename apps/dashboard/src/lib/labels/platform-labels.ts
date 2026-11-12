@@ -4,6 +4,7 @@ import {
   Calendar,
   ClockArrowRotateLeft,
   CreditCard,
+  Comments,
   Gear,
   House,
   Megaphone,
@@ -41,6 +42,7 @@ export const PLATFORM_NAV: { href: Route; label: string; icon: NavIcon; isExact?
   { href: '/platform/door-fees', label: 'Door fees', icon: CreditCard },
   { href: '/platform/refunds', label: 'Refunds to send', icon: ArrowUturnCcwLeft },
   { href: '/platform/orders', label: 'Orders', icon: Receipt },
+  { href: '/platform/complaints', label: 'Complaints', icon: Comments },
   { href: '/platform/announcements', label: 'Notices', icon: Megaphone },
   { href: '/platform/settings', label: 'Settings', icon: Gear },
   { href: '/platform/audit-log', label: 'Platform log', icon: ClockArrowRotateLeft },
@@ -115,6 +117,9 @@ export const PLATFORM_ACTION_LABELS: Record<PlatformAction, string> = {
   VENUE_MERGED: 'Merged the venue',
   CITY_ADDED: 'Added the city',
   CITY_CHANGED: 'Changed the city',
+  COMPLAINT_ASSIGNED: 'Took the complaint',
+  COMPLAINT_REPLIED: 'Answered the complaint',
+  COMPLAINT_RESOLVED: 'Resolved the complaint',
 };
 
 export const PAYOUT_STATUS_LABELS: Record<BankPayoutStatus, string> = {

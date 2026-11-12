@@ -21,6 +21,7 @@ import {
   renderRefundNoticeEmail,
   renderTicketHolderRefundEmail,
 } from './buyer-notices.js';
+import { renderComplaintReceivedEmail, renderComplaintReplyEmail } from './complaint-emails.js';
 import type { EmailSite } from './components/layout.js';
 import {
   renderIssueReceivedEmail,
@@ -189,9 +190,34 @@ function buyerFixtures(language: Language): Record<string, () => Promise<Rendere
   };
 }
 
+/** A buyer's complaint to Mela: the receipt with its due date, and Mela's reply (decision 501). */
+function complaintFixtures(language: Language): Record<string, () => Promise<RenderedEmail>> {
+  return {
+    'complaint-received': () =>
+      renderComplaintReceivedEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Ada',
+        reference: 'CMP-7KQ2M9',
+        dueDate: '27 November 2026',
+        message: 'I was charged twice for one ticket to Riverside Festival 2027.',
+      }),
+    'complaint-reply': () =>
+      renderComplaintReplyEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Ada',
+        reference: 'CMP-7KQ2M9',
+        reply:
+          'We found the second charge and refunded it today. It reaches your card in five to ten days.',
+      }),
+  };
+}
+
 /** Attendee reports: the reporter's receipt and updates, and the team's urgent notice. */
 function reportFixtures(language: Language): Record<string, () => Promise<RenderedEmail>> {
   return {
+    ...complaintFixtures(language),
     'issue-received': () =>
       renderIssueReceivedEmail({
         language,

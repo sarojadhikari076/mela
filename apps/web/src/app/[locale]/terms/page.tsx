@@ -142,6 +142,15 @@ const SECTIONS: readonly LegalSection[] = [
         'For anything about ticketing — an order that did not arrive, a payment taken twice, a ticket that will not scan — contact us and we will sort it out.',
       ),
       text(
+        <>
+          To make a complaint to Mela, use our{' '}
+          <LegalLink href="/complaints">complaints page</LegalLink>. We answer every complaint
+          within 15 days.
+          {LEGAL.grievanceOfficerName &&
+            ` Our grievance officer is ${LEGAL.grievanceOfficerName}, at ${LEGAL.grievanceOfficerEmail}.`}
+        </>,
+      ),
+      text(
         `Our responsibility is for the ticketing service we provide. We are not responsible for the event or for what the organiser does, and our liability to you for our own service is limited to the amount of our booking fee on your order. Nothing in these terms limits our liability for death or personal injury caused by our negligence, for fraud, or for anything else that cannot be limited by law.`,
       ),
     ],

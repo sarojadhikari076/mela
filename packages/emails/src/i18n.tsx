@@ -3,6 +3,8 @@ import { LANGUAGE_LOCALES } from '@mela/i18n';
 import { createContext, use, type ReactNode } from 'react';
 import { createTranslator } from 'use-intl/core';
 
+import { complaintsNe } from './messages/complaints-ne.js';
+import { complaintsEn } from './messages/complaints.js';
 import { en as buyerEn } from './messages/en.js';
 import { moneyNe } from './messages/money-ne.js';
 import { moneyEn } from './messages/money.js';
@@ -12,9 +14,9 @@ import { staffEn } from './messages/staff.js';
 import { teamNe } from './messages/team-ne.js';
 import { teamEn } from './messages/team.js';
 
-/** Every email's words: a buyer's, and those of the people who run an organisation and are paid. */
-const en = { ...buyerEn, ...teamEn, ...moneyEn, ...staffEn };
-const ne = { ...buyerNe, ...teamNe, ...moneyNe, ...staffNe };
+/** Every email's words: a buyer's, the team's, about money, staff's and about complaints. */
+const en = { ...buyerEn, ...teamEn, ...moneyEn, ...staffEn, ...complaintsEn };
+const ne = { ...buyerNe, ...teamNe, ...moneyNe, ...staffNe, ...complaintsNe };
 
 const MESSAGES = { en, ne } as const;
 

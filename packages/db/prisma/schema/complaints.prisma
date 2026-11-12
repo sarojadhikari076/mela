@@ -1,0 +1,53 @@
+// Owned by the complaints module: buyers' complaints to Mela, which Nepal's E-commerce Act wants
+// a mechanism for and answered within 15 days (decision 501). Not an organiser's attendee report.
+
+enum ComplaintStatus {
+  OPEN
+  ANSWERED
+  RESOLVED
+
+  @@map("complaint_status")
+}
+
+model Complaint {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  // What the buyer quotes back, `CMP-` and six letters and digits.
+  reference      String          @unique
+  name           String
+  email          String
+  phone          String          @default("")
+  // The order it is about, as the buyer typed it, and its organisation when the code was found.
+  orderCode      String?         @map("order_code")
+  organizationId String?         @map("organization_id") @db.Uuid
+  category       String
+  message        String
+  // Every email about it is written in this, the page's language when it was sent.
+  language       String          @default("en")
+  status         ComplaintStatus @default(OPEN)
+  assigneeId     String?         @map("assignee_id") @db.Uuid
+  assigneeName   String?         @map("assignee_name")
+  // Fifteen days after it arrived, which `complaint_due_in_time` holds.
+  dueAt          DateTime        @map("due_at") @db.Timestamptz
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  resolvedAt     DateTime?       @map("resolved_at") @db.Timestamptz
+
+  replies ComplaintReply[]
+
+  @@index([status, dueAt])
+  @@map("complaint")
+}
+
+// What Mela wrote back. Each is emailed to the buyer in their language.
+model ComplaintReply {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  complaintId String   @map("complaint_id") @db.Uuid
+  authorId    String   @map("author_id") @db.Uuid
+  authorName  String   @map("author_name")
+  body        String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@index([complaintId, createdAt])
+  @@map("complaint_reply")
+}

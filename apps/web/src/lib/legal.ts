@@ -12,6 +12,15 @@ export const LEGAL = {
   entityDetails: process.env.LEGAL_ENTITY_DETAILS ?? '',
   contactEmail: process.env.LEGAL_CONTACT_EMAIL ?? 'support@melatickets.com',
   privacyEmail: process.env.LEGAL_PRIVACY_EMAIL ?? 'privacy@melatickets.com',
+  /**
+   * Nepal's E-commerce Act wants a named person who hears complaints (decision 501). Empty until
+   * one is appointed, when the pages say only how to complain.
+   */
+  grievanceOfficerName: process.env.LEGAL_GRIEVANCE_OFFICER_NAME ?? '',
+  grievanceOfficerEmail:
+    process.env.LEGAL_GRIEVANCE_OFFICER_EMAIL ??
+    process.env.LEGAL_CONTACT_EMAIL ??
+    'support@melatickets.com',
 } as const;
 
 /** The day every legal page was last updated. One date, so they can't claim different versions. */

@@ -53,6 +53,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   checkin: ['Gate', 'Scan'],
   checkout: ['Checkout', 'CheckoutItem'],
   discovery: ['Artist', 'City', 'EventArtist', 'EventListing', 'Venue'],
+  complaints: ['Complaint', 'ComplaintReply'],
   events: ['Event', 'Occurrence'],
   guests: ['GuestImport'],
   identity: ['Account', 'Session', 'TwoFactor', 'User', 'Verification'],
@@ -149,6 +150,8 @@ const FOREIGN_READS: Record<string, string> = {
     'The console’s door fees owed (decision 470) name each organisation beside its total, in one ' +
     'statement grouped by organisation and currency.',
   'organizations:User': 'The team list shows the person behind each membership.',
+  'complaints:Organization':
+    'The console names the organiser behind a complaint’s order (decision 501).',
   'platform-settings:Organization':
     'A notice to one currency is matched on the organisation’s own currency (decision 500).',
   'payments:Organization': 'A payout account hangs off the organisation that owns it.',
