@@ -7,8 +7,10 @@ import { OrganizationPolicies } from './application/organization-policies.js';
 import { PlatformSettings } from './application/platform-settings.js';
 import { PublicFeesService } from './application/public-fees.js';
 import { SettingsChanges } from './application/settings-changes.js';
+import { ViewGrants } from './application/view-grants.js';
 import { OrganizationPolicyRepository } from './infrastructure/organization-policy.repository.js';
 import { PlatformSettingsRepository } from './infrastructure/platform-settings.repository.js';
+import { ViewGrantsRepository } from './infrastructure/view-grants.repository.js';
 
 const PROVIDERS = [
   SettingsChanges,
@@ -18,6 +20,8 @@ const PROVIDERS = [
   FeatureGate,
   PlatformSettingsRepository,
   OrganizationPolicyRepository,
+  ViewGrants,
+  ViewGrantsRepository,
 ];
 
 /**

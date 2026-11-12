@@ -171,6 +171,8 @@ organization_policy        organization_id (PK, FK cascade), trust_level, limit_
 organization_fee_override  organization_id, currency, percent_bp, fixed_minor, cap_minor,
                            valid_from, valid_to, reason, created_by_id, created_by_name
 organization_daily_usage   organization_id, key, day (UTC date), used   PK(organization_id, key, day)
+platform_view_grant        staff_user_id, organization_id, reason, started_at, expires_at, ended_at,
+                           viewed_paths   UNIQUE(staff_user_id) WHERE ended_at IS NULL
 ```
 
 `organization_daily_usage` is the ledger for daily limits (decision 497): a send adds to it in one

@@ -76,6 +76,13 @@ export class OrganizationsService {
     return row && this.withFeatures(row);
   }
 
+  /** What a member of staff viewing the organisation is shown it as (decision 499). */
+  async viewerMembership(organizationId: string): Promise<Membership | null> {
+    const row = await this.organizations.findAsViewer(organizationId);
+
+    return row && this.withFeatures(row);
+  }
+
   private async withFeatures(row: MembershipRow): Promise<Membership> {
     return { ...row, features: await this.features.featuresFor(row.id) };
   }

@@ -51,6 +51,7 @@ model Organization {
   policy           OrganizationPolicy?
   feeOverrides     OrganizationFeeOverride[]
   dailyUsage       OrganizationDailyUsage[]
+  viewGrants       PlatformViewGrant[]
 
   @@map("organization")
 }

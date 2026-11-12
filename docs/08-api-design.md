@@ -422,7 +422,13 @@ Server-Sent Events. The stream opens with `ready`, carrying `retry: 3000`, then 
 /v1/platform/organizations/:id/fee-overrides          POST {currency, percentBp, fixedMinor,
                                                         capMinor, validFrom?, validTo?, reason}, admin
 /v1/platform/organizations/:id/fee-overrides/:overrideId/end   POST {reason}, admin
+/v1/platform/organizations/:id/view                   POST {reason}, staff → {expiresAt}
+/v1/platform/view/end                                 POST, staff
 ```
+
+Viewing an organisation (decision 499) lets the member of staff call that organisation's read
+routes as an admin for 30 minutes; every write is 403 `READ_ONLY_VIEW`, and `GET /v1/me` returns
+`viewing: { membership, expiresAt }` until it ends.
 
 A setting's value is checked against its own key's schema, so a refusal lists fields under
 `value.`; a key that isn't a setting is 404. A fee override that overlaps another for the same

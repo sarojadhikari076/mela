@@ -10,6 +10,7 @@ import { PlatformSettingsModule } from '../platform-settings/index.js';
 import {
   PlatformOrganizationPolicyController,
   PlatformSettingsController,
+  PlatformViewController,
 } from './api/platform-policy.controllers.js';
 import {
   PlatformController,
@@ -22,6 +23,7 @@ import { PlatformPolicyActionsService } from './application/platform-policy-acti
 import { PlatformPolicyReadService } from './application/platform-policy-read.service.js';
 import { PlatformReadService } from './application/platform-read.service.js';
 import { PlatformSystemService } from './application/platform-system.service.js';
+import { PlatformViewService } from './application/platform-view.service.js';
 import { PlatformAuditRepository } from './infrastructure/platform-audit.repository.js';
 import { PlatformOrganizationsRepository } from './infrastructure/platform-organizations.repository.js';
 import { PlatformOverviewRepository } from './infrastructure/platform-overview.repository.js';
@@ -43,6 +45,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformUsersController,
     PlatformSettingsController,
     PlatformOrganizationPolicyController,
+    PlatformViewController,
   ],
   providers: [
     PlatformOrganizationsRepository,
@@ -54,6 +57,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformSystemService,
     PlatformPolicyActionsService,
     PlatformPolicyReadService,
+    PlatformViewService,
   ],
 })
 export class PlatformAdminModule {}

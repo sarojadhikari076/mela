@@ -83,3 +83,23 @@ model OrganizationDailyUsage {
   @@id([organizationId, key, day])
   @@map("organization_daily_usage")
 }
+
+// A member of Mela's staff looking at one organisation's dashboard, read only, for 30 minutes
+// (decision 499). `PolicyGuard` treats them as a member who can read everything and change
+// nothing. One open view per person, which `platform_view_grant_one_open` holds; the pages they
+// open are kept, so ending it can say what was seen.
+model PlatformViewGrant {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  staffUserId    String    @map("staff_user_id") @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  reason         String
+  startedAt      DateTime  @default(now()) @map("started_at") @db.Timestamptz
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz
+  endedAt        DateTime? @map("ended_at") @db.Timestamptz
+  viewedPaths    String[]  @default([]) @map("viewed_paths")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([staffUserId, startedAt(sort: Desc)])
+  @@map("platform_view_grant")
+}

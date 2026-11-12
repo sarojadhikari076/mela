@@ -70,6 +70,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
     'OrganizationFeeOverride',
     'OrganizationPolicy',
     'PlatformSetting',
+    'PlatformViewGrant',
   ],
   privacy: [],
   promotions: ['PromoCode', 'PromoCodeTicket', 'PromoRedemption'],

@@ -22,6 +22,11 @@ export const currentUserSchema = z.object({
    * because each dashboard page needs both (decision 286).
    */
   memberships: z.array(membershipSchema),
+  /**
+   * Mela staff looking at an organisation's dashboard, read only, until `expiresAt` (decision
+   * 499). The membership is how the dashboard shows it: everything readable, nothing changeable.
+   */
+  viewing: z.object({ membership: membershipSchema, expiresAt: z.iso.datetime() }).nullable(),
 });
 
 export type CurrentUser = z.infer<typeof currentUserSchema>;

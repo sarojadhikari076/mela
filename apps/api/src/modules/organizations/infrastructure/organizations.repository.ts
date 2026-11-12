@@ -135,6 +135,16 @@ export class OrganizationsRepository {
     return members.map(({ role, organization }) => toMembership(organization, role));
   }
 
+  /** The organisation as staff viewing it see it: as an admin, who reads everything (499). */
+  async findAsViewer(organizationId: string): Promise<MembershipRow | null> {
+    const organization = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: ORGANIZATION_WITH_SUSPENSION,
+    });
+
+    return organization && toMembership(organization, 'admin');
+  }
+
   async findMembership(organizationId: string, userId: string): Promise<MembershipRow | null> {
     const member = await this.prisma.member.findUnique({
       where: { organizationId_userId: { organizationId, userId } },

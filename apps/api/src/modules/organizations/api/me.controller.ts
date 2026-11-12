@@ -9,6 +9,7 @@ import { Authenticated } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { TwoFactorPolicy, UserDirectory, type SessionUser } from '../../identity/index.js';
+import { ViewGrants } from '../../platform-settings/index.js';
 import { OrganizationsService } from '../application/organizations.service.js';
 
 class CurrentUserDto extends createZodDto(currentUserSchema) {}
@@ -31,6 +32,7 @@ export class MeController {
     private readonly twoFactor: TwoFactorPolicy,
     private readonly organizations: OrganizationsService,
     private readonly users: UserDirectory,
+    private readonly views: ViewGrants,
   ) {}
 
   @Get()
@@ -38,11 +40,13 @@ export class MeController {
   @ZodResponse({ type: CurrentUserDto })
   @ApiProblems('unauthorized')
   async me(@Session() { user, session }: SessionWithOrganization): Promise<CurrentUser> {
-    const [described, memberships, language] = await Promise.all([
+    const [described, memberships, language, grant] = await Promise.all([
       this.twoFactor.describe(user),
       this.organizations.listMemberships(user.id),
       this.users.language(user.id),
+      this.views.current(user.id),
     ]);
+    const viewed = grant ? await this.organizations.viewerMembership(grant.organizationId) : null;
 
     return {
       id: user.id,
@@ -52,6 +56,8 @@ export class MeController {
       ...described,
       language,
       memberships,
+      viewing:
+        grant && viewed ? { membership: viewed, expiresAt: grant.expiresAt.toISOString() } : null,
     };
   }
 

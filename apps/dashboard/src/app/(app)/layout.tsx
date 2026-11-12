@@ -31,6 +31,7 @@ import { SidebarBrand } from '../../shared/shell/sidebar-brand';
 import { SidebarProvider } from '../../shared/shell/sidebar-state';
 import { SuspensionBanner } from '../../shared/shell/suspension-banner';
 import { UserMenu } from '../../shared/shell/user-menu';
+import { ViewingBanner } from '../../shared/shell/viewing-banner';
 
 export type AppLayoutProps = {
   children: ReactNode;
@@ -131,6 +132,13 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                     <PageRail />
                   </header>
 
+                  {user.viewing && (
+                    <ViewingBanner
+                      expiresAt={user.viewing.expiresAt}
+                      name={active.name}
+                      organizationId={active.id}
+                    />
+                  )}
                   {active.suspension && (
                     <SuspensionBanner name={active.name} reason={active.suspension.reason} />
                   )}

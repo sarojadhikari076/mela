@@ -9,3 +9,6 @@ export { SettingsChanges } from './application/settings-changes.js';
 export { OrganizationPolicyRepository } from './infrastructure/organization-policy.repository.js';
 export { PlatformSettingsRepository } from './infrastructure/platform-settings.repository.js';
 export { PlatformSettingsHttpModule, PlatformSettingsModule } from './platform-settings.module.js';
+export { ViewGrants } from './application/view-grants.js';
+export { ReadOnlyViewError } from './domain/read-only-view-error.js';
+export { ViewGrantsRepository } from './infrastructure/view-grants.repository.js';

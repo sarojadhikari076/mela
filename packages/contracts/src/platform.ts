@@ -59,6 +59,8 @@ export const PLATFORM_ACTIONS = [
   'ORGANIZATION_POLICY_CHANGED',
   'ORGANIZATION_FEE_OVERRIDE_ADDED',
   'ORGANIZATION_FEE_OVERRIDE_ENDED',
+  'VIEW_AS_ORGANIZER_STARTED',
+  'VIEW_AS_ORGANIZER_ENDED',
 ] as const;
 
 export const PLATFORM_TARGETS = ['ORGANIZATION', 'EVENT', 'USER', 'SYSTEM'] as const;
@@ -362,6 +364,13 @@ export const platformSystemSchema = z.object({
 });
 
 export const platformRetrySchema = z.object({ retried: z.number().int() });
+
+/** How long staff may view an organisation's dashboard at a time (decision 499). */
+export const VIEW_AS_ORGANIZER_MINUTES = 30;
+
+export const platformViewStartedSchema = z.object({ expiresAt: z.iso.datetime() });
+
+export type PlatformViewStarted = z.infer<typeof platformViewStartedSchema>;
 
 export const platformOrganizationListSchema = pageSchema(platformOrganizationSchema);
 export const platformEventListSchema = pageSchema(platformEventSchema);

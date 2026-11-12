@@ -13507,6 +13507,81 @@
         ]
       }
     },
+    "/v1/platform/organizations/{id}/view": {
+      "post": {
+        "operationId": "PlatformOrganizationPolicyController_startView",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformViewStartedDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
     "/v1/platform/organizer-checks": {
       "get": {
         "operationId": "PlatformOrganizerChecksController_list",
@@ -15398,6 +15473,55 @@
         ]
       }
     },
+    "/v1/platform/view/end": {
+      "post": {
+        "operationId": "PlatformViewController_end",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
     "/v1/public/events": {
       "get": {
         "operationId": "PublicEventsController_list",
@@ -16260,6 +16384,142 @@
               ],
               "additionalProperties": false
             }
+          },
+          "viewing": {
+            "type": "object",
+            "properties": {
+              "membership": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "brandColor": {
+                    "type": "string",
+                    "enum": [
+                      "RED",
+                      "ORANGE",
+                      "AMBER",
+                      "GREEN",
+                      "TEAL",
+                      "BLUE",
+                      "INDIGO",
+                      "VIOLET",
+                      "PINK",
+                      "SLATE"
+                    ]
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "GBP",
+                      "AUD",
+                      "NPR"
+                    ]
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "owner",
+                      "admin",
+                      "event_manager",
+                      "finance",
+                      "door_staff",
+                      "seller"
+                    ]
+                  },
+                  "suspension": {
+                    "type": "object",
+                    "properties": {
+                      "at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "reason": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "at",
+                      "reason"
+                    ],
+                    "additionalProperties": false,
+                    "nullable": true
+                  },
+                  "features": {
+                    "type": "object",
+                    "properties": {
+                      "sms": {
+                        "type": "boolean"
+                      },
+                      "boxOffice": {
+                        "type": "boolean"
+                      },
+                      "stripe": {
+                        "type": "boolean"
+                      },
+                      "khalti": {
+                        "type": "boolean"
+                      },
+                      "esewa": {
+                        "type": "boolean"
+                      },
+                      "discovery": {
+                        "type": "boolean"
+                      },
+                      "guestLists": {
+                        "type": "boolean"
+                      },
+                      "attendeeReports": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "sms",
+                      "boxOffice",
+                      "stripe",
+                      "khalti",
+                      "esewa",
+                      "discovery",
+                      "guestLists",
+                      "attendeeReports"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "slug",
+                  "brandColor",
+                  "currency",
+                  "role",
+                  "suspension",
+                  "features"
+                ],
+                "additionalProperties": false
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "membership",
+              "expiresAt"
+            ],
+            "additionalProperties": false,
+            "nullable": true
           }
         },
         "required": [
@@ -16271,7 +16531,8 @@
           "twoFactor",
           "platformRole",
           "language",
-          "memberships"
+          "memberships",
+          "viewing"
         ],
         "additionalProperties": false
       },
@@ -31308,7 +31569,9 @@
                     "PLATFORM_SETTING_CHANGED",
                     "ORGANIZATION_POLICY_CHANGED",
                     "ORGANIZATION_FEE_OVERRIDE_ADDED",
-                    "ORGANIZATION_FEE_OVERRIDE_ENDED"
+                    "ORGANIZATION_FEE_OVERRIDE_ENDED",
+                    "VIEW_AS_ORGANIZER_STARTED",
+                    "VIEW_AS_ORGANIZER_ENDED"
                   ]
                 },
                 "actorName": {
@@ -32262,7 +32525,9 @@
                     "PLATFORM_SETTING_CHANGED",
                     "ORGANIZATION_POLICY_CHANGED",
                     "ORGANIZATION_FEE_OVERRIDE_ADDED",
-                    "ORGANIZATION_FEE_OVERRIDE_ENDED"
+                    "ORGANIZATION_FEE_OVERRIDE_ENDED",
+                    "VIEW_AS_ORGANIZER_STARTED",
+                    "VIEW_AS_ORGANIZER_ENDED"
                   ]
                 },
                 "actorName": {
@@ -32826,7 +33091,9 @@
                     "PLATFORM_SETTING_CHANGED",
                     "ORGANIZATION_POLICY_CHANGED",
                     "ORGANIZATION_FEE_OVERRIDE_ADDED",
-                    "ORGANIZATION_FEE_OVERRIDE_ENDED"
+                    "ORGANIZATION_FEE_OVERRIDE_ENDED",
+                    "VIEW_AS_ORGANIZER_STARTED",
+                    "VIEW_AS_ORGANIZER_ENDED"
                   ]
                 },
                 "actorName": {
@@ -32990,6 +33257,20 @@
         "required": [
           "value",
           "reason"
+        ],
+        "additionalProperties": false
+      },
+      "PlatformViewStartedDto_Output": {
+        "type": "object",
+        "properties": {
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "expiresAt"
         ],
         "additionalProperties": false
       },

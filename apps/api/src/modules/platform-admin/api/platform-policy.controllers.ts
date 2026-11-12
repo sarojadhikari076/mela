@@ -3,6 +3,8 @@ import {
   isUuid,
   platformOrganizationPolicySchema,
   platformReasonSchema,
+  platformViewStartedSchema,
+  type PlatformViewStarted,
   platformSettingKeySchema,
   platformSettingListSchema,
   updateOrganizationPolicySchema,
@@ -33,6 +35,7 @@ import { ApiProblems } from '#core/http/problem-responses.js';
 import { PlatformSettings } from '../../platform-settings/index.js';
 import { PlatformPolicyActionsService } from '../application/platform-policy-actions.service.js';
 import { PlatformPolicyReadService } from '../application/platform-policy-read.service.js';
+import { PlatformViewService } from '../application/platform-view.service.js';
 import { PlatformTargetNotFoundError } from '../domain/platform-errors.js';
 
 class PlatformSettingListDto extends createZodDto(platformSettingListSchema) {}
@@ -41,6 +44,7 @@ class PlatformOrganizationPolicyDto extends createZodDto(platformOrganizationPol
 class UpdateOrganizationPolicyDto extends createZodDto(updateOrganizationPolicySchema) {}
 class CreateFeeOverrideDto extends createZodDto(createFeeOverrideSchema) {}
 class PlatformReasonDto extends createZodDto(platformReasonSchema) {}
+class PlatformViewStartedDto extends createZodDto(platformViewStartedSchema) {}
 
 @Injectable()
 class SettingKeyPipe implements PipeTransform<string, PlatformSettingKey> {
@@ -108,7 +112,19 @@ export class PlatformOrganizationPolicyController {
   constructor(
     private readonly reads: PlatformPolicyReadService,
     private readonly actions: PlatformPolicyActionsService,
+    private readonly views: PlatformViewService,
   ) {}
+
+  /** Support may too: looking at what the organiser sees is most of helping them (499). */
+  @Post('view')
+  @HttpCode(201)
+  @ZodResponse({ status: 201, type: PlatformViewStartedDto })
+  startView(
+    @Param('id', IdPipe) id: string,
+    @Body() { reason }: PlatformReasonDto,
+  ): Promise<PlatformViewStarted> {
+    return this.views.start(id, reason);
+  }
 
   @Get('policy')
   @ZodResponse({ type: PlatformOrganizationPolicyDto })
@@ -148,5 +164,18 @@ export class PlatformOrganizationPolicyController {
     @Body() { reason }: PlatformReasonDto,
   ): Promise<void> {
     return this.actions.endFeeOverride(id, overrideId, reason);
+  }
+}
+
+@PlatformRoutes()
+@Controller('platform/view')
+export class PlatformViewController {
+  constructor(private readonly views: PlatformViewService) {}
+
+  @Post('end')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  end(): Promise<void> {
+    return this.views.end();
   }
 }

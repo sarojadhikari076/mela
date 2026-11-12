@@ -67,9 +67,16 @@ export const getCurrentUser = cache(async () =>
 
 export const getMemberships = cache(async () => (await getCurrentUser())?.memberships ?? []);
 
-/** The session's choice, or the first organization if that's unset or no longer valid. */
+/**
+ * The organisation being viewed while staff view one, else the session's choice, or the first
+ * organization if that's unset or no longer valid.
+ */
 export const getActiveMembership = cache(async () => {
   const [user, memberships] = await Promise.all([getCurrentUser(), getMemberships()]);
+
+  if (user?.viewing) {
+    return user.viewing.membership;
+  }
 
   return memberships.find(({ id }) => id === user?.activeOrganizationId) ?? memberships[0] ?? null;
 });

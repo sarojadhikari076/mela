@@ -22,7 +22,7 @@ import { EventIdRequiredError, EventNotAssignedError } from '#core/tenancy/event
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { TwoFactorPolicy, UserDirectory, type SessionUser } from '../../identity/index.js';
-import { FeatureGate } from '../../platform-settings/index.js';
+import { FeatureGate, ReadOnlyViewError, ViewGrants } from '../../platform-settings/index.js';
 import {
   OrganizationNotFoundError,
   OrganizationSuspendedError,
@@ -39,6 +39,7 @@ const READS = new Set(['GET', 'HEAD']);
 
 type AuthorizedRequest = {
   method: string;
+  url?: string;
   params: { orgId?: string; eventId?: string };
   ip?: string;
   user?: (SessionUser & { name: string; email: string }) | null;
@@ -59,6 +60,7 @@ export class PolicyGuard implements CanActivate {
     private readonly twoFactor: TwoFactorPolicy,
     private readonly users: UserDirectory,
     private readonly features: FeatureGate,
+    private readonly views: ViewGrants,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -95,7 +97,7 @@ export class PolicyGuard implements CanActivate {
       return true;
     }
 
-    const access = await this.authorizeMember(request.params, request.user, policy);
+    const access = await this.authorizeMember(request, request.user, policy);
 
     // After the member checks, so an outsider learns nothing from the answer.
     this.assertEventAddress(context, request.params.eventId);
@@ -118,6 +120,34 @@ export class PolicyGuard implements CanActivate {
     }
 
     return true;
+  }
+
+  /**
+   * Mela staff viewing this organisation (decision 499) read as an admin, who can read everything,
+   * and are refused every change. Asked only once someone isn't a member, so it costs a member
+   * nothing. A staff member who lost their role mid-view loses the view with it.
+   */
+  private async staffView(
+    request: AuthorizedRequest,
+    user: SessionUser,
+    organizationId: string,
+  ): Promise<{ role: 'admin'; isSuspended: boolean } | null> {
+    const grant = await this.views.activeFor(user.id, organizationId);
+    const staff = grant && (await this.users.platformAccess(user.id));
+
+    if (!grant || !staff?.role || staff.isDisabled) {
+      return null;
+    }
+
+    await this.twoFactor.assertForPlatform(user);
+
+    if (!READS.has(request.method)) {
+      throw new ReadOnlyViewError();
+    }
+
+    this.views.noteViewed(grant.id, (request.url ?? '').split('?')[0] ?? '');
+
+    return { role: 'admin', isSuspended: false };
   }
 
   /** Only reading an event takes its web address. Every other route names it by id. */
@@ -151,17 +181,20 @@ export class PolicyGuard implements CanActivate {
   }
 
   private async authorizeMember(
-    { orgId: organizationId, eventId }: AuthorizedRequest['params'],
+    request: AuthorizedRequest,
     user: SessionUser,
     policy: Extract<Policy, { kind: 'organization' }>,
   ): Promise<{ isSuspended: boolean }> {
+    const { orgId: organizationId, eventId } = request.params;
     const userId = user.id;
 
     if (!organizationIdSchema.safeParse(organizationId).success || !organizationId) {
       throw new OrganizationNotFoundError();
     }
 
-    const access = await this.organizations.findAccess(organizationId, userId);
+    const access =
+      (await this.organizations.findAccess(organizationId, userId)) ??
+      (await this.staffView(request, user, organizationId));
 
     // An outsider learns nothing: to them, another tenant's organization doesn't exist.
     if (!access) {

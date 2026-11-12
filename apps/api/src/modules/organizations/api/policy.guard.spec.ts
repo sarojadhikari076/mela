@@ -15,7 +15,11 @@ import {
 import type { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import type { TwoFactorPolicy, UserDirectory } from '../../identity/index.js';
-import { FeatureOffError, type FeatureGate } from '../../platform-settings/index.js';
+import {
+  FeatureOffError,
+  type FeatureGate,
+  type ViewGrants,
+} from '../../platform-settings/index.js';
 import { OrganizationSuspendedError } from '../domain/organization-errors.js';
 import type { EventStaffRepository } from '../infrastructure/event-staff.repository.js';
 import type { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
@@ -109,6 +113,10 @@ function guardFor({
       assertOn: (_organizationId: string, feature: Feature) =>
         featureOn ? Promise.resolve() : Promise.reject(new FeatureOffError(feature)),
     } as unknown as FeatureGate,
+    {
+      activeFor: () => Promise.resolve(null),
+      noteViewed: () => undefined,
+    } as unknown as ViewGrants,
   );
 }
 

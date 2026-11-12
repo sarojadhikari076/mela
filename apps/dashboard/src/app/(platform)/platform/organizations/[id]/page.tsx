@@ -15,6 +15,7 @@ import { NoteForm, OrganizationActions } from '../../../../../components/platfor
 import { AuditSentence } from '../../../../../components/platform/platform-audit-table';
 import { PlatformEventsList } from '../../../../../components/platform/platform-events-list';
 import { PolicyPanel } from '../../../../../components/platform/policy-panel';
+import { ViewAsOrganiser } from '../../../../../components/platform/view-as-organiser';
 import { formatAmounts } from '../../../../../lib/amounts';
 import { PAYOUT_LABELS } from '../../../../../lib/labels/platform-labels';
 import {
@@ -48,13 +49,16 @@ export default async function PlatformOrganizationPage({ params }: PlatformOrgan
     <div className="flex flex-col gap-6">
       <PageHeader
         actions={
-          isAdmin && (
-            <OrganizationActions
-              id={organization.id}
-              isSuspended={organization.suspendedAt !== null}
-              name={organization.name}
-            />
-          )
+          <div className="flex flex-wrap gap-2">
+            <ViewAsOrganiser id={organization.id} name={organization.name} />
+            {isAdmin && (
+              <OrganizationActions
+                id={organization.id}
+                isSuspended={organization.suspendedAt !== null}
+                name={organization.name}
+              />
+            )}
+          </div>
         }
         description={`${organization.slug} · joined ${formatDate(organization.createdAt)}`}
         title={organization.name}

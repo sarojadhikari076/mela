@@ -636,6 +636,13 @@ Each row is a thing the product does not do, with what a reader needs to know be
   The storefront's report form still shows with attendee reports off, and says so when sent; an
   event already listed stays listed when discovery is switched off, because only approving one is
   refused (stream C owns the listing). Organisers keep reading reports already made.
+- **A view that runs out is logged when its owner next starts or ends one,** not at the moment it
+  expires, because nothing sweeps them. The grant's `expires_at` is when it really stopped working.
+- **While viewing, the dashboard still shows buttons that change things,** such as Create event,
+  because it draws them from the admin role the view reads as. Pressing one is refused with "You
+  are viewing this organisation as Mela staff"; nothing changes.
+- **A view hides the staff member's own organisations** while it lasts (support has none; an
+  admin who is also a member sees only the viewed one until Exit).
 - **There is no platform-wide switch screen yet.** The `features` setting works through the API;
   the console's Settings page is B5.
 - **The SMS limit can be passed by the texts already in flight.** Texts are counted when sent and

@@ -100,6 +100,8 @@ export const PLATFORM_ACTION_LABELS: Record<PlatformAction, string> = {
   ORGANIZATION_POLICY_CHANGED: 'Changed the terms of',
   ORGANIZATION_FEE_OVERRIDE_ADDED: 'Added a fee override for',
   ORGANIZATION_FEE_OVERRIDE_ENDED: 'Ended a fee override for',
+  VIEW_AS_ORGANIZER_STARTED: 'Started viewing',
+  VIEW_AS_ORGANIZER_ENDED: 'Stopped viewing',
 };
 
 export const PAYOUT_STATUS_LABELS: Record<BankPayoutStatus, string> = {

@@ -1,0 +1,156 @@
+import { randomUUID } from 'node:crypto';
+
+import {
+  currentUserSchema,
+  platformAuditListSchema,
+  platformViewStartedSchema,
+  problemSchema,
+} from '@mela/contracts';
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { PrismaService } from '#core/database/prisma.service.js';
+import { createOpenApiDocument } from '#core/http/openapi.js';
+
+import {
+  createAccount,
+  createOrganization,
+  DASHBOARD_ORIGIN,
+  type Account,
+} from './support/accounts.js';
+import { createHttpApp } from './support/create-http-app.js';
+
+type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
+
+const WRITES: HttpMethod[] = ['post', 'put', 'patch', 'delete'];
+
+/**
+ * Decision 499: staff view an organisation's dashboard for 30 minutes, read only. Every mutating
+ * route answers `READ_ONLY_VIEW`, walked from the live route list so a new one is covered.
+ */
+let app: INestApplication<App>;
+let prisma: PrismaService;
+let support: Account;
+let outsider: Account;
+let organizationId: string;
+let otherOrganizationId: string;
+
+const http = () => request(app.getHttpServer());
+const as = (account: Account, method: HttpMethod, path: string) =>
+  http()[method](path).set('Cookie', account.cookie).set('Origin', DASHBOARD_ORIGIN);
+const orgPath = (id = organizationId) => `/v1/organizations/${id}`;
+
+const startView = (account: Account, id = organizationId) =>
+  as(account, 'post', `/v1/platform/organizations/${id}/view`).send({
+    reason: 'Organiser asked why their event page looks empty',
+  });
+
+const logged = async (query: string) =>
+  platformAuditListSchema.parse(
+    (await as(support, 'get', `/v1/platform/audit-log?q=${query}`).expect(200)).body,
+  ).items;
+
+beforeAll(async () => {
+  app = await createHttpApp();
+  prisma = app.get(PrismaService);
+
+  const owner = await createAccount(app);
+
+  organizationId = (await createOrganization(app, owner)).id;
+  otherOrganizationId = (await createOrganization(app, await createAccount(app))).id;
+  support = await createAccount(app);
+  outsider = await createAccount(app);
+  await prisma.user.update({ where: { id: support.id }, data: { platformRole: 'SUPPORT' } });
+});
+
+afterAll(async () => {
+  await app.close();
+});
+
+describe('viewing as an organiser', () => {
+  it('lets no one but staff start one', async () => {
+    await startView(outsider).expect(404);
+  });
+
+  it('can’t be seen before it starts', async () => {
+    await as(support, 'get', `${orgPath()}/events`).expect(404);
+  });
+
+  it('starts for 30 minutes, with a reason, in the platform log', async () => {
+    const before = Date.now();
+    const { expiresAt } = platformViewStartedSchema.parse(
+      (await startView(support).expect(201)).body,
+    );
+
+    expect(Date.parse(expiresAt) - before).toBeGreaterThanOrEqual(29 * 60_000);
+    expect(Date.parse(expiresAt) - before).toBeLessThanOrEqual(31 * 60_000);
+    expect((await logged('empty'))[0]).toMatchObject({
+      action: 'VIEW_AS_ORGANIZER_STARTED',
+      targetId: organizationId,
+    });
+  });
+
+  it('reads the organisation as an admin would, and tells the dashboard', async () => {
+    await as(support, 'get', `${orgPath()}/events`).expect(200);
+    await as(support, 'get', `${orgPath()}/members`).expect(200);
+
+    const me = currentUserSchema.parse((await as(support, 'get', '/v1/me').expect(200)).body);
+
+    expect(me.viewing?.membership).toMatchObject({ id: organizationId, role: 'admin' });
+  });
+
+  it('refuses every change, on every route that makes one', async () => {
+    const routes = Object.entries(createOpenApiDocument(app).paths)
+      .filter(([path]) => path.includes('{orgId}'))
+      .flatMap(([path, operations]) =>
+        WRITES.filter((method) => method in operations).map((method) => ({ method, path })),
+      );
+
+    expect(routes.length).toBeGreaterThan(40);
+
+    const refused = await Promise.all(
+      routes.map(async ({ method, path }) => {
+        const response = await as(
+          support,
+          method,
+          path.replace('{orgId}', organizationId).replace(/\{\w+\}/g, randomUUID()),
+        ).send({});
+
+        return {
+          route: `${method} ${path}`,
+          code: problemSchema.safeParse(response.body).data?.code,
+        };
+      }),
+    );
+
+    expect(refused.filter(({ code }) => code !== 'READ_ONLY_VIEW')).toEqual([]);
+  });
+
+  it('opens only the organisation being viewed', async () => {
+    await as(support, 'get', `${orgPath(otherOrganizationId)}/events`).expect(404);
+  });
+
+  it('ends on Exit, logging the pages that were opened', async () => {
+    await as(support, 'post', '/v1/platform/view/end').expect(204);
+    await as(support, 'get', `${orgPath()}/events`).expect(404);
+
+    const entry = (await logged('')).find(({ action }) => action === 'VIEW_AS_ORGANIZER_ENDED');
+
+    expect(entry?.details?.pages).toContain(`${orgPath()}/events`);
+  });
+
+  it('ends by itself once its time is up', async () => {
+    await startView(support).expect(201);
+    await prisma.platformViewGrant.updateMany({
+      where: { staffUserId: support.id, endedAt: null },
+      data: { startedAt: new Date(Date.now() - 3_600_000), expiresAt: new Date(Date.now() - 1) },
+    });
+
+    await as(support, 'get', `${orgPath()}/events`).expect(404);
+    expect(
+      currentUserSchema.parse((await as(support, 'get', '/v1/me').expect(200)).body).viewing,
+    ).toBeNull();
+  });
+});
