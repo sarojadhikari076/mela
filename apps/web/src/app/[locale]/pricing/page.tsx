@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import { FeeCalculator } from '../../../components/marketing/fee-calculator';
+import { FeeCalculatorSection } from '../../../components/marketing/fee-calculator-section';
 import { gbp } from '../../../components/marketing/gbp';
 import {
   ClosingCall,
@@ -155,7 +155,7 @@ export default function PricingPage() {
           >
             {t('calculator.lead')}
           </SectionHeading>
-          <FeeCalculator />
+          <FeeCalculatorSection />
         </Container>
       </section>
 

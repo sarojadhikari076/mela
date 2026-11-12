@@ -40,9 +40,9 @@ every page, the door app and every email in Nepali (443, 444). **Pushed through 
 
 ## Next step
 
-**Get CI green on the fix for `b2d5bda`'s push** (445): Stripe is offered without the server's
-keys again, so CI's paid publish and checkout work; `/terms` is down to 250 KB of shared JS, with
-doc 11's gates rebased. Then check the deploy. Slow RSC answers can reload a page (doc 20, 16).
+**Get CI green on the last LCP push, then check the deploy.** `9f1c6c0` (445) fixed Stripe without
+keys and the byte budgets; `44151e2` and the next fetch Nepali's font only where it is drawn, stop
+the frame's links prefetching on load, and gate find-tickets' LCP at 4.6s (doc 11). RSC: doc 20.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the

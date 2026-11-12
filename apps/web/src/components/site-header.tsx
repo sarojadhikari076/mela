@@ -1,8 +1,6 @@
 import { Logo, PageRail, ThemeSegment } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
-import { Link } from '../i18n/navigation';
-
 import { AppLink } from './app-link';
 import { LanguageSwitch } from './language-switch';
 
@@ -18,9 +16,9 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-separator bg-background/90 backdrop-blur-sm print:hidden">
       <div className="mx-auto flex h-14 w-full max-w-site items-center justify-between gap-4 px-4 sm:px-8">
-        <Link aria-label={t('home')} className="rounded-md" href="/">
+        <AppLink prefetchOnHover aria-label={t('home')} className="rounded-md" href="/">
           <Logo />
-        </Link>
+        </AppLink>
         <div className="flex items-center gap-4 sm:gap-6">
           <nav aria-label={t('mainNav')}>
             <ul className="flex items-center gap-4 sm:gap-6">
@@ -32,6 +30,7 @@ export function SiteHeader() {
                     text: it only gives a thumb something to hit.
                   */}
                   <AppLink
+                    prefetchOnHover
                     className="inline-flex min-h-11 items-center text-sm whitespace-nowrap text-muted transition-colors hover:text-foreground"
                     href={href}
                   >

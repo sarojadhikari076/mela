@@ -37,6 +37,7 @@ export { SystemStatus, SystemStatusSkeleton } from './system-status.js';
 export { ThemeSegment, type ThemeLabels } from './theme-segment.js';
 export { arriveAfter, DURATION, swapFrom } from './motion.js';
 export { Shown, type ShownProps } from './swap.js';
+export { usePrefetchIntent, type IntentHandlers } from './use-intent.js';
 export { useReducedMotion } from './use-reduced-motion.js';
 export { useBrowserValue, useIsBrowser } from './use-browser-value.js';
 export { useIsCompactWindow } from './use-compact-window.js';

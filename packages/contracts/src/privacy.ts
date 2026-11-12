@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-import { lookupCodeSchema, lookupEmailSchema } from './checkout.js';
 import { ISSUE_KINDS, ISSUE_STATUSES } from './issues.js';
 import { LANGUAGES } from './languages.js';
 import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
+import { lookupCodeSchema, lookupEmailSchema } from './ticket-lookup.js';
 
 /**
  * What the code being asked for is for. They are separate codes, hashed separately, so a code

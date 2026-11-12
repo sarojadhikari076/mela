@@ -1,8 +1,8 @@
 'use client';
 
-import { PendingWork } from '@mela/ui';
+import { PendingWork, usePrefetchIntent } from '@mela/ui';
 import NextLink, { useLinkStatus } from 'next/link';
-import { useState, type ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
 
 /**
  * The house anchor. Every link in the dashboard is built on this one, so the two things a link
@@ -34,35 +34,9 @@ export type AppLinkProps = Omit<ComponentProps<typeof NextLink>, 'prefetch'> & {
   prefetchOnHover?: boolean;
 };
 
-export function AppLink({
-  prefetchOnHover = false,
-  children,
-  onFocus,
-  onMouseEnter,
-  onTouchStart,
-  ...props
-}: AppLinkProps) {
-  const [isWanted, setIsWanted] = useState(false);
-  const want = !prefetchOnHover || isWanted;
-
+export function AppLink({ prefetchOnHover = false, children, ...props }: AppLinkProps) {
   return (
-    <NextLink
-      {...props}
-      // `null` is Next's "decide for yourself", which is what an ordinary link gets.
-      prefetch={want ? null : false}
-      onFocus={(event) => {
-        setIsWanted(true);
-        onFocus?.(event);
-      }}
-      onMouseEnter={(event) => {
-        setIsWanted(true);
-        onMouseEnter?.(event);
-      }}
-      onTouchStart={(event) => {
-        setIsWanted(true);
-        onTouchStart?.(event);
-      }}
-    >
+    <NextLink {...props} {...usePrefetchIntent<HTMLAnchorElement>(prefetchOnHover, props)}>
       {children}
       <Waiting />
     </NextLink>

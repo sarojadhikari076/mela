@@ -1,6 +1,6 @@
 'use client';
 
-import { PendingWork } from '@mela/ui';
+import { PendingWork, usePrefetchIntent } from '@mela/ui';
 import { useLinkStatus } from 'next/link';
 import type { ComponentProps } from 'react';
 
@@ -25,11 +25,18 @@ function Waiting() {
   return <PendingWork isPending={pending} />;
 }
 
-export type AppLinkProps = ComponentProps<typeof Link>;
+export type AppLinkProps = Omit<ComponentProps<typeof Link>, 'prefetch'> & {
+  /**
+   * Prefetch when someone points at the link, focuses it or touches it, rather than when it is
+   * drawn. For the header's and footer's links, which every page draws: prefetching all of them as
+   * a page loads put 17 requests ahead of its content, and cost find-tickets its LCP (doc 11).
+   */
+  prefetchOnHover?: boolean;
+};
 
-export function AppLink({ children, ...props }: AppLinkProps) {
+export function AppLink({ prefetchOnHover = false, children, ...props }: AppLinkProps) {
   return (
-    <Link {...props}>
+    <Link {...props} {...usePrefetchIntent<HTMLAnchorElement>(prefetchOnHover, props)}>
       {children}
       <Waiting />
     </Link>

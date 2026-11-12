@@ -2,10 +2,11 @@ import { Heading, Link, Paragraph } from '@heroui/react';
 import { Logo } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
-import { Link as LocalLink } from '../i18n/navigation';
 import { LEGAL } from '../lib/legal';
 import { dashboardUrl } from '../lib/site';
 import { STICKY_BAR_HEIGHT } from '../lib/sticky-bar';
+
+import { AppLink } from './app-link';
 
 /** Each column's heading and links, named by their keys in `site.footer`. */
 const COLUMNS = [
@@ -91,9 +92,9 @@ export function SiteFooter() {
             <ul className={FOOTER_LIST}>
               {links.map(({ href, label }) => (
                 <li key={href}>
-                  <LocalLink className={FOOTER_LINK} href={href}>
+                  <AppLink prefetchOnHover className={FOOTER_LINK} href={href}>
                     {t(label)}
-                  </LocalLink>
+                  </AppLink>
                 </li>
               ))}
             </ul>

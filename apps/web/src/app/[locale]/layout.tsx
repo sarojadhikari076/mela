@@ -3,12 +3,13 @@ import { HydrationMarker, PendingWorkProvider, SkipLink } from '@mela/ui';
 import type { Metadata, Viewport } from 'next';
 import { Archivo, Noto_Sans_Devanagari, Space_Grotesk } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
 
 import { SiteFooter } from '../../components/site-footer';
 import { SiteHeader } from '../../components/site-header';
+import { clientMessages } from '../../i18n/client-messages';
 import { routing } from '../../i18n/routing';
 import { toScriptJson } from '../../lib/event-structured-data';
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from '../../lib/site';
@@ -99,7 +100,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           id="site-ld"
           type="application/ld+json"
         />
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={clientMessages(await getMessages())}>
           <ThemeProvider disableTransitionOnChange attribute="class" defaultTheme="dark">
             {/*
             Around the header and the page both: the rail lives in the header, and the things that

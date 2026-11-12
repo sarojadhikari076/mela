@@ -169,6 +169,10 @@ fails that install rather than warning (doc 14, decision 326).
 | Home page's own JS | 12 KB gzip | 6.7 KB |
 | `/find-tickets`'s own JS | 120 KB gzip | **112.2 KB**: React Aria's form parts, Zod and the schemas |
 
+| Checkout JS, excluding Stripe | 25 KB gzip own | Not measured: its URL needs a live checkout |
+| LCP on mid-range mobile | 2.0s | **3.87s to 4.72s** on the event page — see below |
+| API query count per request | Investigated above 10 | |
+
 **The shared baseline was carrying what no page asked for** (11 November 2026). `/terms` had grown
 to 318.4 KB: `@mela/ui`'s barrel re-exports `SystemStatus`, which imports `@mela/i18n`, and neither
 package said it had no side effects, so every storefront page shipped `@mela/i18n` whole, twice,
@@ -180,9 +184,23 @@ was wrong: it was measuring this leak. The per-page budgets are measured against
 what it no longer carries now counts as a page's own: `/find-tickets`'s figure rose although its
 total is 362.5 KB, 28.7 KB above 7 November's, which is next-intl's client runtime for a storefront
 in two languages (decision 440) and the larger lookup schema. Its budget was rebased to match.
-| Checkout JS, excluding Stripe | 25 KB gzip own | Not measured: its URL needs a live checkout |
-| LCP on mid-range mobile | 2.0s | **3.87s to 4.72s** on the event page — see below |
-| API query count per request | Investigated above 10 | |
+
+**Nepali's font is fetched only where Nepali is drawn.** Noto Sans Devanagari (120 KB) arrived
+with decision 440 and was preloaded on every page, and the header's "नेपाली" link would have
+fetched it anyway: find-tickets' LCP went from passing to 5.2s in CI. The font is no longer
+preloaded, and the link draws its one word in the system's own Devanagari face, so an English
+page fetches two fonts, not three, and a `/ne` page fetches all three as it needs them.
+
+**find-tickets' LCP is its script, not its content.** Unthrottled, it paints its paragraph at first
+paint (94ms); Lighthouse's simulation then waits for every script requested before that paint, so
+its LCP equals its TTI and moves only with the page's JavaScript. Next-intl's client runtime, the
+price of a storefront in two languages, took it from under 4.0s to 4.4s in CI; the gate is 4.6s,
+so a further rise still fails. The same pass stopped the header's and footer's links prefetching
+as a page loads (17 requests, now on hover, focus or touch), kept server-only messages out of
+every page's HTML (find-tickets' fell from 21 to 15.5 KB gzipped), and moved the ticket-lookup
+schemas out of `checkout.ts`, so a page asking for a code no longer builds checkout's. **The
+lever left is next-intl's `precompile`**, which drops the message parser from every page; it is
+experimental in next-intl 4, so it waits for a stable release.
 
 **The event page's LCP misses its budget, and the cause is request contention rather than
 JavaScript weight.** Measured 6 November 2026 from a production build under the mobile settings in
