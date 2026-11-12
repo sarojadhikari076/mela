@@ -424,6 +424,8 @@ Server-Sent Events. The stream opens with `ready`, carrying `retry: 3000`, then 
 /v1/platform/organizations/:id/fee-overrides/:overrideId/end   POST {reason}, admin
 /v1/platform/organizations/:id/view                   POST {reason}, staff → {expiresAt}
 /v1/platform/view/end                                 POST, staff
+/v1/platform/announcements                            GET, staff; POST {…, reason}, admin
+/v1/platform/announcements/:id/end                    POST {reason}, admin
 ```
 
 Viewing an organisation (decision 499) lets the member of staff call that organisation's read
@@ -440,7 +442,9 @@ its fee in each currency with where it comes from, which the dashboard's price p
 each limit with how much is used (today's for a daily one, null for a per-event one). A create, a
 publish, an invitation or a send that would pass a limit is 409 `LIMIT_REACHED` with
 `meta: { limit, used, max }` (decisions 496 and 497); the console's policy read carries the same
-limits.
+limits. `GET /v1/organizations/:orgId/announcements` gives a member Mela's notices showing to
+the organisation that they haven't dismissed, and `POST /v1/announcements/:id/dismiss` puts one
+away for that person (decision 500).
 
 Across every organisation. Each change writes an append-only `platform_audit_entry` in its own transaction. `GET /v1/organizations/:orgId/events/:eventId` also takes an event's slug, which the dashboard's addresses use (decision 275).
 

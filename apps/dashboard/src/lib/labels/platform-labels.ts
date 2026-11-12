@@ -4,7 +4,9 @@ import {
   Calendar,
   ClockArrowRotateLeft,
   CreditCard,
+  Gear,
   House,
+  Megaphone,
   Persons,
   Receipt,
   Server,
@@ -37,6 +39,8 @@ export const PLATFORM_NAV: { href: Route; label: string; icon: NavIcon; isExact?
   { href: '/platform/door-fees', label: 'Door fees', icon: CreditCard },
   { href: '/platform/refunds', label: 'Refunds to send', icon: ArrowUturnCcwLeft },
   { href: '/platform/orders', label: 'Orders', icon: Receipt },
+  { href: '/platform/announcements', label: 'Notices', icon: Megaphone },
+  { href: '/platform/settings', label: 'Settings', icon: Gear },
   { href: '/platform/audit-log', label: 'Platform log', icon: ClockArrowRotateLeft },
   { href: '/platform/system', label: 'System', icon: Server },
 ];
@@ -102,6 +106,8 @@ export const PLATFORM_ACTION_LABELS: Record<PlatformAction, string> = {
   ORGANIZATION_FEE_OVERRIDE_ENDED: 'Ended a fee override for',
   VIEW_AS_ORGANIZER_STARTED: 'Started viewing',
   VIEW_AS_ORGANIZER_ENDED: 'Stopped viewing',
+  ANNOUNCEMENT_PUBLISHED: 'Published the notice',
+  ANNOUNCEMENT_ENDED: 'Ended the notice',
 };
 
 export const PAYOUT_STATUS_LABELS: Record<BankPayoutStatus, string> = {

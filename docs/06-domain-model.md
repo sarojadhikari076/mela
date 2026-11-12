@@ -173,7 +173,14 @@ organization_fee_override  organization_id, currency, percent_bp, fixed_minor, c
 organization_daily_usage   organization_id, key, day (UTC date), used   PK(organization_id, key, day)
 platform_view_grant        staff_user_id, organization_id, reason, started_at, expires_at, ended_at,
                            viewed_paths   UNIQUE(staff_user_id) WHERE ended_at IS NULL
+platform_announcement      title_en, body_en, title_ne, body_ne, severity, audience, currency,
+                           organization_ids, starts_at, ends_at, created_by_id, created_by_name
+announcement_dismissal     announcement_id, user_id, dismissed_at   PK(announcement_id, user_id)
 ```
+
+A notice's audience is `EVERYONE`, `CURRENCY` with `currency` set, or `ORGANIZATIONS` with
+`organization_ids` set, which `platform_announcement_currency_named` and
+`..._organizations_named` hold; `ends_at` is after `starts_at` (decision 500).
 
 `organization_daily_usage` is the ledger for daily limits (decision 497): a send adds to it in one
 statement that refuses to pass the limit, and `used` is never negative. Count limits have no table:

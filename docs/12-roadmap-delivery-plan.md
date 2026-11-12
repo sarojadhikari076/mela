@@ -278,7 +278,7 @@ following and alerts are not in this round. Tick an item in the commit that fini
 - [x] B3: feature toggles per organisation, with a platform-wide switch each: SMS, box office, each
   payment provider, discovery listing, guest lists, attendee reports
 - [x] B4: view as organiser, read-only and audited, for 30 minutes at a time
-- [ ] B5: the console's Settings page, and announcements to organisers
+- [x] B5: the console's Settings page, and announcements to organisers
 - [ ] B6 (slice 12): a complaints desk for buyers, with a 15-day clock and a console queue
 
 **C, discovery (decisions 520-549)**

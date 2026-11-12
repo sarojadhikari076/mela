@@ -66,9 +66,11 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   payouts: ['FeePayment', 'LedgerEntry', 'OrganizerVerification', 'Payout', 'VerificationDocument'],
   'platform-admin': ['PlatformAuditEntry', 'PlatformNote'],
   'platform-settings': [
+    'AnnouncementDismissal',
     'OrganizationDailyUsage',
     'OrganizationFeeOverride',
     'OrganizationPolicy',
+    'PlatformAnnouncement',
     'PlatformSetting',
     'PlatformViewGrant',
   ],
@@ -139,6 +141,8 @@ const FOREIGN_READS: Record<string, string> = {
     'The console’s door fees owed (decision 470) name each organisation beside its total, in one ' +
     'statement grouped by organisation and currency.',
   'organizations:User': 'The team list shows the person behind each membership.',
+  'platform-settings:Organization':
+    'A notice to one currency is matched on the organisation’s own currency (decision 500).',
   'payments:Organization': 'A payout account hangs off the organisation that owns it.',
   'payouts:Occurrence':
     'Proceeds are held until a number of days after their event’s last night (decision 463), ' +

@@ -26,6 +26,7 @@ export {
   getIssueCounts,
   getPayoutAccount,
   getOrganizationPlan,
+  listAnnouncements,
   getVatSettings,
   listAttention,
   listAuditLog,

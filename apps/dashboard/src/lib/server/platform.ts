@@ -5,7 +5,9 @@ import {
   platformControllerOrders,
   platformControllerOverview,
   platformEventsControllerList,
+  platformAnnouncementsControllerList,
   platformOrganizationPolicyControllerPolicy,
+  platformSettingsControllerList,
   platformOrganizationsControllerFind,
   platformOrganizationsControllerList,
   platformUsersControllerFind,
@@ -17,7 +19,9 @@ import {
   platformOrderListSchema,
   platformOrganizationDetailSchema,
   platformOrganizationListSchema,
+  platformAnnouncementListSchema,
   platformOrganizationPolicySchema,
+  platformSettingListSchema,
   platformOverviewSchema,
   platformSystemSchema,
   platformUserDetailSchema,
@@ -148,5 +152,21 @@ export async function getPlatformSystem() {
     platformSystemSchema,
     'the system report',
     platformControllerDescribeSystem(await signedIn()),
+  );
+}
+
+export async function getPlatformSettings() {
+  return read(
+    platformSettingListSchema,
+    'the settings',
+    platformSettingsControllerList(await signedIn()),
+  );
+}
+
+export async function getPlatformAnnouncements() {
+  return read(
+    platformAnnouncementListSchema,
+    'the notices',
+    platformAnnouncementsControllerList(await signedIn()),
   );
 }

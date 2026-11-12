@@ -73,3 +73,30 @@ export async function seedPolicies(prisma: PrismaClient): Promise<void> {
     });
   }
 }
+
+/**
+ * A notice that has already ended, so the console's Notices page has history to show (decision
+ * 500). One still showing would put a banner on every browser test's dashboard.
+ */
+export async function seedAnnouncements(prisma: PrismaClient): Promise<void> {
+  if ((await prisma.platformAnnouncement.count()) > 0) {
+    return;
+  }
+
+  const admin = await prisma.user.findUniqueOrThrow({ where: { email: 'admin@mela.com' } });
+
+  await prisma.platformAnnouncement.create({
+    data: {
+      titleEn: 'Payouts a day late',
+      bodyEn: 'The bank holiday on Monday moves this week’s payouts to Tuesday.',
+      titleNe: 'भुक्तानी एक दिन ढिला',
+      bodyNe: 'सोमबारको बिदाले यस हप्ताको भुक्तानी मङ्गलबार सार्छ।',
+      severity: 'INFO',
+      audience: 'EVERYONE',
+      startsAt: new Date(Date.now() - 10 * DAY_MS),
+      endsAt: new Date(Date.now() - 7 * DAY_MS),
+      createdById: admin.id,
+      createdByName: admin.name,
+    },
+  });
+}

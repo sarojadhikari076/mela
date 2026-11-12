@@ -106,6 +106,9 @@
     "walletReference": "Enter the reference the wallet gave the refund",
     "bankReference": "Enter the reference the bank gave the transfer",
     "panNineDigits": "Enter the nine digits of your PAN",
-    "overrideEnd": "End it after it starts"
+    "overrideEnd": "End it after it starts",
+    "noticeTitle": "Write a title",
+    "noticeMessage": "Write the message",
+    "noticeOrganizations": "Choose at least one organisation"
   }
 }

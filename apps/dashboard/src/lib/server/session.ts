@@ -7,6 +7,7 @@ import {
   getEventReadiness as fetchEventReadiness,
   getIssueCounts as fetchIssueCounts,
   getOrganizationPlan,
+  listAnnouncements,
   getPayoutAccount,
   getVatSettings,
   listAllocations,
@@ -32,6 +33,7 @@ import {
 import {
   attendeeListSchema,
   attentionListSchema,
+  announcementListSchema,
   organizationPlanSchema,
   audienceListSchema,
   auditListSchema,
@@ -246,6 +248,13 @@ export const getPlan = cache(async (organizationId: string) =>
     await getOrganizationPlan(getApiClient(), await getCookie(), organizationId),
   ),
 );
+
+/** Mela's notices for the active organisation, never failing the page they sit on. */
+export async function getAnnouncements(organizationId: string) {
+  return announcementListSchema.parse(
+    await listAnnouncements(getApiClient(), await getCookie(), organizationId),
+  ).items;
+}
 
 export async function getAttention(organizationId: string) {
   return (await getBell(organizationId)).items;

@@ -4,6 +4,9 @@ import {
   platformOrganizationPolicySchema,
   platformReasonSchema,
   platformViewStartedSchema,
+  createAnnouncementSchema,
+  platformAnnouncementListSchema,
+  type PlatformAnnouncementList,
   type PlatformViewStarted,
   platformSettingKeySchema,
   platformSettingListSchema,
@@ -33,6 +36,7 @@ import { RequirePlatformRole } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { PlatformSettings } from '../../platform-settings/index.js';
+import { PlatformAnnouncementsService } from '../application/platform-announcements.service.js';
 import { PlatformPolicyActionsService } from '../application/platform-policy-actions.service.js';
 import { PlatformPolicyReadService } from '../application/platform-policy-read.service.js';
 import { PlatformViewService } from '../application/platform-view.service.js';
@@ -45,6 +49,8 @@ class UpdateOrganizationPolicyDto extends createZodDto(updateOrganizationPolicyS
 class CreateFeeOverrideDto extends createZodDto(createFeeOverrideSchema) {}
 class PlatformReasonDto extends createZodDto(platformReasonSchema) {}
 class PlatformViewStartedDto extends createZodDto(platformViewStartedSchema) {}
+class CreateAnnouncementDto extends createZodDto(createAnnouncementSchema) {}
+class PlatformAnnouncementListDto extends createZodDto(platformAnnouncementListSchema) {}
 
 @Injectable()
 class SettingKeyPipe implements PipeTransform<string, PlatformSettingKey> {
@@ -177,5 +183,34 @@ export class PlatformViewController {
   @ApiNoContentResponse()
   end(): Promise<void> {
     return this.views.end();
+  }
+}
+
+@PlatformRoutes()
+@Controller('platform/announcements')
+export class PlatformAnnouncementsController {
+  constructor(private readonly announcements: PlatformAnnouncementsService) {}
+
+  @Get()
+  @ZodResponse({ type: PlatformAnnouncementListDto })
+  list(): Promise<PlatformAnnouncementList> {
+    return this.announcements.list();
+  }
+
+  @Post()
+  @RequirePlatformRole('ADMIN')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  publish(@Body() input: CreateAnnouncementDto): Promise<void> {
+    return this.announcements.publish(input);
+  }
+
+  /** Ends one showing now, or withdraws one not shown yet. */
+  @Post(':id/end')
+  @RequirePlatformRole('ADMIN')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  end(@Param('id', IdPipe) id: string, @Body() { reason }: PlatformReasonDto): Promise<void> {
+    return this.announcements.end(id, reason);
   }
 }

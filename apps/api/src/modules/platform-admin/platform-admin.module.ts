@@ -8,6 +8,7 @@ import { OrganizationsModule } from '../organizations/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 
 import {
+  PlatformAnnouncementsController,
   PlatformOrganizationPolicyController,
   PlatformSettingsController,
   PlatformViewController,
@@ -19,6 +20,7 @@ import {
   PlatformUsersController,
 } from './api/platform.controllers.js';
 import { PlatformActionsService } from './application/platform-actions.service.js';
+import { PlatformAnnouncementsService } from './application/platform-announcements.service.js';
 import { PlatformPolicyActionsService } from './application/platform-policy-actions.service.js';
 import { PlatformPolicyReadService } from './application/platform-policy-read.service.js';
 import { PlatformReadService } from './application/platform-read.service.js';
@@ -46,6 +48,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformSettingsController,
     PlatformOrganizationPolicyController,
     PlatformViewController,
+    PlatformAnnouncementsController,
   ],
   providers: [
     PlatformOrganizationsRepository,
@@ -58,6 +61,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformPolicyActionsService,
     PlatformPolicyReadService,
     PlatformViewService,
+    PlatformAnnouncementsService,
   ],
 })
 export class PlatformAdminModule {}

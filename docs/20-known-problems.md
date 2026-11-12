@@ -630,8 +630,6 @@ Each row is a thing the product does not do, with what a reader needs to know be
 
 ### Platform controls (stream B)
 
-- **Settings can only be changed through the API until B5.** `PUT /v1/platform/settings/:key`
-  works and is logged, but the console's Settings page is slice B5.
 - **A switched-off feature is hidden in the dashboard and door app, not yet in the storefront.**
   The storefront's report form still shows with attendee reports off, and says so when sent; an
   event already listed stays listed when discovery is switched off, because only approving one is
@@ -643,8 +641,14 @@ Each row is a thing the product does not do, with what a reader needs to know be
   are viewing this organisation as Mela staff"; nothing changes.
 - **A view hides the staff member's own organisations** while it lasts (support has none; an
   admin who is also a member sees only the viewed one until Exit).
-- **There is no platform-wide switch screen yet.** The `features` setting works through the API;
-  the console's Settings page is B5.
+- **Two staff adding overlapping fee overrides at the same instant:** the database lets only one
+  through, and the other waits for it and is refused with 409. Under very heavy load that wait can
+  outlast Prisma's 5-second transaction timeout, and the loser is told 500 instead; nothing is
+  written either way. Seen once in a loaded `pnpm coverage` run, never alone.
+- **A notice to chosen organisations picks from the first 100 organisations** by name; past that,
+  the console needs a search in the picker.
+- **A notice shows to everyone in the organisation, whatever their role,** including door staff
+  and sellers when they open the dashboard. There is no audience by role.
 - **The SMS limit can be passed by the texts already in flight.** Texts are counted when sent and
   never refused there, because the buyer has paid (decision 497); what stops at the limit is the
   next phone code and the next texted box office sale. A few checkouts proving a number at the

@@ -236,5 +236,9 @@
     "body": "Read only, until {time}. Nothing can be changed, and every page you open is logged.",
     "exit": "Exit",
     "exited": "You have stopped viewing {name}"
+  },
+  "announcements": {
+    "label": "Notices from Mela",
+    "dismiss": "Dismiss"
   }
 }

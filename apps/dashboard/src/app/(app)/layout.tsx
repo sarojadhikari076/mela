@@ -13,6 +13,7 @@ import {
   getActiveMembership,
   getBell,
   getCurrentUser,
+  getAnnouncements,
   getMemberships,
   getPlan,
 } from '../../lib/server/session';
@@ -26,12 +27,11 @@ import { MobileNav } from '../../shared/shell/mobile-nav';
 import { NavLinks } from '../../shared/shell/nav-links';
 import { NotificationsMenu } from '../../shared/shell/notifications-menu';
 import { OrganizationSwitcher } from '../../shared/shell/organization-switcher';
+import { PageBanners } from '../../shared/shell/page-banners';
 import { DesktopSidebar, SidebarToggle } from '../../shared/shell/sidebar';
 import { SidebarBrand } from '../../shared/shell/sidebar-brand';
 import { SidebarProvider } from '../../shared/shell/sidebar-state';
-import { SuspensionBanner } from '../../shared/shell/suspension-banner';
 import { UserMenu } from '../../shared/shell/user-menu';
-import { ViewingBanner } from '../../shared/shell/viewing-banner';
 
 export type AppLayoutProps = {
   children: ReactNode;
@@ -67,10 +67,11 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
   }
 
   // A problem here shouldn't take the whole dashboard down with it.
-  const [bell, events, plan] = await Promise.all([
+  const [bell, events, plan, notices] = await Promise.all([
     getBell(active.id).catch(() => ({ items: [], issues: null })),
     getSidebarEvents(active.id).catch(() => []),
     getPlan(active.id).catch(() => null),
+    getAnnouncements(active.id).catch(() => []),
   ]);
   const canEditEvents = roleCan(active.role, 'write', 'Event');
   const canReadOrders = roleCan(active.role, 'read', 'Order');
@@ -132,16 +133,7 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                     <PageRail />
                   </header>
 
-                  {user.viewing && (
-                    <ViewingBanner
-                      expiresAt={user.viewing.expiresAt}
-                      name={active.name}
-                      organizationId={active.id}
-                    />
-                  )}
-                  {active.suspension && (
-                    <SuspensionBanner name={active.name} reason={active.suspension.reason} />
-                  )}
+                  <PageBanners active={active} notices={notices} viewing={user.viewing} />
                   <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6" id="main">
                     {children}
                   </main>

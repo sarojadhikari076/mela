@@ -9,6 +9,7 @@ import {
   organizationsControllerMembers,
   organizationsControllerVatSettings,
   organizationPlanControllerDescribe,
+  announcementsControllerList,
   stripeControllerCurrent,
 } from '../generated/sdk.gen.js';
 import type {
@@ -22,6 +23,7 @@ import type {
   IssuesControllerListData,
   MemberListDtoOutput,
   OrganizationPlanDtoOutput,
+  AnnouncementListDtoOutput,
   OrganizationsControllerMembersData,
   PayoutAccountDtoOutput,
   VatSettingsDtoOutput,
@@ -112,6 +114,18 @@ export async function getOrganizationPlan(
   return required(
     'the organisation’s plan',
     await organizationPlanControllerDescribe({ ...signedIn(client, cookie), path: { orgId } }),
+  );
+}
+
+/** Mela's notices showing to this organisation that this person hasn't put away (decision 500). */
+export async function listAnnouncements(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+): Promise<AnnouncementListDtoOutput> {
+  return required(
+    'notices',
+    await announcementsControllerList({ ...signedIn(client, cookie), path: { orgId } }),
   );
 }
 

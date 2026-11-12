@@ -12,3 +12,7 @@ export { PlatformSettingsHttpModule, PlatformSettingsModule } from './platform-s
 export { ViewGrants } from './application/view-grants.js';
 export { ReadOnlyViewError } from './domain/read-only-view-error.js';
 export { ViewGrantsRepository } from './infrastructure/view-grants.repository.js';
+export {
+  AnnouncementsRepository,
+  toPlatformAnnouncement,
+} from './infrastructure/announcements.repository.js';

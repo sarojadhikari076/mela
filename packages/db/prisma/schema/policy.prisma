@@ -103,3 +103,56 @@ model PlatformViewGrant {
   @@index([staffUserId, startedAt(sort: Desc)])
   @@map("platform_view_grant")
 }
+
+enum AnnouncementSeverity {
+  INFO
+  WARNING
+  CRITICAL
+
+  @@map("announcement_severity")
+}
+
+enum AnnouncementAudience {
+  EVERYONE
+  CURRENCY
+  ORGANIZATIONS
+
+  @@map("announcement_audience")
+}
+
+// A notice from Mela on organisers' dashboards (decision 500), in English and Nepali, to everyone,
+// to those selling in one currency, or to chosen organisations, between two times. Ending one
+// early moves `ends_at` to now, so a notice is never deleted and the log can always point at it.
+model PlatformAnnouncement {
+  id              String               @id @default(uuid(7)) @db.Uuid
+  titleEn         String               @map("title_en")
+  bodyEn          String               @map("body_en")
+  titleNe         String               @map("title_ne")
+  bodyNe          String               @map("body_ne")
+  severity        AnnouncementSeverity
+  audience        AnnouncementAudience
+  currency        String?              @db.Char(3)
+  organizationIds String[]             @default([]) @map("organization_ids") @db.Uuid
+  startsAt        DateTime             @map("starts_at") @db.Timestamptz
+  endsAt          DateTime             @map("ends_at") @db.Timestamptz
+  createdById     String               @map("created_by_id") @db.Uuid
+  createdByName   String               @map("created_by_name")
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz
+
+  dismissals AnnouncementDismissal[]
+
+  @@index([endsAt])
+  @@map("platform_announcement")
+}
+
+// One person putting a notice away, so it stays away on every device.
+model AnnouncementDismissal {
+  announcementId String   @map("announcement_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  dismissedAt    DateTime @default(now()) @map("dismissed_at") @db.Timestamptz
+
+  announcement PlatformAnnouncement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@id([announcementId, userId])
+  @@map("announcement_dismissal")
+}
