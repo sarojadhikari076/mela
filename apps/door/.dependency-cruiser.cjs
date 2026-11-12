@@ -48,7 +48,10 @@ module.exports = {
         'The rules take what they are given and the screen does the talking to the server.',
       severity: 'error',
       from: { path: '^src/lib/(door-state|verify)\\.ts$' },
-      to: { path: ['node_modules/@mela/api-client/', '^packages/api-client/'] },
+      // By package name too: see the storefront's `a-buyer-is-never-quoted-here`.
+      to: {
+        path: ['^@mela/api-client$', 'node_modules/@mela/api-client/', '^packages/api-client/'],
+      },
     },
   ],
   options: {

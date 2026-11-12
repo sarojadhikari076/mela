@@ -402,6 +402,63 @@ describe('door staff and gates', () => {
       ...change,
     });
 
+    describe('in pages (decision 568)', () => {
+      const pageOf = async (query: string) =>
+        manifestSchema.parse(
+          (
+            await get(`${orgPath()}/events/${festival.id}/checkin/manifest?${query}`, door).expect(
+              200,
+            )
+          ).body,
+        );
+
+      it('carries every ticket exactly once across pages, and stops', async () => {
+        const full = await manifestOf();
+        const seen: string[] = [];
+        let query = 'limit=1';
+        let pages = 0;
+
+        for (;;) {
+          const page = await pageOf(query);
+
+          seen.push(...page.tickets.map(({ id }) => id));
+          pages += 1;
+
+          if (page.next === undefined) {
+            break;
+          }
+
+          query = `limit=1&afterTicket=${page.next.afterTicket ?? ''}&afterScan=${page.next.afterScan ?? ''}`;
+          expect(pages).toBeLessThan(full.tickets.length + 5);
+        }
+
+        expect(seen.toSorted()).toEqual(full.tickets.map(({ id }) => id).toSorted());
+        expect(new Set(seen).size).toBe(seen.length);
+        expect(pages).toBeGreaterThan(1);
+      });
+
+      it('says nothing about pages to an app that never asked for them', async () => {
+        expect((await manifestOf()).next).toBeUndefined();
+      });
+
+      it('has no next once everything fits in one page', async () => {
+        const page = await pageOf('limit=5000');
+
+        expect(page.next).toBeUndefined();
+        expect(page.tickets.length).toBeGreaterThan(0);
+      });
+
+      it('refuses a page size past the cap, and a cursor that is no id', async () => {
+        await get(`${orgPath()}/events/${festival.id}/checkin/manifest?limit=5001`, door).expect(
+          422,
+        );
+        await get(
+          `${orgPath()}/events/${festival.id}/checkin/manifest?afterTicket=nope`,
+          door,
+        ).expect(422);
+      });
+    });
+
     it('holds what a scanner needs, and nothing it should not have', async () => {
       const full = await manifestOf();
 

@@ -35,7 +35,10 @@ export class ManifestService {
     private readonly clock: Clock,
   ) {}
 
-  async manifest(eventId: string, { since }: ManifestQuery): Promise<Manifest> {
+  async manifest(
+    eventId: string,
+    { since, limit, afterTicket, afterScan }: ManifestQuery,
+  ): Promise<Manifest> {
     const event = await this.events.find(eventId);
     const now = this.clock.now();
     const from = since === undefined ? undefined : new Date(since);
@@ -43,8 +46,8 @@ export class ManifestService {
     const [allGates, assigned, tickets, admissions, keyIds, entryWindows] = await Promise.all([
       this.gates.list(eventId, true),
       this.doorEvents.assignedGates(eventId),
-      this.scans.manifestTickets(eventId, from),
-      this.scans.manifestAdmissions(eventId, from),
+      this.scans.manifestTickets(eventId, from, { after: afterTicket, take: limit }),
+      this.scans.manifestAdmissions(eventId, from, { after: afterScan, take: limit }),
       this.scans.keyIds(eventId),
       this.ticketTypes.entryWindows(eventId),
     ]);
@@ -89,6 +92,34 @@ export class ManifestService {
         gateId,
         isLive: voidedAt === null,
       })),
+      ...nextPage(limit, {
+        tickets: { count: tickets.length, last: tickets.at(-1)?.id ?? afterTicket },
+        scans: { count: admissions.length, last: admissions.at(-1)?.id ?? afterScan },
+      }),
     };
   }
+}
+
+type ListEnd = { count: number; last: string | undefined };
+type NextPageArgs = { tickets: ListEnd; scans: ListEnd };
+
+/**
+ * Where the next page starts, when a page was asked for and either list filled it. Both cursors
+ * are sent, the finished list's too, so asking again gets nothing more of it rather than all of it
+ * from the start.
+ */
+function nextPage(
+  limit: number | undefined,
+  { tickets, scans }: NextPageArgs,
+): Pick<Manifest, 'next'> {
+  if (limit === undefined || (tickets.count < limit && scans.count < limit)) {
+    return {};
+  }
+
+  return {
+    next: {
+      ...(tickets.last !== undefined && { afterTicket: tickets.last }),
+      ...(scans.last !== undefined && { afterScan: scans.last }),
+    },
+  };
 }

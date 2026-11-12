@@ -160,9 +160,20 @@ export const checkinStatsSchema = z.object({
 /** How much one sync may carry. A device sends again if it has more. */
 export const MAX_SYNC_SCANS = 500;
 
+/** The most tickets, and the most admissions, one manifest page carries. */
+export const MAX_MANIFEST_PAGE = 5_000;
+
 export const manifestQuerySchema = z.strictObject({
   /** The `cursor` from the last manifest. Without it, everything comes. */
   since: z.iso.datetime().optional(),
+  /**
+   * How many tickets, and how many admissions, one answer may carry (decision 568). Left out, the
+   * answer is everything at once, as it was before pages, which is what an older app expects.
+   */
+  limit: z.coerce.number().int().min(1).max(MAX_MANIFEST_PAGE).optional(),
+  /** The `next` of the page before: the last ticket and the last admission it carried. */
+  afterTicket: z.uuid().optional(),
+  afterScan: z.uuid().optional(),
 });
 
 export const manifestTicketSchema = z.object({
@@ -209,6 +220,12 @@ export const manifestSchema = z.object({
   entryWindows: z.array(entryWindowViewSchema.extend({ ticketTypeId: z.uuid() })),
   tickets: z.array(manifestTicketSchema),
   admissions: z.array(manifestAdmissionSchema),
+  /**
+   * Present when a page was asked for and either list has more: send it back as `afterTicket` and
+   * `afterScan` for the rest, and merge by id. Absent on the last page, and on an answer to a
+   * request with no `limit`, so an app that never pages never sees one.
+   */
+  next: z.object({ afterTicket: z.uuid().optional(), afterScan: z.uuid().optional() }).optional(),
 });
 
 export const syncScansSchema = z.strictObject({

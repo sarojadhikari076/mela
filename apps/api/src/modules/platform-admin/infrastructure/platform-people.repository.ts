@@ -13,7 +13,8 @@ import { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
-import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
+import { keysetPage, NEWEST_FIRST, seekPage, TOTAL_CAP, withSeek } from '#core/http/keyset.js';
+import { everyWord } from '#core/http/pagination.js';
 
 import { paymentSummaryOf } from '../../payments/index.js';
 
@@ -82,17 +83,19 @@ export class PlatformPeopleRepository {
       ...(query.filter === 'no-organization' && { memberships: { none: {} } }),
       AND: everyWord(query.q, USER_SEARCH),
     };
-    const [rows, total] = await Promise.all([
+    const seek = seekPage(query, NEWEST_FIRST);
+    const [rows, counted] = await Promise.all([
       this.prisma.user.findMany({
-        where,
+        where: withSeek(where, seek),
         orderBy: { id: 'desc' },
-        ...pageWindow(query),
+        skip: seek.skip,
+        take: seek.take,
         select: USER_SELECT,
       }),
-      this.prisma.user.count({ where }),
+      this.prisma.user.count({ where, take: TOTAL_CAP + 1 }),
     ]);
 
-    return toPage(rows.map(toUser), total, query);
+    return keysetPage(rows.map(toUser), rows, counted, query, NEWEST_FIRST);
   }
 
   async findUser(id: string, now: Date): Promise<Omit<PlatformUserDetail, 'history'> | null> {
@@ -135,11 +138,13 @@ export class PlatformPeopleRepository {
       ...(query.status && { status: query.status }),
       AND: everyWord(query.q, ORDER_SEARCH),
     };
-    const [rows, total] = await Promise.all([
+    const seek = seekPage(query, NEWEST_FIRST);
+    const [rows, counted] = await Promise.all([
       this.prisma.order.findMany({
-        where,
+        where: withSeek(where, seek),
         orderBy: { id: 'desc' },
-        ...pageWindow(query),
+        skip: seek.skip,
+        take: seek.take,
         select: {
           id: true,
           code: true,
@@ -161,10 +166,10 @@ export class PlatformPeopleRepository {
           event: { select: { name: true, slug: true, organization: { select: { name: true } } } },
         },
       }),
-      this.prisma.order.count({ where }),
+      this.prisma.order.count({ where, take: TOTAL_CAP + 1 }),
     ]);
 
-    return toPage(
+    return keysetPage(
       rows.map((row) => ({
         id: row.id,
         code: row.code,
@@ -183,8 +188,10 @@ export class PlatformPeopleRepository {
         paidAt: row.paidAt.toISOString(),
         payment: paymentSummaryOf(row),
       })),
-      total,
+      rows,
+      counted,
       query,
+      NEWEST_FIRST,
     );
   }
 

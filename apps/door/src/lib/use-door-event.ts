@@ -30,6 +30,7 @@ import {
   rememberAdmission,
   type DoorState,
 } from './door-state';
+import { readManifest } from './manifest-pages';
 import { useDoorVault } from './use-door-vault';
 import { unseal } from './vault';
 import { ticketIdFrom } from './verify';
@@ -103,12 +104,16 @@ export function useDoorEvent({
         }
 
         const since = next && canScanOffline(next, new Date()) ? next.manifest.cursor : undefined;
-        const reply = await checkinControllerManifest({
-          client: browserApi,
-          path: { orgId: organizationId, eventId },
-          query: since ? { since } : {},
-          signal,
-        }).catch(() => ({ response: undefined, error: undefined, data: undefined }));
+        const reply = await readManifest(
+          (query) =>
+            checkinControllerManifest({
+              client: browserApi,
+              path: { orgId: organizationId, eventId },
+              query,
+              signal,
+            }).catch(() => ({ response: undefined, error: undefined, data: undefined })),
+          since,
+        );
 
         if (reply.response?.status === 401) {
           ended.current();
@@ -122,7 +127,7 @@ export function useDoorEvent({
           return;
         }
 
-        if (!reply.data) {
+        if (reply.data === undefined) {
           setIsOnline(false);
           setStatus(next ? 'ready' : 'unavailable');
           return;

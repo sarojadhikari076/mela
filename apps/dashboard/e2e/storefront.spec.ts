@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { addOne, expect, MAILPIT, STOREFRONT, test } from './support';
+import { addOne, confirmAge, expect, MAILPIT, STOREFRONT, test } from './support';
 
 async function fillBuyer(page: Page, email: string) {
   await page.getByLabel('First name').fill('Ada');
@@ -243,6 +243,7 @@ test.describe('checkout', () => {
     await addOne(tickets, 'Free Pre-show Talk');
     await tickets.getByRole('button', { name: 'Continue' }).click();
     await fillBuyer(page, 'ada@example.com');
+    await confirmAge(page);
     await page.getByRole('button', { name: 'Get tickets' }).click();
 
     await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();
@@ -317,6 +318,7 @@ test.describe('checkout', () => {
     await addOne(tickets, 'Free Pre-show Talk');
     await tickets.getByRole('button', { name: 'Continue' }).click();
     await fillBuyer(page, email);
+    await confirmAge(page);
     await page.getByRole('button', { name: 'Get tickets' }).click();
     await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();
 

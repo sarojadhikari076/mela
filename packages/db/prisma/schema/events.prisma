@@ -49,51 +49,54 @@ enum EventDiscovery {
 }
 
 model Event {
-  id                  String                   @id @default(uuid(7)) @db.Uuid
-  organizationId      String                   @map("organization_id") @db.Uuid
-  name                String
+  id                    String                   @id @default(uuid(7)) @db.Uuid
+  organizationId        String                   @map("organization_id") @db.Uuid
+  name                  String
   // Unique across the platform, because public pages live at /e/<slug>.
-  slug                String                   @unique
-  status              EventStatus              @default(DRAFT)
+  slug                  String                   @unique
+  status                EventStatus              @default(DRAFT)
   // A draft with a time set is "scheduled". It stays a draft until the job publishes it.
-  publishAt           DateTime?                @map("publish_at") @db.Timestamptz
-  publishFailedAt     DateTime?                @map("publish_failed_at") @db.Timestamptz
-  eventType           EventType                @default(OTHER) @map("event_type")
-  summary             String                   @default("")
-  description         String
-  venueName           String                   @map("venue_name")
-  venueAddress        String                   @map("venue_address")
-  city                String
-  timezone            String
-  minimumAge          Int?                     @map("minimum_age")
-  refundPolicy        RefundPolicy?            @map("refund_policy")
-  refundPolicyDetails String                   @default("") @map("refund_policy_details")
-  feeMode             FeeMode                  @default(PASS_ON) @map("fee_mode")
+  publishAt             DateTime?                @map("publish_at") @db.Timestamptz
+  publishFailedAt       DateTime?                @map("publish_failed_at") @db.Timestamptz
+  // When the team was told this cancelled event owes refunds: the handler's own durable record, since
+  // the outbox it used to read is deleted after a week (decision 566).
+  refundsOwedNotifiedAt DateTime?                @map("refunds_owed_notified_at") @db.Timestamptz
+  eventType             EventType                @default(OTHER) @map("event_type")
+  summary               String                   @default("")
+  description           String
+  venueName             String                   @map("venue_name")
+  venueAddress          String                   @map("venue_address")
+  city                  String
+  timezone              String
+  minimumAge            Int?                     @map("minimum_age")
+  refundPolicy          RefundPolicy?            @map("refund_policy")
+  refundPolicyDetails   String                   @default("") @map("refund_policy_details")
+  feeMode               FeeMode                  @default(PASS_ON) @map("fee_mode")
   // What every amount on this event is in. Decision 430: the composite keys below hold every
   // ticket, choice, promo code, checkout, order and refund to it, so it cannot change once used.
-  currency            String                   @db.Char(3)
+  currency              String                   @db.Char(3)
   // The organiser asking to be listed. Opt-in, because a private event published for a direct
   // link must not appear on the home page just because staff approved it (doc 03).
-  isListed            Boolean                  @default(false) @map("is_listed")
-  discovery           EventDiscovery           @default(PENDING)
+  isListed              Boolean                  @default(false) @map("is_listed")
+  discovery             EventDiscovery           @default(PENDING)
   // Taken down by Mela: its page and sales stop until it's restored.
-  takenDownAt         DateTime?                @map("taken_down_at") @db.Timestamptz
-  takedownReason      String?                  @map("takedown_reason")
-  coverImageId        String?                  @map("cover_image_id") @db.Uuid
-  logoImageId         String?                  @map("logo_image_id") @db.Uuid
+  takenDownAt           DateTime?                @map("taken_down_at") @db.Timestamptz
+  takedownReason        String?                  @map("takedown_reason")
+  coverImageId          String?                  @map("cover_image_id") @db.Uuid
+  logoImageId           String?                  @map("logo_image_id") @db.Uuid
   // Where the listing places it (decision 521). `city` above stays as the address line's town; a
   // listed event is browsed by this. Null until the organiser picks one or the backfill matched.
-  cityId              String?                  @map("city_id") @db.Uuid
-  venueId             String?                  @map("venue_id") @db.Uuid
+  cityId                String?                  @map("city_id") @db.Uuid
+  venueId               String?                  @map("venue_id") @db.Uuid
   // Written by Postgres from the name, summary, venue and town, for search (decision 522). The
   // `simple` configuration, because Nepali has no stemmer and English stemming would split them.
   // The default is the generation expression as Postgres prints it, so `migrate diff` stays clean;
   // the migration declares it GENERATED ALWAYS ... STORED, which Prisma cannot express.
-  searchVector        Unsupported("tsvector")? @default(dbgenerated("((setweight(to_tsvector('simple'::regconfig, name), 'A'::\"char\") || setweight(to_tsvector('simple'::regconfig, summary), 'B'::\"char\")) || setweight(to_tsvector('simple'::regconfig, ((venue_name || ' '::text) || city)), 'C'::\"char\"))")) @map("search_vector")
+  searchVector          Unsupported("tsvector")? @default(dbgenerated("((setweight(to_tsvector('simple'::regconfig, name), 'A'::\"char\") || setweight(to_tsvector('simple'::regconfig, summary), 'B'::\"char\")) || setweight(to_tsvector('simple'::regconfig, ((venue_name || ' '::text) || city)), 'C'::\"char\"))")) @map("search_vector")
   // Moves on with every edit, for If-Match. See docs/08-api-design.md.
-  version             Int                      @default(1)
-  createdAt           DateTime                 @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt           DateTime                 @updatedAt @map("updated_at") @db.Timestamptz
+  version               Int                      @default(1)
+  createdAt             DateTime                 @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime                 @updatedAt @map("updated_at") @db.Timestamptz
 
   organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   occurrences  Occurrence[]

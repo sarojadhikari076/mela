@@ -40,7 +40,7 @@ Two buckets, with `STORAGE_*` settings pointing at them. `STORAGE_UPLOADS_BUCKET
 |---|---|---|
 | Local | Docker Compose: Postgres, PgBouncer, Redis, Mailpit, SeaweedFS, Stripe CLI | Seed data |
 | Local tests | The same containers, a `mela_e2e` database behind its own PgBouncer on port 6545, Redis database 1 and `mela-e2e-*` buckets | Created and dropped per run |
-| Staging | Mirrors production, Stripe test mode. Only production accepts a live Stripe key | Synthetic data |
+| Staging | **(Planned, not built.)** Mirrors production, Stripe test mode. Only production accepts a live Stripe key. Today there is one deployed environment, production on Railway and Vercel, deployed from `main` once CI is green | Synthetic data |
 | Production | Live | Real data |
 
 Production data never leaves production. A single command, `pnpm dev`, must start everything locally. Local settings live in one `.env` file at the repository root, created from `.env.example`; the browser suite's overrides live in `.env.e2e` beside it, which holds no secrets and is committed. `infra/seaweedfs/s3.json` is mounted read-only and read at boot, so a change to it needs `docker compose -f infra/compose.yaml restart storage`.
@@ -62,15 +62,18 @@ flowchart LR
   q -->|yes| v[Owner tests and inspects]
   v --> p[Push main]
   p --> ci[CI: all tests, Playwright, security scans]
-  ci --> st[Deploy staging, run migrations]
-  st --> sm[Smoke tests]
-  sm --> pd[Promote to production by hand]
+  ci --> pd[Railway deploys the API from main once CI is green, running migrations first]
+  ci --> vc[Vercel deploys the three frontends]
 ```
+
+A staging environment, smoke tests against it and a hand promotion of the same image are **planned**:
+none exists. Until then production is the first place a push runs, which is why a push waits for a
+finished flow (decision 446) and why doc 20 lists the frontends deploying before the API.
 
 - Every commit is one working vertical slice on `main`.
 - With no PR gate, local hooks and a review before pushing do that job. See doc 11.
 - Use feature flags only to hide a pushed feature until it's ready to release.
-- Build each image once, and promote the same image.
+- Build each image once. Promoting one image through a staging environment is planned; today each deploy builds its own.
 - Migrations run before the new version rolls out, and must be backward compatible.
 - Rollback means redeploying the previous image. Schema changes stay compatible, so this is safe.
 

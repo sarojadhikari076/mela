@@ -297,10 +297,10 @@ following and alerts are not in this round. Tick an item in the commit that fini
   request that can't contradict itself
 - [x] D2: doc 20's bugs: the event's minimum age, the buyer name split, calendar folding, email
   suggestions, server field errors on forms, input lost before hydration, email dark mode
-- [ ] D3: keyset paging for long lists, a paged door manifest, the outbox relay's transaction, a
+- [x] D3: keyset paging for long lists, a paged door manifest, the outbox relay's transaction, a
   checkout with no holds, `webhook_event` retention
 - [ ] D4: USD, CAD, EUR, NZD and JPY (with zero-decimal amounts), and a currency per event
-- [ ] D5: the API image's health check and size, Actions pinned by commit, the boundaries rule's
+- [x] D5: the API image's health check and size, Actions pinned by commit, the boundaries rule's
   test, docs that describe plans as built
 
 ## Phase 5: Payment plans

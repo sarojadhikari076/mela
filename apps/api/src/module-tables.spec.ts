@@ -181,7 +181,6 @@ const FOREIGN_READS: Record<string, string> = {
   'refunds:Order':
     'Which orders a run still owes, and how much. Moving these into `orders` would put ' +
     '`refund.run_id` and `refund.run_attempt` in a module that must not know refunds exist.',
-  'refunds:OutboxEvent': 'Whether the cancelled-event notice has already gone out.',
 };
 
 const PRISMA_WRITES =

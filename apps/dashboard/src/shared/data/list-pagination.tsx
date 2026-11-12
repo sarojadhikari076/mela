@@ -72,15 +72,30 @@ function PageSizeSelect({ pageSize }: PageSizeSelectProps) {
 }
 
 /** Says how much there is, and moves through it. Each control only shows when it can do something. */
-export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'items'>) {
+export function ListPagination({
+  page,
+  pageSize,
+  total,
+  nextCursor,
+  isTotalCapped = false,
+}: Omit<Page<unknown>, 'items'>) {
   const t = useTranslations('list');
   const { change } = useList();
-  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  // A capped total is a floor, so the last page is unknown: there is always one more while the
+  // server has a cursor for it, and never when it has none.
+  const pageCount = isTotalCapped
+    ? page + (nextCursor === undefined ? 0 : 1)
+    : Math.max(1, Math.ceil(total / pageSize));
   const first = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const last = Math.min(page * pageSize, total);
+  const last = isTotalCapped ? page * pageSize : Math.min(page * pageSize, total);
+  const shownTotal = isTotalCapped ? `${formatCount(total)}+` : formatCount(total);
 
+  /** The next page is sought from the cursor. Any other jump is by number, as it always was. */
   function goTo(next: number) {
-    change({ page: next === 1 ? null : String(next) });
+    change({
+      page: next === 1 ? null : String(next),
+      after: next === page + 1 && nextCursor !== undefined ? nextCursor : null,
+    });
   }
 
   return (
@@ -112,7 +127,7 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
             spoken: (words) => <span className="sr-only">{words}</span>,
             first: formatCount(first),
             last: formatCount(last),
-            total: formatCount(total),
+            total: shownTotal,
           })}
         </span>
         {total > PAGE_SIZES[0] && <PageSizeSelect pageSize={pageSize} />}

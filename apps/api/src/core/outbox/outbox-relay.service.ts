@@ -33,42 +33,42 @@ export class OutboxRelay {
   }
 
   /**
-   * `SKIP LOCKED` lets relays run side by side without taking the same rows. A crash after the
-   * queue write republishes the event, but the event id is the job id, so no second job appears.
+   * Reads a batch, queues it, then marks it published: three steps with no transaction held across
+   * the Redis call (decision 563), which with PgBouncer in transaction mode used to pin a server
+   * connection for the whole round trip. Nothing is lost if it stops between steps: the rows are
+   * still unpublished and go again, and the event id is the job id, so queueing one twice adds no
+   * second job. Two relays that read the same rows are the same case.
    */
   private async publishBatch(): Promise<number> {
-    return this.prisma.$transaction(async (transaction) => {
-      const events = await transaction.$queryRaw<PendingEvent[]>`
-        SELECT id, topic, payload
-        FROM outbox_event
-        WHERE published_at IS NULL
-        ORDER BY created_at
-        LIMIT ${OUTBOX_BATCH_SIZE}
-        FOR UPDATE SKIP LOCKED
-      `;
+    const events = await this.prisma.$queryRaw<PendingEvent[]>`
+      SELECT id, topic, payload
+      FROM outbox_event
+      WHERE published_at IS NULL
+      ORDER BY created_at
+      LIMIT ${OUTBOX_BATCH_SIZE}
+    `;
 
-      if (events.length === 0) {
-        return 0;
-      }
+    if (events.length === 0) {
+      return 0;
+    }
 
-      await this.queue.addBulk(
-        events.map(({ id, topic, payload }) => ({
-          name: topic,
-          data: { topic, payload },
-          opts: {
-            jobId: id,
-            attempts: RETRY_ATTEMPTS,
-            backoff: { type: 'exponential', delay: RETRY_DELAY_MS },
-          },
-        })),
-      );
+    await this.queue.addBulk(
+      events.map(({ id, topic, payload }) => ({
+        name: topic,
+        data: { topic, payload },
+        opts: {
+          jobId: id,
+          attempts: RETRY_ATTEMPTS,
+          backoff: { type: 'exponential', delay: RETRY_DELAY_MS },
+        },
+      })),
+    );
 
-      await transaction.outboxEvent.updateMany({
-        where: { id: { in: events.map(({ id }) => id) } },
-        data: { publishedAt: this.clock.now() },
-      });
-
-      return events.length;
+    await this.prisma.outboxEvent.updateMany({
+      where: { id: { in: events.map(({ id }) => id) }, publishedAt: null },
+      data: { publishedAt: this.clock.now() },
     });
+
+    return events.length;
   }
 }

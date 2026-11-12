@@ -355,6 +355,29 @@ describe('audit log', () => {
   });
 
   describe('reading', () => {
+    it('pages by cursor to what skipping gives, newest first (decision 569)', async () => {
+      const everything = auditListSchema.parse(
+        (await read(owner, '?pageSize=100').expect(200)).body,
+      );
+
+      expect(everything.items.length).toBeGreaterThan(3);
+
+      const first = auditListSchema.parse((await read(owner, '?pageSize=2').expect(200)).body);
+      const second = auditListSchema.parse(
+        (
+          await read(
+            owner,
+            `?pageSize=2&page=2&after=${encodeURIComponent(first.nextCursor ?? '')}`,
+          ).expect(200)
+        ).body,
+      );
+
+      expect(first.nextCursor).toBeDefined();
+      expect(second.items.map(({ id }) => id)).toEqual(
+        everything.items.slice(2, 4).map(({ id }) => id),
+      );
+    });
+
     it('lists newest first and pages without repeats', async () => {
       for (let count = 0; count < 3; count += 1) {
         await invite();

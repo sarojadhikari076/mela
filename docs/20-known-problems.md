@@ -154,7 +154,6 @@ the rule goes in the doc that owns it.
   a plain host script ran 500 and 1,000 buyers with exact holds, no failures, about 195 holds a
   second and most buyers waiting 3 to 5 seconds. That is a dev build on a laptop against doc 03's
   200 holds a second and 300ms p95. A proper run needs k6 on the host against a production build.
-- **Every dashboard listing is offset-paged, on tables that already carry the keyset index.**
   `core/http/pagination.ts` is `skip`/`take`, used by orders, attendees, the audit log and the
   platform console, and each listing also runs a parallel `count` over the same predicate. `Order`
   already has `@@index([eventId, paidAt DESC, id DESC])` and the `organizationId` equivalent —
@@ -162,7 +161,6 @@ the rule goes in the doc that owns it.
   50,000-order event that is 10,000 rows read and discarded plus a full count. Not changed because
   it is a shape change across every reader and its contract, not a tweak; the fix is a cursor on
   `(paidAt, id)` for the deep pages and an estimated total.
-- **The door's offline manifest is one unbounded query and one unbounded response.**
   `scans.repository.ts`'s `manifestTickets` and `manifestAdmissions` have no `take`, so a full sync
   for a 50,000-ticket festival materialises every joined row in the API and ships it to a phone as
   one JSON body. The `since` cursor makes deltas cheap; the first sync and the 12-hour re-sync are
@@ -189,7 +187,6 @@ the rule goes in the doc that owns it.
   One distinct value per tenant on the leading column, and several are already subsumed by a
   composite starting with the same column. Each still costs write amplification and disk. Settle it
   with `pg_stat_user_indexes` on a database that has seen real traffic, not before.
-- **The outbox relay holds a Postgres transaction open across a Redis round trip.**
   `outbox-relay.service.ts` takes `FOR UPDATE SKIP LOCKED`, calls `queue.addBulk` for up to 100
   jobs, then marks them published — and with PgBouncer in transaction mode a server connection is
   pinned for the whole Redis latency. It is the only network call inside a database transaction in
@@ -215,10 +212,11 @@ unless it says so. Delete a line when it is fixed.
 - **A promo change that loses to a payment in another tab gives back only the new code's use** (decision 419). If the checkout already had a different code, applying the new one released the old one's use first, so the old code's count is one short until the order confirms it, which `confirm` does without checking the code's limit. Rare, and the order is right; the count can pass `max_uses` by one.
 - **Erasure is not proved fast against a remote database.** Its writes are a statement per table now (decision 419), but `erasure.test.ts` runs against a local database where a write per row also fits in five seconds; only the deployment's latency showed the old code failing, by reading it.
 - **The hot paths still have room.** Decision 420 took a buyer's ticket list from 27 statements to 13, starting a checkout from 43 to 26 and a door sync from about 17 a scan to 3, and `query-budgets.test.ts` holds them there. What is left: the event is read twice on a public page (by slug, then by id), Prisma loads each `include` as its own statement (`relationJoins` is a preview feature, which doc 05 rules out), and each offline admission is its own transaction, by design. The guest import still takes stock one row at a time.
+- **Lists that still skip by page number.** Orders, attendees, the audit log and the console's lists seek by cursor (decision 569). Promo codes, guests, issues, events, team members and the audience still read and discard every row before the page, which is fine at their sizes and is the next place to look when one grows. Past 10,000 matches those lists' total is a floor ("10,000+"), so their last page is only known by Next running out.
+- **A first door sync that fails halfway starts again from the first page.** The manifest is read in pages of 5,000 and applied only when every page has come (decision 568), so a phone that loses signal keeps the manifest it had, and the next sync begins from page one. A 50,000-ticket festival is ten requests; resuming from the last page would need the pages kept between syncs.
+- **Promo redemptions made before the keyed hash are not recognised** (decision 567): a buyer who used a per-customer-limited code before it shipped can use it once more. Their stored hashes are the old plain SHA-256 and cannot be recomputed from the email. Erasure still leaves the hash, which with the key no longer identifies anyone.
 - **Prisma sends a transaction's queries at once, which pg 9 will refuse.** `pg` 8.23 warns "Calling client.query() when the client is already executing a query" from inside Prisma 7.10's interpreter during a transaction; no code of ours runs queries in parallel on a transaction. Harmless today. Whoever upgrades `pg` past 8 checks Prisma's support for it first.
 - **`catalog` opens transactions in repositories** (17 sites, with `events`, `media`, `checkout` and `privacy`), and two of its repositories inject another module's service. Doc 11 says a use case owns the transaction; `orders`, `refunds` and `promotions` do. It is why a ticket price change cannot be audited in its own transaction.
-- **`webhook_event` is never deleted.** `refunds-owed.handler.ts` uses the outbox as its record of having sent, which retention removes after 7 days. `promo-rules.ts` hashes a buyer's email without a key, which a dictionary reverses, and erasure leaves it.
-- **A checkout with no hold rows converts to an order without taking capacity** (`holds.repository.ts` `convert`), reachable if the process stops between creating the checkout and placing its hold.
 - **Proportional refund arithmetic** (`refund-quote.ts` `shareOf`) lives outside `packages/pricing`.
 - **Written out more than once:** retry on a unique violation (4), the lookup-code email handler (2), an event's when and where for an email (3), nine scheduler processors of one shape.
 - **What is left of the API's size warnings is in scripts and one parser.** No API source file is over the 300-line limit since decision 422, and `createAuth` is a page of composed builders. Still over: the seed's `seedCatalog`, `seedOptions`, `seedGuests`, `seedIssues` and `seedOrders`, which are long lists of data, and `parseCsv`, whose branches are RFC 4180's own; `basket.spec.ts` has one long `describe`.
@@ -237,14 +235,12 @@ Decision 424 fixed the rest of this group. What it left:
 
 - **Every email links a Google Fonts stylesheet**, which tells Google the reader's address in clients that fetch it, and the privacy page does not say so. Either say it on `/privacy` or drop the link and let the fallback stack carry the headings.
 - **The Lighthouse budget for the event page's LCP is a warning only**, so it cannot fail a build however far it slips.
-- **Two dependency rules may never fire**: the storefront's ban on importing `packages/pricing` in checkout, and the door app's equivalent, match a path where a workspace import is reported by its package name. Not tested; add a throwaway import and run `pnpm boundaries`.
-- **Docs that describe what is planned as if built**: API keys and a breached-password check (docs 05 and 09); a payments table, instalments and seats in the data model diagram (doc 06); signed, expiring export links (doc 09); a staging environment and its promotion step (doc 10); box office, reports, exports, seating and assistant endpoints (doc 08). Doc 08 also omits six routes that exist and lists several twice. Doc 05 still names `mela.co.uk` and a browser that calls the API directly.
+- **Nothing proposes dependency updates for the pinned Actions.** They are pinned to commit SHAs with their tag in a comment (decision 570), so a security fix to one reaches this repository only when someone bumps it. Dependabot opens pull requests, which this repository does not use, so it waits on the owner; until then, look at each action's releases when CI is next touched.
+- **The API image's health check is unproven on a host.** The Dockerfile declares `HEALTHCHECK` against `/health/live`, and the image was built (1.05 GB, no sources or tests in it) and its packages import and its Prisma CLI runs, but the HTTP process was not started in it, so the check itself has not answered. Railway ignores a Dockerfile health check (it has its own, `/health/ready`), and the worker service runs the same image with no HTTP port, so it must be started with the check off where a host reads it.
 - **The docs are long because they narrate.** Doc 14 averages 105 words a row and six rows pass 400; doc 19 is 1,245 lines; this file opens with a problem that is fixed. A row capped at about 60 words, with the investigation left to the commit message, would cut doc 14 by a third.
 
 ### Infrastructure
 
-- **GitHub Actions are pinned by tag, not by commit**, and nothing proposes dependency updates. Dependabot opens pull requests, which this repository does not use, so it waits on the owner.
-- **The API image carries the whole pruned repository**, sources and tests included, and declares no health check.
 
 ## Unproven or untested
 

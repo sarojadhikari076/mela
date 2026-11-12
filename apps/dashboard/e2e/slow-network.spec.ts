@@ -188,7 +188,8 @@ test('an open report survives notes and a resolve on a slow network without a re
   for (const text of ['first note', 'second note', 'third note']) {
     await note.fill(text);
     await report.getByRole('button', { name: 'Add note' }).click();
-    await pause(300);
+    // The box empties once the note's own request has answered, however slow that was.
+    await expect(note).toHaveValue('', { timeout: 30_000 });
   }
 
   await report.getByRole('button', { name: 'Resolve' }).click();

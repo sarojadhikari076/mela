@@ -3,6 +3,7 @@ import type { PromoDiscountType } from '@mela/contracts';
 import type { Discount } from '@mela/pricing';
 import { Injectable } from '@nestjs/common';
 
+import { EnvService } from '#core/config/env.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -54,7 +55,12 @@ export class PromoRedemptionsService {
     private readonly redemptions: PromoRedemptionsRepository,
     private readonly tenant: TenantContext,
     private readonly clock: Clock,
+    private readonly env: EnvService,
   ) {}
+
+  private get secret(): string {
+    return this.env.get('TICKET_SIGNING_SECRET');
+  }
 
   /** Everything that needs no use taken, so a bad code changes nothing. */
   async check(input: CheckArgs): Promise<AppliedPromo> {
@@ -101,7 +107,9 @@ export class PromoRedemptionsService {
       eventId,
       promoCodeId: applied.promoCodeId,
       checkoutId,
-      customerHash: email ? customerHash(email) : provisionalCustomerHash(checkoutId),
+      customerHash: email
+        ? customerHash(email, this.secret)
+        : provisionalCustomerHash(checkoutId, this.secret),
       maxPerCustomer: email ? (record?.maxPerCustomer ?? null) : null,
     });
 
@@ -115,7 +123,7 @@ export class PromoRedemptionsService {
     return this.redemptions.rebind({
       organizationId: this.tenant.organizationId,
       checkoutId,
-      customerHash: customerHash(email),
+      customerHash: customerHash(email, this.secret),
       maxPerCustomer: record?.maxPerCustomer ?? null,
     });
   }

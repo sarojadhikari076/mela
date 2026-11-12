@@ -54,8 +54,14 @@ export function ListScope({ children }: ListScopeProps) {
   function navigate(changes: ListChange, isReplacing: boolean) {
     const next = new URLSearchParams(latest.current);
 
+    // Any change but a page change goes back to the first page, and a cursor belongs to one list
+    // as it was filtered and sorted, so it never outlives the page it was made for (decision 569).
     if (!('page' in changes)) {
       next.delete('page');
+    }
+
+    if (!('after' in changes)) {
+      next.delete('after');
     }
 
     for (const [key, value] of Object.entries(changes)) {

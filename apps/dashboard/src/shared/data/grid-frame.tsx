@@ -35,7 +35,13 @@ export function EmptyGrid({ empty, isPending, page }: EmptyGridProps) {
     <Table aria-busy={isPending} className={frameClasses(isPending)}>
       <div className="flex min-h-0 items-center justify-center p-6">{empty}</div>
       <Table.Footer>
-        <ListPagination page={page.page} pageSize={page.pageSize} total={page.total} />
+        <ListPagination
+          isTotalCapped={page.isTotalCapped}
+          nextCursor={page.nextCursor}
+          page={page.page}
+          pageSize={page.pageSize}
+          total={page.total}
+        />
       </Table.Footer>
     </Table>
   );

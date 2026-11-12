@@ -22,6 +22,8 @@ const CLOSED_CHECKOUT_DAYS = 30;
  * the personal data in a payload doesn't outlive its purpose. See doc 09.
  */
 const PUBLISHED_OUTBOX_DAYS = 7;
+/** A provider replays within days. A worked event is only its idempotency record after that. */
+const FINISHED_WEBHOOK_DAYS = 90;
 
 /**
  * Nothing personal outlives its purpose: health-related answers, including on a checkout nobody
@@ -61,6 +63,13 @@ export class DataRetentionProcessor extends ReportingWorkerHost implements OnApp
       new Date(now - PUBLISHED_OUTBOX_DAYS * DAY_MS),
     );
 
-    this.logger.log({ answers, checkouts, outboxEvents }, 'Removed data past its retention period');
+    const webhookEvents = await this.outbox.deleteFinishedWebhookEventsBefore(
+      new Date(now - FINISHED_WEBHOOK_DAYS * DAY_MS),
+    );
+
+    this.logger.log(
+      { answers, checkouts, outboxEvents, webhookEvents },
+      'Removed data past its retention period',
+    );
   }
 }

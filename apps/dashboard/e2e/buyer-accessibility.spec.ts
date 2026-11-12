@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
-import { addOne, expect, STOREFRONT, test } from './support';
+import { addOne, confirmAge, expect, STOREFRONT, test } from './support';
 
 /** Doc 03 and doc 04: WCAG 2.2 AA on every buyer journey. */
 const WCAG_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -34,6 +34,14 @@ async function fillBuyer(page: Page, email: string) {
   await page.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
   await page.getByLabel('Town or city').fill('Bristol');
   await page.getByLabel('Postcode').fill('BS1 5TR');
+  // The event is 18+, so every ticket asks (decision 553).
+  await confirmAge(page);
+}
+
+/** The 18+ box by keyboard alone (`press` focuses it, the space bar ticks it), then Enter (decision 553). */
+async function tickAgeAndSubmitWithKeys(page: Page) {
+  await page.getByRole('checkbox', { name: /Everyone in this order will be/ }).press('Space');
+  await page.keyboard.press('Enter');
 }
 
 for (const theme of ['dark', 'light'] as const) {
@@ -132,7 +140,7 @@ for (const theme of ['dark', 'light'] as const) {
       await page.keyboard.type('Bristol');
       await page.getByLabel('Postcode').focus();
       await page.keyboard.type('BS1 5TR');
-      await page.keyboard.press('Enter');
+      await tickAgeAndSubmitWithKeys(page);
 
       await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();
       await expectAccessible(page);

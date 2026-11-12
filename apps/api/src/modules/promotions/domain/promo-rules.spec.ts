@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -77,16 +79,32 @@ describe('discountOf', () => {
 });
 
 describe('customerHash', () => {
+  const secret = 'a-signing-secret-of-at-least-thirty-two-characters';
+
   it('treats the same address the same, whatever its case or spacing', () => {
-    expect(customerHash(' Buyer@Example.com ')).toBe(customerHash('buyer@example.com'));
+    expect(customerHash(' Buyer@Example.com ', secret)).toBe(
+      customerHash('buyer@example.com', secret),
+    );
   });
 
   it('separates different people', () => {
-    expect(customerHash('a@example.com')).not.toBe(customerHash('b@example.com'));
+    expect(customerHash('a@example.com', secret)).not.toBe(customerHash('b@example.com', secret));
   });
 
   it('doesn’t contain the address', () => {
-    expect(customerHash('buyer@example.com')).not.toContain('buyer');
+    expect(customerHash('buyer@example.com', secret)).not.toContain('buyer');
+  });
+
+  it('is not the plain SHA-256 of the address, which a dictionary reverses', () => {
+    const plain = createHash('sha256').update('buyer@example.com').digest('hex');
+
+    expect(customerHash('buyer@example.com', secret)).not.toBe(plain);
+  });
+
+  it('depends on the key, so a copy of the table is no use without it', () => {
+    expect(customerHash('buyer@example.com', secret)).not.toBe(
+      customerHash('buyer@example.com', `${secret}-another`),
+    );
   });
 });
 

@@ -58,7 +58,10 @@ module.exports = {
         'illustrations, but nothing a buyer pays may be worked out in their browser.',
       severity: 'error',
       from: { path: '^src/components/(checkout|event)/' },
-      to: { path: ['node_modules/@mela/pricing/', '^packages/pricing/'] },
+      // A workspace import is reported by its package name, because the cruise stops at the link
+      // (`doNotFollow`), so the paths alone never matched and this rule never fired.
+      // `scripts/boundaries.test.mjs` plants an import and proves it does now.
+      to: { path: ['^@mela/pricing$', 'node_modules/@mela/pricing/', '^packages/pricing/'] },
     },
   ],
   options: {

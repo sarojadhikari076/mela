@@ -31,11 +31,18 @@ erDiagram
   EVENT ||--o{ ORDER : receives
   ORDER ||--|{ ORDER_ITEM : contains
   ORDER_ITEM ||--o{ TICKET : issues
-  ORDER ||--o{ PAYMENT : paid_by
-  PAYMENT ||--o{ REFUND : reversed_by
+  ORDER ||--o{ REFUND : reversed_by
+  TICKET ||--o{ SCAN : checked_by
+```
+
+A payment is not a table: its provider and reference are columns on the checkout and then the order
+(see "Checkout" below), and a refund belongs to the order. What follows is **planned, not built** —
+payment plans (doc 12, Phase 5) and reserved seating (Phase 6) — and none of these tables exists:
+
+```mermaid
+erDiagram
   ORDER ||--o| PAYMENT_PLAN : financed_by
   PAYMENT_PLAN ||--|{ INSTALMENT : schedules
-  TICKET ||--o{ SCAN : checked_by
   OCCURRENCE ||--o| SEATING_PLAN : uses
   SEATING_PLAN ||--|{ SEAT : contains
   TICKET ||--o| SEAT : assigned
@@ -515,7 +522,7 @@ stateDiagram-v2
 
 `CLOSED` means no action, such as spam or a duplicate, and the reporter can't reply to it. `RESOLVED` sets `resolved_at`, and a reporter's reply reopens it. A first reply from the team moves an open issue to `IN_PROGRESS`.
 
-### Instalment
+### Instalment (planned, Phase 5: no such table yet)
 
 `SCHEDULED → PROCESSING → PAID`, or `PROCESSING → FAILED → PROCESSING` during retries, ending in `ABANDONED` if retries run out. Instalments can also become `CANCELLED`.
 
@@ -524,7 +531,7 @@ stateDiagram-v2
 | Query | Index |
 |---|---|
 | Sweep expired holds | Partial on `hold(expires_at) WHERE status = 'ACTIVE'` |
-| Due instalments | Partial on `instalment(due_at) WHERE status = 'SCHEDULED'` |
+| Due instalments | **(Planned, Phase 5)** Partial on `instalment(due_at) WHERE status = 'SCHEDULED'` |
 | Outbox relay | Partial on `outbox_event(created_at) WHERE published_at IS NULL` |
 | Order search | A case-insensitive match on buyer name, email and order code, served by a GIN trigram index on each column, in `pg_trgm` |
 | The public listing | `occurrence(ends_at, starts_at)` for dates still to end, and the partial `event_listed_idx` on `event(city_id, event_type)` for what may be listed (decision 524) |

@@ -6,7 +6,8 @@ import {
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
-import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
+import { keysetPage, NEWEST_FIRST, seekPage, TOTAL_CAP, withSeek } from '#core/http/keyset.js';
+import { everyWord } from '#core/http/pagination.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 const SEARCHED_FIELDS = ['actorName', 'actorEmail', 'targetLabel'] as const;
@@ -21,21 +22,25 @@ export class AuditRepository {
       ...(category && { action: { in: [...AUDIT_CATEGORY_ACTIONS[category]] } }),
       AND: everyWord(q, SEARCHED_FIELDS),
     };
-    const [rows, total] = await Promise.all([
+    const seek = seekPage(query, NEWEST_FIRST);
+    const [rows, counted] = await Promise.all([
       this.prisma.client.auditLog.findMany({
-        where,
+        where: withSeek(where, seek),
         orderBy: { id: 'desc' },
-        ...pageWindow(query),
+        skip: seek.skip,
+        take: seek.take,
       }),
-      this.prisma.client.auditLog.count({ where }),
+      this.prisma.client.auditLog.count({ where, take: TOTAL_CAP + 1 }),
     ]);
 
-    return toPage(
+    return keysetPage(
       rows.map(({ createdAt, ...row }) =>
         auditEntrySchema.parse({ ...row, at: createdAt.toISOString() }),
       ),
-      total,
+      rows,
+      counted,
       query,
+      NEWEST_FIRST,
     );
   }
 }

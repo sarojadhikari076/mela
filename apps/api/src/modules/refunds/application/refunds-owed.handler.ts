@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
+import { markRefundsOwedNotified } from '../../events/index.js';
 import { writeTeamNotice } from '../../organizations/index.js';
 import { RefundRunsRepository } from '../infrastructure/refund-runs.repository.js';
 
@@ -42,17 +43,9 @@ export class RefundsOwedHandler implements OnModuleInit {
         { name: string; slug: string; currency: string }[]
       >`
         SELECT name, slug, currency FROM event WHERE id = ${eventId}::uuid FOR UPDATE`;
-      const already = await transaction.outboxEvent.count({
-        where: {
-          topic: 'team.notice',
-          AND: [
-            { payload: { path: ['kind'], equals: 'REFUNDS_OWED' } },
-            { payload: { path: ['eventId'], equals: eventId } },
-          ],
-        },
-      });
 
-      if (!event || already > 0) {
+      // The event's own record that the team was told, which no retention removes (decision 566).
+      if (!event || !(await markRefundsOwedNotified(transaction, eventId))) {
         return;
       }
 

@@ -179,6 +179,87 @@ describe('orders in the dashboard', () => {
     expect(next.items).toHaveLength(1);
   });
 
+  describe('paging by cursor (decision 569)', () => {
+    const names = ['Ada', 'Bea', 'Cal', 'Dee', 'Eli', 'Fay', 'Gus'];
+
+    async function eventWithSevenOrders() {
+      const event = await newEvent(owner, organizationId);
+
+      for (const [index, firstName] of names.entries()) {
+        await addOrder({
+          eventId: event,
+          firstName,
+          lastName: index % 2 === 0 ? 'Smith' : 'Jones',
+          // Two orders share every amount and instant, so ties have to break the same way each time.
+          totalMinor: 1_000 + (index % 3) * 100,
+          paidAt: new Date(`2030-02-0${String((index % 4) + 1)}T10:00:00.000Z`),
+        });
+      }
+
+      return event;
+    }
+
+    const list = async (event: string, query: string) =>
+      orderListSchema.parse((await get(`/events/${event}/orders?${query}`).expect(200)).body);
+
+    it.each([
+      ['newest first', 'sort=paidAt&dir=desc'],
+      ['oldest first', 'sort=paidAt&dir=asc'],
+      ['by total', 'sort=total&dir=desc'],
+      ['by code', 'sort=code&dir=asc'],
+      ['by buyer', 'sort=buyer&dir=asc'],
+    ])(
+      'walks every order exactly once, %s, and lands where skipping lands',
+      async (_label, sort) => {
+        const event = await eventWithSevenOrders();
+        const bySkipping = await Promise.all(
+          [1, 2, 3, 4].map((page) => list(event, `${sort}&pageSize=2&page=${String(page)}`)),
+        );
+        const seen: string[] = [];
+        let after: string | undefined;
+
+        for (let page = 1; page <= 4; page += 1) {
+          const cursor = after === undefined ? '' : `&after=${encodeURIComponent(after)}`;
+          const body = await list(event, `${sort}&pageSize=2&page=${String(page)}${cursor}`);
+
+          expect(body.items.map(({ id }) => id)).toEqual(
+            bySkipping[page - 1]?.items.map(({ id }) => id),
+          );
+          seen.push(...body.items.map(({ id }) => id));
+          after = body.nextCursor;
+        }
+
+        expect(new Set(seen).size).toBe(7);
+        expect(after).toBeUndefined();
+      },
+    );
+
+    it('gives no cursor on a page that is not full, and a total that is exact', async () => {
+      const event = await eventWithSevenOrders();
+      const last = await list(event, 'pageSize=5&page=2');
+
+      expect(last.items).toHaveLength(2);
+      expect(last.nextCursor).toBeUndefined();
+      expect(last).toMatchObject({ total: 7 });
+      expect(last.isTotalCapped).toBeUndefined();
+    });
+
+    it('opens the right page for a cursor that is not this list\u2019s, by skipping', async () => {
+      const event = await eventWithSevenOrders();
+      const forged = Buffer.from('["nonsense"]').toString('base64url');
+      const page = await list(event, `pageSize=2&page=2&after=${forged}`);
+      const bySkipping = await list(event, 'pageSize=2&page=2');
+
+      expect(page.items.map(({ id }) => id)).toEqual(bySkipping.items.map(({ id }) => id));
+    });
+
+    it('refuses a cursor that is far too long', async () => {
+      const event = await eventWithSevenOrders();
+
+      await get(`/events/${event}/orders?after=${'x'.repeat(500)}`).expect(422);
+    });
+  });
+
   it('filters by status and sorts by total', async () => {
     const event = await newEvent(owner, organizationId);
 
@@ -800,6 +881,25 @@ describe('orders in the dashboard', () => {
         expect(body.total).toBe(1);
         expect(body.items[0]?.orderId).toBe(order.id);
       }
+    });
+
+    it('pages by cursor to the same tickets as skipping does (decision 569)', async () => {
+      for (let index = 0; index < 5; index += 1) {
+        await ticketedOrder(`${randomUUID()}@example.com`);
+      }
+
+      type Page = { items: { id: string }[]; nextCursor?: string; total: number };
+      const read = async (query: string) =>
+        (await get(`/events/${eventId}/attendees?${query}`).expect(200)).body as Page;
+      const skipped = await read('pageSize=2&page=2');
+      const first = await read('pageSize=2');
+      const second = await read(
+        `pageSize=2&page=2&after=${encodeURIComponent(first.nextCursor ?? '')}`,
+      );
+
+      expect(first.nextCursor).toBeDefined();
+      expect(second.items.map(({ id }) => id)).toEqual(skipped.items.map(({ id }) => id));
+      expect(second.items.map(({ id }) => id)).not.toContain(first.items[0]?.id);
     });
 
     it('downloads, and stays inside the organisation', async () => {

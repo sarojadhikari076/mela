@@ -59,10 +59,10 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 **Data**
 
 - TLS everywhere, with encryption at rest from the hosting providers.
-- Sensitive fields such as API keys hashed.
+- Sensitive fields hashed or encrypted: passwords with Argon2id, OAuth tokens encrypted (decision 418), health answers and lookup codes kept apart or hashed. API keys, when the public API exists, will be hashed (planned).
 - Mela staff work in the platform console with a platform role, `ADMIN` or `SUPPORT`, need 2FA wherever owners do, and every change they make is in an append-only platform log with a reason. Nobody can change their own access, and job failures are shown with keys removed (decisions 270 and 276). Staff can view an organisation's own dashboard only through a 30-minute grant they start with a reason: it reads as an admin of that organisation, refuses every change with `READ_ONLY_VIEW` (a test walks every mutating route), shows a banner throughout, and its start, end and the pages opened are in the platform log (decision 499).
 - Audit logs for refunds, role changes, exports, impersonation and payout changes. Team changes, event lifecycle actions, refunds, cancelled orders, buyer edits, resent emails, organiser ticket downloads and every CSV of orders, attendees, guests or sales are recorded today, each with its row count and never its rows (doc 14, decision 263). The rest join as they're built, by adding to `AUDIT_ACTIONS`.
-- Exports expire, and are downloaded through signed URLs.
+- Exports are generated when asked for and streamed to the signed-in member who may read them, each recorded in the audit log. **(Planned, with saved reports in Phase 8)**: files kept for a day and downloaded through signed, expiring links.
 - Least-privilege database roles, with separate migration and runtime users.
 
 **Files**

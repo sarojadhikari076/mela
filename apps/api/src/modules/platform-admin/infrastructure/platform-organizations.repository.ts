@@ -12,7 +12,8 @@ import { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
-import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
+import { keysetPage, NEWEST_FIRST, seekPage, TOTAL_CAP, withSeek } from '#core/http/keyset.js';
+import { everyWord } from '#core/http/pagination.js';
 
 import { payoutStatus } from '../../payments/index.js';
 
@@ -66,17 +67,19 @@ export class PlatformOrganizationsRepository {
       ...(query.status === 'active' && { suspendedAt: null }),
       AND: everyWord(query.q, ORGANIZATION_SEARCH),
     };
-    const [rows, total] = await Promise.all([
+    const seek = seekPage(query, NEWEST_FIRST);
+    const [rows, counted] = await Promise.all([
       this.prisma.organization.findMany({
-        where,
+        where: withSeek(where, seek),
         orderBy: { id: 'desc' },
-        ...pageWindow(query),
+        skip: seek.skip,
+        take: seek.take,
         select: ORGANIZATION_SELECT,
       }),
-      this.prisma.organization.count({ where }),
+      this.prisma.organization.count({ where, take: TOTAL_CAP + 1 }),
     ]);
 
-    return toPage(await this.withSales(rows), total, query);
+    return keysetPage(await this.withSales(rows), rows, counted, query, NEWEST_FIRST);
   }
 
   async findOrganization(
@@ -181,11 +184,13 @@ export class PlatformOrganizationsRepository {
       ...(query.listed && { isListed: query.listed === 'yes' }),
       AND: everyWord(query.q, EVENT_SEARCH),
     };
-    const [rows, total] = await Promise.all([
+    const seek = seekPage(query, NEWEST_FIRST);
+    const [rows, counted] = await Promise.all([
       this.prisma.event.findMany({
-        where,
+        where: withSeek(where, seek),
         orderBy: { id: 'desc' },
-        ...pageWindow(query),
+        skip: seek.skip,
+        take: seek.take,
         select: {
           id: true,
           name: true,
@@ -203,7 +208,7 @@ export class PlatformOrganizationsRepository {
           occurrences: { take: 1, orderBy: { startsAt: 'asc' }, select: { startsAt: true } },
         },
       }),
-      this.prisma.event.count({ where }),
+      this.prisma.event.count({ where, take: TOTAL_CAP + 1 }),
     ]);
     const ids = rows.map(({ id }) => id);
     const sales =
@@ -217,7 +222,7 @@ export class PlatformOrganizationsRepository {
           GROUP BY o.event_id, o.currency`;
     const byId = new Map(sales.map((row) => [row.key, row]));
 
-    return toPage(
+    return keysetPage(
       rows.map((row): PlatformEvent => {
         // One event sells in one currency (decision 430), so its total is one amount.
         const { orders, gross } = toSales(byId.get(row.id), toCurrencyCode(row.currency));
@@ -240,8 +245,10 @@ export class PlatformOrganizationsRepository {
           gross,
         };
       }),
-      total,
+      rows,
+      counted,
       query,
+      NEWEST_FIRST,
     );
   }
 }

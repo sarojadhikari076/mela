@@ -137,6 +137,13 @@ export class HoldsRepository {
       FOR UPDATE
     `;
 
+    // A checkout row is made first and its hold placed after, so a process that stopped between the
+    // two leaves a checkout with no holds. Converting that would sell tickets that took no capacity,
+    // which only the pool's CHECK would never see, so it is refused here (decision 564).
+    if (holds.length === 0) {
+      throw new InsufficientCapacityError('This checkout holds no tickets.');
+    }
+
     for (const { poolId, quantity, status } of holds) {
       const updated =
         status === 'ACTIVE'

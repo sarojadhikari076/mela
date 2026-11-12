@@ -8,7 +8,14 @@ import {
 import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
-import { everyWord, pageWindow } from '#core/http/pagination.js';
+import {
+  cappedTotal,
+  nextCursorOf,
+  seekPage,
+  TOTAL_CAP,
+  type KeysetColumn,
+} from '#core/http/keyset.js';
+import { everyWord } from '#core/http/pagination.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 import { dayRange } from '../domain/sales-calendar.js';
@@ -41,17 +48,23 @@ const WITH_BUYER = {
 const SEARCHED_FIELDS = ['code', 'email', 'phone', 'firstName', 'lastName'] as const;
 const EXPORT_LIMIT = 50_000;
 
-function orderBy({ sort, dir }: ListOrdersQuery): Prisma.OrderOrderByWithRelationInput[] {
-  const columns: Record<ListOrdersQuery['sort'], Prisma.OrderOrderByWithRelationInput[]> = {
-    paidAt: [{ paidAt: dir }],
-    total: [{ totalMinor: dir }],
-    code: [{ code: dir }],
-    buyer: [{ lastName: dir }, { firstName: dir }],
+/** Each sort's columns, with the id last so ties keep one order and a cursor names one row. */
+function orderColumns({ sort, dir }: ListOrdersQuery): KeysetColumn[] {
+  const columns: Record<ListOrdersQuery['sort'], KeysetColumn[]> = {
+    paidAt: [{ field: 'paidAt', dir, kind: 'date' }],
+    total: [{ field: 'totalMinor', dir, kind: 'number' }],
+    code: [{ field: 'code', dir, kind: 'text' }],
+    buyer: [
+      { field: 'lastName', dir, kind: 'text' },
+      { field: 'firstName', dir, kind: 'text' },
+    ],
   };
 
-  // Ties need a stable order, or a row can appear on two pages.
-  return [...columns[sort], { id: dir }];
+  return [...columns[sort], { field: 'id', dir, kind: 'text' }];
 }
+
+const orderBy = (columns: readonly KeysetColumn[]): Prisma.OrderOrderByWithRelationInput[] =>
+  columns.map(({ field, dir }) => ({ [field]: dir }));
 
 /** Orders and attendees as an organiser lists, opens and exports them, through the tenant client. */
 @Injectable()
@@ -75,17 +88,25 @@ export class OrdersReaderRepository {
       ...(paidAt && { paidAt }),
       AND: everyWord(query.q, SEARCHED_FIELDS),
     };
-    const [rows, total] = await Promise.all([
+    const columns = orderColumns(query);
+    const seek = seekPage(query, columns);
+    const [rows, counted] = await Promise.all([
       this.prisma.client.order.findMany({
-        where,
+        where: seek.where ? { AND: [where, seek.where] } : where,
         include: WITH_ITEMS,
-        orderBy: orderBy(query),
-        ...pageWindow(query),
+        orderBy: orderBy(columns),
+        skip: seek.skip,
+        take: seek.take,
       }),
-      this.prisma.client.order.count({ where }),
+      // One past the cap tells a floor from an exact count, and stops the count there.
+      this.prisma.client.order.count({ where, take: TOTAL_CAP + 1 }),
     ]);
 
-    return { rows, total };
+    return {
+      rows,
+      ...cappedTotal(counted),
+      nextCursor: nextCursorOf(rows, query.pageSize, columns),
+    };
   }
 
   find(id: string) {
@@ -127,17 +148,24 @@ export class OrdersReaderRepository {
 
   async attendees(eventId: string, query: ListAttendeesQuery) {
     const where = this.attendeesWhere(eventId, query.q);
-    const [rows, total] = await Promise.all([
+    const columns: KeysetColumn[] = [{ field: 'id', dir: 'asc', kind: 'text' }];
+    const seek = seekPage(query, columns);
+    const [rows, counted] = await Promise.all([
       this.prisma.client.issuedTicket.findMany({
-        where,
+        where: seek.where ? { AND: [where, seek.where] } : where,
         include: WITH_BUYER,
         orderBy: { id: 'asc' },
-        ...pageWindow(query),
+        skip: seek.skip,
+        take: seek.take,
       }),
-      this.prisma.client.issuedTicket.count({ where }),
+      this.prisma.client.issuedTicket.count({ where, take: TOTAL_CAP + 1 }),
     ]);
 
-    return { rows, total };
+    return {
+      rows,
+      ...cappedTotal(counted),
+      nextCursor: nextCursorOf(rows, query.pageSize, columns),
+    };
   }
 
   attendeesForExport(eventId: string) {

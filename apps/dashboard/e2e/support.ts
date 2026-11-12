@@ -275,3 +275,20 @@ export async function signIn(page: Page, { email, password }: SignInArgs) {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL('/');
 }
+
+/**
+ * Ticks the box an age-limited event asks at checkout (decision 553): the seeded Moonlight Jazz
+ * Night and Riverside Festival are 18+, so every ticket bought there asks, whatever its own age.
+ * Safe to call twice, and on an event that doesn't ask, where it does nothing.
+ */
+export async function confirmAge(page: Page) {
+  const asked = page.getByText(/Everyone in this order will be \d+ or over/);
+
+  if ((await asked.count()) === 0) {
+    return;
+  }
+
+  if (!(await page.getByRole('checkbox', { name: /Everyone in this order will be/ }).isChecked())) {
+    await asked.click();
+  }
+}

@@ -47,4 +47,34 @@ export class OutboxRetention {
 
     return rows.map(({ id }) => id);
   }
+
+  /**
+   * The inbox's half (decision 565): a provider's event, once worked, is only the idempotency
+   * record that stops a replay doing it again. A provider replays within days, so a quarter is far
+   * longer than any redelivery, and the table stops growing for ever. A received event is never
+   * deleted, however old: it is work the queue still owes.
+   */
+  async deleteFinishedWebhookEventsBefore(before: Date): Promise<number> {
+    let deleted = 0;
+
+    for (let batch = 0; batch < MAX_BATCHES; batch += 1) {
+      const rows = await this.prisma.webhookEvent.findMany({
+        where: { status: { in: ['PROCESSED', 'IGNORED'] }, processedAt: { lt: before } },
+        select: { id: true },
+        orderBy: { id: 'asc' },
+        take: BATCH_SIZE,
+      });
+      const { count } = await this.prisma.webhookEvent.deleteMany({
+        where: { id: { in: rows.map(({ id }) => id) } },
+      });
+
+      deleted += count;
+
+      if (count < BATCH_SIZE) {
+        break;
+      }
+    }
+
+    return deleted;
+  }
 }

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { addOne, expect, STOREFRONT, test } from './support';
+import { addOne, confirmAge, expect, STOREFRONT, test } from './support';
 
 /**
  * The burst of ticket stubs behind a finished purchase (doc 14, decision 320).
@@ -32,6 +32,7 @@ async function buyAFreeTicket(page: Page) {
   await page.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
   await page.getByLabel('Town or city').fill('Bristol');
   await page.getByLabel('Postcode').fill('BS1 5TR');
+  await confirmAge(page);
   await page.getByRole('button', { name: 'Get tickets' }).click();
 
   await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();

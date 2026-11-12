@@ -347,6 +347,31 @@ describe('inventory holds', () => {
     });
   });
 
+  describe('converting', () => {
+    const convert = (checkoutId: string) =>
+      asTenant(organizationId, () =>
+        db().$transaction((transaction) => app.get(HoldsService).convert(transaction, checkoutId)),
+      );
+
+    it('turns a held place into a sold one', async () => {
+      const poolId = await createPool(2);
+      const checkoutId = randomUUID();
+
+      await place([{ poolId, quantity: 2 }], checkoutId);
+      await convert(checkoutId);
+
+      await expect(counts(poolId)).resolves.toEqual({ held: 0, sold: 2 });
+    });
+
+    it('refuses a checkout that holds nothing, and sells nothing (decision 564)', async () => {
+      const poolId = await createPool(2);
+
+      // A checkout whose process stopped before its hold was placed has no hold rows at all.
+      await expect(convert(randomUUID())).rejects.toMatchObject({ code: 'INSUFFICIENT_CAPACITY' });
+      await expect(counts(poolId)).resolves.toEqual({ held: 0, sold: 0 });
+    });
+  });
+
   describe('expiring', () => {
     it('leaves a hold alone before it expires', async () => {
       const poolId = await createPool(5);

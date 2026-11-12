@@ -17,6 +17,12 @@ export const SORT_DIRECTIONS = ['asc', 'desc'] as const;
 export const pageQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+  /**
+   * The `nextCursor` of the page before this one (decision 569). A list that has one seeks past
+   * that row instead of skipping every row before the page, so page 200 costs what page 2 does.
+   * `page` still counts for display, and a list that doesn't make cursors ignores this.
+   */
+  after: z.string().max(400).optional(),
 });
 
 /** Free text from a search box. Every word must match, in any of the searched fields. */
@@ -39,9 +45,20 @@ export function pageSchema<Item extends z.ZodType>(item: Item) {
     page: z.number().int(),
     pageSize: z.number().int(),
     total: z.number().int(),
+    /** Send as `after` to get the next page by seeking. Left out on the last page, and by lists that skip. */
+    nextCursor: z.string().optional(),
+    /** `total` stopped counting at its cap and is a floor, shown as "10,000+". */
+    isTotalCapped: z.boolean().optional(),
   });
 }
 
 export type SortDirection = (typeof SORT_DIRECTIONS)[number];
 export type PageQuery = z.infer<typeof pageQuerySchema>;
-export type Page<Item> = { items: Item[]; page: number; pageSize: number; total: number };
+export type Page<Item> = {
+  items: Item[];
+  page: number;
+  pageSize: number;
+  total: number;
+  nextCursor?: string | undefined;
+  isTotalCapped?: boolean | undefined;
+};

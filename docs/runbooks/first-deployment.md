@@ -122,6 +122,10 @@ executes it directly; there is no shell, so a shell builtin or operator simply f
 same command ran perfectly inside the image. A bare `echo` reached `DEPLOYING`, which is what proved
 it was the shell and not the command (decision 387).
 
+The image declares a Docker `HEALTHCHECK` on `/health/live`, which Railway ignores in favour of the
+service's own path (below). The **worker** runs the same image with no HTTP port, so anywhere a host
+reads the image's check, start the worker with it off (`--no-healthcheck`).
+
 Settings that matter and are easy to miss:
 
 - `TRUSTED_PROXIES=1` — Railway's edge is one hop. Leave it unset and every client in the world

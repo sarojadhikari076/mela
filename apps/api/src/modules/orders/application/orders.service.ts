@@ -113,9 +113,9 @@ export class OrdersService {
     query: ListOrganizationOrdersQuery,
     timeZone: string = DEFAULT_TIMEZONE,
   ): Promise<OrderList> {
-    const { rows, total } = await this.orders.list(query, timeZone);
+    const { rows, total, ...more } = await this.orders.list(query, timeZone);
 
-    return toPage(rows.map(toSummary), total, query);
+    return toPage(rows.map(toSummary), total, query, more);
   }
 
   /** Health-related answers are never in a download. See doc 09. */
@@ -172,7 +172,7 @@ export class OrdersService {
   async attendees(eventId: string, query: ListAttendeesQuery): Promise<AttendeeList> {
     await this.events.find(eventId);
 
-    const { rows, total } = await this.orders.attendees(eventId, query);
+    const { rows, total, ...more } = await this.orders.attendees(eventId, query);
 
     return toPage(
       rows.map(({ id, name, manualCode, status, orderId, order, ...attendee }) => ({
@@ -189,6 +189,7 @@ export class OrdersService {
       })),
       total,
       query,
+      more,
     );
   }
 

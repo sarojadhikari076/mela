@@ -162,7 +162,7 @@ builds them, so a reader can tell intent from reality.
 
 | Module | Owns |
 |---|---|
-| `identity` | Users, sessions, API keys |
+| `identity` | Users and sessions. API keys are planned with the public API (doc 08) |
 | `organizations` | Tenants, members, roles, Stripe account link, and `GET /v1/me`, because it carries memberships (decision 286) |
 | `events` | Events, occurrences, venues, content, and the routes for event images |
 | `media` | Images: upload addresses, checking, re-encoding, storage. Has no routes, and sits below `events` and `catalog` |
@@ -258,7 +258,7 @@ Edits appear within a minute. An internal revalidation endpoint can make that se
 - Dashboard pages are server components that read through `apps/dashboard/src/lib/server/session.ts`. Client components call the same generated client through `attempt`, which turns a reply into success or the API's own words.
 - Every server render, prefetch and refresh of a dashboard page pays for its layouts, so the shell is kept to three calls: `GET /v1/me` with memberships, the bell's attention reply with issue counts, and one list of the newest 100 events, which `getEventDirectory` shares with the page. Reads that a layout and its page share are wrapped in React's `cache`. Every link is an `AppLink`, the one house anchor: it reports its own waiting to the page rail through `useLinkStatus` (decision 411), and with `prefetchOnHover` it prefetches when someone points at it rather than all at once, which is what long lists of event links use (decision 286).
 - Dashboard and storefront forms use HeroUI components, wired to React Hook Form and the shared Zod schemas. Text fields are `FormTextField` from `packages/ui`, so both apps show hints and errors the same way. Plain HTML is only for layout elements HeroUI doesn't provide, such as `main` and `header`, and for five cases a HeroUI component can't serve, each with a comment saying why: the ticket board's drag handles, because dnd-kit's pointer listeners need the element; a ticket card's whole-card target; the door's full-screen scan result; the Orders table's links, which open the drawer on a plain click and a new tab on a modifier click; and the report form's hidden trap field. Links styled as buttons use HeroUI's `buttonVariants` on an anchor, as HeroUI recommends.
-- Sign-in calls go straight from the browser to Better Auth on the API, using `NEXT_PUBLIC_API_URL`, which `next.config.ts` derives from `API_URL`. Server components forward the session cookie to `GET /v1/me`, so the API decides who is signed in. Google and Apple go through the API too: the dashboard asks Better Auth for the provider's address, the provider returns to `/v1/auth/callback/:provider` on the API, and the API sends the browser back to the dashboard signed in. The dashboard's 2FA QR code is drawn in the browser with `qrcode`.
+- Sign-in calls reach Better Auth on the API through the app's own origin: each `next.config.ts` rewrites `/v1/:path*` to `API_URL`, and `NEXT_PUBLIC_API_URL` is deliberately empty, so the browser only ever calls the origin it is on and the session cookie is first-party (doc 20, "Blocking a feature from being seen at all"). Server components forward the session cookie to `GET /v1/me`, so the API decides who is signed in. Google and Apple go through the API too: the dashboard asks Better Auth for the provider's address, the provider returns to `/v1/auth/callback/:provider` on the API, and the API sends the browser back to the dashboard signed in. The dashboard's 2FA QR code is drawn in the browser with `qrcode`.
 - Next.js server actions are not used for business logic. All logic stays in the API, so the future mobile app and public API get identical behaviour.
 
 ### How the dashboard is laid out
@@ -278,12 +278,15 @@ The storefront and the door app have the same idea in a smaller shape, with thei
 
 | URL | Purpose |
 |---|---|
-| `mela.co.uk/` | Discovery |
-| `mela.co.uk/o/<org-slug>` | Organiser profile |
-| `mela.co.uk/e/<event-slug>` | Event page |
-| `app.mela.co.uk` | Dashboard |
-| `api.mela.co.uk` | API |
+| `melatickets.com/` | The storefront's home page. Discovery (browse, filters, search) is planned, doc 12 Phase 7 and stream C |
+| `melatickets.com/o/<org-slug>` | Organiser profile (planned, Phase 7) |
+| `melatickets.com/e/<event-slug>` | Event page |
+| `app.melatickets.com` | Dashboard |
+| `door.melatickets.com` | Door app |
+| `api.melatickets.com` | API (parked, doc 20: the apps reach it through their own `/v1` proxy) |
 | Custom domains | After launch |
+
+`melatickets.co.uk` waits for launch (decision 388); `runbooks/domain-setup.md` has the records.
 
 ## Scaling path
 

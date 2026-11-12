@@ -13,7 +13,8 @@ import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
+import { keysetPage, NEWEST_FIRST, seekPage, TOTAL_CAP, withSeek } from '#core/http/keyset.js';
+import { everyWord } from '#core/http/pagination.js';
 
 const SEARCHED_FIELDS = ['actorName', 'actorEmail', 'targetLabel', 'reason'] as const;
 const HISTORY_LIMIT = 50;
@@ -81,16 +82,18 @@ export class PlatformAuditRepository {
       ...(query.target && { targetType: query.target }),
       AND: everyWord(query.q, SEARCHED_FIELDS),
     };
-    const [rows, total] = await Promise.all([
+    const seek = seekPage(query, NEWEST_FIRST);
+    const [rows, counted] = await Promise.all([
       this.prisma.platformAuditEntry.findMany({
-        where,
+        where: withSeek(where, seek),
         orderBy: { id: 'desc' },
-        ...pageWindow(query),
+        skip: seek.skip,
+        take: seek.take,
       }),
-      this.prisma.platformAuditEntry.count({ where }),
+      this.prisma.platformAuditEntry.count({ where, take: TOTAL_CAP + 1 }),
     ]);
 
-    return toPage(rows.map(toEntry), total, query);
+    return keysetPage(rows.map(toEntry), rows, counted, query, NEWEST_FIRST);
   }
 
   /** What staff have done to one organisation, event or person, newest first. */

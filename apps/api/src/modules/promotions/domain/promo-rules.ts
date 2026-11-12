@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 
 import type { PromoDiscountType, PromoState } from '@mela/contracts';
 import type { Discount } from '@mela/pricing';
@@ -48,14 +48,20 @@ export function discountOf(type: PromoDiscountType, value: number): Discount {
     : { type: 'FIXED', amountMinor: value };
 }
 
-/** Enough to tell two buyers apart, with no address stored in this module. */
-export function customerHash(email: string): string {
-  return createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
+/**
+ * Enough to tell two buyers apart, with no address stored in this module. Keyed (decision 567): a
+ * plain SHA-256 of an email is reversed by a dictionary of addresses, and a table of them would
+ * hand over who bought with which code. With the signing secret as the key, a leaked row is not.
+ */
+export function customerHash(email: string, secret: string): string {
+  return createHmac('sha256', secret)
+    .update(`promo-customer:${email.trim().toLowerCase()}`)
+    .digest('hex');
 }
 
 /** A buyer who hasn't given an email yet is nobody else, until they do. */
-export function provisionalCustomerHash(checkoutId: string): string {
-  return customerHash(`checkout:${checkoutId}`);
+export function provisionalCustomerHash(checkoutId: string, secret: string): string {
+  return customerHash(`checkout:${checkoutId}`, secret);
 }
 
 /**

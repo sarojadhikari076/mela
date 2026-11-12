@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import {
   addOne,
   API,
+  confirmAge,
   DASHBOARD,
   expect,
   MAILPIT_API,
@@ -35,6 +36,7 @@ async function buyFreeTicket(page: Page, email: string): Promise<string> {
   await addOne(tickets, 'Free Pre-show Talk');
   await tickets.getByRole('button', { name: 'Continue' }).click();
   await fillBuyer(buyer, email);
+  await confirmAge(buyer);
   await buyer.getByRole('button', { name: 'Get tickets' }).click();
   await expect(buyer.getByRole('heading', { name: "You're going!" })).toBeVisible();
 
@@ -163,11 +165,13 @@ test.describe('order actions', () => {
     const place = buyer.getByRole('group', { name: 'Free Pre-show Talk' });
 
     await place.getByText('Email this ticket to them').click();
+    await confirmAge(buyer);
     await buyer.getByRole('button', { name: 'Get tickets' }).click();
     await expect(place.getByText('Add their email to send them this ticket')).toBeVisible();
 
     await place.getByLabel('Their name').fill('Grace Hopper');
     await place.getByLabel('Their email').fill(friendEmail);
+    await confirmAge(buyer);
     await buyer.getByRole('button', { name: 'Get tickets' }).click();
     await expect(buyer.getByRole('heading', { name: "You're going!" })).toBeVisible();
 
@@ -329,6 +333,7 @@ test.describe('order actions', () => {
     await addOne(tickets, 'Free Pass');
     await tickets.getByRole('button', { name: 'Continue' }).click();
     await fillBuyer(buyer, `bulk-${randomUUID().slice(0, 8)}@example.com`);
+    await confirmAge(buyer);
     await buyer.getByRole('button', { name: 'Get tickets' }).click();
     await expect(buyer.getByRole('heading', { name: "You're going!" })).toBeVisible();
     await buyer.close();

@@ -5,6 +5,9 @@ import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 const SEARCH_LIMIT = 20;
 
+/** One page of a manifest list: the rows after an id, and how many. Both left out means all. */
+export type ManifestPage = { after?: string | undefined; take?: number | undefined };
+
 export const LIVE_ADMISSION = { result: 'ADMITTED', voidedAt: null } as const;
 
 const FIRST_ADMISSION = {
@@ -123,9 +126,13 @@ export class ScansRepository {
   }
 
   /** Everything, or only what changed since a cursor. Changes include a ticket going void. */
-  manifestTickets(eventId: string, since: Date | undefined) {
+  manifestTickets(eventId: string, since: Date | undefined, page: ManifestPage = {}) {
     return this.prisma.client.issuedTicket.findMany({
-      where: { eventId, ...(since && { updatedAt: { gt: since } }) },
+      where: {
+        eventId,
+        ...(since && { updatedAt: { gt: since } }),
+        ...(page.after && { id: { gt: page.after } }),
+      },
       select: {
         id: true,
         name: true,
@@ -136,13 +143,19 @@ export class ScansRepository {
         item: { select: { choiceNames: true, ticketTypeId: true } },
       },
       orderBy: { id: 'asc' },
+      ...(page.take !== undefined && { take: page.take }),
     });
   }
 
   /** Undone ones too, so a scanner learns to let that ticket in again. */
-  manifestAdmissions(eventId: string, since: Date | undefined) {
+  manifestAdmissions(eventId: string, since: Date | undefined, page: ManifestPage = {}) {
     return this.prisma.client.scan.findMany({
-      where: { eventId, result: 'ADMITTED', ...(since && { updatedAt: { gt: since } }) },
+      where: {
+        eventId,
+        result: 'ADMITTED',
+        ...(since && { updatedAt: { gt: since } }),
+        ...(page.after && { id: { gt: page.after } }),
+      },
       select: {
         id: true,
         ticketId: true,
@@ -152,6 +165,7 @@ export class ScansRepository {
         voidedAt: true,
       },
       orderBy: { id: 'asc' },
+      ...(page.take !== undefined && { take: page.take }),
     });
   }
 

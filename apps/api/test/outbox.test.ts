@@ -72,20 +72,19 @@ describe('transactional outbox', () => {
     expect(job?.data).toEqual({ topic: 'test.happened', payload: { key } });
   });
 
-  it('publishes each event once, even with relays running side by side', async () => {
+  it('queues each event once, even when relays overlap and offer it twice', async () => {
     const key = randomUUID();
-    const add = vi.spyOn(queue, 'addBulk');
 
     await write(key);
     await Promise.all(Array.from({ length: 5 }, () => relay().publishPending()));
 
     const row = await findRow(key);
-    const published = add.mock.calls
-      .flatMap(([jobs]) => jobs)
-      .filter(({ opts }) => opts?.jobId === row?.id);
+    const jobs = await queue.getJobs(['waiting', 'active', 'delayed', 'completed', 'failed']);
 
-    expect(published).toHaveLength(1);
-    add.mockRestore();
+    // Relays hold no lock across the queue call (decision 563), so two can offer the same row.
+    // The event id is the job id, so the queue still holds one job, and the row is published once.
+    expect(jobs.filter(({ id }) => id === row?.id)).toHaveLength(1);
+    expect(row?.publishedAt).toBeInstanceOf(Date);
   });
 
   it('keeps an event for the next run if the queue is down', async () => {

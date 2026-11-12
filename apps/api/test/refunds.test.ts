@@ -1277,6 +1277,27 @@ describe('refunds and cancelling', () => {
           )
           .items.filter(({ eventId }) => eventId === bulkEvent.id);
 
+      it('stays once after the outbox has been emptied by retention (decision 566)', async () => {
+        const { paid } = await setUpEvent();
+
+        await buy(paid, 1);
+        await cancelEvent();
+
+        const { payload } = await cancelled();
+
+        await handler().onCancelled(payload);
+        expect(await notices()).toHaveLength(1);
+
+        // Retention deletes published outbox rows after a week, and the handler once read them to
+        // know it had already written. A late redelivery of `event.cancelled` must still do nothing.
+        await prisma.outboxEvent.deleteMany({
+          where: { topic: 'team.notice', payload: { path: ['eventId'], equals: bulkEvent.id } },
+        });
+        await handler().onCancelled(payload);
+
+        expect(await notices()).toHaveLength(0);
+      });
+
       it('emails the people who can refund, once, with what is owed', async () => {
         const { paid, free } = await setUpEvent();
         const first = await buy(paid, 2);
