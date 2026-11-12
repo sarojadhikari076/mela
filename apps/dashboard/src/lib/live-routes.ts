@@ -17,6 +17,7 @@ const ORGANIZATION_PAGES: Record<string, readonly LiveTopic[]> = {
   '/orders': SALES,
   '/audience': SALES,
   '/finance': SALES,
+  '/payouts': SALES,
   '/events': ['orders', 'inventory', 'events'],
   '/audit-log': ['orders', 'refunds', 'events'],
   '/issues': ['issues', 'events'],

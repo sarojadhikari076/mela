@@ -1,0 +1,49 @@
+// Owned by the payouts module. What Mela owes each organiser, and what each owes Mela, for money
+// that passes through Mela rather than an organiser's own Stripe account: rupee orders, which Mela
+// collects (decision 427), and the fee on a box office sale, which the organiser holds (decision
+// 456). A Stripe order never appears here: its money lands in the organiser's account. Decision 463.
+
+// The sign of each kind is held by `ledger_entry_sign` in the migration.
+enum LedgerKind {
+  // + an order Mela collected, less everything Mela keeps.
+  SALE_PROCEEDS
+  // - Mela's fee on a box office sale, paid at the door to the organiser.
+  BOX_OFFICE_FEE
+  // + the same fee given back, when that sale is cancelled and its money returned by hand.
+  BOX_OFFICE_FEE_REVERSED
+  // +/- a correction by Mela's staff, with a reason, so nobody fixes the database by hand.
+  ADJUSTMENT
+
+  @@map("ledger_kind")
+}
+
+// Append-only: a trigger refuses every update and delete. A balance is the sum of the rows, and a
+// mistake is put right by a further row, never by changing one.
+model LedgerEntry {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  organizationId String     @map("organization_id") @db.Uuid
+  currency       String     @db.Char(3)
+  kind           LedgerKind
+  // Minor units, signed. BigInt because a festival's proceeds pass Rs 2 crore, which is past an
+  // int's 2,147,483,647 paisa.
+  amountMinor    BigInt     @map("amount_minor")
+  orderId        String?    @map("order_id") @db.Uuid
+  // What made the row, once: `<KIND>:<source id>`. Unique, so replaying whatever wrote it, a
+  // webhook, a confirmation page or a retry, adds nothing.
+  sourceKey      String     @unique @map("source_key")
+  // Why, for an adjustment, which `ledger_entry_adjustment_explained` requires. Empty otherwise.
+  memo           String     @default("")
+  // The member or member of staff who made an adjustment. Null for rows the system writes.
+  actorId        String?    @map("actor_id") @db.Uuid
+  // When it happened in the world: the order's payment, the cancellation, the adjustment.
+  occurredAt     DateTime   @map("occurred_at") @db.Timestamptz
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  order        Order?       @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+
+  // A statement reads one organisation's currency newest first, and a balance sums the same rows.
+  @@index([organizationId, currency, occurredAt(sort: Desc), id(sort: Desc)])
+  @@index([orderId])
+  @@map("ledger_entry")
+}

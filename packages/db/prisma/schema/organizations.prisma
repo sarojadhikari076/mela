@@ -42,6 +42,7 @@ model Organization {
   invitations    Invitation[]
   events         Event[]
   paymentAccount PaymentAccount?
+  ledgerEntries  LedgerEntry[]
 
   @@map("organization")
 }

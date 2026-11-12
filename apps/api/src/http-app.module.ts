@@ -23,6 +23,7 @@ import { InventoryModule } from './modules/inventory/index.js';
 import { IssuesModule } from './modules/issues/index.js';
 import { OrganizationsModule } from './modules/organizations/index.js';
 import { PaymentsModule } from './modules/payments/index.js';
+import { PayoutsModule } from './modules/payouts/index.js';
 import { PlatformAdminModule } from './modules/platform-admin/index.js';
 import { PrivacyModule } from './modules/privacy/index.js';
 import { PromotionsModule } from './modules/promotions/index.js';
@@ -40,6 +41,7 @@ import { TicketingModule } from './modules/ticketing/index.js';
     IdentityModule,
     OrganizationsModule,
     PaymentsModule,
+    PayoutsModule,
     EventsModule,
     InventoryModule,
     PromotionsModule,

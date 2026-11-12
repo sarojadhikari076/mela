@@ -106,8 +106,9 @@ model Order {
   soldBy      User?          @relation("BoxOfficeSeller", fields: [soldById], references: [id], onDelete: SetNull)
   allocation  Allocation?    @relation(fields: [allocationId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
 
-  issues   Issue[]
-  messages Message[]
+  issues        Issue[]
+  messages      Message[]
+  ledgerEntries LedgerEntry[]
 
   // The target of the composite foreign keys on an order's answers, timeline and refunds, so a
   // row can't point at an order in another organization. See doc 06.

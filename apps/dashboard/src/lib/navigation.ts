@@ -17,6 +17,7 @@ import {
   Receipt,
   Sliders,
   Ticket,
+  Wallet,
 } from '@gravity-ui/icons';
 import type { Route } from 'next';
 import type { ComponentType, SVGProps } from 'react';
@@ -60,6 +61,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/issues', label: 'issues', icon: Flag },
       { href: '/audience', label: 'audience', icon: Persons },
       { href: '/finance', label: 'finance', icon: CreditCard },
+      { href: '/payouts', label: 'payouts', icon: Wallet },
     ],
   },
   {
@@ -93,6 +95,7 @@ export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {
   audience: 'audience',
   'audit-log': 'auditLog',
   finance: 'finance',
+  payouts: 'payouts',
   team: 'team',
   settings: 'settings',
 };

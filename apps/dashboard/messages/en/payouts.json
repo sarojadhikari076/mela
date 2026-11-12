@@ -1,0 +1,40 @@
+{
+  "payouts": {
+    "title": "Payouts",
+    "description": "What Mela collected for you through Khalti and eSewa, and Mela's fee on tickets you sold at the door.",
+    "forbidden": "Only the owner, admins and finance can see payouts.",
+    "emptyTitle": "Nothing here yet",
+    "emptyHint": "When buyers pay through Khalti or eSewa, Mela collects the money and what it owes you shows here. Mela's fee on box office sales shows here too.",
+    "available": "Available",
+    "availableDetail": "Ready to pay out",
+    "availableOwed": "You owe Mela this, taken off your next payout",
+    "held": "Held",
+    "heldUntil": "The first part is released on {date}",
+    "heldNone": "Nothing waiting",
+    "doorFees": "Box office fees",
+    "doorFeesDetail": "Mela's fee on door sales, not yet settled",
+    "collected": "Collected for you",
+    "collectedDetail": "All time, after Mela's fees",
+    "holdNote": "Money from an event is held until {days, plural, one {# day} other {# days}} after it ends, so buyers can still be refunded if something goes wrong.",
+    "statement": "Statement",
+    "statementDescription": "Every amount added or taken off, newest first.",
+    "column": {
+      "date": "Date",
+      "what": "What",
+      "event": "Event",
+      "amount": "Amount",
+      "availableFrom": "Available from"
+    },
+    "kind": {
+      "SALE_PROCEEDS": "Order paid",
+      "BOX_OFFICE_FEE": "Box office fee",
+      "BOX_OFFICE_FEE_REVERSED": "Box office fee returned",
+      "ADJUSTMENT": "Adjustment by Mela"
+    },
+    "now": "Now",
+    "empty": {
+      "title": "No entries",
+      "none": "Nothing has been added in this currency yet."
+    }
+  }
+}

@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+
+import { releaseAt, summarise, type BalanceRow } from './ledger-balance.js';
+
+const NOW = new Date('2027-03-20T12:00:00Z');
+const POLICY = { daysAfterEventEnds: 7 };
+const day = (iso: string) => new Date(`${iso}T20:00:00Z`);
+
+describe('when proceeds come out of their hold', () => {
+  it("is a number of days after the event's last night ends", () => {
+    expect(releaseAt(day('2027-03-10'), POLICY)).toEqual(day('2027-03-17'));
+  });
+
+  it('is never, for an event with no end, so nothing is paid before anyone knows it happened', () => {
+    expect(releaseAt(null, POLICY)).toBeNull();
+  });
+});
+
+describe("one organiser's balance", () => {
+  it('is empty with nothing on the ledger', () => {
+    expect(summarise([], POLICY, NOW)).toEqual([]);
+  });
+
+  it('holds proceeds until their event has ended and its hold has run', () => {
+    const rows: BalanceRow[] = [
+      // Ended on the 10th: released on the 17th, so available.
+      {
+        currency: 'NPR',
+        kind: 'SALE_PROCEEDS',
+        amountMinor: 300_000n,
+        eventEndsAt: day('2027-03-10'),
+      },
+      // Ends on the 18th: held until the 25th.
+      {
+        currency: 'NPR',
+        kind: 'SALE_PROCEEDS',
+        amountMinor: 150_000n,
+        eventEndsAt: day('2027-03-18'),
+      },
+      // Next month: held until May.
+      {
+        currency: 'NPR',
+        kind: 'SALE_PROCEEDS',
+        amountMinor: 50_000n,
+        eventEndsAt: day('2027-04-24'),
+      },
+    ];
+
+    expect(summarise(rows, POLICY, NOW)).toEqual([
+      {
+        currency: 'NPR',
+        balanceMinor: 500_000n,
+        availableMinor: 300_000n,
+        heldMinor: 200_000n,
+        nextReleaseAt: day('2027-03-25'),
+        collectedMinor: 500_000n,
+        boxOfficeFeesOwedMinor: 0n,
+      },
+    ]);
+  });
+
+  it('takes what the organiser owes off at once, held or not, so a payout never overpays', () => {
+    const rows: BalanceRow[] = [
+      {
+        currency: 'NPR',
+        kind: 'SALE_PROCEEDS',
+        amountMinor: 100_000n,
+        eventEndsAt: day('2027-03-10'),
+      },
+      { currency: 'NPR', kind: 'BOX_OFFICE_FEE', amountMinor: -12_000n, eventEndsAt: null },
+      { currency: 'NPR', kind: 'BOX_OFFICE_FEE_REVERSED', amountMinor: 2000n, eventEndsAt: null },
+      { currency: 'NPR', kind: 'ADJUSTMENT', amountMinor: -500n, eventEndsAt: null },
+    ];
+
+    expect(summarise(rows, POLICY, NOW)[0]).toMatchObject({
+      balanceMinor: 89_500n,
+      availableMinor: 89_500n,
+      heldMinor: 0n,
+      nextReleaseAt: null,
+      boxOfficeFeesOwedMinor: 10_000n,
+    });
+  });
+
+  it('can be below zero, when door sales owe more than Mela collected', () => {
+    const rows: BalanceRow[] = [
+      { currency: 'GBP', kind: 'BOX_OFFICE_FEE', amountMinor: -385n, eventEndsAt: null },
+    ];
+
+    expect(summarise(rows, POLICY, NOW)[0]).toMatchObject({
+      balanceMinor: -385n,
+      availableMinor: -385n,
+      boxOfficeFeesOwedMinor: 385n,
+    });
+  });
+
+  it('keeps each currency apart, in a fixed order', () => {
+    const rows: BalanceRow[] = [
+      { currency: 'NPR', kind: 'SALE_PROCEEDS', amountMinor: 1n, eventEndsAt: day('2027-03-01') },
+      { currency: 'AUD', kind: 'BOX_OFFICE_FEE', amountMinor: -1n, eventEndsAt: null },
+    ];
+
+    expect(summarise(rows, POLICY, NOW).map(({ currency }) => currency)).toEqual(['AUD', 'NPR']);
+  });
+
+  it('holds proceeds whose event has no end at all', () => {
+    const rows: BalanceRow[] = [
+      { currency: 'NPR', kind: 'SALE_PROCEEDS', amountMinor: 1000n, eventEndsAt: null },
+    ];
+
+    expect(summarise(rows, POLICY, NOW)[0]).toMatchObject({
+      availableMinor: 0n,
+      heldMinor: 1000n,
+      nextReleaseAt: null,
+    });
+  });
+});

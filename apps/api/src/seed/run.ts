@@ -13,6 +13,7 @@ import { seedGuests } from './guests.js';
 import { createBuckets, emptyBuckets, seedArtwork } from './images.js';
 import { seedIssues } from './issues.js';
 import { seedKathmandu } from './kathmandu.js';
+import { seedLedger } from './ledger.js';
 import { seedAttendees, seedOrderAnswers, seedOrders } from './orders.js';
 import { seedSecondOrganization } from './organizations.js';
 import { seedPlatform } from './platform.js';
@@ -109,6 +110,7 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedKathmandu(prisma, password);
   await seedTicketsBySms(prisma);
   await seedBoxOffice(prisma, password);
+  await seedLedger(prisma);
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);
 }

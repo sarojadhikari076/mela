@@ -1,0 +1,126 @@
+import type { LedgerKind } from '@mela/contracts';
+
+/** The parts of an order that decide what it owes or is owed. */
+export type OrderForLedger = {
+  id: string;
+  organizationId: string;
+  kind: 'SALE' | 'GUEST' | 'BOX_OFFICE';
+  currency: string;
+  totalMinor: number;
+  platformFeeMinor: number;
+  paymentProvider: string | null;
+  paymentAccountId: string | null;
+  paidAt: Date;
+};
+
+/** A row about to be written. Its `sourceKey` is what makes writing it twice change nothing. */
+export type LedgerDraft = {
+  organizationId: string;
+  currency: string;
+  kind: LedgerKind;
+  amountMinor: bigint;
+  orderId: string | null;
+  sourceKey: string;
+  memo: string;
+  actorId: string | null;
+  occurredAt: Date;
+};
+
+export type AdjustmentInput = {
+  id: string;
+  organizationId: string;
+  currency: string;
+  amountMinor: bigint;
+  memo: string;
+  actorId: string;
+  occurredAt: Date;
+};
+
+const draft = (
+  order: OrderForLedger,
+  kind: LedgerKind,
+  amountMinor: bigint,
+  occurredAt: Date,
+): LedgerDraft => ({
+  organizationId: order.organizationId,
+  currency: order.currency,
+  kind,
+  amountMinor,
+  orderId: order.id,
+  sourceKey: `${kind}:${order.id}`,
+  memo: '',
+  actorId: null,
+  occurredAt,
+});
+
+/**
+ * Mela holds the money when a provider took it and it landed in no account of the organiser's
+ * (decision 434's `PaymentRef`): Khalti and eSewa, which pay Mela (decision 427). A Stripe payment
+ * names the organiser's connected account, and a free order names no provider at all.
+ */
+export function isCollectedByMela(order: OrderForLedger): boolean {
+  return order.paymentProvider !== null && order.paymentAccountId === null;
+}
+
+/**
+ * What an order puts on its organiser's ledger as it is paid (decision 463).
+ *
+ * - An order Mela collected is owed to the organiser, less everything Mela keeps, which is the
+ *   booking fee and any SMS fee (decision 453): `platformFeeMinor` is the whole of it.
+ * - A box office sale was paid to the organiser, so Mela's fee on it is owed the other way
+ *   (decision 456). It is a debit until a payout nets it off or an invoice bills it.
+ */
+export function entriesForPaidOrder(order: OrderForLedger): LedgerDraft[] {
+  if (order.kind === 'BOX_OFFICE') {
+    return order.platformFeeMinor > 0
+      ? [draft(order, 'BOX_OFFICE_FEE', -BigInt(order.platformFeeMinor), order.paidAt)]
+      : [];
+  }
+
+  const proceedsMinor = order.totalMinor - order.platformFeeMinor;
+
+  if (order.kind !== 'SALE' || !isCollectedByMela(order) || proceedsMinor <= 0) {
+    return [];
+  }
+
+  return [draft(order, 'SALE_PROCEEDS', BigInt(proceedsMinor), order.paidAt)];
+}
+
+/**
+ * Cancelling moves no money (doc 06), so a sale's proceeds stay where they are. A box office sale
+ * is the exception: its cash goes back by hand and its takings stop counting it, so Mela's fee on
+ * it is given back with it.
+ */
+export function entryForCancelledOrder(
+  order: OrderForLedger,
+  cancelledAt: Date,
+): LedgerDraft | null {
+  if (order.kind !== 'BOX_OFFICE' || order.platformFeeMinor <= 0) {
+    return null;
+  }
+
+  return draft(order, 'BOX_OFFICE_FEE_REVERSED', BigInt(order.platformFeeMinor), cancelledAt);
+}
+
+/** A correction by a person, which says who and why. The database holds both rules as well. */
+export function entryForAdjustment(input: AdjustmentInput): LedgerDraft {
+  if (input.amountMinor === 0n) {
+    throw new RangeError('An adjustment moves some money.');
+  }
+
+  if (input.memo.trim() === '') {
+    throw new RangeError('An adjustment says why.');
+  }
+
+  return {
+    organizationId: input.organizationId,
+    currency: input.currency,
+    kind: 'ADJUSTMENT',
+    amountMinor: input.amountMinor,
+    orderId: null,
+    sourceKey: `ADJUSTMENT:${input.id}`,
+    memo: input.memo.trim(),
+    actorId: input.actorId,
+    occurredAt: input.occurredAt,
+  };
+}

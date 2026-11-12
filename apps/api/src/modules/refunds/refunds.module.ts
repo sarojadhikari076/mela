@@ -4,6 +4,7 @@ import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { PaymentsModule } from '../payments/index.js';
+import { PayoutsModule } from '../payouts/index.js';
 import { PromotionsModule } from '../promotions/index.js';
 import { TicketingModule } from '../ticketing/index.js';
 
@@ -22,6 +23,7 @@ import { RefundsRepository } from './infrastructure/refunds.repository.js';
     InventoryModule,
     OrdersModule,
     PaymentsModule,
+    PayoutsModule,
     PromotionsModule,
     TicketingModule,
   ],

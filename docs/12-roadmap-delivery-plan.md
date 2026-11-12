@@ -249,7 +249,7 @@ following and alerts are not in this round. Tick an item in the commit that fini
 
 **A, money (lead session, decisions 462-489)**
 
-- [ ] A1: an append-only ledger per organisation and currency, for money Mela collects (rupee
+- [x] A1: an append-only ledger per organisation and currency, for money Mela collects (rupee
   orders) and fees owed to it (box office): sale proceeds, refunds, box office fees, payouts and
   returned payouts, and audited adjustments, unique per source so a replay changes nothing.
   Backfilled. A Payouts page with balance, held amounts, statement and CSV. Stripe orders stay out

@@ -8,6 +8,7 @@ import { EventsWorkerModule } from '../events/index.js';
 import { InventoryWorkerModule } from '../inventory/index.js';
 import { OrdersWorkerModule } from '../orders/index.js';
 import { PaymentsWorkerModule } from '../payments/index.js';
+import { PayoutsWorkerModule } from '../payouts/index.js';
 import { PromotionsWorkerModule } from '../promotions/index.js';
 import { TicketingWorkerModule } from '../ticketing/index.js';
 
@@ -30,6 +31,7 @@ import { RefundsRepository } from './infrastructure/refunds.repository.js';
     OrdersWorkerModule,
     OutboxWorkerModule,
     PaymentsWorkerModule,
+    PayoutsWorkerModule,
     PromotionsWorkerModule,
     TicketingWorkerModule,
     BullModule.registerQueue({ name: REFUND_SWEEP_QUEUE }),

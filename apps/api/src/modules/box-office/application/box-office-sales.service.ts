@@ -24,6 +24,7 @@ import { EventsService } from '../../events/index.js';
 import { HoldsService } from '../../inventory/index.js';
 import { newOrderCode, ORDER_PAID_TOPIC, OrdersRepository, signOrder } from '../../orders/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
+import { LedgerService } from '../../payouts/index.js';
 import { TicketIssuer, TicketQrs } from '../../ticketing/index.js';
 import {
   AllocationSoldOutError,
@@ -65,6 +66,7 @@ export class BoxOfficeSales {
     private readonly live: LivePublisher,
     private readonly env: EnvService,
     private readonly clock: Clock,
+    private readonly ledger: LedgerService,
   ) {}
 
   async sell(eventId: string, input: BoxOfficeSaleInput): Promise<BoxOfficeSale> {
@@ -173,6 +175,7 @@ export class BoxOfficeSales {
     );
 
     const allocationIds = new Set(fromAllocations.map(({ id }) => id));
+    const paidAt = this.clock.now();
     const orderId = await this.orders.create(transaction, {
       kind: 'BOX_OFFICE',
       organizationId,
@@ -197,7 +200,7 @@ export class BoxOfficeSales {
       vatRateBp,
       pricingVersion: price.pricingVersion,
       language: input.language ?? DEFAULT_LANGUAGE,
-      paidAt: this.clock.now(),
+      paidAt,
       boxOfficeKey: input.key,
       soldById: userId,
       doorPayment: input.payment,
@@ -228,6 +231,18 @@ export class BoxOfficeSales {
     });
     // Emails or texts the tickets, as for any paid order. They are issued below already.
     await writeOutboxEvent(transaction, ORDER_PAID_TOPIC, { orderId });
+    // The organiser holds the money, so Mela's fee on it is owed to Mela (decisions 456, 463).
+    await this.ledger.recordPaidOrder(transaction, {
+      id: orderId,
+      organizationId,
+      kind: 'BOX_OFFICE',
+      currency: event.currency,
+      totalMinor: price.totalMinor,
+      platformFeeMinor: price.platformFeeMinor,
+      paymentProvider: null,
+      paymentAccountId: null,
+      paidAt,
+    });
 
     return orderId;
   }

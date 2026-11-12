@@ -3,12 +3,14 @@ import type { Language } from '@mela/contracts';
 import enCore from '../../messages/en/core.json';
 import enEvents from '../../messages/en/events.json';
 import enOrders from '../../messages/en/orders.json';
+import enPayouts from '../../messages/en/payouts.json';
 import enSettings from '../../messages/en/settings.json';
 import enShared from '../../messages/en/shared.json';
 import enValidation from '../../messages/en/validation.json';
 import neCore from '../../messages/ne/core.json';
 import neEvents from '../../messages/ne/events.json';
 import neOrders from '../../messages/ne/orders.json';
+import nePayouts from '../../messages/ne/payouts.json';
 import neSettings from '../../messages/ne/settings.json';
 import neShared from '../../messages/ne/shared.json';
 import neValidation from '../../messages/ne/validation.json';
@@ -26,6 +28,7 @@ export const MESSAGE_FILES = {
     validation: enValidation,
     events: enEvents,
     orders: enOrders,
+    payouts: enPayouts,
     settings: enSettings,
   },
   ne: {
@@ -34,6 +37,7 @@ export const MESSAGE_FILES = {
     validation: neValidation,
     events: neEvents,
     orders: neOrders,
+    payouts: nePayouts,
     settings: neSettings,
   },
 } as const;
@@ -45,6 +49,7 @@ export const en = {
   ...enValidation,
   ...enEvents,
   ...enOrders,
+  ...enPayouts,
   ...enSettings,
 };
 
@@ -53,5 +58,13 @@ export type Messages = typeof en;
 /** Read on the server only: a client component gets its words from the provider. */
 export const MESSAGES: Record<Language, Messages> = {
   en,
-  ne: { ...neCore, ...neShared, ...neValidation, ...neEvents, ...neOrders, ...neSettings },
+  ne: {
+    ...neCore,
+    ...neShared,
+    ...neValidation,
+    ...neEvents,
+    ...neOrders,
+    ...nePayouts,
+    ...neSettings,
+  },
 };

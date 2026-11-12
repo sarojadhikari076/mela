@@ -62,6 +62,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   orders: ['Order', 'OrderAnswer', 'OrderEvent', 'OrderItem'],
   organizations: ['EventStaff', 'Invitation', 'Member', 'Organization'],
   payments: ['PaymentAccount', 'WebhookEvent'],
+  payouts: ['LedgerEntry'],
   'platform-admin': ['PlatformAuditEntry', 'PlatformNote'],
   privacy: [],
   promotions: ['PromoCode', 'PromoCodeTicket', 'PromoRedemption'],
@@ -117,6 +118,13 @@ const FOREIGN_READS: Record<string, string> = {
   'orders:Occurrence': 'Sensitive answers are deleted once the event is over (doc 09).',
   'organizations:User': 'The team list shows the person behind each membership.',
   'payments:Organization': 'A payout account hangs off the organisation that owns it.',
+  'payouts:Occurrence':
+    'Proceeds are held until a number of days after their event’s last night (decision 463), ' +
+    'so the balance reads when each event ends, in the same statement.',
+  'payouts:Order':
+    'A ledger row names its order: the balance groups proceeds by the event they came from, and ' +
+    'the statement shows the order’s code. Writes to the ledger come from the order’s own ' +
+    'transaction, through `LedgerService`.',
   'platform-admin:Event': 'The console searches and lists events across every organisation.',
   'platform-admin:Issue': 'Urgent attendee reports on the overview.',
   'platform-admin:IssuedTicket': 'Tickets issued, as a platform health figure.',

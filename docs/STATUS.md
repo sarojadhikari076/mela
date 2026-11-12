@@ -24,7 +24,7 @@ shutdown fixes (460, 461). Doc 19 items 17 to 28, and Live updates 13.
 Four streams build at once, each in its own worktree (doc 13, "Several sessions at once"); doc 12's
 "Parallel streams" has their checklists. **Each stream edits only its own line.**
 
-- **A, money** (lead, decisions 462-489): slice 10, then 12. Step 0 done (e2e lock, worktree setup); A1, the ledger, next.
+- **A, money** (lead, decisions 462-489): slice 10, then 12. A1, the ledger and Payouts page, committed (463); A2, organiser checks, next.
 - **B, platform controls** (490-519): B1 settings and per-organisation policy first. Not started.
 - **C, discovery** (520-549): C1 cities, artists, venues and search first. Not started.
 - **D, gaps and currencies** (550-579): D1 contracts first; currencies after B1. Not started.

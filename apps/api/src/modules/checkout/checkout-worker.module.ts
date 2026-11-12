@@ -8,6 +8,7 @@ import { EventsWorkerModule } from '../events/index.js';
 import { InventoryWorkerModule } from '../inventory/index.js';
 import { OrdersWorkerModule } from '../orders/index.js';
 import { PaymentsWorkerModule } from '../payments/index.js';
+import { PayoutsWorkerModule } from '../payouts/index.js';
 import { PromotionsWorkerModule } from '../promotions/index.js';
 
 import { CheckoutCompletion } from './application/checkout-completion.service.js';
@@ -35,6 +36,7 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
     OrdersWorkerModule,
     OutboxWorkerModule,
     PaymentsWorkerModule,
+    PayoutsWorkerModule,
     PromotionsWorkerModule,
   ],
   providers: [

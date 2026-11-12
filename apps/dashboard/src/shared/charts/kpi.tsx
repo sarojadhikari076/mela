@@ -7,17 +7,24 @@ const COLUMNS = {
   5: 'lg:grid-cols-5',
 };
 
+const TWO_ON_A_PHONE =
+  'grid-cols-2 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(odd)]:border-r';
+const ONE_ON_A_PHONE =
+  'grid-cols-1 max-sm:[&>*+*]:border-t sm:grid-cols-2 sm:max-lg:[&>*:nth-child(n+3)]:border-t sm:max-lg:[&>*:nth-child(odd)]:border-r';
+
 export type KpiGroupProps = {
   columns: keyof typeof COLUMNS;
+  /** One figure a row on a phone, for amounts too long to sit two abreast, such as rupees in lakh. */
+  isStacked?: boolean;
   children: ReactNode;
 };
 
 /** Figures that belong together share one divided card, two by two on a phone (doc 04). */
-export function KpiGroup({ columns, children }: KpiGroupProps) {
+export function KpiGroup({ columns, isStacked = false, children }: KpiGroupProps) {
   return (
     <Card className="overflow-hidden p-0">
       <dl
-        className={`grid grid-cols-2 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(odd)]:border-r lg:[&>*+*]:border-l [&>*]:border-separator ${COLUMNS[columns]}`}
+        className={`grid ${isStacked ? ONE_ON_A_PHONE : TWO_ON_A_PHONE} lg:[&>*+*]:border-l [&>*]:border-separator ${COLUMNS[columns]}`}
       >
         {children}
       </dl>

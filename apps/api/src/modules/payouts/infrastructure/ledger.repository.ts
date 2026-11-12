@@ -1,0 +1,108 @@
+import type { LedgerKind } from '@mela/contracts';
+import { Prisma } from '@mela/db';
+import { Injectable } from '@nestjs/common';
+
+import { PrismaService } from '#core/database/prisma.service.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
+
+import type { BalanceRow } from '../domain/ledger-balance.js';
+import type { LedgerDraft } from '../domain/ledger-entries.js';
+
+export type StatementArgs = { currency: string; skip: number; take: number };
+
+/** A ledger row with what a statement shows beside it. */
+export type StatementRow = Awaited<ReturnType<LedgerRepository['statement']>>[number];
+
+/** The only writer of `ledger_entry`, which the database keeps append-only. Decision 463. */
+@Injectable()
+export class LedgerRepository {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly tenantPrisma: TenantPrismaService,
+  ) {}
+
+  /**
+   * In the caller's transaction, so a row is written with whatever caused it or not at all. A
+   * source already on the ledger is skipped (`ON CONFLICT DO NOTHING` on `source_key`), which is
+   * what makes a replay, a retry or a second confirmation change nothing.
+   */
+  async append(
+    transaction: Prisma.TransactionClient,
+    drafts: readonly LedgerDraft[],
+  ): Promise<number> {
+    if (drafts.length === 0) {
+      return 0;
+    }
+
+    const { count } = await transaction.ledgerEntry.createMany({
+      data: [...drafts],
+      skipDuplicates: true,
+    });
+
+    return count;
+  }
+
+  /**
+   * One organisation's ledger, summed: proceeds by the event they came from, with that event's
+   * last end, because that is what decides their hold; everything else by kind. Two statements'
+   * worth of work in one, whatever the number of rows.
+   */
+  async balanceRows(organizationId: string): Promise<BalanceRow[]> {
+    const rows = await this.prisma.$queryRaw<
+      { currency: string; kind: LedgerKind; amountMinor: bigint; eventEndsAt: Date | null }[]
+    >`
+      WITH proceeds AS (
+        SELECT l.currency, o.event_id, sum(l.amount_minor) AS amount
+        FROM ledger_entry l
+        JOIN "order" o ON o.id = l.order_id AND o.organization_id = l.organization_id
+        WHERE l.organization_id = ${organizationId}::uuid AND l.kind = 'SALE_PROCEEDS'
+        GROUP BY l.currency, o.event_id
+      )
+      SELECT p.currency, 'SALE_PROCEEDS' AS kind, p.amount::bigint AS "amountMinor",
+        (SELECT max(oc.ends_at) FROM occurrence oc WHERE oc.event_id = p.event_id) AS "eventEndsAt"
+      FROM proceeds p
+      UNION ALL
+      SELECT l.currency, l.kind::text, sum(l.amount_minor)::bigint, NULL
+      FROM ledger_entry l
+      WHERE l.organization_id = ${organizationId}::uuid AND l.kind <> 'SALE_PROCEEDS'
+      GROUP BY l.currency, l.kind
+    `;
+
+    return rows.map((row) => ({ ...row, currency: row.currency.trim() }));
+  }
+
+  /** Newest first, on the index that leads with organisation and currency. */
+  statement({ currency, skip, take }: StatementArgs) {
+    return this.tenantPrisma.client.ledgerEntry.findMany({
+      where: { currency },
+      orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+      skip,
+      take,
+      select: {
+        id: true,
+        kind: true,
+        amountMinor: true,
+        currency: true,
+        occurredAt: true,
+        memo: true,
+        order: {
+          select: {
+            id: true,
+            code: true,
+            event: {
+              select: {
+                id: true,
+                name: true,
+                occurrences: { select: { endsAt: true }, orderBy: { endsAt: 'desc' }, take: 1 },
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  count(currency: string): Promise<number> {
+    return this.tenantPrisma.client.ledgerEntry.count({ where: { currency } });
+  }
+}

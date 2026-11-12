@@ -7,6 +7,7 @@ import { MessagingModule } from '../messaging/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
 import { PaymentsModule } from '../payments/index.js';
+import { PayoutsModule } from '../payouts/index.js';
 import { PromotionsModule } from '../promotions/index.js';
 
 import { CheckoutsController } from './api/checkouts.controller.js';
@@ -30,6 +31,7 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
     OrdersModule,
     OrganizationsModule,
     PaymentsModule,
+    PayoutsModule,
     PromotionsModule,
   ],
   controllers: [CheckoutsController],

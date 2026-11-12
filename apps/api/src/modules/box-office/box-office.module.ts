@@ -7,6 +7,7 @@ import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
+import { PayoutsModule } from '../payouts/index.js';
 import { TicketingModule } from '../ticketing/index.js';
 
 import { BoxOfficeController } from './api/box-office.controller.js';
@@ -30,6 +31,7 @@ import { BoxOfficeOrdersRepository } from './infrastructure/box-office-orders.re
     InventoryModule,
     OrdersModule,
     OrganizationsModule,
+    PayoutsModule,
     TicketingModule,
   ],
   controllers: [BoxOfficeController],

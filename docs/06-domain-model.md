@@ -193,6 +193,26 @@ refund  organization_id, event_id, order_id, client_key, status, kind, reason, a
 
 `status` is `PENDING`, `SUCCEEDED` or `FAILED`. `kind` is `FULL`, `ITEMS` or `AMOUNT`. `client_key` comes from the browser, so a double click refunds once. `order.refunded_minor` only counts money that has gone, and `CHECK` constraints stop it passing `total_minor`, or `order_item.refunded_quantity` passing `quantity`. `order_item.pool_ids` keeps the pools one item drew from, so its place goes back to the right ones however the ticket has changed since. `order.version` moves on with each edit to the buyer, for `If-Match`.
 
+### Ledger
+
+Decision 463. What Mela owes each organiser, and what each owes Mela, for money that does not pass
+through the organiser's own Stripe account:
+
+```
+ledger_entry  organization_id, currency, kind, amount_minor BIGINT signed, order_id, source_key UNIQUE,
+              memo, actor_id, occurred_at
+```
+
+`kind` is `SALE_PROCEEDS` (+, an order Mela collected, less everything Mela keeps),
+`BOX_OFFICE_FEE` (-, Mela's fee on a door sale the organiser was paid for), `BOX_OFFICE_FEE_REVERSED`
+(+, the same, given back when that sale is cancelled) or `ADJUSTMENT` (either sign, with a memo
+and an actor). `ledger_entry_sign` holds each kind's sign. `source_key` is `<KIND>:<source id>`,
+so whatever writes a row, a confirmation, a webhook or a retry, writes it once. Rows are written
+in the transaction that pays or cancels the order, and triggers refuse UPDATE, DELETE and TRUNCATE:
+a balance is the sum of the rows and a mistake is put right by another row. An order is collected
+by Mela when it names a provider and no account of the organiser's (`payment_account_id` null).
+A Stripe order never appears here. Amounts are `BIGINT` because a festival's rupees pass an int.
+
 ### Attendees
 
 `checkout_item.attendees` and `order_item.attendees` hold `{ position, name, email, sendTicket }` for each ticket the buyer named. `resolveAttendees` refuses a line, a position or a duplicate that doesn't match what's paid for, so an attendee can only describe a ticket. Tickets copy them when they're issued: `ticket.attendee_name` and `attendee_email`, which are empty for the buyer, and which the order's `version` guards when an organiser edits them. `attendee_email_requested` with no `attendee_email_sent_at` is what a worker sends. `ticket.name` is still the ticket type's name.

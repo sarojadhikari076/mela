@@ -296,6 +296,16 @@ A sale is refused `BOX_OFFICE_CLOSED` (409) once the event is over or unpublishe
 isn't event-scoped, `ALLOCATION_BELOW_SOLD` (422), and `INSUFFICIENT_CAPACITY` (409) past what is
 left. Orders lists and details carry `doorPayment`, and details `soldByName`.
 
+### Payouts
+
+Decision 463. For the owner, admins and finance (`read PayoutAccount`):
+
+```
+/v1/organizations/:orgId/ledger                          GET, a balance per currency: available, held and when it is released, door fees owed, collected
+/v1/organizations/:orgId/ledger/entries?currency=&page=  GET, the statement in one currency, newest first, with each row's order, event and release date
+/v1/organizations/:orgId/ledger/export?currency=         GET, CSV of the whole statement, oldest first
+```
+
 ### Live updates
 
 ```

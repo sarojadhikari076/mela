@@ -17,6 +17,7 @@ import {
   type PaymentRef,
   type PaymentState,
 } from '../../payments/index.js';
+import { LedgerService } from '../../payouts/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { parseItemAnswers, parseOrderAnswers, toOrderAnswer } from '../domain/checkout-answers.js';
 import { parseAttendees } from '../domain/checkout-attendees.js';
@@ -50,6 +51,7 @@ export class CheckoutCompletion {
     private readonly cls: ClsService,
     private readonly clock: Clock,
     private readonly live: LivePublisher,
+    private readonly ledger: LedgerService,
   ) {}
 
   /**
@@ -74,6 +76,8 @@ export class CheckoutCompletion {
     const { currency, feeMode, vatRateBp, items, promoCode, promoCodeId, language } = record;
     const price = priceOf(record);
     const phoneProof = proofOf(record, price);
+    const stored = toStoredPayment(payment);
+    const paidAt = this.clock.now();
 
     const written = await this.prisma.$transaction(async (transaction) => {
       if (!(await this.checkouts.finish(transaction, organizationId, id))) {
@@ -111,8 +115,8 @@ export class CheckoutCompletion {
         vatRateBp,
         pricingVersion: price.pricingVersion,
         language,
-        ...toStoredPayment(payment),
-        paidAt: this.clock.now(),
+        ...stored,
+        paidAt,
         items: items.map((item, index) => ({
           ticketTypeId: item.ticketTypeId,
           nameSnapshot: item.name,
@@ -142,6 +146,17 @@ export class CheckoutCompletion {
       // In the order's own transaction, which is what stops a paid order with no ticket email.
       await writeOutboxEvent(transaction, ORDER_PAID_TOPIC, { orderId });
       await this.redemptions.confirm(transaction, organizationId, id, promoCodeId);
+      // What Mela now owes the organiser, if Mela took the money (decision 463).
+      await this.ledger.recordPaidOrder(transaction, {
+        id: orderId,
+        organizationId,
+        kind: 'SALE',
+        currency,
+        totalMinor: price.totalMinor,
+        platformFeeMinor: price.platformFeeMinor,
+        ...stored,
+        paidAt,
+      });
 
       return true;
     }, TRANSACTION_OPTIONS);

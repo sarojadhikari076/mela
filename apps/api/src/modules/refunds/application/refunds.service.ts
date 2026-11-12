@@ -21,6 +21,7 @@ import { Clock } from '#core/time/clock.js';
 import { HoldsService } from '../../inventory/index.js';
 import { OrderNotFoundError, OrdersRepository, toRefundView } from '../../orders/index.js';
 import { refundsThrough, storedPayment } from '../../payments/index.js';
+import { LedgerService } from '../../payouts/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { TicketsRepository } from '../../ticketing/index.js';
 import {
@@ -68,6 +69,7 @@ export class RefundsService {
     private readonly tenant: TenantContext,
     private readonly clock: Clock,
     private readonly live: LivePublisher,
+    private readonly ledger: LedgerService,
   ) {}
 
   private async lock(transaction: Prisma.TransactionClient, id: string) {
@@ -249,7 +251,12 @@ export class RefundsService {
       }
 
       await this.redemptions.giveBack(transaction, order.organizationId, order.checkoutId);
-      await this.orders.markCancelled(transaction, order.id, this.clock.now());
+
+      const cancelledAt = this.clock.now();
+
+      await this.orders.markCancelled(transaction, order.id, cancelledAt);
+      // A door sale's cash goes back by hand, and Mela's fee on it with it (decision 463).
+      await this.ledger.recordCancelledOrder(transaction, order, cancelledAt);
       await writeOutboxEvent(transaction, ORDER_CANCELLED_TOPIC, { orderId: order.id });
       await this.audit.record(transaction, {
         organizationId: order.organizationId,

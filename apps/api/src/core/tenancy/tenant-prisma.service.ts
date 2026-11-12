@@ -14,6 +14,7 @@ const TENANT_MODELS = new Set([
   'IssuedTicket',
   'Issue',
   'IssueMessage',
+  'LedgerEntry',
   'Order',
   'OrderAnswer',
   'OrderEvent',
