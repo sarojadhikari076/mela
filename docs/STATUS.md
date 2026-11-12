@@ -40,9 +40,9 @@ every page, the door app and every email in Nepali (443, 444). **Pushed through 
 
 ## Next step
 
-**CI on the latest push decides the API deploy.** Vercel is live with 9c (`/ne`, Nepali sign-in);
-Railway waits for CI, so `PATCH /v1/me` 404s until it is green (doc 20). Then check language
-switching, emails and a `/ne` checkout live. Stripe (445), byte, font, LCP fixes: doc 11.
+**CI is green on `c3dff7a`; confirm Railway deployed it.** Vercel is live with 9c. Railway's last
+GitHub deployment record is 9 November, so check its dashboard: until the API runs `c3dff7a`,
+`PATCH /v1/me` 404s. Then check language switching, emails and a `/ne` checkout (doc 19, 14-16).
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the
