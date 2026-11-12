@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { expect, MAILPIT, STOREFRONT, test } from './support';
+import { addOne, expect, MAILPIT, STOREFRONT, test } from './support';
 
 async function fillBuyer(page: Page, email: string) {
   await page.getByLabel('First name').fill('Ada');
@@ -60,12 +60,11 @@ test('a rupee event is priced, and totalled, in rupees', async ({ page }) => {
   await page.goto(`${STOREFRONT}/e/dhun-nights-kathmandu-2027`);
 
   const tickets = page.getByRole('region', { name: 'Tickets' });
-  const more = tickets.getByRole('button', { name: 'One more General entry' });
 
   // Rs 1,500 with Nepal's 5% fee passed on.
   await expect(tickets).toContainText(/Rs\s1,575\.00/);
-  await more.click();
-  await more.click();
+  await addOne(tickets, 'General entry');
+  await addOne(tickets, 'General entry');
   await expect(page.getByRole('region', { name: 'Your basket' })).toContainText(
     /Rs\s3,150\.00 all fees included/,
   );
@@ -168,8 +167,8 @@ test.describe('checkout', () => {
 
     const tickets = page.getByRole('region', { name: 'Tickets' });
 
-    await tickets.getByRole('button', { name: 'One more Weekend Pass', exact: true }).click();
-    await tickets.getByRole('button', { name: 'One more Weekend Pass', exact: true }).click();
+    await addOne(tickets, 'Weekend Pass');
+    await addOne(tickets, 'Weekend Pass');
     await expect(tickets.getByText('2 tickets')).toBeVisible();
     await expect(tickets.getByText('£244.30')).toBeVisible();
     await tickets.getByRole('button', { name: 'Continue' }).click();
@@ -237,7 +236,7 @@ test.describe('checkout', () => {
 
     const tickets = page.getByRole('region', { name: 'Tickets' });
 
-    await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
+    await addOne(tickets, 'Free Pre-show Talk');
     await tickets.getByRole('button', { name: 'Continue' }).click();
     await fillBuyer(page, 'ada@example.com');
     await page.getByRole('button', { name: 'Get tickets' }).click();
@@ -292,7 +291,7 @@ test.describe('checkout', () => {
 
     const tickets = page.getByRole('region', { name: 'Tickets' });
 
-    await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
+    await addOne(tickets, 'Free Pre-show Talk');
     await tickets.getByRole('button', { name: 'Continue' }).click();
     await expect(
       page.getByText("We couldn't reach the server. Try again in a moment."),
@@ -311,7 +310,7 @@ test.describe('checkout', () => {
 
     const tickets = page.getByRole('region', { name: 'Tickets' });
 
-    await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
+    await addOne(tickets, 'Free Pre-show Talk');
     await tickets.getByRole('button', { name: 'Continue' }).click();
     await fillBuyer(page, email);
     await page.getByRole('button', { name: 'Get tickets' }).click();

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
-import { expect, STOREFRONT, test } from './support';
+import { addOne, expect, STOREFRONT, test } from './support';
 
 /** Doc 03 and doc 04: WCAG 2.2 AA on every buyer journey. */
 const WCAG_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -66,7 +66,7 @@ for (const theme of ['dark', 'light'] as const) {
 
       const tickets = page.getByRole('region', { name: 'Tickets' });
 
-      await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
+      await addOne(tickets, 'Free Pre-show Talk');
       await tickets.getByRole('button', { name: 'Continue' }).click();
       await expect(page.getByRole('timer')).toBeVisible();
       await expectAccessible(page);

@@ -215,6 +215,28 @@ export async function chooseTab(page: Page, name: string) {
 }
 
 /**
+ * Adds one `name` on an event page, pressing again only while its count hasn't moved. The stepper
+ * is the route's own client component, so a press can land before it has hydrated (see
+ * `untilHydrated`) and is lost: the count stays at nought and Continue never appears. Reading the
+ * count before each retry means a press that was only slow is never doubled.
+ */
+export async function addOne(scope: Page | Locator, name: string) {
+  const counter = scope
+    .locator('[aria-live="polite"]')
+    .filter({ hasText: new RegExp(`^${name.replaceAll(/[$()*+.?[\\\]^{|}]/g, '\\$&')}: \\d+$`) });
+  const count = async () => Number(/\d+$/.exec((await counter.textContent()) ?? '')?.[0]);
+  const wanted = (await count()) + 1;
+
+  await expect(async () => {
+    if ((await count()) < wanted) {
+      await scope.getByRole('button', { name: `One more ${name}`, exact: true }).click();
+    }
+
+    await expect(counter).toHaveText(`${name}: ${String(wanted)}`, { timeout: 1_000 });
+  }).toPass();
+}
+
+/**
  * Clicks a link and waits for the page to actually leave, pressing again if it did not.
  *
  * A link inside a client component is a real `<a href>` in the server's HTML long before

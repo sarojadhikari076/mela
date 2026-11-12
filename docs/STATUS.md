@@ -16,8 +16,8 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 a currency per event (430), totals per currency (431), fees and NPR's lakh and crore (432), an
 organisation's currency (433), a provider seam (434), every screen in its currency (435), Khalti
 (436), eSewa (437), BS dates (439), buying in Nepali (440) with its emails and PDF (441), the
-dashboard's language with its frame, sign-in and Home (442, 443), messages per area (`bf4ab9c`).
-every page, the door app and every email in Nepali (443, 444). **Pushed through `b2d5bda`.**
+dashboard's language with its frame, sign-in and Home (442, 443), messages per area (`bf4ab9c`),
+every page, the door app and every email in Nepali (443, 444). **Pushed, and deployed on 12 Nov.**
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
   Two migrations, deployed with 420. Packages (414): `'GBP'` and London spelled once.
@@ -40,9 +40,9 @@ every page, the door app and every email in Nepali (443, 444). **Pushed through 
 
 ## Next step
 
-**CI is green on `c3dff7a`; confirm Railway deployed it.** Vercel is live with 9c. Railway's last
-GitHub deployment record is 9 November, so check its dashboard: until the API runs `c3dff7a`,
-`PATCH /v1/me` 404s. Then check language switching, emails and a `/ne` checkout (doc 19, 14-16).
+**Railway had lost its link to `main`** (doc 20), so the API was two days old and the new dashboard
+500'd on it. Reconnected with Wait for CI, and deployed `66713b4` to api and worker by hand. **Next:**
+check language switching, a Nepali email and a `/ne` checkout live (doc 19, 14-16).
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the

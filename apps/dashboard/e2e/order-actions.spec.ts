@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 import {
+  addOne,
   API,
   DASHBOARD,
   expect,
@@ -31,7 +32,7 @@ async function buyFreeTicket(page: Page, email: string): Promise<string> {
 
   const tickets = buyer.getByRole('region', { name: 'Tickets' });
 
-  await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
+  await addOne(tickets, 'Free Pre-show Talk');
   await tickets.getByRole('button', { name: 'Continue' }).click();
   await fillBuyer(buyer, email);
   await buyer.getByRole('button', { name: 'Get tickets' }).click();
@@ -147,7 +148,7 @@ test.describe('order actions', () => {
 
     const tickets = buyer.getByRole('region', { name: 'Tickets' });
 
-    await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
+    await addOne(tickets, 'Free Pre-show Talk');
     await tickets.getByRole('button', { name: 'Continue' }).click();
     await fillBuyer(buyer, buyerEmail);
     await buyer.getByRole('button', { name: 'This ticket is for someone else' }).click();
@@ -318,7 +319,7 @@ test.describe('order actions', () => {
 
     const tickets = buyer.getByRole('region', { name: 'Tickets' });
 
-    await tickets.getByRole('button', { name: 'One more Free Pass' }).click();
+    await addOne(tickets, 'Free Pass');
     await tickets.getByRole('button', { name: 'Continue' }).click();
     await fillBuyer(buyer, `bulk-${randomUUID().slice(0, 8)}@example.com`);
     await buyer.getByRole('button', { name: 'Get tickets' }).click();

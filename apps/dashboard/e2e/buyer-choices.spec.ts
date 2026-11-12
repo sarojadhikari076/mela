@@ -1,8 +1,6 @@
-import { expect, STOREFRONT, test, type Page } from './support';
+import { addOne, expect, STOREFRONT, test, type Page } from './support';
 
 const EVENT = `${STOREFRONT}/e/riverside-festival-2027`;
-
-const more = (page: Page, name: string) => page.getByRole('button', { name: `One more ${name}` });
 
 async function choose(page: Page, trigger: number, option: RegExp) {
   await page.locator('[data-slot="select-trigger"]').nth(trigger).click();
@@ -20,11 +18,11 @@ test('a buyer adds extras, and answers for each item', async ({ page }) => {
   await page.goto(EVENT);
 
   await expect(page.getByRole('heading', { name: 'Add to your order' })).toBeHidden();
-  await more(page, 'Weekend Pass').click();
+  await addOne(page, 'Weekend Pass');
   await expect(page.getByRole('heading', { name: 'Add to your order' })).toBeVisible();
 
-  await more(page, 'Festival T-Shirt').click();
-  await more(page, 'Festival T-Shirt').click();
+  await addOne(page, 'Festival T-Shirt');
+  await addOne(page, 'Festival T-Shirt');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Choose T-shirt size for Festival T-Shirt.')).toBeVisible();
 
@@ -32,7 +30,7 @@ test('a buyer adds extras, and answers for each item', async ({ page }) => {
   await expect(page.getByText('Choose T-shirt size for Festival T-Shirt.')).toBeHidden();
   await choose(page, 1, /^XXL/);
 
-  await more(page, 'Weekend Parking').click();
+  await addOne(page, 'Weekend Parking');
   await page.getByRole('textbox', { name: /Vehicle registration/ }).fill('AB12 CDE');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/checkout/);
@@ -50,8 +48,8 @@ test('a buyer adds extras, and answers for each item', async ({ page }) => {
 
 test('removing a ticket takes away the extras it allowed', async ({ page }) => {
   await page.goto(EVENT);
-  await more(page, 'Weekend Pass').click();
-  await more(page, 'Festival Hoodie').click();
+  await addOne(page, 'Weekend Pass');
+  await addOne(page, 'Festival Hoodie');
   await page.getByRole('button', { name: 'One fewer Weekend Pass' }).click();
 
   await expect(page.getByRole('heading', { name: 'Add to your order' })).toBeHidden();
@@ -60,7 +58,7 @@ test('removing a ticket takes away the extras it allowed', async ({ page }) => {
 
 test('a promo code comes off the order, and can be taken off again', async ({ page }) => {
   await page.goto(EVENT);
-  await more(page, 'Weekend Pass').click();
+  await addOne(page, 'Weekend Pass');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/checkout/);
 

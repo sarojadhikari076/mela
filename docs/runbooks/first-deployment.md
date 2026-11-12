@@ -141,7 +141,10 @@ Settings that matter and are easy to miss:
   down, and reports the worker's heartbeat without taking the API out of rotation, because the API
   can still sell tickets while the worker restarts.
 
-Turn on Railway's "wait for CI" so a push that fails CI does not deploy.
+On both services, under Settings → Source, connect `main` to production with auto-deploy on, and
+turn on "Wait for CI" so a push that fails CI does not deploy. Wait for CI needs Railway's updated
+GitHub permissions accepted. **Check this link again whenever an API change seems not to land**:
+it dropped once with no error and no skipped deployment, and nothing deployed for two days (doc 20).
 
 The full list of settings is in doc 10, and `apps/api/src/core/config/env.ts` is the authority: a
 missing one fails the boot with every problem named, rather than failing later on first use.

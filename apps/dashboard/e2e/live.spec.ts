@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { Page } from '@playwright/test';
 
-import { expect, STORAGE_STATE, STOREFRONT, test } from './support';
+import { addOne, expect, STORAGE_STATE, STOREFRONT, test } from './support';
 
 /** Buys a free Moonlight ticket in its own tab, so the page under test is never navigated. */
 async function buyFreeTicket(page: Page, email: string): Promise<void> {
@@ -12,7 +12,7 @@ async function buyFreeTicket(page: Page, email: string): Promise<void> {
 
   const tickets = buyer.getByRole('region', { name: 'Tickets' });
 
-  await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
+  await addOne(tickets, 'Free Pre-show Talk');
   await tickets.getByRole('button', { name: 'Continue' }).click();
   await buyer.getByLabel('First name').fill('Live');
   await buyer.getByLabel('Last name').fill('Buyer');

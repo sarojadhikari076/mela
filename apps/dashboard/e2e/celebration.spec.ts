@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { expect, STOREFRONT, test } from './support';
+import { addOne, expect, STOREFRONT, test } from './support';
 
 /**
  * The burst of ticket stubs behind a finished purchase (doc 14, decision 320).
@@ -23,7 +23,7 @@ async function buyAFreeTicket(page: Page) {
 
   const tickets = page.getByRole('region', { name: 'Tickets' });
 
-  await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
+  await addOne(tickets, 'Free Pre-show Talk');
   await tickets.getByRole('button', { name: 'Continue' }).click();
   await page.getByLabel('First name').fill('Ada');
   await page.getByLabel('Last name').fill('Byron');
