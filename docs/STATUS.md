@@ -25,6 +25,8 @@ pushed** (456-459): door staff and a new Seller role sell in the door app, price
 online with Mela's fee owed; several tickets set aside per seller in one save; tickets on screen,
 printed, by SMS or email; takings by seller. Then the owner's review: Paid by as cards, Scan and
 Sell as a bottom bar, ⌘K reaching settings and the account menu. Doc 19 items 17 to 28.
+**The dev API's hung restart is fixed, committed, not pushed** (460): with a dashboard tab open,
+the old API now exits within a second of a rebuild instead of staying down. Doc 19, Live updates 13.
 
 **The whole-repository pass (413-424) is deployed:** tenant keys and CHECKs, the door app's
 cache, abuse limits and encrypted OAuth tokens, refunds that can't stall, fewer statements on hot
@@ -67,6 +69,6 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
+- The dev API's hung restart: live streams and kept-alive connections on shutdown (460).
 - Slice 11, the box office (456-459), then the owner's review: cards, bottom bar, ⌘K.
 - Slice 8: designed (447-450), 8a built (451, 452), then reworked: buyer pays, 7 countries, 8b (453-455).
-- Phase N slices 1 to 6, 9a, 9b, 9c: currencies, wallets, BS, Nepali, emails. 430-444.

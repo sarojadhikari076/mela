@@ -5,6 +5,7 @@ import { Logger } from 'nestjs-pino';
 import { EnvService } from '../config/env.service.js';
 
 import { useClientAddress } from './client-address.js';
+import { closeConnectionsOnceStopped } from './connection-draining.js';
 
 export function applyApiPrefix(app: INestApplication): void {
   app.setGlobalPrefix('v1', { exclude: ['health/live', 'health/ready'] });
@@ -26,4 +27,5 @@ export function configureHttpApp(app: INestApplication): void {
   // The API only serves JSON. The local Swagger page is the one thing that needs a relaxed CSP.
   app.use(helmet({ contentSecurityPolicy: isDeployed }));
   app.enableShutdownHooks();
+  closeConnectionsOnceStopped(app);
 }

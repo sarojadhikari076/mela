@@ -19,12 +19,21 @@ class TooManyLiveStreamsError extends DomainError {
   readonly title = 'Too many live connections';
 }
 
+/** The process is stopping. The browser asks again, and reaches the one that replaces it. */
+class LiveRestartingError extends DomainError {
+  readonly code = 'LIVE_RESTARTING';
+  readonly status = 503;
+  readonly title = 'Live updates are restarting';
+}
+
 const batchSchema = liveSignalSchema.array();
 
 /**
  * Each HTTP process holds one Redis subscriber, and subscribes to an organisation's channel
  * only while someone in it is watching. Streams are counted per user, and closed on shutdown so
- * the server can stop.
+ * the server can stop. After that, a new one is refused, because the browser reconnects seconds
+ * after its stream ends, often on the connection it already had to this process, and nothing would
+ * end a stream opened then (decision 460).
  */
 @Injectable()
 export class LiveHub implements OnModuleDestroy {
@@ -34,6 +43,7 @@ export class LiveHub implements OnModuleDestroy {
   private readonly streamsPerUser = new Map<string, number>();
   private readonly closers = new Set<() => void>();
   private hasConnected = false;
+  private isStopping = false;
 
   constructor(redis: RedisService) {
     // A subscribed connection can't run other commands, so it's a second one.
@@ -81,6 +91,10 @@ export class LiveHub implements OnModuleDestroy {
 
   /** Throws once a user holds too many streams. The returned function gives the place back. */
   claimStream(userId: string, close: () => void): () => void {
+    if (this.isStopping) {
+      throw new LiveRestartingError();
+    }
+
     const count = this.streamsPerUser.get(userId) ?? 0;
 
     if (count >= MAX_STREAMS_PER_USER) {
@@ -110,6 +124,8 @@ export class LiveHub implements OnModuleDestroy {
   }
 
   onModuleDestroy(): void {
+    this.isStopping = true;
+
     for (const close of [...this.closers]) {
       close();
     }

@@ -80,7 +80,7 @@ flowchart LR
 - One image runs the HTTP process, the worker and the migrations, so the Prisma CLI is a production dependency.
 - Run as a non-root user.
 - Health endpoints: `/health/live` and `/health/ready`.
-- Graceful shutdown: stop new work, finish running requests and jobs.
+- Graceful shutdown: stop new work, finish running requests and jobs. Once the API's server stops listening, each kept-alive connection is closed as soon as its request is done, and live streams end and are refused, so a load balancer or proxy holding connections can't keep the old process up (doc 14, decision 460).
 - Set `TRUSTED_PROXIES` for the host, so limits and the audit log see each client's own address: the number of proxies in front of the API (Railway's edge is usually `1`), or their address ranges. Leave it empty with nothing in front. Check it on staging by signing in wrongly from two networks: each gets its own limit (doc 14, decision 279).
 - Give the R2 uploads bucket a lifecycle rule that deletes objects after one day. The media sweep removes unfinished uploads itself, and this catches any it misses (doc 14, decision 283).
 - The storefront resizes covers with `next/image`, which Vercel runs and bills beyond the plan's allowance. `STORAGE_PUBLIC_URL` must be set at build time, because it decides which images may be resized. Check the allowance, or switch to a Cloudflare image loader (doc 16).

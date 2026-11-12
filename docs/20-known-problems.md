@@ -255,6 +255,7 @@ Decision 424 fixed the rest of this group. What it left:
 
 | What | Note |
 |---|---|
+| A request in flight when the API stops meets a database and Redis already let go | Nest calls every `onModuleDestroy` before `server.close()`, and that is where `PrismaService` disconnects and `RedisService` and the live hub's subscriber call `disconnect()`. So a request still running at SIGTERM, a checkout on a deploy for instance, finishes against closed clients: Prisma reconnects on its next query, but ioredis does not after `disconnect()`, and the rate limiter and Better Auth's limits use that client. Moving those to `onApplicationShutdown`, which Nest runs after the server has closed, is the likely fix, in both processes. Found while fixing decision 460, and not yet shown by a test |
 | Neon is unproven | Prisma transactions, parallel queries and advisory locks pass behind local PgBouncer in transaction mode, the same mode as Neon's pooled endpoint, but Neon itself has not been tested |
 | The integration suite proves migrations on PostgreSQL 18 only | `postgres:18.6` in `test/support/global-setup.ts`. `pnpm check:migrations` fails on SQL newer than 17, but that is a check on vocabulary, not behaviour. Replaying the chain against the floor version is the real proof, and it needs the owner's answer on which PostgreSQL Neon gives them |
 | Sentry has never run | The API's two processes and the three Next apps report server-side once `SENTRY_DSN` is set. No app has a browser SDK by decision 301, so a buyer's own JavaScript error is invisible. Source maps are not uploaded, so a stack trace will name built files until `withSentryConfig` is added with a `SENTRY_AUTH_TOKEN`. A missed webhook reaches Sentry through `ReportingWorkerHost`, but nothing alerts anyone until the DSN and an alert rule exist |
@@ -366,15 +367,20 @@ Decision 424 fixed the rest of this group. What it left:
 
 ## Local development traps
 
-- **The dev API can hang mid-restart while a dashboard tab is open.** `node --watch` restarts
-  `dist/main-http.js` after each build, and the old process waits for graceful termination, which
-  a tab's open live stream (`/live`) keeps from finishing. The dashboard then shows nothing new and
-  calls to port 4000 are refused. Close the tab or end the old process (`kill -9` the
-  `main-http.js` whose parent is the `node --watch`); the new one starts at once. Seen while
-  building decision 436, and again after `pnpm test:e2e`'s build in slice 11, with the two open
-  connections the dashboard's own `/v1` proxy held. Not fixed: `LiveHub` already ends its streams
-  on shutdown, so the proxy's upstream connection is the likelier culprit, and Nest's
-  `forceCloseConnections` would also cut a sale or checkout in flight on a deploy.
+- **The dev API hung mid-restart while a dashboard tab was open. Fixed.** After a build,
+  `node --watch` signals the old `main-http.js` and waits for it to exit, and it never did: the
+  API stayed down, the worker came back, and every app said "We couldn't reach the server" until
+  someone killed the old process. Inspected live, that process had stopped listening and was
+  serving a live stream that opened **minutes after** it was told to stop, on the one connection
+  the dashboard's Next proxy kept to it. Nest's last step is `server.close()`, which waits for
+  every connection, and Node goes on answering new requests on a kept-alive one. `LiveHub` did end
+  the open stream, but the EventSource reconnected 3 seconds later on that same connection, inside
+  Node's 5-second keep-alive timeout, and got a new stream nothing would end for 5 minutes; then
+  again, for good. The proxy was not leaking: it aborts upstream when the browser goes. Now the hub
+  refuses streams once stopping (503 `LIVE_RESTARTING`), and once the server stops listening each
+  connection closes the moment it falls idle, so the old process exits about 0.1 s after its stream
+  ends and a request in flight still finishes (decision 460, `apps/api/test/shutdown.test.ts`).
+  **Any process that hung before this needs one `kill -9`**, since it runs the old code.
 
 - **The four-command gate was not what CI runs, and `b31d104` went red on `main` because of it.
   Fixed.** `pnpm check` left out `knip` and `jscpd`, and the gate named `pnpm test:integration`,
@@ -401,7 +407,7 @@ Decision 424 fixed the rest of this group. What it left:
 | A nested Prisma `create` can set a tenant column the query engine rejects, and `tsc` accepts it | `OrderEvent.order` is `@relation(fields: [orderId, organizationId], …)`, so Prisma treats `organizationId` as relation-managed and leaves it out of `OrderEventCreateWithoutOrderInput` — while a caller passing it in a nested `create` type-checks, because the generated `XOR<A, B> \| A[] \| B[]` defeats the excess-property check on the array form. The schema has forty composite relations: every `@relation(fields: [` naming `organizationId`. Only a seed against an **empty** database fails, which is `pnpm test:e2e` or `pnpm db:reset`. `apps/api/test/seed.test.ts` is the guardrail, and it exists because a guardrail here has to *run* the seed, not read types |
 | Seeded orders may still read `TP-…` | The prefix became `ME-` (decision 352) but `pnpm db:seed` upserts, so rows written before the change kept their codes. Only seeded data, only in development. `pnpm db:reset` fixes it, and takes anything made by hand with it |
 | A ticket status or a sold figure changed by hand stays changed | `seedEvent` returns early for an event that already has its first category, so `seedCatalog` never runs again — deliberate, so a second seed cannot overwrite an organiser's own choices. Likewise `seedOrders` writes orders straight to the tables to add up to a hand-set `pool.sold` and skips an event that already has them, so an order cancelled by hand leaves Riverside reading 1,239 of a seeded 1,240. Browser tests read the figure rather than expecting it. `pnpm db:reset` is the way back for both (decision 291) |
-| `pnpm check`, `pnpm build`, `pnpm test:integration` and `pnpm test:e2e` restart a running `pnpm dev`'s API | For about two seconds, because they rebuild `apps/api`. `build.sh` compiles into `dist.next` and renames it into place, so the watcher restarts cleanly rather than losing its entry point (decision 314). **It does not always recover**: seen once, a green `pnpm test:e2e` left the worker restarted and the `main-http.js` child no longer listening. Restart `pnpm dev`; nothing is lost, because the run has its own database. Stopping `pnpm dev` first avoids it |
+| `pnpm check`, `pnpm build`, `pnpm test:integration` and `pnpm test:e2e` restart a running `pnpm dev`'s API | For about two seconds, because they rebuild `apps/api`. `build.sh` compiles into `dist.next` and renames it into place, so the watcher restarts cleanly rather than losing its entry point (decision 314). It did not always recover: a green `pnpm test:e2e` once left the worker restarted and the `main-http.js` child no longer listening, which was the hang a dashboard tab caused, fixed by decision 460 |
 | `pnpm test:e2e` shares Mailpit with `pnpm dev` | `.env.e2e` gives a run its own database, PgBouncer, Redis database and buckets, but not its own mail: both deliver to port 8025. It only matters for a spec reading email for a **seeded** address, which `my-data.spec.ts` is; it ignores anything sent before it started. A second Mailpit for the run is the real fix if another spec needs one |
 | Only `pnpm test:e2e:dev` leaves anything behind | `pnpm test:e2e` works in a database it drops, so its `e2e-*@example.com` users, events and audit entries go with it. The dev run adds them to the owner's database, and its audit entries are append-only, so `pnpm db:reset` is the only way back. **This is why these tests may never run against a production database** |
 | A `pnpm test:e2e` run leaves the Next builds pointing at the test buckets | The storefront bakes `STORAGE_PUBLIC_URL` into its image settings at build time. `next dev` recompiles, so `pnpm dev` is unaffected, but a `pnpm build` straight afterwards rebuilds rather than hitting the cache |
@@ -413,7 +419,6 @@ Decision 424 fixed the rest of this group. What it left:
 | Deleting the `storage-data` Docker volume alone leaves seeded events pointing at missing images | Reseed with it |
 | The old `ticketpulse_*` Docker volumes are still on disk | They hold the pre-rename development database, Redis data and uploads, mounted by nothing, costing disk and nothing else. `docker volume ls \| grep ticketpulse` lists them; `docker volume rm` removes them **permanently** |
 | A helper exported from a `'use client'` file is a **client reference** in a server component | Importing a plain function across that boundary hands back a reference, not the function, so calling it on the server throws and the route renders nothing at all. **`tsc` sees a function either way**, so nothing catches it until the page is loaded: `toOrderPage` lived in `orders-table.tsx` and took the whole Orders list down -- no grid, no pager, no links -- while typecheck, lint and the unit suite stayed green. Shared helpers that a server component calls belong in a module with no `'use client'`, as `lib/order-rows.ts` now is |
-| A dashboard tab left open can stop the API restarting | `node --watch` restarts `main-http.js` by signalling it, and the process only exits once nothing is holding it open. A dashboard tab holds `/live` open as an SSE stream for five minutes at a time, so the old process shuts its server down -- Redis closes, and the log fills with `Live subscribe failed: Connection is closed` -- and then sits there without a listener while the watcher waits for it to go. The worker restarts; the API is simply absent, and every app answers "We couldn't reach the server". Port 4000 is free by then, so `cd apps/api && node --env-file-if-exists=../../.env dist/main-http.js` brings one straight back; closing the dashboard tabs first and restarting `pnpm dev` is the tidy fix |
 | Sessions can share this checkout | Check `git status` and stage only your own files, and check with other sessions before restarting `pnpm dev` |
 | Rate limits are off locally through `RATE_LIMITS=off` | Because every test comes from one address. New clones get it from `.env.example`, and deployed environments are on by default |
 | Accounts made before Argon2id cannot sign in | Create a new one. No real accounts exist |

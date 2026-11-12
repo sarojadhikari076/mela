@@ -302,7 +302,7 @@ left. Orders lists and details carry `doorPayment`, and details `soldByName`.
 /v1/organizations/:orgId/live    GET, text/event-stream, any member
 ```
 
-Server-Sent Events. The stream opens with `ready`, carrying `retry: 3000`, then sends `signal` messages holding a list of `{ topic, eventId }`, at most one a second, and a `ping` every 25 seconds. A `ready` with `resync: true` means signals may have been missed. Topics are `orders`, `inventory`, `checkin`, `refunds`, `events` and `issues`, and `LIVE_TOPIC_ABILITY` in `packages/contracts` says who hears each. Door staff limited to some events only hear those. A signal never carries data: the screen asks its usual route again. The stream ends after 5 minutes so the guard runs again, and each user may hold 10 at once (429 after that). See doc 14, decisions 225 to 231.
+Server-Sent Events. The stream opens with `ready`, carrying `retry: 3000`, then sends `signal` messages holding a list of `{ topic, eventId }`, at most one a second, and a `ping` every 25 seconds. A `ready` with `resync: true` means signals may have been missed. Topics are `orders`, `inventory`, `checkin`, `refunds`, `events` and `issues`, and `LIVE_TOPIC_ABILITY` in `packages/contracts` says who hears each. Door staff limited to some events only hear those. A signal never carries data: the screen asks its usual route again. The stream ends after 5 minutes so the guard runs again, and each user may hold 10 at once (429 after that). When the API stops, its streams end, and one asked for while it is stopping gets 503 `LIVE_RESTARTING`, so the browser reconnects to the process that replaces it (decision 460). See doc 14, decisions 225 to 231.
 
 ### Platform console
 

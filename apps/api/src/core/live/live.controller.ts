@@ -36,7 +36,7 @@ export class LiveController {
     const eventScope = this.tenant.eventScope;
 
     let close = () => {};
-    // Claimed here, not on subscribe, so a refusal is a plain 429 before the stream opens.
+    // Claimed here, not on subscribe, so a refusal is a plain 429 or 503 before the stream opens.
     const release = this.hub.claimStream(userId, () => {
       close();
     });

@@ -155,6 +155,7 @@
     "ISSUE_NOT_FOUND": "Report not found",
     "ISSUE_REPORTING_CLOSED": "This event isn’t taking reports",
     "ISSUE_TRANSITION_NOT_ALLOWED": "This report can’t move to that status",
+    "LIVE_RESTARTING": "Live updates are restarting",
     "LOOKUP_CODE_NOT_VALID": "That code didn’t work. Check it, or ask for a new one.",
     "MANAGER_ASSIGNMENT_REFUSED": "Only an owner or admin can choose who manages an event",
     "MEMBER_NOT_FOUND": "Team member not found",
