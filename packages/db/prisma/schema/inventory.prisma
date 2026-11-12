@@ -19,6 +19,9 @@ model InventoryPool {
   isDedicated    Boolean  @default(false) @map("is_dedicated")
   held           Int      @default(0)
   sold           Int      @default(0)
+  // Set aside for box office sellers (decision 457). `pool_not_oversold`: held + sold + allocated
+  // <= capacity, the one guard every way of taking a place keeps.
+  allocated      Int      @default(0)
   // Moves on with every organiser edit, for If-Match. Holds and sales don't touch it.
   version        Int      @default(1)
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz

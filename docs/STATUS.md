@@ -19,34 +19,25 @@ organisation's currency (433), a provider seam (434), every screen in its curren
 dashboard's language with its frame, sign-in and Home (442, 443), messages per area (`bf4ab9c`),
 every page, the door app and every email in Nepali (443, 444). **Pushed, and deployed on 12 Nov.**
 **Slice 8, tickets by phone, is committed, not pushed** (447-455): the buyer pays a fee per order
-to have tickets texted, on any event, to a mobile in 7 countries (Sparrow for Nepal, Twilio for the
-rest, Mailpit locally); Find my tickets and My data by a proved number. Doc 19 items 17 to 24.
+to have tickets texted, in 7 countries (Sparrow for Nepal, Twilio for the rest, Mailpit locally);
+Find my tickets and My data by a proved number. **Slice 11, the box office, is committed, not
+pushed** (456-458): door staff and a new Seller role sell in the door app, priced exactly as
+online with Mela's fee owed; places set aside per seller; tickets on screen, printed, by SMS or
+email; takings by seller. Doc 19 items 17 to 27.
 
-- **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
-  Two migrations, deployed with 420. Packages (414): `'GBP'` and London spelled once.
-- **Door app (415).** Its service worker was caching the API: attendee names in plain cache, and
-  the 12-hour offline limit never arriving. Excluded by path. A failed scan no longer freezes it.
-- **Abuse and money (417, 418).** Payment won't start on an event that stopped selling; public
-  routes are rate-limited by address, not session; a Stripe reconnect gets a new account;
-  OAuth tokens are encrypted. **Sign in with Google once after the next deploy** (doc 20).
-- **API (416).** One refund can no longer stall the sweeper; calendar links no longer carry the
-  order token; error logs print the error; an event manager's bell no longer 404s.
-- **Money and jobs (419).** A paid checkout that can't become an order is refunded, never kept;
-  a promo code and a payment start can't both land; jobs catch up within a run.
-- **Hot paths (420).** Statements: ticket list 27→13, checkout 43→26, door sync 17→3 a scan.
-- **Frontend (423, 424).** Icon buttons have tooltips, focus follows a replaced view, errors are
-  announced, every response has the headers, the door opens offline from its first visit.
-
+**The whole-repository pass (413-424) is deployed:** tenant keys and CHECKs, the door app's
+cache, abuse limits and encrypted OAuth tokens, refunds that can't stall, fewer statements on hot
+paths, accessible errors. **Sign in with Google once after the next deploy** (doc 20).
 **What the whole-repository pass left unfixed is in doc 20.**
 
 ## Next step
 
-**Build the box office** (Phase N slice 11: cash and QR sales at the door, outlets and agents,
-printable tickets), designed first in doc 07. **Owner tests slice 8** (doc 19, items 17 to 24) and
-opens Sparrow and Twilio accounts (doc 17). **CI is out of free minutes** (446). Railway: `main`.
+**Owner tests slices 8 and 11** (doc 19, items 17 to 27) and opens Sparrow and Twilio accounts
+(doc 17). Then **slice 10, payouts in NPR**, which also collects the box office's owed fee (doc 20).
+**CI is out of free minutes** (446). Railway: `main`.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
-to 23. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the
+to 27. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the
 oversell gate** (2FA off on a deployed organiser, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`),
 Outlook and Apple Mail, LCP. **Going public waits on the name** (doc 16).
 
@@ -65,15 +56,16 @@ secrets by hand (doc 20).
 
 ## Local data and test data
 
-- `pnpm db:seed`: 6 organisations (Dhun Live sells in rupees, has an order whose buyer paid for
-  SMS, and has `admin@` as an admin; Saptarangi sells in dollars), 5 role accounts, 3 Riverside events, each full, partial or
-  empty so every screen is seen in each state (19). **The deployed database is separate.**
-- `admin@mela.com`, `manager@`, `finance@`, `door@`, `support@mela.com`, all `Admin@123`.
-  **`pnpm db:reset` restores the seed, taking anything made by hand with it.**
+- `pnpm db:seed`: 6 organisations (Dhun Live sells in rupees, has an SMS order, box office sales
+  and `admin@` as an admin; Saptarangi sells in dollars), 3 Riverside events, each full, partial
+  or empty so every screen is seen in each state (19). **The deployed database is separate.**
+- `admin@mela.com`, `manager@`, `finance@`, `door@`, `seller@` (box office, Dhun Live),
+  `support@mela.com`, all `Admin@123`. **`pnpm db:reset` restores the seed, and drops the rest.**
 
 ## Recent sessions
 
 Newest first. Keep the last three. `git log` is the full record.
 
+- Slice 11, the box office: sales, allocations, the Seller role, receipts, takings (456-458).
 - Slice 8: designed (447-450), 8a built (451, 452), then reworked: buyer pays, 7 countries, 8b (453-455).
 - Phase N slices 1 to 6, 9a, 9b, 9c: currencies, wallets, BS, Nepali, emails. 430-444.

@@ -3,6 +3,7 @@ export * from './attention.js';
 export * from './audit.js';
 export * from './auth.js';
 export * from './auth-result.js';
+export * from './box-office.js';
 export * from './branding.js';
 export * from './calendar.js';
 export * from './catalog.js';

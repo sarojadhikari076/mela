@@ -40,6 +40,7 @@ const SCHEMA = join(HERE, '../../../packages/db/prisma/schema');
  */
 const MODULE_TABLES: Record<string, readonly string[]> = {
   audit: ['AuditLog'],
+  'box-office': ['Allocation'],
   catalog: [
     'OptionChoice',
     'OptionGroup',
@@ -101,6 +102,11 @@ const FOREIGN_WRITES: Record<string, string> = {
  * it costs to declare, and each says why.
  */
 const FOREIGN_READS: Record<string, string> = {
+  'box-office:Order':
+    'A retried sale finds the order its key made, and the takings report sums box office orders ' +
+    'by seller and by how they were paid (decision 456). Writes go through `OrdersRepository`.',
+  'box-office:OrderItem': 'The tickets in each seller’s takings, in the same statement.',
+  'box-office:User': 'The takings name each seller, and an allocation names who it is for.',
   'checkin:IssuedTicket':
     'A scan is a decision about a ticket, so the gate reads the ticket it is admitting.',
   'checkin:Occurrence': 'Which day the person arrived on, for the entry window (decision 320).',

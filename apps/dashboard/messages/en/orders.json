@@ -398,6 +398,7 @@
     "timeline": "Order timeline",
     "event": {
       "placedFree": "Order placed, free",
+      "soldAtBoxOffice": "Sold at the box office for {amount}",
       "paid": "Paid {amount}",
       "promoCode": "Promo code {code}",
       "allTicketsIssued": "All tickets issued",
@@ -452,7 +453,14 @@
       "allStatuses": "All statuses",
       "paid": "Paid",
       "anyTime": "Any time"
-    }
+    },
+    "doorPayment": {
+      "CASH": "Paid in cash",
+      "QR": "Paid by QR or wallet",
+      "CARD": "Paid by card"
+    },
+    "walkUp": "Box office buyer",
+    "atBoxOffice": "Box office"
   },
   "orderDetail": {
     "guest": "Guest",
@@ -482,6 +490,14 @@
     },
     "guestNote": "From the guest list, so nobody paid.",
     "freeNote": "A free order, so nobody was paid through a provider.",
+    "boxOffice": "Box office",
+    "boxOfficeNote": "Sold at the box office by {seller}, {payment}. Mela’s fee on it is owed until a payout settles it.",
+    "formerMember": "someone no longer on the team",
+    "doorPayment": {
+      "CASH": "paid in cash",
+      "QR": "paid by QR or wallet",
+      "CARD": "paid by card"
+    },
     "refunds": "Refunds",
     "refundLine": "{amount}, {status, select, PENDING {on its way} SUCCEEDED {refunded} other {failed}}",
     "refundBy": "{reason}, by {name}",
@@ -687,6 +703,7 @@
       "GATE_CREATED": "Added the {name} gate to {target}",
       "GATE_CHANGED": "Changed the {name} gate on {target}",
       "GATE_ARCHIVED": "Closed the {name} gate on {target}",
+      "ALLOCATION_CHANGED": "Set aside {after, number, count} {target} (was {before, number, count})",
       "REFUND_RUN_STARTED": "Started refunding everyone for {target}",
       "REFUND_RUN_RETRIED": "Retried the failed refunds for {target}",
       "GUEST_ADDED": "Added {target} to the guest list for {event}, with {count, plural, one {{count, number, count} ticket} other {{count, number, count} tickets}}",
@@ -699,6 +716,51 @@
       "VAT_SETTINGS_CHANGED": "Changed the VAT settings from {from} to {to}",
       "PAYOUTS_CONNECTED": "Started connecting Stripe for {target}",
       "PAYOUTS_STATUS_CHANGED": "Payouts for {target} changed from {from} to {to}"
+    }
+  },
+  "boxOffice": {
+    "title": "Box office",
+    "description": "Sell at the door and through outlets and agents, in the door app, on the same tickets as online.",
+    "forbidden": "The box office isn’t open to your role.",
+    "doorAppHint": "Sellers, door staff and managers sell in the door app at {url}. A Seller sees only what is set aside for them below.",
+    "allocations": {
+      "title": "Set aside for sellers",
+      "description": "Tickets held back from online sale for an outlet or agent to sell. Lower a number to hand the rest back.",
+      "add": "Set tickets aside",
+      "emptyTitle": "Nothing set aside yet",
+      "emptyHint": "Invite an outlet or agent as a Seller in Team, then set tickets aside for them here.",
+      "counts": "{sold, number, count} of {quantity, number, count} sold · {left, number, count} left",
+      "change": "Change what is set aside for {name}: {ticket}"
+    },
+    "drawer": {
+      "addTitle": "Set tickets aside",
+      "changeTitle": "{ticket} for {name}",
+      "who": "Seller",
+      "whoHint": "Sellers, door staff and event managers. Invite an outlet as a Seller in Team.",
+      "candidate": "{name} ({role}) · {email}",
+      "ticket": "Ticket",
+      "quantity": "How many",
+      "newQuantityHint": "They come out of what is on sale online, and nobody else can buy them.",
+      "quantityHint": "{sold, number, count} sold already, so no fewer than that. Fewer hands the rest back to online sale.",
+      "chooseWho": "Choose who sells them",
+      "chooseTicket": "Choose a ticket",
+      "wholeNumber": "Enter a whole number",
+      "saved": "Saved"
+    },
+    "takings": {
+      "title": "Takings",
+      "description": "What each seller took at the door, by how it was paid: what they should hand over.",
+      "emptyTitle": "Nothing sold at the box office yet",
+      "emptyHint": "Sales from the door app show here as they happen.",
+      "seller": "Seller",
+      "tickets": "Tickets",
+      "cash": "Cash",
+      "qr": "QR",
+      "card": "Card",
+      "total": "Total",
+      "formerMember": "Someone no longer on the team",
+      "totalRow": "All sellers",
+      "feeOwed": "Mela’s fee on these, owed until a payout settles it"
     }
   }
 }

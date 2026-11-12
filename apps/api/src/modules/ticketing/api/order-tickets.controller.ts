@@ -9,6 +9,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   StreamableFile,
 } from '@nestjs/common';
 import {
@@ -19,6 +20,7 @@ import {
   ApiOkResponse,
   ApiParam,
   ApiProduces,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -66,12 +68,17 @@ export class OrderTicketsController {
   @Header('Cache-Control', 'no-store')
   @ApiHeader({ name: TOKEN_HEADER, required: true })
   @ApiProduces(PDF)
+  @ApiQuery({ name: 'format', required: false, enum: ['a4', 'receipt'] })
   @ApiOkResponse({ schema: { type: 'string', format: 'binary' } })
   async pdf(
     @Param('code') code: string,
     @Headers(TOKEN_HEADER) token: string | undefined,
+    @Query('format') format?: string,
   ): Promise<StreamableFile> {
-    return asPdf(await this.orderTickets.pdf(code, token), code);
+    // Receipt width for a counter's thermal printer (decision 458); A4 for anything else.
+    const layout = format === 'receipt' ? 'receipt' : 'a4';
+
+    return asPdf(await this.orderTickets.pdf(code, token, layout), code);
   }
 }
 

@@ -1339,6 +1339,18 @@
             }
           },
           {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "a4",
+                "receipt"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "name": "x-order-token",
             "in": "header",
             "required": true,
@@ -1883,6 +1895,41 @@
         ]
       }
     },
+    "/v1/organizations/{orgId}/box-office/events": {
+      "get": {
+        "operationId": "BoxOfficeController_listEvents",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoxOfficeEventListDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Box office"
+        ]
+      }
+    },
     "/v1/organizations/{orgId}/checkin/events": {
       "get": {
         "operationId": "DoorController_events",
@@ -2291,6 +2338,100 @@
         ]
       }
     },
+    "/v1/organizations/{orgId}/events/{eventId}/allocations": {
+      "get": {
+        "operationId": "BoxOfficeController_listAllocations",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationListDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Box office"
+        ]
+      },
+      "put": {
+        "operationId": "BoxOfficeController_setAllocation",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAllocationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Box office"
+        ]
+      }
+    },
     "/v1/organizations/{orgId}/events/{eventId}/archive": {
       "post": {
         "operationId": "EventLifecycleController_archive",
@@ -2650,6 +2791,102 @@
         ],
         "tags": [
           "Orders"
+        ]
+      }
+    },
+    "/v1/organizations/{orgId}/events/{eventId}/box-office/report": {
+      "get": {
+        "operationId": "BoxOfficeController_report",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoxOfficeReportDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Box office"
+        ]
+      }
+    },
+    "/v1/organizations/{orgId}/events/{eventId}/box-office/sales": {
+      "post": {
+        "operationId": "BoxOfficeController_sell",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoxOfficeSaleInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoxOfficeSaleDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Box office"
         ]
       }
     },
@@ -9085,7 +9322,8 @@
                 "admin",
                 "event_manager",
                 "finance",
-                "door_staff"
+                "door_staff",
+                "seller"
               ]
             }
           },
@@ -12880,7 +13118,8 @@
                     "admin",
                     "event_manager",
                     "finance",
-                    "door_staff"
+                    "door_staff",
+                    "seller"
                   ]
                 },
                 "invitedBy": {
@@ -12930,7 +13169,8 @@
               "admin",
               "event_manager",
               "finance",
-              "door_staff"
+              "door_staff",
+              "seller"
             ]
           }
         },
@@ -12959,7 +13199,8 @@
               "admin",
               "event_manager",
               "finance",
-              "door_staff"
+              "door_staff",
+              "seller"
             ]
           },
           "invitedBy": {
@@ -13024,7 +13265,8 @@
               "admin",
               "event_manager",
               "finance",
-              "door_staff"
+              "door_staff",
+              "seller"
             ]
           },
           "state": {
@@ -13090,7 +13332,8 @@
               "admin",
               "event_manager",
               "finance",
-              "door_staff"
+              "door_staff",
+              "seller"
             ]
           },
           "suspension": {
@@ -13227,7 +13470,8 @@
                     "admin",
                     "event_manager",
                     "finance",
-                    "door_staff"
+                    "door_staff",
+                    "seller"
                   ]
                 },
                 "suspension": {
@@ -13341,7 +13585,8 @@
                     "admin",
                     "event_manager",
                     "finance",
-                    "door_staff"
+                    "door_staff",
+                    "seller"
                   ]
                 },
                 "suspension": {
@@ -13571,7 +13816,8 @@
                     "admin",
                     "event_manager",
                     "finance",
-                    "door_staff"
+                    "door_staff",
+                    "seller"
                   ]
                 },
                 "joinedAt": {
@@ -13624,7 +13870,8 @@
               "admin",
               "event_manager",
               "finance",
-              "door_staff"
+              "door_staff",
+              "seller"
             ]
           }
         },
@@ -14349,6 +14596,11 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
+                "allocated": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
                 "available": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -14366,6 +14618,7 @@
                 "capacity",
                 "held",
                 "sold",
+                "allocated",
                 "available",
                 "version"
               ],
@@ -14424,6 +14677,11 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "allocated": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "available": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -14441,6 +14699,7 @@
           "capacity",
           "held",
           "sold",
+          "allocated",
           "available",
           "version"
         ],
@@ -16433,6 +16692,11 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "allocated": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "available": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -16443,6 +16707,7 @@
                     "capacity",
                     "sold",
                     "held",
+                    "allocated",
                     "available"
                   ],
                   "additionalProperties": false
@@ -16937,6 +17202,11 @@
                 "minimum": -9007199254740991,
                 "maximum": 9007199254740991
               },
+              "allocated": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
               "available": {
                 "type": "integer",
                 "minimum": -9007199254740991,
@@ -16947,6 +17217,7 @@
               "capacity",
               "sold",
               "held",
+              "allocated",
               "available"
             ],
             "additionalProperties": false
@@ -17616,7 +17887,8 @@
                     "admin",
                     "event_manager",
                     "finance",
-                    "door_staff"
+                    "door_staff",
+                    "seller"
                   ]
                 }
               },
@@ -18451,6 +18723,16 @@
                 },
                 "eventName": {
                   "type": "string"
+                },
+                "doorPayment": {
+                  "type": "string",
+                  "enum": [
+                    "CASH",
+                    "QR",
+                    "CARD",
+                    null
+                  ],
+                  "nullable": true
                 }
               },
               "required": [
@@ -18464,7 +18746,8 @@
                 "total",
                 "paidAt",
                 "eventId",
-                "eventName"
+                "eventName",
+                "doorPayment"
               ],
               "additionalProperties": false
             }
@@ -18854,12 +19137,27 @@
           "eventName": {
             "type": "string"
           },
+          "doorPayment": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "QR",
+              "CARD",
+              null
+            ],
+            "nullable": true
+          },
           "kind": {
             "type": "string",
             "enum": [
               "SALE",
-              "GUEST"
+              "GUEST",
+              "BOX_OFFICE"
             ]
+          },
+          "soldByName": {
+            "type": "string",
+            "nullable": true
           },
           "version": {
             "type": "integer",
@@ -19429,6 +19727,7 @@
                   "type": "string",
                   "enum": [
                     "ORDER_PLACED",
+                    "SOLD_AT_BOX_OFFICE",
                     "TICKETS_ISSUED",
                     "TICKETS_EMAILED",
                     "TICKETS_TEXTED",
@@ -19492,7 +19791,9 @@
           "paidAt",
           "eventId",
           "eventName",
+          "doorPayment",
           "kind",
+          "soldByName",
           "version",
           "timezone",
           "subtotal",
@@ -22891,6 +23192,738 @@
         ],
         "additionalProperties": false
       },
+      "BoxOfficeEventListDto_Output": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "startsAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "timezone": {
+                  "type": "string"
+                },
+                "tickets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ticketTypeId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "price": {
+                        "type": "object",
+                        "properties": {
+                          "amountMinor": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "GBP",
+                              "AUD",
+                              "NPR"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "amountMinor",
+                          "currency"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "available": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "isAllocated": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "ticketTypeId",
+                      "name",
+                      "price",
+                      "available",
+                      "isAllocated"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "smsCountries": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "NP",
+                      "GB",
+                      "IE",
+                      "US",
+                      "CA",
+                      "AU",
+                      "NZ"
+                    ]
+                  }
+                },
+                "smsFeeAtHome": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP",
+                        "AUD",
+                        "NPR"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "smsFeeAbroad": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP",
+                        "AUD",
+                        "NPR"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "homeCountry": {
+                  "type": "string",
+                  "enum": [
+                    "NP",
+                    "GB",
+                    "IE",
+                    "US",
+                    "CA",
+                    "AU",
+                    "NZ",
+                    null
+                  ],
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "startsAt",
+                "timezone",
+                "tickets",
+                "smsCountries",
+                "smsFeeAtHome",
+                "smsFeeAbroad",
+                "homeCountry"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "BoxOfficeSaleInputDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ticketTypeId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                }
+              },
+              "required": [
+                "ticketTypeId",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "payment": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "QR",
+              "CARD"
+            ]
+          },
+          "buyer": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "default": "",
+                "type": "string",
+                "maxLength": 100
+              },
+              "lastName": {
+                "default": "",
+                "type": "string",
+                "maxLength": 100
+              },
+              "email": {
+                "default": "",
+                "type": "string"
+              },
+              "phone": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": ""
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "phoneCountry": {
+                "type": "string",
+                "enum": [
+                  "NP",
+                  "GB",
+                  "IE",
+                  "US",
+                  "CA",
+                  "AU",
+                  "NZ"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ne"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "lines",
+          "payment"
+        ],
+        "additionalProperties": false
+      },
+      "BoxOfficeSaleDto_Output": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "orderCode": {
+            "type": "string"
+          },
+          "orderToken": {
+            "type": "string"
+          },
+          "total": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "GBP",
+                  "AUD",
+                  "NPR"
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
+          "payment": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "QR",
+              "CARD"
+            ]
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "doorCode": {
+                  "type": "string"
+                },
+                "qrSvg": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "doorCode",
+                "qrSvg"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "isEmailed": {
+            "type": "boolean"
+          },
+          "isTexted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "orderId",
+          "orderCode",
+          "orderToken",
+          "total",
+          "payment",
+          "tickets",
+          "isEmailed",
+          "isTexted"
+        ],
+        "additionalProperties": false
+      },
+      "BoxOfficeReportDto_Output": {
+        "type": "object",
+        "properties": {
+          "sellers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "orders": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "tickets": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "cash": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP",
+                        "AUD",
+                        "NPR"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "qr": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP",
+                        "AUD",
+                        "NPR"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "card": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP",
+                        "AUD",
+                        "NPR"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "total": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP",
+                        "AUD",
+                        "NPR"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "feeOwed": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP",
+                        "AUD",
+                        "NPR"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "orders",
+                "tickets",
+                "cash",
+                "qr",
+                "card",
+                "total",
+                "feeOwed"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "GBP",
+                  "AUD",
+                  "NPR"
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
+          "feeOwed": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "GBP",
+                  "AUD",
+                  "NPR"
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "sellers",
+          "total",
+          "feeOwed"
+        ],
+        "additionalProperties": false
+      },
+      "AllocationListDto_Output": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "userId": {
+                  "type": "string"
+                },
+                "sellerName": {
+                  "type": "string"
+                },
+                "sellerEmail": {
+                  "type": "string"
+                },
+                "ticketTypeId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "ticketName": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "sold": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "left": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "sellerName",
+                "sellerEmail",
+                "ticketTypeId",
+                "ticketName",
+                "quantity",
+                "sold",
+                "left",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "SetAllocationDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ticketTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "userId",
+          "ticketTypeId",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "AllocationDto_Output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "sellerName": {
+            "type": "string"
+          },
+          "sellerEmail": {
+            "type": "string"
+          },
+          "ticketTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "ticketName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "sold": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "left": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "sellerName",
+          "sellerEmail",
+          "ticketTypeId",
+          "ticketName",
+          "quantity",
+          "sold",
+          "left",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
       "ManifestDto_Output": {
         "type": "object",
         "properties": {
@@ -23784,7 +24817,8 @@
                   "type": "string",
                   "enum": [
                     "event_manager",
-                    "door_staff"
+                    "door_staff",
+                    "seller"
                   ]
                 },
                 "gateIds": {
@@ -23836,7 +24870,8 @@
                   "type": "string",
                   "enum": [
                     "event_manager",
-                    "door_staff"
+                    "door_staff",
+                    "seller"
                   ]
                 }
               },
@@ -24446,6 +25481,7 @@
                     "GATE_CREATED",
                     "GATE_CHANGED",
                     "GATE_ARCHIVED",
+                    "ALLOCATION_CHANGED",
                     "REFUND_RUN_STARTED",
                     "REFUND_RUN_RETRIED",
                     "GUEST_ADDED",
@@ -24994,7 +26030,8 @@
                   "type": "string",
                   "enum": [
                     "SALE",
-                    "GUEST"
+                    "GUEST",
+                    "BOX_OFFICE"
                   ]
                 },
                 "buyerName": {
@@ -25907,7 +26944,8 @@
                     "admin",
                     "event_manager",
                     "finance",
-                    "door_staff"
+                    "door_staff",
+                    "seller"
                   ]
                 },
                 "joinedAt": {
@@ -26606,7 +27644,8 @@
                     "admin",
                     "event_manager",
                     "finance",
-                    "door_staff"
+                    "door_staff",
+                    "seller"
                   ]
                 },
                 "joinedAt": {

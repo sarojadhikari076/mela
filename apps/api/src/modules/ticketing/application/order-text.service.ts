@@ -45,7 +45,9 @@ export class OrderTexts {
   async send(order: OrderRecord, purpose: 'TICKETS' | 'RESEND'): Promise<void> {
     const channel = toPhoneChannel(order.phoneChannel);
 
-    if (!channel || !order.phoneVerifiedAt) {
+    // A box office buyer's number was typed by the seller with the buyer there, and paid for at
+    // the counter, so it is texted unproved; it opens no orders by phone (decision 458).
+    if (!channel || (!order.phoneVerifiedAt && order.kind !== 'BOX_OFFICE')) {
       return;
     }
 

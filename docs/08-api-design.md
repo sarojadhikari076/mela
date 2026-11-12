@@ -243,7 +243,6 @@ POST  /v1/buyer-data/erasure      public, spends an erasure code, pseudonymises 
 /v1/organizations/:orgId/issues/:issueId/messages                     POST { body, isInternal }
 /v1/organizations/:orgId/issues/:issueId/assignees                    GET, who can be given it: issue roles, and door staff on its event
 /v1/organizations/:orgId/events/:eventId/issues                       POST, a found item or note the team logs
-/v1/organizations/:orgId/events/:eventId/box-office/orders
 /v1/organizations/:orgId/events/:eventId/reports/sales
 /v1/organizations/:orgId/events/:eventId/exports
 /v1/organizations/:orgId/orders/:orderId                 PATCH, with If-Match
@@ -276,6 +275,26 @@ POST  /v1/buyer-data/erasure      public, spends an erasure code, pseudonymises 
 /v1/organizations/:orgId/events/:eventId/checkin/manifest?since=     GET, everything or what changed, never cached
 /v1/organizations/:orgId/events/:eventId/checkin/sync                 POST, up to 500 offline scans, safe to repeat
 ```
+
+### Box office
+
+Doc 07, "Box office", decisions 456 to 458:
+
+```
+/v1/organizations/:orgId/box-office/events                            GET, events this person can sell at, what they can sell, each at its all-in price
+/v1/organizations/:orgId/events/:eventId/box-office/sales             POST { key, lines, payment, buyer?, language? }: a sale; the same key answers with the same sale
+/v1/organizations/:orgId/events/:eventId/box-office/report            GET, takings by seller and how paid, and Mela's fee owed; one's own for anyone who can't set places aside
+/v1/organizations/:orgId/events/:eventId/allocations                  GET, PUT { userId, ticketTypeId, quantity }
+/v1/orders/:code/tickets.pdf?format=receipt                           the tickets at 80 mm wide, one slip each, for a counter's thermal printer
+```
+
+A sale is refused `BOX_OFFICE_CLOSED` (409) once the event is over or unpublished,
+`NOT_ALLOCATED` (403) to a Seller selling what wasn't set aside for them, `ALLOCATION_SOLD_OUT`
+(409) past their allocation, `INSUFFICIENT_CAPACITY` (409) past open stock,
+`SALE_KEY_REUSED` (409) for a key spent at another event, and `PHONE_NOT_TEXTABLE` or
+`SMS_UNAVAILABLE` for a number. An allocation is refused `NOT_A_SELLER` (422) for a member who
+isn't event-scoped, `ALLOCATION_BELOW_SOLD` (422), and `INSUFFICIENT_CAPACITY` (409) past what is
+left. Orders lists and details carry `doorPayment`, and details `soldByName`.
 
 ### Live updates
 

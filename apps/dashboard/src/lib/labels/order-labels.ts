@@ -22,6 +22,7 @@ export type OrderEventTone = 'default' | 'success' | 'warning' | 'danger';
 
 export const ORDER_EVENT_TONES: Record<OrderEventType, OrderEventTone> = {
   ORDER_PLACED: 'success',
+  SOLD_AT_BOX_OFFICE: 'success',
   TICKETS_ISSUED: 'default',
   TICKETS_EMAILED: 'default',
   TICKETS_TEXTED: 'default',
@@ -99,6 +100,10 @@ const DESCRIBE: Record<OrderEventType, Describe> = {
   ORDER_PLACED: (data, amount, t) => ({
     title: data.totalMinor === '0' ? t('event.placedFree') : t('event.paid', { amount }),
     detail: data.promoCode ? t('event.promoCode', { code: data.promoCode }) : null,
+  }),
+  SOLD_AT_BOX_OFFICE: (data, amount, t) => ({
+    title: t('event.soldAtBoxOffice', { amount }),
+    detail: data.payment ? t(`doorPayment.${data.payment as 'CASH' | 'QR' | 'CARD'}`) : null,
   }),
   TICKETS_ISSUED: (data, _amount, t) => ({
     title:

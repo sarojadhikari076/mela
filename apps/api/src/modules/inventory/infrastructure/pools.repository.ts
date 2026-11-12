@@ -20,8 +20,17 @@ type PoolRow = Omit<PoolView, 'available'>;
 /** What other modules need to show stock, including pools that aren't listed as shared. */
 export type PoolStock = PoolView & { isDedicated: boolean };
 
-function toView({ id, name, capacity, held, sold, version }: PoolRow): PoolView {
-  return { id, name, capacity, held, sold, available: capacity - held - sold, version };
+function toView({ id, name, capacity, held, sold, allocated, version }: PoolRow): PoolView {
+  return {
+    id,
+    name,
+    capacity,
+    held,
+    sold,
+    allocated,
+    available: capacity - held - sold - allocated,
+    version,
+  };
 }
 
 @Injectable()
@@ -139,9 +148,11 @@ export class PoolsRepository {
   }
 
   async assertUnused(transaction: TenantTransaction, id: string): Promise<void> {
-    const { held, sold } = await transaction.inventoryPool.findUniqueOrThrow({ where: { id } });
+    const { held, sold, allocated } = await transaction.inventoryPool.findUniqueOrThrow({
+      where: { id },
+    });
 
-    if (held + sold > 0) {
+    if (held + sold + allocated > 0) {
       throw new PoolCapacityTooLowError();
     }
   }

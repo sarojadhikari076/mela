@@ -1,0 +1,27 @@
+// Owned by the box-office module. Places of one ticket set aside for one member to sell at the
+// box office (decision 457). What is left of it sits on each of the ticket's pools as `allocated`,
+// so the pool's CHECK keeps online buyers out of it. See doc 07, "Box office".
+model Allocation {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  eventId        String   @map("event_id") @db.Uuid
+  ticketTypeId   String   @map("ticket_type_id") @db.Uuid
+  // The seller: a member of the organisation, usually one with the Seller role.
+  userId         String   @map("user_id") @db.Uuid
+  // Set aside in all. `allocation_sold_within`: never fewer than `sold`.
+  quantity       Int
+  sold           Int      @default(0)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  event      Event      @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  ticketType TicketType @relation(fields: [ticketTypeId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  orders     Order[]
+
+  @@unique([id, organizationId])
+  @@unique([eventId, userId, ticketTypeId])
+  @@index([organizationId])
+  @@index([userId])
+  @@map("allocation")
+}

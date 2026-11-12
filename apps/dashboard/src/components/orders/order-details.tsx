@@ -84,6 +84,25 @@ export type OrderDetailsProps = {
   onEditTicket: (ticketId: string) => void;
 };
 
+/**
+ * Who took the money and how. A box office sale was paid at the door, so it names how and who sold
+ * it, and that Mela's fee on it is owed rather than taken (decision 456).
+ */
+function paymentNote(order: OrderDetail, t: ReturnType<typeof useTranslations<'orderDetail'>>) {
+  if (order.doorPayment) {
+    return t('boxOfficeNote', {
+      payment: t(`doorPayment.${order.doorPayment}`),
+      seller: order.soldByName ?? t('formerMember'),
+    });
+  }
+
+  if (order.payment) {
+    return t(`receiptNote.${order.payment.provider}`);
+  }
+
+  return order.kind === 'GUEST' ? t('guestNote') : t('freeNote');
+}
+
 export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps) {
   const t = useTranslations('orderDetail');
   const tOrder = useTranslations('order');
@@ -114,7 +133,14 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
           <span className="font-display text-2xl font-semibold tabular-nums">
             {formatMoney(order.total)}
           </span>
-          {status}
+          <span className="flex items-center gap-1">
+            {order.doorPayment && (
+              <Chip size="sm" variant="soft">
+                {t('boxOffice')}
+              </Chip>
+            )}
+            {status}
+          </span>
         </div>
         <Paragraph size="sm" className="text-muted">
           {t('youReceiveAmount', { amount: formatMoney(order.organiserReceives) })}
@@ -196,11 +222,7 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
           <Row label={t('vatIncluded')} value={formatMoney(order.vat)} />
         </dl>
         <Paragraph size="xs" className="text-muted">
-          {order.payment
-            ? t(`receiptNote.${order.payment.provider}`)
-            : order.kind === 'GUEST'
-              ? t('guestNote')
-              : t('freeNote')}
+          {paymentNote(order, t)}
         </Paragraph>
       </Section>
 

@@ -432,6 +432,63 @@ The door app, `apps/door`, does this:
 - **Undo** needs signal, because another door has to hear about it before it means anything. The scan stays, with `voided_at` set, and the next manifest tells every phone the ticket can come in again.
 - Offline, two devices cannot coordinate. Duplicates are detected at sync and shown to staff. Assigning separate ticket groups to separate gates reduces the risk.
 
+### Box office
+
+Phase N's slice 11 (decisions 456 to 458): selling at the gate, at a counter, and through outlets
+and agents, in the door app, on the same inventory as online sales, so nothing is oversold however
+a ticket was sold.
+
+**Who sells.** A new role, **Seller**, for an outlet or agent: event-scoped like door staff and
+assigned to events the same way, it can sell its own allocation in the door app and do nothing else,
+not scan and not read orders. Door staff, event managers, admins and owners can sell too, from what
+is open to everyone or from an allocation of their own. Ability `write BoxOffice` sells; `write
+Allocation` (owners, admins, event managers) sets allocations aside.
+
+**Allocations.** A number of one ticket set aside for one member, such as 100 General entry for Café
+Mandala. It comes out of capacity like a sale does: `inventory_pool.allocated` rises by what is left
+of it on each of the ticket's pools, and the pool's CHECK becomes `held + sold + allocated <=
+capacity`, so online buyers can never take what an outlet was promised. Selling from it moves places
+from `allocated` to `sold` in one conditional statement per pool, and the `allocation` row's
+`sold` rises under its own CHECK, `sold <= quantity`. Lowering an allocation hands places back to
+everyone, never below what it has sold; raising it takes them in the same conditional update a hold
+uses, so it fails cleanly when they are gone. A member with an allocation for a ticket sells from it
+first; a Seller can sell nothing else. **Lock order:** a sale and a change to an allocation both
+lock `allocation` rows first, then pools, each in id order, which is the order every checkout
+takes pools in. So a seller selling while a manager edits their allocation can't deadlock, and two
+devices racing for a seller's last place are told `ALLOCATION_SOLD_OUT`.
+
+**A sale** is `POST /organizations/:orgId/events/:eventId/box-office/sales`, with the lines, how it
+was paid (`CASH`, `QR` to the organiser's own account or wallet, or `CARD` on their own terminal),
+and optionally the buyer's name, email and phone. It becomes an order of kind `BOX_OFFICE`, written
+through the same order and ticket code as every other, so the door can't tell its tickets apart:
+
+- **Price** is exactly what checkout charges (decision 456): the ticket, Mela's fee under the
+  event's fee mode, so a passed-on fee is in the all-in price the buyer pays at the gate as online,
+  and the SMS fee if they want their tickets texted. No promo codes at the door. Mela never holds
+  this money, so its fee is recorded on the order as **owed** by the organiser:
+  `platform_fee_minor` as on any sale, with `fee_settled_at` empty until a rupee payout (slice 10)
+  takes it or an invoice (slice 12) does. The Box office report shows what is owed.
+- **Idempotent:** the door app makes a key per sale, and `order.box_office_key` is unique per
+  organisation, so a retry on a flaky connection gets the first sale back rather than a second.
+- **Online only:** capacity is decided on the server, so a phone with no signal says sales need a
+  connection while scanning carries on offline.
+- **Who and how** stay on the order: `sold_by_id`, `door_payment` and `allocation_id`, so the
+  report can say what each seller should hand in.
+
+**The ticket** goes to the buyer how they like (decision 458): its QR on the seller's screen to
+photograph, a print of it (A4, or 80 mm receipt width for a thermal printer, from the tickets PDF
+with `?format=receipt`), an email if they gave an address, or an SMS if they gave a mobile Mela
+texts. A text adds the SMS fee to the sale, as online (decision 453); the number is not proved, so
+it never finds orders by phone (decision 455). Nothing is printed before it is sold, so
+paper is never a valid ticket by itself.
+
+**Reports.** The event's **Box office** page in the dashboard lists allocations (who, which ticket,
+set aside, sold, left) with a field to change each, and the takings by seller and by how they were
+paid: what each should hand over. In the door app, a seller sees their own: sold today and cash to
+hand in. Box office orders count in the event's sales and its attendee list like any other, marked
+**Box office** with how they were paid. Their Mela fee is owed rather than taken, so the report and
+the order say so until it is settled.
+
 ## 10. Virtual waiting room
 
 Disabled by default, and enabled for each high-demand on-sale.

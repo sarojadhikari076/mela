@@ -98,6 +98,8 @@ export const poolSchema = z.object({
   capacity: z.number().int(),
   held: z.number().int(),
   sold: z.number().int(),
+  /** Set aside for box office sellers to sell, which nobody else can buy (decision 457). */
+  allocated: z.number().int(),
   available: z.number().int(),
   version: z.number().int(),
 });
@@ -228,8 +230,13 @@ export const ticketStockSchema = z.object({
   capacity: z.number().int(),
   sold: z.number().int(),
   held: z.number().int(),
+  /** Set aside for box office sellers (decision 457). */
+  allocated: z.number().int(),
   available: z.number().int(),
 });
+
+/** How much of an option's choice is left. A choice is never set aside for a seller. */
+const choiceStockSchema = ticketStockSchema.omit({ allocated: true });
 
 export const ticketTypeSchema = z.object({
   id: z.uuid(),
@@ -333,7 +340,7 @@ export const optionChoiceSchema = z.object({
   name: z.string(),
   priceChange: moneySchema,
   /** Null means no limit. */
-  stock: ticketStockSchema.nullable(),
+  stock: choiceStockSchema.nullable(),
 });
 
 export const optionGroupSchema = z.object({
@@ -463,6 +470,7 @@ export type TicketStatus = (typeof TICKET_STATUSES)[number];
 export type TicketVisibility = (typeof TICKET_VISIBILITIES)[number];
 export type TicketSalesState = (typeof TICKET_SALES_STATES)[number];
 export type TicketStock = z.infer<typeof ticketStockSchema>;
+export type ChoiceStock = z.infer<typeof choiceStockSchema>;
 export type TicketMove = z.infer<typeof ticketMoveSchema>;
 export type TicketBoardOrder = z.infer<typeof ticketBoardOrderSchema>;
 export type CategoryInput = z.infer<typeof categoryInputSchema>;

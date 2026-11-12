@@ -54,11 +54,12 @@ CREATE TABLE inventory_pool (
   capacity        integer NOT NULL CHECK (capacity >= 0),
   held            integer NOT NULL DEFAULT 0 CHECK (held >= 0),
   sold            integer NOT NULL DEFAULT 0 CHECK (sold >= 0),
-  CONSTRAINT pool_not_oversold CHECK (held + sold <= capacity)
+  allocated       integer NOT NULL DEFAULT 0 CHECK (allocated >= 0),
+  CONSTRAINT pool_not_oversold CHECK (held + sold + allocated <= capacity)
 );
 ```
 
-`pool_not_oversold` is live, along with checks that nothing goes negative. Editing a pool's capacity relies on it, so capacity can't drop below what is sold or held. `ticket_type_pool`'s foreign keys include the event, so a ticket type can't draw from another event's pool.
+`pool_not_oversold` is live, along with checks that nothing goes negative. Editing a pool's capacity relies on it, so capacity can't drop below what is sold, held or set aside. `allocated` is what box office sellers have been set aside and not yet sold (decision 457): every statement that takes a place, a hold, a sale, a guest or an allocation, keeps the same guard in the same statement, and a seller's sale moves places from `allocated` to `sold` in one. `ticket_type_pool`'s foreign keys include the event, so a ticket type can't draw from another event's pool.
 
 A ticket type draws from one or more pools. A "Weekend + Camping" ticket can consume both a site-capacity pool and a camping pool, and an early-bird and a standard ticket can share one pool.
 
@@ -152,7 +153,7 @@ E.164 (`+9779812345678`), whatever channel is chosen, so ticking SMS again keeps
 code is `phone_code_hash`, `phone_code_expires_at`, `phone_code_attempts`, `phone_codes_sent` and
 `phone_code_sent_at`, each step one statement. The order copies the channel and the proof only when
 it paid the message fee, and `order.email` may be empty only when the order has a proved number or
-is a guest, which `order_contact_present` holds. `order.message_fee_minor` is what the buyer paid
+is a guest, which `order_contact_present` holds. A box office order (decision 456) is kind `BOX_OFFICE`, with no checkout: `door_payment` (`CASH`, `QR` or `CARD`), `box_office_key`, unique per organisation so a retried sale is the same sale, `sold_by_id`, `allocation_id` when the whole sale came out of one allocation, and `fee_settled_at`, empty until a payout or an invoice settles Mela's fee, which it never took. `order_box_office_paid` holds those to that kind, and `order_contact_present` lets it have no email and no proved number. `order.message_fee_minor` is what the buyer paid
 for SMS: part of `platform_fee_minor`, never more (`order_message_fee_within_platform_fee`), and
 kept apart only so a receipt can name it. There is no organiser setting: every event offers SMS
 on an order with something to pay (decision 453).
@@ -264,6 +265,13 @@ the next charge gets a new one. See `modules/payments/infrastructure/stripe-gate
 gate         organization_id, event_id, name, ticket_type_ids, position, archived_at
 event_staff  organization_id, event_id, user_id, gate_ids, assigned_by_name   UNIQUE(event_id, user_id)
 ```
+
+```
+allocation   organization_id, event_id, ticket_type_id, user_id, quantity, sold
+             UNIQUE(event_id, user_id, ticket_type_id), CHECK(0 <= sold <= quantity)
+```
+
+An allocation is places of one ticket set aside for one member to sell at the box office (decision 457), owned by `box-office`. What is left of it, `quantity - sold`, sits on each of the ticket's pools as `allocated`. A member given an allocation is put on the event's staff, so the event scope above lets them reach it. The Seller role is event-scoped like door staff and can do nothing but sell.
 
 An event with no gates has one way in. Once it has gates, every scan names one, and `ticket_type_ids` says which tickets may use it, with none meaning all. A gate is archived, not deleted, because scans name it. `event_staff` belongs to `organizations`, because it limits a member. Door staff with no row see no event at all: the policy guard refuses any route under an unassigned event, and the tenant client adds `event_id IN (...)` to every event-owned model listed in `EVENT_SCOPED_FIELDS`, so lists can't leak one either. Empty `gate_ids` means any gate. Other roles need no row.
 

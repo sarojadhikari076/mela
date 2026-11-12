@@ -1,4 +1,9 @@
-import type { AudienceMember, ListAudienceQuery, OrderStatus } from '@mela/contracts';
+import {
+  SOLD_ORDER_KINDS,
+  type AudienceMember,
+  type ListAudienceQuery,
+  type OrderStatus,
+} from '@mela/contracts';
 import { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
@@ -110,7 +115,7 @@ export class SalesReaderRepository {
     const inCurrency = currency === null ? Prisma.empty : Prisma.sql`AND o.currency = ${currency}`;
 
     return Prisma.sql`o.organization_id = ${this.tenant.organizationId}::uuid
-      AND o.kind = 'SALE' AND o.status::text IN (${statuses}) ${event} ${assigned} ${inCurrency}`;
+      AND o.kind IN ('SALE', 'BOX_OFFICE') AND o.status::text IN (${statuses}) ${event} ${assigned} ${inCurrency}`;
   }
 
   async sales(eventId: string | null, currency: string) {
@@ -119,7 +124,7 @@ export class SalesReaderRepository {
         where: {
           ...(eventId !== null && { eventId }),
           currency,
-          kind: 'SALE',
+          kind: { in: [...SOLD_ORDER_KINDS] },
           status: { in: COUNTED_STATUSES },
         },
         _count: { _all: true },

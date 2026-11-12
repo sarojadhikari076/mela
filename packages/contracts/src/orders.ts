@@ -16,8 +16,21 @@ import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagi
 import { paymentSummarySchema } from './payments.js';
 import { phoneSchema } from './phone.js';
 
-/** A guest is an order nobody paid for, so it never counts as a sale (doc 14). */
-export const ORDER_KINDS = ['SALE', 'GUEST'] as const;
+/**
+ * A guest is an order nobody paid for, so it never counts as a sale (doc 14). A box office order
+ * was paid at the door, in cash, to the organiser's QR or on their card terminal (decision 456).
+ */
+export const ORDER_KINDS = ['SALE', 'GUEST', 'BOX_OFFICE'] as const;
+
+export type OrderKind = (typeof ORDER_KINDS)[number];
+
+/** The kinds that are sales, which an organiser's orders, takings and reports count. */
+export const SOLD_ORDER_KINDS = ['SALE', 'BOX_OFFICE'] as const satisfies readonly OrderKind[];
+
+/** How a box office sale was paid. None of it passes through Mela. */
+export const DOOR_PAYMENTS = ['CASH', 'QR', 'CARD'] as const;
+
+export type DoorPayment = (typeof DOOR_PAYMENTS)[number];
 export const ORDER_SORTS = ['paidAt', 'total', 'code', 'buyer'] as const;
 export const AUDIENCE_SORTS = ['lastOrderAt', 'spent', 'orders', 'name'] as const;
 /** How far back a sales chart can look. Left out, it covers everything. */
@@ -36,6 +49,8 @@ export const orderSummarySchema = z.object({
   paidAt: z.iso.datetime(),
   eventId: z.uuid(),
   eventName: z.string(),
+  /** How a box office sale was paid, or null for any other order. */
+  doorPayment: orNull(z.enum(DOOR_PAYMENTS)),
 });
 
 export const orderListSchema = pageSchema(orderSummarySchema);
@@ -172,6 +187,8 @@ export const cancelOrderSchema = z.strictObject({
 
 export const ORDER_EVENT_TYPES = [
   'ORDER_PLACED',
+  /** Sold at the box office, by the seller named, paid as `data.payment` says (decision 456). */
+  'SOLD_AT_BOX_OFFICE',
   'TICKETS_ISSUED',
   'TICKETS_EMAILED',
   /** Sent by SMS, or another paid channel, to the buyer's proved number (decision 448). */
@@ -211,8 +228,13 @@ export const orderEventSchema = z.object({
 });
 
 export const orderDetailSchema = orderSummarySchema.extend({
-  /** A guest is managed from the guest list, so it has no refund or cancel. */
+  /**
+   * A guest is managed from the guest list, so it has no refund or cancel. A box office order is
+   * cancelled, not refunded: its money was paid at the door and goes back by hand.
+   */
   kind: z.enum(ORDER_KINDS),
+  /** Who made a box office sale. Null for any other order. */
+  soldByName: orNull(z.string()),
   /** Send this back in If-Match when editing the buyer. */
   version: z.number().int(),
   /** The event's, so times read as they did on the day. */

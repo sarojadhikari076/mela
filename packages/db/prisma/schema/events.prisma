@@ -95,6 +95,7 @@ model Event {
   promoCodes   PromoCode[]
   gates        Gate[]
   staff        EventStaff[]
+  allocations  Allocation[]
   guestImports GuestImport[]
   issues       Issue[]
   media        Media[]          @relation("EventMedia")

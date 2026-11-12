@@ -23,3 +23,29 @@ export function normalizeHoldItems(items: readonly HoldItem[]): HoldItem[] {
     .map(([poolId, quantity]) => ({ poolId, quantity }))
     .sort((a, b) => (a.poolId < b.poolId ? -1 : 1));
 }
+
+/** A box office sale's places in one pool, from a seller's allocation or from open stock. */
+export type DoorSaleItem = HoldItem & { fromAllocation: boolean };
+
+/** One pool's share of a box office sale: places from open stock, and from allocations. */
+export type DoorPoolSale = { poolId: string; open: number; allocated: number };
+
+/**
+ * A box office sale's places per pool, in the pool id order every hold takes (decision 457), so a
+ * sale and a checkout can't each hold a pool the other is waiting for.
+ */
+export function normalizeDoorSaleItems(items: readonly DoorSaleItem[]): DoorPoolSale[] {
+  const allocated = new Map<string, number>();
+
+  for (const { poolId, quantity, fromAllocation } of items) {
+    if (fromAllocation) {
+      allocated.set(poolId, (allocated.get(poolId) ?? 0) + quantity);
+    }
+  }
+
+  return normalizeHoldItems(items).map(({ poolId, quantity }) => {
+    const fromAllocations = allocated.get(poolId) ?? 0;
+
+    return { poolId, open: quantity - fromAllocations, allocated: fromAllocations };
+  });
+}

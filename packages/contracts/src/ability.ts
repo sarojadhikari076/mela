@@ -21,10 +21,14 @@ export type AbilityAction = (typeof ABILITY_ACTIONS)[number];
 /**
  * The things a route acts on. Named for what a person would call them, not for a table: `Team`
  * covers members and invitations, `Checkin` is the door's own work and `Door` is setting it up.
+ * `BoxOffice` is selling at the door, and `Allocation` is setting places aside for a seller to
+ * sell and reading every seller's takings (decisions 456 and 457).
  */
 export const ABILITY_SUBJECTS = [
+  'Allocation',
   'Attention',
   'AuditEntry',
+  'BoxOffice',
   'Checkin',
   'Door',
   'Event',
@@ -58,6 +62,8 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
   owner: {
     read: READS_EVERYTHING,
     write: [
+      'Allocation',
+      'BoxOffice',
       'Checkin',
       'Door',
       'Event',
@@ -77,6 +83,8 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
     read: READS_EVERYTHING,
     // Doc 03 keeps payouts with the owner: Stripe asks for the legal identity of whoever connects.
     write: [
+      'Allocation',
+      'BoxOffice',
       'Checkin',
       'Door',
       'Event',
@@ -98,7 +106,9 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
    */
   event_manager: {
     read: [
+      'Allocation',
       'Attention',
+      'BoxOffice',
       'Checkin',
       'Event',
       'Guest',
@@ -110,7 +120,18 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
       'PromoCode',
       'SensitiveAnswer',
     ],
-    write: ['Checkin', 'Door', 'Event', 'Guest', 'Inventory', 'Issue', 'Order', 'PromoCode'],
+    write: [
+      'Allocation',
+      'BoxOffice',
+      'Checkin',
+      'Door',
+      'Event',
+      'Guest',
+      'Inventory',
+      'Issue',
+      'Order',
+      'PromoCode',
+    ],
   },
   /**
    * Money and reports. Giving away places is an event decision, not a money one, so finance only
@@ -119,7 +140,9 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
    */
   finance: {
     read: [
+      'Allocation',
       'Attention',
+      'BoxOffice',
       'Event',
       'Guest',
       'Inventory',
@@ -138,8 +161,16 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
    * door only needs to find a ticket, and decision 267 gives them the reports people bring there.
    */
   door_staff: {
-    read: ['Attention', 'Checkin', 'Event', 'Issue', 'LiveFeed', 'Organization'],
-    write: ['Checkin', 'Issue'],
+    read: ['Attention', 'BoxOffice', 'Checkin', 'Event', 'Issue', 'LiveFeed', 'Organization'],
+    write: ['BoxOffice', 'Checkin', 'Issue'],
+  },
+  /**
+   * An outlet or an agent (decision 457): sells what was set aside for it, at the events it is
+   * on, and nothing else. It never scans, and never reads an order, a report or the team.
+   */
+  seller: {
+    read: ['BoxOffice', 'Organization'],
+    write: ['BoxOffice'],
   },
 };
 

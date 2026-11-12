@@ -5,6 +5,7 @@ import { EVENT_STATUSES } from './event.js';
 import { readinessSchema } from './health.js';
 import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
+import { ORDER_KINDS } from './orders.js';
 import { ORGANIZATION_ROLES } from './organization.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 import { paymentSummarySchema, PAYOUT_STATUSES } from './payments.js';
@@ -263,7 +264,7 @@ export const platformOrderSchema = z.object({
   id: z.uuid(),
   code: z.string(),
   status: z.enum(ORDER_STATUSES),
-  kind: z.enum(['SALE', 'GUEST']),
+  kind: z.enum(ORDER_KINDS),
   buyerName: z.string(),
   buyerEmail: z.string(),
   total: moneySchema,

@@ -16,6 +16,7 @@ import { OrderTicketsService } from './application/order-tickets.service.js';
 import { TicketIssuer } from './application/ticket-issuer.service.js';
 import { TicketLookupService } from './application/ticket-lookup.service.js';
 import { TicketPdfService } from './application/ticket-pdf.service.js';
+import { TicketQrs } from './application/ticket-qrs.service.js';
 import { TicketLookupsRepository } from './infrastructure/ticket-lookups.repository.js';
 import { TicketsRepository } from './infrastructure/tickets.repository.js';
 
@@ -35,8 +36,9 @@ import { TicketsRepository } from './infrastructure/tickets.repository.js';
     TicketLookupsRepository,
     TicketIssuer,
     TicketPdfService,
+    TicketQrs,
     TicketsRepository,
   ],
-  exports: [LookupCodeVerifier, LookupContacts, TicketIssuer, TicketsRepository],
+  exports: [LookupCodeVerifier, LookupContacts, TicketIssuer, TicketQrs, TicketsRepository],
 })
 export class TicketingModule {}

@@ -10,6 +10,7 @@ function pool(name: string, capacity: number, sold = 0, held = 0): PoolView {
     capacity,
     sold,
     held,
+    allocated: 0,
     available: capacity - sold - held,
     version: 1,
   };

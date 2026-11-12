@@ -136,6 +136,7 @@ model TicketType {
   addOns       TicketAddOn[]           @relation("Parent")
   optionGroups TicketTypeOptionGroup[]
   promoCodes   PromoCodeTicket[]
+  allocations  Allocation[]
 
   // The target of TicketTypePool's composite foreign key.
   eventCurrency Event @relation("TicketTypeCurrency", fields: [eventId, currency], references: [id, currency], onDelete: NoAction, onUpdate: NoAction)

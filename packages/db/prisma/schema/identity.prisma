@@ -31,6 +31,8 @@ model User {
   accounts    Account[]
   memberships Member[]
   eventStaff  EventStaff[]
+  allocations Allocation[]
+  soldOrders  Order[]      @relation("BoxOfficeSeller")
   invitations Invitation[]
   twoFactors  TwoFactor[]
 

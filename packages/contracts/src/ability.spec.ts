@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { abilityFor, ABILITY_SUBJECTS, GRANTS, roleCan, rolesWith } from './ability.js';
 import { ORGANIZATION_ROLES } from './organization.js';
 
-const EVERY_ROLE = ['owner', 'admin', 'event_manager', 'finance', 'door_staff'] as const;
+const EVERY_ROLE = ['owner', 'admin', 'event_manager', 'finance', 'door_staff', 'seller'] as const;
+/** Everyone who works an event's dashboard or door: every role but the box office's sellers. */
+const STAFF = ['owner', 'admin', 'event_manager', 'finance', 'door_staff'] as const;
 const TOP = ['owner', 'admin'] as const;
 
 /**
@@ -36,10 +38,15 @@ const BEFORE_CASL = [
   ['read', 'Team', TOP],
   ['write', 'Team', TOP],
   // The routes that listed no roles at all, so any member could call them.
-  ['read', 'Attention', EVERY_ROLE],
-  ['read', 'Event', EVERY_ROLE],
-  ['read', 'LiveFeed', EVERY_ROLE],
+  ['read', 'Attention', STAFF],
+  ['read', 'Event', STAFF],
+  ['read', 'LiveFeed', STAFF],
   ['read', 'Organization', EVERY_ROLE],
+  // The box office (decisions 456 and 457): sellers sell, and only managers set places aside.
+  ['read', 'BoxOffice', EVERY_ROLE],
+  ['write', 'BoxOffice', ['owner', 'admin', 'event_manager', 'door_staff', 'seller']],
+  ['read', 'Allocation', ['owner', 'admin', 'event_manager', 'finance']],
+  ['write', 'Allocation', ['owner', 'admin', 'event_manager']],
 ] as const;
 
 describe('the ability table', () => {
@@ -56,10 +63,14 @@ describe('the ability table', () => {
     expect(rolesWith('write', 'Organization')).toEqual(['owner', 'admin']);
   });
 
-  it('lets every member read a code, except door staff', () => {
+  it('lets every member read a code, except door staff and sellers', () => {
     expect(rolesWith('read', 'PromoCode')).toEqual(
-      ORGANIZATION_ROLES.filter((role) => role !== 'door_staff'),
+      ORGANIZATION_ROLES.filter((role) => role !== 'door_staff' && role !== 'seller'),
     );
+  });
+
+  it('lets a seller do nothing but sell', () => {
+    expect(GRANTS.seller).toEqual({ read: ['BoxOffice', 'Organization'], write: ['BoxOffice'] });
   });
 
   it('names the roles in the order the rest of the product does', () => {

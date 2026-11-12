@@ -167,7 +167,7 @@ Everything stayed local until the MVP was built end to end — the feature set o
 - [x] Live updates in the dashboard: sales, holds, refunds, arrivals and event changes appear without a reload (doc 14, decisions 225 to 231)
 - [x] Guest lists: manual and CSV with preview and validation (doc 14, decisions 235 to 243)
 - [x] Attendee issue reports: lost and found, safety, accessibility and other problems, with an Issues inbox, threads, internal notes, assignment and linked lost and found items (built ahead of this phase at the owner's request)
-- [ ] Box office sale mode (built in Phase N, which needs it for Nepal's counters and gates)
+- [x] Box office sale mode (built in Phase N's slice 11, decisions 456 to 458)
 - [ ] Reporting read models
 - [ ] Sales, promo and financial reports
 - [ ] Attendee messaging
@@ -226,7 +226,7 @@ accounts exist (447 to 455).
 - [x] The dashboard's language, chosen in the account menu and kept on the account, with the frame every page shares in Nepali: sidebar, header, menus, notifications, search (slice 9c part 1, decision 442)
 - [x] Nepali on every dashboard page, area by area, the door app, and every email to organisers and about an account, in the reader's language (slice 9c, decisions 443 and 444); the platform console stays English
 - [ ] Organiser identity checks, NPR payouts, holds for new organisers and advances for trusted ones
-- [ ] Box office sale mode: cash and QR at the door, allocations for outlets and agents, printable QR tickets
+- [x] Box office sale mode: cash, the organiser's own QR and card at the door in the door app, priced and charged as online; allocations set aside for outlets and agents with a Seller role; tickets shown, printed at A4 or 80 mm, emailed or texted (decisions 456 to 458)
 - [ ] PAN and VAT e-invoices, an entertainment-tax report, the refund policy and a complaints desk
 
 **Diaspora**

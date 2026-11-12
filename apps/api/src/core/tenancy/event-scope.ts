@@ -19,6 +19,7 @@ export class EventIdRequiredError extends DomainError {
  * client limits these to a member's assigned events, so a list can't show what a route refuses.
  */
 export const EVENT_SCOPED_FIELDS: Partial<Record<string, string>> = {
+  Allocation: 'eventId',
   Event: 'id',
   EventStaff: 'eventId',
   Gate: 'eventId',

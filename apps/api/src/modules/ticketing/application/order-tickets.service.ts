@@ -30,7 +30,7 @@ import { signTicket } from '../domain/ticket-credential.js';
 import { OrderNotFoundError, TicketNotSendableError } from '../domain/ticket-errors.js';
 import { TicketsRepository } from '../infrastructure/tickets.repository.js';
 
-import { TicketPdfService } from './ticket-pdf.service.js';
+import { TicketPdfService, type TicketPdfFormat } from './ticket-pdf.service.js';
 
 @Injectable()
 export class OrderTicketsService {
@@ -60,8 +60,12 @@ export class OrderTicketsService {
     return order;
   }
 
-  async pdf(code: string, token: string | undefined): Promise<Buffer> {
-    const pdf = await this.pdfs.forOrder(await this.proven(code, token));
+  async pdf(
+    code: string,
+    token: string | undefined,
+    format: TicketPdfFormat = 'a4',
+  ): Promise<Buffer> {
+    const pdf = await this.pdfs.forOrder(await this.proven(code, token), undefined, format);
 
     if (!pdf) {
       throw new OrderNotFoundError();

@@ -1,0 +1,58 @@
+import { roleCan } from '@mela/contracts';
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+
+import { BoxOfficeManager } from '../../../../../../components/box-office/box-office-manager';
+import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
+import {
+  getAllocations,
+  getBoxOfficeTakings,
+  getEventStaff,
+  getTicketTypes,
+} from '../../../../../../lib/server/session';
+import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('boxOffice');
+
+  return { title: `${t('title')} · Mela` };
+}
+
+/** Selling at the door and through outlets (doc 07, "Box office"). */
+export default async function EventBoxOfficePage({ params }: EventRouteProps) {
+  const t = await getTranslations('boxOffice');
+  const { eventSlug } = await params;
+  const { organization, event } = await requireEvent(eventSlug, '/box-office');
+  const canAllocate = roleCan(organization.role, 'write', 'Allocation');
+  const [allocations, report, staff, tickets] = await Promise.all([
+    getAllocations(organization.id, event.id),
+    getBoxOfficeTakings(organization.id, event.id),
+    canAllocate ? getEventStaff(organization.id, event.id) : null,
+    getTicketTypes(organization.id, event.id),
+  ]);
+
+  if (!report) {
+    return (
+      <ForbiddenSection
+        headingLevel={2}
+        description={t('description')}
+        emptyTitle={t('forbidden')}
+        title={t('title')}
+      />
+    );
+  }
+
+  return (
+    <BoxOfficeManager
+      allocations={canAllocate ? allocations : null}
+      candidates={staff?.candidates ?? []}
+      doorUrl={process.env.DOOR_URL ?? ''}
+      eventId={event.id}
+      organizationId={organization.id}
+      report={report}
+      tickets={tickets
+        .filter(({ status, saleMode }) => status === 'ACTIVE' && saleMode === 'STANDALONE')
+        .map(({ id, name }) => ({ value: id, label: name }))}
+    />
+  );
+}

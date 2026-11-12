@@ -189,6 +189,12 @@ const DESCRIBE: Record<AuditAction, Describe> = {
     t('action.GATE_CHANGED', { target: targetLabel, name: after?.name ?? '' }),
   GATE_ARCHIVED: ({ targetLabel, before }, { t }) =>
     t('action.GATE_ARCHIVED', { target: targetLabel, name: before?.name ?? '' }),
+  ALLOCATION_CHANGED: ({ targetLabel, before, after }, { t }) =>
+    t('action.ALLOCATION_CHANGED', {
+      target: targetLabel,
+      before: Number(before?.quantity ?? 0),
+      after: Number(after?.quantity ?? 0),
+    }),
   REFUND_RUN_STARTED: ({ targetLabel }, { t }) =>
     t('action.REFUND_RUN_STARTED', { target: targetLabel }),
   REFUND_RUN_RETRIED: ({ targetLabel }, { t }) =>

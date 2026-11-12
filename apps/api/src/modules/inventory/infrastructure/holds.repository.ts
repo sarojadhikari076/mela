@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
-import type { HoldItem } from '../domain/hold-items.js';
+import type { DoorPoolSale, HoldItem } from '../domain/hold-items.js';
 import { InsufficientCapacityError, PoolNotInEventError } from '../domain/pool-errors.js';
 
 /** One transaction's worth of lapsed holds, which `claimDue` locks. */
@@ -48,8 +48,9 @@ type WhyNotArgs = { organizationId: string; poolId: string; eventId?: string };
  * it runs for every tenant.
  *
  * Data access only: `HoldsService` owns the transactions, the `hold.expired` events and the live
- * signals. Every statement that takes capacity keeps doc 07's guard, `held + sold + wanted <=
- * capacity`, in the same statement as the write.
+ * signals. Every statement that takes capacity keeps doc 07's guard, `held + sold + allocated +
+ * wanted <= capacity`, in the same statement as the write; `allocated` is what box office sellers
+ * have been set aside (decision 457).
  */
 @Injectable()
 export class HoldsRepository {
@@ -66,7 +67,7 @@ export class HoldsRepository {
       WHERE id = ${poolId}::uuid
         AND event_id = ${eventId}::uuid
         AND organization_id = ${organizationId}::uuid
-        AND held + sold + ${quantity} <= capacity
+        AND held + sold + allocated + ${quantity} <= capacity
     `;
 
     if (updated === 0) {
@@ -144,7 +145,7 @@ export class HoldsRepository {
               WHERE id = ${poolId}::uuid`
           : await transaction.$executeRaw`
               UPDATE inventory_pool SET sold = sold + ${quantity}
-              WHERE id = ${poolId}::uuid AND held + sold + ${quantity} <= capacity`;
+              WHERE id = ${poolId}::uuid AND held + sold + allocated + ${quantity} <= capacity`;
 
       if (updated === 0) {
         throw new InsufficientCapacityError();
@@ -171,7 +172,7 @@ export class HoldsRepository {
         UPDATE inventory_pool SET sold = sold + ${quantity}
         WHERE id = ${poolId}::uuid
           AND organization_id = ${organizationId}::uuid
-          AND held + sold + ${quantity} <= capacity
+          AND held + sold + allocated + ${quantity} <= capacity
       `;
 
       if (updated === 0) {
@@ -191,6 +192,69 @@ export class HoldsRepository {
         UPDATE inventory_pool SET sold = sold - ${quantity}
         WHERE id = ${poolId}::uuid AND organization_id = ${organizationId}::uuid
       `;
+    }
+  }
+
+  /**
+   * Sets places aside for a box office seller (decision 457), with the same guard as a hold, so
+   * an allocation can't take what online buyers already hold or bought.
+   */
+  async allocate(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    items: readonly HoldItem[],
+  ): Promise<void> {
+    for (const { poolId, quantity } of items) {
+      const updated = await transaction.$executeRaw`
+        UPDATE inventory_pool SET allocated = allocated + ${quantity}
+        WHERE id = ${poolId}::uuid
+          AND organization_id = ${organizationId}::uuid
+          AND held + sold + allocated + ${quantity} <= capacity
+      `;
+
+      if (updated === 0) {
+        throw await this.whyNot(transaction, { organizationId, poolId });
+      }
+    }
+  }
+
+  /** Hands set-aside places back to everyone. `pool_allocated_not_negative` is the guard. */
+  async unallocate(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    items: readonly HoldItem[],
+  ): Promise<void> {
+    for (const { poolId, quantity } of items) {
+      await transaction.$executeRaw`
+        UPDATE inventory_pool SET allocated = allocated - ${quantity}
+        WHERE id = ${poolId}::uuid AND organization_id = ${organizationId}::uuid
+      `;
+    }
+  }
+
+  /**
+   * A box office sale (decision 457), one statement per pool: places from sellers' allocations
+   * move from `allocated` to `sold`, and the rest come out of open stock under the guard every hold
+   * keeps. The caller has already locked the allocations, so whose places they were is settled.
+   */
+  async sellAtBoxOffice(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    pools: readonly DoorPoolSale[],
+  ): Promise<void> {
+    for (const { poolId, open, allocated } of pools) {
+      const updated = await transaction.$executeRaw`
+        UPDATE inventory_pool
+        SET sold = sold + ${open + allocated}, allocated = allocated - ${allocated}
+        WHERE id = ${poolId}::uuid
+          AND organization_id = ${organizationId}::uuid
+          AND allocated >= ${allocated}
+          AND held + sold + allocated + ${open} <= capacity
+      `;
+
+      if (updated === 0) {
+        throw await this.whyNot(transaction, { organizationId, poolId });
+      }
     }
   }
 
@@ -226,7 +290,7 @@ export class HoldsRepository {
     return pool
       ? new InsufficientCapacityError(undefined, {
           poolId,
-          available: pool.capacity - pool.held - pool.sold,
+          available: pool.capacity - pool.held - pool.sold - pool.allocated,
         })
       : new PoolNotInEventError();
   }

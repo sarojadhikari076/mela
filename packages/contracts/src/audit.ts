@@ -45,6 +45,7 @@ export const AUDIT_ACTIONS = [
   'GATE_CREATED',
   'GATE_CHANGED',
   'GATE_ARCHIVED',
+  'ALLOCATION_CHANGED',
   'REFUND_RUN_STARTED',
   'REFUND_RUN_RETRIED',
   'GUEST_ADDED',
@@ -83,6 +84,7 @@ export const AUDIT_CATEGORY_ACTIONS: Record<AuditCategory, readonly AuditAction[
     'GATE_CREATED',
     'GATE_CHANGED',
     'GATE_ARCHIVED',
+    'ALLOCATION_CHANGED',
   ],
   PROMOTIONS: [
     'PROMO_CODE_CREATED',

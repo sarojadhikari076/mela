@@ -11,6 +11,7 @@ export const ORGANIZATION_ROLES = [
   'event_manager',
   'finance',
   'door_staff',
+  'seller',
 ] as const;
 
 export const organizationRoleSchema = z.enum(ORGANIZATION_ROLES);
@@ -22,13 +23,15 @@ export const ORGANIZATION_ROLE_LABELS: Record<(typeof ORGANIZATION_ROLES)[number
   event_manager: 'Event manager',
   finance: 'Finance',
   door_staff: 'Door staff',
+  seller: 'Seller',
 };
 
 /**
  * Doc 03: these roles work only the events they're assigned to. Everyone else sees every event.
- * Owners and admins assign event managers, and anyone who manages an event assigns door staff.
+ * Owners and admins assign event managers, and anyone who manages an event assigns door staff and
+ * sellers, the outlets and agents of the box office (decision 457).
  */
-export const EVENT_SCOPED_ROLES = ['event_manager', 'door_staff'] as const;
+export const EVENT_SCOPED_ROLES = ['event_manager', 'door_staff', 'seller'] as const;
 
 export type EventScopedRole = (typeof EVENT_SCOPED_ROLES)[number];
 
@@ -117,7 +120,13 @@ export const listMembersQuerySchema = pageQuerySchema.extend({
 });
 
 /** Ownership can't be given by invitation. Moving it is a separate, deliberate act. */
-export const INVITABLE_ROLES = ['admin', 'event_manager', 'finance', 'door_staff'] as const;
+export const INVITABLE_ROLES = [
+  'admin',
+  'event_manager',
+  'finance',
+  'door_staff',
+  'seller',
+] as const;
 
 export const invitableRoleSchema = z.enum(INVITABLE_ROLES);
 

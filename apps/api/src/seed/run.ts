@@ -4,6 +4,7 @@ import { hashPassword } from '../modules/identity/infrastructure/password.js';
 import { createStorageClient } from '../modules/media/infrastructure/object-storage.js';
 
 import { seedAuditLog } from './audit.js';
+import { seedBoxOffice } from './box-office.js';
 import { seedDiaspora } from './diaspora.js';
 import { seedDoor, seedEventManagers } from './door.js';
 import { EVENTS } from './event-data.js';
@@ -107,6 +108,7 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedDiaspora(prisma, password);
   await seedKathmandu(prisma, password);
   await seedTicketsBySms(prisma);
+  await seedBoxOffice(prisma, password);
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);
 }

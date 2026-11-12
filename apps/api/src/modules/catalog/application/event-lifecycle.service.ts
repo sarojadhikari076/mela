@@ -34,7 +34,9 @@ export class EventLifecycleService {
     ]);
     const now = this.clock.now();
     const endsAt = new Date(event.endsAt);
-    const hasSales = items.some(({ stock: { sold, held } }) => sold + held > 0);
+    const hasSales = items.some(
+      ({ stock: { sold, held, allocated } }) => sold + held + allocated > 0,
+    );
     const tickets = items.map((ticket) => ({ ...ticket, capacity: ticket.stock.capacity }));
     // The event's own currency decides who would take the money (decision 434): an account opened
     // in pounds stays active after its organisation turns to rupees, which no provider takes yet.

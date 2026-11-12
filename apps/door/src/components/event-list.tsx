@@ -5,6 +5,7 @@ import { Button, Heading, Paragraph, Spinner } from '@heroui/react';
 import { languageOf } from '@mela/contracts';
 import { formatEventStart } from '@mela/i18n';
 import { Logo } from '@mela/ui';
+import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import type { DoorUser, ScannableEvent } from '../lib/use-session';
@@ -15,10 +16,26 @@ export type EventListProps = {
   problem: 'noSignal' | null;
   onChoose: (event: ScannableEvent) => void;
   onSignOut: () => void;
+  /** Scan or sell, for someone who may do both. */
+  switcher?: ReactNode;
+  /** The events to sell at, shown instead of the events to scan when this person is selling. */
+  sellList?: ReactNode;
 };
 
-/** Live events this person may scan. Door staff only see the ones they've been put on. */
-export function EventList({ user, events, problem, onChoose, onSignOut }: EventListProps) {
+/**
+ * Live events this person may scan, or sell at. Door staff only see the ones they've been put on,
+ * and a Seller only the ones something was set aside for them at (decision 457).
+ */
+export function EventList({
+  user,
+  events,
+  problem,
+  onChoose,
+  onSignOut,
+  switcher,
+  sellList,
+}: EventListProps) {
+  const isSelling = sellList !== undefined;
   const t = useTranslations('events');
   const language = languageOf(useLocale());
 
@@ -33,13 +50,15 @@ export function EventList({ user, events, problem, onChoose, onSignOut }: EventL
       </header>
       <div className="flex flex-col gap-1">
         <Heading level={1} className="text-2xl font-bold">
-          {t('heading')}
+          {isSelling ? t('sellHeading') : t('heading')}
         </Heading>
         <Paragraph size="sm" className="text-muted">
           {t('signedInAs', { email: user.email })}
         </Paragraph>
       </div>
-      {problem && (
+      {switcher}
+      {sellList}
+      {!isSelling && problem !== null && (
         <Paragraph
           size="sm"
           className="rounded-lg bg-warning-soft p-3 text-warning-soft-foreground"
@@ -48,7 +67,7 @@ export function EventList({ user, events, problem, onChoose, onSignOut }: EventL
           {t(problem)}
         </Paragraph>
       )}
-      {events === null ? (
+      {isSelling ? null : events === null ? (
         <Spinner aria-label={t('loading')} />
       ) : events.length === 0 ? (
         <Paragraph className="text-muted">{t('empty')}</Paragraph>

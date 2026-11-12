@@ -116,7 +116,8 @@
       "admin": "Everything, including the team",
       "event_manager": "Creates and edits events and tickets",
       "finance": "Reads events, and will handle money",
-      "door_staff": "Reads events, and scans tickets"
+      "door_staff": "Reads events, and scans tickets",
+      "seller": "Sells the tickets set aside for them in the door app, and nothing else"
     },
     "roleOption": "{role}: {hint}",
     "invite": {

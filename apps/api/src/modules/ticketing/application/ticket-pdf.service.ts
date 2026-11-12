@@ -13,9 +13,13 @@ import type { OrderRecord } from '../../orders/index.js';
 import { signTicket } from '../domain/ticket-credential.js';
 import { renderTicketPdf } from '../infrastructure/ticket-pdf.js';
 import { renderTicketQr } from '../infrastructure/ticket-qr.js';
+import { renderTicketReceiptPdf } from '../infrastructure/ticket-receipt-pdf.js';
 import { TicketsRepository } from '../infrastructure/tickets.repository.js';
 
 const COVER_WIDTH = 1000;
+
+/** A4 for any printer, or 80 mm slips for a counter's thermal printer (decision 458). */
+export type TicketPdfFormat = 'a4' | 'receipt';
 const COVER_TIMEOUT_MS = 3_000;
 
 /** A printed ticket holds its QR codes, so everyone who reaches this must already own them. */
@@ -57,7 +61,11 @@ export class TicketPdfService {
   }
 
   /** Null when no ticket on the order still works. `ticketIds` narrows it to one person's. */
-  async forOrder(order: OrderRecord, ticketIds?: readonly string[]): Promise<Buffer | null> {
+  async forOrder(
+    order: OrderRecord,
+    ticketIds?: readonly string[],
+    format: TicketPdfFormat = 'a4',
+  ): Promise<Buffer | null> {
     const secret = this.env.get('TICKET_SIGNING_SECRET');
     const issued = (await this.tickets.listForOrder(order.id)).filter(
       ({ id, status }) => status === 'VALID' && (!ticketIds || ticketIds.includes(id)),
@@ -75,7 +83,9 @@ export class TicketPdfService {
     const { timezone: timeZone, startsAt } = event;
     const language = languageOf(order.language);
 
-    return renderTicketPdf({
+    const render = format === 'receipt' ? renderTicketReceiptPdf : renderTicketPdf;
+
+    return render({
       language,
       eventName: event.name,
       organiserName: (await this.events.organiser(order.eventId)).name,
@@ -85,7 +95,8 @@ export class TicketPdfService {
       orderCode: order.code,
       refundPolicy: refundPolicyIn(language, event),
       minimumAge: event.minimumAge,
-      cover: await this.cover(event.coverImageUrl),
+      // A thermal printer can't draw artwork, so a receipt never waits for it.
+      cover: format === 'receipt' ? null : await this.cover(event.coverImageUrl),
       tickets: await Promise.all(
         issued.map(async ({ id, eventId, keyId, name, manualCode, orderItemId, attendeeName }) => ({
           name,

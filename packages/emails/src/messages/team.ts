@@ -125,6 +125,11 @@ export const teamEn = {
         article: 'door staff',
         can: 'Scans tickets at the events and gates they’re given.',
       },
+      seller: {
+        label: 'Seller',
+        article: 'a seller',
+        can: 'Sells the tickets set aside for them in the door app, and nothing else.',
+      },
     },
     invitation: {
       subject: 'Join {organisation} on Mela',

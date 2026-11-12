@@ -1,4 +1,5 @@
 import {
+  DOOR_PAYMENTS,
   DEFAULT_TIMEZONE,
   isUuid,
   minorToDecimal,
@@ -47,6 +48,7 @@ type SummaryRow = {
   eventId: string;
   event: { name: string };
   items: { quantity: number }[];
+  doorPayment: string | null;
 };
 
 const addOnRefundsSchema = z.array(z.object({ orderItemId: z.uuid(), quantity: z.number().int() }));
@@ -66,6 +68,7 @@ function toSummary(row: SummaryRow): OrderSummary {
     paidAt: paidAt.toISOString(),
     eventId: row.eventId,
     eventName: row.event.name,
+    doorPayment: row.doorPayment === null ? null : z.enum(DOOR_PAYMENTS).parse(row.doorPayment),
   };
 }
 
@@ -242,6 +245,7 @@ export class OrdersService {
     return {
       ...toSummary(order),
       kind: order.kind,
+      soldByName: order.soldBy?.name ?? null,
       version: order.version,
       timezone: order.event.timezone,
       subtotal: money(order.subtotalMinor),

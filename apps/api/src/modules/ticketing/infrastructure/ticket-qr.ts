@@ -14,3 +14,13 @@ export function renderTicketQr(credential: string): Promise<Buffer> {
     color: { dark: '#000000', light: '#ffffff' },
   });
 }
+
+/** The same QR as SVG, which a seller's screen draws at any size from a few kilobytes. */
+export function renderTicketQrSvg(credential: string): Promise<string> {
+  return QRCode.toString(credential, {
+    type: 'svg',
+    errorCorrectionLevel: 'M',
+    margin: QUIET_ZONE_MODULES,
+    color: { dark: '#000000', light: '#ffffff' },
+  });
+}

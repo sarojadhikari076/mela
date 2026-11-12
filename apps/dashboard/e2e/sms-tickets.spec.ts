@@ -91,7 +91,7 @@ test('a buyer adds SMS to a paid order, proves the number, and sees the fee', as
   const summary = page.getByRole('region', { name: 'Order summary' });
 
   await expect(summary.getByText('SMS delivery')).toBeVisible();
-  await expect(summary.getByText('Rs 10', { exact: true })).toBeVisible();
+  await expect(summary.getByText('Rs 10.00', { exact: true })).toBeVisible();
 });
 
 test('a free order is email only', async ({ page }) => {

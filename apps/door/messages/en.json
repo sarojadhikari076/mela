@@ -33,7 +33,8 @@
     "signedInAs": "Signed in as {email}",
     "loading": "Loading your events",
     "empty": "You haven’t been put on any live event. Ask the organiser to add you on the event’s Door page.",
-    "noSignal": "No signal, so these are the events this phone already knows."
+    "noSignal": "No signal, so these are the events this phone already knows.",
+    "sellHeading": "Which event are you selling at?"
   },
   "gates": {
     "back": "Choose another event",
@@ -135,5 +136,69 @@
     "title": "The scanner stopped",
     "body": "Nothing you scanned is lost. Try again, and sign in again if it keeps happening.",
     "retry": "Try again"
+  },
+  "mode": {
+    "label": "Scan or sell",
+    "scan": "Scan tickets",
+    "sell": "Sell tickets"
+  },
+  "sell": {
+    "loading": "Loading what you can sell",
+    "noSignal": "No signal. Selling needs a connection, so try again when you have one.",
+    "empty": "You have nothing to sell yet. Ask the organiser to set tickets aside for you.",
+    "toSell": "{count, plural, one {{count, number, count} ticket to sell} other {{count, number, count} tickets to sell}}",
+    "heading": "Box office",
+    "back": "Back to events",
+    "left": "{count, plural, one {{count, number, count} left} other {{count, number, count} left}}",
+    "leftForYou": "{count, plural, one {{count, number, count} of yours left} other {{count, number, count} of yours left}}",
+    "fewer": "One fewer {name}",
+    "more": "One more {name}",
+    "paidBy": "Paid by",
+    "payment": {
+      "CASH": "Cash",
+      "QR": "QR or wallet",
+      "CARD": "Card"
+    },
+    "offline": "No signal. A sale needs a connection; scanning still works.",
+    "complete": "Complete sale · {total}",
+    "unreachable": "We couldn’t reach Mela. Nothing was sold; try again.",
+    "problems": {
+      "ALLOCATION_SOLD_OUT": "You’ve sold all of this ticket that was set aside for you.",
+      "BOX_OFFICE_CLOSED": "This event isn’t selling any more.",
+      "INSUFFICIENT_CAPACITY": "Not enough of these are left. Take one off and try again.",
+      "NOT_ALLOCATED": "None of this ticket was set aside for you to sell.",
+      "PHONE_NOT_TEXTABLE": "We can’t text this number. Check it and its country, or leave it out.",
+      "SMS_UNAVAILABLE": "Texts can’t be sent to that country right now. Leave the number out, or use an email."
+    },
+    "buyer": {
+      "heading": "Buyer, if they want their tickets sent",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email the tickets to",
+      "country": "Country code",
+      "phone": "Text the tickets to",
+      "phoneWithFee": "Text the tickets to, for {fee}"
+    },
+    "done": {
+      "heading": "Sold · {code}",
+      "paid": {
+        "CASH": "{total} in cash",
+        "QR": "{total} by QR or wallet",
+        "CARD": "{total} by card"
+      },
+      "sentBoth": "The tickets are on their way by email and SMS too.",
+      "emailed": "The tickets are on their way by email too.",
+      "texted": "The tickets are on their way by SMS too.",
+      "qr": "QR code for {name}",
+      "printReceipt": "Print receipt",
+      "printA4": "Print A4",
+      "printProblem": "The tickets couldn’t be printed. Show the QR codes instead, or try again.",
+      "next": "Next sale"
+    },
+    "takings": {
+      "heading": "Your takings",
+      "summary": "You’ve sold {tickets, plural, one {{tickets, number, count} ticket} other {{tickets, number, count} tickets}}, {total} in all",
+      "byPayment": "Cash {cash} · QR {qr} · Card {card}"
+    }
   }
 }

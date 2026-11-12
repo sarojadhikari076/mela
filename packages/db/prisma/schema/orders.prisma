@@ -15,6 +15,7 @@ enum OrderStatus {
 enum OrderKind {
   SALE
   GUEST
+  BOX_OFFICE
 
   @@map("order_kind")
 }
@@ -54,6 +55,16 @@ model Order {
   platformFeeMinor         Int         @map("platform_fee_minor")
   // What the buyer paid for SMS delivery, kept apart so a receipt can name it (decision 453).
   messageFeeMinor          Int         @default(0) @map("message_fee_minor")
+  // A box office sale (decision 456): the device's key for it, unique per organisation so a retry
+  // is the same sale; who sold it; how it was paid (`CASH`, `QR` or `CARD`); and the allocation it
+  // came from, if any. `order_box_office_paid` holds all of these to that kind.
+  boxOfficeKey             String?     @map("box_office_key") @db.Uuid
+  soldById                 String?     @map("sold_by_id") @db.Uuid
+  doorPayment              String?     @map("door_payment")
+  allocationId             String?     @map("allocation_id") @db.Uuid
+  // When Mela's fee on a sale it never held the money for was settled, by a payout or an invoice.
+  // Null on a box office order until then (decision 456).
+  feeSettledAt             DateTime?   @map("fee_settled_at") @db.Timestamptz
   currency                 String      @db.Char(3)
   feeMode                  String      @map("fee_mode")
   vatRateBp                Int         @map("vat_rate_bp")
@@ -92,6 +103,8 @@ model Order {
   timeline    OrderEvent[]
   event       Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
   guestImport GuestImport?   @relation(fields: [guestImportId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict, onUpdate: NoAction)
+  soldBy      User?          @relation("BoxOfficeSeller", fields: [soldById], references: [id], onDelete: SetNull)
+  allocation  Allocation?    @relation(fields: [allocationId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
 
   issues   Issue[]
   messages Message[]

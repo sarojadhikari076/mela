@@ -1,12 +1,14 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
-import { normalizeHoldItems } from './hold-items.js';
+import { normalizeDoorSaleItems, normalizeHoldItems } from './hold-items.js';
 
-const item = fc.record({
+const itemFields = {
   poolId: fc.constantFrom('a', 'b', 'c', 'd'),
   quantity: fc.integer({ min: 1, max: 20 }),
-});
+};
+const item = fc.record(itemFields);
+const doorItem = fc.record({ ...itemFields, fromAllocation: fc.boolean() });
 
 describe('normalizeHoldItems', () => {
   it('adds up repeated pools', () => {
@@ -47,6 +49,36 @@ describe('normalizeHoldItems', () => {
           list.reduce((sum, { quantity }) => sum + quantity, 0);
 
         expect(total(normalizeHoldItems(items))).toBe(total(items));
+      }),
+    );
+  });
+});
+
+describe('normalizeDoorSaleItems', () => {
+  it('splits each pool between open stock and allocations, in pool id order', () => {
+    expect(
+      normalizeDoorSaleItems([
+        { poolId: 'b', quantity: 2, fromAllocation: true },
+        { poolId: 'a', quantity: 1, fromAllocation: false },
+        { poolId: 'b', quantity: 3, fromAllocation: false },
+      ]),
+    ).toEqual([
+      { poolId: 'a', open: 1, allocated: 0 },
+      { poolId: 'b', open: 3, allocated: 2 },
+    ]);
+  });
+
+  it('keeps every place, and takes pools in the order a hold does', () => {
+    fc.assert(
+      fc.property(fc.array(doorItem, { minLength: 1 }), (items) => {
+        const pools = normalizeDoorSaleItems(items);
+
+        expect(pools.map(({ poolId }) => poolId)).toEqual(
+          normalizeHoldItems(items).map(({ poolId }) => poolId),
+        );
+        expect(pools.reduce((sum, { open, allocated }) => sum + open + allocated, 0)).toBe(
+          items.reduce((sum, { quantity }) => sum + quantity, 0),
+        );
       }),
     );
   });

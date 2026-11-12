@@ -2,7 +2,13 @@ export * from './generated/index.js';
 
 export { createApiClient, getApiClient, type ApiClient } from './client.js';
 export { attempt, problemMessage, problemOf, type Attempt } from './problems.js';
-export { getCheckinStats, listEventStaff, listGates } from './reads/door.js';
+export {
+  getBoxOfficeReport,
+  getCheckinStats,
+  listAllocations,
+  listEventStaff,
+  listGates,
+} from './reads/door.js';
 export {
   getEvent,
   getEventReadiness,

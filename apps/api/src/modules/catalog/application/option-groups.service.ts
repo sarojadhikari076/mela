@@ -1,8 +1,8 @@
 import type {
+  ChoiceStock,
   OptionGroupInput,
   OptionGroupList,
   OptionGroupView,
-  TicketStock,
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
@@ -23,7 +23,7 @@ import { requireUuid } from './require-uuid.js';
 function stockOfChoice(
   poolId: string | null,
   stock: ReadonlyMap<string, PoolStock>,
-): TicketStock | null {
+): ChoiceStock | null {
   const pool = poolId === null ? undefined : stock.get(poolId);
 
   if (!pool) {

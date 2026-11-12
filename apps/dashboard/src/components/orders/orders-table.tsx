@@ -54,11 +54,15 @@ const columns = (t: OrderWords): [DataColumn<OrderRow>, ...DataColumn<OrderRow>[
     header: t('column.buyer'),
     allowsSorting: true,
     card: 'title',
-    // A buyer who chose SMS has no email, so their number is how to reach them (decision 448).
-    cell: ({ buyerName, email, phone }) => (
+    // A buyer who chose SMS has no email, so their number is how to reach them (decision 448). A
+    // box office buyer may have given nothing at all, and says where they bought (decision 456).
+    cell: ({ buyerName, email, phone, doorPayment }) => (
       <>
-        {buyerName}
-        <Breakable className="on-card-hidden block text-xs text-muted" value={email || phone} />
+        {buyerName.trim() || t('walkUp')}
+        <Breakable
+          className="on-card-hidden block text-xs text-muted"
+          value={[email || phone, doorPayment && t('atBoxOffice')].filter(Boolean).join(' · ')}
+        />
       </>
     ),
   },

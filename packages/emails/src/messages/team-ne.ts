@@ -126,6 +126,11 @@ export const teamNe: Translation<typeof teamEn> = {
         article: 'ढोकाका कर्मचारी',
         can: 'आफूलाई दिइएका कार्यक्रम र गेटमा टिकट स्क्यान गर्छ।',
       },
+      seller: {
+        label: 'बिक्रेता',
+        article: 'बिक्रेता',
+        can: 'आफ्नालागि छुट्याइएका टिकट डोर एपमा बेच्छ, अरू केही गर्दैन।',
+      },
     },
     invitation: {
       subject: 'मेलामा {organisation} मा सामेल हुनुहोस्',

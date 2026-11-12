@@ -1,8 +1,9 @@
-import type {
-  ExportOrdersQuery,
-  ListAttendeesQuery,
-  ListOrdersQuery,
-  ListOrganizationOrdersQuery,
+import {
+  SOLD_ORDER_KINDS,
+  type ExportOrdersQuery,
+  type ListAttendeesQuery,
+  type ListOrdersQuery,
+  type ListOrganizationOrdersQuery,
 } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
@@ -27,6 +28,7 @@ const WITH_DETAIL = {
   // Only `sensitiveAnswers` reads the rest, so a role check can't be forgotten on this path.
   answers: { where: { isSensitive: false }, orderBy: { id: 'asc' } },
   refunds: { orderBy: { id: 'desc' } },
+  soldBy: { select: { name: true } },
   timeline: { orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], take: TIMELINE_LIMIT },
 } satisfies Prisma.OrderInclude;
 
@@ -65,7 +67,7 @@ export class OrdersReaderRepository {
   async list(query: ListOrganizationOrdersQuery, timeZone: string) {
     const paidAt = dayRange(query.from, query.to, timeZone);
     const where: Prisma.OrderWhereInput = {
-      kind: 'SALE',
+      kind: { in: [...SOLD_ORDER_KINDS] },
       ...(query.eventId && { eventId: query.eventId }),
       ...(query.status && { status: query.status }),
       ...(paidAt && { paidAt }),
@@ -93,7 +95,7 @@ export class OrdersReaderRepository {
 
     return this.prisma.client.order.findMany({
       where: {
-        kind: 'SALE',
+        kind: { in: [...SOLD_ORDER_KINDS] },
         ...(query.eventId && { eventId: query.eventId }),
         ...(query.status && { status: query.status }),
         ...(paidAt && { paidAt }),

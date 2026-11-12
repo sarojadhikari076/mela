@@ -1,5 +1,6 @@
 import {
   getApiClient,
+  getBoxOfficeReport,
   getCheckinStats as fetchCheckinStats,
   getCurrentUser as fetchCurrentUser,
   getEvent as fetchEvent,
@@ -7,6 +8,7 @@ import {
   getIssueCounts as fetchIssueCounts,
   getPayoutAccount,
   getVatSettings,
+  listAllocations,
   listAttendees,
   listAttention,
   listAudience,
@@ -251,6 +253,15 @@ export async function getGates(organizationId: string, eventId: string) {
 /** Null when the role can't decide who works the door. */
 export async function getEventStaff(organizationId: string, eventId: string) {
   return listEventStaff(getApiClient(), await getCookie(), organizationId, eventId);
+}
+
+/** Null when the role can't see what is set aside for sellers. */
+export async function getAllocations(organizationId: string, eventId: string) {
+  return listAllocations(getApiClient(), await getCookie(), organizationId, eventId);
+}
+
+export async function getBoxOfficeTakings(organizationId: string, eventId: string) {
+  return getBoxOfficeReport(getApiClient(), await getCookie(), organizationId, eventId);
 }
 
 export async function getCheckinStats(organizationId: string, eventId: string) {

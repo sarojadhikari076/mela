@@ -10,7 +10,12 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { HoldAlreadyActiveError } from '../domain/hold-errors.js';
-import { normalizeHoldItems, type HoldItem } from '../domain/hold-items.js';
+import {
+  normalizeDoorSaleItems,
+  normalizeHoldItems,
+  type DoorSaleItem,
+  type HoldItem,
+} from '../domain/hold-items.js';
 import { HOLD_EXPIRED_TOPIC } from '../domain/hold-topics.js';
 import { EXPIRY_BATCH_SIZE, HoldsRepository } from '../infrastructure/holds.repository.js';
 
@@ -115,6 +120,33 @@ export class HoldsService {
     items: readonly HoldItem[],
   ): Promise<void> {
     return this.holds.takeSold(transaction, organizationId, normalizeHoldItems(items));
+  }
+
+  /** Sets places aside for a box office seller, in pool id order (decision 457). */
+  allocate(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    items: readonly HoldItem[],
+  ): Promise<void> {
+    return this.holds.allocate(transaction, organizationId, normalizeHoldItems(items));
+  }
+
+  /** Hands set-aside places back to everyone. */
+  unallocate(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    items: readonly HoldItem[],
+  ): Promise<void> {
+    return this.holds.unallocate(transaction, organizationId, normalizeHoldItems(items));
+  }
+
+  /** A box office sale's places, from allocations and open stock, in pool id order. */
+  sellAtBoxOffice(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    items: readonly DoorSaleItem[],
+  ): Promise<void> {
+    return this.holds.sellAtBoxOffice(transaction, organizationId, normalizeDoorSaleItems(items));
   }
 
   /**

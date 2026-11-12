@@ -39,7 +39,7 @@ import { TicketTypesRepository } from '../infrastructure/ticket-types.repository
 import { CatalogSnapshots, type CatalogSnapshot } from './catalog-snapshots.js';
 import { requireUuid } from './require-uuid.js';
 
-const NO_STOCK: TicketStock = { capacity: 0, sold: 0, held: 0, available: 0 };
+const NO_STOCK: TicketStock = { capacity: 0, sold: 0, held: 0, allocated: 0, available: 0 };
 
 /**
  * A ticket that draws on several pools can only sell as many as the tightest one allows, and no
@@ -55,18 +55,14 @@ export function stockOf(
     (lowest, pool) => (!lowest || pool.available < lowest.available ? pool : lowest),
     undefined,
   );
-  const { capacity, sold, held, available } = tightest ?? NO_STOCK;
+  const { capacity, sold, held, allocated, available } = tightest ?? NO_STOCK;
   const optionLimit = requiredOptionLimit(
     optionGroups.filter(({ id }) => optionGroupIds.includes(id)),
     (poolId) => stock.get(poolId)?.available ?? 0,
   );
+  const limited = optionLimit === null ? available : Math.min(available, optionLimit);
 
-  return {
-    capacity,
-    sold,
-    held,
-    available: optionLimit === null ? available : Math.min(available, optionLimit),
-  };
+  return { capacity, sold, held, allocated, available: limited };
 }
 
 const toIso = (value: Date | null) => value?.toISOString() ?? null;
