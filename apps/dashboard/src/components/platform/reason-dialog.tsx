@@ -2,7 +2,7 @@
 
 import { Description, FieldError, Label, Paragraph, TextArea, TextField } from '@heroui/react';
 import { ConfirmSheet, Problem } from '@mela/ui';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 const REASON_MIN_LENGTH = 10;
 
@@ -15,6 +15,8 @@ export type ReasonDialogProps = {
   /** Approving needs no reason. Everything that takes something away does. */
   isReasonOptional?: boolean;
   tone?: 'danger' | 'accent';
+  /** A field the change itself needs, shown above the reason. */
+  children?: ReactNode;
   onConfirm: (reason: string) => Promise<string | null>;
   onClose: () => void;
 };
@@ -32,6 +34,7 @@ export function ReasonDialog({
   reasonHint,
   isReasonOptional = false,
   tone = 'danger',
+  children,
   onConfirm,
   onClose,
 }: ReasonDialogProps) {
@@ -74,6 +77,7 @@ export function ReasonDialog({
       }}
     >
       <Paragraph size="sm">{body}</Paragraph>
+      {children}
       <TextField
         fullWidth
         isInvalid={isTouched && isTooShort}

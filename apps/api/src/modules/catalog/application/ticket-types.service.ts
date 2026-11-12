@@ -10,7 +10,7 @@ import type {
   TicketTypeList,
   TicketTypeView,
 } from '@mela/contracts';
-import { feeScheduleFor, quoteTicket } from '@mela/pricing';
+import { quoteTicket, type FeeSchedule } from '@mela/pricing';
 import { Injectable } from '@nestjs/common';
 
 import { assertEventCurrency } from '#core/errors/currency-mismatch-error.js';
@@ -36,7 +36,7 @@ import {
 import type { TicketTypeRecord } from '../infrastructure/ticket-type-rows.js';
 import { TicketTypesRepository } from '../infrastructure/ticket-types.repository.js';
 
-import { CatalogSnapshots, type CatalogSnapshot } from './catalog-snapshots.js';
+import { CatalogSnapshots, feeScheduleIn, type CatalogSnapshot } from './catalog-snapshots.js';
 import { requireUuid } from './require-uuid.js';
 
 const NO_STOCK: TicketStock = { capacity: 0, sold: 0, held: 0, allocated: 0, available: 0 };
@@ -74,6 +74,7 @@ type ToViewArgs = {
   optionGroups: readonly OptionGroupRecord[];
   salesState: TicketSalesState;
   imageUrl: string | null;
+  feeSchedule: FeeSchedule;
 };
 
 /** The server calculates every price. See rule 2 in docs/00-start-here.md. */
@@ -84,12 +85,13 @@ function toView({
   optionGroups,
   salesState,
   imageUrl,
+  feeSchedule,
 }: ToViewArgs): TicketTypeView {
   const { id, categoryId, name, description, itemType, saleMode, status, visibility } = record;
   const { kind, priceMinor, currency, poolIds, parentIds, releaseAfterId } = record;
   const { minPerOrder, maxPerOrder, maxPerParent, minimumAge, optionGroupIds, imageId } = record;
   const { version } = record;
-  const quote = quoteTicket(priceMinor, feeMode, feeScheduleFor(currency));
+  const quote = quoteTicket(priceMinor, feeMode, feeSchedule);
   const ownPool = poolIds.map((poolId) => stock.get(poolId)).find((pool) => pool?.isDedicated);
 
   return {
@@ -143,7 +145,9 @@ export class TicketTypesService {
   }
 
   /** Sales states depend on other tickets, so one ticket's view still needs the whole event. */
-  viewsOf(event: EventView, { records, stock, optionGroups }: CatalogSnapshot): TicketTypeView[] {
+  viewsOf(event: EventView, catalog: CatalogSnapshot): TicketTypeView[] {
+    const { records, stock, optionGroups } = catalog;
+    const feeSchedule = feeScheduleIn(catalog, event.currency);
     const states = resolveSalesStates(
       records.map((record) => ({
         ...record,
@@ -161,6 +165,7 @@ export class TicketTypesService {
         optionGroups,
         salesState: states.get(record.id) ?? 'DRAFT',
         imageUrl: this.media.publicUrl(record.imageId),
+        feeSchedule,
       }),
     );
   }
@@ -232,10 +237,9 @@ export class TicketTypesService {
   }
 
   /** What a buyer pays first: each ticket's all-in price with its cheapest required options. */
-  allInPrices(
-    event: EventView,
-    { records, stock, optionGroups }: CatalogSnapshot,
-  ): Map<string, number> {
+  allInPrices(event: EventView, catalog: CatalogSnapshot): Map<string, number> {
+    const { records, stock, optionGroups } = catalog;
+    const schedule = feeScheduleIn(catalog, event.currency);
     const available = (poolId: string) => stock.get(poolId)?.available ?? 0;
 
     return new Map(
@@ -243,10 +247,7 @@ export class TicketTypesService {
         const required = optionGroups.filter((group) => optionGroupIds.includes(group.id));
         const unitPrice = priceMinor + cheapestRequiredChange(required, available);
 
-        return [
-          id,
-          quoteTicket(unitPrice, event.feeMode, feeScheduleFor(event.currency)).buyerPaysMinor,
-        ];
+        return [id, quoteTicket(unitPrice, event.feeMode, schedule).buyerPaysMinor];
       }),
     );
   }

@@ -1,5 +1,3 @@
-import { messageFeeFor, type MessageDestination } from './messages.js';
-
 /**
  * The calculation in docs/07-critical-flows.md. Raise this when a change would produce a
  * different result, because each order stores the version that priced it.
@@ -58,10 +56,14 @@ export type PriceLine = {
   readonly discount?: Discount;
 };
 
-/** A paid channel the buyer chose to get their tickets on, and where the number is. */
+/**
+ * A paid channel the buyer chose to get their tickets on, and its fee in the event's currency.
+ * The caller resolves the fee, at home or abroad, from the checkout it was opened on, because
+ * staff can change SMS prices and a buyer pays the one they were shown (decision 495).
+ */
 export type MessageChoice = {
   readonly channel: string;
-  readonly destination: MessageDestination;
+  readonly feeMinor: number;
 };
 
 export type PriceInput = {
@@ -191,7 +193,7 @@ export function calculatePrice({
   const discountMinor = sum((line) => line.discountMinor);
   const buyerFeeMinor = sum((line) => line.buyerFeeMinor);
   const chargedMinor = subtotalMinor - discountMinor;
-  const messageFeeMinor = messageFeeOf(message, currency, chargedMinor + buyerFeeMinor);
+  const messageFeeMinor = messageFeeOf(message, chargedMinor + buyerFeeMinor);
 
   return {
     pricingVersion: PRICING_VERSION,
@@ -212,22 +214,16 @@ export function calculatePrice({
 
 /**
  * Nothing on a free order: there is no payment to add it to, and no card or wallet takes one as
- * small as a text (decision 453). A channel with no fee in this currency is a bug, never free.
+ * small as a text (decision 453).
  */
-function messageFeeOf(
-  message: MessageChoice | null | undefined,
-  currency: string,
-  payableMinor: number,
-): number {
+function messageFeeOf(message: MessageChoice | null | undefined, payableMinor: number): number {
   if (!message || payableMinor === 0) {
     return 0;
   }
 
-  const fee = messageFeeFor(currency, message.channel, message.destination);
-
-  if (fee === null) {
-    throw new RangeError(`No ${message.channel} fee in ${currency}`);
+  if (!Number.isSafeInteger(message.feeMinor) || message.feeMinor < 0) {
+    throw new RangeError(`A ${message.channel} fee must be a whole, positive amount`);
   }
 
-  return fee;
+  return message.feeMinor;
 }

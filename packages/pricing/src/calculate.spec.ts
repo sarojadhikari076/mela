@@ -405,7 +405,7 @@ describe('feeScheduleFor', () => {
 
 describe('a paid channel the buyer chose', () => {
   const base = { currency: 'GBP', feeSchedule: schedule, vatRateBp: 0 } as const;
-  const sms = { channel: 'SMS', destination: 'HOME' } as const;
+  const sms = { channel: 'SMS', feeMinor: 25 } as const;
   const lines = [{ unitPriceMinor: 2000, quantity: 2 }];
 
   it('adds its fee once to what the buyer pays and to what Mela keeps', () => {
@@ -420,13 +420,13 @@ describe('a paid channel the buyer chose', () => {
     expect(withSms.lines).toEqual(without.lines);
   });
 
-  it('charges a number abroad the higher fee', () => {
+  it('charges the fee the caller resolved, which is the setting the checkout was opened on', () => {
     expect(
       calculatePrice({
         ...base,
         feeMode: 'PASS_ON',
         lines,
-        message: { channel: 'SMS', destination: 'ABROAD' },
+        message: { channel: 'SMS', feeMinor: 40 },
       }).messageFeeMinor,
     ).toBe(40);
   });
@@ -466,15 +466,16 @@ describe('a paid channel the buyer chose', () => {
     ).toBe(0);
   });
 
-  it('refuses a channel with no fee in the currency rather than sending it free', () => {
-    expect(() =>
-      calculatePrice({
-        ...base,
-        currency: 'USD',
-        feeMode: 'PASS_ON',
-        lines,
-        message: sms,
-      }),
-    ).toThrow(/USD/);
+  it('refuses a fee that is not a whole, positive amount', () => {
+    for (const feeMinor of [-1, 2.5, Number.NaN]) {
+      expect(() =>
+        calculatePrice({
+          ...base,
+          feeMode: 'PASS_ON',
+          lines,
+          message: { channel: 'SMS', feeMinor },
+        }),
+      ).toThrow(RangeError);
+    }
   });
 });

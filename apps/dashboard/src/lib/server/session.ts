@@ -6,6 +6,7 @@ import {
   getEvent as fetchEvent,
   getEventReadiness as fetchEventReadiness,
   getIssueCounts as fetchIssueCounts,
+  getOrganizationPlan,
   getPayoutAccount,
   getVatSettings,
   listAllocations,
@@ -31,6 +32,7 @@ import {
 import {
   attendeeListSchema,
   attentionListSchema,
+  organizationPlanSchema,
   audienceListSchema,
   auditListSchema,
   orderListSchema,
@@ -230,6 +232,13 @@ export const getBell = cache(async (organizationId: string) => {
   // The generated client types a plain nullable string as unknown.
   return attentionListSchema.parse(bell);
 });
+
+/** The organisation's trust level and fees, which every price preview quotes. */
+export const getPlan = cache(async (organizationId: string) =>
+  organizationPlanSchema.parse(
+    await getOrganizationPlan(getApiClient(), await getCookie(), organizationId),
+  ),
+);
 
 export async function getAttention(organizationId: string) {
   return (await getBell(organizationId)).items;

@@ -8,6 +8,7 @@ import {
   meControllerMe,
   organizationsControllerMembers,
   organizationsControllerVatSettings,
+  organizationPlanControllerDescribe,
   stripeControllerCurrent,
 } from '../generated/sdk.gen.js';
 import type {
@@ -20,6 +21,7 @@ import type {
   IssueListDtoOutput,
   IssuesControllerListData,
   MemberListDtoOutput,
+  OrganizationPlanDtoOutput,
   OrganizationsControllerMembersData,
   PayoutAccountDtoOutput,
   VatSettingsDtoOutput,
@@ -98,6 +100,18 @@ export async function getVatSettings(
   return unlessForbidden(
     'VAT settings',
     await organizationsControllerVatSettings({ ...signedIn(client, cookie), path: { orgId } }),
+  );
+}
+
+/** An organisation's terms with Mela: its trust level and the fee it pays in each currency. */
+export async function getOrganizationPlan(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+): Promise<OrganizationPlanDtoOutput> {
+  return required(
+    'the organisation’s plan',
+    await organizationPlanControllerDescribe({ ...signedIn(client, cookie), path: { orgId } }),
   );
 }
 

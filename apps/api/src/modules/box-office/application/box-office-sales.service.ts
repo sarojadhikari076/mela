@@ -7,6 +7,7 @@ import {
   type EventView,
 } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
+import type { FeeSchedule } from '@mela/pricing';
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
@@ -26,6 +27,7 @@ import { InvoiceIssuer } from '../../invoices/index.js';
 import { newOrderCode, ORDER_PAID_TOPIC, OrdersRepository, signOrder } from '../../orders/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
 import { LedgerService } from '../../payouts/index.js';
+import { OrganizationPolicies } from '../../platform-settings/index.js';
 import { TicketIssuer, TicketQrs } from '../../ticketing/index.js';
 import {
   AllocationSoldOutError,
@@ -59,6 +61,7 @@ export class BoxOfficeSales {
     private readonly saleOrders: BoxOfficeOrdersRepository,
     private readonly allocations: AllocationsRepository,
     private readonly organizations: OrganizationsService,
+    private readonly policies: OrganizationPolicies,
     private readonly buyers: BoxOfficeBuyers,
     private readonly issuer: TicketIssuer,
     private readonly qrs: TicketQrs,
@@ -80,10 +83,11 @@ export class BoxOfficeSales {
 
     const event = await this.openEvent(eventId);
     const { userId, role } = this.tenant.member;
-    const [tickets, allocations, { vatRateBp }] = await Promise.all([
+    const [tickets, allocations, { vatRateBp }, terms] = await Promise.all([
       this.catalog.boxOfficeTickets(eventId),
       this.allocations.forSeller(eventId, userId),
       this.organizations.vatSettings(),
+      this.policies.chargeTermsFor(this.tenant.organizationId, event.currency),
     ]);
     const lines = planDoorSale(input.lines, tickets, allocations, role !== 'seller');
     const price = (textedTo: string | null) =>
@@ -93,6 +97,7 @@ export class BoxOfficeSales {
         feeMode: event.feeMode,
         vatRateBp,
         textedTo,
+        terms,
       });
     const buyer = this.buyers.read(input.buyer, price(null).totalMinor);
     const priced = price(buyer.textedTo);
@@ -101,7 +106,15 @@ export class BoxOfficeSales {
       try {
         const orderId = await this.prisma.$transaction(
           (transaction) =>
-            this.write(transaction, { event, input, lines, buyer, price: priced, vatRateBp }),
+            this.write(transaction, {
+              event,
+              input,
+              lines,
+              buyer,
+              price: priced,
+              vatRateBp,
+              fee: terms.fee,
+            }),
           TRANSACTION_OPTIONS,
         );
 
@@ -152,7 +165,7 @@ export class BoxOfficeSales {
 
   /** Places, order, timeline and outbox, in the one transaction that decides the sale. */
   private async write(transaction: Prisma.TransactionClient, sale: SaleToWrite): Promise<string> {
-    const { event, input, lines, buyer, price, vatRateBp } = sale;
+    const { event, input, lines, buyer, price, vatRateBp, fee } = sale;
     const { organizationId } = this.tenant;
     const { userId } = this.tenant.member;
 
@@ -201,6 +214,9 @@ export class BoxOfficeSales {
       feeMode: event.feeMode,
       vatRateBp,
       pricingVersion: price.pricingVersion,
+      feePercentBp: fee.percentBp,
+      feeFixedMinor: fee.fixedMinor,
+      feeCapMinor: fee.capMinor,
       language: input.language ?? DEFAULT_LANGUAGE,
       paidAt,
       boxOfficeKey: input.key,
@@ -298,4 +314,5 @@ type SaleToWrite = {
   buyer: DoorBuyer;
   price: ReturnType<typeof priceDoorSale>;
   vatRateBp: number;
+  fee: FeeSchedule;
 };

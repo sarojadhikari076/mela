@@ -4,6 +4,7 @@ import type { PrismaClient } from '@mela/db';
 import { calculatePrice, feeScheduleFor } from '@mela/pricing';
 
 import { seededCode } from './orders.js';
+import { recordedSchedule } from './shared.js';
 import { seedUser } from './users.js';
 
 const KATHMANDU_SLUG = 'dhun-nights-kathmandu-2027';
@@ -207,6 +208,7 @@ async function seedSale(
       feeMode: event.feeMode,
       vatRateBp: 0,
       pricingVersion: price.pricingVersion,
+      ...recordedSchedule(event.currency),
       language: 'ne',
       paidAt,
       boxOfficeKey: randomUUID(),

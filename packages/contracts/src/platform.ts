@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { currencyChoiceShape, currencyQuerySchema, moneySchema } from './catalog.js';
+import { SUPPORTED_CURRENCIES } from './currency.js';
 import { EVENT_STATUSES } from './event.js';
 import { readinessSchema } from './health.js';
 import { orNull } from './nullable.js';
@@ -54,6 +55,10 @@ export const PLATFORM_ACTIONS = [
   'PAYOUT_FAILED',
   'PAYOUT_CANCELLED_BY_STAFF',
   'DOOR_FEES_PAID',
+  'PLATFORM_SETTING_CHANGED',
+  'ORGANIZATION_POLICY_CHANGED',
+  'ORGANIZATION_FEE_OVERRIDE_ADDED',
+  'ORGANIZATION_FEE_OVERRIDE_ENDED',
 ] as const;
 
 export const PLATFORM_TARGETS = ['ORGANIZATION', 'EVENT', 'USER', 'SYSTEM'] as const;
@@ -70,6 +75,9 @@ const reasonSchema = z
   .max(REASON_MAX_LENGTH, `Use ${REASON_MAX_LENGTH} characters or fewer`);
 
 export const platformReasonSchema = z.strictObject({ reason: reasonSchema });
+
+/** The same rule for a reason that travels with other fields. */
+export const platformReasonTextSchema = reasonSchema;
 
 export const platformNoteInputSchema = z.strictObject({
   body: z
@@ -208,6 +216,8 @@ export const platformEventSchema = z.object({
 export const platformOrganizationDetailSchema = z.object({
   organization: platformOrganizationSchema.extend({
     vatNumber: orNull(z.string()),
+    /** What its new events sell in (decision 433). */
+    currency: z.enum(SUPPORTED_CURRENCIES),
   }),
   members: z.array(
     z.object({

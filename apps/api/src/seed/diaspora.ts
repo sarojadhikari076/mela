@@ -2,6 +2,7 @@ import type { PrismaClient } from '@mela/db';
 import { feeScheduleFor, PRICING_VERSION, quoteTicket } from '@mela/pricing';
 
 import { DAY_MS } from './orders.js';
+import { recordedSchedule } from './shared.js';
 import { seedUser } from './users.js';
 
 /**
@@ -117,6 +118,7 @@ export async function seedDiaspora(prisma: PrismaClient, password: string) {
           feeMode: 'PASS_ON',
           vatRateBp: 0,
           pricingVersion: PRICING_VERSION,
+          ...recordedSchedule(EVENT.currency),
           paymentProvider: 'STRIPE',
           paymentReference: `pi_seed_${checkoutId}`,
           paidAt: new Date(Date.now() - buyer.daysAgo * DAY_MS),

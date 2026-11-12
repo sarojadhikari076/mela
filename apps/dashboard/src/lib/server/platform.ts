@@ -5,6 +5,7 @@ import {
   platformControllerOrders,
   platformControllerOverview,
   platformEventsControllerList,
+  platformOrganizationPolicyControllerPolicy,
   platformOrganizationsControllerFind,
   platformOrganizationsControllerList,
   platformUsersControllerFind,
@@ -16,6 +17,7 @@ import {
   platformOrderListSchema,
   platformOrganizationDetailSchema,
   platformOrganizationListSchema,
+  platformOrganizationPolicySchema,
   platformOverviewSchema,
   platformSystemSchema,
   platformUserDetailSchema,
@@ -89,6 +91,15 @@ export async function getPlatformOrganization(id: string) {
     platformOrganizationDetailSchema,
     'the organisation',
     platformOrganizationsControllerFind({ ...(await signedIn()), path: { id } }),
+  );
+}
+
+/** Its policy, its fees now, and its fee overrides, for the Policy panel. */
+export async function getPlatformOrganizationPolicy(id: string) {
+  return read(
+    platformOrganizationPolicySchema,
+    'the organisation’s terms',
+    platformOrganizationPolicyControllerPolicy({ ...(await signedIn()), path: { id } }),
   );
 }
 

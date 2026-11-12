@@ -2,12 +2,13 @@ import {
   isPubliclyListed,
   REFUND_POLICIES,
   type CategoryView,
+  type CurrencyCode,
   type EventView,
   type Language,
   type TicketTypeView,
 } from '@mela/contracts';
 import { formatEventWhen, formatMoney } from '@mela/i18n';
-import { feeScheduleFor, money, quoteTicket } from '@mela/pricing';
+import { money, quoteTicket, type FeeSchedule } from '@mela/pricing';
 import type { EventPageContent, EventPageSection } from '@mela/ui';
 import type { useTranslations } from 'next-intl';
 
@@ -88,6 +89,8 @@ export type BuildEventPageArgs = {
   tickets: readonly TicketTypeView[];
   savedWhen?: string;
   words: PreviewLanguage;
+  /** The organisation's fee in a currency, as checkout charges it (decision 494). */
+  feeScheduleFor: (currency: CurrencyCode) => FeeSchedule;
 };
 
 /**
@@ -102,6 +105,7 @@ export function buildEventPage({
   tickets,
   savedWhen,
   words,
+  feeScheduleFor,
 }: BuildEventPageArgs): EventPageContent & {
   fromPrice: string | null;
   sections: EventPageSection[];

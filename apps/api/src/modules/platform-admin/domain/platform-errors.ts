@@ -18,3 +18,23 @@ export class QueueNotFoundError extends DomainError {
   readonly status = 404;
   readonly title = 'No background queue has that name';
 }
+
+/** Two fees for one organisation and currency at the same time would leave a checkout guessing. */
+export class FeeOverrideOverlapsError extends DomainError {
+  readonly code = 'FEE_OVERRIDE_OVERLAPS';
+  readonly status = 409;
+  readonly title = 'Another fee override for this currency covers some of that time';
+}
+
+/** An override reaches new checkouts only, so it can't start before now (decision 495). */
+export class FeeOverrideStartsInPastError extends DomainError {
+  readonly code = 'FEE_OVERRIDE_IN_PAST';
+  readonly status = 422;
+  readonly title = 'A fee override starts now or later, and ends after it starts';
+}
+
+export class FeeOverrideNotFoundError extends DomainError {
+  readonly code = 'FEE_OVERRIDE_NOT_FOUND';
+  readonly status = 404;
+  readonly title = 'This organisation has no such fee override';
+}

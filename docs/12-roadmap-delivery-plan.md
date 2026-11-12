@@ -269,7 +269,7 @@ following and alerts are not in this round. Tick an item in the commit that fini
 
 **B, platform controls (decisions 490-519)**
 
-- [ ] B1: platform settings (typed, cached, audited) and a policy per organisation: trust level,
+- [x] B1: platform settings (typed, cached, audited) and a policy per organisation: trust level,
   limit and feature overrides, payout hold and advance limit, and fee overrides per currency in
   typed, checked columns. Orders record the fee schedule they were charged on. SMS prices and the
   public pricing page read the settings

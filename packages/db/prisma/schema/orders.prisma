@@ -69,6 +69,12 @@ model Order {
   feeMode                  String      @map("fee_mode")
   vatRateBp                Int         @map("vat_rate_bp")
   pricingVersion           Int         @map("pricing_version")
+  // The fee schedule the order was charged on (decision 495): the organisation's override, the
+  // platform's setting or the code's default, whichever applied when its checkout opened. Null on
+  // orders from before it was recorded, and on guests, who pay nothing. All three or none.
+  feePercentBp             Int?        @map("fee_percent_bp")
+  feeFixedMinor            Int?        @map("fee_fixed_minor")
+  feeCapMinor              Int?        @map("fee_cap_minor")
   // Who took the money, its id there, and the account it landed in (decision 434). Null for a
   // free order, which no provider took.
   paymentProvider          String?     @map("payment_provider")

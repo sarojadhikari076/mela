@@ -1,7 +1,7 @@
 'use client';
 
 import { FieldError, Input, Label, Paragraph, TextField } from '@heroui/react';
-import { parseAmount, quoteTicket, STANDARD_FEE_SCHEDULE, type FeeMode } from '@mela/pricing';
+import { parseAmount, quoteTicket, type FeeMode, type FeeSchedule } from '@mela/pricing';
 import { Segmented } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -22,11 +22,17 @@ function readCount(text: string): number | null {
   return count !== null && count >= 1 && count <= MAX_TICKETS ? count : null;
 }
 
+export type FeeCalculatorProps = {
+  /** Mela's standard fee as staff have set it, which the page reads from the API. */
+  schedule: FeeSchedule;
+};
+
 /**
- * The same `quoteTicket` the API charges with, so this can't promise a figure checkout won't
- * honour. Stripe's processing is Stripe's, and depends on the card, so it's named, not guessed.
+ * The same `quoteTicket` the API charges with, on the same fee, so this can't promise a figure
+ * checkout won't honour. Stripe's processing is Stripe's, and depends on the card, so it's named,
+ * not guessed.
  */
-export function FeeCalculator() {
+export function FeeCalculator({ schedule }: FeeCalculatorProps) {
   const t = useTranslations('marketing.calculator');
   const [priceText, setPriceText] = useState('20.00');
   const [countText, setCountText] = useState('1,000');
@@ -35,7 +41,7 @@ export function FeeCalculator() {
   const parsedPrice = parseAmount(priceText.replace(/^£/, ''));
   const price = parsedPrice !== null && parsedPrice <= MAX_PRICE_MINOR ? parsedPrice : null;
   const count = readCount(countText);
-  const quote = price === null ? null : quoteTicket(price, mode, STANDARD_FEE_SCHEDULE);
+  const quote = price === null ? null : quoteTicket(price, mode, schedule);
   const fee = quote ? quote.buyerPaysMinor - quote.organiserReceivesMinor : 0;
   const modes = [
     { id: 'PASS_ON', label: t('passOn') },

@@ -115,6 +115,7 @@ An order stores everything needed to explain it for years, independent of later 
 ```
 order: subtotal_minor, discount_minor, buyer_fee_minor, vat_minor,
        total_minor, platform_fee_minor, currency, fee_mode, pricing_version,
+       fee_percent_bp, fee_fixed_minor, fee_cap_minor,
        payment_provider, payment_reference, payment_account_id
 order_item: ticket_type_id, name_snapshot, unit_price_minor, quantity,
             discount_minor, buyer_fee_minor, vat_rate_bp
@@ -157,6 +158,35 @@ is a guest, which `order_contact_present` holds. A box office order (decision 45
 for SMS: part of `platform_fee_minor`, never more (`order_message_fee_within_platform_fee`), and
 kept apart only so a receipt can name it. There is no organiser setting: every event offers SMS
 on an order with something to pay (decision 453).
+
+### Platform settings and organisation terms
+
+Owned by `platform-settings` (decisions 490 to 495); staff change them through `platform-admin`,
+each change in one transaction with its platform log entry.
+
+```
+platform_setting           key (PK), value JSONB, updated_by_id, updated_by_name, updated_at
+organization_policy        organization_id (PK, FK cascade), trust_level, limit_overrides JSONB,
+                           feature_overrides JSONB, payout_hold_days, advance_limits JSONB, updated_at
+organization_fee_override  organization_id, currency, percent_bp, fixed_minor, cap_minor,
+                           valid_from, valid_to, reason, created_by_id, created_by_name
+```
+
+A setting with no row has its default in `PLATFORM_SETTINGS` (contracts), and every value is parsed
+through its key's schema. An organisation with no policy row is `NEW` with nothing overridden;
+`trust_level` is the `trust_level` enum. The three JSONB columns must be objects
+(`organization_policy_overrides_are_objects`) and the hold 0 to 90 days. A fee override's window
+is half-open, `[valid_from, valid_to)`; CHECKs hold the currency code, `percent_bp` 0 to 10,000,
+non-negative amounts, `valid_to > valid_from` and a ten-character reason, and
+`organization_fee_override_no_overlap` (an exclusion constraint over btree_gist) refuses two for
+one organisation and currency whose windows overlap.
+
+`checkout.fee_percent_bp`, `fee_fixed_minor` and `fee_cap_minor` are the fee schedule the checkout
+was opened on, and `sms_fee_home_minor` and `sms_fee_abroad_minor` its SMS prices, null together
+where the currency has none (`checkout_fee_schedule_valid`, `checkout_sms_fees_valid`). The order
+copies the schedule onto its own three columns, which are null on orders from before decision 495
+and on guests (`order_fee_schedule_valid`: all three or none). So a fee or SMS price staff change
+reaches new checkouts only.
 
 ### Messages
 

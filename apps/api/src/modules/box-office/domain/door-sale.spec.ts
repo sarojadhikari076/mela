@@ -64,7 +64,11 @@ describe('planDoorSale', () => {
 
 describe('priceDoorSale', () => {
   const lines = [{ ticket: GENERAL, quantity: 2, allocation: null }];
-  const base = { lines, currency: 'NPR', vatRateBp: 0, textedTo: null };
+  const terms = {
+    fee: { percentBp: 500, fixedMinor: 0, capMinor: 100_000 },
+    sms: { home: 1_000, abroad: 5_000 },
+  };
+  const base = { lines, currency: 'NPR', vatRateBp: 0, textedTo: null, terms };
 
   it('charges exactly what checkout does: Mela’s fee passed on in the all-in price', () => {
     const price = priceDoorSale({ ...base, feeMode: 'PASS_ON' });
@@ -92,5 +96,25 @@ describe('priceDoorSale', () => {
     expect(
       priceDoorSale({ ...base, feeMode: 'PASS_ON', textedTo: '+447400123456' }).messageFeeMinor,
     ).toBe(5_000);
+  });
+
+  it('charges the organisation’s own fee where staff set one (decision 495)', () => {
+    const negotiated = { ...terms, fee: { percentBp: 300, fixedMinor: 0, capMinor: 100_000 } };
+
+    expect(priceDoorSale({ ...base, feeMode: 'PASS_ON', terms: negotiated })).toMatchObject({
+      buyerFeeMinor: 9_000,
+      platformFeeMinor: 9_000,
+    });
+  });
+
+  it('refuses to text a ticket in a currency with no SMS price', () => {
+    expect(() =>
+      priceDoorSale({
+        ...base,
+        feeMode: 'PASS_ON',
+        textedTo: '+9779812345678',
+        terms: { ...terms, sms: null },
+      }),
+    ).toThrow(/No SMS fee/);
   });
 });

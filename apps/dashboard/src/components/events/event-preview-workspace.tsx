@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { buildEventPage } from '../../lib/event-preview';
+import { useFeeSchedules } from '../../shared/plan/plan-provider';
 
 import { EventForm } from './event-form';
 import { toFormValues, type EventFormValues } from './event-form-values';
@@ -39,6 +40,7 @@ export function EventPreviewWorkspace({
   const t = useTranslations('eventPreview');
   const labels = useTranslations('eventLabels');
   const language = useLocale();
+  const feeScheduleFor = useFeeSchedules();
   const saved = toFormValues(event);
   const [values, setValues] = useState<EventFormValues>(saved);
   const [pane, setPane] = useState<Pane>('preview');
@@ -51,6 +53,7 @@ export function EventPreviewWorkspace({
     tickets,
     savedWhen: isDateUnchanged ? savedWhen : undefined,
     words: { t, labels, language },
+    feeScheduleFor,
   });
 
   return (

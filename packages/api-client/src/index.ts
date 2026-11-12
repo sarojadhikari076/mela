@@ -25,6 +25,7 @@ export {
   getCurrentUser,
   getIssueCounts,
   getPayoutAccount,
+  getOrganizationPlan,
   getVatSettings,
   listAttention,
   listAuditLog,
@@ -34,6 +35,7 @@ export {
 } from './reads/organization.js';
 export {
   getPublicAvailability,
+  getPublicFees,
   getPublicEvent,
   getReadiness,
   getSignInMethods,

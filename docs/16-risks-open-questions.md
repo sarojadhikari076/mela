@@ -120,6 +120,7 @@ decision in doc 14 if it changes the design.
 | iOS Safari's camera and storage in an installed web app are less reliable than Chrome's, and Safari can clear a site's storage after seven days unused | Owner | Before the first real event |
 | Which real event is the alpha? | Saroj | Phase 2 |
 | When does the design partner's 2028 on-sale begin? | Saroj, with the organiser | Before M3 |
+| Should the organiser terms quote Mela's fee from the settings? The pricing page reads the fee staff set (decision 490), but the English and Nepali organiser terms print the code's GBP fee. A contract that changes when a setting does is unusual; a dated fee schedule the terms refer to is likelier | Saroj, with the lawyer decision 427 waits on | Before a fee setting is changed in production |
 
 ### Recently closed
 

@@ -6,7 +6,7 @@ import type {
   PaymentProviderId,
   SmsCountry,
 } from '@mela/contracts';
-import { inCurrency, messageFeeFor, type PriceResult } from '@mela/pricing';
+import { inCurrency, type PriceResult } from '@mela/pricing';
 import { z } from 'zod';
 
 import type { BasketGroup } from '../../catalog/index.js';
@@ -67,12 +67,10 @@ export type CheckoutViewArgs = {
  */
 function smsOf(
   currency: CurrencyCode,
+  { smsFeeHomeMinor: feeAtHome, smsFeeAbroadMinor: feeAbroad }: Viewable,
   price: PriceResult,
   countries: readonly SmsCountry[],
 ): CheckoutView['sms'] {
-  const feeAtHome = messageFeeFor(currency, 'SMS', 'HOME');
-  const feeAbroad = messageFeeFor(currency, 'SMS', 'ABROAD');
-
   if (
     payableOf(price) === 0 ||
     countries.length === 0 ||
@@ -131,7 +129,7 @@ export function toCheckoutView({
     lastName,
     email,
     phone,
-    sms: smsOf(currency, price, smsCountries),
+    sms: smsOf(currency, record, price, smsCountries),
     phoneChannel: toPhoneChannel(record.phoneChannel),
     isPhoneVerified: record.phoneVerifiedAt !== null,
     addressLine1,

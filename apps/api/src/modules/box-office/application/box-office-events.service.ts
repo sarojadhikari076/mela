@@ -4,7 +4,7 @@ import {
   type BoxOfficeEventList,
   type EventView,
 } from '@mela/contracts';
-import { feeScheduleFor, inCurrency, messageFeeFor, quoteTicket } from '@mela/pricing';
+import { inCurrency, quoteTicket } from '@mela/pricing';
 import { Injectable } from '@nestjs/common';
 
 import { SmsSender } from '#core/sms/sms-sender.js';
@@ -13,6 +13,7 @@ import { Clock } from '#core/time/clock.js';
 
 import { BasketService } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
+import { OrganizationPolicies } from '../../platform-settings/index.js';
 import { AllocationsRepository } from '../infrastructure/allocations.repository.js';
 
 /** Enough for any organiser's season; the door app lists what is selling now. */
@@ -28,6 +29,7 @@ export class BoxOfficeEvents {
     private readonly events: EventsService,
     private readonly catalog: BasketService,
     private readonly allocations: AllocationsRepository,
+    private readonly policies: OrganizationPolicies,
     private readonly sms: SmsSender,
     private readonly tenant: TenantContext,
     private readonly clock: Clock,
@@ -46,15 +48,16 @@ export class BoxOfficeEvents {
 
   private async eventFor(event: EventView): Promise<BoxOfficeEvent> {
     const { userId, role } = this.tenant.member;
-    const [tickets, allocations] = await Promise.all([
+    const [tickets, allocations, terms] = await Promise.all([
       this.catalog.boxOfficeTickets(event.id),
       this.allocations.forSeller(event.id, userId),
+      this.policies.chargeTermsFor(this.tenant.organizationId, event.currency),
     ]);
     const byTicket = new Map(
       allocations.map((allocation) => [allocation.ticketTypeId, allocation]),
     );
     const money = inCurrency(event.currency);
-    const schedule = feeScheduleFor(event.currency);
+    const schedule = terms.fee;
 
     return {
       id: event.id,
@@ -79,8 +82,8 @@ export class BoxOfficeEvents {
         ];
       }),
       smsCountries: this.sms.countries,
-      smsFeeAtHome: money(messageFeeFor(event.currency, 'SMS', 'HOME') ?? 0),
-      smsFeeAbroad: money(messageFeeFor(event.currency, 'SMS', 'ABROAD') ?? 0),
+      smsFeeAtHome: money(terms.sms?.home ?? 0),
+      smsFeeAbroad: money(terms.sms?.abroad ?? 0),
       homeCountry: homeSmsCountryOf(event.currency),
     };
   }

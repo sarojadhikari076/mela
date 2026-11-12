@@ -96,6 +96,10 @@ export const PLATFORM_ACTION_LABELS: Record<PlatformAction, string> = {
   PAYOUT_FAILED: 'Marked failed a payout to',
   PAYOUT_CANCELLED_BY_STAFF: 'Cancelled a payout to',
   DOOR_FEES_PAID: 'Recorded door fees paid by',
+  PLATFORM_SETTING_CHANGED: 'Changed the setting',
+  ORGANIZATION_POLICY_CHANGED: 'Changed the terms of',
+  ORGANIZATION_FEE_OVERRIDE_ADDED: 'Added a fee override for',
+  ORGANIZATION_FEE_OVERRIDE_ENDED: 'Ended a fee override for',
 };
 
 export const PAYOUT_STATUS_LABELS: Record<BankPayoutStatus, string> = {

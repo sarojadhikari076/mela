@@ -27,6 +27,7 @@ import { EventsService } from '../../events/index.js';
 import { HOLD_DURATION_MS, HoldsService } from '../../inventory/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
 import { PaymentProviders, storedPayment, toStoredPayment } from '../../payments/index.js';
+import { OrganizationPolicies } from '../../platform-settings/index.js';
 import { PromoCodeNotValidError, PromoRedemptionsService } from '../../promotions/index.js';
 import { resolveAttendees } from '../domain/checkout-attendees.js';
 import { contactOf } from '../domain/checkout-contact.js';
@@ -61,6 +62,7 @@ export class CheckoutsService {
     private readonly cls: ClsService,
     private readonly holds: HoldsService,
     private readonly organizations: OrganizationsService,
+    private readonly policies: OrganizationPolicies,
     private readonly providers: PaymentProviders,
     private readonly promos: PromoRedemptionsService,
     private readonly botCheck: BotCheckService,
@@ -103,7 +105,12 @@ export class CheckoutsService {
         await this.payments.assertChargeable(organizationId, event.currency);
       }
 
-      const { vatRateBp } = await this.organizations.vatSettings();
+      // The fee and SMS prices are fixed now, so staff changing them never reaches a buyer who is
+      // already in checkout (decision 495).
+      const [{ vatRateBp }, { fee, sms }] = await Promise.all([
+        this.organizations.vatSettings(),
+        this.policies.chargeTermsFor(organizationId, basket.currency),
+      ]);
       const id = randomUUID();
       const isNew = await this.checkouts.create({
         id,
@@ -116,6 +123,11 @@ export class CheckoutsService {
         currency: basket.currency,
         feeMode: event.feeMode,
         vatRateBp,
+        feePercentBp: fee.percentBp,
+        feeFixedMinor: fee.fixedMinor,
+        feeCapMinor: fee.capMinor,
+        smsFeeHomeMinor: sms?.home ?? null,
+        smsFeeAbroadMinor: sms?.abroad ?? null,
         language: language ?? DEFAULT_LANGUAGE,
         expiresAt: new Date(this.clock.now().getTime() + HOLD_DURATION_MS),
         items: basket.lines,

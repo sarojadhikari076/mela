@@ -14,9 +14,13 @@ import NextLink from 'next/link';
 import { NoteForm, OrganizationActions } from '../../../../../components/platform/platform-actions';
 import { AuditSentence } from '../../../../../components/platform/platform-audit-table';
 import { PlatformEventsList } from '../../../../../components/platform/platform-events-list';
+import { PolicyPanel } from '../../../../../components/platform/policy-panel';
 import { formatAmounts } from '../../../../../lib/amounts';
 import { PAYOUT_LABELS } from '../../../../../lib/labels/platform-labels';
-import { getPlatformOrganization } from '../../../../../lib/server/platform';
+import {
+  getPlatformOrganization,
+  getPlatformOrganizationPolicy,
+} from '../../../../../lib/server/platform';
 import { getCurrentUser } from '../../../../../lib/server/session';
 import { Kpi, KpiGroup } from '../../../../../shared/charts/kpi';
 import { Panel } from '../../../../../shared/panel';
@@ -32,7 +36,11 @@ export type PlatformOrganizationPageProps = {
 
 export default async function PlatformOrganizationPage({ params }: PlatformOrganizationPageProps) {
   const { id } = await params;
-  const [detail, user] = await Promise.all([getPlatformOrganization(id), getCurrentUser()]);
+  const [detail, described, user] = await Promise.all([
+    getPlatformOrganization(id),
+    getPlatformOrganizationPolicy(id),
+    getCurrentUser(),
+  ]);
   const { organization, members, events, notes, history } = detail;
   const isAdmin = user?.platformRole === 'ADMIN';
 
@@ -85,6 +93,19 @@ export default async function PlatformOrganizationPage({ params }: PlatformOrgan
           value={PAYOUT_LABELS[organization.payouts]}
         />
       </KpiGroup>
+
+      <Panel
+        description="Trust level, fees and payouts. A fee change reaches new checkouts only."
+        title="Terms with Mela"
+      >
+        <PolicyPanel
+          currency={organization.currency}
+          described={described}
+          isAdmin={isAdmin}
+          organizationId={organization.id}
+          organizationName={organization.name}
+        />
+      </Panel>
 
       <Panel description={`${formatCount(events.length)} shown, newest first`} title="Events">
         <PlatformEventsList

@@ -105,6 +105,7 @@
     "pan": "A PAN is nine digits",
     "walletReference": "Enter the reference the wallet gave the refund",
     "bankReference": "Enter the reference the bank gave the transfer",
-    "panNineDigits": "Enter the nine digits of your PAN"
+    "panNineDigits": "Enter the nine digits of your PAN",
+    "overrideEnd": "End it after it starts"
   }
 }

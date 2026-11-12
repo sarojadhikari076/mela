@@ -4,12 +4,14 @@ import {
   publicEventsControllerAvailability,
   publicEventsControllerFind,
   publicEventsControllerList,
+  publicFeesControllerDescribe,
   signInMethodsControllerMethods,
 } from '../generated/sdk.gen.js';
 import type {
   PublicAvailabilityDtoOutput,
   PublicEventDtoOutput,
   PublicEventListDtoOutput,
+  PublicFeesDtoOutput,
   ReadinessDtoOutput,
 } from '../generated/types.gen.js';
 
@@ -93,6 +95,20 @@ export async function getPublicAvailability(
       client,
       cache: 'no-store',
       path: { slug },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+
+    return data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Mela's standard fees. Null when the API can't be reached, so a page falls back to the code's. */
+export async function getPublicFees(client: ApiClient): Promise<PublicFeesDtoOutput | null> {
+  try {
+    const { data } = await publicFeesControllerDescribe({
+      client,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
 

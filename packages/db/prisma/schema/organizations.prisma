@@ -48,6 +48,8 @@ model Organization {
   invoiceSequences InvoiceSequence[]
   verification     OrganizerVerification?
   payouts          Payout[]
+  policy           OrganizationPolicy?
+  feeOverrides     OrganizationFeeOverride[]
 
   @@map("organization")
 }

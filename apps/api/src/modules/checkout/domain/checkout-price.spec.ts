@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { payableOf, priceOf } from './checkout-price.js';
+import { feeScheduleOf, payableOf, priceOf } from './checkout-price.js';
 
 /**
  * Doc 18's Phase 5, item 4. `@mela/pricing` has its own specs for the arithmetic, and
@@ -27,6 +27,11 @@ const basket = (change: object = {}) => ({
   phone: '',
   phoneChannel: null,
   phoneVerifiedAt: null,
+  feePercentBp: 150,
+  feeFixedMinor: 35,
+  feeCapMinor: 500,
+  smsFeeHomeMinor: 25,
+  smsFeeAbroadMinor: 40,
   ...change,
 });
 
@@ -132,5 +137,34 @@ describe('a checkout whose buyer chose SMS', () => {
     const price = priceOf(basket({ ...proved, phone: '+447400123456' }));
 
     expect(payableOf(price)).toBe(price.totalMinor - 25);
+  });
+});
+
+/** Decision 495: a checkout is priced on the terms it was opened on, whatever staff change after. */
+describe('the terms a checkout was opened on', () => {
+  const proved = { phoneChannel: 'SMS', phoneVerifiedAt: new Date(), phone: '+447400123456' };
+
+  it('charges its own fee schedule, not anyone else’s', () => {
+    const standard = priceOf(basket());
+    const negotiated = priceOf(basket({ feePercentBp: 100, feeFixedMinor: 0, feeCapMinor: 500 }));
+
+    // £100 and £20 at 1% with no fixed part, against 1.5% + 35p each.
+    expect(negotiated.buyerFeeMinor).toBe(100 + 20);
+    expect(standard.buyerFeeMinor).toBe(150 + 35 + 30 + 35);
+    expect(feeScheduleOf(basket({ feePercentBp: 100, feeFixedMinor: 0 }))).toEqual({
+      percentBp: 100,
+      fixedMinor: 0,
+      capMinor: 500,
+    });
+  });
+
+  it('charges the SMS price it was opened with', () => {
+    expect(priceOf(basket({ ...proved, smsFeeHomeMinor: 30 })).messageFeeMinor).toBe(30);
+  });
+
+  it('refuses SMS in a currency it had no SMS price for, rather than texting for free', () => {
+    expect(() =>
+      priceOf(basket({ ...proved, smsFeeHomeMinor: null, smsFeeAbroadMinor: null })),
+    ).toThrow(/No SMS fee/);
   });
 });

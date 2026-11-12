@@ -5,6 +5,7 @@ import { InventoryModule } from '../inventory/index.js';
 import { IssuesModule } from '../issues/index.js';
 import { MediaModule } from '../media/index.js';
 import { PaymentsModule } from '../payments/index.js';
+import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { PromotionsModule } from '../promotions/index.js';
 import { RefundsModule } from '../refunds/index.js';
 
@@ -36,6 +37,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     IssuesModule,
     MediaModule,
     PaymentsModule,
+    PlatformSettingsModule,
     PromotionsModule,
     RefundsModule,
   ],

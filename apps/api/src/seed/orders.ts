@@ -4,7 +4,7 @@ import type { PrismaClient } from '@mela/db';
 import { calculatePrice, feeScheduleFor } from '@mela/pricing';
 
 import type { SeedEvent } from './event-data.js';
-import { SEEDED_STRIPE_ACCOUNT, SEEDED_VAT } from './shared.js';
+import { recordedSchedule, SEEDED_STRIPE_ACCOUNT, SEEDED_VAT } from './shared.js';
 
 const FIRST_NAMES = ['Ada', 'Grace', 'Alan', 'Mary', 'Tom', 'Priya', 'Noor', 'Liam', 'Zoe', 'Sam'];
 
@@ -176,6 +176,7 @@ export async function seedOrders(
         feeMode: event.feeMode,
         vatRateBp: sale.vatRateBp,
         pricingVersion: price.pricingVersion,
+        ...recordedSchedule(event.currency),
         paymentAccountId: sale.paymentAccountId,
         paidAt,
         emailSentAt: paidAt,

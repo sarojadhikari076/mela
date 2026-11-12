@@ -628,6 +628,25 @@ Each row is a thing the product does not do, with what a reader needs to know be
 | Named holders get no reminder, only the buyer | Reminders also skip guests added without email |
 | Delivery failures retry 5 times over about 2 minutes, then stop | The organiser is not told. The failure reaches Sentry |
 
+### Platform controls (stream B)
+
+- **Settings can only be changed through the API until B5.** `PUT /v1/platform/settings/:key`
+  works and is logged, but the console's Settings page is slice B5.
+- **Limits and feature switches are stored but not enforced yet.** `ORGANIZATION_LIMITS`, the
+  `limits.*` and `features` settings and a policy's overrides are typed and saved; B2 enforces the
+  limits and B3 the switches, and the console's Terms panel gains those sections then.
+- **The payout hold and advance limit do nothing on their own.** They are read through
+  `OrganizationPolicies.payoutHoldDaysFor` and `policyFor`, for stream A's payouts (A3).
+- **The organisers page, the organiser terms and the home page's product pictures still quote the
+  code's GBP fee.** Only `/pricing` and its calculator read `GET /v1/public/fees`. Moving the legal
+  terms onto a setting is a question for the owner: a contract that changes when a setting does is
+  unusual (doc 16).
+- **Orders placed before decision 495 have no recorded fee schedule.** Their three columns are null
+  rather than a guess, because earlier pricing versions may have charged differently.
+- **A cache can be up to 30 seconds behind if a Redis message is lost.** Every process drops its
+  cached settings and terms when one changes, over Redis; a reconnect drops everything. A message
+  lost without a reconnect waits out the 30-second time to live.
+
 ### Legal and marketing
 
 | Limit | Note |

@@ -22,7 +22,7 @@ import { LedgerService } from '../../payouts/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { parseItemAnswers, parseOrderAnswers, toOrderAnswer } from '../domain/checkout-answers.js';
 import { parseAttendees } from '../domain/checkout-attendees.js';
-import { priceOf } from '../domain/checkout-price.js';
+import { feeScheduleOf, priceOf } from '../domain/checkout-price.js';
 import { LATE_PAYMENT_REFUNDED_TOPIC, type LateRefundReason } from '../domain/checkout-topics.js';
 import {
   CheckoutsRepository,
@@ -77,6 +77,7 @@ export class CheckoutCompletion {
     const { addressLine1, addressLine2, city, postcode, country } = record;
     const { currency, feeMode, vatRateBp, items, promoCode, promoCodeId, language } = record;
     const price = priceOf(record);
+    const schedule = feeScheduleOf(record);
     const phoneProof = proofOf(record, price);
     const stored = toStoredPayment(payment);
     const paidAt = this.clock.now();
@@ -116,6 +117,10 @@ export class CheckoutCompletion {
         feeMode,
         vatRateBp,
         pricingVersion: price.pricingVersion,
+        // The schedule it was charged on, which is the one its checkout opened on (decision 495).
+        feePercentBp: schedule.percentBp,
+        feeFixedMinor: schedule.fixedMinor,
+        feeCapMinor: schedule.capMinor,
         language,
         ...stored,
         paidAt,

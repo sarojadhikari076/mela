@@ -87,6 +87,7 @@ export class PlatformOrganizationsRepository {
       select: {
         ...ORGANIZATION_SELECT,
         vatNumber: true,
+        currency: true,
         members: {
           orderBy: { createdAt: 'asc' },
           select: {
@@ -115,7 +116,11 @@ export class PlatformOrganizationsRepository {
     });
 
     return {
-      organization: { ...organization, vatNumber: row.vatNumber },
+      organization: {
+        ...organization,
+        vatNumber: row.vatNumber,
+        currency: toCurrencyCode(row.currency),
+      },
       members: row.members.map(({ role, createdAt, user }) => ({
         userId: user.id,
         name: user.name,

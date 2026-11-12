@@ -1,6 +1,6 @@
 import { Check } from '@gravity-ui/icons';
 import { Heading, Paragraph } from '@heroui/react';
-import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import { quoteTicket, type FeeSchedule } from '@mela/pricing';
 import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -17,36 +17,43 @@ import {
   StartLink,
 } from '../../../components/marketing/layout';
 import { pageAddresses } from '../../../lib/page-alternates';
+import { getStandardFee } from '../../../lib/standard-fee';
 
-const { percentBp, fixedMinor, capMinor } = STANDARD_FEE_SCHEDULE;
-const FEE = `${String(percentBp / 100)}% + ${String(fixedMinor)}p`;
-const CAP = gbp(capMinor);
-/** Every example on the page comes from the code that charges it. */
-const feeOn = (priceMinor: number) => {
-  const { buyerPaysMinor, organiserReceivesMinor } = quoteTicket(
-    priceMinor,
-    'PASS_ON',
-    STANDARD_FEE_SCHEDULE,
-  );
+/** "1.5% + 35p", as the page writes the fee. */
+const feeText = ({ percentBp, fixedMinor }: FeeSchedule) =>
+  `${String(percentBp / 100)}% + ${String(fixedMinor)}p`;
+
+/** Every example on the page comes from the code that charges it, on the fee staff have set. */
+const feeOn = (priceMinor: number, schedule: FeeSchedule) => {
+  const { buyerPaysMinor, organiserReceivesMinor } = quoteTicket(priceMinor, 'PASS_ON', schedule);
 
   return buyerPaysMinor - organiserReceivesMinor;
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [t, locale] = await Promise.all([getTranslations('marketing.pricing'), getLocale()]);
+  const [t, locale, schedule] = await Promise.all([
+    getTranslations('marketing.pricing'),
+    getLocale(),
+    getStandardFee(),
+  ]);
 
   return {
     title: t('metaTitle'),
-    description: t('metaDescription', { fee: FEE, cap: CAP }),
+    description: t('metaDescription', { fee: feeText(schedule), cap: gbp(schedule.capMinor) }),
     ...pageAddresses('/pricing', locale),
   };
 }
 
 const FAQ_KEYS = ['monthly', 'whoPays', 'stripe', 'paid', 'refund', 'gates'] as const;
 
-function PlanCards() {
+type PlanCardsProps = { schedule: FeeSchedule };
+
+function PlanCards({ schedule }: PlanCardsProps) {
   const t = useTranslations('marketing.pricing');
   const common = useTranslations('marketing.common');
+  const { percentBp, fixedMinor, capMinor } = schedule;
+  const FEE = feeText(schedule);
+  const CAP = gbp(capMinor);
   const from = gbp(Math.ceil(((capMinor - fixedMinor) * 10_000) / percentBp));
   const plans = [
     {
@@ -63,8 +70,8 @@ function PlanCards() {
       price: FEE,
       unit: t('paid.unit', { cap: CAP }),
       points: [
-        t('paid.point1', { fee: gbp(feeOn(2_000)) }),
-        t('paid.point2', { fee: gbp(feeOn(5_000)) }),
+        t('paid.point1', { fee: gbp(feeOn(2_000, schedule)) }),
+        t('paid.point2', { fee: gbp(feeOn(5_000, schedule)) }),
         t('paid.point3', { cap: CAP, from }),
       ],
       note: t('paid.note'),
@@ -121,8 +128,8 @@ function PlanCards() {
   );
 }
 
-export default function PricingPage() {
-  const t = useTranslations('marketing.pricing');
+export default async function PricingPage() {
+  const [t, schedule] = await Promise.all([getTranslations('marketing.pricing'), getStandardFee()]);
   const faq = FAQ_KEYS.map((key) => ({
     question: t(`faq.${key}.question`),
     answer: t(`faq.${key}.answer`),
@@ -138,13 +145,13 @@ export default function PricingPage() {
             {t('heading')}
           </Heading>
           <Paragraph className="max-w-2xl text-xl text-pretty text-muted">
-            {t('lead', { fee: FEE, cap: CAP })}
+            {t('lead', { fee: feeText(schedule), cap: gbp(schedule.capMinor) })}
           </Paragraph>
           <StartLink />
         </Container>
       </section>
 
-      <PlanCards />
+      <PlanCards schedule={schedule} />
 
       <section aria-labelledby="calculator-title" className="border-b border-separator">
         <Container className="flex flex-col gap-10 py-16 sm:py-24">
@@ -155,7 +162,7 @@ export default function PricingPage() {
           >
             {t('calculator.lead')}
           </SectionHeading>
-          <FeeCalculatorSection />
+          <FeeCalculatorSection schedule={schedule} />
         </Container>
       </section>
 

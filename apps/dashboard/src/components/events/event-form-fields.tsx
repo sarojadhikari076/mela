@@ -2,7 +2,7 @@
 
 import { EVENT_TYPES, FEE_MODES, REFUND_POLICIES, type CurrencyCode } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { feeScheduleFor, money, quoteTicket } from '@mela/pricing';
+import { money, quoteTicket, type FeeSchedule } from '@mela/pricing';
 import { FormTextField } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
@@ -11,6 +11,7 @@ import { DateTimeField } from '../../shared/forms/date-time-field';
 import { FormSelectField, NO_SELECTION } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
 import { TimezoneField } from '../../shared/forms/timezone-field';
+import { useFeeSchedules } from '../../shared/plan/plan-provider';
 
 import type { EventFormValues } from './event-form-values';
 
@@ -25,6 +26,7 @@ type FieldWords = ReturnType<typeof useTranslations<'eventForm.fields'>>;
 function feeExample(
   feeMode: EventFormValues['feeMode'],
   currency: CurrencyCode,
+  schedule: FeeSchedule,
   t: FieldWords,
   currencyName: string,
 ): string {
@@ -32,7 +34,7 @@ function feeExample(
   const { buyerPaysMinor, organiserReceivesMinor } = quoteTicket(
     EXAMPLE_PRICE_MINOR,
     feeMode,
-    feeScheduleFor(currency),
+    schedule,
   );
 
   return t('feeExample', {
@@ -154,6 +156,7 @@ export function EventRulesFields({
   const t = useTranslations('eventForm.fields');
   const labels = useTranslations('eventLabels');
   const currencies = useTranslations('currencies');
+  const feeScheduleFor = useFeeSchedules();
 
   return (
     <>
@@ -189,7 +192,13 @@ export function EventRulesFields({
         control={control}
         name="feeMode"
         label={t('melaFee')}
-        description={feeExample(feeMode, currency, t, currencies(currency))}
+        description={feeExample(
+          feeMode,
+          currency,
+          feeScheduleFor(currency),
+          t,
+          currencies(currency),
+        )}
         options={FEE_MODES.map((value) => ({ value, label: labels(`feeMode.${value}`) }))}
         isDisabled={isDisabled}
       />

@@ -50,6 +50,14 @@ model Checkout {
   currency              String         @db.Char(3)
   feeMode               String         @map("fee_mode")
   vatRateBp             Int            @map("vat_rate_bp")
+  // The fee schedule and SMS prices this checkout was opened on (decision 495), so a change by
+  // staff reaches new checkouts and never one a buyer is already in. The SMS fees are null where
+  // the currency has none, which means SMS isn't offered.
+  feePercentBp          Int            @map("fee_percent_bp")
+  feeFixedMinor         Int            @map("fee_fixed_minor")
+  feeCapMinor           Int            @map("fee_cap_minor")
+  smsFeeHomeMinor       Int?           @map("sms_fee_home_minor")
+  smsFeeAbroadMinor     Int?           @map("sms_fee_abroad_minor")
   expiresAt             DateTime       @map("expires_at") @db.Timestamptz
   // Set once, when payment first starts, which also extends the hold once.
   paymentStartedAt      DateTime?      @map("payment_started_at") @db.Timestamptz

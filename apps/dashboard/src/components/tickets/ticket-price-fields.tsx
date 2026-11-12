@@ -10,13 +10,14 @@ import {
   type TicketKind,
 } from '@mela/contracts';
 import { currencySymbol, formatMoney } from '@mela/i18n';
-import { feeScheduleFor, money, parseAmount, quoteTicket } from '@mela/pricing';
+import { money, parseAmount, quoteTicket } from '@mela/pricing';
 import { FormTextField } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { Controller, type Control } from 'react-hook-form';
 
 import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
 import { FormSection } from '../../shared/forms/form-section';
+import { useFeeSchedules } from '../../shared/plan/plan-provider';
 
 import { radioOptions } from './radio-options';
 import type { TicketFormValues } from './ticket-form';
@@ -30,6 +31,7 @@ export type QuotePreviewProps = {
 
 function QuotePreview({ kind, price, feeMode, currency }: QuotePreviewProps) {
   const t = useTranslations('ticketDrawer.price');
+  const feeScheduleFor = useFeeSchedules();
   const amount = kind === 'FREE' ? 0 : parseAmount(price);
   const display = (amountMinor: number) => formatMoney(money(amountMinor, currency));
 

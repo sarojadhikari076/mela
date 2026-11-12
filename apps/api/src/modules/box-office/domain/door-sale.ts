@@ -1,8 +1,8 @@
 import { isHomeNumber } from '@mela/contracts';
 import {
   calculatePrice,
-  feeScheduleFor,
   type FeeMode,
+  type FeeSchedule,
   type MessageChoice,
   type PriceResult,
 } from '@mela/pricing';
@@ -89,11 +89,14 @@ type PriceArgs = {
   vatRateBp: number;
   /** The mobile the tickets are texted to, as E.164, or null. */
   textedTo: string | null;
+  /** The organisation's fee and SMS prices now, as a new checkout would be charged (decision 495). */
+  terms: { fee: FeeSchedule; sms: { home: number; abroad: number } | null };
 };
 
 /**
- * Exactly what checkout charges for the same tickets (decision 456): the event's fee under its
- * fee mode, and the SMS fee for a texted ticket, at home or abroad. No promo code at the door.
+ * Exactly what checkout charges for the same tickets (decision 456): the organisation's fee under
+ * the event's fee mode, and the SMS fee for a texted ticket, at home or abroad. No promo code at
+ * the door.
  */
 export function priceDoorSale({
   lines,
@@ -101,17 +104,25 @@ export function priceDoorSale({
   feeMode,
   vatRateBp,
   textedTo,
+  terms,
 }: PriceArgs): PriceResult {
-  const message: MessageChoice | null =
-    textedTo === null
-      ? null
-      : { channel: 'SMS', destination: isHomeNumber(textedTo, currency) ? 'HOME' : 'ABROAD' };
+  let message: MessageChoice | null = null;
+
+  if (textedTo !== null) {
+    if (terms.sms === null) {
+      throw new RangeError(`No SMS fee in ${currency}`);
+    }
+
+    const feeMinor = isHomeNumber(textedTo, currency) ? terms.sms.home : terms.sms.abroad;
+
+    message = { channel: 'SMS', feeMinor };
+  }
 
   return calculatePrice({
     lines: lines.map(({ ticket, quantity }) => ({ unitPriceMinor: ticket.priceMinor, quantity })),
     currency,
     feeMode,
-    feeSchedule: feeScheduleFor(currency),
+    feeSchedule: terms.fee,
     vatRateBp,
     message,
   });

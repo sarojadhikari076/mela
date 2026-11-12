@@ -1,9 +1,9 @@
 import { isHomeNumber, PROMO_DISCOUNT_TYPES } from '@mela/contracts';
 import {
   calculatePrice,
-  feeScheduleFor,
   type Discount,
   type FeeMode,
+  type FeeSchedule,
   type MessageChoice,
   type PriceResult,
 } from '@mela/pricing';
@@ -22,7 +22,17 @@ type Priced = {
   phone: string;
   phoneChannel: string | null;
   phoneVerifiedAt: Date | null;
+  feePercentBp: number;
+  feeFixedMinor: number;
+  feeCapMinor: number;
+  smsFeeHomeMinor: number | null;
+  smsFeeAbroadMinor: number | null;
 };
+
+/** The schedule the checkout was opened on (decision 495), which the order records too. */
+export function feeScheduleOf({ feePercentBp, feeFixedMinor, feeCapMinor }: Priced): FeeSchedule {
+  return { percentBp: feePercentBp, fixedMinor: feeFixedMinor, capMinor: feeCapMinor };
+}
 
 function discountFrom({ discountType, discountValue }: Priced): Discount | null {
   return discountType === null || discountValue === null
@@ -32,17 +42,26 @@ function discountFrom({ discountType, discountValue }: Priced): Discount | null 
 
 /**
  * The paid channel the order's tickets will go on, which the buyer pays for (decision 453): only a
- * proved number, priced at home or abroad. The calculation charges nothing on a free order.
+ * proved number, priced at home or abroad at the prices the checkout was opened on (decision 495).
+ * The calculation charges nothing on a free order. A channel with no price here was never offered,
+ * so it is a bug, never free.
  */
-function messageOf({
-  phone,
-  phoneChannel,
-  phoneVerifiedAt,
-  currency,
-}: Priced): MessageChoice | null {
-  return phoneChannel === null || phoneVerifiedAt === null
-    ? null
-    : { channel: phoneChannel, destination: isHomeNumber(phone, currency) ? 'HOME' : 'ABROAD' };
+function messageOf(record: Priced): MessageChoice | null {
+  const { phone, phoneChannel, phoneVerifiedAt, currency } = record;
+
+  if (phoneChannel === null || phoneVerifiedAt === null) {
+    return null;
+  }
+
+  const feeMinor = isHomeNumber(phone, currency)
+    ? record.smsFeeHomeMinor
+    : record.smsFeeAbroadMinor;
+
+  if (feeMinor === null) {
+    throw new RangeError(`No ${phoneChannel} fee in ${currency}`);
+  }
+
+  return { channel: phoneChannel, feeMinor };
 }
 
 /** Worked out again each time, so one calculation decides what's shown, charged and recorded. */
@@ -58,8 +77,8 @@ export function priceOf(record: Priced): PriceResult {
     })),
     currency,
     feeMode: feeMode as FeeMode,
-    // Each currency has its own fee (decision 432); the checkout carries its event's.
-    feeSchedule: feeScheduleFor(currency),
+    // The organisation's fee in this currency when the checkout opened (decisions 432 and 495).
+    feeSchedule: feeScheduleOf(record),
     vatRateBp,
     message: messageOf(record),
   });

@@ -9,6 +9,7 @@ import { InvoicesModule } from '../invoices/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
 import { PayoutsModule } from '../payouts/index.js';
+import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { TicketingModule } from '../ticketing/index.js';
 
 import { BoxOfficeController } from './api/box-office.controller.js';
@@ -34,6 +35,7 @@ import { BoxOfficeOrdersRepository } from './infrastructure/box-office-orders.re
     OrganizationsModule,
     InvoicesModule,
     PayoutsModule,
+    PlatformSettingsModule,
     TicketingModule,
   ],
   controllers: [BoxOfficeController],

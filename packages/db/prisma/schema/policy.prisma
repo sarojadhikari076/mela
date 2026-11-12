@@ -1,0 +1,70 @@
+// Owned by the platform-settings module: Mela's own settings, and each organisation's terms with
+// it. Staff change them through the console, and every change is in the platform log (doc 14,
+// decisions 490 to 495).
+
+// One row per setting someone has changed. A key with no row has the default in
+// `PLATFORM_SETTINGS` (packages/contracts), and the value is parsed through that key's schema on
+// the way in and out, so the JSON here is never trusted as it stands.
+model PlatformSetting {
+  key           String   @id
+  value         Json
+  updatedById   String   @map("updated_by_id") @db.Uuid
+  updatedByName String   @map("updated_by_name")
+  updatedAt     DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("platform_setting")
+}
+
+enum TrustLevel {
+  NEW
+  STANDARD
+  TRUSTED
+
+  @@map("trust_level")
+}
+
+// An organisation's terms (decision 491). An organisation with no row is `NEW` with no
+// overrides, so making one writes nothing here. The overrides are JSON because they are a few
+// keys staff set by hand, never queried across organisations, and each is parsed through its
+// contracts schema on the way in and out.
+model OrganizationPolicy {
+  organizationId   String     @id @map("organization_id") @db.Uuid
+  trustLevel       TrustLevel @default(NEW) @map("trust_level")
+  limitOverrides   Json       @default("{}") @map("limit_overrides")
+  featureOverrides Json       @default("{}") @map("feature_overrides")
+  // Days a payout waits, instead of the trust level's. Read by stream A's payouts.
+  payoutHoldDays   Int?       @map("payout_hold_days")
+  // The most Mela may advance against sales, per currency, in minor units.
+  advanceLimits    Json       @default("{}") @map("advance_limits")
+  updatedAt        DateTime   @default(now()) @map("updated_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("organization_policy")
+}
+
+// A negotiated fee for one organisation in one currency (decision 494). Typed columns, because a
+// fee is money: CHECKs hold the ranges, and an exclusion constraint stops two overrides for one
+// currency overlapping in time. One that has begun is never edited or deleted: it is ended, and a
+// new one added, so it still explains the orders charged on it. One that hasn't begun was never
+// charged, so withdrawing it deletes it.
+model OrganizationFeeOverride {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  currency       String    @db.Char(3)
+  percentBp      Int       @map("percent_bp")
+  fixedMinor     Int       @map("fixed_minor")
+  capMinor       Int       @map("cap_minor")
+  validFrom      DateTime  @map("valid_from") @db.Timestamptz
+  // Null for open-ended. Exclusive: the override stops applying at this instant.
+  validTo        DateTime? @map("valid_to") @db.Timestamptz
+  reason         String
+  createdById    String    @map("created_by_id") @db.Uuid
+  createdByName  String    @map("created_by_name")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, currency, validFrom])
+  @@map("organization_fee_override")
+}

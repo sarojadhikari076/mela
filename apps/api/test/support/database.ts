@@ -19,6 +19,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
  * | `refunds.test.ts` | `RefundSettlement.sweep` and `RefundRunsService.advance` |
  * | `reconciliation.test.ts` | the open-payment and connected-account sweeps |
 | `checkout.test.ts`, `checkout-payment.test.ts` | `HoldsService.expireDue`, with the real clock, on holds they lapse by hand |
+| `platform-settings.test.ts` | Mela's own settings, which reach every tenant's prices (decision 490) |
  *
  * Both halves are needed for the damage. The sweep is unscoped, which is correct — in production
  * one worker expires everybody's holds. The clock is moved sixteen minutes forward, which is also

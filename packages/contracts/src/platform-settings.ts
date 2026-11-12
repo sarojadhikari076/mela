@@ -1,0 +1,157 @@
+import { z } from 'zod';
+
+import { SUPPORTED_CURRENCIES } from './currency.js';
+import { MAX_IMAGES_PER_EVENT } from './media.js';
+import { orNull } from './nullable.js';
+import { platformReasonTextSchema } from './platform.js';
+
+/**
+ * How far Mela trusts an organiser (decision 491). A new one starts `NEW`, with lower limits and
+ * the longer payout hold; staff raise it. `TRUSTED` has the standard limits and may be advanced
+ * money against sales (stream A).
+ */
+export const TRUST_LEVELS = ['NEW', 'STANDARD', 'TRUSTED'] as const;
+export const trustLevelSchema = z.enum(TRUST_LEVELS);
+
+const BASIS_POINTS = 10_000;
+
+const currencySchema = z.enum(SUPPORTED_CURRENCIES);
+const minorSchema = z.number().int().min(0).max(1_000_000_000);
+
+/** Mela's fee on one ticket in one currency. The calculation is `@mela/pricing`'s. */
+export const feeScheduleSchema = z.strictObject({
+  percentBp: z.number().int().min(0).max(BASIS_POINTS),
+  fixedMinor: minorSchema,
+  capMinor: minorSchema,
+});
+
+/** What a buyer pays for tickets by SMS, at home and abroad (decision 453). */
+export const smsFeesSchema = z.strictObject({ home: minorSchema, abroad: minorSchema });
+
+/**
+ * Every limit an organisation works within (decision 492). The ceiling is the hard maximum:
+ * settings and overrides may lower it, never raise it, so a typo in the console can't open the
+ * door the code closes. `NEW` and `STANDARD` are the defaults by trust level; `TRUSTED` has the
+ * standard ones. B2 enforces them.
+ */
+export const ORGANIZATION_LIMITS = {
+  eventsLive: { ceiling: 500, standard: 100, new: 3 },
+  eventsTotal: { ceiling: 10_000, standard: 2_000, new: 20 },
+  ticketTypesPerEvent: { ceiling: 300, standard: 150, new: 30 },
+  teamMembers: { ceiling: 500, standard: 100, new: 10 },
+  guestEmailsPerDay: { ceiling: 50_000, standard: 5_000, new: 300 },
+  smsPerDay: { ceiling: 20_000, standard: 2_000, new: 100 },
+  imagesPerEvent: { ceiling: MAX_IMAGES_PER_EVENT, standard: 100, new: 30 },
+  boxOfficeSellers: { ceiling: 200, standard: 50, new: 5 },
+} as const satisfies Record<string, { ceiling: number; standard: number; new: number }>;
+
+export type LimitKey = keyof typeof ORGANIZATION_LIMITS;
+export const LIMIT_KEYS = Object.keys(ORGANIZATION_LIMITS) as LimitKey[];
+
+/** How many organisations one account may own or join, which no organisation's policy changes. */
+export const ORGANIZATIONS_PER_ACCOUNT = { ceiling: 50, standard: 5 } as const;
+
+/** One schema per limit, from 0 to its ceiling. */
+const limitShape = Object.fromEntries(
+  LIMIT_KEYS.map((key) => [key, z.number().int().min(0).max(ORGANIZATION_LIMITS[key].ceiling)]),
+) as Record<LimitKey, z.ZodNumber>;
+
+/** A full set of limits, as a trust level's defaults are. */
+export const limitValuesSchema = z.strictObject(limitShape);
+
+/** Some limits, as an organisation's overrides are: what's missing comes from its trust level. */
+export const limitOverridesSchema = limitValuesSchema.partial();
+
+const limitDefaults = (level: 'new' | 'standard') =>
+  Object.fromEntries(LIMIT_KEYS.map((key) => [key, ORGANIZATION_LIMITS[key][level]])) as Record<
+    LimitKey,
+    number
+  >;
+
+/**
+ * What can be switched off, platform-wide and per organisation (decision 493). B3 enforces them.
+ * A switch nobody has touched is on, so a new feature isn't hidden by a missing row.
+ */
+export const FEATURES = [
+  'sms',
+  'boxOffice',
+  'stripe',
+  'khalti',
+  'esewa',
+  'discovery',
+  'guestLists',
+  'attendeeReports',
+] as const;
+export type Feature = (typeof FEATURES)[number];
+export const featureSchema = z.enum(FEATURES);
+
+export const featureSwitchesSchema = z.partialRecord(featureSchema, z.boolean());
+
+/** Fees and SMS prices set by staff, per currency. A currency left out keeps the code's default. */
+export const feeSchedulesSettingSchema = z.partialRecord(currencySchema, feeScheduleSchema);
+export const smsFeesSettingSchema = z.partialRecord(currencySchema, smsFeesSchema);
+
+const holdDaysSchema = z.number().int().min(0).max(90);
+
+/**
+ * Every platform setting, each with its schema and the value it has until staff change it
+ * (decision 490). The API reads them through `PlatformSettings`, which caches them briefly and
+ * hears changes from every process over Redis. A key not here can't be stored, and a stored value
+ * is parsed through its schema on the way in and on the way out.
+ */
+export const PLATFORM_SETTINGS = {
+  'fees.schedules': { schema: feeSchedulesSettingSchema, default: {} },
+  'fees.sms': { schema: smsFeesSettingSchema, default: {} },
+  'limits.new': { schema: limitValuesSchema, default: limitDefaults('new') },
+  'limits.standard': { schema: limitValuesSchema, default: limitDefaults('standard') },
+  'limits.organizationsPerAccount': {
+    schema: z.number().int().min(1).max(ORGANIZATIONS_PER_ACCOUNT.ceiling),
+    default: ORGANIZATIONS_PER_ACCOUNT.standard,
+  },
+  features: { schema: featureSwitchesSchema, default: {} },
+  /** Days after the event ends that a new organiser's money is held (stream A). */
+  'payouts.holdDaysNew': { schema: holdDaysSchema, default: 7 },
+  /** Days after payment that everyone else's is held (stream A). */
+  'payouts.holdDaysStandard': { schema: holdDaysSchema, default: 2 },
+  /** Nepal's entertainment tax, for slice 12's report (stream A). */
+  'tax.entertainmentRateBp': {
+    schema: z.number().int().min(0).max(BASIS_POINTS),
+    default: 500,
+  },
+} as const satisfies Record<string, { schema: z.ZodType; default: unknown }>;
+
+export type PlatformSettingKey = keyof typeof PLATFORM_SETTINGS;
+export const PLATFORM_SETTING_KEYS = Object.keys(PLATFORM_SETTINGS) as PlatformSettingKey[];
+export type PlatformSettingValue<Key extends PlatformSettingKey> = z.infer<
+  (typeof PLATFORM_SETTINGS)[Key]['schema']
+>;
+export type PlatformSettingValues = { [Key in PlatformSettingKey]: PlatformSettingValue<Key> };
+
+export const platformSettingKeySchema = z.enum(PLATFORM_SETTING_KEYS);
+
+/** Every setting as the console reads it: its value now, its default and who changed it last. */
+export const platformSettingSchema = z.object({
+  key: platformSettingKeySchema,
+  value: z.unknown(),
+  default: z.unknown(),
+  updatedAt: z.iso.datetime().nullable(),
+  updatedByName: orNull(z.string()),
+});
+
+/** The value is checked against its key's schema by the API, which knows the key. */
+export const updatePlatformSettingSchema = z.strictObject({
+  value: z.unknown(),
+  reason: platformReasonTextSchema,
+});
+
+export const platformSettingListSchema = z.object({ items: z.array(platformSettingSchema) });
+
+export type PlatformSetting = z.infer<typeof platformSettingSchema>;
+export type UpdatePlatformSetting = z.infer<typeof updatePlatformSettingSchema>;
+export type PlatformSettingList = z.infer<typeof platformSettingListSchema>;
+export type FeeScheduleValue = z.infer<typeof feeScheduleSchema>;
+export type SmsFees = z.infer<typeof smsFeesSchema>;
+export type TrustLevel = (typeof TRUST_LEVELS)[number];
+export type LimitValues = z.infer<typeof limitValuesSchema>;
+export type LimitOverrides = z.infer<typeof limitOverridesSchema>;
+export type FeatureSwitches = z.infer<typeof featureSwitchesSchema>;
