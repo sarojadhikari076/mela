@@ -41,8 +41,8 @@ every page, the door app and every email in Nepali (443, 444). **Pushed, and dep
 ## Next step
 
 **Railway had lost its link to `main`** (doc 20), so the API was two days old and the new dashboard
-500'd on it. Reconnected with Wait for CI, and deployed `66713b4` to api and worker by hand. **Next:**
-check language switching, a Nepali email and a `/ne` checkout live (doc 19, 14-16).
+500'd on it. Reconnected with Wait for CI; `66713b4` is live on api and worker. **Next:** CI green
+after two CI-only e2e races (doc 11), then language switching, a Nepali email, a `/ne` checkout.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the

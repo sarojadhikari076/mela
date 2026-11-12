@@ -52,12 +52,19 @@ async function buyFreeTicket(page: Page, email: string): Promise<string> {
 
 async function openOrder(page: Page, code: string) {
   await page.goto(`/orders?q=${code}`);
+
+  const drawer = page.getByRole('dialog', { name: `Order ${code}` });
+
+  // The row is pressed again only while the drawer is still shut. A first press can be lost to
+  // hydration, but on CI's runners the drawer can also take longer than one attempt to open, and
+  // pressing again then hit its backdrop and closed it: it ended open, 20s too late.
   await expect(async () => {
-    await page.getByRole('rowheader', { name: code }).click();
-    await expect(page.getByRole('dialog', { name: `Order ${code}` })).toBeVisible({
-      timeout: 2000,
-    });
-  }).toPass({ timeout: 20_000 });
+    if (!(await drawer.isVisible())) {
+      await page.getByRole('rowheader', { name: code }).click({ timeout: 2_000 });
+    }
+
+    await expect(drawer).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 30_000 });
 
   return page.getByRole('group', { name: 'Order actions' });
 }
