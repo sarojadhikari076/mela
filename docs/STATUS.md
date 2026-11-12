@@ -64,9 +64,9 @@ secrets by hand (doc 20).
 
 ## Local data and test data
 
-- `pnpm db:seed`: 6 organisations (Dhun Live sells in rupees, Saptarangi in dollars), 5 role
-  accounts, 3 Riverside events, each full, partial or empty so every screen is seen in each state
-  (19). **The deployed database is separate.**
+- `pnpm db:seed`: 6 organisations (Dhun Live sells in rupees, sends SMS, and has `admin@` as an
+  admin; Saptarangi sells in dollars), 5 role accounts, 3 Riverside events, each full, partial or
+  empty so every screen is seen in each state (19). **The deployed database is separate.**
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `support@mela.com`, all `Admin@123`.
   **`pnpm db:reset` restores the seed, taking anything made by hand with it.**
 

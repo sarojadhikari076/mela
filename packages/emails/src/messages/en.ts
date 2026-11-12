@@ -280,7 +280,7 @@ export const en = {
    */
   sms: {
     tickets:
-      '{count, plural, one {Mela: your ticket} other {Mela: your {count, number} tickets}} for {event}, {when}. Show at the door: {url}',
+      '{count, plural, one {Mela: 1 ticket} other {Mela: {count, number} tickets}} for {event}, {when}. Show at the door: {url}',
     code: '{code} is your Mela code for {event}. It works for 10 minutes. Never share it.',
   },
 } as const;

@@ -11,7 +11,10 @@ const MAX_SEGMENTS_GSM = 1;
 const MAX_SEGMENTS_UNICODE = 2;
 const SHORTENED = '...';
 
-/** Typographic punctuation would send a whole English SMS as Unicode, at 70 to an SMS. */
+/**
+ * Typographic punctuation, and the middle dot and narrow spaces a written date carries, would send
+ * a whole English SMS as Unicode, at 70 to an SMS.
+ */
 const PLAIN_PUNCTUATION: Readonly<Record<string, string>> = {
   '‘': "'",
   '’': "'",
@@ -20,10 +23,16 @@ const PLAIN_PUNCTUATION: Readonly<Record<string, string>> = {
   '–': '-',
   '—': '-',
   '…': '...',
+  '·': '-',
+  '\u00a0': ' ',
+  '\u202f': ' ',
 };
 
 function plain(text: string): string {
-  return text.replace(/[‘’“”–—…]/g, (character) => PLAIN_PUNCTUATION[character] ?? character);
+  return text.replace(
+    /[‘’“”–—…·\u00a0\u202f]/g,
+    (character) => PLAIN_PUNCTUATION[character] ?? character,
+  );
 }
 
 function fits(text: string): boolean {
@@ -56,7 +65,9 @@ export type TicketsSmsFacts = {
 export function ticketsSms({ language, eventName, ticketCount, when, url }: TicketsSmsFacts) {
   const t = translatorFor(language);
 
-  return fitted(eventName, (event) => t('sms.tickets', { count: ticketCount, event, when, url }));
+  return fitted(eventName, (event) =>
+    t('sms.tickets', { count: ticketCount, event, when: plain(when), url }),
+  );
 }
 
 export type CodeSmsFacts = { language: Language; eventName: string; code: string };

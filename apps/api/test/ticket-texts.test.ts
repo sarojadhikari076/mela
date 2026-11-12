@@ -50,7 +50,7 @@ describe('texting the tickets', () => {
     const link = new RegExp(`/orders/${order.code}#([\\w-]{16})$`).exec(text?.text ?? '');
 
     expect(text).toMatchObject({ to: e164(phone), tag: 'tickets' });
-    expect(text?.text).toMatch(/^Mela: your ticket for /);
+    expect(text?.text).toMatch(/^Mela: 1 ticket for /);
     expect(link).not.toBeNull();
     await http()
       .get(`/v1/orders/${order.code}`)

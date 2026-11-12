@@ -108,6 +108,19 @@ function CancelDialog({ organizationId, order, onClose, onDone }: CancelDialogPr
   );
 }
 
+type Resend = { texted: string; word: 'resend' | 'resendTickets' | 'resendSms' };
+
+/** A resend goes by email to an address and by SMS to a proved number, each the order has (448). */
+function resendOf({ email, phone, phoneChannel, isPhoneVerified }: OrderDetail): Resend {
+  const texted = phoneChannel !== null && isPhoneVerified ? phone : '';
+
+  if (texted === '') {
+    return { texted, word: 'resend' };
+  }
+
+  return { texted, word: email === '' ? 'resendSms' : 'resendTickets' };
+}
+
 export type OrderActionsProps = {
   organizationId: string;
   order: OrderDetail;
@@ -136,6 +149,8 @@ export function OrderActions({
   const hasTickets = order.tickets.some(({ status }) => status === 'VALID');
   const isRefundInProgress = order.refunds.some(({ status }) => status === 'PENDING');
 
+  const { texted, word: resendWord } = resendOf(order);
+
   async function resend() {
     setIsSending(true);
 
@@ -144,7 +159,7 @@ export function OrderActions({
     setIsSending(false);
 
     if (result.ok) {
-      toast.success(t('sending', { email: order.email }));
+      toast.success(t('sending', { email: [order.email, texted].filter(Boolean).join(', ') }));
     } else {
       toast.danger(sayProblem(result));
     }
@@ -197,7 +212,7 @@ export function OrderActions({
           variant="secondary"
           onPress={() => void resend()}
         >
-          {t('resend')}
+          {t(resendWord)}
         </PendingButton>
       )}
       {hasTickets && (

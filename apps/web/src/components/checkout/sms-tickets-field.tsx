@@ -45,10 +45,12 @@ function SmsChoice({ control, isRequired, onChange }: SmsChoiceProps) {
     <Controller
       control={control}
       name="phoneChannel"
-      render={({ field }) => (
+      render={({ field, fieldState }) => (
         <Checkbox
           isDisabled={isRequired}
+          isInvalid={fieldState.invalid}
           isSelected={field.value === 'SMS'}
+          validationBehavior="aria"
           onChange={(isSelected) => {
             field.onChange(isSelected ? 'SMS' : null);
             onChange();
@@ -61,6 +63,7 @@ function SmsChoice({ control, isRequired, onChange }: SmsChoiceProps) {
             <Label>{t('choose')}</Label>
           </Checkbox.Content>
           <Description>{isRequired ? t('onlyWay') : t('chooseHint')}</Description>
+          <FieldError>{fieldState.error?.message}</FieldError>
         </Checkbox>
       )}
     />

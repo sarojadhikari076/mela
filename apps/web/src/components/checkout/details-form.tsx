@@ -112,7 +112,7 @@ export function DetailsForm({
     () => inLanguage(zodResolver(schema), locale, (key) => t(`errors.${key}`)),
     [schema, locale, t],
   );
-  const { control, handleSubmit, formState, setValue } = useForm<CheckoutDetails>({
+  const { control, handleSubmit, formState, setValue, clearErrors } = useForm<CheckoutDetails>({
     resolver,
     defaultValues: {
       firstName: checkout.firstName,
@@ -177,7 +177,10 @@ export function DetailsForm({
           provedNumber={provedNumber}
           setValue={setValue}
           token={token}
-          onProved={setProvedNumber}
+          onProved={(number) => {
+            setProvedNumber(number);
+            clearErrors('phoneChannel');
+          }}
         />
       </FormSection>
 

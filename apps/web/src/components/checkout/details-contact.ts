@@ -7,8 +7,12 @@ import {
 
 type ContactRule = { offersEmail: boolean; provedNumber: string | null };
 
+/**
+ * A problem with SMS sits on the checkbox, not the phone field, so it shows when the buyer presses
+ * Continue rather than the moment they leave the phone field to ask for a code.
+ */
 type ContactProblem = {
-  field: 'email' | 'phone';
+  field: 'email' | 'phoneChannel';
   key: 'errors.email' | 'sms.confirmFirst' | 'sms.onlyWay';
 };
 
@@ -23,11 +27,11 @@ export function contactProblemOf(
   if (phoneChannel === 'SMS') {
     return toNepaliMobile(phone.replace(/[\s().-]/g, '')) === provedNumber
       ? null
-      : { field: 'phone', key: 'sms.confirmFirst' };
+      : { field: 'phoneChannel', key: 'sms.confirmFirst' };
   }
 
   if (!offersEmail) {
-    return { field: 'phone', key: 'sms.onlyWay' };
+    return { field: 'phoneChannel', key: 'sms.onlyWay' };
   }
 
   return email === '' ? { field: 'email', key: 'errors.email' } : null;

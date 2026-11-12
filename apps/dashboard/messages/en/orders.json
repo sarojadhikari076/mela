@@ -83,6 +83,8 @@
     "downloadFailed": "That download didn’t work. Try again.",
     "refund": "Refund",
     "resend": "Resend email",
+    "resendSms": "Resend SMS",
+    "resendTickets": "Resend tickets",
     "download": "Download",
     "more": "More order actions",
     "editBuyer": "Edit buyer",

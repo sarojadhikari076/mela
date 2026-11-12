@@ -3,6 +3,7 @@ import type { PrismaClient } from '@mela/db';
 import type { SeedEvent } from './event-data.js';
 import { seedEvent } from './events.js';
 import { seedOrders } from './orders.js';
+import { USERS } from './shared.js';
 import { seedUser } from './users.js';
 
 /**
@@ -11,6 +12,8 @@ import { seedUser } from './users.js';
  * invented. Its event is on sale and sends tickets by SMS as well as email (`sms.ts`), and its
  * free student ticket lets the SMS checkout be tried without a wallet.
  */
+const ADMIN_EMAIL = USERS[0].email;
+
 const ORGANISER = {
   owner: { name: 'Pemba Lama', email: 'pemba@dhunlive.example' },
   organization: {
@@ -62,8 +65,10 @@ const KATHMANDU_EVENT: SeedEvent = {
       description: 'Free with a student card at the door.',
       kind: 'FREE',
       priceMinor: 0,
-      pools: ['Hall'],
+      ownCapacity: 50,
       maxPerOrder: 1,
+      // So a database seeded before it gets it too, without a reset.
+      addedLater: true,
     },
     {
       name: 'Table for four',
@@ -77,13 +82,37 @@ const KATHMANDU_EVENT: SeedEvent = {
   ],
 };
 
-/** Safe to repeat: nothing is written once the organisation exists. */
+/**
+ * `admin@`, the account the owner tests as, is an admin of Dhun Live too, so the rupee event, its
+ * SMS setting and its orders are a switch of organisation away rather than another sign-in.
+ */
+async function seedAdminMember(prisma: PrismaClient, organizationId: string) {
+  const admin = await prisma.user.findUnique({ where: { email: ADMIN_EMAIL } });
+
+  if (!admin) {
+    return;
+  }
+
+  await prisma.member.upsert({
+    where: { organizationId_userId: { organizationId, userId: admin.id } },
+    update: {},
+    create: { organizationId, userId: admin.id, role: 'admin' },
+  });
+}
+
+/**
+ * Safe to repeat. Once the organisation exists, only what the seed has gained since is added: a
+ * ticket the event didn't have (`seedEvent` fills those in), and `admin@`'s membership.
+ */
 export async function seedKathmandu(prisma: PrismaClient, password: string) {
   const existing = await prisma.organization.findUnique({
     where: { slug: ORGANISER.organization.slug },
   });
 
   if (existing) {
+    await seedEvent(prisma, existing.id, KATHMANDU_EVENT);
+    await seedAdminMember(prisma, existing.id);
+
     return;
   }
 
@@ -101,4 +130,5 @@ export async function seedKathmandu(prisma: PrismaClient, password: string) {
     vatRateBp: 0,
     paymentAccountId: null,
   });
+  await seedAdminMember(prisma, organization.id);
 }

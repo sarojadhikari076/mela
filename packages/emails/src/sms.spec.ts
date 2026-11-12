@@ -6,6 +6,8 @@ import { codeSms, ticketsSms } from './sms.js';
 /** As long as an event's name can be (`EVENT_NAME_MAX_LENGTH`). */
 const LONGEST_NAME = 'The Kathmandu Valley Winter Music and Food Festival '.repeat(3).slice(0, 150);
 const URL = 'melatickets.com/ne/orders/ME-ABC123#Xq3kP9fWm2LcRt7Z';
+/** An English buyer's link, which has no language in its path. */
+const EN_URL = 'melatickets.com/orders/ME-ABC123#Xq3kP9fWm2LcRt7Z';
 
 describe('ticketsSms', () => {
   it('fits one SMS in English, even with the longest name', () => {
@@ -32,15 +34,13 @@ describe('ticketsSms', () => {
         when: 'Sat 6 Dec, 7:00 pm',
         url: URL,
       }),
-    ).toBe(
-      `Mela: your 2 tickets for Dhun Live Night, Sat 6 Dec, 7:00 pm. Show at the door: ${URL}`,
-    );
+    ).toBe(`Mela: 2 tickets for Dhun Live Night, Sat 6 Dec, 7:00 pm. Show at the door: ${URL}`);
   });
 
   it('says one ticket in the singular', () => {
     expect(
       ticketsSms({ language: 'en', eventName: 'Dhun', ticketCount: 1, when: 'Sat', url: URL }),
-    ).toMatch(/^Mela: your ticket for Dhun/);
+    ).toMatch(/^Mela: 1 ticket for Dhun/);
   });
 
   it('turns curly quotes and dashes into plain ones, so English stays one SMS', () => {
@@ -54,6 +54,21 @@ describe('ticketsSms', () => {
 
     expect(text).toContain("Dhun - Live at Sharma's");
     expect(isGsmText(text)).toBe(true);
+  });
+
+  it('keeps a date written with a middle dot and narrow spaces to one plain SMS', () => {
+    const text = ticketsSms({
+      language: 'en',
+      eventName: 'Dhun Nights: Kathmandu',
+      ticketCount: 2,
+      when: 'Sat, 20 Mar 2027, 6:00\u202fpm · 6 Chaitra 2083 BS',
+      url: EN_URL,
+    });
+
+    expect(isGsmText(text)).toBe(true);
+    expect(smsSegments(text)).toBe(1);
+    expect(text).toContain('Dhun Nights: Kathmandu');
+    expect(text).toContain('6:00 pm - 6 Chaitra 2083 BS');
   });
 
   it('fits two SMS in Nepali, even with the longest name', () => {
