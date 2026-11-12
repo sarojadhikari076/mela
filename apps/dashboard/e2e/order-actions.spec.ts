@@ -203,9 +203,17 @@ test.describe('order actions', () => {
     await expect.poll(async () => (await mailTo(email)).length, { timeout: 15_000 }).toBe(1);
 
     await finder.goto(`${STOREFRONT}/find-tickets`);
-    await finder.getByLabel('Email', { exact: true }).fill(email);
-    await finder.getByRole('button', { name: 'Email me a code' }).click();
-    await expect(finder.getByText(`If ${email} has bought tickets`)).toBeVisible();
+
+    // The form is the route's own client component, so an address typed before it hydrates is
+    // cleared as it does (see `untilHydrated`), and the empty form refuses without sending. Typed
+    // and sent again until the next step shows, which a refused form never reaches.
+    await expect(async () => {
+      await finder.getByLabel('Email', { exact: true }).fill(email);
+      await finder.getByRole('button', { name: 'Email me a code' }).click();
+      await expect(finder.getByText(`If ${email} has bought tickets`)).toBeVisible({
+        timeout: 2_000,
+      });
+    }).toPass();
 
     await expect.poll(async () => (await mailTo(email)).length, { timeout: 15_000 }).toBe(2);
 
