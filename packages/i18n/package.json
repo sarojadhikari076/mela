@@ -5,6 +5,7 @@
   "license": "AGPL-3.0-only",
   "description": "Formatting for money, dates and timezones.",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

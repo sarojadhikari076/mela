@@ -177,15 +177,15 @@ jobs:
         run: |
           # The shared baseline: Next.js, React and React Aria, which `/terms` measures because
           # it is prose and one import. No change to a page moves it (doc 11).
-          node scripts/measure-page-js.mjs http://localhost:3000/terms --max 300
+          node scripts/measure-page-js.mjs http://localhost:3000/terms --max 260
           # Each page's own weight, against the same reference. This is where a heavy dependency
           # added to a buyer-facing page shows up, which a total would hide.
           node scripts/measure-page-js.mjs http://localhost:3000/e/riverside-festival-2027 \
-            --shared-with http://localhost:3000/terms --max 22
+            --shared-with http://localhost:3000/terms --max 24
           node scripts/measure-page-js.mjs http://localhost:3000/ \
             --shared-with http://localhost:3000/terms --max 10
           node scripts/measure-page-js.mjs http://localhost:3000/find-tickets \
-            --shared-with http://localhost:3000/terms --max 48
+            --shared-with http://localhost:3000/terms --max 116
       - name: Doc 11's timing budgets
         run: pnpm exec lhci autorun --config=lighthouserc.cjs
       - uses: actions/upload-artifact@v6

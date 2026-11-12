@@ -50,7 +50,12 @@ describe('PaymentProviders', () => {
 
     expect(all.offered('GBP')).toEqual([stripe]);
     expect(all.offered('AUD')).toEqual([stripe]);
-    expect(providers(ACTIVE, { stripe: false }).all.offered('GBP')).toEqual([]);
+  });
+
+  it('still offers Stripe on a server without its keys, which refuses only at the payment', () => {
+    const noKeys = providers(ACTIVE, { stripe: false });
+
+    expect(noKeys.all.offered('GBP')).toEqual([noKeys.stripe]);
   });
 
   it('offers rupees through each wallet set up here, Khalti first', () => {

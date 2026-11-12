@@ -5,6 +5,9 @@
   "license": "AGPL-3.0-only",
   "description": "Theme, tokens and shared components.",
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

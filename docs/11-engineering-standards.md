@@ -162,12 +162,24 @@ weight, not this one's.
 `proxy-agent` 6.5.0 while `@puppeteer/browsers` wants `>=8.0.1`, and `strictPeerDependencies`
 fails that install rather than warning (doc 14, decision 326).
 
-| Budget | Limit | Measured, 7 November 2026 |
+| Budget | Limit | Measured, 11 November 2026 |
 |---|---|---|
-| Storefront shared JS, first load | 300 KB gzip | **293.2 KB** on `/terms` |
-| Event page's own JS | 25 KB gzip | **18.1 KB** |
-| Home page's own JS | 12 KB gzip | 6.6 KB |
-| `/find-tickets`'s own JS | 50 KB gzip | **45.6 KB**, which is Zod's runtime |
+| Storefront shared JS, first load | 300 KB gzip | **250.3 KB** on `/terms` |
+| Event page's own JS | 25 KB gzip | **21.1 KB** |
+| Home page's own JS | 12 KB gzip | 6.7 KB |
+| `/find-tickets`'s own JS | 120 KB gzip | **112.2 KB**: React Aria's form parts, Zod and the schemas |
+
+**The shared baseline was carrying what no page asked for** (11 November 2026). `/terms` had grown
+to 318.4 KB: `@mela/ui`'s barrel re-exports `SystemStatus`, which imports `@mela/i18n`, and neither
+package said it had no side effects, so every storefront page shipped `@mela/i18n` whole, twice,
+with the Bikram Sambat calendar (decision 439) and the ICU parser only its tests use, and React
+Aria's form parts besides. `"sideEffects": false` in both packages let the bundler drop what is
+unused, and `/terms` fell to **250.3 KB**, the event page's total from 305.7 to 271.4 KB and Home's
+from 296.8 to 257.0 KB. The finding below that 300 KB could only be reached by changing the stack
+was wrong: it was measuring this leak. The per-page budgets are measured against that baseline, so
+what it no longer carries now counts as a page's own: `/find-tickets`'s figure rose although its
+total is 362.5 KB, 28.7 KB above 7 November's, which is next-intl's client runtime for a storefront
+in two languages (decision 440) and the larger lookup schema. Its budget was rebased to match.
 | Checkout JS, excluding Stripe | 25 KB gzip own | Not measured: its URL needs a live checkout |
 | LCP on mid-range mobile | 2.0s | **3.87s to 4.72s** on the event page — see below |
 | API query count per request | Investigated above 10 | |

@@ -12,7 +12,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**Phase N, Nepal and Nepalis abroad, is being built** a slice at a time (426-444). **Committed:**
+**Phase N, Nepal and Nepalis abroad, is being built** a slice at a time (426-445). **Committed:**
 a currency per event (430), totals per currency (431), fees and NPR's lakh and crore (432), an
 organisation's currency (433), a provider seam (434), every screen in its currency (435), Khalti
 (436), eSewa (437), BS dates (439), buying in Nepali (440) with its emails and PDF (441), the
@@ -40,9 +40,9 @@ every page, the door app and every email in Nepali (443, 444). **Pushed through 
 
 ## Next step
 
-**CI failed on `b2d5bda`'s push:** since eSewa (`b26321c`) Stripe needs the server's keys and CI
-has none, so ~12 paid-publish and checkout specs fail. A fix is in progress, uncommitted, in
-`stripe-payments.ts`: land it, get CI green. Slow RSC answers can reload a page (doc 20, 16).
+**Get CI green on the fix for `b2d5bda`'s push** (445): Stripe is offered without the server's
+keys again, so CI's paid publish and checkout work; `/terms` is down to 250 KB of shared JS, with
+doc 11's gates rebased. Then check the deploy. Slow RSC answers can reload a page (doc 20, 16).
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the

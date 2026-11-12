@@ -44,8 +44,15 @@ export class StripePayments extends PaymentProvider {
     super();
   }
 
+  /**
+   * Always, unlike the wallets, which Mela collects through with its own keys: a Stripe payment
+   * lands on the organiser's own account, so whether one can be taken is that account's (`payee`),
+   * and a server without Stripe's keys refuses at the payment step, where the buyer is told nobody
+   * was charged. Publishing and checkout up to that step behave the same everywhere, which a test
+   * run with no Stripe keys, as CI's is, relies on.
+   */
   get isSetUp(): boolean {
-    return this.api.isConfigured;
+    return true;
   }
 
   sellsIn(currency: CurrencyCode): boolean {
