@@ -8,7 +8,7 @@ export { OrderTimeline } from './application/order-timeline.service.js';
 export { OrderNotFoundError, OrderVersionConflictError } from './domain/order-errors.js';
 export { refundedStatus, reversedStatus } from './domain/order-refund-status.js';
 export { toRefundView } from './domain/refund-view.js';
-export { signOrder, verifyOrder } from './domain/order-token.js';
+export { signOrder, signOrderLink, verifyOrder } from './domain/order-token.js';
 export {
   GuestOrdersRepository,
   type GuestOrderRecord,

@@ -17,3 +17,10 @@ export class OrderNotFoundError extends DomainError {
   readonly status = 404;
   readonly title = 'Order not found';
 }
+
+/** A sale must reach its buyer: an email, or the number they proved at checkout (decision 448). */
+export class OrderContactRequiredError extends DomainError {
+  readonly code = 'CONTACT_REQUIRED';
+  readonly status = 422;
+  readonly title = 'Keep an email, or the number the buyer proved';
+}

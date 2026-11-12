@@ -1,4 +1,10 @@
-import { DEFAULT_TIMEZONE, isUuid, minorToDecimal, toCurrencyCode } from '@mela/contracts';
+import {
+  DEFAULT_TIMEZONE,
+  isUuid,
+  minorToDecimal,
+  toCurrencyCode,
+  toPhoneChannel,
+} from '@mela/contracts';
 import type {
   AttendeeList,
   ExportOrdersQuery,
@@ -270,6 +276,8 @@ export class OrdersService {
         order.country,
       ].filter((line) => line !== ''),
       isEmailed: order.emailSentAt !== null,
+      phoneChannel: toPhoneChannel(order.phoneChannel),
+      isPhoneVerified: order.phoneVerifiedAt !== null,
       payment: paymentSummaryOf(order),
       items: order.items.map(({ id: itemId, nameSnapshot, choiceNames, quantity, ...item }) => ({
         id: itemId,

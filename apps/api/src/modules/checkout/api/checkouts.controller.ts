@@ -5,6 +5,8 @@ import {
   checkoutSchema,
   createCheckoutSchema,
   createdCheckoutSchema,
+  phoneCodeRequestSchema,
+  phoneCodeVerifySchema,
   startPaymentSchema,
 } from '@mela/contracts';
 import type { CheckoutPayment, CheckoutView, CreatedCheckout } from '@mela/contracts';
@@ -26,9 +28,14 @@ import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { Public } from '#core/authorization/policy.js';
 import { CLIENT_ADDRESS_HEADER } from '#core/http/client-address.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
-import { CHECKOUT_LIMIT, PROMO_CODE_LIMIT } from '#core/rate-limit/rate-limit.module.js';
+import {
+  CHECKOUT_LIMIT,
+  PHONE_CODE_LIMIT,
+  PROMO_CODE_LIMIT,
+} from '#core/rate-limit/rate-limit.module.js';
 
 import { CheckoutPayments } from '../application/checkout-payments.service.js';
+import { CheckoutPhone } from '../application/checkout-phone.service.js';
 import { CheckoutsService } from '../application/checkouts.service.js';
 
 const TOKEN_HEADER = 'x-checkout-token';
@@ -40,6 +47,8 @@ class CheckoutDetailsDto extends createZodDto(checkoutDetailsSchema) {}
 class ApplyPromoCodeDto extends createZodDto(applyPromoCodeSchema) {}
 class CheckoutPaymentDto extends createZodDto(checkoutPaymentSchema) {}
 class StartPaymentDto extends createZodDto(startPaymentSchema) {}
+class PhoneCodeRequestDto extends createZodDto(phoneCodeRequestSchema) {}
+class PhoneCodeVerifyDto extends createZodDto(phoneCodeVerifySchema) {}
 
 /** Public, because buyers have no accounts. Every route but `create` needs the signed token. */
 @ApiTags('Checkout')
@@ -49,6 +58,7 @@ export class CheckoutsController {
   constructor(
     private readonly checkouts: CheckoutsService,
     private readonly payments: CheckoutPayments,
+    private readonly phones: CheckoutPhone,
   ) {}
 
   @Post()
@@ -109,6 +119,37 @@ export class CheckoutsController {
     @Headers(TOKEN_HEADER) token: string | undefined,
   ): Promise<CheckoutView> {
     return this.checkouts.removePromoCode(id, token);
+  }
+
+  /** Texts a code to prove the number tickets will go to (decision 448). Each is a paid SMS. */
+  @Post(':id/phone-code')
+  @Public()
+  @Throttle(PHONE_CODE_LIMIT)
+  @HttpCode(200)
+  @ApiHeader({ name: TOKEN_HEADER, required: true })
+  @ZodResponse({ status: 200, type: CheckoutDto })
+  @ApiProblems('tooManyRequests', 'unavailable')
+  requestPhoneCode(
+    @Param('id') id: string,
+    @Headers(TOKEN_HEADER) token: string | undefined,
+    @Body() body: PhoneCodeRequestDto,
+  ): Promise<CheckoutView> {
+    return this.phones.requestCode(id, token, body);
+  }
+
+  @Post(':id/phone-code/verify')
+  @Public()
+  @Throttle(PHONE_CODE_LIMIT)
+  @HttpCode(200)
+  @ApiHeader({ name: TOKEN_HEADER, required: true })
+  @ZodResponse({ status: 200, type: CheckoutDto })
+  @ApiProblems('tooManyRequests')
+  verifyPhoneCode(
+    @Param('id') id: string,
+    @Headers(TOKEN_HEADER) token: string | undefined,
+    @Body() body: PhoneCodeVerifyDto,
+  ): Promise<CheckoutView> {
+    return this.phones.verifyCode(id, token, body);
   }
 
   @Post(':id/payment')

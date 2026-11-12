@@ -166,6 +166,29 @@ deployment's secrets, with `ESEWA_FORM_URL=https://epay.esewa.com.np/api/epay/ma
 `ESEWA_STATUS_URL=https://esewa.com.np/api/epay/transaction/status/`, and `SUPPORT_EMAIL` must be
 set, or money owed back is only logged.
 
+## Sparrow SMS
+
+Tickets and checkout codes go by SMS through Sparrow SMS (doc 14, decisions 447 and 448). **You
+don't need it to build or test locally:** with no token, every SMS lands in Mailpit at
+http://localhost:8025 as an email to `977<number>@sms.localhost`, and a deployment without a token
+offers no SMS at all. **Cost:** about NPR 1 to 1.5 an SMS, prepaid credits. **Works on localhost:**
+yes, but it texts real phones.
+
+1. Create an account at sparrowsms.com and buy a few credits, or ask whether test credits come
+   with it.
+2. Ask Sparrow three things, in writing: whether the token works **without a list of IP
+   addresses** (its API answers `1001 Invalid IP Address` otherwise, and Railway's outbound
+   address isn't fixed on the current plan); the price per SMS, which sets `messagePriceFor` in
+   `packages/pricing/src/messages.ts`; and what a `MELA` sender ID needs (the Nepal company's
+   papers, by vendor accounts).
+3. Put the token from Sparrow's dashboard in `.env` as `SPARROW_SMS_TOKEN`, and the sender it gave
+   you as `SPARROW_SMS_FROM`. Both or neither: the API refuses to start with one.
+4. Restart `pnpm dev`. Codes and tickets now reach real phones, and each one is a charge on the
+   event's organiser in the `message` table.
+
+`SMS_DAILY_LIMIT` caps the codes Mela sends in a day (2,000 unless set). Past it, a code is refused
+with `SMS_UNAVAILABLE` and Sentry hears of it once.
+
 ## Deploying: what Claude needs from you
 
 `runbooks/first-deployment.md` is the deployment itself, and assumes the accounts below exist.

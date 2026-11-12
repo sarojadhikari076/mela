@@ -18,6 +18,8 @@ organisation's currency (433), a provider seam (434), every screen in its curren
 (436), eSewa (437), BS dates (439), buying in Nepali (440) with its emails and PDF (441), the
 dashboard's language with its frame, sign-in and Home (442, 443), messages per area (`bf4ab9c`),
 every page, the door app and every email in Nepali (443, 444). **Pushed, and deployed on 12 Nov.**
+**Slice 8a, tickets by SMS, is committed, not pushed** (447-451): organiser channels, a code to a
+Nepali mobile, Sparrow (Mailpit locally), charges per SMS, share buttons. Doc 19 items 17 to 21.
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
   Two migrations, deployed with 420. Packages (414): `'GBP'` and London spelled once.
@@ -31,17 +33,15 @@ every page, the door app and every email in Nepali (443, 444). **Pushed, and dep
 - **Money and jobs (419).** A paid checkout that can't become an order is refunded, never kept;
   a promo code and a payment start can't both land; jobs catch up within a run.
 - **Hot paths (420).** Statements: ticket list 27→13, checkout 43→26, door sync 17→3 a scan.
-- **CI and size (421, 422).** The ratchet runs on built packages; 47 files split under 300 lines.
 - **Frontend (423, 424).** Icon buttons have tooltips, focus follows a replaced view, errors are
   announced, every response has the headers, the door opens offline from its first visit.
-- **Comments (425).** About 300 now say what must stay true; more than 20 were false.
 
 **What the whole-repository pass left unfixed is in doc 20.**
 
 ## Next step
 
-**Build slice 8a** (doc 07, "Tickets by phone", 447-450, a UK-only postcode included), then 8b,
-and push both together. **CI is out of free minutes** until GitHub's cycle resets (446);
+**Owner tests 8a** (doc 19, items 17 to 21), **then build 8b**: Find my tickets and My data by a
+proved number (doc 07, "8b"), and push 8a and 8b together. **CI is out of free minutes** (446);
 then re-run it and check the language switch and email on the deploy. Railway is linked to `main`.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
@@ -74,6 +74,6 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
-- Slice 8 designed: organiser-chosen channels, SMS via Sparrow, charges, 8a/8b/8c. 447-450.
+- Slice 8 designed (447-450), and 8a built: SMS tickets, codes, charges, share buttons. 451.
 - Phase N slices 1 to 6, 9a, 9b, 9c: currencies, wallets, BS, Nepali, emails. 430-444.
 - Nepal strategy: research in doc 02; Nepal and the diaspora come first, as Phase N. 426 to 429.

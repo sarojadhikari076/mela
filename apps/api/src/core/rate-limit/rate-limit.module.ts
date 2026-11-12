@@ -74,6 +74,8 @@ export class RateLimitModule {}
 /** Each tight enough to stop a script, and loose enough for a family at one address. */
 export const CHECKOUT_LIMIT = { default: { limit: 20, ttl: minutes(1) } };
 export const PROMO_CODE_LIMIT = { default: { limit: 10, ttl: minutes(1) } };
+/** Per address, on top of a checkout's own three codes and a number's five an hour (448). */
+export const PHONE_CODE_LIMIT = { default: { limit: 10, ttl: minutes(10) } };
 export const INVITATION_LIMIT = { default: { limit: 20, ttl: minutes(1) } };
 /**
  * Adding a guest can send them a ticket, and an upload can send two thousand. Enough for a team

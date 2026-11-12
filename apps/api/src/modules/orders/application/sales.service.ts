@@ -29,6 +29,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
+import { MessagesRepository } from '../../messaging/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
 import { OrderNotFoundError } from '../domain/order-errors.js';
 import { addDays, eachDay, localDate } from '../domain/sales-calendar.js';
@@ -70,11 +71,32 @@ export class SalesService {
     private readonly audit: AuditLog,
     private readonly prisma: PrismaService,
     private readonly tenant: TenantContext,
+    private readonly messages: MessagesRepository,
     private readonly clock: Clock,
   ) {}
 
   async eventSales(eventId: string): Promise<SalesSummary> {
-    return this.sales(eventId, this.ownCurrency(await this.events.find(eventId)));
+    const event = await this.events.find(eventId);
+    const choice = this.ownCurrency(event);
+    const [sales, messages] = await Promise.all([
+      this.sales(eventId, choice),
+      this.messages.totalsFor(eventId),
+    ]);
+    const hasMessages =
+      messages.sent + messages.failed > 0 ||
+      event.ticketChannels.some((channel) => channel !== 'EMAIL');
+
+    return {
+      ...sales,
+      messages: hasMessages
+        ? {
+            sent: messages.sent,
+            failed: messages.failed,
+            segments: messages.segments,
+            charge: inCurrency(choice.currency)(messages.chargeMinor),
+          }
+        : null,
+    };
   }
 
   async organizationSales({ currency }: SalesQuery): Promise<SalesSummary> {
@@ -91,6 +113,7 @@ export class SalesService {
 
     return {
       ...choice,
+      messages: null,
       orderCount: totals._count._all,
       itemCount: tickets.reduce((total, { sold }) => total + sold, 0),
       gross: money(gross),

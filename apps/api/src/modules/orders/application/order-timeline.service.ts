@@ -60,6 +60,22 @@ export class OrderTimeline {
     this.publish(order);
   }
 
+  /**
+   * A paid message about the order's tickets, sent or refused (decision 448). Only the outcome is
+   * written: the message's own row holds what it cost.
+   */
+  async markTexted(order: OrderRecord, isSent: boolean): Promise<void> {
+    await this.prisma.$transaction(async (transaction) => {
+      await this.orders.recordEvent(transaction, {
+        order,
+        type: isSent ? 'TICKETS_TEXTED' : 'TICKETS_TEXT_FAILED',
+        data: { to: order.phone },
+      });
+    });
+
+    this.publish(order);
+  }
+
   private publish({ organizationId, eventId }: OrderRecord): void {
     this.live.publish(organizationId, { topic: 'orders', eventId });
   }

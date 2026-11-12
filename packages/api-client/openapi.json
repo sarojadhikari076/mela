@@ -559,6 +559,192 @@
         ]
       }
     },
+    "/v1/checkouts/{id}/phone-code": {
+      "post": {
+        "operationId": "CheckoutsController_requestPhoneCode",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-checkout-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneCodeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checkout"
+        ]
+      }
+    },
+    "/v1/checkouts/{id}/phone-code/verify": {
+      "post": {
+        "operationId": "CheckoutsController_verifyPhoneCode",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-checkout-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneCodeVerifyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checkout"
+        ]
+      }
+    },
     "/v1/checkouts/{id}/promo-code": {
       "post": {
         "operationId": "CheckoutsController_applyPromoCode",
@@ -13712,6 +13898,16 @@
               "PASS_ON"
             ]
           },
+          "ticketChannels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EMAIL",
+                "SMS"
+              ]
+            }
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -13794,6 +13990,7 @@
           "refundPolicy",
           "refundPolicyDetails",
           "feeMode",
+          "ticketChannels",
           "currency",
           "coverImageUrl",
           "logoImageUrl",
@@ -13905,6 +14102,16 @@
                     "PASS_ON"
                   ]
                 },
+                "ticketChannels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "EMAIL",
+                      "SMS"
+                    ]
+                  }
+                },
                 "currency": {
                   "type": "string",
                   "enum": [
@@ -13987,6 +14194,7 @@
                 "refundPolicy",
                 "refundPolicyDetails",
                 "feeMode",
+                "ticketChannels",
                 "currency",
                 "coverImageUrl",
                 "logoImageUrl",
@@ -14104,6 +14312,17 @@
               "ABSORB",
               "PASS_ON"
             ]
+          },
+          "ticketChannels": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EMAIL",
+                "SMS"
+              ]
+            }
           },
           "isListed": {
             "default": false,
@@ -17894,6 +18113,57 @@
               ],
               "additionalProperties": false
             }
+          },
+          "messages": {
+            "type": "object",
+            "properties": {
+              "sent": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "failed": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "segments": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "charge": {
+                "type": "object",
+                "properties": {
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "GBP",
+                      "AUD",
+                      "NPR"
+                    ]
+                  }
+                },
+                "required": [
+                  "amountMinor",
+                  "currency"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "sent",
+              "failed",
+              "segments",
+              "charge"
+            ],
+            "additionalProperties": false,
+            "nullable": true
           }
         },
         "required": [
@@ -17903,7 +18173,8 @@
           "itemCount",
           "gross",
           "organiserReceives",
-          "byTicket"
+          "byTicket",
+          "messages"
         ],
         "additionalProperties": false
       },
@@ -18993,6 +19264,17 @@
           "isEmailed": {
             "type": "boolean"
           },
+          "phoneChannel": {
+            "type": "string",
+            "enum": [
+              "SMS",
+              null
+            ],
+            "nullable": true
+          },
+          "isPhoneVerified": {
+            "type": "boolean"
+          },
           "payment": {
             "type": "object",
             "properties": {
@@ -19203,6 +19485,8 @@
                     "ORDER_PLACED",
                     "TICKETS_ISSUED",
                     "TICKETS_EMAILED",
+                    "TICKETS_TEXTED",
+                    "TICKETS_TEXT_FAILED",
                     "TICKETS_RESEND_REQUESTED",
                     "TICKETS_DOWNLOADED",
                     "BUYER_CHANGED",
@@ -19279,6 +19563,8 @@
           "addressFields",
           "address",
           "isEmailed",
+          "phoneChannel",
+          "isPhoneVerified",
           "payment",
           "items",
           "answers",
@@ -20567,6 +20853,27 @@
           "phone": {
             "type": "string"
           },
+          "ticketChannels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EMAIL",
+                "SMS"
+              ]
+            }
+          },
+          "phoneChannel": {
+            "type": "string",
+            "enum": [
+              "SMS",
+              null
+            ],
+            "nullable": true
+          },
+          "isPhoneVerified": {
+            "type": "boolean"
+          },
           "addressLine1": {
             "type": "string"
           },
@@ -20917,6 +21224,9 @@
           "lastName",
           "email",
           "phone",
+          "ticketChannels",
+          "phoneChannel",
+          "isPhoneVerified",
           "addressLine1",
           "addressLine2",
           "city",
@@ -21009,6 +21319,27 @@
           },
           "phone": {
             "type": "string"
+          },
+          "ticketChannels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EMAIL",
+                "SMS"
+              ]
+            }
+          },
+          "phoneChannel": {
+            "type": "string",
+            "enum": [
+              "SMS",
+              null
+            ],
+            "nullable": true
+          },
+          "isPhoneVerified": {
+            "type": "boolean"
           },
           "addressLine1": {
             "type": "string"
@@ -21357,6 +21688,9 @@
           "lastName",
           "email",
           "phone",
+          "ticketChannels",
+          "phoneChannel",
+          "isPhoneVerified",
           "addressLine1",
           "addressLine2",
           "city",
@@ -21395,6 +21729,15 @@
           "phone": {
             "type": "string"
           },
+          "phoneChannel": {
+            "type": "string",
+            "enum": [
+              "SMS",
+              null
+            ],
+            "default": null,
+            "nullable": true
+          },
           "addressLine1": {
             "type": "string",
             "minLength": 1,
@@ -21411,7 +21754,6 @@
           },
           "postcode": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 12
           },
           "country": {
@@ -21765,6 +22107,38 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 32
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "PhoneCodeRequestDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "SMS"
+            ]
+          }
+        },
+        "required": [
+          "phone",
+          "channel"
+        ],
+        "additionalProperties": false
+      },
+      "PhoneCodeVerifyDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
           }
         },
         "required": [

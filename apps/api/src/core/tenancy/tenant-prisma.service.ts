@@ -21,6 +21,7 @@ const TENANT_MODELS = new Set([
   'Occurrence',
   'InventoryPool',
   'Media',
+  'Message',
   'OptionChoice',
   'OptionGroup',
   'PromoCode',

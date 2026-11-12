@@ -82,3 +82,55 @@ export class AttendeeNotValidError extends DomainError {
   readonly status = 422;
   readonly title = 'One of these attendees doesn’t match your tickets';
 }
+
+/** Neither an email nor a proved number the organiser lets tickets go to (decision 448). */
+export class ContactRequiredError extends DomainError {
+  readonly code = 'CONTACT_REQUIRED';
+  readonly status = 422;
+  readonly title = 'Add where your tickets should go';
+}
+
+/** A paid channel this checkout's event doesn't send tickets by. */
+export class PhoneChannelNotOfferedError extends DomainError {
+  readonly code = 'PHONE_CHANNEL_NOT_OFFERED';
+  readonly status = 422;
+  readonly title = "This event doesn't send tickets that way";
+}
+
+/** Only Nepali mobiles are texted, so nobody can make Mela pay for another number. */
+export class PhoneNotNepaliError extends DomainError {
+  readonly code = 'PHONE_NOT_NEPALI';
+  readonly status = 422;
+  readonly title = 'Enter a Nepali mobile number';
+}
+
+/**
+ * Too many codes: three a checkout, a minute apart, and five an hour a number. Every limit gives
+ * the same answer, so a guess learns nothing about which one it met.
+ */
+export class PhoneCodeLimitError extends DomainError {
+  readonly code = 'PHONE_CODE_LIMIT';
+  readonly status = 429;
+  readonly title = 'Wait a moment before asking for another code';
+}
+
+/** Mela's daily ceiling on codes was reached. The buyer can still use email. */
+export class SmsUnavailableError extends DomainError {
+  readonly code = 'SMS_UNAVAILABLE';
+  readonly status = 503;
+  readonly title = "We can't send a code right now";
+}
+
+/** The gateway refused the number, so it can't be texted at all. */
+export class PhoneUnreachableError extends DomainError {
+  readonly code = 'PHONE_UNREACHABLE';
+  readonly status = 422;
+  readonly title = "We couldn't text that number";
+}
+
+/** Wrong, expired, used, or out of attempts: every failure is the same answer. */
+export class PhoneCodeNotValidError extends DomainError {
+  readonly code = 'PHONE_CODE_NOT_VALID';
+  readonly status = 422;
+  readonly title = "That code didn't work";
+}

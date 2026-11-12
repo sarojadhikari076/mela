@@ -9,6 +9,7 @@ import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 import {
+  OrderContactRequiredError,
   OrderHasNoTicketsError,
   OrderNotFoundError,
   OrderVersionConflictError,
@@ -57,11 +58,18 @@ export class OrderChangesService {
     const changed = Object.entries(changes)
       .filter(([field, value]) => order[field as keyof UpdateOrderBuyer] !== value)
       .map(([field]) => field);
+    // A new number was never proved, so nothing is texted to it (decision 448).
+    const isPhoneKept = changes.phone === order.phone;
+    const proof = isPhoneKept ? {} : { phoneChannel: null, phoneVerifiedAt: null };
+
+    if (changes.email === '' && order.kind === 'SALE' && !(isPhoneKept && order.phoneVerifiedAt)) {
+      throw new OrderContactRequiredError();
+    }
 
     await this.prisma.$transaction(async (transaction) => {
       const { count } = await transaction.order.updateMany({
         where: { id: order.id, organizationId: order.organizationId, version },
-        data: { ...changes, version: { increment: 1 } },
+        data: { ...changes, ...proof, version: { increment: 1 } },
       });
 
       if (count === 0) {

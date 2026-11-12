@@ -295,10 +295,23 @@ export class CheckoutsRepository {
     now,
   }: SaveDetailsArgs): Promise<boolean> {
     return this.prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.checkout.updateMany({
-        where: { id, organizationId, status: 'OPEN', expiresAt: { gt: now } },
-        data: { ...details, orderAnswers },
+      const open = { id, organizationId, status: 'OPEN' as const, expiresAt: { gt: now } };
+      // A proof belongs to the number the row holds, so a different number loses it and the same
+      // one keeps it, each decided by the `WHERE` of the statement that writes it (decision 448).
+      // A first save always changes the number from blank, so that is the one-statement case.
+      const { count: changed } = await transaction.checkout.updateMany({
+        where: { ...open, NOT: { phone: details.phone } },
+        data: { ...details, orderAnswers, phoneVerifiedAt: null },
       });
+      const count =
+        changed > 0
+          ? changed
+          : (
+              await transaction.checkout.updateMany({
+                where: { ...open, phone: details.phone },
+                data: { ...details, orderAnswers },
+              })
+            ).count;
 
       if (count === 0) {
         return false;

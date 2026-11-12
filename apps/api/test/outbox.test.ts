@@ -90,7 +90,9 @@ describe('transactional outbox', () => {
 
   it('keeps an event for the next run if the queue is down', async () => {
     const key = randomUUID();
-    const add = vi.spyOn(queue, 'addBulk').mockRejectedValueOnce(new Error('Redis is down'));
+    // Down for the whole check, not once: the worker module's own scheduled relay runs in this app
+    // too, and could take a single failure first, leaving this call to publish normally.
+    const add = vi.spyOn(queue, 'addBulk').mockRejectedValue(new Error('Redis is down'));
 
     await write(key);
     await expect(relay().publishPending()).rejects.toThrow('Redis is down');

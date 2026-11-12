@@ -14,6 +14,7 @@ import { ClsService } from 'nestjs-cls';
 
 import { EnvService } from '#core/config/env.service.js';
 import { DomainError } from '#core/errors/domain-error.js';
+import { SmsSender } from '#core/sms/sms-sender.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -28,6 +29,7 @@ import { OrganizationsService } from '../../organizations/index.js';
 import { PaymentProviders, storedPayment, toStoredPayment } from '../../payments/index.js';
 import { PromoCodeNotValidError, PromoRedemptionsService } from '../../promotions/index.js';
 import { resolveAttendees } from '../domain/checkout-attendees.js';
+import { contactOf, offeredChannels } from '../domain/checkout-contact.js';
 import {
   AgeNotConfirmedError,
   CheckoutClosedError,
@@ -63,6 +65,7 @@ export class CheckoutsService {
     private readonly botCheck: BotCheckService,
     private readonly tenant: TenantContext,
     private readonly env: EnvService,
+    private readonly sms: SmsSender,
     private readonly clock: Clock,
   ) {}
 
@@ -111,6 +114,7 @@ export class CheckoutsService {
         minimumAge: basket.minimumAge,
         currency: basket.currency,
         feeMode: event.feeMode,
+        ticketChannels: offeredChannels(event.ticketChannels, this.sms.isAvailable),
         vatRateBp,
         language: language ?? DEFAULT_LANGUAGE,
         expiresAt: new Date(this.clock.now().getTime() + HOLD_DURATION_MS),
@@ -191,7 +195,14 @@ export class CheckoutsService {
       }
 
       const { organizationId } = record;
-      const { answers, attendees, ...contact } = details;
+      const { answers, attendees, ...given } = details;
+      const contact = {
+        ...given,
+        ...contactOf(record.ticketChannels, {
+          phone: given.phone,
+          phoneChannel: given.phoneChannel ?? null,
+        }),
+      };
       const questions = await this.views.questionsFor(record);
       const orderAnswers = resolveOrderAnswers(questions, answers);
       const byItem = resolveAttendees(record.items, attendees);
@@ -209,12 +220,14 @@ export class CheckoutsService {
         throw new CheckoutClosedError();
       }
 
-      await this.confirmPromoLimit(record, contact.email);
+      // A buyer with no email is the same customer by their number, for a code's own limit.
+      await this.confirmPromoLimit(record, contact.email || contact.phone);
 
       return this.views.of(
         {
           ...record,
           ...contact,
+          phoneVerifiedAt: contact.phone === record.phone ? record.phoneVerifiedAt : null,
           orderAnswers,
           items: record.items.map((item) => ({ ...item, attendees: byItem.get(item.id) ?? [] })),
         },

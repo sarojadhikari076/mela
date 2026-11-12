@@ -60,6 +60,6 @@ export class EventsController {
     @Headers('if-match') ifMatch: string | undefined,
     @Body() body: EventInputDto,
   ): Promise<EventView> {
-    return this.events.update(eventId, ifMatch, body);
+    return this.creation.update(eventId, ifMatch, body);
   }
 }

@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { CatalogModule } from '../catalog/index.js';
 import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
+import { MessagingModule } from '../messaging/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
 import { PaymentsModule } from '../payments/index.js';
@@ -12,10 +13,12 @@ import { CheckoutsController } from './api/checkouts.controller.js';
 import { CheckoutAccess } from './application/checkout-access.js';
 import { CheckoutCompletion } from './application/checkout-completion.service.js';
 import { CheckoutPayments } from './application/checkout-payments.service.js';
+import { CheckoutPhone } from './application/checkout-phone.service.js';
 import { CheckoutViews } from './application/checkout-views.js';
 import { CheckoutsService } from './application/checkouts.service.js';
 import { PaymentReconciliation } from './application/payment-reconciliation.service.js';
 import { BotCheckService } from './infrastructure/bot-check.service.js';
+import { CheckoutPhoneRepository } from './infrastructure/checkout-phone.repository.js';
 import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
 
 @Module({
@@ -23,6 +26,7 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
     CatalogModule,
     EventsModule,
     InventoryModule,
+    MessagingModule,
     OrdersModule,
     OrganizationsModule,
     PaymentsModule,
@@ -34,6 +38,8 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
     CheckoutAccess,
     CheckoutCompletion,
     CheckoutPayments,
+    CheckoutPhone,
+    CheckoutPhoneRepository,
     CheckoutsRepository,
     CheckoutsService,
     CheckoutViews,

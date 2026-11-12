@@ -7,15 +7,13 @@ import { attempt, checkoutsControllerSaveDetails } from '@mela/api-client';
 import {
   checkoutDetailsSchema,
   checkoutSchema,
-  DEFAULT_COUNTRY,
-  suggestEmail,
   type CheckoutDetails,
   type CheckoutView,
 } from '@mela/contracts';
 import { FormTextField, Problem } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
 import { useProblemText } from '../../lib/use-problem-text';
@@ -23,7 +21,9 @@ import { OptionField } from '../option-field';
 
 import { AcceptanceNote } from './acceptance-note';
 import { AttendeeFields } from './attendee-fields';
+import { BuyerContactFields } from './buyer-contact-fields';
 import { CountryField } from './country-field';
+import { contactProblemOf, countryFor } from './details-contact';
 import { inLanguage } from './details-errors';
 import { DetailsSubmit } from './details-submit';
 import { ticketPlaces } from './ticket-places';
@@ -58,7 +58,6 @@ export function DetailsForm({
   const locale = useLocale();
   const problemText = useProblemText();
   const [error, setError] = useState<string | null>(null);
-  const [suggestion, setSuggestion] = useState<string | null>(null);
   const { questions, minimumAge } = checkout;
   const places = useMemo(
     () => ticketPlaces(checkout, (name, number) => t('form.place', { name, number })),
@@ -67,10 +66,25 @@ export function DetailsForm({
   const [showAttendees, setShowAttendees] = useState(
     places.length > 1 || places.some(({ attendee }) => attendee.name || attendee.email),
   );
+  // How the organiser lets tickets go (decision 447), and the number this buyer has proved.
+  const offersEmail = checkout.ticketChannels.includes('EMAIL');
+  const [provedNumber, setProvedNumber] = useState(
+    checkout.isPhoneVerified ? checkout.phone : null,
+  );
   // What's required depends on what's in this basket, so the shared schema can't know it.
   const schema = useMemo(
     () =>
-      checkoutDetailsSchema.superRefine(({ answers, ageConfirmed }, context) => {
+      checkoutDetailsSchema.superRefine(({ answers, ageConfirmed, ...contact }, context) => {
+        const contactProblem = contactProblemOf(contact, { offersEmail, provedNumber });
+
+        if (contactProblem) {
+          context.addIssue({
+            code: 'custom',
+            path: [contactProblem.field],
+            message: t(contactProblem.key),
+          });
+        }
+
         if (minimumAge !== null && !ageConfirmed) {
           context.addIssue({
             code: 'custom',
@@ -91,7 +105,7 @@ export function DetailsForm({
           }
         });
       }),
-    [questions, minimumAge, t],
+    [questions, minimumAge, t, offersEmail, provedNumber],
   );
   // The schema's messages are English, so a Nepali page says its own (decision 440).
   const resolver = useMemo(
@@ -105,11 +119,12 @@ export function DetailsForm({
       lastName: checkout.lastName,
       email: checkout.email,
       phone: checkout.phone,
+      phoneChannel: checkout.phoneChannel ?? (offersEmail ? null : 'SMS'),
       addressLine1: checkout.addressLine1,
       addressLine2: checkout.addressLine2,
       city: checkout.city,
       postcode: checkout.postcode,
-      country: (checkout.country || DEFAULT_COUNTRY) as CheckoutDetails['country'],
+      country: countryFor(checkout),
       ageConfirmed: checkout.ageConfirmed,
       answers: questions.map(({ id, choiceIds, text }) => ({
         optionGroupId: id,
@@ -120,6 +135,7 @@ export function DetailsForm({
     },
     mode: 'onTouched',
   });
+  const country = useWatch({ control, name: 'country' });
 
   async function save(body: CheckoutDetails) {
     setError(null);
@@ -155,55 +171,14 @@ export function DetailsForm({
       {error && <Problem message={error} />}
 
       <FormSection title={t('form.whoIsGoing')}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormTextField
-            autoComplete="given-name"
-            control={control}
-            label={t('form.firstName')}
-            name="firstName"
-          />
-          <FormTextField
-            autoComplete="family-name"
-            control={control}
-            label={t('form.lastName')}
-            name="lastName"
-          />
-          <FormTextField
-            autoComplete="email"
-            control={control}
-            description={
-              suggestion ? (
-                <Button
-                  className="-ms-2 text-start whitespace-normal"
-                  size="sm"
-                  variant="ghost"
-                  onPress={() => {
-                    setValue('email', suggestion, { shouldValidate: true });
-                    setSuggestion(null);
-                  }}
-                >
-                  {t('form.didYouMean', { suggestion })}
-                </Button>
-              ) : (
-                t('form.emailHint')
-              )
-            }
-            label={t('form.email')}
-            name="email"
-            type="email"
-            onBlur={(email) => {
-              setSuggestion(suggestEmail(email));
-            }}
-          />
-          <FormTextField
-            autoComplete="tel"
-            control={control}
-            description={t('form.phoneHint')}
-            label={t('form.phone')}
-            name="phone"
-            type="tel"
-          />
-        </div>
+        <BuyerContactFields
+          checkout={checkout}
+          control={control}
+          provedNumber={provedNumber}
+          setValue={setValue}
+          token={token}
+          onProved={setProvedNumber}
+        />
       </FormSection>
 
       {places.length > 0 &&
@@ -259,6 +234,7 @@ export function DetailsForm({
           <FormTextField
             autoComplete="postal-code"
             control={control}
+            isRequired={country === 'GB'}
             label={t('form.postcode')}
             name="postcode"
           />

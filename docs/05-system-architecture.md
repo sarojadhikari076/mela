@@ -175,7 +175,8 @@ builds them, so a reader can tell intent from reality.
 | `guests` | Guest lists and CSV imports. Sits above `orders`, `inventory`, `catalog` and `ticketing`. A guest is an order, so `orders` owns the table and `GuestOrdersRepository` |
 | `refunds` | Refunds and cancelling an order. Sits above `orders`, `ticketing`, `inventory`, `promotions` and `payments`, and its provider calls go through `PaymentProviders`, to the provider the order was paid through |
 | `payment-plans` | **(planned, doc 12 Phase 5)** Schedules, instalments, retries, default handling |
-| `ticketing` | Issued tickets, QR signing, PDFs |
+| `ticketing` | Issued tickets, QR signing, PDFs, and texting an order's tickets (`OrderTexts`) |
+| `messaging` | Paid messages and what each costs the organiser: the `message` table, `PaidMessages`, which sends an SMS at most once through `SmsSender` in `core/sms` (Sparrow SMS, or Mailpit locally), and `CodeAllowance`, the per-number and daily limits on codes, in Redis (decisions 447 and 448). No routes, so the API and the worker share it |
 | `checkin` | Scans, gates, offline sync |
 | `notifications` | **(planned, doc 12 Phase 4)** Preferences and attendee messaging. Until then each module sends the emails its own changes cause, and `organizations` owns the `team.notice` topic (doc 14, decision 255) |
 | `issues` | Attendee reports: lost and found, safety, accessibility and other problems at an event, with their threads. Sits above `events` and `orders`, and only reads them |

@@ -8,9 +8,11 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../src/modules/events/index.js';
+import { PaidMessages } from '../../src/modules/messaging/index.js';
 import { OrdersRepository, OrderTimeline } from '../../src/modules/orders/index.js';
 import { OrderEmailService } from '../../src/modules/ticketing/application/order-email.service.js';
 import { OrderPaidHandler } from '../../src/modules/ticketing/application/order-paid.handler.js';
+import { OrderTexts } from '../../src/modules/ticketing/application/order-text.service.js';
 import { TicketPdfService } from '../../src/modules/ticketing/application/ticket-pdf.service.js';
 import { TicketIssuer, TicketsRepository } from '../../src/modules/ticketing/index.js';
 
@@ -52,6 +54,15 @@ export function orderPaidHandler(
       app.get(ClsService, { strict: false }),
       app.get(EnvService, { strict: false }),
       app.get(Clock, { strict: false }),
+    ),
+    new OrderTexts(
+      app.get(PaidMessages, { strict: false }),
+      app.get(OrderTimeline, { strict: false }),
+      app.get(TicketsRepository, { strict: false }),
+      app.get(EventsService, { strict: false }),
+      app.get(TenantContext, { strict: false }),
+      app.get(ClsService, { strict: false }),
+      app.get(EnvService, { strict: false }),
     ),
   );
 }

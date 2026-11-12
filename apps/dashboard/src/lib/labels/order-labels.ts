@@ -24,6 +24,8 @@ export const ORDER_EVENT_TONES: Record<OrderEventType, OrderEventTone> = {
   ORDER_PLACED: 'success',
   TICKETS_ISSUED: 'default',
   TICKETS_EMAILED: 'default',
+  TICKETS_TEXTED: 'default',
+  TICKETS_TEXT_FAILED: 'danger',
   TICKETS_RESEND_REQUESTED: 'default',
   TICKETS_DOWNLOADED: 'default',
   BUYER_CHANGED: 'default',
@@ -107,6 +109,14 @@ const DESCRIBE: Record<OrderEventType, Describe> = {
   }),
   TICKETS_EMAILED: (data, _amount, t) => ({
     title: t('event.ticketsEmailed'),
+    detail: data.to ?? null,
+  }),
+  TICKETS_TEXTED: (data, _amount, t) => ({
+    title: t('event.ticketsTexted'),
+    detail: data.to ?? null,
+  }),
+  TICKETS_TEXT_FAILED: (data, _amount, t) => ({
+    title: t('event.ticketsTextFailed'),
     detail: data.to ?? null,
   }),
   TICKETS_RESEND_REQUESTED: (_data, _amount, t) => ({

@@ -1,0 +1,182 @@
+import {
+  languageOf,
+  toCurrencyCode,
+  type CheckoutView,
+  type PhoneCodeRequest,
+  type PhoneCodeVerify,
+} from '@mela/contracts';
+import { codeSms } from '@mela/emails';
+import { Injectable, Logger } from '@nestjs/common';
+
+import { EnvService } from '#core/config/env.service.js';
+import { Clock } from '#core/time/clock.js';
+
+import { EventsService } from '../../events/index.js';
+import { CodeAllowance, PaidMessages } from '../../messaging/index.js';
+import {
+  contactOf,
+  hashPhoneCode,
+  newPhoneCode,
+  PHONE_CODE_GAP_MS,
+  PHONE_CODE_TTL_MS,
+  PHONE_CODES_PER_CHECKOUT,
+} from '../domain/checkout-contact.js';
+import {
+  CheckoutNotFoundError,
+  PhoneCodeLimitError,
+  PhoneCodeNotValidError,
+  PhoneUnreachableError,
+  SmsUnavailableError,
+} from '../domain/checkout-errors.js';
+import { CheckoutPhoneRepository } from '../infrastructure/checkout-phone.repository.js';
+import {
+  CheckoutsRepository,
+  type CheckoutRecord,
+} from '../infrastructure/checkouts.repository.js';
+
+import { CheckoutAccess } from './checkout-access.js';
+import { CheckoutViews } from './checkout-views.js';
+
+/**
+ * Proving the number a buyer wants their tickets texted to (decision 448). A mistyped number
+ * would send someone else's tickets, and the buyer's name, to a stranger, so the code comes first.
+ * Each code is an SMS the organiser pays for, so every limit is checked before one is sent.
+ */
+@Injectable()
+export class CheckoutPhone {
+  private readonly logger = new Logger(CheckoutPhone.name);
+
+  constructor(
+    private readonly access: CheckoutAccess,
+    private readonly views: CheckoutViews,
+    private readonly checkouts: CheckoutsRepository,
+    private readonly phones: CheckoutPhoneRepository,
+    private readonly events: EventsService,
+    private readonly allowance: CodeAllowance,
+    private readonly messages: PaidMessages,
+    private readonly env: EnvService,
+    private readonly clock: Clock,
+  ) {}
+
+  private get secret(): string {
+    return this.env.get('TICKET_SIGNING_SECRET');
+  }
+
+  async requestCode(
+    id: string,
+    token: string | undefined,
+    request: PhoneCodeRequest,
+  ): Promise<CheckoutView> {
+    return this.access.open(id, token, async (record) => {
+      this.access.assertOpen(record);
+
+      const { phone } = contactOf(record.ticketChannels, {
+        phone: request.phone,
+        phoneChannel: request.channel,
+      });
+      const now = this.clock.now();
+
+      this.assertMayAsk(record, now);
+      await this.assertAllowed(phone);
+
+      const code = newPhoneCode();
+      const saved = await this.phones.saveCode({
+        organizationId: record.organizationId,
+        id,
+        phone,
+        channel: request.channel,
+        codeHash: hashPhoneCode(this.secret, { checkoutId: id, phone, code }),
+        now,
+        expiresAt: new Date(now.getTime() + PHONE_CODE_TTL_MS),
+        lastSentBefore: new Date(now.getTime() - PHONE_CODE_GAP_MS),
+      });
+
+      if (!saved) {
+        throw new PhoneCodeLimitError();
+      }
+
+      if ((await this.text(record, phone, code)) === 'REFUSED') {
+        throw new PhoneUnreachableError();
+      }
+
+      return this.viewOf(id);
+    });
+  }
+
+  async verifyCode(
+    id: string,
+    token: string | undefined,
+    { code }: PhoneCodeVerify,
+  ): Promise<CheckoutView> {
+    return this.access.open(id, token, async (record) => {
+      this.access.assertOpen(record);
+
+      const ref = { organizationId: record.organizationId, id, now: this.clock.now() };
+      const spent = await this.phones.spendAttempt(ref);
+      const given =
+        spent && hashPhoneCode(this.secret, { checkoutId: id, phone: spent.phone, code });
+
+      if (!spent || given !== spent.codeHash || !(await this.phones.markVerified(ref, given))) {
+        throw new PhoneCodeNotValidError();
+      }
+
+      return this.viewOf(id);
+    });
+  }
+
+  /** Read from the row as it stands, so a refusal costs no SMS and no allowance. */
+  private assertMayAsk({ phoneCodesSent, phoneCodeSentAt }: CheckoutRecord, now: Date): void {
+    const isTooSoon =
+      phoneCodeSentAt !== null && now.getTime() - phoneCodeSentAt.getTime() < PHONE_CODE_GAP_MS;
+
+    if (phoneCodesSent >= PHONE_CODES_PER_CHECKOUT || isTooSoon) {
+      throw new PhoneCodeLimitError();
+    }
+  }
+
+  private async assertAllowed(phone: string): Promise<void> {
+    const answer = await this.allowance.take(phone);
+
+    if (answer === 'DAILY_LIMIT') {
+      throw new SmsUnavailableError();
+    }
+
+    if (answer === 'NUMBER_LIMIT') {
+      throw new PhoneCodeLimitError();
+    }
+  }
+
+  /** A gateway that fails is the buyer's cue to try again in a minute, or to use email. */
+  private async text(record: CheckoutRecord, phone: string, code: string) {
+    const { organizationId, eventId, currency, language } = record;
+    const { name } = await this.events.find(eventId);
+
+    try {
+      return await this.messages.send({
+        organizationId,
+        eventId,
+        currency: toCurrencyCode(currency),
+        channel: 'SMS',
+        purpose: 'CODE',
+        checkoutId: record.id,
+        to: phone,
+        text: codeSms({ language: languageOf(language), eventName: name, code }),
+        tag: 'checkout-code',
+      });
+    } catch (error) {
+      this.logger.error(error);
+
+      throw new SmsUnavailableError();
+    }
+  }
+
+  private async viewOf(id: string): Promise<CheckoutView> {
+    const fresh = await this.checkouts.find(id);
+
+    if (!fresh) {
+      throw new CheckoutNotFoundError();
+    }
+
+    return this.views.of(fresh);
+  }
+}

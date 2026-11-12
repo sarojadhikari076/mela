@@ -95,6 +95,11 @@ export class LatePaymentEmailHandler implements OnModuleInit {
       await this.askSupport(checkout, { reason, amount }, byHandThrough, event.name, organiserName);
     }
 
+    // A buyer who gave only a number has no address to tell; support still hears of it above.
+    if (!checkout.email) {
+      return;
+    }
+
     await this.email.send({
       to: checkout.email,
       tag: 'late-payment-refund',

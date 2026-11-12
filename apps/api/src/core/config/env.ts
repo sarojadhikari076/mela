@@ -79,6 +79,17 @@ const envSchema = z
     ESEWA_FORM_URL: z.url().default('https://rc-epay.esewa.com.np/api/epay/main/v2/form'),
     ESEWA_STATUS_URL: z.url().default('https://rc.esewa.com.np/api/epay/transaction/status/'),
 
+    /**
+     * Sparrow SMS, which texts tickets and codes to Nepali mobiles (decision 448). Unset, an SMS
+     * goes to Mailpit locally and in tests, and a deployment offers no SMS at all. `FROM` is the
+     * sender Sparrow registered for the account. `SMS_DAILY_LIMIT` caps the codes Mela sends in a
+     * day, so nobody can run up its bill; tickets are bounded by orders and don't count.
+     */
+    SPARROW_SMS_TOKEN: z.string().min(1).optional(),
+    SPARROW_SMS_FROM: z.string().min(1).optional(),
+    SPARROW_SMS_URL: z.url().default('https://api.sparrowsms.com/v2/sms/'),
+    SMS_DAILY_LIMIT: z.coerce.number().int().positive().default(2_000),
+
     // Each provider is off until its credentials are set. See docs/17-credentials-setup.md.
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
@@ -113,6 +124,10 @@ const envSchema = z
       message: 'Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither',
     },
   )
+  .refine(({ SPARROW_SMS_TOKEN, SPARROW_SMS_FROM }) => !SPARROW_SMS_TOKEN === !SPARROW_SMS_FROM, {
+    path: ['SPARROW_SMS_FROM'],
+    message: 'Set both SPARROW_SMS_TOKEN and SPARROW_SMS_FROM, or neither',
+  })
   .refine(
     ({ APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY }) =>
       new Set(

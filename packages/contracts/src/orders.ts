@@ -10,6 +10,7 @@ import {
   UK_POSTCODE_PATTERN,
 } from './checkout.js';
 import { COUNTRY_CODES } from './countries.js';
+import { PHONE_CHANNELS } from './messaging.js';
 import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
@@ -171,6 +172,10 @@ export const ORDER_EVENT_TYPES = [
   'ORDER_PLACED',
   'TICKETS_ISSUED',
   'TICKETS_EMAILED',
+  /** Sent by SMS, or another paid channel, to the buyer's proved number (decision 448). */
+  'TICKETS_TEXTED',
+  /** The gateway refused the number, so nothing was charged. */
+  'TICKETS_TEXT_FAILED',
   'TICKETS_RESEND_REQUESTED',
   'TICKETS_DOWNLOADED',
   'BUYER_CHANGED',
@@ -238,6 +243,10 @@ export const orderDetailSchema = orderSummarySchema.extend({
   /** Each line of the buyer's address, leaving out empty ones. Orders before phone and address have none. */
   address: z.array(z.string()),
   isEmailed: z.boolean(),
+  /** The paid channel the buyer picked for their tickets, or null for email alone (decision 447). */
+  phoneChannel: z.enum(PHONE_CHANNELS).nullable(),
+  /** Whether the buyer proved `phone` with a code at checkout. Only a proved number is texted. */
+  isPhoneVerified: z.boolean(),
   /** Null for a free order, or a guest's, which no provider took. */
   payment: orNull(paymentSummarySchema),
   items: z.array(
@@ -279,7 +288,11 @@ export const orderDetailSchema = orderSummarySchema.extend({
   timeline: z.array(orderEventSchema),
 });
 
-/** As at checkout, but orders from before phone and address were asked for can leave them empty. */
+/**
+ * As at checkout, but orders from before phone and address were asked for can leave them empty. The
+ * email can be empty only on an order whose buyer proved their number instead (decision 448), which
+ * the API checks, since only it knows.
+ */
 export const updateOrderBuyerSchema = z
   .strictObject({
     firstName: z.string().trim().min(1, 'Enter a first name').max(BUYER_NAME_MAX_LENGTH),
@@ -288,7 +301,7 @@ export const updateOrderBuyerSchema = z
       .string()
       .trim()
       .toLowerCase()
-      .pipe(z.email('Enter an email address like you@example.com')),
+      .pipe(z.union([z.literal(''), z.email('Enter an email address like you@example.com')])),
     phone: z.union([z.literal(''), phoneSchema]),
     addressLine1: z.string().trim().max(ADDRESS_LINE_MAX_LENGTH),
     addressLine2: z.string().trim().max(ADDRESS_LINE_MAX_LENGTH),
@@ -352,6 +365,19 @@ export const salesSummarySchema = z.object({
       name: z.string(),
       sold: z.number().int(),
       revenue: moneySchema,
+    }),
+  ),
+  /**
+   * One event's paid messages, such as SMS, and what they cost the organiser: taken from what
+   * Mela pays out (decision 447). Null for an organisation's figures, and for an event that has
+   * never had a paid channel.
+   */
+  messages: orNull(
+    z.object({
+      sent: z.number().int(),
+      failed: z.number().int(),
+      segments: z.number().int(),
+      charge: moneySchema,
     }),
   ),
 });

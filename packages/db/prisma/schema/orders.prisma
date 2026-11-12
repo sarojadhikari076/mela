@@ -33,6 +33,11 @@ model Order {
   email                    String
   // Empty on orders from before these were asked for.
   phone                    String      @default("")
+  // Copied from the checkout: the paid channel the buyer picked, and when they proved the number
+  // (decision 448). Only a proved number is texted, and `order_contact_present` lets an order
+  // have no email only with one.
+  phoneChannel             String?     @map("phone_channel")
+  phoneVerifiedAt          DateTime?   @map("phone_verified_at") @db.Timestamptz
   addressLine1             String      @default("") @map("address_line1")
   addressLine2             String      @default("") @map("address_line2")
   city                     String      @default("")
@@ -85,7 +90,8 @@ model Order {
   event       Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
   guestImport GuestImport?   @relation(fields: [guestImportId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict, onUpdate: NoAction)
 
-  issues Issue[]
+  issues   Issue[]
+  messages Message[]
 
   // The target of the composite foreign keys on an order's answers, timeline and refunds, so a
   // row can't point at an order in another organization. See doc 06.

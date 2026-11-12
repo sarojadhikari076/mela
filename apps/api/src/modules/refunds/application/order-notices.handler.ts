@@ -161,7 +161,8 @@ export class OrderNoticesHandler implements OnModuleInit {
     const refund = await this.refunds.find(refundedSchema.parse(payload).refundId);
     const order = refund && (await this.orders.find(refund.orderId));
 
-    if (!refund || !order || refund.noticeSentAt || refund.status !== 'SUCCEEDED') {
+    // A buyer who chose their phone over email has no address to tell. Doc 20 records the gap.
+    if (!refund || !order || !order.email || refund.noticeSentAt || refund.status !== 'SUCCEEDED') {
       return;
     }
 
@@ -202,7 +203,7 @@ export class OrderNoticesHandler implements OnModuleInit {
   async cancelled(payload: unknown): Promise<void> {
     const order = await this.orders.find(cancelledSchema.parse(payload).orderId);
 
-    if (!order || order.cancelEmailSentAt) {
+    if (!order || !order.email || order.cancelEmailSentAt) {
       return;
     }
 

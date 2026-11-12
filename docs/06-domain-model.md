@@ -145,21 +145,27 @@ checkout_item  checkout_id, ticket_type_id, name, unit_price_minor, quantity, ch
 
 A payment is three columns, on the checkout and then on the order: `payment_provider` (`STRIPE`, checked by `*_payment_provider_known`), `payment_reference`, the provider's own id for it, and `payment_account_id`, the account the money landed in: the organiser's Stripe account, or null where Mela collects. The provider and the reference are both set or both null (`*_payment_named`). The account is kept, not read from the organisation, so a payment is always asked about where it was made, even after the organiser reconnects Stripe (decision 434). `payment_provider` is `STRIPE`, `KHALTI` or `ESEWA` (decision 437). `checkout.language` and `order.language` are the buyer's language, `en` or `ne`, checked by `*_language_known`: set when the checkout is made and when payment starts, and copied to the order (decision 440). `checkout.payment_url` is where the buyer pays a payment the provider hosts, Khalti's, so Pay goes back to an open link rather than starting a second (decision 436).
 
-**Planned, slice 8 (decisions 447 and 448).** `event.ticket_channels` is the set of channels its
+**Slice 8a (decisions 447 and 448).** `event.ticket_channels` is the set of channels its
 tickets go by, `EMAIL` and `SMS` (`WHATSAPP` and `VIBER` in 8c), CHECKed to hold at least one and
 to hold a paid channel only when the event's currency is `NPR`. `checkout.phone_channel` is the
 paid channel the buyer picked, or null, and `checkout.phone_verified_at` is when they proved the
-number; changing `phone` clears it. The order copies both, and `order.email` may be empty only
+number; changing `phone` clears it. `checkout.ticket_channels` is the event's as it was when the
+checkout started. The live code is `phone_code_hash`, `phone_code_expires_at`,
+`phone_code_attempts`, `phone_codes_sent` and `phone_code_sent_at`, each step one statement. The order copies both, and `order.email` may be empty only
 when the order has a verified number or is a guest, which a CHECK holds.
 
 ### Messages
 
-**Planned, slice 8.** `message` is one paid message sent for an event: `organization_id`,
+**Slice 8a.** `message` is one paid message sent for an event: `organization_id`,
 `event_id`, `order_id` or `checkout_id`, `channel`, `purpose` (`CODE`, `TICKETS` or `RESEND`),
 `segments`, `charge_minor` and `currency`, `provider` and `provider_reference`, `status`
 (`PENDING`, `SENT` or `FAILED`) and `created_at`. It holds no number and no text, so erasure has
-nothing to find in it, and the charge outlives a price change. Composite keys tie it to its event
-and organisation (decision 413). Payouts (slice 10) read the `SENT` rows' charges.
+nothing to find in it, and the charge outlives a price change. Composite keys tie it to its event,
+organisation and currency (decisions 413 and 430); `checkout_id` has no foreign key, because closed
+checkouts are deleted after 30 days. CHECKs hold the channel, purpose and status, a charge only on
+`SENT`, and a code to a checkout and tickets to an order; `message_order_tickets_once` lets an
+order's tickets go once per channel by themselves. Payouts (slice 10) read the `SENT` rows'
+charges.
 
 ### Tickets
 

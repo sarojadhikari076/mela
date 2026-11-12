@@ -68,10 +68,21 @@ export function EventOverviewKpis({
     <KpiGroup columns={sales ? 4 : 3}>
       {sales && (
         <Kpi
-          detail={t('revenueDetail', {
-            orders: sales.orderCount,
-            receives: formatMoney(sales.organiserReceives),
-          })}
+          detail={[
+            t('revenueDetail', {
+              orders: sales.orderCount,
+              receives: formatMoney(sales.organiserReceives),
+            }),
+            // Paid messages come off the payout, so they sit beside what the organiser receives.
+            ...(sales.messages && sales.messages.sent > 0
+              ? [
+                  t('smsCharge', {
+                    count: sales.messages.sent,
+                    amount: formatMoney(sales.messages.charge),
+                  }),
+                ]
+              : []),
+          ].join(' · ')}
           label={t('revenue')}
           value={formatMoney(sales.gross)}
         >

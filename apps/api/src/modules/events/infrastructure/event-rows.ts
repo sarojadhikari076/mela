@@ -1,4 +1,4 @@
-import { toCurrencyCode } from '@mela/contracts';
+import { toCurrencyCode, toTicketChannels } from '@mela/contracts';
 import type { EventInput, EventView } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 
@@ -30,8 +30,10 @@ export type EventRow = Omit<
   | 'publishFailedAt'
   | 'takedown'
   | 'currency'
+  | 'ticketChannels'
 > & {
   currency: string;
+  ticketChannels: string[];
   takenDownAt: Date | null;
   takedownReason: string | null;
   publishAt: Date | null;
@@ -71,6 +73,7 @@ export function toView({ occurrences, ...row }: EventRow, media: MediaService): 
     refundPolicy,
     refundPolicyDetails,
     feeMode,
+    ticketChannels: toTicketChannels(row.ticketChannels),
     currency: toCurrencyCode(row.currency),
     version,
     publishAt: row.publishAt?.toISOString() ?? null,

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { EventsModule } from '../events/index.js';
+import { MessagingModule } from '../messaging/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
 
 import { OrdersController } from './api/orders.controller.js';
@@ -14,7 +15,7 @@ import { OrdersRepository } from './infrastructure/orders.repository.js';
 import { SalesReaderRepository } from './infrastructure/sales-reader.repository.js';
 
 @Module({
-  imports: [EventsModule, OrganizationsModule],
+  imports: [EventsModule, MessagingModule, OrganizationsModule],
   controllers: [OrdersController],
   providers: [
     GuestOrdersRepository,

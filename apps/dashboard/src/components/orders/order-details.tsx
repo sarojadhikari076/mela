@@ -126,17 +126,24 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
       <Section title={order.kind === 'GUEST' ? t('guest') : t('buyer')}>
         <div className="flex flex-col text-sm">
           <span className="font-medium">{order.buyerName}</span>
-          <Link href={`mailto:${order.email}`}>
-            <Breakable value={order.email} />
-          </Link>
+          {order.email && (
+            <Link href={`mailto:${order.email}`}>
+              <Breakable value={order.email} />
+            </Link>
+          )}
           {phone && <span>{phone}</span>}
           {address.length > 0 && (
             <address className="pt-1 text-muted not-italic">{address.join(', ')}</address>
           )}
         </div>
         <Paragraph size="xs" className="text-muted">
-          {order.isEmailed ? t('emailSent') : t('emailNotSent')}
+          {order.email ? (order.isEmailed ? t('emailSent') : t('emailNotSent')) : t('noEmail')}
         </Paragraph>
+        {order.phoneChannel && order.isPhoneVerified && (
+          <Paragraph size="xs" className="text-muted">
+            {t('ticketsBySms')}
+          </Paragraph>
+        )}
       </Section>
 
       <Section title={t('items')}>

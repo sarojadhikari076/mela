@@ -4,6 +4,7 @@ import { moneySchema, OPTION_GROUP_TYPES } from './catalog.js';
 import { COUNTRY_CODES } from './countries.js';
 import { LANGUAGES } from './languages.js';
 import { MAX_ANSWER_LENGTH } from './limits.js';
+import { PHONE_CHANNELS, TICKET_CHANNELS } from './messaging.js';
 import { orNull } from './nullable.js';
 import { PAYMENT_PROVIDERS } from './payments.js';
 import { PROMO_CODE_MAX_LENGTH } from './promotion.js';
@@ -121,12 +122,18 @@ export const checkoutDetailsSchema = z
   .strictObject({
     firstName: z.string().trim().min(1, 'Enter your first name').max(BUYER_NAME_MAX_LENGTH),
     lastName: z.string().trim().min(1, 'Enter your last name').max(BUYER_NAME_MAX_LENGTH),
+    /**
+     * Blank only for a buyer who proved a phone to get their tickets on instead (decision 448).
+     * Which of the two a checkout needs depends on its event, so starting a payment decides.
+     */
     email: z
       .string()
       .trim()
       .toLowerCase()
-      .pipe(z.email('Enter an email address like you@example.com')),
+      .pipe(z.union([z.literal(''), z.email('Enter an email address like you@example.com')])),
     phone: phoneSchema,
+    /** The paid channel the buyer wants their tickets on, or null for email alone (decision 447). */
+    phoneChannel: z.enum(PHONE_CHANNELS).nullable().optional(),
     addressLine1: z
       .string()
       .trim()
@@ -134,20 +141,23 @@ export const checkoutDetailsSchema = z
       .max(ADDRESS_LINE_MAX_LENGTH),
     addressLine2: z.string().trim().max(ADDRESS_LINE_MAX_LENGTH),
     city: z.string().trim().min(1, 'Enter your town or city').max(ADDRESS_LINE_MAX_LENGTH),
-    postcode: z
-      .string()
-      .trim()
-      .toUpperCase()
-      .min(1, 'Enter your postcode')
-      .max(POSTCODE_MAX_LENGTH),
+    /** Required and checked only for a UK address: many Nepali buyers don't know theirs (450). */
+    postcode: z.string().trim().toUpperCase().max(POSTCODE_MAX_LENGTH),
     country: z.enum(COUNTRY_CODES),
     ageConfirmed: z.boolean(),
     answers: z.array(orderAnswerInputSchema).max(MAX_ORDER_QUESTIONS),
     attendees: z.array(checkoutAttendeeSchema).max(MAX_LINES * MAX_LINE_QUANTITY),
   })
-  .refine(({ country, postcode }) => country !== 'GB' || UK_POSTCODE_PATTERN.test(postcode), {
-    path: ['postcode'],
-    message: 'Enter a postcode like BS1 5TR',
+  .superRefine(({ country, postcode }, context) => {
+    if (country !== 'GB' || UK_POSTCODE_PATTERN.test(postcode)) {
+      return;
+    }
+
+    context.addIssue({
+      code: 'custom',
+      path: ['postcode'],
+      message: postcode === '' ? 'Enter your postcode' : 'Enter a postcode like BS1 5TR',
+    });
   });
 
 /** A question in the words the buyer saw, and what they said. */
@@ -204,6 +214,11 @@ export const checkoutSchema = z.object({
   lastName: z.string(),
   email: z.string(),
   phone: z.string(),
+  /** How the organiser lets this checkout's tickets go, fixed when it was made (decision 447). */
+  ticketChannels: z.array(z.enum(TICKET_CHANNELS)),
+  phoneChannel: z.enum(PHONE_CHANNELS).nullable(),
+  /** Whether the buyer has proved `phone` with a code, which a paid channel needs. */
+  isPhoneVerified: z.boolean(),
   addressLine1: z.string(),
   addressLine2: z.string(),
   city: z.string(),

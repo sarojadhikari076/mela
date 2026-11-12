@@ -275,4 +275,9 @@ export const ne: Translation = {
       },
     },
   },
+  sms: {
+    tickets:
+      '{count, plural, one {मेला: {event} ({when}) को तपाईंको टिकट} other {मेला: {event} ({when}) का तपाईंका {count, number} टिकट}}। ढोकामा देखाउनुहोस्: {url}',
+    code: '{code} {event} को लागि तपाईंको मेला कोड हो। १० मिनेट चल्छ। कसैलाई नदिनुहोस्।',
+  },
 };

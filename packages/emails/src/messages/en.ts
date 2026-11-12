@@ -274,6 +274,15 @@ export const en = {
       },
     },
   },
+  /**
+   * Texts, which cost the organiser by the SMS (decision 447): English fits one, 160 characters,
+   * and Nepali two, 134. `sms.ts` shortens the event's name to fit, and its spec holds both.
+   */
+  sms: {
+    tickets:
+      '{count, plural, one {Mela: your ticket} other {Mela: your {count, number} tickets}} for {event}, {when}. Show at the door: {url}',
+    code: '{code} is your Mela code for {event}. It works for 10 minutes. Never share it.',
+  },
 } as const;
 
 /** The same shape with any words in it, which is what a translation is held to. */

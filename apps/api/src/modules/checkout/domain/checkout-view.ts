@@ -1,4 +1,4 @@
-import { SUPPORTED_CURRENCIES } from '@mela/contracts';
+import { SUPPORTED_CURRENCIES, toPhoneChannel, toTicketChannels } from '@mela/contracts';
 import type { CheckoutView, EventView, PaymentProviderId } from '@mela/contracts';
 import { inCurrency } from '@mela/pricing';
 import { z } from 'zod';
@@ -23,6 +23,9 @@ type Viewable = Omit<Parameters<typeof priceOf>[0], 'items'> & {
   lastName: string;
   email: string;
   phone: string;
+  ticketChannels: string[];
+  phoneChannel: string | null;
+  phoneVerifiedAt: Date | null;
   addressLine1: string;
   addressLine2: string;
   city: string;
@@ -92,6 +95,9 @@ export function toCheckoutView({
     lastName,
     email,
     phone,
+    ticketChannels: toTicketChannels(record.ticketChannels),
+    phoneChannel: toPhoneChannel(record.phoneChannel),
+    isPhoneVerified: record.phoneVerifiedAt !== null,
     addressLine1,
     addressLine2,
     city,

@@ -11,6 +11,8 @@ import { useState } from 'react';
 
 import { browserApi } from '../lib/browser-api';
 
+import { ShareTickets } from './share-tickets';
+
 /**
  * Never this page's own address: its fragment is the credential that opens the tickets, and a
  * calendar entry is sent to Google in a query string, synced and shared. The entry points at
@@ -137,6 +139,7 @@ export function OrderActions({ order }: OrderActionsProps) {
         </Button>
       </div>
       {failure && <Problem message={failure} />}
+      <ShareTickets eventName={order.eventName} />
     </div>
   );
 }

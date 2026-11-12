@@ -176,9 +176,9 @@ Short manual codes are stored separately and looked up online, for damaged scree
 
 ### Tickets by phone
 
-Phase N's slice 8 (decisions 447 to 449). **Designed, not built.** It comes in three parts: 8a is
-SMS, the organiser's choice of channels, the charges and share buttons; 8b is finding tickets and
-my data by phone; 8c is WhatsApp and Viber sent by Mela, once the accounts exist.
+Phase N's slice 8 (decisions 447 to 451). It comes in three parts: **8a is built**: SMS, the
+organiser's choice of channels, the charges and share buttons; 8b, finding tickets and my data by
+phone, is next; 8c is WhatsApp and Viber sent by Mela, once the accounts exist.
 
 **The organiser chooses the channels.** An event's settings say how its tickets go:
 `ticket_channels`, a set of `EMAIL` and the paid channels, `SMS` now and `WHATSAPP` and `VIBER`
@@ -189,8 +189,10 @@ channel is on. A change applies to checkouts started after it.
 
 **The buyer picks one paid channel.** On the details step, the phone field the checkout already
 asks for gains "Send my tickets to this number by SMS" when the event offers SMS and the number
-is a Nepali mobile (`+977` then `9[678]` and eight digits). Ticking it sends a code. Email becomes
-optional once the number is verified, and is not asked at all when the organiser turned email off.
+is a Nepali mobile (`+977` then `9[678]` and eight digits). Ticking it offers **Text me a code**. Email
+becomes optional once the number is verified, and is not asked at all when the organiser turned
+email off, when the box is ticked and can't be unticked. On a rupee checkout the country starts as
+Nepal, and a postcode is asked for only on a UK address (decision 450).
 In 8c the choice becomes SMS, WhatsApp or Viber, one of them, so no order pays for the same
 tickets twice. Starting a payment refuses `CONTACT_REQUIRED` while the checkout has neither an
 email nor a verified number; the browser's form is never the guard. The same step asks for a
@@ -204,19 +206,26 @@ buyer's name, to a stranger, and in 8b the number becomes the key to the buyer's
 |---|---|
 | Code | 6 digits, typed on a number pad (`inputmode="numeric"`, `autocomplete="one-time-code"`) |
 | Lives | 10 minutes, 5 attempts, spent before it is compared, as `LookupCodeVerifier` does |
-| Bound to | The checkout and the number, hashed with purpose `checkout`. A changed number is unverified |
+| Bound to | The checkout and the number, hashed with purpose `checkout-phone`. A changed number is unverified, in the same statement that saves it |
 | Sends | 3 per checkout, at least 60 seconds apart; 5 an hour per number across checkouts; the public limit per address on top |
 | Numbers | Nepali mobiles only, so nobody can make Mela text premium or foreign numbers |
 | Ceiling | `SMS_DAILY_LIMIT` codes a day across Mela. Past it a code is refused with `SMS_UNAVAILABLE`, the buyer is told to use email, and Sentry alerts. Ticket messages are bounded by orders and are exempt |
 
-The checkout keeps `phone_channel` and `phone_verified_at`, and the order copies both.
+The checkout keeps `phone_channel` and `phone_verified_at`, and the order copies both, but only
+for a number proved on a channel the checkout was offered. The checkout also keeps the event's
+channels as they were when it started (`checkout.ticket_channels`), less SMS where this server
+can't send it.
 
 **Sending the tickets.** `order.paid` issues the tickets as now; the handler then emails them when
 the order has an address and texts them when it has a verified number and the SMS channel.
 Each SMS is one row in `message`, written `PENDING` before the gateway is called and marked `SENT`
-or `FAILED` after. A retry finds the row and never sends again, so a paid message is sent at most
-once; a row left `PENDING` by a crash reads as unconfirmed after ten minutes, and the organiser
-and the buyer can resend. An organiser's Resend sends again on the order's channels.
+or `FAILED` after. An order's first `TICKETS` row is unique per channel
+(`message_order_tickets_once`), so a retried job finds it and never sends again: a paid message is
+sent at most once. If nothing reached the gateway (no connection, no credits, Mela's own setup) the
+row is deleted and the job retries; if the gateway might have sent it (a timeout) the row stays
+`PENDING` and the organiser can resend. An organiser's **Resend tickets** emails them if the order
+has an address and texts them as a new `RESEND` charge. The timeline says `TICKETS_TEXTED` or
+`TICKETS_TEXT_FAILED`, with the number.
 
 **What the SMS says.** In the buyer's language (decision 441): English held to one SMS, 160
 characters, and Nepali to two, 134, since Devanagari fits 70 to an SMS. A test holds every
@@ -227,11 +236,12 @@ Mela: 2 tickets for Dhun Live Night, Sat 6 Dec. Open them at the door:
 melatickets.com/t/ME-ABC123/Xq3kP9fWm2LcRt7Z
 ```
 
-The link is the order code and a 16-character tag, the first 96 bits of an HMAC of the order id
-under purpose `sms-link`: short enough for an SMS, and useless as any other token. `/t/:code/:tag`
-on the storefront asks the API, which checks the tag, rate-limited, and answers with the order's
-full token and language, and the page redirects to the tickets page in that language. The code's
-SMS says only the code, the event and that Mela never asks for it.
+The link is the tickets page in the buyer's language with a 16-character token in its fragment:
+the first 96 bits of an HMAC of the order id under purpose `order-link` (`signOrderLink`). The
+order API takes it as `x-order-token` beside the email's full one (`verifyOrder` tells them apart
+by length), so the link needs no redirect, and like the email's it never reaches a server's logs.
+`https://` is left off, because phones link a bare domain and it would take eight of the 160. The
+code's SMS says only the code, the event and that it must not be shared.
 
 **The gateway is Sparrow SMS** (decision 448), behind `SmsSender` in `core/sms`, as `EmailSender`
 is for email: `POST https://api.sparrowsms.com/v2/sms/` with `token`, `from` (the registered

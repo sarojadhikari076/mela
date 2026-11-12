@@ -28,6 +28,18 @@ model Checkout {
   lastName              String         @default("") @map("last_name")
   email                 String         @default("")
   phone                 String         @default("")
+  // The event's channels when this checkout was made, so a later change can't move a buyer's
+  // tickets mid-purchase, and the paid one the buyer picked (decision 447).
+  ticketChannels        String[]       @default(["EMAIL"]) @map("ticket_channels")
+  phoneChannel          String?        @map("phone_channel")
+  // When the buyer proved `phone` with a code. A changed number clears it (decision 448).
+  phoneVerifiedAt       DateTime?      @map("phone_verified_at") @db.Timestamptz
+  // The live code, hashed with the checkout and the number, so it opens nothing else.
+  phoneCodeHash         String?        @map("phone_code_hash")
+  phoneCodeExpiresAt    DateTime?      @map("phone_code_expires_at") @db.Timestamptz
+  phoneCodeAttempts     Int            @default(0) @map("phone_code_attempts")
+  phoneCodesSent        Int            @default(0) @map("phone_codes_sent")
+  phoneCodeSentAt       DateTime?      @map("phone_code_sent_at") @db.Timestamptz
   addressLine1          String         @default("") @map("address_line1")
   addressLine2          String         @default("") @map("address_line2")
   city                  String         @default("")

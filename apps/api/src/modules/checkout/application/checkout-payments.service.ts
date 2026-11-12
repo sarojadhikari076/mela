@@ -26,9 +26,11 @@ import {
   type PaymentProvider,
   type PaymentRef,
 } from '../../payments/index.js';
+import { hasContact } from '../domain/checkout-contact.js';
 import {
   CheckoutChangedError,
   CheckoutNotFoundError,
+  ContactRequiredError,
   DetailsMissingError,
   PaymentsUnavailableError,
 } from '../domain/checkout-errors.js';
@@ -111,8 +113,13 @@ export class CheckoutPayments {
 
       this.access.assertOpen(record);
 
-      if (!record.email) {
+      if (!record.firstName) {
         throw new DetailsMissingError();
+      }
+
+      // The order must be able to reach its buyer, by email or a proved number (decision 448).
+      if (!hasContact(record)) {
+        throw new ContactRequiredError();
       }
 
       // Asked again here, because a checkout lives for up to 25 minutes and the event can be

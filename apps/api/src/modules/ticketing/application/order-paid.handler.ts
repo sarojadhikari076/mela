@@ -11,6 +11,7 @@ import {
 } from '../../orders/index.js';
 
 import { OrderEmailService } from './order-email.service.js';
+import { OrderTexts } from './order-text.service.js';
 import { TicketIssuer } from './ticket-issuer.service.js';
 
 const payloadSchema = z.object({ orderId: z.uuid() });
@@ -22,6 +23,7 @@ export class OrderPaidHandler implements OnModuleInit {
     private readonly orders: OrdersRepository,
     private readonly issuer: TicketIssuer,
     private readonly emails: OrderEmailService,
+    private readonly texts: OrderTexts,
   ) {}
 
   onModuleInit(): void {
@@ -40,12 +42,14 @@ export class OrderPaidHandler implements OnModuleInit {
 
     await this.issuer.issue(order);
 
-    // A guest added without an email has nothing sent until someone asks.
+    // A guest added without an email, or a buyer who chose their phone instead, gets no email.
     if (!order.emailSentAt && order.sendEmail) {
       await this.emails.send(order);
     }
 
     await this.emails.sendToAttendees(order);
+    // Last, so a retry after a failed email doesn't wait on a gateway. Sent at most once.
+    await this.texts.send(order, 'TICKETS');
   }
 
   /** Each ticket is marked as it goes, so a retry only sends what didn't. */
@@ -57,13 +61,22 @@ export class OrderPaidHandler implements OnModuleInit {
     }
   }
 
-  /** Issues first, for an order whose first email never went. Asked for, so `emailSentAt` is no bar. */
+  /**
+   * Issues first, for an order whose first email never went. Asked for, so `emailSentAt` is no
+   * bar, and the tickets go again on every channel the order has.
+   */
   async resend(payload: unknown): Promise<void> {
     const order = await this.orders.find(payloadSchema.parse(payload).orderId);
 
     if (order) {
       await this.issuer.issue(order);
-      await this.emails.send(order);
+
+      // A buyer who left the email out still has their number, and a resend is a paid SMS.
+      if (order.email) {
+        await this.emails.send(order);
+      }
+
+      await this.texts.send(order, 'RESEND');
     }
   }
 }

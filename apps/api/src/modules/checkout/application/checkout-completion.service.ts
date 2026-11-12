@@ -71,6 +71,7 @@ export class CheckoutCompletion {
     const { id, organizationId, eventId, firstName, lastName, email, phone } = record;
     const { addressLine1, addressLine2, city, postcode, country } = record;
     const { currency, feeMode, vatRateBp, items, promoCode, promoCodeId, language } = record;
+    const phoneProof = proofOf(record);
     const price = priceOf(record);
 
     const written = await this.prisma.$transaction(async (transaction) => {
@@ -89,6 +90,8 @@ export class CheckoutCompletion {
         lastName,
         email,
         phone,
+        ...phoneProof,
+        sendEmail: email !== '' && record.ticketChannels.includes('EMAIL'),
         addressLine1,
         addressLine2,
         city,
@@ -249,4 +252,17 @@ export class CheckoutCompletion {
 
     return 'refunded';
   }
+}
+
+/**
+ * A number counts only if it was proved on a channel this checkout was offered, so an order never
+ * texts a number nobody proved (decision 448).
+ */
+function proofOf({ ticketChannels, phoneChannel, phoneVerifiedAt }: CheckoutRecord) {
+  const isProved =
+    phoneChannel !== null && phoneVerifiedAt !== null && ticketChannels.includes(phoneChannel);
+
+  return isProved
+    ? { phoneChannel, phoneVerifiedAt }
+    : { phoneChannel: null, phoneVerifiedAt: null };
 }

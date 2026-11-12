@@ -113,7 +113,8 @@
       "soldDetail": "of {capacity, number, count} · {name}",
       "noLimit": "Add tickets to set a limit",
       "leftToSell": "Left to sell",
-      "leftDetail": "{held, number, count} on hold · {onSale, number, count} of {total, number, count} tickets on sale"
+      "leftDetail": "{held, number, count} on hold · {onSale, number, count} of {total, number, count} tickets on sale",
+      "smsCharge": "{count, number, count} SMS, {amount} from your payout"
     },
     "details": {
       "title": "Event details",
@@ -266,7 +267,12 @@
       "melaFee": "Mela fee",
       "feeExample": "Prices are in {currency}. On a {price} ticket, buyers pay {buyerPays} and you receive {receives}, before any payment processing fee. A change only affects future sales.",
       "listed": "List this event on Mela",
-      "listedHint": "Off by default. Your event's own link always works, whether it's listed or not. Turning this on asks Mela to list it; we check each one first."
+      "listedHint": "Off by default. Your event's own link always works, whether it's listed or not. Turning this on asks Mela to list it; we check each one first.",
+      "sendTicketsBy": "Send tickets by",
+      "emailChannel": "Email",
+      "emailChannelHint": "Free. Buyers who turn on SMS can leave their email out.",
+      "smsChannel": "SMS",
+      "smsChannelHint": "{price} a message, taken from your payout. Buyers prove their Nepali mobile with a texted code before they pay."
     },
     "errors": {
       "startsRequired": "Choose when the event starts",
@@ -274,7 +280,8 @@
       "summaryLong": "Use {max, number, count} characters or fewer",
       "minimumAge": "Enter an age from 1 to 99, or leave it empty",
       "refundDetails": "Describe your refund policy",
-      "endAfterStart": "End the event after it starts"
+      "endAfterStart": "End the event after it starts",
+      "channelsNeeded": "Turn one on, so tickets can reach buyers"
     },
     "images": {
       "cover": "Cover image",

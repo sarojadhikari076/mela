@@ -269,7 +269,22 @@
       "walletSecure": "Paid securely through {names}. We never see your password or MPIN.",
       "or": " or "
     },
-    "change": "Change"
+    "change": "Change",
+    "sms": {
+      "choose": "Send my tickets to this number by SMS",
+      "chooseHint": "For a Nepali mobile. We text a code to check the number, and then your email is optional.",
+      "onlyWay": "This organiser sends tickets by SMS, so give a Nepali mobile and check it with a code.",
+      "sendCode": "Text me a code",
+      "sendAgain": "Send a new code",
+      "sent": "We texted a code to {phone}.",
+      "codeLabel": "Code from the SMS",
+      "confirm": "Confirm",
+      "proved": "Number checked. Your tickets will come by SMS.",
+      "confirmFirst": "Check your number with the code we text you",
+      "notNepali": "Enter a Nepali mobile number, like 98XXXXXXXX",
+      "emailOptional": "Optional. Your tickets come by SMS, and an email gets you a copy too.",
+      "unreachable": "We couldn’t reach Mela. Check your connection and try again."
+    }
   },
   "problems": {
     "CHECKOUT_NOT_FOUND": "Checkout not found",
@@ -292,7 +307,14 @@
     "LOOKUP_CODE_NOT_VALID": "That code didn’t work. Check it, or ask for a new one.",
     "ISSUE_NOT_FOUND": "Report not found",
     "ISSUE_CLOSED": "This report is closed, so it can’t take replies",
-    "ISSUE_REPORTING_CLOSED": "This event isn’t taking reports"
+    "ISSUE_REPORTING_CLOSED": "This event isn’t taking reports",
+    "CONTACT_REQUIRED": "Add where your tickets should go: an email, or a number you’ve checked.",
+    "PHONE_CHANNEL_NOT_OFFERED": "This event doesn’t send tickets by SMS.",
+    "PHONE_NOT_NEPALI": "Enter a Nepali mobile number, like 98XXXXXXXX.",
+    "PHONE_CODE_LIMIT": "Wait a minute before asking for another code.",
+    "PHONE_CODE_NOT_VALID": "That code didn’t work. Check the SMS, or ask for a new code.",
+    "PHONE_UNREACHABLE": "We couldn’t text that number. Check it, or use your email instead.",
+    "SMS_UNAVAILABLE": "We can’t send a code right now. Try again shortly, or use your email."
   },
   "tickets": {
     "metaTitle": "Your tickets",
@@ -353,6 +375,12 @@
       "noneBody": "We hold no orders for {email}. If you bought with a different address, try that one.",
       "emailError": "Enter an email address like you@example.com",
       "codeError": "Enter the code from the email"
+    },
+    "share": {
+      "warning": "Anyone you send this link to can open these tickets.",
+      "whatsapp": "Send to WhatsApp",
+      "viber": "Send to Viber",
+      "text": "My tickets for {event}: {url}"
     }
   },
   "marketing": {

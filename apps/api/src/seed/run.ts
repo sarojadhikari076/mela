@@ -17,6 +17,7 @@ import { seedSecondOrganization } from './organizations.js';
 import { seedPlatform } from './platform.js';
 import { seedPromoCodes } from './promotions.js';
 import { ORGANIZATION, PASSWORD, SEEDED_STRIPE_ACCOUNT, SEEDED_VAT, USERS } from './shared.js';
+import { seedTicketsBySms } from './sms.js';
 import { seedInvitation, seedUser } from './users.js';
 
 /**
@@ -105,6 +106,7 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedPlatform(prisma, password);
   await seedDiaspora(prisma, password);
   await seedKathmandu(prisma, password);
+  await seedTicketsBySms(prisma);
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);
 }

@@ -426,7 +426,9 @@
       "guestRevoked": "Taken off the guest list",
       "guestRevokedDetail": "Tickets void, and places given back",
       "erased": "Buyer asked to be forgotten",
-      "erasedDetail": "Their details are gone. The order, its totals and its payment are unchanged"
+      "erasedDetail": "Their details are gone. The order, its totals and its payment are unchanged",
+      "ticketsTexted": "Tickets sent by SMS",
+      "ticketsTextFailed": "SMS couldn't be delivered to this number"
     },
     "label": "Orders",
     "column": {
@@ -489,7 +491,9 @@
     "letIn": ", let in {when}",
     "void": "{code} (void)",
     "editHolder": "Edit the holder of ticket {code}",
-    "timeline": "Timeline"
+    "timeline": "Timeline",
+    "noEmail": "No email: the buyer chose SMS",
+    "ticketsBySms": "Tickets go by SMS to this number, which the buyer proved with a code."
   },
   "ordersPage": {
     "title": "Orders",

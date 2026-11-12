@@ -8,8 +8,8 @@ import { seedUser } from './users.js';
 /**
  * A Kathmandu promoter selling in rupees (decision 435), so every screen can be seen in Rs, grouped
  * in lakh and crore, with a catalogue to edit and orders to read. The name, venue and people are
- * invented. Its event is on sale, and Continue on its page refuses, because nothing takes rupees
- * until Nepal's wallets (doc 12, Phase N): exactly what a real rupee organiser meets today.
+ * invented. Its event is on sale and sends tickets by SMS as well as email (`sms.ts`), and its
+ * free student ticket lets the SMS checkout be tried without a wallet.
  */
 const ORGANISER = {
   owner: { name: 'Pemba Lama', email: 'pemba@dhunlive.example' },
@@ -54,6 +54,16 @@ const KATHMANDU_EVENT: SeedEvent = {
       kind: 'PAID',
       priceMinor: 300_000,
       pools: ['Hall'],
+    },
+    {
+      // Free, so the SMS checkout can be tried end to end without a wallet (decision 448).
+      name: 'Student entry',
+      category: 'Entry',
+      description: 'Free with a student card at the door.',
+      kind: 'FREE',
+      priceMinor: 0,
+      pools: ['Hall'],
+      maxPerOrder: 1,
     },
     {
       name: 'Table for four',

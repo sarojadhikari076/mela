@@ -1,0 +1,95 @@
+import { languageOf, storefrontPath, toCurrencyCode, toPhoneChannel } from '@mela/contracts';
+import { ticketsSms } from '@mela/emails';
+import { formatEventStart } from '@mela/i18n';
+import { Injectable } from '@nestjs/common';
+import { ClsService } from 'nestjs-cls';
+
+import { EnvService } from '#core/config/env.service.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
+import { EventsService } from '../../events/index.js';
+import { PaidMessages } from '../../messaging/index.js';
+import { OrderTimeline, signOrderLink, type OrderRecord } from '../../orders/index.js';
+import { TicketsRepository } from '../infrastructure/tickets.repository.js';
+
+/** Phones linkify a bare domain, and the scheme would take eight of an SMS's 160 places. */
+const SECURE_SCHEME = 'https://';
+
+/**
+ * An order's tickets by SMS, to the number its buyer proved at checkout (decision 448). The text
+ * carries a link to the tickets page rather than the tickets: the newest state of each is what
+ * shows at the door, and the short token in its fragment never reaches a server's logs.
+ *
+ * Each SMS is a paid message the organiser is charged for (decision 447), so `PaidMessages` sends
+ * an order's first one at most once, and a resend only when someone asks for it.
+ */
+@Injectable()
+export class OrderTexts {
+  constructor(
+    private readonly messages: PaidMessages,
+    private readonly timeline: OrderTimeline,
+    private readonly tickets: TicketsRepository,
+    private readonly events: EventsService,
+    private readonly tenant: TenantContext,
+    private readonly cls: ClsService,
+    private readonly env: EnvService,
+  ) {}
+
+  async send(order: OrderRecord, purpose: 'TICKETS' | 'RESEND'): Promise<void> {
+    const channel = toPhoneChannel(order.phoneChannel);
+
+    if (!channel || !order.phoneVerifiedAt) {
+      return;
+    }
+
+    const valid = (await this.tickets.listForOrder(order.id)).filter(
+      ({ status }) => status === 'VALID',
+    );
+
+    // Every ticket was refunded since, so there is nothing left to show at the door.
+    if (valid.length === 0) {
+      return;
+    }
+
+    const event = await this.eventOf(order);
+    const language = languageOf(order.language);
+    const outcome = await this.messages.send({
+      organizationId: order.organizationId,
+      eventId: order.eventId,
+      currency: toCurrencyCode(order.currency),
+      channel,
+      purpose,
+      orderId: order.id,
+      to: order.phone,
+      text: ticketsSms({
+        language,
+        eventName: event.name,
+        ticketCount: valid.length,
+        when: formatEventStart(event.startsAt, { timeZone: event.timezone, language }),
+        url: this.linkFor(order),
+      }),
+      tag: purpose === 'TICKETS' ? 'tickets' : 'tickets-resent',
+    });
+
+    if (outcome !== 'ALREADY_SENT') {
+      await this.timeline.markTexted(order, outcome === 'SENT');
+    }
+  }
+
+  /** The tickets page in the buyer's language, with the SMS's own short token. */
+  private linkFor(order: OrderRecord): string {
+    const path = storefrontPath(languageOf(order.language), `/orders/${order.code}`);
+    const token = signOrderLink(order.id, this.env.get('TICKET_SIGNING_SECRET'));
+    const url = `${this.env.get('WEB_URL')}${path}#${token}`;
+
+    return url.startsWith(SECURE_SCHEME) ? url.slice(SECURE_SCHEME.length) : url;
+  }
+
+  private eventOf({ organizationId, eventId }: OrderRecord) {
+    return this.cls.run(() => {
+      this.tenant.enter(organizationId);
+
+      return this.events.find(eventId);
+    });
+  }
+}

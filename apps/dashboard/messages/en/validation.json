@@ -93,6 +93,10 @@
     "issueKind": "Choose what this is about",
     "message": "Write a message",
     "note": "Write a note",
-    "reason": "Say why, in at least {count, number, count} characters"
+    "reason": "Say why, in at least {count, number, count} characters",
+    "phoneCode": "Enter the 6-digit code",
+    "nepaliMobile": "Enter a Nepali mobile number, like 98XXXXXXXX",
+    "ticketChannelNeeded": "Send tickets one way at least",
+    "ticketChannelOnce": "Name each channel once"
   }
 }

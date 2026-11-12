@@ -7,6 +7,7 @@ import type { Env } from '#core/config/env.js';
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { configureHttpApp } from '#core/http/configure-http-app.js';
+import { SmsSender } from '#core/sms/sms-sender.js';
 
 import { HttpAppModule } from '../../src/http-app.module.js';
 import { EsewaApi, KhaltiApi, StripeApi } from '../../src/modules/payments/index.js';
@@ -32,13 +33,13 @@ class EnvAtBuild extends EnvService {
   }
 }
 
-/** Nepal's wallets, each replaced by a test's own fake when given. */
-type Wallets = { khalti?: KhaltiApi; esewa?: EsewaApi };
+/** Nepal's wallets and its SMS gateway, each replaced by a test's own fake when given. */
+type Wallets = { khalti?: KhaltiApi; esewa?: EsewaApi; sms?: SmsSender };
 
 export async function createHttpApp(
   gateway?: StripeApi,
   queries?: QueryLog,
-  { khalti, esewa }: Wallets = {},
+  { khalti, esewa, sms }: Wallets = {},
 ): Promise<INestApplication<App>> {
   const builder = Test.createTestingModule({ imports: [HttpAppModule] });
   const databaseUrl = process.env.DATABASE_URL ?? '';
@@ -58,6 +59,10 @@ export async function createHttpApp(
 
   if (esewa) {
     builder.overrideProvider(EsewaApi).useValue(esewa);
+  }
+
+  if (sms) {
+    builder.overrideProvider(SmsSender).useValue(sms);
   }
 
   if (queries) {

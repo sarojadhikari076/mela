@@ -69,6 +69,9 @@ model Event {
   refundPolicy        RefundPolicy?  @map("refund_policy")
   refundPolicyDetails String         @default("") @map("refund_policy_details")
   feeMode             FeeMode        @default(PASS_ON) @map("fee_mode")
+  // How tickets reach buyers: `EMAIL`, and paid channels such as `SMS` only on a rupee event.
+  // CHECKs hold the vocabulary, at least one, and the currency (decision 447).
+  ticketChannels      String[]       @default(["EMAIL"]) @map("ticket_channels")
   // What every amount on this event is in. Decision 430: the composite keys below hold every
   // ticket, choice, promo code, checkout, order and refund to it, so it cannot change once used.
   currency            String         @db.Char(3)
@@ -107,6 +110,7 @@ model Event {
   refunds      Refund[]
   refundRun    RefundRun?
   scans        Scan[]
+  messages     Message[]
 
   ticketTypeCurrencies   TicketType[]   @relation("TicketTypeCurrency")
   optionChoiceCurrencies OptionChoice[] @relation("OptionChoiceCurrency")
@@ -114,6 +118,7 @@ model Event {
   checkoutCurrencies     Checkout[]     @relation("CheckoutCurrency")
   orderCurrencies        Order[]        @relation("OrderCurrency")
   refundCurrencies       Refund[]       @relation("RefundCurrency")
+  messageCurrencies      Message[]      @relation("MessageCurrency")
 
   // The target of Occurrence's composite foreign key.
   @@unique([id, organizationId])
