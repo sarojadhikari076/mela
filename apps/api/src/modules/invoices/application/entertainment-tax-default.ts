@@ -1,17 +1,20 @@
-import { DEFAULT_ENTERTAINMENT_TAX_BP } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
-/**
- * The rate a report starts from (decision 469). One binding today, the contracts' default;
- * stream B's platform setting `tax.entertainmentRateBp` takes its place when the streams meet.
- */
+import { PlatformSettings } from '../../platform-settings/index.js';
+
+/** The rate a report starts from (decision 469), so a test can bind its own. */
 export abstract class EntertainmentTaxDefault {
   abstract rateBp(): Promise<number>;
 }
 
+/** Mela's platform setting `tax.entertainmentRateBp` (decision 490), 5% until staff change it. */
 @Injectable()
-export class FixedEntertainmentTax extends EntertainmentTaxDefault {
+export class SettingsEntertainmentTax extends EntertainmentTaxDefault {
+  constructor(private readonly settings: PlatformSettings) {
+    super();
+  }
+
   rateBp(): Promise<number> {
-    return Promise.resolve(DEFAULT_ENTERTAINMENT_TAX_BP);
+    return this.settings.get('tax.entertainmentRateBp');
   }
 }

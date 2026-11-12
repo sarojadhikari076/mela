@@ -39,7 +39,7 @@ export type Organiser = RupeeSale & {
 };
 
 type OrganiserArgs = { orders?: number; checked?: boolean; atTheDoor?: boolean };
-type Method = 'get' | 'post' | 'put';
+type Method = 'get' | 'post' | 'put' | 'patch';
 
 /**
  * An app with eSewa faked, a platform admin and a member of support staff, and what decision 466's
@@ -136,7 +136,8 @@ export class PayoutWorld {
    * while the event was on.
    */
   async organiser({ orders = 2, checked = true, atTheDoor = false }: OrganiserArgs = {}) {
-    const sale = await rupeeSale(this.app);
+    // A new organiser, whose money waits for its event's end plus the hold (decision 466).
+    const sale = await rupeeSale(this.app, { trustLevel: 'NEW' });
     const door = await createAccount(this.app);
     const finance = await createAccount(this.app);
 

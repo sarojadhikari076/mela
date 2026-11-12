@@ -65,7 +65,7 @@ describe('asking for a payout', () => {
   });
 
   it("refuses money still held: the proceeds of an event that hasn't ended", async () => {
-    const sale = await rupeeSale(w.app);
+    const sale = await rupeeSale(w.app, { trustLevel: 'NEW' });
 
     await w.paidThroughEsewa(sale);
     await w.approveCheck(sale.organizationId);
@@ -166,5 +166,47 @@ describe('the ledger', () => {
         data: { ...row, kind: 'PAYOUT', amountMinor: -1n, sourceKey: randomUUID() },
       }),
     ).rejects.toThrow(/ledger_entry_order_named/);
+  });
+});
+
+/** As staff change it in the console, which also drops every process's cached copy. */
+const setPolicy = (organizationId: string, change: object) =>
+  w
+    .as(w.staff, 'patch', `/platform/organizations/${organizationId}/policy`)
+    .send({ ...change, reason: 'Testing how payouts follow the policy' })
+    .expect(204);
+
+describe('an organiser Mela knows', () => {
+  it('can be paid a standard organiser’s proceeds once the hold after payment is over', async () => {
+    const sale = await rupeeSale(w.app);
+
+    await w.paidThroughEsewa(sale);
+    await w.approveCheck(sale.organizationId);
+    // Two days after payment by default (decision 491); the event itself is years away.
+    await setPolicy(sale.organizationId, { payoutHoldDays: 0 });
+
+    const response = await sale.asOwner('post', '/payouts').send({ currency: 'NPR' }).expect(201);
+
+    expect(response.body).toMatchObject({ amount: { amountMinor: PROCEEDS_MINOR } });
+  });
+
+  it('may be advanced up to its limit when trusted, and no further', async () => {
+    const who = await w.organiser({ orders: 1 });
+
+    // Trusted: held from the payment, here not at all, and advanced up to Rs 500 beyond it.
+    await setPolicy(who.organizationId, {
+      trustLevel: 'TRUSTED',
+      payoutHoldDays: 0,
+      advanceLimits: { NPR: 50_000 },
+    });
+    await w
+      .payouts(who)
+      .send({ currency: 'NPR', amountMinor: PROCEEDS_MINOR + 50_001 })
+      .expect(422);
+    await w
+      .payouts(who)
+      .send({ currency: 'NPR', amountMinor: PROCEEDS_MINOR + 50_000 })
+      .expect(201);
+    expect(await w.available(who)).toBe(-50_000);
   });
 });

@@ -24,9 +24,13 @@ export type RupeeSale = {
   asOwner: (method: 'get' | 'post', path: string) => request.Test;
 };
 
-export async function rupeeSale(app: INestApplication<App>): Promise<RupeeSale> {
+/** `trustLevel` as `createOrganization` takes it: standard unless a test is about new organisers. */
+export async function rupeeSale(
+  app: INestApplication<App>,
+  { trustLevel = 'STANDARD' }: { trustLevel?: 'NEW' | 'STANDARD' } = {},
+): Promise<RupeeSale> {
   const owner = await createAccount(app);
-  const { id: organizationId } = await createOrganization(app, owner, 'NPR');
+  const { id: organizationId } = await createOrganization(app, owner, 'NPR', { trustLevel });
   const asOwner = (method: 'get' | 'post', path: string) =>
     request(app.getHttpServer())
       [method](`/v1/organizations/${organizationId}${path}`)

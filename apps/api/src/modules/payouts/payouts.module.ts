@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { MediaModule } from '../media/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { PlatformLogModule } from '../platform-admin/index.js';
+import { PlatformSettingsModule } from '../platform-settings/index.js';
 
 import { LedgerController } from './api/ledger.controller.js';
 import { OrganizerCheckController } from './api/organizer-check.controller.js';
@@ -15,7 +16,7 @@ import { DoorFeesService } from './application/door-fees.service.js';
 import { LedgerService } from './application/ledger.service.js';
 import { OrganizerCheckReview } from './application/organizer-check-review.service.js';
 import { OrganizerChecksService } from './application/organizer-checks.service.js';
-import { NewOrganiserPolicy, PayoutPolicySource } from './application/payout-policy.js';
+import { OrganisationPayoutPolicy, PayoutPolicySource } from './application/payout-policy.js';
 import { PayoutsReview } from './application/payouts-review.service.js';
 import { PayoutsService } from './application/payouts.service.js';
 import { LedgerRepository } from './infrastructure/ledger.repository.js';
@@ -29,7 +30,7 @@ import { PayoutsRepository } from './infrastructure/payouts.repository.js';
  * inside the transactions that move the money.
  */
 @Module({
-  imports: [MediaModule, OrdersModule, PlatformLogModule],
+  imports: [MediaModule, OrdersModule, PlatformLogModule, PlatformSettingsModule],
   controllers: [
     LedgerController,
     OrganizerCheckController,
@@ -50,7 +51,7 @@ import { PayoutsRepository } from './infrastructure/payouts.repository.js';
     PayoutsReview,
     PayoutsService,
     // Every organiser is new until stream B's policy is bound here (decision 466).
-    { provide: PayoutPolicySource, useClass: NewOrganiserPolicy },
+    { provide: PayoutPolicySource, useClass: OrganisationPayoutPolicy },
   ],
   exports: [LedgerService],
 })

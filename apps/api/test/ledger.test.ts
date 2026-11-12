@@ -87,7 +87,7 @@ beforeAll(async () => {
   esewa = new FakeEsewa();
   app = await createHttpApp(undefined, undefined, { khalti: new FakeKhalti(), esewa });
   prisma = app.get(PrismaService);
-  sale = await rupeeSale(app);
+  sale = await rupeeSale(app, { trustLevel: 'NEW' });
   door = await createAccount(app);
   finance = await createAccount(app);
 
@@ -238,7 +238,7 @@ describe('reading the ledger', () => {
   });
 
   it("shows another organisation nothing of this one's", async () => {
-    const other = await rupeeSale(app);
+    const other = await rupeeSale(app, { trustLevel: 'NEW' });
 
     expect(
       ledgerSummarySchema.parse((await other.asOwner('get', '/ledger').expect(200)).body),

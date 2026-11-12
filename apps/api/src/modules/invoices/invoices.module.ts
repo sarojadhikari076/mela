@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { OrdersModule } from '../orders/index.js';
+import { PlatformSettingsModule } from '../platform-settings/index.js';
 
 import {
   OrderInvoiceController,
@@ -9,7 +10,7 @@ import {
 import { TaxReportController } from './api/tax-report.controller.js';
 import {
   EntertainmentTaxDefault,
-  FixedEntertainmentTax,
+  SettingsEntertainmentTax,
 } from './application/entertainment-tax-default.js';
 import { EntertainmentTaxService } from './application/entertainment-tax.service.js';
 import { InvoiceIssuer } from './application/invoice-issuer.js';
@@ -22,10 +23,10 @@ import { TaxReportRepository } from './infrastructure/tax-report.repository.js';
  * orders are paid and read as PDFs, and the entertainment-tax report (469).
  */
 @Module({
-  imports: [OrdersModule],
+  imports: [OrdersModule, PlatformSettingsModule],
   controllers: [OrderInvoiceController, OrganizationInvoiceController, TaxReportController],
   providers: [
-    { provide: EntertainmentTaxDefault, useClass: FixedEntertainmentTax },
+    { provide: EntertainmentTaxDefault, useClass: SettingsEntertainmentTax },
     EntertainmentTaxService,
     InvoiceIssuer,
     InvoicesRepository,

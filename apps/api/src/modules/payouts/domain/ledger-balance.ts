@@ -9,8 +9,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  */
 export type HoldPolicy = { basis: 'EVENT_END' | 'PAYMENT'; days: number };
 
-export const NEW_ORGANISER_HOLD: HoldPolicy = { basis: 'EVENT_END', days: 7 };
-
 /**
  * The ledger summed by currency, kind and, for proceeds, the event they came from and the day they
  * were paid, which between them decide their hold.

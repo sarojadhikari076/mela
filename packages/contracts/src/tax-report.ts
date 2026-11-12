@@ -4,12 +4,6 @@ import { moneySchema } from './catalog.js';
 import { SUPPORTED_CURRENCIES } from './currency.js';
 import { daySchema } from './orders.js';
 
-/**
- * Kathmandu's reported rate on tickets until an accountant confirms each municipality's (doc 16):
- * the report's starting point, which the organiser can change (decision 469).
- */
-export const DEFAULT_ENTERTAINMENT_TAX_BP = 500;
-
 /** The most a report will apply, so a typo of 500% can't produce a figure anyone files. */
 export const MAX_ENTERTAINMENT_TAX_BP = 5000;
 
@@ -18,7 +12,7 @@ export const entertainmentTaxQuerySchema = z.strictObject({
   from: daySchema,
   /** Paid on or before this day, the whole of it included. */
   to: daySchema,
-  /** Basis points. Left out, the platform's default. */
+  /** Basis points. Left out, the platform setting `tax.entertainmentRateBp` (5%, decision 469). */
   rateBp: z.coerce.number().int().min(0).max(MAX_ENTERTAINMENT_TAX_BP).optional(),
 });
 
