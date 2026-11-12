@@ -10,6 +10,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 import { BalanceKpis } from '../../../components/payouts/balance-kpis';
 import { BankPayoutsPanel } from '../../../components/payouts/bank-payouts-panel';
+import { DoorFeeDownload } from '../../../components/payouts/door-fee-download';
 import { LedgerDownload } from '../../../components/payouts/ledger-download';
 import { LedgerTable } from '../../../components/payouts/ledger-table';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
@@ -95,6 +96,7 @@ export default async function PayoutsPage({ searchParams }: PayoutsPageProps) {
             <div className="flex flex-wrap items-center gap-2">
               <CurrencyTabs currencies={currencies} currency={balance.currency} />
               <LedgerDownload currency={balance.currency} organizationId={organization.id} />
+              <DoorFeeDownload currency={balance.currency} organizationId={organization.id} />
             </div>
           }
           description={`${t('statementDescription')} ${holdNote(t, summary.hold)}`}

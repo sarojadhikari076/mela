@@ -23,9 +23,11 @@ import {
 import {
   entriesForPaidOrder,
   entryForCancelledOrder,
+  entryForFeePayment,
   entryForPayout,
   entryForPayoutReturned,
   entryForRefund,
+  type FeePaymentForLedger,
   type OrderForLedger,
   type PayoutForLedger,
   type RefundForLedger,
@@ -118,6 +120,27 @@ export class LedgerService {
     await this.ledger.append(transaction, [entryForPayoutReturned(payout, at)]);
   }
 
+  /** Door fees paid to Mela directly, in the transaction that records the payment (decision 470). */
+  async recordFeePayment(transaction: Prisma.TransactionClient, payment: FeePaymentForLedger) {
+    await this.ledger.append(transaction, [entryForFeePayment(payment)]);
+  }
+
+  /** Every door sale's fee in one currency, for the organiser's accountant (decision 470). */
+  async doorFeeStatementCsv(currency: CurrencyCode): Promise<string> {
+    const rows = await this.ledger.doorFeeStatement(this.tenant.organizationId, currency);
+
+    return toCsv([
+      ['Sold', 'Order', 'Event', `Mela's fee (${currency})`, 'Settled'],
+      ...rows.map((row) => [
+        row.paidAt.toISOString(),
+        row.code,
+        row.event.name,
+        minorToDecimal(row.platformFeeMinor),
+        row.feeSettledAt?.toISOString() ?? '',
+      ]),
+    ]);
+  }
+
   /**
    * One organisation's balance in one currency, under its policy, read through `client` so a
    * payout can read it under the lock that stops two spending it (decision 466).
@@ -137,9 +160,10 @@ export class LedgerService {
 
   async summary(): Promise<LedgerSummary> {
     const { organizationId } = this.tenant;
-    const [rows, { hold }] = await Promise.all([
+    const [rows, { hold }, unsettled] = await Promise.all([
       this.ledger.balanceRows(organizationId),
       this.policies.policyFor(organizationId),
+      this.ledger.unsettledDoorFees(organizationId),
     ]);
     const balances = summarise(rows, hold, this.clock.now());
 
@@ -151,7 +175,8 @@ export class LedgerService {
         held: money(balance.heldMinor, balance.currency),
         nextReleaseAt: balance.nextReleaseAt?.toISOString() ?? null,
         collected: money(balance.collectedMinor, balance.currency),
-        boxOfficeFeesOwed: money(balance.boxOfficeFeesOwedMinor, balance.currency),
+        // Settled by a paid payout or a payment to Mela, which the ledger alone can't tell apart.
+        boxOfficeFeesOwed: money(unsettled.get(balance.currency) ?? 0n, balance.currency),
       })),
       hold: { basis: hold.basis, days: hold.days },
     };

@@ -83,7 +83,11 @@ export function summarise(
       }
     }
 
-    if (row.kind === 'BOX_OFFICE_FEE' || row.kind === 'BOX_OFFICE_FEE_REVERSED') {
+    if (
+      row.kind === 'BOX_OFFICE_FEE' ||
+      row.kind === 'BOX_OFFICE_FEE_REVERSED' ||
+      row.kind === 'BOX_OFFICE_FEE_PAID'
+    ) {
       balance.boxOfficeFeesOwedMinor -= row.amountMinor;
     }
 

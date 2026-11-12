@@ -17,6 +17,8 @@ enum LedgerKind {
   PAYOUT
   // + the same, back, when that payout is cancelled or fails.
   PAYOUT_RETURNED
+  // + Mela's door fees, paid to Mela directly rather than netted off a payout (decision 470).
+  BOX_OFFICE_FEE_PAID
   // +/- a correction by Mela's staff, with a reason, so nobody fixes the database by hand.
   ADJUSTMENT
 
@@ -187,4 +189,26 @@ model Payout {
   @@index([organizationId, requestedAt(sort: Desc)])
   @@index([status, requestedAt])
   @@map("payout")
+}
+
+// Mela's fees on door sales, paid to Mela directly (decision 470): by an organiser whose money
+// Mela doesn't collect, or who owes more than its payouts net. Recording one settles every door fee
+// still owed in that currency, and credits the ledger with what it settled.
+model FeePayment {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  currency       String   @db.Char(3)
+  amountMinor    BigInt   @map("amount_minor")
+  // How many door sales it settled.
+  sales          Int
+  // The bank's reference for the transfer that paid it.
+  reference      String
+  recordedByName String   @map("recorded_by_name")
+  receivedAt     DateTime @map("received_at") @db.Timestamptz
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, receivedAt(sort: Desc)])
+  @@map("fee_payment")
 }

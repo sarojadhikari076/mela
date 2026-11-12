@@ -214,6 +214,7 @@
     "TOO_MANY_OPTION_GROUPS": "This event has as many options as it can hold",
     "TWO_FACTOR_REQUIRED": "Set up two-step verification to continue",
     "VERSION_REQUIRED": "Send the version you are editing in If-Match",
-    "WEBHOOK_SIGNATURE_INVALID": "The webhook's signature doesn't match"
+    "WEBHOOK_SIGNATURE_INVALID": "The webhook's signature doesn't match",
+    "NO_DOOR_FEES_OWED": "This organisation owes no door fees in that currency."
   }
 }

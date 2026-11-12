@@ -102,3 +102,25 @@ test('the owner sees it paid, asks for part of what is left, and takes it back',
   await expect(page.getByText('Taken back')).toBeVisible();
   await expect(history.getByText('Cancelled')).toBeVisible();
 });
+
+test('staff record that Dhun Live paid its door fees, which settles them', async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto('/platform/door-fees');
+
+  const owed = page.getByRole('grid', { name: 'Door fees owed' });
+
+  await owed
+    .getByRole('row')
+    .filter({ hasText: 'Dhun Live' })
+    .getByRole('button', { name: 'Paid', exact: true })
+    .click();
+
+  const dialog = page.getByRole('alertdialog');
+
+  await dialog.getByRole('textbox').fill('NABIL-2026-90001');
+  await dialog.getByRole('button', { name: 'Record payment' }).click();
+  await expect(page.getByText('Recorded. Those door fees are settled')).toBeVisible();
+
+  await page.goto('/platform/audit-log');
+  await expect(page.getByText(/Recorded door fees paid by/).first()).toBeVisible();
+});

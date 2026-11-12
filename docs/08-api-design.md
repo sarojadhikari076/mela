@@ -353,6 +353,16 @@ member of staff reads the console's queue; an admin moves a payout:
 A move the payout's state doesn't allow answers `PAYOUT_NOT_MOVABLE` (409). The ledger summary's
 `hold` says the policy: `{ basis: 'EVENT_END' | 'PAYMENT', days }`.
 
+### Door fees owed
+
+Decision 470. Any member of staff reads; an admin records:
+
+```
+/v1/platform/door-fees?page=                          GET, per organisation and currency, longest owed first
+/v1/platform/door-fees/:id/paid                       POST { currency, reference }, ADMIN; :id is the organisation
+/v1/organizations/:orgId/ledger/door-fees?currency=   GET, CSV of every door sale's fee and when it was settled
+```
+
 ### Invoices
 
 Decision 468. Order details and the buyer's order carry `invoice` (`kind`, `fiscalYear`,

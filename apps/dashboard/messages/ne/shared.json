@@ -214,6 +214,7 @@
     "TOO_MANY_OPTION_GROUPS": "यो कार्यक्रममा राख्न मिल्ने जति विकल्प पुगिसके",
     "TWO_FACTOR_REQUIRED": "जारी राख्न दुई-चरण प्रमाणीकरण मिलाउनुहोस्",
     "VERSION_REQUIRED": "तपाईंले सम्पादन गरिरहेको संस्करण If-Match मा पठाउनुहोस्",
-    "WEBHOOK_SIGNATURE_INVALID": "webhook को हस्ताक्षर मिलेन"
+    "WEBHOOK_SIGNATURE_INVALID": "webhook को हस्ताक्षर मिलेन",
+    "NO_DOOR_FEES_OWED": "यो संस्थाले त्यो मुद्रामा कुनै ढोका शुल्क तिर्न बाँकी छैन।"
   }
 }

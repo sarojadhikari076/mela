@@ -7,9 +7,11 @@ import { PlatformLogModule } from '../platform-admin/index.js';
 import { LedgerController } from './api/ledger.controller.js';
 import { OrganizerCheckController } from './api/organizer-check.controller.js';
 import { PayoutsController } from './api/payouts.controller.js';
+import { PlatformDoorFeesController } from './api/platform-door-fees.controller.js';
 import { PlatformOrganizerChecksController } from './api/platform-organizer-checks.controller.js';
 import { PlatformPayoutsController } from './api/platform-payouts.controller.js';
 import { AccountSeal } from './application/account-seal.js';
+import { DoorFeesService } from './application/door-fees.service.js';
 import { LedgerService } from './application/ledger.service.js';
 import { OrganizerCheckReview } from './application/organizer-check-review.service.js';
 import { OrganizerChecksService } from './application/organizer-checks.service.js';
@@ -32,10 +34,12 @@ import { PayoutsRepository } from './infrastructure/payouts.repository.js';
     LedgerController,
     OrganizerCheckController,
     PayoutsController,
+    PlatformDoorFeesController,
     PlatformOrganizerChecksController,
     PlatformPayoutsController,
   ],
   providers: [
+    DoorFeesService,
     AccountSeal,
     LedgerRepository,
     LedgerService,

@@ -63,7 +63,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   orders: ['Order', 'OrderAnswer', 'OrderEvent', 'OrderItem'],
   organizations: ['EventStaff', 'Invitation', 'Member', 'Organization'],
   payments: ['PaymentAccount', 'WebhookEvent'],
-  payouts: ['LedgerEntry', 'OrganizerVerification', 'Payout', 'VerificationDocument'],
+  payouts: ['FeePayment', 'LedgerEntry', 'OrganizerVerification', 'Payout', 'VerificationDocument'],
   'platform-admin': ['PlatformAuditEntry', 'PlatformNote'],
   privacy: [],
   promotions: ['PromoCode', 'PromoCodeTicket', 'PromoRedemption'],
@@ -128,6 +128,9 @@ const FOREIGN_READS: Record<string, string> = {
     'The attendee list and its CSV are a reading of an order by its tickets, and the guest list ' +
     'counts the places an order holds. Reads only: the writes moved to `TicketsRepository`.',
   'orders:Occurrence': 'Sensitive answers are deleted once the event is over (doc 09).',
+  'orders:Organization':
+    'The console’s door fees owed (decision 470) name each organisation beside its total, in one ' +
+    'statement grouped by organisation and currency.',
   'organizations:User': 'The team list shows the person behind each membership.',
   'payments:Organization': 'A payout account hangs off the organisation that owns it.',
   'payouts:Occurrence':

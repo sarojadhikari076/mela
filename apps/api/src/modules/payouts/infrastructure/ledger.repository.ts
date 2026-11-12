@@ -10,6 +10,9 @@ import type { LedgerDraft } from '../domain/ledger-entries.js';
 
 export type StatementArgs = { currency: string; skip: number; take: number };
 
+/** Far past a year of door sales at the busiest venue; a statement is one download. */
+const STATEMENT_LIMIT = 50_000;
+
 /** A ledger row with what a statement shows beside it. */
 export type StatementRow = Awaited<ReturnType<LedgerRepository['statement']>>[number];
 
@@ -79,6 +82,44 @@ export class LedgerRepository {
     `;
 
     return rows.map((row) => ({ ...row, currency: row.currency.trim() }));
+  }
+
+  /**
+   * Mela's door fees each currency still owes: on box office sales not cancelled, and settled
+   * neither by a paid payout nor a payment to Mela (decision 470).
+   */
+  async unsettledDoorFees(organizationId: string): Promise<Map<string, bigint>> {
+    const rows = await this.prisma.$queryRaw<{ currency: string; amountMinor: bigint }[]>`
+      SELECT o.currency, sum(o.platform_fee_minor)::bigint AS "amountMinor"
+      FROM "order" o
+      WHERE o.organization_id = ${organizationId}::uuid AND o.kind = 'BOX_OFFICE'
+        AND o.status <> 'CANCELLED' AND o.platform_fee_minor > 0 AND o.fee_settled_at IS NULL
+      GROUP BY o.currency
+    `;
+
+    return new Map(rows.map(({ currency, amountMinor }) => [currency.trim(), amountMinor]));
+  }
+
+  /** Every door sale's fee in one currency, oldest first, with when it was settled. */
+  doorFeeStatement(organizationId: string, currency: string) {
+    return this.prisma.order.findMany({
+      where: {
+        organizationId,
+        currency,
+        kind: 'BOX_OFFICE',
+        status: { not: 'CANCELLED' },
+        platformFeeMinor: { gt: 0 },
+      },
+      orderBy: [{ paidAt: 'asc' }, { id: 'asc' }],
+      take: STATEMENT_LIMIT,
+      select: {
+        code: true,
+        paidAt: true,
+        platformFeeMinor: true,
+        feeSettledAt: true,
+        event: { select: { name: true } },
+      },
+    });
   }
 
   /** Newest first, on the index that leads with organisation and currency. */

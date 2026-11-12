@@ -12,7 +12,7 @@
     "heldUntil": "The first part is released on {date}",
     "heldNone": "Nothing waiting",
     "doorFees": "Box office fees",
-    "doorFeesDetail": "Mela's fee on door sales, not yet settled",
+    "doorFeesDetail": "Mela's fee on door sales, not yet settled by a payout or a payment",
     "collected": "Collected for you",
     "collectedDetail": "All time, after Mela's fees",
     "holdNote": "Money from an event is held until {days, plural, one {# day} other {# days}} after it ends, so buyers can still be refunded if something goes wrong.",
@@ -33,6 +33,7 @@
       "REFUND": "Refund",
       "PAYOUT": "Payout to your bank",
       "PAYOUT_RETURNED": "Payout returned",
+      "BOX_OFFICE_FEE_PAID": "Door fees paid to Mela",
       "ADJUSTMENT": "Adjustment by Mela"
     },
     "now": "Now",
@@ -82,7 +83,9 @@
         "title": "No payouts yet",
         "hint": "Payouts you ask for show here, with where each one is."
       }
-    }
+    },
+    "doorFeeStatement": "door fee statement",
+    "doorFeeButton": "Door fees"
   },
   "payoutCheck": {
     "title": "Identity and bank account",

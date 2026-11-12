@@ -370,6 +370,15 @@ Each step emails the owner and finance, in each one's language, from the outbox.
 come from `PayoutPolicySource` (a new organiser's 7 days after the event, and no advance, until
 stream B's per-organisation policy).
 
+### Door fees owed to Mela
+
+Decision 470. Mela's fee on a door sale stays owed (`fee_settled_at` empty) until a paid payout
+nets it or the organiser pays Mela directly. An admin records a direct payment in the console's
+**Door fees owed**: under the payout lock for that organisation and currency, every fee still owed
+there is settled by one `UPDATE … RETURNING`, a `fee_payment` row keeps the reference, and the
+ledger gains `BOX_OFFICE_FEE_PAID` for exactly what was settled. Nothing owed answers
+`NO_DOOR_FEES_OWED` (409).
+
 ### Invoices for rupee orders
 
 Decision 468. When a rupee order is paid, online (`CheckoutCompletion`) or at the door

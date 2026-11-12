@@ -1,5 +1,5 @@
 import type { LookupContact, OrderEventType, OrderStatus } from '@mela/contracts';
-import type { Prisma } from '@mela/db';
+import { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
@@ -46,8 +46,6 @@ type TimelineEntry = {
  * entry and the event it queues have to be saved or lost together. `OrderTimeline` owns the
  * transactions for the three "this email went" writes.
  */
-type SettleFeesArgs = { organizationId: string; currency: string; through: Date; settledAt: Date };
-
 @Injectable()
 export class OrdersRepository {
   constructor(
@@ -292,30 +290,6 @@ export class OrdersRepository {
     refunded: SettledRefund,
   ): Promise<void> {
     await transaction.order.update({ where: { id }, data: refunded });
-  }
-
-  /**
-   * Mela's fee on door sales up to `through`, settled by a payout that netted it off (decisions
-   * 456 and 466). A cancelled sale gave its fee back, so it has nothing to settle.
-   */
-  async settleBoxOfficeFees(
-    transaction: Prisma.TransactionClient,
-    { organizationId, currency, through, settledAt }: SettleFeesArgs,
-  ): Promise<number> {
-    const { count } = await transaction.order.updateMany({
-      where: {
-        organizationId,
-        currency,
-        kind: 'BOX_OFFICE',
-        status: { not: 'CANCELLED' },
-        platformFeeMinor: { gt: 0 },
-        feeSettledAt: null,
-        paidAt: { lte: through },
-      },
-      data: { feeSettledAt: settledAt },
-    });
-
-    return count;
   }
 
   async markCancelled(

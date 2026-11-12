@@ -18,7 +18,7 @@ import { toCsv } from '#core/http/csv.js';
 import { toPage } from '#core/http/pagination.js';
 import { Clock } from '#core/time/clock.js';
 
-import { OrdersRepository } from '../../orders/index.js';
+import { BoxOfficeFeesRepository } from '../../orders/index.js';
 import { writeTeamNotice } from '../../organizations/index.js';
 import { PlatformAuditRepository } from '../../platform-admin/index.js';
 import { canBePaid } from '../domain/organizer-check.js';
@@ -61,7 +61,7 @@ export class PayoutsReview {
     private readonly payouts: PayoutsRepository,
     private readonly checks: OrganizerChecksRepository,
     private readonly ledger: LedgerService,
-    private readonly orders: OrdersRepository,
+    private readonly fees: BoxOfficeFeesRepository,
     private readonly seal: AccountSeal,
     private readonly log: PlatformAuditRepository,
     private readonly audit: AuditLog,
@@ -115,7 +115,7 @@ export class PayoutsReview {
       reason: reference,
       data: (now) => ({ status: 'PAID', paidAt: now, bankReference: reference }),
       then: async (transaction, payout, now) => {
-        await this.orders.settleBoxOfficeFees(transaction, {
+        await this.fees.settleBoxOfficeFees(transaction, {
           organizationId: payout.organizationId,
           currency: payout.currency.trim(),
           through: payout.requestedAt,

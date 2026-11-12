@@ -218,3 +218,28 @@ export function entryForPayoutReturned(payout: PayoutForLedger, occurredAt: Date
     sourceKey: `PAYOUT_RETURNED:${payout.id}`,
   };
 }
+
+export type FeePaymentForLedger = {
+  id: string;
+  organizationId: string;
+  currency: string;
+  amountMinor: bigint;
+  reference: string;
+  receivedAt: Date;
+};
+
+/** Door fees paid to Mela directly: added back, as their debits took them off (decision 470). */
+export function entryForFeePayment(payment: FeePaymentForLedger): LedgerDraft {
+  return {
+    organizationId: payment.organizationId,
+    currency: payment.currency,
+    kind: 'BOX_OFFICE_FEE_PAID',
+    amountMinor: payment.amountMinor,
+    orderId: null,
+    payoutId: null,
+    sourceKey: `BOX_OFFICE_FEE_PAID:${payment.id}`,
+    memo: payment.reference,
+    actorId: null,
+    occurredAt: payment.receivedAt,
+  };
+}

@@ -1,4 +1,5 @@
 import {
+  doorFeeStatementQuerySchema,
   ledgerExportQuerySchema,
   ledgerStatementQuerySchema,
   ledgerStatementSchema,
@@ -18,6 +19,7 @@ class LedgerSummaryDto extends createZodDto(ledgerSummarySchema) {}
 class LedgerStatementDto extends createZodDto(ledgerStatementSchema) {}
 class LedgerStatementQueryDto extends createZodDto(ledgerStatementQuerySchema) {}
 class LedgerExportQueryDto extends createZodDto(ledgerExportQuerySchema) {}
+class DoorFeeStatementQueryDto extends createZodDto(doorFeeStatementQuerySchema) {}
 
 /**
  * What Mela owes the organiser and is owed by them (decision 463). Read by whoever may read the
@@ -52,5 +54,15 @@ export class LedgerController {
   @ApiOkResponse({ schema: { type: 'string' } })
   export(@Query() { currency }: LedgerExportQueryDto): Promise<string> {
     return this.ledger.exportCsv(currency);
+  }
+
+  /** Every door sale's fee to Mela and when it was settled (decision 470). */
+  @Get('door-fees')
+  @RequireAbility('read', 'PayoutAccount')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @ApiProduces('text/csv')
+  @ApiOkResponse({ schema: { type: 'string' } })
+  doorFees(@Query() { currency }: DoorFeeStatementQueryDto): Promise<string> {
+    return this.ledger.doorFeeStatementCsv(currency);
   }
 }

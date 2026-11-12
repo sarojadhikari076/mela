@@ -14,10 +14,12 @@ import { ToolbarLabel } from './list-toolbar';
 export type DownloadButtonProps = {
   fileName: string;
   request: Parameters<typeof downloadCsv>[1];
+  /** For a page with two downloads, what this one is. "Download" otherwise. */
+  label?: string;
 };
 
 /** For a toolbar. Saves whatever the list's filters currently match. */
-export function DownloadButton({ fileName, request }: DownloadButtonProps) {
+export function DownloadButton({ fileName, request, label }: DownloadButtonProps) {
   const t = useTranslations('list');
   const sayProblem = useProblem();
   const [isBusy, setIsBusy] = useState(false);
@@ -41,7 +43,7 @@ export function DownloadButton({ fileName, request }: DownloadButtonProps) {
       variant="ghost"
       onPress={() => void download()}
     >
-      <ToolbarLabel>{t('download')}</ToolbarLabel>
+      <ToolbarLabel>{label ?? t('download')}</ToolbarLabel>
     </PendingButton>
   );
 }

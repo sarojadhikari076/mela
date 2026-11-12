@@ -208,7 +208,8 @@ ledger_entry  organization_id, currency, kind, amount_minor BIGINT signed, order
 (+, the same, given back when that sale is cancelled), `REFUND` (-, money given back on an order
 Mela collected, less any of Mela's fee that went back with it; decision 465), `PAYOUT` (-, a payout
 to the organiser's bank, as it is asked for; decision 466), `PAYOUT_RETURNED` (+, the same back, when
-it is cancelled or the bank refuses it) or `ADJUSTMENT` (either sign, with a memo
+it is cancelled or the bank refuses it), `BOX_OFFICE_FEE_PAID` (+, door fees paid to Mela directly;
+decision 470, recorded as a `fee_payment` with its reference and the sales it settled) or `ADJUSTMENT` (either sign, with a memo
 and an actor). `ledger_entry_order_named` holds a payout's rows to a `payout_id` and an order's to an
 `order_id`. `ledger_entry_sign` holds each kind's sign. `source_key` is `<KIND>:<source id>`,
 so whatever writes a row, a confirmation, a webhook or a retry, writes it once. Rows are written

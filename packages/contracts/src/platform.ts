@@ -53,6 +53,7 @@ export const PLATFORM_ACTIONS = [
   'PAYOUT_PAID',
   'PAYOUT_FAILED',
   'PAYOUT_CANCELLED_BY_STAFF',
+  'DOOR_FEES_PAID',
 ] as const;
 
 export const PLATFORM_TARGETS = ['ORGANIZATION', 'EVENT', 'USER', 'SYSTEM'] as const;

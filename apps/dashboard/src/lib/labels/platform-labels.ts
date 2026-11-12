@@ -3,6 +3,7 @@ import {
   Briefcase,
   Calendar,
   ClockArrowRotateLeft,
+  CreditCard,
   House,
   Persons,
   Receipt,
@@ -33,6 +34,7 @@ export const PLATFORM_NAV: { href: Route; label: string; icon: NavIcon; isExact?
   { href: '/platform/users', label: 'People', icon: Persons },
   { href: '/platform/checks', label: 'Organiser checks', icon: ShieldCheck },
   { href: '/platform/payouts', label: 'Payouts', icon: Wallet },
+  { href: '/platform/door-fees', label: 'Door fees', icon: CreditCard },
   { href: '/platform/refunds', label: 'Refunds to send', icon: ArrowUturnCcwLeft },
   { href: '/platform/orders', label: 'Orders', icon: Receipt },
   { href: '/platform/audit-log', label: 'Platform log', icon: ClockArrowRotateLeft },
@@ -93,6 +95,7 @@ export const PLATFORM_ACTION_LABELS: Record<PlatformAction, string> = {
   PAYOUT_PAID: 'Marked paid a payout to',
   PAYOUT_FAILED: 'Marked failed a payout to',
   PAYOUT_CANCELLED_BY_STAFF: 'Cancelled a payout to',
+  DOOR_FEES_PAID: 'Recorded door fees paid by',
 };
 
 export const PAYOUT_STATUS_LABELS: Record<BankPayoutStatus, string> = {

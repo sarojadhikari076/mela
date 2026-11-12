@@ -38,15 +38,16 @@ model Organization {
   suspendedReason String?    @map("suspended_reason")
   createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz
 
-  members        Member[]
-  invitations    Invitation[]
-  events         Event[]
-  paymentAccount PaymentAccount?
-  ledgerEntries  LedgerEntry[]
-  invoices       Invoice[]
+  members          Member[]
+  invitations      Invitation[]
+  events           Event[]
+  paymentAccount   PaymentAccount?
+  ledgerEntries    LedgerEntry[]
+  invoices         Invoice[]
+  feePayments      FeePayment[]
   invoiceSequences InvoiceSequence[]
-  verification   OrganizerVerification?
-  payouts        Payout[]
+  verification     OrganizerVerification?
+  payouts          Payout[]
 
   @@map("organization")
 }
