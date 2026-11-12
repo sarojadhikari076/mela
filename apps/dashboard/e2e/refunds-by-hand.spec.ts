@@ -18,12 +18,13 @@ test('staff mark a refund sent from the wallet, with its reference, and it leave
   await expect(row.getByText(/^By /)).toBeVisible();
   await row.getByRole('button', { name: 'Sent' }).click();
 
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole('alertdialog');
 
   await dialog.getByRole('textbox').fill('ESW-RF-2027-0042');
   await dialog.getByRole('button', { name: 'It’s sent' }).click();
   await expect(page.getByText('Marked sent. The buyer is emailed')).toBeVisible();
-  await expect(queue.getByText('Nothing to send')).toBeVisible();
+  // An empty queue shows its empty state in place of the grid.
+  await expect(page.getByRole('heading', { name: 'Nothing to send' })).toBeVisible();
 
   await page.goto('/platform/refunds?view=done');
   await expect(page.getByText('Sent · ESW-RF-2027-0042')).toBeVisible();

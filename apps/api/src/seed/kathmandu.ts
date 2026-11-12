@@ -83,6 +83,50 @@ const KATHMANDU_EVENT: SeedEvent = {
 };
 
 /**
+ * The same promoter's Dashain gig in Pokhara, already over, so what it took is past its hold and
+ * Dhun Live has money to pay out (decision 466): a paid payout and one waiting (`payouts.ts`).
+ */
+const POKHARA_EVENT: SeedEvent = {
+  currency: 'NPR',
+  timezone: 'Asia/Kathmandu',
+  name: 'Dhun Nights: Pokhara',
+  slug: 'dhun-nights-pokhara-dashain-2026',
+  description:
+    'A Dashain evening by Phewa Lake: two bands, a folk set at sunset, and sel roti from Lakeside.',
+  summary: 'A Dashain evening of Nepali rock and folk by Phewa Lake.',
+  venueName: 'Lakeside Open Lawn',
+  venueAddress: 'Lakeside Road, Baidam',
+  city: 'Pokhara',
+  status: 'PUBLISHED',
+  eventType: 'GIG',
+  refundPolicy: 'UP_TO_7_DAYS',
+  // Saturday 17 October 2026, 6pm to 11pm in Pokhara.
+  startsAt: '2026-10-17T12:15:00.000Z',
+  endsAt: '2026-10-17T17:15:00.000Z',
+  categories: ['Entry'],
+  pools: [{ name: 'Lawn', capacity: 400, sold: 160 }],
+  tickets: [
+    {
+      name: 'General entry',
+      category: 'Entry',
+      kind: 'PAID',
+      priceMinor: 120_000,
+      pools: ['Lawn'],
+    },
+    {
+      name: 'Lakeside deck',
+      category: 'Entry',
+      kind: 'PAID',
+      priceMinor: 250_000,
+      pools: ['Lawn'],
+    },
+  ],
+};
+
+/** Its tickets sold before it began, as a real sale's would have. */
+const POKHARA_SALE = { vatRateBp: 0, paymentAccountId: null, paidBefore: POKHARA_EVENT.startsAt };
+
+/**
  * `admin@`, the account the owner tests as, is an admin of Dhun Live too, so the rupee event, its
  * SMS setting and its orders are a switch of organisation away rather than another sign-in.
  */
@@ -111,6 +155,8 @@ export async function seedKathmandu(prisma: PrismaClient, password: string) {
 
   if (existing) {
     await seedEvent(prisma, existing.id, KATHMANDU_EVENT);
+    await seedEvent(prisma, existing.id, POKHARA_EVENT);
+    await seedOrders(prisma, existing.id, POKHARA_EVENT, POKHARA_SALE);
     await seedAdminMember(prisma, existing.id);
 
     return;
@@ -130,5 +176,7 @@ export async function seedKathmandu(prisma: PrismaClient, password: string) {
     vatRateBp: 0,
     paymentAccountId: null,
   });
+  await seedEvent(prisma, organization.id, POKHARA_EVENT);
+  await seedOrders(prisma, organization.id, POKHARA_EVENT, POKHARA_SALE);
   await seedAdminMember(prisma, organization.id);
 }

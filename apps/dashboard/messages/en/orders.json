@@ -719,7 +719,9 @@
       "PAYOUTS_CONNECTED": "Started connecting Stripe for {target}",
       "PAYOUTS_STATUS_CHANGED": "Payouts for {target} changed from {from} to {to}",
       "PAYOUT_DETAILS_CHANGED": "Changed the identity and bank details{account, select, other { (account {account})} none {}}",
-      "PAYOUT_CHECK_SUBMITTED": "Sent the identity check to Mela"
+      "PAYOUT_CHECK_SUBMITTED": "Sent the identity check to Mela",
+      "PAYOUT_REQUESTED": "Asked for a payout of {amount}",
+      "PAYOUT_CANCELLED": "Took back a payout of {amount}"
     }
   },
   "boxOffice": {

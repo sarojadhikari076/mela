@@ -43,6 +43,7 @@ export {
 export {
   renderInvitationEmail,
   renderPayoutCheckEmail,
+  renderPayoutUpdatedEmail,
   renderPayoutsChangedEmail,
   renderRefundsOwedEmail,
   renderPublishFailedEmail,

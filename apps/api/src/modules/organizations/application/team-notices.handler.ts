@@ -6,6 +6,7 @@ import {
 } from '@mela/contracts';
 import {
   renderPayoutCheckEmail,
+  renderPayoutUpdatedEmail,
   renderPayoutsChangedEmail,
   renderPublishFailedEmail,
   renderRefundsOwedEmail,
@@ -51,6 +52,7 @@ const RECIPIENTS: Record<TeamNotice['kind'], readonly OrganizationRole[]> = {
   PUBLISH_FAILED: ['owner', 'admin', 'event_manager'],
   PAYOUTS_CHANGED: ['owner', 'finance'],
   PAYOUT_CHECK_DECIDED: ['owner', 'finance'],
+  PAYOUT_UPDATED: ['owner', 'finance'],
   // Decision 199: the roles that can move money, because only they can press Refund everyone.
   REFUNDS_OWED: ['owner', 'admin', 'finance'],
   // Decision 268: the people who run events, because safety can't wait for the inbox.
@@ -110,19 +112,16 @@ export class TeamNoticesHandler implements OnModuleInit {
     organizationName: string,
   ): Promise<RenderedEmail & { tag: string }> {
     const { language } = reader;
-    const site = this.email.site;
-    const name = firstName(reader.name);
     const t = translatorFor(language);
+    // What every one of these emails starts from: where, in whose words, and to whom.
+    const to = { site: this.email.site, language, name: firstName(reader.name), organizationName };
 
     switch (notice.kind) {
       case 'URGENT_ISSUE':
         return {
           tag: 'issue-urgent',
           ...(await renderUrgentIssueEmail({
-            site,
-            language,
-            name,
-            organizationName,
+            ...to,
             reference: notice.reference,
             kindLabel: notice.issueKind ? t(`reports.kinds.${notice.issueKind}`) : notice.kindLabel,
             summary: notice.summary,
@@ -135,10 +134,7 @@ export class TeamNoticesHandler implements OnModuleInit {
         return {
           tag: 'publish-failed',
           ...(await renderPublishFailedEmail({
-            site,
-            language,
-            name,
-            organizationName,
+            ...to,
             eventName: notice.eventName,
             scheduledFor: formatDateTimeIn(notice.scheduledFor, {
               timeZone: notice.timezone,
@@ -155,10 +151,7 @@ export class TeamNoticesHandler implements OnModuleInit {
         return {
           tag: 'refunds-owed',
           ...(await renderRefundsOwedEmail({
-            site,
-            language,
-            name,
-            organizationName,
+            ...to,
             eventName: notice.eventName,
             orders: notice.orders,
             amount: formatMoney({ amountMinor: notice.amountMinor, currency: notice.currency }),
@@ -169,23 +162,28 @@ export class TeamNoticesHandler implements OnModuleInit {
         return {
           tag: 'payout-check',
           ...(await renderPayoutCheckEmail({
-            site,
-            language,
-            name,
-            organizationName,
+            ...to,
             decision: notice.decision,
             note: notice.note,
             url: this.link(notice, '/settings?tab=payouts'),
+          })),
+        };
+      case 'PAYOUT_UPDATED':
+        return {
+          tag: 'payout-updated',
+          ...(await renderPayoutUpdatedEmail({
+            ...to,
+            status: notice.status,
+            amount: formatMoney({ amountMinor: notice.amountMinor, currency: notice.currency }),
+            detail: notice.detail,
+            url: this.link(notice, '/payouts'),
           })),
         };
       case 'PAYOUTS_CHANGED':
         return {
           tag: 'payouts-changed',
           ...(await renderPayoutsChangedEmail({
-            site,
-            language,
-            name,
-            organizationName,
+            ...to,
             before: notice.before,
             after: notice.after,
             url: this.link(notice, '/settings?tab=payouts'),

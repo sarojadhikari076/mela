@@ -51,7 +51,12 @@ function seededPaidAt(index: number, now: number): Date {
  * How a seeded event's orders were paid: the VAT rate, and the account the money went to, which also
  * marks an order as the seed's rather than a test run's. Riverside's are its seeded Stripe account's.
  */
-export type SeedSale = { vatRateBp: number; paymentAccountId: string | null };
+export type SeedSale = {
+  vatRateBp: number;
+  paymentAccountId: string | null;
+  /** For an event that is over: its orders are dated as if the sale ended then, not now. */
+  paidBefore?: string;
+};
 
 const RIVERSIDE_SALE: SeedSale = {
   vatRateBp: SEEDED_VAT.vatRateBp,
@@ -108,8 +113,10 @@ export async function seedOrders(
       where: { eventId: event.id, paymentAccountId: sale.paymentAccountId },
     })) > 0;
 
+  const now = sale.paidBefore === undefined ? Date.now() : Date.parse(sale.paidBefore);
+
   if (hasOrders) {
-    await refreshSeededOrderDates(prisma, event.id, sale, Date.now());
+    await refreshSeededOrderDates(prisma, event.id, sale, now);
     return;
   }
 
@@ -124,7 +131,6 @@ export async function seedOrders(
     where: { eventId: event.id, name: { in: names }, saleMode: 'STANDALONE' },
     include: { pools: true },
   });
-  const now = Date.now();
   let left = firstPool.sold;
 
   for (let index = 0; left > 0 && tickets.length > 0; index += 1) {

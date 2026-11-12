@@ -31,8 +31,8 @@ function placeholder(label: string): Promise<Buffer> {
 }
 
 /**
- * Decision 464: Dhun Live has sent its identity check, so the console's queue has one to review,
- * approve or send back, and its Settings show a check being looked at. Safe to repeat: once the
+ * Decision 464: Dhun Live has sent its identity check again after changing it, so the console's
+ * queue has one to review, approve or send back, and its Settings show a check being looked at. Safe to repeat: once the
  * check exists, whatever happened to it on screen is left alone.
  */
 export async function seedOrganizerChecks(prisma: PrismaClient, storage: S3Client) {
@@ -66,6 +66,8 @@ export async function seedOrganizerChecks(prisma: PrismaClient, storage: S3Clien
       accountNumberSealed: seal(deriveKey(secret, SEAL_PURPOSE), ACCOUNT_NUMBER, organization.id),
       accountNumberLast4: lastFour(ACCOUNT_NUMBER),
       submittedAt: sentAt,
+      // Approved once, before the Pokhara payout (`payouts.ts`); sent again after a change.
+      approvedAt: new Date('2026-10-20T08:00:00.000Z'),
     },
   });
 

@@ -14,15 +14,25 @@ import { toCsv } from '#core/http/csv.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
-import { NEW_ORGANISER_HOLD, releaseAt, summarise } from '../domain/ledger-balance.js';
+import {
+  releaseAt,
+  summarise,
+  type CurrencyBalance,
+  type HoldPolicy,
+} from '../domain/ledger-balance.js';
 import {
   entriesForPaidOrder,
   entryForCancelledOrder,
+  entryForPayout,
+  entryForPayoutReturned,
   entryForRefund,
   type OrderForLedger,
+  type PayoutForLedger,
   type RefundForLedger,
 } from '../domain/ledger-entries.js';
 import { LedgerRepository, type StatementRow } from '../infrastructure/ledger.repository.js';
+
+import { PayoutPolicySource } from './payout-policy.js';
 
 type Money = LedgerEntry['amount'];
 
@@ -43,6 +53,24 @@ function money(minor: bigint, currency: string): Money {
 
 const lastEnd = (row: StatementRow) => row.order?.event.occurrences[0]?.endsAt ?? null;
 
+function toEntry(row: StatementRow, hold: HoldPolicy): LedgerEntry {
+  const release =
+    row.kind === 'SALE_PROCEEDS'
+      ? releaseAt({ eventEndsAt: lastEnd(row), paidOn: row.occurredAt }, hold)
+      : null;
+
+  return {
+    id: row.id,
+    kind: row.kind,
+    amount: money(row.amountMinor, row.currency),
+    occurredAt: row.occurredAt.toISOString(),
+    availableAt: release?.toISOString() ?? null,
+    order: row.order ? { id: row.order.id, code: row.order.code } : null,
+    event: row.order ? { id: row.order.event.id, name: row.order.event.name } : null,
+    memo: row.memo,
+  };
+}
+
 /**
  * What Mela owes each organiser and is owed by them, for money outside the organiser's own Stripe
  * account (decision 463). Other modules write to it through `recordPaidOrder` and
@@ -55,6 +83,7 @@ export class LedgerService {
     private readonly ledger: LedgerRepository,
     private readonly tenant: TenantContext,
     private readonly clock: Clock,
+    private readonly policies: PayoutPolicySource,
   ) {}
 
   async recordPaidOrder(transaction: Prisma.TransactionClient, order: OrderForLedger) {
@@ -77,9 +106,42 @@ export class LedgerService {
     await this.ledger.append(transaction, entry ? [entry] : []);
   }
 
+  async recordPayout(transaction: Prisma.TransactionClient, payout: PayoutForLedger, at: Date) {
+    await this.ledger.append(transaction, [entryForPayout(payout, at)]);
+  }
+
+  async recordPayoutReturned(
+    transaction: Prisma.TransactionClient,
+    payout: PayoutForLedger,
+    at: Date,
+  ) {
+    await this.ledger.append(transaction, [entryForPayoutReturned(payout, at)]);
+  }
+
+  /**
+   * One organisation's balance in one currency, under its policy, read through `client` so a
+   * payout can read it under the lock that stops two spending it (decision 466).
+   */
+  async balanceIn(
+    organizationId: string,
+    currency: string,
+    client?: Prisma.TransactionClient,
+  ): Promise<CurrencyBalance | null> {
+    const [rows, { hold }] = await Promise.all([
+      this.ledger.balanceRows(organizationId, client),
+      this.policies.policyFor(organizationId),
+    ]);
+
+    return summarise(rows, hold, this.clock.now()).find((row) => row.currency === currency) ?? null;
+  }
+
   async summary(): Promise<LedgerSummary> {
-    const rows = await this.ledger.balanceRows(this.tenant.organizationId);
-    const balances = summarise(rows, NEW_ORGANISER_HOLD, this.clock.now());
+    const { organizationId } = this.tenant;
+    const [rows, { hold }] = await Promise.all([
+      this.ledger.balanceRows(organizationId),
+      this.policies.policyFor(organizationId),
+    ]);
+    const balances = summarise(rows, hold, this.clock.now());
 
     return {
       currencies: balances.map((balance) => ({
@@ -91,22 +153,26 @@ export class LedgerService {
         collected: money(balance.collectedMinor, balance.currency),
         boxOfficeFeesOwed: money(balance.boxOfficeFeesOwedMinor, balance.currency),
       })),
-      holdDays: NEW_ORGANISER_HOLD.daysAfterEventEnds,
+      hold: { basis: hold.basis, days: hold.days },
     };
   }
 
   async statement({ currency, page, pageSize }: LedgerStatementQuery): Promise<LedgerStatement> {
-    const [rows, total] = await Promise.all([
+    const [rows, total, { hold }] = await Promise.all([
       this.ledger.statement({ currency, skip: (page - 1) * pageSize, take: pageSize }),
       this.ledger.count(currency),
+      this.policies.policyFor(this.tenant.organizationId),
     ]);
 
-    return { items: rows.map((row) => this.toEntry(row)), page, pageSize, total };
+    return { items: rows.map((row) => toEntry(row, hold)), page, pageSize, total };
   }
 
   /** The whole statement for one currency, oldest first, as an accountant reads one. */
   async exportCsv(currency: CurrencyCode): Promise<string> {
-    const rows = await this.ledger.statement({ currency, skip: 0, take: EXPORT_LIMIT });
+    const [rows, { hold }] = await Promise.all([
+      this.ledger.statement({ currency, skip: 0, take: EXPORT_LIMIT }),
+      this.policies.policyFor(this.tenant.organizationId),
+    ]);
     const header = [
       'Date',
       'Type',
@@ -120,7 +186,7 @@ export class LedgerService {
     return toCsv([
       header,
       ...rows.toReversed().map((row) => {
-        const entry = this.toEntry(row);
+        const entry = toEntry(row, hold);
 
         return [
           entry.occurredAt,
@@ -133,21 +199,5 @@ export class LedgerService {
         ];
       }),
     ]);
-  }
-
-  private toEntry(row: StatementRow): LedgerEntry {
-    const release =
-      row.kind === 'SALE_PROCEEDS' ? releaseAt(lastEnd(row), NEW_ORGANISER_HOLD) : null;
-
-    return {
-      id: row.id,
-      kind: row.kind,
-      amount: money(row.amountMinor, row.currency),
-      occurredAt: row.occurredAt.toISOString(),
-      availableAt: release?.toISOString() ?? null,
-      order: row.order ? { id: row.order.id, code: row.order.code } : null,
-      event: row.order ? { id: row.order.event.id, name: row.order.event.name } : null,
-      memo: row.memo,
-    };
   }
 }

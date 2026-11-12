@@ -146,3 +146,65 @@ export function renderPayoutCheckEmail({
     />,
   );
 }
+
+type PayoutUpdatedStatus = 'REQUESTED' | 'APPROVED' | 'SENT' | 'PAID' | 'FAILED' | 'CANCELLED';
+
+type RenderPayoutUpdatedEmailArgs = {
+  site: EmailSite;
+  language: Language;
+  name: string;
+  organizationName: string;
+  status: PayoutUpdatedStatus;
+  /** Written in the payout's currency already. */
+  amount: string;
+  /** The bank's reference once paid, or why it failed or was cancelled. */
+  detail: string;
+  /** The Payouts page, in this organisation. */
+  url: string;
+};
+
+const PAYOUT_TONES: Record<PayoutUpdatedStatus, NoticeTone> = {
+  REQUESTED: 'neutral',
+  APPROVED: 'neutral',
+  SENT: 'neutral',
+  PAID: 'success',
+  FAILED: 'danger',
+  CANCELLED: 'warning',
+};
+
+/** To the owner and finance, as a payout to their bank moves on (decision 466). */
+export function renderPayoutUpdatedEmail({
+  site,
+  language,
+  name,
+  organizationName: organisation,
+  status,
+  amount,
+  detail,
+  url,
+}: RenderPayoutUpdatedEmailArgs): Promise<RenderedEmail> {
+  const t = translatorFor(language);
+  const state = t(`payoutUpdated.states.${status}`);
+  const words = { name, organisation, amount, state };
+
+  return renderEmailIn(
+    language,
+    t('payoutUpdated.subject', words),
+    <NoticeEmail
+      action={{ label: t('payoutUpdated.open'), url }}
+      audience="organiser"
+      callout={{ tone: PAYOUT_TONES[status], body: t(`payoutUpdated.body.${status}`, words) }}
+      details={[
+        { label: t('team.organisation'), value: organisation },
+        { label: t('payoutUpdated.amountLabel'), value: amount },
+        ...(detail === '' ? [] : [{ label: t('payoutUpdated.detailLabel'), value: detail }]),
+      ]}
+      eyebrow={t('payoutUpdated.eyebrow')}
+      footer={t('payoutUpdated.footer', { organisation })}
+      heading={t('payoutUpdated.heading', words)}
+      paragraphs={[]}
+      preview={t('payoutUpdated.preview', words)}
+      site={site}
+    />,
+  );
+}

@@ -3,12 +3,15 @@ import {
   ledgerControllerStatement,
   ledgerControllerSummary,
   organizerCheckControllerGet,
+  payoutsControllerList,
 } from '../generated/sdk.gen.js';
 import type {
+  BankPayoutListDtoOutput,
   LedgerControllerStatementData,
   LedgerStatementDtoOutput,
   LedgerSummaryDtoOutput,
   OrganizerCheckDtoOutput,
+  PayoutsControllerListData,
 } from '../generated/types.gen.js';
 
 /** What Mela owes the organisation, per currency (decision 463). Null for a role that can't see it. */
@@ -44,5 +47,18 @@ export async function getOrganizerCheck(
   return unlessForbidden(
     'the identity check',
     await organizerCheckControllerGet({ ...signedIn(client, cookie), path: { orgId } }),
+  );
+}
+
+/** Payouts to the organisation's bank, newest first (decision 466). Null for a role that can't see them. */
+export async function getPayouts(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  query: PayoutsControllerListData['query'],
+): Promise<BankPayoutListDtoOutput | null> {
+  return unlessForbidden(
+    'payouts',
+    await payoutsControllerList({ ...signedIn(client, cookie), path: { orgId }, query }),
   );
 }

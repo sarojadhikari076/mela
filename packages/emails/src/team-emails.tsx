@@ -232,6 +232,7 @@ export function renderRefundsOwedEmail({
 
 export {
   renderPayoutCheckEmail,
+  renderPayoutUpdatedEmail,
   renderPayoutsChangedEmail,
   type PayoutState,
 } from './payout-emails.js';

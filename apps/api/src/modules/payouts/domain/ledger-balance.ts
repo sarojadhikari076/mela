@@ -3,20 +3,24 @@ import type { LedgerKind } from '@mela/contracts';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * How long proceeds wait before a payout may send them. Every organiser is new until slice 10's
- * policy says otherwise (doc 12, A3), and a new organiser is paid only once the event has happened
- * and its buyers have had time to complain, which is what protects them from a cancelled event.
+ * How long proceeds wait before a payout may send them (decision 466). A new organiser is paid only
+ * once the event has happened and its buyers have had time to complain, which is what protects
+ * them from a cancelled event; one Mela trusts is paid a few days after each sale.
  */
-export type HoldPolicy = { daysAfterEventEnds: number };
+export type HoldPolicy = { basis: 'EVENT_END' | 'PAYMENT'; days: number };
 
-export const NEW_ORGANISER_HOLD: HoldPolicy = { daysAfterEventEnds: 7 };
+export const NEW_ORGANISER_HOLD: HoldPolicy = { basis: 'EVENT_END', days: 7 };
 
-/** The ledger summed by currency, kind and, for proceeds, the end of the event they came from. */
+/**
+ * The ledger summed by currency, kind and, for proceeds, the event they came from and the day they
+ * were paid, which between them decide their hold.
+ */
 export type BalanceRow = {
   currency: string;
   kind: LedgerKind;
   amountMinor: bigint;
   eventEndsAt: Date | null;
+  paidOn: Date | null;
 };
 
 export type CurrencyBalance = {
@@ -29,11 +33,13 @@ export type CurrencyBalance = {
   boxOfficeFeesOwedMinor: bigint;
 };
 
-/** Null means held until somebody knows when the event ends. */
-export function releaseAt(eventEndsAt: Date | null, policy: HoldPolicy): Date | null {
-  return eventEndsAt === null
-    ? null
-    : new Date(eventEndsAt.getTime() + policy.daysAfterEventEnds * DAY_MS);
+type Releasable = { eventEndsAt: Date | null; paidOn: Date | null };
+
+/** Null means held until somebody knows when the event ends, or when it was paid. */
+export function releaseAt({ eventEndsAt, paidOn }: Releasable, policy: HoldPolicy): Date | null {
+  const from = policy.basis === 'EVENT_END' ? eventEndsAt : paidOn;
+
+  return from === null ? null : new Date(from.getTime() + policy.days * DAY_MS);
 }
 
 const empty = (currency: string): CurrencyBalance => ({
@@ -67,7 +73,7 @@ export function summarise(
     balance.balanceMinor += row.amountMinor;
 
     if (row.kind === 'SALE_PROCEEDS') {
-      const release = releaseAt(row.eventEndsAt, policy);
+      const release = releaseAt(row, policy);
 
       balance.collectedMinor += row.amountMinor;
 

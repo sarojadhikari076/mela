@@ -3,12 +3,15 @@ import {
   getLedgerStatement as fetchLedgerStatement,
   getLedgerSummary as fetchLedgerSummary,
   getOrganizerCheck as fetchOrganizerCheck,
+  getPayouts as fetchPayouts,
 } from '@mela/api-client';
 import {
+  bankPayoutListSchema,
   ledgerStatementSchema,
   ledgerSummarySchema,
   organizerCheckSchema,
   type LedgerStatementQuery,
+  type ListPayoutsQuery,
 } from '@mela/contracts';
 
 import { getCookie } from './request-cookie';
@@ -37,4 +40,11 @@ export async function getOrganizerCheck(organizationId: string) {
   const check = await fetchOrganizerCheck(getApiClient(), await getCookie(), organizationId);
 
   return check && organizerCheckSchema.parse(check);
+}
+
+/** Payouts to the bank, newest first (decision 466). Null for a role that may not read payouts. */
+export async function getPayouts(organizationId: string, query: ListPayoutsQuery) {
+  const payouts = await fetchPayouts(getApiClient(), await getCookie(), organizationId, query);
+
+  return payouts && bankPayoutListSchema.parse(payouts);
 }

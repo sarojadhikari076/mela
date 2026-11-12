@@ -257,7 +257,9 @@ following and alerts are not in this round. Tick an item in the commit that fini
   bank account encrypted; a Checks queue in the platform console; bank changes go back to review
 - [ ] A3: payouts (asked for or weekly, only once checked; requested, approved, sent with a bank
   CSV, paid or failed), holds by trust level from B1's policy, advances for trusted organisers,
-  and `fee_settled_at` stamped on the box office fees a payout nets
+  and `fee_settled_at` stamped on the box office fees a payout nets. **Payouts asked for, approved,
+  sent, paid or failed, and fees settled, are built (decision 466); holds by trust level, advances
+  and weekly payouts wait for B1's policy**
 - [x] A4: refunds of rupee orders: Khalti without sending a refund twice, eSewa through a
   refund-by-hand queue in the console (late payments too), a 7-day clock, ledger entries
 - [ ] A5 (slice 12): Nepal's VAT and PAN, buyers' tax invoices numbered without gaps per fiscal

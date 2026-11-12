@@ -2,6 +2,8 @@ import { translationProblems } from '@mela/i18n';
 import { describe, expect, it } from 'vitest';
 
 import { en } from './en.js';
+import { moneyNe } from './money-ne.js';
+import { moneyEn } from './money.js';
 import { ne } from './ne.js';
 import { staffNe } from './staff-ne.js';
 import { staffEn } from './staff.js';
@@ -22,11 +24,17 @@ describe('the buyer’s emails in Nepali', () => {
 describe('the team’s and accounts’ emails in Nepali', () => {
   it('have every English message, each taking the same values and tags', () => {
     expect(translationProblems(teamEn, teamNe)).toEqual([]);
+    expect(translationProblems(moneyEn, moneyNe)).toEqual([]);
     expect(translationProblems(staffEn, staffNe)).toEqual([]);
   });
 
   it('share no namespace with a buyer’s, so neither overwrites the other', () => {
-    const namespaces = [...Object.keys(en), ...Object.keys(teamEn), ...Object.keys(staffEn)];
+    const namespaces = [
+      ...Object.keys(en),
+      ...Object.keys(teamEn),
+      ...Object.keys(moneyEn),
+      ...Object.keys(staffEn),
+    ];
 
     expect(namespaces.filter((name, index) => namespaces.indexOf(name) !== index)).toEqual([]);
   });

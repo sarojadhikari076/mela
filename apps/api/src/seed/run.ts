@@ -17,6 +17,7 @@ import { seedLedger } from './ledger.js';
 import { seedAttendees, seedOrderAnswers, seedOrders } from './orders.js';
 import { seedSecondOrganization } from './organizations.js';
 import { seedOrganizerChecks } from './organizer-checks.js';
+import { seedPayouts } from './payouts.js';
 import { seedPlatform } from './platform.js';
 import { seedPromoCodes } from './promotions.js';
 import { seedRefundsByHand } from './refunds-by-hand.js';
@@ -114,6 +115,7 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedBoxOffice(prisma, password);
   await seedLedger(prisma);
   await seedOrganizerChecks(prisma, storage);
+  await seedPayouts(prisma);
   await seedRefundsByHand(prisma);
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);

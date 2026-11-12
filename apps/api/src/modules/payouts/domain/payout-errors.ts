@@ -51,3 +51,37 @@ export class DocumentNotUploadedError extends DomainError {
   readonly status = 409;
   readonly title = 'The file did not finish uploading. Try again';
 }
+
+/** Only a checked organiser is paid out (decision 464), so nothing can be asked for before. */
+export class PayoutNotAllowedError extends DomainError {
+  readonly code = 'PAYOUT_NOT_ALLOWED';
+  readonly status = 409;
+  readonly title = 'Mela pays out only once it has approved your identity and bank account';
+}
+
+/** `meta.maximumMinor` is the most that could be asked for now. */
+export class PayoutTooLargeError extends DomainError {
+  readonly code = 'PAYOUT_TOO_LARGE';
+  readonly status = 422;
+  readonly title = 'That is more than is available to pay out';
+
+  constructor(maximumMinor: bigint) {
+    super(undefined, { maximumMinor: Number(maximumMinor) });
+  }
+}
+
+export class PayoutNotMovableError extends DomainError {
+  readonly code = 'PAYOUT_NOT_MOVABLE';
+  readonly status = 409;
+  readonly title = 'That payout has already moved on';
+
+  constructor(from: string, to: string) {
+    super(`A payout that is ${from} can't become ${to}.`);
+  }
+}
+
+export class PayoutNotFoundError extends DomainError {
+  readonly code = 'PAYOUT_NOT_FOUND';
+  readonly status = 404;
+  readonly title = 'That payout was not found';
+}

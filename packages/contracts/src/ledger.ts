@@ -7,13 +7,16 @@ import { pageQuerySchema, pageSchema } from './pagination.js';
 /**
  * What can move money between Mela and an organiser outside the organiser's own Stripe account
  * (decision 463): proceeds of an order Mela collected, and Mela's fee on a box office sale the
- * organiser was paid for at the door. The sign of each is fixed by the database.
+ * organiser was paid for at the door; a payout to the organiser's bank, and its return when the
+ * bank refuses it or staff cancel it (decision 466). The sign of each is fixed by the database.
  */
 export const LEDGER_KINDS = [
   'SALE_PROCEEDS',
   'BOX_OFFICE_FEE',
   'BOX_OFFICE_FEE_REVERSED',
   'REFUND',
+  'PAYOUT',
+  'PAYOUT_RETURNED',
   'ADJUSTMENT',
 ] as const;
 
@@ -38,8 +41,8 @@ export const ledgerBalanceSchema = z.object({
 
 export const ledgerSummarySchema = z.object({
   currencies: z.array(ledgerBalanceSchema),
-  /** How many days after an event ends its proceeds are held. */
-  holdDays: z.number().int().nonnegative(),
+  /** How this organiser's proceeds are held: days after their event ends, or after each sale. */
+  hold: z.object({ basis: z.enum(['EVENT_END', 'PAYMENT']), days: z.number().int().nonnegative() }),
 });
 
 export const ledgerEntrySchema = z.object({

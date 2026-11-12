@@ -345,6 +345,31 @@ either hands it to `RefundSettlement`, so the tickets, the order, the buyer's em
 follow as for any refund. A settled refund of an order Mela collected writes a `REFUND` ledger row
 for the organiser's part: with fees included, Mela gives back its own fee's share.
 
+### Payouts to an organiser's bank
+
+Decision 466.
+
+1. **Asking.** The owner asks for an amount, or everything available, in one currency. Under
+   `pg_advisory_xact_lock` on the organisation and currency, the API reads the balance, refuses an
+   organiser whose check isn't approved (`PAYOUT_NOT_ALLOWED`, 409) or more than is available plus
+   any advance their policy allows (`PAYOUT_TOO_LARGE`, 422, with `meta.maximumMinor`), then writes
+   the payout and its `PAYOUT` ledger row together. A second request waits for the lock, then
+   reads what the first left.
+2. **Approving.** An admin approves only while the check is approved: a bank account changed since
+   is waiting for staff, and approval is refused until they approve it. The payout takes the
+   account on the check, and nothing changes it after.
+3. **Sending.** Staff make the bank's bulk transfer file from approved payouts: one line each, with
+   the full account number opened for it alone. Making it moves them to `SENT`, so the same file
+   can't be made twice, and the platform log names them.
+4. **Paid or not.** With the bank's reference it is `PAID`, and the box office fees through its
+   request are stamped `fee_settled_at`. Refused by the bank, it is `FAILED` with a reason and its
+   money goes back (`PAYOUT_RETURNED`). Before sending, the owner can take back a request Mela
+   hasn't approved, and an admin can cancel one with a reason; both give the money back.
+
+Each step emails the owner and finance, in each one's language, from the outbox. Holds and advances
+come from `PayoutPolicySource` (a new organiser's 7 days after the event, and no advance, until
+stream B's per-organisation policy).
+
 ### Reminders
 
 A job every 15 minutes finds published events starting 2 to 30 hours from now, across every organisation, and emails each order on them once: paid or partly refunded, with email on, and paid over 12 hours ago. `order.reminder_sent_at` and a `REMINDER_EMAILED` timeline entry record it. The email links to the tickets page and has no QR code. Each run walks every such event and every order still owed, a page at a time by id, for up to 12 minutes; the next run carries on. One failed address is logged, passed, and tried again on the next run (doc 14, decisions 256 and 419).

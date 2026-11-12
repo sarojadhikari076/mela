@@ -4,15 +4,17 @@ import { createContext, use, type ReactNode } from 'react';
 import { createTranslator } from 'use-intl/core';
 
 import { en as buyerEn } from './messages/en.js';
+import { moneyNe } from './messages/money-ne.js';
+import { moneyEn } from './messages/money.js';
 import { ne as buyerNe } from './messages/ne.js';
 import { staffNe } from './messages/staff-ne.js';
 import { staffEn } from './messages/staff.js';
 import { teamNe } from './messages/team-ne.js';
 import { teamEn } from './messages/team.js';
 
-/** Every email's words: a buyer's, and those of the people who run an organisation. */
-const en = { ...buyerEn, ...teamEn, ...staffEn };
-const ne = { ...buyerNe, ...teamNe, ...staffNe };
+/** Every email's words: a buyer's, and those of the people who run an organisation and are paid. */
+const en = { ...buyerEn, ...teamEn, ...moneyEn, ...staffEn };
+const ne = { ...buyerNe, ...teamNe, ...moneyNe, ...staffNe };
 
 const MESSAGES = { en, ne } as const;
 

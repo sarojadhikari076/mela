@@ -1,4 +1,5 @@
 import {
+  BANK_PAYOUT_STATUSES,
   ISSUE_KINDS,
   ORGANIZER_CHECK_DECISIONS,
   organizationRoleSchema,
@@ -58,6 +59,15 @@ export const teamNoticeSchema = z.discriminatedUnion('kind', [
     organizationId: z.uuid(),
     decision: z.enum(ORGANIZER_CHECK_DECISIONS),
     note: z.string(),
+  }),
+  z.object({
+    kind: z.literal('PAYOUT_UPDATED'),
+    organizationId: z.uuid(),
+    status: z.enum(BANK_PAYOUT_STATUSES),
+    amountMinor: z.number().int().positive(),
+    currency: z.enum(SUPPORTED_CURRENCIES),
+    /** The bank's reference once paid, or why it failed or was cancelled. */
+    detail: z.string(),
   }),
   z.object({
     kind: z.literal('PAYOUTS_CHANGED'),

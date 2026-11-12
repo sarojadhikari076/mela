@@ -1,17 +1,24 @@
 import { Module } from '@nestjs/common';
 
 import { MediaModule } from '../media/index.js';
+import { OrdersModule } from '../orders/index.js';
 import { PlatformLogModule } from '../platform-admin/index.js';
 
 import { LedgerController } from './api/ledger.controller.js';
 import { OrganizerCheckController } from './api/organizer-check.controller.js';
+import { PayoutsController } from './api/payouts.controller.js';
 import { PlatformOrganizerChecksController } from './api/platform-organizer-checks.controller.js';
+import { PlatformPayoutsController } from './api/platform-payouts.controller.js';
 import { AccountSeal } from './application/account-seal.js';
 import { LedgerService } from './application/ledger.service.js';
 import { OrganizerCheckReview } from './application/organizer-check-review.service.js';
 import { OrganizerChecksService } from './application/organizer-checks.service.js';
+import { NewOrganiserPolicy, PayoutPolicySource } from './application/payout-policy.js';
+import { PayoutsReview } from './application/payouts-review.service.js';
+import { PayoutsService } from './application/payouts.service.js';
 import { LedgerRepository } from './infrastructure/ledger.repository.js';
 import { OrganizerChecksRepository } from './infrastructure/organizer-checks.repository.js';
+import { PayoutsRepository } from './infrastructure/payouts.repository.js';
 
 /**
  * Paying organisers what Mela collected for them, and settling what they owe Mela (doc 12,
@@ -20,8 +27,14 @@ import { OrganizerChecksRepository } from './infrastructure/organizer-checks.rep
  * inside the transactions that move the money.
  */
 @Module({
-  imports: [MediaModule, PlatformLogModule],
-  controllers: [LedgerController, OrganizerCheckController, PlatformOrganizerChecksController],
+  imports: [MediaModule, OrdersModule, PlatformLogModule],
+  controllers: [
+    LedgerController,
+    OrganizerCheckController,
+    PayoutsController,
+    PlatformOrganizerChecksController,
+    PlatformPayoutsController,
+  ],
   providers: [
     AccountSeal,
     LedgerRepository,
@@ -29,6 +42,11 @@ import { OrganizerChecksRepository } from './infrastructure/organizer-checks.rep
     OrganizerCheckReview,
     OrganizerChecksRepository,
     OrganizerChecksService,
+    PayoutsRepository,
+    PayoutsReview,
+    PayoutsService,
+    // Every organiser is new until stream B's policy is bound here (decision 466).
+    { provide: PayoutPolicySource, useClass: NewOrganiserPolicy },
   ],
   exports: [LedgerService],
 })

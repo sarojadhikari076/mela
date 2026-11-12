@@ -199,15 +199,18 @@ Decision 463. What Mela owes each organiser, and what each owes Mela, for money 
 through the organiser's own Stripe account:
 
 ```
-ledger_entry  organization_id, currency, kind, amount_minor BIGINT signed, order_id, source_key UNIQUE,
-              memo, actor_id, occurred_at
+ledger_entry  organization_id, currency, kind, amount_minor BIGINT signed, order_id, payout_id,
+              source_key UNIQUE, memo, actor_id, occurred_at
 ```
 
 `kind` is `SALE_PROCEEDS` (+, an order Mela collected, less everything Mela keeps),
 `BOX_OFFICE_FEE` (-, Mela's fee on a door sale the organiser was paid for), `BOX_OFFICE_FEE_REVERSED`
 (+, the same, given back when that sale is cancelled), `REFUND` (-, money given back on an order
-Mela collected, less any of Mela's fee that went back with it; decision 465) or `ADJUSTMENT` (either sign, with a memo
-and an actor). `ledger_entry_sign` holds each kind's sign. `source_key` is `<KIND>:<source id>`,
+Mela collected, less any of Mela's fee that went back with it; decision 465), `PAYOUT` (-, a payout
+to the organiser's bank, as it is asked for; decision 466), `PAYOUT_RETURNED` (+, the same back, when
+it is cancelled or the bank refuses it) or `ADJUSTMENT` (either sign, with a memo
+and an actor). `ledger_entry_order_named` holds a payout's rows to a `payout_id` and an order's to an
+`order_id`. `ledger_entry_sign` holds each kind's sign. `source_key` is `<KIND>:<source id>`,
 so whatever writes a row, a confirmation, a webhook or a retry, writes it once. Rows are written
 in the transaction that pays or cancels the order, and triggers refuse UPDATE, DELETE and TRUNCATE:
 a balance is the sum of the rows and a mistake is put right by another row. An order is collected
@@ -233,6 +236,29 @@ request for changes to a note, and a document to JPEG, PNG or PDF of 10 MB or le
 number is sealed (`v1.` + nonce, tag and ciphertext, AES-256-GCM bound to the organisation) and
 only its last four are ever read back. A document is a promise until `uploaded_at` is set, which
 happens only when storage holds a file of the size signed for.
+
+### Payouts
+
+Decision 466. A payout to an organiser's bank, for money Mela collected:
+
+```
+payout  organization_id, currency, amount_minor BIGINT > 0, status, bank_name, bank_branch,
+        account_name, account_number_sealed, account_number_last4, requested_by_name, requested_at,
+        approved_by_name, approved_at, sent_at, paid_at, bank_reference, failed_at, failure_reason,
+        cancelled_at, version
+```
+
+```
+REQUESTED ──approve──▶ APPROVED ──bank file──▶ SENT ──paid──▶ PAID
+    │                     │                      │
+    └──cancel─────────────┴──────▶ CANCELLED     └──failed──▶ FAILED
+```
+
+The amount leaves the ledger (`PAYOUT`) when it is asked for and comes back (`PAYOUT_RETURNED`) if
+it is cancelled or fails. Each move is `UPDATE … WHERE status = <from>`, so two staff can't make the
+same one. `payout_state_recorded` holds each state to its own timestamp and, for `PAID`, a bank
+reference. The account is copied from the approved check when an admin approves it; the number
+stays sealed as on the check.
 
 ### Attendees
 

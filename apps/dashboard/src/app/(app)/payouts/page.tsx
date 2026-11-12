@@ -1,9 +1,15 @@
 import { Wallet } from '@gravity-ui/icons';
-import { ledgerStatementQuerySchema, type LedgerBalance } from '@mela/contracts';
+import {
+  ledgerStatementQuerySchema,
+  type LedgerBalance,
+  type LedgerSummary,
+} from '@mela/contracts';
 import { formatDateIn, formatDateTimeIn, formatMoney } from '@mela/i18n';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
+import { BalanceKpis } from '../../../components/payouts/balance-kpis';
+import { BankPayoutsPanel } from '../../../components/payouts/bank-payouts-panel';
 import { LedgerDownload } from '../../../components/payouts/ledger-download';
 import { LedgerTable } from '../../../components/payouts/ledger-table';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
@@ -11,7 +17,6 @@ import { readCurrency } from '../../../lib/sales-range';
 import { getLedgerStatement, getLedgerSummary } from '../../../lib/server/ledger';
 import { getActiveMembership } from '../../../lib/server/session';
 import { CurrencyTabs } from '../../../shared/charts/currency-tabs';
-import { Kpi, KpiGroup } from '../../../shared/charts/kpi';
 import { ListScope } from '../../../shared/data/list-scope';
 import { Panel } from '../../../shared/panel';
 import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
@@ -21,6 +26,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('payouts');
 
   return { title: `${t('title')} · Mela` };
+}
+
+type Words = Awaited<ReturnType<typeof getTranslations<'payouts'>>>;
+
+function holdNote(t: Words, { basis, days }: LedgerSummary['hold']): string {
+  return basis === 'EVENT_END' ? t('holdNote', { days }) : t('holdNotePayment', { days });
 }
 
 export type PayoutsPageProps = {
@@ -65,39 +76,19 @@ export default async function PayoutsPage({ searchParams }: PayoutsPageProps) {
     currency: balance.currency,
   });
   const statement = await getLedgerStatement(organization.id, query);
-  const owes = balance.available.amountMinor < 0;
 
   return (
     <ListScope>
       <div className="flex flex-col gap-6">
         <PageHeader title={title} description={description} />
 
-        <KpiGroup isStacked columns={4}>
-          <Kpi
-            detail={owes ? t('availableOwed') : t('availableDetail')}
-            label={t('available')}
-            value={formatMoney(balance.available)}
-          />
-          <Kpi
-            detail={
-              balance.nextReleaseAt
-                ? t('heldUntil', { date: formatDateIn(balance.nextReleaseAt, { language }) })
-                : t('heldNone')
-            }
-            label={t('held')}
-            value={formatMoney(balance.held)}
-          />
-          <Kpi
-            detail={t('doorFeesDetail')}
-            label={t('doorFees')}
-            value={formatMoney(balance.boxOfficeFeesOwed)}
-          />
-          <Kpi
-            detail={t('collectedDetail')}
-            label={t('collected')}
-            value={formatMoney(balance.collected)}
-          />
-        </KpiGroup>
+        <BalanceKpis balance={balance} />
+
+        <BankPayoutsPanel
+          balance={balance}
+          organizationId={organization.id}
+          role={organization.role}
+        />
 
         <Panel
           action={
@@ -106,7 +97,7 @@ export default async function PayoutsPage({ searchParams }: PayoutsPageProps) {
               <LedgerDownload currency={balance.currency} organizationId={organization.id} />
             </div>
           }
-          description={`${t('statementDescription')} ${t('holdNote', { days: summary.holdDays })}`}
+          description={`${t('statementDescription')} ${holdNote(t, summary.hold)}`}
           title={t('statement')}
         >
           {statement && (

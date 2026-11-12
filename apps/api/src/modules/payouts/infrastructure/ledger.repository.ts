@@ -47,22 +47,32 @@ export class LedgerRepository {
    * last end, because that is what decides their hold; everything else by kind. Two statements'
    * worth of work in one, whatever the number of rows.
    */
-  async balanceRows(organizationId: string): Promise<BalanceRow[]> {
-    const rows = await this.prisma.$queryRaw<
-      { currency: string; kind: LedgerKind; amountMinor: bigint; eventEndsAt: Date | null }[]
+  async balanceRows(
+    organizationId: string,
+    client: Prisma.TransactionClient = this.prisma,
+  ): Promise<BalanceRow[]> {
+    const rows = await client.$queryRaw<
+      {
+        currency: string;
+        kind: LedgerKind;
+        amountMinor: bigint;
+        eventEndsAt: Date | null;
+        paidOn: Date | null;
+      }[]
     >`
       WITH proceeds AS (
-        SELECT l.currency, o.event_id, sum(l.amount_minor) AS amount
+        SELECT l.currency, o.event_id, max(l.occurred_at) AS paid_on, sum(l.amount_minor) AS amount
         FROM ledger_entry l
         JOIN "order" o ON o.id = l.order_id AND o.organization_id = l.organization_id
         WHERE l.organization_id = ${organizationId}::uuid AND l.kind = 'SALE_PROCEEDS'
-        GROUP BY l.currency, o.event_id
+        GROUP BY l.currency, o.event_id, date_trunc('day', l.occurred_at)
       )
       SELECT p.currency, 'SALE_PROCEEDS' AS kind, p.amount::bigint AS "amountMinor",
-        (SELECT max(oc.ends_at) FROM occurrence oc WHERE oc.event_id = p.event_id) AS "eventEndsAt"
+        (SELECT max(oc.ends_at) FROM occurrence oc WHERE oc.event_id = p.event_id) AS "eventEndsAt",
+        p.paid_on AS "paidOn"
       FROM proceeds p
       UNION ALL
-      SELECT l.currency, l.kind::text, sum(l.amount_minor)::bigint, NULL
+      SELECT l.currency, l.kind::text, sum(l.amount_minor)::bigint, NULL, NULL
       FROM ledger_entry l
       WHERE l.organization_id = ${organizationId}::uuid AND l.kind <> 'SALE_PROCEEDS'
       GROUP BY l.currency, l.kind

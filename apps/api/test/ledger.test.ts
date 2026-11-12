@@ -242,7 +242,7 @@ describe('reading the ledger', () => {
 
     expect(
       ledgerSummarySchema.parse((await other.asOwner('get', '/ledger').expect(200)).body),
-    ).toEqual({ currencies: [], holdDays: 7 });
+    ).toEqual({ currencies: [], hold: { basis: 'EVENT_END', days: 7 } });
     await as(other.owner, 'get', '/ledger').expect(404);
   });
 });

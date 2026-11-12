@@ -333,6 +333,26 @@ Decision 465. Any member of staff reads; an admin marks:
 
 Order details' refunds carry `byHand`. A refund already settled answers `REFUND_NOT_WAITING` (409).
 
+### Payouts
+
+Decision 466. The owner asks and takes back (`write PayoutAccount`); admins and finance read. Any
+member of staff reads the console's queue; an admin moves a payout:
+
+```
+/v1/organizations/:orgId/payouts?page=          GET, newest first, each naming its bank and last four
+/v1/organizations/:orgId/payouts                POST { currency, amountMinor? }: everything available when left out
+/v1/organizations/:orgId/payouts/:id/cancel     POST, only while REQUESTED
+/v1/platform/payouts?status=&page=              GET, one status at a time (REQUESTED by default), longest waiting first
+/v1/platform/payouts/:id/approve                POST, ADMIN; refused PAYOUT_NOT_ALLOWED while the check isn't approved
+/v1/platform/payouts/export                     POST { payoutIds }, ADMIN: the bank file, text/csv; moves them to SENT
+/v1/platform/payouts/:id/paid                   POST { reference }, ADMIN
+/v1/platform/payouts/:id/failed                 POST { reason }, ADMIN
+/v1/platform/payouts/:id/cancel                 POST { reason }, ADMIN, before it is sent
+```
+
+A move the payout's state doesn't allow answers `PAYOUT_NOT_MOVABLE` (409). The ledger summary's
+`hold` says the policy: `{ basis: 'EVENT_END' | 'PAYMENT', days }`.
+
 ### Live updates
 
 ```

@@ -3,16 +3,27 @@ import { describe, expect, it } from 'vitest';
 import { releaseAt, summarise, type BalanceRow } from './ledger-balance.js';
 
 const NOW = new Date('2027-03-20T12:00:00Z');
-const POLICY = { daysAfterEventEnds: 7 };
+const POLICY = { basis: 'EVENT_END', days: 7 } as const;
 const day = (iso: string) => new Date(`${iso}T20:00:00Z`);
 
 describe('when proceeds come out of their hold', () => {
-  it("is a number of days after the event's last night ends", () => {
-    expect(releaseAt(day('2027-03-10'), POLICY)).toEqual(day('2027-03-17'));
+  it("is a number of days after the event's last night ends, for a new organiser", () => {
+    expect(releaseAt({ eventEndsAt: day('2027-03-10'), paidOn: null }, POLICY)).toEqual(
+      day('2027-03-17'),
+    );
+  });
+
+  it('is a number of days after the sale, for an organiser Mela trusts', () => {
+    expect(
+      releaseAt(
+        { eventEndsAt: day('2027-09-01'), paidOn: day('2027-03-10') },
+        { basis: 'PAYMENT', days: 2 },
+      ),
+    ).toEqual(day('2027-03-12'));
   });
 
   it('is never, for an event with no end, so nothing is paid before anyone knows it happened', () => {
-    expect(releaseAt(null, POLICY)).toBeNull();
+    expect(releaseAt({ eventEndsAt: null, paidOn: null }, POLICY)).toBeNull();
   });
 });
 
@@ -29,6 +40,7 @@ describe("one organiser's balance", () => {
         kind: 'SALE_PROCEEDS',
         amountMinor: 300_000n,
         eventEndsAt: day('2027-03-10'),
+        paidOn: null,
       },
       // Ends on the 18th: held until the 25th.
       {
@@ -36,6 +48,7 @@ describe("one organiser's balance", () => {
         kind: 'SALE_PROCEEDS',
         amountMinor: 150_000n,
         eventEndsAt: day('2027-03-18'),
+        paidOn: null,
       },
       // Next month: held until May.
       {
@@ -43,6 +56,7 @@ describe("one organiser's balance", () => {
         kind: 'SALE_PROCEEDS',
         amountMinor: 50_000n,
         eventEndsAt: day('2027-04-24'),
+        paidOn: null,
       },
     ];
 
@@ -66,10 +80,23 @@ describe("one organiser's balance", () => {
         kind: 'SALE_PROCEEDS',
         amountMinor: 100_000n,
         eventEndsAt: day('2027-03-10'),
+        paidOn: null,
       },
-      { currency: 'NPR', kind: 'BOX_OFFICE_FEE', amountMinor: -12_000n, eventEndsAt: null },
-      { currency: 'NPR', kind: 'BOX_OFFICE_FEE_REVERSED', amountMinor: 2000n, eventEndsAt: null },
-      { currency: 'NPR', kind: 'ADJUSTMENT', amountMinor: -500n, eventEndsAt: null },
+      {
+        currency: 'NPR',
+        kind: 'BOX_OFFICE_FEE',
+        amountMinor: -12_000n,
+        eventEndsAt: null,
+        paidOn: null,
+      },
+      {
+        currency: 'NPR',
+        kind: 'BOX_OFFICE_FEE_REVERSED',
+        amountMinor: 2000n,
+        eventEndsAt: null,
+        paidOn: null,
+      },
+      { currency: 'NPR', kind: 'ADJUSTMENT', amountMinor: -500n, eventEndsAt: null, paidOn: null },
     ];
 
     expect(summarise(rows, POLICY, NOW)[0]).toMatchObject({
@@ -80,10 +107,18 @@ describe("one organiser's balance", () => {
       boxOfficeFeesOwedMinor: 10_000n,
     });
   });
+});
 
+describe('a balance out of the ordinary', () => {
   it('can be below zero, when door sales owe more than Mela collected', () => {
     const rows: BalanceRow[] = [
-      { currency: 'GBP', kind: 'BOX_OFFICE_FEE', amountMinor: -385n, eventEndsAt: null },
+      {
+        currency: 'GBP',
+        kind: 'BOX_OFFICE_FEE',
+        amountMinor: -385n,
+        eventEndsAt: null,
+        paidOn: null,
+      },
     ];
 
     expect(summarise(rows, POLICY, NOW)[0]).toMatchObject({
@@ -95,8 +130,20 @@ describe("one organiser's balance", () => {
 
   it('keeps each currency apart, in a fixed order', () => {
     const rows: BalanceRow[] = [
-      { currency: 'NPR', kind: 'SALE_PROCEEDS', amountMinor: 1n, eventEndsAt: day('2027-03-01') },
-      { currency: 'AUD', kind: 'BOX_OFFICE_FEE', amountMinor: -1n, eventEndsAt: null },
+      {
+        currency: 'NPR',
+        kind: 'SALE_PROCEEDS',
+        amountMinor: 1n,
+        eventEndsAt: day('2027-03-01'),
+        paidOn: null,
+      },
+      {
+        currency: 'AUD',
+        kind: 'BOX_OFFICE_FEE',
+        amountMinor: -1n,
+        eventEndsAt: null,
+        paidOn: null,
+      },
     ];
 
     expect(summarise(rows, POLICY, NOW).map(({ currency }) => currency)).toEqual(['AUD', 'NPR']);
@@ -104,7 +151,13 @@ describe("one organiser's balance", () => {
 
   it('holds proceeds whose event has no end at all', () => {
     const rows: BalanceRow[] = [
-      { currency: 'NPR', kind: 'SALE_PROCEEDS', amountMinor: 1000n, eventEndsAt: null },
+      {
+        currency: 'NPR',
+        kind: 'SALE_PROCEEDS',
+        amountMinor: 1000n,
+        eventEndsAt: null,
+        paidOn: null,
+      },
     ];
 
     expect(summarise(rows, POLICY, NOW)[0]).toMatchObject({

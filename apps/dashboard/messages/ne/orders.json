@@ -719,7 +719,9 @@
       "PAYOUTS_CONNECTED": "{target} का लागि Stripe जोड्न सुरु गरियो",
       "PAYOUTS_STATUS_CHANGED": "{target} को रकम प्राप्ति {from} बाट {to} मा परिवर्तन भयो",
       "PAYOUT_DETAILS_CHANGED": "पहिचान र बैंक विवरण बदलियो{account, select, other { (खाता {account})} none {}}",
-      "PAYOUT_CHECK_SUBMITTED": "पहिचान जाँच Mela लाई पठाइयो"
+      "PAYOUT_CHECK_SUBMITTED": "पहिचान जाँच Mela लाई पठाइयो",
+      "PAYOUT_REQUESTED": "{amount} को भुक्तानी माग गर्नुभयो",
+      "PAYOUT_CANCELLED": "{amount} को भुक्तानी फिर्ता लिनुभयो"
     }
   },
   "boxOffice": {

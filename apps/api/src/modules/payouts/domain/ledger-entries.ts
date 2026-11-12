@@ -20,6 +20,8 @@ export type LedgerDraft = {
   kind: LedgerKind;
   amountMinor: bigint;
   orderId: string | null;
+  /** Set on a payout's own rows, and on nothing else. */
+  payoutId?: string | null;
   sourceKey: string;
   memo: string;
   actorId: string | null;
@@ -180,4 +182,39 @@ export function feeGivenBack(
   const due = Math.floor((order.platformFeeMinor * refundedAfterMinor) / order.totalMinor);
 
   return Math.max(order.platformFeeRefundedMinor, Math.min(order.platformFeeMinor, due));
+}
+
+export type PayoutForLedger = {
+  id: string;
+  organizationId: string;
+  currency: string;
+  amountMinor: bigint;
+};
+
+/**
+ * What a payout sends comes off as it is asked for, under a lock, so a second request sees it
+ * gone; and goes back on if the payout is cancelled or fails (decision 466). Once each.
+ */
+export function entryForPayout(payout: PayoutForLedger, occurredAt: Date): LedgerDraft {
+  return {
+    organizationId: payout.organizationId,
+    currency: payout.currency,
+    kind: 'PAYOUT',
+    amountMinor: -payout.amountMinor,
+    orderId: null,
+    payoutId: payout.id,
+    sourceKey: `PAYOUT:${payout.id}`,
+    memo: '',
+    actorId: null,
+    occurredAt,
+  };
+}
+
+export function entryForPayoutReturned(payout: PayoutForLedger, occurredAt: Date): LedgerDraft {
+  return {
+    ...entryForPayout(payout, occurredAt),
+    kind: 'PAYOUT_RETURNED',
+    amountMinor: payout.amountMinor,
+    sourceKey: `PAYOUT_RETURNED:${payout.id}`,
+  };
 }

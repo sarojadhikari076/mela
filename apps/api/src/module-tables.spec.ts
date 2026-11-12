@@ -62,7 +62,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   orders: ['Order', 'OrderAnswer', 'OrderEvent', 'OrderItem'],
   organizations: ['EventStaff', 'Invitation', 'Member', 'Organization'],
   payments: ['PaymentAccount', 'WebhookEvent'],
-  payouts: ['LedgerEntry', 'OrganizerVerification', 'VerificationDocument'],
+  payouts: ['LedgerEntry', 'OrganizerVerification', 'Payout', 'VerificationDocument'],
   'platform-admin': ['PlatformAuditEntry', 'PlatformNote'],
   privacy: [],
   promotions: ['PromoCode', 'PromoCodeTicket', 'PromoRedemption'],

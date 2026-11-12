@@ -8,8 +8,10 @@ import {
   Receipt,
   Server,
   ShieldCheck,
+  Wallet,
 } from '@gravity-ui/icons';
 import type {
+  BankPayoutStatus,
   EventDiscovery,
   OrganizerCheckStatus,
   PaymentProviderId,
@@ -30,6 +32,7 @@ export const PLATFORM_NAV: { href: Route; label: string; icon: NavIcon; isExact?
   { href: '/platform/events', label: 'Events', icon: Calendar },
   { href: '/platform/users', label: 'People', icon: Persons },
   { href: '/platform/checks', label: 'Organiser checks', icon: ShieldCheck },
+  { href: '/platform/payouts', label: 'Payouts', icon: Wallet },
   { href: '/platform/refunds', label: 'Refunds to send', icon: ArrowUturnCcwLeft },
   { href: '/platform/orders', label: 'Orders', icon: Receipt },
   { href: '/platform/audit-log', label: 'Platform log', icon: ClockArrowRotateLeft },
@@ -85,6 +88,20 @@ export const PLATFORM_ACTION_LABELS: Record<PlatformAction, string> = {
   ORGANIZER_ACCOUNT_REVEALED: 'Opened the bank account number of',
   REFUND_SENT_BY_HAND: 'Sent a refund by hand for',
   REFUND_BY_HAND_FAILED: "Couldn't send a refund for",
+  PAYOUT_APPROVED: 'Approved a payout to',
+  PAYOUTS_EXPORTED: 'Made the bank file for',
+  PAYOUT_PAID: 'Marked paid a payout to',
+  PAYOUT_FAILED: 'Marked failed a payout to',
+  PAYOUT_CANCELLED_BY_STAFF: 'Cancelled a payout to',
+};
+
+export const PAYOUT_STATUS_LABELS: Record<BankPayoutStatus, string> = {
+  REQUESTED: 'Asked for',
+  APPROVED: 'Approved',
+  SENT: 'Sent',
+  PAID: 'Paid',
+  FAILED: 'Not paid',
+  CANCELLED: 'Cancelled',
 };
 
 export const PAYMENT_PROVIDER_LABELS: Record<PaymentProviderId, string> = {

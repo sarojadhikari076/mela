@@ -13,6 +13,10 @@ enum LedgerKind {
   BOX_OFFICE_FEE_REVERSED
   // - an order's money given back, less any of Mela's fee given back with it (decision 465).
   REFUND
+  // - what a payout sends, taken off when it is asked for, so two can't spend it (decision 466).
+  PAYOUT
+  // + the same, back, when that payout is cancelled or fails.
+  PAYOUT_RETURNED
   // +/- a correction by Mela's staff, with a reason, so nobody fixes the database by hand.
   ADJUSTMENT
 
@@ -30,6 +34,7 @@ model LedgerEntry {
   // int's 2,147,483,647 paisa.
   amountMinor    BigInt     @map("amount_minor")
   orderId        String?    @map("order_id") @db.Uuid
+  payoutId       String?    @map("payout_id") @db.Uuid
   // What made the row, once: `<KIND>:<source id>`. Unique, so replaying whatever wrote it, a
   // webhook, a confirmation page or a retry, adds nothing.
   sourceKey      String     @unique @map("source_key")
@@ -43,6 +48,7 @@ model LedgerEntry {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   order        Order?       @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+  payout       Payout?      @relation(fields: [payoutId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
 
   // A statement reads one organisation's currency newest first, and a balance sums the same rows.
   @@index([organizationId, currency, occurredAt(sort: Desc), id(sort: Desc)])
@@ -133,4 +139,52 @@ model VerificationDocument {
 
   @@index([organizationId, kind])
   @@map("verification_document")
+}
+
+// A payout to an organiser's bank account (decision 466). Its account is copied from the approved
+// check when asked for, so a later change to the check can't redirect money already approved.
+enum BankPayoutStatus {
+  REQUESTED
+  APPROVED
+  SENT
+  PAID
+  FAILED
+  CANCELLED
+
+  @@map("bank_payout_status")
+}
+
+model Payout {
+  id                  String           @id @default(uuid(7)) @db.Uuid
+  organizationId      String           @map("organization_id") @db.Uuid
+  currency            String           @db.Char(3)
+  amountMinor         BigInt           @map("amount_minor")
+  status              BankPayoutStatus @default(REQUESTED)
+  bankName            String           @map("bank_name")
+  bankBranch          String           @map("bank_branch")
+  accountName         String           @map("account_name")
+  accountNumberSealed String           @map("account_number_sealed")
+  accountNumberLast4  String           @map("account_number_last4")
+  requestedByName     String           @map("requested_by_name")
+  requestedAt         DateTime         @default(now()) @map("requested_at") @db.Timestamptz
+  approvedByName      String?          @map("approved_by_name")
+  approvedAt          DateTime?        @map("approved_at") @db.Timestamptz
+  sentAt              DateTime?        @map("sent_at") @db.Timestamptz
+  paidAt              DateTime?        @map("paid_at") @db.Timestamptz
+  // The bank's reference for the transfer, given when it is marked paid.
+  bankReference       String?          @map("bank_reference")
+  failedAt            DateTime?        @map("failed_at") @db.Timestamptz
+  // Why it failed or was cancelled, shown to the organiser.
+  failureReason       String?          @map("failure_reason")
+  cancelledAt         DateTime?        @map("cancelled_at") @db.Timestamptz
+  version             Int              @default(1)
+
+  organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  ledgerEntries LedgerEntry[]
+
+  // The target of a ledger row's composite key, so a row can't name another tenant's payout.
+  @@unique([id, organizationId])
+  @@index([organizationId, requestedAt(sort: Desc)])
+  @@index([status, requestedAt])
+  @@map("payout")
 }

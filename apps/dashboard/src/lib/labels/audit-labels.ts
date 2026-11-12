@@ -234,6 +234,10 @@ const DESCRIBE: Record<AuditAction, Describe> = {
   PAYOUT_DETAILS_CHANGED: ({ after }, { t }) =>
     t('action.PAYOUT_DETAILS_CHANGED', { account: after?.account ?? '' }),
   PAYOUT_CHECK_SUBMITTED: (_entry, { t }) => t('action.PAYOUT_CHECK_SUBMITTED'),
+  PAYOUT_REQUESTED: ({ after }, { t }) =>
+    t('action.PAYOUT_REQUESTED', { amount: moneyName(after) }),
+  PAYOUT_CANCELLED: ({ after }, { t }) =>
+    t('action.PAYOUT_CANCELLED', { amount: moneyName(after) }),
   PAYOUTS_STATUS_CHANGED: ({ targetLabel, before, after }, { t }) =>
     t('action.PAYOUTS_STATUS_CHANGED', {
       target: targetLabel,
