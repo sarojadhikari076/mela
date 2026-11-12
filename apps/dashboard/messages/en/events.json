@@ -113,8 +113,7 @@
       "soldDetail": "of {capacity, number, count} · {name}",
       "noLimit": "Add tickets to set a limit",
       "leftToSell": "Left to sell",
-      "leftDetail": "{held, number, count} on hold · {onSale, number, count} of {total, number, count} tickets on sale",
-      "smsCharge": "{count, number, count} SMS, {amount} from your payout"
+      "leftDetail": "{held, number, count} on hold · {onSale, number, count} of {total, number, count} tickets on sale"
     },
     "details": {
       "title": "Event details",
@@ -166,6 +165,20 @@
       "free": "Free",
       "stockLabel": "{name}: {available, number, count} of {capacity, number, count} left",
       "stock": "{available} <muted>of {capacity}</muted>"
+    },
+    "charges": {
+      "title": "Charges",
+      "description": "On top of Mela’s fee, and taken from your payout.",
+      "manage": "Manage",
+      "kind": {
+        "SMS": "SMS"
+      },
+      "sentAt": "{sent, plural, one {{sent, number, count} sent} other {{sent, number, count} sent}} at {price} each",
+      "sentCharged": "{sent, number, count} sent, charged as {units, number, count} at {price} each, since a long or Nepali SMS counts as two",
+      "failed": "{failed, plural, one {{failed, number, count} couldn’t be delivered, so it’s free} other {{failed, number, count} couldn’t be delivered, so they’re free}}",
+      "none": "Nothing yet.",
+      "noneYet": "Nothing yet. Each SMS costs {price}.",
+      "total": "Total"
     }
   },
   "eventActions": {

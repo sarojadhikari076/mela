@@ -257,8 +257,10 @@ codes as they read emailed ones.
 its segments times the channel's price in the event's currency, from `messageChargeFor` in
 `@mela/pricing`, beside the fee schedule. The row keeps the charge, so a later price change
 rewrites nothing. A failed message is free. Checkout codes count, because the organiser chose
-SMS; codes for finding tickets and my data (8b) are Mela's own cost. The event's money page shows
-the messages and their total. Payouts (slice 10) deduct them; an organiser with only free events
+SMS; codes for finding tickets and my data (8b) are Mela's own cost. The event's overview has a
+**Charges** card beside its tickets, one row per kind of charge (SMS now, more as Mela adds paid
+services), with what was sent, the price each and the total; the API returns them as a list,
+`charges`, for that reason (decision 452). Payouts (slice 10) deduct them; an organiser with only free events
 has nothing to deduct from, and is invoiced once invoices exist (slice 12). Until a payout exists
 nothing is collected.
 

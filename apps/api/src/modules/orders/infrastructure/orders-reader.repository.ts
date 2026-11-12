@@ -34,7 +34,7 @@ const WITH_BUYER = {
   order: { select: { code: true, firstName: true, lastName: true, email: true, kind: true } },
 } satisfies Prisma.IssuedTicketInclude;
 
-const SEARCHED_FIELDS = ['code', 'email', 'firstName', 'lastName'] as const;
+const SEARCHED_FIELDS = ['code', 'email', 'phone', 'firstName', 'lastName'] as const;
 const EXPORT_LIMIT = 50_000;
 
 function orderBy({ sort, dir }: ListOrdersQuery): Prisma.OrderOrderByWithRelationInput[] {

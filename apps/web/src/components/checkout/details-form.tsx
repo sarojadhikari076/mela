@@ -45,6 +45,8 @@ export type DetailsFormProps = {
   token: string;
   onSaved: (checkout: CheckoutView) => Promise<void>;
   onPromoRemoved: () => Promise<void>;
+  /** What went wrong after saving, such as starting a free order, said by the button too. */
+  problem?: string | null;
 };
 
 export function DetailsForm({
@@ -53,6 +55,7 @@ export function DetailsForm({
   token,
   onSaved,
   onPromoRemoved,
+  problem,
 }: DetailsFormProps) {
   const t = useTranslations('checkout');
   const locale = useLocale();
@@ -168,8 +171,6 @@ export function DetailsForm({
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(save)(event)}
     >
-      {error && <Problem message={error} />}
-
       <FormSection title={t('form.whoIsGoing')}>
         <BuyerContactFields
           checkout={checkout}
@@ -291,7 +292,20 @@ export function DetailsForm({
       )}
 
       {isFree && <AcceptanceNote />}
+      {/* Beside the button that caused it, where the buyer is looking, not at the top of a long form. */}
+      <Problems messages={[error, problem]} />
       <DetailsSubmit isFree={isFree} isSubmitting={formState.isSubmitting} />
     </Form>
   );
+}
+
+type ProblemsProps = { messages: readonly (string | null | undefined)[] };
+
+/** The first thing that went wrong, if anything did. */
+function Problems({ messages }: ProblemsProps) {
+  const message = messages.find(
+    (given): given is string => typeof given === 'string' && given !== '',
+  );
+
+  return message === undefined ? null : <Problem message={message} />;
 }

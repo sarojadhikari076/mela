@@ -40,6 +40,7 @@ type SummaryRow = {
   firstName: string;
   lastName: string;
   email: string;
+  phone: string;
   totalMinor: number;
   currency: string;
   paidAt: Date;
@@ -51,7 +52,7 @@ type SummaryRow = {
 const addOnRefundsSchema = z.array(z.object({ orderItemId: z.uuid(), quantity: z.number().int() }));
 
 function toSummary(row: SummaryRow): OrderSummary {
-  const { id, code, status, firstName, lastName, email, totalMinor, paidAt, items } = row;
+  const { id, code, status, firstName, lastName, email, phone, totalMinor, paidAt, items } = row;
 
   return {
     id,
@@ -59,6 +60,7 @@ function toSummary(row: SummaryRow): OrderSummary {
     status,
     buyerName: `${firstName} ${lastName}`,
     email,
+    phone,
     itemCount: items.reduce((total, { quantity }) => total + quantity, 0),
     total: { amountMinor: totalMinor, currency: toCurrencyCode(row.currency) },
     paidAt: paidAt.toISOString(),
@@ -261,7 +263,6 @@ export class OrdersService {
       refunds: refunds.map(toRefundView),
       timeline: order.timeline.map(toOrderEvent),
       feeMode: order.feeMode,
-      phone: order.phone,
       addressFields: {
         addressLine1: order.addressLine1,
         addressLine2: order.addressLine2,

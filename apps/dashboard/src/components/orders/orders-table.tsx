@@ -44,8 +44,9 @@ function OrderLink({ order, onOpen }: OrderLinkProps) {
 
 /**
  * On a card this list reads as a ledger: the buyer's name leads, the total sits opposite it, and
- * the code, the count and the time share the muted line underneath. The email is the one thing
- * that cannot fit that line, so it steps off the card and stays in the table.
+ * the code, the count and the time share the muted line underneath. The email, or the phone of a
+ * buyer who gave none, is the one thing that cannot fit that line, so it steps off the card and
+ * stays in the table.
  */
 const columns = (t: OrderWords): [DataColumn<OrderRow>, ...DataColumn<OrderRow>[]] => [
   {
@@ -53,10 +54,11 @@ const columns = (t: OrderWords): [DataColumn<OrderRow>, ...DataColumn<OrderRow>[
     header: t('column.buyer'),
     allowsSorting: true,
     card: 'title',
-    cell: ({ buyerName, email }) => (
+    // A buyer who chose SMS has no email, so their number is how to reach them (decision 448).
+    cell: ({ buyerName, email, phone }) => (
       <>
         {buyerName}
-        <Breakable className="on-card-hidden block text-xs text-muted" value={email} />
+        <Breakable className="on-card-hidden block text-xs text-muted" value={email || phone} />
       </>
     ),
   },

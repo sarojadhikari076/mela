@@ -18114,56 +18114,90 @@
               "additionalProperties": false
             }
           },
-          "messages": {
-            "type": "object",
-            "properties": {
-              "sent": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "failed": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "segments": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "charge": {
-                "type": "object",
-                "properties": {
-                  "amountMinor": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "currency": {
-                    "type": "string",
-                    "enum": [
-                      "GBP",
-                      "AUD",
-                      "NPR"
-                    ]
-                  }
+          "charges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "SMS"
+                  ]
                 },
-                "required": [
-                  "amountMinor",
-                  "currency"
-                ],
-                "additionalProperties": false
-              }
-            },
-            "required": [
-              "sent",
-              "failed",
-              "segments",
-              "charge"
-            ],
-            "additionalProperties": false,
-            "nullable": true
+                "sent": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "failed": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "units": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "unitPrice": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP",
+                        "AUD",
+                        "NPR"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false,
+                  "nullable": true
+                },
+                "total": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP",
+                        "AUD",
+                        "NPR"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "kind",
+                "sent",
+                "failed",
+                "units",
+                "unitPrice",
+                "total"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -18174,7 +18208,7 @@
           "gross",
           "organiserReceives",
           "byTicket",
-          "messages"
+          "charges"
         ],
         "additionalProperties": false
       },
@@ -18493,6 +18527,9 @@
                 "email": {
                   "type": "string"
                 },
+                "phone": {
+                  "type": "string"
+                },
                 "itemCount": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -18541,6 +18578,7 @@
                 "status",
                 "buyerName",
                 "email",
+                "phone",
                 "itemCount",
                 "total",
                 "paidAt",
@@ -18583,6 +18621,9 @@
               "type": "object",
               "properties": {
                 "email": {
+                  "type": "string"
+                },
+                "phone": {
                   "type": "string"
                 },
                 "name": {
@@ -18632,6 +18673,7 @@
               },
               "required": [
                 "email",
+                "phone",
                 "name",
                 "orders",
                 "items",
@@ -18885,6 +18927,9 @@
             "type": "string"
           },
           "email": {
+            "type": "string"
+          },
+          "phone": {
             "type": "string"
           },
           "itemCount": {
@@ -19224,9 +19269,6 @@
           "feeMode": {
             "type": "string"
           },
-          "phone": {
-            "type": "string"
-          },
           "addressFields": {
             "type": "object",
             "properties": {
@@ -19540,6 +19582,7 @@
           "status",
           "buyerName",
           "email",
+          "phone",
           "itemCount",
           "total",
           "paidAt",
@@ -19559,7 +19602,6 @@
           "refundable",
           "refunds",
           "feeMode",
-          "phone",
           "addressFields",
           "address",
           "isEmailed",
@@ -21735,7 +21777,6 @@
               "SMS",
               null
             ],
-            "default": null,
             "nullable": true
           },
           "addressLine1": {

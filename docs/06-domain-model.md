@@ -363,6 +363,8 @@ stateDiagram-v2
 | Order search | A case-insensitive match on buyer name, email and order code, served by a GIN trigram index on each column, in `pg_trgm` |
 | Discovery | GIN on event search vector, B-tree on `(status, starts_at)` |
 
+Order search reads code, email, phone and names, each with a trigram index; the phone's (`order_phone_idx`) came with decision 452, for buyers who gave only a number.
+
 Partial indexes stay small because finished rows drop out.
 
 ## Multi-tenancy

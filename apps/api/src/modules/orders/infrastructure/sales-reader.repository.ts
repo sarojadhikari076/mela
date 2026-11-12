@@ -62,7 +62,10 @@ type TicketOrderRow = {
   paidAt: Date;
   quantity: number;
 };
-type AudienceRow = Pick<AudienceMember, 'email' | 'name' | 'orders' | 'items'> & {
+/** Who a buyer is, for grouping their orders: their email, or the number of one who gave none. */
+const BUYER_KEY = Prisma.sql`CASE WHEN o.email <> '' THEN o.email ELSE o.phone END`;
+
+type AudienceRow = Pick<AudienceMember, 'email' | 'phone' | 'name' | 'orders' | 'items'> & {
   /** One entry per currency, the organisation's main one first, as `jsonb_agg` builds it. */
   spent: unknown;
   lastOrderAt: Date;
@@ -239,13 +242,16 @@ export class SalesReaderRepository {
       ORDER BY e.name, o.event_id`;
   }
 
-  /** One row per email address, because guests have no account to group by. */
+  /**
+   * One row per buyer, because guests have no account to group by: by email address, or by the
+   * number of a buyer who chose SMS and gave none (decision 448).
+   */
   async audience({ q, sort, dir, ...page }: ListAudienceQuery, main: string) {
     const words = q?.split(/\s+/).filter(Boolean) ?? [];
     const matches = words.map((word) => {
       const pattern = `%${escapeLike(word)}%`;
 
-      return Prisma.sql`(o.email ILIKE ${pattern} OR o.first_name ILIKE ${pattern} OR o.last_name ILIKE ${pattern})`;
+      return Prisma.sql`(o.email ILIKE ${pattern} OR o.phone ILIKE ${pattern} OR o.first_name ILIKE ${pattern} OR o.last_name ILIKE ${pattern})`;
     });
     const search =
       matches.length === 0 ? Prisma.empty : Prisma.sql`AND ${Prisma.join(matches, ' AND ')}`;
@@ -254,7 +260,9 @@ export class SalesReaderRepository {
     const [rows, [count]] = await Promise.all([
       this.database.$queryRaw<AudienceRow[]>`
         WITH per AS (
-          SELECT o.email,
+          SELECT ${BUYER_KEY} AS buyer,
+                 max(o.email) AS email,
+                 (array_agg(o.phone ORDER BY o.paid_at DESC))[1] AS phone,
                  o.currency,
                  (array_agg(o.first_name || ' ' || o.last_name ORDER BY o.paid_at DESC))[1] AS name,
                  min(o.last_name) AS last_name,
@@ -267,9 +275,10 @@ export class SalesReaderRepository {
             SELECT coalesce(sum(quantity - refunded_quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
           ) lines
           WHERE ${this.counted(null)} ${search}
-          GROUP BY o.email, o.currency
+          GROUP BY ${BUYER_KEY}, o.currency
         )
-        SELECT per.email,
+        SELECT max(per.email) AS email,
+               (array_agg(per.phone ORDER BY per.last_order_at DESC))[1] AS phone,
                (array_agg(per.name ORDER BY per.last_order_at DESC))[1] AS name,
                sum(per.orders)::int AS orders,
                sum(per.items)::int AS items,
@@ -279,11 +288,11 @@ export class SalesReaderRepository {
                ) AS spent,
                max(per.last_order_at) AS "lastOrderAt"
         FROM per
-        GROUP BY per.email
-        ORDER BY ${audienceOrder(sort, main)} ${direction}, per.email ASC
+        GROUP BY per.buyer
+        ORDER BY ${audienceOrder(sort, main)} ${direction}, per.buyer ASC
         LIMIT ${take} OFFSET ${skip}`,
       this.database.$queryRaw<[{ total: number }]>`
-        SELECT count(DISTINCT o.email)::int AS total
+        SELECT count(DISTINCT ${BUYER_KEY})::int AS total
         FROM "order" o
         WHERE ${this.counted(null)} ${search}`,
     ]);

@@ -1,4 +1,5 @@
 import {
+  CHARGE_KINDS,
   DEFAULT_TIMEZONE,
   isUuid,
   minorToDecimal,
@@ -9,6 +10,7 @@ import {
 } from '@mela/contracts';
 import type {
   AudienceList,
+  Charge,
   CurrencyCode,
   EventSalesList,
   ListAudienceQuery,
@@ -18,8 +20,9 @@ import type {
   SalesTrendQuery,
   TicketSales,
 } from '@mela/contracts';
-import { inCurrency, type Money } from '@mela/pricing';
+import { inCurrency, messagePriceFor, type Money } from '@mela/pricing';
 import { Injectable } from '@nestjs/common';
+import { z } from 'zod';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -29,7 +32,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
-import { MessagesRepository } from '../../messaging/index.js';
+import { MessagesRepository, type MessageTotals } from '../../messaging/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
 import { OrderNotFoundError } from '../domain/order-errors.js';
 import { addDays, eachDay, localDate } from '../domain/sales-calendar.js';
@@ -50,6 +53,21 @@ function totalOf(days: readonly DayFigures[], money: (amountMinor: bigint) => Mo
     orders: days.reduce((total, { orders }) => total + orders, 0),
     items: days.reduce((total, { items }) => total + items, 0),
     gross: money(days.reduce((total, { gross }) => total + gross, 0n)),
+  };
+}
+
+/** One channel's messages as a charge on the organiser, priced as it was when each was sent. */
+function toCharge(totals: MessageTotals, currency: CurrencyCode): Charge {
+  const money = inCurrency(currency);
+  const unitPrice = messagePriceFor(currency, totals.channel);
+
+  return {
+    kind: z.enum(CHARGE_KINDS).parse(totals.channel),
+    sent: totals.sent,
+    failed: totals.failed,
+    units: totals.segments,
+    unitPrice: unitPrice === null ? null : money(unitPrice),
+    total: money(totals.chargeMinor),
   };
 }
 
@@ -76,27 +94,13 @@ export class SalesService {
   ) {}
 
   async eventSales(eventId: string): Promise<SalesSummary> {
-    const event = await this.events.find(eventId);
-    const choice = this.ownCurrency(event);
+    const choice = this.ownCurrency(await this.events.find(eventId));
     const [sales, messages] = await Promise.all([
       this.sales(eventId, choice),
       this.messages.totalsFor(eventId),
     ]);
-    const hasMessages =
-      messages.sent + messages.failed > 0 ||
-      event.ticketChannels.some((channel) => channel !== 'EMAIL');
 
-    return {
-      ...sales,
-      messages: hasMessages
-        ? {
-            sent: messages.sent,
-            failed: messages.failed,
-            segments: messages.segments,
-            charge: inCurrency(choice.currency)(messages.chargeMinor),
-          }
-        : null,
-    };
+    return { ...sales, charges: messages.map((totals) => toCharge(totals, choice.currency)) };
   }
 
   async organizationSales({ currency }: SalesQuery): Promise<SalesSummary> {
@@ -113,7 +117,7 @@ export class SalesService {
 
     return {
       ...choice,
-      messages: null,
+      charges: [],
       orderCount: totals._count._all,
       itemCount: tickets.reduce((total, { sold }) => total + sold, 0),
       gross: money(gross),
@@ -266,8 +270,9 @@ export class SalesService {
     const { rows, total } = await this.orders.audience(query, main);
 
     return toPage(
-      rows.map(({ email, name, orders, items, spent, lastOrderAt }) => ({
+      rows.map(({ email, phone, name, orders, items, spent, lastOrderAt }) => ({
         email,
+        phone,
         name,
         orders,
         items,

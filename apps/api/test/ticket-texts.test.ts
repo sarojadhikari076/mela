@@ -1,4 +1,4 @@
-import { problemSchema } from '@mela/contracts';
+import { problemSchema, salesSummarySchema } from '@mela/contracts';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { DASHBOARD_ORIGIN } from './support/accounts.js';
@@ -85,6 +85,36 @@ describe('texting the tickets', () => {
       ['TICKETS', 200],
       ['RESEND', 200],
     ]);
+  });
+
+  it("lists the event's SMS as a charge, priced per SMS, with refusals free", async () => {
+    const order = await paidByPhone(nextNumber());
+    const refused = nextNumber();
+    const before = salesSummarySchema.parse(
+      (await phoneSale.sale.asOwner('get', `/events/${phoneSale.sale.event.id}/sales`).expect(200))
+        .body,
+    ).charges;
+
+    const second = await paidByPhone(refused);
+
+    await handler().handle({ orderId: order.id });
+    phoneSale.sms.refused.add(e164(refused));
+    await handler().handle({ orderId: second.id });
+
+    const [sms] = salesSummarySchema.parse(
+      (await phoneSale.sale.asOwner('get', `/events/${phoneSale.sale.event.id}/sales`).expect(200))
+        .body,
+    ).charges;
+    const [earlier] = before;
+
+    expect(sms).toMatchObject({
+      kind: 'SMS',
+      failed: (earlier?.failed ?? 0) + 1,
+      unitPrice: { amountMinor: 200, currency: 'NPR' },
+    });
+    // Since `before`: the second buyer's code and the first one's tickets, one segment at Rs 2 each.
+    expect((sms?.sent ?? 0) - (earlier?.sent ?? 0)).toBe(2);
+    expect((sms?.total.amountMinor ?? 0) - (earlier?.total.amountMinor ?? 0)).toBe(400);
   });
 
   it('records a number the gateway refuses, and charges nothing', async () => {

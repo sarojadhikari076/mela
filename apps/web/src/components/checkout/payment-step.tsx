@@ -66,9 +66,10 @@ export type PaymentFormProps = {
   returnUrl: string;
   total: string;
   onPaid: () => void;
+  problem?: string | null;
 };
 
-function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
+function PaymentForm({ buyer, returnUrl, total, onPaid, problem = null }: PaymentFormProps) {
   const t = useTranslations('checkout.pay');
   const failed = t('failed');
   const stripe = useStripe();
@@ -118,7 +119,6 @@ function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
 
   return (
     <Form className="flex flex-col gap-4" onSubmit={pay}>
-      {error && <Problem message={error} />}
       <ExpressCheckoutElement
         options={{ paymentMethods: EXPRESS_METHODS }}
         onConfirm={() => void payWithWallet()}
@@ -143,6 +143,7 @@ function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
         }}
       />
       <AcceptanceNote />
+      {(error ?? problem) && <Problem message={error ?? problem ?? ''} />}
       <PayButton
         hasFailed={error !== null}
         isPaying={isPaying}
@@ -165,6 +166,8 @@ export type PaymentStepProps = {
   returnUrl: string;
   total: string;
   onPaid: () => void;
+  /** Why the last try didn't work, from the checkout around this step, shown by the button. */
+  problem?: string | null;
 };
 
 /** All a submit handler needs from the form event, so no renderer's event type leaks in here. */

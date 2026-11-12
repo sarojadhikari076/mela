@@ -5,7 +5,7 @@ import { Button, Heading, Skeleton } from '@heroui/react';
 import { checkoutsControllerCancel } from '@mela/api-client';
 import type { CheckoutView, PaymentProviderId } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { Problem, useFocusOnChange } from '@mela/ui';
+import { useFocusOnChange } from '@mela/ui';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -175,7 +175,6 @@ export function CheckoutFlow() {
             >
               {isPaymentStep ? t('payment') : t('details')}
             </Heading>
-            {problem && <Problem message={problem} />}
             {isPaymentStep ? (
               <>
                 <BuyerRecap
@@ -186,6 +185,7 @@ export function CheckoutFlow() {
                 />
                 {confirmation ? (
                   <PaymentStep
+                    problem={problem}
                     key={confirmation.clientSecret}
                     buyer={checkout}
                     confirmation={confirmation}
@@ -198,6 +198,7 @@ export function CheckoutFlow() {
                   />
                 ) : (
                   <WalletChoice
+                    problem={problem}
                     total={formatMoney(checkout.total)}
                     wallets={wallets}
                     onChoose={(wallet) => startPayment(checkout, wallet)}
@@ -207,6 +208,7 @@ export function CheckoutFlow() {
             ) : (
               <DetailsForm
                 checkout={checkout}
+                problem={problem}
                 isFree={checkout.total.amountMinor === 0}
                 token={token}
                 onPromoRemoved={refresh}

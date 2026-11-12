@@ -20,10 +20,10 @@ const columns = (t: AudienceWords): DataColumn<AudienceRow>[] => [
     header: t('column.buyer'),
     isRowHeader: true,
     allowsSorting: true,
-    cell: ({ name, email }) => (
+    cell: ({ name, email, phone }) => (
       <>
         <span className="font-medium">{name}</span>
-        <Breakable className="block text-xs text-muted" value={email} />
+        <Breakable className="block text-xs text-muted" value={email || phone} />
       </>
     ),
   },
@@ -75,7 +75,7 @@ export function AudienceTable({ page }: AudienceTableProps) {
           {t('empty.hint')}
         </EmptyState>
       }
-      getRowId={({ email }) => email}
+      getRowId={({ email, phone }) => email || phone}
       label={t('label')}
       page={page}
     />

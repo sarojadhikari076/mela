@@ -20,7 +20,14 @@ export type NewMessage = {
 
 type SentMessage = { segments: number; chargeMinor: number; reference: string | null; at: Date };
 
-export type MessageTotals = { sent: number; failed: number; segments: number; chargeMinor: number };
+/** One channel's messages on an event: how many went, how many failed, and what they cost. */
+export type MessageTotals = {
+  channel: string;
+  sent: number;
+  failed: number;
+  segments: number;
+  chargeMinor: number;
+};
 
 /**
  * The record of every paid message, written before the gateway is asked and settled after it
@@ -70,21 +77,37 @@ export class MessagesRepository {
     await this.prisma.message.deleteMany({ where: { id, status: 'PENDING' } });
   }
 
-  /** What an event's paid messages have cost so far, in the tenant's own scope. */
-  async totalsFor(eventId: string): Promise<MessageTotals> {
+  /** What an event's paid messages have cost so far, per channel, in the tenant's own scope. */
+  async totalsFor(eventId: string): Promise<MessageTotals[]> {
     const rows = await this.tenantPrisma.client.message.groupBy({
-      by: ['status'],
-      where: { eventId },
+      by: ['channel', 'status'],
+      where: { eventId, status: { in: ['SENT', 'FAILED'] } },
+      orderBy: { channel: 'asc' },
       _count: { _all: true },
       _sum: { segments: true, chargeMinor: true },
     });
-    const sent = rows.find(({ status }) => status === 'SENT');
+    const byChannel = new Map<string, MessageTotals>();
 
-    return {
-      sent: sent?._count._all ?? 0,
-      failed: rows.find(({ status }) => status === 'FAILED')?._count._all ?? 0,
-      segments: sent?._sum.segments ?? 0,
-      chargeMinor: sent?._sum.chargeMinor ?? 0,
-    };
+    for (const { channel, status, _count, _sum } of rows) {
+      const totals = byChannel.get(channel) ?? {
+        channel,
+        sent: 0,
+        failed: 0,
+        segments: 0,
+        chargeMinor: 0,
+      };
+
+      if (status === 'SENT') {
+        totals.sent = _count._all;
+        totals.segments = _sum.segments ?? 0;
+        totals.chargeMinor = _sum.chargeMinor ?? 0;
+      } else {
+        totals.failed = _count._all;
+      }
+
+      byChannel.set(channel, totals);
+    }
+
+    return [...byChannel.values()];
   }
 }
