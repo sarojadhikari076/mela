@@ -49,9 +49,9 @@ Production data never leaves production. A single command, `pnpm dev`, must star
 
 The release gate in doc 12 is open, so all of this runs: a push to `main` runs CI and deploys.
 
-There is one branch, `main`, and no pull requests or preview environments. Checks run locally on every commit, and GitHub Actions runs the full suite on every push. CodeQL needs a public repository on the free plan, so it starts working when the repository goes public.
+There is one branch, `main`, and no pull requests or preview environments. Checks run locally on every commit, and GitHub Actions runs the full suite on every push that changes more than `docs/` and Markdown (decision 446). CodeQL needs a public repository on the free plan, so it starts working when the repository goes public.
 
-Commits stay on the local machine until a whole feature flow is complete and the owner has tested it, and then they are pushed together.
+Commits stay on the local machine until a whole feature flow is complete and the owner has tested it, and then they are pushed together. **That is a budget as well as a habit.** While the repository is private, GitHub gives 2,000 Actions minutes a month and a run costs about 55, so about 35 runs a month are free. Pushing every fix spent them all in four days in November 2026, and CI then stopped until the next billing cycle. A docs-only push runs no CI. Public repositories run free, with no minute limit.
 
 ```mermaid
 flowchart LR

@@ -41,8 +41,8 @@ every page, the door app and every email in Nepali (443, 444). **Pushed, and dep
 ## Next step
 
 **Railway had lost its link to `main`** (doc 20), so the API was two days old and the new dashboard
-500'd on it. Reconnected with Wait for CI; `66713b4` is live on api and worker. **CI can't run:**
-GitHub Actions billing (doc 20). Once fixed, re-run it, then check language switching and email.
+500'd on it. Reconnected with Wait for CI; `66713b4` is live on api and worker. **CI is out of free
+minutes** until GitHub's cycle resets (doc 20, 446). Then re-run it; check language switch, email.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the

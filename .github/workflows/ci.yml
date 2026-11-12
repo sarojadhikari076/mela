@@ -3,6 +3,13 @@ name: CI
 on:
   push:
     branches: [main]
+    # A push that changes only prose builds nothing, and is skipped only when every file in it is
+    # prose. The repository is private, so each run spends about 55 of GitHub's 2,000 free minutes
+    # a month, and docs-only pushes were 45 of the first 71 (decision 446). The commit hook still
+    # formats them.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
 
 permissions:
   contents: read

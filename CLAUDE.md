@@ -35,7 +35,7 @@ Live project state: @docs/STATUS.md
 - `docs/` is the single source of truth. If the code and docs disagree, stop and resolve it.
 - Work only on `main`. No feature branches and no pull requests.
 - Build one vertical slice, make it pass, commit it locally, then start the next.
-- Everything stays on this machine for now. Don't create a GitHub repository, push or deploy until the owner opens the release gate in doc 12.
+- The release gate is open, so a push to `main` deploys. Push a finished, owner-tested flow, not each commit or fix: while the repository is private, CI's free minutes cover about 35 runs a month (doc 10, decision 446). A push of only `docs/` and Markdown runs no CI.
 - Run `pnpm check`, `pnpm coverage`, `pnpm test:e2e` and `pnpm build` before asking the owner to test a feature. Together they are what CI runs on every push, so a red build is something these four would have told you first. **`pnpm coverage`, not `pnpm test:integration`:** it runs that same suite and holds the coverage floors for money, inventory, auth and tenancy, which CI checks and `test:integration` does not.
 - Follow the tested versions in doc 05. No overrides, forced installs or pre-release versions.
 - Plans use phases and exit tests. Never add dates or time estimates.
