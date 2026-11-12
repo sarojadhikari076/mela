@@ -129,6 +129,22 @@ export function bikramSambatFor(
     : `${String(date.date)} ${name} ${String(date.year)} BS`;
 }
 
+/** Shrawan, the fourth month counting Baisakh as the first, when Nepal's fiscal year begins. */
+const SHRAWAN = 3;
+
+/**
+ * Nepal's fiscal year for a moment, such as "2083/84": from 1 Shrawan to the end of Asar, on the
+ * day it is in Nepal. What a tax invoice is numbered within (decision 468). Throws for a day
+ * outside the converter's table (BS 2000 to 2090), since an invoice can't be numbered by a guess.
+ */
+export function nepaliFiscalYear(value: Date | string): string {
+  const { year, month, day } = dayInNepal(value);
+  const date = new NepaliDate(new Date(year, month - 1, day)).getBS();
+  const first = date.month >= SHRAWAN ? date.year : date.year - 1;
+
+  return `${String(first)}/${String((first + 1) % 100).padStart(2, '0')}`;
+}
+
 /** Where a time is, which decides whether Nepal's date goes beside it, and the page's language. */
 type ZoneArgs = { timeZone: string; language?: Language };
 

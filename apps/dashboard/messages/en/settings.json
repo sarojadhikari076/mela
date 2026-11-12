@@ -101,6 +101,22 @@
         "2000": "Standard, 20%",
         "500": "Reduced, 5%",
         "0": "Zero, 0%"
+      },
+      "nepal": {
+        "title": "PAN and VAT",
+        "notRegistered": "No PAN given yet, so buyers get no invoice.",
+        "registeredPan": "PAN {number}, with no VAT charged.",
+        "registeredVat": "PAN {number}, VAT registered at 13%.",
+        "registeredLabel": "We have a PAN",
+        "registeredDescription": "Every buyer then gets an invoice under your PAN for each paid order, cash sales at the door included. Your accountant can say whether you are VAT registered.",
+        "number": "PAN",
+        "rate": "VAT",
+        "submit": "Save PAN and VAT",
+        "saved": "PAN and VAT saved",
+        "rates": {
+          "1300": "VAT registered, 13%",
+          "0": "PAN only, no VAT"
+        }
       }
     }
   },

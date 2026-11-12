@@ -10,7 +10,9 @@ import type { ReactNode } from 'react';
 
 import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
 
+import { OrderInvoice } from './order-invoice';
 import { OrderTimeline } from './order-timeline';
+import { paymentNote } from './payment-note';
 
 /** One of the buyer's answers to a question the event asked, such as a T-shirt size. */
 type Answer = { question: string; answer: string };
@@ -79,31 +81,13 @@ function Answers({ answers }: AnswersProps) {
 }
 
 export type OrderDetailsProps = {
+  organizationId: string;
   order: OrderDetail;
   health: Answer[];
   onEditTicket: (ticketId: string) => void;
 };
 
-/**
- * Who took the money and how. A box office sale was paid at the door, so it names how and who sold
- * it, and that Mela's fee on it is owed rather than taken (decision 456).
- */
-function paymentNote(order: OrderDetail, t: ReturnType<typeof useTranslations<'orderDetail'>>) {
-  if (order.doorPayment) {
-    return t('boxOfficeNote', {
-      payment: t(`doorPayment.${order.doorPayment}`),
-      seller: order.soldByName ?? t('formerMember'),
-    });
-  }
-
-  if (order.payment) {
-    return t(`receiptNote.${order.payment.provider}`);
-  }
-
-  return order.kind === 'GUEST' ? t('guestNote') : t('freeNote');
-}
-
-export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps) {
+export function OrderDetails({ organizationId, order, health, onEditTicket }: OrderDetailsProps) {
   const t = useTranslations('orderDetail');
   const tOrder = useTranslations('order');
   const language = useLocale();
@@ -230,6 +214,14 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
         <Paragraph size="xs" className="text-muted">
           {paymentNote(order, t)}
         </Paragraph>
+        {order.invoice && (
+          <OrderInvoice
+            code={order.code}
+            invoice={order.invoice}
+            orderId={order.id}
+            organizationId={organizationId}
+          />
+        )}
       </Section>
 
       {order.refunds.length > 0 && (

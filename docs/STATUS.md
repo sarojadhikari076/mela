@@ -24,7 +24,7 @@ shutdown fixes (460, 461). Doc 19 items 17 to 28, and Live updates 13.
 Four streams build at once, each in its own worktree (doc 13, "Several sessions at once"); doc 12's
 "Parallel streams" has their checklists. **Each stream edits only its own line.**
 
-- **A, money** (lead, decisions 462-489): A1 ledger (463), A2 checks (464), A4 rupee refunds (465) and A3 payouts (466) committed; trust-level holds and advances bind to B1's policy when it lands. A5 invoices and tax next.
+- **A, money** (lead, decisions 462-489): A1 ledger (463), A2 checks (464), A4 rupee refunds (465) and A3 payouts (466) committed; trust-level holds and advances bind to B1's policy at merge. A5a, PAN, VAT and buyers' invoices (467, 468), next to commit; then Mela's fee invoice and the entertainment-tax report.
 - **B, platform controls** (490-519): B1 settings and per-organisation policy first. Not started.
 - **C, discovery** (520-549): C1 cities, artists, venues and search first. Not started.
 - **D, gaps and currencies** (550-579): D1 contracts first; currencies after B1. Not started.

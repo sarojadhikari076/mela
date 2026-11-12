@@ -2,11 +2,11 @@
 
 import { ArrowDownToLine, Calendar, MapPin, Printer } from '@gravity-ui/icons';
 import { Button, buttonVariants, Spinner } from '@heroui/react';
-import { attempt, orderTicketsControllerPdf } from '@mela/api-client';
+import { attempt, orderInvoiceControllerPdf, orderTicketsControllerPdf } from '@mela/api-client';
 import { googleCalendarUrl, toIcs } from '@mela/contracts';
 import type { CalendarEvent, OrderTickets } from '@mela/contracts';
 import { Problem, saveBlob } from '@mela/ui';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../lib/browser-api';
@@ -38,15 +38,25 @@ function calendarEventOf(order: OrderTickets, origin: string, note: string): Cal
  */
 type DownloadWords = { unreachable: string; failed: string };
 
-async function downloadPdf(code: string, words: DownloadWords): Promise<string | null> {
+/** The tickets, or the invoice (decision 468): each a PDF the order's token opens. */
+type PdfRequest = (code: string, token: string) => ReturnType<typeof orderTicketsControllerPdf>;
+
+const TICKETS: PdfRequest = (code, token) =>
+  orderTicketsControllerPdf({
+    client: browserApi,
+    path: { code },
+    headers: { 'x-order-token': token },
+    parseAs: 'blob',
+  });
+
+async function downloadPdf(
+  fileName: string,
+  code: string,
+  request: PdfRequest,
+  words: DownloadWords,
+): Promise<string | null> {
   const result = await attempt(
-    () =>
-      orderTicketsControllerPdf({
-        client: browserApi,
-        path: { code },
-        headers: { 'x-order-token': window.location.hash.slice(1) },
-        parseAs: 'blob',
-      }),
+    () => request(code, window.location.hash.slice(1)),
     words.unreachable,
   );
 
@@ -58,7 +68,7 @@ async function downloadPdf(code: string, words: DownloadWords): Promise<string |
     return words.failed;
   }
 
-  saveBlob(`tickets-${code}.pdf`, result.data);
+  saveBlob(fileName, result.data);
 
   return null;
 }
@@ -67,6 +77,7 @@ export type OrderActionsProps = { order: OrderTickets };
 
 export function OrderActions({ order }: OrderActionsProps) {
   const t = useTranslations('tickets');
+  const language = useLocale() === 'ne' ? 'ne' : 'en';
   const [isSaving, setIsSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const calendar = calendarEventOf(
@@ -78,13 +89,21 @@ export function OrderActions({ order }: OrderActionsProps) {
   const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(toIcs(calendar))}`;
   const secondary = buttonVariants({ size: 'sm', variant: 'secondary' });
 
+  const words = { unreachable: t('unreachable'), failed: t('downloadFailed') };
+  const invoice: PdfRequest = (code, token) =>
+    orderInvoiceControllerPdf({
+      client: browserApi,
+      path: { code },
+      headers: { 'x-order-token': token },
+      query: { language },
+      parseAs: 'blob',
+    });
+
   // `isPending` is what stops a second press while the first is still being made.
-  async function save() {
+  async function save(fileName: string, request: PdfRequest) {
     setFailure(null);
     setIsSaving(true);
-    setFailure(
-      await downloadPdf(order.code, { unreachable: t('unreachable'), failed: t('downloadFailed') }),
-    );
+    setFailure(await downloadPdf(fileName, order.code, request, words));
     setIsSaving(false);
   }
 
@@ -114,7 +133,12 @@ export function OrderActions({ order }: OrderActionsProps) {
           {t('directions')}
         </a>
         {order.tickets.some(({ status }) => status === 'VALID') && (
-          <Button isPending={isSaving} size="sm" variant="secondary" onPress={() => void save()}>
+          <Button
+            isPending={isSaving}
+            size="sm"
+            variant="secondary"
+            onPress={() => void save(`tickets-${order.code}.pdf`, TICKETS)}
+          >
             {({ isPending }) => (
               <>
                 {isPending ? (
@@ -125,6 +149,17 @@ export function OrderActions({ order }: OrderActionsProps) {
                 {t('downloadPdf')}
               </>
             )}
+          </Button>
+        )}
+        {order.invoice && (
+          <Button
+            isDisabled={isSaving}
+            size="sm"
+            variant="secondary"
+            onPress={() => void save(`invoice-${order.code}.pdf`, invoice)}
+          >
+            <ArrowDownToLine aria-hidden />
+            {t('invoice')}
           </Button>
         )}
         <Button

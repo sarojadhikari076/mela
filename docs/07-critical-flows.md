@@ -370,6 +370,15 @@ Each step emails the owner and finance, in each one's language, from the outbox.
 come from `PayoutPolicySource` (a new organiser's 7 days after the event, and no advance, until
 stream B's per-organisation policy).
 
+### Invoices for rupee orders
+
+Decision 468. When a rupee order is paid, online (`CheckoutCompletion`) or at the door
+(`BoxOfficeSales`), and its organiser has given a PAN, `InvoiceIssuer` issues its invoice last in
+the same transaction: the fiscal year from the payment's day in Nepal, the next number from
+`invoice_sequence` (row-locked until the commit, so a rollback gives the number back), and the
+order's amounts and names copied. A free order, a pound order, and an organiser with no PAN get
+none. The invoice is a PDF on request, never stored: its lines come from the order.
+
 ### Reminders
 
 A job every 15 minutes finds published events starting 2 to 30 hours from now, across every organisation, and emails each order on them once: paid or partly refunded, with email on, and paid over 12 hours ago. `order.reminder_sent_at` and a `REMINDER_EMAILED` timeline entry record it. The email links to the tickets page and has no QR code. Each run walks every such event and every order still owed, a page at a time by id, for up to 12 minutes; the next run carries on. One failed address is logged, passed, and tried again on the next run (doc 14, decisions 256 and 419).

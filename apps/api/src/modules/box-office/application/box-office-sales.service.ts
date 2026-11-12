@@ -22,6 +22,7 @@ import { Clock } from '#core/time/clock.js';
 import { BasketService } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
 import { HoldsService } from '../../inventory/index.js';
+import { InvoiceIssuer } from '../../invoices/index.js';
 import { newOrderCode, ORDER_PAID_TOPIC, OrdersRepository, signOrder } from '../../orders/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
 import { LedgerService } from '../../payouts/index.js';
@@ -67,6 +68,7 @@ export class BoxOfficeSales {
     private readonly env: EnvService,
     private readonly clock: Clock,
     private readonly ledger: LedgerService,
+    private readonly invoices: InvoiceIssuer,
   ) {}
 
   async sell(eventId: string, input: BoxOfficeSaleInput): Promise<BoxOfficeSale> {
@@ -243,6 +245,8 @@ export class BoxOfficeSales {
       paymentAccountId: null,
       paidAt,
     });
+    // Nepal asks for an invoice for cash sales too, issued as the sale is made (decision 468).
+    await this.invoices.issueFor(transaction, orderId);
 
     return orderId;
   }

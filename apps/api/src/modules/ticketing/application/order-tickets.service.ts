@@ -246,6 +246,10 @@ export class OrderTicketsService {
           choices: choiceNames,
           quantity,
         })),
+        invoice: order.invoice && {
+          ...order.invoice,
+          issuedAt: order.invoice.issuedAt.toISOString(),
+        },
         isReady: tickets.length === ticketCount(order),
         tickets: tickets.map(
           ({ id, orderItemId, name, manualCode, keyId, status, eventId, attendeeName }) => ({

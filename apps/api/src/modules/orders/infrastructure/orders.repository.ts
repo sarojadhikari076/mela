@@ -134,8 +134,15 @@ export class OrdersRepository {
     return this.tenantPrisma.client.order.findFirst({ where: { id }, include: WITH_ITEMS });
   }
 
+  /** The buyer's way in, so with what their page shows beside the tickets: its invoice (468). */
   findByCode(code: string) {
-    return this.prisma.order.findUnique({ where: { code }, include: WITH_ITEMS });
+    return this.prisma.order.findUnique({
+      where: { code },
+      include: {
+        ...WITH_ITEMS,
+        invoice: { select: { kind: true, fiscalYear: true, number: true, issuedAt: true } },
+      },
+    });
   }
 
   /** For a buyer who has proved their contact, so it crosses organisations as they do. */

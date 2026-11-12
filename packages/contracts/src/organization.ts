@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { brandColorSchema } from './branding.js';
 import { SUPPORTED_CURRENCIES } from './currency.js';
+import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 
 /** The organization roles from docs/03-product-requirements.md. */
@@ -161,34 +162,91 @@ export const invitationPreviewSchema = z.object({
   state: z.enum(INVITATION_STATES),
 });
 
-/** Standard, reduced and zero. Admission and most merchandise are standard rated in the UK. */
-export const VAT_RATES_BP = [2000, 500, 0] as const;
+/**
+ * Every rate any country here charges: the UK's standard, reduced and zero, and Nepal's 13%
+ * (decision 467). Which an organisation may choose is its country's, in `taxRulesFor`.
+ */
+export const VAT_RATES_BP = [2000, 1300, 500, 0] as const;
 
-const VAT_NUMBER_PATTERN = /^(GB|XI)[0-9]{9}([0-9]{3})?$/;
+export type VatRateBp = (typeof VAT_RATES_BP)[number];
 
-/** People paste these with spaces and often without the country, so both become one form. */
-function normaliseVatNumber(value: string): string {
-  const compact = value.toUpperCase().replace(/[\s.-]/g, '');
+const compact = (value: string) => value.toUpperCase().replace(/[\s.-]/g, '');
 
-  return /^[0-9]/.test(compact) ? `GB${compact}` : compact;
+/**
+ * What a country asks of an organisation's tax number and which VAT rates it may charge. The UK:
+ * a VAT number, at 20%, 5% or 0%, where no number means not registered. Nepal: the PAN, which is
+ * also the VAT number of a VAT-registered business, at 13% or, for a business with only a PAN,
+ * 0%, and an invoice is issued under it either way (decision 467). The format only: nothing asks
+ * HMRC or Nepal's tax office whether a number is real yet (doc 16).
+ */
+export type TaxRules = {
+  country: 'UK' | 'NEPAL';
+  ratesBp: readonly [VatRateBp, ...VatRateBp[]];
+  pattern: RegExp;
+  /** People paste these with spaces and dots, and UK numbers often without the country. */
+  normalise: (value: string) => string;
+  message: string;
+};
+
+const UK_TAX: TaxRules = {
+  country: 'UK',
+  ratesBp: [2000, 500, 0],
+  pattern: /^(GB|XI)[0-9]{9}([0-9]{3})?$/,
+  normalise: (value) => {
+    const number = compact(value);
+
+    return /^[0-9]/.test(number) ? `GB${number}` : number;
+  },
+  message: 'Enter a VAT number like GB123456789',
+};
+
+const NEPAL_TAX: TaxRules = {
+  country: 'NEPAL',
+  ratesBp: [1300, 0],
+  pattern: /^[0-9]{9}$/,
+  normalise: compact,
+  message: 'Enter the nine digits of your PAN',
+};
+
+/** By the organisation's currency, which is its country until organisations have one. */
+export function taxRulesFor(currency: string): TaxRules {
+  return currency === 'NPR' ? NEPAL_TAX : UK_TAX;
 }
 
-/** The format only. Nothing asks HMRC whether the number is really registered yet (doc 16). */
+/** A UK VAT number, as the form for a pound organisation takes it. */
 export const vatNumberSchema = z
   .string()
-  .overwrite(normaliseVatNumber)
-  .regex(VAT_NUMBER_PATTERN, 'Enter a VAT number like GB123456789');
+  .overwrite(UK_TAX.normalise)
+  .regex(UK_TAX.pattern, UK_TAX.message);
 
-/** No number means not registered, and then nothing charged can include VAT. */
+const onlyIfRegistered = {
+  path: ['vatRateBp'],
+  message: 'Only a VAT-registered organisation can charge VAT',
+};
+
+/**
+ * As stored and sent: a number, or none, and a rate. No number means not registered, and then
+ * nothing charged can include VAT. What a number must look like is the country's, which
+ * `vatSettingsFor` checks once the organisation is known.
+ */
 export const vatSettingsSchema = z
   .strictObject({
-    vatNumber: vatNumberSchema.nullable(),
+    vatNumber: orNull(z.string().trim().min(1).max(20)),
     vatRateBp: z.literal(VAT_RATES_BP),
   })
-  .refine(({ vatNumber, vatRateBp }) => vatNumber !== null || vatRateBp === 0, {
-    path: ['vatRateBp'],
-    message: 'Only a VAT-registered organisation can charge VAT',
-  });
+  .refine(({ vatNumber, vatRateBp }) => vatNumber !== null || vatRateBp === 0, onlyIfRegistered);
+
+/** The same, held to one country's rules: its number's format and its rates. */
+export function vatSettingsFor(currency: string) {
+  const rules = taxRulesFor(currency);
+
+  return z
+    .strictObject({
+      vatNumber: orNull(z.string().overwrite(rules.normalise).regex(rules.pattern, rules.message)),
+      vatRateBp: z.literal(rules.ratesBp),
+    })
+    .refine(({ vatNumber, vatRateBp }) => vatNumber !== null || vatRateBp === 0, onlyIfRegistered);
+}
 
 /** Nobody can hand out a role as powerful as their own, except an owner. */
 export function canGrantRole(actor: OrganizationRole, role: InvitableRole): boolean {

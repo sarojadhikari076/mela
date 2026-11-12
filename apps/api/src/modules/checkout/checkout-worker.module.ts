@@ -6,6 +6,7 @@ import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
 
 import { EventsWorkerModule } from '../events/index.js';
 import { InventoryWorkerModule } from '../inventory/index.js';
+import { InvoicesWorkerModule } from '../invoices/index.js';
 import { OrdersWorkerModule } from '../orders/index.js';
 import { PaymentsWorkerModule } from '../payments/index.js';
 import { PayoutsWorkerModule } from '../payouts/index.js';
@@ -36,6 +37,7 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
     OrdersWorkerModule,
     OutboxWorkerModule,
     PaymentsWorkerModule,
+    InvoicesWorkerModule,
     PayoutsWorkerModule,
     PromotionsWorkerModule,
   ],

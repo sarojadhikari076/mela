@@ -230,6 +230,7 @@ export function OrderDrawer({
           <OrderDetails
             health={health}
             order={order}
+            organizationId={organizationId}
             onEditTicket={(id) => {
               setTicketId(id);
               setView('attendee');

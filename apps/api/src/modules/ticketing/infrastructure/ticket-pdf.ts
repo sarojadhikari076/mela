@@ -2,7 +2,15 @@ import type { Language } from '@mela/contracts';
 import { translatorFor, type EmailTranslator } from '@mela/emails';
 import PDFDocument from 'pdfkit';
 
-import { BLACK, bytesOf, LINE, MUTED, registerFonts, write, writeCentred } from './pdf-text.js';
+import {
+  BLACK,
+  bytesOf,
+  LINE,
+  MUTED,
+  registerFonts,
+  write,
+  writeCentred,
+} from '#core/pdf/pdf-text.js';
 
 export type TicketPdfTicket = {
   name: string;

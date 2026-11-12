@@ -10,6 +10,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { HoldsService, InsufficientCapacityError } from '../../inventory/index.js';
+import { InvoiceIssuer } from '../../invoices/index.js';
 import { newOrderCode, ORDER_PAID_TOPIC, OrdersRepository } from '../../orders/index.js';
 import {
   PaymentProviders,
@@ -52,6 +53,7 @@ export class CheckoutCompletion {
     private readonly clock: Clock,
     private readonly live: LivePublisher,
     private readonly ledger: LedgerService,
+    private readonly invoices: InvoiceIssuer,
   ) {}
 
   /**
@@ -157,6 +159,8 @@ export class CheckoutCompletion {
         ...stored,
         paidAt,
       });
+      // The buyer's invoice, last: its number's row stays locked until this commits (468).
+      await this.invoices.issueFor(transaction, orderId);
 
       return true;
     }, TRANSACTION_OPTIONS);

@@ -515,7 +515,11 @@
     "noEmail": "No email: the buyer chose SMS",
     "noContact": "Nothing sent: the buyer gave no email or mobile",
     "ticketsBySms": "Tickets go by SMS to this number, which the buyer proved with a code.",
-    "refundByHand": "Mela sends this back from the wallet within 7 days, and emails the buyer when it has."
+    "refundByHand": "Mela sends this back from the wallet within 7 days, and emails the buyer when it has.",
+    "invoice": "Invoice {number}, fiscal year {fiscalYear}",
+    "taxInvoice": "Tax invoice {number}, fiscal year {fiscalYear}",
+    "downloadInvoice": "Invoice",
+    "downloadInvoiceFailed": "We couldn't download the invoice. Try again in a moment."
   },
   "ordersPage": {
     "title": "Orders",

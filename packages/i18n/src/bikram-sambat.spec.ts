@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   bikramSambatFor,
+  nepaliFiscalYear,
   formatDayMonthIn,
   formatEventDay,
   formatEventStart,
@@ -152,5 +153,23 @@ describe('Nepali dates, against Intl', () => {
 
     expect(formatNepaliDay(date, zone)).toBe(day);
     expect(formatNepaliTime(date, zone)).toBe(time);
+  });
+});
+
+describe('nepaliFiscalYear', () => {
+  it('begins on 1 Shrawan, which is 17 July 2026, on the day it is in Nepal', () => {
+    // 5:45pm on 16 July in Kathmandu: still the last day of Asar.
+    expect(nepaliFiscalYear('2026-07-16T12:00:00Z')).toBe('2082/83');
+    // A quarter past midnight on 17 July in Kathmandu, though still the 16th in London.
+    expect(nepaliFiscalYear('2026-07-16T18:30:00Z')).toBe('2083/84');
+  });
+
+  it('runs to the end of Asar, across the AD new year', () => {
+    expect(nepaliFiscalYear('2026-11-12T06:00:00Z')).toBe('2083/84');
+    expect(nepaliFiscalYear('2027-03-20T06:00:00Z')).toBe('2083/84');
+  });
+
+  it('refuses a day beyond the calendar it knows, rather than number an invoice by a guess', () => {
+    expect(() => nepaliFiscalYear('2040-01-01T06:00:00Z')).toThrow();
   });
 });

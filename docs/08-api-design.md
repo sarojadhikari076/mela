@@ -353,6 +353,19 @@ member of staff reads the console's queue; an admin moves a payout:
 A move the payout's state doesn't allow answers `PAYOUT_NOT_MOVABLE` (409). The ledger summary's
 `hold` says the policy: `{ basis: 'EVENT_END' | 'PAYMENT', days }`.
 
+### Invoices
+
+Decision 468. Order details and the buyer's order carry `invoice` (`kind`, `fiscalYear`,
+`number`, `issuedAt`) or null.
+
+```
+/v1/orders/:code/invoice.pdf?language=en|ne                         GET, x-order-token; the buyer's
+/v1/organizations/:orgId/orders/:orderId/invoice.pdf?language=      GET, read Order
+```
+
+`PUT /v1/organizations/:orgId/vat` holds a rupee organisation to a nine-digit PAN at 1300 or 0
+basis points, and a pound one to a UK VAT number at 2000, 500 or 0 (decision 467).
+
 ### Live updates
 
 ```

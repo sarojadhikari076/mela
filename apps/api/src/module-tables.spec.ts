@@ -56,6 +56,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   guests: ['GuestImport'],
   identity: ['Account', 'Session', 'TwoFactor', 'User', 'Verification'],
   inventory: ['Hold', 'InventoryPool'],
+  invoices: ['Invoice', 'InvoiceSequence'],
   issues: ['Issue', 'IssueMessage'],
   media: ['Media'],
   messaging: ['Message'],
@@ -111,6 +112,11 @@ const FOREIGN_READS: Record<string, string> = {
   'checkin:IssuedTicket':
     'A scan is a decision about a ticket, so the gate reads the ticket it is admitting.',
   'checkin:Occurrence': 'Which day the person arrived on, for the entry window (decision 320).',
+  'invoices:Order':
+    'An invoice is issued for an order in the transaction that pays it, from the order’s own ' +
+    'amounts and the organiser’s PAN (decision 468), and its PDF lists the order’s lines.',
+  'invoices:Organization':
+    'The seller on an invoice is the organiser, by the name and PAN it has as the order is paid.',
   'orders:Event': 'An order belongs to an event, and every order list shows the event it is on.',
   'orders:IssuedTicket':
     'The attendee list and its CSV are a reading of an order by its tickets, and the guest list ' +

@@ -260,6 +260,23 @@ same one. `payout_state_recorded` holds each state to its own timestamp and, for
 reference. The account is copied from the approved check when an admin approves it; the number
 stays sealed as on the check.
 
+### Invoices
+
+Decision 468. A buyer's invoice for a paid rupee order, in the organiser's name:
+
+```
+invoice_sequence  organization_id, fiscal_year ("2083/84"), last_number          PK (organization_id, fiscal_year)
+invoice           organization_id, order_id, fiscal_year, number, kind, seller_name, seller_tax_number,
+                  buyer_name, currency, tickets_minor, vat_rate_bp, vat_minor, fees_minor, total_minor,
+                  issued_at                                   UNIQUE (organization_id, fiscal_year, number)
+```
+
+`kind` is `TAX_INVOICE` (VAT charged) or `INVOICE` (a PAN alone), and `invoice_kind_matches_vat`
+holds it to the rate. `invoice_amounts` holds `total = tickets + fees` and the VAT inside the
+tickets; `invoice_seller_pan` holds the number to nine digits. Triggers refuse UPDATE, DELETE and
+TRUNCATE. One invoice per order (`UNIQUE (order_id, organization_id)`). An organisation's
+`vat_number` is its PAN when it sells in rupees (decision 467).
+
 ### Attendees
 
 `checkout_item.attendees` and `order_item.attendees` hold `{ position, name, email, sendTicket }` for each ticket the buyer named. `resolveAttendees` refuses a line, a position or a duplicate that doesn't match what's paid for, so an attendee can only describe a ticket. Tickets copy them when they're issued: `ticket.attendee_name` and `attendee_email`, which are empty for the buyer, and which the order's `version` guards when an organiser edits them. `attendee_email_requested` with no `attendee_email_sent_at` is what a worker sends. `ticket.name` is still the ticket type's name.

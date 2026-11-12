@@ -43,6 +43,8 @@ model Organization {
   events         Event[]
   paymentAccount PaymentAccount?
   ledgerEntries  LedgerEntry[]
+  invoices       Invoice[]
+  invoiceSequences InvoiceSequence[]
   verification   OrganizerVerification?
   payouts        Payout[]
 

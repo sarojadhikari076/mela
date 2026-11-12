@@ -266,6 +266,10 @@ export class OrdersService {
           : 0,
       ),
       refunds: refunds.map(toRefundView),
+      invoice: order.invoice && {
+        ...order.invoice,
+        issuedAt: order.invoice.issuedAt.toISOString(),
+      },
       timeline: order.timeline.map(toOrderEvent),
       feeMode: order.feeMode,
       addressFields: {

@@ -9,6 +9,7 @@ import {
   UK_POSTCODE_PATTERN,
 } from './checkout.js';
 import { COUNTRY_CODES } from './countries.js';
+import { orderInvoiceSchema } from './invoices.js';
 import { PHONE_CHANNELS } from './messaging.js';
 import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
@@ -258,6 +259,8 @@ export const orderDetailSchema = orderSummarySchema.extend({
   /** What can still be refunded, after anything in progress. */
   refundable: moneySchema,
   refunds: z.array(refundSchema),
+  /** Its tax invoice, for a rupee order an organiser with a PAN sold (decision 468). */
+  invoice: orderInvoiceSchema.nullable(),
   feeMode: z.string(),
   /** The fields behind `address`, so the buyer's details can be edited. */
   addressFields: z.object({

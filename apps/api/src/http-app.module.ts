@@ -20,6 +20,7 @@ import { EventsModule } from './modules/events/index.js';
 import { GuestsModule } from './modules/guests/index.js';
 import { IdentityModule } from './modules/identity/index.js';
 import { InventoryModule } from './modules/inventory/index.js';
+import { InvoicesModule } from './modules/invoices/index.js';
 import { IssuesModule } from './modules/issues/index.js';
 import { OrganizationsModule } from './modules/organizations/index.js';
 import { PaymentsModule } from './modules/payments/index.js';
@@ -41,6 +42,7 @@ import { TicketingModule } from './modules/ticketing/index.js';
     IdentityModule,
     OrganizationsModule,
     PaymentsModule,
+    InvoicesModule,
     PayoutsModule,
     EventsModule,
     InventoryModule,

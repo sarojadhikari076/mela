@@ -392,7 +392,8 @@
       "whatsapp": "Send to WhatsApp",
       "viber": "Send to Viber",
       "text": "My tickets for {event}: {url}"
-    }
+    },
+    "invoice": "Invoice"
   },
   "marketing": {
     "common": {

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { moneySchema, OPTION_GROUP_TYPES } from './catalog.js';
 import { COUNTRY_CODES } from './countries.js';
+import { orderInvoiceSchema } from './invoices.js';
 import { LANGUAGES } from './languages.js';
 import { MAX_ANSWER_LENGTH } from './limits.js';
 import { PHONE_CHANNELS } from './messaging.js';
@@ -341,6 +342,8 @@ export const orderTicketsSchema = z.object({
       quantity: z.number().int(),
     }),
   ),
+  /** Its tax invoice, for a rupee order an organiser with a PAN sold (decision 468). */
+  invoice: orderInvoiceSchema.nullable(),
   /** False for the moment between paying and the worker issuing tickets. */
   isReady: z.boolean(),
   tickets: z.array(

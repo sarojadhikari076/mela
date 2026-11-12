@@ -9,9 +9,10 @@ import type {
   UpdateMemberRoleInput,
   VatSettings,
 } from '@mela/contracts';
-import { brandColor, canGrantRole, canManageMember, isUuid } from '@mela/contracts';
+import { brandColor, canGrantRole, canManageMember, isUuid, vatSettingsFor } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
+import { ZodValidationException } from 'nestjs-zod';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -69,18 +70,29 @@ export class OrganizationsService {
     return this.organizations.findVatSettings(this.tenant.organizationId);
   }
 
-  /** Under the row lock, so parallel saves can't each record the same "before". */
-  async setVatSettings(settings: VatSettings): Promise<VatSettings> {
+  /**
+   * Under the row lock, so parallel saves can't each record the same "before". Held to the
+   * organisation's own country's rules (decision 467): a PAN and 13% in Nepal, a VAT number in
+   * the UK.
+   */
+  async setVatSettings(input: VatSettings): Promise<VatSettings> {
     const { organizationId } = this.tenant;
 
-    await this.prisma.$transaction(async (transaction) => {
+    return this.prisma.$transaction(async (transaction) => {
       const before = await this.organizations.lockVatSettings(transaction, organizationId);
+      const checked = vatSettingsFor(before.currency).safeParse(input);
+
+      if (!checked.success) {
+        throw new ZodValidationException(checked.error);
+      }
+
+      const settings = checked.data;
 
       if (
         before.settings.vatNumber === settings.vatNumber &&
         before.settings.vatRateBp === settings.vatRateBp
       ) {
-        return;
+        return settings;
       }
 
       await this.organizations.setVatSettings(transaction, organizationId, settings);
@@ -92,9 +104,9 @@ export class OrganizationsService {
         before: auditedVat(before.settings),
         after: auditedVat(settings),
       });
-    });
 
-    return settings;
+      return settings;
+    });
   }
 
   /**

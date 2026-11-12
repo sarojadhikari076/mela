@@ -392,7 +392,8 @@
       "whatsapp": "WhatsApp मा पठाउनुहोस्",
       "viber": "Viber मा पठाउनुहोस्",
       "text": "{event} का मेरा टिकट: {url}"
-    }
+    },
+    "invoice": "बीजक"
   },
   "marketing": {
     "common": {

@@ -22,7 +22,7 @@ import { OrganizationSlugTakenError } from '../domain/organization-errors.js';
 export type MemberRecord = { id: string; userId: string; role: OrganizationRole; joinedAt: Date };
 
 /** The organisation's name and its VAT settings, read under the lock the change needs. */
-export type VatSettingsBefore = { name: string; settings: VatSettings };
+export type VatSettingsBefore = { name: string; currency: string; settings: VatSettings };
 
 const ORGANIZATION_VIEW = {
   id: true,
@@ -186,12 +186,17 @@ export class OrganizationsRepository {
     await transaction.$executeRaw`
       SELECT 1 FROM organization WHERE id = ${organizationId}::uuid FOR UPDATE`;
 
-    const { name, vatNumber, vatRateBp } = await transaction.organization.findUniqueOrThrow({
-      where: { id: organizationId },
-      select: { name: true, vatNumber: true, vatRateBp: true },
-    });
+    const { name, currency, vatNumber, vatRateBp } =
+      await transaction.organization.findUniqueOrThrow({
+        where: { id: organizationId },
+        select: { name: true, currency: true, vatNumber: true, vatRateBp: true },
+      });
 
-    return { name, settings: vatSettingsSchema.parse({ vatNumber, vatRateBp }) };
+    return {
+      name,
+      currency: currency.trim(),
+      settings: vatSettingsSchema.parse({ vatNumber, vatRateBp }),
+    };
   }
 
   async setVatSettings(

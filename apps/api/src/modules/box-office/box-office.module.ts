@@ -5,6 +5,7 @@ import { SmsSender } from '#core/sms/sms-sender.js';
 import { CatalogModule } from '../catalog/index.js';
 import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
+import { InvoicesModule } from '../invoices/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
 import { PayoutsModule } from '../payouts/index.js';
@@ -31,6 +32,7 @@ import { BoxOfficeOrdersRepository } from './infrastructure/box-office-orders.re
     InventoryModule,
     OrdersModule,
     OrganizationsModule,
+    InvoicesModule,
     PayoutsModule,
     TicketingModule,
   ],

@@ -39,7 +39,7 @@ export type Organiser = RupeeSale & {
 };
 
 type OrganiserArgs = { orders?: number; checked?: boolean; atTheDoor?: boolean };
-type Method = 'get' | 'post';
+type Method = 'get' | 'post' | 'put';
 
 /**
  * An app with eSewa faked, a platform admin and a member of support staff, and what decision 466's

@@ -17,6 +17,7 @@ export {
   messageFormats,
   NUMBERING_SYSTEMS,
   bikramSambatFor,
+  nepaliFiscalYear,
   formatDayMonthIn,
   formatEventDay,
   formatEventStart,

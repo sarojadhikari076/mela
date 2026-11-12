@@ -1,6 +1,6 @@
 import { CircleInfo, CreditCard, Percent, Server } from '@gravity-ui/icons';
 import { getApiClient, getReadiness } from '@mela/api-client';
-import { roleCan } from '@mela/contracts';
+import { roleCan, taxRulesFor } from '@mela/contracts';
 import { SystemStatus, SystemStatusSkeleton } from '@mela/ui';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
@@ -145,9 +145,17 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
             label: t('tabs.vat'),
             icon: <Percent aria-hidden className={TAB_ICON} />,
             content: (
-              <Panel className="max-w-3xl" title={t('vat.title')}>
+              <Panel
+                className="max-w-3xl"
+                title={
+                  taxRulesFor(organization.currency).country === 'NEPAL'
+                    ? t('vat.nepal.title')
+                    : t('vat.title')
+                }
+              >
                 <VatSettingsForm
                   canEdit={roleCan(organization.role, 'write', 'VatSettings')}
+                  currency={organization.currency}
                   organizationId={organization.id}
                   settings={vat}
                 />

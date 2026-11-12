@@ -29,6 +29,8 @@ const WITH_DETAIL = {
   answers: { where: { isSensitive: false }, orderBy: { id: 'asc' } },
   refunds: { orderBy: { id: 'desc' } },
   soldBy: { select: { name: true } },
+  // Its tax invoice, if one was issued (decision 468), named in the drawer.
+  invoice: { select: { kind: true, fiscalYear: true, number: true, issuedAt: true } },
   timeline: { orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], take: TIMELINE_LIMIT },
 } satisfies Prisma.OrderInclude;
 

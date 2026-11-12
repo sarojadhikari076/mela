@@ -1,0 +1,60 @@
+// Owned by the invoices module. A buyer's invoice for a paid rupee order, issued in the
+// organiser's name under its PAN, which is also its VAT number once it is VAT-registered
+// (decision 468). Numbered without gaps for each organiser in each of Nepal's fiscal years, from
+// `invoice_sequence`, in the transaction that pays the order: a number is taken and used, or the
+// whole payment rolls back and the number with it. Append-only: a trigger refuses UPDATE and
+// DELETE, because an invoice once issued is corrected by a credit note, never by editing it.
+
+enum InvoiceKind {
+  // VAT-registered: the VAT inside the ticket price is shown.
+  TAX_INVOICE
+  // A PAN only, with no VAT charged.
+  INVOICE
+
+  @@map("invoice_kind")
+}
+
+// One row per organiser and fiscal year, holding the last number issued. Taking the next is one
+// `INSERT … ON CONFLICT DO UPDATE … RETURNING`, which locks the row until the payment commits.
+model InvoiceSequence {
+  organizationId String @map("organization_id") @db.Uuid
+  // Such as "2083/84": from 1 Shrawan to the end of Asar.
+  fiscalYear     String @map("fiscal_year")
+  lastNumber     Int    @map("last_number")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@id([organizationId, fiscalYear])
+  @@map("invoice_sequence")
+}
+
+model Invoice {
+  id              String      @id @default(uuid(7)) @db.Uuid
+  organizationId  String      @map("organization_id") @db.Uuid
+  orderId         String      @map("order_id") @db.Uuid
+  fiscalYear      String      @map("fiscal_year")
+  number          Int
+  kind            InvoiceKind
+  // As they were when it was issued: the organiser's name and PAN, and the buyer's name.
+  sellerName      String      @map("seller_name")
+  sellerTaxNumber String      @map("seller_tax_number")
+  buyerName       String      @map("buyer_name")
+  currency        String      @db.Char(3)
+  // The tickets, after any discount, VAT included: what the organiser sold.
+  ticketsMinor    Int         @map("tickets_minor")
+  vatRateBp       Int         @map("vat_rate_bp")
+  vatMinor        Int         @map("vat_minor")
+  // Mela's booking and message fees, which the buyer paid alongside but aren't the organiser's sale.
+  feesMinor       Int         @map("fees_minor")
+  totalMinor      Int         @map("total_minor")
+  issuedAt        DateTime    @map("issued_at") @db.Timestamptz
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  order        Order        @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, fiscalYear, number])
+  // One invoice per order; this pair is what the composite relation to the order needs.
+  @@unique([orderId, organizationId])
+  @@map("invoice")
+}

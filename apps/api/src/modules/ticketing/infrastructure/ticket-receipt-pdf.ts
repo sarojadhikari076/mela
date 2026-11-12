@@ -1,7 +1,8 @@
 import { translatorFor } from '@mela/emails';
 import PDFDocument from 'pdfkit';
 
-import { BLACK, bytesOf, MUTED, registerFonts, write, writeCentred } from './pdf-text.js';
+import { BLACK, bytesOf, MUTED, registerFonts, write, writeCentred } from '#core/pdf/pdf-text.js';
+
 import type { TicketPdfDetails, TicketPdfTicket } from './ticket-pdf.js';
 
 /** 80 mm, the paper a counter's thermal printer takes, in points. */

@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { CatalogModule } from '../catalog/index.js';
 import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
+import { InvoicesModule } from '../invoices/index.js';
 import { MessagingModule } from '../messaging/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
@@ -31,6 +32,7 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
     OrdersModule,
     OrganizationsModule,
     PaymentsModule,
+    InvoicesModule,
     PayoutsModule,
     PromotionsModule,
   ],
