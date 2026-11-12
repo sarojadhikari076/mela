@@ -363,6 +363,14 @@ Decision 468. Order details and the buyer's order carry `invoice` (`kind`, `fisc
 /v1/organizations/:orgId/orders/:orderId/invoice.pdf?language=      GET, read Order
 ```
 
+```
+/v1/organizations/:orgId/tax/entertainment?from=&to=&rateBp=          GET, read VatSettings; per event, with a total
+/v1/organizations/:orgId/tax/entertainment/export?from=&to=&rateBp=   GET, the same as CSV
+```
+
+Decision 469: `rateBp` is 0 to 5000, the platform's default when left out; days are the
+organisation's country's.
+
 `PUT /v1/organizations/:orgId/vat` holds a rupee organisation to a nine-digit PAN at 1300 or 0
 basis points, and a pound one to a UK VAT number at 2000, 500 or 0 (decision 467).
 

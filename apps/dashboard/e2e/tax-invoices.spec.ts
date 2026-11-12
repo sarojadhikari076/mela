@@ -17,7 +17,11 @@ test('a rupee organiser’s order offers its invoice, and Settings ask for a PAN
 
   // Oldest first: a seeded order from the Pokhara gig, paid long before any test made one.
   await page.goto('/orders?sort=paidAt&dir=asc');
-  await page.getByRole('grid', { name: 'Orders' }).getByRole('rowheader').first().click();
+  // The oldest order's own address, which opens its drawer as a shared link would.
+  const first = page.getByRole('grid', { name: 'Orders' }).getByRole('rowheader').first();
+  const href = await first.getByRole('link').getAttribute('href');
+
+  await page.goto(`/orders${href ?? ''}`);
 
   const drawer = page.getByRole('dialog');
 
@@ -31,4 +35,27 @@ test('a rupee organiser’s order offers its invoice, and Settings ask for a PAN
   await page.goto('/settings?tab=vat');
   await expect(page.getByRole('heading', { name: 'PAN and VAT' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'PAN' })).toHaveValue('301234567');
+});
+
+test('Finance reports the entertainment tax on admissions, at a rate the organiser sets', async ({
+  page,
+}) => {
+  await signIn(page, ADMIN);
+  await page.getByRole('button', { name: 'Search' }).first().click();
+  await page.getByRole('searchbox').fill('Dhun');
+  await page.getByRole('option', { name: /^Switch to Dhun Live/ }).click();
+  await expect(page.getByText("You're managing Dhun Live.")).toBeVisible();
+
+  await page.goto('/finance');
+  await page.getByRole('link', { name: 'Entertainment tax' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Entertainment tax' })).toBeVisible();
+  await expect(page.getByText(/^At 5%\./)).toBeVisible();
+  await expect(
+    page.getByRole('grid', { name: 'Entertainment tax' }).getByText('Dhun Nights: Pokhara'),
+  ).toBeVisible();
+
+  await page.getByRole('textbox', { name: 'Rate (%)' }).fill('3');
+  await page.getByRole('button', { name: 'Show' }).click();
+  await expect(page).toHaveURL(/rate=3/);
+  await expect(page.getByText(/^At 3%\./)).toBeVisible();
 });

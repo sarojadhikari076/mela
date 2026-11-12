@@ -112,6 +112,12 @@ const FOREIGN_READS: Record<string, string> = {
   'checkin:IssuedTicket':
     'A scan is a decision about a ticket, so the gate reads the ticket it is admitting.',
   'checkin:Occurrence': 'Which day the person arrived on, for the entry window (decision 320).',
+  'invoices:Event':
+    'The entertainment-tax report taxes each event’s admissions, so it names the event (469).',
+  'invoices:Occurrence': 'The report lists events by their first show, in the same statement.',
+  'invoices:OrderItem':
+    'Entertainment tax is on admissions alone, so the report sums the admission lines of paid ' +
+    'orders, less those given back, and leaves add-ons and merchandise out.',
   'invoices:Order':
     'An invoice is issued for an order in the transaction that pays it, from the order’s own ' +
     'amounts and the organiser’s PAN (decision 468), and its PDF lists the order’s lines.',

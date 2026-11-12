@@ -6,15 +6,32 @@ import {
   OrderInvoiceController,
   OrganizationInvoiceController,
 } from './api/invoices.controller.js';
+import { TaxReportController } from './api/tax-report.controller.js';
+import {
+  EntertainmentTaxDefault,
+  FixedEntertainmentTax,
+} from './application/entertainment-tax-default.js';
+import { EntertainmentTaxService } from './application/entertainment-tax.service.js';
 import { InvoiceIssuer } from './application/invoice-issuer.js';
 import { InvoicesService } from './application/invoices.service.js';
 import { InvoicesRepository } from './infrastructure/invoices.repository.js';
+import { TaxReportRepository } from './infrastructure/tax-report.repository.js';
 
-/** Buyers' tax invoices for rupee orders (decision 468): issued as orders are paid, and read as PDFs. */
+/**
+ * Nepal's tax on what organisers sell: buyers' invoices for rupee orders (decision 468), issued as
+ * orders are paid and read as PDFs, and the entertainment-tax report (469).
+ */
 @Module({
   imports: [OrdersModule],
-  controllers: [OrderInvoiceController, OrganizationInvoiceController],
-  providers: [InvoiceIssuer, InvoicesRepository, InvoicesService],
+  controllers: [OrderInvoiceController, OrganizationInvoiceController, TaxReportController],
+  providers: [
+    { provide: EntertainmentTaxDefault, useClass: FixedEntertainmentTax },
+    EntertainmentTaxService,
+    InvoiceIssuer,
+    InvoicesRepository,
+    InvoicesService,
+    TaxReportRepository,
+  ],
   exports: [InvoiceIssuer],
 })
 export class InvoicesModule {}

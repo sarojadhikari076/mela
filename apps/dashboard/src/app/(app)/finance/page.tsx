@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { EventRevenueTable } from '../../../components/orders/event-revenue-table';
 import { FinanceDownload } from '../../../components/orders/finance-download';
+import { FinanceHeader } from '../../../components/tax/finance-header';
 import { rankByRevenue } from '../../../lib/event-revenue';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { describeRange, readCurrency, readSalesRange } from '../../../lib/sales-range';
@@ -25,7 +26,6 @@ import { TrendChip } from '../../../shared/charts/trend-chip';
 import { ListScope } from '../../../shared/data/list-scope';
 import { Panel } from '../../../shared/panel';
 import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
-import { PageHeader } from '../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('finance');
@@ -96,7 +96,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
   return (
     <ListScope>
       <div className="flex flex-col gap-6">
-        <PageHeader title={title} description={description} />
+        <FinanceHeader currency={organization.currency} description={description} title={title} />
 
         <SalesCurrencyNote own={organization.currency} sold={sales.currencies} />
 

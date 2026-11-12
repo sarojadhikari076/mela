@@ -264,8 +264,8 @@ following and alerts are not in this round. Tick an item in the commit that fini
   refund-by-hand queue in the console (late payments too), a 7-day clock, ledger entries
 - [ ] A5 (slice 12): Nepal's VAT and PAN, buyers' tax invoices numbered without gaps per fiscal
   year, Mela's monthly fee invoice to organisers, the entertainment-tax report. **PAN and VAT,
-  and buyers' invoices (online and cash), are built (decisions 467, 468); Mela's fee invoice and
-  the entertainment-tax report are next**
+  buyers' invoices (online and cash) and the entertainment-tax report are built (decisions 467
+  to 469); Mela's fee statement for door sales is next**
 
 **B, platform controls (decisions 490-519)**
 

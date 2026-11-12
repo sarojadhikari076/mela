@@ -45,6 +45,7 @@ export {
   getOrganizerCheck,
   getPayouts,
 } from './reads/ledger.js';
+export { getEntertainmentTax } from './reads/tax.js';
 export {
   getEventSales,
   getEventTrend,

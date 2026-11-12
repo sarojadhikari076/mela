@@ -577,7 +577,8 @@
       "sold": "Sold",
       "buyersPaid": "Buyers paid",
       "youReceive": "You receive"
-    }
+    },
+    "entertainmentTax": "Entertainment tax"
   },
   "audience": {
     "title": "Audience",
@@ -772,6 +773,31 @@
       "formerMember": "Someone no longer on the team",
       "totalRow": "All sellers",
       "feeOwed": "Mela’s fee on these, owed until a payout settles it"
+    }
+  },
+  "entertainmentTax": {
+    "title": "Entertainment tax",
+    "description": "What your admissions owe the municipality, event by event: the tickets kept, at their price after discounts, without VAT or Mela’s fees.",
+    "forbidden": "Only owners, admins and finance can see tax figures.",
+    "link": "Entertainment tax",
+    "from": "From",
+    "to": "To",
+    "rate": "Rate (%)",
+    "show": "Show",
+    "tickets": "Admissions kept",
+    "admissions": "Taxable admissions",
+    "tax": "Tax due",
+    "rateNote": "At {rate}%. Kathmandu reportedly charges 5%: check your municipality’s rate with your accountant before you file.",
+    "byEvent": "By event",
+    "column": {
+      "event": "Event",
+      "tickets": "Tickets",
+      "admissions": "Admissions",
+      "tax": "Tax"
+    },
+    "empty": {
+      "title": "No admissions",
+      "hint": "Nothing was paid for in these days."
     }
   }
 }

@@ -9,6 +9,7 @@ export { OrderNotFoundError, OrderVersionConflictError } from './domain/order-er
 export { refundedStatus, reversedStatus } from './domain/order-refund-status.js';
 export { toRefundView } from './domain/refund-view.js';
 export { signOrder, signOrderLink, verifyOrder } from './domain/order-token.js';
+export { dayRange } from './domain/sales-calendar.js';
 export {
   GuestOrdersRepository,
   type GuestOrderRecord,

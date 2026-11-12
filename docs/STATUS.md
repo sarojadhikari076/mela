@@ -24,7 +24,7 @@ shutdown fixes (460, 461). Doc 19 items 17 to 28, and Live updates 13.
 Four streams build at once, each in its own worktree (doc 13, "Several sessions at once"); doc 12's
 "Parallel streams" has their checklists. **Each stream edits only its own line.**
 
-- **A, money** (lead, decisions 462-489): A1 ledger (463), A2 checks (464), A4 rupee refunds (465) and A3 payouts (466) committed; trust-level holds and advances bind to B1's policy at merge. A5a, PAN, VAT and buyers' invoices (467, 468), committed. Next: A5c, the entertainment-tax report in the invoices module (default rate behind a seam that binds to B's `tax.entertainmentRateBp`), then A5b, door fees owed to Mela. Owner: merge into main only once all four streams are complete.
+- **A, money** (lead, decisions 462-489): A1 ledger (463), A2 checks (464), A4 rupee refunds (465) and A3 payouts (466) committed; trust-level holds and advances bind to B1's policy at merge. A5a, PAN, VAT and buyers' invoices (467, 468), committed. A5c, the entertainment-tax report (469), committed, its default rate behind a seam for B's setting. Next: A5b, door fees owed to Mela. Owner: merge into main only once all four streams are complete.
 - **B, platform controls** (490-519): B1 settings and per-organisation policy first. Not started.
 - **C, discovery** (520-549): C1 cities, artists, venues and search first. Not started.
 - **D, gaps and currencies** (550-579): D1 contracts first; currencies after B1. Not started.
