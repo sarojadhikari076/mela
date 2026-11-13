@@ -57,19 +57,24 @@ test('the listing filters by link, keeps them in the address, and searches as yo
   const filters = page.getByRole('navigation', { name: 'Filters' });
   const results = page.getByRole('list', { name: "What's on" });
 
+  // Each filter is a pill that opens its choices (decision 606).
+  await filters.locator('summary', { hasText: 'Where' }).click();
   await filters.getByRole('link', { name: 'Pokhara' }).click();
   await expect(page).toHaveURL(/city=pokhara/);
   await expect(results).toContainText('Pokhara Lakeside Live');
   await expect(results).not.toContainText('Bass Valley');
 
   // Each click waits for its address, so the next link is read from the page it led to.
+  await filters.locator('summary', { hasText: 'Pokhara' }).click();
   await filters.getByRole('link', { name: 'Anywhere' }).click();
   await expect(page).not.toHaveURL(/city=/);
+  await filters.locator('summary', { hasText: 'Price' }).click();
   await filters.getByRole('link', { name: 'Free' }).click();
   await expect(page).toHaveURL(/price=free/);
   await expect(results).toContainText('Bhaktapur Jatra Nights');
   await expect(results).not.toContainText('Pokhara Lakeside Live');
 
+  await filters.locator('summary', { hasText: 'Free' }).click();
   await filters.getByRole('link', { name: 'Any price' }).click();
   await expect(page).not.toHaveURL(/price=/);
   await page.getByRole('searchbox', { name: 'Search events, artists and venues' }).fill('asha');

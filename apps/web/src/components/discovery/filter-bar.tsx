@@ -1,4 +1,4 @@
-import { chipVariants, Paragraph } from '@heroui/react';
+import { Check } from '@gravity-ui/icons';
 import { EVENT_TYPES, type Language, type PublicCity } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { getTranslations } from 'next-intl/server';
@@ -6,59 +6,41 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '../../i18n/navigation';
 import { DATE_PRESETS, filtersHref, priceBands, type Filters } from '../../lib/event-filters';
 
+import { FilterMenu } from './filter-menu';
+
 type Choice = { label: string; change: Partial<Filters>; isActive: boolean };
 
-type RowArgs = { label: string; filters: Filters; choices: Choice[] };
+type MenuArgs = { label: string; filters: Filters; choices: Choice[] };
 
 /**
- * One filter as a row of links, sideways-scrolling on a phone. A link, not a control, so the
- * filters work before any JavaScript has loaded, a filtered list can be shared, and the back
- * button undoes a choice (decision 529).
+ * One filter: a pill, and its choices as links. Links, not controls, so a filter works before any
+ * JavaScript has loaded, a filtered list can be shared, and the back button undoes a choice
+ * (decision 529). The first choice is "any", which is what the pill's own label already says.
  */
-function FilterRow({ label, filters, choices }: RowArgs) {
-  // The chosen one comes straight after "any", so a phone shows it without scrolling the row.
+function Filter({ label, filters, choices }: MenuArgs) {
   const [any, ...rest] = choices;
-  const ordered = any?.isActive
-    ? choices
-    : [
-        any,
-        ...rest.filter(({ isActive }) => isActive),
-        ...rest.filter(({ isActive }) => !isActive),
-      ];
+  const chosen = rest.find(({ isActive }) => isActive)?.label ?? null;
 
   return (
-    <div className="flex items-center gap-3">
-      <Paragraph size="sm" className="w-14 shrink-0 font-medium text-muted">
-        {label}
-      </Paragraph>
-      <ul
-        aria-label={label}
-        className="-mr-4 flex gap-2 overflow-x-auto pr-4 pb-1 [scrollbar-width:none] sm:mr-0 sm:flex-wrap sm:pr-0"
-      >
-        {ordered
+    <FilterMenu chosen={chosen} label={label}>
+      <ul aria-label={label} className="flex flex-col">
+        {[any, ...rest]
           .flatMap((choice) => (choice ? [choice] : []))
-          .map(({ label: text, change, isActive }) => {
-            const chip = chipVariants({
-              size: 'lg',
-              variant: isActive ? 'primary' : 'secondary',
-              color: isActive ? 'accent' : 'default',
-            });
-
-            return (
-              <li key={text} className="shrink-0">
-                <Link
-                  aria-current={isActive ? 'true' : undefined}
-                  className={`${chip.base()} min-h-9 outline-none focus-visible:ring-2 focus-visible:ring-focus`}
-                  href={filtersHref(filters, change)}
-                  scroll={false}
-                >
-                  <span className={chip.label()}>{text}</span>
-                </Link>
-              </li>
-            );
-          })}
+          .map(({ label: text, change, isActive }) => (
+            <li key={text}>
+              <Link
+                aria-current={isActive ? 'true' : undefined}
+                className={`flex min-h-10 items-center justify-between gap-4 rounded-lg px-3 text-sm outline-none hover:bg-default focus-visible:ring-2 focus-visible:ring-focus ${isActive ? 'font-semibold' : ''}`}
+                href={filtersHref(filters, change)}
+                scroll={false}
+              >
+                {text}
+                {isActive && <Check aria-hidden className="size-4 shrink-0 text-accent" />}
+              </Link>
+            </li>
+          ))}
       </ul>
-    </div>
+    </FilterMenu>
   );
 }
 
@@ -72,13 +54,14 @@ export type FilterBarProps = {
 
 export async function FilterBar({ filters, cities, currencies, language }: FilterBarProps) {
   const t = await getTranslations('discovery');
+  const isFiltered = Boolean(filters.when ?? filters.city ?? filters.category ?? filters.price);
   const listed = cities.filter(
     ({ upcomingCount, slug }) => upcomingCount > 0 || slug === filters.city,
   );
 
   return (
-    <nav aria-label={t('filters')} className="flex flex-col gap-3">
-      <FilterRow
+    <nav aria-label={t('filters')} className="relative flex flex-wrap items-center gap-2">
+      <Filter
         filters={filters}
         label={t('when')}
         choices={[
@@ -90,7 +73,7 @@ export async function FilterBar({ filters, cities, currencies, language }: Filte
           })),
         ]}
       />
-      <FilterRow
+      <Filter
         filters={filters}
         label={t('where')}
         choices={[
@@ -102,7 +85,7 @@ export async function FilterBar({ filters, cities, currencies, language }: Filte
           })),
         ]}
       />
-      <FilterRow
+      <Filter
         filters={filters}
         label={t('what')}
         choices={[
@@ -114,7 +97,7 @@ export async function FilterBar({ filters, cities, currencies, language }: Filte
           })),
         ]}
       />
-      <FilterRow
+      <Filter
         filters={filters}
         label={t('price')}
         choices={[
@@ -127,6 +110,15 @@ export async function FilterBar({ filters, cities, currencies, language }: Filte
           })),
         ]}
       />
+      {isFiltered && (
+        <Link
+          className="flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-muted underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-focus"
+          href={filtersHref({ q: filters.q })}
+          scroll={false}
+        >
+          {t('clearFilters')}
+        </Link>
+      )}
     </nav>
   );
 }
