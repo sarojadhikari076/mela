@@ -42,7 +42,10 @@ prints is a state change, and it stops at the first failure, naming the command 
 
 1. `https://melatickets.com`, `https://app.melatickets.com` and `https://door.melatickets.com`
    load, and `pnpm ops railway logs --service api` shows no errors since the deploy.
-2. `pnpm ops sentry issue list mela-ks/` shows nothing new.
+2. `pnpm ops sentry issue list mela-ks/` shows nothing new. Don't trust the `version` on
+   `/health/ready` yet: it is `RELEASE`, a fixed value on Railway (doc 20). The commit Railway
+   deployed is in `pnpm ops railway deployment list --service api`'s details, and the release's own
+   last line names it.
 3. For a change to checkout, buy a test ticket (Stripe is in test mode).
 
 ## Rolling back
