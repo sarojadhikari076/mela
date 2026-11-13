@@ -191,12 +191,15 @@ console's links out to the storefront — all of which were rendering empty.
 `NEXT_PUBLIC_API_URL` by hand: it is set to an empty string on purpose, and pointing it at the API
 would send the browser straight there and break the session cookie again.
 
-**The first deployment needs the ignore step overridden.** Each `vercel.json` sets
-`ignoreCommand: npx turbo-ignore --fallback=HEAD^1` — Vercel's own recommendation for Turborepo —
-which is right every time but the first. `turbo-ignore` compares against the last *successful*
-deployment, there has never been one, so it falls back to `HEAD^1`; unless that single commit
-touched the app, it exits 0 and Vercel aborts the build as **CANCELED**. The domain then answers
-`404 DEPLOYMENT_NOT_FOUND`, which reads like a broken app rather than one that was never built.
+**The ignore step builds whenever it cannot tell.** Each `vercel.json` sets `ignoreCommand: npx
+turbo-ignore`, with no `--fallback`. `turbo-ignore` compares against the last *successful*
+deployment; when it cannot find that commit it builds. It used to fall back to `HEAD^1`, and that
+skipped real work twice: on the first deployment, when there was nothing to compare against, and on
+13 November 2026, when 68 commits were pushed at once. Vercel's clone is shallow, the last deployed
+commit was not in it, the fallback compared the final commit with the one before, that commit
+changed only docs, and all three builds were **CANCELED** — from the push and again from Create
+Deployment in the dashboard, which runs the same step. A cancelled build leaves the old site up, or
+`404 DEPLOYMENT_NOT_FOUND` on a project never built.
 
 `vercel --force` does **not** help: that flag drops the build cache, not the ignore step. Pass a
 one-deployment override instead — `projectSettings: { commandForIgnoringBuildStep: "exit 1" }` on
