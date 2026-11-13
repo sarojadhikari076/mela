@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from '@gravity-ui/icons';
+import { ChevronRight } from '@gravity-ui/icons';
 import type NextLink from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 
@@ -19,16 +19,6 @@ export function ActionLink({ children, ...link }: LinkProps) {
     <AppLink {...link} className={STYLE}>
       {children}
       <ChevronRight aria-hidden className="size-3.5" />
-    </AppLink>
-  );
-}
-
-/** A quiet way back, above a page's title. */
-export function BackLink({ children, ...link }: LinkProps) {
-  return (
-    <AppLink {...link} className={`${STYLE} self-start`}>
-      <ChevronLeft aria-hidden className="size-3.5" />
-      {children}
     </AppLink>
   );
 }

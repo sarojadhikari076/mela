@@ -42,9 +42,9 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**Pre-launch pass (13 Nov, 588-610) is committed, not pushed.** `coverage` passed before 601;
-`test:e2e` (door, team, payout, refund and platform specs changed with 608-609), `check` and `build`
-must all be re-run (stop `pnpm dev` for the last two: ask). Set `EDGE_PROXY_SECRET`. Then:
+**Pre-launch pass (13 Nov, 588-610) is committed, not pushed.** `check` and `build` pass on it;
+`coverage` and `test:e2e` were running when this was written (`pnpm dev` is stopped for them: start
+it again after). **Push once both pass:** the owner asked to deploy. Set `EDGE_PROXY_SECRET`. Then:
 **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
 made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
 per event** (doc 20), then rehearse the MN exit test.
