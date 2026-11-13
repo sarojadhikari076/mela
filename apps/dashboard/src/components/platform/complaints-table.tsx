@@ -24,7 +24,7 @@ export function ComplaintsTable({ page }: ComplaintsTableProps) {
       header: 'Complaint',
       isRowHeader: true,
       cell: ({ id, reference, name, category }) => (
-        <span className="flex flex-col whitespace-normal">
+        <span className="cell-stack whitespace-normal">
           <NextLink className={LINK} href={`/platform/complaints/${id}` as Route}>
             {reference}
           </NextLink>

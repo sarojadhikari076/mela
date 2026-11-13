@@ -27,7 +27,7 @@ const ORGANIZATION_COLUMNS: DataColumn<Dated<PlatformOrganization>>[] = [
     header: 'Organisation',
     isRowHeader: true,
     cell: ({ id, name, slug, suspendedAt }) => (
-      <span className="flex flex-col whitespace-normal">
+      <span className="cell-stack whitespace-normal">
         <span className="flex flex-wrap items-center gap-2">
           <NextLink className={LINK} href={`/platform/organizations/${id}` as Route}>
             {name}
@@ -49,7 +49,7 @@ const ORGANIZATION_COLUMNS: DataColumn<Dated<PlatformOrganization>>[] = [
     from: 'widest',
     cell: ({ ownerName, ownerEmail }) =>
       ownerName ? (
-        <span className="flex flex-col whitespace-normal">
+        <span className="cell-stack whitespace-normal">
           <span>{ownerName}</span>
           {ownerEmail && (
             <Breakable className="on-card-hidden text-xs text-muted" value={ownerEmail} />
@@ -89,7 +89,7 @@ const ORGANIZATION_COLUMNS: DataColumn<Dated<PlatformOrganization>>[] = [
     header: 'Buyers paid',
     align: 'end',
     cell: ({ gross, orders }) => (
-      <span className="flex flex-col items-end tabular-nums">
+      <span className="cell-stack items-end tabular-nums">
         <span>{formatAmounts(gross)}</span>
         <span className="on-card-hidden text-xs text-muted">{formatCount(orders)} orders</span>
       </span>
@@ -145,7 +145,7 @@ function eventColumns({
       header: 'Event',
       isRowHeader: true,
       cell: ({ name, city, venueName, takenDownAt, takedownReason }) => (
-        <span className="flex flex-col whitespace-normal">
+        <span className="cell-stack whitespace-normal">
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{name}</span>
             {takenDownAt && (

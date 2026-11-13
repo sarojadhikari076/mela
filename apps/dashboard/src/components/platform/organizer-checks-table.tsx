@@ -26,7 +26,7 @@ const COLUMNS: DataColumn<Dated<OrganizerCheckRow>>[] = [
     id: 'legalName',
     header: 'Legal name',
     cell: ({ legalName, kind }) => (
-      <span className="flex flex-col">
+      <span className="cell-stack">
         <span>{legalName}</span>
         <span className="text-xs text-muted">{kind === 'COMPANY' ? 'Company' : 'Person'}</span>
       </span>

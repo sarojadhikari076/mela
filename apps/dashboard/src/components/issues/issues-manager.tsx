@@ -67,7 +67,7 @@ export function IssuesManager({
       header: t('column.report'),
       isRowHeader: true,
       cell: (issue) => (
-        <span className="flex flex-col whitespace-normal">
+        <span className="cell-stack whitespace-normal">
           <span className="flex flex-wrap items-center gap-2">
             {issue.priority === 'URGENT' && (
               <Chip color="danger" size="sm" variant="soft">
@@ -119,7 +119,7 @@ export function IssuesManager({
       card: 'state' as const,
       header: t('column.status'),
       cell: ({ status, needsReply }) => (
-        <span className="flex flex-col items-start gap-1">
+        <span className="cell-stack items-start gap-1">
           <Chip color={ISSUE_STATUS_COLORS[status]} size="sm" variant="soft">
             {t(`status.${status}`)}
           </Chip>

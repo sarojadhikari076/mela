@@ -46,11 +46,13 @@ export type KpiProps = {
 
 export function Kpi({ label, value, detail, trend, children }: KpiProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 p-5">
+    // A container, so the figure is sized by the cell it is in: a rupee total in lakh is thirteen
+    // characters, which at full size ran out of a phone's half-width cell.
+    <div className="@container flex min-w-0 flex-col gap-1 p-5">
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="flex min-w-0 flex-col gap-1">
         <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="font-display text-2xl font-semibold tracking-tight tabular-nums">
+          <span className="font-display text-[clamp(1.125rem,12cqi,1.5rem)] font-semibold tracking-tight whitespace-nowrap tabular-nums">
             {value}
           </span>
           {trend}

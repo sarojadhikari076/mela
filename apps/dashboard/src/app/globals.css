@@ -118,6 +118,49 @@
       @apply contents;
     }
 
+    /*
+     * A cell that stacks a second line under its first, such as a buyer over their email, is one
+     * line on a card: the two run together with the card's own mark between them. Stacked, every
+     * such cell made its card a line taller and pushed the amount out of line with the title.
+     */
+    & .cell-stack,
+    & .cell-stack > * {
+      @apply inline whitespace-nowrap;
+    }
+
+    & .cell-stack > * + *::before {
+      content: '·';
+      @apply mx-1.5 text-muted;
+    }
+
+    /*
+     * The title is the one thing a card is found by, so nothing shares its line. A title cell's
+     * second line takes the whole line below, ahead of the quieter pieces: the
+     * cell and its stack step aside (`contents`) and their two children take the row's places
+     * themselves. An amount's second line, such as the wallet it came through, is left off.
+     */
+    & .table__cell[data-card='title']:has(.cell-stack),
+    & .table__cell[data-card='title'] .cell-stack {
+      @apply contents;
+    }
+
+    & .table__cell[data-card='title'] .cell-stack > :first-child {
+      @apply order-1 block min-w-0 flex-1 truncate text-base font-medium;
+    }
+
+    & .table__cell[data-card='title'] .cell-stack > * + * {
+      @apply order-4 block w-full min-w-0 truncate text-xs font-normal text-muted;
+    }
+
+    & .table__cell[data-card='title'] .cell-stack > * + *::before {
+      content: none;
+    }
+
+    & .table__cell[data-card='amount'] .cell-stack > * + *,
+    & .table__cell[data-card='state'] .cell-stack > * + * {
+      @apply hidden;
+    }
+
     & .on-card-hidden {
       @apply hidden;
     }
@@ -126,6 +169,11 @@
       @apply inline;
     }
   }
+}
+
+/* A table cell of two lines, the second quieter. One line on a card: see `.cell-stack` above. */
+.cell-stack {
+  @apply flex flex-col;
 }
 
 /*

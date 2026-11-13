@@ -16,10 +16,21 @@ export type DownloadButtonProps = {
   request: Parameters<typeof downloadCsv>[1];
   /** For a page with two downloads, what this one is. "Download" otherwise. */
   label?: string;
+  /**
+   * Says its word at every width. A toolbar's download drops to its icon when the toolbar is
+   * narrow, beside a search box that says what the list is; one standing alone in a page's
+   * header has nothing beside it to say what the arrow saves.
+   */
+  isLabelled?: boolean;
 };
 
 /** For a toolbar. Saves whatever the list's filters currently match. */
-export function DownloadButton({ fileName, request, label }: DownloadButtonProps) {
+export function DownloadButton({
+  fileName,
+  request,
+  label,
+  isLabelled = false,
+}: DownloadButtonProps) {
   const t = useTranslations('list');
   const sayProblem = useProblem();
   const [isBusy, setIsBusy] = useState(false);
@@ -40,10 +51,14 @@ export function DownloadButton({ fileName, request, label }: DownloadButtonProps
     <PendingButton
       icon={ArrowDownToLine}
       isPending={isBusy}
-      variant="ghost"
+      variant={isLabelled ? 'secondary' : 'ghost'}
       onPress={() => void download()}
     >
-      <ToolbarLabel>{label ?? t('download')}</ToolbarLabel>
+      {isLabelled ? (
+        (label ?? t('download'))
+      ) : (
+        <ToolbarLabel>{label ?? t('download')}</ToolbarLabel>
+      )}
     </PendingButton>
   );
 }

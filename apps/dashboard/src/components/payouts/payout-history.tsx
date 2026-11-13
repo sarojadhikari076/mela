@@ -103,7 +103,9 @@ const columns = (t: Words, organizationId: string, canEdit: boolean): DataColumn
     cell: ({ when, requestedByName }) => (
       <span className="flex flex-col">
         <span className="whitespace-nowrap">{when}</span>
-        <span className="text-xs text-muted">{t('askedBy', { name: requestedByName })}</span>
+        <span className="on-card-hidden text-xs text-muted">
+          {t('askedBy', { name: requestedByName })}
+        </span>
       </span>
     ),
   },
@@ -111,9 +113,17 @@ const columns = (t: Words, organizationId: string, canEdit: boolean): DataColumn
     id: 'to',
     header: t('column.to'),
     from: 'roomy',
-    cell: ({ bankName, accountNumberLast4 }) => (
+    // On a card this is the one line under the date, so it carries what the other cells fold away.
+    cell: ({ bankName, accountNumberLast4, requestedByName, bankReference, failureReason }) => (
       <span className="whitespace-nowrap text-muted">
+        <span className="on-card-only">{t('askedBy', { name: requestedByName })} · </span>
         {t('account', { bank: bankName, last4: accountNumberLast4 })}
+        {(bankReference ?? failureReason) && (
+          <span className="on-card-only">
+            {' · '}
+            {failureReason ?? t('reference', { reference: bankReference ?? '' })}
+          </span>
+        )}
       </span>
     ),
   },
@@ -127,12 +137,14 @@ const columns = (t: Words, organizationId: string, canEdit: boolean): DataColumn
           {t(`status.${status}`)}
         </Chip>
         {bankReference && (
-          <span className="font-mono text-xs text-muted">
+          <span className="on-card-hidden font-mono text-xs text-muted">
             {t('reference', { reference: bankReference })}
           </span>
         )}
         {failureReason && (
-          <span className="text-xs whitespace-normal text-muted">{failureReason}</span>
+          <span className="on-card-hidden text-xs whitespace-normal text-muted">
+            {failureReason}
+          </span>
         )}
       </span>
     ),

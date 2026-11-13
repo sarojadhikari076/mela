@@ -30,7 +30,7 @@ const columns = (isAdmin: boolean): DataColumn<PlatformPayoutRow>[] => [
     header: 'Organiser',
     isRowHeader: true,
     cell: ({ organization, when, requestedByName }) => (
-      <span className="flex flex-col">
+      <span className="cell-stack">
         <NextLink className={LINK} href={`/platform/organizations/${organization.id}` as Route}>
           {organization.name}
         </NextLink>
@@ -44,7 +44,7 @@ const columns = (isAdmin: boolean): DataColumn<PlatformPayoutRow>[] => [
     id: 'account',
     header: 'To',
     cell: ({ accountName, bankName, bankBranch, accountNumberLast4 }) => (
-      <span className="flex flex-col">
+      <span className="cell-stack">
         <span>{accountName}</span>
         <span className="text-xs text-muted">
           {bankName}, {bankBranch} · ···{accountNumberLast4}

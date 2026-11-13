@@ -26,15 +26,18 @@ const columns = (t: Words): DataColumn<LedgerRow>[] => [
     cell: ({ kind, order, memo }) => (
       <span className="flex flex-col">
         <span className="whitespace-nowrap">{t(`kind.${kind}`)}</span>
+        {/* On a card these two join the line below, so the title stays one line. */}
         {order && (
           <Link
-            className="text-xs text-muted underline-offset-2 hover:underline"
+            className="on-card-hidden text-xs text-muted underline-offset-2 hover:underline"
             href={`/orders?q=${encodeURIComponent(order.code)}` as Route}
           >
             {order.code}
           </Link>
         )}
-        {memo && <span className="text-xs whitespace-normal text-muted">{memo}</span>}
+        {memo && (
+          <span className="on-card-hidden text-xs whitespace-normal text-muted">{memo}</span>
+        )}
       </span>
     ),
   },
@@ -42,7 +45,16 @@ const columns = (t: Words): DataColumn<LedgerRow>[] => [
     id: 'event',
     header: t('column.event'),
     from: 'roomy',
-    cell: ({ event }) => event?.name ?? '',
+    cell: ({ event, order, memo }) => {
+      const detail = [order?.code, memo].filter(Boolean).join(' · ');
+
+      return (
+        <>
+          {detail && <span className="on-card-only">{event ? `${detail} · ` : detail}</span>}
+          {event?.name ?? ''}
+        </>
+      );
+    },
   },
   {
     id: 'date',
@@ -56,7 +68,17 @@ const columns = (t: Words): DataColumn<LedgerRow>[] => [
     from: 'roomy',
     card: 'state',
     cell: ({ availableFromText }) => (
-      <span className="whitespace-nowrap text-muted">{availableFromText ?? t('now')}</span>
+      // "Now" on every line of a card says nothing. Only money still held says when.
+      <span className={`whitespace-nowrap text-muted ${availableFromText ? '' : 'on-card-hidden'}`}>
+        {availableFromText ? (
+          <>
+            <span className="on-card-only">{t('heldUntilShort')} </span>
+            {availableFromText}
+          </>
+        ) : (
+          t('now')
+        )}
+      </span>
     ),
   },
   {

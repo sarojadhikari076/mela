@@ -22,7 +22,7 @@ const columns = (t: Words): DataColumn<EntertainmentTaxRow>[] => [
     header: t('column.event'),
     isRowHeader: true,
     cell: ({ event, firstShow }) => (
-      <span className="flex flex-col">
+      <span className="cell-stack">
         <span>{event.name}</span>
         <span className="text-xs text-muted">{firstShow}</span>
       </span>

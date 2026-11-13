@@ -6,8 +6,13 @@ import type { ReactNode } from 'react';
 
 import { ListPagination } from './list-pagination';
 
+/**
+ * A list page's table fills the page and scrolls inside it, so it is never shorter than a few
+ * rows. A table set in a panel among other things is as tall as its rows: the same floor there
+ * left one row sitting in 384px of nothing.
+ */
 export const frameClasses = (isPending: boolean) =>
-  `@container/grid min-h-96 flex-1 grid-rows-[minmax(0,1fr)_auto] transition-opacity duration-(--duration-base) ease-move motion-reduce:transition-none ${isPending ? 'opacity-60' : ''}`;
+  `@container/grid flex-1 in-data-page-fill:min-h-96 grid-rows-[minmax(0,1fr)_auto] transition-opacity duration-(--duration-base) ease-move motion-reduce:transition-none ${isPending ? 'opacity-60' : ''}`;
 
 export type EmptyGridProps = {
   empty: ReactNode;

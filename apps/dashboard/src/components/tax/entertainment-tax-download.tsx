@@ -15,6 +15,7 @@ export type EntertainmentTaxDownloadProps = {
 export function EntertainmentTaxDownload({ organizationId, query }: EntertainmentTaxDownloadProps) {
   return (
     <DownloadButton
+      isLabelled
       fileName="entertainment tax"
       request={() =>
         taxReportControllerExport({

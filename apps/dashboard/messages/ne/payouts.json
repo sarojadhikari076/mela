@@ -85,7 +85,12 @@
       }
     },
     "doorFeeStatement": "ढोका शुल्क विवरण",
-    "doorFeeButton": "ढोका शुल्क"
+    "heldUntilShort": "रोकिएको, मिति",
+    "download": {
+      "button": "डाउनलोड",
+      "statement": "विवरण (CSV)",
+      "doorFees": "ढोकाको बिक्री शुल्क (CSV)"
+    }
   },
   "payoutCheck": {
     "title": "पहिचान र बैंक खाता",

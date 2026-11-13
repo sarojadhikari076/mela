@@ -19,7 +19,7 @@ export type OrdersTableProps = { page: Page<Dated<PlatformOrder>> };
 /** Who took the money, above their own id for it, for support to look up there. */
 function PaymentCell({ payment }: Pick<PlatformOrder, 'payment'>) {
   return payment ? (
-    <span className="flex flex-col">
+    <span className="cell-stack">
       <span className="text-xs text-muted">{PAYMENT_PROVIDER_NAMES[payment.provider]}</span>
       <Breakable className="font-mono text-xs" value={payment.reference} />
     </span>
@@ -56,7 +56,7 @@ export function OrdersTable({ page }: OrdersTableProps) {
       card: 'title',
       header: 'Buyer',
       cell: ({ buyerName, buyerEmail }) => (
-        <span className="flex flex-col whitespace-normal">
+        <span className="cell-stack whitespace-normal">
           <span>{buyerName}</span>
           <Breakable className="on-card-hidden text-xs text-muted" value={buyerEmail} />
         </span>
@@ -68,7 +68,7 @@ export function OrdersTable({ page }: OrdersTableProps) {
       header: 'Event',
       from: 'wide',
       cell: ({ eventName, organizationId, organizationName }) => (
-        <span className="flex flex-col whitespace-normal">
+        <span className="cell-stack whitespace-normal">
           <span>{eventName}</span>
           <NextLink
             className="on-card-hidden text-xs text-muted hover:underline"
@@ -85,7 +85,7 @@ export function OrdersTable({ page }: OrdersTableProps) {
       header: 'Total',
       align: 'end',
       cell: ({ total, platformFee }) => (
-        <span className="flex flex-col items-end tabular-nums">
+        <span className="cell-stack items-end tabular-nums">
           <span>{formatMoney(total)}</span>
           <span className="on-card-hidden text-xs text-muted">{formatMoney(platformFee)} fee</span>
         </span>

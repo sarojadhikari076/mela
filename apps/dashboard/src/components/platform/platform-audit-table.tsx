@@ -26,7 +26,7 @@ export function AuditTable({ page }: AuditTableProps) {
       header: 'Who',
       from: 'wide',
       cell: ({ actorName, actorEmail }) => (
-        <span className="flex flex-col whitespace-normal">
+        <span className="cell-stack whitespace-normal">
           <span>{actorName}</span>
           <Breakable className="on-card-hidden text-xs text-muted" value={actorEmail} />
         </span>
@@ -66,7 +66,7 @@ export function AuditSentence({ entry }: AuditSentenceProps) {
   const details = Object.entries(entry.details ?? {}).filter(([key]) => key !== 'organizationId');
 
   return (
-    <span className="flex flex-col whitespace-normal">
+    <span className="cell-stack whitespace-normal">
       <span>
         {PLATFORM_ACTION_LABELS[entry.action]}{' '}
         {href ? (

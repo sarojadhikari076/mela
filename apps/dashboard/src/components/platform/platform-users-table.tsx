@@ -22,7 +22,7 @@ export function UsersTable({ page }: UsersTableProps) {
       header: 'Person',
       isRowHeader: true,
       cell: ({ id, name, email, platformRole, disabledAt }) => (
-        <span className="flex flex-col whitespace-normal">
+        <span className="cell-stack whitespace-normal">
           <span className="flex flex-wrap items-center gap-2">
             <NextLink className={LINK} href={`/platform/users/${id}` as Route}>
               {name}
@@ -48,7 +48,7 @@ export function UsersTable({ page }: UsersTableProps) {
       header: 'Signs in with',
       from: 'wide',
       cell: ({ signInMethods, twoFactorEnabled }) => (
-        <span className="flex flex-col">
+        <span className="cell-stack">
           <span className="capitalize">{signInMethods.join(', ') || 'Nothing yet'}</span>
           <span className="on-card-hidden text-xs text-muted">
             {twoFactorEnabled ? 'Two-step on' : 'Two-step off'}

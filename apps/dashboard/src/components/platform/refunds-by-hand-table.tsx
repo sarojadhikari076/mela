@@ -22,8 +22,11 @@ const columns = (isAdmin: boolean): DataColumn<RefundByHandRow>[] => [
     header: 'Order',
     isRowHeader: true,
     cell: ({ order, organization, event }) => (
-      <span className="flex flex-col">
-        <NextLink className={LINK} href={`/platform/orders?q=${order.code}` as Route}>
+      <span className="cell-stack">
+        <NextLink
+          className={`${LINK} whitespace-nowrap`}
+          href={`/platform/orders?q=${order.code}` as Route}
+        >
           {order.code}
         </NextLink>
         <span className="text-xs text-muted">
@@ -36,20 +39,21 @@ const columns = (isAdmin: boolean): DataColumn<RefundByHandRow>[] => [
     id: 'buyer',
     header: 'Buyer',
     cell: ({ buyer }) => (
-      <span className="flex flex-col">
+      <span className="cell-stack">
         <span>{buyer.name}</span>
         <span className="text-xs text-muted">{buyer.phone || buyer.email}</span>
       </span>
     ),
   },
   {
+    // The wallet's own reference, which only a wide table has room for. Which wallet it is rides
+    // with the amount, where it is needed at every width.
     id: 'wallet',
-    header: 'Wallet',
-    cell: ({ provider, paymentReference }) => (
-      <span className="flex flex-col">
-        <span>{PAYMENT_PROVIDER_LABELS[provider]}</span>
-        <span className="font-mono text-xs text-muted">{paymentReference}</span>
-      </span>
+    header: 'Wallet reference',
+    from: 'wide',
+    card: 'off',
+    cell: ({ paymentReference }) => (
+      <span className="font-mono text-xs text-muted">{paymentReference}</span>
     ),
   },
   {
@@ -72,7 +76,12 @@ const columns = (isAdmin: boolean): DataColumn<RefundByHandRow>[] => [
     header: 'Amount',
     align: 'end',
     card: 'amount',
-    cell: ({ amount }) => <span className="tabular-nums">{formatMoney(amount)}</span>,
+    cell: ({ amount, provider }) => (
+      <span className="cell-stack items-end">
+        <span className="whitespace-nowrap tabular-nums">{formatMoney(amount)}</span>
+        <span className="text-xs font-normal text-muted">{PAYMENT_PROVIDER_LABELS[provider]}</span>
+      </span>
+    ),
   },
   ...(isAdmin
     ? [

@@ -11,6 +11,7 @@ export type FinanceDownloadProps = { organizationId: string };
 export function FinanceDownload({ organizationId }: FinanceDownloadProps) {
   return (
     <DownloadButton
+      isLabelled
       fileName="sales by event"
       request={() =>
         ordersControllerExportSalesByEvent({

@@ -19,7 +19,7 @@ const columns = (isAdmin: boolean): DataColumn<DoorFeesRow>[] => [
     header: 'Organiser',
     isRowHeader: true,
     cell: ({ organization, sales }) => (
-      <span className="flex flex-col">
+      <span className="cell-stack">
         <NextLink className={LINK} href={`/platform/organizations/${organization.id}` as Route}>
           {organization.name}
         </NextLink>

@@ -85,7 +85,12 @@
       }
     },
     "doorFeeStatement": "door fee statement",
-    "doorFeeButton": "Door fees"
+    "heldUntilShort": "Held until",
+    "download": {
+      "button": "Download",
+      "statement": "Statement (CSV)",
+      "doorFees": "Door sale fees (CSV)"
+    }
   },
   "payoutCheck": {
     "title": "Identity and bank account",
