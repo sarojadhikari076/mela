@@ -1,18 +1,18 @@
 # Mela
 
-**Self-serve ticketing for festivals and independent events.** Organisers set up an event, connect Stripe and start selling in minutes. Buyers get a fast checkout with honest, all-in prices.
+**Self-serve ticketing for concerts, festivals and community events, built for Nepal and Nepalis abroad.** An organiser sets up an event and sells in minutes. A buyer pays by Khalti, eSewa or card, sees one all-in price, and gets a ticket by email or SMS that scans at the door with no signal.
 
-A single-developer, production-intent SaaS: multi-tenant, real money, UK consumer and data law. Built as a modular monolith with the hard parts — not overselling a ticket, not charging twice, not leaking one organiser's data to another — enforced by the database rather than by good intentions.
+A single-developer, production-intent SaaS: multi-tenant, real money, two countries' tax rules, two languages. It is a modular monolith whose hard parts — not overselling a ticket, not charging twice, not leaking one organiser's data to another — are enforced by the database rather than by good intentions.
 
-> **Status.** Feature-complete through Phase 3 of [the delivery plan](docs/12-roadmap-delivery-plan.md) and **deployed** on `melatickets.com`: paid checkout, the ticket email and a scan at the door have each been run end to end there, in Stripe test mode. Payment plans, reserved seating and the AI assistant are designed but **not built** — see [What's built](#whats-built). [`docs/STATUS.md`](docs/STATUS.md) is the live state.
+> **Status.** Deployed on [`melatickets.com`](https://melatickets.com). Paid checkout, the ticket email and a scan at the door have each been run end to end there in Stripe test mode. **No real payment has been taken yet.** [What's built](#whats-built) says what exists, and [`docs/20-known-problems.md`](docs/20-known-problems.md) says what doesn't.
 
-|                 |                                                                                                                             |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Stack**       | TypeScript 6 · NestJS 11 · Next.js 16 · React 19 · PostgreSQL 18 + Prisma 7 · Redis + BullMQ · Stripe Connect · Better Auth |
-| **Scale of it** | 1,052 TypeScript files · 45 tables · 44 migrations · 165 API operations                                                     |
-| **Tested by**   | 80 unit spec files · 54 integration suites against real Postgres, PgBouncer and Redis · 31 browser specs                    |
-| **Decisions**   | [416 recorded](docs/14-decision-log.md), with the rejected options and why                                                  |
-| **Licence**     | [AGPL-3.0](LICENSE)                                                                                                         |
+|               |                                                                                                                                            |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Stack**     | TypeScript 6 · NestJS 11 · Next.js 16 · React 19 · PostgreSQL 18 + Prisma 7 · Redis + BullMQ · Stripe Connect, Khalti, eSewa · Better Auth |
+| **Shape**     | 3 Next.js apps and 1 API (HTTP and worker) in a pnpm + Turborepo monorepo · 25 API modules · 68 tables · 244 API operations                |
+| **Tested by** | 156 unit spec files · 88 integration suites against real Postgres, PgBouncer and Redis · 47 browser specs                                  |
+| **Decisions** | [Every one recorded](docs/14-decision-log.md), with the option rejected and why                                                            |
+| **Licence**   | [AGPL-3.0](LICENSE)                                                                                                                        |
 
 ---
 
@@ -77,7 +77,7 @@ flowchart TB
   door --> api
 
   subgraph one["One codebase, two processes"]
-    api["api — HTTP<br/>NestJS, 18 modules"]
+    api["api — HTTP<br/>NestJS, 25 modules"]
     worker["api — worker<br/>jobs and schedules"]
   end
 
@@ -85,15 +85,15 @@ flowchart TB
   api --> redis[(Redis)]
   redis -- "outbox relay" --> worker
   worker --> pg
-  worker --> stripe[Stripe Connect]
-  worker --> email[Resend]
+  worker --> stripe[Stripe, Khalti, eSewa]
+  worker --> email[Email and SMS]
   api <--> stripe
   api --> r2[(Object storage)]
 
   classDef person fill:#1f2937,stroke:#9ca3af,color:#f9fafb
 ```
 
-The API is a **modular monolith**: 18 modules with enforced boundaries, run as an HTTP process and a worker process from one image, so what was tested is what runs. Writes publish to a **transactional outbox** in the same transaction as the change, and the worker relays them — a sale and the email about it can't disagree.
+The API is a **modular monolith**: 25 modules with enforced boundaries, run as an HTTP process and a worker process from one image, so what was tested is what runs. Writes publish to a **transactional outbox** in the same transaction as the change, and the worker relays them — a sale and the email about it can't disagree.
 
 Module boundaries aren't a convention here; [`module-tables.spec.ts`](apps/api/src/module-tables.spec.ts) asserts that a module touches only its own tables, with every exception listed and given a reason, and fails if an exception outlives the code that needed it.
 
@@ -103,21 +103,26 @@ Module boundaries aren't a convention here; [`module-tables.spec.ts`](apps/api/s
 
 ## What's built
 
-| Built and working                                                  | Designed, not built                                                                       |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| Accounts, organisations, roles, 2FA, event-scoped staff            | **Payment plans** — deposit and instalments ([Phase 5](docs/12-roadmap-delivery-plan.md)) |
-| Events, ticket types, categories, add-ons, releases, option groups | **Reserved seating** (Phase 6)                                                            |
-| Promo codes, fee modes, VAT, organiser branding                    | **AI event drafting and sales questions** (Phase 7)                                       |
-| Checkout, holds, Stripe Connect payments, webhooks, refunds        | **Discovery browse, filters and search** (Phase 7)                                        |
-| Signed QR tickets, PDFs, transactional email, Find My Tickets      | Box office mode, attendee messaging, waiting room                                         |
-| Offline door scanner, gates, guest lists, attendee issue reports   |                                                                                           |
-| Dashboard reporting, CSV exports, live updates                     |                                                                                           |
-| Platform admin console, event moderation, audit logs               |                                                                                           |
-| Buyer data export and erasure (UK GDPR)                            |                                                                                           |
+| Built and working                                                                               | Designed, not built                                                                      |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Accounts, organisations, roles, two-step verification, event-scoped staff                       | **Payment plans**: deposit and instalments ([Phase 5](docs/12-roadmap-delivery-plan.md)) |
+| A first-run checklist for new organisers, and an account page                                   | **Reserved seating** (Phase 6)                                                           |
+| Events, ticket types, categories, add-ons, releases, option groups                              | **AI event drafting and sales questions** (Phase 7)                                      |
+| Promo codes, fee modes, UK VAT and Nepal PAN/VAT invoices, entertainment-tax report             | Fonepay, NepalPay QR and ConnectIPS                                                      |
+| Checkout with holds, in seven currencies                                                        | Attendee messaging, a waiting room                                                       |
+| Stripe Connect, Khalti and eSewa payments, webhooks, reconciliation, refunds                    | Email change, passkeys                                                                   |
+| A ledger, organiser checks and bank payouts in rupees                                           |                                                                                          |
+| Signed QR tickets, PDFs, email and SMS delivery, Find My Tickets                                |                                                                                          |
+| Offline door scanner, gates, guest lists, a box office that sells at the door                   |                                                                                          |
+| Discovery: cities, venues, artists, search, a curated home page                                 |                                                                                          |
+| Dashboard reporting, CSV exports, live updates                                                  |                                                                                          |
+| Platform console: moderation, settings, fees, limits, complaints, view-as-organiser, audit logs |                                                                                          |
+| English and Nepali throughout, with Bikram Sambat dates                                         |                                                                                          |
+| A buyer's own data export and erasure                                                           |                                                                                          |
 
-The marketing site says "Coming soon" for anything in the right-hand column. [`docs/20-known-problems.md`](docs/20-known-problems.md) is the full register of what's unfinished, deliberately left out, or waiting on me.
+The marketing site says "Coming soon" for anything in the right-hand column. [`docs/20-known-problems.md`](docs/20-known-problems.md) is the full register of what's unfinished or deliberately left out.
 
-**The one thing a reader should know:** the product has been proved in Stripe test mode, on the deployment and by the integration suite against a Stripe fake. No real payment has been taken, and the oversell load test has been run locally and not yet against the deployment.
+**The one thing a reader should know:** the product has been proved in test mode, on the deployment and by the integration suite against provider fakes. No real payment has been taken, and the oversell load test has been run locally and not yet against the deployment.
 
 ---
 

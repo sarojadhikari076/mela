@@ -1,33 +1,13 @@
 # 20. Known Problems and Open Requests
 
-Everything known to be broken, unfinished or deliberately left out, and everything waiting on the
-owner. Written for a reader with no memory of the session that found it. Add to it as soon as
-something is found.
+Everything known to be broken, unfinished or deliberately left out, and what has to happen outside
+the code. Written for a reader who was not there when it was found.
 
 `docs/STATUS.md` holds only what blocks the work in hand. This file is the whole register, and it
 is not loaded into an AI session automatically. A fixed bug leaves this file; if it taught a rule,
 the rule goes in the doc that owns it.
 
 ## Blocking a feature from being seen at all
-
-- **Signing in to a deployed dashboard bounced back to the sign-in page. Fixed, by proxying.** The
-  apps are on `*.vercel.app` and the API on `*.up.railway.app` — not subdomains of one another, and
-  both on the public suffix list, so every browser call was **cross-site**. Better Auth defaults to
-  `sameSite: "lax"`, and a Lax cookie is stored on a cross-site response but **never sent back** on
-  one: the session existed and nothing carried it. CORS was never the problem — the API already
-  answered the dashboard's origin with `access-control-allow-credentials: true`.
-
-  Each app's `next.config.ts` now rewrites `/v1/:path*` to `API_URL`, and `NEXT_PUBLIC_API_URL` is
-  deliberately empty, so **the browser only ever calls its own origin and the cookie is
-  first-party**. `sameSite: 'none'` was rejected: Chrome allows it today while Safari and Firefox
-  block third-party cookies outright, so it would have demoed well and failed real buyers. A shared
-  domain would also work, and needs a domain.
-
-  **A wrong turn worth remembering:** the first diagnosis was that `NEXT_PUBLIC_API_URL` had never
-  been set. It is set — each `next.config.ts` derives it from `API_URL` — and the API's address was
-  in the deployed bundle all along. Reading the built JavaScript rather than the page's HTML is
-  what settled it. **None of this is wrong in development**, where everything is `localhost` and
-  therefore same-site, which is why no test could have caught it.
 
 - **No paid checkout in development gets past "Your details".** `pnpm db:seed` connects Riverside
   Events to `acct_seeded_riverside` (`apps/api/src/seed/shared.ts`), which is not a Stripe account,
@@ -223,6 +203,12 @@ unless it says so. Delete a line when it is fixed.
 
 ### Dashboard, storefront and door
 
+- **Three long forms are still long.** The ticket drawer shows about thirteen fields at once, the event form asks for a city twice (a listing city from Mela's list, and the address's town as text) and about eighteen fields across its steps, and the organiser check asks for ten. The pre-launch pass shortened checkout (decision 599) and left these: each wants its seldom-used fields behind a disclosure with a summary, and the event form's town filled from the listing city.
+- **Rupee prices show paisa**, as `Rs 1,260.00` (decision 432). Nepal writes whole rupees. Dropping `.00` when it is zero touches every price a test reads, so it waits for a decision.
+- **The same events repeat across the home page's shelves** while there are few of them: Featured, This week and On sale now can each show the same three.
+- **The suspension banner is in English only.** `suspension-banner.tsx` writes its sentence in the component, not in the messages.
+- **On `next dev` the live indicator can sit on "Connecting"** after a full page load, though the stream opens and answers. Not seen on a production build; watch for it in the browser suite.
+
 Decision 424 fixed the rest of this group. What it left:
 
 - **The storefront's headings now load Archivo's width axis** (decision 423), which decision 373 had dropped for the event page's LCP. The preloaded file is 90 KB with it, beside Space Grotesk's 22 KB; its effect on LCP is not measured, and `pnpm lighthouse` or the deployed page will say.
@@ -237,7 +223,6 @@ Decision 424 fixed the rest of this group. What it left:
 - **The Lighthouse budget for the event page's LCP is a warning only**, so it cannot fail a build however far it slips.
 - **Nothing proposes dependency updates for the pinned Actions.** They are pinned to commit SHAs with their tag in a comment (decision 570), so a security fix to one reaches this repository only when someone bumps it. Dependabot opens pull requests, which this repository does not use, so it waits on the owner; until then, look at each action's releases when CI is next touched.
 - **The API image's health check is unproven on a host.** The Dockerfile declares `HEALTHCHECK` against `/health/live`, and the image was built (1.05 GB, no sources or tests in it) and its packages import and its Prisma CLI runs, but the HTTP process was not started in it, so the check itself has not answered. Railway ignores a Dockerfile health check (it has its own, `/health/ready`), and the worker service runs the same image with no HTTP port, so it must be started with the check off where a host reads it.
-- **The docs are long because they narrate.** Doc 14 averages 105 words a row and six rows pass 400; doc 19 is 1,245 lines; this file opens with a problem that is fixed. A row capped at about 60 words, with the investigation left to the commit message, would cut doc 14 by a third.
 
 ### Infrastructure
 
@@ -268,7 +253,7 @@ Decision 424 fixed the rest of this group. What it left:
 | Server-side field errors are shown against a field on one form only | `attempt()` returns `meta.fields` as `fields` and `applyFieldProblems` in `@mela/ui` puts each on its own field (decision 557), but only the order drawer's buyer form calls it. Every other form still shows the form-level "The request is not valid" for a divergence between its schema and the server's, which shared schemas make rare. The storefront's checkout is the one to wire next, and it needs a way to word a server message in Nepali by field, since `errorKeyFor` there is keyed by Zod issue type, which the server does not send |
 | On a slow or loaded connection the dashboard can reload itself, and a save in flight is lost. **Cause not found** | First seen with every RSC response delayed (a report's drawer: 7 reloads in 8 runs); seen again on 12 November 2026 on a loaded machine, in `tickets.spec.ts`'s arrow-key test, where the trace shows the second move's `POST …/move` aborted and a **plain `GET /events/<slug>/tickets` document request 87 ms after it**, with every RSC response a 200 `text/x-component`. So the page threw itself away, by script. **Ruled out by reading Next 16.4.3's router:** a different root layout (the dashboard has one), a deployment-id mismatch (one build), a non-flight or non-200 RSC answer, and a failed RSC fetch, which logs `Failed to fetch RSC payload` and the spec watches for it. **Not reproduced** by `e2e/slow-network.spec.ts` on a production build, with RSC and API answers delayed up to 2 s at random, the CPU throttled 8x, six arrow-key moves 250 ms apart, a guest added every 350 ms as a second source of live signals, and a report drawer taking three notes and a resolve (decision 562). That spec logs the caller's stack for every new document the page loads (the Navigation API), so the next failure names its cause; it stays as a guard. Still to try: `next start`'s 5-second keep-alive racing a reused connection (a reset socket is the one fetch failure that logs), and three workers' real writes rather than one |
 | The frontends deploy before the API, and nothing checks they match | Vercel deploys every push; Railway waits for CI (first-deployment runbook) or, as below, for nothing at all. So the new storefront, dashboard and door app can run against an older API. On 12 November 2026 that took the **whole signed-in dashboard down with a 500**: it parses `/v1/me` with `currentUserSchema`, which now requires `language`, and the API was two days old and didn't send it. Fixed by deploying the API. A change whose frontend needs a new field or endpoint will do this again. Turn on Vercel's equivalent (deploy only after the GitHub check passes) or deploy the frontends from CI, and have a field the frontend adds stay optional until the API that sends it is live |
-| **CI stopped running on 12 November 2026: GitHub Actions billing** | From `a312571` on, every job fails in seconds without starting, annotated "recent account payments have failed or your spending limit needs to be increased". The repository is private, so Actions minutes are metered, and each push runs about eight jobs, three of them a browser shard of ten minutes or more. **Owner:** fix the payment or raise the Actions spending limit under GitHub → Settings → Billing and plans, then re-run the latest run. Until then Railway's Wait for CI deploys no API change, and nothing checks a push but the local gate. The cause was 71 runs in four days, 45 of them for docs-only pushes. CI now skips those, and pushes wait for a finished flow (decision 446), so a month's free minutes should cover about 35 runs. Making the repository public makes minutes free, but waits on the name (doc 16) |
+| **CI has not run since 12 November 2026** | The repository is private, so Actions minutes are metered and ran out. Until CI runs again, nothing but the local gate (`pnpm check`, `coverage`, `test:e2e`, `build`) stands between a push and a deployment, and Railway's "Wait for CI" waits for a run that never starts. Making the repository public gives it free minutes |
 | Railway's link to `main` can drop silently, and then nothing deploys | Found on 12 November 2026: the api and worker services had **no branch connected to production** (Settings → Source showed "Connect Environment to Branch"), so no push since 10 November had deployed, with no failed or skipped deployment to show for it. Reconnected to `main`, with auto-deploy and Wait for CI on for both, and deployed by hand. The cause is unknown. Railway's Wait for CI note asks the owner to accept updated GitHub permissions, which is a likely suspect. After a push that changes the API, check the api service's Deployments list for that commit, rather than taking a green CI as proof |
 | Nothing caps how many organisations one account can create | `POST /v1/organizations` is authenticated with no per-user limit and no `@Throttle`. Doc 12's launch list already says to limit new organisers; until then a signed-in account can make them in a loop |
 
@@ -752,76 +737,25 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
 | The API image is 990 MB, about 295 MB of it Next.js | `better-auth` lists `next` as an optional peer and pnpm links it from the web apps. `autoInstallPeers: false` and re-resolving the pruned workspace did not remove it. Look at this again with the deployment work, without using overrides |
 | ~~The code exists only on this machine~~ — it is on GitHub, private, and deployed | Resolved at the release gate |
 
-## Waiting on the owner
+## Outside the code
 
-**Stripe on the deployment, part done.** `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` are set
-on `api` and `worker` (test mode), and the dashboard now offers **Connect Stripe** instead of
-"Stripe isn't set up on this server yet". Both webhook destinations exist in Stripe test mode,
-created from the event types `stripe-webhook.processor.ts` actually handles rather than a guess:
+What nobody can do from the repository, with the point each is needed.
 
-| Destination | Route | Events |
-|---|---|---|
-| `we_1UZu5AECZrm0jHIFkJssXo4t` (v1, **Connect**) | `/v1/webhooks/stripe` | `payment_intent.succeeded`, `account.application.deauthorized` |
-| `ed_test_61VjHPSLxlXkYXiDG16TX5yTN5E9rAziR73wnTOGO0Wm` (v2, thin) | `/v1/webhooks/stripe/accounts` | the three `v2.core.account[...]` updates and `v2.core.account.closed` |
+**The deployment's settings are set by hand.** Railway's API refuses variable writes for long
+stretches with `Not Authorized` while reads keep working, so secrets go in through its dashboard
+and are read back to confirm. A name pasted with a leading space reads as absent and looks
+identical in the list. A Stripe signing secret is shown only when its endpoint is created.
 
-**Both signing secrets are now set** on the **`api`** service only — the worker never verifies a
-signature, it processes events the api has already stored. Proven loaded rather than assumed: a
-deliberately bogus `stripe-signature` gets `400 WEBHOOK_SIGNATURE_INVALID` on both routes, where
-before it reported Stripe unconfigured.
+**Stripe on the deployment is in test mode.** Both keys and both webhook signing secrets are set
+on the `api` service, and a real delivery from Stripe's Workbench has verified. A charge completes
+through `/checkouts/:id/payment/confirm`; the webhook and reconciliation are the net under it.
 
-**A real delivery has now verified green** from Stripe's Workbench, which also rules out the two
-secrets having been pasted into each other's variable — they are both 38-character `whsec_` values
-and nothing short of a real signature distinguishes them.
+**Check the Railway plan before a real on-sale.** Three containers run continuously, and the
+workspace is on the entry tier, not the one doc 10 budgets for. An API that stops for an unpaid
+allowance looks the same as an outage.
 
-**The earlier warning here was wrong and is corrected:** a charge does *not* go unfinalised without
-webhooks. `/checkouts/:id/payment/confirm` completes synchronously through `CheckoutCompletion`,
-and the webhook is the backstop for a buyer who closes the tab before that call lands —
-`payment-reconciliation.service.ts` is the other half of that net.
-
-**Two traps worth keeping.**
-
-**A variable pasted into Railway as `" STRIPE_SECRET_KEY"`, with a leading space, reads as absent**
-to `env.get`, and the two are indistinguishable in Railway's UI. Check names with `repr()` against
-the API rather than by eye — that one cost a round trip during a demo.
-
-**Railway's API refuses variable writes unpredictably, and the pattern is not what it looks like.**
-`variableUpsert` and `variableCollectionUpsert` return `Not Authorized` for long stretches while
-reads and `serviceInstanceRedeploy` keep working, then accept a write minutes later with nothing
-changed. It looked at first like credential-shaped values being blocked — `STRIPE_SECRET_KEY`,
-`STRIPE_PUBLISHABLE_KEY` and `GOOGLE_CLIENT_ID` were all refused where short plain values went
-through — **but that theory is wrong**: a `whsec_…`-shaped probe was accepted immediately
-afterwards, and `STRIPE_WEBHOOK_SECRET` was refused five times at 8-second spacing after that.
-The only consistent reading is throttling or flakiness, with no useful signal in the message.
-**The refusal is at least honest** — nothing is written when it says it was not.
-
-**So set deployment secrets through the Railway dashboard by hand** and have Claude read them back
-to confirm. Do not let it burn attempts retrying; that appears to make it worse, and a Stripe
-signing secret is **returned only at creation**, so an endpoint recreated to capture one and then
-not persisted is pure churn.
-
-
-**Railway is on the entry plan, and doc 17 assumed a paid one.** The workspace reports
-`subscriptionModel: USER` with `includedUsageDollars: 5` and `networking.customDomains: 1`. Whether
-that is Hobby (paid, $5 a month) or a trial cannot be told from that field alone, but it is not the
-tier doc 10 budgets £15-25 a month against, and **three containers running continuously will pass $5
-of usage quickly**. `sleepApplication` is correctly `false`, so nothing idles away — which means
-usage accrues rather than stopping. Check the plan and the card before a real on-sale: an API that
-stops mid-event for billing is indistinguishable from an outage.
-
-
-**`CLAUDE.md` still says "Work only on `main`. No feature branches"**, which decision 462 relaxed
-for parallel sessions, and its command table lacks `pnpm worktree:setup`. Claude cannot edit
-`CLAUDE.md` (the harness blocks it as self-modification), so the owner has to. Suggested wording
-for the first bullet of "How work happens":
-
-> - Only `main` is ever pushed, and there are no pull requests. A session working alone commits on
->   `main`. Sessions building in parallel each work in their own worktree on a local branch, run
->   `pnpm worktree:setup` first, and hand finished slices to the lead session, which rebases them
->   onto `main` (decision 462).
-
-And a row for the commands table: `pnpm worktree:setup` | Readies a worktree: installs, copies
-`.env` and gives it its own database, `mela_wt_<worktree>`. `--seed` seeds it too.
-
+**`EDGE_PROXY_SECRET` has to be set on the API and all three Vercel projects** before launch
+(decision 589), or every buyer shares one rate limit. Then prove it, as "Unproven" says above.
 
 These do not block local development. Each is needed at the point shown.
 

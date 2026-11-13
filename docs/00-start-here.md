@@ -6,7 +6,7 @@ Mela is a self-serve ticketing platform for festivals and independent events. Or
 
 Every doc is written so that a person or a Claude session can start from it with no other context.
 
-**Status:** Phases 0 to 3 of doc 12 are built — foundations, the walking skeleton, the organiser product and the buyer experience — along with parts of Phase 4 and work from Phases 7 and 8 brought forward at the owner's request. The release gate is open: the code is on GitHub (private) and deployed, on `melatickets.com` (decision 388). `STATUS.md` has the live state and the precise next step.
+**Status:** `STATUS.md` has the live state and the precise next step. The code is on GitHub (private) and deployed on `melatickets.com` (decision 388).
 
 ## Read in this order
 

@@ -109,7 +109,7 @@
         "registeredPan": "PAN {number}, with no VAT charged.",
         "registeredVat": "PAN {number}, VAT registered at 13%.",
         "registeredLabel": "We have a PAN",
-        "registeredDescription": "Every buyer then gets an invoice under your PAN for each paid order, cash sales at the door included. Your accountant can say whether you are VAT registered.",
+        "registeredDescription": "Buyers then get an invoice under your PAN for each paid order, door sales included.",
         "number": "PAN",
         "rate": "VAT",
         "submit": "Save PAN and VAT",
@@ -280,7 +280,7 @@
       "submit": "Change password",
       "changed": "Password changed. Other devices are signed out.",
       "linkSent": "We’ve emailed a link to {email}. Open it within 30 minutes to choose a password.",
-      "none": "You sign in with Google or Apple, so there’s no password yet. Add one to sign in without them. We email a link to {email} first, to check it’s you.",
+      "none": "You sign in with Google or Apple, so there’s no password. To add one, we email a link to {email}.",
       "emailLink": "Email me a link"
     },
     "twoFactor": {
@@ -315,7 +315,7 @@
       "submit": "Turn on"
     },
     "backup": {
-      "intro": "Keep these somewhere safe, away from your phone, such as a password manager. Each one signs you in once if you lose your phone. They won’t be shown again.",
+      "intro": "Keep these somewhere safe, away from your phone. Each one signs you in once. They won’t be shown again.",
       "copy": "Copy",
       "copied": "Codes copied",
       "download": "Download",

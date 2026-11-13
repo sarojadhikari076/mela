@@ -42,17 +42,17 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**Pre-launch pass (13 Nov):** 588-599 are in. Next: forms, copy, the docs scrub. Then:
+**Pre-launch pass (13 Nov, 588-599) is committed, not pushed.** Doc 20 lists what it left. Then:
 **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
 made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
 per event** (doc 20), then rehearse the MN exit test.
 `pnpm dev` runs every migration (restarted 13 Nov). The owner tests doc 19 (A items 29 to 43, and the
-Platform controls, Discovery and stream D sections). **Push when the owner asks**: CI is down
-until GitHub billing is fixed (doc 20). Still open: the oversell gate, Outlook and Apple Mail, LCP.
+Platform controls, Discovery and stream D sections). **Push when the owner asks**: CI is not
+running (doc 20). Still open: the oversell gate, Outlook and Apple Mail, LCP.
 
 ## The deployment
 
-**The whole stack is live and working** on GitHub (`sarojadhikari076/mela`, private) and Railway:
+**The whole stack is live and working** on GitHub (private) and Railway:
 Neon on PostgreSQL 18.6, 42 migrations, `api`, `worker` and `redis` SUCCESS, three frontends
 through each app's own `/v1` proxy, R2. **Mela is on `melatickets.com`** (388; `.co.uk` waits for
 launch): eleven Cloudflare records **all DNS only**, four hosts on HTTPS, the old `*.vercel.app`

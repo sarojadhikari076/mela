@@ -66,7 +66,7 @@ than from a guide. Each step below says where its own came from and what breaks 
 | `CNAME` | `www` | `10b646d5f77f2576.vercel-dns-017.com` | |
 | `CNAME` | `app` | `2ff565e17909eb41.vercel-dns-017.com` | |
 | `CNAME` | `door` | `9f96c26556f0b803.vercel-dns-017.com` | |
-| `CNAME` | `api` | `1vr640ko.up.railway.app` | |
+| `CNAME` | `api` | `<api-service>.up.railway.app` | |
 | `TXT` | `resend._domainkey.mail` | the DKIM `p=MIGfMA0…` value from Resend's dashboard | |
 | `MX` | `send.mail` | `feedback-smtp.eu-west-1.amazonses.com` | `10` |
 | `TXT` | `send.mail` | `v=spf1 include:amazonses.com ~all` | |
@@ -189,7 +189,7 @@ Railway's `api` service → **Settings** → **Public Networking** → **+ Custo
 
 | Type | Name | Value | Proxy |
 |---|---|---|---|
-| `CNAME` | `api` | `1vr640ko.up.railway.app` | DNS only |
+| `CNAME` | `api` | `<api-service>.up.railway.app` | DNS only |
 
 **For this domain Railway asked for that one record and no `TXT`** — its API returned a single
 `DNS_RECORD_PURPOSE_TRAFFIC_ROUTE` entry, both times it was created. Railway's documentation
@@ -207,7 +207,7 @@ zone, and a healthy `SUCCESS` deployment on the service. While it is stuck the e
 is not claimed.
 
 **If you delete and recreate the domain, Railway hands you a different `CNAME` target.** Ours went
-from `1vr640ko.up.railway.app` to `l3tdtey6.up.railway.app`, and Railway still reported the record
+from `<api-service>.up.railway.app` to `<new-target>.up.railway.app`, and Railway still reported the record
 `PROPAGATED` while it pointed at the old one — so the status is not proof that the value is right.
 Re-read `requiredValue` after any recreate and update Cloudflare to match.
 

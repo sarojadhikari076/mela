@@ -235,7 +235,7 @@
         "ERROR": "समस्या"
       },
       "title": "अतिथि अपलोड गर्नुहोस्",
-      "intro": "First name, Last name, Email, Ticket, Quantity र Note स्तम्भ भएको CSV। नाम मात्र आवश्यक छ। केही थपिनुअघि तपाईंले हरेक पङ्क्ति देख्नुहुनेछ।",
+      "intro": "First name, Last name, Email, Ticket, Quantity र Note स्तम्भ भएको CSV। नाम मात्र आवश्यक छ।",
       "template": "टेम्प्लेट डाउनलोड गर्नुहोस्",
       "drop": "CSV फाइल यहाँ छोड्नुहोस्",
       "dragHere": "CSV फाइल यहाँ तानेर ल्याउनुहोस्, {count, number, count} अतिथिसम्म।",

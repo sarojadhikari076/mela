@@ -1158,7 +1158,7 @@
     "tabDelete": "Delete it",
     "copyIntro": "It arrives as a file you can keep. We’ll send a code first, to check the email or mobile is yours.",
     "deleteIntro1": "We’ll delete your name, address, phone number, the answers you gave at checkout and the name on each of your tickets. This can’t be undone.",
-    "deleteIntro2": "Your orders stay, with nobody attached to them: we have to keep what we were paid and when. Your tickets keep working, without a name on them.",
+    "deleteIntro2": "Your orders stay, with nobody attached to them: we have to keep what we were paid and when. A tax invoice keeps your name, as tax law requires. Your tickets keep working, without a name on them.",
     "email": "Email address",
     "emailHint": "The address you bought with, or reported something from.",
     "how": "Find my data by",
@@ -1186,7 +1186,7 @@
       "tickets": "{count, plural, one {{count, number, count} ticket} other {{count, number, count} tickets}}",
       "reports": "{count, plural, one {{count, number, count} report} other {{count, number, count} reports}}",
       "gone": "Your name, address, phone number and the answers you gave are gone from {orders}, {tickets} and {reports}.",
-      "money": "What stays is the money: each order keeps its reference, its total and the payment behind it, with nobody attached to it. We have to keep that.",
+      "money": "What stays is the money: each order keeps its reference, its total and the payment behind it, with nobody attached to it. A tax invoice keeps your name, as tax law requires.",
       "accountRemoved": "Your sign-in account has gone too.",
       "accountKept": "Your sign-in account is still here, because it belongs to an organiser’s team. Leave the organisation first, then ask again.",
       "noEmail": "Nothing is emailed to you about this, because we no longer have your address."

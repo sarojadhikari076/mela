@@ -235,7 +235,7 @@
         "ERROR": "Problem"
       },
       "title": "Upload guests",
-      "intro": "A CSV with First name, Last name, Email, Ticket, Quantity and Note columns. Only a name is needed. You’ll see every row before anything is added.",
+      "intro": "A CSV with First name, Last name, Email, Ticket, Quantity and Note columns. Only a name is needed.",
       "template": "Download template",
       "drop": "Drop a CSV file",
       "dragHere": "Drag a CSV file here, up to {count, number, count} guests.",
