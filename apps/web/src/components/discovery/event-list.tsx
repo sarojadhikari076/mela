@@ -7,10 +7,12 @@ import { EventCard } from './event-card';
 /**
  * A shelf scrolls sideways on a phone, a card and a bit showing so it reads as more to swipe, and
  * becomes a grid from `sm` up. A grid is a grid everywhere. Both are lists of the same cards.
+ * `scroll-px-4` is what keeps a snapped card on the page's gutter: without it the first card
+ * snaps to the screen's edge, out of line with the heading above it.
  */
 const LAYOUT = {
   shelf:
-    '-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3',
+    '-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3',
   grid: 'grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3',
 } as const;
 

@@ -1,7 +1,7 @@
 import { buttonVariants, Heading, Paragraph, Skeleton } from '@heroui/react';
-import type { Language, PublicEventCard } from '@mela/contracts';
-import { formatEventDay } from '@mela/i18n';
-import { artworkGradient } from '@mela/ui';
+import type { PublicEventCard } from '@mela/contracts';
+import { eventDay } from '@mela/i18n';
+import { artworkGradient, EventDateText } from '@mela/ui';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { connection } from 'next/server';
@@ -22,13 +22,6 @@ import { HeroSection } from '../../components/hero-section';
 import { Link } from '../../i18n/navigation';
 import { getEvents } from '../../lib/discovery';
 import { pageAddresses } from '../../lib/page-alternates';
-
-type EventDayArgs = Pick<PublicEventCard, 'startsAt' | 'timezone'> & { language: Language };
-
-/** The day it starts, with Nepal's date beside it for an event there (decision 439). */
-function eventDay({ startsAt, timezone: timeZone, language }: EventDayArgs): string {
-  return formatEventDay(startsAt, { timeZone, language });
-}
 
 /** Each language's home names itself as canonical, so `/ne` is no longer folded into `/`. */
 export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
@@ -76,7 +69,7 @@ async function FeaturedEvent() {
       href={`/e/${slug}`}
     >
       <article
-        className="relative aspect-4/5 overflow-hidden rounded-xl border border-separator"
+        className="relative aspect-3/2 overflow-hidden rounded-xl border border-separator sm:aspect-2/1 lg:aspect-4/5"
         style={coverImageUrl ? undefined : { backgroundImage: artworkGradient(id) }}
       >
         {coverImageUrl && (
@@ -104,7 +97,10 @@ async function FeaturedEvent() {
             {name}
           </Heading>
           <Paragraph size="sm" className="text-white/80">
-            {eventDay({ ...event, language })} · {venueName}, {city}
+            <EventDateText
+              date={eventDay(event.startsAt, { timeZone: event.timezone, language })}
+            />{' '}
+            · {venueName}, {city}
           </Paragraph>
         </div>
       </article>
@@ -115,7 +111,12 @@ async function FeaturedEvent() {
 function FeaturedSkeleton() {
   const t = useTranslations('home');
 
-  return <Skeleton aria-label={t('loadingNext')} className="aspect-4/5 rounded-xl" />;
+  return (
+    <Skeleton
+      aria-label={t('loadingNext')}
+      className="aspect-3/2 rounded-xl sm:aspect-2/1 lg:aspect-4/5"
+    />
+  );
 }
 
 /** The featured shelf leaves out the event already on the poster. */

@@ -2,6 +2,7 @@
 
 import { Card, Paragraph } from '@heroui/react';
 import type { BrandColorId, CategoryView, EventView, TicketTypeView } from '@mela/contracts';
+import type { EventDate } from '@mela/i18n';
 import { EventPage, EventTicketList, Segmented } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -24,7 +25,7 @@ export type EventPreviewWorkspaceProps = {
   /** The organisation's colour, so the preview is accented exactly as the live page is. */
   brand: BrandColorId;
   /** Formatted on the server, because browsers name timezones differently. */
-  savedWhen: string;
+  savedWhen: EventDate;
 };
 
 export function EventPreviewWorkspace({

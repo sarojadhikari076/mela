@@ -159,48 +159,71 @@ export function withBikramSambat(
   return nepali === null ? text : `${text} · ${nepali}`;
 }
 
-/** The day an event is on, as a card says it: "Sat, 20 Mar 2027", with Nepal's after it there. */
-export function formatEventDay(
-  value: Date | string,
-  { timeZone, language = 'en' }: ZoneArgs,
-): string {
+/**
+ * An event's date for a screen: the one line to show, and Nepal's date for it where the event is
+ * in Nepal. Two calendars on one line wrapped every row they were in, so a screen shows `text` and
+ * keeps `also` for a second, quieter line or a hover (decision 603). Emails, PDFs and SMS have no
+ * hover and no second line, and write both with the `formatEvent…` functions below.
+ */
+export type EventDate = { text: string; also: string | null };
+
+function eventDate(text: string, value: Date | string, zone: ZoneArgs): EventDate {
+  return { text, also: bikramSambatFor(value, zone) };
+}
+
+const joined = ({ text, also }: EventDate): string => (also === null ? text : `${text} · ${also}`);
+
+/** The day an event is on, as a card says it: "Sat, 20 Mar 2027". */
+export function eventDay(value: Date | string, { timeZone, language = 'en' }: ZoneArgs): EventDate {
   const day =
     language === 'ne' ? formatNepaliDay(value, timeZone) : formatLongDate(value, { timeZone });
 
-  return withBikramSambat(day, value, { timeZone, language });
+  return eventDate(day, value, { timeZone, language });
 }
 
 /**
- * When an event starts, as tickets, checkout and emails say it: "Tue, 14 Apr 2026, 18:00", or in
- * Nepali "२०२६ अप्रिल १४, मङ्गल, १८:००".
+ * When an event starts, as tickets and checkout say it: "Tue, 14 Apr 2026, 18:00", or in Nepali
+ * "२०२६ अप्रिल १४, मङ्गल, १८:००".
  */
-export function formatEventStart(
+export function eventStart(
   value: Date | string,
   { timeZone, language = 'en' }: ZoneArgs,
-): string {
+): EventDate {
   const start =
     language === 'ne'
       ? `${formatNepaliDay(value, timeZone)}, ${formatNepaliTime(value, timeZone)}`
       : `${formatLongDate(value, { timeZone })}, ${formatTime(value, { timeZone })}`;
 
-  return withBikramSambat(start, value, { timeZone, language });
+  return eventDate(start, value, { timeZone, language });
 }
 
 /**
- * When, with the zone it is in, as an event's page and a ticket's sale date say it:
- * "20 Mar 2027, 18:00 GMT+5:45". The zone stays as `Intl` writes it in English, which is how
- * Nepal sees it written too.
+ * When, with the zone it is in, as an event's page says it: "20 Mar 2027, 18:00 GMT+5:45". The
+ * zone stays as `Intl` writes it in English, which is how Nepal sees it written too.
  */
-export function formatEventWhen(
+export function eventWhen(
   value: Date | string,
   { timeZone, language = 'en' }: ZoneArgs,
-): string {
+): EventDate {
   const when =
     language === 'ne'
       ? `${formatNepaliDay(value, timeZone)}, ${formatNepaliTime(value, timeZone)} ${timeZoneLabel(value, timeZone)}`
       : formatDateTime(value, { timeZone });
 
-  return withBikramSambat(when, value, { timeZone, language });
+  return eventDate(when, value, { timeZone, language });
+}
+
+/** Both calendars on one line, for an email, a PDF or an SMS: "Sat, 20 Mar 2027 · 6 Chaitra 2083 BS". */
+export function formatEventDay(value: Date | string, zone: ZoneArgs): string {
+  return joined(eventDay(value, zone));
+}
+
+export function formatEventStart(value: Date | string, zone: ZoneArgs): string {
+  return joined(eventStart(value, zone));
+}
+
+export function formatEventWhen(value: Date | string, zone: ZoneArgs): string {
+  return joined(eventWhen(value, zone));
 }
 
 /** "3 Jul", or "जुलाई ३" in Nepali, for a chart's axis: the day alone, with no Bikram Sambat. */

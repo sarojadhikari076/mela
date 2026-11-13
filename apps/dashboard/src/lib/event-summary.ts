@@ -5,7 +5,7 @@ import type {
   TicketSalesState,
   TicketTypeView,
 } from '@mela/contracts';
-import { formatEventWhen } from '@mela/i18n';
+import { eventWhen } from '@mela/i18n';
 import type { useTranslations } from 'next-intl';
 
 /** The `countdown` messages, from `useTranslations` or `getTranslations`, which type alike. */
@@ -157,6 +157,6 @@ export function comingUp(
     .slice(0, COMING_UP_LIMIT)
     .map((milestone) => ({
       ...milestone,
-      at: formatEventWhen(milestone.at, { timeZone: event.timezone, language }),
+      at: eventWhen(milestone.at, { timeZone: event.timezone, language }).text,
     }));
 }

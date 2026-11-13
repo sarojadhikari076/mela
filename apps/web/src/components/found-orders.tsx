@@ -1,5 +1,5 @@
 import type { TicketLookupResult } from '@mela/contracts';
-import { formatEventStart } from '@mela/i18n';
+import { eventStart } from '@mela/i18n';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Link } from '../i18n/navigation';
@@ -19,7 +19,7 @@ export function Orders({ orders }: TicketLookupResult) {
           >
             <span className="font-semibold">{eventName}</span>
             <span className="text-sm text-muted">
-              {startsAt && `${formatEventStart(startsAt, { timeZone, language })} · `}
+              {startsAt && `${eventStart(startsAt, { timeZone, language }).text} · `}
               {place.venueName}, {place.city}
             </span>
             <span className="text-xs text-muted">

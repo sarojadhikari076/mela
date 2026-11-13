@@ -3,8 +3,8 @@
 import { CircleExclamation } from '@gravity-ui/icons';
 import { Heading, Paragraph, Skeleton } from '@heroui/react';
 import type { OrderTickets } from '@mela/contracts';
-import { formatEventStart } from '@mela/i18n';
-import { arriveAfter } from '@mela/ui';
+import { eventStart } from '@mela/i18n';
+import { arriveAfter, EventDateText } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
@@ -79,7 +79,8 @@ export function TicketStub({
               {name} · {holderName}
             </Paragraph>
             <Paragraph size="sm" className="truncate text-muted">
-              {formatEventStart(startsAt, { timeZone, language })} · {venueName}, {city}
+              <EventDateText date={eventStart(startsAt, { timeZone, language })} /> · {venueName},{' '}
+              {city}
             </Paragraph>
           </div>
         </div>

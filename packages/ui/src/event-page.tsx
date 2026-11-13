@@ -1,5 +1,6 @@
 import { Heading, Link, Paragraph } from '@heroui/react';
 import type { BrandColorId } from '@mela/contracts';
+import type { EventDate } from '@mela/i18n';
 import type { ComponentType, ReactNode } from 'react';
 
 export type EventPageTicket = {
@@ -27,7 +28,8 @@ export type EventPageContent = {
   coverImageUrl: string | null;
   logoImageUrl: string | null;
   organiser: string;
-  when: string;
+  /** With Nepal's date for an event there, shown on a line of its own (decision 603). */
+  when: EventDate;
   venue: string;
   address: string;
   facts: { label: string; value: string }[];
@@ -226,10 +228,16 @@ export function EventPage({
 
         <header className="flex flex-col gap-4">
           <div className="flex flex-col gap-3">
-            <Paragraph size="sm" className="font-medium">
-              {when}
-              <span className="text-muted"> · {venue}</span>
-            </Paragraph>
+            {/* The date on a line of its own: with the venue beside it, both wrapped on a phone. */}
+            <div className="flex flex-col gap-0.5">
+              <Paragraph size="sm" className="font-medium">
+                {when.text}
+              </Paragraph>
+              <Paragraph size="sm" className="text-muted">
+                {when.also !== null && `${when.also} · `}
+                {venue}
+              </Paragraph>
+            </div>
             {/*
               **Measured against this page's own width, not the window's.** The storefront gives
               it the whole window, but the dashboard's Preview gives it a column beside a form,

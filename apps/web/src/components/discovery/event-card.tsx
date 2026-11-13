@@ -1,7 +1,7 @@
 import { chipVariants, Paragraph } from '@heroui/react';
 import type { Language, PublicEventCard } from '@mela/contracts';
-import { formatEventDay, formatMoney } from '@mela/i18n';
-import { arriveAfter, artworkGradient } from '@mela/ui';
+import { eventDay, formatMoney } from '@mela/i18n';
+import { arriveAfter, artworkGradient, EventDateText } from '@mela/ui';
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 
@@ -65,7 +65,7 @@ export async function EventCard({ event, position, language, className = '' }: E
         </div>
         <div className="flex flex-col gap-0.5">
           <Paragraph size="sm" className="font-medium text-muted">
-            {formatEventDay(startsAt, { timeZone: timezone, language })}
+            <EventDateText date={eventDay(startsAt, { timeZone: timezone, language })} />
           </Paragraph>
           <Paragraph className="text-lg leading-snug font-semibold break-words group-hover:underline">
             {name}

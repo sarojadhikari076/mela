@@ -1,7 +1,7 @@
 import { Calendar, Receipt } from '@gravity-ui/icons';
 import { roleCan, type EventView, type SalesTrend } from '@mela/contracts';
-import { formatCount, formatEventDay, formatEventWhen, formatMoney } from '@mela/i18n';
-import { EmptyState } from '@mela/ui';
+import { eventDay, formatCount, formatDateTimeIn, formatMoney } from '@mela/i18n';
+import { EmptyState, EventDateText } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { redirect } from 'next/navigation';
@@ -85,7 +85,10 @@ function UpcomingEvent({ event, now }: UpcomingEventProps) {
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-medium group-hover:underline">{event.name}</span>
           <span className="truncate text-xs text-muted">
-            {formatEventDay(event.startsAt, { timeZone: event.timezone, language })} · {event.city}
+            <EventDateText
+              date={eventDay(event.startsAt, { timeZone: event.timezone, language })}
+            />{' '}
+            · {event.city}
           </span>
         </span>
         <span className="shrink-0 text-right text-xs text-muted">
@@ -291,7 +294,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                     <span className="shrink-0 text-right">
                       <span className="block text-sm tabular-nums">{formatMoney(total)}</span>
                       <span className="block text-xs text-muted">
-                        {formatEventWhen(paidAt, { timeZone, language })}
+                        {formatDateTimeIn(paidAt, { timeZone, language })}
                       </span>
                     </span>
                   </NextLink>

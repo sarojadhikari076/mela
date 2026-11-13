@@ -5,7 +5,7 @@ import {
 } from '@mela/api-client';
 import { googleCalendarUrl, publicAvailabilitySchema, publicEventSchema } from '@mela/contracts';
 import type { Language, PublicAvailability, PublicEvent, PublicTicket } from '@mela/contracts';
-import { formatEventWhen, formatMoney } from '@mela/i18n';
+import { eventWhen, type EventDate, formatMoney } from '@mela/i18n';
 import type { EventPageContent, EventPageSection, EventPageTicket } from '@mela/ui';
 import { cacheLife, cacheTag } from 'next/cache';
 import { connection } from 'next/server';
@@ -46,9 +46,9 @@ export type EventMessages = Awaited<ReturnType<typeof getTranslations<'event'>>>
 /** What every piece of the page is written with: its messages, and the language for dates. */
 export type EventWording = { t: EventMessages; language: Language };
 
-/** When, in the page's language, with Nepal's date beside it for an event there (decision 439). */
-function when(value: string, timeZone: string, language: Language): string {
-  return formatEventWhen(value, { timeZone, language });
+/** When, in the page's language, with Nepal's date for an event there (decisions 439 and 603). */
+function when(value: string, timeZone: string, language: Language): EventDate {
+  return eventWhen(value, { timeZone, language });
 }
 
 /** The organiser's own words for a policy of their own; ours, in the page's language, otherwise. */
@@ -112,7 +112,7 @@ function noteOf(ticket: PublicTicket, timeZone: string, { t, language }: EventWo
   const { state, salesStartsAt, minimumAge } = ticket;
   const parts = [
     state === 'NOT_YET' && salesStartsAt
-      ? t('onSaleFrom', { when: when(salesStartsAt, timeZone, language) })
+      ? t('onSaleFrom', { when: when(salesStartsAt, timeZone, language).text })
       : null,
     minimumAge === null ? null : t('ageAndOver', { age: minimumAge }),
   ];

@@ -1,6 +1,7 @@
 import { Alert, Chip, Paragraph } from '@heroui/react';
 import { roleCan } from '@mela/contracts';
-import { formatEventWhen } from '@mela/i18n';
+import { eventWhen } from '@mela/i18n';
+import { EventDateText } from '@mela/ui';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
@@ -25,7 +26,7 @@ export default async function EventLayout({ params, children }: EventLayoutProps
     getTranslations('eventLabels'),
     getTranslations('eventDetail'),
   ]);
-  const starts = formatEventWhen(event.startsAt, { timeZone: event.timezone, language });
+  const starts = eventWhen(event.startsAt, { timeZone: event.timezone, language });
   const chip = eventStatusChip(event, labels);
   const canEdit = roleCan(organization.role, 'write', 'Event');
 
@@ -59,7 +60,7 @@ export default async function EventLayout({ params, children }: EventLayoutProps
               )}
             </div>
             <Paragraph className="text-muted">
-              {starts} · {event.venueName}, {event.city}
+              <EventDateText date={starts} /> · {event.venueName}, {event.city}
             </Paragraph>
           </div>
         </div>

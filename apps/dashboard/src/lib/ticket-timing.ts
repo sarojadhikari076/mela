@@ -1,5 +1,5 @@
 import type { EventView, Language, TicketTypeView } from '@mela/contracts';
-import { formatEventWhen } from '@mela/i18n';
+import { eventWhen } from '@mela/i18n';
 import type { useTranslations } from 'next-intl';
 
 /** Formatted on the server, because browsers name timezones differently. */
@@ -17,7 +17,7 @@ type TimingArgs = {
 
 function describeTiming(ticket: TicketTypeView, { tickets, timeZone, t, language }: TimingArgs) {
   const { salesState, salesStartsAt, salesEndsAt, releaseAfterId } = ticket;
-  const when = (instant: string) => formatEventWhen(instant, { timeZone, language });
+  const when = (instant: string) => eventWhen(instant, { timeZone, language }).text;
 
   if (salesState === 'WAITING_FOR_RELEASE') {
     const earlier = tickets.find(({ id }) => id === releaseAfterId);
@@ -50,7 +50,7 @@ export function toBoardTickets(
     timing: describeTiming(ticket, args),
     entry: ticket.validFrom
       ? t('entryFrom', {
-          when: formatEventWhen(ticket.validFrom, { timeZone: timezone, language }),
+          when: eventWhen(ticket.validFrom, { timeZone: timezone, language }).text,
         })
       : null,
   }));

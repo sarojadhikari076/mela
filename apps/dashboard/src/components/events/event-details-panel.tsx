@@ -1,6 +1,6 @@
 import { Link } from '@heroui/react';
 import type { EventView } from '@mela/contracts';
-import { formatEventWhen } from '@mela/i18n';
+import { eventWhen } from '@mela/i18n';
 import type { Route } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -39,8 +39,8 @@ export function EventDetailsPanel({
       title={t('title')}
     >
       <dl className="flex flex-col gap-3">
-        <Fact label={t('starts')}>{formatEventWhen(event.startsAt, { timeZone, language })}</Fact>
-        <Fact label={t('ends')}>{formatEventWhen(event.endsAt, { timeZone, language })}</Fact>
+        <Fact label={t('starts')}>{eventWhen(event.startsAt, { timeZone, language }).text}</Fact>
+        <Fact label={t('ends')}>{eventWhen(event.endsAt, { timeZone, language }).text}</Fact>
         <Fact label={t('type')}>{labels(`type.${event.eventType}`)}</Fact>
         <Fact label={t('venue')}>
           {event.venueName}

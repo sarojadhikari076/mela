@@ -7,7 +7,7 @@ import {
   type Language,
   type TicketTypeView,
 } from '@mela/contracts';
-import { formatEventWhen, formatMoney } from '@mela/i18n';
+import { eventWhen, formatMoney, type EventDate } from '@mela/i18n';
 import { money, quoteTicket, type FeeSchedule } from '@mela/pricing';
 import type { EventPageContent, EventPageSection } from '@mela/ui';
 import type { useTranslations } from 'next-intl';
@@ -47,14 +47,15 @@ function stateNote(state: TicketTypeView['salesState'], { t }: PreviewLanguage):
   return noted ? t(`state.${noted}`) : null;
 }
 
-function describeWhen(wallClock: string, timezone: string, { t, language }: PreviewLanguage) {
+function describeWhen(
+  wallClock: string,
+  timezone: string,
+  { t, language }: PreviewLanguage,
+): EventDate {
   try {
-    return formatEventWhen(wallClockToInstant(wallClock, timezone), {
-      timeZone: timezone,
-      language,
-    });
+    return eventWhen(wallClockToInstant(wallClock, timezone), { timeZone: timezone, language });
   } catch {
-    return t('dateTbc');
+    return { text: t('dateTbc'), also: null };
   }
 }
 
@@ -87,7 +88,7 @@ export type BuildEventPageArgs = {
   organiser: string;
   categories: readonly CategoryView[];
   tickets: readonly TicketTypeView[];
-  savedWhen?: string;
+  savedWhen?: EventDate;
   words: PreviewLanguage;
   /** The organisation's fee in a currency, as checkout charges it (decision 494). */
   feeScheduleFor: (currency: CurrencyCode) => FeeSchedule;

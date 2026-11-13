@@ -1,5 +1,5 @@
 import { roleCan } from '@mela/contracts';
-import { formatEventWhen } from '@mela/i18n';
+import { eventWhen } from '@mela/i18n';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -36,7 +36,7 @@ export default async function EventPreviewPage({ params }: EventRouteProps) {
       event={event}
       organizationId={organization.id}
       organiser={organization.name}
-      savedWhen={formatEventWhen(event.startsAt, { timeZone: event.timezone, language })}
+      savedWhen={eventWhen(event.startsAt, { timeZone: event.timezone, language })}
       tickets={tickets}
     />
   );

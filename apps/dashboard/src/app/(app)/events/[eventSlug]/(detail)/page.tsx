@@ -1,7 +1,7 @@
 import { Ticket } from '@gravity-ui/icons';
 import { Alert, Heading, Paragraph } from '@heroui/react';
 import { roleCan } from '@mela/contracts';
-import { formatEventWhen, formatMoney } from '@mela/i18n';
+import { eventWhen, formatMoney } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import type { Metadata, Route } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -126,7 +126,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
           organizationId={organization.id}
           publishesAt={
             event.publishAt &&
-            formatEventWhen(event.publishAt, { timeZone: event.timezone, language })
+            eventWhen(event.publishAt, { timeZone: event.timezone, language }).text
           }
         />
       )}

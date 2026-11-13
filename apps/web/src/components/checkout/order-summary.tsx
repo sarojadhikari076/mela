@@ -3,8 +3,8 @@
 import { ChevronDown } from '@gravity-ui/icons';
 import { Paragraph } from '@heroui/react';
 import type { CheckoutView } from '@mela/contracts';
-import { formatEventStart, formatMoney } from '@mela/i18n';
-import { AnimatedNumber } from '@mela/ui';
+import { eventStart, formatMoney } from '@mela/i18n';
+import { AnimatedNumber, EventDateText } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
@@ -26,7 +26,7 @@ function EventHeading({ checkout: { eventName, event } }: EventHeadingProps) {
       <div className="flex min-w-0 flex-col">
         <Paragraph className="font-semibold wrap-break-word">{eventName}</Paragraph>
         <Paragraph size="sm" className="text-muted">
-          {formatEventStart(startsAt, { timeZone, language })}
+          <EventDateText date={eventStart(startsAt, { timeZone, language })} layout="stacked" />
         </Paragraph>
         <Paragraph size="sm" className="truncate text-muted">
           {venueName}, {city}

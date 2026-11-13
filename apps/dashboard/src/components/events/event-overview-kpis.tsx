@@ -1,5 +1,5 @@
 import type { SalesSummary, SalesTrend, TicketTypeView } from '@mela/contracts';
-import { formatCount, formatEventWhen, formatMoney, formatPercent } from '@mela/i18n';
+import { formatCount, eventWhen, formatMoney, formatPercent } from '@mela/i18n';
 import { useLocale, useTranslations } from 'next-intl';
 
 import type { CapacityRow, describeCountdown } from '../../lib/event-summary';
@@ -85,7 +85,7 @@ export function EventOverviewKpis({
         value={formatCount(headline?.left ?? 0)}
       />
       <Kpi
-        detail={formatEventWhen(startsAt, { timeZone, language })}
+        detail={eventWhen(startsAt, { timeZone, language }).text}
         label={countdown.label}
         value={countdown.value}
       />

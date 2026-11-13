@@ -3,7 +3,7 @@
 import { ArrowRightFromSquare, ChevronRight } from '@gravity-ui/icons';
 import { Button, Heading, Paragraph, Spinner } from '@heroui/react';
 import { languageOf } from '@mela/contracts';
-import { formatEventStart } from '@mela/i18n';
+import { eventStart } from '@mela/i18n';
 import { Logo } from '@mela/ui';
 import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
@@ -109,7 +109,7 @@ function ScanList({ events, problem, onChoose }: ScanListProps) {
                 <span className="flex min-w-0 flex-col">
                   <span className="text-lg font-semibold">{event.name}</span>
                   <span className="text-sm text-muted">
-                    {formatEventStart(event.startsAt, { timeZone: event.timezone, language })} ·{' '}
+                    {eventStart(event.startsAt, { timeZone: event.timezone, language }).text} ·{' '}
                     {event.venueName}
                   </span>
                   <span className="text-xs text-muted">{event.organizationName}</span>

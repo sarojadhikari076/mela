@@ -1,5 +1,5 @@
 import { listEventsQuerySchema, roleCan, type Language } from '@mela/contracts';
-import { formatDayMonthIn, formatEventWhen } from '@mela/i18n';
+import { formatDayMonthIn, eventWhen } from '@mela/i18n';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -85,10 +85,10 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
             ...events,
             items: events.items.map((event) => ({
               ...event,
-              startsLabel: formatEventWhen(event.startsAt, {
+              startsLabel: eventWhen(event.startsAt, {
                 timeZone: event.timezone,
                 language,
-              }),
+              }).text,
               ...dayAndMonth(event, language),
               sales: salesOf.get(event.id) ?? null,
             })),

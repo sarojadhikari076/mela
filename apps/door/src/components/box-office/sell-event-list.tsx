@@ -3,7 +3,7 @@
 import { ChevronRight } from '@gravity-ui/icons';
 import { Button, Paragraph, Spinner } from '@heroui/react';
 import { languageOf } from '@mela/contracts';
-import { formatEventStart } from '@mela/i18n';
+import { eventStart } from '@mela/i18n';
 import { useLocale, useTranslations } from 'use-intl';
 
 import type { SellableEvent } from '../../lib/use-box-office';
@@ -52,7 +52,7 @@ export function SellEventList({ events, problem, onChoose }: SellEventListProps)
                 <span className="flex min-w-0 flex-col">
                   <span className="text-lg font-semibold">{event.name}</span>
                   <span className="text-sm text-muted">
-                    {formatEventStart(event.startsAt, { timeZone: event.timezone, language })}
+                    {eventStart(event.startsAt, { timeZone: event.timezone, language }).text}
                   </span>
                   <span className="text-xs text-muted">
                     {t('toSell', {

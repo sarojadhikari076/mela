@@ -1,5 +1,5 @@
 import { languageOf, type Language } from '@mela/contracts';
-import { formatEventStart, NEPAL_TIME_ZONE } from '@mela/i18n';
+import { eventStart, NEPAL_TIME_ZONE } from '@mela/i18n';
 import { feeScheduleFor, quoteTicket } from '@mela/pricing';
 
 /**
@@ -26,5 +26,5 @@ export function allInRupees(priceMinor: number): number {
 export function exampleWhen(locale: string): string {
   const language: Language = languageOf(locale);
 
-  return formatEventStart(EXAMPLE_EVENT.startsAt, { timeZone: NEPAL_TIME_ZONE, language });
+  return eventStart(EXAMPLE_EVENT.startsAt, { timeZone: NEPAL_TIME_ZONE, language }).text;
 }
