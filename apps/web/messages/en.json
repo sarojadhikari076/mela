@@ -28,7 +28,13 @@
       "account": "Your account",
       "signIn": "Organiser sign in",
       "startSelling": "Start selling",
-      "complaints": "Make a complaint"
+      "complaints": "Make a complaint",
+      "payments": "Payments and payouts",
+      "boxOffice": "Box office",
+      "followUs": "Follow us",
+      "talkToUs": "Talk to us",
+      "whatsapp": "WhatsApp",
+      "email": "Email"
     },
     "notFound": {
       "metaTitle": "Page not found",
@@ -54,7 +60,29 @@
       "body": "Part of the address may have been cut off. If it came from an email, try opening it from there again.",
       "action": "See what's on"
     },
-    "events": "Events"
+    "events": "Events",
+    "nav": {
+      "organisers": "For organisers",
+      "organisersLabel": "Pages for organisers",
+      "overview": "Overview",
+      "overviewText": "Everything Mela does for an organiser",
+      "payments": "Payments and payouts",
+      "paymentsText": "Wallets, cards, currencies, payouts and tax",
+      "boxOffice": "Box office",
+      "boxOfficeText": "Sell at the gate, the counter and through agents",
+      "doorApp": "Door app",
+      "doorAppText": "Scan tickets, even with no signal",
+      "pricing": "Pricing",
+      "pricingText": "One fee per ticket, in your currency",
+      "signIn": "Sign in",
+      "startSelling": "Start selling",
+      "menu": "Menu",
+      "openMenu": "Open the menu",
+      "closeMenu": "Close the menu",
+      "goingOut": "Going out",
+      "whatsOn": "What’s on",
+      "settings": "Language and theme"
+    }
   },
   "home": {
     "nextUp": "Next up",
@@ -403,12 +431,14 @@
       "seePricing": "See pricing",
       "live": "Live",
       "comingSoon": "Coming soon",
-      "weekendPass": "Weekend Pass"
+      "talkToUs": "Talk to us",
+      "talkOnWhatsApp": "Message us on WhatsApp",
+      "emailUs": "Email {email}"
     },
     "included": {
       "eyebrow": "Everything included",
       "title": "No add-on fees, no plans to upgrade",
-      "lead": "Every event gets every feature. Here's some of what comes with your first one.",
+      "lead": "Every event gets every feature. Here’s some of what comes with your first one.",
       "items": {
         "promo": {
           "title": "Promo codes",
@@ -422,9 +452,9 @@
           "title": "Releases",
           "text": "Early bird sells out, and the next price goes on sale by itself."
         },
-        "refunds": {
-          "title": "Refunds",
-          "text": "Part, whole or by amount. A cancelled event refunds everyone in one go."
+        "guests": {
+          "title": "Guest lists",
+          "text": "Add guests one by one or from a spreadsheet, and they’re emailed their tickets."
         },
         "emails": {
           "title": "Tickets by email",
@@ -432,7 +462,7 @@
         },
         "roles": {
           "title": "Team roles",
-          "text": "Owners, admins, event managers, finance and door staff, each seeing what they need."
+          "text": "Owners, admins, event managers, finance, door staff and sellers, each seeing what they need."
         },
         "audit": {
           "title": "Audit log",
@@ -446,9 +476,9 @@
           "title": "Exports",
           "text": "Orders and attendees as spreadsheets, whenever you like."
         },
-        "stripe": {
-          "title": "Paid by Stripe",
-          "text": "Money lands in your own Stripe account, not ours."
+        "issues": {
+          "title": "Lost and found",
+          "text": "Attendees report lost items, safety and access problems, and your team answers in one inbox."
         },
         "private": {
           "title": "Private by default",
@@ -463,7 +493,7 @@
     "calculator": {
       "formLabel": "Your ticket",
       "price": "Ticket price",
-      "priceError": "Enter a price up to £10,000, like 24.50",
+      "priceError": "Enter a price up to {max}, like {example}",
       "tickets": "Tickets you expect to sell",
       "ticketsError": "Enter a whole number from 1",
       "fee": "Mela fee",
@@ -479,6 +509,7 @@
       "free": "Free",
       "freeNote": "Free tickets cost nothing, however many you give away.",
       "stripeNote": "Stripe charges its own card processing on top, from your Stripe account, at the rate on your Stripe pricing page.",
+      "walletNote": "Khalti’s and eSewa’s processing is inside our fee, so this is what reaches you.",
       "empty": "Enter a price and a number of tickets to see what you receive."
     },
     "visuals": {
@@ -486,20 +517,23 @@
       "justNow": "Just now",
       "secondsAgo": "{count, number, count}s ago",
       "minutesAgo": "{count, number, count}m ago",
-      "order1": "2 × Weekend Pass",
-      "order2": "Weekend + Camping",
-      "order3": "4 × Day Pass",
-      "order4": "VIP Weekend",
+      "order1": "2 × General entry",
+      "order2": "Front of stage",
+      "order3": "Table for four",
+      "order4": "3 × General entry",
+      "cashAtDoor": "Cash at the door",
       "capacity": "Capacity",
       "sharedLimits": "{count, number, count} shared limits",
-      "siteCapacity": "Site capacity",
-      "camping": "Camping",
+      "hall": "Hall, shared by 3 tickets",
+      "tables": "Tables for four",
       "parking": "Parking",
       "leftOf": "{left, number, count} left of {capacity, number, count}",
       "poolLabel": "{name}: {sold, number, count} sold, {held, number, count} on hold, {left, number, count} left",
       "sold": "Sold",
-      "inBasket": "In someone's basket",
+      "inBasket": "In someone’s basket",
       "feePassedOn": "Fee passed on",
+      "generalEntry": "General entry",
+      "frontOfStage": "Front of stage",
       "yourPrice": "Your price",
       "melaFee": "Mela fee",
       "buyersSee": "Buyers see, from the first screen",
@@ -508,7 +542,7 @@
       "mainGate": "Main gate",
       "noSignal": "No signal",
       "letThemIn": "Let them in",
-      "doorTicket": "Weekend Pass · Amara Okafor",
+      "doorTicket": "General entry · Aarati Gurung",
       "doorCaption": "Checked on this phone · syncs when signal returns",
       "revenueToday": "Revenue today",
       "soldToday": "Sold today",
@@ -516,83 +550,445 @@
       "morning": "8am",
       "onSale": "On-sale, 1pm",
       "evening": "7pm",
-      "choosePay": "Choose how to pay",
-      "payInFull": "Pay in full",
-      "payMonthly": "Pay monthly",
-      "today": "{price} today",
-      "dateToday": "Today",
-      "date1Feb": "1 Feb",
-      "date1Mar": "1 Mar",
-      "date1Apr": "1 Apr",
-      "date1May": "1 May",
-      "planTotal": "Total {total}, the same as paying in full"
+      "checkoutLabel": "A buyer paying for two tickets with Khalti",
+      "payWith": "Pay with",
+      "cards": "Cards",
+      "total": "Total, all in",
+      "payWithWallet": "Pay {total} with {wallet}",
+      "textTickets": "Text my tickets too",
+      "smsLabel": "Tickets arriving by SMS, with buttons to share them",
+      "smsText": "Mela: {count, number} tickets for {event}, {when}. Show at the door: {url}",
+      "shareWhatsApp": "Send to WhatsApp",
+      "shareViber": "Send to Viber",
+      "findByNumber": "Lost it? Find your tickets with just your number.",
+      "boxOfficeLabel": "The door app selling two tickets for cash",
+      "boxOffice": "Box office",
+      "leftForYou": "{count, number, count} of yours left",
+      "paidBy": "Paid by",
+      "cash": "Cash",
+      "qr": "QR or wallet",
+      "card": "Card",
+      "completeSale": "Complete sale · {total}",
+      "receiptLabel": "A ticket printed on 80 mm receipt paper",
+      "soldBy": "Sold by {seller} · {method}",
+      "showAtDoor": "Show this at the door",
+      "payouts": "Payouts",
+      "available": "Available to pay out",
+      "held": "Held until after events",
+      "statement": "Statement",
+      "saleProceeds": "Sales · {event}",
+      "refund": "Refund · {code}",
+      "doorFees": "Mela fees on door sales",
+      "payoutTo": "Payout to your bank ··{last}",
+      "paid": "Paid",
+      "invoiceLabel": "A buyer’s tax invoice, numbered in Nepal’s fiscal year",
+      "taxInvoice": "Tax invoice",
+      "invoiceNo": "No. {number}",
+      "pan": "PAN {pan}",
+      "buyer": "Buyer",
+      "taxable": "Taxable amount",
+      "vat": "VAT {rate}",
+      "invoiceTotal": "Total",
+      "tourLabel": "One tour, each city selling in its own currency",
+      "tour": "Dhun Nights, on tour",
+      "cities": {
+        "kathmandu": "Kathmandu",
+        "sydney": "Sydney",
+        "london": "London",
+        "newYork": "New York",
+        "toronto": "Toronto",
+        "auckland": "Auckland",
+        "berlin": "Berlin"
+      }
     },
     "organisers": {
-      "metaTitle": "Ticketing for festivals and independent events",
-      "metaDescription": "Sell tickets with honest all-in prices, shared capacity, live sales and a door app that works with no signal. {fee} per paid ticket, capped at {cap}. Free events are free.",
-      "eyebrow": "For festivals and independent events",
+      "metaTitle": "Ticketing for concerts, festivals and community events",
+      "metaDescription": "Sell with Khalti, eSewa and cards, text tickets in Nepali or English, sell at the door, and get paid in rupees or your own currency. {npr} in Nepal, {gbp} in the UK. Free events are free.",
+      "eyebrow": "For concerts, festivals and community events",
       "heading": "Sell out. Keep every fan.",
-      "lead": "Ticketing that handles the hard parts: honest all-in prices, capacity shared across tickets, sales you watch as they happen, and a door app that keeps going when the signal doesn't.",
+      "lead": "Ticketing that takes Khalti, eSewa and cards, texts tickets in Nepali or English, sells at the gate, and keeps scanning when the signal goes. Paid out in rupees, or in your own currency abroad.",
       "noContract": "No contract and no monthly fee. Free events stay free.",
+      "strip": {
+        "label": "How buyers pay, and where you can sell",
+        "payWith": "Buyers pay with",
+        "sellIn": "Sell in",
+        "cards": "Cards",
+        "cash": "Cash at the door"
+      },
       "numbers": "Mela in numbers",
-      "factFee": "per paid ticket, never more than {cap}",
-      "factFree": "on free events, however many you give away",
+      "factCurrencies": "currencies, from rupees to dollars, each with its own fee",
       "factOversell": "tickets sold that weren’t there. The database refuses",
       "factOfflineValue": "12 hrs",
       "factOffline": "of scanning at the door with no signal",
-      "prices": {
-        "eyebrow": "Honest prices",
-        "title": "The price on the poster is the price at checkout",
-        "link": "Work out your fees",
-        "p1": "UK law now says mandatory fees belong in the headline price. We've always worked that way. Buyers see one all-in figure from the first screen to the receipt.",
-        "p2": "You choose whether our fee is added to your price or taken from it. Either way, you see exactly what you'll receive before you publish."
+      "factLanguages": "languages, Nepali and English, for buyers and your team",
+      "how": {
+        "eyebrow": "How it works",
+        "title": "From first idea to sold out",
+        "create": {
+          "title": "Create your event",
+          "text": "Add tickets, prices and a cover in minutes, in Nepali or English. Events in Nepal show the Bikram Sambat date beside the AD one."
+        },
+        "sell": {
+          "title": "Sell everywhere",
+          "text": "Share one link on Facebook, Instagram, TikTok and WhatsApp. Sell at the gate and through agents from the same stock, so nothing is sold twice."
+        },
+        "paid": {
+          "title": "Get paid",
+          "text": "In Nepal, we pay your sales into your bank in rupees. Abroad, card payments land in your own Stripe account."
+        }
       },
-      "capacity": {
-        "eyebrow": "Capacity that matches reality",
-        "title": "One site limit, every ticket that shares it",
-        "p1": "Weekend passes, day tickets and camping all draw on the real limits of your site, so selling one never oversells another.",
-        "p2": "Places in someone's basket are held for 15 minutes, then go back on sale. A database constraint is the final guard: when 100 buyers raced for one ticket in our tests, exactly one got it."
+      "pay": {
+        "eyebrow": "Payments and payouts",
+        "title": "Every wallet at checkout. Every rupee on your statement.",
+        "link": "How payments and payouts work",
+        "p1": "No wallet will put a rival at its checkout, so buyers are stuck with whichever one sells your tickets. Mela takes both, and cards for fans abroad, so nobody leaves because their wallet isn’t there.",
+        "p2": "In Nepal, we pay your sales into your bank in rupees, with every sale, refund and fee on a statement. Abroad, card payments land in your own Stripe account."
       },
-      "live": {
-        "eyebrow": "Live sales",
-        "title": "Watch your on-sale as it happens",
-        "p1": "Orders, holds, refunds and arrivals appear in your dashboard within seconds, with no reloading. Your finance lead sees money, your door team sees the door, and nobody sees more than their role allows."
+      "sms": {
+        "eyebrow": "Tickets by phone",
+        "title": "Tickets by SMS, in Nepali or English",
+        "p1": "Not everyone reads email. A buyer can have their tickets texted to a mobile in Nepal or abroad, and find them again later with just their number. Every tickets page sends to WhatsApp and Viber.",
+        "p2": "Your event page, the checkout, the emails and the tickets all come in Nepali, with Bikram Sambat dates and money written in lakh and crore."
+      },
+      "boxOffice": {
+        "eyebrow": "Box office and agents",
+        "title": "The gate, the counter and the shop down the road",
+        "link": "How the box office works",
+        "p1": "Sell at the door for cash, your own QR or card, from the same phone that scans. Set tickets aside for outlets and agents, give each a Seller login, and see what each one has taken.",
+        "p2": "Every ticket comes from the same stock as online, so the last one can’t be sold twice."
       },
       "door": {
         "eyebrow": "The door",
         "title": "A field with no signal is still a door",
         "link": "How the door app works",
-        "p1": "The door app installs from the browser, downloads your guest list, and checks every ticket's signature on the phone. Lose signal and it keeps letting people in, then syncs and flags any ticket let in at two doors."
+        "p1": "The door app installs from the browser, downloads your guest list, and checks every ticket’s signature on the phone. Lose signal and it keeps letting people in, then syncs and flags any ticket let in at two doors."
       },
-      "plans": {
-        "eyebrow": "Payment plans",
-        "title": "A deposit today, the rest in instalments",
-        "p1": "Big festivals sell months ahead, and fans spread the cost. Payment plans are what we're building next: deposits, scheduled payments, automatic retries and a page for buyers to manage their own plan.",
-        "p2": "Every date and the total are shown before anyone pays, and a plan never costs more without saying so."
+      "hard": {
+        "eyebrow": "Built for the hard parts",
+        "title": "The parts cheap tools leave out",
+        "lead": "Selling a ticket is easy. Selling the last one fairly, refunding properly and knowing who came is where events go wrong.",
+        "link": "Work out your fees",
+        "prices": {
+          "title": "The price on the poster is the price at checkout",
+          "text": "One all-in figure from the first screen to the receipt. You choose whether our fee is added to your price or taken from it."
+        },
+        "capacity": {
+          "title": "One limit, every ticket that shares it",
+          "text": "General entry, front of stage and student tickets all draw on the hall’s real capacity. When 100 buyers raced for one ticket in our tests, exactly one got it."
+        },
+        "live": {
+          "title": "Watch your on-sale as it happens",
+          "text": "Orders, refunds and arrivals appear within seconds, with no reloading."
+        },
+        "refunds": {
+          "title": "Refunds that arrive",
+          "text": "Refund a whole order or part of it. A wallet payment goes back to the wallet, and nothing is ever refunded twice."
+        },
+        "team": {
+          "title": "A team with the right keys",
+          "text": "Owners, managers, finance, door staff and sellers, each limited to their events, with two-step sign-in for anyone who touches money."
+        },
+        "brand": {
+          "title": "Your page, your colours",
+          "text": "Your logo, cover and colour on the event page, the checkout, the emails and the tickets."
+        }
       },
-      "audience": {
-        "eyebrow": "Your audience",
-        "title": "Your fans are yours",
-        "lead": "We don't sell your buyers to other events or put our brand between you and them.",
-        "line1": "Export every order and attendee, whenever you like",
-        "line2": "Your name on the event page, as the seller",
-        "line3": "No marketing in your buyers’ ticket emails",
-        "line4": "Leave at any time, and take everything with you"
+      "audiences": {
+        "eyebrow": "Who it’s for",
+        "title": "From a club night to a world tour",
+        "concerts": {
+          "title": "Concerts and club nights",
+          "text": "Weekly gigs, album launches and comedy nights: price tiers and tables, a fast door, and a list of who came."
+        },
+        "festivals": {
+          "title": "Festivals",
+          "text": "Day and weekend passes, camping and parking on shared limits, T-shirts as add-ons, and a door that works in a field."
+        },
+        "community": {
+          "title": "College fests and samaj events",
+          "text": "Free and paid tickets side by side, guest lists, student tickets, and a box office for those who pay on the day."
+        },
+        "tours": {
+          "title": "Tours abroad",
+          "text": "One artist, every city: sell Kathmandu in rupees, and Sydney, London or Toronto in their own currency."
+        }
+      },
+      "found": {
+        "eyebrow": "Get found",
+        "title": "Listed where people look for a night out",
+        "p1": "Ask, and once we’ve checked it, your event appears on Mela’s home page, its city’s page, and the pages of its venue and every artist on the lineup. Buyers search and filter by city, date and kind of event.",
+        "p2": "You also get a public profile page with everything you have on sale, to link from your bio.",
+        "link": "See what’s on"
+      },
+      "proof": {
+        "eyebrow": "Tested, not promised",
+        "title": "We prove it before we say it",
+        "race": {
+          "value": "1 of 100",
+          "text": "100 buyers raced for one ticket in a load test. Exactly one got it."
+        },
+        "access": {
+          "value": "WCAG 2.2 AA",
+          "text": "Every buyer page passes in both themes, and checkout works with a keyboard alone."
+        },
+        "once": {
+          "value": "Once",
+          "text": "Every payment and refund is counted once, however many times a wallet or bank tells us about it."
+        },
+        "exports": {
+          "value": "CSV",
+          "text": "Every order and attendee, whenever you like. Leave at any time and take it all with you."
+        }
+      },
+      "next": {
+        "eyebrow": "On the way",
+        "title": "What we’re building next",
+        "lead": "We only claim what’s built and tested. These come next, and move up the page when they’re ready.",
+        "plans": {
+          "title": "Payment plans",
+          "text": "A deposit today and the rest in instalments, with every date shown before anyone pays."
+        },
+        "seating": {
+          "title": "Reserved seating",
+          "text": "Seat maps for halls and theatres, with buyers choosing their own seats."
+        },
+        "qr": {
+          "title": "Fonepay, NepalPay QR and ConnectIPS",
+          "text": "Any bank app in Nepal, through one QR code, and bank transfers at checkout."
+        },
+        "messaging": {
+          "title": "Tickets by WhatsApp and Viber",
+          "text": "Sent by Mela itself, as well as shared by the buyer."
+        }
+      },
+      "faqEyebrow": "Questions",
+      "faqTitle": "What organisers ask first",
+      "faq": {
+        "start": {
+          "question": "How quickly can I start selling?",
+          "answer": "Sign up, add your event and tickets, and publish. There’s nothing to install. In Nepal we check who you are before your first payout, so it’s worth starting that early."
+        },
+        "methods": {
+          "question": "How can buyers pay?",
+          "answer": "In Nepal, with Khalti or eSewa, and Fonepay, NepalPay QR and ConnectIPS are on the way. Abroad, by card through Stripe. At the door, with cash, your own QR or card."
+        },
+        "payout": {
+          "question": "How do I get paid?",
+          "answer": "In Nepal, Mela collects the money and pays it into your bank in rupees once we’ve checked your identity, with a statement of every sale, refund and fee. Abroad, Stripe pays card sales straight into your own account."
+        },
+        "abroad": {
+          "question": "Can I sell outside Nepal?",
+          "answer": "Yes. Events sell in rupees, pounds, euros, and Australian, US, Canadian and New Zealand dollars, each with our fee set in that currency."
+        },
+        "app": {
+          "question": "Do buyers need an app?",
+          "answer": "No. They buy on the web, get their tickets by email or SMS, and show the QR code on their phone or on paper."
+        },
+        "signal": {
+          "question": "What if there’s no signal at the venue?",
+          "answer": "The door app downloads your guest list before doors open and checks every ticket on the phone. It keeps letting people in with no signal, and syncs when the signal is back."
+        },
+        "cost": {
+          "question": "What does it cost?",
+          "answer": "Nothing for free events. For paid tickets, one fee per ticket in your event’s currency: {npr} in Nepal, with the wallet’s cost inside it, or {gbp} in the UK. The pricing page has every currency."
+        },
+        "data": {
+          "question": "Who owns the buyers’ details?",
+          "answer": "You do. We don’t sell them or market other events to them, and you can export everything at any time."
+        }
       },
       "closing": {
-        "title": "Your next on-sale, without the spreadsheet",
-        "body": "Create an event, connect Stripe and start selling. It takes minutes, and it's free until you sell a paid ticket."
+        "title": "Your next on-sale, without the screenshots",
+        "body": "No more checking payment screenshots by hand. Create an event, choose how you’ll be paid, and share the link. It’s free until you sell a paid ticket."
+      }
+    },
+    "payments": {
+      "metaTitle": "Payments and payouts",
+      "metaDescription": "Khalti, eSewa and cards at one checkout, seven currencies, payouts in rupees to your bank, refunds that can’t stall, tax invoices and an entertainment-tax report.",
+      "eyebrow": "Payments and payouts",
+      "heading": "Every wallet. Every currency. One checkout.",
+      "lead": "Buyers pay the way they already do, and you can follow every rupee, pound and dollar from the moment it’s paid to the moment it’s in your bank.",
+      "methods": {
+        "eyebrow": "How buyers pay",
+        "title": "The way your buyers already pay",
+        "nepal": {
+          "title": "In Nepal",
+          "item1": "Khalti",
+          "item2": "eSewa",
+          "item3": "Coming soon: Fonepay, NepalPay QR and ConnectIPS",
+          "text": "In rupees, with the wallet’s cost inside our fee."
+        },
+        "abroad": {
+          "title": "Abroad",
+          "item1": "Visa, Mastercard and other cards",
+          "item2": "Through your own Stripe account",
+          "item3": "Six currencies besides the rupee",
+          "text": "Stripe’s card processing is charged by Stripe, on top of our fee."
+        },
+        "door": {
+          "title": "At the door",
+          "item1": "Cash",
+          "item2": "Your own QR",
+          "item3": "Your own card machine",
+          "text": "Recorded in the door app as it’s sold, at the same price as online."
+        }
+      },
+      "payouts": {
+        "eyebrow": "Payouts",
+        "title": "Paid in rupees, with every line accounted for",
+        "p1": "In Nepal, Mela collects the money and pays it into your bank. Every sale, refund, fee and payout is a line in a statement you can read and download, so your balance is never a mystery.",
+        "p2": "We check who you are, with your PAN and documents, before the first payout, and again if your bank account changes. Trusted organisers can be paid an advance before their event.",
+        "p3": "Abroad, Stripe pays card sales straight into your own Stripe account, on Stripe’s schedule."
+      },
+      "refunds": {
+        "eyebrow": "Refunds",
+        "title": "Refunds that can’t stall",
+        "p1": "Refund a whole order or part of it from the order itself. A Khalti payment goes back through Khalti; what a wallet can’t return by itself, our team returns by hand, on a seven-day clock.",
+        "p2": "A refund can’t be sent twice, however many times the button is pressed."
+      },
+      "tax": {
+        "eyebrow": "Tax",
+        "title": "Tax invoices and reports, done as you sell",
+        "p1": "Add your PAN and VAT registration, and every buyer gets a tax invoice, numbered without gaps through Nepal’s fiscal year.",
+        "p2": "Download the entertainment-tax report for any event and any days, as a spreadsheet for your accountant."
+      },
+      "currencies": {
+        "eyebrow": "Currencies",
+        "title": "One artist, every city",
+        "p1": "Sell a Kathmandu show in rupees and the tour abroad in each city’s own currency. Every event sells in one currency, with our fee set in that currency, so nobody pays for a conversion.",
+        "link": "Fees in every currency"
+      },
+      "faqEyebrow": "Questions",
+      "faqTitle": "About money",
+      "faq": {
+        "when": {
+          "question": "When do I get paid in Nepal?",
+          "answer": "Ask for a payout from the Payouts page once we’ve checked your identity. Each event’s money is held for a short while after it, and we pay into your bank with a reference you’ll see on your statement."
+        },
+        "fees": {
+          "question": "Who pays the wallet’s fees?",
+          "answer": "In Nepal, they’re inside our fee, so the price you see is what it costs. Abroad, Stripe charges its card processing on top, in your Stripe account."
+        },
+        "currency": {
+          "question": "Can one event sell in two currencies?",
+          "answer": "Not yet. Each event sells in one currency, so a promoter touring abroad sells each city’s show in its own currency."
+        },
+        "screenshots": {
+          "question": "Do I need to check payment screenshots?",
+          "answer": "No. A ticket is issued only once the wallet or card network has confirmed the payment to us, so there’s nothing to check by hand."
+        }
+      },
+      "closing": {
+        "title": "Get paid without chasing anyone",
+        "body": "Every payment is confirmed before a ticket is issued, and every rupee is on your statement."
+      }
+    },
+    "boxOffice": {
+      "metaTitle": "Box office and agents",
+      "metaDescription": "Sell at the door for cash, QR or card, set tickets aside for outlets and agents, print tickets on A4 or 80 mm receipt paper, and see every seller’s takings.",
+      "eyebrow": "Box office",
+      "heading": "Sell at the gate, the counter and through agents",
+      "lead": "Plenty of tickets are still bought in person. Sell them from the same phone that scans, from the same stock as online, and see every seller’s takings by the end of the night.",
+      "everything": "Everything Mela does",
+      "stepsEyebrow": "How it works",
+      "stepsTitle": "Four steps to a box office",
+      "steps": {
+        "allocate": {
+          "title": "Set tickets aside",
+          "text": "Choose how many of each ticket an outlet, agent or door team can sell."
+        },
+        "invite": {
+          "title": "Invite your sellers",
+          "text": "Each gets a Seller login to the door app, limited to your events and what’s set aside for them."
+        },
+        "sell": {
+          "title": "Sell in seconds",
+          "text": "Pick the tickets, take cash, a QR payment or a card, and complete the sale."
+        },
+        "deliver": {
+          "title": "Hand over the ticket",
+          "text": "Print it on A4 or 80 mm receipt paper, show the QR code on screen, or email or text it to the buyer."
+        }
+      },
+      "print": {
+        "eyebrow": "Tickets in hand",
+        "title": "A real ticket, even without a phone",
+        "p1": "Some buyers want paper. Print each ticket on A4, or on 80 mm thermal receipt paper from a printer beside the till, straight from the phone’s own print menu. The QR code on it scans at the door like any other.",
+        "p2": "Or email or text the tickets to the buyer, so they arrive like an online order."
+      },
+      "detailsEyebrow": "The details",
+      "detailsTitle": "Built for a queue at the gate",
+      "details": {
+        "stock": {
+          "term": "One stock",
+          "text": "Door and agent sales come out of the same capacity as online, so the last ticket can’t be sold twice."
+        },
+        "price": {
+          "term": "One price",
+          "text": "A ticket costs the same at the door as online, with Mela’s fee inside it, and your dashboard shows what’s owed on door sales."
+        },
+        "takings": {
+          "term": "Takings by seller",
+          "text": "Each seller sees their own total, split into cash, QR and card, and you see everyone’s."
+        },
+        "roles": {
+          "term": "Sellers see only their part",
+          "text": "A Seller can sell what’s set aside for them, and that’s all: no orders, no money, no other events."
+        },
+        "receipt": {
+          "term": "Receipt printers",
+          "text": "Tickets print on 80 mm thermal receipt paper as well as A4, from the phone’s own print menu."
+        },
+        "signal": {
+          "term": "Honest about signal",
+          "text": "Scanning works with no signal. A sale needs a connection, so a ticket can’t be sold at the door and online at the same moment."
+        }
+      },
+      "faqEyebrow": "Questions",
+      "faqTitle": "About selling in person",
+      "faq": {
+        "hardware": {
+          "question": "What do I need?",
+          "answer": "A phone or tablet with a browser. The door app installs from it, with no app store. A receipt printer is optional."
+        },
+        "fee": {
+          "question": "Is there a fee on door sales?",
+          "answer": "The same fee as online, inside the price. Door sales are paid to you directly, so Mela’s fee on them comes off your next payout, or you pay it to us."
+        },
+        "agents": {
+          "question": "Can an agent sell from their own shop?",
+          "answer": "Yes. Set tickets aside for them and invite them as a Seller. They sell from their own phone, and you see each sale as it happens."
+        },
+        "offline": {
+          "question": "Can I sell with no signal?",
+          "answer": "Not yet. A sale needs a connection, so the same ticket can’t also be sold online at that moment. Scanning keeps working with no signal."
+        }
+      },
+      "closing": {
+        "title": "Every ticket counted, wherever it’s sold",
+        "body": "Online, at the gate or in a shop across town, it all comes from one stock and lands in one report."
       }
     },
     "pricing": {
       "metaTitle": "Pricing",
-      "metaDescription": "{fee} per paid ticket, capped at {cap}. Free events are free. No monthly fee, no contract and no feature gates.",
+      "metaDescription": "{npr} per paid ticket in Nepal and {gbp} in the UK, with every currency on the page. Free events are free. No monthly fee, no contract and no feature gates.",
       "eyebrow": "Pricing",
       "heading": "One fee. Shown up front.",
-      "lead": "{fee} per paid ticket, never more than {cap}. Free events are free. No monthly fee, no contract, and every feature on every event.",
-      "costsLabel": "What it costs",
+      "lead": "No monthly fee, no contract, and every feature on every event. Free events are free. Choose where you sell to see our fee in your currency.",
+      "marketsLabel": "Where you sell",
+      "markets": {
+        "np": "Nepal",
+        "gb": "United Kingdom",
+        "au": "Australia",
+        "us": "United States",
+        "ca": "Canada",
+        "eu": "Euro area",
+        "nz": "New Zealand"
+      },
+      "costsLabel": "What it costs in {market}",
       "free": {
         "name": "Free events",
+        "price": "Free",
         "unit": "for every free ticket",
         "point1": "Every feature",
         "point2": "Unlimited free tickets",
@@ -601,10 +997,17 @@
       "paid": {
         "name": "Paid tickets",
         "unit": "per paid ticket, capped at {cap}",
-        "point1": "{fee} on a £20 ticket",
-        "point2": "{fee} on a £50 ticket",
-        "point3": "{cap} on tickets from {from}",
-        "note": "Pass it on to buyers, or take it from your price"
+        "point1": "{fee} on a {price} ticket",
+        "point3": "The fee stops at {cap}, on tickets from {from}",
+        "noteWallet": "Khalti and eSewa processing included",
+        "noteStripe": "Stripe’s card processing is on top"
+      },
+      "sms": {
+        "name": "Tickets by SMS",
+        "unit": "per order, paid by the buyer who asks for it",
+        "point1": "{home} to a mobile in the same country as the event",
+        "point2": "{abroad} to a mobile abroad",
+        "point3": "Email is always free"
       },
       "instalments": {
         "name": "Payment plans",
@@ -614,9 +1017,8 @@
         "point3": "Buyers manage their own plan"
       },
       "calculator": {
-        "eyebrow": "Calculator",
         "title": "See what you receive",
-        "lead": "This runs the same code that charges at checkout, so the figures here are the figures you'll get."
+        "lead": "This runs the same code that charges at checkout, on the fee for the market you’ve chosen, so the figures here are the figures you’ll get."
       },
       "faqEyebrow": "Questions",
       "faqTitle": "Straight answers",
@@ -629,13 +1031,21 @@
           "question": "Who pays the fee, me or my buyers?",
           "answer": "You choose for each event. Added to the buyer’s price, you receive your full ticket price. Taken from your price, buyers pay exactly what you set. Either way, buyers see one all-in price from the first screen."
         },
-        "stripe": {
-          "question": "What does Stripe charge?",
-          "answer": "Payments go through your own Stripe account, and Stripe charges its card processing there, at the rate on its UK pricing page. It depends on the card, so we don’t guess it here."
+        "processing": {
+          "question": "Who pays for card and wallet processing?",
+          "answer": "In Nepal, Khalti’s and eSewa’s processing is inside our fee, so what you see is what it costs. Abroad, payments go through your own Stripe account, and Stripe charges its card processing there, at the rate on its pricing page for your country."
         },
         "paid": {
           "question": "When do I get paid?",
-          "answer": "Money goes straight to your Stripe account at the moment of sale, and Stripe pays it out to your bank on your Stripe payout schedule. We never hold your ticket money."
+          "answer": "In Nepal, we pay your sales into your bank in rupees when you ask, once we’ve checked your identity and each event’s money is past its hold. Abroad, money goes to your Stripe account at the moment of sale, and Stripe pays it out on your schedule. We never hold card money."
+        },
+        "sms": {
+          "question": "Who pays for SMS tickets?",
+          "answer": "The buyer, if they choose to have their tickets texted. It costs you nothing, and email is always free."
+        },
+        "currencies": {
+          "question": "Which currencies can I sell in?",
+          "answer": "Nepali rupees, pounds, euros, and Australian, US, Canadian and New Zealand dollars. Each event sells in one currency, with our fee set in that currency."
         },
         "refund": {
           "question": "What happens to the fee when I refund?",
@@ -643,12 +1053,12 @@
         },
         "gates": {
           "question": "Are any features held back for bigger plans?",
-          "answer": "No. Shared capacity, add-ons, promo codes, refunds, team roles, the audit log and the door app come with every event."
+          "answer": "No. Shared capacity, add-ons, promo codes, refunds, team roles, SMS tickets, the box office and the door app come with every event."
         }
       },
       "closing": {
         "title": "Free to start. Fair when you sell.",
-        "body": "Set up your event, connect Stripe and publish. You pay nothing until a paid ticket sells."
+        "body": "Set up your event, choose how you’ll be paid and publish. You pay nothing until a paid ticket sells."
       }
     },
     "checkIn": {

@@ -503,14 +503,27 @@ parity is the standard: a phone is a different shape, never a worse account of t
 
 ## Marketing pages
 
-The organiser-facing pages live in `apps/web`, beside the storefront, so they share its domain, header and Stage type: `/organisers`, `/pricing` and `/organisers/check-in`. Buyers keep `/`, which links organisers on.
+The organiser-facing pages live in `apps/web`, beside the storefront, so they share its domain, header and Stage type (decision 232). Nepal and Nepalis abroad come first, the UK alongside (decision 580):
 
-- **Show the product, not illustrations.** Figures are drawn from the product's own parts in `components/marketing/product-visuals.tsx`: a live Orders list, capacity bars, a fee breakdown, the door app's green screen, and the payment plan choice. They're sharp at any size, follow the theme and weigh nothing. They sit on borders and surface colour, with no shadow, as Elevation above says. No screenshots, stock photos or generated art.
-- **Every number comes from the code.** Fees and examples call `quoteTicket` and `STANDARD_FEE_SCHEDULE` from `packages/pricing`, and the pricing calculator runs the same code checkout charges with.
-- **Only claim what's built and tested.** Payment plans say Coming soon. No customer logos, testimonials or competitor comparisons until real ones exist and the owner approves them.
-- **Rhythm:** a hero with one primary action, a row of four facts, numbered feature rows that alternate sides with a figure each, an "everything included" grid, then a closing call. Eyebrows are small, spaced capitals with a red number.
-- **Fast by default.** Pages are static, with no client JavaScript except the calculator, the theme control and the hero field, which is a chunk of its own that loads only once the hero is on screen. Questions use `<details>`, and each FAQ is also published as `FAQPage` structured data.
-- **Headings:** `h1` and `h2` take Stage's display type. Small headings that are `h2` for structure, such as a plan card or a footer column, put the body type back with `font-sans normal-case`.
+| Page | What it sells |
+|---|---|
+| `/organisers` | The overview: every way to pay, SMS tickets and Nepali, the box office, the door, the hard parts, who it's for, getting found, proof, what's next |
+| `/organisers/payments` | Payment methods by place, rupee payouts, refunds, tax invoices, currencies |
+| `/organisers/box-office` | Selling at the gate, a counter and through agents; printed tickets |
+| `/organisers/check-in` | The door app |
+| `/pricing` | The fee in each market, one tab each, with the calculator |
+
+Buyers keep `/`, which links organisers on.
+
+- **Show the product, not illustrations.** Figures are drawn from the product's own parts in `components/marketing/*-visuals.tsx`: the Khalti checkout on a phone, the SMS with its share buttons, the box office's sale screen and its 80 mm printed ticket, the Orders list, capacity bars, a fee breakdown, the payout statement, a tax invoice, a tour priced in seven currencies, and the door app's green screen. The Nepal figures show the seeded Dhun Nights: Kathmandu, so the demo data matches (decision 583). They sit on borders and surface colour, with no shadow, as Elevation above says. No screenshots, stock photos, generated art or wallet logos.
+- **Every number comes from the code.** Prices call `quoteTicket` on the right currency's schedule, dates call `formatEventStart`, and the pricing page and its calculator read every currency's fee from the API as staff set it (decision 582).
+- **Only claim what's built and tested.** What isn't yet sits under On the way with Coming soon: payment plans, reserved seating, Fonepay and NepalPay QR with ConnectIPS, and tickets sent by WhatsApp and Viber. No customer logos, testimonials or competitor comparisons until real ones exist and the owner approves them.
+- **Rhythm of the overview:** a hero with one primary action, the pay-with and sell-in strip, four facts, three steps, four numbered feature rows that alternate sides, a grid of the hard parts, who it's for, getting found, tested-not-promised, everything included, On the way, questions and a closing call. The other pages open with `PageHero` and are built from the same sections (`StepList`, `DetailList`, `CardGrid`, `SplitSection`), so they can't drift apart.
+- **The header (decisions 581 and 586).** From `md`: Events, For organisers (a disclosure of the five pages with a line each), Pricing, My tickets, the language and the theme; from `lg`, Sign in and Start selling on the organiser pages only. Below `md`: the logo, My tickets and a menu button opening a bottom sheet with everything, including the language and the theme. Both menus are the browser's own popovers, not HeroUI's overlays, because the header is on every page and React Aria's overlays cost 44 KB there.
+- **A person to ask.** Every closing call ends with Talk to us, WhatsApp first where a number is set, and the footer has the same plus Follow us; each link appears only once its variable is set (decision 584).
+- **Grids state their column.** Every grid says `grid-cols-1` at the base width, so a figure shrinks on a phone rather than widening the page (decision 585).
+- **Fast by default.** Pages are static, with no client JavaScript except the market tabs and calculator, the menus, the theme control and the hero field, which is a chunk of its own that loads only once the hero is on screen. Questions use `<details>`, and each FAQ is also published as `FAQPage` structured data.
+- **Headings:** `h1` and `h2` take Stage's display type; the overview's hero is `7xl` and the other pages' `6xl`. Small headings that are `h2` for structure, such as a footer column or the phone menu's groups, put the body type back with `plain-heading`.
 
 ## Scanner experience
 

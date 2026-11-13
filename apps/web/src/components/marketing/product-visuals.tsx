@@ -1,47 +1,63 @@
 import { CircleCheckFill, Signal } from '@gravity-ui/icons';
 import { Paragraph } from '@heroui/react';
-import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import type { CurrencyCode } from '@mela/contracts';
+import { quoteTicket, type FeeSchedule } from '@mela/pricing';
 import { arriveAfter } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
-import { gbp } from './gbp';
+import { allInRupees, EXAMPLE_EVENT } from './example-event';
+import { money } from './money';
 import { Frame, LiveDot } from './visual-frame';
 
 /**
  * Drawn from the product's own parts rather than screenshots, so they're sharp at any size, follow
- * the theme, weigh nothing, and every figure comes from the code that charges it.
+ * the theme, weigh nothing, and every figure comes from the code that charges it (decision 233).
  */
 
 type Age = { unit: 'now' } | { unit: 'seconds' | 'minutes'; count: number };
 
+/** How each order was paid: a wallet by its own name, or cash at the box office. */
+type PaidWith = 'Khalti' | 'eSewa' | 'cash';
+
 const ORDERS = [
-  { code: 'ME-8KQ2MD', name: 'Priya Shah', item: 'order1', pence: 24430, age: { unit: 'now' } },
+  {
+    code: 'ME-8KQ2MD',
+    name: 'Aarati Gurung',
+    item: 'order1',
+    paid: allInRupees(EXAMPLE_EVENT.generalMinor) * 2,
+    with: 'Khalti',
+    age: { unit: 'now' },
+  },
   {
     code: 'ME-4HX7RA',
-    name: 'Tom Ellis',
+    name: 'Bikash Thapa',
     item: 'order2',
-    pence: 16485,
+    paid: allInRupees(EXAMPLE_EVENT.frontMinor),
+    with: 'eSewa',
     age: { unit: 'seconds', count: 12 },
   },
   {
     code: 'ME-Z3N9WE',
-    name: 'Amara Okafor',
+    name: 'Sujata Rai',
     item: 'order3',
-    pence: 18260,
+    paid: allInRupees(EXAMPLE_EVENT.tableMinor),
+    with: 'Khalti',
     age: { unit: 'seconds', count: 40 },
   },
   {
-    code: 'ME-6TB1QC',
-    name: 'Liam Walsh',
+    code: 'ME-6TB7QC',
+    name: 'Nischal Shrestha',
     item: 'order4',
-    pence: 22590,
+    paid: allInRupees(EXAMPLE_EVENT.generalMinor) * 3,
+    with: 'cash',
     age: { unit: 'minutes', count: 1 },
   },
 ] as const satisfies readonly {
   code: string;
   name: string;
   item: 'order1' | 'order2' | 'order3' | 'order4';
-  pence: number;
+  paid: number;
+  with: PaidWith;
   age: Age;
 }[];
 
@@ -54,16 +70,18 @@ export function LiveOrdersVisual({ className = '' }: LiveOrdersVisualProps) {
   return (
     <Frame aside={<LiveDot />} className={className} title={t('orders')}>
       <ol className="divide-y divide-separator">
-        {ORDERS.map(({ code, name, item, pence, age }, index) => (
+        {ORDERS.map(({ code, name, item, paid, with: paidWith, age }, index) => (
           <li
             key={code}
             className="arrive grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-4 py-3"
             style={arriveAfter(300 + index * 180)}
           >
             <span className="truncate text-sm font-medium">{name}</span>
-            <span className="text-right text-sm font-semibold tabular-nums">{gbp(pence)}</span>
+            <span className="text-right text-sm font-semibold tabular-nums">
+              {money(paid, 'NPR')}
+            </span>
             <span className="truncate text-xs text-muted">
-              <span className="font-mono">{code}</span> · {t(item)}
+              {t(item)} · {paidWith === 'cash' ? t('cashAtDoor') : paidWith}
             </span>
             <span className="text-right text-xs text-muted">
               {age.unit === 'now'
@@ -80,9 +98,9 @@ export function LiveOrdersVisual({ className = '' }: LiveOrdersVisualProps) {
 }
 
 const POOLS = [
-  { name: 'siteCapacity', sold: 3_912, held: 46, capacity: 5_000 },
-  { name: 'camping', sold: 1_488, held: 12, capacity: 1_500 },
-  { name: 'parking', sold: 402, held: 3, capacity: 900 },
+  { name: 'hall', sold: 498, held: 26, capacity: 600 },
+  { name: 'tables', sold: 17, held: 1, capacity: 20 },
+  { name: 'parking', sold: 41, held: 2, capacity: 80 },
 ] as const;
 
 export type CapacityVisualProps = { className?: string };
@@ -107,7 +125,7 @@ export function CapacityVisual({ className = '' }: CapacityVisualProps) {
             <li key={name} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="font-medium">{t(name)}</span>
-                <span className="text-xs text-muted tabular-nums">
+                <span className="text-xs whitespace-nowrap text-muted tabular-nums">
                   {t('leftOf', { left, capacity })}
                 </span>
               </div>
@@ -142,35 +160,37 @@ export function CapacityVisual({ className = '' }: CapacityVisualProps) {
 }
 
 export type FeeVisualProps = {
-  priceMinor?: number;
+  /** Mela's fee in this currency as staff have set it, so the figure can't disagree with checkout. */
+  schedule: FeeSchedule;
+  currency: CurrencyCode;
+  priceMinor: number;
   className?: string;
 };
 
 /** What a buyer sees, what the organiser receives, and our fee, for one real price. */
-export function FeeVisual({ priceMinor = 2_000, className = '' }: FeeVisualProps) {
+export function FeeVisual({ schedule, currency, priceMinor, className = '' }: FeeVisualProps) {
   const t = useTranslations('marketing.visuals');
-  const common = useTranslations('marketing.common');
-  const passOn = quoteTicket(priceMinor, 'PASS_ON', STANDARD_FEE_SCHEDULE);
+  const passOn = quoteTicket(priceMinor, 'PASS_ON', schedule);
   const fee = passOn.buyerPaysMinor - passOn.organiserReceivesMinor;
 
   return (
     <Frame
       aside={<span className="text-xs text-muted">{t('feePassedOn')}</span>}
       className={className}
-      title={common('weekendPass')}
+      title={t('generalEntry')}
     >
       <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-3 p-4 text-sm">
         <dt className="text-muted">{t('yourPrice')}</dt>
-        <dd className="text-right tabular-nums">{gbp(priceMinor)}</dd>
+        <dd className="text-right tabular-nums">{money(priceMinor, currency)}</dd>
         <dt className="text-muted">{t('melaFee')}</dt>
-        <dd className="text-right tabular-nums">{gbp(fee)}</dd>
+        <dd className="text-right tabular-nums">{money(fee, currency)}</dd>
         <dt className="border-t border-separator pt-3 font-semibold">{t('buyersSee')}</dt>
         <dd className="border-t border-separator pt-3 text-right text-lg font-semibold tabular-nums">
-          {gbp(passOn.buyerPaysMinor)}
+          {money(passOn.buyerPaysMinor, currency)}
         </dd>
         <dt className="text-muted">{t('youReceive')}</dt>
         <dd className="text-right font-medium tabular-nums">
-          {gbp(passOn.organiserReceivesMinor)}
+          {money(passOn.organiserReceivesMinor, currency)}
         </dd>
       </dl>
     </Frame>

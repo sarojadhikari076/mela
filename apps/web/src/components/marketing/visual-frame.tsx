@@ -35,3 +35,24 @@ export function LiveDot() {
     </span>
   );
 }
+
+export type PhoneFrameProps = {
+  label: string;
+  children: ReactNode;
+  className?: string;
+};
+
+/**
+ * A phone, drawn as a rounded screen with a thick bezel: the door app's shape, and the checkout's
+ * and the SMS's, so the three phone figures read as one device.
+ */
+export function PhoneFrame({ label, children, className = '' }: PhoneFrameProps) {
+  return (
+    <figure
+      aria-label={label}
+      className={`mx-auto flex aspect-[9/17] w-full max-w-[17rem] flex-col overflow-hidden rounded-[2.25rem] border-[6px] border-default bg-background text-foreground ${className}`}
+    >
+      {children}
+    </figure>
+  );
+}

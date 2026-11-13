@@ -7,6 +7,8 @@ import { Link } from '../../i18n/navigation';
 import { toScriptJson } from '../../lib/event-structured-data';
 import { dashboardUrl } from '../../lib/site';
 
+import { TalkToUs } from './talk-to-us';
+
 export type ContainerProps = {
   children: ReactNode;
   className?: string;
@@ -97,7 +99,7 @@ export function SecondaryLink({ href, children }: SecondaryLinkProps) {
 
 export type ClosingCallProps = { title: ReactNode; children: ReactNode };
 
-/** Ends every marketing page, so the next step is always one click away. */
+/** Ends every marketing page, so the next step is always one click away, and a person one more. */
 export function ClosingCall({ title, children }: ClosingCallProps) {
   const t = useTranslations('marketing.common');
 
@@ -116,6 +118,7 @@ export function ClosingCall({ title, children }: ClosingCallProps) {
           <StartLink />
           <SecondaryLink href="/pricing">{t('seePricing')}</SecondaryLink>
         </div>
+        <TalkToUs />
       </Container>
     </section>
   );
@@ -151,7 +154,7 @@ export type FaqSectionProps = FaqProps & { eyebrow: string; title: string };
 export function FaqSection({ eyebrow, title, items }: FaqSectionProps) {
   return (
     <section aria-labelledby="faq-title">
-      <Container className="grid gap-10 py-16 sm:py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+      <Container className="grid grid-cols-1 gap-10 py-16 sm:py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <SectionHeading eyebrow={eyebrow} id="faq-title" title={title} />
         <Faq items={items} />
       </Container>

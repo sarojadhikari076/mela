@@ -380,7 +380,7 @@ is the event page's LCP, which doc 11 and doc 16 carry.
 - [ ] Runbooks, restore drill, alert tests
 - [ ] Solicitor review of terms, privacy, plans and donations
 - [ ] ICO registration
-- [ ] Marketing site, pricing page, help docs (the organisers page, pricing with a calculator and the door app page are built, ahead of this phase at the owner's request. Help docs aren't)
+- [ ] Marketing site, pricing page, help docs (built ahead of this phase at the owner's request and rebuilt for Nepal and the diaspora by decisions 580 to 586: the overview, payments and payouts, box office, door app and a pricing page by market with its calculator, in English and Nepali. Help docs, share images per page and analytics aren't)
 - [ ] Status page and support email
 - [ ] Case study draft, architecture diagrams, demo video
 

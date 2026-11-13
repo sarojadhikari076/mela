@@ -27,7 +27,7 @@ export function HeroSection({ children }: HeroSectionProps) {
         className="pointer-events-none absolute inset-x-0 -top-40 h-[36rem] bg-[radial-gradient(ellipse_at_top,color-mix(in_oklch,var(--accent)_28%,transparent),transparent_65%)]"
       />
       <HeroField />
-      <div className="relative mx-auto grid w-full max-w-site content-center items-center min-h-[85svh] gap-14 px-4 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="relative mx-auto grid w-full grid-cols-1 max-w-site content-center items-center min-h-[85svh] gap-14 px-4 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         {children}
       </div>
     </section>

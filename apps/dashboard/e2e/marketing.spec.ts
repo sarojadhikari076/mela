@@ -1,36 +1,86 @@
 import { expect, STOREFRONT, test } from './support';
 
 test.describe('marketing pages', () => {
-  test('organisers reach the pages from the header, and sign-up from each', async ({ page }) => {
+  test('organisers reach every page from the header menu, and sign-up from each', async ({
+    page,
+  }) => {
     await page.goto(STOREFRONT);
-    await page
-      .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'For organisers' })
-      .click();
+
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    const menu = page.getByRole('navigation', { name: 'Pages for organisers' });
+
+    await nav.getByRole('button', { name: 'For organisers' }).click();
+    await menu.getByRole('link', { name: /Overview/ }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'Sell out. Keep every fan.' }),
     ).toBeVisible();
+    // Following a link closes the browser's popover, though the page never reloads.
+    await expect(menu).toBeHidden();
     await expect(page.getByRole('link', { name: 'Start selling, free' }).first()).toHaveAttribute(
       'href',
       /\/sign-up$/,
     );
 
+    await nav.getByRole('button', { name: 'For organisers' }).click();
+    await menu.getByRole('link', { name: /Payments and payouts/ }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Every wallet. Every currency. One checkout.' }),
+    ).toBeVisible();
+
+    await nav.getByRole('button', { name: 'For organisers' }).click();
+    await menu.getByRole('link', { name: /Box office/ }).click();
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Sell at the gate, the counter and through agents',
+      }),
+    ).toBeVisible();
+
+    await page.goto(`${STOREFRONT}/organisers`);
     await page.getByRole('link', { name: 'How the door app works' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: "The door doesn't need signal" }),
     ).toBeVisible();
 
-    await page
-      .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Pricing' })
-      .click();
+    await nav.getByRole('link', { name: 'Pricing' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'One fee. Shown up front.' }),
     ).toBeVisible();
   });
 
-  test('the calculator charges what checkout charges', async ({ page }) => {
-    await page.goto(`${STOREFRONT}/pricing`);
+  test('on a phone, the menu holds the organiser pages and the way to sign up', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(STOREFRONT);
+    await page.getByRole('button', { name: 'Open the menu' }).click();
+
+    const sheet = page.getByRole('dialog', { name: 'Menu' });
+
+    await expect(sheet.getByRole('link', { name: 'Start selling' })).toHaveAttribute(
+      'href',
+      /\/sign-up$/,
+    );
+    await sheet.getByRole('link', { name: 'Box office' }).click();
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Sell at the gate, the counter and through agents',
+      }),
+    ).toBeVisible();
+    // The page fits the phone: nothing pushes it sideways.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  });
+});
+
+test.describe('the pricing page', () => {
+  test('the calculator charges what checkout charges, in pounds', async ({ page }) => {
+    // Named in the address, so the test doesn't depend on the machine's timezone.
+    await page.goto(`${STOREFRONT}/pricing#gb`);
+    await expect(page.getByRole('tab', { name: 'United Kingdom' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
 
     const result = page.locator('output');
 
@@ -44,7 +94,24 @@ test.describe('marketing pages', () => {
     await expect(result).toContainText('£395.00');
 
     await page.getByLabel('Ticket price').fill('abc');
-    await expect(page.getByText('Enter a price up to £10,000, like 24.50')).toBeVisible();
+    await expect(page.getByText('Enter a price up to £10,000.00, like 20.00')).toBeVisible();
+  });
+
+  test('in rupees, the fee is one share, wallet included, and stops at its cap', async ({
+    page,
+  }) => {
+    await page.goto(`${STOREFRONT}/pricing`);
+    await page.getByRole('tab', { name: 'Nepal' }).click();
+    await expect(page).toHaveURL(/#np$/);
+
+    const result = page.locator('output');
+
+    await expect(result).toContainText('Rs 1,575.00');
+    await expect(result).toContainText('5%');
+    await expect(result).toContainText('Khalti’s and eSewa’s processing is inside our fee');
+
+    await page.getByLabel('Ticket price').fill('Rs 25,000');
+    await expect(result).toContainText('Rs 26,000.00');
   });
 
   test('questions open without JavaScript, and are published for search engines', async ({

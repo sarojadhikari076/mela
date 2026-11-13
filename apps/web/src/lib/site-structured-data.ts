@@ -1,3 +1,4 @@
+import { socialLinks } from './contact';
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from './site';
 
 /**
@@ -13,6 +14,8 @@ import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from './site';
  */
 export function siteStructuredData() {
   const base = siteUrl();
+  // Mela's own pages elsewhere, so a search engine ties them to the site (decision 584).
+  const sameAs = socialLinks().map(({ url }) => url);
 
   return {
     '@context': 'https://schema.org',
@@ -29,6 +32,7 @@ export function siteStructuredData() {
           width: 512,
           height: 512,
         },
+        ...(sameAs.length > 0 ? { sameAs } : {}),
       },
       {
         '@type': 'WebSite',

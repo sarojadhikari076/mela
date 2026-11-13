@@ -1,5 +1,5 @@
 import { Paragraph } from '@heroui/react';
-import { languageOf } from '@mela/contracts';
+import { languageOf, DEFAULT_CURRENCY } from '@mela/contracts';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
 import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
@@ -13,12 +13,14 @@ import {
   type LegalSection,
 } from '../../../components/legal/legal-document';
 import { ORGANISER_TERMS_NE } from '../../../components/legal/organiser-terms-ne';
-import { gbp } from '../../../components/marketing/gbp';
+import { money } from '../../../components/marketing/money';
 import { LEGAL } from '../../../lib/legal';
 import { pageAddresses } from '../../../lib/page-alternates';
 
 const { percentBp, fixedMinor, capMinor } = STANDARD_FEE_SCHEDULE;
 /** Taken from the code that charges it, so the terms can't quote a fee we don't take. */
+/** The terms quote the UK's Standard plan, in pounds. */
+const gbp = (amountMinor: number) => money(amountMinor, DEFAULT_CURRENCY);
 const FEE = `${String(percentBp / 100)}% + ${String(fixedMinor)}p per paid ticket, capped at ${gbp(capMinor)}`;
 const EXAMPLE = gbp(
   quoteTicket(2_000, 'PASS_ON', STANDARD_FEE_SCHEDULE).buyerPaysMinor -

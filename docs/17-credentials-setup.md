@@ -275,6 +275,7 @@ Claude is never given a card.
 | **The domain** — buy `melatickets.com` and `melatickets.co.uk`, then follow `runbooks/domain-setup.md` | Real email to anyone but you, `SUPPORT_EMAIL`, the legal pages' contact addresses, Sign in with Apple, the wallet buttons, HTTPS end to end |
 | The trading entity | The legal pages, which show nothing until `LEGAL_ENTITY_NAME` and `LEGAL_ENTITY_DETAILS` are set |
 | Apple Developer Program, £79 a year | Sign in with Apple, and nothing else. It is all four `APPLE_` values or none, so skipping it is safe |
+| Mela's social accounts and a WhatsApp Business number | Nothing breaks without them. Set `SOCIAL_FACEBOOK`, `SOCIAL_INSTAGRAM`, `SOCIAL_TIKTOK`, `SOCIAL_YOUTUBE`, `SOCIAL_X` or `SOCIAL_LINKEDIN` (each a full `https://` address) and `SALES_WHATSAPP` (the international number) on the storefront's host, and optionally `SALES_EMAIL`. Each appears in the footer and under the organiser pages once set, and the site's search data names the accounts (decision 584). They are read at build time, so redeploy the storefront after setting them |
 | Live Stripe keys | Taking real money. The schema refuses a live key outside production |
 
 ## What Claude needs from you

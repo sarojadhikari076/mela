@@ -2,6 +2,7 @@ import { Heading, Link, Paragraph } from '@heroui/react';
 import { Logo } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
+import { salesContact, socialLinks } from '../lib/contact';
 import { LEGAL } from '../lib/legal';
 import { dashboardUrl } from '../lib/site';
 import { STICKY_BAR_HEIGHT } from '../lib/sticky-bar';
@@ -23,8 +24,10 @@ const COLUMNS = [
     title: 'organisers',
     links: [
       { href: '/organisers', label: 'whyMela' },
-      { href: '/pricing', label: 'pricing' },
+      { href: '/organisers/payments', label: 'payments' },
+      { href: '/organisers/box-office', label: 'boxOffice' },
       { href: '/organisers/check-in', label: 'doorApp' },
+      { href: '/pricing', label: 'pricing' },
     ],
   },
   {
@@ -62,6 +65,8 @@ const FOOTER_LINK =
 /** Sellers are the organisers, so it says so wherever a buyer might look for who they paid. */
 export function SiteFooter() {
   const t = useTranslations('site.footer');
+  const social = socialLinks();
+  const { email, whatsapp } = salesContact();
 
   return (
     // A page with a bar pinned to the bottom of the window leaves room for it here, so the footer
@@ -117,8 +122,46 @@ export function SiteFooter() {
               </Link>
             </li>
           </ul>
+          {/* A person to ask, for an organiser deciding (decision 584). WhatsApp only once a
+              number is set; email always. */}
+          <Heading level={2} className="pt-3 text-sm font-semibold plain-heading">
+            {t('talkToUs')}
+          </Heading>
+          <ul className={FOOTER_LIST}>
+            {whatsapp && (
+              <li>
+                <Link className={FOOTER_LINK} href={whatsapp} rel="noopener" target="_blank">
+                  {t('whatsapp')}
+                </Link>
+              </li>
+            )}
+            <li>
+              <Link className={FOOTER_LINK} href={`mailto:${email}`}>
+                {t('email')}
+              </Link>
+            </li>
+          </ul>
         </nav>
       </div>
+      {social.length > 0 && (
+        <nav
+          aria-label={t('followUs')}
+          className="mx-auto flex w-full max-w-site flex-wrap items-center gap-x-5 gap-y-2 border-t border-separator px-4 py-5 text-sm sm:px-8"
+        >
+          <span className="text-muted">{t('followUs')}</span>
+          {social.map(({ network, name, url }) => (
+            <Link
+              key={network}
+              className={FOOTER_LINK}
+              href={url}
+              rel="noopener me"
+              target="_blank"
+            >
+              {name}
+            </Link>
+          ))}
+        </nav>
+      )}
     </footer>
   );
 }

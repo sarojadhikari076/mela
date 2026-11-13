@@ -1,9 +1,13 @@
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
 
 import { LEGAL } from '../../lib/legal';
-import { gbp } from '../marketing/gbp';
+import { money } from '../marketing/money';
 
 import { bullets, LegalLink, text, type LegalContent } from './legal-document';
+
+/** The terms quote the UK's Standard plan, in pounds. */
+const gbp = (amountMinor: number) => money(amountMinor, DEFAULT_CURRENCY);
 
 const { percentBp, fixedMinor, capMinor } = STANDARD_FEE_SCHEDULE;
 /** Taken from the code that charges it, so the terms can't quote a fee we don't take. */

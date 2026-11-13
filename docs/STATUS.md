@@ -19,6 +19,9 @@ data by a proved number); slice 11, the box office (456-459: door staff and Sell
 door app, priced as online with Mela's fee owed; allocations, printing, takings by seller); the
 shutdown fixes (460, 461). Doc 19 items 17 to 28, and Live updates 13.
 
+**The marketing site, rebuilt for launch (580-586), committed, not pushed:** overview, payments,
+box office, door, `/pricing` by market, header and phone menus (doc 19; what's left in doc 20).
+
 ## Streams (decision 462), merged into `main`
 
 The four streams built in parallel worktrees, then handed over; everything is on `main`, one linear
@@ -39,7 +42,9 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**D4's yen and a currency per event** (doc 20): USD, CAD, EUR and NZD are built (572-574). Then rehearse the MN exit test.
+**The owner reviews the marketing pages** (doc 19, doc 16's claims), then the social accounts are
+made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
+per event** (doc 20), then rehearse the MN exit test.
 `pnpm dev` runs every migration (restarted 13 Nov). The owner tests doc 19 (A items 29 to 43, and the
 Platform controls, Discovery and stream D sections). **Push when the owner asks**: CI is down
 until GitHub billing is fixed (doc 20). Still open: the oversell gate, Outlook and Apple Mail, LCP.
@@ -69,6 +74,6 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
+- Researched and rebuilt the marketing site for Nepal and the diaspora (580-586).
 - Planned the rest of Phase N, discovery, platform controls and doc 20 as four streams (462).
 - Shutdown: the hung dev restart (460), then the database and Redis closing last (461).
-- Slice 11, the box office (456-459), then the owner's review: cards, bottom bar, ⌘K.

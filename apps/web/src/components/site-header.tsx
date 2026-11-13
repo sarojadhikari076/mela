@@ -1,19 +1,39 @@
 import { Logo, PageRail, ThemeSegment } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
+import { dashboardUrl } from '../lib/site';
+import type { DashboardLinks } from '../lib/site-links';
+
 import { AppLink } from './app-link';
 import { LanguageSwitch } from './language-switch';
+import { OrganiserActions } from './organiser-actions';
+import { OrganiserMenu } from './organiser-nav';
+import { SiteMenu } from './site-menu';
 
-const LINKS = [
-  // Wide screens only: a 375 px header has no room left, and a phone reaches it from the home page.
-  { href: '/events', label: 'events', wide: true },
-  { href: '/organisers', label: 'forOrganisers', wide: true },
-  { href: '/pricing', label: 'pricing', wide: true },
-  { href: '/find-tickets', label: 'myTickets', wide: false },
-] as const;
+/*
+ * Doc 04 asks 44px of a touch target, and a bare `text-sm` link is 18px tall. The header is
+ * already 56px, so the taller box costs no layout and moves no text: it only gives a thumb
+ * something to hit.
+ */
+const LINK =
+  'inline-flex min-h-11 items-center text-sm whitespace-nowrap text-muted transition-colors hover:text-foreground';
 
+/**
+ * Two shapes, by width (decision 581). From a tablet up: the links, For organisers' menu, the
+ * language and the theme, with Sign in and Start selling on the organiser pages from a laptop up.
+ * On a phone: the logo, My tickets, which a buyer at a gate needs in one tap, and a menu with the
+ * rest.
+ */
 export function SiteHeader() {
   const t = useTranslations('site');
+  // Read here, on the server: the dashboard's address is not in the client's environment.
+  const links: DashboardLinks = { signUp: dashboardUrl(), signIn: dashboardUrl('/sign-in') };
+  const themeLabels = {
+    theme: t('theme.theme'),
+    system: t('theme.system'),
+    light: t('theme.light'),
+    dark: t('theme.dark'),
+  };
 
   return (
     <header className="sticky top-0 z-30 border-b border-separator bg-background/90 backdrop-blur-sm print:hidden">
@@ -21,38 +41,42 @@ export function SiteHeader() {
         <AppLink prefetchOnHover aria-label={t('home')} className="rounded-md" href="/">
           <Logo />
         </AppLink>
-        <div className="flex items-center gap-4 sm:gap-6">
-          <nav aria-label={t('mainNav')}>
-            <ul className="flex items-center gap-4 sm:gap-6">
-              {LINKS.map(({ href, label, wide }) => (
-                <li key={href} className={wide ? 'hidden sm:block' : undefined}>
-                  {/*
-                    Doc 04 asks 44px of a touch target, and a bare `text-sm` link is 18px tall.
-                    The header is already 56px, so the taller box costs no layout and moves no
-                    text: it only gives a thumb something to hit.
-                  */}
-                  <AppLink
-                    prefetchOnHover
-                    className="inline-flex min-h-11 items-center text-sm whitespace-nowrap text-muted transition-colors hover:text-foreground"
-                    href={href}
-                  >
-                    {t(label)}
-                  </AppLink>
-                </li>
-              ))}
+        <div className="flex items-center gap-3 md:gap-5">
+          <nav aria-label={t('mainNav')} className="hidden md:block">
+            <ul className="flex items-center gap-5">
+              <li>
+                <AppLink prefetchOnHover className={LINK} href="/events">
+                  {t('events')}
+                </AppLink>
+              </li>
+              <li>
+                <OrganiserMenu links={links} />
+              </li>
+              <li>
+                <AppLink prefetchOnHover className={LINK} href="/pricing">
+                  {t('pricing')}
+                </AppLink>
+              </li>
+              <li>
+                <AppLink prefetchOnHover className={LINK} href="/find-tickets">
+                  {t('myTickets')}
+                </AppLink>
+              </li>
               <li>
                 <LanguageSwitch />
               </li>
             </ul>
           </nav>
-          <ThemeSegment
-            labels={{
-              theme: t('theme.theme'),
-              system: t('theme.system'),
-              light: t('theme.light'),
-              dark: t('theme.dark'),
-            }}
-          />
+          <div className="hidden md:block">
+            <ThemeSegment labels={themeLabels} />
+          </div>
+          <OrganiserActions links={links} />
+          <AppLink prefetchOnHover className={`${LINK} md:hidden`} href="/find-tickets">
+            {t('myTickets')}
+          </AppLink>
+          <div className="md:hidden">
+            <SiteMenu links={links} />
+          </div>
         </div>
       </div>
       <PageRail />

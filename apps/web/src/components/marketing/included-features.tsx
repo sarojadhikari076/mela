@@ -1,13 +1,13 @@
 import {
   ArrowDownToLine,
-  ArrowUturnCcwLeft,
   Calendar,
+  CircleQuestion,
   Envelope,
   Layers,
   ListCheck,
   Lock,
+  PersonPlus,
   Persons,
-  Receipt,
   ShieldCheck,
   Tag,
   Ticket,
@@ -24,13 +24,13 @@ const INCLUDED = [
   { key: 'promo', icon: Tag },
   { key: 'addOns', icon: Layers },
   { key: 'releases', icon: Ticket },
-  { key: 'refunds', icon: ArrowUturnCcwLeft },
+  { key: 'guests', icon: PersonPlus },
   { key: 'emails', icon: Envelope },
   { key: 'roles', icon: Persons },
   { key: 'audit', icon: ListCheck },
   { key: 'scheduled', icon: Calendar },
   { key: 'exports', icon: ArrowDownToLine },
-  { key: 'stripe', icon: Receipt },
+  { key: 'issues', icon: CircleQuestion },
   { key: 'private', icon: Lock },
   { key: 'noGates', icon: ShieldCheck },
 ] as const satisfies readonly { key: string; icon: Icon }[];
@@ -39,7 +39,7 @@ export function IncludedFeatures() {
   const t = useTranslations('marketing.included');
 
   return (
-    <section aria-labelledby="included-title" className="border-t border-separator">
+    <section aria-labelledby="included-title" className="border-b border-separator">
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
         <SectionHeading eyebrow={t('eyebrow')} id="included-title" title={t('title')}>
           {t('lead')}
