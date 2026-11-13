@@ -3,6 +3,7 @@
 import { Calendar, CircleInfo, FloppyDisk, Picture, Receipt } from '@gravity-ui/icons';
 import { Form, Tabs } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { homeTimeZoneOf } from '@mela/contracts';
 import type { CurrencyCode, EventView } from '@mela/contracts';
 import { Problem, PendingButton } from '@mela/ui';
 import { useTranslations } from 'next-intl';
@@ -83,7 +84,10 @@ export function EventForm({
   const resolver = useMemo(() => zodResolver(eventFormSchema(errors)), [errors]);
   const { control, handleSubmit, formState, reset, subscribe, trigger } = useForm<EventFormValues>({
     resolver: useResolver(resolver),
-    defaultValues: event ? toFormValues(event) : EMPTY_VALUES,
+    // A new event starts on its organisation's clock (decision 597), not on London's.
+    defaultValues: event
+      ? toFormValues(event)
+      : { ...EMPTY_VALUES, timezone: homeTimeZoneOf(currency) },
     mode: 'onTouched',
   });
   const isDisabled = !canEdit;

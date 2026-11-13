@@ -84,8 +84,11 @@ export function SearchOrCreate({
       }}
     >
       <Label>{label}</Label>
+      {/* HeroUI's group is an input and its trigger, and hands the trigger what the group needs:
+          with the input alone, that reached the DOM as an unknown attribute on every keystroke. */}
       <ComboBox.InputGroup>
         <Input placeholder={placeholder} />
+        <ComboBox.Trigger />
       </ComboBox.InputGroup>
       {description !== undefined && <Description>{description}</Description>}
       {errorMessage && <Description className="text-danger">{errorMessage}</Description>}
