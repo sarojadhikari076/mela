@@ -48,8 +48,8 @@ first). Set `EDGE_PROXY_SECRET` on all four hosts before launch (589). Doc 20 ha
 **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
 made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
 per event** (doc 20), then rehearse the MN exit test.
-`pnpm dev` runs every migration (restarted 13 Nov). The owner tests doc 19 (A items 29 to 43, and the
-Platform controls, Discovery and stream D sections). **Push when the owner asks**: CI is not
+`pnpm dev` runs every migration (restarted 13 Nov). The owner tests doc 19 (Payouts in rupees, Platform
+controls, Discovery). **Push when the owner asks**: CI is not
 running (doc 20). Still open: the oversell gate, Outlook and Apple Mail, LCP.
 
 ## The deployment

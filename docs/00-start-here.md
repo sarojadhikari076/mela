@@ -29,8 +29,8 @@ Every doc is written so that a person or a Claude session can start from it with
 | 16 | Risks & Open Questions | What could go wrong, what is still undecided |
 | 17 | Credentials Setup | How to get Google, Apple and Stripe keys, where they go, and how to test them |
 | 18 | Codebase Hardening | The code audit's verdict, the guardrails that now enforce the standards, and what was rejected |
-| 19 | Owner Test Guide | How to test every built feature, step by step |
-| 20 | Known Problems and Open Requests | Everything broken, unfinished, or waiting on the owner |
+| 19 | Test Guide | How to test every built feature, step by step |
+| 20 | Known Problems and Open Requests | Everything broken or unfinished, and what has to happen outside the code |
 
 `runbooks/` holds what to do when something is wrong, from the first deployment to a leaked secret.
 
@@ -55,10 +55,10 @@ what phase it's in and what comes next. Docs 19 and 20 hold the detail it points
 | Hosting | Managed containers plus Vercel, about £30-60 a month to start |
 | Language | TypeScript 6 |
 | Versions | Newest stable set that works together, with no workarounds. See doc 05 |
-| Delivery | AI builds, the owner tests and inspects. Phases in sequence, with no dates |
+| Delivery | Built with an AI pair, tested and reviewed by hand (doc 13). Phases in sequence, with no dates |
 | Source control | One `main` branch, no PRs. The gate is open, and a push to `main` deploys |
 | Documentation | Markdown in `docs/`, in this repository |
-| Repository | Private for now, under the owner's personal GitHub account. It goes public once the name is cleared (doc 16) |
+| Repository | Private until the name is cleared (doc 16), then public |
 
 ## Non-negotiable engineering rules
 
