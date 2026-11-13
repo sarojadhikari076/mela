@@ -42,10 +42,9 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**All of `main` is deployed (13 Nov, through 611).** The gate passed; `api` and `worker` were
-deployed by hand in Railway (CI cannot run, doc 20) and the storefront and dashboard are live on the
-new build; **the door app's build was still running: check it.** `EDGE_PROXY_SECRET` is set (unproved,
-doc 20). Then:
+**All of `main` is deployed (13 Nov, through 611).** The gate passed; `api` and `worker` went out by
+hand in Railway (CI cannot run, doc 20); storefront and dashboard are live, **the door app's build
+was still running: check it.** `EDGE_PROXY_SECRET` is set (unproved, doc 20). Then:
 **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
 made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
 per event** (doc 20), then rehearse the MN exit test.
