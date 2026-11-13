@@ -7,9 +7,6 @@ async function fillBuyer(page: Page, email: string) {
   await page.getByLabel('Last name').fill('Byron');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Phone').fill('07700 900123');
-  await page.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
-  await page.getByLabel('Town or city').fill('Bristol');
-  await page.getByLabel('Postcode').fill('BS1 5TR');
 }
 
 test('the home page lists what is on sale, and what is on lists everything', async ({ page }) => {
@@ -68,9 +65,10 @@ test('a rupee event is priced, and totalled, in rupees', async ({ page }) => {
   await expect(tickets).toContainText(/Rs\s1,575\.00/);
   await addOne(tickets, 'General entry');
   await addOne(tickets, 'General entry');
-  await expect(page.getByRole('region', { name: 'Your basket' })).toContainText(
-    /Rs\s3,150\.00 all fees included/,
-  );
+  const basket = page.getByRole('region', { name: 'Your basket' });
+
+  await expect(basket).toContainText('2 tickets · all fees included');
+  await expect(basket).toContainText(/Rs\s3,150\.00/);
 });
 
 // Decision 440. The marker set before the switch is gone after it, so the page loaded afresh: a
@@ -208,6 +206,10 @@ test.describe('checkout', () => {
 
     await fillBuyer(page, 'not an email');
     await page.getByLabel('Phone').fill('call me');
+    // An address is asked only of a buyer who wants one on their invoice (decision 599).
+    await page.getByRole('button', { name: 'Add a billing address' }).click();
+    await page.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
+    await page.getByLabel('Town or city').fill('Bristol');
     await page.getByLabel('Postcode').fill('12345');
     await page.getByRole('button', { name: 'Continue to payment' }).click();
     await expect(page.getByText('Enter an email address')).toBeVisible();
@@ -215,6 +217,7 @@ test.describe('checkout', () => {
     await expect(page.getByText('Enter a postcode like BS1 5TR')).toBeVisible();
 
     await fillBuyer(page, 'ada@gmial.com');
+    await page.getByLabel('Postcode').fill('BS1 5TR');
     await page.getByLabel('Phone').focus();
     await page.getByRole('button', { name: 'Did you mean ada@gmail.com?' }).click();
     await expect(page.getByLabel('Email', { exact: true })).toHaveValue('ada@gmail.com');

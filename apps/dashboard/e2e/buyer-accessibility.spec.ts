@@ -31,9 +31,6 @@ async function fillBuyer(page: Page, email: string) {
   await page.getByLabel('Last name').fill('Byron');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Phone').fill('07700 900123');
-  await page.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
-  await page.getByLabel('Town or city').fill('Bristol');
-  await page.getByLabel('Postcode').fill('BS1 5TR');
   // The event is 18+, so every ticket asks (decision 553).
   await confirmAge(page);
 }
@@ -134,12 +131,6 @@ for (const theme of ['dark', 'light'] as const) {
         await page.keyboard.press('Tab');
       }
 
-      await page.getByLabel('Address', { exact: true }).focus();
-      await page.keyboard.type('1 Clifton Road');
-      await page.getByLabel('Town or city').focus();
-      await page.keyboard.type('Bristol');
-      await page.getByLabel('Postcode').focus();
-      await page.keyboard.type('BS1 5TR');
       await tickAgeAndSubmitWithKeys(page);
 
       await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();

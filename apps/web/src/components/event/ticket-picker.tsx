@@ -263,16 +263,17 @@ export function TicketPicker({
             ) : (
               <>
                 <div className="flex min-w-0 flex-col">
+                  {/* The note rides with the count: beside the total it wrapped mid-phrase on a phone. */}
                   <span className="text-sm text-muted">
-                    {t(hasAddOn ? 'picker.items' : 'picker.tickets', { count })}
+                    {t(hasAddOn ? 'picker.items' : 'picker.tickets', { count })} ·{' '}
+                    {t('picker.allIn')}
                   </span>
                   {/* Doc 04: a quantity change rolls the total rather than swapping it, so the
                       figure that moved is the one the buyer just changed. */}
-                  <span className="font-semibold">
+                  <span className="font-semibold whitespace-nowrap">
                     {t.rich(hasPricedChoice ? 'picker.fromTotal' : 'picker.total', {
                       total: () => <AnimatedNumber format={asTotal} value={subtotal} />,
                     })}
-                    <span className="text-sm font-normal text-muted"> {t('picker.allIn')}</span>
                   </span>
                 </div>
                 <ContinueButton

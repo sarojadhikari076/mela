@@ -79,11 +79,6 @@ const email = `demo-${String(Date.now())}@example.com`;
 
 await page.getByLabel('Email').pressSequentially(email, { delay: 30 });
 await page.getByLabel('Phone').pressSequentially('07700 900123', { delay: 30 });
-await page
-  .getByLabel('Address', { exact: true })
-  .pressSequentially('1 Clifton Road', { delay: 30 });
-await page.getByLabel('Town or city').pressSequentially('Bristol', { delay: 30 });
-await page.getByLabel('Postcode').pressSequentially('BS1 5TR', { delay: 30 });
 await wait(1_000);
 await page.getByRole('button', { name: 'Continue to payment' }).click();
 

@@ -251,6 +251,8 @@
       "whoForHint": "Optional. Leave a ticket empty if it’s yours, and it stays in your name.",
       "forSomeoneElse": "This ticket is for someone else",
       "billing": "Billing address",
+      "addBilling": "Add a billing address",
+      "removeBilling": "Remove address",
       "address": "Address",
       "addressLine2": "Flat, suite or building (optional)",
       "city": "Town or city",

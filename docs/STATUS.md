@@ -42,7 +42,7 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**Pre-launch pass (13 Nov):** 588-598 are in. Next: shorter checkout, forms, copy, docs. Then:
+**Pre-launch pass (13 Nov):** 588-599 are in. Next: forms, copy, the docs scrub. Then:
 **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
 made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
 per event** (doc 20), then rehearse the MN exit test.

@@ -29,9 +29,6 @@ async function buyAFreeTicket(page: Page) {
   await page.getByLabel('Last name').fill('Byron');
   await page.getByLabel('Email', { exact: true }).fill('ada@example.com');
   await page.getByLabel('Phone').fill('07700 900123');
-  await page.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
-  await page.getByLabel('Town or city').fill('Bristol');
-  await page.getByLabel('Postcode').fill('BS1 5TR');
   await confirmAge(page);
   await page.getByRole('button', { name: 'Get tickets' }).click();
 

@@ -131,13 +131,16 @@ function PaymentForm({ buyer, returnUrl, total, onPaid, problem = null }: Paymen
               name: `${buyer.firstName} ${buyer.lastName}`,
               email: buyer.email,
               phone: buyer.phone,
-              address: {
-                line1: buyer.addressLine1,
-                line2: buyer.addressLine2,
-                city: buyer.city,
-                postal_code: buyer.postcode,
-                country: buyer.country,
-              },
+              // A buyer who gave no address (decision 599) leaves Stripe to ask for what a card needs.
+              ...(buyer.addressLine1 !== '' && {
+                address: {
+                  line1: buyer.addressLine1,
+                  line2: buyer.addressLine2,
+                  city: buyer.city,
+                  postal_code: buyer.postcode,
+                  country: buyer.country,
+                },
+              }),
             },
           },
         }}

@@ -10,10 +10,10 @@ import {
   type CheckoutDetails,
   type CheckoutView,
 } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { Problem } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
 import { useProblemText } from '../../lib/use-problem-text';
@@ -21,8 +21,8 @@ import { OptionField } from '../option-field';
 
 import { AcceptanceNote } from './acceptance-note';
 import { AttendeeFields } from './attendee-fields';
+import { BillingFields } from './billing-fields';
 import { BuyerContactFields } from './buyer-contact-fields';
-import { CountryField } from './country-field';
 import { contactProblemOf, countryFor, phoneCountryFor } from './details-contact';
 import { inLanguage } from './details-errors';
 import { DetailsSubmit } from './details-submit';
@@ -138,8 +138,6 @@ export function DetailsForm({
     },
     mode: 'onTouched',
   });
-  const country = useWatch({ control, name: 'country' });
-
   async function save(body: CheckoutDetails) {
     setError(null);
 
@@ -213,37 +211,12 @@ export function DetailsForm({
           </Button>
         ))}
 
-      <FormSection title={t('form.billing')}>
-        <CountryField control={control} name="country" />
-        <FormTextField
-          autoComplete="address-line1"
-          control={control}
-          label={t('form.address')}
-          name="addressLine1"
-        />
-        <FormTextField
-          autoComplete="address-line2"
-          control={control}
-          isRequired={false}
-          label={t('form.addressLine2')}
-          name="addressLine2"
-        />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormTextField
-            autoComplete="address-level2"
-            control={control}
-            label={t('form.city')}
-            name="city"
-          />
-          <FormTextField
-            autoComplete="postal-code"
-            control={control}
-            isRequired={country === 'GB'}
-            label={t('form.postcode')}
-            name="postcode"
-          />
-        </div>
-      </FormSection>
+      <BillingFields
+        control={control}
+        isOpenAtFirst={checkout.addressLine1 !== ''}
+        setValue={setValue}
+        title={(title, children) => <FormSection title={title}>{children}</FormSection>}
+      />
 
       {questions.length > 0 && (
         <FormSection title={t('form.questions')}>

@@ -83,9 +83,7 @@ test('a buyer adds SMS to a paid order, proves the number, and sees the fee', as
     page.getByText('Number checked. Your tickets will come by SMS, for Rs 10.'),
   ).toBeVisible();
 
-  // The email is optional now; the address is Nepal's, so no postcode (decision 450).
-  await page.getByLabel('Address', { exact: true }).fill('Jhamsikhel Road');
-  await page.getByLabel('Town or city').fill('Lalitpur');
+  // The email is optional now, and nobody is asked for an address (decision 599).
   await page.getByRole('button', { name: 'Continue' }).click();
 
   const summary = page.getByRole('region', { name: 'Order summary' });

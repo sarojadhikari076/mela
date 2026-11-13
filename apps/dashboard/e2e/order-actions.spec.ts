@@ -20,9 +20,6 @@ async function fillBuyer(page: Page, email: string) {
   await page.getByLabel('Last name').fill('Byron');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Phone').fill('07700 900123');
-  await page.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
-  await page.getByLabel('Town or city').fill('Bristol');
-  await page.getByLabel('Postcode').fill('BS1 5TR');
 }
 
 /** A free ticket, so these run with no card and leave the seeded orders alone. */

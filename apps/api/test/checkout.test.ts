@@ -328,6 +328,16 @@ describe('checkout', () => {
     });
   });
 
+  // Decision 599: a name and an email are a whole buyer.
+  it('takes a buyer with no phone and no address', async () => {
+    const { id, token } = await started(await addTicket());
+    const blank = { phone: '', addressLine1: '', addressLine2: '', city: '', postcode: '' };
+
+    await withToken(http().patch(`/v1/checkouts/${id}`), token)
+      .send({ ...buyer, ...blank })
+      .expect(200);
+  });
+
   describe('with a token', () => {
     it('reads and updates it, trimming the email', async () => {
       const { id, token } = await started(await addTicket());
@@ -359,10 +369,9 @@ describe('checkout', () => {
     });
 
     it.each([
-      ['no phone', { phone: '' }, 'phone'],
       ['a phone with letters', { phone: 'call me' }, 'phone'],
-      ['no address', { addressLine1: '  ' }, 'addressLine1'],
-      ['no town', { city: '' }, 'city'],
+      ['a town and postcode with no first line', { addressLine1: '  ' }, 'addressLine1'],
+      ['an address with no town', { city: '' }, 'city'],
       ['a UK postcode that can’t be right', { postcode: '12345' }, 'postcode'],
       ['a country that isn’t one', { country: 'XX' }, 'country'],
     ])('refuses %s, and says which field', async (_name, change, field) => {

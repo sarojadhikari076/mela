@@ -119,17 +119,19 @@ export const checkoutDetailsSchema = z
      * Whether that phone counts depends on the order, so starting a payment decides.
      */
     email: optionalEmailInput('Enter an email address like you@example.com'),
-    phone: phoneSchema,
+    /** Optional beside an email (decision 599). Tickets by SMS need it, and need it proved. */
+    phone: z.union([z.literal(''), phoneSchema]),
     /** The country the phone field was set to, which a number to text is read in (decision 454). */
     phoneCountry: z.enum(SMS_COUNTRY_CODES).optional(),
     /** The paid channel the buyer wants their tickets on, or null for email alone (decision 453). */
     phoneChannel: z.enum(PHONE_CHANNELS).nullable().optional(),
-    addressLine1: singleLine(ADDRESS_LINE_MAX_LENGTH).min(
-      1,
-      'Enter the first line of your address',
-    ),
+    /**
+     * Given only by a buyer who wants an address on their invoice (decision 599). Blank
+     * otherwise, and then the town and postcode are too: an address is a whole one or none.
+     */
+    addressLine1: singleLine(ADDRESS_LINE_MAX_LENGTH),
     addressLine2: singleLine(ADDRESS_LINE_MAX_LENGTH),
-    city: singleLine(ADDRESS_LINE_MAX_LENGTH).min(1, 'Enter your town or city'),
+    city: singleLine(ADDRESS_LINE_MAX_LENGTH),
     /** Required and checked only for a UK address: many Nepali buyers don't know theirs (450). */
     postcode: singleLine(POSTCODE_MAX_LENGTH).toUpperCase(),
     country: z.enum(COUNTRY_CODES),
@@ -137,16 +139,26 @@ export const checkoutDetailsSchema = z
     answers: z.array(orderAnswerInputSchema).max(MAX_ORDER_QUESTIONS),
     attendees: z.array(checkoutAttendeeSchema).max(MAX_LINES * MAX_LINE_QUANTITY),
   })
-  .superRefine(({ country, postcode }, context) => {
-    if (country !== 'GB' || UK_POSTCODE_PATTERN.test(postcode)) {
+  .superRefine(({ addressLine1, addressLine2, city, country, postcode }, context) => {
+    const refuse = (field: string, message: string) => {
+      context.addIssue({ code: 'custom', path: [field], message });
+    };
+
+    if (addressLine1 === '') {
+      if (addressLine2 !== '' || city !== '' || postcode !== '') {
+        refuse('addressLine1', 'Enter the first line of your address');
+      }
+
       return;
     }
 
-    context.addIssue({
-      code: 'custom',
-      path: ['postcode'],
-      message: postcode === '' ? 'Enter your postcode' : 'Enter a postcode like BS1 5TR',
-    });
+    if (city === '') {
+      refuse('city', 'Enter your town or city');
+    }
+
+    if (country === 'GB' && !UK_POSTCODE_PATTERN.test(postcode)) {
+      refuse('postcode', postcode === '' ? 'Enter your postcode' : 'Enter a postcode like BS1 5TR');
+    }
   });
 
 /** A question in the words the buyer saw, and what they said. */

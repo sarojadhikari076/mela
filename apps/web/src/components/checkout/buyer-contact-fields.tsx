@@ -101,6 +101,7 @@ export function BuyerContactFields({
             autoComplete="tel-national"
             control={control}
             description={t(sms ? 'form.phoneHintSms' : 'form.phoneHint')}
+            isRequired={false}
             label={t('form.phone')}
             name="phone"
             type="tel"

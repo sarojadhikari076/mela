@@ -18,9 +18,6 @@ async function buyFreeTicket(page: Page, email: string): Promise<void> {
   await buyer.getByLabel('Last name').fill('Buyer');
   await buyer.getByLabel('Email', { exact: true }).fill(email);
   await buyer.getByLabel('Phone').fill('07700 900123');
-  await buyer.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
-  await buyer.getByLabel('Town or city').fill('Bristol');
-  await buyer.getByLabel('Postcode').fill('BS1 5TR');
   await confirmAge(buyer);
   await buyer.getByRole('button', { name: 'Get tickets' }).click();
   await expect(buyer.getByRole('heading', { name: "You're going!" })).toBeVisible();

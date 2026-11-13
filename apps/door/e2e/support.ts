@@ -93,9 +93,6 @@ export async function buyTicket(page: Page) {
     .getByLabel('Email', { exact: true })
     .fill(`door-${randomUUID().slice(0, 8)}@example.com`);
   await buyer.getByLabel('Phone').fill('07700 900123');
-  await buyer.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
-  await buyer.getByLabel('Town or city').fill('Bristol');
-  await buyer.getByLabel('Postcode').fill('BS1 5TR');
   // The event is 18+, which every ticket in it now asks for, whatever the ticket's own age (553).
   await buyer.getByText(/Everyone in this order will be 18 or over/).click();
   await buyer.getByRole('button', { name: 'Get tickets' }).click();
