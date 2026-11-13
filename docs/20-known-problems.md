@@ -753,7 +753,7 @@ remain: a name pasted with a leading space reads as absent and looks identical i
 Stripe signing secret is shown only when its endpoint is created. `railway variable delete` has
 no `--skip-deploys`, so deleting a variable redeploys that service.
 
-**`RELEASE` on Railway is a fixed value, so `/health/ready` and Sentry name the wrong commit.** It reads `4129fa51`, an older commit, whatever is deployed: the first `pnpm release` deployed `fb86d34c` on 13 November 2026 and the health check still said `4129fa51`. Setting it to Railway's own `${{RAILWAY_GIT_COMMIT_SHA}}` on `api` and `worker` would make it follow every release with no code change; the deployment list (`pnpm ops railway deployment list`) names the real commit meanwhile.
+**`RELEASE` on Railway is a fixed value, so `/health/ready` and Sentry name the wrong commit.** It reads `4129fa51`, an older commit, whatever is deployed: the first `pnpm release` deployed `fb86d34c` on 13 November 2026 and the health check still said `4129fa51`. Setting it to Railway's own `${{RAILWAY_GIT_COMMIT_SHA}}` on `api` and `worker` would make it follow every release with no code change. The owner chose to leave it on 13 November 2026, so the deployment list (`pnpm ops railway deployment list`) is where the real commit is.
 
 **Every deployment CLI works through `pnpm ops` (decision 613, doc 10)**: Railway, Vercel,
 Cloudflare, Neon, Stripe, Resend and Sentry, each checked on 13 November 2026. The Cloudflare

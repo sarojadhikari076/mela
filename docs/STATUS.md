@@ -43,12 +43,12 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 
 **All of `main` is deployed through `fb86d34c`** by the first `pnpm release` (614): account
 switching (615) and the event header on Overview only (616). The owner tests both on the live site,
-with Payouts in rupees, Platform controls and Discovery (doc 19). Waiting on the owner's yes: point
-Railway's `RELEASE` at the deployed commit (doc 20). Next for `pnpm release`: start the worker
-beside the apps. Then: **The owner reviews the marketing pages and cards** (doc 19, 16's claims),
-then social accounts are made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering:
-**D4's yen and a currency per event** (doc 20), then rehearse the MN exit test. Still open: the
-oversell gate, Outlook and Apple Mail, LCP, Vercel Hobby (doc 20).
+with Payouts in rupees, Platform controls and Discovery (doc 19). Railway's `RELEASE` names an old
+commit, left so by the owner (doc 20). Next for `pnpm release`: start the worker beside the apps.
+Then: **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social
+accounts are made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a
+currency per event** (doc 20), then rehearse the MN exit test. Still open: the oversell gate,
+Outlook and Apple Mail, LCP, Vercel Hobby (doc 20).
 
 ## The deployment
 
