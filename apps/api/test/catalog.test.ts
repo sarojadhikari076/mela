@@ -242,7 +242,7 @@ describe('capacity pools and ticket types', () => {
       ['a negative price', { priceMinor: -100 }, 'priceMinor'],
       ['a fractional price', { priceMinor: 19.99 }, 'priceMinor'],
       ['an enormous price', { priceMinor: 1_000_001 }, 'priceMinor'],
-      ['an unsupported currency', { currency: 'USD' }, 'currency'],
+      ['an unsupported currency', { currency: 'JPY' }, 'currency'],
       ['nothing to limit it', { poolIds: [] }, 'ownCapacity'],
     ])('rejects %s', async (_case, change, field) => {
       const response = await createTicket(invalidTicket(change)).expect(422);

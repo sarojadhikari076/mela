@@ -183,7 +183,7 @@ const compact = (value: string) => value.toUpperCase().replace(/[\s.-]/g, '');
  * HMRC or Nepal's tax office whether a number is real yet (doc 16).
  */
 export type TaxRules = {
-  country: 'UK' | 'NEPAL';
+  country: 'UK' | 'NEPAL' | 'OTHER';
   ratesBp: readonly [VatRateBp, ...VatRateBp[]];
   pattern: RegExp;
   /** People paste these with spaces and dots, and UK numbers often without the country. */
@@ -211,9 +211,26 @@ const NEPAL_TAX: TaxRules = {
   message: 'Enter the nine digits of your PAN',
 };
 
+/**
+ * Anywhere else Mela sells (decision 572): a tax number may be recorded, and nothing charged as
+ * VAT through Mela until that country's rules are built, since US sales tax, Canada's GST and the
+ * euro area's VAT each work differently.
+ */
+const OTHER_TAX: TaxRules = {
+  country: 'OTHER',
+  ratesBp: [0],
+  pattern: /^[A-Z0-9]{4,30}$/,
+  normalise: compact,
+  message: 'Enter the tax number as your tax office writes it',
+};
+
 /** By the organisation's currency, which is its country until organisations have one. */
 export function taxRulesFor(currency: string): TaxRules {
-  return currency === 'NPR' ? NEPAL_TAX : UK_TAX;
+  if (currency === 'NPR') {
+    return NEPAL_TAX;
+  }
+
+  return currency === 'GBP' || currency === 'AUD' ? UK_TAX : OTHER_TAX;
 }
 
 /** A UK VAT number, as the form for a pound organisation takes it. */

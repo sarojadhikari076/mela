@@ -3,11 +3,11 @@
  * doesn't download every schema with it. The bundler drops whole modules, never parts of one.
  */
 /**
- * Every currency Mela sells in: GBP for the UK, AUD for the first of the diaspora, and NPR for Nepal
- * (doc 12, Phase N). Each has two decimal places; a zero-decimal currency needs `minorToDecimal` and
- * `parseAmount` taught first (doc 20).
+ * Every currency Mela sells in: GBP for the UK, NPR for Nepal, and the diaspora's: AUD, USD, CAD,
+ * EUR and NZD (doc 12, Phase N; decision 572). Each has two decimal places; a zero-decimal
+ * currency such as JPY needs `minorToDecimal` and `parseAmount` taught first (doc 20).
  */
-export const SUPPORTED_CURRENCIES = ['GBP', 'AUD', 'NPR'] as const;
+export const SUPPORTED_CURRENCIES = ['GBP', 'AUD', 'NPR', 'USD', 'CAD', 'EUR', 'NZD'] as const;
 
 /**
  * The currency a new organisation is offered first, and the one a figure with nothing sold yet
@@ -22,6 +22,10 @@ export const CURRENCY_NAMES: Readonly<Record<CurrencyCode, string>> = {
   GBP: 'Pounds sterling (GBP)',
   AUD: 'Australian dollars (AUD)',
   NPR: 'Nepali rupees (NPR)',
+  USD: 'US dollars (USD)',
+  CAD: 'Canadian dollars (CAD)',
+  EUR: 'Euros (EUR)',
+  NZD: 'New Zealand dollars (NZD)',
 };
 
 /**
@@ -48,6 +52,11 @@ const PRICE_LIMITS: Readonly<Record<CurrencyCode, PriceLimits>> = {
   GBP: { minPaidMinor: 50, maxMinor: 1_000_000 },
   AUD: { minPaidMinor: 50, maxMinor: 2_000_000 },
   NPR: { minPaidMinor: 1_000, maxMinor: 200_000_000 },
+  // As AUD: a dollar or two of fee on the cheapest ticket, and a VVIP table at the top.
+  USD: { minPaidMinor: 50, maxMinor: 2_000_000 },
+  CAD: { minPaidMinor: 50, maxMinor: 2_000_000 },
+  EUR: { minPaidMinor: 50, maxMinor: 1_000_000 },
+  NZD: { minPaidMinor: 50, maxMinor: 2_000_000 },
 };
 
 export function priceLimits(currency: CurrencyCode): PriceLimits {

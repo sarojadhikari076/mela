@@ -9,6 +9,13 @@ describe('stripeRegion', () => {
     expect(stripeRegion('AUD')).toEqual({ country: 'au', currency: 'aud' });
   });
 
+  it('opens the diaspora’s other currencies where each settles, the euro in Ireland', () => {
+    expect(stripeRegion('USD')).toEqual({ country: 'us', currency: 'usd' });
+    expect(stripeRegion('CAD')).toEqual({ country: 'ca', currency: 'cad' });
+    expect(stripeRegion('EUR')).toEqual({ country: 'ie', currency: 'eur' });
+    expect(stripeRegion('NZD')).toEqual({ country: 'nz', currency: 'nzd' });
+  });
+
   it('offers no Stripe account in rupees, which Nepal’s wallets will pay out', () => {
     expect(stripeRegion('NPR')).toBeNull();
   });

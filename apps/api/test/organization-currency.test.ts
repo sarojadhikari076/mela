@@ -77,9 +77,18 @@ describe("an organisation's own currency", () => {
     expect((await newEvent(id)).currency).toBe('AUD');
   });
 
+  it('can be any of the diaspora’s currencies, each with its own fee', async () => {
+    for (const currency of ['USD', 'CAD', 'EUR', 'NZD'] as const) {
+      const { id } = await createOrganization(app, owner, currency);
+
+      expect((await newEvent(id)).currency).toBe(currency);
+    }
+  });
+
   it('must be one Mela sells in', async () => {
     const response = await write('post', '/v1/organizations')
-      .send({ name: 'Dollar Nights', slug: `dollar-nights-${owner.id}`, currency: 'USD' })
+      // Yen waits until amounts can be typed and exported without decimals (doc 20).
+      .send({ name: 'Yen Nights', slug: `yen-nights-${owner.id}`, currency: 'JPY' })
       .expect(422);
 
     expect(problemSchema.parse(response.body)).toMatchObject({

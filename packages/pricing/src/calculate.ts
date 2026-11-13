@@ -27,6 +27,12 @@ export const FEE_SCHEDULES = {
   GBP: { percentBp: 150, fixedMinor: 35, capMinor: 500 },
   AUD: { percentBp: 150, fixedMinor: 65, capMinor: 1_000 },
   NPR: { percentBp: 500, fixedMinor: 0, capMinor: 100_000 },
+  // Decision 573: AUD's shape in each, the fixed part near what a card costs there. Staff set
+  // their own per currency in the console's settings (decision 490), which these only start.
+  USD: { percentBp: 150, fixedMinor: 49, capMinor: 700 },
+  CAD: { percentBp: 150, fixedMinor: 59, capMinor: 900 },
+  EUR: { percentBp: 150, fixedMinor: 39, capMinor: 600 },
+  NZD: { percentBp: 150, fixedMinor: 69, capMinor: 1_000 },
 } as const satisfies Readonly<Record<string, FeeSchedule>>;
 
 /** The UK's Standard plan, which the marketing pages quote. */

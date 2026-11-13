@@ -479,3 +479,13 @@ describe('a paid channel the buyer chose', () => {
     }
   });
 });
+
+describe('feeScheduleFor', () => {
+  it('has a fee in every currency Mela sells in, and refuses one it does not', () => {
+    for (const currency of ['GBP', 'AUD', 'NPR', 'USD', 'CAD', 'EUR', 'NZD']) {
+      expect(feeScheduleFor(currency).percentBp).toBeGreaterThan(0);
+    }
+
+    expect(() => feeScheduleFor('JPY')).toThrow();
+  });
+});

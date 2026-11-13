@@ -27,7 +27,11 @@ import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
 
 /** A ticket's price in the example under the rate: £24, or Rs 1,500. */
-const EXAMPLE_PRICE_MINOR: Record<TaxRules['country'], number> = { UK: 2400, NEPAL: 150_000 };
+const EXAMPLE_PRICE_MINOR: Record<TaxRules['country'], number> = {
+  UK: 2400,
+  NEPAL: 150_000,
+  OTHER: 2400,
+};
 
 /** Checked as the API will, by the organisation's own country's rules (decision 467). */
 function formSchemaFor(rules: TaxRules) {

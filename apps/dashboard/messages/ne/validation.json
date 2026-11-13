@@ -126,6 +126,7 @@
     "complaintReply": "जवाफ लेख्नुहोस्",
     "complaintMessage": "के भयो, लेख्नुहोस्",
     "complaintCategory": "उजुरी केबारे हो, छान्नुहोस्",
-    "complaintOrderCode": "अर्डर कोड टिकटमा जस्तै लेख्नुहोस्, जस्तै ME-7K3M9Q"
+    "complaintOrderCode": "अर्डर कोड टिकटमा जस्तै लेख्नुहोस्, जस्तै ME-7K3M9Q",
+    "taxNumber": "आफ्नो कर कार्यालयले लेखेझैं कर नम्बर लेख्नुहोस्"
   }
 }

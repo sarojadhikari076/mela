@@ -7458,7 +7458,11 @@
               "enum": [
                 "GBP",
                 "AUD",
-                "NPR"
+                "NPR",
+                "USD",
+                "CAD",
+                "EUR",
+                "NZD"
               ]
             }
           },
@@ -9848,7 +9852,11 @@
               "enum": [
                 "GBP",
                 "AUD",
-                "NPR"
+                "NPR",
+                "USD",
+                "CAD",
+                "EUR",
+                "NZD"
               ]
             }
           },
@@ -9927,7 +9935,11 @@
               "enum": [
                 "GBP",
                 "AUD",
-                "NPR"
+                "NPR",
+                "USD",
+                "CAD",
+                "EUR",
+                "NZD"
               ]
             }
           },
@@ -9975,7 +9987,11 @@
               "enum": [
                 "GBP",
                 "AUD",
-                "NPR"
+                "NPR",
+                "USD",
+                "CAD",
+                "EUR",
+                "NZD"
               ]
             }
           },
@@ -12065,7 +12081,11 @@
               "enum": [
                 "GBP",
                 "AUD",
-                "NPR"
+                "NPR",
+                "USD",
+                "CAD",
+                "EUR",
+                "NZD"
               ]
             }
           },
@@ -12273,7 +12293,11 @@
               "enum": [
                 "GBP",
                 "AUD",
-                "NPR"
+                "NPR",
+                "USD",
+                "CAD",
+                "EUR",
+                "NZD"
               ]
             }
           },
@@ -15747,7 +15771,11 @@
               "enum": [
                 "GBP",
                 "AUD",
-                "NPR"
+                "NPR",
+                "USD",
+                "CAD",
+                "EUR",
+                "NZD"
               ]
             }
           }
@@ -18342,7 +18370,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "role": {
@@ -18521,7 +18553,11 @@
                   "enum": [
                     "GBP",
                     "AUD",
-                    "NPR"
+                    "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD"
                   ]
                 },
                 "role": {
@@ -18645,7 +18681,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   },
                   "role": {
@@ -18814,7 +18854,11 @@
                   "enum": [
                     "GBP",
                     "AUD",
-                    "NPR"
+                    "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD"
                   ]
                 },
                 "role": {
@@ -18926,7 +18970,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           }
         },
@@ -18970,7 +19018,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           }
         },
@@ -19011,7 +19063,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           }
         },
@@ -19266,7 +19322,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "rateBp": {
@@ -19321,7 +19381,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -19344,7 +19408,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -19385,7 +19453,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -19408,7 +19480,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -19443,7 +19519,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "currencies": {
@@ -19453,7 +19533,11 @@
               "enum": [
                 "GBP",
                 "AUD",
-                "NPR"
+                "NPR",
+                "USD",
+                "CAD",
+                "EUR",
+                "NZD"
               ]
             }
           },
@@ -19480,7 +19564,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -19503,7 +19591,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -19544,7 +19636,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -19584,7 +19680,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "currencies": {
@@ -19594,7 +19694,11 @@
               "enum": [
                 "GBP",
                 "AUD",
-                "NPR"
+                "NPR",
+                "USD",
+                "CAD",
+                "EUR",
+                "NZD"
               ]
             }
           },
@@ -19631,7 +19735,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -19654,7 +19762,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -19701,7 +19813,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -19745,7 +19861,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -19810,7 +19930,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -19833,7 +19957,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -19912,7 +20040,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -20035,7 +20167,11 @@
                         "enum": [
                           "GBP",
                           "AUD",
-                          "NPR"
+                          "NPR",
+                          "USD",
+                          "CAD",
+                          "EUR",
+                          "NZD"
                         ]
                       }
                     },
@@ -20125,7 +20261,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -20343,7 +20483,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -20409,7 +20553,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -20432,7 +20580,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -20459,7 +20611,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -20482,7 +20638,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -20505,7 +20665,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -20528,7 +20692,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -20551,7 +20719,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -20574,7 +20746,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -20597,7 +20773,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -20657,7 +20837,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -20880,7 +21064,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -21688,7 +21876,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "coverImageUrl": {
@@ -21917,7 +22109,11 @@
                   "enum": [
                     "GBP",
                     "AUD",
-                    "NPR"
+                    "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD"
                   ]
                 },
                 "coverImageUrl": {
@@ -22758,7 +22954,11 @@
                   "enum": [
                     "GBP",
                     "AUD",
-                    "NPR"
+                    "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD"
                   ]
                 },
                 "balance": {
@@ -22774,7 +22974,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -22797,7 +23001,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -22820,7 +23028,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -22849,7 +23061,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -22872,7 +23088,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -22963,7 +23183,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -23382,7 +23606,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -23488,7 +23716,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "amountMinor": {
@@ -23535,7 +23767,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -23633,7 +23869,11 @@
                   "enum": [
                     "GBP",
                     "AUD",
-                    "NPR"
+                    "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD"
                   ]
                 },
                 "sales": {
@@ -23655,7 +23895,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -23719,7 +23963,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "reference": {
@@ -23755,7 +24003,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -24143,7 +24395,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -24300,7 +24556,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -24614,7 +24874,11 @@
                   "enum": [
                     "GBP",
                     "AUD",
-                    "NPR"
+                    "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD"
                   ]
                 },
                 "ticketTypeIds": {
@@ -24799,7 +25063,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "ticketTypeIds": {
@@ -24916,7 +25184,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "ticketTypeIds": {
@@ -24997,7 +25269,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "ticketTypeIds": {
@@ -25149,7 +25425,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -25374,7 +25654,11 @@
                             "enum": [
                               "GBP",
                               "AUD",
-                              "NPR"
+                              "NPR",
+                              "USD",
+                              "CAD",
+                              "EUR",
+                              "NZD"
                             ]
                           }
                         },
@@ -25522,7 +25806,11 @@
                   "enum": [
                     "GBP",
                     "AUD",
-                    "NPR"
+                    "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD"
                   ]
                 },
                 "capacity": {
@@ -25615,7 +25903,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -26544,7 +26836,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -26698,7 +26994,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -26721,7 +27021,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -26841,7 +27145,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "ownCapacity": {
@@ -27054,7 +27362,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -27208,7 +27520,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -27231,7 +27547,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -28160,7 +28480,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -28377,7 +28701,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -28563,7 +28891,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -28591,7 +28923,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -28635,7 +28971,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -28758,7 +29098,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -28781,7 +29125,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -28933,7 +29281,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -29062,7 +29414,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -29658,7 +30014,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -29681,7 +30041,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -29829,7 +30193,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -29852,7 +30220,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -29972,7 +30344,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -29995,7 +30371,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -30018,7 +30398,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -30041,7 +30425,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -30227,7 +30615,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -30250,7 +30642,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -30398,7 +30794,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -30421,7 +30821,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -30541,7 +30945,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -30564,7 +30972,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -30587,7 +30999,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -30610,7 +31026,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -31736,7 +32156,11 @@
                             "enum": [
                               "GBP",
                               "AUD",
-                              "NPR"
+                              "NPR",
+                              "USD",
+                              "CAD",
+                              "EUR",
+                              "NZD"
                             ]
                           }
                         },
@@ -31793,7 +32217,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -31816,7 +32244,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -31989,7 +32421,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -32092,7 +32528,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -32115,7 +32555,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -32138,7 +32582,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -32161,7 +32609,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -32184,7 +32636,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -32222,7 +32678,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -32245,7 +32705,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -34064,7 +34528,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "currencies": {
@@ -34074,7 +34542,11 @@
               "enum": [
                 "GBP",
                 "AUD",
-                "NPR"
+                "NPR",
+                "USD",
+                "CAD",
+                "EUR",
+                "NZD"
               ]
             }
           },
@@ -34155,7 +34627,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -34178,7 +34654,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -34217,7 +34697,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -34240,7 +34724,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -34279,7 +34767,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -34302,7 +34794,11 @@
                     "enum": [
                       "GBP",
                       "AUD",
-                      "NPR"
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
                     ]
                   }
                 },
@@ -34348,7 +34844,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -34371,7 +34871,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -34446,7 +34950,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -34537,7 +35045,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -34560,7 +35072,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -35220,7 +35736,11 @@
                         "enum": [
                           "GBP",
                           "AUD",
-                          "NPR"
+                          "NPR",
+                          "USD",
+                          "CAD",
+                          "EUR",
+                          "NZD"
                         ]
                       }
                     },
@@ -35246,7 +35766,11 @@
                         "enum": [
                           "GBP",
                           "AUD",
-                          "NPR"
+                          "NPR",
+                          "USD",
+                          "CAD",
+                          "EUR",
+                          "NZD"
                         ]
                       }
                     },
@@ -35393,7 +35917,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -35419,7 +35947,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -35439,7 +35971,11 @@
                 "enum": [
                   "GBP",
                   "AUD",
-                  "NPR"
+                  "NPR",
+                  "USD",
+                  "CAD",
+                  "EUR",
+                  "NZD"
                 ]
               }
             },
@@ -35596,7 +36132,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -35928,7 +36468,11 @@
                       "enum": [
                         "GBP",
                         "AUD",
-                        "NPR"
+                        "NPR",
+                        "USD",
+                        "CAD",
+                        "EUR",
+                        "NZD"
                       ]
                     }
                   },
@@ -36610,7 +37154,11 @@
                   "enum": [
                     "GBP",
                     "AUD",
-                    "NPR"
+                    "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD"
                   ]
                 },
                 "source": {
@@ -36662,7 +37210,11 @@
                   "enum": [
                     "GBP",
                     "AUD",
-                    "NPR"
+                    "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD"
                   ]
                 },
                 "validFrom": {
@@ -36917,7 +37469,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "validFrom": {
@@ -36998,6 +37554,10 @@
                     "GBP",
                     "AUD",
                     "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD",
                     null
                   ],
                   "nullable": true
@@ -37107,7 +37667,11 @@
             "enum": [
               "GBP",
               "AUD",
-              "NPR"
+              "NPR",
+              "USD",
+              "CAD",
+              "EUR",
+              "NZD"
             ]
           },
           "organizationIds": {
@@ -37724,7 +38288,11 @@
                   "enum": [
                     "GBP",
                     "AUD",
-                    "NPR"
+                    "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD"
                   ]
                 }
               },
@@ -37747,7 +38315,11 @@
                   "enum": [
                     "GBP",
                     "AUD",
-                    "NPR"
+                    "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD"
                   ]
                 },
                 "home": {
@@ -37812,7 +38384,11 @@
                   "enum": [
                     "GBP",
                     "AUD",
-                    "NPR"
+                    "NPR",
+                    "USD",
+                    "CAD",
+                    "EUR",
+                    "NZD"
                   ]
                 },
                 "source": {

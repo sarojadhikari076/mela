@@ -166,7 +166,8 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
           },
         ]
       : []),
-    ...(organization && vat
+    // Only where Mela charges VAT: the UK's rules and Nepal's (decisions 467 and 572).
+    ...(organization && vat && taxRulesFor(organization.currency).country !== 'OTHER'
       ? [
           {
             id: 'vat',

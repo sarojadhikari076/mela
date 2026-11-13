@@ -299,7 +299,8 @@ following and alerts are not in this round. Tick an item in the commit that fini
   suggestions, server field errors on forms, input lost before hydration, email dark mode
 - [x] D3: keyset paging for long lists, a paged door manifest, the outbox relay's transaction, a
   checkout with no holds, `webhook_event` retention
-- [ ] D4: USD, CAD, EUR, NZD and JPY (with zero-decimal amounts), and a currency per event
+- [ ] D4: USD, CAD, EUR, NZD and JPY (with zero-decimal amounts), and a currency per event.
+  **USD, CAD, EUR and NZD are built (decisions 572 to 574); JPY and a currency per event remain**
 - [x] D5: the API image's health check and size, Actions pinned by commit, the boundaries rule's
   test, docs that describe plans as built
 

@@ -246,7 +246,11 @@
   "currencies": {
     "GBP": "Pounds sterling (GBP)",
     "AUD": "Australian dollars (AUD)",
-    "NPR": "Nepali rupees (NPR)"
+    "NPR": "Nepali rupees (NPR)",
+    "USD": "US dollars (USD)",
+    "CAD": "Canadian dollars (CAD)",
+    "EUR": "Euros (EUR)",
+    "NZD": "New Zealand dollars (NZD)"
   },
   "countdown": {
     "finished": "Finished",
