@@ -42,9 +42,9 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**Pre-launch pass (13 Nov, 588-610) is committed, not pushed.** `check`, `build` and `coverage`
-pass; `test:e2e` is on its second run after five selectors were fixed (`pnpm dev` is stopped: start
-it again after). **Push once it passes:** the owner asked to deploy. Set `EDGE_PROXY_SECRET`. Then:
+**Pre-launch pass (13 Nov, 588-610) is committed, not pushed; the whole gate passed on it** (`check`,
+`build`, `coverage`, `test:e2e` 225 + 9). **The push waits on the owner:** CI cannot run, so Railway
+would not deploy the API while Vercel deploys the frontends against the old one (doc 20). Set `EDGE_PROXY_SECRET`. Then:
 **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
 made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
 per event** (doc 20), then rehearse the MN exit test.
