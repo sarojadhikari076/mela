@@ -95,7 +95,7 @@ function TrustLevelSelect({
   return (
     <>
       <Select
-        className="max-w-sm"
+        className="w-full max-w-xl"
         isDisabled={!isAdmin}
         value={described.policy.trustLevel}
         onChange={(value) => {
