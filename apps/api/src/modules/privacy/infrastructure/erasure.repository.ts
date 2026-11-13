@@ -5,18 +5,13 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { spellingsOf } from '#core/sms/phone-numbers.js';
 
-import { ERASED_NAME, type Pseudonym, scrubText } from '../domain/erasure.js';
+import { ERASED_NAME, scrubText } from '../domain/erasure.js';
 
 import { buyerKeysOf, type BuyerKeys } from './buyer-keys.js';
+import { eraseComplaints } from './complaint-erasure.js';
+import type { ErasureWrite, ScrubTerm } from './erasure-write.js';
 
-/** A term that appears in free text, and what replaces it. */
-export type ScrubTerm = readonly [string, string];
-
-type ErasureWrite = {
-  pseudonym: Pseudonym;
-  terms: readonly ScrubTerm[];
-  now: Date;
-};
+export type { ScrubTerm } from './erasure-write.js';
 
 /**
  * Erasure is rare and its code is spent before it starts, so it is given longer than Prisma's five
@@ -138,6 +133,8 @@ export class ErasureRepository {
       const [orders, tickets, answers] = await this.eraseOrders(transaction, keys, write);
       const checkouts = await this.eraseCheckouts(transaction, keys, write);
       const reports = await this.eraseReports(transaction, keys, write);
+
+      await eraseComplaints(transaction, keys.complaints, write);
       const account = await this.eraseAccount(transaction, keys);
 
       return {

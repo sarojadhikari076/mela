@@ -98,6 +98,9 @@ const FOREIGN_WRITES: Record<string, string> = {
     'Erasure takes the buyer out of an abandoned checkout too (decision 319). The checkout ' +
     'module has no buyer-wide operation and should not grow one.',
   'privacy:CheckoutItem': 'The attendee answers on an abandoned checkout, for the same reason.',
+  'privacy:Complaint':
+    'A complaint to Mela carries the person’s name, address and number (decision 592).',
+  'privacy:ComplaintReply': 'Staff may name the person in a reply, so it is scrubbed.',
   'privacy:Issue': 'A report carries the reporter’s own name and address (decision 315).',
   'privacy:IssueMessage': 'The reporter’s own words in a thread, scrubbed rather than blanked.',
   'privacy:IssuedTicket': 'The name printed on a ticket is the attendee’s.',
@@ -175,6 +178,7 @@ const FOREIGN_READS: Record<string, string> = {
   'platform-admin:Session': 'When a person last signed in, for support.',
   'platform-admin:User': 'People search across the platform.',
   'privacy:Checkout': 'The export covers an abandoned checkout’s answers.',
+  'privacy:Complaint': 'Finding the complaints an address or number made, to erase the person.',
   'privacy:Issue': 'Reports the address raised, with the reporter’s own words.',
   'privacy:IssueMessage': 'The reporter’s messages in those threads.',
   'privacy:Order': 'The export is the buyer’s orders before anything else.',

@@ -8,7 +8,12 @@ import { Clock } from '../time/clock.js';
 
 import { DOMAIN_EVENTS_QUEUE, OUTBOX_BATCH_SIZE } from './outbox.constants.js';
 
-const RETRY_ATTEMPTS = 5;
+/**
+ * Ten attempts doubling from five seconds is about 43 minutes. A paid order's tickets are issued
+ * by one of these jobs, so it has to outlast a database or mail outage of more than a minute,
+ * which five attempts (75 seconds) did not.
+ */
+const RETRY_ATTEMPTS = 10;
 const RETRY_DELAY_MS = 5_000;
 /** Inside the relay's 5-second interval. */
 const RELAY_BUDGET_MS = 4_000;

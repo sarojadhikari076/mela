@@ -11,6 +11,7 @@ export { PlatformSettingsRepository } from './infrastructure/platform-settings.r
 export { PlatformSettingsHttpModule, PlatformSettingsModule } from './platform-settings.module.js';
 export { ViewGrants } from './application/view-grants.js';
 export { ReadOnlyViewError } from './domain/read-only-view-error.js';
+export { StaffViewRestrictedError } from './domain/staff-view-restricted-error.js';
 export { ViewGrantsRepository } from './infrastructure/view-grants.repository.js';
 export {
   AnnouncementsRepository,

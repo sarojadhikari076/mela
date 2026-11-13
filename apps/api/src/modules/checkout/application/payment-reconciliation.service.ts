@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { Clock } from '#core/time/clock.js';
 
-import { PaymentProviders, storedPayment } from '../../payments/index.js';
+import { PaymentProviders, storedPayment, type PaymentRef } from '../../payments/index.js';
 import { CheckoutsRepository, type OpenPayment } from '../infrastructure/checkouts.repository.js';
 
 import { CheckoutCompletion } from './checkout-completion.service.js';
@@ -20,6 +20,8 @@ export type ReconcileResult = {
   completed: number;
   refunded: number;
   closed: number;
+  /** Payments the provider couldn't be asked about this run. They're asked again on the next. */
+  failed: number;
 };
 
 /**
@@ -48,7 +50,7 @@ export class PaymentReconciliation {
       try {
         const result = await this.reconcile(organizationId);
 
-        if (result.completed + result.refunded + result.closed > 0) {
+        if (result.completed + result.refunded + result.closed + result.failed > 0) {
           this.logger.log(
             { organizationId, ...result },
             'Reconciled payments with their providers',
@@ -62,11 +64,11 @@ export class PaymentReconciliation {
   }
 
   async reconcile(organizationId: string): Promise<ReconcileResult> {
-    const result: ReconcileResult = { checked: 0, completed: 0, refunded: 0, closed: 0 };
-    const now = this.clock.now().getTime();
+    const result: ReconcileResult = { checked: 0, completed: 0, refunded: 0, closed: 0, failed: 0 };
+    const now = this.clock.now();
     const payments = await this.checkouts.findOpenPayments(
       organizationId,
-      new Date(now - WEBHOOK_GRACE_MS),
+      new Date(now.getTime() - WEBHOOK_GRACE_MS),
       BATCH_SIZE,
     );
 
@@ -79,25 +81,18 @@ export class PaymentReconciliation {
 
       result.checked += 1;
 
-      const outcome = await this.completion.fromPayment(payment);
-
-      if (outcome === 'completed' || outcome === 'refunded') {
-        result[outcome] += 1;
-        // Doc 10 alerts on this: it means a webhook went missing.
+      try {
+        await this.reconcileOne(organizationId, open, payment, now.getTime(), result);
+      } catch (error) {
+        // One payment a provider won't answer for mustn't stop the paid ones queued behind it.
+        result.failed += 1;
         this.logger.error(
-          { organizationId, checkoutId: open.id, ...payment, outcome },
-          'Reconciliation found a paid checkout the webhook missed',
+          { organizationId, checkoutId: open.id, ...payment, err: error },
+          'Could not reconcile a payment',
         );
       }
 
-      if (
-        outcome === 'unpaid' &&
-        isAbandoned(open, now) &&
-        (await this.providers.get(payment.provider).cancelPayment(payment))
-      ) {
-        await this.checkouts.clearPayment(organizationId, open.id);
-        result.closed += 1;
-      }
+      await this.checkouts.markPaymentChecked(organizationId, open.id, now);
     }
 
     if (payments.length === BATCH_SIZE) {
@@ -105,6 +100,34 @@ export class PaymentReconciliation {
     }
 
     return result;
+  }
+
+  private async reconcileOne(
+    organizationId: string,
+    open: OpenPayment,
+    payment: PaymentRef,
+    now: number,
+    result: ReconcileResult,
+  ): Promise<void> {
+    const outcome = await this.completion.fromPayment(payment);
+
+    if (outcome === 'completed' || outcome === 'refunded') {
+      result[outcome] += 1;
+      // Doc 10 alerts on this: it means a webhook went missing.
+      this.logger.error(
+        { organizationId, checkoutId: open.id, ...payment, outcome },
+        'Reconciliation found a paid checkout the webhook missed',
+      );
+    }
+
+    if (
+      outcome === 'unpaid' &&
+      isAbandoned(open, now) &&
+      (await this.providers.get(payment.provider).cancelPayment(payment))
+    ) {
+      await this.checkouts.clearPayment(organizationId, open.id);
+      result.closed += 1;
+    }
   }
 }
 

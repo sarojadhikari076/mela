@@ -26,6 +26,10 @@
       "types": "./dist/content-security-policy.d.ts",
       "default": "./dist/content-security-policy.js"
     },
+    "./edge-proxy": {
+      "types": "./dist/edge-proxy.d.ts",
+      "default": "./dist/edge-proxy.js"
+    },
     "./required-build-env": {
       "types": "./dist/required-build-env.d.ts",
       "default": "./dist/required-build-env.js"

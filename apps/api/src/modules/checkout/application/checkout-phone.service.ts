@@ -33,6 +33,7 @@ import {
   PhoneUnreachableError,
   SmsUnavailableError,
 } from '../domain/checkout-errors.js';
+import { repricedBy } from '../domain/checkout-price.js';
 import { CheckoutPhoneRepository } from '../infrastructure/checkout-phone.repository.js';
 import {
   CheckoutsRepository,
@@ -41,6 +42,7 @@ import {
 
 import { CheckoutAccess } from './checkout-access.js';
 import { CheckoutViews } from './checkout-views.js';
+import { PaymentWithdrawal } from './payment-withdrawal.js';
 import { smsOfferFor } from './sms-offer.js';
 
 /**
@@ -66,6 +68,7 @@ export class CheckoutPhone {
     private readonly clock: Clock,
     private readonly limits: OrganizationLimits,
     private readonly features: FeatureGate,
+    private readonly withdrawal: PaymentWithdrawal,
   ) {}
 
   private get secret(): string {
@@ -90,6 +93,16 @@ export class CheckoutPhone {
       await this.assertOrganizationMayText(record.organizationId);
       await this.assertAllowed(phone);
 
+      const reprices = repricedBy(record, {
+        phone,
+        phoneChannel: request.channel,
+        phoneVerifiedAt: phone === record.phone ? record.phoneVerifiedAt : null,
+      });
+
+      if (reprices) {
+        await this.withdrawal.withdraw(record);
+      }
+
       const code = newPhoneCode();
       const saved = await this.phones.saveCode({
         organizationId: record.organizationId,
@@ -100,6 +113,7 @@ export class CheckoutPhone {
         now,
         expiresAt: new Date(now.getTime() + PHONE_CODE_TTL_MS),
         lastSentBefore: new Date(now.getTime() - PHONE_CODE_GAP_MS),
+        reprices,
       });
 
       if (!saved) {
@@ -122,12 +136,24 @@ export class CheckoutPhone {
     return this.access.open(id, token, async (record) => {
       this.access.assertOpen(record);
 
-      const ref = { organizationId: record.organizationId, id, now: this.clock.now() };
+      const now = this.clock.now();
+      const ref = { organizationId: record.organizationId, id, now };
+      // Proving the number is what makes the message fee due.
+      const reprices = repricedBy(record, { ...record, phoneVerifiedAt: now });
+
+      if (reprices) {
+        await this.withdrawal.withdraw(record);
+      }
+
       const spent = await this.phones.spendAttempt(ref);
       const given =
         spent && hashPhoneCode(this.secret, { checkoutId: id, phone: spent.phone, code });
 
-      if (!spent || given !== spent.codeHash || !(await this.phones.markVerified(ref, given))) {
+      if (
+        !spent ||
+        given !== spent.codeHash ||
+        !(await this.phones.markVerified(ref, given, reprices))
+      ) {
         throw new PhoneCodeNotValidError();
       }
 

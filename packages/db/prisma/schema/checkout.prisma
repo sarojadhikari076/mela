@@ -61,6 +61,8 @@ model Checkout {
   expiresAt             DateTime       @map("expires_at") @db.Timestamptz
   // Set once, when payment first starts, which also extends the hold once.
   paymentStartedAt      DateTime?      @map("payment_started_at") @db.Timestamptz
+  // When reconciliation last asked the provider, so a run takes the longest waiting first.
+  paymentCheckedAt      DateTime?      @map("payment_checked_at") @db.Timestamptz
   // Who is taking the payment, its id there, and the account it lands in: the organiser's Stripe
   // account, or null where Mela collects. Kept for this checkout, so a reconnect can't lose it.
   paymentProvider       String?        @map("payment_provider")

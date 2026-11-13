@@ -223,6 +223,25 @@ describe('reconciling with Stripe', () => {
       });
     });
 
+    it('finishes a paid checkout queued behind one the provider will not answer for', async () => {
+      const broken = await startedCheckout();
+      const paid = await startedCheckout();
+      const retrieve = stripe.retrievePayment.bind(stripe);
+
+      stripe.pay(intentOf(paid));
+      vi.spyOn(stripe, 'retrievePayment').mockImplementation((accountId, id) =>
+        id === intentOf(broken)
+          ? Promise.reject(new Error('No such payment_intent'))
+          : retrieve(accountId, id),
+      );
+
+      const result = await reconcileAt(6);
+
+      expect(result.failed).toBeGreaterThanOrEqual(1);
+      expect(await orderOf(paid)).not.toBeNull();
+      expect((await checkoutOf(broken)).paymentCheckedAt).toBeInstanceOf(Date);
+    });
+
     it('keeps checking a payment that is still moving', async () => {
       const started = await startedCheckout();
 

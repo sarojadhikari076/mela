@@ -101,6 +101,20 @@ describe('viewing as an organiser', () => {
     expect(me.viewing?.membership).toMatchObject({ id: organizationId, role: 'admin' });
   });
 
+  // Decision 588: support reads what it needs to help, never health answers or a whole export.
+  it('reads no health answers and takes no export', async () => {
+    const refusals = await Promise.all(
+      [
+        `/orders/${randomUUID()}/sensitive-answers`,
+        '/orders/export',
+        `/events/${randomUUID()}/attendees/export`,
+        `/events/${randomUUID()}/guests/export`,
+      ].map(async (path) => problemSchema.parse((await as(support, 'get', orgPath() + path)).body)),
+    );
+
+    expect(refusals.map(({ code }) => code)).toEqual(refusals.map(() => 'STAFF_VIEW_RESTRICTED'));
+  });
+
   it('refuses every change, on every route that makes one', async () => {
     const routes = Object.entries(createOpenApiDocument(app).paths)
       .filter(([path]) => path.includes('{orgId}'))

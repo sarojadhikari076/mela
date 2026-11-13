@@ -130,6 +130,10 @@ Settings that matter and are easy to miss:
 
 - `TRUSTED_PROXIES=1` — Railway's edge is one hop. Leave it unset and every client in the world
   shares one rate limit, including the sign-in limit.
+- `EDGE_PROXY_SECRET` — 32 or more random characters, **the same value on the API and on all three
+  Vercel projects**. The browser calls a Next app, which proxies `/v1` on, so without it every
+  buyer reaches the API from Vercel's addresses and shares one rate limit (decision 589). Prove it
+  as step 12 does: `checkout.client_address` from two networks must differ.
 - **`PORT`** — set it to `4000`, the same as `API_PORT`. Without it the api starts perfectly, logs
   `Nest application successfully started`, and Railway kills the container anyway because its health
   check never finds the port. Nothing in the logs says so: you get a clean startup, then `Stopping

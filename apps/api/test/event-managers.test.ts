@@ -247,6 +247,41 @@ describe('event managers', () => {
     await get(`${orgPath()}/orders/${managed}/tickets.pdf`, manager).expect(200);
   });
 
+  /** An invoice names the buyer and the seller's PAN, and its row carries no event to scope by. */
+  it('reaches no invoice of an event it does not manage', async () => {
+    // Written by hand: these orders were free, and only a paid one is invoiced.
+    const invoiced = async (eventId: string, number: number) => {
+      const order = await prisma.order.findFirstOrThrow({ where: { eventId } });
+
+      await prisma.invoice.create({
+        data: {
+          organizationId: order.organizationId,
+          orderId: order.id,
+          fiscalYear: '2083/84',
+          number,
+          kind: 'INVOICE',
+          sellerName: 'Seller',
+          sellerTaxNumber: '301234567',
+          buyerName: 'Buyer',
+          currency: order.currency,
+          ticketsMinor: 0,
+          vatRateBp: 0,
+          vatMinor: 0,
+          feesMinor: 0,
+          totalMinor: 0,
+          issuedAt: new Date(),
+        },
+      });
+
+      return order.id;
+    };
+    const managed = await invoiced(festival.id, 1);
+    const unmanaged = await invoiced(other.id, 2);
+
+    await get(`${orgPath()}/orders/${unmanaged}/invoice.pdf`, manager).expect(404);
+    await get(`${orgPath()}/orders/${managed}/invoice.pdf`, manager).expect(200);
+  });
+
   it('keeps every event in view for owners and admins', async () => {
     expect(await eventsFor(owner)).toEqual(expect.arrayContaining([festival.id, other.id]));
 

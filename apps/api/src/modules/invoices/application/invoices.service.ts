@@ -36,8 +36,12 @@ export class InvoicesService {
     return this.render(order.id, order.organizationId, language);
   }
 
-  forOrganizer(orderId: string, language?: Language): Promise<InvoicePdf> {
-    if (!isUuid(orderId)) {
+  /**
+   * The order is read through the tenant client first, which is what holds an event manager to
+   * their own events: the invoice table carries no event to scope by.
+   */
+  async forOrganizer(orderId: string, language?: Language): Promise<InvoicePdf> {
+    if (!isUuid(orderId) || !(await this.orders.findForOrganizer(orderId))) {
       throw new InvoiceNotFoundError();
     }
 

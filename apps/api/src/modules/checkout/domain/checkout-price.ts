@@ -88,3 +88,13 @@ export function priceOf(record: Priced): PriceResult {
 export function payableOf(price: PriceResult): number {
   return price.totalMinor - price.messageFeeMinor;
 }
+
+type Contact = Pick<Priced, 'phone' | 'phoneChannel' | 'phoneVerifiedAt'>;
+
+/**
+ * Whether a change to who is texted changes what the buyer pays, which is the message fee. A
+ * payment already made is for the old total, so it has to go before such a change is saved.
+ */
+export function repricedBy(record: Priced, contact: Contact): boolean {
+  return priceOf(record).totalMinor !== priceOf({ ...record, ...contact }).totalMinor;
+}

@@ -1,4 +1,4 @@
-import { abilityFor, isEventScoped, type Feature } from '@mela/contracts';
+import { type AbilitySubject, abilityFor, isEventScoped, type Feature } from '@mela/contracts';
 import {
   ForbiddenException,
   Injectable,
@@ -22,7 +22,12 @@ import { EventIdRequiredError, EventNotAssignedError } from '#core/tenancy/event
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { TwoFactorPolicy, UserDirectory, type SessionUser } from '../../identity/index.js';
-import { FeatureGate, ReadOnlyViewError, ViewGrants } from '../../platform-settings/index.js';
+import {
+  FeatureGate,
+  ReadOnlyViewError,
+  StaffViewRestrictedError,
+  ViewGrants,
+} from '../../platform-settings/index.js';
 import {
   OrganizationNotFoundError,
   OrganizationSuspendedError,
@@ -126,11 +131,14 @@ export class PolicyGuard implements CanActivate {
    * Mela staff viewing this organisation (decision 499) read as an admin, who can read everything,
    * and are refused every change. Asked only once someone isn't a member, so it costs a member
    * nothing. A staff member who lost their role mid-view loses the view with it.
+   *
+   * Two reads stay with the organiser (decision 588): buyers' health answers, and exports.
    */
   private async staffView(
     request: AuthorizedRequest,
     user: SessionUser,
     organizationId: string,
+    subject: AbilitySubject,
   ): Promise<{ role: 'admin'; isSuspended: boolean } | null> {
     const grant = await this.views.activeFor(user.id, organizationId);
     const staff = grant && (await this.users.platformAccess(user.id));
@@ -145,7 +153,13 @@ export class PolicyGuard implements CanActivate {
       throw new ReadOnlyViewError();
     }
 
-    this.views.noteViewed(grant.id, (request.url ?? '').split('?')[0] ?? '');
+    const path = (request.url ?? '').split('?')[0] ?? '';
+
+    if (subject === 'SensitiveAnswer' || path.endsWith('/export')) {
+      throw new StaffViewRestrictedError();
+    }
+
+    this.views.noteViewed(grant.id, path);
 
     return { role: 'admin', isSuspended: false };
   }
@@ -194,7 +208,7 @@ export class PolicyGuard implements CanActivate {
 
     const access =
       (await this.organizations.findAccess(organizationId, userId)) ??
-      (await this.staffView(request, user, organizationId));
+      (await this.staffView(request, user, organizationId, policy.subject));
 
     // An outsider learns nothing: to them, another tenant's organization doesn't exist.
     if (!access) {

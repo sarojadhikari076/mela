@@ -14,6 +14,8 @@ const envSchema = z
     DOOR_URL: z.url(),
 
     DATABASE_URL: z.url(),
+    // Connections this process may hold open to the pooler. See `createDatabaseAdapter`.
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
     REDIS_URL: z.url(),
 
     BETTER_AUTH_SECRET: z.string().min(32),
@@ -114,6 +116,10 @@ const envSchema = z
     // Who may tell us a client's address. Empty trusts nobody, which is right with no proxy in
     // front. See `core/http/client-address.ts` and doc 10.
     TRUSTED_PROXIES: z.string().default(''),
+    // Shared with the three Next apps, which send it when they proxy `/v1` on. With it, a
+    // browser's call is counted by the browser's address and not the Next host's. See
+    // `core/http/client-address.ts` and decision 589. Needs `TRUSTED_PROXIES` to be a number.
+    EDGE_PROXY_SECRET: z.string().min(32).optional(),
 
     RELEASE: z.string().default('dev'),
 

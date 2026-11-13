@@ -73,6 +73,20 @@ export class RateLimitModule {}
 
 /** Each tight enough to stop a script, and loose enough for a family at one address. */
 export const CHECKOUT_LIMIT = { default: { limit: 20, ttl: minutes(1) } };
+/**
+ * Starting or confirming a payment asks the provider every time, and Mela has one Khalti and one
+ * eSewa merchant key for every organiser. Counted by checkout, not address: a buyer needs a
+ * handful, and no script can turn one checkout into hundreds of provider calls a minute. An id
+ * with no valid token never reaches a provider, so making ids up gains nothing.
+ */
+export const PAYMENT_LIMIT = {
+  default: {
+    limit: 20,
+    ttl: minutes(1),
+    getTracker: ({ params }: Record<string, unknown>) =>
+      `checkout:${String((params as { id?: unknown } | undefined)?.id)}`,
+  },
+};
 export const PROMO_CODE_LIMIT = { default: { limit: 10, ttl: minutes(1) } };
 /** Per address, on top of a checkout's own three codes and a number's five an hour (448). */
 export const PHONE_CODE_LIMIT = { default: { limit: 10, ttl: minutes(10) } };

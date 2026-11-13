@@ -20,6 +20,7 @@ import { CheckoutPhone } from './application/checkout-phone.service.js';
 import { CheckoutViews } from './application/checkout-views.js';
 import { CheckoutsService } from './application/checkouts.service.js';
 import { PaymentReconciliation } from './application/payment-reconciliation.service.js';
+import { PaymentWithdrawal } from './application/payment-withdrawal.js';
 import { BotCheckService } from './infrastructure/bot-check.service.js';
 import { CheckoutPhoneRepository } from './infrastructure/checkout-phone.repository.js';
 import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
@@ -42,6 +43,7 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
   providers: [
     BotCheckService,
     CheckoutAccess,
+    PaymentWithdrawal,
     CheckoutCompletion,
     CheckoutPayments,
     CheckoutPhone,

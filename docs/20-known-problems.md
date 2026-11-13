@@ -246,6 +246,9 @@ Decision 424 fixed the rest of this group. What it left:
 
 | What | Note |
 |---|---|
+| The browser's address behind the `/v1` proxy (decision 589) | Proved against the API in `edge-address.test.ts`, with the header set by hand. That Vercel passes the header a `proxy.ts` sets on to a rewrite's destination is from Next's docs, not from the deployment. Set `EDGE_PROXY_SECRET` on all four, then compare `checkout.client_address` from two networks |
+| Statement and lock timeouts on the database role | The pool now gives up waiting for a connection after ten seconds, but nothing ends a slow statement. A pooler in transaction mode refuses them as connection parameters, so they go on the role: `ALTER ROLE ... SET statement_timeout`, `lock_timeout` and `idle_in_transaction_session_timeout`, on Neon, by hand |
+| A paid order whose ticket job failed ten times | About 43 minutes of retries, then a failed job the console can retry for 7 days. Nothing yet sweeps for paid orders with no tickets, or alerts on the failure |
 | Neon is unproven | Prisma transactions, parallel queries and advisory locks pass behind local PgBouncer in transaction mode, the same mode as Neon's pooled endpoint, but Neon itself has not been tested |
 | The integration suite proves migrations on PostgreSQL 18 only | `postgres:18.6` in `test/support/global-setup.ts`. `pnpm check:migrations` fails on SQL newer than 17, but that is a check on vocabulary, not behaviour. Replaying the chain against the floor version is the real proof, and it needs the owner's answer on which PostgreSQL Neon gives them |
 | Sentry has never run | The API's two processes and the three Next apps report server-side once `SENTRY_DSN` is set. No app has a browser SDK by decision 301, so a buyer's own JavaScript error is invisible. Source maps are not uploaded, so a stack trace will name built files until `withSentryConfig` is added with a `SENTRY_AUTH_TOKEN`. A missed webhook reaches Sentry through `ReportingWorkerHost`, but nothing alerts anyone until the DSN and an alert rule exist |
@@ -563,7 +566,6 @@ Each row is a thing the product does not do, with what a reader needs to know be
 | A refund Stripe fails after succeeding leaves its tickets void | While the order reads Paid or Partly refunded. Only the audit log and the drawer show it, and the buyer is not told. Should be very rare |
 | Revenue by ticket does not reflect refunds by amount | They touch no single line. Order and event totals do |
 | Donation tickets charge their minimum | Buyers cannot choose to give more |
-| Platform totals add every order as pounds | Only GBP is sold (`SUPPORTED_CURRENCIES`). A second currency needs totals per currency |
 | VAT: one rate per organisation, format-checked numbers, hard-coded rates | So a ticket and an add-on cannot differ, and a change in the law needs a release. The VAT a booking fee carries is still open (doc 16), because the fee is Mela's supply, not the organiser's. A rate captured on an order is never changed afterwards, which `checkout-payment.test.ts` proves |
 | New events always start by passing the fee on | There is no organisation-wide default, and it can only be chosen per event. Seeded VAT applies only until the settings are first changed, because the seed respects the owner's choice |
 | Finance's "By event" table is paged in the page, not by the API | The endpoint returns every event's figures in one reply, because the Events page reads it as a lookup. The ranking, total and address are right; the payload is proportional to the number of events. Give it a page and an `eventIds` filter when an organiser has enough events for it to matter |
@@ -616,7 +618,6 @@ Each row is a thing the product does not do, with what a reader needs to know be
 | Limit | Note |
 |---|---|
 | Auth is not finished | Still to come: passkeys (doc 03, M1), email verification, and a breached-password check (doc 09, left out because it calls an outside service on sign-up) |
-| Nobody can reset someone's 2FA | An owner who loses their phone and backup codes is locked out. A support reset with identity checks is needed before real organisers (doc 16) |
 | 2FA is not asked for Google or Apple sign-ins (decision 249) | Security says to turn it on in that account instead. A Google-only account adds a password from Security, by emailed link |
 | Linking Google or Apple needs matching emails | Seeded accounts cannot link, because their addresses are not real. Neither provider ever joins an existing account by itself (decision 248) |
 | 2FA and connected accounts are not in the audit log | They belong to the person and the log is per organisation. The person is emailed each time instead |

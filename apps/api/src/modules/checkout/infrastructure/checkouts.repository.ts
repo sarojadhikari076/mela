@@ -68,6 +68,11 @@ type SaveDetailsArgs = {
   details: Omit<CheckoutDetails, 'answers' | 'attendees'>;
   orderAnswers: OrderAnswer[];
   attendees: ReadonlyMap<string, LineAttendee[]>;
+  /**
+   * Whether the number or how tickets are sent differs from the row that was read. That sets the
+   * message fee, so like `savePromo` it needs no payment attached and starts a new attempt.
+   */
+  reprices: boolean;
   now: Date;
 };
 
@@ -225,7 +230,10 @@ export class CheckoutsRepository {
     return rows.map(({ organizationId }) => organizationId);
   }
 
-  /** Oldest first, so a backlog clears in the order buyers paid. */
+  /**
+   * Never asked about first, then the longest since it was: a backlog clears in the order buyers
+   * paid, and payments that never settle can't keep newer ones out of the batch.
+   */
   findOpenPayments(
     organizationId: string,
     startedBefore: Date,
@@ -233,18 +241,25 @@ export class CheckoutsRepository {
   ): Promise<OpenPayment[]> {
     return this.prisma.checkout.findMany({
       where: { organizationId, ...openPayment(startedBefore) },
-      orderBy: { paymentStartedAt: 'asc' },
+      orderBy: [{ paymentCheckedAt: { sort: 'asc', nulls: 'first' } }, { paymentStartedAt: 'asc' }],
       take,
       select: OPEN_PAYMENT,
     });
   }
 
-  /** Only ever after the provider has confirmed the payment can no longer be taken. */
+  async markPaymentChecked(organizationId: string, id: string, at: Date): Promise<void> {
+    await this.prisma.checkout.updateMany({
+      where: { id, organizationId },
+      data: { paymentCheckedAt: at },
+    });
+  }
+
   /** The language the buyer is paying in, which they may have changed since starting. */
   async saveLanguage(organizationId: string, id: string, language: Language): Promise<void> {
     await this.prisma.checkout.updateMany({ where: { id, organizationId }, data: { language } });
   }
 
+  /** Only ever after the provider has confirmed the payment can no longer be taken. */
   async clearPayment(organizationId: string, id: string): Promise<void> {
     await this.prisma.checkout.updateMany({
       where: { id, organizationId },
@@ -292,16 +307,24 @@ export class CheckoutsRepository {
     details,
     orderAnswers,
     attendees,
+    reprices,
     now,
   }: SaveDetailsArgs): Promise<boolean> {
     return this.prisma.$transaction(async (transaction) => {
-      const open = { id, organizationId, status: 'OPEN' as const, expiresAt: { gt: now } };
+      const open = {
+        id,
+        organizationId,
+        status: 'OPEN' as const,
+        expiresAt: { gt: now },
+        ...(reprices ? { paymentReference: null } : {}),
+      };
+      const attempt = reprices ? { paymentAttempt: { increment: 1 } } : {};
       // A proof belongs to the number the row holds, so a different number loses it and the same
       // one keeps it, each decided by the `WHERE` of the statement that writes it (decision 448).
       // A first save always changes the number from blank, so that is the one-statement case.
       const { count: changed } = await transaction.checkout.updateMany({
         where: { ...open, NOT: { phone: details.phone } },
-        data: { ...details, orderAnswers, phoneVerifiedAt: null },
+        data: { ...details, orderAnswers, phoneVerifiedAt: null, ...attempt },
       });
       const count =
         changed > 0
@@ -309,7 +332,7 @@ export class CheckoutsRepository {
           : (
               await transaction.checkout.updateMany({
                 where: { ...open, phone: details.phone },
-                data: { ...details, orderAnswers },
+                data: { ...details, orderAnswers, ...attempt },
               })
             ).count;
 

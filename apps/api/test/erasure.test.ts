@@ -222,26 +222,66 @@ describe('a buyer asks to be forgotten', () => {
     return issue;
   }
 
-  /**
-   * Every row of the ten tables doc 20 named, as one string. A whole-table read, so adding a table
-   * that holds a buyer's words and forgetting to erase it fails here rather than shipping.
-   */
-  async function everything(): Promise<string> {
-    const rows = await Promise.all([
-      prisma.order.findMany(),
-      prisma.orderItem.findMany(),
-      prisma.orderAnswer.findMany(),
-      prisma.issuedTicket.findMany(),
-      prisma.orderEvent.findMany(),
-      prisma.checkout.findMany(),
-      prisma.checkoutItem.findMany(),
-      prisma.issue.findMany(),
-      prisma.issueMessage.findMany(),
-      prisma.user.findMany(),
-    ]);
+  async function addComplaint(email: string) {
+    const createdAt = new Date();
+    // The table's own checks: `CMP-` and six of its alphabet, due fifteen days after it was made.
+    const reference = `CMP-${Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('')}`;
+    const complaint = await prisma.complaint.create({
+      data: {
+        reference,
+        name: FULL_NAME,
+        email,
+        phone: PHONE,
+        category: 'REFUND',
+        message: `I am ${FULL_NAME} and I was charged twice. Ring ${PHONE}.`,
+        createdAt,
+        dueAt: new Date(createdAt.getTime() + 15 * 24 * 60 * 60 * 1000),
+      },
+    });
 
-    return JSON.stringify(rows);
+    await prisma.complaintReply.create({
+      data: {
+        complaintId: complaint.id,
+        authorId: randomUUID(),
+        authorName: 'Sam Support',
+        body: `Dear ${FIRST_NAME}, the second charge has gone back.`,
+      },
+    });
+
+    return complaint;
   }
+
+  /**
+   * Tables whose rows are deliberately left as they were, each with the reason. Anything not
+   * named here is read, so a new table that holds a buyer's words fails until it is erased or
+   * its reason is written down.
+   */
+  const KEPT: Record<string, string> = {
+    _prisma_migrations: 'holds no data',
+    invoice: 'the law keeps a tax invoice, buyer included, and the page says so (decision 590)',
+  };
+
+  /** Every row of every other table, by table, read from the schema and not from a list. */
+  async function everything(): Promise<Map<string, string>> {
+    const tables = await prisma.$queryRaw<{ name: string }[]>`
+      SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename
+    `;
+    const read = async (name: string): Promise<[string, string]> => {
+      const rows = await prisma.$queryRawUnsafe<{ row: string }[]>(
+        `SELECT row_to_json(whole_row)::text AS row FROM "${name}" AS whole_row`,
+      );
+
+      return [name, rows.map(({ row }) => row).join('\n')];
+    };
+
+    return new Map(
+      await Promise.all(tables.filter(({ name }) => !(name in KEPT)).map(({ name }) => read(name))),
+    );
+  }
+
+  /** The tables with a row that still says `term`. */
+  const holding = (tables: Map<string, string>, term: string) =>
+    [...tables].filter(([, rows]) => rows.includes(term)).map(([name]) => name);
 
   async function codeFor(email: string): Promise<string> {
     emails.reset();
@@ -295,11 +335,14 @@ describe('a buyer asks to be forgotten', () => {
     await addOrder(email);
     await addCheckout(email);
     await addReport(email);
+    await addComplaint(email);
 
     const before = await everything();
 
-    expect(before).toContain(email);
-    expect(before).toContain(FULL_NAME);
+    expect(holding(before, email)).toEqual(
+      expect.arrayContaining(['checkout', 'complaint', 'issue', 'order']),
+    );
+    expect(holding(before, FULL_NAME)).toContain('complaint');
 
     const result = erasureResultSchema.parse(
       (await erase(email, await codeFor(email)).expect(200)).body,
@@ -316,16 +359,20 @@ describe('a buyer asks to be forgotten', () => {
 
     const after = await everything();
 
-    expect(after).not.toContain(email);
-    expect(after).not.toContain(FULL_NAME);
-    expect(after).not.toContain(FIRST_NAME);
-    expect(after).not.toContain(LAST_NAME);
-    expect(after).not.toContain(PHONE);
-    expect(after).not.toContain('12 Fathomwell Lane');
-    expect(after).not.toContain('ZQ1 9XV');
-    expect(after).not.toContain('Ramp at the rear gate, no steps');
-    expect(after).not.toContain('Severe sesame allergy');
-    expect(after).not.toContain('192.0.2.251');
+    const left = [
+      email,
+      FULL_NAME,
+      FIRST_NAME,
+      LAST_NAME,
+      PHONE,
+      '12 Fathomwell Lane',
+      'ZQ1 9XV',
+      'Ramp at the rear gate, no steps',
+      'Severe sesame allergy',
+      '192.0.2.251',
+    ].flatMap((term) => holding(after, term).map((table) => `${table}: ${term}`));
+
+    expect(left).toEqual([]);
   });
 
   /** Doc 09: pseudonymise the person, keep what the money needs to stay explainable. */

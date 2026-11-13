@@ -30,6 +30,7 @@ import { CLIENT_ADDRESS_HEADER } from '#core/http/client-address.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import {
   CHECKOUT_LIMIT,
+  PAYMENT_LIMIT,
   PHONE_CODE_LIMIT,
   PROMO_CODE_LIMIT,
 } from '#core/rate-limit/rate-limit.module.js';
@@ -154,6 +155,7 @@ export class CheckoutsController {
 
   @Post(':id/payment')
   @Public()
+  @Throttle(PAYMENT_LIMIT)
   @HttpCode(200)
   @ApiHeader({ name: TOKEN_HEADER, required: true })
   @ZodResponse({ status: 200, type: CheckoutPaymentDto })
@@ -167,6 +169,7 @@ export class CheckoutsController {
 
   @Post(':id/payment/confirm')
   @Public()
+  @Throttle(PAYMENT_LIMIT)
   @HttpCode(200)
   @ApiHeader({ name: TOKEN_HEADER, required: true })
   @ZodResponse({ status: 200, type: CheckoutDto })

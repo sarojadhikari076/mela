@@ -75,6 +75,21 @@ describe('rate limits', () => {
     expect(refusals(statuses)).toBe(2);
   });
 
+  it('counts payment calls by checkout, wherever they come from', async () => {
+    const [id, other] = [randomUUID(), randomUUID()];
+    const confirm = (checkoutId: string) =>
+      from(http().post(`/v1/checkouts/${checkoutId}/payment/confirm`), address());
+    const statuses = [];
+
+    // A new address each time: a script that changes address is still one checkout.
+    for (let index = 0; index < 22; index += 1) {
+      statuses.push((await confirm(id)).status);
+    }
+
+    expect(refusals(statuses)).toBe(2);
+    expect((await confirm(other)).status).not.toBe(429);
+  });
+
   it('counts each address on its own', async () => {
     const [first, second, id] = [address(), address(), randomUUID()];
 

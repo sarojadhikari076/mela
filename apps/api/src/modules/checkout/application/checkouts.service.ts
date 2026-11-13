@@ -26,7 +26,7 @@ import {
 import { EventsService } from '../../events/index.js';
 import { HOLD_DURATION_MS, HoldsService } from '../../inventory/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
-import { PaymentProviders, storedPayment, toStoredPayment } from '../../payments/index.js';
+import { toStoredPayment } from '../../payments/index.js';
 import { OrganizationPolicies } from '../../platform-settings/index.js';
 import { PromoCodeNotValidError, PromoRedemptionsService } from '../../promotions/index.js';
 import { resolveAttendees } from '../domain/checkout-attendees.js';
@@ -37,6 +37,7 @@ import {
   PaymentInProgressError,
   TooManyCheckoutsError,
 } from '../domain/checkout-errors.js';
+import { repricedBy } from '../domain/checkout-price.js';
 import { BotCheckService } from '../infrastructure/bot-check.service.js';
 import {
   CheckoutsRepository,
@@ -48,6 +49,7 @@ import {
 import { CheckoutAccess } from './checkout-access.js';
 import { CheckoutPayments } from './checkout-payments.service.js';
 import { CheckoutViews } from './checkout-views.js';
+import { PaymentWithdrawal } from './payment-withdrawal.js';
 import { smsOfferFor } from './sms-offer.js';
 
 @Injectable()
@@ -63,7 +65,7 @@ export class CheckoutsService {
     private readonly holds: HoldsService,
     private readonly organizations: OrganizationsService,
     private readonly policies: OrganizationPolicies,
-    private readonly providers: PaymentProviders,
+    private readonly withdrawal: PaymentWithdrawal,
     private readonly promos: PromoRedemptionsService,
     private readonly botCheck: BotCheckService,
     private readonly tenant: TenantContext,
@@ -215,6 +217,19 @@ export class CheckoutsService {
           smsOfferFor(record, this.sms),
         ),
       };
+      // Who is texted, and whether anyone is, sets the message fee, so a payment made for the old
+      // answer goes before the new one is saved. Any other edit leaves an open payment alone.
+      const reprices = repricedBy(record, {
+        phone: contact.phone,
+        phoneChannel: contact.phoneChannel,
+        // A different number loses its proof (decision 448), and the fee with it.
+        phoneVerifiedAt: contact.phone === record.phone ? record.phoneVerifiedAt : null,
+      });
+
+      if (reprices) {
+        await this.withdrawal.withdraw(record);
+      }
+
       const questions = await this.views.questionsFor(record);
       const orderAnswers = resolveOrderAnswers(questions, answers);
       const byItem = resolveAttendees(record.items, attendees);
@@ -226,10 +241,11 @@ export class CheckoutsService {
           details: contact,
           orderAnswers,
           attendees: byItem,
+          reprices,
           now: this.clock.now(),
         }))
       ) {
-        throw new CheckoutClosedError();
+        throw await this.lostChange(id);
       }
 
       // A buyer with no email is the same customer by their number, for a code's own limit.
@@ -261,38 +277,22 @@ export class CheckoutsService {
     }
   }
 
-  /**
-   * The provider's amount and ours must never differ, or a buyer could pay and get no order. Asked
-   * of the account the payment was made on, even if the organiser has reconnected since.
-   */
-  private async cancelPayment(record: CheckoutRecord) {
-    const payment = storedPayment(record);
-
-    if (payment) {
-      if (!(await this.providers.get(payment.provider).cancelPayment(payment))) {
-        throw new PaymentInProgressError();
-      }
-
-      await this.checkouts.clearPayment(record.organizationId, record.id);
-    }
-  }
-
   /** Saved before the use is given back, so losing to a payment in another tab changes nothing. */
   private async dropPromo(record: CheckoutRecord): Promise<void> {
-    await this.cancelPayment(record);
+    await this.withdrawal.withdraw(record);
 
     if (!(await this.checkouts.savePromo(record.organizationId, record.id, NO_PROMO))) {
-      throw await this.lostPromoChange(record.id);
+      throw await this.lostChange(record.id);
     }
 
     await this.promos.release(record.id);
   }
 
   /**
-   * Why a promo change found the checkout moved on since it was read: closed, or a payment started
-   * in another tab, whose price has to stand.
+   * Why a change to the price found the checkout moved on since it was read: closed, or a payment
+   * started in another tab, whose price has to stand.
    */
-  private async lostPromoChange(id: string): Promise<DomainError> {
+  private async lostChange(id: string): Promise<DomainError> {
     const current = await this.checkouts.find(id);
 
     return current?.status === 'OPEN' ? new PaymentInProgressError() : new CheckoutClosedError();
@@ -315,7 +315,7 @@ export class CheckoutsService {
 
       // Checked first, so a mistyped code doesn't cost the buyer the payment they've started.
       await this.promos.check(lookup);
-      await this.cancelPayment(record);
+      await this.withdrawal.withdraw(record);
 
       const promo = await this.promos.apply({ ...lookup, checkoutId: id, email });
       const applied = {
@@ -328,7 +328,7 @@ export class CheckoutsService {
 
       if (!(await this.checkouts.savePromo(organizationId, id, applied))) {
         await this.promos.release(id);
-        throw await this.lostPromoChange(id);
+        throw await this.lostChange(id);
       }
 
       return this.views.of({ ...record, ...applied, ...toStoredPayment(null) });

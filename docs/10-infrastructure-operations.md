@@ -104,6 +104,8 @@ that local development does not.
 | `SENTRY_TRACES_SAMPLE_RATE` | the same | Defaults to 0.1 |
 | `RELEASE` | all | The commit the image or deployment was built from, so a report names a version |
 | `TRUSTED_PROXIES` | API | Railway's edge is usually `1`. Unset, every client shares one rate limit |
+| `EDGE_PROXY_SECRET` | API and all three apps | The same 32+ characters on each. Without it every browser shares the Next host's rate limit (decision 589) |
+| `DATABASE_POOL_MAX` | API, worker | Connections each process holds to the pooler. Defaults to 10 |
 | `RATE_LIMITS`, `TWO_FACTOR_REQUIRED` | API | On by default. Never set either to `off` in a deployed environment |
 | `STORAGE_*` | API, worker, storefront | The storefront bakes `STORAGE_PUBLIC_URL` in at build time |
 

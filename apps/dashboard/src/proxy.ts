@@ -1,4 +1,5 @@
 import { contentSecurityPolicy, originsOf } from '@mela/ui/content-security-policy';
+import { isApiPath, vouchedHeaders } from '@mela/ui/edge-proxy';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { RETURN_PATH_HEADER } from './lib/server/return-path';
@@ -9,6 +10,13 @@ import { RETURN_PATH_HEADER } from './lib/server/return-path';
  * the theme script. Doc 14, decision 280.
  */
 export function proxy(request: NextRequest) {
+  // A call to the API, which Next proxies on: vouched for, so it's counted by the browser's address.
+  if (isApiPath(request.nextUrl.pathname)) {
+    return NextResponse.next({
+      request: { headers: vouchedHeaders(request.headers, process.env.EDGE_PROXY_SECRET) },
+    });
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const policy = contentSecurityPolicy({
     nonce,
@@ -36,6 +44,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   // Static files carry no scripts of their own, and prefetches don't need a policy.
   matcher: [
+    '/v1/:path*',
     {
       source: '/((?!v1/|_next/static|_next/image|favicon.ico|.*\\.(?:png|svg|jpg|webp|ico)$).*)',
       missing: [

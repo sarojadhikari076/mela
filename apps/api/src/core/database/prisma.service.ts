@@ -11,7 +11,11 @@ import { EnvService } from '../config/env.service.js';
 @Injectable()
 export class PrismaService extends PrismaClient implements OnApplicationShutdown {
   constructor(env: EnvService) {
-    super({ adapter: createDatabaseAdapter(env.get('DATABASE_URL')) });
+    super({
+      adapter: createDatabaseAdapter(env.get('DATABASE_URL'), {
+        max: env.get('DATABASE_POOL_MAX'),
+      }),
+    });
   }
 
   async onApplicationShutdown(): Promise<void> {

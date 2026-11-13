@@ -42,6 +42,7 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
+**Pre-launch pass (13 Nov):** 588-593 are in. Next: UI defects, onboarding, checkout, docs. Then:
 **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
 made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
 per event** (doc 20), then rehearse the MN exit test.
@@ -74,6 +75,5 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
+- Audited for launch; fixed stale payments, reconciliation, proxy addresses, erasure (588-593).
 - Gave each organiser page a share card, its Nepali shaped by HarfBuzz (587).
-- Researched and rebuilt the marketing site for Nepal and the diaspora (580-586).
-- Planned the rest of Phase N, discovery, platform controls and doc 20 as four streams (462).
