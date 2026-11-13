@@ -42,9 +42,9 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**Pre-launch pass (13 Nov, 588-600) is committed, not pushed. Its gate is unfinished:** `coverage`
-was running; `test:e2e`, `check` and `build` remain (the last two need `pnpm dev` stopped: ask
-first). Set `EDGE_PROXY_SECRET` on all four hosts before launch (589). Doc 20 has what it left. Then:
+**Pre-launch pass (13 Nov, 588-602) is committed, not pushed.** `coverage` passed; `test:e2e` had
+one failure, since fixed and not re-run; `check` and `build` have not finished (they need `pnpm dev`
+stopped: ask). The owner is posting issues to fix one by one first. Set `EDGE_PROXY_SECRET` (589). Then:
 **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
 made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
 per event** (doc 20), then rehearse the MN exit test.
@@ -75,5 +75,5 @@ secrets by hand (doc 20).
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- Pre-launch pass: audit, backend fixes, onboarding, account, checkout, docs (588-600).
+- Pre-launch pass: audit, fixes, onboarding, account, checkout, forms, docs (588-602).
 - Gave each organiser page a share card, its Nepali shaped by HarfBuzz (587).
