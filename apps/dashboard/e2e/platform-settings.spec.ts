@@ -36,6 +36,7 @@ test.describe('Mela’s settings and notices, as a platform admin', () => {
     });
     await page.screenshot({ fullPage: true, path: `${SHOTS}/b5-settings-desktop.png` });
 
+    await page.getByRole('tab', { name: 'Holds and advances' }).click();
     await page.getByRole('button', { name: 'Change hold for new organisers' }).click();
 
     const sheet = page.getByRole('dialog', { name: 'Hold for new organisers' });
@@ -48,7 +49,9 @@ test.describe('Mela’s settings and notices, as a platform admin', () => {
     await sheet.getByLabel('Why?').fill('Chargebacks rose among new organisers');
     await sheet.getByRole('button', { name: 'Save' }).click();
 
-    await expect(page.getByText('Days after the event ends 8')).toBeVisible();
+    await expect(
+      page.getByRole('listitem').filter({ hasText: 'Hold for new organisers' }),
+    ).toContainText('Days after the event ends8');
   });
 
   test('publishes a notice for later, and ends it before it shows', async ({ page }) => {

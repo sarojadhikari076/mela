@@ -133,6 +133,7 @@ test.describe('the platform console, as a platform admin', () => {
     await page.getByRole('button', { name: 'Reinstate' }).click();
     await page.getByRole('button', { name: 'Reinstate', exact: true }).last().click();
     await expect(page.getByText(/Suspended on/)).toBeHidden();
+    await page.getByRole('tab', { name: 'History' }).click();
     await expect(page.getByText(/^Reinstated/).first()).toBeVisible();
   });
 
@@ -140,6 +141,7 @@ test.describe('the platform console, as a platform admin', () => {
     const note = `E2E note ${String(Date.now())}`;
 
     await openHarbour(page);
+    await page.getByRole('tab', { name: 'Notes' }).click();
     await page.getByLabel('Add a note').fill(note);
     await page.getByRole('button', { name: 'Save note' }).click();
     await expect(page.getByText(note)).toBeVisible();

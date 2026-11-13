@@ -1,4 +1,10 @@
-import { CircleCheck, CircleXmark } from '@gravity-ui/icons';
+import {
+  CircleCheck,
+  CircleXmark,
+  HeartPulse,
+  Layers,
+  TriangleExclamation,
+} from '@gravity-ui/icons';
 import { Chip, Paragraph } from '@heroui/react';
 import type { PlatformSystem } from '@mela/contracts';
 import { HOME_TIME_ZONE, formatCount, formatDateTime } from '@mela/i18n';
@@ -11,10 +17,12 @@ import { getCurrentUser } from '../../../../lib/server/session';
 import { Kpi, KpiGroup } from '../../../../shared/charts/kpi';
 import { Panel } from '../../../../shared/panel';
 import { PageHeader } from '../../../../shared/shell/page-header';
+import { UrlTabs } from '../../../../shared/url-tabs';
 
 export const metadata: Metadata = { title: 'System · Platform · Mela' };
 
 const LONDON = { timeZone: HOME_TIME_ZONE };
+const TAB_ICON = 'size-4';
 
 export type StatusProps = { isUp: boolean; up: string; down: string };
 
@@ -75,6 +83,117 @@ export default async function PlatformSystemPage() {
   const isAdmin = user?.platformRole === 'ADMIN';
   const failed = queues.reduce((sum, queue) => sum + queue.failed, 0);
 
+  const tabs = [
+    {
+      id: 'health',
+      label: 'Health',
+      icon: <HeartPulse aria-hidden className={TAB_ICON} />,
+      content: (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Panel title="Services">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-muted">Database</dt>
+                <dd>
+                  <Status down="Down" isUp={readiness.checks.database === 'up'} up="Up" />
+                </dd>
+                <dd className="text-xs text-muted">
+                  {describeBytes(database.sizeBytes)}, {formatCount(database.migrations)} migrations
+                </dd>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-muted">Redis</dt>
+                <dd>
+                  <Status down="Down" isUp={readiness.checks.redis === 'up'} up="Up" />
+                </dd>
+              </div>
+              <div className="col-span-2 flex flex-col gap-0.5">
+                <dt className="text-muted">Latest migration</dt>
+                <dd className="font-mono text-xs break-all">
+                  {database.latestMigration ?? 'None'}
+                </dd>
+              </div>
+            </dl>
+          </Panel>
+
+          <Panel title="Configuration">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+              {configuration(environment).map(({ label, value, valueClass = '' }) => (
+                <div key={label} className="flex min-w-0 flex-col gap-0.5">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className={valueClass}>{value}</dd>
+                </div>
+              ))}
+              {(
+                [
+                  ['Two-step required', environment.twoFactorRequired],
+                  ['Rate limits', environment.rateLimits],
+                  ['Google sign-in', environment.googleSignIn],
+                  ['Apple sign-in', environment.appleSignIn],
+                ] as const
+              ).map(([label, isOn]) => (
+                <div key={label} className="flex flex-col items-start gap-0.5">
+                  <dt className="text-muted">{label}</dt>
+                  <dd>
+                    <OnOff isOn={isOn} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Panel>
+        </div>
+      ),
+    },
+    {
+      id: 'queues',
+      label: 'Queues',
+      icon: <Layers aria-hidden className={TAB_ICON} />,
+      content: (
+        <Panel
+          description="Every BullMQ queue the API and worker use, found in Redis"
+          title="Background queues"
+        >
+          <QueueTable isAdmin={isAdmin} queues={queues} />
+        </Panel>
+      ),
+    },
+    {
+      id: 'failures',
+      label: `Failures (${formatCount(recentFailures.length)})`,
+      icon: <TriangleExclamation aria-hidden className={TAB_ICON} />,
+      content: (
+        <Panel description="Keys are removed from each reason" title="Recent failures">
+          {recentFailures.length === 0 ? (
+            <Paragraph size="sm" className="text-muted">
+              No failed jobs.
+            </Paragraph>
+          ) : (
+            <ul className="flex flex-col divide-y divide-separator">
+              {recentFailures.map((failure) => (
+                <li
+                  key={`${failure.queue}-${failure.id}`}
+                  className="flex flex-col gap-1 py-2.5 text-sm"
+                >
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono">{failure.queue}</span>
+                    <span className="text-muted">{failure.name}</span>
+                    <span className="text-xs text-muted">
+                      {failure.attempts} {failure.attempts === 1 ? 'try' : 'tries'}
+                      {failure.failedAt && `, ${formatDateTime(failure.failedAt, LONDON)}`}
+                    </span>
+                  </span>
+                  <pre className="overflow-x-auto rounded-md bg-default p-2 font-mono text-xs whitespace-pre-wrap">
+                    {failure.reason}
+                  </pre>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      ),
+    },
+  ];
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -109,93 +228,7 @@ export default async function PlatformSystemPage() {
         <Kpi detail="Across every queue" label="Failed jobs" value={formatCount(failed)} />
       </KpiGroup>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Services">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-muted">Database</dt>
-              <dd>
-                <Status down="Down" isUp={readiness.checks.database === 'up'} up="Up" />
-              </dd>
-              <dd className="text-xs text-muted">
-                {describeBytes(database.sizeBytes)}, {formatCount(database.migrations)} migrations
-              </dd>
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-muted">Redis</dt>
-              <dd>
-                <Status down="Down" isUp={readiness.checks.redis === 'up'} up="Up" />
-              </dd>
-            </div>
-            <div className="col-span-2 flex flex-col gap-0.5">
-              <dt className="text-muted">Latest migration</dt>
-              <dd className="font-mono text-xs break-all">{database.latestMigration ?? 'None'}</dd>
-            </div>
-          </dl>
-        </Panel>
-
-        <Panel title="Configuration">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
-            {configuration(environment).map(({ label, value, valueClass = '' }) => (
-              <div key={label} className="flex min-w-0 flex-col gap-0.5">
-                <dt className="text-muted">{label}</dt>
-                <dd className={valueClass}>{value}</dd>
-              </div>
-            ))}
-            {(
-              [
-                ['Two-step required', environment.twoFactorRequired],
-                ['Rate limits', environment.rateLimits],
-                ['Google sign-in', environment.googleSignIn],
-                ['Apple sign-in', environment.appleSignIn],
-              ] as const
-            ).map(([label, isOn]) => (
-              <div key={label} className="flex flex-col items-start gap-0.5">
-                <dt className="text-muted">{label}</dt>
-                <dd>
-                  <OnOff isOn={isOn} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Panel>
-      </div>
-
-      <Panel
-        description="Every BullMQ queue the API and worker use, found in Redis"
-        title="Background queues"
-      >
-        <QueueTable isAdmin={isAdmin} queues={queues} />
-      </Panel>
-
-      <Panel description="Keys are removed from each reason" title="Recent failures">
-        {recentFailures.length === 0 ? (
-          <Paragraph size="sm" className="text-muted">
-            No failed jobs.
-          </Paragraph>
-        ) : (
-          <ul className="flex flex-col divide-y divide-separator">
-            {recentFailures.map((failure) => (
-              <li
-                key={`${failure.queue}-${failure.id}`}
-                className="flex flex-col gap-1 py-2.5 text-sm"
-              >
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono">{failure.queue}</span>
-                  <span className="text-muted">{failure.name}</span>
-                  <span className="text-xs text-muted">
-                    {failure.attempts} {failure.attempts === 1 ? 'try' : 'tries'}
-                    {failure.failedAt && `, ${formatDateTime(failure.failedAt, LONDON)}`}
-                  </span>
-                </span>
-                <pre className="overflow-x-auto rounded-md bg-default p-2 font-mono text-xs whitespace-pre-wrap">
-                  {failure.reason}
-                </pre>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
+      <UrlTabs fallback="health" label="System" tabs={tabs} />
     </div>
   );
 }

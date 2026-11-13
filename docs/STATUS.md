@@ -42,8 +42,8 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**Pre-launch pass (13 Nov, 588-608) is committed, not pushed.** `coverage` passed before 601;
-`test:e2e` (door, team, payout and refund specs changed with 608's menus), `check` and `build`
+**Pre-launch pass (13 Nov, 588-609) is committed, not pushed.** `coverage` passed before 601;
+`test:e2e` (door, team, payout, refund and platform specs changed with 608-609), `check` and `build`
 must all be re-run (stop `pnpm dev` for the last two: ask). Set `EDGE_PROXY_SECRET`. Then:
 **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
 made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
@@ -75,5 +75,5 @@ secrets by hand (doc 20).
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- Pre-launch pass: audit, onboarding, account, checkout, forms, the console on phones, button groups (588-608).
+- Pre-launch pass: audit, onboarding, account, checkout, forms, the console on phones, button groups, console tabs (588-609).
 - Gave each organiser page a share card, its Nepali shaped by HarfBuzz (587).
