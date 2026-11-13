@@ -188,7 +188,7 @@ unless it says so. Delete a line when it is fixed.
 ### API
 
 - **Guest emails are limited by rate only.** Adding a guest is 60 a minute and an upload is 5 in ten minutes (`GUEST_LIMIT`, `GUEST_IMPORT_LIMIT`), but an upload is still 2,000 emails, from an account whose own email was never verified, on a draft event. Still wanted: a daily quota per organisation, and a decision on whether a draft event may email guests at all.
-- **OAuth tokens are encrypted from now on, and the ones already stored are not.** `encryptOAuthTokens` is on (decision 418), which covers every sign-in after the next deploy; rows written before it still hold Google's and Apple's tokens in the clear until that person signs in again. Nothing reads them, so nulling `access_token`, `refresh_token` and `id_token` once is safe, but it changes rows on the deployed database and waits on the owner. **Not proved by a test:** no suite completes a real Google callback, so sign in with Google once on the deployment after it ships.
+- **OAuth tokens are encrypted from now on, and the ones already stored are not.** `encryptOAuthTokens` is on (decision 418), which covers every sign-in after the next deploy; rows written before it still hold Google's and Apple's tokens in the clear until that person signs in again. Nothing reads them, so nulling `access_token`, `refresh_token` and `id_token` once is safe. **The deployed database has none left:** every account row went with the demo data on 13 November 2026 (decision 612), so only a laptop's database can still hold them. **Not proved by a test:** no suite completes a real Google callback, so sign in with Google once on the deployment after it ships.
 - **A promo change that loses to a payment in another tab gives back only the new code's use** (decision 419). If the checkout already had a different code, applying the new one released the old one's use first, so the old code's count is one short until the order confirms it, which `confirm` does without checking the code's limit. Rare, and the order is right; the count can pass `max_uses` by one.
 - **Erasure is not proved fast against a remote database.** Its writes are a statement per table now (decision 419), but `erasure.test.ts` runs against a local database where a write per row also fits in five seconds; only the deployment's latency showed the old code failing, by reading it.
 - **The hot paths still have room.** Decision 420 took a buyer's ticket list from 27 statements to 13, starting a checkout from 43 to 26 and a door sync from about 17 a scan to 3, and `query-budgets.test.ts` holds them there. What is left: the event is read twice on a public page (by slug, then by id), Prisma loads each `include` as its own statement (`relationJoins` is a preview feature, which doc 05 rules out), and each offline admission is its own transaction, by design. The guest import still takes stock one row at a time.
@@ -750,6 +750,16 @@ identical in the list. A Stripe signing secret is shown only when its endpoint i
 on the `api` service, and a real delivery from Stripe's Workbench has verified. A charge completes
 through `/checkouts/:id/payment/confirm`; the webhook and reconciliation are the net under it.
 
+**The deployed database holds the seed, as demo data (decision 612, 13 November 2026).**
+Everything made on the live site before then is gone, including the owner's Google account and its
+platform role, Jatra Events, Jatra Nepal and [design partner redacted] with its Stripe link. A Neon branch,
+`before-demo-seed-2026-11-13`, keeps the rows as they were. The two event images R2 held, which
+those rows point at, are gone from R2; their only copy was in that session's temporary folder. Staff accounts are `@melatickets.com` with `DEMO_PASSWORD` from `.env.deploy` (doc 19, "On
+the live site"). As on a laptop, paid checkout fails on the seeded organisations, whose Stripe
+accounts are stand-ins, and the worker logs a warning for each one it cannot refresh. Redis was not
+emptied, because it is reachable only inside Railway. `runbooks/deployed-demo-data.md` repeats it,
+and only until launch: after that, demo data needs a staging environment.
+
 **Check the Railway plan before a real on-sale.** Three containers run continuously, and the
 workspace is on the entry tier, not the one doc 10 budgets for. An API that stops for an unpaid
 allowance looks the same as an outage.
@@ -769,6 +779,7 @@ These do not block local development. Each is needed at the point shown.
 | Phase N's slice 8c: WhatsApp Business and Viber Business accounts through Sparrow, and approval of a ticket template and a code template on each | When the Nepal company exists |
 | A Stripe test-mode Connect account on the seeded organisation, so a paid checkout can be seen at all (doc 17) | Now |
 | Google OAuth client id and secret, in `.env` (doc 17) | Google sign-in, now |
+| Empty the demo data from the deployed database (`runbooks/deployed-demo-data.md` steps 1 and 2, no seed), then sign up as yourself and grant your account its platform role (decision 612) | Before launch |
 | Buy `melatickets.co.uk` and do step 7 of `runbooks/domain-setup.md` | At launch — the owner's call (decision 388) |
 | Cloudflare Email Routing for `support@` and `privacy@`, then `SUPPORT_EMAIL` on both Railway services. Only the owner can verify the destination inbox | Now — it unblocks the four platform emails (330) and the legal pages' contact addresses |
 | If the Cloudflare DNS token was created with an expiry, note when it lapses. Nothing warns you: DNS automation simply starts failing, and the symptom is "Invalid API Token" on every endpoint — which is also what an under-scoped token looks like | Whenever DNS next changes |

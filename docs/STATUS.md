@@ -35,45 +35,45 @@ history. Doc 12's "Parallel streams" has their checklists, doc 19 how to test ea
   public profile and console curation.
 - **D, gaps** (550-571): contracts, doc 20's bugs, scale, ops. **D4, more currencies, is next.**
 
-**The whole-repository pass (413-424) is deployed:** tenant keys and CHECKs, the door app's
-cache, abuse limits and encrypted OAuth tokens, refunds that can't stall, fewer statements on hot
-paths, accessible errors. **Sign in with Google once after the next deploy** (doc 20).
-**What the whole-repository pass left unfixed is in doc 20.**
+**The whole-repository pass (413-424) is deployed:** tenant keys and CHECKs, the door app's cache,
+abuse limits, encrypted OAuth tokens (**sign in with Google once on the live site**, doc 20),
+refunds that can't stall, fewer statements on hot paths, accessible errors. Leftovers: doc 20.
 
 ## Next step
 
 **All of `main` is deployed (13 Nov, through 611).** The gate passed; `api` and `worker` went out by
 hand in Railway (CI cannot run, doc 20); storefront and dashboard are live, **the door app's build
-was still running: check it.** `EDGE_PROXY_SECRET` is set (unproved, doc 20). Then:
-**The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
-made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
-per event** (doc 20), then rehearse the MN exit test.
-`pnpm dev` runs every migration (restarted 13 Nov). The owner tests doc 19 (Payouts in rupees, Platform
-controls, Discovery). CI is not
-running (doc 20). Still open: the oversell gate, Outlook and Apple Mail, LCP.
+was still running: check it.** `EDGE_PROXY_SECRET` is set (unproved, doc 20). Then: **The owner
+reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are made and set
+as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency per event** (doc
+20), then rehearse the MN exit test. `pnpm dev` runs every migration (restarted 13 Nov). The owner
+tests doc 19 (Payouts in rupees, Platform controls, Discovery). CI is not running (doc 20). Still
+open: the oversell gate, Outlook and Apple Mail, LCP.
 
 ## The deployment
 
-**The whole stack is live and working** on GitHub (private) and Railway:
-Neon on PostgreSQL 18.6, 42 migrations, `api`, `worker` and `redis` SUCCESS, three frontends
-through each app's own `/v1` proxy, R2. **Mela is on `melatickets.com`** (388; `.co.uk` waits for
-launch): eleven Cloudflare records **all DNS only**, four hosts on HTTPS, the old `*.vercel.app`
-URLs 403. Mail, Stripe and Google sign-in work on it, and so does the whole buyer loop -- paid
-checkout, ticket email, scan at the door, mail in Gmail not spam. Stripe completes
-**synchronously** via `/checkouts/:id/payment/confirm`; `API_URL` is the **dashboard** origin, or
-Google goes cross-site (389, 390). **`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`;
-**don't re-test the DNS**. Railway is on the entry plan and **its API refuses writes** -- set
-secrets by hand (doc 20).
+**The whole stack is live and working** on GitHub (private) and Railway: Neon on PostgreSQL 18.6, 73
+migrations, `api`, `worker` and `redis` SUCCESS, three frontends through each app's own `/v1` proxy,
+R2. **Mela is on `melatickets.com`** (388; `.co.uk` waits for launch): eleven Cloudflare records
+**all DNS only**, four hosts on HTTPS, the old `*.vercel.app` URLs 403. Mail, Stripe and Google
+sign-in work on it, and so does the whole buyer loop -- paid checkout, ticket email, scan at the
+door, mail in Gmail not spam. Stripe completes **synchronously** via
+`/checkouts/:id/payment/confirm`; `API_URL` is the **dashboard** origin, or Google goes cross-site
+(389, 390). **`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`; **don't re-test the
+DNS**. Railway is on the entry plan and **its API refuses writes** -- set secrets by hand (doc 20).
 
 ## Local data and test data
 
 - `pnpm db:seed`: 6 organisations (Dhun Live sells in rupees, has an SMS order, box office sales
   and `admin@` as an admin; Saptarangi sells in dollars), 3 Riverside events, each full, partial
-  or empty so every screen is seen in each state (19). **The deployed database is separate.**
+  or empty so every screen is seen in each state (19).
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `seller@` (box office, Dhun Live),
   `support@mela.com`, all `Admin@123`. **`pnpm db:reset` restores the seed, and drops the rest.**
+- **The deployed database holds the same seed** (612): staff are `@melatickets.com`, all with
+  `DEMO_PASSWORD` from `.env.deploy` (doc 19, "On the live site"). Your own accounts went with it.
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- Emptied the deployed database and seeded it as demo data, backed up to a Neon branch (612).
 - Pre-launch pass: audit, onboarding, account, checkout, forms, the console on phones, button groups, console tabs, listing filters (588-610).
 - Gave each organiser page a share card, its Nepali shaped by HarfBuzz (587).

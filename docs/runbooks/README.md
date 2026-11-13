@@ -14,6 +14,7 @@ with how to tell whether you are in that situation, then what to do, in order.
 | [stripe-outage.md](stripe-outage.md) | Stripe is down or refusing |
 | [leaked-secret.md](leaked-secret.md) | A key, token or password got out |
 | [on-sale-day.md](on-sale-day.md) | A big on-sale is about to start |
+| [deployed-demo-data.md](deployed-demo-data.md) | Before launch only: emptying the live database and filling it with the seed |
 
 Not written yet, because each needs a decision or a person that does not exist: security incident,
 personal data breach beyond the 72-hour duty in `database-restore.md`, and event-day support.
