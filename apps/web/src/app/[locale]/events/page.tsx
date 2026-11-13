@@ -72,38 +72,45 @@ async function Results({ searchParams }: Pick<Props, 'searchParams'>) {
 
   return (
     <>
-      <form
-        action={language === 'ne' ? '/ne/events' : '/events'}
-        className="flex gap-2"
-        method="get"
-        role="search"
-      >
-        {/* The other filters ride along, so a search keeps the city and date already chosen. */}
-        {addressParams({ ...filters, q: undefined, cursor: undefined }).map(([key, value]) => (
-          <input key={key} name={key} type="hidden" value={value} />
-        ))}
-        <SearchBox
-          defaultValue={filters.q ?? ''}
-          label={t('searchLabel')}
-          placeholder={t('searchPlaceholder')}
-        />
-        <Button
-          isIconOnly
-          aria-label={t('searchAction')}
-          className="min-h-12 min-w-12"
-          type="submit"
-          variant="secondary"
+      {/* One row where it fits: the search, then the filters. On a phone, the search and a
+          button that opens the filters in a sheet (decision 610). */}
+      <div className="flex flex-wrap items-center gap-2">
+        <form
+          action={language === 'ne' ? '/ne/events' : '/events'}
+          className="flex min-w-0 flex-1 basis-56 gap-2"
+          method="get"
+          role="search"
         >
-          <Magnifier aria-hidden />
-        </Button>
-      </form>
-      <FilterBar cities={cities} currencies={currencies} filters={filters} language={language} />
+          {/* The other filters ride along, so a search keeps the city and date already chosen. */}
+          {addressParams({ ...filters, q: undefined, cursor: undefined }).map(([key, value]) => (
+            <input key={key} name={key} type="hidden" value={value} />
+          ))}
+          <SearchBox
+            defaultValue={filters.q ?? ''}
+            label={t('searchLabel')}
+            placeholder={t('searchPlaceholder')}
+          />
+          <Button
+            isIconOnly
+            aria-label={t('searchAction')}
+            className="min-h-12 min-w-12"
+            type="submit"
+            variant="secondary"
+          >
+            <Magnifier aria-hidden />
+          </Button>
+        </form>
+        <FilterBar cities={cities} currencies={currencies} filters={filters} language={language} />
+      </div>
       {items.length === 0 ? (
         <EmptyState icon={Calendar} size="lg" title={t('noResults')}>
           {t('noResultsBody')}
           {isFiltered && (
             <Link
-              className={buttonVariants({ variant: 'secondary', className: 'mt-4' })}
+              className={buttonVariants({
+                variant: 'secondary',
+                className: 'mx-auto mt-4 flex w-fit',
+              })}
               href="/events"
             >
               {t('clearFilters')}

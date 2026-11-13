@@ -9,19 +9,22 @@ export type FilterMenuProps = {
   label: string;
   /** The choice in force, which the pill says in place of its label. */
   chosen: string | null;
+  /** Which edge of the pill its choices hang from: `end` for a pill near the row's right edge. */
+  align?: 'start' | 'end';
   /** The choices, as links. */
   children: ReactNode;
 };
 
 /**
- * One filter as a pill that opens its choices (decision 606).
+ * One filter as a button that opens its choices, from a tablet up (decisions 606 and 610). A phone
+ * has them all in `FilterSheet`.
  *
  * It is a `<details>`, so it opens and its links work before any script has loaded, and `name`
  * makes the four of them open one at a time. What a script adds is the manners: it closes on a
  * choice, on a press outside and on Escape, where the element alone stays open until its pill is
  * pressed again.
  */
-export function FilterMenu({ label, chosen, children }: FilterMenuProps) {
+export function FilterMenu({ label, chosen, align = 'start', children }: FilterMenuProps) {
   const details = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -52,7 +55,7 @@ export function FilterMenu({ label, chosen, children }: FilterMenuProps) {
   return (
     <details
       ref={details}
-      className="group sm:relative"
+      className="group relative"
       name="event-filters"
       // A choice is a link to the same page, which keeps this element: without this it would
       // still be open over the new results.
@@ -66,7 +69,7 @@ export function FilterMenu({ label, chosen, children }: FilterMenuProps) {
         // The app's own secondary button, so the row has the shape of every other control.
         className={buttonVariants({
           variant: 'secondary',
-          className: `cursor-pointer list-none gap-1.5 whitespace-nowrap select-none [&::-webkit-details-marker]:hidden ${
+          className: `min-h-12 cursor-pointer list-none gap-1.5 whitespace-nowrap select-none [&::-webkit-details-marker]:hidden ${
             chosen === null ? '' : 'bg-accent-soft text-accent-soft-foreground'
           }`,
         })}
@@ -78,9 +81,11 @@ export function FilterMenu({ label, chosen, children }: FilterMenuProps) {
           className="size-3.5 transition-transform duration-(--duration-fast) group-open:rotate-180 motion-reduce:transition-none"
         />
       </summary>
-      {/* Across the row on a phone, where a panel hung from the last pill would leave the screen;
-          under its own pill from `sm`. */}
-      <div className="absolute inset-x-0 z-20 mt-2 max-h-80 overflow-y-auto rounded-lg border border-border bg-overlay p-1.5 shadow-lg sm:inset-x-auto sm:left-0 sm:min-w-56">
+      <div
+        className={`absolute z-20 mt-2 max-h-80 min-w-56 overflow-y-auto rounded-lg border border-border bg-overlay p-1.5 shadow-lg ${
+          align === 'end' ? 'right-0' : 'left-0'
+        }`}
+      >
         {children}
       </div>
     </details>

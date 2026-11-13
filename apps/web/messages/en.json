@@ -1377,7 +1377,9 @@
       "venue": "Venue",
       "organiser": "Organiser"
     },
-    "allIn": "See them all with filters"
+    "allIn": "See them all with filters",
+    "showEvents": "Show events",
+    "closeFilters": "Close filters"
   },
   "complaints": {
     "metaTitle": "Make a complaint",
