@@ -60,7 +60,8 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Bikram Sambat | nepali-date-converter | 3.4 | Only its day arithmetic, in `@mela/i18n`: Intl has no Bikram Sambat calendar. Months are spelled by us, as Nepali calendars spell them (decision 439) |
 | Dates in forms | @internationalized/date | 3.12 | HeroUI's date components use it, and it converts wall-clock time safely across timezones |
 | Dashboard tables | Our `DataGrid` on HeroUI's Table | - | HeroUI's DataGrid is a paid Pro component. The server sorts and pages, so no table library is needed |
-| Fonts | Space Grotesk and Archivo on the storefront, Inter on the dashboard | n/a | Free fonts, self-hosted through `next/font` |
+| Fonts | Space Grotesk and Archivo on the storefront, Inter on the dashboard | n/a | Free fonts, self-hosted through `next/font`. The storefront's share cards read the same families' variable files, with Noto Sans Devanagari's, from `apps/web/src/app/fonts` (decision 587) |
+| Share cards | harfbuzzjs | 1.6 | HarfBuzz in WebAssembly, the shaper browsers use, setting the organiser pages' share cards as outlines for `next/og`, whose Satori can't shape Devanagari. Server only, and a `serverExternalPackages` entry so its WebAssembly is read from `node_modules`; the cards are cached with `'use cache'`, and `outputFileTracingIncludes` keeps their fonts in the server's files (decision 587) |
 | Forms | React Hook Form + Zod | 7.91 / 4.6 | Same schema on client and server |
 | Charts | Recharts | 3.10 | For interactive time series. Static bars are divs with a width |
 | Motion | None. `packages/ui/motion.css` and two helpers | n/a | CSS covers everything the apps need and weighs nothing, so no animation library is installed in any app (decision 317) |

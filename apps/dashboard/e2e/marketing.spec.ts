@@ -130,3 +130,49 @@ test.describe('the pricing page', () => {
     await context.close();
   });
 });
+
+const SHARED_PAGES = [
+  '/organisers',
+  '/organisers/payments',
+  '/organisers/box-office',
+  '/organisers/check-in',
+  '/pricing',
+];
+
+/** The picture a link preview takes from a page's head, by its `property` or `name`. */
+function sharedImage(html: string, key: 'og:image' | 'twitter:image') {
+  const address = new RegExp(`<meta (?:property|name)="${key}" content="([^"]+)"`).exec(html)?.[1];
+
+  expect(address, key).toBeDefined();
+
+  return address ?? '';
+}
+
+test.describe('share cards', () => {
+  test('each organiser page shares a card of its own, in each language, in one request', async ({
+    request,
+  }) => {
+    const cards = new Set<string>();
+
+    for (const language of ['', '/ne']) {
+      for (const path of SHARED_PAGES) {
+        const html = await (await request.get(`${STOREFRONT}${language}${path}`)).text();
+
+        for (const key of ['og:image', 'twitter:image'] as const) {
+          // No redirect: a preview fetches its picture once, with little time to spare.
+          const card = await request.get(sharedImage(html, key), { maxRedirects: 0 });
+          const png = await card.body();
+
+          expect(card.status(), `${language}${path} ${key}`).toBe(200);
+          expect(card.headers()['content-type']).toBe('image/png');
+          // A PNG's width and height sit in its header, at bytes 16 and 20.
+          expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+          cards.add(png.toString('base64'));
+        }
+      }
+    }
+
+    // Ten cards, not one: each page and language has its own, and X's is the same picture.
+    expect(cards.size).toBe(SHARED_PAGES.length * 2);
+  });
+});

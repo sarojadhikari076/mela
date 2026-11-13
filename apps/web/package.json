@@ -26,6 +26,7 @@
     "@mela/i18n": "workspace:*",
     "@mela/pricing": "workspace:*",
     "@mela/ui": "workspace:*",
+    "harfbuzzjs": "catalog:",
     "next": "catalog:",
     "next-intl": "catalog:",
     "next-themes": "catalog:",

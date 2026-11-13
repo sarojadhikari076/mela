@@ -10,6 +10,8 @@ export default createMiddleware(routing);
 
 export const config = {
   // Every page, but not the API that Next proxies on, Next's own files, or anything with a dot,
-  // such as robots.txt, the sitemap and the icons, which live outside the language segment.
-  matcher: '/((?!v1|_next|_vercel|.*\\..*).*)',
+  // such as robots.txt, the sitemap and the icons, which live outside the language segment. Nor
+  // a page's share card: Next names an English one `/en/...`, which the language would redirect,
+  // and a link preview should get its picture in one request (decision 587).
+  matcher: '/((?!v1|_next|_vercel|.*opengraph-image|.*twitter-image|.*\\..*).*)',
 };

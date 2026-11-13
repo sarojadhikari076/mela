@@ -127,6 +127,9 @@ catalog:
   pdfkit: 0.20.2
   # Devanagari for the ticket PDF, whose built-in fonts stop at Latin (decision 440). OFL-1.1.
   '@fontsource/noto-sans-devanagari': 5.3.0
+  # HarfBuzz, the shaper browsers use, for the storefront's share cards: next/og's Satori
+  # can't shape Devanagari, and fontkit's conjuncts differ from the page's (decision 587). MIT.
+  harfbuzzjs: 1.6.4
   stripe: 23.1.0
   # Which typed numbers are mobiles Mela can text, read on the server only: its mobile metadata
   # is 95 KB, beyond the storefront's budget (decision 454). 1.13.16 is younger than the age gate.

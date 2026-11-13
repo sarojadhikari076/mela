@@ -175,7 +175,7 @@ fails that install rather than warning (doc 14, decision 326).
 
 | Budget | Limit | Measured, 11 November 2026 |
 |---|---|---|
-| Storefront shared JS, first load | 300 KB gzip | **251.5 KB** on `/terms` (13 November, with the header's menus on the Popover API, decision 586) |
+| Storefront shared JS, first load | 300 KB gzip | **251.9 KB** on `/terms` (13 November, with the share cards; 0.4 KB of it is the runtime `next/og` brings, decision 587) |
 | Event page's own JS | 25 KB gzip | **21.1 KB** |
 | Home page's own JS | 12 KB gzip | 6.7 KB |
 | `/find-tickets`'s own JS | 120 KB gzip | **112.2 KB**: React Aria's form parts, Zod and the schemas |

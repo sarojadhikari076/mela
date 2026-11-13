@@ -116,6 +116,19 @@ const nextConfig: NextConfig = {
   },
   partialPrefetching: true,
   poweredByHeader: false,
+  /**
+   * HarfBuzz, for the share cards (decision 587), finds its WebAssembly beside itself through
+   * `import.meta.url`. Bundled, that address becomes a `/_next/static` URL, which Node can't read
+   * from disk, so the package is loaded from `node_modules` as it is.
+   */
+  serverExternalPackages: ['harfbuzzjs'],
+  /**
+   * The cards are built ahead and kept for 30 days, then drawn again on a request, which reads
+   * their fonts from disk by a path nothing imports, so the server's files are told to keep them.
+   */
+  outputFileTracingIncludes: {
+    '/\\[locale\\]/**/*-image': ['./src/app/fonts/**/*.ttf'],
+  },
   rewrites: () =>
     Promise.resolve(apiUrl ? [{ source: '/v1/:path*', destination: `${apiUrl}/v1/:path*` }] : []),
   typedRoutes: true,

@@ -523,6 +523,12 @@ Buyers keep `/`, which links organisers on.
 - **A person to ask.** Every closing call ends with Talk to us, WhatsApp first where a number is set, and the footer has the same plus Follow us; each link appears only once its variable is set (decision 584).
 - **Grids state their column.** Every grid says `grid-cols-1` at the base width, so a figure shrinks on a phone rather than widening the page (decision 585).
 - **Fast by default.** Pages are static, with no client JavaScript except the market tabs and calculator, the menus, the theme control and the hero field, which is a chunk of its own that loads only once the hero is on screen. Questions use `<details>`, and each FAQ is also published as `FAQPage` structured data.
+- **Share cards (decision 587).** Each page has its own `opengraph-image` and `twitter-image`, in
+  each language: the eyebrow, the headline as large as three lines allow, and the first sentence
+  of the lead, all read from the page's messages, on the dark ground with the red glow, a red band
+  along the foot and the wordmark. No figure: the words are the picture. HarfBuzz sets the words
+  in the page's own fonts (`src/app/fonts`), so the Nepali is shaped as the page's is; Nepali is
+  set at 1.2 and not letter-spaced, which the pages should follow (doc 20).
 - **Headings:** `h1` and `h2` take Stage's display type; the overview's hero is `7xl` and the other pages' `6xl`. Small headings that are `h2` for structure, such as a footer column or the phone menu's groups, put the body type back with `plain-heading`.
 
 ## Scanner experience
