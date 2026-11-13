@@ -93,6 +93,7 @@ test.describe('the platform console, as a platform admin', () => {
       });
     }
 
+    await page.getByRole('tab', { name: 'Queues' }).click();
     await expect(page.getByRole('grid', { name: 'Background queues' })).toContainText('heartbeat');
   });
 

@@ -138,7 +138,7 @@ export async function fillEvent(page: Page, name: string) {
   await expect(page.getByText('Step 2 of 3')).toBeVisible();
   await fillDateTime(page, 'Starts', '020720271900');
   await fillDateTime(page, 'Ends', '040720272200');
-  await page.getByLabel('Venue').fill('Riverside Park');
+  await page.getByRole('combobox', { name: 'Venue' }).fill('Riverside Park');
   await page.getByLabel('Address').fill('1 River Road');
   await page.getByRole('textbox', { name: /^City/ }).fill('Bristol');
 }

@@ -87,7 +87,7 @@ test('the owner sees it paid, asks for part of what is left, and takes it back',
 
   const history = page.getByRole('grid', { name: 'Payouts to your bank' });
 
-  await expect(history.getByText(`Reference ${BANK_REFERENCE}`)).toBeVisible();
+  await expect(history.getByText(`Reference ${BANK_REFERENCE}`, { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Ask for a payout' }).click();
 

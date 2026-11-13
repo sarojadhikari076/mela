@@ -50,7 +50,7 @@ test.describe('Mela’s settings and notices, as a platform admin', () => {
     await sheet.getByRole('button', { name: 'Save' }).click();
 
     await expect(
-      page.getByRole('listitem').filter({ hasText: 'Hold for new organisers' }),
+      page.getByRole('main').getByRole('listitem').filter({ hasText: 'Hold for new organisers' }),
     ).toContainText('Days after the event ends8');
   });
 

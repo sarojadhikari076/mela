@@ -96,6 +96,7 @@ test.describe('an organisation’s terms in the platform console', () => {
     await confirm.getByRole('button', { name: 'End now' }).click();
 
     await expect(terms(page).getByText('Ended')).toBeVisible();
+    await page.getByRole('tab', { name: 'History' }).click();
     await expect(page.getByText('Ended a fee override for').first()).toBeVisible();
   });
 
