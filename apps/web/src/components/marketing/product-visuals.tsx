@@ -216,7 +216,8 @@ export function DoorVisual({ className = '' }: DoorVisualProps) {
       </div>
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
         <CircleCheckFill aria-hidden className="size-20" />
-        <Paragraph className="text-3xl leading-none font-black tracking-tight uppercase">
+        {/* Set solid like a heading, so it takes a Nepali heading's 1.2 too (decision 617). */}
+        <Paragraph className="text-3xl leading-none font-black tracking-tight uppercase [&:lang(ne)]:leading-[1.2]">
           {t('letThemIn')}
         </Paragraph>
         <Paragraph size="sm" className="opacity-90">

@@ -17,6 +17,28 @@
 }
 
 /*
+ * Nepali, set as the share cards set it (decisions 587 and 617). Stage's type is drawn for Latin
+ * capitals: headings set solid, labels spaced out. Devanagari hangs vowel signs above its headline
+ * bar and below its baseline, so a heading set solid runs them into the line below; and the bar
+ * joins a word's letters, so any letter-spacing, wider or tighter, breaks it. So a Nepali page sets
+ * its display headings at 1.2 and spaces no letters, except codes in the mono face, which are never
+ * Nepali and are spaced to be read a character at a time.
+ *
+ * Keyed on the language, not on each component, so a heading or label added later is right in
+ * Nepali without knowing it. In `utilities`, and more specific than one class, because it must
+ * beat the `leading-*` and `tracking-*` beside it, set for English, and HeroUI's own `tracking-tight`.
+ */
+@layer utilities {
+  [data-theme='stage'] :is(h1, h2):lang(ne):not(.plain-heading) {
+    line-height: 1.2;
+  }
+
+  [data-theme='stage'] :lang(ne):not(.font-mono, .font-mono *) {
+    letter-spacing: normal;
+  }
+}
+
+/*
  * The header's two menus, opened by the browser itself (the Popover API, decision 586), so they
  * cost no JavaScript on every page the way React Aria's overlays did. Both take HeroUI's popover
  * surface: its background, its overlay shadow, and the radius the theme's corners allow.

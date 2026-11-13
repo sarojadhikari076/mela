@@ -30,6 +30,7 @@ Mela should feel like a well-made physical ticket: tactile, confident and a litt
 | Primary action | Red `oklch(58.14% 0.2349 27.99)` with white text, at 4.67:1. It's the only accent, so red never means "fine" or "ready": those states are neutral or green |
 | Display type | Archivo at full width and weight, uppercase, on `h1` and `h2`. It's the closest free match to Shotgun's paid Monument Extended. Every app that draws the Stage theme loads the font's width axis (decision 423). A section's or card's heading under it takes `plain-heading`, which sets it in the body face |
 | Body type | Space Grotesk |
+| Nepali | Noto Sans Devanagari, behind both faces. Nepali has no capitals, so what Stage sets for them doesn't apply: on a page in Nepali, display headings are set at 1.2, not solid, so the marks above the headline bar and below the baseline clear the next line, and no letter is spaced, wider or tighter, because the bar joins a word's letters. It follows `:lang(ne)` in `apps/web/src/app/globals.css`, so nothing at a call site asks for it. A code in the mono face keeps its spacing, and a solid line that isn't a heading takes `[&:lang(ne)]:leading-[1.2]` (decision 617). The share cards set Nepali the same way |
 | Numbers | Tabular figures in all prices and tables |
 | Corners | `--radius` and `--field-radius` of `0.125rem`, which makes buttons and cards 6px and fields 2px, as the theme builder shows them |
 | Elevation | Surface steps and thin borders, with shadows reserved for overlays |
@@ -528,7 +529,7 @@ Buyers keep `/`, which links organisers on.
   of the lead, all read from the page's messages, on the dark ground with the red glow, a red band
   along the foot and the wordmark. No figure: the words are the picture. HarfBuzz sets the words
   in the page's own fonts (`src/app/fonts`), so the Nepali is shaped as the page's is; Nepali is
-  set at 1.2 and not letter-spaced, which the pages should follow (doc 20).
+  set at 1.2 and not letter-spaced, as the pages set it (Nepali, under Visual direction).
 - **Headings:** `h1` and `h2` take Stage's display type; the overview's hero is `7xl` and the other pages' `6xl`. Small headings that are `h2` for structure, such as a footer column or the phone menu's groups, put the body type back with `plain-heading`.
 
 ## Scanner experience
