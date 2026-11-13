@@ -7,10 +7,11 @@ const COLUMNS = {
   5: 'lg:grid-cols-5',
 };
 
+/** An odd figure out takes the whole last row, so three or five leave no empty cell. */
 const TWO_ON_A_PHONE =
-  'grid-cols-2 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(odd)]:border-r';
+  'grid-cols-2 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(odd)]:border-r max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 max-lg:[&>*:last-child:nth-child(odd)]:border-r-0';
 const ONE_ON_A_PHONE =
-  'grid-cols-1 max-sm:[&>*+*]:border-t sm:grid-cols-2 sm:max-lg:[&>*:nth-child(n+3)]:border-t sm:max-lg:[&>*:nth-child(odd)]:border-r';
+  'grid-cols-1 max-sm:[&>*+*]:border-t sm:grid-cols-2 sm:max-lg:[&>*:nth-child(n+3)]:border-t sm:max-lg:[&>*:nth-child(odd)]:border-r sm:max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 sm:max-lg:[&>*:last-child:nth-child(odd)]:border-r-0';
 
 export type KpiGroupProps = {
   columns: keyof typeof COLUMNS;

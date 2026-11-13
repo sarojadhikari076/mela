@@ -40,10 +40,10 @@ const FIELD_ERRORS = {
 const isFieldWithMessage = (field: string): field is keyof typeof FIELD_ERRORS =>
   field in FIELD_ERRORS;
 
-export type EmergencyNoteProps = { isProminent: boolean };
+export type EmergencyNoteProps = { isProminent: boolean; number: string | null };
 
 /** Always on screen for safety, because the form is no help in an emergency. */
-function EmergencyNote({ isProminent }: EmergencyNoteProps) {
+function EmergencyNote({ isProminent, number }: EmergencyNoteProps) {
   const t = useTranslations('issues.report');
 
   return (
@@ -57,7 +57,9 @@ function EmergencyNote({ isProminent }: EmergencyNoteProps) {
       {/* The box owns the colour and the size, and `Paragraph` would otherwise impose its own
           `text-foreground` and `text-base` — which on the danger background fails contrast. */}
       <Paragraph size="sm" className="text-inherit">
-        {t.rich('emergency', { strong: (chunks) => <strong>{chunks}</strong> })}
+        {number === null
+          ? t.rich('emergencyNoNumber', { strong: (chunks) => <strong>{chunks}</strong> })
+          : t.rich('emergency', { number, strong: (chunks) => <strong>{chunks}</strong> })}
       </Paragraph>
     </div>
   );
@@ -68,6 +70,8 @@ export type ReportIssueFormProps = {
   eventName: string;
   organiserName: string;
   orderCode: string | undefined;
+  /** The number to ring where the event is, or null where Mela can't be sure of it. */
+  emergencyNumber: string | null;
 };
 
 export function ReportIssueForm({
@@ -75,6 +79,7 @@ export function ReportIssueForm({
   eventName,
   organiserName,
   orderCode,
+  emergencyNumber,
 }: ReportIssueFormProps) {
   const t = useTranslations('issues.report');
   const errors = useTranslations('issues.errors');
@@ -162,7 +167,7 @@ export function ReportIssueForm({
         <Paragraph className="text-muted">{t('lead', { organiser: organiserName })}</Paragraph>
       </header>
 
-      <EmergencyNote isProminent={isUrgent} />
+      <EmergencyNote isProminent={isUrgent} number={emergencyNumber} />
 
       {orderCode && orderToken && (
         <Paragraph size="sm" className="rounded-lg border border-border bg-surface p-3">

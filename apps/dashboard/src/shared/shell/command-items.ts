@@ -21,14 +21,13 @@ export const THEMES = ['system', 'light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
 
 /** A settings tab past General, which is Settings itself. */
-export type SettingsTab = 'payouts' | 'vat' | 'system';
+export type SettingsTab = 'payouts' | 'vat';
 
 /** The settings tabs a role sees, as the settings page shows them. */
 export function settingsTabsFor(role: OrganizationRole): SettingsTab[] {
   return [
     ...(roleCan(role, 'read', 'PayoutAccount') ? (['payouts'] as const) : []),
     ...(roleCan(role, 'read', 'VatSettings') ? (['vat'] as const) : []),
-    'system',
   ];
 }
 

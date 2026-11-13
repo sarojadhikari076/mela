@@ -11,8 +11,8 @@ import {
 
 describe('the command palette', () => {
   it('offers the settings tabs each role sees', () => {
-    expect(settingsTabsFor('owner')).toEqual(['payouts', 'vat', 'system']);
-    expect(settingsTabsFor('door_staff')).toEqual(['system']);
+    expect(settingsTabsFor('owner')).toEqual(['payouts', 'vat']);
+    expect(settingsTabsFor('door_staff')).toEqual([]);
   });
 
   it('switches only to another organisation, and only to another language', () => {

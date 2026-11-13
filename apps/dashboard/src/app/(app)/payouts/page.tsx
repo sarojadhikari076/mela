@@ -85,11 +85,14 @@ export default async function PayoutsPage({ searchParams }: PayoutsPageProps) {
 
         <BalanceKpis balance={balance} />
 
-        <BankPayoutsPanel
-          balance={balance}
-          organizationId={organization.id}
-          role={organization.role}
-        />
+        {/* Mela pays out only what it collected itself, which is rupees (decision 427). */}
+        {balance.currency === 'NPR' && (
+          <BankPayoutsPanel
+            balance={balance}
+            organizationId={organization.id}
+            role={organization.role}
+          />
+        )}
 
         <Panel
           action={

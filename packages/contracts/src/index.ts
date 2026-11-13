@@ -31,6 +31,7 @@ export * from './invoices.js';
 export * from './limits.js';
 export * from './live.js';
 export * from './messaging.js';
+export * from './emergency.js';
 export * from './phone.js';
 export * from './media.js';
 export * from './names.js';

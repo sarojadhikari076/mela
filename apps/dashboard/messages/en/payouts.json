@@ -1,10 +1,10 @@
 {
   "payouts": {
     "title": "Payouts",
-    "description": "What Mela collected for you through Khalti and eSewa, and Mela's fee on tickets you sold at the door.",
+    "description": "What Mela owes you, and what you owe Mela.",
     "forbidden": "Only the owner, admins and finance can see payouts.",
     "emptyTitle": "Nothing here yet",
-    "emptyHint": "When buyers pay through Khalti or eSewa, Mela collects the money and what it owes you shows here. Mela's fee on box office sales shows here too.",
+    "emptyHint": "Money Mela collects for you, and its fee on door sales, shows here.",
     "available": "Available",
     "availableDetail": "Ready to pay out",
     "availableOwed": "You owe Mela this, taken off your next payout",

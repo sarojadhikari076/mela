@@ -155,7 +155,6 @@ export function OrderTicketsView() {
             {[venueName, city].filter(Boolean).join(', ')}
           </Paragraph>
         </div>
-        <OrderActions order={order} />
       </header>
 
       {order.isReady ? (
@@ -200,6 +199,9 @@ export function OrderTicketsView() {
           <Paragraph>{t('preparing')}</Paragraph>
         </div>
       )}
+
+      {/* Under the tickets: at the gate the code is what's wanted, not seven buttons above it. */}
+      <OrderActions order={order} />
 
       {others.length > 0 && (
         <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">

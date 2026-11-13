@@ -3,6 +3,7 @@ import { Button, buttonVariants, Heading, Paragraph } from '@heroui/react';
 import { languageOf } from '@mela/contracts';
 import { EmptyState } from '@mela/ui';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -47,6 +48,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 async function Results({ searchParams }: Pick<Props, 'searchParams'>) {
   const filters = readFilters(await searchParams);
+
+  // "Today" and "this week" are read from the clock, so this renders for each request.
+  await connection();
+
   const [cities, t, language] = await Promise.all([
     getCities(),
     getTranslations('discovery'),

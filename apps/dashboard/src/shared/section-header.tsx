@@ -16,12 +16,9 @@ export type SectionHeaderProps = {
 /**
  * A section's title, its action, and a sentence under both.
  *
- * **The action belongs beside the title, not after the description.** The three of them in one
- * wrapping row read well only while they fit, and a sentence like the one on Gates is three lines
- * wide on a phone -- so the row would wrap and put "Add gate" below the prose, a long way from
- * the thing it adds to and lined up with nothing. A title and an action are both short and always
- * fit a row together at any width this dashboard is used at; the prose is the part that wants the
- * full width, and it reads better with it.
+ * **The action sits beside the title, not after the description.** A title and one button fit a
+ * row at any width. An action that is several controls, such as a currency switch and a range,
+ * does not fit a phone, so the row wraps and those controls take the line under the title.
  *
  * One component rather than a shape each place copies, so a card header, a panel and the capacity
  * page cannot drift apart.
@@ -36,7 +33,7 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <div className={`flex flex-col gap-0.5 ${className}`}>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <Heading
           ref={headingRef}
           level={level}
@@ -45,7 +42,9 @@ export function SectionHeader({
         >
           {title}
         </Heading>
-        {Boolean(action) && <div className="flex shrink-0 items-center gap-2">{action}</div>}
+        {Boolean(action) && (
+          <div className="flex min-w-0 flex-wrap items-center gap-2">{action}</div>
+        )}
       </div>
       {Boolean(description) && (
         <Paragraph size="sm" className="text-muted">

@@ -1,11 +1,7 @@
-import { ChartBar, CircleInfo, CreditCard, Globe, Percent, Server } from '@gravity-ui/icons';
-import { getApiClient, getReadiness } from '@mela/api-client';
+import { ChartBar, CircleInfo, CreditCard, Globe, Percent } from '@gravity-ui/icons';
 import { roleCan, taxRulesFor } from '@mela/contracts';
-import { SystemStatus, SystemStatusSkeleton } from '@mela/ui';
 import type { Metadata } from 'next';
-import { connection } from 'next/server';
 import { getTranslations } from 'next-intl/server';
-import { Suspense } from 'react';
 
 import { OrganizerCheckPanel } from '../../../components/payouts/organizer-check-panel';
 import { BrandColorForm } from '../../../components/settings/brand-color-form';
@@ -35,12 +31,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const TAB_ICON = 'size-4';
-
-async function LiveSystemStatus() {
-  await connection();
-
-  return <SystemStatus readiness={await getReadiness(getApiClient())} />;
-}
 
 export type SettingsPageProps = {
   searchParams: Promise<{ stripe?: string }>;
@@ -153,14 +143,17 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
                     organizationId={organization.id}
                   />
                 )}
-                <PayoutsCard
-                  canEdit={roleCan(organization.role, 'write', 'PayoutAccount')}
-                  currency={organization.currency}
-                  hasExpired={stripe === 'expired'}
-                  hasReturned={stripe === 'returned'}
-                  organizationId={organization.id}
-                  payouts={payouts}
-                />
+                {/* Stripe's card, where Stripe pays out. A rupee organiser has the check instead. */}
+                {(payouts.isOffered || !check) && (
+                  <PayoutsCard
+                    canEdit={roleCan(organization.role, 'write', 'PayoutAccount')}
+                    currency={organization.currency}
+                    hasExpired={stripe === 'expired'}
+                    hasReturned={stripe === 'returned'}
+                    organizationId={organization.id}
+                    payouts={payouts}
+                  />
+                )}
               </div>
             ),
           },
@@ -203,18 +196,6 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
           },
         ]
       : []),
-    {
-      id: 'system',
-      label: t('tabs.system'),
-      icon: <Server aria-hidden className={TAB_ICON} />,
-      content: (
-        <div className="max-w-3xl">
-          <Suspense fallback={<SystemStatusSkeleton />}>
-            <LiveSystemStatus />
-          </Suspense>
-        </div>
-      ),
-    },
   ];
 
   return (

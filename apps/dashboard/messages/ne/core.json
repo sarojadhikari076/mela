@@ -92,13 +92,11 @@
     "loadingEvents": "कार्यक्रमहरू खुल्दै",
     "settings": {
       "payouts": "सेटिङ: रकम प्राप्ति",
-      "vat": "सेटिङ: भ्याट",
-      "system": "सेटिङ: प्रणाली"
+      "vat": "सेटिङ: भ्याट"
     },
     "settingsKeywords": {
       "payouts": "stripe khalti esewa bank wallet खल्ती इसेवा बैंक",
-      "vat": "tax कर",
-      "system": "status स्थिति"
+      "vat": "tax कर"
     },
     "switchTo": "{name} मा जानुहोस्",
     "language": "भाषा: {name}",

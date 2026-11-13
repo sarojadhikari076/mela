@@ -1,3 +1,4 @@
+import { emergencyNumberIn } from '@mela/contracts';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * Suspense": `params` and `searchParams` are both read in the body.
  *
  * Next offers two fixes, stream or block, and this page is the blocking case. A shell can only
- * hold what is true of every event, and on this page that is the `<h1>` and the 999 callout --
+ * hold what is true of every event, and on this page that is the `<h1>` alone --
  * the eyebrow, the sentence naming the organiser, the brand colour and the form's own event all
  * come from the slug. Streaming would show a skeleton of the form for as long as one cached read
  * takes and then replace it, which is a worse thing to look at than the form arriving. The event
@@ -51,6 +52,7 @@ export default async function ReportIssuePage({ params, searchParams }: Props) {
       data-brand={event.brandColor}
     >
       <ReportIssueForm
+        emergencyNumber={emergencyNumberIn(event.timezone)}
         eventName={event.name}
         // From the buyer's tickets page. The token that proves it stays in the fragment.
         orderCode={typeof order === 'string' ? order : undefined}

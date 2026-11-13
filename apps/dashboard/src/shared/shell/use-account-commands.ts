@@ -39,7 +39,6 @@ const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', ne: 'नेप
 const SETTINGS_ICONS: Record<SettingsTab, NavIcon> = {
   payouts: CreditCard,
   vat: Percent,
-  system: Server,
 };
 
 const THEME_ICONS: Record<Theme, NavIcon> = { system: Display, light: Sun, dark: Moon };

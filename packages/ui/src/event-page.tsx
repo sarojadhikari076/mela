@@ -269,6 +269,20 @@ export function EventPage({
           <div className="min-h-6 font-semibold">{fromPrice}</div>
         </header>
 
+        {/* Where, who may come and whether it can be refunded, before anyone chooses a ticket. */}
+        <dl className="grid gap-4 border-y border-separator py-5 @xl:grid-cols-3">
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-xs text-muted">{labels.location}</dt>
+            <dd className="text-sm break-words">{[venue, address].join(', ')}</dd>
+          </div>
+          {facts.map(({ label, value }) => (
+            <div key={label} className="flex flex-col gap-0.5">
+              <dt className="text-xs text-muted">{label}</dt>
+              <dd className="text-sm break-words">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
         <section
           aria-label={labels.tickets}
           className="flex scroll-mt-20 flex-col gap-4"
@@ -290,19 +304,6 @@ export function EventPage({
             </Paragraph>
           </section>
         )}
-
-        <dl className="grid gap-4 border-t border-separator pt-6 @xl:grid-cols-3">
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-xs text-muted">{labels.location}</dt>
-            <dd className="text-sm break-words">{[venue, address].join(', ')}</dd>
-          </div>
-          {facts.map(({ label, value }) => (
-            <div key={label} className="flex flex-col gap-0.5">
-              <dt className="text-xs text-muted">{label}</dt>
-              <dd className="text-sm break-words">{value}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </article>
   );

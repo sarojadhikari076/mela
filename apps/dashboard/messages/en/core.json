@@ -92,13 +92,11 @@
     "loadingEvents": "Loading events",
     "settings": {
       "payouts": "Settings: Payouts",
-      "vat": "Settings: VAT",
-      "system": "Settings: System"
+      "vat": "Settings: VAT"
     },
     "settingsKeywords": {
       "payouts": "stripe khalti esewa bank wallet connect money",
-      "vat": "tax",
-      "system": "status health"
+      "vat": "tax"
     },
     "switchTo": "Switch to {name}",
     "language": "Language: {name}",

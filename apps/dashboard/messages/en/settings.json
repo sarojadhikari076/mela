@@ -7,7 +7,6 @@
       "general": "General",
       "payouts": "Payouts",
       "vat": "VAT",
-      "system": "System",
       "plan": "Plan and limits",
       "profile": "Public profile"
     },
@@ -56,7 +55,7 @@
       "title": "Stripe payouts",
       "unreachable": "We couldn't reach Stripe. Try again in a moment.",
       "expired": "That Stripe link has expired. Choose Continue with Stripe for a new one.",
-      "notOffered": "Stripe doesn’t pay out in {currency}, so there is nothing to connect here. Rupee tickets are paid through Khalti or eSewa and collected by Mela, and paying you out in rupees comes next.",
+      "notOffered": "Stripe doesn’t pay out in {currency}, so there is nothing to connect here.",
       "detailsSoon": "Stripe needs more details soon. Update them to keep selling.",
       "notSetUp": "Stripe isn’t set up on this server yet, so nothing can be connected.",
       "ownerOnly": "Only the organisation’s owner can change this.",
