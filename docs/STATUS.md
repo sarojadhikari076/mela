@@ -75,5 +75,6 @@ secrets by hand (doc 20).
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- Console at phone width: organisation, settings and person pages; square filter buttons (607).
 - Pre-launch pass: audit, fixes, onboarding, account, checkout, forms, docs (588-602).
 - Gave each organiser page a share card, its Nepali shaped by HarfBuzz (587).
