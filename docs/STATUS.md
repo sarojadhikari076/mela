@@ -13,13 +13,13 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **Phase N, Nepal and Nepalis abroad** (426-445): currencies, the provider seam, Khalti, eSewa, BS
-dates and Nepali everywhere are **pushed and deployed (12 Nov)**. **Committed, not pushed:**
+dates and Nepali everywhere were deployed on 12 Nov. **Pushed 13 Nov (`bc87a25e`):**
 slice 8, tickets by phone (447-455: SMS the buyer pays for, in 7 countries; Find my tickets and My
 data by a proved number); slice 11, the box office (456-459: door staff and Sellers sell in the
 door app; allocations, printing, takings by seller); the shutdown fixes (460, 461). Doc 19 items
 17 to 28.
 
-**The marketing site, rebuilt for launch (580-587), committed, not pushed:** overview, payments,
+**The marketing site, rebuilt for launch (580-587), pushed 13 Nov:** overview, payments,
 box office, door, `/pricing` by market, menus, a share card per page and language (doc 19, 20).
 
 ## Streams (decision 462), merged into `main`
@@ -42,14 +42,14 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**Pre-launch pass (13 Nov, 588-610) is committed, not pushed; the whole gate passed on it** (`check`,
-`build`, `coverage`, `test:e2e` 225 + 9). **The push waits on the owner:** CI cannot run, so Railway
-would not deploy the API while Vercel deploys the frontends against the old one (doc 20). Set `EDGE_PROXY_SECRET`. Then:
+**All of `main` was pushed on 13 Nov** after the whole gate passed (`check`, `build`, `coverage`,
+`test:e2e` 225 + 9). The repository stays private. **The owner deploys `api` and `worker` by hand in
+Railway for `bc87a25e`** (CI cannot run, doc 20); until then the frontends are ahead of the API. Set `EDGE_PROXY_SECRET`. Then:
 **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
 made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
 per event** (doc 20), then rehearse the MN exit test.
 `pnpm dev` runs every migration (restarted 13 Nov). The owner tests doc 19 (Payouts in rupees, Platform
-controls, Discovery). **Push when the owner asks**: CI is not
+controls, Discovery). CI is not
 running (doc 20). Still open: the oversell gate, Outlook and Apple Mail, LCP.
 
 ## The deployment
