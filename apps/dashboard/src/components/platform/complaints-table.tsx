@@ -2,28 +2,17 @@
 
 import { Comments } from '@gravity-ui/icons';
 import { Chip } from '@heroui/react';
-import type { ComplaintStatus, Page, PlatformComplaint } from '@mela/contracts';
+import type { Page, PlatformComplaint } from '@mela/contracts';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
+import {
+  COMPLAINT_CATEGORY_LABELS,
+  COMPLAINT_STATUS_LABELS,
+} from '../../lib/labels/platform-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
 import { Empty, LINK, type Dated } from './platform-table-parts';
-
-export const COMPLAINT_STATUS_LABELS: Record<ComplaintStatus, string> = {
-  OPEN: 'Waiting for us',
-  ANSWERED: 'Answered',
-  RESOLVED: 'Resolved',
-};
-
-export const COMPLAINT_CATEGORY_LABELS = {
-  TICKETS: 'Tickets or getting in',
-  REFUND: 'A refund',
-  EVENT: 'An event or organiser',
-  PAYMENT: 'A payment',
-  PRIVACY: 'Personal data',
-  OTHER: 'Something else',
-} as const;
 
 /** A complaint's row: `when` is when it is due, formatted on the server. */
 export type ComplaintsTableProps = { page: Page<Dated<PlatformComplaint>> };

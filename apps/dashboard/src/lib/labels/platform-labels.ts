@@ -16,6 +16,7 @@ import {
   Star,
 } from '@gravity-ui/icons';
 import type {
+  ComplaintStatus,
   BankPayoutStatus,
   EventDiscovery,
   OrganizerCheckStatus,
@@ -215,3 +216,19 @@ export function describeBytes(bytes: number): string {
 
   return megabytes >= 1024 ? `${(megabytes / 1024).toFixed(1)} GB` : `${megabytes.toFixed(0)} MB`;
 }
+
+/** A server page reads these, so they live here rather than in a client component (decision 501). */
+export const COMPLAINT_STATUS_LABELS: Record<ComplaintStatus, string> = {
+  OPEN: 'Waiting for us',
+  ANSWERED: 'Answered',
+  RESOLVED: 'Resolved',
+};
+
+export const COMPLAINT_CATEGORY_LABELS = {
+  TICKETS: 'Tickets or getting in',
+  REFUND: 'A refund',
+  EVENT: 'An event or organiser',
+  PAYMENT: 'A payment',
+  PRIVACY: 'Personal data',
+  OTHER: 'Something else',
+} as const;

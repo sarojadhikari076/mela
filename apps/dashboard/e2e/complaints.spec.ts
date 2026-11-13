@@ -84,7 +84,7 @@ test.describe('the complaints desk', () => {
 
     await main.getByRole('button', { name: 'Resolve' }).click();
 
-    const dialog = page.getByRole('dialog', { name: `Resolve ${reference}?` });
+    const dialog = page.getByRole('alertdialog', { name: `Resolve ${reference}?` });
 
     await dialog.getByLabel('Why?').fill('Refunded the second charge');
     await dialog.getByRole('button', { name: 'Resolve' }).click();

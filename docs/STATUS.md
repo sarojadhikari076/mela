@@ -19,15 +19,18 @@ data by a proved number); slice 11, the box office (456-459: door staff and Sell
 door app, priced as online with Mela's fee owed; allocations, printing, takings by seller); the
 shutdown fixes (460, 461). Doc 19 items 17 to 28, and Live updates 13.
 
-## Streams (decision 462)
+## Streams (decision 462), merged into `main`
 
-Four streams build at once, each in its own worktree (doc 13, "Several sessions at once"); doc 12's
-"Parallel streams" has their checklists. **Each stream edits only its own line.**
+The four streams built in parallel worktrees, then handed over; everything is on `main`, one linear
+history. Doc 12's "Parallel streams" has their checklists, doc 19 how to test each.
 
-- **A, money** (lead, decisions 462-489): A1 ledger (463), A2 checks (464), A4 rupee refunds (465) and A3 payouts (466) committed; trust-level holds and advances bind to B1's policy at merge. A5a, PAN, VAT and buyers' invoices (467, 468), committed. A5c, the entertainment-tax report (469), and A5b, door fees owed to Mela (470), committed. Stream A is complete; next is integrating every stream once B and D finish. Owner: merge into main only once all four streams are complete.
-- **B, platform controls** (490-519): B1 to B5 committed (490-500). B6 complaints desk (501) is a `wip` handover commit: `pnpm check` passed, coverage, e2e and build not run; the lead finishes it.
-- **C, discovery** (520-549): C1, C2 and C3 committed (520-534): data and search, the storefront, the event form, profile and console. Done; next is the owner's test (doc 19, Discovery).
-- **D, gaps and currencies** (550-579): D1 to D3 and D5 built; full coverage and e2e still owed once load allows; D4 currencies waits for B1.
+- **A, money** (462-470): ledger, organiser checks, rupee refunds, bank payouts (holds and advances
+  from B's policy), PAN/VAT and buyers' invoices, the entertainment-tax report, door fees owed.
+- **B, platform controls** (490-501): settings and per-organisation terms and fees, limits,
+  feature switches, view as organiser, the console's Settings and notices, the complaints desk.
+- **C, discovery** (520-534): cities, venues, artists and search; the storefront; the event form,
+  public profile and console curation.
+- **D, gaps** (550-571): contracts, doc 20's bugs, scale, ops. **D4, more currencies, is next.**
 
 **The whole-repository pass (413-424) is deployed:** tenant keys and CHECKs, the door app's
 cache, abuse limits and encrypted OAuth tokens, refunds that can't stall, fewer statements on hot
@@ -36,14 +39,11 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**Owner tests slices 8 and 11** (doc 19, items 17 to 28) while the streams build; nothing merges
-into `main` until they say so. Each stream's next step is on its line above. **CI is down until
-GitHub billing is fixed** (doc 20). Railway: `main`.
-
-**Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
-to 28. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the
-oversell gate** (2FA off on a deployed organiser, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`),
-Outlook and Apple Mail, LCP. **Going public waits on the name** (doc 16).
+**D4: USD, CAD, EUR, NZD and JPY** (doc 12, D4; JPY is zero-decimal, so `parseAmount`,
+`minorToDecimal` and the CSVs learn each currency's digits first). Then rehearse the MN exit test.
+**Restart `pnpm dev` once** for the merged migrations, then test doc 19 (A items 29 to 43, and the
+Platform controls, Discovery and stream D sections). **Push when the owner asks**: CI is down
+until GitHub billing is fixed (doc 20). Still open: the oversell gate, Outlook and Apple Mail, LCP.
 
 ## The deployment
 

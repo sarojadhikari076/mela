@@ -9,7 +9,7 @@ import {
 import {
   COMPLAINT_CATEGORY_LABELS,
   COMPLAINT_STATUS_LABELS,
-} from '../../../../../components/platform/complaints-table';
+} from '../../../../../lib/labels/platform-labels';
 import { getPlatformComplaint } from '../../../../../lib/server/platform';
 import { getCurrentUser } from '../../../../../lib/server/session';
 import { Panel } from '../../../../../shared/panel';
