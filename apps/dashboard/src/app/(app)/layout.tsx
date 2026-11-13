@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import { requestTime } from '../../lib/event-summary';
 import { SIDEBAR_COOKIE, SIDEBAR_EVENT_COOKIE } from '../../lib/navigation';
 import { getSidebarEvents } from '../../lib/server/event-directory';
-import { signInReturningHere } from '../../lib/server/return-path';
+import { isOwnPage, signInReturningHere } from '../../lib/server/return-path';
 import {
   getActiveMembership,
   getBell,
@@ -22,6 +22,7 @@ import { LiveIndicator } from '../../shared/live/live-indicator';
 import { LiveProvider } from '../../shared/live/live-provider';
 import { PlanProvider } from '../../shared/plan/plan-provider';
 import { QueryProvider } from '../../shared/query/query-provider';
+import { BareShell } from '../../shared/shell/bare-shell';
 import { CommandPalette } from '../../shared/shell/command-palette';
 import { MobileNav } from '../../shared/shell/mobile-nav';
 import { NavLinks } from '../../shared/shell/nav-links';
@@ -58,6 +59,15 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
   ]);
 
   if (!active) {
+    // Their own account and how they sign in need no organisation. Everything else does.
+    if (await isOwnPage()) {
+      return (
+        <BareShell email={user.email} name={user.name}>
+          {children}
+        </BareShell>
+      );
+    }
+
     redirect('/organizations/new');
   }
 

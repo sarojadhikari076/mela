@@ -36,7 +36,9 @@
     "collapseSidebar": "Collapse sidebar",
     "askOwner": "Ask your organisation's owner if you need access.",
     "dashboardTitle": "Mela Dashboard",
-    "dashboardDescription": "Set up events, sell tickets and run the door."
+    "dashboardDescription": "Set up events, sell tickets and run the door.",
+    "account": "Your account",
+    "security": "Security"
   },
   "account": {
     "menu": "Account menu",

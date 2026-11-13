@@ -11,7 +11,7 @@ import { filtersHref } from '../../lib/event-filters';
 import { DiscoverySection } from './event-list';
 
 const TILES =
-  '-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5';
+  '-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5';
 const TILE =
   'lift press flex min-h-24 w-40 shrink-0 snap-start flex-col justify-end rounded-xl p-4 text-white outline-none focus-visible:ring-2 focus-visible:ring-focus sm:w-auto';
 

@@ -1,13 +1,14 @@
-import { Chip, Heading, Paragraph } from '@heroui/react';
+import { Chip, Paragraph } from '@heroui/react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { Preferences } from '../../../components/account/preferences';
 import { ProfileForm } from '../../../components/account/profile-form';
 import { getCurrentUser } from '../../../lib/server/session';
-import { ActionLink, BackLink } from '../../../shared/action-link';
+import { ActionLink } from '../../../shared/action-link';
 import { Fact } from '../../../shared/fact';
 import { Panel } from '../../../shared/panel';
+import { PageHeader } from '../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('accountPage');
@@ -32,14 +33,8 @@ export default async function AccountPage() {
   }
 
   return (
-    <>
-      {user.memberships.length > 0 && <BackLink href="/">{t('back')}</BackLink>}
-      <div className="flex flex-col gap-1">
-        <Heading level={1} className="text-2xl">
-          {t('title')}
-        </Heading>
-        <Paragraph className="text-muted">{user.email}</Paragraph>
-      </div>
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageHeader description={user.email} title={t('title')} />
 
       <Panel title={t('profile.title')}>
         <ProfileForm name={user.name} />
@@ -88,6 +83,6 @@ export default async function AccountPage() {
           </ul>
         )}
       </Panel>
-    </>
+    </div>
   );
 }

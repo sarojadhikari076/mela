@@ -1,4 +1,3 @@
-import { Heading, Paragraph } from '@heroui/react';
 import { getApiClient, getSignInMethods } from '@mela/api-client';
 import { needsTwoFactor, TWO_FACTOR_ROLES } from '@mela/contracts';
 import { Problem } from '@mela/ui';
@@ -10,7 +9,7 @@ import { PasswordPanel } from '../../../components/security/password-panel';
 import { TwoFactorPanel } from '../../../components/security/two-factor-panel';
 import { providerErrorMessage } from '../../../lib/labels/auth-messages';
 import { getCurrentUser, getMemberships } from '../../../lib/server/session';
-import { BackLink } from '../../../shared/action-link';
+import { PageHeader } from '../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('security');
@@ -44,15 +43,8 @@ export default async function SecurityPage({ searchParams }: SecurityPageProps) 
   const providerError = providerErrorMessage(error, await getTranslations('auth.provider'));
 
   return (
-    <>
-      <BackLink href="/account">{t('back')}</BackLink>
-      <div className="flex flex-col gap-1">
-        <Heading level={1} className="text-2xl">
-          {t('heading')}
-        </Heading>
-        <Paragraph className="text-muted">{t('lead', { email: user.email })}</Paragraph>
-      </div>
-
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageHeader description={t('lead', { email: user.email })} title={t('heading')} />
       {blocked.length > 0 && (
         <Problem
           message={t('blocked', { organisations: blocked.map(({ name }) => name).join(t('and')) })}
@@ -67,6 +59,6 @@ export default async function SecurityPage({ searchParams }: SecurityPageProps) 
         isRequired={isRequired}
       />
       <ConnectedAccountsPanel methods={methods} />
-    </>
+    </div>
   );
 }

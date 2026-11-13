@@ -101,6 +101,8 @@ export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {
   payouts: 'payouts',
   team: 'team',
   settings: 'settings',
+  account: 'account',
+  security: 'security',
 };
 
 export function eventNavItems(

@@ -32,7 +32,7 @@ function initials(name: string): string {
 export type UserMenuProps = {
   name: string;
   email: string;
-  /** Missing during setup, before there's an organisation. */
+  /** Missing before there's an organisation, on setup and on a person's own pages. */
   role?: OrganizationRole;
   /** Mela staff, who can open the platform console from here. */
   platformRole?: PlatformRole | null;
