@@ -35,8 +35,8 @@ Live project state: @docs/STATUS.md
 - `docs/` is the single source of truth. If the code and docs disagree, stop and resolve it.
 - Work only on `main`. No feature branches and no pull requests.
 - Build one vertical slice, make it pass, commit it locally, then start the next.
-- The release gate is open, so a push to `main` deploys. Push a finished, owner-tested flow, not each commit or fix: while the repository is private, CI's free minutes cover about 35 runs a month (doc 10, decision 446). A push of only `docs/` and Markdown runs no CI.
-- Run `pnpm check`, `pnpm coverage`, `pnpm test:e2e` and `pnpm build` before asking the owner to test a feature. Together they are what CI runs on every push, so a red build is something these four would have told you first. **`pnpm coverage`, not `pnpm test:integration`:** it runs that same suite and holds the coverage floors for money, inventory, auth and tenancy, which CI checks and `test:integration` does not.
+- **A push to `main` runs no CI and deploys nothing** until Mela earns money and has real customers (decision 614). Push to GitHub as normal, whenever it is useful. Production changes only through `pnpm release`, by hand, for a finished flow that has passed the gate below and been tested by the owner (`docs/runbooks/release.md`). Never turn CI or automatic deploys back on without the owner saying so.
+- Run `pnpm check`, `pnpm coverage`, `pnpm test:e2e` and `pnpm build` before asking the owner to test a feature, and again on the commit you release. They are what CI used to run, and with CI off nothing else will catch what they would have. **`pnpm coverage`, not `pnpm test:integration`:** it runs that same suite and holds the coverage floors for money, inventory, auth and tenancy, which CI checks and `test:integration` does not.
 - Follow the tested versions in doc 05. No overrides, forced installs or pre-release versions.
 - Plans use phases and exit tests. Never add dates or time estimates.
 - Check current library docs with Context7 before using a library API.
@@ -83,6 +83,7 @@ Run these from the repository root.
 | `pnpm platform:grant <email> <ADMIN\|SUPPORT>` | Gives an existing account a platform role, and logs it. How a new deployment gets its first admin. Inside the API image: `node dist/grant-platform-role.js` |
 | `pnpm db:migrate` | Creates and applies a migration after a schema change |
 | `pnpm stripe:listen` | Forwards real test mode webhooks to the local API, in Docker, using `.env`. Needs `pnpm dev` running |
+| `pnpm release <all\|backend\|frontends\|api\|worker\|web\|dashboard\|door>` | Deploys the commit on GitHub's `main` to production: the API first, its migrations with it, then the worker, then the apps. Refuses a dirty tree or an unpushed HEAD. The only way to deploy (decision 614, `docs/runbooks/release.md`) |
 | `pnpm ops <cli> <arguments>` | Runs `railway`, `vercel`, `wrangler`, `neonctl`, `stripe`, `resend` or `sentry` against the deployment, with only that CLI's keys from `.env.deploy`. Use it, not the dashboards or a sourced `.env.deploy`. Doc 10 has the examples, doc 17 the tokens |
 | `pnpm load:oversell` | k6 runs 100 buyers at one ticket and checks the database. Set `BUYERS` and `CAPACITY` to vary it. Needs `pnpm dev` running |
 | `pnpm prove:payment-plan <acct_id>` | Runs a whole payment plan on a connected account in Stripe test mode, with a test clock |

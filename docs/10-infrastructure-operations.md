@@ -47,28 +47,35 @@ Production data never leaves production. A single command, `pnpm dev`, must star
 
 ## CI/CD
 
-The release gate in doc 12 is open, so all of this runs: a push to `main` runs CI and deploys.
+**Until Mela earns money and has real customers, a push to `main` runs no CI and deploys nothing
+(decision 614).** Pushing is free, so commits go to GitHub as often as is useful. Code reaches
+production only through `pnpm release`, by hand, after the local gate (`runbooks/release.md`).
 
-There is one branch, `main`, and no pull requests or preview environments. Checks run locally on every commit, and GitHub Actions runs the full suite on every push that changes more than `docs/` and Markdown (decision 446). CodeQL needs a public repository on the free plan, so it starts working when the repository goes public.
-
-Commits stay on the local machine until a whole feature flow is complete and the owner has tested it, and then they are pushed together. **That is a budget as well as a habit.** While the repository is private, GitHub gives 2,000 Actions minutes a month and a run costs about 55, so about 35 runs a month are free. Pushing every fix spent them all in four days in November 2026, and CI then stopped until the next billing cycle. A docs-only push runs no CI. Public repositories run free, with no minute limit.
+There is one branch, `main`, and no pull requests or preview environments. Checks run locally on
+every commit, and the four-command gate (`pnpm check`, `pnpm coverage`, `pnpm test:e2e`,
+`pnpm build`) is what CI used to run and is now the only gate a release passes. While the
+repository is private, GitHub gives 2,000 Actions minutes a month and a CI run costs about 55; they
+ran out on 12 November 2026, which is what decision 614 answers. `ci.yml` still exists and runs by
+hand (`gh workflow run ci.yml --ref main`). CodeQL needs a public repository on the free plan, so it
+starts working when the repository goes public.
 
 ```mermaid
 flowchart LR
   s[Build one slice] --> h[Local hook: lint, types, boundaries, affected tests]
-  h --> c[Commit locally on main]
+  h --> c[Commit on main, push whenever]
   c --> q{Feature flow complete?}
   q -->|no| s
-  q -->|yes| v[Owner tests and inspects]
-  v --> p[Push main]
-  p --> ci[CI: all tests, Playwright, security scans]
-  ci --> pd[Railway deploys the API from main once CI is green, running migrations first]
-  ci --> vc[Vercel deploys the three frontends]
+  q -->|yes| g[Local gate: check, coverage, test:e2e, build]
+  g --> v[Owner tests and inspects]
+  v --> r[pnpm release]
+  r --> pd[Railway builds the API from the pushed commit, migrations first, then the worker]
+  pd --> vc[Vercel builds the three frontends from the same commit]
 ```
 
-A staging environment, smoke tests against it and a hand promotion of the same image are **planned**:
-none exists. Until then production is the first place a push runs, which is why a push waits for a
-finished flow (decision 446) and why doc 20 lists the frontends deploying before the API.
+`pnpm release` deploys the commit GitHub has, not this machine's files, and the frontends only
+after the API has succeeded, which is what doc 20's frontend-ahead-of-API outage needed. A staging
+environment, smoke tests against it and a hand promotion of the same image are **planned**: none
+exists, so production is the first place a release runs.
 
 - Every commit is one working vertical slice on `main`.
 - With no PR gate, local hooks and a review before pushing do that job. See doc 11.

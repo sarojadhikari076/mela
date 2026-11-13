@@ -41,14 +41,13 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 
 ## Next step
 
-**All of `main` is deployed (13 Nov, through 611).** The gate passed; `api` and `worker` went out by
-hand in Railway (CI cannot run, doc 20); storefront and dashboard are live, **the door app's build
-was still running: check it.** `EDGE_PROXY_SECRET` is set (unproved, doc 20). Then: **The owner
-reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are made and set
-as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency per event** (doc
-20), then rehearse the MN exit test. `pnpm dev` runs every migration (restarted 13 Nov). The owner
-tests doc 19 (Payouts in rupees, Platform controls, Discovery). CI is not running (doc 20). Still
-open: the oversell gate, Outlook and Apple Mail, LCP.
+**A push runs no CI and deploys nothing until Mela earns money (614): `pnpm release` deploys the
+pushed commit by hand, API first** (`runbooks/release.md`), after the local gate. All of `main`
+through 611 is deployed. `EDGE_PROXY_SECRET` is set (unproved, doc 20). Then: **The owner reviews
+the marketing pages and cards** (doc 19, 16's claims), then social accounts are made and set as
+`SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency per event** (doc
+20), then rehearse the MN exit test. The owner tests doc 19 (Payouts in rupees, Platform controls,
+Discovery). Still open: the oversell gate, Outlook and Apple Mail, LCP, Vercel Hobby (doc 20).
 
 ## The deployment
 
@@ -74,6 +73,6 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- Set up the deployment CLIs behind `pnpm ops`, each given only its own keys (613).
+- CI and push deploys off, `pnpm release` deploys by hand (614); CLIs behind `pnpm ops` (613).
 - Emptied the deployed database and seeded it as demo data, backed up to a Neon branch (612).
 - Pre-launch pass: audit, onboarding, account, checkout, forms, the console on phones, button groups, console tabs, listing filters (588-610).

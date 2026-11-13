@@ -1,0 +1,70 @@
+# Releasing to production
+
+**You are here if:** a finished, owner-tested change is pushed to `main` and should go live. Until
+Mela earns money and has real customers, a push deploys nothing and runs no CI (decision 614), so
+this is the only way code reaches `melatickets.com`.
+
+## Before you release
+
+1. **The local gate passes on this commit**, with `pnpm dev` stopped for the two that rebuild the
+   API: `pnpm check`, `pnpm coverage`, `pnpm test:e2e`, `pnpm build`. Nothing else runs them now.
+   For a change you want checked on a clean machine as well, `gh workflow run ci.yml --ref main`
+   runs CI by hand, at about 55 of the month's 2,000 private-repository minutes.
+2. **It is pushed, and the tree is clean.** `pnpm release` deploys the commit GitHub has, built by
+   Railway and Vercel from GitHub, not the files on this machine. It refuses a dirty tree, another
+   branch, or a HEAD that GitHub lacks.
+3. **A migration in it is backward compatible**, so the old code runs against the new schema while
+   the release rolls out (decision 600). `pnpm check:migrations` is part of `pnpm check`.
+
+## Release
+
+```bash
+pnpm release all
+```
+
+| Target | What it deploys |
+|---|---|
+| `all` | `api`, then `worker`, then `web`, `dashboard` and `door` |
+| `backend` | `api`, then `worker`, on Railway |
+| `frontends` | `web`, `dashboard` and `door` together, on Vercel |
+| `api`, `worker`, `web`, `dashboard`, `door` | Just those, still in that order |
+
+The API goes first and must reach `SUCCESS` before anything else starts: its pre-deploy step runs
+`prisma migrate deploy`, and a frontend that is newer than the API broke the whole signed-in
+dashboard on 12 November 2026 (doc 20). The three apps then build at the same time. Each line it
+prints is a state change, and it stops at the first failure, naming the command that shows why.
+
+**Release only what changed.** A docs-only commit needs nothing. A change under `apps/api` or
+`packages/` needs `backend`, and `frontends` too if an app reads what changed. A change only under
+`apps/web`, `apps/dashboard` or `apps/door` needs that app.
+
+## After
+
+1. `https://melatickets.com`, `https://app.melatickets.com` and `https://door.melatickets.com`
+   load, and `pnpm ops railway logs --service api` shows no errors since the deploy.
+2. `pnpm ops sentry issue list mela-ks/` shows nothing new.
+3. For a change to checkout, buy a test ticket (Stripe is in test mode).
+
+## Rolling back
+
+`runbooks/bad-deployment.md` has the whole procedure. The commands:
+
+- **API or worker:** `pnpm ops railway deployment list --service api`, take the last `SUCCESS`
+  before the bad one, then
+  `pnpm ops railway api 'mutation { deploymentRollback(id: "<deployment id>") }'`. Do the worker
+  the same way.
+- **An app:** `pnpm ops vercel ls --cwd apps/web`, then
+  `pnpm ops vercel rollback <previous deployment url> --cwd apps/web`.
+
+## Turning automatic deploys back on
+
+When there is money for CI and customers to protect, decision 614 is reversed in three places:
+
+1. `.github/workflows/ci.yml`: put `on: push: branches: [main]` back, with the `paths-ignore` for
+   `docs/**` and `**/*.md` it had.
+2. The three `vercel.json`: remove `"git": { "deploymentEnabled": false }`, and restore
+   `"ignoreCommand": "npx turbo-ignore"` (decision 611).
+3. Railway: give `api` and `worker` a deployment trigger again, branch `main` on the GitHub
+   repository `sarojadhikari076/mela`, ideally with Wait for CI on, through the service's settings
+   or the API's `deploymentTriggerCreate`. On 13 November 2026 each had one with Wait for CI off,
+   which is why the frontends could run ahead of the API.

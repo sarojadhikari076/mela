@@ -56,7 +56,7 @@ what phase it's in and what comes next. Docs 19 and 20 hold the detail it points
 | Language | TypeScript 6 |
 | Versions | Newest stable set that works together, with no workarounds. See doc 05 |
 | Delivery | Built with an AI pair, tested and reviewed by hand (doc 13). Phases in sequence, with no dates |
-| Source control | One `main` branch, no PRs. The gate is open, and a push to `main` deploys |
+| Source control | One `main` branch, no PRs. Push as normal; until Mela earns money a push runs no CI and deploys nothing, and `pnpm release` deploys by hand (decision 614) |
 | Documentation | Markdown in `docs/`, in this repository |
 | Repository | Private until the name is cleared (doc 16), then public |
 

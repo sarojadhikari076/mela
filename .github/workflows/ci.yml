@@ -1,15 +1,12 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-    # A push that changes only prose builds nothing, and is skipped only when every file in it is
-    # prose. The repository is private, so each run spends about 55 of GitHub's 2,000 free minutes
-    # a month, and docs-only pushes were 45 of the first 71 (decision 446). The commit hook still
-    # formats them.
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
+  # Never on push until Mela earns money and has real customers (decision 614). The repository is
+  # private, so each run spends about 55 of GitHub's 2,000 free minutes a month, and they ran out on
+  # 12 November 2026. The local gate (`pnpm check`, `pnpm coverage`, `pnpm test:e2e`, `pnpm build`)
+  # is what a release passes instead. Run this by hand when a change deserves a clean machine:
+  # `gh workflow run ci.yml --ref main`.
+  workflow_dispatch:
 
 permissions:
   contents: read

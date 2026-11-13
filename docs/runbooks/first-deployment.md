@@ -191,6 +191,10 @@ console's links out to the storefront — all of which were rendering empty.
 `NEXT_PUBLIC_API_URL` by hand: it is set to an empty string on purpose, and pointing it at the API
 would send the browser straight there and break the session cookie again.
 
+**Since decision 614 there is no ignore step**, because nothing deploys on push: each `vercel.json`
+sets `"git": { "deploymentEnabled": false }` and `pnpm release` deploys by hand. When automatic
+deploys come back (`runbooks/release.md`), so does this paragraph's rule.
+
 **The ignore step builds whenever it cannot tell.** Each `vercel.json` sets `ignoreCommand: npx
 turbo-ignore`, with no `--fallback`. `turbo-ignore` compares against the last *successful*
 deployment; when it cannot find that commit it builds. It used to fall back to `HEAD^1`, and that
@@ -269,7 +273,7 @@ It writes a platform log entry naming the operator. There is no other way in, by
 - [ ] The oversell test passes against the deployed stack: `BUYERS=100 CAPACITY=1 pnpm load:oversell`
       pointed at the deployed API. Exactly one sale, or stop
 - [ ] Image upload on R2 behaves (step 4)
-- [ ] A push to `main` deploys on its own
+- [ ] A push to `main` deploys on its own. Off on purpose since 13 November 2026 (decision 614): `pnpm release` deploys instead
 - [ ] A stranger can buy a ticket on the live URL and gets the email
 
 ## 12. Before the first real sale

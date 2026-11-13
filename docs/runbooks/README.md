@@ -7,6 +7,7 @@ with how to tell whether you are in that situation, then what to do, in order.
 |---|---|
 | [first-deployment.md](first-deployment.md) | Taking Mela live for the first time |
 | [domain-setup.md](domain-setup.md) | Putting the apps, the API and email on the real domain |
+| [release.md](release.md) | A finished change is pushed and should go live: `pnpm release` |
 | [bad-deployment.md](bad-deployment.md) | A deploy broke something and you need it back |
 | [database-restore.md](database-restore.md) | Data is wrong or gone |
 | [stuck-queue.md](stuck-queue.md) | Jobs are not running: no ticket emails, no publishes |

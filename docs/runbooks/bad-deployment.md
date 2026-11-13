@@ -8,11 +8,17 @@ of new issues, or `/health/ready` is 503, or buyers are seeing errors.
 Every schema change is backward compatible by rule (doc 10), so the previous version runs against
 the current database. That is what makes rolling back safe, and it is why the rule exists.
 
-1. **Railway**, for the API and worker: open the service, Deployments, and redeploy the previous
-   successful one. Do the api service and the worker together, because they share a codebase and a
-   queue.
-2. **Vercel**, for the three Next.js apps: Deployments, find the previous production deployment,
-   Promote to Production. Instant, because the build already exists.
+1. **Railway**, for the API and worker: `pnpm ops railway deployment list --service api`, take the
+   last `SUCCESS` before the bad one, and
+   `pnpm ops railway api 'mutation { deploymentRollback(id: "<deployment id>") }'`. Do the api
+   service and the worker together, because they share a codebase and a queue. The dashboard's
+   Deployments → Redeploy does the same.
+2. **Vercel**, for the three Next.js apps: `pnpm ops vercel ls --cwd apps/web`, then
+   `pnpm ops vercel rollback <previous deployment url> --cwd apps/web` (and `apps/dashboard`,
+   `apps/door`). Instant, because the build already exists.
+
+A push deploys nothing until decision 614 is reversed, so the next push cannot undo a rollback. The
+fix goes out with `pnpm release` (`runbooks/release.md`).
 3. Check `/health/ready` and the `version` it reports. It should be the commit you rolled back to.
 4. Buy a test ticket. That exercises the database, Redis, the queue, Stripe and email in one go.
 
