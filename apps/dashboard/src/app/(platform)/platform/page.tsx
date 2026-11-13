@@ -133,8 +133,12 @@ export default async function PlatformOverviewPage({ searchParams }: PlatformOve
                   >
                     {name}
                   </NextLink>
-                  <span className="text-muted tabular-nums">{formatCount(orders)} orders</span>
-                  <span className="w-24 text-end tabular-nums">{formatMoney(gross)}</span>
+                  <span className="shrink-0 text-muted tabular-nums max-sm:hidden">
+                    {formatCount(orders)} orders
+                  </span>
+                  <span className="shrink-0 text-end tabular-nums sm:w-24">
+                    {formatMoney(gross)}
+                  </span>
                 </li>
               ))}
             </ol>

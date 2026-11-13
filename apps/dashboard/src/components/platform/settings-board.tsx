@@ -41,14 +41,38 @@ const GROUPS: {
 const LONDON = { timeZone: HOME_TIME_ZONE };
 
 /** What a setting holds, as its own fields name it, with anything left at the default left out. */
-function summary(key: PlatformSettingKey, value: unknown): string {
+function held(key: PlatformSettingKey, value: unknown): { label: string; value: string }[] {
   const form = SETTING_FORMS[key]();
   const text = form.toText(value);
-  const shown = form.fields
-    .filter(({ id }) => (text[id] ?? '') !== '')
-    .map(({ id, label }) => `${label} ${text[id] ?? ''}`);
 
-  return shown.length === 0 ? 'The code’s default in every currency' : shown.join(' · ');
+  return form.fields
+    .filter(({ id }) => (text[id] ?? '') !== '')
+    .map(({ id, label }) => ({ label, value: text[id] ?? '' }));
+}
+
+type SettingValuesProps = { settingKey: PlatformSettingKey; value: unknown };
+
+/**
+ * A setting's values as a list to read down, two columns from a tablet up. Run together on one
+ * line, eight limits read as a sentence nobody could scan.
+ */
+function SettingValues({ settingKey, value }: SettingValuesProps) {
+  const values = held(settingKey, value);
+
+  if (values.length === 0) {
+    return <Paragraph size="sm">The code’s default in every currency</Paragraph>;
+  }
+
+  return (
+    <dl className="grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
+      {values.map(({ label, value: shown }) => (
+        <div key={label} className="flex items-baseline justify-between gap-3">
+          <dt className="min-w-0 text-muted">{label}</dt>
+          <dd className="text-end break-words tabular-nums">{shown}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export type SettingsBoardProps = { settings: PlatformSetting[]; isAdmin: boolean };
@@ -66,33 +90,36 @@ export function SettingsBoard({ settings, isAdmin }: SettingsBoardProps) {
               const setting = byKey.get(key);
 
               return (
-                <li key={key} className="flex flex-wrap items-start gap-x-4 gap-y-2 py-3">
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <Heading className="text-sm font-semibold" level={3}>
+                <li key={key} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                  <div className="flex items-center justify-between gap-3">
+                    <Heading className="min-w-0 text-sm font-semibold" level={3}>
                       {name}
                     </Heading>
-                    <Paragraph size="sm" className="break-words">
-                      {setting ? summary(key, setting.value) : '—'}
-                    </Paragraph>
-                    <Paragraph size="sm" className="text-muted">
-                      {setting?.updatedAt
-                        ? `Changed by ${setting.updatedByName ?? 'staff'}, ${formatDateTime(setting.updatedAt, LONDON)}`
-                        : 'Never changed'}
-                      {setting && !isDefault(key, setting.value) ? '' : ' · the default'}
-                    </Paragraph>
+                    {isAdmin && setting && (
+                      <Button
+                        aria-label={`Change ${name.toLowerCase()}`}
+                        className="shrink-0"
+                        size="sm"
+                        variant="secondary"
+                        onPress={() => {
+                          setEditing({ key, title: name });
+                        }}
+                      >
+                        Change
+                      </Button>
+                    )}
                   </div>
-                  {isAdmin && setting && (
-                    <Button
-                      aria-label={`Change ${name.toLowerCase()}`}
-                      size="sm"
-                      variant="secondary"
-                      onPress={() => {
-                        setEditing({ key, title: name });
-                      }}
-                    >
-                      Change
-                    </Button>
+                  {setting ? (
+                    <SettingValues settingKey={key} value={setting.value} />
+                  ) : (
+                    <Paragraph size="sm">—</Paragraph>
                   )}
+                  <Paragraph size="xs" className="text-muted">
+                    {setting?.updatedAt
+                      ? `Changed by ${setting.updatedByName ?? 'staff'}, ${formatDateTime(setting.updatedAt, LONDON)}`
+                      : 'Never changed'}
+                    {setting && !isDefault(key, setting.value) ? '' : ' · the default'}
+                  </Paragraph>
                 </li>
               );
             })}

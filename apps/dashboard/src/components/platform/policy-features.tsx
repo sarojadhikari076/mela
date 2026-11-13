@@ -77,18 +77,20 @@ export function PolicyFeatures({
       </Heading>
       <ul className="flex flex-col divide-y divide-separator">
         {FEATURES.map((feature) => (
-          <li key={feature} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 text-sm">
-            <span className="min-w-0 flex-1">{FEATURE_LABELS[feature]}</span>
-            <Chip
-              color={described.features[feature] ? 'success' : 'danger'}
-              size="sm"
-              variant="soft"
-            >
-              {described.features[feature] ? 'On' : 'Off'}
-            </Chip>
+          <li key={feature} className="flex items-center gap-3 py-2 text-sm">
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+              {FEATURE_LABELS[feature]}
+              <Chip
+                color={described.features[feature] ? 'success' : 'danger'}
+                size="sm"
+                variant="soft"
+              >
+                {described.features[feature] ? 'On' : 'Off'}
+              </Chip>
+            </span>
             <Select
               aria-label={`${FEATURE_LABELS[feature]} for ${organizationName}`}
-              className="w-44"
+              className="w-40 shrink-0 sm:w-44"
               isDisabled={!isAdmin}
               value={choiceOf(overrides, feature)}
               onChange={(value) => {

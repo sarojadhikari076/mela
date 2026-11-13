@@ -190,6 +190,11 @@ export function UserActions({ user, isAdmin, isSelf }: UserActionsProps) {
   );
 }
 
+const ROLE_CHOICES = [
+  { id: 'SUPPORT', name: 'Support', may: 'Reads everything, signs people out, keeps notes' },
+  { id: 'ADMIN', name: 'Platform admin', may: 'Also suspends, takes down and grants access' },
+] as const;
+
 export type PlatformRoleSelectProps = {
   user: PlatformUser;
   isDisabled: boolean;
@@ -238,7 +243,8 @@ export function PlatformRoleSelect({ user, isDisabled }: PlatformRoleSelectProps
         </span>
       </Label>
       <Select.Trigger>
-        <Select.Value />
+        {/* The name alone: with what the role may do beside it, the closed box ran to three lines. */}
+        <Select.Value>{({ selectedText }) => selectedText}</Select.Value>
         <Select.Indicator />
       </Select.Trigger>
       <Select.Popover>
@@ -247,14 +253,15 @@ export function PlatformRoleSelect({ user, isDisabled }: PlatformRoleSelectProps
             None
             <ListBox.ItemIndicator />
           </ListBox.Item>
-          <ListBox.Item id="SUPPORT" textValue="Support">
-            Support: reads everything, signs people out, keeps notes
-            <ListBox.ItemIndicator />
-          </ListBox.Item>
-          <ListBox.Item id="ADMIN" textValue="Platform admin">
-            Platform admin: also suspends, takes down and grants access
-            <ListBox.ItemIndicator />
-          </ListBox.Item>
+          {ROLE_CHOICES.map(({ id, name, may }) => (
+            <ListBox.Item key={id} id={id} textValue={name}>
+              <span className="flex flex-col">
+                <span>{name}</span>
+                <span className="text-xs text-muted">{may}</span>
+              </span>
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          ))}
         </ListBox>
       </Select.Popover>
     </Select>

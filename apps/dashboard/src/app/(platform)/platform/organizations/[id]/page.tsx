@@ -136,12 +136,14 @@ export default async function PlatformOrganizationPage({ params }: PlatformOrgan
                   </NextLink>
                   <span className="truncate text-xs text-muted">{member.email}</span>
                 </span>
-                {!member.twoFactorEnabled && (
-                  <span className="text-xs text-muted">No two-step</span>
-                )}
-                <Chip size="sm" variant="soft">
-                  {ORGANIZATION_ROLE_LABELS[member.role]}
-                </Chip>
+                <span className="flex shrink-0 flex-col items-end gap-0.5">
+                  <Chip size="sm" variant="soft">
+                    {ORGANIZATION_ROLE_LABELS[member.role]}
+                  </Chip>
+                  {!member.twoFactorEnabled && (
+                    <span className="text-xs text-muted">No two-step</span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>

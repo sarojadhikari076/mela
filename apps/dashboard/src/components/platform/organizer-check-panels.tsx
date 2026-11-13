@@ -57,15 +57,15 @@ export function CheckDocumentsPanel({ check }: CheckDocumentsPanelProps) {
           <li className="py-3 text-sm text-muted">No documents yet.</li>
         )}
         {check.documents.map((document) => (
-          <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <span className="flex flex-col">
+          <li key={document.id} className="flex items-center justify-between gap-3 py-3">
+            <span className="flex min-w-0 flex-col">
               <span className="font-medium">{CHECK_DOCUMENT_LABELS[document.kind]}</span>
               <span className="text-xs text-muted">
                 {document.fileName} · {when(document.uploadedAt)}
               </span>
             </span>
             <a
-              className="text-sm font-medium hover:underline"
+              className="shrink-0 text-sm font-medium hover:underline"
               href={document.url}
               referrerPolicy="no-referrer"
               rel="noreferrer noopener"

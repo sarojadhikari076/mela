@@ -56,15 +56,19 @@ export function PolicyLimits({
       </Heading>
       <ul className="flex flex-col divide-y divide-separator">
         {described.limits.map(({ key, limit, used }) => (
-          <li key={key} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
-            <span className="min-w-0 flex-1">{capitalised(LIMIT_LABELS[key])}</span>
-            <span className="tabular-nums">
+          <li key={key} className="flex items-center gap-3 py-2 text-sm">
+            {/* Whose limit it is sits under the name: three columns beside a button left a
+                phone's row no room for the name itself. */}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span>{capitalised(LIMIT_LABELS[key])}</span>
+              <span className="text-xs text-muted">
+                {overrides[key] === undefined ? 'Its trust level’s' : 'Set for it'}
+              </span>
+            </span>
+            <span className="shrink-0 tabular-nums">
               {used === null
                 ? `${formatCount(limit)} each`
                 : `${formatCount(used)} of ${formatCount(limit)}`}
-            </span>
-            <span className="w-28 text-xs text-muted">
-              {overrides[key] === undefined ? 'Its trust level’s' : 'Set for it'}
             </span>
             {isAdmin && (
               <Button

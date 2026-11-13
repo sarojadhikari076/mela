@@ -30,7 +30,7 @@ function Filter({ label, filters, choices }: MenuArgs) {
             <li key={text}>
               <Link
                 aria-current={isActive ? 'true' : undefined}
-                className={`flex min-h-10 items-center justify-between gap-4 rounded-lg px-3 text-sm outline-none hover:bg-default focus-visible:ring-2 focus-visible:ring-focus ${isActive ? 'font-semibold' : ''}`}
+                className={`flex min-h-10 items-center justify-between gap-4 rounded-md px-3 text-sm outline-none hover:bg-default focus-visible:ring-2 focus-visible:ring-focus ${isActive ? 'font-semibold' : ''}`}
                 href={filtersHref(filters, change)}
                 scroll={false}
               >
@@ -112,7 +112,7 @@ export async function FilterBar({ filters, cities, currencies, language }: Filte
       />
       {isFiltered && (
         <Link
-          className="flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-muted underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-focus"
+          className="flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-muted underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-focus"
           href={filtersHref({ q: filters.q })}
           scroll={false}
         >

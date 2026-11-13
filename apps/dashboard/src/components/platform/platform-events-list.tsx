@@ -27,10 +27,13 @@ export function PlatformEventsList({ events, canAct, webUrl }: PlatformEventsLis
   return (
     <ul className="flex flex-col divide-y divide-separator">
       {events.map((event) => (
-        <li key={event.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 text-sm">
+        <li key={event.id} className="flex items-center gap-3 py-2.5 text-sm">
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{event.name}</span>
+              <Chip color={DISCOVERY_COLORS[event.discovery]} size="sm" variant="soft">
+                {DISCOVERY_LABELS[event.discovery]}
+              </Chip>
               {event.takenDownAt && (
                 <Chip color="danger" size="sm" variant="soft">
                   Taken down
@@ -42,10 +45,7 @@ export function PlatformEventsList({ events, canAct, webUrl }: PlatformEventsLis
               {event.takedownReason && ` · “${event.takedownReason}”`}
             </span>
           </span>
-          <Chip color={DISCOVERY_COLORS[event.discovery]} size="sm" variant="soft">
-            {DISCOVERY_LABELS[event.discovery]}
-          </Chip>
-          <span className="w-24 text-end tabular-nums">{formatMoney(event.gross)}</span>
+          <span className="shrink-0 text-end tabular-nums sm:w-24">{formatMoney(event.gross)}</span>
           <EventActions canAct={canAct} event={event} webUrl={webUrl} />
         </li>
       ))}

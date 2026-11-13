@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronDown } from '@gravity-ui/icons';
+import { buttonVariants } from '@heroui/react';
 import { useEffect, useRef, type ReactNode } from 'react';
 
 export type FilterMenuProps = {
@@ -62,11 +63,13 @@ export function FilterMenu({ label, chosen, children }: FilterMenuProps) {
       }}
     >
       <summary
-        className={`flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap outline-none transition-colors duration-(--duration-fast) select-none focus-visible:ring-2 focus-visible:ring-focus [&::-webkit-details-marker]:hidden ${
-          chosen === null
-            ? 'border-border bg-surface hover:bg-surface-secondary'
-            : 'border-accent bg-accent-soft text-accent-soft-foreground'
-        }`}
+        // The app's own secondary button, so the row has the shape of every other control.
+        className={buttonVariants({
+          variant: 'secondary',
+          className: `cursor-pointer list-none gap-1.5 whitespace-nowrap select-none [&::-webkit-details-marker]:hidden ${
+            chosen === null ? '' : 'bg-accent-soft text-accent-soft-foreground'
+          }`,
+        })}
       >
         <span className="sr-only">{label}: </span>
         {chosen ?? label}
@@ -77,7 +80,7 @@ export function FilterMenu({ label, chosen, children }: FilterMenuProps) {
       </summary>
       {/* Across the row on a phone, where a panel hung from the last pill would leave the screen;
           under its own pill from `sm`. */}
-      <div className="absolute inset-x-0 z-20 mt-2 max-h-80 overflow-y-auto rounded-xl border border-border bg-overlay p-1.5 shadow-lg sm:inset-x-auto sm:left-0 sm:min-w-56">
+      <div className="absolute inset-x-0 z-20 mt-2 max-h-80 overflow-y-auto rounded-lg border border-border bg-overlay p-1.5 shadow-lg sm:inset-x-auto sm:left-0 sm:min-w-56">
         {children}
       </div>
     </details>
