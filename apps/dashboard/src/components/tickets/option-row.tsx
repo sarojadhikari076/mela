@@ -50,7 +50,7 @@ export function OptionRow({ group, ticketNames, canEdit, onEdit, onRemove }: Opt
     <li className="flex items-start gap-3 p-4" data-testid={`option-${name}`}>
       <Sliders aria-hidden className="mt-0.5 shrink-0 text-muted" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <Heading level={3} className="text-sm leading-5 font-semibold break-words">
+        <Heading level={2} className="text-sm leading-5 font-semibold break-words">
           {name}
         </Heading>
         {description && (

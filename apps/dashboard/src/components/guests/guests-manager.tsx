@@ -7,7 +7,7 @@ import { fullName, GUEST_STATUSES, type GuestList, type GuestView } from '@mela/
 import { EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
@@ -24,6 +24,8 @@ import { GuestDrawer, type GuestTicket } from './guest-drawer';
 import { GuestImportDrawer } from './guest-import-drawer';
 
 export type GuestsManagerProps = {
+  /** The page's header, inside the list so the table takes only the height left over. */
+  header: ReactNode;
   organizationId: string;
   eventId: string;
   page: GuestList;
@@ -38,6 +40,7 @@ export type GuestsManagerProps = {
 
 /** The guest list for one event. Every guest is a real order, so a row opens the order drawer. */
 export function GuestsManager({
+  header,
   organizationId,
   eventId,
   page,
@@ -128,6 +131,7 @@ export function GuestsManager({
 
   return (
     <ListPage aria-label={t('title')}>
+      {header}
       {page.total === 0 && !isFiltered ? (
         <EmptyState action={addButtons(false)} icon={PersonPlus} size="lg" title={t('noneTitle')}>
           {canAdd ? t('noneAdd') : t('noneRead')}

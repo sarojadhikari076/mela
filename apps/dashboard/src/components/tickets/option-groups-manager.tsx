@@ -25,8 +25,8 @@ import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
-import { SectionHeader } from '../../shared/section-header';
 import { PageFill } from '../../shared/shell/page-fill';
+import { PageHeader } from '../../shared/shell/page-header';
 
 import { OptionGroupDrawer } from './option-group-drawer';
 import { OptionRow } from './option-row';
@@ -176,8 +176,8 @@ export function OptionGroupsManager({
 
   return (
     <PageFill aria-label={t('title')} role="region">
-      <SectionHeader
-        action={
+      <PageHeader
+        actions={
           canEdit &&
           groups.length > 0 && (
             <AddOptionMenu
@@ -188,6 +188,7 @@ export function OptionGroupsManager({
             />
           )
         }
+
         description={t('description')}
         title={t('title')}
       />
@@ -195,7 +196,6 @@ export function OptionGroupsManager({
       {groups.length === 0 ? (
         <EmptyState
           isFill
-          headingLevel="h3"
           icon={Sliders}
           title={t('noOptions')}
           action={

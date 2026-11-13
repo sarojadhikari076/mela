@@ -53,13 +53,20 @@ export type SocialSignInProps = {
   next: Route;
   /** What the buttons say: "Continue with Google", or "Sign up with Google" on the sign-up page. */
   action?: 'continue' | 'signUp';
+  /** Where a refusal comes back to: the add-account page uses its own, since sign-in would send a signed-in person home. */
+  errorPath?: '/sign-in' | '/add-account';
 };
 
 /**
  * Sends the browser to the provider, through the API. It comes back to `next` signed in, or to
  * the sign-in page with `?error=`. Both are absolute, because the API is on another origin.
  */
-export function SocialSignIn({ methods, next, action = 'continue' }: SocialSignInProps) {
+export function SocialSignIn({
+  methods,
+  next,
+  action = 'continue',
+  errorPath = '/sign-in',
+}: SocialSignInProps) {
   const t = useTranslations('auth.social');
   const { runAuthCall } = useAuthCalls();
   const [pending, setPending] = useState<SocialProvider | null>(null);
@@ -80,7 +87,7 @@ export function SocialSignIn({ methods, next, action = 'continue' }: SocialSignI
       authClient.signIn.social({
         provider,
         callbackURL: `${origin}${next}`,
-        errorCallbackURL: `${origin}/sign-in${back}`,
+        errorCallbackURL: `${origin}${errorPath}${back}`,
       }),
     );
 

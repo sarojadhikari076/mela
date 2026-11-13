@@ -12,7 +12,7 @@ import type {
 } from '@mela/contracts';
 import { EmptyState } from '@mela/ui';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { DataGrid } from '../../shared/data/data-grid';
@@ -26,6 +26,8 @@ import { ListActions } from './promo-list-actions';
 import { usePromoRemoval } from './use-promo-removal';
 
 export type PromoCodesManagerProps = {
+  /** The page's header, inside the list so the table takes only the height left over. */
+  header: ReactNode;
   organizationId: string;
   eventId: string;
   timezone: string;
@@ -38,6 +40,7 @@ export type PromoCodesManagerProps = {
 };
 
 export function PromoCodesManager({
+  header,
   organizationId,
   eventId,
   timezone,
@@ -110,6 +113,7 @@ export function PromoCodesManager({
 
   return (
     <ListPage aria-label={t('region')}>
+      {header}
       {page.total === 0 && !isFiltered ? (
         <EmptyState action={addCode} icon={Percent} size="lg" title={t('empty')}>
           {t('emptyHint')}

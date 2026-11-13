@@ -34,6 +34,8 @@ const WITHOUT_LOADING: Record<string, string> = {
   '(auth)/sign-in/verify': 'A code field, with the challenge already in the session.',
   '(auth)/sign-up': 'A form, with the provider buttons rendered statically beside it.',
   '(auth)/forgot-password': 'One address field, which answers the same way for any address.',
+  '(add-account)/add-account': 'The sign-in form again, for another account beside this one.',
+  '(add-account)/add-account/verify': 'The code field again, for the account being added.',
   '(password)/reset-password': 'A form, with the token in the URL fragment.',
   '(invite)/invite':
     'Reads its preview in the browser from a fragment token, so the server has nothing to wait ' +

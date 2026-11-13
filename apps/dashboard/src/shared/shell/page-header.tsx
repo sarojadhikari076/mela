@@ -5,7 +5,7 @@ export type PageHeaderProps = {
   title: string;
   description?: string;
   actions?: ReactNode;
-  /** 2 under a layout that already carries the page's `h1`, such as an event's. */
+  /** 2 where something else on the page is its `h1`, as the storefront's in an event's preview. */
   level?: 1 | 2;
 };
 

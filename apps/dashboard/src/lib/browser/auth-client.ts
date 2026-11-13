@@ -4,7 +4,11 @@ import {
   type AuthFailure,
   type AuthMessages,
 } from '@mela/contracts';
-import { organizationClient, twoFactorClient } from 'better-auth/client/plugins';
+import {
+  multiSessionClient,
+  organizationClient,
+  twoFactorClient,
+} from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
 import en from '../../../messages/en/core.json';
@@ -16,7 +20,8 @@ export const authClient = createAuthClient({
   // Through the proxy the API is same-origin and the cookie first-party. Kept for clarity.
   fetchOptions: { credentials: 'include' },
   // The sign-in form reads `twoFactorRedirect` itself, because it knows where to go next.
-  plugins: [organizationClient(), twoFactorClient()],
+  // `multiSessionClient` is the account switcher's: several accounts on one browser (615).
+  plugins: [organizationClient(), twoFactorClient(), multiSessionClient()],
 });
 
 /** Better Auth's refusals in English, for `runAuthCall`'s callers outside a page's language (442). */

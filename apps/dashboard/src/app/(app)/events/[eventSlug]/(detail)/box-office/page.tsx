@@ -11,6 +11,7 @@ import {
   getTicketTypes,
 } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
+import { PageHeader } from '../../../../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('boxOffice');
@@ -34,7 +35,6 @@ export default async function EventBoxOfficePage({ params }: EventRouteProps) {
   if (!report) {
     return (
       <ForbiddenSection
-        headingLevel={2}
         description={t('description')}
         emptyTitle={t('forbidden')}
         title={t('title')}
@@ -43,16 +43,19 @@ export default async function EventBoxOfficePage({ params }: EventRouteProps) {
   }
 
   return (
-    <BoxOfficeManager
-      allocations={canAllocate ? allocations : null}
-      candidates={staff?.candidates ?? []}
-      doorUrl={process.env.DOOR_URL ?? ''}
-      eventId={event.id}
-      organizationId={organization.id}
-      report={report}
-      tickets={tickets
-        .filter(({ status, saleMode }) => status === 'ACTIVE' && saleMode === 'STANDALONE')
-        .map(({ id, name, stock }) => ({ value: id, label: name, available: stock.available }))}
-    />
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('title')} />
+      <BoxOfficeManager
+        allocations={canAllocate ? allocations : null}
+        candidates={staff?.candidates ?? []}
+        doorUrl={process.env.DOOR_URL ?? ''}
+        eventId={event.id}
+        organizationId={organization.id}
+        report={report}
+        tickets={tickets
+          .filter(({ status, saleMode }) => status === 'ACTIVE' && saleMode === 'STANDALONE')
+          .map(({ id, name, stock }) => ({ value: id, label: name, available: stock.available }))}
+      />
+    </div>
   );
 }

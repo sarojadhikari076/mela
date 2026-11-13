@@ -31,6 +31,7 @@ Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **MN*
 | Connect Stripe with guided onboarding and status | M | M1 |
 | Invite team members with roles | M | M2 |
 | Two-factor authentication for organisers | M | M3 |
+| Several accounts signed in on one browser, switched from the account menu (decision 615) | S | Built |
 | Guided setup checklist | M | M2 |
 | Audit log of sensitive actions | M | M2 |
 | Custom domains | L | Post |

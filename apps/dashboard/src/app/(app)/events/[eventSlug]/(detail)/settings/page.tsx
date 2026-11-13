@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server';
 import { EventForm } from '../../../../../../components/events/event-form';
 import { EventImages } from '../../../../../../components/events/event-images';
 import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
+import { PageHeader } from '../../../../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('eventForm');
@@ -28,6 +29,7 @@ export default async function EventSettingsPage({ params }: EventRouteProps) {
 
   return (
     <div className="flex flex-col gap-4">
+      <PageHeader title={t('settingsMetaTitle')} />
       {!isEditable && (
         <Alert>
           <Alert.Indicator />

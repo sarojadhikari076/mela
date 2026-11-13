@@ -9,6 +9,7 @@ import {
   Globe,
   Moon,
   Percent,
+  PersonPlus,
   Persons,
   Server,
   Shield,
@@ -111,6 +112,12 @@ export function useAccountCommands({
         ]
       : []),
     ...(platformRole ? [{ id: '/platform', label: account('platform'), icon: Server }] : []),
+    {
+      id: '/add-account',
+      label: account('addAccount'),
+      keywords: 'switch account',
+      icon: PersonPlus,
+    },
     { id: '/security', label: account('security'), keywords: t('securityKeywords'), icon: Shield },
     { id: COMMAND.signOut, label: account('signOut'), icon: ArrowRightFromSquare },
   ];

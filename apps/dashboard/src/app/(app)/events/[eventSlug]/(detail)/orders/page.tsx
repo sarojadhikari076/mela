@@ -14,6 +14,7 @@ import { ListPage } from '../../../../../../shared/data/list-page';
 import { ListScope } from '../../../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
+import { PageHeader } from '../../../../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('ordersPage');
@@ -33,7 +34,6 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
   if (!orders) {
     return (
       <ForbiddenSection
-        headingLevel={2}
         description={t('eventDescription')}
         emptyTitle={t('forbidden')}
         title={t('title')}
@@ -45,14 +45,18 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
 
   if (orders.total === 0 && !isFiltered) {
     return (
-      <EmptyState icon={Receipt} size="lg" title={t('emptyTitle')}>
-        {t('eventEmptyHint')}
-      </EmptyState>
+      <ListPage>
+        <PageHeader title={t('title')} />
+        <EmptyState icon={Receipt} size="lg" title={t('emptyTitle')}>
+          {t('eventEmptyHint')}
+        </EmptyState>
+      </ListPage>
     );
   }
 
   return (
     <ListPage>
+      <PageHeader title={t('title')} />
       <ListScope>
         <ListToolbar
           filters={[orderStatusFilter(tOrder), orderPaidFilter(tOrder)]}

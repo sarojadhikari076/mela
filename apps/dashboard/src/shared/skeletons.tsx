@@ -21,12 +21,17 @@ const FORM_FIELDS = 5;
  * placeholder, so nothing moves when the real thing arrives (doc 04).
  */
 
+export type HeaderProps = {
+  /** Whether the title has a line under it. Most of an event's pages have a title alone. */
+  hasDescription?: boolean;
+};
+
 /** `PageHeader`: a `text-2xl` heading over a `text-base` line. */
-function Header() {
+function Header({ hasDescription = true }: HeaderProps) {
   return (
     <div className="flex flex-col gap-1">
       <Skeleton className="h-8 w-64 max-w-full rounded-md" />
-      <Skeleton className="h-6 w-96 max-w-full rounded-md" />
+      {hasDescription && <Skeleton className="h-6 w-96 max-w-full rounded-md" />}
     </div>
   );
 }
@@ -121,12 +126,12 @@ function Page({ children, isFill = false }: PageProps) {
   );
 }
 
-export type ListPageSkeletonProps = { hasHeader?: boolean };
+export type ListPageSkeletonProps = HeaderProps;
 
-export function ListPageSkeleton({ hasHeader = true }: ListPageSkeletonProps) {
+export function ListPageSkeleton(header: ListPageSkeletonProps) {
   return (
     <Page isFill>
-      {hasHeader && <Header />}
+      <Header {...header} />
       <Toolbar />
       <DataGridSkeleton />
     </Page>
@@ -147,19 +152,12 @@ export function DashboardSkeleton() {
   );
 }
 
-/**
- * The event's own header and tab strip, standing in for `(detail)/layout.tsx` while it loads.
- *
- * Without this, opening an event would show **the events list's card grid**: the layout is
- * async, so its nearest loading boundary would be `events/loading.tsx` one segment up, and that
- * is six event cards. A skeleton is a promise about the layout, and that one promises the wrong
- * page. This sits at the `[eventSlug]` segment so the layout has a boundary of its own.
- */
-export function EventPageSkeleton() {
+/** The overview's body: `EventOverviewHeader`, then the figures and the first panels under it. */
+function EventOverview() {
   return (
-    <Page>
-      {/* `EventArtwork` beside the name, its chips and the date line. */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <>
+      {/* `EventArtwork` beside the name, its chips and the date line, and the actions. */}
+      <div className="flex flex-nowrap items-start justify-between gap-4 lg:flex-wrap">
         <div className="flex min-w-0 items-center gap-4">
           <Skeleton className="hidden h-16 w-24 shrink-0 rounded-xl sm:block" />
           <div className="flex min-w-0 flex-col gap-1">
@@ -167,15 +165,32 @@ export function EventPageSkeleton() {
             <Skeleton className="h-6 w-80 max-w-full rounded-md" />
           </div>
         </div>
-        <Skeleton className="h-9 w-10 rounded-xl lg:w-72" />
+        <Skeleton className="h-9 w-10 shrink-0 rounded-xl lg:w-72" />
       </div>
-      {/* `EventTabs`, one segmented track below `lg`, where the sidebar does not carry them. */}
-      <Skeleton className="h-10 w-full rounded-3xl lg:hidden" />
       <Kpis columns={4} hasChart={false} />
       <div className="grid items-start gap-6 xl:grid-cols-3">
         <ChartPanel className="xl:col-span-2" />
         <RowsPanel rows={3} />
       </div>
+    </>
+  );
+}
+
+/**
+ * The event's tab strip and its overview, standing in for `(detail)/layout.tsx` while it loads.
+ *
+ * Without this, opening an event would show **the events list's card grid**: the layout is
+ * async, so its nearest loading boundary would be `events/loading.tsx` one segment up, and that
+ * is six event cards. A skeleton is a promise about the layout, and that one promises the wrong
+ * page. This sits at the `[eventSlug]` segment so the layout has a boundary of its own, and
+ * shows the overview because that is the page an event is opened to.
+ */
+export function EventPageSkeleton() {
+  return (
+    <Page>
+      {/* `EventTabs`, one segmented track below `lg`, where the sidebar does not carry them. */}
+      <Skeleton className="h-10 w-full rounded-3xl lg:hidden" />
+      <EventOverview />
     </Page>
   );
 }
@@ -183,11 +198,7 @@ export function EventPageSkeleton() {
 export function EventOverviewSkeleton() {
   return (
     <Page>
-      <Kpis columns={4} hasChart={false} />
-      <div className="grid items-start gap-6 xl:grid-cols-3">
-        <ChartPanel className="xl:col-span-2" />
-        <RowsPanel rows={3} />
-      </div>
+      <EventOverview />
     </Page>
   );
 }
@@ -213,8 +224,7 @@ export function EventCardsSkeleton() {
   );
 }
 
-export type PanelsSkeletonProps = {
-  hasHeader?: boolean;
+export type PanelsSkeletonProps = HeaderProps & {
   /** How many figures stand above the panels. Left out, there are none. */
   columns?: KpiGroupProps['columns'];
   panels?: number;
@@ -227,14 +237,14 @@ export type PanelsSkeletonProps = {
  * list. The panels sit in the same two-column grid the real pages use above `xl`.
  */
 export function PanelsSkeleton({
-  hasHeader = true,
   columns,
   panels = PANELS_COUNT,
   rows = PANEL_ROWS,
+  ...header
 }: PanelsSkeletonProps) {
   return (
     <Page>
-      {hasHeader && <Header />}
+      <Header {...header} />
       {columns !== undefined && <Kpis columns={columns} hasChart={false} />}
       <div className="grid items-start gap-6 xl:grid-cols-2">
         {Array.from({ length: panels }, (_, index) => (
@@ -245,12 +255,17 @@ export function PanelsSkeleton({
   );
 }
 
-export type FormPageSkeletonProps = { hasTabs?: boolean; fields?: number };
+export type FormPageSkeletonProps = HeaderProps & { hasTabs?: boolean; fields?: number };
 
 /** A page that is one form: an event's Settings tab, which puts its fields behind tabs. */
-export function FormPageSkeleton({ hasTabs = false, fields = FORM_FIELDS }: FormPageSkeletonProps) {
+export function FormPageSkeleton({
+  hasTabs = false,
+  fields = FORM_FIELDS,
+  ...header
+}: FormPageSkeletonProps) {
   return (
     <Page>
+      <Header {...header} />
       {hasTabs && (
         <div className="flex gap-2">
           {Array.from({ length: FORM_TABS }, (_, index) => (

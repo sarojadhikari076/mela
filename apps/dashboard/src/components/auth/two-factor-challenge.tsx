@@ -19,10 +19,14 @@ import { TextLink } from '../../shared/text-link';
 
 const RESOLVER = zodResolver(backupCodeSchema);
 
-export type TwoFactorChallengeProps = { next: Route };
+export type TwoFactorChallengeProps = {
+  next: Route;
+  /** The second step for an account being added beside another (decision 615). */
+  adding?: boolean;
+};
 
 /** The second step of signing in. Better Auth holds the half-finished sign-in in a cookie. */
-export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
+export function TwoFactorChallenge({ next, adding = false }: TwoFactorChallengeProps) {
   const t = useTranslations('auth.verify');
   const { messages, runAuthCall } = useAuthCalls();
   const router = useRouter();
@@ -47,6 +51,12 @@ export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
       setError(failure);
       setIsVerifying(false);
       setCode('');
+      return;
+    }
+
+    if (adding) {
+      // Everything drawn so far, and every cached answer, was the other account's.
+      window.location.assign(next);
       return;
     }
 

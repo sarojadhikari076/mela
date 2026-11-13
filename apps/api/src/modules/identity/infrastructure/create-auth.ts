@@ -25,6 +25,7 @@ import {
 } from './account-outbox.js';
 import { appleClientSecret } from './apple-client-secret.js';
 import { createRateLimitStorage } from './create-rate-limit-storage.js';
+import { switchableAccounts } from './multi-session.js';
 import { queuePasswordChanged, queueResetEmail, RESET_LINK_MINUTES } from './password-outbox.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { adoptSignUpLanguage } from './sign-up-language.js';
@@ -302,6 +303,7 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
         issuer: 'Mela',
         backupCodeOptions: { storeBackupCodes: 'encrypted' },
       }),
+      ...switchableAccounts(),
     ],
   });
 }

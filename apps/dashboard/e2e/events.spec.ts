@@ -6,6 +6,7 @@ import {
   createEvent,
   fillDateTime,
   fillEvent,
+  followLink,
   openEvent,
   STORAGE_STATE,
   submitEvent,
@@ -140,18 +141,35 @@ test('times stay as typed in the event timezone', async ({ page }) => {
   await expect(starts.getByRole('spinbutton', { name: /hour/i })).toHaveText('19');
 });
 
-test('saving an edit updates the page', async ({ page }) => {
+test('saving an edit updates the overview, and the form saves again', async ({ page }) => {
   const name = `E2E Editable ${String(Date.now())}`;
 
   await createEvent(page, name);
 
   const editor = await openEditor(page, 'Date and place');
 
+  // Twice from one form: the first save hands it the event's new version, or the second would be
+  // refused as somebody else's change.
   for (const city of ['Bath', 'Leeds']) {
+    const saved = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PATCH' &&
+        /\/v1\/organizations\/[^/]+\/events\/[^/]+$/.test(response.url()),
+    );
+
     await editor.getByRole('textbox', { name: /^City/ }).fill(city);
     await editor.getByRole('button', { name: 'Save changes' }).click();
-    await expect(page.getByRole('main').getByText(`, ${city}`).first()).toBeVisible();
+    expect((await saved).ok()).toBe(true);
+    await expect(page.getByText('Event saved').first()).toBeVisible();
   }
+
+  // The date and place are in the event's header, which is the overview's.
+  await followLink(
+    page,
+    page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name, exact: true }),
+  );
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  await expect(page.getByRole('main').getByText(', Leeds').first()).toBeVisible();
 });
 
 test('a second tab that saves late is told, and nothing is overwritten', async ({
@@ -180,8 +198,9 @@ test('a second tab that saves late is told, and nothing is overwritten', async (
   await staleEditor.getByRole('button', { name: 'Save changes' }).click();
   await expect(stale.getByText('Someone else changed this event.')).toBeVisible();
 
+  // Read again from the server, the form still holds the first tab's city.
   await page.reload();
-  await expect(page.getByRole('main').getByText(', Bath').first()).toBeVisible();
+  await expect(page.getByRole('main').getByRole('textbox', { name: /^City/ })).toHaveValue('Bath');
 });
 
 test('a problem on a tab that is out of sight opens that tab', async ({ page }) => {

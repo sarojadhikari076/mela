@@ -53,9 +53,12 @@ test('the picker switches event, and stays on the same kind of page', async ({ p
   await page.getByRole('option', { name: /Riverside Festival 2027/ }).click();
 
   await expect(page).toHaveURL(/\/capacity$/);
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Riverside Festival 2027' }),
-  ).toBeVisible();
+  // The event's header is the overview's, so the trail names the event and the page has its own.
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText(
+    'Riverside Festival 2027',
+  );
+  await expect(page.getByRole('heading', { level: 1, name: 'Shared capacity' })).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('Site capacity');
 });
 
 test('inside an event, the sidebar shows it and the navbar shows the trail', async ({ page }) => {
@@ -251,6 +254,23 @@ test.describe('on a phone', () => {
     await organizationPicker(page.getByRole('dialog', { name: 'Menu' })).click();
 
     await expect(page.getByRole('option', { name: 'New organisation' })).toBeVisible();
+  });
+
+  test('an event’s page opens on its own title, and its header and actions stay on the overview', async ({
+    page,
+  }) => {
+    await openEvent(page, 'Moonlight Jazz Night');
+
+    const overview = page.url();
+
+    await expect(page.getByRole('button', { name: 'More event actions' })).toBeVisible();
+
+    await page.goto(`${overview}/orders`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Orders' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'More event actions' })).toBeHidden();
+    await expect(
+      page.getByRole('main').getByRole('link', { name: 'Moonlight Jazz Night', exact: true }),
+    ).toHaveCount(0);
   });
 
   test('the page does not scroll sideways', async ({ page }) => {

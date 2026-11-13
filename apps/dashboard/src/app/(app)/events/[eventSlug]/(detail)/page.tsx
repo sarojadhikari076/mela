@@ -8,6 +8,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 import { EventAttentionPanel } from '../../../../../components/events/event-attention-panel';
 import { EventDetailsPanel } from '../../../../../components/events/event-details-panel';
+import { EventOverviewHeader } from '../../../../../components/events/event-overview-header';
 import { EventOverviewKpis } from '../../../../../components/events/event-overview-kpis';
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
 import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
@@ -91,6 +92,12 @@ export default async function EventPage({ params, searchParams }: EventPageProps
 
   return (
     <div className="flex flex-col gap-6">
+      <EventOverviewHeader
+        canEdit={canEdit}
+        event={event}
+        organizationId={organization.id}
+        readiness={readiness}
+      />
       {event.status === 'CANCELLED' && (
         <Alert status="danger">
           <Alert.Indicator />

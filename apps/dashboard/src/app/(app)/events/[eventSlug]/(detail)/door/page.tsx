@@ -11,6 +11,7 @@ import {
   getTicketTypes,
 } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
+import { PageHeader } from '../../../../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('door');
@@ -37,7 +38,6 @@ export default async function EventDoorPage({ params }: EventRouteProps) {
   if (!gates || !stats) {
     return (
       <ForbiddenSection
-        headingLevel={2}
         description={t('description')}
         emptyTitle={t('forbidden')}
         title={t('title')}
@@ -46,18 +46,21 @@ export default async function EventDoorPage({ params }: EventRouteProps) {
   }
 
   return (
-    <DoorManager
-      canAssignManagers={canAssignManagers}
-      canManage={canManage}
-      doorUrl={process.env.DOOR_URL ?? ''}
-      eventId={event.id}
-      gates={gates}
-      organizationId={organization.id}
-      staff={staff}
-      stats={stats}
-      tickets={tickets
-        .filter(({ status, itemType }) => status !== 'ARCHIVED' && itemType === 'ADMISSION')
-        .map(({ id, name }) => ({ value: id, label: name }))}
-    />
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('title')} />
+      <DoorManager
+        canAssignManagers={canAssignManagers}
+        canManage={canManage}
+        doorUrl={process.env.DOOR_URL ?? ''}
+        eventId={event.id}
+        gates={gates}
+        organizationId={organization.id}
+        staff={staff}
+        stats={stats}
+        tickets={tickets
+          .filter(({ status, itemType }) => status !== 'ARCHIVED' && itemType === 'ADMISSION')
+          .map(({ id, name }) => ({ value: id, label: name }))}
+      />
+    </div>
   );
 }

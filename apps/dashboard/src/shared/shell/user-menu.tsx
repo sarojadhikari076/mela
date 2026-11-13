@@ -4,7 +4,6 @@ import { ArrowRightFromSquare, Gear, Person, Persons, Server, Shield } from '@gr
 import {
   AvatarFallback,
   AvatarRoot,
-  Chip,
   DropdownItem,
   DropdownMenu,
   DropdownPopover,
@@ -18,15 +17,76 @@ import { ThemeSegment } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
+import { AccountSwitcher, initials } from './account-switcher';
 import { LanguageSegment } from './language-segment';
-import { useSignOut } from './use-account-actions';
+import {
+  useDeviceAccounts,
+  useSignOut,
+  useSignOutOfAccount,
+  useSwitchAccount,
+} from './use-account-actions';
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('');
+/** The menu's own pages, by the key of the item that opens each. */
+const PAGES = {
+  team: '/team',
+  settings: '/settings',
+  account: '/account',
+  security: '/security',
+  platform: '/platform',
+} as const;
+
+/**
+ * The accounts signed in on this browser besides this one (decision 615), and what each control
+ * does: open a page, switch account, add one, or sign one or all of them out.
+ */
+function useUserMenuActions(email: string) {
+  const router = useRouter();
+  const signOut = useSignOut();
+  const signOutOfAccount = useSignOutOfAccount();
+  const accounts = useDeviceAccounts() ?? [];
+  const current = accounts.find((account) => account.email === email);
+  const others = accounts.filter((account) => account.email !== email);
+
+  function onAction(key: string | number) {
+    const id = String(key);
+
+    if (id === 'sign-out-this' && current) {
+      void signOutOfAccount(current.sessionToken);
+    } else if (id === 'sign-out') {
+      void signOut();
+    } else if (id in PAGES) {
+      router.push(PAGES[id as keyof typeof PAGES]);
+    }
+  }
+
+  return {
+    others,
+    canSignOutOfThis: others.length > 0 && current !== undefined,
+    onSwitch: useSwitchAccount(),
+    onAdd: () => {
+      router.push('/add-account');
+    },
+    onAction,
+  };
+}
+
+function PreferenceRows() {
+  const t = useTranslations('account');
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-3 px-3 pt-2">
+        <span className="text-sm">{t('theme')}</span>
+        <ThemeSegment
+          labels={{ theme: t('theme'), system: t('system'), light: t('light'), dark: t('dark') }}
+        />
+      </div>
+      <div className="flex items-center justify-between gap-3 border-b border-separator px-3 py-2">
+        <span className="text-sm">{t('language')}</span>
+        <LanguageSegment />
+      </div>
+    </>
+  );
 }
 
 export type UserMenuProps = {
@@ -41,25 +101,8 @@ export type UserMenuProps = {
 export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
   const t = useTranslations('account');
   const nav = useTranslations('nav');
-  const roles = useTranslations('roles');
-  const router = useRouter();
-  const signOut = useSignOut();
-
-  function onAction(key: string | number) {
-    if (key === 'sign-out') {
-      void signOut();
-    } else if (key === 'team') {
-      router.push('/team');
-    } else if (key === 'settings') {
-      router.push('/settings');
-    } else if (key === 'account') {
-      router.push('/account');
-    } else if (key === 'security') {
-      router.push('/security');
-    } else if (key === 'platform') {
-      router.push('/platform');
-    }
-  }
+  const { others, canSignOutOfThis, onSwitch, onAdd, onAction } = useUserMenuActions(email);
+  const signOutLabel = others.length > 0 ? t('signOutOfAll') : t('signOut');
 
   return (
     <DropdownRoot>
@@ -69,33 +112,15 @@ export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
         </AvatarRoot>
       </DropdownTrigger>
       <DropdownPopover className="min-w-64" placement="bottom end">
-        <div className="flex items-center gap-3 border-b border-separator p-3">
-          <AvatarRoot size="sm">
-            <AvatarFallback>{initials(name)}</AvatarFallback>
-          </AvatarRoot>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <div className="flex min-w-0 items-center justify-between gap-2">
-              <span className="truncate text-sm font-medium">{name}</span>
-              {role && <Chip size="sm">{roles(role)}</Chip>}
-            </div>
-            <span className="truncate text-xs text-muted">{email}</span>
-          </div>
-        </div>
-        <div className="flex items-center justify-between gap-3 px-3 pt-2">
-          <span className="text-sm">{t('theme')}</span>
-          <ThemeSegment
-            labels={{
-              theme: t('theme'),
-              system: t('system'),
-              light: t('light'),
-              dark: t('dark'),
-            }}
-          />
-        </div>
-        <div className="flex items-center justify-between gap-3 border-b border-separator px-3 py-2">
-          <span className="text-sm">{t('language')}</span>
-          <LanguageSegment />
-        </div>
+        <AccountSwitcher
+          name={name}
+          email={email}
+          role={role}
+          others={others}
+          onSwitch={(account) => void onSwitch(account.sessionToken)}
+          onAdd={onAdd}
+        />
+        <PreferenceRows />
         <DropdownMenu aria-label={t('account')} onAction={onAction}>
           {role ? (
             <DropdownSection>
@@ -126,9 +151,15 @@ export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
               <Shield aria-hidden />
               <Label>{t('security')}</Label>
             </DropdownItem>
-            <DropdownItem id="sign-out" textValue={t('signOut')} variant="danger">
+            {canSignOutOfThis ? (
+              <DropdownItem id="sign-out-this" textValue={t('signOutOfThis')}>
+                <ArrowRightFromSquare aria-hidden />
+                <Label>{t('signOutOfThis')}</Label>
+              </DropdownItem>
+            ) : null}
+            <DropdownItem id="sign-out" textValue={signOutLabel} variant="danger">
               <ArrowRightFromSquare aria-hidden />
-              <Label>{t('signOut')}</Label>
+              <Label>{signOutLabel}</Label>
             </DropdownItem>
           </DropdownSection>
         </DropdownMenu>

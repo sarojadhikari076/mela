@@ -1,5 +1,5 @@
 import { PanelsSkeleton } from '../../../../../../shared/skeletons';
 
 export default function Loading() {
-  return <PanelsSkeleton hasHeader={false} panels={2} />;
+  return <PanelsSkeleton hasDescription={false} panels={2} />;
 }

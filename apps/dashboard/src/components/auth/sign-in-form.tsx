@@ -17,11 +17,15 @@ import { useAuthCalls } from '../../lib/browser/use-auth-calls';
 import { useResolver } from '../../lib/browser/use-resolver';
 import { TextLink } from '../../shared/text-link';
 
-export type SignInFormProps = { next?: Route };
+export type SignInFormProps = {
+  next?: Route;
+  /** Signing in another account beside the one already signed in (decision 615). */
+  adding?: boolean;
+};
 
 const RESOLVER = zodResolver(signInSchema);
 
-export function SignInForm({ next = '/' }: SignInFormProps) {
+export function SignInForm({ next = '/', adding = false }: SignInFormProps) {
   const t = useTranslations('auth.signIn');
   const { runAuthCallFor } = useAuthCalls();
   const router = useRouter();
@@ -44,7 +48,13 @@ export function SignInForm({ next = '/' }: SignInFormProps) {
 
     // The password was right, and the account has 2FA, so there's no session until the code.
     if ('twoFactorRedirect' in result.data && result.data.twoFactorRedirect) {
-      router.push(`/sign-in/verify${nextQuery(next)}` as Route);
+      router.push(`${adding ? '/add-account' : '/sign-in'}/verify${nextQuery(next)}` as Route);
+      return;
+    }
+
+    if (adding) {
+      // Everything drawn so far, and every cached answer, was the other account's.
+      window.location.assign(next);
       return;
     }
 

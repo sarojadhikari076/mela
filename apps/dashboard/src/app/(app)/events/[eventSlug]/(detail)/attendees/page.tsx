@@ -15,6 +15,7 @@ import { ListPage } from '../../../../../../shared/data/list-page';
 import { ListScope } from '../../../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
+import { PageHeader } from '../../../../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('attendee');
@@ -34,7 +35,6 @@ export default async function EventAttendeesPage({ params, searchParams }: Event
   if (!attendees) {
     return (
       <ForbiddenSection
-        headingLevel={2}
         description={t('description')}
         emptyTitle={t('forbidden')}
         title={t('label')}
@@ -46,14 +46,18 @@ export default async function EventAttendeesPage({ params, searchParams }: Event
 
   if (attendees.total === 0 && !isFiltered) {
     return (
-      <EmptyState icon={Persons} size="lg" title={t('noneTitle')}>
-        {t('noneHint')}
-      </EmptyState>
+      <ListPage>
+        <PageHeader title={t('label')} />
+        <EmptyState icon={Persons} size="lg" title={t('noneTitle')}>
+          {t('noneHint')}
+        </EmptyState>
+      </ListPage>
     );
   }
 
   return (
     <ListPage>
+      <PageHeader title={t('label')} />
       <ListScope>
         <ListToolbar searchLabel={t('search')}>
           <AttendeesDownload eventId={event.id} organizationId={organization.id} />

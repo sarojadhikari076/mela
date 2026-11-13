@@ -14,7 +14,7 @@ import { Button, buttonVariants, DropdownItem, Label, toast } from '@heroui/reac
 import type { EventAction, EventReadiness, EventView } from '@mela/contracts';
 import type { Route } from 'next';
 import NextLink from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -53,7 +53,6 @@ export function EventHeaderActions({
   readiness,
 }: EventHeaderActionsProps) {
   const router = useRouter();
-  const pathname = usePathname();
   const t = useTranslations('eventActions');
   const sayProblem = useProblem();
   const [isPublishing, setIsPublishing] = useState(false);
@@ -90,13 +89,13 @@ export function EventHeaderActions({
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
       {/*
-        Both of these are navigation, and below `lg` the tab row sits directly under this header
+        Both of these are navigation, and below `lg` the tab row sits directly above this header
         with Tickets and Settings in it -- so on a phone they would be a second copy of two things
         already one tap away, taking a whole row of a screen that has none to spare. They show
         from `lg`, where the tab row is gone and the sidebar is the only other way through.
         Publishing is a real action rather than a destination, so it stays at every width.
       */}
-      {canEdit && isEditable && !pathname.endsWith('/settings') && (
+      {canEdit && isEditable && (
         <NextLink
           className={`${buttonVariants({ variant: 'secondary' })} max-lg:hidden`}
           href={`/events/${event.slug}/settings` as Route}

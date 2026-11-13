@@ -12,7 +12,7 @@ import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { ListPage } from '../../shared/data/list-page';
 import { ListScope } from '../../shared/data/list-scope';
 import { ListToolbar } from '../../shared/data/list-toolbar';
-import { SectionHeader } from '../../shared/section-header';
+import { PageHeader } from '../../shared/shell/page-header';
 
 import { PoolDialog } from './pool-dialog';
 
@@ -163,17 +163,16 @@ export function PoolsManager({
     <ListPage aria-label={t('region')}>
       {/*
         The description is what tells an organiser what a pool even is, so it stays on the page
-        and not only in the empty state. The action sits beside the title, which is the one
-        header shape the dashboard has (`SectionHeader`).
+        and not only in the empty state. The action sits beside the title, as every page's does.
       */}
-      <SectionHeader action={addPool} description={t('description')} title={t('title')} />
+      <PageHeader actions={addPool} description={t('description')} title={t('title')} />
 
       {/*
         The empty state carries no button of its own: the header's is a few pixels above it, and
         two "Add pool" buttons one over the other is worse than one in the place it always is.
       */}
       {page.total === 0 && !isFiltered ? (
-        <EmptyState headingLevel="h3" icon={Layers} size="lg" title={t('empty')}>
+        <EmptyState icon={Layers} size="lg" title={t('empty')}>
           {t('emptyHint')}
         </EmptyState>
       ) : (

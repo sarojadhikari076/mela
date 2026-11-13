@@ -57,7 +57,12 @@
     "twoStep": {
       "needed": "Turn on two-step verification before you refund, get paid or change your team.",
       "setUp": "Set it up"
-    }
+    },
+    "switchAccount": "Switch account",
+    "addAccount": "Add another account",
+    "signOutOfThis": "Sign out of this account",
+    "signOutOfAll": "Sign out of all accounts",
+    "switchFailed": "That account couldn't be opened. Sign in to it again."
   },
   "roles": {
     "owner": "Owner",
@@ -220,6 +225,12 @@
       "state_not_found": "That sign-in took too long, or started in another tab. Try again.",
       "state_mismatch": "That sign-in took too long, or started in another tab. Try again.",
       "failed": "We couldn't sign you in with that account. Try again, or use your email."
+    },
+    "addAccount": {
+      "metaTitle": "Add another account",
+      "heading": "Add another account",
+      "lead": "Sign in to another account. You'll stay signed in to this one, and can switch between them from the account menu.",
+      "back": "Back to the dashboard"
     }
   },
   "charts": {

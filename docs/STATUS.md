@@ -41,9 +41,9 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 
 ## Next step
 
-**A push runs no CI and deploys nothing until Mela earns money (614): `pnpm release` deploys the
-pushed commit by hand, API first** (`runbooks/release.md`), after the local gate. All of `main`
-through 611 is deployed. `EDGE_PROXY_SECRET` is set (unproved, doc 20). Then: **The owner reviews
+**Account switching (615: the menu's top card lists the browser's accounts and adds one) and the
+event header on Overview only (616)** passed the gate and are released with the first
+`pnpm release all` (614, `runbooks/release.md`). The owner tests both (doc 19). Then: **The owner reviews
 the marketing pages and cards** (doc 19, 16's claims), then social accounts are made and set as
 `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency per event** (doc
 20), then rehearse the MN exit test. The owner tests doc 19 (Payouts in rupees, Platform controls,
@@ -73,6 +73,6 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- Account switching (615), the event header on Overview only (616), and the first `pnpm release`.
 - CI and push deploys off, `pnpm release` deploys by hand (614); CLIs behind `pnpm ops` (613).
 - Emptied the deployed database and seeded it as demo data, backed up to a Neon branch (612).
-- Pre-launch pass: audit, onboarding, account, checkout, forms, the console on phones, button groups, console tabs, listing filters (588-610).
