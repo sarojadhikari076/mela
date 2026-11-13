@@ -75,5 +75,5 @@ secrets by hand (doc 20).
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- Pre-launch pass: audit, onboarding, account, checkout, forms, phone-width console (588-607).
+- Pre-launch pass: audit, onboarding, account, checkout, forms, the console on phones (588-607).
 - Gave each organiser page a share card, its Nepali shaped by HarfBuzz (587).

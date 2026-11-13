@@ -37,7 +37,7 @@ export default async function PlatformDiscoveryPage() {
             listed={discovery.listed}
           />
         </Panel>
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <Panel
             description="Organisers add artists as they type, so the same one can appear twice. Merging moves every date to the one you keep, and the old page forwards there."
             title="Merge duplicate artists"
