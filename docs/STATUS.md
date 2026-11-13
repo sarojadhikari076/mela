@@ -41,14 +41,14 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 
 ## Next step
 
-**All of `main` is deployed through `fb86d34c`** by the first `pnpm release` (614): account
-switching (615) and the event header on Overview only (616). The owner tests both on the live site,
-with Payouts in rupees, Platform controls and Discovery (doc 19). Railway's `RELEASE` names an old
-commit, left so by the owner (doc 20). `pnpm release` now starts the worker beside the apps. Then:
-**The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
-made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency per
-event** (doc 20), then rehearse the MN exit test. Still open: the oversell gate, Outlook and Apple
-Mail, LCP, Vercel Hobby (doc 20).
+**`main` is deployed through `fb86d34c`** by the first `pnpm release` (614), share cards (587)
+included. **Not pushed:** `d72f5e61` (share tags name Mela) and `342fb3cd` (Nepali headings, 617):
+run the full gate on them, push, and release `web` once the owner has tested them (doc 19). The
+owner tests account switching (615), the event header (616), Payouts in rupees, Platform controls
+and Discovery live (doc 19); `RELEASE` names an old commit, by the owner's choice (doc 20). Then
+**the owner reviews the marketing pages and cards** (doc 19, 16's claims), and social accounts are
+set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency per event**
+(doc 20), then the MN exit test. Open: the oversell gate, Outlook, Apple Mail, LCP, Vercel Hobby.
 
 ## The deployment
 
@@ -74,6 +74,6 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- Nepali set at 1.2 and unspaced on `:lang(ne)` (617; doc 19, Marketing pages 15); not released.
-- Every storefront page's share tags name Mela and its language (`siteOpenGraph`); not released.
-- Account switching (615), the event header on Overview only (616), and the first `pnpm release`.
+- Nepali set at 1.2 and unspaced on `:lang(ne)` (617; doc 19, Marketing pages 15); not pushed.
+- Every storefront page's share tags name Mela and its language (`siteOpenGraph`); not pushed.
+- Share cards per organiser page (587); the owner kept `next/og` and its 0.4 KB (doc 20).
