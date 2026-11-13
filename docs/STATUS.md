@@ -40,7 +40,7 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 ## Next step
 
 **D4's yen and a currency per event** (doc 20): USD, CAD, EUR and NZD are built (572-574). Then rehearse the MN exit test.
-**Restart `pnpm dev` once** for the merged migrations, then test doc 19 (A items 29 to 43, and the
+`pnpm dev` runs every migration (restarted 13 Nov). The owner tests doc 19 (A items 29 to 43, and the
 Platform controls, Discovery and stream D sections). **Push when the owner asks**: CI is down
 until GitHub billing is fixed (doc 20). Still open: the oversell gate, Outlook and Apple Mail, LCP.
 
