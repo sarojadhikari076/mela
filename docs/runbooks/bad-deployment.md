@@ -19,6 +19,11 @@ the current database. That is what makes rolling back safe, and it is why the ru
 **Do not roll back a migration.** Prisma has no down migrations here, by design. If the new
 migration is the problem, write a new migration that fixes it forward.
 
+That only works if the old code can run on the new schema, so a migration that drops, renames,
+retypes or tightens a column is split: add the new shape, deploy, then remove the old one in a
+later release. `pnpm check:migrations` fails a new migration that does it in one step unless it
+says why it is safe, in a `-- safe to deploy:` comment (decision 600).
+
 ## Then find out what happened
 
 - Sentry, grouped by release. The first new issue after the deploy is usually the cause.

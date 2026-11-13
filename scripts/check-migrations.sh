@@ -55,3 +55,37 @@ if [[ $found -eq 1 ]]; then
 fi
 
 echo "Migrations use no SQL newer than PostgreSQL 17."
+
+# A deployment runs the new migration before the old release stops, and there is no down
+# migration: a rollback is the old code against the new schema (runbooks/bad-deployment.md). So a
+# statement the old code can't survive has to say why it is safe, in a comment the reviewer reads:
+#
+#   -- safe to deploy: nothing has read this column since <release>
+#
+# Only for migrations from decision 600 on. The ones before it are already deployed.
+SAFE_FROM=20261113090000
+DESTRUCTIVE='DROP[[:space:]]+(TABLE|COLUMN)|RENAME[[:space:]]+(COLUMN|TO)|SET[[:space:]]+NOT[[:space:]]+NULL|ALTER[[:space:]]+COLUMN[^;]*[[:space:]]TYPE[[:space:]]'
+unsafe=0
+
+for file in "$MIGRATIONS"/*/migration.sql; do
+  name=$(basename "$(dirname "$file")")
+
+  if [[ ${name%%_*} -lt $SAFE_FROM ]]; then
+    continue
+  fi
+
+  if grep -vE '^[[:space:]]*--' "$file" | grep -qiE "$DESTRUCTIVE" &&
+    ! grep -qiE '^[[:space:]]*--[[:space:]]*safe to deploy:' "$file"; then
+    printf 'Could break the release still running: %s\n' "$name"
+    unsafe=1
+  fi
+done
+
+if [[ $unsafe -eq 1 ]]; then
+  echo
+  echo "A migration that drops, renames, retypes or tightens a column runs while the old release is"
+  echo "still serving. Split it (expand, deploy, contract), or add a '-- safe to deploy: <why>' line."
+  exit 1
+fi
+
+echo "No new migration can break the release it deploys over."
