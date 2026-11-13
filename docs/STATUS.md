@@ -16,8 +16,8 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 dates and Nepali everywhere are **pushed and deployed (12 Nov)**. **Committed, not pushed:**
 slice 8, tickets by phone (447-455: SMS the buyer pays for, in 7 countries; Find my tickets and My
 data by a proved number); slice 11, the box office (456-459: door staff and Sellers sell in the
-door app, priced as online with Mela's fee owed; allocations, printing, takings by seller); the
-shutdown fixes (460, 461). Doc 19 items 17 to 28, and Live updates 13.
+door app; allocations, printing, takings by seller); the shutdown fixes (460, 461). Doc 19 items
+17 to 28.
 
 **The marketing site, rebuilt for launch (580-587), committed, not pushed:** overview, payments,
 box office, door, `/pricing` by market, menus, a share card per page and language (doc 19, 20).
@@ -42,7 +42,9 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**Pre-launch pass (13 Nov, 588-599) is committed, not pushed.** Doc 20 lists what it left. Then:
+**Pre-launch pass (13 Nov, 588-600) is committed, not pushed. Its gate is unfinished:** `coverage`
+was running; `test:e2e`, `check` and `build` remain (the last two need `pnpm dev` stopped: ask
+first). Set `EDGE_PROXY_SECRET` on all four hosts before launch (589). Doc 20 has what it left. Then:
 **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
 made and set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency
 per event** (doc 20), then rehearse the MN exit test.
@@ -71,9 +73,7 @@ secrets by hand (doc 20).
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `seller@` (box office, Dhun Live),
   `support@mela.com`, all `Admin@123`. **`pnpm db:reset` restores the seed, and drops the rest.**
 
-## Recent sessions
+## Recent sessions (newest first, last three; `git log` has the rest)
 
-Newest first. Keep the last three. `git log` is the full record.
-
-- Audited for launch; fixed stale payments, reconciliation, proxy addresses, erasure (588-593).
+- Pre-launch pass: audit, backend fixes, onboarding, account, checkout, docs (588-600).
 - Gave each organiser page a share card, its Nepali shaped by HarfBuzz (587).
