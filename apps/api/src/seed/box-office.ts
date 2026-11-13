@@ -193,7 +193,7 @@ async function seedSale(
       kind: 'BOX_OFFICE',
       organizationId,
       eventId: event.id,
-      code: `ME-${seededCode(CODE_INDEX + index, 6, 3)}`,
+      code: `ML-${seededCode(CODE_INDEX + index, 6, 3)}`,
       ...sale.buyer,
       // Bought at a counter with nothing sent, as `BoxOfficeSales` writes a sale with no email.
       email: '',

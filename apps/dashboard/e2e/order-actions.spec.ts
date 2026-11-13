@@ -39,10 +39,10 @@ async function buyFreeTicket(page: Page, email: string): Promise<string> {
 
   const code = (
     await buyer
-      .getByText(/ME-[A-Z0-9]+/)
+      .getByText(/ML-[A-Z0-9]+/)
       .first()
       .textContent()
-  )?.match(/ME-[A-Z0-9]+/);
+  )?.match(/ML-[A-Z0-9]+/);
 
   await buyer.close();
 
@@ -174,10 +174,10 @@ test.describe('order actions', () => {
 
     const code = (
       await buyer
-        .getByText(/ME-[A-Z0-9]+/)
+        .getByText(/ML-[A-Z0-9]+/)
         .first()
         .textContent()
-    )?.match(/ME-[A-Z0-9]+/)?.[0];
+    )?.match(/ML-[A-Z0-9]+/)?.[0];
 
     await buyer.close();
     await expect
@@ -245,8 +245,8 @@ test.describe('order actions', () => {
   test('each change reaches the audit log', async ({ page }) => {
     await page.goto('/audit-log?category=ORDERS');
 
-    await expect(page.getByText(/Cancelled order ME-/).first()).toBeVisible();
-    await expect(page.getByText(/Downloaded the tickets for ME-/).first()).toBeVisible();
+    await expect(page.getByText(/Cancelled order ML-/).first()).toBeVisible();
+    await expect(page.getByText(/Downloaded the tickets for ML-/).first()).toBeVisible();
   });
 
   test('a cancelled event is refunded from its page, once someone chooses to', async ({ page }) => {

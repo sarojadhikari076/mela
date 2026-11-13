@@ -360,6 +360,8 @@ test('a release waits for the ticket before it', async ({ page }) => {
   await drawer.getByRole('textbox', { name: 'Name' }).fill('Standard');
   await drawer.getByLabel('Price (£)').fill('30');
   await drawer.getByLabel('Quantity').fill('100');
+  // Sale dates and releases are folded away until wanted (decision 602).
+  await drawer.getByRole('button', { name: /When it's on sale/ }).click();
   await drawer.getByRole('button', { name: /Release after/ }).click();
   await page.getByRole('option', { name: 'Early Bird' }).click();
   await drawer.getByRole('button', { name: 'Add ticket' }).click();
@@ -440,7 +442,7 @@ test('a ticket opens with its figures, and its editor is one step on', async ({ 
   await expect(details.getByTestId('ticket-sales-loading')).toBeHidden();
   await expect(details.getByText('Revenue')).toBeVisible();
   await expect(details.getByText('Orders', { exact: true })).toBeVisible();
-  await expect(details.getByRole('region', { name: 'Latest orders' })).toContainText('ME-');
+  await expect(details.getByRole('region', { name: 'Latest orders' })).toContainText('ML-');
   await expect(details).toContainText('shared with other tickets');
 
   await details.getByRole('button', { name: 'Edit ticket' }).click();

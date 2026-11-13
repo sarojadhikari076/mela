@@ -104,7 +104,7 @@ export const reportIssueSchema = z.strictObject({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^ME-[A-Z2-9]{6}$/)
+    .regex(/^M[LE]-[A-Z2-9]{6}$/)
     .optional(),
   /** Hidden from people. A bot that fills every field fills this too (decision 265). */
   website: z.string().max(200).default(''),

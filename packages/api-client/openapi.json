@@ -28292,7 +28292,7 @@
           },
           "orderCode": {
             "type": "string",
-            "pattern": "^ME-[A-Z2-9]{6}$"
+            "pattern": "^M[LE]-[A-Z2-9]{6}$"
           },
           "website": {
             "default": "",
@@ -29742,7 +29742,7 @@
           "orderCode": {
             "default": "",
             "type": "string",
-            "pattern": "^(ME-[A-Z2-9]{6})?$"
+            "pattern": "^(M[LE]-[A-Z2-9]{6})?$"
           },
           "category": {
             "type": "string",
@@ -31114,8 +31114,18 @@
             "maxLength": 254
           },
           "phone": {
-            "type": "string",
-            "maxLength": 40
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  ""
+                ]
+              },
+              {
+                "type": "string",
+                "maxLength": 40
+              }
+            ]
           },
           "phoneCountry": {
             "type": "string",
@@ -31139,7 +31149,6 @@
           },
           "addressLine1": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 200
           },
           "addressLine2": {
@@ -31148,7 +31157,6 @@
           },
           "city": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 200
           },
           "postcode": {

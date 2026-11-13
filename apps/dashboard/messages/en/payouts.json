@@ -161,6 +161,8 @@
       }
     },
     "checkNeeded": "Before Mela can pay you, it needs to check who you are and where to send the money.",
-    "checkOpen": "Identity and bank account"
+    "checkOpen": "Identity and bank account",
+    "whoYouAre": "Who you are",
+    "whereWePay": "Where we pay you"
   }
 }

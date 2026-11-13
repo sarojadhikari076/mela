@@ -96,7 +96,7 @@ export async function seedGuests(prisma: PrismaClient, organizationId: string) {
         kind: 'GUEST',
         organizationId,
         eventId: event.id,
-        code: `ME-${seededCode(900 + index, 6, 3)}`,
+        code: `ML-${seededCode(900 + index, 6, 3)}`,
         ...guest,
         guestNote: note,
         guestImportId: file ? upload.id : null,

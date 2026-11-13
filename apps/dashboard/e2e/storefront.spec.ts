@@ -250,7 +250,7 @@ test.describe('checkout', () => {
     await page.getByRole('button', { name: 'Get tickets' }).click();
 
     await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();
-    await expect(page.getByText(/ME-[A-Z2-9]{6}/)).toBeVisible();
+    await expect(page.getByText(/ML-[A-Z2-9]{6}/)).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();

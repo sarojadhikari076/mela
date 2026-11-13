@@ -1393,7 +1393,7 @@
     },
     "message": "What happened",
     "orderCode": "Order code",
-    "orderCodeHint": "If it is about an order, the code on your tickets, like ME-7K3M9Q",
+    "orderCodeHint": "If it is about an order, the code on your tickets, like ML-7K3M9Q",
     "name": "Your name",
     "email": "Email",
     "emailHint": "We answer here",
@@ -1410,7 +1410,7 @@
       "name": "Enter your name",
       "email": "Enter an email address, like you@example.com",
       "phone": "Enter a phone number we can reach",
-      "orderCode": "Enter the order code as it is on your tickets, like ME-7K3M9Q",
+      "orderCode": "Enter the order code as it is on your tickets, like ML-7K3M9Q",
       "category": "Choose what it is about",
       "message": "Tell us what happened",
       "tooLong": "That's too long"

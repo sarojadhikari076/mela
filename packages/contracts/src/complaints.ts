@@ -47,7 +47,10 @@ export const createComplaintSchema = z.strictObject({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^(ME-[A-Z2-9]{6})?$/, 'Enter the order code as it is on your tickets, like ME-7K3M9Q')
+    .regex(
+      /^(M[LE]-[A-Z2-9]{6})?$/,
+      'Enter the order code as it is on your tickets, like ML-7K3M9Q',
+    )
     .default(''),
   category: z.enum(COMPLAINT_CATEGORIES, 'Choose what it is about'),
   message: z

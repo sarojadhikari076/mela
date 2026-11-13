@@ -1,6 +1,6 @@
 'use client';
 
-import { Paragraph } from '@heroui/react';
+import { Disclosure, Paragraph } from '@heroui/react';
 import {
   TICKET_VISIBILITIES,
   type EventView,
@@ -10,7 +10,8 @@ import {
 import { FormTextField } from '@mela/ui';
 import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
-import type { Control } from 'react-hook-form';
+import { useState, type ReactNode } from 'react';
+import { useFormState, useWatch, type Control } from 'react-hook-form';
 
 import { DateTimeField } from '../../shared/forms/date-time-field';
 import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
@@ -34,6 +35,82 @@ export type TicketSalesRulesProps = {
   parents: TicketTypeView[];
 };
 
+const SALE_FIELDS = ['salesStartsAt', 'salesEndsAt', 'releaseAfterId', 'visibility'] as const;
+
+type SaleWindowProps = {
+  control: Control<TicketFormValues>;
+  /** What the section says while it is closed. */
+  summary: string;
+  children: ReactNode;
+};
+
+/**
+ * When a ticket sells and who sees it, folded away: most tickets sell from the day the event is
+ * published to the day it ends, to everyone. It opens by itself on a ticket that already has a
+ * window, and when one of its fields is refused, so nothing is hidden that needs attention.
+ */
+function SaleWindow({ control, summary, children }: SaleWindowProps) {
+  const t = useTranslations('ticketDrawer.rules');
+  const { errors, defaultValues } = useFormState({ control, name: [...SALE_FIELDS] });
+  const hasError = SALE_FIELDS.some((field) => errors[field] !== undefined);
+  const startsSet =
+    Boolean(defaultValues?.salesStartsAt) ||
+    Boolean(defaultValues?.salesEndsAt) ||
+    (defaultValues?.releaseAfterId ?? NO_SELECTION) !== NO_SELECTION;
+  const [isOpen, setIsOpen] = useState(startsSet);
+
+  return (
+    <Disclosure isExpanded={isOpen || hasError} onExpandedChange={setIsOpen}>
+      <Disclosure.Heading>
+        <Disclosure.Trigger>
+          <span className="flex min-w-0 flex-col items-start text-left">
+            {t('onSale')}
+            <span className="text-xs font-normal text-muted">{summary}</span>
+          </span>
+          <Disclosure.Indicator />
+        </Disclosure.Trigger>
+      </Disclosure.Heading>
+      <Disclosure.Content>
+        <Disclosure.Body className="flex flex-col gap-4 pt-4">{children}</Disclosure.Body>
+      </Disclosure.Content>
+    </Disclosure>
+  );
+}
+
+type AskedOptionsProps = Pick<TicketSalesRulesProps, 'control' | 'event' | 'optionGroups'>;
+
+/** The questions a buyer answers when they take this ticket, from the event's own options. */
+function AskedOptions({ control, event, optionGroups }: AskedOptionsProps) {
+  const t = useTranslations('ticketDrawer.rules');
+  const labels = useTranslations('ticketLabels');
+
+  return (
+    <FormSection title={t('asked')}>
+      {optionGroups.length === 0 ? (
+        <Paragraph size="sm" className="text-muted">
+          {t.rich('noOptions', {
+            link: (words) => (
+              <TextLink href={`/events/${event.slug}/options` as Route}>{words}</TextLink>
+            ),
+          })}
+        </Paragraph>
+      ) : (
+        <FormMultiSelectField
+          control={control}
+          name="optionGroupIds"
+          label={t('options')}
+          placeholder={t('nothingExtra')}
+          options={optionGroups.map((group) => ({
+            value: group.id,
+            label: group.name,
+            detail: describeOption(group, labels),
+          }))}
+        />
+      )}
+    </FormSection>
+  );
+}
+
 /**
  * When a ticket is on sale, who can see it, whether it is only sold alongside another, and what
  * buyers are asked when they take it. These are the rules rather than the thing itself, which is
@@ -49,10 +126,17 @@ export function TicketSalesRules({
 }: TicketSalesRulesProps) {
   const t = useTranslations('ticketDrawer.rules');
   const labels = useTranslations('ticketLabels');
+  const [start, end, release, visibility] = useWatch({
+    control,
+    name: ['salesStartsAt', 'salesEndsAt', 'releaseAfterId', 'visibility'],
+  });
+  const isScheduled = Boolean(start) || Boolean(end) || release !== NO_SELECTION;
+  // What the closed section amounts to, so nobody opens it to find out.
+  const saleSummary = `${t(isScheduled ? 'scheduled' : 'whilePublished')} · ${labels(`visibility.${visibility}`)}`;
 
   return (
     <>
-      <FormSection title={t('onSale')}>
+      <SaleWindow control={control} summary={saleSummary}>
         <DateTimeField
           control={control}
           name="salesStartsAt"
@@ -86,7 +170,7 @@ export function TicketSalesRules({
             label: labels(`visibility.${value}`),
           }))}
         />
-      </FormSection>
+      </SaleWindow>
 
       <FormSection title={t('howSold')}>
         <FormSwitch
@@ -116,29 +200,7 @@ export function TicketSalesRules({
         )}
       </FormSection>
 
-      <FormSection title={t('asked')}>
-        {optionGroups.length === 0 ? (
-          <Paragraph size="sm" className="text-muted">
-            {t.rich('noOptions', {
-              link: (words) => (
-                <TextLink href={`/events/${event.slug}/options` as Route}>{words}</TextLink>
-              ),
-            })}
-          </Paragraph>
-        ) : (
-          <FormMultiSelectField
-            control={control}
-            name="optionGroupIds"
-            label={t('options')}
-            placeholder={t('nothingExtra')}
-            options={optionGroups.map((group) => ({
-              value: group.id,
-              label: group.name,
-              detail: describeOption(group, labels),
-            }))}
-          />
-        )}
-      </FormSection>
+      <AskedOptions control={control} event={event} optionGroups={optionGroups} />
     </>
   );
 }

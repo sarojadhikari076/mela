@@ -21,7 +21,7 @@ type PaidWith = 'Khalti' | 'eSewa' | 'cash';
 
 const ORDERS = [
   {
-    code: 'ME-8KQ2MD',
+    code: 'ML-8KQ2MD',
     name: 'Aarati Gurung',
     item: 'order1',
     paid: allInRupees(EXAMPLE_EVENT.generalMinor) * 2,
@@ -29,7 +29,7 @@ const ORDERS = [
     age: { unit: 'now' },
   },
   {
-    code: 'ME-4HX7RA',
+    code: 'ML-4HX7RA',
     name: 'Bikash Thapa',
     item: 'order2',
     paid: allInRupees(EXAMPLE_EVENT.frontMinor),
@@ -37,7 +37,7 @@ const ORDERS = [
     age: { unit: 'seconds', count: 12 },
   },
   {
-    code: 'ME-Z3N9WE',
+    code: 'ML-Z3N9WE',
     name: 'Sujata Rai',
     item: 'order3',
     paid: allInRupees(EXAMPLE_EVENT.tableMinor),
@@ -45,7 +45,7 @@ const ORDERS = [
     age: { unit: 'seconds', count: 40 },
   },
   {
-    code: 'ME-6TB7QC',
+    code: 'ML-6TB7QC',
     name: 'Nischal Shrestha',
     item: 'order4',
     paid: allInRupees(EXAMPLE_EVENT.generalMinor) * 3,

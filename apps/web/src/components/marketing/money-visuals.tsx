@@ -13,7 +13,7 @@ import { Frame } from './visual-frame';
 
 const STATEMENT = [
   { kind: 'sale', amount: 19_206_000, event: 'Dhun Nights: Pokhara' },
-  { kind: 'refund', amount: -allInRupees(EXAMPLE_EVENT.frontMinor), code: 'ME-4HX7RA' },
+  { kind: 'refund', amount: -allInRupees(EXAMPLE_EVENT.frontMinor), code: 'ML-4HX7RA' },
   { kind: 'doorFees', amount: -240_000 },
   { kind: 'payout', amount: -15_000_000, last: '4521', paid: true },
 ] as const;

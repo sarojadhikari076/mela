@@ -37,7 +37,7 @@ describe('find my tickets', () => {
     send.mock.calls.findLast(([email]) => email.to === to)?.[0].subject.slice(0, 6) ?? '';
 
   async function addOrder(email: string, status: 'PAID' | 'CANCELLED' = 'PAID') {
-    const code = `ME-${randomUUID().slice(0, 6).toUpperCase()}`;
+    const code = `ML-${randomUUID().slice(0, 6).toUpperCase()}`;
 
     return prisma.order.create({
       data: {

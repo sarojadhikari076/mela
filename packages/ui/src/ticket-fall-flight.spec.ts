@@ -39,7 +39,7 @@ import {
 const LONGEST_BURST = 4;
 const SHORTEST_BURST = 2;
 
-const ORDER = 'ME-4K7QX2';
+const ORDER = 'ML-4K7QX2';
 
 describe('one stub thrown', () => {
   it('is launched hard enough to reach the highest floor in the band', () => {
@@ -160,7 +160,7 @@ describe('a whole burst', () => {
 
   it('belongs to the order that bought it', () => {
     const again = throwStubs(stubCount(2, false), seedFrom(ORDER));
-    const somebodyElse = throwStubs(stubCount(2, false), seedFrom('ME-9ZZZZZ'));
+    const somebodyElse = throwStubs(stubCount(2, false), seedFrom('ML-9ZZZZZ'));
 
     expect([...again.launch]).toEqual([...flight.launch]);
     expect([...somebodyElse.launch]).not.toEqual([...flight.launch]);

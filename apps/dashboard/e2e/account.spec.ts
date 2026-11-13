@@ -56,6 +56,6 @@ test('a new organisation is shown the way to its first sale', async ({ page }) =
   // No sales yet, so no chart of them.
   await expect(page.getByRole('heading', { name: 'Latest orders' })).toHaveCount(0);
 
-  await steps.getByRole('link', { name: 'Create: Create your first event' }).click();
+  await steps.getByRole('link', { name: /Create your first event/ }).click();
   await expect(page).toHaveURL('/events/new');
 });

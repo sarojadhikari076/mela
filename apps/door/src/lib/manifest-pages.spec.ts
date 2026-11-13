@@ -11,7 +11,7 @@ const ticket = (n: number) => ({
   holderName: 'Ada',
   buyerName: 'Ada',
   manualCode: `C${String(n)}`,
-  orderCode: 'ME-1',
+  orderCode: 'ML-1',
   choices: [],
   status: 'VALID',
 });

@@ -126,7 +126,7 @@
     "complaintReply": "Write the reply",
     "complaintMessage": "Tell us what happened",
     "complaintCategory": "Choose what it is about",
-    "complaintOrderCode": "Enter the order code as it is on your tickets, like ME-7K3M9Q",
+    "complaintOrderCode": "Enter the order code as it is on your tickets, like ML-7K3M9Q",
     "taxNumber": "Enter the tax number as your tax office writes it"
   }
 }

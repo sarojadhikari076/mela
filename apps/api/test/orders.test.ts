@@ -74,7 +74,7 @@ describe('orders in the dashboard', () => {
   };
 
   async function addOrder(change: SeededOrder = {}) {
-    const code = `ME-${randomUUID().slice(0, 6).toUpperCase()}`;
+    const code = `ML-${randomUUID().slice(0, 6).toUpperCase()}`;
     const checkoutId = randomUUID();
     const order = await prisma.order.create({
       data: {
@@ -309,7 +309,7 @@ describe('orders in the dashboard', () => {
             await addOrder({ eventId: event, firstName: 'Grace', email: 'grace@example.com' }),
           ),
           checkoutId: randomUUID(),
-          code: `ME-${randomUUID().slice(0, 6).toUpperCase()}`,
+          code: `ML-${randomUUID().slice(0, 6).toUpperCase()}`,
           paymentProvider: null,
           paymentReference: null,
           lastName: 'Unrelated',

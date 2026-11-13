@@ -53,7 +53,7 @@ describe('order email', () => {
 
     expect(subject).toBe('Your tickets for Riverside Festival 2027');
     expect(html).toContain(`href="${ORDER_FIXTURE.url}"`);
-    expect(text).toContain('ME-7K3M9Q');
+    expect(text).toContain('ML-7K3M9Q');
     expect(text).toContain('2 × Weekend Pass');
     expect(text).toContain('£269.30');
   });
@@ -178,7 +178,7 @@ describe('event reminder', () => {
     calendarUrl: 'https://calendar.example.com',
     firstName: 'Ada',
     organiserName: 'Riverside Events',
-    orderCode: 'ME-7K3M9Q',
+    orderCode: 'ML-7K3M9Q',
     startsIn: { when: 'tomorrow' as const },
     ticketCount: 2,
     url: ORDER_FIXTURE.url,
@@ -282,7 +282,7 @@ describe('buyer notices', () => {
       isWhole: true,
       eventName: 'Dhun Nights',
       organiserName: 'Dhun Live',
-      orderCode: 'ME-7K3M9Q',
+      orderCode: 'ML-7K3M9Q',
       url: null,
     };
     const card = await renderRefundNoticeEmail({ ...notice, provider: 'STRIPE' });
@@ -599,7 +599,7 @@ describe('a buyer’s email in Nepali', () => {
       calendarUrl: 'https://calendar.example.com',
       firstName: 'सरोज',
       organiserName: 'Dhun Live',
-      orderCode: 'ME-7K3M9Q',
+      orderCode: 'ML-7K3M9Q',
       ticketCount: 3,
       url: ORDER_FIXTURE.url,
       minimumAge: 18,

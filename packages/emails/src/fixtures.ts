@@ -81,7 +81,7 @@ export const ORDER_FIXTURE: OrderEmailProps & { language: Language } = {
   ...event,
   firstName: 'Ada',
   organiserName: 'Riverside Events',
-  orderCode: 'ME-7K3M9Q',
+  orderCode: 'ML-7K3M9Q',
   paidOn: '1 Nov 2026',
   lines: [
     { name: 'Weekend Pass', quantity: 2, choices: [], total: '£240.00' },
@@ -95,7 +95,7 @@ export const ORDER_FIXTURE: OrderEmailProps & { language: Language } = {
     GRACE,
   ],
   ticketsLeftOut: 0,
-  url: `${PREVIEW_SITE.webUrl}/orders/ME-7K3M9Q#token`,
+  url: `${PREVIEW_SITE.webUrl}/orders/ML-7K3M9Q#token`,
   refundPolicy: 'Refunds up to 14 days before the event.',
   minimumAge: 18,
 };
@@ -130,7 +130,7 @@ function buyerFixtures(language: Language): Record<string, () => Promise<Rendere
         ...event,
         firstName: 'Ada',
         organiserName: 'Riverside Events',
-        orderCode: 'ME-7K3M9Q',
+        orderCode: 'ML-7K3M9Q',
         startsIn: { when: 'tomorrow' },
         ticketCount: 2,
         url: ORDER_FIXTURE.url,
@@ -147,7 +147,7 @@ function buyerFixtures(language: Language): Record<string, () => Promise<Rendere
         isWhole: false,
         eventName: event.eventName,
         organiserName: 'Riverside Events',
-        orderCode: 'ME-7K3M9Q',
+        orderCode: 'ML-7K3M9Q',
         url: ORDER_FIXTURE.url,
       }),
     'order-cancelled': () =>
@@ -157,7 +157,7 @@ function buyerFixtures(language: Language): Record<string, () => Promise<Rendere
         isEventCancelled: true,
         eventName: event.eventName,
         organiserName: 'Riverside Events',
-        orderCode: 'ME-7K3M9Q',
+        orderCode: 'ML-7K3M9Q',
         url: null,
       }),
     'late-payment-refund': () =>

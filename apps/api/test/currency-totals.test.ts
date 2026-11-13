@@ -70,7 +70,7 @@ async function addOrder(eventId: string, currency: string, totalMinor: number, e
       organizationId,
       eventId,
       checkoutId,
-      code: `ME-${randomUUID().slice(0, 6).toUpperCase()}`,
+      code: `ML-${randomUUID().slice(0, 6).toUpperCase()}`,
       firstName: 'Ada',
       lastName: 'Byron',
       email,

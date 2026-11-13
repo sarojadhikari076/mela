@@ -349,7 +349,7 @@ describe('paying for a checkout', () => {
       const started = await checkout(ticket);
       const body: unknown = (await startPayment(started).expect(200)).body;
 
-      expect((body as { orderCode: string }).orderCode).toMatch(/^ME-/);
+      expect((body as { orderCode: string }).orderCode).toMatch(/^ML-/);
       expect(stripe.payments.has(intentOf(started))).toBe(false);
       expect(await stock(ticket)).toMatchObject({ held: 0, sold: 2 });
       expect(await orderOf(started)).toMatchObject({ totalMinor: 0, paymentReference: null });
@@ -471,7 +471,7 @@ describe('paying for a checkout', () => {
       const body: unknown = (await confirm(started).expect(200)).body;
 
       expect(body).toMatchObject({ status: 'COMPLETED' });
-      expect((body as { orderCode: string }).orderCode).toMatch(/^ME-/);
+      expect((body as { orderCode: string }).orderCode).toMatch(/^ML-/);
     });
 
     it('records who took the payment, its id there, and the account it landed in', async () => {

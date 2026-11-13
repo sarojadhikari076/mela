@@ -250,7 +250,7 @@ describe('attendee issue reports', () => {
     });
 
     it('links a report to the buyer’s order only when its token proves it', async () => {
-      const code = `ME-${randomUUID()
+      const code = `ML-${randomUUID()
         .replace(/[^A-Z2-9]/gi, '')
         .slice(0, 6)
         .toUpperCase()}`;

@@ -449,7 +449,7 @@ describe('tickets', () => {
 
     await read(code).expect(404);
     await read(code, other.token).expect(404);
-    await read('ME-NOPE99', other.token).expect(404);
+    await read('ML-NOPE99', other.token).expect(404);
   });
 
   it('is never cached', async () => {

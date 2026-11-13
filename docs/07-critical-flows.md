@@ -252,7 +252,7 @@ template at its ceiling with the longest event name, which is shortened to fit:
 
 ```
 Mela: 2 tickets for Dhun Live Night, Sat 6 Dec. Open them at the door:
-melatickets.com/t/ME-ABC123/Xq3kP9fWm2LcRt7Z
+melatickets.com/t/ML-ABC123/Xq3kP9fWm2LcRt7Z
 ```
 
 The link is the tickets page in the buyer's language with a 16-character token in its fragment:

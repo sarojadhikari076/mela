@@ -5,9 +5,9 @@ import { codeSms, lookupCodeSms, ticketsSms } from './sms.js';
 
 /** As long as an event's name can be (`EVENT_NAME_MAX_LENGTH`). */
 const LONGEST_NAME = 'The Kathmandu Valley Winter Music and Food Festival '.repeat(3).slice(0, 150);
-const URL = 'melatickets.com/ne/orders/ME-ABC123#Xq3kP9fWm2LcRt7Z';
+const URL = 'melatickets.com/ne/orders/ML-ABC123#Xq3kP9fWm2LcRt7Z';
 /** An English buyer's link, which has no language in its path. */
-const EN_URL = 'melatickets.com/orders/ME-ABC123#Xq3kP9fWm2LcRt7Z';
+const EN_URL = 'melatickets.com/orders/ML-ABC123#Xq3kP9fWm2LcRt7Z';
 
 describe('ticketsSms', () => {
   it('fits one SMS in English, even with the longest name', () => {

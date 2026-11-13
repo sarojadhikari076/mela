@@ -32,9 +32,12 @@ function useCities(organizationId: string): DiscoveryCity[] {
     void organizerPlacesControllerCities({
       client: browserApi,
       path: { orgId: organizationId },
-    }).then(({ data }) => {
-      setCities(data?.items ?? []);
-    });
+    })
+      .then(({ data }) => {
+        setCities(data?.items ?? []);
+      })
+      // The list is a convenience: without it the event is still placed by its address.
+      .catch(() => undefined);
   }, [organizationId]);
 
   return cities;
@@ -52,6 +55,21 @@ export function EventPlaceFields({ control, organizationId, isDisabled }: PlaceF
   const venueId = useController({ control, name: 'venueId' });
   const venueAddress = useController({ control, name: 'venueAddress' });
   const cityId = useController({ control, name: 'cityId' });
+  const town = useController({ control, name: 'city' });
+
+  /**
+   * The address's town follows the listing city until the organiser types one of their own, so
+   * nobody enters the same place twice. It stays a field: a venue listed under Kathmandu may
+   * stand in Lalitpur.
+   */
+  const followCity = (chosen: string) => {
+    const nameOf = (id: string) => cities.find((city) => city.id === id)?.name ?? '';
+    const typed = town.field.value.trim();
+
+    if (chosen !== NO_SELECTION && (typed === '' || typed === nameOf(cityId.field.value))) {
+      town.field.onChange(nameOf(chosen));
+    }
+  };
 
   const searchVenues = async (q: string): Promise<SearchOption[]> => {
     const { data } = await organizerPlacesControllerVenues({
@@ -76,6 +94,7 @@ export function EventPlaceFields({ control, organizationId, isDisabled }: PlaceF
         isDisabled={isDisabled}
         label={t('listCity')}
         name="cityId"
+        onValueChange={followCity}
         options={[
           { value: NO_SELECTION, label: t('noCity') },
           ...cities.map(({ id, name, nameNe }) => ({

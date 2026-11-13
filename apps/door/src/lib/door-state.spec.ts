@@ -21,7 +21,7 @@ const ticket = (id: string, change: object = {}) => ({
   holderName: 'Ada Byron',
   buyerName: 'Ada Byron',
   manualCode: `CODE${id}`,
-  orderCode: 'ME-ABC123',
+  orderCode: 'ML-ABC123',
   choices: [],
   status: 'VALID',
   ...change,
@@ -254,7 +254,7 @@ describe('offline door rules', () => {
 
     expect(searchTickets(state, 'ada byron')).toHaveLength(3);
     expect(searchTickets(state, 'code2').map(({ id }) => id)).toEqual(['2']);
-    expect(searchTickets(state, 'me-abc')).toHaveLength(3);
+    expect(searchTickets(state, 'ml-abc')).toHaveLength(3);
     expect(searchTickets(state, '  ')).toEqual([]);
   });
 });

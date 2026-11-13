@@ -526,6 +526,8 @@
     },
     "rules": {
       "onSale": "When it's on sale",
+      "scheduled": "Has its own dates",
+      "whilePublished": "From publishing until the event ends",
       "salesStart": "Sales start",
       "salesStartHint": "Leave blank to start when the event is published. Times are in {timezone}.",
       "salesEnd": "Sales end",

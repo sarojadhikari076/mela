@@ -32,7 +32,7 @@ test('a seller sells what was set aside for them, and shows the tickets to photo
   await expect(page.getByRole('radio', { name: 'QR or wallet' })).toBeChecked();
   await page.getByRole('button', { name: /^Complete sale · Rs/ }).click();
 
-  await expect(page.getByRole('heading', { name: /^Sold · ME-/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: /^Sold · ML-/ })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('img', { name: 'QR code for General entry' })).toHaveCount(2);
   await expect(page.getByText(/by QR or wallet$/)).toBeVisible();
 
@@ -57,6 +57,6 @@ test('door staff switch from scanning to selling, and sell from open stock', asy
   await page.getByRole('button', { name: 'One more Weekend Pass' }).click();
   await page.getByRole('button', { name: /^Complete sale · £/ }).click();
 
-  await expect(page.getByRole('heading', { name: /^Sold · ME-/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: /^Sold · ML-/ })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(/in cash$/)).toBeVisible();
 });

@@ -97,7 +97,7 @@ export async function buyTicket(page: Page) {
   await buyer.getByText(/Everyone in this order will be 18 or over/).click();
   await buyer.getByRole('button', { name: 'Get tickets' }).click();
   await buyer.getByRole('link', { name: 'View your tickets' }).click();
-  await expect(buyer).toHaveURL(/\/orders\/ME-/);
+  await expect(buyer).toHaveURL(/\/orders\/ML-/);
 
   const { pathname, hash } = new URL(buyer.url());
   const code = pathname.split('/').pop() ?? '';

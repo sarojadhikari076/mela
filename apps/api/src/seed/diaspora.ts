@@ -104,7 +104,7 @@ export async function seedDiaspora(prisma: PrismaClient, password: string) {
           organizationId: organization.id,
           eventId: event.id,
           checkoutId,
-          code: `ME-SYD${String(index + 1).padStart(3, '0')}`,
+          code: `ML-SYD${String(index + 1).padStart(3, '0')}`,
           firstName: buyer.firstName,
           lastName: buyer.lastName,
           email: `${buyer.firstName.toLowerCase()}.${buyer.lastName.toLowerCase()}@example.com`,

@@ -124,7 +124,7 @@ export async function PrintedTicketVisual({ className = '' }: PrintedTicketVisua
         // Generated here from a fixed address, never from anything a visitor sends.
         dangerouslySetInnerHTML={{ __html: qr }}
       />
-      <span className="tracking-widest">ME-8KQ2MD</span>
+      <span className="tracking-widest">ML-8KQ2MD</span>
       <span className="text-center text-neutral-600">
         {t('soldBy', { seller: 'Gate 1', method: t('cash') })}
       </span>

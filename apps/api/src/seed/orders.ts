@@ -162,7 +162,7 @@ export async function seedOrders(
         organizationId,
         eventId: event.id,
         checkoutId: randomUUID(),
-        code: `ME-${seededCode(index, 6, salt)}`,
+        code: `ML-${seededCode(index, 6, salt)}`,
         firstName,
         lastName,
         email: `${firstName}.${lastName}.${String(index)}@example.com`.toLowerCase(),

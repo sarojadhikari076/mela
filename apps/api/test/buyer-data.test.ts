@@ -47,7 +47,7 @@ describe('a buyer asks for their own data', () => {
         organizationId,
         eventId,
         checkoutId: randomUUID(),
-        code: `ME-${randomUUID().slice(0, 6).toUpperCase()}`,
+        code: `ML-${randomUUID().slice(0, 6).toUpperCase()}`,
         status: 'PAID',
         firstName: 'Ada',
         lastName: 'Byron',

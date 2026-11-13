@@ -30,7 +30,7 @@ test('a rupee organiser’s order offers its invoice, and Settings ask for a PAN
   const download = page.waitForEvent('download');
 
   await drawer.getByRole('button', { name: 'Invoice', exact: true }).click();
-  expect((await download).suggestedFilename()).toMatch(/^invoice-ME-[A-Z0-9]+\.pdf$/);
+  expect((await download).suggestedFilename()).toMatch(/^invoice-ML-[A-Z0-9]+\.pdf$/);
 
   await page.goto('/settings?tab=vat');
   await expect(page.getByRole('heading', { name: 'PAN and VAT' })).toBeVisible();

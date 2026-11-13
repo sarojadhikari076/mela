@@ -52,7 +52,7 @@ describe('a buyer asks to be forgotten', () => {
         organizationId,
         eventId,
         checkoutId: randomUUID(),
-        code: `ME-${randomUUID().slice(0, 6).toUpperCase()}`,
+        code: `ML-${randomUUID().slice(0, 6).toUpperCase()}`,
         status: 'PAID',
         firstName: FIRST_NAME,
         lastName: LAST_NAME,

@@ -21,6 +21,7 @@ import { z } from 'zod';
 import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
 import { useResolver } from '../../lib/browser/use-resolver';
+import { FormSection } from '../../shared/forms/form-section';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 
 /** The form keeps the account number empty: one already saved is never sent to a browser. */
@@ -121,48 +122,53 @@ export function OrganizerCheckForm({ organizationId, check }: OrganizerCheckForm
 
   return (
     <Form
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-8"
       validationBehavior="aria"
       onSubmit={(submitEvent) => void handleSubmit(save)(submitEvent)}
     >
       {formError && <Problem message={formError} />}
-      <FormSelectField
-        control={control}
-        label={t('kind')}
-        name="kind"
-        options={ORGANIZER_KINDS.map((value) => ({ value, label: t(`kinds.${value}`) }))}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormTextField
+      {/* Two short groups, not one run of ten fields: who is being paid, then where. */}
+      <FormSection title={t('whoYouAre')}>
+        <FormSelectField
           control={control}
-          description={kind === 'COMPANY' ? t('legalNameCompany') : t('legalNamePerson')}
-          label={t('legalName')}
-          name="legalName"
+          label={t('kind')}
+          name="kind"
+          options={ORGANIZER_KINDS.map((value) => ({ value, label: t(`kinds.${value}`) }))}
         />
-        <FormTextField
-          control={control}
-          description={t('panDescription')}
-          inputMode="numeric"
-          label={t('pan')}
-          name="panNumber"
-        />
-        {kind === 'COMPANY' && (
+        <div className="grid gap-4 sm:grid-cols-2">
           <FormTextField
             control={control}
-            label={t('registrationNumber')}
-            name="registrationNumber"
+            description={kind === 'COMPANY' ? t('legalNameCompany') : t('legalNamePerson')}
+            label={t('legalName')}
+            name="legalName"
           />
-        )}
-        <FormTextField control={control} label={t('address')} name="address" />
-        <FormTextField
-          autoComplete="tel"
-          control={control}
-          inputMode="tel"
-          label={t('phone')}
-          name="phone"
-        />
-      </div>
-      <BankFields control={control} last4={check.accountNumberLast4} />
+          <FormTextField
+            control={control}
+            description={t('panDescription')}
+            inputMode="numeric"
+            label={t('pan')}
+            name="panNumber"
+          />
+          {kind === 'COMPANY' && (
+            <FormTextField
+              control={control}
+              label={t('registrationNumber')}
+              name="registrationNumber"
+            />
+          )}
+          <FormTextField control={control} label={t('address')} name="address" />
+          <FormTextField
+            autoComplete="tel"
+            control={control}
+            inputMode="tel"
+            label={t('phone')}
+            name="phone"
+          />
+        </div>
+      </FormSection>
+      <FormSection title={t('whereWePay')}>
+        <BankFields control={control} last4={check.accountNumberLast4} />
+      </FormSection>
       <PendingButton
         className="self-start"
         icon={FloppyDisk}
