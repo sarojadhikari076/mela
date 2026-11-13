@@ -52,16 +52,21 @@ export function BoardToolbar({
         </div>
         <BoardSummary tickets={allTickets} />
       </div>
-      <div className="flex w-full items-center gap-2 @medium/board:ml-auto @medium/board:w-auto">
+      {/*
+        Beside the title when both fit, and the whole line under it when they don't. A fixed width
+        pushed to the right left a gap at the start of that line on a tablet, out of step with
+        the title above and the columns below.
+      */}
+      <div className="flex min-w-0 flex-1 basis-[34rem] items-center justify-end gap-2">
         <SearchField
           aria-label={t('search')}
-          className="min-w-32 flex-1 @medium/board:flex-none"
+          className="min-w-32 flex-1 @5xl/board:max-w-sm"
           value={query}
           onChange={onQueryChange}
         >
           <SearchField.Group>
             <SearchField.SearchIcon />
-            <SearchField.Input className="w-full @medium/board:w-48" placeholder={t('search')} />
+            <SearchField.Input className="w-full" placeholder={t('search')} />
             <SearchField.ClearButton />
           </SearchField.Group>
         </SearchField>
