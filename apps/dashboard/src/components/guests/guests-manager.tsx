@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowUpFromLine, PersonPlus } from '@gravity-ui/icons';
-import { Button, toast } from '@heroui/react';
+import { Button, ButtonGroup, toast } from '@heroui/react';
 import { attempt, guestsControllerExportGuests, guestsControllerRevoke } from '@mela/api-client';
 import { fullName, GUEST_STATUSES, type GuestList, type GuestView } from '@mela/contracts';
 import { EmptyState } from '@mela/ui';
@@ -89,9 +89,8 @@ export function GuestsManager({
    */
   const addButtons = (isToolbar: boolean) =>
     canAdd && (
-      <>
+      <ButtonGroup variant="secondary">
         <Button
-          variant="secondary"
           onPress={() => {
             setIsImporting(true);
           }}
@@ -100,15 +99,15 @@ export function GuestsManager({
           {isToolbar ? <ToolbarLabel>{t('upload')}</ToolbarLabel> : t('upload')}
         </Button>
         <Button
-          variant="secondary"
           onPress={() => {
             setEditing({ guest: null });
           }}
         >
+          <ButtonGroup.Separator />
           <PersonPlus aria-hidden />
           {isToolbar ? <ToolbarLabel>{t('add')}</ToolbarLabel> : t('add')}
         </Button>
-      </>
+      </ButtonGroup>
     );
   const statusFilter = {
     param: 'status',

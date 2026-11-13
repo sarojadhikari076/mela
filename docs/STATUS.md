@@ -42,7 +42,7 @@ paths, accessible errors. **Sign in with Google once after the next deploy** (do
 
 ## Next step
 
-**Pre-launch pass (13 Nov, 588-607) is committed, not pushed.** `coverage` passed before 601;
+**Pre-launch pass (13 Nov, 588-608) is committed, not pushed.** `coverage` passed before 601;
 `test:e2e`, `check` and `build` must all be re-run (stop `pnpm dev` for the last two: ask). Set
 `EDGE_PROXY_SECRET`. Then:
 **The owner reviews the marketing pages and cards** (doc 19, 16's claims), then social accounts are
@@ -75,5 +75,5 @@ secrets by hand (doc 20).
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- Pre-launch pass: audit, onboarding, account, checkout, forms, the console on phones (588-607).
+- Pre-launch pass: audit, onboarding, account, checkout, forms, the console on phones, button groups (588-608).
 - Gave each organiser page a share card, its Nepali shaped by HarfBuzz (587).

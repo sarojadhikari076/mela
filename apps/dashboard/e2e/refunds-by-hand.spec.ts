@@ -16,7 +16,8 @@ test('staff mark a refund sent from the wallet, with its reference, and it leave
   const row = queue.getByRole('row').filter({ hasText: 'eSewa' }).first();
 
   await expect(row.getByText(/^By /)).toBeVisible();
-  await row.getByRole('button', { name: 'Sent' }).click();
+  await row.getByRole('button', { name: /refund actions/ }).click();
+  await page.getByRole('menuitem', { name: 'Sent' }).click();
 
   const dialog = page.getByRole('alertdialog');
 

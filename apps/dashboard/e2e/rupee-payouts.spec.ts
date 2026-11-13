@@ -48,7 +48,8 @@ test('staff approve a payout, make the bank file, and mark it paid with its refe
   const queue = page.getByRole('grid', { name: 'Payouts' });
   const dhun = queue.getByRole('row').filter({ hasText: 'Dhun Live' });
 
-  await dhun.getByRole('button', { name: 'Approve' }).click();
+  await dhun.getByRole('button', { name: /payout actions/ }).click();
+  await page.getByRole('menuitem', { name: 'Approve' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Approve' }).click();
   await expect(page.getByText('Approved. It goes in the next bank file')).toBeVisible();
 
@@ -65,7 +66,8 @@ test('staff approve a payout, make the bank file, and mark it paid with its refe
   await expect(page.getByText(/marked sent/)).toBeVisible();
 
   await page.goto('/platform/payouts?status=SENT');
-  await dhun.getByRole('button', { name: 'Paid', exact: true }).click();
+  await dhun.getByRole('button', { name: /payout actions/ }).click();
+  await page.getByRole('menuitem', { name: 'Paid', exact: true }).click();
 
   const dialog = page.getByRole('alertdialog');
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, CircleXmark, Eye, PencilToSquare } from '@gravity-ui/icons';
-import { Button, Paragraph } from '@heroui/react';
+import { Button, ButtonGroup, Paragraph } from '@heroui/react';
 import {
   platformOrganizerChecksControllerDecide,
   platformOrganizerChecksControllerReveal,
@@ -64,24 +64,27 @@ export function OrganizerCheckActions({ organizationId, isWaiting }: OrganizerCh
           <CircleCheck aria-hidden />
           Approve
         </Button>
-        <Button
-          variant="secondary"
-          onPress={() => {
-            setAsking('REQUEST_CHANGES');
-          }}
-        >
-          <PencilToSquare aria-hidden />
-          Ask for changes
-        </Button>
-        <Button
-          variant="danger"
-          onPress={() => {
-            setAsking('REJECT');
-          }}
-        >
-          <CircleXmark aria-hidden />
-          Refuse
-        </Button>
+        {/* The two ways to say no, as one control beside the yes. Its own dialog carries the
+            warning: a red button next to the accent one read as two primary actions. */}
+        <ButtonGroup variant="secondary">
+          <Button
+            onPress={() => {
+              setAsking('REQUEST_CHANGES');
+            }}
+          >
+            <PencilToSquare aria-hidden />
+            Ask for changes
+          </Button>
+          <Button
+            onPress={() => {
+              setAsking('REJECT');
+            }}
+          >
+            <ButtonGroup.Separator />
+            <CircleXmark aria-hidden />
+            Refuse
+          </Button>
+        </ButtonGroup>
       </div>
       {asking && dialog && (
         <ReasonDialog

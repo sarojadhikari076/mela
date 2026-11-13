@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, CircleXmark, Xmark } from '@gravity-ui/icons';
-import { Button, Paragraph } from '@heroui/react';
+import { DropdownItem, Label, Paragraph } from '@heroui/react';
 import {
   platformPayoutsControllerApprove,
   platformPayoutsControllerCancel,
@@ -14,6 +14,7 @@ import { ConfirmSheet, Problem } from '@mela/ui';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { RowMenu } from '../../shared/row-menu';
 
 import { ReasonDialog } from './reason-dialog';
 import { run, useDone } from './use-staff-action';
@@ -73,21 +74,17 @@ const STEPS: Record<PlatformPayout['status'], readonly Step[]> = {
   CANCELLED: [],
 };
 
-const BUTTONS: Record<
-  Step,
-  { label: string; icon: typeof CircleCheck; variant: 'primary' | 'tertiary' }
-> = {
-  paid: { label: 'Paid', icon: CircleCheck, variant: 'primary' },
-  failed: { label: 'Not paid', icon: CircleXmark, variant: 'tertiary' },
-  cancel: { label: 'Cancel', icon: Xmark, variant: 'tertiary' },
+const ITEMS: Record<Step, { label: string; icon: typeof CircleCheck; isDanger?: boolean }> = {
+  paid: { label: 'Paid', icon: CircleCheck },
+  failed: { label: 'Not paid', icon: CircleXmark, isDanger: true },
+  cancel: { label: 'Cancel', icon: Xmark, isDanger: true },
 };
 
-type ApprovePayoutProps = { payout: PlatformPayout; amount: string };
+type ApprovePayoutProps = { payout: PlatformPayout; amount: string; onClose: () => void };
 
 /** Nothing to explain: approving only lets it go in the next bank file. */
-function ApprovePayout({ payout, amount }: ApprovePayoutProps) {
+function ApprovePayout({ payout, amount, onClose }: ApprovePayoutProps) {
   const done = useDone();
-  const [isOpen, setIsOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -102,79 +99,84 @@ function ApprovePayout({ payout, amount }: ApprovePayoutProps) {
     setProblem(failure);
 
     if (!failure) {
-      setIsOpen(false);
+      onClose();
       done('Approved. It goes in the next bank file');
     }
   }
 
   return (
-    <>
-      <Button
-        size="sm"
-        onPress={() => {
-          setProblem(null);
-          setIsOpen(true);
-        }}
-      >
-        <CircleCheck aria-hidden />
-        Approve
-      </Button>
-      {isOpen && (
-        <ConfirmSheet
-          cancel="Cancel"
-          confirm="Approve"
-          isPending={isBusy}
-          status="accent"
-          title={`Approve ${amount} to ${payout.organization.name}?`}
-          onClose={() => {
-            setIsOpen(false);
-          }}
-          onConfirm={() => {
-            void approve();
-          }}
-        >
-          <Paragraph size="sm">
-            It goes in the next bank file, to {payout.accountName} at {payout.bankName}, account
-            ending {payout.accountNumberLast4}. Only while their identity check is still approved: a
-            changed bank account waits for review first. The owner is emailed.
-          </Paragraph>
-          {problem && <Problem message={problem} />}
-        </ConfirmSheet>
-      )}
-    </>
+    <ConfirmSheet
+      cancel="Cancel"
+      confirm="Approve"
+      isPending={isBusy}
+      status="accent"
+      title={`Approve ${amount} to ${payout.organization.name}?`}
+      onClose={onClose}
+      onConfirm={() => {
+        void approve();
+      }}
+    >
+      <Paragraph size="sm">
+        It goes in the next bank file, to {payout.accountName} at {payout.bankName}, account ending{' '}
+        {payout.accountNumberLast4}. Only while their identity check is still approved: a changed
+        bank account waits for review first. The owner is emailed.
+      </Paragraph>
+      {problem && <Problem message={problem} />}
+    </ConfirmSheet>
   );
 }
 
 export type PayoutActionsProps = { payout: PlatformPayout };
 
+/**
+ * A payout's next steps, from its row's "⋯" menu. One menu whatever the status, so the column is
+ * the same width down the table and a row of two buttons never crowds the amount beside it.
+ */
 export function PayoutActions({ payout }: PayoutActionsProps) {
   const done = useDone();
-  const [asking, setAsking] = useState<Step | null>(null);
-  const dialog = asking && DIALOGS[asking];
+  const [asking, setAsking] = useState<Step | 'approve' | null>(null);
+  const dialog = asking && asking !== 'approve' ? DIALOGS[asking] : null;
   const amount = formatMoney(payout.amount);
+  const steps = STEPS[payout.status];
+  const close = () => {
+    setAsking(null);
+  };
+
+  if (steps.length === 0) {
+    return null;
+  }
 
   return (
     <>
-      <div className="flex justify-end gap-2">
-        {payout.status === 'REQUESTED' && <ApprovePayout amount={amount} payout={payout} />}
-        {STEPS[payout.status].map((step) => {
-          const { label, icon: Icon, variant } = BUTTONS[step];
+      <RowMenu
+        label={`${payout.organization.name} payout actions`}
+        onAction={(key) => {
+          setAsking(key as Step | 'approve');
+        }}
+      >
+        {payout.status === 'REQUESTED' ? (
+          <DropdownItem id="approve" textValue="Approve">
+            <CircleCheck aria-hidden />
+            <Label>Approve</Label>
+          </DropdownItem>
+        ) : null}
+        {steps.map((step) => {
+          const { label, icon: Icon, isDanger } = ITEMS[step];
 
           return (
-            <Button
+            <DropdownItem
               key={step}
-              size="sm"
-              variant={variant}
-              onPress={() => {
-                setAsking(step);
-              }}
+              id={step}
+              textValue={label}
+              variant={isDanger ? 'danger' : 'default'}
             >
               <Icon aria-hidden />
-              {label}
-            </Button>
+              <Label>{label}</Label>
+            </DropdownItem>
           );
         })}
-      </div>
+      </RowMenu>
+      {asking === 'approve' && <ApprovePayout amount={amount} payout={payout} onClose={close} />}
       {dialog && (
         <ReasonDialog
           body={dialog.body}
@@ -183,9 +185,7 @@ export function PayoutActions({ payout }: PayoutActionsProps) {
           reasonLabel={dialog.reasonLabel}
           title={dialog.title(amount, payout.organization.name)}
           tone={dialog.tone}
-          onClose={() => {
-            setAsking(null);
-          }}
+          onClose={close}
           onConfirm={async (reason) => {
             const failure = await run(() => dialog.send(payout.id, reason));
 

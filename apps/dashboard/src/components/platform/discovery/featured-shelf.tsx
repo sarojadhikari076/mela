@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDown, ArrowUp, FloppyDisk, Plus, TrashBin } from '@gravity-ui/icons';
-import { Button, Paragraph, toast } from '@heroui/react';
+import { Button, ButtonGroup, Paragraph, toast } from '@heroui/react';
 import { attempt, platformDiscoveryControllerSetFeatured } from '@mela/api-client';
 import { FEATURED_LIMIT, type DiscoveryEvent } from '@mela/contracts';
 import { formatLongDate, HOME_TIME_ZONE } from '@mela/i18n';
@@ -137,42 +137,40 @@ export function FeaturedShelf({ featured, listed, canEdit }: FeaturedShelfProps)
             <li key={event.id} className="flex items-center gap-2 px-3 py-2">
               <span className="w-6 text-sm text-muted tabular-nums">{index + 1}</span>
               <EventLine event={event} />
-              <Button
-                isIconOnly
-                aria-label={`Move ${event.name} up`}
-                isDisabled={!canEdit || index === 0}
-                size="sm"
-                variant="ghost"
-                onPress={() => {
-                  move(index, index - 1);
-                }}
-              >
-                <ArrowUp aria-hidden />
-              </Button>
-              <Button
-                isIconOnly
-                aria-label={`Move ${event.name} down`}
-                isDisabled={!canEdit || index === shelf.length - 1}
-                size="sm"
-                variant="ghost"
-                onPress={() => {
-                  move(index, index + 1);
-                }}
-              >
-                <ArrowDown aria-hidden />
-              </Button>
-              <Button
-                isIconOnly
-                aria-label={`Take ${event.name} off the shelf`}
-                isDisabled={!canEdit}
-                size="sm"
-                variant="ghost"
-                onPress={() => {
-                  setShelf(shelf.filter(({ id }) => id !== event.id));
-                }}
-              >
-                <TrashBin aria-hidden />
-              </Button>
+              {/* One control for the row: up, down, off the shelf. */}
+              <ButtonGroup isDisabled={!canEdit} size="sm" variant="tertiary">
+                <Button
+                  isIconOnly
+                  aria-label={`Move ${event.name} up`}
+                  isDisabled={!canEdit || index === 0}
+                  onPress={() => {
+                    move(index, index - 1);
+                  }}
+                >
+                  <ArrowUp aria-hidden />
+                </Button>
+                <Button
+                  isIconOnly
+                  aria-label={`Move ${event.name} down`}
+                  isDisabled={!canEdit || index === shelf.length - 1}
+                  onPress={() => {
+                    move(index, index + 1);
+                  }}
+                >
+                  <ButtonGroup.Separator />
+                  <ArrowDown aria-hidden />
+                </Button>
+                <Button
+                  isIconOnly
+                  aria-label={`Take ${event.name} off the shelf`}
+                  onPress={() => {
+                    setShelf(shelf.filter(({ id }) => id !== event.id));
+                  }}
+                >
+                  <ButtonGroup.Separator />
+                  <TrashBin aria-hidden />
+                </Button>
+              </ButtonGroup>
             </li>
           ))}
         </ol>

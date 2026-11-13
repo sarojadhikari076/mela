@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRightFromSquare, Ban, Key, LockOpen, PersonGear } from '@gravity-ui/icons';
-import { Button, Label, ListBox, Select, toast } from '@heroui/react';
+import { Button, ButtonGroup, Label, ListBox, Select, toast } from '@heroui/react';
 import {
   platformUsersControllerDisable,
   platformUsersControllerEnable,
@@ -133,56 +133,56 @@ export type UserActionsProps = {
 /** Support can sign someone out. Everything else is for admins, and never on yourself. */
 export function UserActions({ user, isAdmin, isSelf }: UserActionsProps) {
   const [dialog, setDialog] = useState<UserDialog>(null);
+  const canAct = isAdmin && !isSelf;
   const close = () => {
     setDialog(null);
   };
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button
-        variant="secondary"
-        onPress={() => {
-          setDialog('sign-out');
-        }}
-      >
-        <ArrowRightFromSquare aria-hidden />
-        Sign out everywhere
-      </Button>
-      {isAdmin && !isSelf && (
-        <>
-          {user.twoFactorEnabled && (
-            <Button
-              variant="secondary"
-              onPress={() => {
-                setDialog('reset-two-factor');
-              }}
-            >
-              <Key aria-hidden />
-              Reset two-step
-            </Button>
-          )}
-          {user.disabledAt ? (
-            <Button
-              variant="secondary"
-              onPress={() => {
-                setDialog('enable');
-              }}
-            >
-              <LockOpen aria-hidden />
-              Enable account
-            </Button>
-          ) : (
-            <Button
-              variant="danger"
-              onPress={() => {
-                setDialog('disable');
-              }}
-            >
-              <Ban aria-hidden />
-              Disable account
-            </Button>
-          )}
-        </>
+      {/* What can be undone is one control. Disabling the account stands apart, in red. */}
+      <ButtonGroup variant="secondary">
+        <Button
+          onPress={() => {
+            setDialog('sign-out');
+          }}
+        >
+          <ArrowRightFromSquare aria-hidden />
+          Sign out everywhere
+        </Button>
+        {canAct && user.twoFactorEnabled && (
+          <Button
+            onPress={() => {
+              setDialog('reset-two-factor');
+            }}
+          >
+            <ButtonGroup.Separator />
+            <Key aria-hidden />
+            Reset two-step
+          </Button>
+        )}
+        {canAct && user.disabledAt && (
+          <Button
+            onPress={() => {
+              setDialog('enable');
+            }}
+          >
+            <ButtonGroup.Separator />
+            <LockOpen aria-hidden />
+            Enable account
+          </Button>
+        )}
+      </ButtonGroup>
+      {canAct && !user.disabledAt && (
+        <Button
+          variant="danger"
+          onPress={() => {
+            setDialog('disable');
+          }}
+        >
+          <Ban aria-hidden />
+          Disable account
+        </Button>
       )}
 
       <UserActionDialog dialog={dialog} user={user} onClose={close} />

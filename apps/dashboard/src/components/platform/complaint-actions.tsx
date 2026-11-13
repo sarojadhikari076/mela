@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, PaperPlane, PersonPlus } from '@gravity-ui/icons';
-import { Button, Form, Spinner } from '@heroui/react';
+import { Button, ButtonGroup, Form, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   platformComplaintsControllerAssign,
@@ -55,19 +55,21 @@ export function ComplaintActions({ id, reference, isMine, isResolved }: Complain
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Button isPending={isBusy} variant="secondary" onPress={() => void assign()}>
-        <PersonPlus aria-hidden />
-        {isMine ? 'Hand it back' : 'Take it'}
-      </Button>
-      <Button
-        variant="secondary"
-        onPress={() => {
-          setIsResolving(true);
-        }}
-      >
-        <CircleCheck aria-hidden />
-        Resolve
-      </Button>
+      <ButtonGroup variant="secondary">
+        <Button isPending={isBusy} onPress={() => void assign()}>
+          <PersonPlus aria-hidden />
+          {isMine ? 'Hand it back' : 'Take it'}
+        </Button>
+        <Button
+          onPress={() => {
+            setIsResolving(true);
+          }}
+        >
+          <ButtonGroup.Separator />
+          <CircleCheck aria-hidden />
+          Resolve
+        </Button>
+      </ButtonGroup>
       {isResolving && (
         <ReasonDialog
           body="It leaves the open queue. The buyer isn’t emailed, so reply first if they should hear from us."

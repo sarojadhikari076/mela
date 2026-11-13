@@ -89,6 +89,7 @@ const columns = (isAdmin: boolean): DataColumn<RefundByHandRow>[] => [
           id: 'actions',
           header: 'Actions',
           isHeaderHidden: true,
+          align: 'end' as const,
           cell: (row: RefundByHandRow) =>
             row.status === 'PENDING' ? <RefundByHandActions refund={row} /> : null,
         },

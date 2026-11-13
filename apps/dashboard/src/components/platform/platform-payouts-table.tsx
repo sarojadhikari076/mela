@@ -78,6 +78,7 @@ const columns = (isAdmin: boolean): DataColumn<PlatformPayoutRow>[] => [
           id: 'actions',
           header: 'Actions',
           isHeaderHidden: true,
+          align: 'end' as const,
           cell: (row: PlatformPayoutRow) => <PayoutActions payout={row} />,
         },
       ]

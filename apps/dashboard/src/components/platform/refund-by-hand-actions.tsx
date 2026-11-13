@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, CircleXmark } from '@gravity-ui/icons';
-import { Button } from '@heroui/react';
+import { DropdownItem, Label } from '@heroui/react';
 import { platformRefundsControllerFailed, platformRefundsControllerSent } from '@mela/api-client';
 import type { RefundByHand } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
@@ -9,6 +9,7 @@ import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { PAYMENT_PROVIDER_LABELS } from '../../lib/labels/platform-labels';
+import { RowMenu } from '../../shared/row-menu';
 
 import { ReasonDialog } from './reason-dialog';
 import { run, useDone } from './use-staff-action';
@@ -18,6 +19,7 @@ export type RefundByHandActionsProps = { refund: RefundByHand };
 /**
  * Says a refund was sent from the wallet's merchant portal, with the reference it gave, or that it
  * couldn't be (decision 465). Either way the buyer and the organiser are told, as for any refund.
+ * Both from the row's "⋯" menu, as on every other table.
  */
 export function RefundByHandActions({ refund }: RefundByHandActionsProps) {
   const done = useDone();
@@ -28,27 +30,21 @@ export function RefundByHandActions({ refund }: RefundByHandActionsProps) {
 
   return (
     <>
-      <div className="flex justify-end gap-2">
-        <Button
-          size="sm"
-          onPress={() => {
-            setAsking('sent');
-          }}
-        >
+      <RowMenu
+        label={`${refund.order.code} refund actions`}
+        onAction={(key) => {
+          setAsking(key === 'sent' ? 'sent' : 'failed');
+        }}
+      >
+        <DropdownItem id="sent" textValue="Sent">
           <CircleCheck aria-hidden />
-          Sent
-        </Button>
-        <Button
-          size="sm"
-          variant="tertiary"
-          onPress={() => {
-            setAsking('failed');
-          }}
-        >
+          <Label>Sent</Label>
+        </DropdownItem>
+        <DropdownItem id="failed" textValue="Couldn’t send" variant="danger">
           <CircleXmark aria-hidden />
-          Couldn’t send
-        </Button>
-      </div>
+          <Label>Couldn’t send</Label>
+        </DropdownItem>
+      </RowMenu>
       {asking === 'sent' && (
         <ReasonDialog
           body={`Send ${amount} back to ${refund.buyer.name} from ${wallet}’s merchant portal, for payment ${refund.paymentReference}, then enter the reference ${wallet} gave the refund.`}

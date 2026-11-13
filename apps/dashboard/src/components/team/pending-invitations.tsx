@@ -1,7 +1,7 @@
 'use client';
 
 import { PaperPlane, Xmark } from '@gravity-ui/icons';
-import { Button, Card, Chip, Heading, toast } from '@heroui/react';
+import { Button, ButtonGroup, Card, Chip, Heading, toast } from '@heroui/react';
 import {
   attempt,
   invitationsControllerResend,
@@ -53,14 +53,17 @@ function InvitationRow({ invitation, onResend, onWithdraw }: InvitationRowProps)
             {t('expired')}
           </Chip>
         )}
-        <Button size="sm" variant="secondary" onPress={onResend}>
-          <PaperPlane aria-hidden />
-          {t('resend')}
-        </Button>
-        <Button size="sm" variant="ghost" onPress={onWithdraw}>
-          <Xmark aria-hidden />
-          {t('withdraw')}
-        </Button>
+        <ButtonGroup size="sm" variant="secondary">
+          <Button onPress={onResend}>
+            <PaperPlane aria-hidden />
+            {t('resend')}
+          </Button>
+          <Button onPress={onWithdraw}>
+            <ButtonGroup.Separator />
+            <Xmark aria-hidden />
+            {t('withdraw')}
+          </Button>
+        </ButtonGroup>
       </div>
     </li>
   );
