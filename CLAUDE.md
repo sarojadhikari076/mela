@@ -83,7 +83,7 @@ Run these from the repository root.
 | `pnpm platform:grant <email> <ADMIN\|SUPPORT>` | Gives an existing account a platform role, and logs it. How a new deployment gets its first admin. Inside the API image: `node dist/grant-platform-role.js` |
 | `pnpm db:migrate` | Creates and applies a migration after a schema change |
 | `pnpm stripe:listen` | Forwards real test mode webhooks to the local API, in Docker, using `.env`. Needs `pnpm dev` running |
-| `pnpm release <all\|backend\|frontends\|api\|worker\|web\|dashboard\|door>` | Deploys the commit on GitHub's `main` to production: the API first, its migrations with it, then the worker, then the apps. Refuses a dirty tree or an unpushed HEAD. The only way to deploy (decision 614, `docs/runbooks/release.md`) |
+| `pnpm release <all\|backend\|frontends\|api\|worker\|web\|dashboard\|door>` | Deploys the commit on GitHub's `main` to production: the API first, its migrations with it, then the worker and the apps together. Refuses a dirty tree or an unpushed HEAD. The only way to deploy (decision 614, `docs/runbooks/release.md`) |
 | `pnpm ops <cli> <arguments>` | Runs `railway`, `vercel`, `wrangler`, `neonctl`, `stripe`, `resend` or `sentry` against the deployment, with only that CLI's keys from `.env.deploy`. Use it, not the dashboards or a sourced `.env.deploy`. Doc 10 has the examples, doc 17 the tokens |
 | `pnpm load:oversell` | k6 runs 100 buyers at one ticket and checks the database. Set `BUYERS` and `CAPACITY` to vary it. Needs `pnpm dev` running |
 | `pnpm prove:payment-plan <acct_id>` | Runs a whole payment plan on a connected account in Stripe test mode, with a test clock |

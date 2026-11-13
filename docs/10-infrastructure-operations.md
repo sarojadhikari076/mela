@@ -68,12 +68,13 @@ flowchart LR
   q -->|yes| g[Local gate: check, coverage, test:e2e, build]
   g --> v[Owner tests and inspects]
   v --> r[pnpm release]
-  r --> pd[Railway builds the API from the pushed commit, migrations first, then the worker]
+  r --> pd[Railway builds the API from the pushed commit, migrations first]
+  pd --> wk[Railway builds the worker]
   pd --> vc[Vercel builds the three frontends from the same commit]
 ```
 
-`pnpm release` deploys the commit GitHub has, not this machine's files, and the frontends only
-after the API has succeeded, which is what doc 20's frontend-ahead-of-API outage needed. A staging
+`pnpm release` deploys the commit GitHub has, not this machine's files, and the worker and the
+frontends together only after the API has succeeded, which is what doc 20's frontend-ahead-of-API outage needed. A staging
 environment, smoke tests against it and a hand promotion of the same image are **planned**: none
 exists, so production is the first place a release runs.
 

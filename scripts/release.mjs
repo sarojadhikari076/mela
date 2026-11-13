@@ -2,7 +2,7 @@
 /**
  * Deploys the commit on GitHub's `main` to production, by hand (decision 614):
  *
- *   pnpm release all            API, then the worker, then the three apps
+ *   pnpm release all            the API, then the worker and the three apps together
  *   pnpm release backend        API and worker
  *   pnpm release frontends      storefront, dashboard and door app
  *   pnpm release api door       any of api, worker, web, dashboard, door
@@ -12,9 +12,10 @@
  * so uncommitted work and `.env.deploy` cannot ship, and it refuses unless HEAD is that commit and
  * the tree is clean. The API goes first and has to succeed before anything else starts, because
  * its pre-deploy step runs the migrations, and a frontend newer than the API took the dashboard
- * down on 12 November 2026 (doc 20). Tokens come from `scripts/ops.sh`, which hands over only
- * the two this needs. Tested by `release.test.mjs`; doc 10 and `runbooks/release.md` say when to
- * run it.
+ * down on 12 November 2026 (doc 20). Everything else then goes at once: the worker and the apps
+ * each need the API's schema, and none needs another. Tokens come from `scripts/ops.sh`, which
+ * hands over only the two this needs. Tested by `release.test.mjs`; doc 10 and
+ * `runbooks/release.md` say when to run it.
  */
 import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -69,6 +70,16 @@ export function planRelease(names) {
   }
 
   return RELEASE_ORDER.filter((target) => wanted.has(target));
+}
+
+/**
+ * The targets in the stages they deploy in: the API alone, when it is among them, then the rest
+ * together. Each stage starts only once the one before has succeeded.
+ */
+export function releaseStages(targets) {
+  const rest = targets.filter((target) => target !== 'api');
+
+  return [targets.includes('api') ? ['api'] : [], rest].filter((stage) => stage.length > 0);
 }
 
 /** Why this checkout cannot be released, or undefined when it can. */
@@ -253,18 +264,24 @@ async function main() {
 
   console.log(`Releasing ${head.slice(0, 8)} to production: ${targets.join(', ')}`);
 
-  const services = targets.filter((name) => RAILWAY.services.includes(name));
-  const railwayProject = services.length > 0 ? await railwayTargets(RAILWAY_TOKEN) : undefined;
+  const railwayProject = targets.some((name) => RAILWAY.services.includes(name))
+    ? await railwayTargets(RAILWAY_TOKEN)
+    : undefined;
+  const release = (target) =>
+    RAILWAY.services.includes(target)
+      ? releaseService(RAILWAY_TOKEN, railwayProject, target, head)
+      : releaseApp(VERCEL_TOKEN, target, head);
 
-  for (const target of services) {
-    await releaseService(RAILWAY_TOKEN, railwayProject, target, head);
+  for (const stage of releaseStages(targets)) {
+    // Every deployment in a stage runs to its end, so one failure doesn't hide another's.
+    const failed = (await Promise.allSettled(stage.map(release))).flatMap((result) =>
+      result.status === 'rejected' ? [String(result.reason?.message ?? result.reason)] : [],
+    );
+
+    if (failed.length > 0) {
+      throw new Error(failed.join('\n'));
+    }
   }
-
-  await Promise.all(
-    targets
-      .filter((name) => name in VERCEL.projects)
-      .map((target) => releaseApp(VERCEL_TOKEN, target, head)),
-  );
 
   console.log(`Released ${head.slice(0, 8)}: ${targets.join(', ')}`);
 }

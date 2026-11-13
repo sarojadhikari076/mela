@@ -24,15 +24,17 @@ pnpm release all
 
 | Target | What it deploys |
 |---|---|
-| `all` | `api`, then `worker`, then `web`, `dashboard` and `door` |
+| `all` | `api`, then `worker`, `web`, `dashboard` and `door` together |
 | `backend` | `api`, then `worker`, on Railway |
 | `frontends` | `web`, `dashboard` and `door` together, on Vercel |
-| `api`, `worker`, `web`, `dashboard`, `door` | Just those, still in that order |
+| `api`, `worker`, `web`, `dashboard`, `door` | Just those: `api` first if it is named, the rest together |
 
 The API goes first and must reach `SUCCESS` before anything else starts: its pre-deploy step runs
 `prisma migrate deploy`, and a frontend that is newer than the API broke the whole signed-in
-dashboard on 12 November 2026 (doc 20). The three apps then build at the same time. Each line it
-prints is a state change, and it stops at the first failure, naming the command that shows why.
+dashboard on 12 November 2026 (doc 20). The worker and the three apps then start together, since
+each needs only the API's schema; on Vercel's Hobby plan the apps still build one at a time. Each
+line it prints is a state change. A failed API stops the release; a failure among the rest lets the
+others finish, then names every one that failed, with the command that shows why.
 
 **Release only what changed.** A docs-only commit needs nothing. A change under `apps/api` or
 `packages/` needs `backend`, and `frontends` too if an app reads what changed. A change only under

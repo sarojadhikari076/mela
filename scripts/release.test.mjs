@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { planRelease, RELEASE_ORDER, whyNotReleasable } from './release.mjs';
+import { planRelease, RELEASE_ORDER, releaseStages, whyNotReleasable } from './release.mjs';
 
-test('all is the API, then the worker, then the three apps', () => {
+test('all is the API, the worker and the three apps, in that order', () => {
   assert.deepEqual(planRelease(['all']), ['api', 'worker', 'web', 'dashboard', 'door']);
   assert.deepEqual(planRelease(['all']), RELEASE_ORDER);
 });
@@ -22,6 +22,21 @@ test('targets run in release order, each once, whatever order they are named in'
 test('an unknown target or none at all is refused before anything deploys', () => {
   assert.throws(() => planRelease([]), /Name what to release/);
   assert.throws(() => planRelease(['api', 'storefront']), /Unknown release target "storefront"/);
+});
+
+test('the API deploys alone first, then the worker and the apps together', () => {
+  assert.deepEqual(releaseStages(planRelease(['all'])), [
+    ['api'],
+    ['worker', 'web', 'dashboard', 'door'],
+  ]);
+  assert.deepEqual(releaseStages(planRelease(['backend'])), [['api'], ['worker']]);
+});
+
+test('without the API, everything named deploys at once', () => {
+  assert.deepEqual(releaseStages(planRelease(['frontends', 'worker'])), [
+    ['worker', 'web', 'dashboard', 'door'],
+  ]);
+  assert.deepEqual(releaseStages(planRelease(['api'])), [['api']]);
 });
 
 const clean = { branch: 'main', dirty: false, head: 'abc', remoteHead: 'abc' };
