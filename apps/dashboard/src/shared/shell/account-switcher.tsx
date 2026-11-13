@@ -84,7 +84,7 @@ export function AccountSwitcher({
         />
         <ChevronDown
           aria-hidden
-          className={`shrink-0 text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`shrink-0 text-muted transition-transform duration-(--duration-base) motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`}
         />
         <span className="sr-only">{t('switchAccount')}</span>
       </button>
