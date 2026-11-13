@@ -1,7 +1,7 @@
 'use client';
 
 import { PaperPlane, Xmark } from '@gravity-ui/icons';
-import { Button, ButtonGroup, Card, Chip, Heading, toast } from '@heroui/react';
+import { Card, Chip, DropdownItem, Heading, Label, toast } from '@heroui/react';
 import {
   attempt,
   invitationsControllerResend,
@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
+import { RowMenu } from '../../shared/row-menu';
 
 type InvitationRowProps = {
   invitation: InvitationView;
@@ -53,17 +54,21 @@ function InvitationRow({ invitation, onResend, onWithdraw }: InvitationRowProps)
             {t('expired')}
           </Chip>
         )}
-        <ButtonGroup size="sm" variant="secondary">
-          <Button onPress={onResend}>
+        <RowMenu
+          label={t('actions', { email: invitation.email })}
+          onAction={(key) => {
+            (key === 'resend' ? onResend : onWithdraw)();
+          }}
+        >
+          <DropdownItem id="resend" textValue={t('resend')}>
             <PaperPlane aria-hidden />
-            {t('resend')}
-          </Button>
-          <Button onPress={onWithdraw}>
-            <ButtonGroup.Separator />
+            <Label>{t('resend')}</Label>
+          </DropdownItem>
+          <DropdownItem id="withdraw" textValue={t('withdraw')} variant="danger">
             <Xmark aria-hidden />
-            {t('withdraw')}
-          </Button>
-        </ButtonGroup>
+            <Label>{t('withdraw')}</Label>
+          </DropdownItem>
+        </RowMenu>
       </div>
     </li>
   );

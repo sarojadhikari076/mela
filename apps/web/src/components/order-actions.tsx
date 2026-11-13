@@ -1,7 +1,17 @@
 'use client';
 
-import { ArrowDownToLine, Calendar, MapPin, Printer } from '@gravity-ui/icons';
-import { Button, buttonVariants, Spinner } from '@heroui/react';
+import { ArrowDownToLine, Calendar, ChevronDown, MapPin, Printer } from '@gravity-ui/icons';
+import {
+  Button,
+  ButtonGroup,
+  buttonVariants,
+  DropdownItem,
+  DropdownMenu,
+  DropdownPopover,
+  DropdownRoot,
+  Label,
+  Spinner,
+} from '@heroui/react';
 import { attempt, orderInvoiceControllerPdf, orderTicketsControllerPdf } from '@mela/api-client';
 import { googleCalendarUrl, toIcs } from '@mela/contracts';
 import type { CalendarEvent, OrderTickets } from '@mela/contracts';
@@ -73,6 +83,45 @@ async function downloadPdf(
   return null;
 }
 
+type CalendarMenuProps = { calendar: CalendarEvent; fileName: string };
+
+/** One button for both calendars: two beside four others ran to three lines on a phone. */
+function CalendarMenu({ calendar, fileName }: CalendarMenuProps) {
+  const t = useTranslations('tickets');
+
+  return (
+    <DropdownRoot>
+      <Button size="sm" variant="secondary">
+        <Calendar aria-hidden />
+        {t('addToCalendar')}
+        <ChevronDown aria-hidden />
+      </Button>
+      <DropdownPopover placement="bottom start">
+        <DropdownMenu
+          aria-label={t('addToCalendar')}
+          onAction={(key) => {
+            if (key === 'google') {
+              window.open(googleCalendarUrl(calendar), '_blank', 'noopener');
+            } else {
+              saveBlob(
+                fileName,
+                new Blob([toIcs(calendar)], { type: 'text/calendar;charset=utf-8' }),
+              );
+            }
+          }}
+        >
+          <DropdownItem id="google" textValue={t('googleCalendar')}>
+            <Label>{t('googleCalendar')}</Label>
+          </DropdownItem>
+          <DropdownItem id="ics" textValue={t('appleOutlook')}>
+            <Label>{t('appleOutlook')}</Label>
+          </DropdownItem>
+        </DropdownMenu>
+      </DropdownPopover>
+    </DropdownRoot>
+  );
+}
+
 export type OrderActionsProps = { order: OrderTickets };
 
 export function OrderActions({ order }: OrderActionsProps) {
@@ -86,7 +135,7 @@ export function OrderActions({ order }: OrderActionsProps) {
     t('calendarNote', { code: order.code }),
   );
   const place = [order.venueName, order.venueAddress, order.city].join(', ');
-  const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(toIcs(calendar))}`;
+  const hasValidTicket = order.tickets.some(({ status }) => status === 'VALID');
   const secondary = buttonVariants({ size: 'sm', variant: 'secondary' });
 
   const words = { unreachable: t('unreachable'), failed: t('downloadFailed') };
@@ -110,19 +159,37 @@ export function OrderActions({ order }: OrderActionsProps) {
   return (
     <div className="flex flex-col gap-2 print:hidden">
       <div className="flex flex-wrap gap-2">
-        <a
-          className={secondary}
-          href={googleCalendarUrl(calendar)}
-          rel="noreferrer"
-          target="_blank"
-        >
-          <Calendar aria-hidden />
-          {t('googleCalendar')}
-        </a>
-        <a className={secondary} download={`${order.code}.ics`} href={ics}>
-          <ArrowDownToLine aria-hidden />
-          {t('appleOutlook')}
-        </a>
+        {/* What a buyer saves, as one control: the tickets, and the invoice when there is one. */}
+        <ButtonGroup size="sm" variant="secondary">
+          {hasValidTicket && (
+            <Button
+              isPending={isSaving}
+              onPress={() => void save(`tickets-${order.code}.pdf`, TICKETS)}
+            >
+              {({ isPending }) => (
+                <>
+                  {isPending ? (
+                    <Spinner color="current" size="sm" />
+                  ) : (
+                    <ArrowDownToLine aria-hidden />
+                  )}
+                  {t('downloadPdf')}
+                </>
+              )}
+            </Button>
+          )}
+          {order.invoice && (
+            <Button
+              isDisabled={isSaving}
+              onPress={() => void save(`invoice-${order.code}.pdf`, invoice)}
+            >
+              {hasValidTicket && <ButtonGroup.Separator />}
+              <ArrowDownToLine aria-hidden />
+              {t('invoice')}
+            </Button>
+          )}
+        </ButtonGroup>
+        <CalendarMenu calendar={calendar} fileName={`${order.code}.ics`} />
         <a
           className={secondary}
           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`}
@@ -132,36 +199,6 @@ export function OrderActions({ order }: OrderActionsProps) {
           <MapPin aria-hidden />
           {t('directions')}
         </a>
-        {order.tickets.some(({ status }) => status === 'VALID') && (
-          <Button
-            isPending={isSaving}
-            size="sm"
-            variant="secondary"
-            onPress={() => void save(`tickets-${order.code}.pdf`, TICKETS)}
-          >
-            {({ isPending }) => (
-              <>
-                {isPending ? (
-                  <Spinner color="current" size="sm" />
-                ) : (
-                  <ArrowDownToLine aria-hidden />
-                )}
-                {t('downloadPdf')}
-              </>
-            )}
-          </Button>
-        )}
-        {order.invoice && (
-          <Button
-            isDisabled={isSaving}
-            size="sm"
-            variant="secondary"
-            onPress={() => void save(`invoice-${order.code}.pdf`, invoice)}
-          >
-            <ArrowDownToLine aria-hidden />
-            {t('invoice')}
-          </Button>
-        )}
         <Button
           size="sm"
           variant="secondary"

@@ -1,14 +1,14 @@
 'use client';
 
 import { ArrowUp, TrashBin } from '@gravity-ui/icons';
-import { Button, Paragraph } from '@heroui/react';
+import { Button, ButtonGroup, Paragraph } from '@heroui/react';
 import {
   MAX_CHOICES_PER_OPTION_GROUP,
   type CurrencyCode,
   type OptionGroupScope,
 } from '@mela/contracts';
 import { currencySymbol } from '@mela/i18n';
-import { FormTextField, IconButton } from '@mela/ui';
+import { FormTextField } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useFieldArray, type Control } from 'react-hook-form';
 
@@ -59,27 +59,28 @@ export function OptionChoices({ control, scope, taken, currency }: OptionChoices
                   label={t('choice')}
                 />
               </div>
-              <IconButton
-                icon={ArrowUp}
-                label={t('moveUp', { index: index + 1 })}
-                className="mt-6"
-                isDisabled={index === 0}
-                size="sm"
-                variant="ghost"
-                onPress={() => {
-                  move(index, index - 1);
-                }}
-              />
-              <IconButton
-                icon={TrashBin}
-                label={t('remove', { index: index + 1 })}
-                className="mt-6"
-                size="sm"
-                variant="ghost"
-                onPress={() => {
-                  remove(index);
-                }}
-              />
+              <ButtonGroup className="mt-6" size="sm" variant="tertiary">
+                <Button
+                  isIconOnly
+                  aria-label={t('moveUp', { index: index + 1 })}
+                  isDisabled={index === 0}
+                  onPress={() => {
+                    move(index, index - 1);
+                  }}
+                >
+                  <ArrowUp aria-hidden />
+                </Button>
+                <Button
+                  isIconOnly
+                  aria-label={t('remove', { index: index + 1 })}
+                  onPress={() => {
+                    remove(index);
+                  }}
+                >
+                  <ButtonGroup.Separator />
+                  <TrashBin aria-hidden />
+                </Button>
+              </ButtonGroup>
             </div>
             {scope === 'PER_ITEM' && (
               <div className="grid grid-cols-2 gap-3">

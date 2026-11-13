@@ -220,7 +220,8 @@
       "withdrawn": "Invitation withdrawn",
       "withdrawBody": "The link sent to {email} stops working straight away.",
       "withdrawConfirm": "Withdraw invitation",
-      "withdrawTitle": "Withdraw this invitation?"
+      "withdrawTitle": "Withdraw this invitation?",
+      "actions": "Actions for {email}"
     }
   },
   "invite": {

@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDown, ArrowUp, Plus, TrashBin } from '@gravity-ui/icons';
-import { Button, Chip, Label, Paragraph } from '@heroui/react';
+import { Button, ButtonGroup, Chip, Label, Paragraph } from '@heroui/react';
 import {
   organizerPlacesControllerArtists,
   organizerPlacesControllerCities,
@@ -147,40 +147,38 @@ function LineupRow({ entry, index, isLast, isDisabled, onMove, onRemove }: Lineu
           {t('newArtist')}
         </Chip>
       )}
-      <Button
-        isIconOnly
-        aria-label={t('moveUp', { name: entry.name })}
-        isDisabled={isDisabled || index === 0}
-        size="sm"
-        variant="ghost"
-        onPress={() => {
-          onMove(index - 1);
-        }}
-      >
-        <ArrowUp aria-hidden />
-      </Button>
-      <Button
-        isIconOnly
-        aria-label={t('moveDown', { name: entry.name })}
-        isDisabled={isDisabled || isLast}
-        size="sm"
-        variant="ghost"
-        onPress={() => {
-          onMove(index + 1);
-        }}
-      >
-        <ArrowDown aria-hidden />
-      </Button>
-      <Button
-        isIconOnly
-        aria-label={t('removeArtist', { name: entry.name })}
-        isDisabled={isDisabled}
-        size="sm"
-        variant="ghost"
-        onPress={onRemove}
-      >
-        <TrashBin aria-hidden />
-      </Button>
+      <ButtonGroup size="sm" variant="tertiary">
+        <Button
+          isIconOnly
+          aria-label={t('moveUp', { name: entry.name })}
+          isDisabled={isDisabled || index === 0}
+          onPress={() => {
+            onMove(index - 1);
+          }}
+        >
+          <ArrowUp aria-hidden />
+        </Button>
+        <Button
+          isIconOnly
+          aria-label={t('moveDown', { name: entry.name })}
+          isDisabled={isDisabled || isLast}
+          onPress={() => {
+            onMove(index + 1);
+          }}
+        >
+          <ButtonGroup.Separator />
+          <ArrowDown aria-hidden />
+        </Button>
+        <Button
+          isIconOnly
+          aria-label={t('removeArtist', { name: entry.name })}
+          isDisabled={isDisabled}
+          onPress={onRemove}
+        >
+          <ButtonGroup.Separator />
+          <TrashBin aria-hidden />
+        </Button>
+      </ButtonGroup>
     </li>
   );
 }

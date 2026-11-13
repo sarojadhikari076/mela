@@ -425,7 +425,9 @@
       "viber": "Send to Viber",
       "text": "My tickets for {event}: {url}"
     },
-    "invoice": "Invoice"
+    "invoice": "Invoice",
+    "addToCalendar": "Add to calendar",
+    "moreActions": "More"
   },
   "marketing": {
     "common": {

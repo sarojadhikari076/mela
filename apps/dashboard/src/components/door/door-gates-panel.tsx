@@ -1,13 +1,14 @@
 'use client';
 
 import { ArrowRightToSquare, Pencil, Plus, Lock } from '@gravity-ui/icons';
-import { Button } from '@heroui/react';
+import { Button, DropdownItem, Label } from '@heroui/react';
 import type { GateView } from '@mela/contracts';
-import { EmptyState, IconButton } from '@mela/ui';
+import { EmptyState } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
 import type { MultiSelectOption } from '../../shared/forms/form-multi-select-field';
 import { Panel } from '../../shared/panel';
+import { RowMenu } from '../../shared/row-menu';
 
 import { namesOf, type Editing } from './door-editing';
 
@@ -55,26 +56,21 @@ export function DoorGatesPanel({ gates, tickets, canManage, setEditing }: DoorGa
                 </span>
               </span>
               {canManage && (
-                <span className="flex shrink-0 gap-1">
-                  <IconButton
-                    icon={Pencil}
-                    label={t('edit', { name: gate.name })}
-                    size="sm"
-                    variant="ghost"
-                    onPress={() => {
-                      setEditing({ kind: 'gate', gate });
-                    }}
-                  />
-                  <IconButton
-                    icon={Lock}
-                    label={t('close', { name: gate.name })}
-                    size="sm"
-                    variant="ghost"
-                    onPress={() => {
-                      setEditing({ kind: 'close-gate', gate });
-                    }}
-                  />
-                </span>
+                <RowMenu
+                  label={t('actions', { name: gate.name })}
+                  onAction={(key) => {
+                    setEditing({ kind: key === 'edit' ? 'gate' : 'close-gate', gate });
+                  }}
+                >
+                  <DropdownItem id="edit" textValue={t('editItem')}>
+                    <Pencil aria-hidden />
+                    <Label>{t('editItem')}</Label>
+                  </DropdownItem>
+                  <DropdownItem id="close" textValue={t('closeItem')} variant="danger">
+                    <Lock aria-hidden />
+                    <Label>{t('closeItem')}</Label>
+                  </DropdownItem>
+                </RowMenu>
               )}
             </li>
           ))}

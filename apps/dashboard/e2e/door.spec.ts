@@ -13,7 +13,7 @@ test.describe('the door', () => {
     await page.getByRole('button', { name: 'Add gate' }).click();
     await page.getByLabel('Name').fill('Main gate');
     await page.getByRole('button', { name: 'Add gate' }).last().click();
-    await expect(page.getByRole('button', { name: 'Close Main gate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Main gate actions' })).toBeVisible();
     await expect(page.getByText('Every ticket', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Add someone' }).click();
@@ -32,12 +32,14 @@ test.describe('the door', () => {
     await expect(page.getByText('manager@mela.com', { exact: true })).toBeVisible();
     await expect(page.getByText('Event manager', { exact: true })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Close Main gate' }).click();
+    await page.getByRole('button', { name: 'Main gate actions' }).click();
+    await page.getByRole('menuitem', { name: 'Close gate' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Close gate' }).click();
     await expect(page.getByRole('heading', { name: 'One way in' })).toBeVisible();
 
     for (const person of ['Dee Door', 'Eve Manager']) {
-      await page.getByRole('button', { name: `Take ${person} off this event` }).click();
+      await page.getByRole('button', { name: `${person} actions` }).click();
+      await page.getByRole('menuitem', { name: 'Take off this event' }).click();
       await page
         .getByRole('alertdialog')
         .getByRole('button', { name: 'Take off this event' })

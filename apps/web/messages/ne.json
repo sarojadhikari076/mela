@@ -425,7 +425,9 @@
       "viber": "Viber मा पठाउनुहोस्",
       "text": "{event} का मेरा टिकट: {url}"
     },
-    "invoice": "बीजक"
+    "invoice": "बीजक",
+    "addToCalendar": "क्यालेन्डरमा थप्नुहोस्",
+    "moreActions": "थप"
   },
   "marketing": {
     "common": {

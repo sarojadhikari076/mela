@@ -28,7 +28,10 @@
       "emptyHint": "Add gates to send tickets to different entrances, and staff to different doors.",
       "everyTicket": "Every ticket",
       "edit": "Edit {name}",
-      "close": "Close {name}"
+      "close": "Close {name}",
+      "actions": "{name} actions",
+      "editItem": "Edit",
+      "closeItem": "Close gate"
     },
     "team": {
       "add": "Add someone",
@@ -38,7 +41,10 @@
       "emptyHint": "Add an event manager to run this event, or door staff to scan at it.",
       "anyGate": "Any gate",
       "changeGates": "Change gates for {name}",
-      "remove": "Take {name} off this event"
+      "remove": "Take {name} off this event",
+      "actions": "{name} actions",
+      "changeGatesItem": "Change gates",
+      "removeItem": "Take off this event"
     },
     "gateDrawer": {
       "saved": "{name} saved",

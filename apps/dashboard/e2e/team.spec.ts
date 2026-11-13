@@ -117,7 +117,8 @@ test('a withdrawn link says so, and resending replaces the old link', async ({ p
   const first = await invitationLink(page, to);
   const row = page.getByRole('listitem', { name: to });
 
-  await row.getByRole('button', { name: 'Resend' }).click();
+  await row.getByRole('button', { name: `Actions for ${to}` }).click();
+  await page.getByRole('menuitem', { name: 'Resend' }).click();
   await expect(page.getByText(`Sent a new invitation to ${to}`)).toBeVisible();
 
   let second = first;
@@ -132,7 +133,8 @@ test('a withdrawn link says so, and resending replaces the old link', async ({ p
   await guest.goto(first);
   await expect(guest.getByRole('heading', { name: "We can't find that invitation" })).toBeVisible();
 
-  await row.getByRole('button', { name: 'Withdraw' }).click();
+  await row.getByRole('button', { name: `Actions for ${to}` }).click();
+  await page.getByRole('menuitem', { name: 'Withdraw' }).click();
   await page.getByRole('button', { name: 'Withdraw invitation' }).click();
   await expect(row).toBeHidden();
 
@@ -156,7 +158,11 @@ test('the wrong account is told what to do', async ({ page }) => {
 
   // Nobody accepts this one, so withdraw it or it stays on the shared Team page.
   await page.goto('/team');
-  await page.getByRole('listitem', { name: to }).getByRole('button', { name: 'Withdraw' }).click();
+  await page
+    .getByRole('listitem', { name: to })
+    .getByRole('button', { name: `Actions for ${to}` })
+    .click();
+  await page.getByRole('menuitem', { name: 'Withdraw' }).click();
   await page.getByRole('button', { name: 'Withdraw invitation' }).click();
   await expect(page.getByRole('listitem', { name: to })).toBeHidden();
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { Clock, Xmark } from '@gravity-ui/icons';
-import { Alert, Button, toast } from '@heroui/react';
+import { Alert, Button, ButtonGroup, toast } from '@heroui/react';
 import type { EventView } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -53,6 +53,7 @@ export function PublishScheduleNotice({
     router.refresh();
   }
 
+  const canChangeTime = Boolean(publishesAt) && isReady;
   const description = publishesAt
     ? t(isReady ? 'scheduledBody' : 'scheduledBodyNotReady', { when: publishesAt })
     : t('failedBody');
@@ -65,11 +66,9 @@ export function PublishScheduleNotice({
           <Alert.Title>{publishesAt ? t('scheduledTitle') : t('failedTitle')}</Alert.Title>
           <Alert.Description>{description}</Alert.Description>
         </Alert.Content>
-        <div className="flex shrink-0 gap-2">
-          {publishesAt && isReady && (
+        <ButtonGroup className="shrink-0" size="sm" variant="secondary">
+          {canChangeTime && (
             <Button
-              size="sm"
-              variant="secondary"
               onPress={() => {
                 setIsScheduling(true);
               }}
@@ -80,16 +79,15 @@ export function PublishScheduleNotice({
           )}
           <Button
             isPending={isClearing}
-            size="sm"
-            variant="secondary"
             onPress={() => {
               void clear(publishesAt ? t('scheduleCancelled') : t('noticeDismissed'));
             }}
           >
+            {canChangeTime && <ButtonGroup.Separator />}
             <Xmark aria-hidden />
             {publishesAt ? t('cancelSchedule') : t('dismiss')}
           </Button>
-        </div>
+        </ButtonGroup>
       </Alert>
       {isScheduling && (
         <SchedulePublishDialog

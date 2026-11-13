@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDownToLine, Copy, ShieldCheck } from '@gravity-ui/icons';
-import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
+import { Button, ButtonGroup, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { confirmPasswordSchema, type ConfirmPasswordInput } from '@mela/contracts';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
@@ -42,26 +42,25 @@ export function BackupCodes({ codes, onDone }: BackupCodesProps) {
         ))}
       </ol>
       <div className="flex flex-wrap gap-2">
-        <Button
-          size="sm"
-          variant="secondary"
-          onPress={() => {
-            void navigator.clipboard.writeText(text).then(() => toast.success(t('copied')));
-          }}
-        >
-          <Copy aria-hidden />
-          {t('copy')}
-        </Button>
-        <Button
-          size="sm"
-          variant="secondary"
-          onPress={() => {
-            saveBlob('mela-backup-codes.txt', new Blob([`${text}\n`], { type: 'text/plain' }));
-          }}
-        >
-          <ArrowDownToLine aria-hidden />
-          {t('download')}
-        </Button>
+        <ButtonGroup size="sm" variant="secondary">
+          <Button
+            onPress={() => {
+              void navigator.clipboard.writeText(text).then(() => toast.success(t('copied')));
+            }}
+          >
+            <Copy aria-hidden />
+            {t('copy')}
+          </Button>
+          <Button
+            onPress={() => {
+              saveBlob('mela-backup-codes.txt', new Blob([`${text}\n`], { type: 'text/plain' }));
+            }}
+          >
+            <ButtonGroup.Separator />
+            <ArrowDownToLine aria-hidden />
+            {t('download')}
+          </Button>
+        </ButtonGroup>
         <Button className="ml-auto" size="sm" onPress={onDone}>
           <ShieldCheck aria-hidden />
           {t('saved')}

@@ -1,7 +1,7 @@
 'use client';
 
 import { Percent, Plus, Shapes3 } from '@gravity-ui/icons';
-import { Button } from '@heroui/react';
+import { Button, ButtonGroup } from '@heroui/react';
 import { PROMO_STATES } from '@mela/contracts';
 import type {
   Page,
@@ -57,9 +57,8 @@ export function PromoCodesManager({
   const [removing, setRemoving] = useState<PromoCodeView | null>(null);
 
   const addCode = canEdit && (
-    <>
+    <ButtonGroup variant="secondary">
       <Button
-        variant="secondary"
         onPress={() => {
           setEditing({ isBatch: true });
         }}
@@ -68,15 +67,15 @@ export function PromoCodesManager({
         <ToolbarLabel>{t('generate')}</ToolbarLabel>
       </Button>
       <Button
-        variant="secondary"
         onPress={() => {
           setEditing({});
         }}
       >
+        <ButtonGroup.Separator />
         <Plus aria-hidden />
         <ToolbarLabel>{t('add')}</ToolbarLabel>
       </Button>
-    </>
+    </ButtonGroup>
   );
 
   const stateFilter = {

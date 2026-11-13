@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, Printer } from '@gravity-ui/icons';
-import { Button, Heading, Paragraph } from '@heroui/react';
+import { Button, ButtonGroup, Heading, Paragraph } from '@heroui/react';
 import type { BoxOfficeSale } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import Image from 'next/image';
@@ -88,26 +88,17 @@ export function SaleDone({ sale, onNext }: SaleDoneProps) {
           </li>
         ))}
       </ul>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button
-          fullWidth
-          isPending={isPrinting === 'receipt'}
-          variant="secondary"
-          onPress={() => void print('receipt')}
-        >
+      <ButtonGroup fullWidth variant="secondary">
+        <Button isPending={isPrinting === 'receipt'} onPress={() => void print('receipt')}>
           <Printer aria-hidden />
           {t('printReceipt')}
         </Button>
-        <Button
-          fullWidth
-          isPending={isPrinting === 'a4'}
-          variant="secondary"
-          onPress={() => void print('a4')}
-        >
+        <Button isPending={isPrinting === 'a4'} onPress={() => void print('a4')}>
+          <ButtonGroup.Separator />
           <Printer aria-hidden />
           {t('printA4')}
         </Button>
-      </div>
+      </ButtonGroup>
       {problem && (
         <Paragraph size="sm" className="text-danger" role="alert">
           {t('printProblem')}
