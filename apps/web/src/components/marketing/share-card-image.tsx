@@ -9,7 +9,8 @@ import { SITE_NAME, siteUrl } from '../../lib/site';
 import { firstSentence } from '../../lib/text-layout';
 import { fitText, setText, type SetText, type Typeface, type TypeStyle } from '../../lib/typeset';
 
-export type CardWords = { eyebrow: string; heading: string; lead: string };
+/** A page's words for its card. The home page's hero has no eyebrow, so its card has none. */
+export type CardWords = { eyebrow?: string; heading: string; lead: string };
 
 type Size = { width: number; height: number };
 
@@ -107,7 +108,8 @@ function Words({ set, color, lift = 0 }: WordsProps) {
 
 /**
  * The card: Stage's dark ground and red, the wordmark and the site's address, then the page's
- * eyebrow, its headline as large as the room allows, and the first sentence of its lead.
+ * eyebrow if it has one, its headline as large as the room allows, and the first sentence of its
+ * lead.
  */
 export async function drawShareCard(words: CardWords, locale: string, size: Size) {
   styles ??= loadStyles();
@@ -119,7 +121,11 @@ export async function drawShareCard(words: CardWords, locale: string, size: Size
   const lead =
     fitText(sentence, style.lead, LEAD_SIZES, leadBox) ??
     setText(sentence, { ...style.lead, size: LEAD_SIZES.at(-1) ?? 0 }, leadBox);
-  const eyebrow = setText(words.eyebrow, style.eyebrow, { ...box, maxLines: 1 });
+  const eyebrow =
+    words.eyebrow === undefined
+      ? undefined
+      : setText(words.eyebrow, style.eyebrow, { ...box, maxLines: 1 });
+  const aboveHeading = eyebrow ? eyebrow.height + GAP.eyebrow : 0;
   const wordmark = setText(SITE_NAME, style.wordmark, { ...box, language: 'en', maxLines: 1 });
   const address = setText(new URL(siteUrl()).host, style.address, { ...box, maxLines: 1 });
   const room =
@@ -127,8 +133,7 @@ export async function drawShareCard(words: CardWords, locale: string, size: Size
     FRAME.top -
     MARK -
     FRAME.belowMark -
-    eyebrow.height -
-    GAP.eyebrow -
+    aboveHeading -
     GAP.heading -
     lead.height -
     FRAME.bottom;
@@ -168,8 +173,14 @@ export async function drawShareCard(words: CardWords, locale: string, size: Size
         <Words color={COLORS.muted} set={address} />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-        <Words color={COLORS.muted} set={eyebrow} />
-        <div style={{ display: 'flex', marginTop: GAP.eyebrow, marginBottom: GAP.heading }}>
+        {eyebrow && <Words color={COLORS.muted} set={eyebrow} />}
+        <div
+          style={{
+            display: 'flex',
+            marginTop: eyebrow ? GAP.eyebrow : 0,
+            marginBottom: GAP.heading,
+          }}
+        >
           <Words color={COLORS.foreground} set={heading} />
         </div>
         <Words color={COLORS.muted} set={lead} />

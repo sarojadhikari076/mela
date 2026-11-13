@@ -22,6 +22,7 @@ import {
   toSections,
   type EventWording,
 } from '../../../../lib/public-events';
+import { siteShareImage } from '../../../../lib/share-image';
 import { SITE_NAME, siteOpenGraph, siteUrl } from '../../../../lib/site';
 
 /**
@@ -61,7 +62,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const shareTitle = `${event.name} · ${SITE_NAME}`;
   const description =
     event.summary || t('fallbackDescription', { name: event.name, organiser: event.organiserName });
-  const images = event.coverImageUrl ? [event.coverImageUrl] : undefined;
+  // An event with no cover shares the home page's card rather than no picture at all.
+  const images = event.coverImageUrl ? [event.coverImageUrl] : [siteShareImage(language)];
   const address = language === 'en' ? `/e/${slug}` : `/${language}/e/${slug}`;
 
   return {
@@ -75,7 +77,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // Its own `openGraph` replaces the layout's, so the site's name and language come in here.
     openGraph: { ...siteOpenGraph(language), title: shareTitle, description, url: address, images },
     twitter: {
-      card: images ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title: shareTitle,
       description,
       images,

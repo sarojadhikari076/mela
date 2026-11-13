@@ -12,6 +12,7 @@ import { SiteHeader } from '../../components/site-header';
 import { clientMessages } from '../../i18n/client-messages';
 import { routing } from '../../i18n/routing';
 import { toScriptJson } from '../../lib/event-structured-data';
+import { siteShareImage } from '../../lib/share-image';
 import { SITE_DESCRIPTION, SITE_NAME, siteOpenGraph, siteUrl } from '../../lib/site';
 import { siteStructuredData } from '../../lib/site-structured-data';
 
@@ -62,8 +63,9 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: SITE_NAME,
     // No canonical or share address here: every page without its own would inherit the home
     // page's. Only a page with no `openGraph` of its own sees this one, so the pages that set
-    // theirs spread the same fields in (`pageAddresses` and the event page).
-    openGraph: siteOpenGraph(locale),
+    // theirs spread the same fields in (`pageAddresses` and the event page). Next copies the
+    // image into `twitter:image` itself, when `twitter` names none.
+    openGraph: { ...siteOpenGraph(locale), images: [siteShareImage(locale)] },
     twitter: { card: 'summary_large_image' },
   };
 }

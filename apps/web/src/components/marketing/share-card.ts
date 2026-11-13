@@ -5,21 +5,37 @@ import { getTranslations } from 'next-intl/server';
 
 import en from '../../../messages/en.json';
 import { routing } from '../../i18n/routing';
+import { SHARE_CARD_SIZE as SIZE } from '../../lib/share-image';
 import { SITE_NAME } from '../../lib/site';
 
 import type { CardWords } from './share-card-image';
 
 /** The organiser pages that have a card of their own, by their messages' namespace. */
-export type SharedPage = 'organisers' | 'payments' | 'boxOffice' | 'checkIn' | 'pricing';
+type MarketingPage = 'organisers' | 'payments' | 'boxOffice' | 'checkIn' | 'pricing';
+
+/**
+ * Those, and the home page, whose card is every other page's too (`siteShareImage`). Its hero
+ * has a headline and a lead but no eyebrow.
+ */
+export type SharedPage = MarketingPage | 'home';
 
 type ImageProps = { params: Promise<{ locale: string }> };
 
-const SIZE = { width: 1200, height: 630 };
-
 async function cardWords(page: SharedPage, locale: Locale): Promise<CardWords> {
+  if (page === 'home') {
+    const t = await getTranslations({ locale, namespace: 'home' });
+
+    return { heading: t('title'), lead: t('lead') };
+  }
+
   const t = await getTranslations({ locale, namespace: `marketing.${page}` });
 
   return { eyebrow: t('eyebrow'), heading: t('heading'), lead: t('lead') };
+}
+
+/** The card's headline in English, for its alt text. */
+function englishHeading(page: SharedPage): string {
+  return page === 'home' ? en.home.title : en.marketing[page].heading;
 }
 
 /**
@@ -57,7 +73,7 @@ async function cardImage(page: SharedPage, locale: Locale) {
  */
 export function shareCard(page: SharedPage) {
   return {
-    alt: `${SITE_NAME}: ${en.marketing[page].heading}`,
+    alt: `${SITE_NAME}: ${englishHeading(page)}`,
     size: SIZE,
     contentType: 'image/png',
 

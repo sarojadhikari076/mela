@@ -42,7 +42,7 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 ## Next step
 
 **`main` is deployed through `fb86d34c`** by the first `pnpm release` (614), share cards (587)
-included. **Not pushed:** `d72f5e61` (share tags name Mela) and `342fb3cd` (Nepali headings, 617):
+included. **Not pushed:** share tags and a picture on every page (618), Nepali headings (617):
 run the full gate on them, push, and release `web` once the owner has tested them (doc 19). The
 owner tests account switching (615), the event header (616), Payouts in rupees, Platform controls
 and Discovery live (doc 19); `RELEASE` names an old commit, by the owner's choice (doc 20). Then
@@ -74,6 +74,6 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- Every share names Mela, its language and a picture, its own card or the home page's (618).
 - Nepali set at 1.2 and unspaced on `:lang(ne)` (617; doc 19, Marketing pages 15); not pushed.
-- Every storefront page's share tags name Mela and its language (`siteOpenGraph`); not pushed.
 - Share cards per organiser page (587); the owner kept `next/og` and its 0.4 KB (doc 20).

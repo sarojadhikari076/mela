@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { pageAddresses } from './page-alternates';
+import { siteShareImage } from './share-image';
 import { OPEN_GRAPH_LOCALE, SITE_NAME, siteOpenGraph } from './site';
 
 describe('a page’s addresses', () => {
@@ -26,11 +27,27 @@ describe('a page’s addresses', () => {
       type: 'website',
       locale: ogLocale,
       url,
+      images: [siteShareImage(locale)],
     });
   });
 
-  it('leaves the share image to the page’s own opengraph-image file', () => {
-    expect(pageAddresses('/organisers', 'en').openGraph).not.toHaveProperty('images');
+  it('gives a page with no card of its own the home page’s, in its language', () => {
+    expect(pageAddresses('/venues/the-roundhouse', 'ne').openGraph.images).toEqual([
+      {
+        url: '/ne/opengraph-image',
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: 'Mela: अर्को रमाइलो साँझ खोज्नुहोस्',
+      },
+    ]);
+    expect(pageAddresses('/', 'en').openGraph.images).toEqual([siteShareImage('en')]);
+  });
+
+  // Naming `images` would make Next skip the page's own `opengraph-image` file (decision 587).
+  it.each(['/organisers', '/organisers/payments', '/pricing'])('leaves %s its own card', (path) => {
+    expect(pageAddresses(path, 'en').openGraph).not.toHaveProperty('images');
+    expect(pageAddresses(path, 'ne').openGraph).not.toHaveProperty('images');
   });
 
   it('falls back to English for a language it does not know', () => {
