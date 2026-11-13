@@ -61,7 +61,7 @@ export class MeController {
     };
   }
 
-  /** Their own settings, which so far is the language the dashboard speaks (decision 442). */
+  /** Their own name, and the language the dashboard speaks (decision 442). */
   @Patch()
   @Authenticated()
   @HttpCode(204)
@@ -69,8 +69,11 @@ export class MeController {
   @ApiProblems('unauthorized', 'unprocessable')
   async update(
     @Session() { user }: SessionWithOrganization,
-    @Body() { language }: UpdateMeDto,
+    @Body() { name, language }: UpdateMeDto,
   ): Promise<void> {
-    await this.users.setLanguage(user.id, language);
+    await this.users.update(user.id, {
+      ...(name !== undefined && { name }),
+      ...(language !== undefined && { language }),
+    });
   }
 }

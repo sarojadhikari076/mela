@@ -41,6 +41,8 @@
   "account": {
     "menu": "Account menu",
     "account": "Account",
+    "yourAccount": "Your account",
+    "organisationSettings": "Organisation settings",
     "theme": "Theme",
     "system": "System",
     "light": "Light",
@@ -49,7 +51,11 @@
     "languageFailed": "Your language couldn't be saved. Try again.",
     "platform": "Platform console",
     "security": "Security",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "twoStep": {
+      "needed": "Turn on two-step verification before you refund, get paid or change your team.",
+      "setUp": "Set it up"
+    }
   },
   "roles": {
     "owner": "Owner",
@@ -264,6 +270,7 @@
     "soldThisWeekChange": "{sold}, {direction, select, up {up} other {down}} {percent}",
     "welcome": "Welcome, {name}",
     "welcomeBack": "Welcome back, {name}. You're managing {organisation}.",
+    "newHere": "You're managing {organisation}. Here’s what’s left before your first sale.",
     "revenue": "Revenue",
     "orders": "Orders",
     "itemsSold": "Tickets and items sold",
@@ -275,5 +282,40 @@
     "latestOrders": "Latest orders",
     "noOrders": "No orders yet",
     "shareHint": "Share an event’s link to start selling."
+  },
+  "getStarted": {
+    "title": "Get started",
+    "progress": "{done, number, count} of {total, number, count} done.",
+    "allDone": "You’re ready to sell.",
+    "done": "Done: ",
+    "toDo": "To do: ",
+    "optional": "Optional",
+    "steps": {
+      "event": {
+        "title": "Create your first event",
+        "why": "It stays a draft until you publish.",
+        "action": "Create"
+      },
+      "payouts": {
+        "title": "Set up how you’re paid",
+        "why": "Needed before you sell a paid ticket.",
+        "action": "Set up"
+      },
+      "security": {
+        "title": "Turn on two-step verification",
+        "why": "Needed before refunds, payouts and team changes.",
+        "action": "Turn on"
+      },
+      "profile": {
+        "title": "Add your public profile",
+        "why": "Shown on your organiser page.",
+        "action": "Add"
+      },
+      "team": {
+        "title": "Invite your team",
+        "why": "Managers, finance and door staff.",
+        "action": "Invite"
+      }
+    }
   }
 }

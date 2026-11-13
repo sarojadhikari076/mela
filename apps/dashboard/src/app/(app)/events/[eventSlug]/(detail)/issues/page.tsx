@@ -1,6 +1,6 @@
 import { listIssuesQuerySchema } from '@mela/contracts';
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
 import { IssuesManager } from '../../../../../../components/issues/issues-manager';
 import { withWhen } from '../../../../../../lib/issue-rows';
@@ -17,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function EventIssuesPage({ params, searchParams }: EventListRouteProps) {
   const [t, language] = await Promise.all([getTranslations('issue'), getLocale()]);
+  const timeZone = await getTimeZone();
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/issues');
   const eventId = event.id;
@@ -45,7 +46,7 @@ export default async function EventIssuesPage({ params, searchParams }: EventLis
       eventId={event.id}
       isFiltered={Boolean(query.q ?? query.kind ?? search.status)}
       organizationId={organization.id}
-      page={withWhen(issues, language)}
+      page={withWhen(issues, { language, timeZone })}
       showEvent={false}
     />
   );

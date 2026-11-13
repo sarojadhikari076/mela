@@ -1,7 +1,7 @@
 import { AUDIT_CATEGORIES, listAuditQuerySchema } from '@mela/contracts';
 import { formatDateTimeIn } from '@mela/i18n';
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
 import { AuditLogTable } from '../../../components/audit/audit-log-table';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
@@ -24,6 +24,7 @@ export type AuditLogPageProps = {
 
 export default async function AuditLogPage({ searchParams }: AuditLogPageProps) {
   const [t, language] = await Promise.all([getTranslations('audit'), getLocale()]);
+  const timeZone = await getTimeZone();
   const title = t('title');
   const description = t('description');
   const categoryFilter = {
@@ -51,7 +52,7 @@ export default async function AuditLogPage({ searchParams }: AuditLogPageProps) 
             ...log,
             items: log.items.map((entry) => ({
               ...entry,
-              when: formatDateTimeIn(entry.at, { language }),
+              when: formatDateTimeIn(entry.at, { language, timeZone }),
             })),
           }}
         />

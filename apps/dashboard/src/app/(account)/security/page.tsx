@@ -3,7 +3,6 @@ import { getApiClient, getSignInMethods } from '@mela/api-client';
 import { needsTwoFactor, TWO_FACTOR_ROLES } from '@mela/contracts';
 import { Problem } from '@mela/ui';
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { ConnectedAccountsPanel } from '../../../components/security/connected-accounts-panel';
@@ -31,8 +30,9 @@ export default async function SecurityPage({ searchParams }: SecurityPageProps) 
     searchParams,
   ]);
 
+  // The layout has already sent anyone signed out to sign in, with the way back here.
   if (!user) {
-    redirect('/sign-in');
+    return null;
   }
 
   const blocked = memberships.filter(({ role }) => needsTwoFactor(user, role));
@@ -45,7 +45,7 @@ export default async function SecurityPage({ searchParams }: SecurityPageProps) 
 
   return (
     <>
-      {blocked.length === 0 && <BackLink href="/">{t('back')}</BackLink>}
+      <BackLink href="/account">{t('back')}</BackLink>
       <div className="flex flex-col gap-1">
         <Heading level={1} className="text-2xl">
           {t('heading')}

@@ -1,4 +1,10 @@
-import { type AbilitySubject, abilityFor, isEventScoped, type Feature } from '@mela/contracts';
+import {
+  type AbilitySubject,
+  abilityFor,
+  actionNeedsTwoFactor,
+  isEventScoped,
+  type Feature,
+} from '@mela/contracts';
 import {
   ForbiddenException,
   Injectable,
@@ -221,8 +227,11 @@ export class PolicyGuard implements CanActivate {
       throw new ForbiddenException();
     }
 
-    // After the role check, so someone the route would refuse anyway learns nothing more.
-    await this.twoFactor.assert(user, role);
+    // After the role check, so someone the route would refuse anyway learns nothing more. Only
+    // for a change that moves money or the team (decision 596): reading asks for nothing.
+    if (!READS.has(request.method) && actionNeedsTwoFactor(policy.action, policy.subject)) {
+      await this.twoFactor.assert(user, role);
+    }
 
     this.tenant.enter(organizationId);
     this.tenant.enterMember({ userId, role });

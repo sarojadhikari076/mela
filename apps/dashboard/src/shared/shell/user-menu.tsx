@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRightFromSquare, Gear, Persons, Server, Shield } from '@gravity-ui/icons';
+import { ArrowRightFromSquare, Gear, Person, Persons, Server, Shield } from '@gravity-ui/icons';
 import {
   AvatarFallback,
   AvatarRoot,
@@ -52,6 +52,8 @@ export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
       router.push('/team');
     } else if (key === 'settings') {
       router.push('/settings');
+    } else if (key === 'account') {
+      router.push('/account');
     } else if (key === 'security') {
       router.push('/security');
     } else if (key === 'platform') {
@@ -101,9 +103,9 @@ export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
                 <Persons aria-hidden />
                 <Label>{nav('team')}</Label>
               </DropdownItem>
-              <DropdownItem id="settings" textValue={nav('settings')}>
+              <DropdownItem id="settings" textValue={t('organisationSettings')}>
                 <Gear aria-hidden />
-                <Label>{nav('settings')}</Label>
+                <Label>{t('organisationSettings')}</Label>
               </DropdownItem>
             </DropdownSection>
           ) : null}
@@ -116,6 +118,10 @@ export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
             </DropdownSection>
           ) : null}
           <DropdownSection>
+            <DropdownItem id="account" textValue={t('yourAccount')}>
+              <Person aria-hidden />
+              <Label>{t('yourAccount')}</Label>
+            </DropdownItem>
             <DropdownItem id="security" textValue={t('security')}>
               <Shield aria-hidden />
               <Label>{t('security')}</Label>

@@ -112,6 +112,36 @@ describe('Better Auth inside NestJS', () => {
     expect((await me()).language).toBe('ne');
   });
 
+  it('changes its own name, by the rule sign-up holds a name to, and by no other route', async () => {
+    const change = (body: object) =>
+      request(app.getHttpServer())
+        .patch('/v1/me')
+        .set('Cookie', cookie)
+        .set('Origin', DASHBOARD_ORIGIN)
+        .send(body);
+    const name = async () =>
+      currentUserSchema.parse(
+        (await request(app.getHttpServer()).get('/v1/me').set('Cookie', cookie).expect(200)).body,
+      ).name;
+
+    await change({ name: '  Asha Gurung ' }).expect(204);
+    expect(await name()).toBe('Asha Gurung');
+
+    await change({ name: '' }).expect(422);
+    await change({}).expect(422);
+    await change({ name: 'Asha', email: 'someone@else.example' }).expect(422);
+    expect(await name()).toBe('Asha Gurung');
+
+    // Better Auth's own route would take a name the shared schema refuses.
+    await request(app.getHttpServer())
+      .post('/v1/auth/update-user')
+      .set('Cookie', cookie)
+      .set('Origin', DASHBOARD_ORIGIN)
+      .send({ name: 'Someone Else' })
+      .expect(404);
+    expect(await name()).toBe('Asha Gurung');
+  });
+
   it('starts an account in the language its person chose on the sign-in page', async () => {
     const email = `nepali-${String(Date.now())}@example.com`;
 

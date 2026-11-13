@@ -6,7 +6,7 @@ import { attempt, issuesControllerAddMessage } from '@mela/api-client';
 import { ISSUE_TEXT_MAX, issueDetailSchema, type IssueDetail } from '@mela/contracts';
 import { formatDateTimeIn } from '@mela/i18n';
 import { Problem, PendingButton } from '@mela/ui';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -18,7 +18,8 @@ export type ThreadProps = { issue: IssueDetail };
 export function Thread({ issue }: ThreadProps) {
   const t = useTranslations('issue.thread');
   const language = useLocale();
-  const when = (at: string) => formatDateTimeIn(at, { language });
+  const timeZone = useTimeZone();
+  const when = (at: string) => formatDateTimeIn(at, { language, timeZone });
 
   if (issue.messages.length === 0) {
     return (

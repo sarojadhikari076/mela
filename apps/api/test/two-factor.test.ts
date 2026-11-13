@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { currentUserSchema, needsTwoFactor, problemSchema } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -176,29 +178,49 @@ describe('two-factor sign-in', () => {
       ({ id: organizationId } = await createOrganization(app, owner));
     });
 
-    it('refuses their organisation routes until they set it up, and says why', async () => {
-      const response = await http()
+    // Made one at a time: supertest opens a listener for each as it is built.
+    const protectedPaths = () => [
+      `/v1/organizations/${organizationId}/invitations`,
+      `/v1/organizations/${organizationId}/orders/${randomUUID()}/refunds`,
+      `/v1/organizations/${organizationId}/stripe/onboarding-link`,
+    ];
+    const attempt = (path: string) =>
+      http().post(path).set('Cookie', owner.cookie).set('Origin', DASHBOARD_ORIGIN).send({});
+
+    // Decision 596: a new organiser builds their first event before any authenticator is asked for.
+    it('lets them read and build without it', async () => {
+      await http()
         .get(`/v1/organizations/${organizationId}/members`)
         .set('Cookie', owner.cookie)
-        .expect(403);
-
-      expect(problemSchema.parse(response.body).code).toBe('TWO_FACTOR_REQUIRED');
+        .expect(200);
+      await http()
+        .get(`/v1/organizations/${organizationId}/events`)
+        .set('Cookie', owner.cookie)
+        .expect(200);
 
       const me = await http().get('/v1/me').set('Cookie', owner.cookie).expect(200);
-
       const user = currentUserSchema.parse(me.body);
 
       expect(user.twoFactor).toEqual({ enabled: false, enforced: true });
       expect(needsTwoFactor(user, 'owner')).toBe(true);
     });
 
-    it('lets them in once it is on', async () => {
+    it('refuses to move money or change the team until it is on, and says why', async () => {
+      for (const path of protectedPaths()) {
+        const response = await attempt(path).expect(403);
+
+        expect(problemSchema.parse(response.body).code).toBe('TWO_FACTOR_REQUIRED');
+      }
+    });
+
+    it('lets them through once it is on', async () => {
       await enrol(owner);
 
-      await http()
-        .get(`/v1/organizations/${organizationId}/members`)
-        .set('Cookie', owner.cookie)
-        .expect(200);
+      for (const path of protectedPaths()) {
+        const response = await attempt(path);
+
+        expect(problemSchema.safeParse(response.body).data?.code).not.toBe('TWO_FACTOR_REQUIRED');
+      }
     });
 
     it("doesn't ask event managers or door staff", async () => {

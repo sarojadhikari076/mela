@@ -1,6 +1,6 @@
 import { listIssuesQuerySchema } from '@mela/contracts';
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
 import { IssuesManager } from '../../../components/issues/issues-manager';
 import { withWhen } from '../../../lib/issue-rows';
@@ -22,6 +22,7 @@ export type IssuesPageProps = {
 
 export default async function IssuesPage({ searchParams }: IssuesPageProps) {
   const [t, language] = await Promise.all([getTranslations('issue'), getLocale()]);
+  const timeZone = await getTimeZone();
   const title = t('title');
   const description = t('description');
   const organization = await getActiveMembership();
@@ -53,7 +54,7 @@ export default async function IssuesPage({ searchParams }: IssuesPageProps) {
       eventId={null}
       isFiltered={Boolean(query.q ?? query.kind ?? query.eventId ?? params.status)}
       organizationId={organization.id}
-      page={withWhen(issues, language)}
+      page={withWhen(issues, { language, timeZone })}
     />
   );
 }

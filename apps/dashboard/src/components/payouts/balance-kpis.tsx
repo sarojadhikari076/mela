@@ -1,6 +1,6 @@
 import type { LedgerBalance } from '@mela/contracts';
 import { formatDateIn, formatMoney } from '@mela/i18n';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
 import { Kpi, KpiGroup } from '../../shared/charts/kpi';
 
@@ -9,6 +9,7 @@ export type BalanceKpisProps = { balance: LedgerBalance };
 /** One currency's balance: what can be paid out, what is held, and what door sales owe Mela. */
 export async function BalanceKpis({ balance }: BalanceKpisProps) {
   const [t, language] = await Promise.all([getTranslations('payouts'), getLocale()]);
+  const timeZone = await getTimeZone();
   const owes = balance.available.amountMinor < 0;
 
   return (
@@ -21,7 +22,7 @@ export async function BalanceKpis({ balance }: BalanceKpisProps) {
       <Kpi
         detail={
           balance.nextReleaseAt
-            ? t('heldUntil', { date: formatDateIn(balance.nextReleaseAt, { language }) })
+            ? t('heldUntil', { date: formatDateIn(balance.nextReleaseAt, { language, timeZone }) })
             : t('heldNone')
         }
         label={t('held')}

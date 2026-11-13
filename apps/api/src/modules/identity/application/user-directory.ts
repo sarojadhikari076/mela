@@ -15,6 +15,9 @@ function summaryOf(user: UserRow): UserSummary {
 }
 
 /** How other modules read user details, since only this module touches the user table. */
+/** What a person may change about their own account. */
+type AccountChange = { name?: string; language?: Language };
+
 @Injectable()
 export class UserDirectory {
   constructor(private readonly prisma: PrismaService) {}
@@ -57,8 +60,9 @@ export class UserDirectory {
     return languageOf(user?.language ?? '');
   }
 
-  async setLanguage(id: string, language: Language): Promise<void> {
-    await this.prisma.user.update({ where: { id }, data: { language } });
+  /** Their own name and language, which are all of their account they change here. */
+  async update(id: string, change: AccountChange): Promise<void> {
+    await this.prisma.user.update({ where: { id }, data: change });
   }
 
   /** Better Auth keeps a password as an account whose provider is `credential`. */

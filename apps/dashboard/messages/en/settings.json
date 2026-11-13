@@ -250,21 +250,21 @@
     "backToDashboard": "Back to the dashboard",
     "name": "Organisation name",
     "webAddress": "Web address",
-    "webAddressHint": "How you're identified on Mela: {address}",
+    "webAddressHint": "Your organiser page: /o/{address}",
     "webAddressPlaceholder": "your-name",
     "slugTaken": "That web address is taken. Try another.",
     "currency": "Currency",
     "currencyChoose": "Choose a currency",
-    "currencyNepal": "Rupee tickets can be set up now. They go on sale when Nepal's wallets arrive, because Stripe doesn't pay out in Nepal.",
-    "currencyHint": "Your events sell in this, and Stripe pays you out in it, so choose the one your bank account is in. You can change it later for new events.",
+    "currencyNepal": "Buyers pay by Khalti or eSewa, and Mela pays you out in rupees.",
+    "currencyHint": "The currency your bank account is in. New events sell in it.",
     "submit": "Create organisation"
   },
   "security": {
     "metaTitle": "Security",
-    "back": "Dashboard",
+    "back": "Your account",
     "heading": "Security",
     "lead": "How you sign in to Mela, for {email}.",
-    "blocked": "Set up two-step verification to carry on. Your role at {organisations} needs it, because it can move money or change the team.",
+    "blocked": "Your role at {organisations} needs two-step verification before refunds, payouts or team changes.",
     "and": " and ",
     "cancel": "Cancel",
     "password": {
@@ -328,6 +328,35 @@
       "connect": "Connect",
       "disconnect": "Disconnect",
       "disconnected": "{provider} disconnected"
+    }
+  },
+  "accountPage": {
+    "title": "Your account",
+    "back": "Dashboard",
+    "profile": {
+      "title": "Profile",
+      "name": "Your name",
+      "email": "Email",
+      "save": "Save",
+      "saved": "Name saved"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "languageNote": "Saved to your account.",
+      "themeNote": "For this browser."
+    },
+    "security": {
+      "title": "Sign-in and security",
+      "description": "Password, two-step verification and connected accounts.",
+      "open": "Open",
+      "twoFactor": "Two-step verification",
+      "on": "On",
+      "off": "Off"
+    },
+    "organisations": {
+      "title": "Your organisations",
+      "create": "Create another",
+      "none": "You don’t belong to an organisation yet."
     }
   }
 }

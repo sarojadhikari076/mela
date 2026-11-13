@@ -1,7 +1,7 @@
 import { roleCan, type LedgerBalance, type OrganizationRole } from '@mela/contracts';
 import { formatDateIn, formatMoney } from '@mela/i18n';
 import NextLink from 'next/link';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
 import { getOrganizerCheck, getPayouts } from '../../lib/server/ledger';
 import { Panel } from '../../shared/panel';
@@ -29,6 +29,7 @@ export async function BankPayoutsPanel({ organizationId, role, balance }: BankPa
     getOrganizerCheck(organizationId),
     getPayouts(organizationId, { page: 1, pageSize: RECENT_PAYOUTS }),
   ]);
+  const timeZone = await getTimeZone();
 
   if (!payouts) {
     return null;
@@ -81,7 +82,7 @@ export async function BankPayoutsPanel({ organizationId, role, balance }: BankPa
           ...payouts,
           items: payouts.items.map((payout) => ({
             ...payout,
-            when: formatDateIn(payout.requestedAt, { language }),
+            when: formatDateIn(payout.requestedAt, { language, timeZone }),
             amountText: formatMoney(payout.amount),
           })),
         }}

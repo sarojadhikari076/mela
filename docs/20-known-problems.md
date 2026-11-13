@@ -617,6 +617,8 @@ Each row is a thing the product does not do, with what a reader needs to know be
 
 | Limit | Note |
 |---|---|
+| An organisation's time zone comes from its currency (decision 597) | A US organiser in Los Angeles reads New York time on orders and the ledger. A day filter on the cross-event Orders list and its export still reads London days. A zone the organisation chooses fixes both |
+| The account page has no email change and no list of signed-in devices | An email change needs verification, which isn't built. Changing the password signs every other device out |
 | Auth is not finished | Still to come: passkeys (doc 03, M1), email verification, and a breached-password check (doc 09, left out because it calls an outside service on sign-up) |
 | 2FA is not asked for Google or Apple sign-ins (decision 249) | Security says to turn it on in that account instead. A Google-only account adds a password from Security, by emailed link |
 | Linking Google or Apple needs matching emails | Seeded accounts cannot link, because their addresses are not real. Neither provider ever joins an existing account by itself (decision 248) |

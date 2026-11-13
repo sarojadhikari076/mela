@@ -1,19 +1,14 @@
 import { Calendar, Receipt } from '@gravity-ui/icons';
 import { roleCan, type EventView, type SalesTrend } from '@mela/contracts';
-import {
-  HOME_TIME_ZONE,
-  formatCount,
-  formatEventDay,
-  formatEventWhen,
-  formatMoney,
-} from '@mela/i18n';
+import { formatCount, formatEventDay, formatEventWhen, formatMoney } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { redirect } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
+import { GetStarted } from '../../components/onboarding/get-started';
 import { describeCountdown, requestTime } from '../../lib/event-summary';
 import {
   ATTENTION_ICONS,
@@ -102,6 +97,33 @@ function UpcomingEvent({ event, now }: UpcomingEventProps) {
   );
 }
 
+/** The three figures over the chart, each with the series its sparkline draws. */
+function figures({ totals, previous, points }: SalesTrend) {
+  return [
+    {
+      label: 'revenue',
+      value: formatMoney(totals.gross),
+      current: totals.gross.amountMinor,
+      previous: previous?.gross.amountMinor ?? null,
+      series: points.map(({ gross }) => gross.amountMinor),
+    },
+    {
+      label: 'orders',
+      value: formatCount(totals.orders),
+      current: totals.orders,
+      previous: previous?.orders ?? null,
+      series: points.map(({ orders }) => orders),
+    },
+    {
+      label: 'itemsSold',
+      value: formatCount(totals.items),
+      current: totals.items,
+      previous: previous?.items ?? null,
+      series: points.map(({ items }) => items),
+    },
+  ] as const;
+}
+
 export type DashboardPageProps = {
   searchParams: Promise<{ days?: string | string[]; currency?: string | string[] }>;
 };
@@ -120,6 +142,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const notifications = await getTranslations('notifications');
   const charts = await getTranslations('charts');
   const language = await getLocale();
+  const timeZone = await getTimeZone();
   const days = readSalesRange(params.days);
   const currency = readCurrency(params.currency);
   const [week, trend, recent, events, attention] = await Promise.all([
@@ -142,73 +165,52 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const canEdit = roleCan(organization.role, 'write', 'Event');
   const firstName = user?.name.split(/\s+/)[0] ?? '';
   const period = describeRange(days, charts);
+  // No order yet, in any currency: a new organisation, shown the way to its first sale.
+  const isNew = recent?.total === 0;
+  const sales = isNew ? null : trend;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        description={t('welcomeBack', { name: firstName, organisation: organization.name })}
-        title={week ? salesSentence(week, t) : t('welcome', { name: firstName })}
+        description={
+          isNew
+            ? t('newHere', { organisation: organization.name })
+            : t('welcomeBack', { name: firstName, organisation: organization.name })
+        }
+        title={week && !isNew ? salesSentence(week, t) : t('welcome', { name: firstName })}
       />
 
-      {trend && <SalesCurrencyNote own={organization.currency} sold={trend.currencies} />}
+      {/* Until a first order, the way to one stands where the charts would have nothing to draw. */}
+      {isNew && user && (
+        <GetStarted hasEvent={events.length > 0} organization={organization} user={user} />
+      )}
 
-      {trend && (
+      {sales && <SalesCurrencyNote own={organization.currency} sold={sales.currencies} />}
+
+      {sales && (
         <KpiGroup columns={3}>
-          <Kpi
-            detail={rangeLabel(days, charts)}
-            label={t('revenue')}
-            trend={
-              trend.previous && (
-                <TrendChip
-                  current={trend.totals.gross.amountMinor}
-                  period={charts('trendPeriod')}
-                  previous={trend.previous.gross.amountMinor}
-                />
-              )
-            }
-            value={formatMoney(trend.totals.gross)}
-          >
-            <Sparkline values={trend.points.map(({ gross }) => gross.amountMinor)} />
-          </Kpi>
-          <Kpi
-            detail={rangeLabel(days, charts)}
-            label={t('orders')}
-            trend={
-              trend.previous && (
-                <TrendChip
-                  current={trend.totals.orders}
-                  period={charts('trendPeriod')}
-                  previous={trend.previous.orders}
-                />
-              )
-            }
-            value={formatCount(trend.totals.orders)}
-          >
-            <Sparkline values={trend.points.map(({ orders }) => orders)} />
-          </Kpi>
-          <Kpi
-            detail={rangeLabel(days, charts)}
-            label={t('itemsSold')}
-            trend={
-              trend.previous && (
-                <TrendChip
-                  current={trend.totals.items}
-                  period={charts('trendPeriod')}
-                  previous={trend.previous.items}
-                />
-              )
-            }
-            value={formatCount(trend.totals.items)}
-          >
-            <Sparkline values={trend.points.map(({ items }) => items)} />
-          </Kpi>
+          {figures(sales).map(({ label, value, current, previous, series }) => (
+            <Kpi
+              key={label}
+              detail={rangeLabel(days, charts)}
+              label={t(label)}
+              trend={
+                previous !== null && (
+                  <TrendChip current={current} period={charts('trendPeriod')} previous={previous} />
+                )
+              }
+              value={value}
+            >
+              <Sparkline values={series} />
+            </Kpi>
+          ))}
         </KpiGroup>
       )}
 
       <div className="grid items-start gap-6 xl:grid-cols-3">
-        {trend && <SalesPanel period={period} trend={trend} />}
+        {sales && <SalesPanel period={period} trend={sales} />}
 
-        <div className={`flex min-w-0 flex-col gap-6 ${trend ? '' : 'xl:col-span-3'}`}>
+        <div className={`flex min-w-0 flex-col gap-6 ${sales ? '' : 'xl:col-span-3'}`}>
           <Panel
             action={<ActionLink href="/events">{t('allEvents')}</ActionLink>}
             title={t('comingUp')}
@@ -263,7 +265,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
         </div>
       </div>
 
-      {recent && (
+      {recent && !isNew && (
         <Panel
           action={recent.total > 0 && <ActionLink href="/orders">{t('allOrders')}</ActionLink>}
           title={t('latestOrders')}
@@ -289,7 +291,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                     <span className="shrink-0 text-right">
                       <span className="block text-sm tabular-nums">{formatMoney(total)}</span>
                       <span className="block text-xs text-muted">
-                        {formatEventWhen(paidAt, { timeZone: HOME_TIME_ZONE, language })}
+                        {formatEventWhen(paidAt, { timeZone, language })}
                       </span>
                     </span>
                   </NextLink>

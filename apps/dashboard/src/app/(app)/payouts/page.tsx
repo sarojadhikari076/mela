@@ -6,7 +6,7 @@ import {
 } from '@mela/contracts';
 import { formatDateIn, formatDateTimeIn, formatMoney } from '@mela/i18n';
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
 import { BalanceKpis } from '../../../components/payouts/balance-kpis';
 import { BankPayoutsPanel } from '../../../components/payouts/bank-payouts-panel';
@@ -45,6 +45,7 @@ export type PayoutsPageProps = {
  */
 export default async function PayoutsPage({ searchParams }: PayoutsPageProps) {
   const [t, language] = await Promise.all([getTranslations('payouts'), getLocale()]);
+  const timeZone = await getTimeZone();
   const title = t('title');
   const description = t('description');
   const organization = await getActiveMembership();
@@ -111,10 +112,10 @@ export default async function PayoutsPage({ searchParams }: PayoutsPageProps) {
                 ...statement,
                 items: statement.items.map((entry) => ({
                   ...entry,
-                  when: formatDateTimeIn(entry.occurredAt, { language }),
+                  when: formatDateTimeIn(entry.occurredAt, { language, timeZone }),
                   amountText: formatMoney(entry.amount),
                   availableFromText: entry.availableAt
-                    ? formatDateIn(entry.availableAt, { language })
+                    ? formatDateIn(entry.availableAt, { language, timeZone })
                     : null,
                 })),
               }}

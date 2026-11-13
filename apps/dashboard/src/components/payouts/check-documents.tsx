@@ -16,7 +16,7 @@ import {
 } from '@mela/contracts';
 import { formatDateIn } from '@mela/i18n';
 import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FileTrigger } from 'react-aria-components';
 
@@ -74,6 +74,7 @@ export type CheckDocumentsProps = {
 export function CheckDocuments({ organizationId, check, canEdit }: CheckDocumentsProps) {
   const t = useTranslations('payoutCheck');
   const language = useLocale();
+  const timeZone = useTimeZone();
   const router = useRouter();
   const [busy, setBusy] = useState<VerificationDocumentKind | null>(null);
 
@@ -124,7 +125,7 @@ export function CheckDocuments({ organizationId, check, canEdit }: CheckDocument
                   {document
                     ? t('documents.uploaded', {
                         file: document.fileName,
-                        date: formatDateIn(document.uploadedAt, { language }),
+                        date: formatDateIn(document.uploadedAt, { language, timeZone }),
                       })
                     : t(`documents.hints.${kind}`)}
                 </Paragraph>

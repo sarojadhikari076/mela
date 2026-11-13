@@ -1,5 +1,5 @@
 import {
-  DEFAULT_TIMEZONE,
+  homeTimeZoneOf,
   isUuid,
   minorToDecimal,
   moneySchema,
@@ -110,9 +110,11 @@ export class SalesService {
     return this.trend(eventId, event.timezone, query, this.ownCurrency(event));
   }
 
-  /** A day across an organisation is the UK's. */
+  /** A day across an organisation is a day where it trades, which its currency says (597). */
   async organizationTrend(query: SalesTrendQuery): Promise<SalesTrend> {
-    return this.trend(null, DEFAULT_TIMEZONE, query, await this.chooseCurrency(query.currency));
+    const choice = await this.chooseCurrency(query.currency);
+
+    return this.trend(null, homeTimeZoneOf(choice.currency), query, choice);
   }
 
   async ticketSales(eventId: string, ticketTypeId: string): Promise<TicketSales> {

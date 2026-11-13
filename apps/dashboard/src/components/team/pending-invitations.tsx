@@ -11,7 +11,7 @@ import type { InvitationView } from '@mela/contracts';
 import { languageOf } from '@mela/contracts';
 import { formatDateIn } from '@mela/i18n';
 import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -28,6 +28,7 @@ function InvitationRow({ invitation, onResend, onWithdraw }: InvitationRowProps)
   const t = useTranslations('team.pending');
   const roles = useTranslations('roles');
   const language = languageOf(useLocale());
+  const timeZone = useTimeZone();
 
   return (
     <li
@@ -41,7 +42,7 @@ function InvitationRow({ invitation, onResend, onWithdraw }: InvitationRowProps)
             ? t('invitedByExpires', {
                 role: roles(invitation.role),
                 name: invitation.invitedBy,
-                date: formatDateIn(invitation.expiresAt, { language }),
+                date: formatDateIn(invitation.expiresAt, { language, timeZone }),
               })
             : t('invitedBy', { role: roles(invitation.role), name: invitation.invitedBy })}
         </span>

@@ -38,7 +38,11 @@ setup('a new organiser has to create an organisation first', async ({ page }) =>
   await chooseFilter(page, 'Currency', 'Pounds sterling (GBP)');
   await page.getByRole('button', { name: 'Create organisation' }).click();
 
-  await expect(page.getByText('Welcome back, Playwright.')).toBeVisible();
+  // A new organisation's home is the way to a first sale, not charts with nothing in them.
+  await expect(page.getByRole('heading', { name: 'Welcome, Playwright' })).toBeVisible();
   await expect(page.getByText(`You're managing ${organizationName()}.`)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Get started' })).toContainText(
+    'Create your first event',
+  );
   await page.context().storageState({ path: NEW_ORGANISER_STATE });
 });

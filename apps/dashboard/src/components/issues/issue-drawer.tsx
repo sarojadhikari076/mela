@@ -30,7 +30,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -93,6 +93,7 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
   const t = useTranslations('issue');
   const tCommon = useTranslations('common');
   const language = useLocale();
+  const timeZone = useTimeZone();
   const sayProblem = useProblem();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -224,7 +225,7 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
               {issue.location && <Fact label={t('drawer.where')}>{issue.location}</Fact>}
               {issue.when && <Fact label={t('drawer.when')}>{issue.when}</Fact>}
               <Fact label={t('drawer.reported')}>
-                {formatDateTimeIn(issue.createdAt, { language })}
+                {formatDateTimeIn(issue.createdAt, { language, timeZone })}
               </Fact>
               {issue.orderId && issue.orderCode && (
                 <Fact label={t('drawer.order')}>

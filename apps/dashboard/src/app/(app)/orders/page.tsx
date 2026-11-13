@@ -1,7 +1,7 @@
 import { Receipt } from '@gravity-ui/icons';
-import { DEFAULT_TIMEZONE, listOrganizationOrdersQuerySchema, roleCan } from '@mela/contracts';
+import { listOrganizationOrdersQuerySchema, roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
 import { OrdersDownload, OrdersTable } from '../../../components/orders/orders-table';
 import { orderPaidFilter, orderStatusFilter } from '../../../lib/labels/order-labels';
@@ -31,6 +31,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     getTranslations('order'),
     getLocale(),
   ]);
+  const timeZone = await getTimeZone();
   const title = t('title');
   const description = t('description');
   const organization = await getActiveMembership();
@@ -85,7 +86,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           isFiltered={isFiltered}
           organizationId={organization.id}
           // Across an organisation every stamp is the UK's, whatever event it came from.
-          page={toOrderPage(orders, DEFAULT_TIMEZONE, language)}
+          page={toOrderPage(orders, timeZone, language)}
         />
       </ListScope>
     </ListPage>

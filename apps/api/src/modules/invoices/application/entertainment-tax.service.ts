@@ -1,11 +1,10 @@
 import {
-  DEFAULT_TIMEZONE,
+  homeTimeZoneOf,
   minorToDecimal,
   toCurrencyCode,
   type EntertainmentTaxQuery,
   type EntertainmentTaxReport,
 } from '@mela/contracts';
-import { NEPAL_TIME_ZONE } from '@mela/i18n';
 import { Injectable } from '@nestjs/common';
 
 import { toCsv } from '#core/http/csv.js';
@@ -33,7 +32,7 @@ export class EntertainmentTaxService {
     const { organizationId } = this.tenant;
     const currency = toCurrencyCode(await this.reports.currencyOf(organizationId));
     const rate = rateBp ?? (await this.defaults.rateBp());
-    const timeZone = currency === 'NPR' ? NEPAL_TIME_ZONE : DEFAULT_TIMEZONE;
+    const timeZone = homeTimeZoneOf(currency);
     const groups = await this.reports.admissions(
       organizationId,
       currency,

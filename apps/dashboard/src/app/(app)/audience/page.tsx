@@ -2,7 +2,7 @@ import { Persons } from '@gravity-ui/icons';
 import { listAudienceQuerySchema } from '@mela/contracts';
 import { formatDateTimeIn } from '@mela/i18n';
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
 import { AudienceTable } from '../../../components/orders/audience-table';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
@@ -25,6 +25,7 @@ export type AudiencePageProps = {
 
 export default async function AudiencePage({ searchParams }: AudiencePageProps) {
   const [t, language] = await Promise.all([getTranslations('audience'), getLocale()]);
+  const timeZone = await getTimeZone();
   const title = t('title');
   const description = t('description');
   const organization = await getActiveMembership();
@@ -57,7 +58,7 @@ export default async function AudiencePage({ searchParams }: AudiencePageProps) 
             ...audience,
             items: audience.items.map((buyer) => ({
               ...buyer,
-              when: formatDateTimeIn(buyer.lastOrderAt, { language }),
+              when: formatDateTimeIn(buyer.lastOrderAt, { language, timeZone }),
             })),
           }}
         />

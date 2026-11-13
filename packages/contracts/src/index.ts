@@ -32,6 +32,7 @@ export * from './limits.js';
 export * from './live.js';
 export * from './messaging.js';
 export * from './emergency.js';
+export * from './home-time-zone.js';
 export * from './phone.js';
 export * from './media.js';
 export * from './names.js';

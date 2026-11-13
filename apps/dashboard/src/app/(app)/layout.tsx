@@ -61,11 +61,6 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
     redirect('/organizations/new');
   }
 
-  // The API refuses this role's routes until it's done, so nothing here would load anyway.
-  if (needsTwoFactor(user, active.role)) {
-    redirect('/security');
-  }
-
   // A problem here shouldn't take the whole dashboard down with it.
   const [bell, events, plan, notices] = await Promise.all([
     getBell(active.id).catch(() => ({ items: [], issues: null })),
@@ -133,7 +128,12 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                     <PageRail />
                   </header>
 
-                  <PageBanners active={active} notices={notices} viewing={user.viewing} />
+                  <PageBanners
+                    active={active}
+                    needsTwoStep={needsTwoFactor(user, active.role)}
+                    notices={notices}
+                    viewing={user.viewing}
+                  />
                   <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6" id="main">
                     {children}
                   </main>

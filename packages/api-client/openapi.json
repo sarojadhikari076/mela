@@ -18802,6 +18802,11 @@
       "UpdateMeDto": {
         "type": "object",
         "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
           "language": {
             "type": "string",
             "enum": [
@@ -18810,9 +18815,6 @@
             ]
           }
         },
-        "required": [
-          "language"
-        ],
         "additionalProperties": false
       },
       "MembershipListDto_Output": {

@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
-import { TWO_FACTOR_ROLES } from './auth.js';
+import type { AbilityAction, AbilitySubject } from './ability.js';
+import { NAME_MAX_LENGTH, TWO_FACTOR_ROLES } from './auth.js';
 import { LANGUAGES } from './languages.js';
 import { membershipSchema, type OrganizationRole } from './organization.js';
+import { singleLine } from './text.js';
 
 export const currentUserSchema = z.object({
   id: z.uuid(),
@@ -31,13 +33,36 @@ export const currentUserSchema = z.object({
 
 export type CurrentUser = z.infer<typeof currentUserSchema>;
 
-/** What someone may change about their own account from the dashboard. */
-export const updateMeSchema = z.strictObject({ language: z.enum(LANGUAGES) });
+/**
+ * What someone may change about their own account from the dashboard: either or both. The one
+ * way to change a name, so it is held to the rule sign-up holds it to.
+ */
+export const updateMeSchema = z
+  .strictObject({
+    name: singleLine(NAME_MAX_LENGTH).min(1, 'Enter your name').optional(),
+    language: z.enum(LANGUAGES).optional(),
+  })
+  .refine(({ name, language }) => name !== undefined || language !== undefined, {
+    message: 'Nothing to change',
+  });
 
 export type UpdateMe = z.infer<typeof updateMeSchema>;
 
 /**
- * Whether this person must set up 2FA before working in an organisation where they hold `role`.
+ * What a privileged role can't do on a password alone (decision 596): move money, say where it
+ * is paid, or change who is on the team. Everything else, such as building a first event, waits
+ * for nothing, so a new organiser reaches a draft before they are asked for an authenticator.
+ */
+export function actionNeedsTwoFactor(action: AbilityAction, subject: AbilitySubject): boolean {
+  return (
+    action === 'refund' ||
+    (action === 'write' && (subject === 'PayoutAccount' || subject === 'Team'))
+  );
+}
+
+/**
+ * Whether this person must set up 2FA before a protected action in an organisation where they
+ * hold `role`.
  * Google and Apple sign-ins aren't challenged, because the provider checks who it is, so an
  * account with no password has nothing to protect here. The API and dashboard both ask this.
  */

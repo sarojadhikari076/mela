@@ -54,9 +54,12 @@ export function CreateOrganizationForm() {
   const slug = useWatch({ control, name: 'slug' });
   const currency = useWatch({ control, name: 'currency' });
 
+  // Rupees first: Nepal is where most organisers are (decision 426).
   const currencyOptions = [
     { value: NO_SELECTION, label: t('currencyChoose') },
-    ...SUPPORTED_CURRENCIES.map((value) => ({ value, label: names(value) })),
+    ...SUPPORTED_CURRENCIES.toSorted(
+      (first, second) => Number(second === 'NPR') - Number(first === 'NPR'),
+    ).map((value) => ({ value, label: names(value) })),
   ];
 
   async function create(values: CreateFormValues) {

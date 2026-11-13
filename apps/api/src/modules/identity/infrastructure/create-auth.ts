@@ -203,6 +203,11 @@ function requestRules() {
       throw new APIError('NOT_FOUND');
     }
 
+    // A name is changed through `PATCH /v1/me`, which holds it to the shared schema.
+    if (context.path === '/update-user') {
+      throw new APIError('NOT_FOUND');
+    }
+
     // Better Auth doesn't know the shared schema, so its rules are applied here.
     if (context.path === '/sign-up/email' && !signUpSchema.safeParse(context.body).success) {
       throw new APIError('UNPROCESSABLE_ENTITY', {
