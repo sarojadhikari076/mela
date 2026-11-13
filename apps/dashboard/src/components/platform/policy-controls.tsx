@@ -61,7 +61,7 @@ export function PolicyControls(props: PolicyControlsProps) {
   return (
     <div className="flex flex-col gap-4">
       <TrustLevelSelect {...props} />
-      <dl className="grid gap-3 text-sm sm:grid-cols-2">
+      <ul className="flex flex-col divide-y divide-separator text-sm">
         <EditableFact
           isAdmin={props.isAdmin}
           label="Payout hold"
@@ -78,7 +78,7 @@ export function PolicyControls(props: PolicyControlsProps) {
           }
           dialog={(close) => <AdvanceDialog {...props} onClose={close} />}
         />
-      </dl>
+      </ul>
     </div>
   );
 }
@@ -156,28 +156,29 @@ function EditableFact({ label, value, isAdmin, dialog }: EditableFactProps) {
   const [isEditing, setIsEditing] = useState(false);
 
   return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-muted">{label}</dt>
-      <dd className="flex flex-wrap items-center gap-2">
-        {value}
-        {isAdmin && (
-          <Button
-            aria-label={`Change ${label.toLowerCase()}`}
-            size="sm"
-            variant="tertiary"
-            onPress={() => {
-              setIsEditing(true);
-            }}
-          >
-            Change
-          </Button>
-        )}
-      </dd>
+    <li className="flex items-center gap-3 py-2">
+      {/* The same row as a limit below: what it is and its value, then the button at the right. */}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span>{label}</span>
+        <span className="text-xs text-muted">{value}</span>
+      </span>
+      {isAdmin && (
+        <Button
+          aria-label={`Change ${label.toLowerCase()}`}
+          size="sm"
+          variant="tertiary"
+          onPress={() => {
+            setIsEditing(true);
+          }}
+        >
+          Change
+        </Button>
+      )}
       {isEditing &&
         dialog(() => {
           setIsEditing(false);
         })}
-    </div>
+    </li>
   );
 }
 
