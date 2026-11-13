@@ -32,6 +32,7 @@
     "db:deploy": "pnpm --filter @mela/db migrate:deploy",
     "db:seed": "turbo run seed --filter=@mela/api",
     "db:reset": "bash scripts/db-reset.sh",
+    "ops": "bash scripts/ops.sh",
     "db:studio": "pnpm --filter @mela/db studio",
     "openapi": "turbo run openapi",
     "emails:preview": "pnpm --filter @mela/emails preview",

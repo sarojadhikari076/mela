@@ -109,6 +109,40 @@ that local development does not.
 | `RATE_LIMITS`, `TWO_FACTOR_REQUIRED` | API | On by default. Never set either to `off` in a deployed environment |
 | `STORAGE_*` | API, worker, storefront | The storefront bakes `STORAGE_PUBLIC_URL` in at build time |
 
+## Operating it from a terminal
+
+Each service has its own CLI, and each runs through `pnpm ops`, which hands it its own keys from
+`.env.deploy` and nothing else: not another CLI's, and never that file's `DATABASE_URL` or
+`NODE_ENV=production`, even if the calling shell has them (decision 613). They are installed once
+per machine, with npm, because Homebrew 5.1.15 refuses macOS 27. Stripe's runs in Docker, the
+same image as `pnpm stripe:listen`:
+
+```bash
+npm install -g @railway/cli neonctl wrangler vercel resend-cli sentry
+```
+
+| Service | CLI, as installed 13 November 2026 | Keys in `.env.deploy` | Knows the project from | For example |
+|---|---|---|---|---|
+| Railway | `railway` 5.74.0 | `RAILWAY_TOKEN`, a project token for `production`. `RAILWAY_API_TOKEN` is the workspace token, which the CLI refuses | The project token itself | `pnpm ops railway logs --service worker`, `pnpm ops railway variables --service api`, `pnpm ops railway redeploy --service api` |
+| Vercel | `vercel` 65.15.0 | `VERCEL_TOKEN` | `.vercel/repo.json`, from `vercel link --repo`; `--cwd apps/web`, `apps/dashboard` or `apps/door` picks the project | `pnpm ops vercel env ls --environment production --cwd apps/web`, `pnpm ops vercel ls --cwd apps/door` |
+| Cloudflare | `wrangler` 4.162.0 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | The account id | `pnpm ops wrangler r2 bucket list` |
+| Neon | `neonctl` 9.4.0 | `NEON_API_KEY` | `.neon`, from `neonctl link --no-checks` | `pnpm ops neonctl branches list`, `pnpm ops neonctl branches create --name <name>` |
+| Stripe | `stripe/stripe-cli` 1.55.11, in Docker | `STRIPE_API_KEY`, the same test-mode secret key as the deployment and `.env` | The key's account | `pnpm ops stripe events list --limit 5`, `pnpm ops stripe webhook_endpoints list` |
+| Resend | `resend` 2.28.1 | `RESEND_API_KEY` | The key's account | `pnpm ops resend emails list`, `pnpm ops resend emails get <id>`, `pnpm ops resend domains list` |
+| Sentry | `sentry` 0.49.0 | `SENTRY_AUTH_TOKEN`, a personal token, and `SENTRY_ORG` (`mela-ks`, in the EU region). `SENTRY_CI_TOKEN` is the organisation token, which can only upload releases | `SENTRY_ORG` | `pnpm ops sentry issue list mela-ks/` |
+
+GitHub needs none of this: `gh` signs in once with `gh auth login` and keeps its token in the
+keychain.
+
+`.vercel/` and `.neon` are gitignored, so a new machine links again: `pnpm ops vercel link --repo
+--yes --scope sarojadhikari076s-projects`, and `pnpm ops neonctl link --no-checks --org-id <org>
+--project-id <project> --branch production`. **Always pass `--no-checks` to `neonctl link`:**
+without it, it also writes the database's connection string into an env file, which would point a
+laptop's `.env` at production. A push still deploys the three frontends through Vercel's Git
+integration; the CLIs are for logs, variables, redeploys, branches and storage. `wrangler` has no
+DNS commands, so records go through Cloudflare's API with the same token. What each token is
+allowed to do, and what is still missing, is in doc 17.
+
 ## Observability
 
 Launch needs Sentry and the host's own logs, and nothing more. The table below is the target, not

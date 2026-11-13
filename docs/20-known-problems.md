@@ -741,10 +741,28 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
 
 What nobody can do from the repository, with the point each is needed.
 
-**The deployment's settings are set by hand.** Railway's API refuses variable writes for long
-stretches with `Not Authorized` while reads keep working, so secrets go in through its dashboard
-and are read back to confirm. A name pasted with a leading space reads as absent and looks
-identical in the list. A Stripe signing secret is shown only when its endpoint is created.
+**Railway's settings no longer have to be set by hand.** Its API refused variable writes for long
+stretches with `Not Authorized`, because the token was a workspace token. With a project token for
+`production` (`RAILWAY_TOKEN`, doc 17), `pnpm ops railway variable set … --skip-deploys` wrote on
+13 November 2026, proved by writing `STORAGE_REGION` back with the value it already had. Two traps
+remain: a name pasted with a leading space reads as absent and looks identical in the list, and a
+Stripe signing secret is shown only when its endpoint is created. `railway variable delete` has
+no `--skip-deploys`, so deleting a variable redeploys that service.
+
+**Every deployment CLI works through `pnpm ops` (decision 613, doc 10)**: Railway, Vercel,
+Cloudflare, Neon, Stripe, Resend and Sentry, each checked on 13 November 2026. The Cloudflare
+token, "Mela domain", gained R2, Email Routing and zone settings that day. Two things found on the
+way: **the Vercel team is on Hobby**, which Vercel does not allow for commercial use, where doc 10
+budgets Pro, so it has to be upgraded before launch; and **the three Vercel projects build on Node
+26.x**, where the repository pins Node 24 (doc 05), since no app's `package.json` names an engine
+and the projects' own setting wins.
+
+**Email Routing forwards `support@`, `privacy@` and `dmarc@melatickets.com`** to the owner's
+verified inbox, and `SUPPORT_EMAIL` is set on both Railway services. Since 13 November 2026 the
+seeded staff addresses do too (`admin@`, `manager@`, `finance@`, `door@` and `seller@`, one rule
+each, named for decision 612), so the live site's password resets and invitations can be
+followed. The catch-all stays off, so any other address is refused. When the demo data goes
+before launch, delete those five rules with it.
 
 **Stripe on the deployment is in test mode.** Both keys and both webhook signing secrets are set
 on the `api` service, and a real delivery from Stripe's Workbench has verified. A charge completes
@@ -752,9 +770,11 @@ through `/checkouts/:id/payment/confirm`; the webhook and reconciliation are the
 
 **The deployed database holds the seed, as demo data (decision 612, 13 November 2026).**
 Everything made on the live site before then is gone, including the owner's Google account and its
-platform role, Jatra Events, Jatra Nepal and [design partner redacted] with its Stripe link. A Neon branch,
-`before-demo-seed-2026-11-13`, keeps the rows as they were. The two event images R2 held, which
-those rows point at, are gone from R2; their only copy was in that session's temporary folder. Staff accounts are `@melatickets.com` with `DEMO_PASSWORD` from `.env.deploy` (doc 19, "On
+platform role, and the three organisations made there, the design partner's demo among them with
+its Stripe link. `scripts/demo-data.local.mjs`, which is not in the repository, can put that demo back. A Neon
+branch, `before-demo-seed-2026-11-13`, keeps the rows as they were. The two event images R2 held,
+which those rows point at, are gone from R2; their only copy was in that session's temporary
+folder. Staff accounts are `@melatickets.com` with `DEMO_PASSWORD` from `.env.deploy` (doc 19, "On
 the live site"). As on a laptop, paid checkout fails on the seeded organisations, whose Stripe
 accounts are stand-ins, and the worker logs a warning for each one it cannot refresh. Redis was not
 emptied, because it is reachable only inside Railway. `runbooks/deployed-demo-data.md` repeats it,
@@ -779,9 +799,8 @@ These do not block local development. Each is needed at the point shown.
 | Phase N's slice 8c: WhatsApp Business and Viber Business accounts through Sparrow, and approval of a ticket template and a code template on each | When the Nepal company exists |
 | A Stripe test-mode Connect account on the seeded organisation, so a paid checkout can be seen at all (doc 17) | Now |
 | Google OAuth client id and secret, in `.env` (doc 17) | Google sign-in, now |
-| Empty the demo data from the deployed database (`runbooks/deployed-demo-data.md` steps 1 and 2, no seed), then sign up as yourself and grant your account its platform role (decision 612) | Before launch |
+| Empty the demo data from the deployed database (`runbooks/deployed-demo-data.md` steps 1 and 2, no seed), then sign up as yourself and grant your account its platform role, and delete the five staff forwarding rules in Cloudflare Email Routing (decision 612) | Before launch |
 | Buy `melatickets.co.uk` and do step 7 of `runbooks/domain-setup.md` | At launch — the owner's call (decision 388) |
-| Cloudflare Email Routing for `support@` and `privacy@`, then `SUPPORT_EMAIL` on both Railway services. Only the owner can verify the destination inbox | Now — it unblocks the four platform emails (330) and the legal pages' contact addresses |
 | If the Cloudflare DNS token was created with an expiry, note when it lapses. Nothing warns you: DNS automation simply starts failing, and the symptom is "Invalid API Token" on every endpoint — which is also what an under-scoped token looks like | Whenever DNS next changes |
 | Trademark clearance for "Mela" in classes 35, 41 and 42 (doc 16) | Before the name is used publicly |
 | Whether a `DataGrid` becomes cards below `sm` (doc 16) | Before real organisers |
@@ -792,4 +811,5 @@ These do not block local development. Each is needed at the point shown.
 | Create the Neon project on PostgreSQL 18, or say if only 17 is offered | Release gate |
 | Accounts: Vercel, Railway, Neon, Cloudflare, Sentry, Resend | Release gate |
 | Which docs stay out of the public repo | Before the repo goes public |
+| Take the design partner's name out of commit `358369b3` (doc 20's demo-data paragraph, 13 November 2026), with `git filter-repo` as decision 383 did; a later commit removed it from the files | Before the repo goes public, unless the history is rewritten sooner |
 | Open the release gate, and create the GitHub repository | When the MVP is built end to end |

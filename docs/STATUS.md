@@ -60,7 +60,7 @@ sign-in work on it, and so does the whole buyer loop -- paid checkout, ticket em
 door, mail in Gmail not spam. Stripe completes **synchronously** via
 `/checkouts/:id/payment/confirm`; `API_URL` is the **dashboard** origin, or Google goes cross-site
 (389, 390). **`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`; **don't re-test the
-DNS**. Railway is on the entry plan and **its API refuses writes** -- set secrets by hand (doc 20).
+DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway writes work now.
 
 ## Local data and test data
 
@@ -74,6 +74,6 @@ DNS**. Railway is on the entry plan and **its API refuses writes** -- set secret
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- Set up the deployment CLIs behind `pnpm ops`, each given only its own keys (613).
 - Emptied the deployed database and seeded it as demo data, backed up to a Neon branch (612).
 - Pre-launch pass: audit, onboarding, account, checkout, forms, the console on phones, button groups, console tabs, listing filters (588-610).
-- Gave each organiser page a share card, its Nepali shaped by HarfBuzz (587).

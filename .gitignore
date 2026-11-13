@@ -37,6 +37,7 @@ test-results/
 # Deployment tooling
 .vercel/
 .railway/
+.neon
 
 # Logs
 *.log

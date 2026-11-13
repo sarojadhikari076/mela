@@ -43,9 +43,9 @@ anyone real has bought a ticket, this runbook is closed: ask for a staging envir
 
 ## Steps
 
-1. **Branch.** In the Neon console, or `POST /api/v2/projects/<project>/branches` with
-   `{"branch":{"parent_id":"<production branch id>","name":"before-demo-seed-<date>"}}`. Wait for
-   `ready`. No compute is needed until you want to read it.
+1. **Branch.** `pnpm ops neonctl branches create --name before-demo-seed-<date> --parent production
+   --no-compute`, then `pnpm ops neonctl branches list` until it says `ready`. No compute is needed
+   until you want to read it.
 2. **Empty.** `psql "$DIRECT_DATABASE_URL" -X -f wipe.sql`. It ends with `users|0`,
    `cities|15` and `guards enabled|8 of 8`; anything else and it rolled back.
 3. **Seed.** `node seed-deployed.mjs <backup folder>`, with a folder you keep rather than a
