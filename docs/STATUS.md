@@ -74,6 +74,6 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- Every storefront page's share tags name Mela and its language (`siteOpenGraph`); not released.
 - Account switching (615), the event header on Overview only (616), and the first `pnpm release`.
 - CI and push deploys off, `pnpm release` deploys by hand (614); CLIs behind `pnpm ops` (613).
-- Emptied the deployed database and seeded it as demo data, backed up to a Neon branch (612).

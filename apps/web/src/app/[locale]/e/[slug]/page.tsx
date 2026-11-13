@@ -22,7 +22,7 @@ import {
   toSections,
   type EventWording,
 } from '../../../../lib/public-events';
-import { SITE_NAME, siteUrl } from '../../../../lib/site';
+import { SITE_NAME, siteOpenGraph, siteUrl } from '../../../../lib/site';
 
 /**
  * Cache Components needs one path to check the route against at build time, when no API is
@@ -72,7 +72,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: address,
       languages: { en: `/e/${slug}`, ne: `/ne/e/${slug}`, 'x-default': `/e/${slug}` },
     },
-    openGraph: { title: shareTitle, description, type: 'website', url: address, images },
+    // Its own `openGraph` replaces the layout's, so the site's name and language come in here.
+    openGraph: { ...siteOpenGraph(language), title: shareTitle, description, url: address, images },
     twitter: {
       card: images ? 'summary_large_image' : 'summary',
       title: shareTitle,

@@ -12,7 +12,7 @@ import { SiteHeader } from '../../components/site-header';
 import { clientMessages } from '../../i18n/client-messages';
 import { routing } from '../../i18n/routing';
 import { toScriptJson } from '../../lib/event-structured-data';
-import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from '../../lib/site';
+import { SITE_DESCRIPTION, SITE_NAME, siteOpenGraph, siteUrl } from '../../lib/site';
 import { siteStructuredData } from '../../lib/site-structured-data';
 
 import '../globals.css';
@@ -39,9 +39,8 @@ const nepaliFont = Noto_Sans_Devanagari({
   preload: false,
 });
 
-/** As `<html lang>` and share cards name each language. */
+/** As `<html lang>` names each language. Share cards name them in `siteOpenGraph`. */
 const HTML_LANG: Record<Language, string> = { en: 'en-GB', ne: 'ne-NP' };
-const OPEN_GRAPH_LOCALE: Record<Language, string> = { en: 'en_GB', ne: 'ne_NP' };
 
 /** Every language is rendered ahead, as the pages under it are. */
 export function generateStaticParams() {
@@ -62,8 +61,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: locale === 'en' ? SITE_DESCRIPTION : t('description'),
     applicationName: SITE_NAME,
     // No canonical or share address here: every page without its own would inherit the home
-    // page's.
-    openGraph: { siteName: SITE_NAME, type: 'website', locale: OPEN_GRAPH_LOCALE[locale] },
+    // page's. Only a page with no `openGraph` of its own sees this one, so the pages that set
+    // theirs spread the same fields in (`pageAddresses` and the event page).
+    openGraph: siteOpenGraph(locale),
     twitter: { card: 'summary_large_image' },
   };
 }
