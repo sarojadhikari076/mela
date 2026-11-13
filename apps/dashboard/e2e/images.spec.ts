@@ -84,6 +84,7 @@ test('a ticket keeps its image, on the board and in the editor', async ({ page }
   await drawer.getByRole('textbox', { name: 'Name' }).fill('Tour T-Shirt');
   await drawer.getByLabel('Price (£)').fill('20');
   await drawer.getByLabel('Quantity').fill('100');
+  await drawer.getByRole('tab', { name: 'Details' }).click();
   await fileInput(picker).setInputFiles(PHOTO);
   await expect(picker.getByRole('img', { name: 'Image' })).toBeVisible();
   await drawer.getByRole('button', { name: 'Add ticket' }).click();

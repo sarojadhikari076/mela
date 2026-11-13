@@ -1,6 +1,6 @@
 'use client';
 
-import { FloppyDisk, Plus } from '@gravity-ui/icons';
+import { CircleInfo, FloppyDisk, Plus, Sliders, Ticket } from '@gravity-ui/icons';
 import {
   Button,
   Form,
@@ -9,6 +9,7 @@ import {
   SheetHeader,
   SheetHeading,
   Spinner,
+  Tabs,
   toast,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -35,9 +36,9 @@ import { uploadImage } from '../../lib/browser/upload-image';
 import { useResolver } from '../../lib/browser/use-resolver';
 import { useStaleProblem } from '../../lib/browser/use-stale-problem';
 import type { BoardTicket } from '../../lib/ticket-timing';
-import { FormSection } from '../../shared/forms/form-section';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { ImagePicker } from '../../shared/forms/image-picker';
+import { TabList } from '../../shared/url-tabs';
 
 import { TicketAdvancedFields } from './ticket-advanced-fields';
 import { ticketFormSchema, toFormValues, toInput, type TicketFormValues } from './ticket-form';
@@ -51,6 +52,37 @@ const ADVANCED_FIELDS = ['minPerOrder', 'maxPerOrder', 'minimumAge', 'validFrom'
 
 function hasAdvancedError(errors: FieldErrors<TicketFormValues>): boolean {
   return ADVANCED_FIELDS.some((field) => field in errors);
+}
+
+/**
+ * The form in three parts (decision 605). **Ticket** is all a new ticket needs: a name, a price
+ * and how many. **Details** is how it reads on the event page, and **Sales rules** is when it
+ * sells, to whom, and what is asked. It was one scroll of fifteen fields.
+ */
+type DrawerTab = 'ticket' | 'details' | 'rules';
+
+/** Where each field lives. Anything not named here is a sales rule. */
+const FIELD_TABS: Partial<Record<keyof TicketFormValues, DrawerTab>> = {
+  name: 'ticket',
+  kind: 'ticket',
+  price: 'ticket',
+  ownCapacity: 'ticket',
+  poolIds: 'ticket',
+  itemType: 'details',
+  description: 'details',
+  imageId: 'details',
+};
+
+const TAB_ORDER: readonly DrawerTab[] = ['ticket', 'details', 'rules'];
+const TAB_ICON = 'size-4';
+
+/** The first tab with a refused field, so a problem is never behind a tab nobody is looking at. */
+function tabWithError(errors: FieldErrors<TicketFormValues>): DrawerTab | null {
+  const tabs = Object.keys(errors).map(
+    (field) => FIELD_TABS[field as keyof TicketFormValues] ?? 'rules',
+  );
+
+  return TAB_ORDER.find((tab) => tabs.includes(tab)) ?? null;
 }
 
 export type TicketDrawerProps = {
@@ -81,6 +113,7 @@ export function TicketDrawer({
   const sayFailure = useStaleProblem(t('conflict'));
   const [formError, setFormError] = useState<string | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [tab, setTab] = useState<DrawerTab>('ticket');
   const [imageUrl, setImageUrl] = useState(ticket?.imageUrl ?? null);
   const resolver = useMemo(
     () => zodResolver(ticketFormSchema(event.currency, errors)),
@@ -140,81 +173,116 @@ export function TicketDrawer({
       </SheetHeader>
       <SheetBody>
         <Form
-          className="flex flex-col gap-8"
+          className="flex flex-col gap-6"
           id={FORM_ID}
           validationBehavior="aria"
           onSubmit={(submitEvent) => {
             void handleSubmit(save, (errors) => {
+              const refused = tabWithError(errors);
+
+              if (refused) {
+                setTab(refused);
+              }
+
               if (hasAdvancedError(errors)) {
                 setAdvancedOpen(true);
               }
             })(submitEvent);
           }}
         >
-          <FormSection title={t('selling')}>
-            <FormSelectField
-              control={control}
-              name="itemType"
-              label={t('type')}
-              description={t('typeHint')}
-              options={TICKET_ITEM_TYPES.map((value) => ({
-                value,
-                label: labels(`itemType.${value}`),
-              }))}
+          <Tabs
+            className="w-full"
+            selectedKey={tab}
+            onSelectionChange={(key) => {
+              setTab(key as DrawerTab);
+            }}
+          >
+            <TabList
+              label={title}
+              tabs={[
+                {
+                  id: 'ticket',
+                  label: t('tabs.ticket'),
+                  icon: <Ticket aria-hidden className={TAB_ICON} />,
+                },
+                {
+                  id: 'details',
+                  label: t('tabs.details'),
+                  icon: <CircleInfo aria-hidden className={TAB_ICON} />,
+                },
+                {
+                  id: 'rules',
+                  label: t('tabs.rules'),
+                  icon: <Sliders aria-hidden className={TAB_ICON} />,
+                },
+              ]}
             />
-            <FormTextField control={control} name="name" label={t('name')} />
-            <FormTextField
-              control={control}
-              multiline
-              name="description"
-              label={t('description')}
-              isRequired={false}
-            />
-            <ImagePicker
-              label={t('image')}
-              description={t('imageHint')}
-              imageUrl={imageUrl}
-              onFile={async (file) => {
-                const image = await uploadImage(
-                  { orgId: organizationId, eventId: event.id },
-                  'TICKET_IMAGE',
-                  file,
-                );
+            <Tabs.Panel className="flex flex-col gap-8 px-0 pt-5" id="ticket">
+              <FormTextField control={control} name="name" label={t('name')} />
+              <TicketPriceFields
+                control={control}
+                event={event}
+                kind={kind}
+                pools={pools}
+                price={price}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel className="flex flex-col gap-4 px-0 pt-5" id="details">
+              <FormSelectField
+                control={control}
+                name="itemType"
+                label={t('type')}
+                description={t('typeHint')}
+                options={TICKET_ITEM_TYPES.map((value) => ({
+                  value,
+                  label: labels(`itemType.${value}`),
+                }))}
+              />
+              <FormTextField
+                control={control}
+                multiline
+                name="description"
+                label={t('description')}
+                isRequired={false}
+              />
+              <ImagePicker
+                label={t('image')}
+                description={t('imageHint')}
+                imageUrl={imageUrl}
+                onFile={async (file) => {
+                  const image = await uploadImage(
+                    { orgId: organizationId, eventId: event.id },
+                    'TICKET_IMAGE',
+                    file,
+                  );
 
-                setValue('imageId', image.id);
-                setImageUrl(image.url);
-              }}
-              onRemove={() => {
-                setValue('imageId', null);
-                setImageUrl(null);
+                  setValue('imageId', image.id);
+                  setImageUrl(image.url);
+                }}
+                onRemove={() => {
+                  setValue('imageId', null);
+                  setImageUrl(null);
 
-                return Promise.resolve();
-              }}
-            />
-          </FormSection>
-
-          <TicketPriceFields
-            control={control}
-            event={event}
-            kind={kind}
-            pools={pools}
-            price={price}
-          />
-
-          <TicketSalesRules
-            control={control}
-            event={event}
-            isAddOn={isAddOn}
-            optionGroups={optionGroups}
-            others={others}
-            parents={parents}
-          />
-
-          <TicketAdvancedFields
-            control={control}
-            isExpanded={advancedOpen}
-            onExpandedChange={setAdvancedOpen}
-          />
+                  return Promise.resolve();
+                }}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel className="flex flex-col gap-8 px-0 pt-5" id="rules">
+              <TicketSalesRules
+                control={control}
+                event={event}
+                isAddOn={isAddOn}
+                optionGroups={optionGroups}
+                others={others}
+                parents={parents}
+              />
+              <TicketAdvancedFields
+                control={control}
+                isExpanded={advancedOpen}
+                onExpandedChange={setAdvancedOpen}
+              />
+            </Tabs.Panel>
+          </Tabs>
         </Form>
       </SheetBody>
       <SheetFooter className="flex-col items-stretch">

@@ -159,10 +159,13 @@ test('a problem in a collapsed section opens it', async ({ page }) => {
 
   const drawer = page.getByRole('dialog', { name: 'Edit ticket' });
 
+  await drawer.getByRole('tab', { name: 'Sales rules' }).click();
   await drawer.getByRole('button', { name: /Order limits/ }).click();
   await drawer.getByLabel('Minimum per order').fill('5');
   await drawer.getByLabel('Maximum per order').fill('2');
   await drawer.getByRole('button', { name: /Order limits/ }).click();
+  // Back on the first tab, so the refusal has both a tab and a section to open (decision 605).
+  await drawer.getByRole('tab', { name: 'Ticket' }).click();
   await drawer.getByRole('button', { name: 'Save changes' }).click();
 
   await expect(drawer.getByText('Allow at least the minimum')).toBeVisible();
@@ -360,8 +363,7 @@ test('a release waits for the ticket before it', async ({ page }) => {
   await drawer.getByRole('textbox', { name: 'Name' }).fill('Standard');
   await drawer.getByLabel('Price (£)').fill('30');
   await drawer.getByLabel('Quantity').fill('100');
-  // Sale dates and releases are folded away until wanted (decision 602).
-  await drawer.getByRole('button', { name: /When it's on sale/ }).click();
+  await drawer.getByRole('tab', { name: 'Sales rules' }).click();
   await drawer.getByRole('button', { name: /Release after/ }).click();
   await page.getByRole('option', { name: 'Early Bird' }).click();
   await drawer.getByRole('button', { name: 'Add ticket' }).click();

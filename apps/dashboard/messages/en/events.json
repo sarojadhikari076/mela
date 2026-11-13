@@ -501,7 +501,6 @@
     "added": "Ticket added",
     "editTitle": "Edit ticket",
     "addTo": "Add to {category}",
-    "selling": "What you're selling",
     "type": "Type",
     "typeHint": "Only entry tickets get a QR code that lets someone in.",
     "name": "Name",
@@ -526,8 +525,6 @@
     },
     "rules": {
       "onSale": "When it's on sale",
-      "scheduled": "Has its own dates",
-      "whilePublished": "From publishing until the event ends",
       "salesStart": "Sales start",
       "salesStartHint": "Leave blank to start when the event is published. Times are in {timezone}.",
       "salesEnd": "Sales end",
@@ -615,6 +612,11 @@
         "REFUNDED": "Refunded",
         "CANCELLED": "Cancelled"
       }
+    },
+    "tabs": {
+      "ticket": "Ticket",
+      "details": "Details",
+      "rules": "Sales rules"
     }
   },
   "options": {
