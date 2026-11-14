@@ -19,6 +19,7 @@ export * from './countries.js';
 export * from './currency.js';
 export * from './discovery.js';
 export * from './email-suggestion.js';
+export * from './error-reporting.js';
 export * from './event.js';
 export * from './features.js';
 export * from './health.js';

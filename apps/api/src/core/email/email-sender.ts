@@ -20,6 +20,11 @@ export type OutgoingEmail = {
   attachments?: readonly EmailAttachment[];
   /** What kind of email, such as `order-confirmation`, for filtering in Mailpit and Resend. */
   tag?: string;
+  /**
+   * Names this one email, such as `refund-by-hand/<checkout id>`, so a job retried after it was
+   * sent sends nothing more. Resend keeps a key for 24 hours (its `Idempotency-Key`).
+   */
+  idempotencyKey?: string;
 };
 
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -51,14 +56,18 @@ export class EmailSender {
   }
 
   private async sendWithResend(
-    { to, subject, html, text, attachments = [], tag }: OutgoingEmail,
+    { to, subject, html, text, attachments = [], tag, idempotencyKey }: OutgoingEmail,
     key: string,
   ): Promise<void> {
     const replyTo = this.env.get('EMAIL_REPLY_TO');
 
     const response = await fetch(RESEND_ENDPOINT, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${key}`,
+        ...(idempotencyKey !== undefined && { 'idempotency-key': idempotencyKey }),
+      },
       body: JSON.stringify({
         from: `${this.env.get('EMAIL_FROM_NAME')} <${this.env.get('EMAIL_FROM')}>`,
         to: [to],
@@ -78,6 +87,12 @@ export class EmailSender {
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
+
+    // Resend answers 409 for a key already sent, or still sending, with another body: either way
+    // this email has gone, or is going, once. A failed send keeps no key, so it isn't this.
+    if (idempotencyKey !== undefined && response.status === 409) {
+      return;
+    }
 
     if (!response.ok) {
       // Resend explains a refusal in the body, and an unverified domain is the likeliest reason.

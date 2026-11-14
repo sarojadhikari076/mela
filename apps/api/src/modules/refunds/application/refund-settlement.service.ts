@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { AuditLog, SYSTEM_ACTOR } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import { reportProblem } from '#core/errors/report-problem.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { Clock } from '#core/time/clock.js';
@@ -97,7 +98,8 @@ export class RefundSettlement {
 
       // It may or may not have reached the provider, so it stays pending for the sweeper to send
       // again.
-      this.logger.error(
+      reportProblem(
+        this.logger,
         { refundId: refund.id, err: error },
         'Refund not confirmed by its provider',
       );
@@ -334,7 +336,7 @@ export class RefundSettlement {
         await this.refunds.markSwept(refund.id, now);
         await this.sweepOne(refund, now);
       } catch (error) {
-        this.logger.error({ refundId: refund.id, err: error }, 'Refund sweep failed');
+        reportProblem(this.logger, { refundId: refund.id, err: error }, 'Refund sweep failed');
       }
     }
   }

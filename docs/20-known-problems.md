@@ -234,7 +234,7 @@ Decision 424 fixed the rest of this group. What it left:
 | A paid order whose ticket job failed ten times | About 43 minutes of retries, then a failed job the console can retry for 7 days. Nothing yet sweeps for paid orders with no tickets, or alerts on the failure |
 | Neon is unproven | Prisma transactions, parallel queries and advisory locks pass behind local PgBouncer in transaction mode, the same mode as Neon's pooled endpoint, but Neon itself has not been tested |
 | The integration suite proves migrations on PostgreSQL 18 only | `postgres:18.6` in `test/support/global-setup.ts`. `pnpm check:migrations` fails on SQL newer than 17, but that is a check on vocabulary, not behaviour. Replaying the chain against the floor version is the real proof, and it needs the owner's answer on which PostgreSQL Neon gives them |
-| Sentry has never run | The API's two processes and the three Next apps report server-side once `SENTRY_DSN` is set. No app has a browser SDK by decision 301, so a buyer's own JavaScript error is invisible. Source maps are not uploaded, so a stack trace will name built files until `withSentryConfig` is added with a `SENTRY_AUTH_TOKEN`. A missed webhook reaches Sentry through `ReportingWorkerHost`, but nothing alerts anyone until the DSN and an alert rule exist |
+| Sentry has never run | The API's two processes and the three Next apps report server-side once `SENTRY_DSN` is set. No app has a browser SDK by decision 301, so a buyer's own JavaScript error is invisible. Source maps are not uploaded, so a stack trace will name built files until `withSentryConfig` is added with a `SENTRY_AUTH_TOKEN`. A missed webhook reaches Sentry through `reportProblem` (decision 624), but nothing alerts anyone until the DSN and an alert rule exist |
 | The API image is 1.05 GB, and about 300 MB of that is Next.js | `better-auth` declares `next` as an **optional peer dependency** for its Next.js helpers, and `pnpm-workspace.yaml` has `autoInstallPeers: true`, so a production install of the API pulls Next and `@next/swc-linux-musl` — neither of which the API ever loads. `@sentry/nextjs` declares the same peer. Not fought, because the levers are an override or turning off `autoInstallPeers`, and doc 00's rule 9 forbids overrides and forced installs; the carefully-tuned version set is worth more than 300 MB of layer that Railway caches between deploys. The Prisma CLI, Studio and `pglite` are another ~140 MB and are deliberate: `runbooks/first-deployment.md` runs `prisma migrate deploy` from inside this image. Revisit if deploys get slow, by giving migrations an image of their own |
 | Image storage is unproven on R2 | Waits for the release gate (docs 10 and 16). **`sharp` in the image is no longer part of this**: the image has now been built and run, and `sharp` works in it (libvips 8.18.7, a real webp out). What is left for R2 is whether a signed `Content-Length` is enforced the way SeaweedFS enforces it, and the bucket rules |
 | The door app has never run on a real phone or real camera | Browser tests feed real QR frames to the real reader through a simulated camera and use Chrome's offline switch. A phone needs HTTPS. Doc 16 has the outdoor test and the iOS question |
@@ -784,6 +784,14 @@ the live site"). As on a laptop, paid checkout fails on the seeded organisations
 accounts are stand-ins, and the worker logs a warning for each one it cannot refresh. Redis was not
 emptied, because it is reachable only inside Railway. `runbooks/deployed-demo-data.md` repeats it,
 and only until launch: after that, demo data needs a staging environment.
+
+**Railway kills a replaced deployment at once, so the graceful shutdown never runs.**
+`RAILWAY_DEPLOYMENT_DRAINING_SECONDS` defaults to 0 (Railway's docs: SIGKILL straight after
+SIGTERM), and on 14 November 2026 neither `api` nor `worker` set it. So every release cuts requests in
+flight, a payment confirmation among them, and kills running jobs, which BullMQ runs again about
+30 seconds later; an email already sent but not yet marked goes twice. Set it on both, without a
+redeploy, by `pnpm ops railway variable set RAILWAY_DEPLOYMENT_DRAINING_SECONDS=30 --service api
+--skip-deploys` and the same with `60 --service worker`. `runbooks/release.md` step 4 checks it.
 
 **Check the Railway plan before a real on-sale.** Three containers run continuously, and the
 workspace is on the entry tier, not the one doc 10 budgets for. An API that stops for an unpaid

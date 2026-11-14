@@ -7,6 +7,7 @@ import { ClsService } from 'nestjs-cls';
 
 import { AuditLog, SYSTEM_ACTOR } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import { reportProblem } from '#core/errors/report-problem.js';
 import { toCsv } from '#core/http/csv.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -233,7 +234,11 @@ export class RefundRunsService {
           await this.refundOne(run, order);
         } catch (error) {
           // One order mustn't stop the rest. It stays owed, so the next pass tries it again.
-          this.logger.error({ orderId: order.id, err: error }, 'A bulk refund didn’t go through');
+          reportProblem(
+            this.logger,
+            { orderId: order.id, err: error },
+            'A bulk refund didn’t go through',
+          );
         }
       }
     }

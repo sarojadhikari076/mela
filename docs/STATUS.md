@@ -73,7 +73,7 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **In progress: a pre-launch hardening pass** (14 Nov). Committed: 620 (promo uses), 621 (no item
-  refunds before tickets exist), 622 (payouts hold owed refunds), cleanups. More fixes follow.
+- **In progress: pre-launch hardening** (14 Nov): 620 promo uses, 621 refunds before tickets, 622
+  payouts hold owed refunds, 623 no PII to Sentry, 624 failures reported. More fixes follow.
 - The share cards' mark stands on the word's baseline at the site's proportions (619).
 - Released 617, 618 and a reduced-motion fix that `fb86d34c` shipped failing `check` (14 Nov).

@@ -51,9 +51,13 @@ export class LiveHub implements OnModuleDestroy {
     this.subscriber.on('message', (channel: string, message: string) => {
       this.deliver(channel, message);
     });
-    // ioredis resubscribes after a reconnect, but anything published in between is gone.
+    // ioredis resubscribes after a reconnect, but only to channels Redis said yes to: one whose
+    // subscribe failed, as one does while Redis is away, is asked for again here, or that
+    // organisation's screens would hear nothing from this process until everyone left. Anything
+    // published in between is gone, so every screen catches up.
     this.subscriber.on('ready', () => {
       if (this.hasConnected) {
+        this.resubscribe();
         this.broadcast(null);
       }
 
@@ -87,6 +91,17 @@ export class LiveHub implements OnModuleDestroy {
         this.subscriber.unsubscribe(channel).catch(() => undefined);
       }
     };
+  }
+
+  /** Subscribing twice to a channel changes nothing, so every one being watched is asked for. */
+  private resubscribe(): void {
+    const channels = [...this.listeners.keys()];
+
+    if (channels.length > 0) {
+      this.subscriber.subscribe(...channels).catch((error: unknown) => {
+        this.logger.warn({ err: error }, 'Live resubscribe failed');
+      });
+    }
   }
 
   /** Throws once a user holds too many streams. The returned function gives the place back. */

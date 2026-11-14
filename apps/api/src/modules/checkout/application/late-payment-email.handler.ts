@@ -13,6 +13,7 @@ import { z } from 'zod';
 
 import { EnvService } from '#core/config/env.service.js';
 import { EmailSender } from '#core/email/email-sender.js';
+import { reportProblem } from '#core/errors/report-problem.js';
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
@@ -43,8 +44,9 @@ type Owed = { reason: (typeof LATE_REFUND_REASONS)[number]; amount: string };
  * see a charge and a refund on their card and nothing from us.
  *
  * Money owed back by hand (decision 437) also goes to `SUPPORT_EMAIL`, first, so a failure retries
- * the request to send it before the promise to the buyer. Without the address it is logged as an
- * error, which is all there is to find it by.
+ * the request to send it before the promise to the buyer, and once, by its idempotency key. That
+ * includes a buyer who gave only a number, who has no address to tell. Without `SUPPORT_EMAIL` it is
+ * reported as a problem, which is all there is to find it by.
  */
 @Injectable()
 export class LatePaymentEmailHandler implements OnModuleInit {
@@ -68,9 +70,9 @@ export class LatePaymentEmailHandler implements OnModuleInit {
     const { checkoutId, amountMinor, reason, byHand } = payloadSchema.parse(payload);
     const checkout = await this.checkouts.find(checkoutId);
 
-    // Details are saved before payment starts, so an address is always there. Data retention may
-    // have removed the checkout since.
-    if (!checkout?.email) {
+    // Data retention may have removed the checkout since. A buyer who gave only a number still
+    // has money owed, so support hears of it below whether or not there is an address to tell.
+    if (!checkout) {
       return;
     }
 
@@ -103,6 +105,7 @@ export class LatePaymentEmailHandler implements OnModuleInit {
     await this.email.send({
       to: checkout.email,
       tag: 'late-payment-refund',
+      idempotencyKey: `late-payment-refund/${checkout.id}`,
       ...(await renderLatePaymentRefundEmail({
         site,
         language,
@@ -128,7 +131,8 @@ export class LatePaymentEmailHandler implements OnModuleInit {
     const transactionId = checkout.paymentReference ?? '';
 
     if (!supportEmail) {
-      this.logger.error(
+      reportProblem(
+        this.logger,
         { checkoutId: checkout.id, transactionId, amount },
         `No SUPPORT_EMAIL, so nobody is asked to send this back through ${providerName}`,
       );
@@ -136,9 +140,12 @@ export class LatePaymentEmailHandler implements OnModuleInit {
       return;
     }
 
+    // Keyed, so the buyer's email failing and the job running again doesn't ask staff twice to
+    // send the same money back.
     await this.email.send({
       to: supportEmail,
       tag: 'refund-by-hand',
+      idempotencyKey: `refund-by-hand/${checkout.id}`,
       ...(await renderRefundByHandEmail({
         site: this.email.site,
         providerName,

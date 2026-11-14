@@ -32,11 +32,15 @@ export abstract class ReportingWorkerHost
     await this.worker.close();
   }
 
+  /**
+   * `finishedOn` is set only when a job goes to the failed set for good, which is what counts. An
+   * attempt count alone misses a job that fails before its attempts run out: one that throws
+   * `UnrecoverableError`, and, through it, one BullMQ gives up on for stalling past its limit,
+   * which is how a worker that crashes mid-job twice leaves a paid order with no tickets.
+   */
   @OnWorkerEvent('failed')
   onFailed(job: Job | undefined, error: Error): void {
-    const attempts = job?.opts.attempts ?? 1;
-
-    if ((job?.attemptsMade ?? attempts) < attempts) {
+    if (job !== undefined && job.finishedOn === undefined) {
       return;
     }
 
@@ -44,5 +48,14 @@ export abstract class ReportingWorkerHost
 
     this.failures.error({ ...context, err: error }, 'A job failed for the last time');
     Sentry.captureException(error, { tags: context });
+  }
+
+  /**
+   * A job whose lock lapsed, because its worker died or was starved, goes back to wait to run
+   * again. Rare and worth knowing about, because it is the first sign of a worker in trouble.
+   */
+  @OnWorkerEvent('stalled')
+  onStalled(jobId: string): void {
+    this.failures.warn({ jobId, queue: this.worker.name }, 'A job stalled and will run again');
   }
 }

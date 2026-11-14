@@ -11,6 +11,7 @@ import {
 import { Injectable, Logger } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
+import { reportProblem } from '#core/errors/report-problem.js';
 import { Clock } from '#core/time/clock.js';
 
 import { TicketsUnavailableError } from '../../catalog/index.js';
@@ -174,7 +175,11 @@ export class CheckoutPayments {
             throw error;
           }
 
-          this.logger.error({ err: error, checkoutId: id }, 'The provider refused a payment');
+          reportProblem(
+            this.logger,
+            { err: error, checkoutId: id },
+            'The provider refused a payment',
+          );
           throw new PaymentsUnavailableError(NOT_CHARGED);
         });
       const payment: PaymentRef = { provider: provider.id, ...started };

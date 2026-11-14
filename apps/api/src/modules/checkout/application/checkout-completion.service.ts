@@ -4,6 +4,7 @@ import { ClsService } from 'nestjs-cls';
 
 import { retryOnUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import { reportProblem } from '#core/errors/report-problem.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -190,7 +191,7 @@ export class CheckoutCompletion {
       // The checkout keeps the account its payment was made on, so a report naming any other,
       // misrouted or forged, changes nothing.
       if (record.paymentAccountId !== payment.accountId) {
-        this.logger.error(payment, 'Payment came from the wrong account');
+        reportProblem(this.logger, payment, 'Payment came from the wrong account');
         return 'ignored';
       }
 
@@ -201,7 +202,7 @@ export class CheckoutCompletion {
       }
 
       if (state.checkoutId !== null && state.checkoutId !== record.id) {
-        this.logger.error(payment, 'Payment names another checkout');
+        reportProblem(this.logger, payment, 'Payment names another checkout');
         return 'ignored';
       }
 
@@ -213,7 +214,7 @@ export class CheckoutCompletion {
 
       // Checks on both writes keep the two in step, so this is a defect, and the buyer is owed.
       if (state.amountMinor !== priceOf(record).totalMinor) {
-        this.logger.error(payment, "Payment doesn't match its checkout's price");
+        reportProblem(this.logger, payment, "Payment doesn't match its checkout's price");
         return this.giveBack(record, payment, state, 'NOT_ISSUED');
       }
 

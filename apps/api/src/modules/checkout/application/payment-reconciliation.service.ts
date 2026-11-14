@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { reportProblem } from '#core/errors/report-problem.js';
 import { Clock } from '#core/time/clock.js';
 
 import { PaymentProviders, storedPayment, type PaymentRef } from '../../payments/index.js';
@@ -60,7 +61,7 @@ export class PaymentReconciliation {
         }
       } catch (error) {
         // One organisation's trouble, such as a provider refusing its account, mustn't stop the rest.
-        this.logger.error({ organizationId, err: error }, 'Could not reconcile payments');
+        reportProblem(this.logger, { organizationId, err: error }, 'Could not reconcile payments');
       }
     }
   }
@@ -88,7 +89,8 @@ export class PaymentReconciliation {
       } catch (error) {
         // One payment a provider won't answer for mustn't stop the paid ones queued behind it.
         result.failed += 1;
-        this.logger.error(
+        reportProblem(
+          this.logger,
           { organizationId, checkoutId: open.id, ...payment, err: error },
           'Could not reconcile a payment',
         );
@@ -116,7 +118,8 @@ export class PaymentReconciliation {
     if (outcome === 'completed' || outcome === 'refunded') {
       result[outcome] += 1;
       // Doc 10 alerts on this: it means a webhook went missing.
-      this.logger.error(
+      reportProblem(
+        this.logger,
         { organizationId, checkoutId: open.id, ...payment, outcome },
         'Reconciliation found a paid checkout the webhook missed',
       );

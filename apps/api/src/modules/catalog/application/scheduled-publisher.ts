@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { AuditLog, SYSTEM_ACTOR } from '#core/audit/audit-log.js';
+import { reportProblem } from '#core/errors/report-problem.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -41,7 +42,7 @@ export class ScheduledPublisher {
         });
       } catch (error) {
         // One event's problem mustn't stop every other organiser's on-sale.
-        this.logger.error({ err: error, eventId: id }, 'Scheduled publish failed');
+        reportProblem(this.logger, { err: error, eventId: id }, 'Scheduled publish failed');
       }
     }
   }

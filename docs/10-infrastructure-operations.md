@@ -108,7 +108,7 @@ that local development does not.
 | `RESEND_API_KEY` | API, worker | Production refuses to boot without it (decision 302). Until the sending domain is verified, Resend delivers only to the account's own address |
 | `EMAIL_FROM`, `EMAIL_FROM_NAME` | API, worker | Send from a subdomain such as `mail.`, so a bounce can't hurt the main domain's reputation |
 | `EMAIL_REPLY_TO` | API, worker | Optional. Unset means replies go to whatever `EMAIL_FROM` accepts (doc 16) |
-| `SENTRY_DSN` | API, worker, all three Next apps | Error reporting is off without it. Servers only, by decision 301 |
+| `SENTRY_DSN` | API, worker, all three Next apps | Error reporting is off without it. Servers only, by decision 301. Every process passes `errorReportDataCollection()` from `@mela/contracts`, so no body, header, cookie, query string, user or local variable is sent (decision 623) |
 | `SENTRY_TRACES_SAMPLE_RATE` | the same | Defaults to 0.1 |
 | `RELEASE` | all | The commit the image or deployment was built from, so a report names a version |
 | `TRUSTED_PROXIES` | API | Railway's edge is usually `1`. Unset, every client shares one rate limit |
@@ -160,7 +160,7 @@ there is one organiser. Add each one when a question comes up that it answers.
 
 | Signal | Tool | Detail |
 |---|---|---|
-| Errors | Sentry | Source maps, release tracking, alert on new issues |
+| Errors | Sentry | Source maps, release tracking, alert on new issues. What reaches it: a 5xx (`ProblemDetailsFilter`), a job's last failure, including one BullMQ gives up on for stalling (`ReportingWorkerHost`), and every failure code catches and moves past, through `reportProblem` (decision 624). Nothing about a person (decision 623) |
 | Logs | Pino to Grafana Loki | Structured JSON, request id, no personal data |
 | Traces | OpenTelemetry to Tempo | Request to database to queue, across async work |
 | Metrics | Prometheus-format to Grafana | Business and technical metrics |

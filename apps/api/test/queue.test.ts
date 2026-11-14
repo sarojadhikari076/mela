@@ -2,7 +2,7 @@ import { BullModule, InjectQueue, Processor } from '@nestjs/bullmq';
 import type { INestApplicationContext } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as Sentry from '@sentry/nestjs';
-import { Queue, QueueEvents, type Job } from 'bullmq';
+import { Queue, QueueEvents, UnrecoverableError, type Job } from 'bullmq';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CoreModule } from '#core/core.module.js';
@@ -19,6 +19,7 @@ type ProofJob =
   | { behaviour: 'succeed' }
   | { behaviour: 'fail-times'; times: number }
   | { behaviour: 'always-fail' }
+  | { behaviour: 'unrecoverable' }
   | { behaviour: 'wait-for-release' };
 
 /** Lets a test hold a job mid-flight, without using a real sleep. */
@@ -38,6 +39,11 @@ class ProofProcessor extends ReportingWorkerHost {
 
     if (data.behaviour === 'always-fail') {
       throw new Error('this job always fails');
+    }
+    // What BullMQ itself throws for a job that stalled past its limit: failed for good, however
+    // many attempts are left.
+    if (data.behaviour === 'unrecoverable') {
+      throw new UnrecoverableError('job stalled more than allowable limit');
     }
     if (data.behaviour === 'fail-times' && job.attemptsMade < data.times) {
       throw new Error(`failing attempt ${job.attemptsMade + 1}`);
@@ -154,6 +160,25 @@ describe('BullMQ jobs on real Redis', () => {
     expect(captured.mock.calls[0]?.[1]).toEqual({
       tags: { job: 'reported', queue: TEST_QUEUE },
     });
+  });
+
+  it('reports a job that fails for good before its attempts run out, as a stalled one does', async () => {
+    const captured = vi.mocked(Sentry.captureException);
+
+    captured.mockClear();
+
+    const job = await queue.add(
+      'given-up',
+      { behaviour: 'unrecoverable' },
+      { attempts: 5, backoff: { type: 'fixed', delay: 10 } },
+    );
+
+    await expect(job.waitUntilFinished(events)).rejects.toThrow('stalled more than allowable');
+    await vi.waitFor(() => {
+      expect(captured).toHaveBeenCalledTimes(1);
+    });
+
+    expect(captured.mock.calls[0]?.[1]).toEqual({ tags: { job: 'given-up', queue: TEST_QUEUE } });
   });
 
   it('reports nothing for a job that fails once and then succeeds', async () => {

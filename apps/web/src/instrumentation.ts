@@ -1,4 +1,7 @@
+import { errorReportDataCollection } from '@mela/contracts';
 import * as Sentry from '@sentry/nextjs';
+
+type DataCollection = NonNullable<NonNullable<Parameters<typeof Sentry.init>[0]>['dataCollection']>;
 
 /**
  * Next.js runs this once when the server starts. There is no edge runtime in this app, so none is
@@ -15,11 +18,15 @@ export function register(): void {
     return;
   }
 
+  // Doc 09: nothing about a person leaves the server. Sentry 11 collects it all unless told.
+  const noPersonalData: Required<DataCollection> = errorReportDataCollection();
+
   Sentry.init({
     dsn: process.env.SENTRY_DSN,
     environment: process.env.NODE_ENV,
     release: process.env.RELEASE ?? 'dev',
     tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE ?? '0.1'),
+    dataCollection: noPersonalData,
   });
 }
 

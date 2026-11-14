@@ -2,6 +2,7 @@ import type { Prisma } from '@mela/db';
 import { Logger } from '@nestjs/common';
 
 import type { PrismaService } from '#core/database/prisma.service.js';
+import { reportProblem } from '#core/errors/report-problem.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 
 export const USER_SIGNED_UP_TOPIC = 'user.signed_up';
@@ -33,6 +34,6 @@ export async function queueAccountEmail(
   try {
     await prisma.$transaction((transaction) => writeOutboxEvent(transaction, topic, payload));
   } catch (error) {
-    logger.error({ err: error, topic }, 'Could not queue an account email');
+    reportProblem(logger, { err: error, topic }, 'Could not queue an account email');
   }
 }

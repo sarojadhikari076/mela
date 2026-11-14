@@ -313,5 +313,41 @@ describe('eSewa: money that has to go back', () => {
       },
     ]);
     expect(sent[0]?.text).toContain(transactionOf(started));
+    // Each is named, so a retried job can't send either twice.
+    expect(sent.map(({ idempotencyKey }) => idempotencyKey)).toEqual([
+      `refund-by-hand/${started.id}`,
+      `late-payment-refund/${started.id}`,
+    ]);
+  });
+
+  it('asks support to send it back for a buyer who gave only a number', async () => {
+    const started = await checkout();
+
+    await startPayment(started, 'ESEWA').expect(200);
+    esewa.pay(transactionOf(started), BUYER_PAYS_MINOR - 100);
+    await confirm(started).expect(200);
+    // As a buyer who chose a ticket by SMS and left the email out (decision 453) is saved.
+    await prisma.checkout.update({ where: { id: started.id }, data: { email: '' } });
+
+    const { sent, sender } = fakeEmails();
+    const env = app.get(EnvService);
+    const notice = await prisma.outboxEvent.findFirstOrThrow({
+      where: {
+        topic: LATE_PAYMENT_REFUNDED_TOPIC,
+        payload: { path: ['checkoutId'], equals: started.id },
+      },
+    });
+
+    await new LatePaymentEmailHandler(
+      NO_REGISTRY,
+      app.get(CheckoutsRepository, { strict: false }),
+      app.get(EventsService, { strict: false }),
+      sender,
+      app.get(TenantContext, { strict: false }),
+      app.get(ClsService, { strict: false }),
+      { get: (key) => (key === 'SUPPORT_EMAIL' ? SUPPORT_EMAIL : env.get(key)) } as EnvService,
+    ).handle(notice.payload);
+
+    expect(sent.map(({ to }) => to)).toEqual([SUPPORT_EMAIL]);
   });
 });

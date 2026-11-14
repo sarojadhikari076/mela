@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 
 import { EnvService } from '#core/config/env.service.js';
+import { reportProblem } from '#core/errors/report-problem.js';
 
 import { BotCheckFailedError } from '../domain/checkout-errors.js';
 
@@ -78,7 +79,11 @@ export class BotCheckService {
 
       answer = verifySchema.parse(await response.json());
     } catch (error) {
-      this.logger.error({ err: error }, 'Could not reach Turnstile, so the buyer was let through');
+      reportProblem(
+        this.logger,
+        { err: error },
+        'Could not reach Turnstile, so the buyer was let through',
+      );
 
       return;
     }

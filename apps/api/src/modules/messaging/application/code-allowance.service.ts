@@ -3,6 +3,7 @@ import { createHmac } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
+import { reportProblem } from '#core/errors/report-problem.js';
 import { RedisService } from '#core/redis/redis.service.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -46,7 +47,7 @@ export class CodeAllowance {
     if (forDay > limit) {
       // Once, on the first code past the ceiling, so it reaches Sentry without a flood.
       if (forDay === limit + 1) {
-        this.logger.error(`Mela's daily ceiling of ${String(limit)} SMS codes was reached`);
+        reportProblem(this.logger, { limit }, "Mela's daily ceiling of SMS codes was reached");
       }
 
       return 'DAILY_LIMIT';

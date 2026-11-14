@@ -18,6 +18,12 @@ this is the only way code reaches `melatickets.com`.
    branch, or a HEAD that GitHub lacks.
 3. **A migration in it is backward compatible**, so the old code runs against the new schema while
    the release rolls out (decision 600). `pnpm check:migrations` is part of `pnpm check`.
+4. **The old deployment gets time to stop.** Railway gives a replaced deployment
+   `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` between SIGTERM and SIGKILL, and **its default is 0**, so
+   without it the graceful shutdown of decisions 460 and 461 never runs: requests in flight, a
+   payment confirmation among them, are cut, and the worker's running jobs are killed and run again
+   about 30 seconds later. Check once that `api` and `worker` set it (30 and 60):
+   `pnpm ops railway variables --service api --json`, looking for that one name.
 
 ## Release
 

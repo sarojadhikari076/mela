@@ -66,6 +66,24 @@ describe('texting the tickets', () => {
     ).toHaveLength(1);
   });
 
+  it('still texts the tickets when the email to the same buyer is refused', async () => {
+    const order = await paidByPhone(nextNumber());
+    const refusing = fakeEmails();
+
+    // A buyer who gave an address too, which Resend turns down.
+    await phoneSale.prisma.order.update({
+      where: { id: order.id },
+      data: { email: 'bounced@example.com', sendEmail: true },
+    });
+    refusing.send.mockRejectedValue(new Error('Resend refused the email: 422'));
+
+    await expect(
+      orderPaidHandler(phoneSale.app, refusing.sender).handle({ orderId: order.id }),
+    ).rejects.toThrow('Resend refused');
+
+    expect(phoneSale.sms.sent).toHaveLength(1);
+  });
+
   it('texts them again when the organiser resends, three times at most', async () => {
     const order = await paidByPhone(nextNumber());
 

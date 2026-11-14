@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
+import { reportProblem } from '#core/errors/report-problem.js';
 import { byPage, TimeBudget } from '#core/queue/batches.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
@@ -79,7 +80,7 @@ export class EventReminders {
         } catch (error) {
           // One bad address mustn't hold up everyone else's reminder. It's tried again next run,
           // and this one walks past it, because each page starts after the last.
-          this.logger.error({ err: error, orderId: order.id }, 'Event reminder failed');
+          reportProblem(this.logger, { err: error, orderId: order.id }, 'Event reminder failed');
         }
       }
     }

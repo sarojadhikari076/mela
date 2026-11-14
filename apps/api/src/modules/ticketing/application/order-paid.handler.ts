@@ -16,6 +16,27 @@ import { TicketIssuer } from './ticket-issuer.service.js';
 
 const payloadSchema = z.object({ orderId: z.uuid() });
 
+/** Runs every send, then throws what failed, so the job is retried for it alone. */
+async function everyChannel(sends: readonly (() => Promise<void>)[]): Promise<void> {
+  const failures: unknown[] = [];
+
+  for (const send of sends) {
+    try {
+      await send();
+    } catch (error) {
+      failures.push(error);
+    }
+  }
+
+  if (failures.length === 1) {
+    throw failures[0];
+  }
+
+  if (failures.length > 1) {
+    throw new AggregateError(failures, "More than one of an order's channels failed");
+  }
+}
+
 @Injectable()
 export class OrderPaidHandler implements OnModuleInit {
   constructor(
@@ -42,14 +63,19 @@ export class OrderPaidHandler implements OnModuleInit {
 
     await this.issuer.issue(order);
 
-    // A guest added without an email, or a buyer who chose their phone instead, gets no email.
-    if (!order.emailSentAt && order.sendEmail) {
-      await this.emails.send(order);
-    }
-
-    await this.emails.sendToAttendees(order);
-    // Last, so a retry after a failed email doesn't wait on a gateway. Sent at most once.
-    await this.texts.send(order, 'TICKETS');
+    // Each channel is tried whatever happened to the one before, so an address Resend refuses
+    // can't keep the SMS the buyer paid for from going. Each is sent at most once, so the retry
+    // that follows a failure sends only what failed.
+    await everyChannel([
+      // A guest added without an email, or a buyer who chose their phone instead, gets no email.
+      async () => {
+        if (!order.emailSentAt && order.sendEmail) {
+          await this.emails.send(order);
+        }
+      },
+      () => this.emails.sendToAttendees(order),
+      () => this.texts.send(order, 'TICKETS'),
+    ]);
   }
 
   /** Each ticket is marked as it goes, so a retry only sends what didn't. */
