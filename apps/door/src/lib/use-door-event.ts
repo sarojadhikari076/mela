@@ -76,82 +76,125 @@ export function useDoorEvent({
     ended.current = onSessionEnded;
   });
 
-  /** Sends what's queued, then asks for what changed. Either can fail, and the next try picks up. */
-  const sync = useCallback(
-    () =>
-      exclusive(async () => {
-        let next = current.current;
-        const signal = AbortSignal.timeout(SYNC_TIMEOUT_MS);
+  /** Folds a server's answer into whatever the phone holds by then, in the queue with the scans. */
+  const fold = useCallback(
+    (change: (latest: DoorState | null) => DoorState | null) =>
+      exclusive(() => commit(change(current.current))),
+    [commit, current, exclusive],
+  );
 
-        while (next && next.queue.length > 0) {
-          const batch = next.queue.slice(0, MAX_SYNC_SCANS);
-          const reply = await checkinControllerSync({
-            client: browserApi,
-            path: { orgId: organizationId, eventId },
-            body: {
-              deviceId: deviceId(),
-              scans: batch.map(({ byName: _byName, ...scan }) => scan),
-            },
-            signal,
-          }).catch(() => ({ response: undefined, error: undefined, data: undefined }));
+  /**
+   * Sends what's queued, then asks for what changed. Either can fail, and the next try picks up.
+   *
+   * The network is asked outside the queue scans go through, and only its answers are folded in
+   * there, so a scan never waits on a slow sync. Answers are applied to the state as it is then,
+   * by scan id and by ticket id, so scans made meanwhile are kept.
+   */
+  /** Sends the queue a batch at a time, until it's empty or the server stops answering. */
+  const sendQueued = useCallback(
+    async (signal: AbortSignal) => {
+      const sent = new Set<string>();
 
-          if (!reply.data) {
-            break;
-          }
+      for (;;) {
+        const batch = (current.current?.queue ?? [])
+          .filter(({ clientId }) => !sent.has(clientId))
+          .slice(0, MAX_SYNC_SCANS);
 
-          next = applySync(next, syncResultSchema.parse(reply.data), new Date().toISOString());
-          await commit(next);
-        }
-
-        const since = next && canScanOffline(next, new Date()) ? next.manifest.cursor : undefined;
-        const reply = await readManifest(
-          (query) =>
-            checkinControllerManifest({
-              client: browserApi,
-              path: { orgId: organizationId, eventId },
-              query,
-              signal,
-            }).catch(() => ({ response: undefined, error: undefined, data: undefined })),
-          since,
-        );
-
-        if (reply.response?.status === 401) {
-          ended.current();
+        if (batch.length === 0) {
           return;
         }
 
-        // Taken off this event, or it's gone. Nothing of it stays on the phone.
-        if (reply.response?.status === 404 || reply.response?.status === 403) {
-          await commit(null);
-          setStatus('removed');
-          return;
-        }
-
-        if (reply.data === undefined) {
-          setIsOnline(false);
-          setStatus(next ? 'ready' : 'unavailable');
-          return;
-        }
-
-        await commit(
-          applyManifest(next, manifestSchema.parse(reply.data), new Date().toISOString()),
-        );
-        setIsOnline(true);
-        setStatus('ready');
-        setLastSyncAt(new Date().toISOString());
-
-        const stats = await checkinControllerStats({
+        const reply = await checkinControllerSync({
           client: browserApi,
           path: { orgId: organizationId, eventId },
+          body: {
+            deviceId: deviceId(),
+            scans: batch.map(({ byName: _byName, ...scan }) => scan),
+          },
           signal,
-        }).catch(() => ({ data: undefined }));
+        }).catch(() => ({ response: undefined, error: undefined, data: undefined }));
 
-        if (stats.data) {
-          setServerStats(checkinStatsSchema.parse(stats.data));
+        if (!reply.data) {
+          return;
         }
-      }),
-    [commit, current, exclusive, organizationId, eventId],
+
+        const result = syncResultSchema.parse(reply.data);
+
+        batch.forEach(({ clientId }) => sent.add(clientId));
+        await fold((latest) => latest && applySync(latest, result, new Date().toISOString()));
+      }
+    },
+    [current, fold, organizationId, eventId],
   );
+
+  const runSync = useCallback(async () => {
+    const signal = AbortSignal.timeout(SYNC_TIMEOUT_MS);
+
+    await sendQueued(signal);
+
+    const held = current.current;
+    const since = held && canScanOffline(held, new Date()) ? held.manifest.cursor : undefined;
+    const reply = await readManifest(
+      (query) =>
+        checkinControllerManifest({
+          client: browserApi,
+          path: { orgId: organizationId, eventId },
+          query,
+          signal,
+        }).catch(() => ({ response: undefined, error: undefined, data: undefined })),
+      since,
+    );
+
+    if (reply.response?.status === 401) {
+      ended.current();
+      return;
+    }
+
+    // Taken off this event, or it's gone. Nothing of it stays on the phone.
+    if (reply.response?.status === 404 || reply.response?.status === 403) {
+      await fold(() => null);
+      setStatus('removed');
+      return;
+    }
+
+    if (reply.data === undefined) {
+      setIsOnline(false);
+      setStatus(current.current ? 'ready' : 'unavailable');
+      return;
+    }
+
+    const manifest = manifestSchema.parse(reply.data);
+
+    await fold((latest) => applyManifest(latest, manifest, new Date().toISOString()));
+    setIsOnline(true);
+    setStatus('ready');
+    setLastSyncAt(new Date().toISOString());
+
+    const stats = await checkinControllerStats({
+      client: browserApi,
+      path: { orgId: organizationId, eventId },
+      signal,
+    }).catch(() => ({ data: undefined }));
+
+    if (stats.data) {
+      setServerStats(checkinStatsSchema.parse(stats.data));
+    }
+  }, [current, fold, organizationId, eventId, sendQueued]);
+
+  const syncing = useRef<Promise<void> | null>(null);
+
+  /**
+   * One sync at a time. A timer, coming back online or the screen waking while one runs joins it,
+   * rather than queueing another: on a signal that answers in 20 seconds, ticks every 15 would
+   * otherwise pile up without end.
+   */
+  const sync = useCallback((): Promise<void> => {
+    syncing.current ??= runSync().finally(() => {
+      syncing.current = null;
+    });
+
+    return syncing.current;
+  }, [runSync]);
 
   useEffect(() => {
     let isCurrent = true;

@@ -19,12 +19,17 @@ import { useChooseLanguage } from '../i18n/language';
 
 import { authClient, runAuthCall, signInWithPassword } from './auth-client';
 import { browserApi, ONLINE_TIMEOUT_MS } from './browser-api';
+import { belongsToSomeoneElse, isSignOutPending, markSignOutPending, resume } from './device-owner';
 import { OFFLINE_GRACE_MS } from './door-state';
 import { useAuthMessages } from './use-auth-messages';
 import { forget, seal, sealedNames, unseal, wipe } from './vault';
 
 const SESSION = 'session';
 const EVENTS = 'events';
+/** Whose events, manifests and unsent scans these are, which outlives an ended session. */
+const OWNER = 'owner';
+/** The door app's own choices, which belong to the person who made them. */
+const CHOICES = ['mela-door-place', 'mela-door-mode'];
 
 export type DoorUser = { id: string; name: string; email: string };
 
@@ -89,6 +94,40 @@ async function saveSession(user: DoorUser, language: Language | null): Promise<v
     ...(language && { language }),
     checkedAt: new Date().toISOString(),
   } satisfies SavedSession);
+  await seal(OWNER, { id: user.id });
+}
+
+/** A phone from before the owner was kept has only its saved session to say whose it is. */
+async function ownerId(): Promise<string | null> {
+  const owner = await unseal<{ id: string }>(OWNER);
+
+  return owner?.id ?? (await unseal<SavedSession>(SESSION))?.user.id ?? null;
+}
+
+/** True once the server has ended the session, so the cookie on this phone is no use to anyone. */
+async function endSessionOnServer(): Promise<boolean> {
+  try {
+    const { error } = await authClient.signOut({
+      fetchOptions: { signal: AbortSignal.timeout(ONLINE_TIMEOUT_MS * 2) },
+    });
+
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/** Everything on the phone, and the choices the app remembers for whoever made them. */
+async function clearDevice(): Promise<void> {
+  await wipe();
+
+  try {
+    CHOICES.forEach((key) => {
+      localStorage.removeItem(key);
+    });
+  } catch {
+    // Nothing to clear where nothing could be kept.
+  }
 }
 
 /** The events this person may scan, across every organisation where their role allows it. */
@@ -112,6 +151,63 @@ async function loadEvents(): Promise<ScannableEvent[]> {
   );
 
   return lists.flat();
+}
+
+type Accept = (user: DoorUser, language: Language | null, isOffline: boolean) => Promise<void>;
+
+type StartUpArgs = {
+  accept: Accept;
+  setSession: (session: SessionState) => void;
+  /** False once the screen that asked has gone, so nothing is set on it. */
+  isCurrent: () => boolean;
+};
+
+/**
+ * With no signal: the person saved on this phone carries on for a while, unless they signed out,
+ * which the server is still to hear.
+ */
+async function resumeOffline({ accept, setSession }: StartUpArgs): Promise<void> {
+  const saved = await unseal<SavedSession>(SESSION);
+  const isFresh = saved !== null && Date.now() - Date.parse(saved.checkedAt) < OFFLINE_GRACE_MS;
+
+  if (saved && isFresh && !isSignOutPending()) {
+    await accept(saved.user, saved.language ?? null, true);
+  } else {
+    setSession({ kind: 'signed-out', reason: 'unreachable' });
+  }
+}
+
+/** Who, if anyone, carries on when the app opens (`resume`). */
+async function startUp(args: StartUpArgs): Promise<void> {
+  const owner = await ownerId();
+  const reply = await askServer();
+
+  if (!args.isCurrent()) {
+    return;
+  }
+
+  if (reply === undefined) {
+    await resumeOffline(args);
+    return;
+  }
+
+  const next = resume({
+    isSignOutPending: isSignOutPending(),
+    ownerId: owner,
+    serverUserId: reply?.user.id ?? null,
+  });
+
+  if (next === 'accept' && reply) {
+    await args.accept(reply.user, reply.language, false);
+    return;
+  }
+
+  // Signed out at a gate with no signal: the server hears of it now, before anyone carries on.
+  if (next === 'end-session-first' && (await endSessionOnServer())) {
+    markSignOutPending(false);
+  }
+
+  args.setSession({ kind: 'signed-out', reason: null });
 }
 
 /**
@@ -157,34 +253,7 @@ export function useSession() {
   useEffect(() => {
     let isCurrent = true;
 
-    async function boot() {
-      const saved = await unseal<SavedSession>(SESSION);
-      const reply = await askServer();
-
-      if (!isCurrent) {
-        return;
-      }
-
-      if (reply === undefined) {
-        const isFresh = saved && Date.now() - Date.parse(saved.checkedAt) < OFFLINE_GRACE_MS;
-
-        if (saved && isFresh) {
-          await accept(saved.user, saved.language ?? null, true);
-        } else {
-          setSession({ kind: 'signed-out', reason: 'unreachable' });
-        }
-
-        return;
-      }
-
-      if (reply && (!saved || saved.user.id === reply.user.id)) {
-        await accept(reply.user, reply.language, false);
-      } else {
-        setSession({ kind: 'signed-out', reason: null });
-      }
-    }
-
-    void boot();
+    void startUp({ accept, setSession, isCurrent: () => isCurrent });
 
     return () => {
       isCurrent = false;
@@ -220,13 +289,14 @@ export function useSession() {
         return { problem: authMessages.unreachable, needsCode: false };
       }
 
-      const saved = await unseal<SavedSession>(SESSION);
-
-      // Someone else's tickets and unsent scans don't belong to this person.
-      if (saved && saved.user.id !== reply.user.id) {
-        await wipe();
+      // Someone else's tickets and unsent scans don't belong to this person, even when their
+      // session ended rather than being signed out of. Their own scans stay for them to send.
+      if (belongsToSomeoneElse(await ownerId(), reply.user.id)) {
+        await clearDevice();
       }
 
+      // Signing in replaced the cookie a sign-out with no signal left behind.
+      markSignOutPending(false);
       await accept(reply.user, reply.language, false);
 
       return { problem: null, needsCode: false };
@@ -234,10 +304,14 @@ export function useSession() {
     [accept, authMessages],
   );
 
-  /** Wipes the device, so call it only once the person has been told what's unsent. */
+  /**
+   * Wipes the device, so call it only once the person has been told what's unsent. With no signal
+   * the server can't end the session, and its cookie is out of the app's reach, so the next launch
+   * ends it before letting anyone in (`resume`).
+   */
   const signOut = useCallback(async (reason: SignedOutReason | null = null) => {
-    await authClient.signOut().catch(() => undefined);
-    await wipe();
+    markSignOutPending(!(await endSessionOnServer()));
+    await clearDevice();
     setEvents(null);
     setSession({ kind: 'signed-out', reason });
   }, []);
