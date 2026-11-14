@@ -22,8 +22,9 @@ this is the only way code reaches `melatickets.com`.
    `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` between SIGTERM and SIGKILL, and **its default is 0**, so
    without it the graceful shutdown of decisions 460 and 461 never runs: requests in flight, a
    payment confirmation among them, are cut, and the worker's running jobs are killed and run again
-   about 30 seconds later. Check once that `api` and `worker` set it (30 and 60):
-   `pnpm ops railway variables --service api --json`, looking for that one name.
+   about 30 seconds later. Set on 14 November 2026 to 30 on `api` and 60 on `worker`; if a
+   service is ever recreated, check it again with `pnpm ops railway variables --service api --json`,
+   looking for that one name.
 
 ## Release
 

@@ -879,14 +879,6 @@ accounts are stand-ins, and the worker logs a warning for each one it cannot ref
 emptied, because it is reachable only inside Railway. `runbooks/deployed-demo-data.md` repeats it,
 and only until launch: after that, demo data needs a staging environment.
 
-**Railway kills a replaced deployment at once, so the graceful shutdown never runs.**
-`RAILWAY_DEPLOYMENT_DRAINING_SECONDS` defaults to 0 (Railway's docs: SIGKILL straight after
-SIGTERM), and on 14 November 2026 neither `api` nor `worker` set it. So every release cuts requests in
-flight, a payment confirmation among them, and kills running jobs, which BullMQ runs again about
-30 seconds later; an email already sent but not yet marked goes twice. Set it on both, without a
-redeploy, by `pnpm ops railway variable set RAILWAY_DEPLOYMENT_DRAINING_SECONDS=30 --service api
---skip-deploys` and the same with `60 --service worker`. `runbooks/release.md` step 4 checks it.
-
 **Check the Railway plan before a real on-sale.** Three containers run continuously, and the
 workspace is on the entry tier, not the one doc 10 budgets for. An API that stops for an unpaid
 allowance looks the same as an outage.
