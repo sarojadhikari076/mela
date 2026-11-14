@@ -21,6 +21,7 @@ door app; allocations, printing, takings by seller); the shutdown fixes (460, 46
 
 **The marketing site, rebuilt for launch (580-587, 617, 618), live:** overview, payments, box
 office, door, `/pricing` by market, menus, a share card per page and language (doc 19, 20).
+**Growth, no ad budget (650-653, doc 21):** plan, accounts, Buffer; emails name `SOCIAL_*` accounts.
 
 ## Streams (decision 462), merged into `main`
 
@@ -46,8 +47,8 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 parked. The owner checks shares live (doc 19, Marketing pages 16), tests account switching (615), the event
 header (616), Payouts in rupees, Platform controls and Discovery live (doc 19), and **reviews the
 marketing pages and cards** (doc 16's claims); `RELEASE` names an old commit, by choice (doc 20).
-Then social accounts get `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a
-currency per event**, the MN exit test. Open: oversell gate, Outlook, Apple Mail, LCP, Vercel Hobby.
+Then **doc 21's G0** (accounts, `SOCIAL_*` on web, api, worker; Buffer). Engineering: **D4's yen,
+a currency per event**, the MN exit test. Open: oversell gate, Outlook, Apple Mail, LCP, Vercel Hobby.
 
 ## The deployment
 
@@ -75,5 +76,4 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 - **In progress: pre-launch hardening** (14 Nov): 620 promo uses, 621 refunds before tickets, 622
   payouts hold owed refunds, 623 no PII to Sentry, 624 failures reported, 625 staff downloads, 626 door.
-- The share cards' mark stands on the word's baseline at the site's proportions (619).
-- Released 617, 618 and a reduced-motion fix that `fb86d34c` shipped failing `check` (14 Nov).
+- Doc 21, growth and social (650-653): Mela's accounts in every email's footer, pictures, Buffer.

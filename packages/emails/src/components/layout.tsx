@@ -1,4 +1,4 @@
-import { storefrontPath, type BrandColorId } from '@mela/contracts';
+import { storefrontPath, type BrandColorId, type SocialLink } from '@mela/contracts';
 import { LANGUAGE_LOCALES } from '@mela/i18n';
 import type { ReactNode } from 'react';
 import {
@@ -20,8 +20,15 @@ import { useLanguage, useWords } from '../i18n.js';
 import { accentOf, BrandProvider } from './brand.js';
 import { CLASS, COLORS, darkModeCss, FONT_STYLESHEET, FONTS, text } from './theme.js';
 
-/** Where the email's own links and images point, from the API's environment. */
-export type EmailSite = { webUrl: string; dashboardUrl: string };
+/**
+ * Where the email's own links and images point, and Mela's own social accounts, from the API's
+ * environment. `social` is empty until an account is set (decisions 584 and 650).
+ */
+export type EmailSite = {
+  webUrl: string;
+  dashboardUrl: string;
+  social: readonly SocialLink[];
+};
 
 /**
  * Who it's for decides the footer's links: buyers find their tickets, and the people running
@@ -84,6 +91,39 @@ function Wordmark({ site, isLarge = false }: WordmarkProps) {
         </tr>
       </tbody>
     </table>
+  );
+}
+
+/**
+ * Mela's own accounts, as plain words and not icons: a picture is blocked until the reader allows
+ * it, and a row of logos is what marks an email as marketing. A buyer can also check here that
+ * Mela is real (decision 650). Nothing at all until an account is set.
+ */
+type MelaElsewhereProps = { social: EmailSite['social'] };
+
+function MelaElsewhere({ social }: MelaElsewhereProps) {
+  const t = useWords();
+
+  if (social.length === 0) {
+    return null;
+  }
+
+  return (
+    <Text className={CLASS.muted} style={{ ...text.small, fontSize: '13px', marginTop: '8px' }}>
+      {t('layout.findMelaOn')}{' '}
+      {social.map(({ network, name, url }, index) => (
+        <span key={network}>
+          {index > 0 && <span style={{ color: COLORS.line, padding: '0 8px' }}>|</span>}
+          <Link
+            className={CLASS.muted}
+            href={url}
+            style={{ color: COLORS.muted, textDecoration: 'underline' }}
+          >
+            {name}
+          </Link>
+        </span>
+      ))}
+    </Text>
   );
 }
 
@@ -235,6 +275,7 @@ export function EmailLayout({
                 </span>
               ))}
             </Text>
+            <MelaElsewhere social={site.social} />
             <Text
               className={CLASS.muted}
               style={{ ...text.small, fontSize: '12px', lineHeight: '18px', marginTop: '16px' }}

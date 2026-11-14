@@ -31,6 +31,7 @@ Every doc is written so that a person or a Claude session can start from it with
 | 18 | Codebase Hardening | The code audit's verdict, the guardrails that now enforce the standards, and what was rejected |
 | 19 | Test Guide | How to test every built feature, step by step |
 | 20 | Known Problems and Open Requests | Everything broken or unfinished, and what has to happen outside the code |
+| 21 | Marketing and Growth | How Mela finds organisers and buyers with no ad budget, its social accounts, and the tools that run them |
 
 `runbooks/` holds what to do when something is wrong, from the first deployment to a leaked secret.
 

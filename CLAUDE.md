@@ -29,6 +29,7 @@ Live project state: @docs/STATUS.md
 | Risks and unanswered questions | `docs/16-risks-open-questions.md` |
 | Testing a built feature as the owner | `docs/19-owner-test-guide.md` |
 | Anything broken, unfinished or waiting on the owner | `docs/20-known-problems.md` |
+| Marketing, social accounts, growth | `docs/21-marketing-and-growth.md` |
 
 ## How work happens
 

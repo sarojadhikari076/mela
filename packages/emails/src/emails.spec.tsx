@@ -45,6 +45,22 @@ describe.each(Object.entries(EMAIL_FIXTURES))('%s', (_, render) => {
     expect(text).toContain('It carries no marketing');
     expect(text).not.toContain('<');
   });
+
+  it("names Mela's own accounts in the footer, as words a blocked image can't hide", async () => {
+    const { html, text } = await render();
+
+    expect(text).toContain('Find Mela on');
+    expect(html).toContain('href="https://www.instagram.com/melatickets"');
+  });
+});
+
+describe('the footer before Mela has accounts', () => {
+  it('names none, rather than a line with nothing after it', async () => {
+    const { text } = await renderOrderEmail({ ...ORDER_FIXTURE, site: { ...site, social: [] } });
+
+    expect(text).not.toContain('Find Mela on');
+    expect(text).not.toContain('instagram.com');
+  });
 });
 
 describe('order email', () => {
@@ -558,6 +574,7 @@ const ENGLISH = [
   'Door code',
   'It carries no marketing',
   'Questions about this booking',
+  'Find Mela on',
 ];
 
 describe.each(Object.entries(NEPALI_FIXTURES))('%s in Nepali', (_, render) => {
@@ -567,6 +584,7 @@ describe.each(Object.entries(NEPALI_FIXTURES))('%s in Nepali', (_, render) => {
     expect(subject).toMatch(/[\u0900-\u097F]/);
     expect(html).toContain('lang="ne-NP"');
     expect(text).toContain('यसमा कुनै विज्ञापन छैन');
+    expect(text).toContain('मेलालाई यहाँ भेट्नुहोस्');
 
     for (const phrase of ENGLISH) {
       expect(text).not.toContain(phrase);

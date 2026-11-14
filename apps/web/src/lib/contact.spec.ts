@@ -1,31 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { salesContact, socialLinks } from './contact';
-
-describe("Mela's links elsewhere", () => {
-  it('shows nothing until an account is set', () => {
-    expect(socialLinks({})).toEqual([]);
-  });
-
-  it('shows each network that is set, in a fixed order, whatever order they are set in', () => {
-    expect(
-      socialLinks({
-        SOCIAL_TIKTOK: 'https://www.tiktok.com/@melatickets',
-        SOCIAL_FACEBOOK: 'https://www.facebook.com/melatickets',
-      }).map(({ name }) => name),
-    ).toEqual(['Facebook', 'TikTok']);
-  });
-
-  it('refuses anything but an https address', () => {
-    expect(
-      socialLinks({
-        SOCIAL_FACEBOOK: 'http://facebook.com/melatickets',
-        SOCIAL_INSTAGRAM: 'javascript:alert(1)',
-        SOCIAL_X: 'melatickets',
-      }),
-    ).toEqual([]);
-  });
-});
+import { salesContact } from './contact';
 
 describe('talking to a person', () => {
   it('falls back to the support address and offers no WhatsApp until a number is set', () => {

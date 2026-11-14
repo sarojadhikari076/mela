@@ -13,6 +13,7 @@ export const en = {
     dashboard: 'Dashboard',
     security: 'Security',
     pricing: 'Pricing',
+    findMelaOn: 'Find Mela on',
     service:
       'A service email from Mela, about something you did or that affects you. It carries no marketing, so there’s nothing to unsubscribe from.',
     orOpen: 'Or open this link',

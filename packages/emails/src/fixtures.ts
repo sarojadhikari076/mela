@@ -53,6 +53,11 @@ import type { OrderEmailProps } from './templates/order-email.js';
 export const PREVIEW_SITE: EmailSite = {
   webUrl: 'http://localhost:3000',
   dashboardUrl: 'http://localhost:3001',
+  // Two of the accounts, so a preview shows the footer's line (decision 650).
+  social: [
+    { network: 'facebook', name: 'Facebook', url: 'https://www.facebook.com/melatickets' },
+    { network: 'instagram', name: 'Instagram', url: 'https://www.instagram.com/melatickets' },
+  ],
 };
 
 /** A stand-in for `SUPPORT_EMAIL`, which is unset until there is a domain (doc 16). */
