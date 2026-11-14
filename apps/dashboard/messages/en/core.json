@@ -58,6 +58,10 @@
       "needed": "Turn on two-step verification before you refund, get paid or change your team.",
       "setUp": "Set it up"
     },
+    "suspended": {
+      "title": "Mela has suspended {name}.",
+      "body": "“{reason}” Nothing sells, and you can only read, refund and scan until it’s lifted. Reply to Mela support to sort it out."
+    },
     "switchAccount": "Switch account",
     "addAccount": "Add another account",
     "signOutOfThis": "Sign out of this account",

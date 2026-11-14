@@ -344,10 +344,21 @@ export class CheckoutsService {
     });
   }
 
-  /** Repeating this is harmless, because only an open checkout has holds to give back. */
+  /**
+   * Repeating this is harmless, because only an open checkout has holds to give back. A payment
+   * still open is taken back first: left open, it could finish the order after the places and the
+   * code's use had gone back, and a single-use code could be spent again and again. Once money is
+   * moving it can't be taken back, and the checkout stays as it is (`PaymentInProgressError`).
+   */
   async cancel(id: string, token: string | undefined): Promise<void> {
-    await this.access.open(id, token, async ({ organizationId }) => {
-      if (await this.checkouts.cancel(organizationId, id)) {
+    await this.access.open(id, token, async (record) => {
+      if (record.status !== 'OPEN') {
+        return;
+      }
+
+      await this.withdrawal.withdraw(record);
+
+      if (await this.checkouts.cancel(record.organizationId, id)) {
         await this.holds.release(id);
         await this.promos.release(id);
       }

@@ -2,7 +2,7 @@ import type { PriceResult } from '@mela/pricing';
 import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
-import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { retryOnUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
@@ -61,15 +61,7 @@ export class CheckoutCompletion {
    * True when this call wrote the order.
    */
   async complete(record: CheckoutRecord, payment: PaymentRef | null): Promise<boolean> {
-    for (let attempt = 1; ; attempt += 1) {
-      try {
-        return await this.writeOrder(record, payment);
-      } catch (error) {
-        if (!isUniqueViolation(error) || attempt === CODE_ATTEMPTS) {
-          throw error;
-        }
-      }
-    }
+    return retryOnUniqueViolation(CODE_ATTEMPTS, () => this.writeOrder(record, payment));
   }
 
   private async writeOrder(record: CheckoutRecord, payment: PaymentRef | null): Promise<boolean> {
@@ -266,6 +258,8 @@ export class CheckoutCompletion {
 
     await this.prisma.$transaction(async (transaction) => {
       if (await this.checkouts.markRefunded(transaction, record.organizationId, record.id)) {
+        // Kept while the payment could still become an order (`ExpiredCheckoutsHandler`).
+        await this.redemptions.releaseWith(transaction, record.organizationId, record.id);
         await writeOutboxEvent(transaction, LATE_PAYMENT_REFUNDED_TOPIC, {
           checkoutId: record.id,
           amountMinor: state.amountMinor,

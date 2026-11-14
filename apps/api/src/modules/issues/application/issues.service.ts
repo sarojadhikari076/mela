@@ -14,7 +14,7 @@ import {
 import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
-import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { retryOnUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { toPage } from '#core/http/pagination.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
@@ -273,15 +273,7 @@ export class IssuesService {
 
   /** A taken reference is drawn again, which is the only reason a write of one is retried. */
   private async withNewReference(write: () => Promise<CreatedIssue>): Promise<CreatedIssue> {
-    for (let attempt = 1; ; attempt += 1) {
-      try {
-        return await write();
-      } catch (error) {
-        if (!isUniqueViolation(error) || attempt === REFERENCE_ATTEMPTS) {
-          throw error;
-        }
-      }
-    }
+    return retryOnUniqueViolation(REFERENCE_ATTEMPTS, write);
   }
 
   private actor() {

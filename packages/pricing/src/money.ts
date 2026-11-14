@@ -45,3 +45,13 @@ export function addMoney(a: Money, b: Money): Money {
 
   return money(a.amountMinor + b.amountMinor, a.currency);
 }
+
+/**
+ * One of `count` equal shares of `total` minor units, for `position` from 0 to `count - 1`, such as
+ * one ticket's part of a line's discount when a refund gives back some of the line. The shares
+ * differ by at most one unit, the later ones take the remainder, and together they are exactly
+ * `total`, so refunding every share of a line gives back what was paid for it.
+ */
+export function shareOf(total: number, count: number, position: number): number {
+  return Math.floor((total * (position + 1)) / count) - Math.floor((total * position) / count);
+}

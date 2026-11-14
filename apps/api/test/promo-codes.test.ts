@@ -16,7 +16,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
-import { ReleaseExpiredPromosHandler } from '../src/modules/promotions/application/release-expired-promos.handler.js';
+import { ExpiredCheckoutsHandler } from '../src/modules/checkout/application/expired-checkouts.handler.js';
+import { CheckoutsRepository } from '../src/modules/checkout/infrastructure/checkouts.repository.js';
 import { PromoRedemptionsService } from '../src/modules/promotions/index.js';
 import { PromoRedemptionsRepository } from '../src/modules/promotions/infrastructure/promo-redemptions.repository.js';
 
@@ -695,8 +696,9 @@ describe('promo codes', () => {
     it('gives a use back when the checkout’s hold expires, even if told twice', async () => {
       const { code, id } = await createCode({ maxUses: 1 });
       const checkoutId = randomUUID();
-      const handler = new ReleaseExpiredPromosHandler(
+      const handler = new ExpiredCheckoutsHandler(
         NO_REGISTRY,
+        app.get(CheckoutsRepository, { strict: false }),
         app.get(PromoRedemptionsRepository, { strict: false }),
       );
 

@@ -124,18 +124,17 @@ export class RefundSettlement {
     await this.tickets.void(transaction, order.id, refund.ticketIds);
     await this.orders.refundItems(transaction, counts);
 
-    if (refund.returnToSale) {
-      await this.holds.returnSold(
-        transaction,
-        refund.organizationId,
-        capacityOf(
-          order.items.flatMap(({ id, poolIds }) => {
-            const quantity = counts.get(id);
+    const returned = capacityOf(
+      order.items.flatMap(({ id, poolIds }) => {
+        const quantity = counts.get(id);
 
-            return quantity ? [{ poolIds, quantity }] : [];
-          }),
-        ),
-      );
+        return quantity ? [{ poolIds, quantity }] : [];
+      }),
+    );
+
+    // Money alone puts nothing back, and giving back nothing is refused (`normalizeHoldItems`).
+    if (refund.returnToSale && returned.length > 0) {
+      await this.holds.returnSold(transaction, refund.organizationId, returned);
     }
   }
 

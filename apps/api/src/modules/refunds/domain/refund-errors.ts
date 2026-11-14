@@ -6,6 +6,16 @@ export class OrderNotRefundableError extends DomainError {
   readonly title = "This order can't be refunded";
 }
 
+/**
+ * Before an order's tickets exist there is nothing to void or put back on sale, and a refund that
+ * went ahead would leave them to be issued afterwards. Seconds, normally; an amount can go now.
+ */
+export class TicketsNotIssuedError extends DomainError {
+  readonly code = 'TICKETS_NOT_ISSUED';
+  readonly status = 409;
+  readonly title = "This order's tickets are still being issued";
+}
+
 export class RefundSelectionInvalidError extends DomainError {
   readonly code = 'REFUND_SELECTION_INVALID';
   readonly status = 422;

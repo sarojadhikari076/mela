@@ -3,7 +3,7 @@ import type { Prisma } from '@mela/db';
 import { PRICING_VERSION } from '@mela/pricing';
 import { Injectable } from '@nestjs/common';
 
-import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { retryOnUniqueViolation } from '#core/database/prisma-errors.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -170,15 +170,7 @@ export class GuestWriter {
 
   /** An order code can clash, very rarely, and then the whole write is tried again. */
   async withCodeRetry<Result>(write: () => Promise<Result>): Promise<Result> {
-    for (let attempt = 1; ; attempt += 1) {
-      try {
-        return await write();
-      } catch (error) {
-        if (!isUniqueViolation(error) || attempt === CODE_ATTEMPTS) {
-          throw error;
-        }
-      }
-    }
+    return retryOnUniqueViolation(CODE_ATTEMPTS, write);
   }
 
   /**

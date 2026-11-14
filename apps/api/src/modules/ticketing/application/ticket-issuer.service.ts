@@ -8,6 +8,8 @@ import { missingTickets } from '../domain/order-tickets.js';
 import { TicketsRepository } from '../infrastructure/tickets.repository.js';
 
 const ATTEMPTS = 5;
+/** A refunded, cancelled or revoked order is owed no tickets, whenever the worker reaches it. */
+const ISSUABLE: ReadonlySet<string> = new Set(['PAID', 'PARTIALLY_REFUNDED']);
 
 /**
  * Issuing a ticket and the line on the order's timeline that says so are one transaction, so an
@@ -23,12 +25,16 @@ export class TicketIssuer {
     private readonly live: LivePublisher,
   ) {}
 
-  /** Safe to repeat, because a ticket's item and position are unique. */
+  /**
+   * Safe to repeat, because a ticket's item and position are unique. The order's status is checked
+   * again under its lock, the one refunds, cancelling and revoking a guest take, so none of them
+   * can land between the check and the insert: an order refunded before the worker reached it,
+   * or a guest revoked while it ran, never gets a ticket that scans.
+   */
   async issue(order: OrderRecord): Promise<void> {
     const { id: orderId, organizationId, eventId } = order;
 
-    // Such as a guest revoked before the worker reached them.
-    if (order.status === 'CANCELLED') {
+    if (!ISSUABLE.has(order.status)) {
       return;
     }
 
@@ -39,7 +45,13 @@ export class TicketIssuer {
         return;
       }
 
-      await this.prisma.$transaction(async (transaction) => {
+      const isIssuable = await this.prisma.$transaction(async (transaction) => {
+        const current = await this.orders.lock(transaction, organizationId, orderId);
+
+        if (!current || !ISSUABLE.has(current.status)) {
+          return false;
+        }
+
         const count = await this.tickets.insert(transaction, order, missing);
 
         if (count > 0) {
@@ -49,7 +61,13 @@ export class TicketIssuer {
             data: { count: String(count) },
           });
         }
+
+        return true;
       });
+
+      if (!isIssuable) {
+        return;
+      }
 
       this.live.publish(organizationId, { topic: 'orders', eventId });
     }

@@ -194,10 +194,10 @@ describe('reconciling with Stripe', () => {
       expect(stripe.payments.get(intentOf(started))?.status).toBe('requires_payment_method');
     });
 
-    it('finishes a payment on a checkout the buyer left, if the tickets are still there', async () => {
+    it('finishes a payment on a checkout whose hold lapsed, if the tickets are still there', async () => {
       const started = await startedCheckout();
 
-      await withToken(http().delete(`/v1/checkouts/${started.id}`), started.token).expect(204);
+      await prisma.checkout.update({ where: { id: started.id }, data: { status: 'EXPIRED' } });
       stripe.pay(intentOf(started));
       await reconcileAt(90);
 
@@ -208,13 +208,25 @@ describe('reconciling with Stripe', () => {
     it("stops an abandoned payment, so it can't be paid later", async () => {
       const started = await startedCheckout();
 
-      await withToken(http().delete(`/v1/checkouts/${started.id}`), started.token).expect(204);
+      await prisma.checkout.update({ where: { id: started.id }, data: { status: 'EXPIRED' } });
 
       await reconcileAt(30);
 
       expect(stripe.payments.get(intentOf(started))?.status).toBe('requires_payment_method');
 
       await reconcileAt(90);
+
+      expect(stripe.payments.get(intentOf(started))?.status).toBe('canceled');
+      expect(await checkoutOf(started)).toMatchObject({
+        status: 'EXPIRED',
+        paymentReference: null,
+      });
+    });
+
+    it('takes the payment back at once when the buyer cancels, so it is never paid', async () => {
+      const started = await startedCheckout();
+
+      await withToken(http().delete(`/v1/checkouts/${started.id}`), started.token).expect(204);
 
       expect(stripe.payments.get(intentOf(started))?.status).toBe('canceled');
       expect(await checkoutOf(started)).toMatchObject({

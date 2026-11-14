@@ -6,7 +6,7 @@ import {
 } from '@mela/contracts';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { retryOnUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { Clock } from '#core/time/clock.js';
@@ -49,34 +49,28 @@ export class ComplaintsService {
     // as typed, because the buyer may have misread it and staff can still find the order.
     const order = input.orderCode === '' ? null : await this.orders.findByCode(input.orderCode);
 
-    for (let attempt = 1; ; attempt += 1) {
-      try {
-        const reference = newComplaintReference();
+    return retryOnUniqueViolation(REFERENCE_ATTEMPTS, async () => {
+      const reference = newComplaintReference();
 
-        await this.prisma.$transaction(async (transaction) => {
-          const id = await this.complaints.create(transaction, {
-            reference,
-            name: input.name,
-            email: input.email,
-            phone: input.phone,
-            orderCode: input.orderCode === '' ? null : input.orderCode,
-            organizationId: order?.organizationId ?? null,
-            category: input.category,
-            message: input.message,
-            language: input.language ?? DEFAULT_LANGUAGE,
-            createdAt,
-            dueAt,
-          });
-
-          await writeOutboxEvent(transaction, COMPLAINT_RECEIVED_TOPIC, { complaintId: id });
+      await this.prisma.$transaction(async (transaction) => {
+        const id = await this.complaints.create(transaction, {
+          reference,
+          name: input.name,
+          email: input.email,
+          phone: input.phone,
+          orderCode: input.orderCode === '' ? null : input.orderCode,
+          organizationId: order?.organizationId ?? null,
+          category: input.category,
+          message: input.message,
+          language: input.language ?? DEFAULT_LANGUAGE,
+          createdAt,
+          dueAt,
         });
 
-        return { reference, dueAt: dueAt.toISOString() };
-      } catch (error) {
-        if (!isUniqueViolation(error) || attempt === REFERENCE_ATTEMPTS) {
-          throw error;
-        }
-      }
-    }
+        await writeOutboxEvent(transaction, COMPLAINT_RECEIVED_TOPIC, { complaintId: id });
+      });
+
+      return { reference, dueAt: dueAt.toISOString() };
+    });
   }
 }

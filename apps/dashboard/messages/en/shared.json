@@ -202,6 +202,7 @@
     "REFUND_RUN_NOT_RETRYABLE": "There is nothing to retry yet",
     "REFUND_SELECTION_INVALID": "That can't be refunded",
     "ROLE_NOT_ALLOWED": "Your role can't do that",
+    "TICKETS_NOT_ISSUED": "This order's tickets are still being issued. Try again in a minute, or refund an amount.",
     "TICKETS_UNAVAILABLE": "Those tickets aren't available any more",
     "TICKET_ALREADY_USED": "A ticket on this order has already been used at the door",
     "TICKET_NOT_SENDABLE": "This ticket can’t be sent",

@@ -11,8 +11,14 @@ const REPORT_LIMIT = 50_000;
 /** Paid through a provider Mela can refund through (decision 436). */
 const REFUNDABLE: Prisma.OrderWhereInput = { paymentProvider: { in: [...REFUNDING_PROVIDERS] } };
 
-/** Refundable, or free. Paid any other way, no job can return it, and a person sorts it out. */
-const REACHABLE: Prisma.OrderWhereInput = { OR: [REFUNDABLE, { totalMinor: 0 }] };
+/**
+ * Refundable, or free. Paid any other way, no job can return it, and a person sorts it out. A guest
+ * is free too, and stays with the guest list, which can't be cancelled from here: counted, the run
+ * would try it on every pass and never finish.
+ */
+const REACHABLE: Prisma.OrderWhereInput = {
+  OR: [REFUNDABLE, { totalMinor: 0, kind: { not: 'GUEST' } }],
+};
 
 type IsDoneArgs = { id: string; eventId: string; attempt: number };
 

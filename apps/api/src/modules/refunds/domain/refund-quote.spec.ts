@@ -1,8 +1,8 @@
 import type { RefundSelection } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { RefundSelectionInvalidError } from './refund-errors.js';
-import { quoteRefund, shareOf, type QuoteOrder } from './refund-quote.js';
+import { RefundSelectionInvalidError, TicketsNotIssuedError } from './refund-errors.js';
+import { quoteRefund, type QuoteOrder } from './refund-quote.js';
 
 const PASS = '00000000-0000-4000-8000-000000000001';
 const SHIRT = '00000000-0000-4000-8000-000000000002';
@@ -59,13 +59,18 @@ const choose = (change: ChooseArgs) =>
     includeFees: change.includeFees ?? true,
   });
 
-describe('shareOf', () => {
-  it('always adds up to the whole', () => {
-    expect([0, 1, 2].map((position) => shareOf(100, 3, position))).toEqual([33, 33, 34]);
-  });
-});
-
 describe('quoteRefund', () => {
+  it('gives back only an amount until every ticket has been issued', () => {
+    const issuing = { ...order, tickets: order.tickets.slice(0, 1) };
+
+    expect(() => quoteRefund(issuing, selection({}))).toThrow(TicketsNotIssuedError);
+    expect(() => quoteRefund(issuing, choose({ quantity: 1 }))).toThrow(TicketsNotIssuedError);
+    expect(quoteRefund(issuing, selection({ kind: 'AMOUNT', amountMinor: 500 }))).toMatchObject({
+      amountMinor: 500,
+      ticketIds: [],
+    });
+  });
+
   it('gives back everything left for a full refund', () => {
     const quote = quoteRefund(order, selection({}));
 

@@ -362,9 +362,13 @@ export class CheckoutsRepository {
     });
   }
 
+  /**
+   * Only with no payment on it: one started since the caller took the last one back could still
+   * finish the order, after the places and the code's use had gone back.
+   */
   async cancel(organizationId: string, id: string): Promise<boolean> {
     const { count } = await this.prisma.checkout.updateMany({
-      where: { id, organizationId, status: 'OPEN' },
+      where: { id, organizationId, status: 'OPEN', paymentReference: null },
       data: { status: 'CANCELLED' },
     });
 
@@ -385,5 +389,15 @@ export class CheckoutsRepository {
       where: { id, status: 'OPEN' },
       data: { status: 'EXPIRED' },
     });
+  }
+
+  /** From the worker, which has no tenant. False for a checkout that no longer exists. */
+  async hasPayment(id: string): Promise<boolean> {
+    const found = await this.prisma.checkout.findFirst({
+      where: { id, paymentReference: { not: null } },
+      select: { id: true },
+    });
+
+    return found !== null;
   }
 }

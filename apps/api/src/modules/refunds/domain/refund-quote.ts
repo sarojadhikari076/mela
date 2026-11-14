@@ -1,6 +1,7 @@
 import type { RefundSelection } from '@mela/contracts';
+import { shareOf } from '@mela/pricing';
 
-import { RefundSelectionInvalidError } from './refund-errors.js';
+import { RefundSelectionInvalidError, TicketsNotIssuedError } from './refund-errors.js';
 
 export type ItemRefund = { orderItemId: string; quantity: number };
 
@@ -34,11 +35,6 @@ export type RefundQuote = {
 
 const ADMISSION = 'ADMISSION';
 
-/** One of `count` equal shares. They always add up to `total`, whatever it rounds to. */
-export function shareOf(total: number, count: number, position: number): number {
-  return Math.floor((total * (position + 1)) / count) - Math.floor((total * position) / count);
-}
-
 function unitValue(item: QuoteItem, position: number, includeFees: boolean): number {
   const { quantity, unitPriceMinor, discountMinor, buyerFeeMinor } = item;
   const price = unitPriceMinor - shareOf(discountMinor, quantity, position);
@@ -61,6 +57,15 @@ function itemsInProgress({ pending }: QuoteOrder, itemId: string): number {
     .flatMap(({ items }) => items)
     .filter(({ orderItemId }) => orderItemId === itemId)
     .reduce((sum, { quantity }) => sum + quantity, 0);
+}
+
+/** Fewer tickets than places paid for: the worker hasn't issued them all yet. */
+function ticketsStillIssuing({ items, tickets }: QuoteOrder): boolean {
+  const owed = items
+    .filter(({ itemType }) => itemType === ADMISSION)
+    .reduce((sum, { quantity }) => sum + quantity, 0);
+
+  return tickets.length < owed;
 }
 
 function openTickets(order: QuoteOrder): QuoteTicket[] {
@@ -108,6 +113,10 @@ export function quoteRefund(order: QuoteOrder, selection: RefundSelection): Refu
     }
 
     return { amountMinor, maximumMinor, ticketIds: [], items: [] };
+  }
+
+  if (ticketsStillIssuing(order)) {
+    throw new TicketsNotIssuedError();
   }
 
   const { includeFees } = selection;

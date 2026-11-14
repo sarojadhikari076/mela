@@ -119,7 +119,7 @@ POST   /v1/checkouts/:id/promo-code
 DELETE /v1/checkouts/:id/promo-code
 POST   /v1/checkouts/:id/payment                          { provider?, language? }, provider one of the checkout's paymentProviders
 POST   /v1/checkouts/:id/payment/confirm
-DELETE /v1/checkouts/:id
+DELETE /v1/checkouts/:id                                cancels its open payment first; 409 PAYMENT_IN_PROGRESS once money is moving (decision 620)
 POST   /v1/checkouts/:id/seats                            (planned) seating, doc 12 Phase 6
 ```
 
@@ -253,7 +253,7 @@ POST  /v1/organizations/:orgId/orders/:orderId/tickets/:ticketId/send   emails i
 /v1/organizations/:orgId/events/:eventId/reports/sales    (planned) saved reports, doc 12 Phase 8
 /v1/organizations/:orgId/events/:eventId/exports          (planned) the same, as files kept for a day
 /v1/organizations/:orgId/orders/:orderId                 GET, PATCH with If-Match
-/v1/organizations/:orgId/orders/:orderId/refunds
+/v1/organizations/:orgId/orders/:orderId/refunds          POST; 409 TICKETS_NOT_ISSUED for all but an amount until every ticket exists (decision 621)
 /v1/organizations/:orgId/orders/:orderId/refunds/quote
 /v1/organizations/:orgId/orders/:orderId/cancel
 /v1/organizations/:orgId/orders/:orderId/resend-email

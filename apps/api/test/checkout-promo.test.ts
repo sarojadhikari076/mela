@@ -14,7 +14,14 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { PrismaService } from '#core/database/prisma.service.js';
 
 import { CheckoutCompletion } from '../src/modules/checkout/application/checkout-completion.service.js';
-import { PromoRedemptionsService } from '../src/modules/promotions/index.js';
+import { ExpiredCheckoutsHandler } from '../src/modules/checkout/application/expired-checkouts.handler.js';
+import { PaymentReconciliation } from '../src/modules/checkout/application/payment-reconciliation.service.js';
+import { CheckoutsRepository } from '../src/modules/checkout/infrastructure/checkouts.repository.js';
+import { HoldsService } from '../src/modules/inventory/index.js';
+import {
+  PromoRedemptionsRepository,
+  PromoRedemptionsService,
+} from '../src/modules/promotions/index.js';
 
 import {
   connectPayouts,
@@ -25,6 +32,7 @@ import {
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { FakeStripe } from './support/fake-stripe.js';
+import { NO_REGISTRY } from './support/handlers.js';
 import {
   buyerPayload,
   eventPayload,
@@ -492,6 +500,122 @@ describe('promo codes at checkout', () => {
       expect(body.confirmation).toBeNull();
       expect(body.orderCode).not.toBeNull();
       expect((await redemptionOf(checkout.id)).status).toBe('CONFIRMED');
+    });
+  });
+
+  describe('with a payment left open', () => {
+    const HOUR_MS = 3_600_000;
+
+    /** A single-use code applied, and a payment started for the discounted price. */
+    async function paying(code: string): Promise<CreatedCheckout> {
+      const checkout = await start();
+
+      await saveDetails(checkout).expect(200);
+      await applied(checkout, code);
+      await startPayment(checkout).expect(200);
+
+      return checkout;
+    }
+
+    /** The hold runs out, and the worker hears of it, as `HOLD_EXPIRED_TOPIC` would tell it. */
+    async function lapse(checkout: CreatedCheckout) {
+      await prisma.hold.updateMany({
+        where: { checkoutId: checkout.id },
+        data: { expiresAt: new Date(Date.now() - 1) },
+      });
+      await app.get(HoldsService, { strict: false }).expireDue();
+      await new ExpiredCheckoutsHandler(
+        NO_REGISTRY,
+        app.get(CheckoutsRepository, { strict: false }),
+        app.get(PromoRedemptionsRepository, { strict: false }),
+      ).handle({ checkoutId: checkout.id });
+    }
+
+    const cancel = (checkout: CreatedCheckout) =>
+      withToken(http().delete(`/v1/checkouts/${checkout.id}`), checkout);
+
+    it('cancels the payment with the checkout, so it can never finish the order', async () => {
+      const code = unique('ONCE');
+      const { id } = await addCode(code, { maxUses: 1 });
+      const checkout = await paying(code);
+      const payment = await paymentOf(checkout);
+
+      await cancel(checkout).expect(204);
+
+      expect(stripe.payments.get(payment?.id ?? '')?.status).toBe('canceled');
+      expect(await checkoutRow(checkout)).toMatchObject({
+        status: 'CANCELLED',
+        paymentReference: null,
+      });
+      expect(await usesOf(id)).toBe(0);
+    });
+
+    it('refuses to cancel once the money is moving, and keeps the code for that order', async () => {
+      const code = unique('MOVING');
+      const { id } = await addCode(code, { maxUses: 1 });
+      const checkout = await paying(code);
+      const { id: paymentIntentId = '', accountId = '' } = (await paymentOf(checkout)) ?? {};
+
+      stripe.pay(paymentIntentId);
+
+      const { body } = (await cancel(checkout).expect(409)) as { body: { code: string } };
+
+      expect(body.code).toBe('PAYMENT_IN_PROGRESS');
+      expect(await usesOf(id)).toBe(1);
+      // A second buyer can't take the use the paying one still holds.
+      await apply(await start(), code).expect(422);
+
+      await app
+        .get(CheckoutCompletion)
+        .fromPayment({ provider: 'STRIPE', reference: paymentIntentId, accountId });
+
+      expect(
+        await prisma.order.findUniqueOrThrow({ where: { checkoutId: checkout.id } }),
+      ).toMatchObject({ promoCode: code, discountMinor: 400 });
+      expect(await usesOf(id)).toBe(1);
+    });
+
+    it('keeps the use of a checkout that lapsed while its payment could finish it', async () => {
+      const code = unique('LAPSED');
+      const { id } = await addCode(code, { maxUses: 1 });
+      const checkout = await paying(code);
+
+      await lapse(checkout);
+
+      expect((await checkoutRow(checkout)).status).toBe('EXPIRED');
+      expect((await redemptionOf(checkout.id)).status).toBe('HELD');
+      expect(await usesOf(id)).toBe(1);
+      await apply(await start(), code).expect(422);
+
+      // An hour on, reconciliation closes the payment nobody finished, and the use goes back.
+      await prisma.checkout.update({
+        where: { id: checkout.id },
+        data: { paymentStartedAt: new Date(Date.now() - 2 * HOUR_MS) },
+      });
+      await app.get(PaymentReconciliation, { strict: false }).reconcile(organizationId);
+
+      expect(await checkoutRow(checkout)).toMatchObject({ paymentReference: null });
+      expect((await redemptionOf(checkout.id)).status).toBe('RELEASED');
+      expect(await usesOf(id)).toBe(0);
+    });
+
+    it('gives the use back when a late payment is refunded instead of becoming an order', async () => {
+      const code = unique('REFUNDED');
+      const { id } = await addCode(code, { maxUses: 1 });
+      const checkout = await paying(code);
+      const { id: paymentIntentId = '', accountId = '' } = (await paymentOf(checkout)) ?? {};
+
+      await lapse(checkout);
+      // Paid for a different amount, which can never become an order, so it is sent back.
+      stripe.pay(paymentIntentId, { amountMinor: 1 });
+
+      expect(
+        await app
+          .get(CheckoutCompletion)
+          .fromPayment({ provider: 'STRIPE', reference: paymentIntentId, accountId }),
+      ).toBe('refunded');
+      expect((await redemptionOf(checkout.id)).status).toBe('RELEASED');
+      expect(await usesOf(id)).toBe(0);
     });
   });
 

@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Clock } from '#core/time/clock.js';
 
 import { PaymentProviders, storedPayment, type PaymentRef } from '../../payments/index.js';
+import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { CheckoutsRepository, type OpenPayment } from '../infrastructure/checkouts.repository.js';
 
 import { CheckoutCompletion } from './checkout-completion.service.js';
@@ -38,6 +39,7 @@ export class PaymentReconciliation {
     private readonly checkouts: CheckoutsRepository,
     private readonly completion: CheckoutCompletion,
     private readonly providers: PaymentProviders,
+    private readonly redemptions: PromoRedemptionsRepository,
     private readonly clock: Clock,
   ) {}
 
@@ -125,6 +127,10 @@ export class PaymentReconciliation {
       isAbandoned(open, now) &&
       (await this.providers.get(payment.provider).cancelPayment(payment))
     ) {
+      // The code's use was kept while this payment could still finish the order. It can't now, so
+      // it goes back before the payment is forgotten: a crash between the two finds the payment
+      // again next run, already cancelled, and giving back twice changes nothing.
+      await this.redemptions.release(organizationId, open.id);
       await this.checkouts.clearPayment(organizationId, open.id);
       result.closed += 1;
     }

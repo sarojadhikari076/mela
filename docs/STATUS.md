@@ -42,9 +42,8 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 ## Next step
 
 **Deployed through `e86c4e73`** (617, 618, the lockup fix 619, a reduced-motion fix; `api` and
-`worker` as at `fb86d34c`). Facebook still shows the old card pictures, and Messenger a bare
-address: both in doc 20, parked by the owner. The
-owner checks shares live (doc 19, Marketing pages 16), tests account switching (615), the event
+`worker` as at `fb86d34c`). Facebook's old card pictures and Messenger's bare address: doc 20,
+parked. The owner checks shares live (doc 19, Marketing pages 16), tests account switching (615), the event
 header (616), Payouts in rupees, Platform controls and Discovery live (doc 19), and **reviews the
 marketing pages and cards** (doc 16's claims); `RELEASE` names an old commit, by choice (doc 20).
 Then social accounts get `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a
@@ -74,6 +73,7 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **In progress: a pre-launch hardening pass** (14 Nov). Committed: 620 (promo uses), 621 (no item
+  refunds before tickets exist), small cleanups. Five audits' findings are being fixed in order.
 - The share cards' mark stands on the word's baseline at the site's proportions (619).
 - Released 617, 618 and a reduced-motion fix that `fb86d34c` shipped failing `check` (14 Nov).
-- Every share names Mela, its language and a picture, its own card or the home page's (618).

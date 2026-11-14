@@ -217,6 +217,15 @@ export class PromoRedemptionsRepository {
     );
   }
 
+  /** The same, in the caller's transaction, so the use goes back with whatever closed the checkout. */
+  releaseWith(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    checkoutId: string,
+  ): Promise<number> {
+    return this.releaseIn(transaction, { organizationId, checkoutId });
+  }
+
   /** From the worker, which has no tenant: a checkout id is enough, and they don't repeat. */
   releaseExpired(checkoutId: string): Promise<number> {
     return this.prisma.$transaction((transaction) => this.releaseIn(transaction, { checkoutId }));

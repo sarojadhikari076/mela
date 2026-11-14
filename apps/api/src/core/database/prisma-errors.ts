@@ -14,3 +14,23 @@ export function isUniqueViolation(error: unknown): boolean {
 export function isForeignKeyViolation(error: unknown): boolean {
   return codeOf(error) === FOREIGN_KEY_VIOLATION;
 }
+
+/**
+ * Runs `write` again when a unique index refuses it, up to `attempts` runs in all: for a write
+ * that draws a random code or reference, which can very rarely be one already taken. `write` has
+ * to draw a fresh one each run. Any other error, and the last refusal, are thrown.
+ */
+export async function retryOnUniqueViolation<Result>(
+  attempts: number,
+  write: () => Promise<Result>,
+): Promise<Result> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await write();
+    } catch (error) {
+      if (!isUniqueViolation(error) || attempt >= attempts) {
+        throw error;
+      }
+    }
+  }
+}

@@ -93,6 +93,22 @@ describe('refunds and cancelling', () => {
 
   /** A real purchase through the fake Stripe, ending with issued tickets. */
   async function buy(ticket: TicketRef, quantity: number) {
+    const order = await pay(ticket, quantity);
+
+    await issueTickets(order.id);
+
+    return order;
+  }
+
+  /** As the worker does, from the order's `ORDER_PAID_TOPIC` event. */
+  async function issueTickets(orderId: string) {
+    const record = await app.get(OrdersRepository, { strict: false }).find(orderId);
+
+    await app.get(TicketIssuer, { strict: false }).issue(record as never);
+  }
+
+  /** Paid, with its tickets not issued yet, as while the worker is behind or down. */
+  async function pay(ticket: TicketRef, quantity: number) {
     const created = await http()
       .post('/v1/checkouts')
       .send({
@@ -117,13 +133,7 @@ describe('refunds and cancelling', () => {
       await call('post', '/payment/confirm').expect(200);
     }
 
-    const order = await prisma.order.findUniqueOrThrow({ where: { checkoutId: checkout.id } });
-    const repository = app.get(OrdersRepository, { strict: false });
-    const record = await repository.find(order.id);
-
-    await app.get(TicketIssuer, { strict: false }).issue(record as never);
-
-    return order;
+    return prisma.order.findUniqueOrThrow({ where: { checkoutId: checkout.id } });
   }
 
   const read = async (id: string): Promise<OrderDetail> =>
@@ -240,6 +250,27 @@ describe('refunds and cancelling', () => {
         },
       }),
     ).resolves.toBe(1);
+  });
+
+  it('refunds only an amount before the tickets exist, and then issues none', async () => {
+    const ticket = await addTicket();
+    const order = await pay(ticket, 2);
+
+    const refused = await refund(order.id, {
+      kind: 'FULL',
+      includeFees: true,
+      returnToSale: true,
+    }).expect(409);
+
+    expect(refused.body).toMatchObject({ code: 'TICKETS_NOT_ISSUED' });
+    expect(stripe.refundRequests).toEqual([]);
+
+    // An amount can go back at once, and leaves the tickets to come.
+    await refund(order.id, { kind: 'AMOUNT', amountMinor: order.totalMinor }).expect(201);
+    await issueTickets(order.id);
+
+    await expect(read(order.id)).resolves.toMatchObject({ status: 'REFUNDED' });
+    await expect(prisma.issuedTicket.count({ where: { orderId: order.id } })).resolves.toBe(0);
   });
 
   it('leaves capacity sold unless the organiser chooses to resell', async () => {
@@ -1249,6 +1280,34 @@ describe('refunds and cancelling', () => {
           where: { targetId: bulkEvent.id, action: 'REFUND_RUN_STARTED' },
         }),
       ).resolves.toBe(1);
+    });
+
+    it('finishes on an event with guests, and leaves the guests to the guest list', async () => {
+      const { paid } = await setUpEvent();
+      const order = await buy(paid, 1);
+
+      await post(`${orgPath()}/events/${bulkEvent.id}/guests`)
+        .send({
+          firstName: 'Nina',
+          lastName: 'Simone',
+          email: '',
+          note: '',
+          ticketTypeId: paid.id,
+          quantity: 1,
+          sendEmail: false,
+        })
+        .expect(201);
+      await cancelEvent();
+      await post(runPath()).expect(202);
+      await advance();
+      await advance();
+
+      await expect(read(order.id)).resolves.toMatchObject({ status: 'REFUNDED' });
+      await expect(view()).resolves.toMatchObject({
+        status: 'FINISHED',
+        remainingOrders: 0,
+        failures: [],
+      });
     });
 
     describe('telling the team what is owed', () => {

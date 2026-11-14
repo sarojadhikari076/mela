@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
-import { addMoney, inCurrency, money } from './money.js';
+import { addMoney, inCurrency, money, shareOf } from './money.js';
 
 const safeAmount = fc.integer({ min: -1_000_000_000, max: 1_000_000_000 });
 
@@ -71,5 +71,38 @@ describe('inCurrency', () => {
 
   it('refuses a total too large to be a number, rather than reporting a wrong one', () => {
     expect(() => inCurrency('GBP')(2n ** 60n)).toThrow(RangeError);
+  });
+});
+
+describe('shareOf', () => {
+  const split = fc
+    .record({
+      total: fc.integer({ min: 0, max: 100_000_000 }),
+      count: fc.integer({ min: 1, max: 500 }),
+    })
+    .map(({ total, count }) => ({
+      total,
+      shares: Array.from({ length: count }, (_, position) => shareOf(total, count, position)),
+    }));
+
+  it('puts the remainder on the later shares', () => {
+    expect([0, 1, 2].map((position) => shareOf(100, 3, position))).toEqual([33, 33, 34]);
+  });
+
+  it('always adds up to the whole', () => {
+    fc.assert(
+      fc.property(split, ({ total, shares }) => {
+        expect(shares.reduce((sum, share) => sum + share, 0)).toBe(total);
+      }),
+    );
+  });
+
+  it('gives shares that are whole units and differ by at most one', () => {
+    fc.assert(
+      fc.property(split, ({ shares }) => {
+        expect(shares.every((share) => Number.isSafeInteger(share))).toBe(true);
+        expect(Math.max(...shares) - Math.min(...shares)).toBeLessThanOrEqual(1);
+      }),
+    );
   });
 });
