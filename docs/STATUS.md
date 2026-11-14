@@ -47,7 +47,7 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 parked. The owner checks shares live (doc 19, Marketing pages 16), tests account switching (615), the event
 header (616), Payouts in rupees, Platform controls and Discovery live (doc 19), and **reviews the
 marketing pages and cards** (doc 16's claims); `RELEASE` names an old commit, by choice (doc 20).
-Then **doc 21's G0**: Facebook, YouTube, LinkedIn made; owner makes IG, TikTok, X; `SOCIAL_*`; Buffer. **D4's yen,
+Then **doc 21's G0**: FB, IG, YouTube, LinkedIn made, `SOCIAL_*` set, not rebuilt; TikTok, X. **D4's yen,
 a currency per event**, the MN exit test. Open: oversell gate, Outlook, Apple Mail, LCP, Vercel Hobby.
 
 ## The deployment
