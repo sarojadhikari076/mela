@@ -125,6 +125,19 @@ export class RefundRunsRepository {
       .filter(({ amountMinor }) => amountMinor > 0);
   }
 
+  /**
+   * Any order on the event still holding buyers' money, however it was paid: cash given back by
+   * hand counts as much as a card. A free order and a guest owe nothing.
+   */
+  async owesBuyers(eventId: string): Promise<boolean> {
+    const { _sum } = await this.prisma.order.aggregate({
+      where: { eventId, status: { in: [...LIVE] } },
+      _sum: { totalMinor: true, refundedMinor: true },
+    });
+
+    return (_sum.totalMinor ?? 0) - (_sum.refundedMinor ?? 0) > 0;
+  }
+
   /** Only orders a run can refund, which is what the team is told about. */
   async owedPayments(eventId: string) {
     const { _count, _sum } = await this.prisma.order.aggregate({

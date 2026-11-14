@@ -158,6 +158,12 @@ const FOREIGN_READS: Record<string, string> = {
   'platform-settings:Organization':
     'A notice to one currency is matched on the organisation’s own currency (decision 500).',
   'payments:Organization': 'A payout account hangs off the organisation that owns it.',
+  'payouts:Event':
+    'A cancelled event’s proceeds stay held until its buyers have their money back, whenever it ' +
+    'would have ended (decision 622), so the balance reads each event’s status in the same statement.',
+  'payouts:Refund':
+    'A refund asked for and not yet sent, such as a rupee refund staff send by hand, is money a ' +
+    'payout must leave alone (decision 622). Read only: refunds move through their own saga.',
   'payouts:Occurrence':
     'Proceeds are held until a number of days after their event’s last night (decision 463), ' +
     'so the balance reads when each event ends, in the same statement.',

@@ -600,7 +600,7 @@ stateDiagram-v2
   PUBLISHED --> DRAFT: unpublish, while nothing is sold or held
   PUBLISHED --> CANCELLED: cancel, until it ends
   DRAFT --> ARCHIVED: archive
-  CANCELLED --> ARCHIVED: archive
+  CANCELLED --> ARCHIVED: archive, once no order owes a buyer money
   PUBLISHED --> ARCHIVED: archive, after it ends
   ARCHIVED --> [*]
 ```

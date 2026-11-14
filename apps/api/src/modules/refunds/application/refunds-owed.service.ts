@@ -12,6 +12,11 @@ export class RefundsOwed {
     private readonly tenant: TenantContext,
   ) {}
 
+  /** Until it doesn't, a cancelled event can't be archived (decision 622). */
+  onEvent(eventId: string): Promise<boolean> {
+    return this.runs.owesBuyers(eventId);
+  }
+
   onCancelledEvents(limit: number) {
     return this.runs.owedOnCancelledEvents({
       organizationId: this.tenant.organizationId,

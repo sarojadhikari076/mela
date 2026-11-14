@@ -372,6 +372,13 @@ Each step emails the owner and finance, in each one's language, from the outbox.
 come from `PayoutPolicySource` (a new organiser's 7 days after the event, and no advance, until
 stream B's per-organisation policy).
 
+What is available never includes buyers' money that is still owed back (decision 622). A refund
+asked for and not yet sent, such as an eSewa refund staff send by hand, is held at its full amount
+until it settles or fails (`REFUND_PENDING`, which is no ledger row). A cancelled event's proceeds,
+net of its refunds already settled, are held however long ago it would have ended, until its buyers
+have their money back; and a cancelled event can't be archived while any order on it still holds a
+buyer's money, so it can't slip out of that hold or out of Refund everyone.
+
 ### Door fees owed to Mela
 
 Decision 470. Mela's fee on a door sale stays owed (`fee_settled_at` empty) until a paid payout

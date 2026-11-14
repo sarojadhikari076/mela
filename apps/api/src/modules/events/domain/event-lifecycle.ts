@@ -2,7 +2,12 @@ import type { AuditAction, EventAction, EventView } from '@mela/contracts';
 
 type EventStatus = EventView['status'];
 
-export type LifecycleFacts = { hasEnded: boolean; hasSales: boolean };
+export type LifecycleFacts = {
+  hasEnded: boolean;
+  hasSales: boolean;
+  /** Only asked of a cancelled event: any order still holding a buyer's money. */
+  owesBuyers?: boolean;
+};
 
 const NEXT_STATUS: Record<EventAction, EventStatus> = {
   PUBLISH: 'PUBLISHED',
@@ -27,11 +32,12 @@ export function nextStatus(action: EventAction): EventStatus {
 
 /**
  * The whole state machine. Going back to draft is for mistakes, so it stops at the first sale or
- * hold. After that only cancelling, which promises refunds, can take an event off sale.
+ * hold. After that only cancelling, which promises refunds, can take an event off sale, and a
+ * cancelled event is archived only once those refunds are made.
  */
 export function availableActions(
   status: EventStatus,
-  { hasEnded, hasSales }: LifecycleFacts,
+  { hasEnded, hasSales, owesBuyers = false }: LifecycleFacts,
 ): EventAction[] {
   switch (status) {
     case 'DRAFT':
@@ -43,7 +49,9 @@ export function availableActions(
 
       return hasSales ? ['CANCEL'] : ['UNPUBLISH', 'CANCEL'];
     case 'CANCELLED':
-      return ['ARCHIVE'];
+      // Archived, it could no longer be refunded in one go, and its proceeds would stop being
+      // held for the buyers (decision 622). Refunded or cancelled, every order first.
+      return owesBuyers ? [] : ['ARCHIVE'];
     case 'ARCHIVED':
       return [];
   }

@@ -1,10 +1,12 @@
 import type { EventAction, EventView } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { availableActions, nextStatus } from './event-lifecycle.js';
+import { availableActions, nextStatus, type LifecycleFacts } from './event-lifecycle.js';
 
-const allowed = (status: EventView['status'], facts = { hasEnded: false, hasSales: false }) =>
-  availableActions(status, facts);
+const allowed = (
+  status: EventView['status'],
+  facts: LifecycleFacts = { hasEnded: false, hasSales: false },
+) => availableActions(status, facts);
 
 describe('event lifecycle', () => {
   it.each<[EventView['status'], EventAction, EventView['status']]>([
@@ -29,6 +31,13 @@ describe('event lifecycle', () => {
 
   it('never brings a cancelled event back', () => {
     expect(allowed('CANCELLED')).toEqual(['ARCHIVE']);
+  });
+
+  it('keeps a cancelled event out of the archive while any buyer is still owed', () => {
+    expect(allowed('CANCELLED', { hasEnded: true, hasSales: true, owesBuyers: true })).toEqual([]);
+    expect(allowed('CANCELLED', { hasEnded: true, hasSales: true, owesBuyers: false })).toEqual([
+      'ARCHIVE',
+    ]);
   });
 
   it('keeps a live event out of the archive until it is over', () => {

@@ -167,3 +167,57 @@ describe('a balance out of the ordinary', () => {
     });
   });
 });
+
+describe('money owed back to buyers (decision 622)', () => {
+  it("holds a cancelled event's proceeds until its buyers have them back, whenever it would have ended", () => {
+    const sold: BalanceRow = {
+      currency: 'NPR',
+      kind: 'SALE_PROCEEDS',
+      amountMinor: 300_000n,
+      eventEndsAt: day('2027-03-10'),
+      paidOn: null,
+      eventId: 'cancelled',
+      eventCancelled: true,
+    };
+    const refunded = (amountMinor: bigint): BalanceRow => ({
+      ...sold,
+      kind: 'REFUND',
+      amountMinor,
+      eventEndsAt: null,
+    });
+
+    expect(summarise([sold], POLICY, NOW)).toMatchObject([
+      { balanceMinor: 300_000n, heldMinor: 300_000n, availableMinor: 0n, nextReleaseAt: null },
+    ]);
+    expect(summarise([sold, refunded(-100_000n)], POLICY, NOW)).toMatchObject([
+      { balanceMinor: 200_000n, heldMinor: 200_000n, availableMinor: 0n },
+    ]);
+    // Everyone refunded: nothing left to hold, and nothing taken from other events' money.
+    expect(summarise([sold, refunded(-300_000n)], POLICY, NOW)).toMatchObject([
+      { balanceMinor: 0n, heldMinor: 0n, availableMinor: 0n },
+    ]);
+  });
+
+  it('keeps a refund still waiting to be sent out of what is available', () => {
+    const rows: BalanceRow[] = [
+      {
+        currency: 'NPR',
+        kind: 'SALE_PROCEEDS',
+        amountMinor: 300_000n,
+        eventEndsAt: day('2027-03-10'),
+        paidOn: null,
+      },
+      {
+        currency: 'NPR',
+        kind: 'REFUND_PENDING',
+        amountMinor: 50_000n,
+        eventEndsAt: null,
+        paidOn: null,
+      },
+    ];
+
+    expect(summarise(rows, POLICY, NOW)).toMatchObject([
+      { balanceMinor: 300_000n, heldMinor: 50_000n, availableMinor: 250_000n },
+    ]);
+  });
+});

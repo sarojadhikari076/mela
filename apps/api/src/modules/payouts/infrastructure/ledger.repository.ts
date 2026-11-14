@@ -47,8 +47,10 @@ export class LedgerRepository {
 
   /**
    * One organisation's ledger, summed: proceeds by the event they came from, with that event's
-   * last end, because that is what decides their hold; everything else by kind. Two statements'
-   * worth of work in one, whatever the number of rows.
+   * last end, because that is what decides their hold; everything else by kind. A cancelled
+   * event's refunds come by event too, so its proceeds stay held until its buyers are paid back,
+   * and refunds asked for and not yet sent come as `REFUND_PENDING`, which is no ledger entry but
+   * money a payout must leave alone (decision 622). One statement, whatever the number of rows.
    */
   async balanceRows(
     organizationId: string,
@@ -57,28 +59,53 @@ export class LedgerRepository {
     const rows = await client.$queryRaw<
       {
         currency: string;
-        kind: LedgerKind;
+        kind: LedgerKind | 'REFUND_PENDING';
         amountMinor: bigint;
         eventEndsAt: Date | null;
         paidOn: Date | null;
+        eventId: string | null;
+        eventCancelled: boolean;
       }[]
     >`
-      WITH proceeds AS (
-        SELECT l.currency, o.event_id, max(l.occurred_at) AS paid_on, sum(l.amount_minor) AS amount
+      WITH entries AS (
+        SELECT l.currency, l.kind, l.amount_minor, l.occurred_at, o.event_id,
+          coalesce(e.status = 'CANCELLED', false) AS cancelled
         FROM ledger_entry l
-        JOIN "order" o ON o.id = l.order_id AND o.organization_id = l.organization_id
-        WHERE l.organization_id = ${organizationId}::uuid AND l.kind = 'SALE_PROCEEDS'
-        GROUP BY l.currency, o.event_id, date_trunc('day', l.occurred_at)
+        LEFT JOIN "order" o ON o.id = l.order_id AND o.organization_id = l.organization_id
+        LEFT JOIN event e ON e.id = o.event_id AND e.organization_id = l.organization_id
+        WHERE l.organization_id = ${organizationId}::uuid
+      ),
+      proceeds AS (
+        SELECT currency, event_id, cancelled, max(occurred_at) AS paid_on, sum(amount_minor) AS amount
+        FROM entries
+        WHERE kind = 'SALE_PROCEEDS'
+        GROUP BY currency, event_id, cancelled, date_trunc('day', occurred_at)
       )
       SELECT p.currency, 'SALE_PROCEEDS' AS kind, p.amount::bigint AS "amountMinor",
         (SELECT max(oc.ends_at) FROM occurrence oc WHERE oc.event_id = p.event_id) AS "eventEndsAt",
-        p.paid_on AS "paidOn"
+        p.paid_on AS "paidOn", p.event_id::text AS "eventId", p.cancelled AS "eventCancelled"
       FROM proceeds p
       UNION ALL
-      SELECT l.currency, l.kind::text, sum(l.amount_minor)::bigint, NULL, NULL
-      FROM ledger_entry l
-      WHERE l.organization_id = ${organizationId}::uuid AND l.kind <> 'SALE_PROCEEDS'
-      GROUP BY l.currency, l.kind
+      SELECT currency, 'REFUND', sum(amount_minor)::bigint, NULL, NULL, event_id::text, true
+      FROM entries
+      WHERE kind = 'REFUND' AND cancelled
+      GROUP BY currency, event_id
+      UNION ALL
+      SELECT currency, kind::text, sum(amount_minor)::bigint, NULL, NULL, NULL, false
+      FROM entries
+      WHERE kind <> 'SALE_PROCEEDS' AND NOT (kind = 'REFUND' AND cancelled)
+      GROUP BY currency, kind
+      UNION ALL
+      SELECT r.currency, 'REFUND_PENDING', sum(r.amount_minor)::bigint, NULL, NULL, NULL, false
+      FROM refund r
+      JOIN "order" o ON o.id = r.order_id AND o.organization_id = r.organization_id
+      JOIN event e ON e.id = o.event_id AND e.organization_id = r.organization_id
+      WHERE r.organization_id = ${organizationId}::uuid
+        AND r.status = 'PENDING'
+        AND o.payment_provider IS NOT NULL
+        AND o.payment_account_id IS NULL
+        AND e.status <> 'CANCELLED'
+      GROUP BY r.currency
     `;
 
     return rows.map((row) => ({ ...row, currency: row.currency.trim() }));

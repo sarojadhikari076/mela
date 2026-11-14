@@ -6,6 +6,7 @@ import { Clock } from '#core/time/clock.js';
 
 import { EventsService, availableActions } from '../../events/index.js';
 import { PaymentProviders } from '../../payments/index.js';
+import { RefundsOwed } from '../../refunds/index.js';
 import {
   EventActionNotAllowedError,
   EventNotReadyError,
@@ -23,6 +24,7 @@ export class EventLifecycleService {
     private readonly events: EventsService,
     private readonly tickets: TicketTypesService,
     private readonly providers: PaymentProviders,
+    private readonly owed: RefundsOwed,
     private readonly tenant: TenantContext,
     private readonly clock: Clock,
   ) {}
@@ -44,10 +46,11 @@ export class EventLifecycleService {
       this.tenant.organizationId,
       event.currency,
     );
+    const owesBuyers = event.status === 'CANCELLED' && (await this.owed.onEvent(eventId));
 
     return {
       ...checkReadiness({ ...event, endsAt }, tickets, now, canTakePayment),
-      actions: availableActions(event.status, { hasEnded: now >= endsAt, hasSales }),
+      actions: availableActions(event.status, { hasEnded: now >= endsAt, hasSales, owesBuyers }),
     };
   }
 

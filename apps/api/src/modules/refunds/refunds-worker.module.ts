@@ -19,6 +19,7 @@ import { RefundRunsService } from './application/refund-runs.service.js';
 import { RefundSettlement } from './application/refund-settlement.service.js';
 import { REFUND_SWEEP_QUEUE, RefundSweepProcessor } from './application/refund-sweep.processor.js';
 import { RefundsOwedHandler } from './application/refunds-owed.handler.js';
+import { RefundsOwed } from './application/refunds-owed.service.js';
 import { RefundsService } from './application/refunds.service.js';
 import { RefundRunsRepository } from './infrastructure/refund-runs.repository.js';
 import { RefundsRepository } from './infrastructure/refunds.repository.js';
@@ -44,11 +45,13 @@ import { RefundsRepository } from './infrastructure/refunds.repository.js';
     RefundRunsProcessor,
     RefundRunsRepository,
     RefundRunsService,
+    RefundsOwed,
     RefundsOwedHandler,
     RefundSettlement,
     RefundSweepProcessor,
     RefundsRepository,
     RefundsService,
   ],
+  exports: [RefundsOwed],
 })
 export class RefundsWorkerModule {}

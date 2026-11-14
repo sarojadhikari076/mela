@@ -75,6 +75,37 @@ describe('asking for a payout', () => {
     expect(problemSchema.parse(response.body).code).toBe('PAYOUT_TOO_LARGE');
   });
 
+  it('leaves alone a refund staff have still to send by hand', async () => {
+    const who = await w.organiser();
+    const order = await w.prisma.order.findFirstOrThrow({ where: { eventId: who.event.id } });
+
+    // eSewa can't send money back, so the refund waits for staff, and nothing has left the ledger.
+    await who
+      .asOwner('post', `/orders/${order.id}/refunds`)
+      .send({
+        clientKey: randomUUID(),
+        reason: 'REQUESTED_BY_CUSTOMER',
+        kind: 'AMOUNT',
+        amountMinor: order.totalMinor,
+      })
+      .expect(201);
+
+    expect(await w.available(who)).toBe(2 * PROCEEDS_MINOR - order.totalMinor);
+    await w
+      .payouts(who)
+      .send({ currency: 'NPR', amountMinor: 2 * PROCEEDS_MINOR })
+      .expect(422);
+  });
+
+  it("holds a cancelled event's money for its buyers, however long ago it would have ended", async () => {
+    const who = await w.organiser();
+
+    await w.prisma.event.update({ where: { id: who.event.id }, data: { status: 'CANCELLED' } });
+
+    expect(await w.available(who)).toBe(0);
+    await w.payouts(who).send({ currency: 'NPR' }).expect(422);
+  });
+
   it("refuses an organiser whose check isn't approved", async () => {
     const who = await w.organiser({ checked: false });
     const response = await w.payouts(who).send({ currency: 'NPR' }).expect(409);
