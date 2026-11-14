@@ -19,8 +19,8 @@ data by a proved number); slice 11, the box office (456-459: door staff and Sell
 door app; allocations, printing, takings by seller); the shutdown fixes (460, 461). Doc 19 items
 17 to 28.
 
-**The marketing site, rebuilt for launch (580-587), pushed 13 Nov:** overview, payments,
-box office, door, `/pricing` by market, menus, a share card per page and language (doc 19, 20).
+**The marketing site, rebuilt for launch (580-587, 617, 618), live:** overview, payments, box
+office, door, `/pricing` by market, menus, a share card per page and language (doc 19, 20).
 
 ## Streams (decision 462), merged into `main`
 
@@ -41,14 +41,15 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 
 ## Next step
 
-**`main` is deployed through `fb86d34c`** by the first `pnpm release` (614), share cards (587)
-included. **Not pushed:** share tags and a picture on every page (618), Nepali headings (617):
-run the full gate on them, push, and release `web` once the owner has tested them (doc 19). The
-owner tests account switching (615), the event header (616), Payouts in rupees, Platform controls
-and Discovery live (doc 19); `RELEASE` names an old commit, by the owner's choice (doc 20). Then
-**the owner reviews the marketing pages and cards** (doc 19, 16's claims), and social accounts are
-set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a currency per event**
-(doc 20), then the MN exit test. Open: the oversell gate, Outlook, Apple Mail, LCP, Vercel Hobby.
+**`main` is pushed and deployed through `c7924801`:** `web` and `dashboard` released on 14 Nov
+after the full gate, with share tags and a picture on every page (618), Nepali headings (617) and
+the account switcher's reduced-motion fix; `api` and `worker` are unchanged since `fb86d34c`. The
+owner checks shares live (doc 19, Marketing pages 16), tests account switching (615), the event
+header (616), Payouts in rupees, Platform controls and Discovery live (doc 19), and **reviews the
+marketing pages and cards** (doc 16's claims); `RELEASE` names an old commit, by choice (doc 20).
+Then social accounts are set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen
+and a currency per event** (doc 20), then the MN exit test. Open: the oversell gate, Outlook,
+Apple Mail, LCP, Vercel Hobby.
 
 ## The deployment
 
@@ -74,6 +75,6 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- Released 617, 618 and a reduced-motion fix that `fb86d34c` shipped failing `check` (14 Nov).
 - Every share names Mela, its language and a picture, its own card or the home page's (618).
-- Nepali set at 1.2 and unspaced on `:lang(ne)` (617; doc 19, Marketing pages 15); not pushed.
-- Share cards per organiser page (587); the owner kept `next/og` and its 0.4 KB (doc 20).
+- Nepali set at 1.2 and unspaced on `:lang(ne)` (617; doc 19, Marketing pages 15).
