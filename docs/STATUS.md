@@ -76,4 +76,4 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 - **In progress: pre-launch hardening** (14 Nov): 620 promo uses, 621 refunds before tickets, 622
   payouts hold owed refunds, 623 no PII to Sentry, 624 failures reported, 625 staff downloads, 626 door.
-- Doc 21, growth and social (650-653): Mela's accounts in every email's footer, pictures, Buffer.
+- Growth (650-653, `f7e88268`, local, unpushed, unreleased, full gate not run): email footer, doc 21.
