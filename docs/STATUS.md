@@ -42,10 +42,10 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 
 ## Next step
 
-**Hardening 620-628, unpushed**: the owner tests it (doc 19 steps name each decision), decides
-privacy-by-edited-email and the email font link (doc 20, "pre-launch pass"), then push and `pnpm
-release all`; Railway's drain is set (30s api, 60s worker). **Deployed through `e86c4e73`** (`api`,
-`worker` as at `fb86d34c`). The owner checks shares live, account switching (615), the event header
+**Deployed through `8477bb66`** (14 Nov, `pnpm release all`: hardening 620-628 and growth 650-653;
+all five green, no errors in the logs; Railway drains 30s api, 60s worker). The owner tests 620-628
+on the live site (doc 19 steps name each decision) and decides privacy-by-edited-email and the email
+font link (doc 20, "pre-launch pass"). The owner checks shares live, account switching (615), the event header
 (616), rupee payouts, Platform controls, Discovery (doc 19), and **reviews the marketing pages**.
 Then **doc 21's G0**: FB, IG, YouTube, LinkedIn live in the site's footer; TikTok, X to make. **D4's yen,
 a currency per event**, the MN exit test. Open: oversell gate, Outlook, Apple Mail, LCP, Vercel Hobby.
@@ -74,6 +74,6 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Pre-launch hardening** (14 Nov, 620-628, gate passed, unpushed): promo uses, refunds, payouts,
+- **Pre-launch hardening** (14 Nov, 620-628, gate passed, released): promo uses, refunds, payouts,
   Sentry, jobs, staff files, door, limits, pools. Left: doc 20's "pre-launch pass".
 - Growth (650-653, `f7e88268`, local, unpushed, unreleased, full gate not run): email footer, doc 21.
