@@ -165,9 +165,16 @@ export class EventsRepository {
     );
   }
 
-  async listPublished(limit: number): Promise<EventView[]> {
+  /**
+   * Newest first. With `endingAfter`, only events with a night still to finish by then, so a venue
+   * with a year of weekly gigs, or old ones never archived, still finds tonight's within the limit.
+   */
+  async listPublished(limit: number, endingAfter?: Date): Promise<EventView[]> {
     const rows = await this.prisma.client.event.findMany({
-      where: { status: 'PUBLISHED' },
+      where: {
+        status: 'PUBLISHED',
+        ...(endingAfter && { occurrences: { some: { endsAt: { gt: endingAfter } } } }),
+      },
       orderBy: { id: 'desc' },
       take: limit,
       include: WITH_OCCURRENCES,
@@ -260,6 +267,13 @@ export class EventsRepository {
     sourceId: string,
     { name, slug, startsAt, endsAt }: EventCopy,
   ): Promise<string> {
+    // A copy is an event like any other, so it takes a place under the same limit (decision 496).
+    await this.limits.assertRoom(transaction, {
+      organizationId: this.tenant.organizationId,
+      key: 'eventsTotal',
+      count: () => countEvents(transaction, this.tenant.organizationId),
+    });
+
     const source = await transaction.event.findUniqueOrThrow({ where: { id: sourceId } });
     const { eventType, summary, description, venueName, venueAddress, city } = source;
     const { timezone, minimumAge, refundPolicy, refundPolicyDetails, feeMode } = source;

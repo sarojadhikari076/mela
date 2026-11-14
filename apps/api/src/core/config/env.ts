@@ -39,6 +39,17 @@ const envSchema = z
     // means replies reach whatever EMAIL_FROM accepts.
     EMAIL_REPLY_TO: z.string().min(1).optional(),
 
+    // Mela's own social accounts, each a full https address, named in every email's footer once
+    // set (decision 650). The storefront reads the same variables for its footer (decision 584).
+    // Anything but an https address is left out rather than refused, as the storefront does, so a
+    // typo in a link can't stop the API from booting.
+    SOCIAL_FACEBOOK: z.string().optional(),
+    SOCIAL_INSTAGRAM: z.string().optional(),
+    SOCIAL_TIKTOK: z.string().optional(),
+    SOCIAL_YOUTUBE: z.string().optional(),
+    SOCIAL_X: z.string().optional(),
+    SOCIAL_LINKEDIN: z.string().optional(),
+
     /**
      * Where somebody appeals a platform action. Until it is set, the four actions that change
      * what a person can do — suspending an organisation, taking an event down, disabling an

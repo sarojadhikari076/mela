@@ -89,8 +89,8 @@ export class EventsService {
     return this.events.list(query);
   }
 
-  listPublished(limit: number): Promise<EventView[]> {
-    return this.events.listPublished(limit);
+  listPublished(limit: number, endingAfter?: Date): Promise<EventView[]> {
+    return this.events.listPublished(limit, endingAfter);
   }
 
   /** By id, or by its web address, which the dashboard uses in its own URLs. */

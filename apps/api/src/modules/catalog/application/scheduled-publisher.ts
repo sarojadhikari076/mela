@@ -7,6 +7,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
+import { LimitReachedError } from '../../platform-settings/index.js';
 
 import { EventLifecycleService } from './event-lifecycle.service.js';
 
@@ -51,8 +52,18 @@ export class ScheduledPublisher {
     const { isReady, checks, actions } = await this.lifecycle.readiness(id);
 
     if (isReady && actions.includes('PUBLISH')) {
-      await this.events.transition(id, String(version), 'PUBLISH');
-      return;
+      try {
+        await this.events.transition(id, String(version), 'PUBLISH');
+        return;
+      } catch (error) {
+        // At the organiser's limit of live events (decision 496), which waiting won't change. Left
+        // due, it was tried every minute until the event ended, and fifty of them would fill every
+        // batch and stop everyone else's on-sale. So it fails as an unready one does, and the team
+        // is told.
+        if (!(error instanceof LimitReachedError)) {
+          throw error;
+        }
+      }
     }
 
     const missing = checks.filter(({ isRequired, isDone }) => isRequired && !isDone);

@@ -35,7 +35,7 @@ export class DoorEventsService {
 
   async list(): Promise<DoorEventList> {
     const since = this.clock.now().getTime() - STILL_OPEN_MS;
-    const live = (await this.events.listPublished(MAX_EVENTS))
+    const live = (await this.events.listPublished(MAX_EVENTS, new Date(since)))
       .filter(({ endsAt }) => Date.parse(endsAt) > since)
       .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
 

@@ -22,6 +22,7 @@ import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
 const EMAIL_SITE: EmailSite = {
   webUrl: 'http://localhost:3000',
   dashboardUrl: 'http://localhost:3001',
+  social: [],
 };
 
 export type FakeEmails = {

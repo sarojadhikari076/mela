@@ -8,6 +8,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
+import { ScheduledPublisher } from '../src/modules/catalog/application/scheduled-publisher.js';
+
 import {
   connectPayouts,
   createAccount,
@@ -137,6 +139,44 @@ describe('events', () => {
 
     expect(refusal(response.body).meta).toMatchObject({ limit: 'eventsLive', used: 1, max: 1 });
     expect(await limitOf('eventsLive')).toMatchObject({ limit: 1, used: 1 });
+  });
+
+  it('fails a scheduled publish at the live limit, rather than trying it every minute', async () => {
+    const waiting = await readyEvent();
+    const { version } = await prisma.event.findUniqueOrThrow({ where: { id: waiting.id } });
+    const soon = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+
+    await setLimit('eventsLive', 100);
+    await as(owner, 'post', orgPath(`/events/${waiting.id}/publish-schedule`))
+      .set('If-Match', String(version))
+      .send({ publishAt: soon })
+      .expect(200);
+    await setLimit('eventsLive', (await limitOf('eventsLive'))?.used ?? 0);
+    // Its time has come.
+    await prisma.event.update({
+      where: { id: waiting.id },
+      data: { publishAt: new Date(Date.now() - 1000) },
+    });
+    await app.get(ScheduledPublisher).publishDue();
+
+    const after = await prisma.event.findUniqueOrThrow({ where: { id: waiting.id } });
+
+    expect(after).toMatchObject({ status: 'DRAFT', publishAt: null });
+    expect(after.publishFailedAt).toBeInstanceOf(Date);
+  });
+
+  it('counts a copy as an event, so duplicating can’t pass the limit', async () => {
+    const source = await readyEvent();
+    const used = await prisma.event.count({ where: { organizationId } });
+
+    await setLimit('eventsTotal', used);
+
+    const response = await as(owner, 'post', orgPath(`/events/${source.id}/duplicate`))
+      .send({ name: 'One too many', startsAt: '2031-07-01T10:00:00.000Z' })
+      .expect(409);
+
+    expect(refusal(response.body).meta).toMatchObject({ limit: 'eventsTotal', max: used });
+    await setLimit('eventsTotal', 100);
   });
 });
 

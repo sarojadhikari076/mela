@@ -38,7 +38,7 @@ export class BoxOfficeEvents {
 
   async list(): Promise<BoxOfficeEventList> {
     const now = this.clock.now().getTime();
-    const selling = (await this.events.listPublished(MAX_EVENTS))
+    const selling = (await this.events.listPublished(MAX_EVENTS, new Date(now)))
       .filter(({ endsAt }) => Date.parse(endsAt) > now)
       .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
     const items = await Promise.all(selling.map((event) => this.eventFor(event)));

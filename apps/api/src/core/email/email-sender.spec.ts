@@ -116,3 +116,26 @@ describe('EmailSender', () => {
     );
   });
 });
+
+describe("an email's site", () => {
+  it("names no accounts until they are set, and Mela's own once they are, https only", () => {
+    expect(sender({}).site.social).toEqual([]);
+
+    expect(
+      sender({
+        SOCIAL_INSTAGRAM: 'https://www.instagram.com/melatickets',
+        SOCIAL_FACEBOOK: 'http://facebook.com/melatickets',
+      }).site,
+    ).toEqual({
+      webUrl: 'http://localhost:3000',
+      dashboardUrl: 'http://localhost:3001',
+      social: [
+        {
+          network: 'instagram',
+          name: 'Instagram',
+          url: 'https://www.instagram.com/melatickets',
+        },
+      ],
+    });
+  });
+});

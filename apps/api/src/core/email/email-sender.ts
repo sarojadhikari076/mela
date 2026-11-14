@@ -1,3 +1,4 @@
+import { SOCIAL_VARIABLES, socialLinksFrom } from '@mela/contracts';
 import type { EmailSite } from '@mela/emails';
 import { Injectable } from '@nestjs/common';
 
@@ -44,9 +45,17 @@ const TAG_NAME = 'kind';
 export class EmailSender {
   constructor(private readonly env: EnvService) {}
 
-  /** Where templates point their links and images. */
+  /** Where templates point their links and images, and Mela's accounts for the footer. */
   get site(): EmailSite {
-    return { webUrl: this.env.get('WEB_URL'), dashboardUrl: this.env.get('DASHBOARD_URL') };
+    const accounts = Object.fromEntries(
+      SOCIAL_VARIABLES.map((variable) => [variable, this.env.get(variable)]),
+    );
+
+    return {
+      webUrl: this.env.get('WEB_URL'),
+      dashboardUrl: this.env.get('DASHBOARD_URL'),
+      social: socialLinksFrom(accounts),
+    };
   }
 
   async send(email: OutgoingEmail): Promise<void> {
