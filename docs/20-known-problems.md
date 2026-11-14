@@ -341,6 +341,10 @@ code. Delete a line when it is fixed.
 
 ## Traps when writing tests
 
+- **`door.spec.ts` can time out in `buyTicket` while `pnpm dev` is starting.** Its setup waits 10
+  seconds for the e2e worker to issue a ticket, and a dev stack building, migrating and seeding at
+  the same moment can starve it. Seen once on 14 November 2026; the suite passed 9 of 9 alone. Start
+  `pnpm test:e2e` once dev is up, not beside its start.
 - **`pay-button.spec.tsx` can time out under the commit hook's load.** It runs in a real
   Chromium, and the hook runs every workspace's tests at once; on 14 November 2026 it took 28
   seconds and failed once, then passed alone (3 of 3). Rerun the file alone before suspecting the
