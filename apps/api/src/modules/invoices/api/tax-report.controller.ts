@@ -7,7 +7,7 @@ import { Controller, Get, Header, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireAbility } from '#core/authorization/policy.js';
+import { KeptFromStaff, RequireAbility } from '#core/authorization/policy.js';
 
 import { EntertainmentTaxService } from '../application/entertainment-tax.service.js';
 
@@ -30,6 +30,7 @@ export class TaxReportController {
   }
 
   @Get('export')
+  @KeptFromStaff()
   @RequireAbility('read', 'VatSettings')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')

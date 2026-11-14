@@ -146,27 +146,47 @@ export class InvitationsService {
     }
   }
 
+  /**
+   * Held to the rules for sending one: only someone who could grant its role may send it again,
+   * and one that had lapsed takes a team place again, so it waits for room as a new one does.
+   */
   async resend(id: string): Promise<void> {
     const { organizationId } = this.tenant;
-    const renewed =
-      isUuid(id) &&
-      (await this.prisma.$transaction(async (transaction) => {
-        const args = { organizationId, id, tokenNonce: newNonce(), expiresAt: this.expiry() };
+    const invitation = isUuid(id) ? await this.invitations.find(id) : null;
 
-        if (!(await this.invitations.renew(transaction, args))) {
-          return false;
-        }
+    if (invitation?.organizationId !== organizationId) {
+      throw new InvitationNotFoundError();
+    }
 
-        await writeInvitationSent(transaction, id);
-        await this.audit.record(transaction, {
+    if (!canGrantRole(this.tenant.member.role, invitation.role)) {
+      throw new RoleNotAllowedError();
+    }
+
+    const renewed = await this.prisma.$transaction(async (transaction) => {
+      if (this.stateOf(invitation) === 'EXPIRED') {
+        await this.limits.assertRoom(transaction, {
           organizationId,
-          action: 'INVITATION_RESENT',
-          targetId: id,
-          targetLabel: await this.invitations.emailOf(transaction, id),
+          key: 'teamMembers',
+          count: () => this.invitations.countTeam(transaction, organizationId, this.clock.now()),
         });
+      }
 
-        return true;
-      }));
+      const args = { organizationId, id, tokenNonce: newNonce(), expiresAt: this.expiry() };
+
+      if (!(await this.invitations.renew(transaction, args))) {
+        return false;
+      }
+
+      await writeInvitationSent(transaction, id);
+      await this.audit.record(transaction, {
+        organizationId,
+        action: 'INVITATION_RESENT',
+        targetId: id,
+        targetLabel: invitation.email,
+      });
+
+      return true;
+    });
 
     if (!renewed) {
       throw new InvitationNotFoundError();

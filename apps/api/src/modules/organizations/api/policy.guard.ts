@@ -20,6 +20,7 @@ import { AuditLog } from '#core/audit/audit-log.js';
 import {
   EVENT_SLUG_KEY,
   FEATURE_KEY,
+  KEPT_FROM_STAFF_KEY,
   POLICY_KEY,
   SUSPENSION_KEY,
   type Policy,
@@ -47,6 +48,8 @@ const organizationIdSchema = z.uuid();
 
 /** Requests that change nothing, which a suspended organisation can still make. */
 const READS = new Set(['GET', 'HEAD']);
+
+type StaffViewArgs = { subject: AbilitySubject; keptFromStaff: boolean };
 
 type AuthorizedRequest = {
   method: string;
@@ -108,7 +111,12 @@ export class PolicyGuard implements CanActivate {
       return true;
     }
 
-    const access = await this.authorizeMember(request, request.user, policy);
+    const keptFromStaff =
+      this.reflector.getAllAndOverride<boolean | undefined>(KEPT_FROM_STAFF_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]) === true;
+    const access = await this.authorizeMember(request, request.user, policy, keptFromStaff);
 
     // After the member checks, so an outsider learns nothing from the answer.
     this.assertEventAddress(context, request.params.eventId);
@@ -144,7 +152,7 @@ export class PolicyGuard implements CanActivate {
     request: AuthorizedRequest,
     user: SessionUser,
     organizationId: string,
-    subject: AbilitySubject,
+    { subject, keptFromStaff }: StaffViewArgs,
   ): Promise<{ role: 'admin'; isSuspended: boolean } | null> {
     const grant = await this.views.activeFor(user.id, organizationId);
     const staff = grant && (await this.users.platformAccess(user.id));
@@ -159,13 +167,13 @@ export class PolicyGuard implements CanActivate {
       throw new ReadOnlyViewError();
     }
 
-    const path = (request.url ?? '').split('?')[0] ?? '';
-
-    if (subject === 'SensitiveAnswer' || path.endsWith('/export')) {
+    // By the route's own mark: the address can be spelt in capitals or end in a slash and still
+    // reach the same handler.
+    if (subject === 'SensitiveAnswer' || keptFromStaff) {
       throw new StaffViewRestrictedError();
     }
 
-    this.views.noteViewed(grant.id, path);
+    this.views.noteViewed(grant.id, (request.url ?? '').split('?')[0] ?? '');
 
     return { role: 'admin', isSuspended: false };
   }
@@ -204,6 +212,7 @@ export class PolicyGuard implements CanActivate {
     request: AuthorizedRequest,
     user: SessionUser,
     policy: Extract<Policy, { kind: 'organization' }>,
+    keptFromStaff: boolean,
   ): Promise<{ isSuspended: boolean }> {
     const { orgId: organizationId, eventId } = request.params;
     const userId = user.id;
@@ -214,7 +223,10 @@ export class PolicyGuard implements CanActivate {
 
     const access =
       (await this.organizations.findAccess(organizationId, userId)) ??
-      (await this.staffView(request, user, organizationId, policy.subject));
+      (await this.staffView(request, user, organizationId, {
+        subject: policy.subject,
+        keptFromStaff,
+      }));
 
     // An outsider learns nothing: to them, another tenant's organization doesn't exist.
     if (!access) {

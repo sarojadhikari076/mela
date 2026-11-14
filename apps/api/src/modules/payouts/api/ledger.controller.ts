@@ -11,7 +11,7 @@ import { Controller, Get, Header, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireAbility } from '#core/authorization/policy.js';
+import { KeptFromStaff, RequireAbility } from '#core/authorization/policy.js';
 
 import { LedgerService } from '../application/ledger.service.js';
 
@@ -48,6 +48,7 @@ export class LedgerController {
   }
 
   @Get('export')
+  @KeptFromStaff()
   @RequireAbility('read', 'PayoutAccount')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')
@@ -58,6 +59,7 @@ export class LedgerController {
 
   /** Every door sale's fee to Mela and when it was settled (decision 470). */
   @Get('door-fees')
+  @KeptFromStaff()
   @RequireAbility('read', 'PayoutAccount')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')

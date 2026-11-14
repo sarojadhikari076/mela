@@ -34,7 +34,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireAbility, RequireFeature } from '#core/authorization/policy.js';
+import { KeptFromStaff, RequireAbility, RequireFeature } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { GUEST_IMPORT_LIMIT, GUEST_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
@@ -71,6 +71,7 @@ export class GuestsController {
   }
 
   @Get('export')
+  @KeptFromStaff()
   @RequireAbility('read', 'Guest')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')
@@ -80,6 +81,7 @@ export class GuestsController {
   }
 
   @Get('template')
+  @KeptFromStaff()
   @RequireAbility('write', 'Guest')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')

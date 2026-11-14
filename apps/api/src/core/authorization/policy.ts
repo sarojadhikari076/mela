@@ -12,6 +12,7 @@ export const POLICY_KEY = 'mela:policy';
 export const SUSPENSION_KEY = 'mela:allowed-while-suspended';
 export const EVENT_SLUG_KEY = 'mela:accepts-event-slug';
 export const FEATURE_KEY = 'mela:requires-feature';
+export const KEPT_FROM_STAFF_KEY = 'mela:kept-from-staff';
 
 export type Policy =
   | { kind: 'public' }
@@ -47,6 +48,15 @@ export const RequirePlatformRole = (...roles: PlatformRole[]) =>
     kind: 'platform',
     roles: roles.length > 0 ? roles : PLATFORM_ROLES,
   } satisfies Policy);
+
+/**
+ * A file of the organiser's: an export, a report, working tickets or an invoice. Mela staff viewing
+ * the organisation (decision 499) are refused it, as they are buyers' health answers (decision 588).
+ * Marked on the route rather than matched on its address, because Express matches a route whatever
+ * the address's case and with a slash on the end. Every organisation route that produces a file
+ * carries it, which `authorization.test.ts` holds.
+ */
+export const KeptFromStaff = () => SetMetadata(KEPT_FROM_STAFF_KEY, true);
 
 /**
  * A suspended organisation can only read, except through these routes: getting buyers their money

@@ -69,6 +69,28 @@ afterAll(async () => {
   await app.close();
 });
 
+/** Every organiser route that answers with a file, as the API describes itself, ready to call. */
+function fileRoutes(nest: INestApplication<App>, organizationId: string): string[] {
+  return Object.entries(createOpenApiDocument(nest).paths)
+    .filter(([path, operations]) => {
+      const ok = operations.get?.responses['200'];
+      const types = ok !== undefined && 'content' in ok ? Object.keys(ok.content ?? {}) : [];
+
+      return (
+        path.startsWith('/v1/organizations/{orgId}') &&
+        types.some((type) => type === 'text/csv' || type === 'application/pdf')
+      );
+    })
+    .map(([path]) => path.replace('{orgId}', organizationId).replace(/\{\w+\}/g, randomUUID()));
+}
+
+/** The address as declared, with its last part in capitals, and with a slash on the end. */
+function spellingsOf(path: string): string[] {
+  const cut = path.lastIndexOf('/') + 1;
+
+  return [path, path.slice(0, cut) + path.slice(cut).toUpperCase(), `${path}/`];
+}
+
 describe('viewing as an organiser', () => {
   it('lets no one but staff start one', async () => {
     await startView(outsider).expect(404);
@@ -113,6 +135,28 @@ describe('viewing as an organiser', () => {
     );
 
     expect(refusals.map(({ code }) => code)).toEqual(refusals.map(() => 'STAFF_VIEW_RESTRICTED'));
+  });
+
+  /**
+   * Every file an organiser can download, read from the API's own description: the exports, the
+   * refund report, working tickets and invoices. Each is refused however its address is spelt,
+   * because Express matches a route in capitals or with a slash on the end, which is how the first
+   * version of this rule, a test on the address, could be walked round.
+   */
+  it('takes no file of the organiser’s, however its address is spelt', async () => {
+    const files = fileRoutes(app, organizationId);
+
+    expect(files.length).toBeGreaterThanOrEqual(10);
+
+    const spellings = files.flatMap(spellingsOf);
+    const answers = await Promise.all(
+      spellings.map(async (path) => ({
+        path,
+        code: problemSchema.safeParse((await as(support, 'get', path)).body).data?.code,
+      })),
+    );
+
+    expect(answers).toEqual(spellings.map((path) => ({ path, code: 'STAFF_VIEW_RESTRICTED' })));
   });
 
   it('refuses every change, on every route that makes one', async () => {

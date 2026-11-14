@@ -201,6 +201,15 @@ describe('team invitations', () => {
       expect(invitationPreviewSchema.parse(fresh.body).state).toBe('PENDING');
     });
 
+    it('lets nobody send again an invitation they could not have sent', async () => {
+      const { id } = await invite(emailOf(), 'admin');
+
+      expect(
+        codeOf((await send('post', admin, `${invitationsPath()}/${id}/resend`).expect(403)).body),
+      ).toBe('ROLE_NOT_ALLOWED');
+      await send('post', owner, `${invitationsPath()}/${id}/resend`).expect(204);
+    });
+
     it('revokes an invitation, so its link stops working', async () => {
       const { id, email } = await invite();
       const token = await tokenFor(id);

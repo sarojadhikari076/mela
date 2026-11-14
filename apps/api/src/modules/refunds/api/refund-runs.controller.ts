@@ -3,7 +3,7 @@ import { Controller, Get, Header, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { AllowWhileSuspended, RequireAbility } from '#core/authorization/policy.js';
+import { AllowWhileSuspended, KeptFromStaff, RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { RefundRunsService } from '../application/refund-runs.service.js';
@@ -44,6 +44,7 @@ export class RefundRunsController {
   }
 
   @Get('report')
+  @KeptFromStaff()
   @RequireAbility('refund', 'Order')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')

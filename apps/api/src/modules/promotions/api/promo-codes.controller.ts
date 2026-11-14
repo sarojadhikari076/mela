@@ -39,7 +39,7 @@ import {
 } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireAbility } from '#core/authorization/policy.js';
+import { KeptFromStaff, RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { PromoCodesService } from '../application/promo-codes.service.js';
@@ -74,6 +74,7 @@ export class PromoCodesController {
   }
 
   @Get('export')
+  @KeptFromStaff()
   @RequireAbility('read', 'PromoCode')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')

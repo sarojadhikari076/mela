@@ -11,7 +11,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { createZodDto } from 'nestjs-zod';
 
-import { Public, RequireAbility } from '#core/authorization/policy.js';
+import { KeptFromStaff, Public, RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { ORDER_LOOKUP_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
@@ -62,6 +62,7 @@ export class OrganizationInvoiceController {
   constructor(private readonly invoices: InvoicesService) {}
 
   @Get(':orderId/invoice.pdf')
+  @KeptFromStaff()
   @RequireAbility('read', 'Order')
   @Header('Cache-Control', 'no-store')
   @ApiProduces(PDF)

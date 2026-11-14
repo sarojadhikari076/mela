@@ -51,7 +51,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireAbility } from '#core/authorization/policy.js';
+import { KeptFromStaff, RequireAbility } from '#core/authorization/policy.js';
 import { parseVersion } from '#core/http/if-match.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { ORDER_EMAIL_LIMIT } from '#core/rate-limit/rate-limit.module.js';
@@ -112,6 +112,7 @@ export class OrdersController {
   }
 
   @Get('sales/events/export')
+  @KeptFromStaff()
   @RequireAbility('read', 'Order')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')
@@ -169,6 +170,7 @@ export class OrdersController {
   }
 
   @Get('orders/export')
+  @KeptFromStaff()
   @RequireAbility('read', 'Order')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')
@@ -188,6 +190,7 @@ export class OrdersController {
   }
 
   @Get('events/:eventId/attendees/export')
+  @KeptFromStaff()
   @RequireAbility('read', 'Order')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')

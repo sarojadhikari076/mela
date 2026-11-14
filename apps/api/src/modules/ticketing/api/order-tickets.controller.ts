@@ -26,7 +26,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { Public, RequireAbility } from '#core/authorization/policy.js';
+import { KeptFromStaff, Public, RequireAbility } from '#core/authorization/policy.js';
 import { parseVersion } from '#core/http/if-match.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { ORDER_EMAIL_LIMIT, ORDER_LOOKUP_LIMIT } from '#core/rate-limit/rate-limit.module.js';
@@ -91,6 +91,7 @@ export class OrganizationOrderTicketsController {
   constructor(private readonly orderTickets: OrderTicketsService) {}
 
   @Get(':orderId/tickets.pdf')
+  @KeptFromStaff()
   @RequireAbility('write', 'Order')
   @Header('Cache-Control', 'no-store')
   @ApiProduces(PDF)
