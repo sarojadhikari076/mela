@@ -76,4 +76,4 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 - **Pre-launch hardening** (14 Nov, 620-628, gate passed, released): promo uses, refunds, payouts,
   Sentry, jobs, staff files, door, limits, pools. Left: doc 20's "pre-launch pass".
-- Growth (650-653), released in `8477bb66`: site and emails name the accounts. Nepal research → doc 02.
+- Growth (650-653), released in `8477bb66`. Nepal ticketing research (14 Nov): doc 02, `reports/`.
