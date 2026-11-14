@@ -74,6 +74,6 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **In progress: pre-launch hardening** (14 Nov): 620 promo uses, 621 refunds before tickets, 622
-  payouts hold owed refunds, 623 no PII to Sentry, 624 failures reported, 625 staff downloads, 626 door.
+- **Pre-launch hardening** (14 Nov, 620-628, local, unpushed, unreleased): promo uses, refunds,
+  payouts, Sentry, jobs, staff files, door, limits, pools. Left: doc 20's "pre-launch pass".
 - Growth (650-653, `f7e88268`, local, unpushed, unreleased, full gate not run): email footer, doc 21.

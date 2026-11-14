@@ -225,6 +225,91 @@ Decision 424 fixed the rest of this group. What it left:
 ### Infrastructure
 
 
+## Found by the pre-launch hardening pass, not yet fixed
+
+Five audits read the money path, auth and tenancy, inventory and the door, background work, and
+the three frontends on 14 November 2026. Decisions 620 to 629 fixed what they found that was
+worst; this is what is left, most serious first in each group. Each was confirmed by reading the
+code. Delete a line when it is fixed.
+
+### Money
+
+- **eSewa's "not found" is read as "can never be paid".** A signed eSewa form that a second tab
+  replaced before eSewa registered it (switching wallet, changing the promo) is forgotten, so if
+  the buyer then pays the first form, nothing ever looks at that payment: no order, no refund,
+  no alert. The window is the form's auto-submit, so it is short, but the loss is silent. The fix
+  is to keep every reference handed out per checkout and to treat `NOT_FOUND` as over only once
+  eSewa's session lifetime has passed since the form was signed.
+- **A late payment's refund can race a completion by milliseconds.** If one call's `complete`
+  fails for capacity and a parallel call (the webhook, the confirm poll or reconciliation)
+  completes after a hold frees, the first call's `giveBack` refunds the whole payment and
+  `markRefunded` turns `COMPLETED` into `REFUNDED`: a paid order with valid tickets, and the money
+  back. The fix is to claim the checkout (a `REFUNDING` state) before refunding, and to let
+  `markRefunded` move only `OPEN`, `EXPIRED` and `CANCELLED`.
+- **A refund still waiting to be sent is held at the buyer's whole amount** (decision 622), which
+  over-holds Mela's fee share for the few days it waits.
+- **Door fees paid to Mela directly are credited as every unsettled fee**, including ones a payout
+  already netted that hasn't been paid yet. The ledger still nets out, but staff can't enter what
+  was actually received.
+
+### Auth, tenancy and privacy
+
+- **Buyers' privacy rights follow an order's email, which staff can edit.** Someone with write on
+  orders (finance, event managers, admins) can set an order's email to their own, ask for the
+  buyer's data as "access" and receive health answers finance is otherwise refused, or ask for
+  "erasure" and pseudonymise the buyer; the audit log shows only two buyer edits. The fix is to key
+  privacy on an email the checkout captured, which staff can't change, or to leave sensitive
+  answers out of the download and refuse erasure for an order whose email staff edited. Needs a
+  decision on which.
+- **The staff view's record of pages read can be filled with junk.** `noteViewed` runs before the
+  handler, so made-up addresses that 404 count, it stops at 200 paths, and the platform log keeps
+  the first 2,000 characters (about 25 paths). Log each request as its own row, after
+  authorisation.
+- **Signed-in rate limits count per session, and a session costs nothing.** Ten sign-ins a minute
+  each bring fresh allowances for guest imports, invitations and order emails. Count by user once
+  the session is resolved.
+- **Code emails can be sent to almost any address**, about three a minute: start a checkout with
+  someone's address, then loop "My data" access and erasure requests. Add an hourly and daily cap
+  per address, and don't count an abandoned checkout as a known buyer.
+- **People named as attendees can't download or erase their data.** Attendee emails and names on
+  issued tickets and order items are no privacy key.
+- **Erasure by phone reaches complaints someone else filed** naming that number, and the "My data"
+  download leaves complaints out.
+- **The storefront's and door app's origins may make signed-in calls to every API route.** Cookies
+  are host-only and `SameSite=Lax`, but `melatickets.com` and `app.melatickets.com` are one site, so
+  a script running on the storefront could call the dashboard's API with the organiser's cookie. No
+  XSS is known; this only widens what one would reach. Allow cookies from `DASHBOARD_URL` only, and
+  from `DOOR_URL` for check-in routes.
+- **`/switch` changes the active organisation on a cross-site GET.** A link on another site can flip
+  a multi-team user's active organisation, so their next action in another tab lands in the wrong
+  one. Make it a page with a POST button.
+
+### Inventory, events and the door
+
+- **A different person signing in on a door phone loses the last person's unsent scans** (decision
+  626 keeps that rule and now applies it after an ended session too). Those admissions never reach
+  the server, so those tickets could be used again at another gate. A warning before the wipe, or
+  sending them first under the first person's session, is wanted.
+- **Duplicating an event can sell more widely than the original.** An add-on whose parents were all
+  archived is copied with no parents, which means "with any entry ticket", and a release whose
+  earlier ticket was archived loses its trigger and goes on sale at once. Copy those as drafts, as
+  promo codes already are.
+
+### Background work
+
+- **A retried job can text the same thing twice, at Mela's cost.** A lookup code whose gateway call
+  timed out is deleted and a new one sent on each retry, using the number's allowance and leaving
+  none that works; and `RESEND` message rows have no unique key, so one click can use all three
+  resends. Use the outbox event id as the key for both, keep the code on a timeout, and pass it as
+  Resend's idempotency key for the email that goes with it (decision 624 added the key).
+
+### Frontends
+
+- **Some refusals on the Nepali storefront are in English.** The ticket picker, the "My data"
+  steps and an order's actions show the API's own words instead of `useProblemText`, so a sold-out
+  or rate-limit refusal reads in English though `ne.json` has it; and `basket.ts` builds "Choose
+  {option} for {ticket}." in English.
+
 ## Unproven or untested
 
 | What | Note |
@@ -255,6 +340,11 @@ Decision 424 fixed the rest of this group. What it left:
 | Railway's link to `main` can drop silently, and then nothing deploys | Found on 12 November 2026: the api and worker services had **no branch connected to production** (Settings → Source showed "Connect Environment to Branch"), so no push since 10 November had deployed, with no failed or skipped deployment to show for it. Reconnected to `main`, with auto-deploy and Wait for CI on for both, and deployed by hand. The cause is unknown. Railway's Wait for CI note asks the owner to accept updated GitHub permissions, which is a likely suspect. After a push that changes the API, check the api service's Deployments list for that commit, rather than taking a green CI as proof |
 
 ## Traps when writing tests
+
+- **`pay-button.spec.tsx` can time out under the commit hook's load.** It runs in a real
+  Chromium, and the hook runs every workspace's tests at once; on 14 November 2026 it took 28
+  seconds and failed once, then passed alone (3 of 3). Rerun the file alone before suspecting the
+  change.
 
 - **A retried click inside a sheet swipes the sheet shut. Fixed in `issues.spec.ts`.** Every
   overlay is React Aria's scroll-snap sheet (decision 410), and when a click cannot land at once,

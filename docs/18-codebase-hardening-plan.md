@@ -133,6 +133,20 @@ event page 8 KB bigger, and `sideEffects: false` on four packages made it 12 KB 
 18 chunks into 24. Doc 11 holds the numbers. `next/dynamic` on `OptionField` saved 7.5 KB and
 stayed.
 
+## The pre-launch pass (14 November 2026)
+
+Five audits read the money path, auth and tenancy, inventory and the door, background work and the
+frontends, each checking findings against the code before reporting them. None was critical and no
+cross-tenant read was found; what was worst is decisions 620 to 628, and what is left is doc 20's
+"Found by the pre-launch hardening pass". Guardrails it added:
+
+| Guardrail | Where | What it holds |
+|---|---|---|
+| No personal data to Sentry | `errorReportDataCollection()`, each app's `Required<DataCollection>` | Every Sentry category is decided; one a later SDK adds fails the build (623) |
+| Organiser files kept from staff | `@KeptFromStaff()`, `view-as-organiser.test.ts` | Every organisation route that answers with a file, read from the OpenAPI document and called in three spellings, is refused to the staff view (625) |
+| Caught failures reach Sentry | `reportProblem` | A failure code moves past is logged and reported, with only plain values as tags (624) |
+| Foreign reads declared | `module-tables.spec.ts` | Payouts read `Event` and `Refund`, catalog reads `Order` and `Allocation`, each with its reason |
+
 ## Still open
 
 1. Does the `reporting` module start now? It would break the two worst edges in `catalog`, where
