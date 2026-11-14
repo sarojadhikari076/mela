@@ -47,9 +47,8 @@ the account switcher's reduced-motion fix; `api` and `worker` are unchanged sinc
 owner checks shares live (doc 19, Marketing pages 16), tests account switching (615), the event
 header (616), Payouts in rupees, Platform controls and Discovery live (doc 19), and **reviews the
 marketing pages and cards** (doc 16's claims); `RELEASE` names an old commit, by choice (doc 20).
-Then social accounts are set as `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen
-and a currency per event** (doc 20), then the MN exit test. Open: the oversell gate, Outlook,
-Apple Mail, LCP, Vercel Hobby.
+Then social accounts get `SOCIAL_*` and `SALES_WHATSAPP` (doc 17). Engineering: **D4's yen and a
+currency per event**, the MN exit test. Open: oversell gate, Outlook, Apple Mail, LCP, Vercel Hobby.
 
 ## The deployment
 
