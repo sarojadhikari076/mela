@@ -74,7 +74,7 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
   // One per form, so a double click, or a retry after a lost answer, refunds once.
   const [clientKey] = useState(() => crypto.randomUUID());
 
-  const { selection, shownQuote, shownProblem } = useRefundQuote({
+  const { selection, shownQuote, shownProblem, canRefund } = useRefundQuote({
     organizationId,
     orderId: order.id,
     kind,
@@ -87,7 +87,7 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
   const amount = shownQuote && formatMoney(shownQuote.amount);
 
   async function refund() {
-    if (!selection) {
+    if (!selection || !canRefund) {
       return;
     }
 
@@ -219,7 +219,7 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
           {tCommon('back')}
         </Button>
         <Button
-          isDisabled={!shownQuote || shownQuote.amount.amountMinor === 0}
+          isDisabled={!canRefund}
           variant="danger"
           onPress={() => {
             setIsConfirming(true);

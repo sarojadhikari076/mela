@@ -23,10 +23,12 @@ import { MediaService } from '../../media/index.js';
 import { OptionGroupNotInEventError } from '../domain/option-group-errors.js';
 import { cheapestRequiredChange, requiredOptionLimit } from '../domain/option-stock.js';
 import { createsReleaseCycle, resolveSalesStates } from '../domain/sales-state.js';
+import { currentPools, drawsOnOtherPools } from '../domain/ticket-pools.js';
 import {
   CategoryNotInEventError,
   InvalidAddOnParentError,
   InvalidReleaseError,
+  TicketPoolsLockedError,
   TicketTypeNotFoundError,
 } from '../domain/ticket-type-errors.js';
 import {
@@ -288,11 +290,13 @@ export class TicketTypesService {
 
     await this.assertLinksValid(eventId, input, ticketTypeId);
 
-    const stock = await this.pools.stock(eventId);
-    const dedicated = new Set(stock.filter((pool) => pool.isDedicated).map(({ id }) => id));
-    const ownPoolId = existing.poolIds.find((id) => dedicated.has(id)) ?? null;
+    const pools = currentPools(existing.poolIds, await this.pools.stock(eventId));
 
-    await this.ticketTypes.update(ticketTypeId, eventId, version, input, ownPoolId);
+    if (drawsOnOtherPools(pools, input) && (await this.ticketTypes.isCounted(ticketTypeId))) {
+      throw new TicketPoolsLockedError();
+    }
+
+    await this.ticketTypes.update(ticketTypeId, eventId, version, input, pools.ownPoolId);
 
     return this.view(event, ticketTypeId);
   }

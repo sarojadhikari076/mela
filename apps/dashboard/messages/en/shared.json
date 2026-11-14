@@ -206,6 +206,7 @@
     "TICKETS_UNAVAILABLE": "Those tickets aren't available any more",
     "TICKET_ALREADY_USED": "A ticket on this order has already been used at the door",
     "TICKET_NOT_SENDABLE": "This ticket can’t be sent",
+    "TICKET_POOLS_LOCKED": "This ticket has sales, so the stock it draws on can’t change. Change its limit instead, or add a new ticket.",
     "TICKET_TYPE_EDIT_CONFLICT": "This ticket type has changed since you opened it",
     "TICKET_TYPE_NOT_FOUND": "Ticket type not found",
     "TOO_MANY_CATEGORIES": "This event has as many categories as it can hold",

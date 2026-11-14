@@ -8,11 +8,11 @@ import {
 } from '@heroui/react';
 import { getApiClient, getSignInMethods } from '@mela/api-client';
 import { Problem } from '@mela/ui';
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { SignInForm } from '../../../components/auth/sign-in-form';
-import { nextPage, type AuthParams } from '../../../lib/auth-params';
+import { nextPage, nextQuery, type AuthParams } from '../../../lib/auth-params';
 import { providerErrorMessage } from '../../../lib/labels/auth-messages';
 import { SocialSignIn } from '../../../shared/social-sign-in';
 import { TextLink } from '../../../shared/text-link';
@@ -57,7 +57,8 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
       <Paragraph size="sm">
         {t.rich('newToMela', {
           link: (chunks) => (
-            <TextLink href={next === '/' ? '/sign-up' : '/sign-up?next=invite'}>{chunks}</TextLink>
+            // Wherever they were going, as the sign-up page's own link back here carries it.
+            <TextLink href={`/sign-up${nextQuery(next)}` as Route}>{chunks}</TextLink>
           ),
         })}
       </Paragraph>

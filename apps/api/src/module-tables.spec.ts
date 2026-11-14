@@ -158,6 +158,12 @@ const FOREIGN_READS: Record<string, string> = {
   'platform-settings:Organization':
     'A notice to one currency is matched on the organisation’s own currency (decision 500).',
   'payments:Organization': 'A payout account hangs off the organisation that owns it.',
+  'catalog:Allocation':
+    'Which pools a ticket draws on is fixed once places were counted against it (decision 628), ' +
+    'and a box office allocation counts places on those pools.',
+  'catalog:Order':
+    'The same, for an order: its places were counted on the pools as they were, and a new limit ' +
+    'would start counting from nothing.',
   'payouts:Event':
     'A cancelled event’s proceeds stay held until its buyers have their money back, whenever it ' +
     'would have ended (decision 622), so the balance reads each event’s status in the same statement.',

@@ -65,6 +65,26 @@ export class TicketTypesRepository {
     return rows.map(toRecord);
   }
 
+  /**
+   * Whether any place has been counted against this ticket: an order, even a refunded one whose
+   * places stayed sold, or a box office allocation. A basket's holds are left out: they lapse
+   * within minutes, and a sale from one records the pools it was held on.
+   */
+  async isCounted(id: string): Promise<boolean> {
+    const [ordered, allocated] = await Promise.all([
+      this.prisma.client.order.findFirst({
+        where: { items: { some: { ticketTypeId: id } } },
+        select: { id: true },
+      }),
+      this.prisma.client.allocation.findFirst({
+        where: { ticketTypeId: id },
+        select: { id: true },
+      }),
+    ]);
+
+    return ordered !== null || allocated !== null;
+  }
+
   async find(id: string, eventId: string): Promise<TicketTypeRecord | null> {
     const row = await this.prisma.client.ticketType.findFirst({
       where: { id, eventId },

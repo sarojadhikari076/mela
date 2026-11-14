@@ -53,3 +53,14 @@ export class InvalidAddOnParentError extends DomainError {
   readonly status = 422;
   readonly title = 'An add-on can only attach to a ticket sold on its own in this event';
 }
+
+/**
+ * A ticket that has been sold or set aside draws on the pools those places were counted in. A new limit would start counting from nothing, and set-aside places would stay on the
+ * old pools where no sale could reach them, so which pools it draws on stays as it is. Its
+ * capacity can still change.
+ */
+export class TicketPoolsLockedError extends DomainError {
+  readonly code = 'TICKET_POOLS_LOCKED';
+  readonly status = 409;
+  readonly title = 'This ticket has sales, so the stock it draws on can’t change';
+}

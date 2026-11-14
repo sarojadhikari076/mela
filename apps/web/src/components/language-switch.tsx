@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { Suspense } from 'react';
+import { Suspense, type MouseEvent } from 'react';
 
 import { getPathname, usePathname } from '../i18n/navigation';
 
@@ -26,6 +26,20 @@ function lookFor(other: string): string {
  * `lang`, its messages, its metadata. A client-side move would rebuild the root layout in the
  * browser instead, and with it the theme's inline script, which React refuses to render there.
  */
+/**
+ * The address's query and fragment go along, read as the link is followed: a ticket link's token
+ * is the fragment (`/orders/CODE#token`), and a payment coming back from 3-D Secure names itself in
+ * the query, so without them the same page in the other language couldn't open the order, or
+ * would forget the payment. Neither is known to the server, and the fragment changes after load.
+ */
+function keepWhereTheyAre(event: MouseEvent<HTMLAnchorElement>): void {
+  const link = event.currentTarget;
+  const { search, hash } = window.location;
+
+  link.href =
+    new URL(link.getAttribute('href') ?? '', window.location.href).pathname + search + hash;
+}
+
 function SamePageLink() {
   const t = useTranslations('site');
   const locale = useLocale();
@@ -40,6 +54,8 @@ function SamePageLink() {
       href={getPathname({ href: pathname, locale: other })}
       hrefLang={other}
       lang={other}
+      onAuxClick={keepWhereTheyAre}
+      onClick={keepWhereTheyAre}
     >
       {t('otherLanguage')}
     </a>

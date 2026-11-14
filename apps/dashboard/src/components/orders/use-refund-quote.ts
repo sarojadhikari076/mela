@@ -94,6 +94,18 @@ export function useRefundQuote({
 
   const shownQuote = selection ? (quoted.data ?? null) : null;
   const shownProblem = selection && quoted.error ? quoted.error.message : null;
+  // The quote on screen is for what the form says now: the pause after the last change has
+  // passed, that is what was asked, and no newer answer is on its way. Until then the last
+  // quote stays up, and a refund sent from it could give back a different amount from the one
+  // the organiser confirmed, such as with the booking fee just switched off.
+  const isCurrent =
+    selection !== null &&
+    asked === selection &&
+    quoted.data !== undefined &&
+    !quoted.isPlaceholderData &&
+    !quoted.isFetching;
+  /** A refund may be sent: the quote is current, and gives something back. */
+  const canRefund = isCurrent && quoted.data.amount.amountMinor > 0;
 
-  return { selection, shownQuote, shownProblem };
+  return { selection, shownQuote, shownProblem, canRefund };
 }

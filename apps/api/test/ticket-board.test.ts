@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import {
   attentionListSchema,
   categoryListSchema,
@@ -27,6 +29,48 @@ import { createHttpApp } from './support/create-http-app.js';
 import { eventPayload, ticketTypePayload, type TicketTypePayload } from './support/payloads.js';
 
 const eventDetails = eventPayload({ description: '' });
+
+/** One place sold of a ticket, as an order, without a checkout. */
+async function sellOne(prisma: PrismaService, eventId: string, ticketTypeId: string) {
+  const event = await prisma.event.findUniqueOrThrow({ where: { id: eventId } });
+  const order = await prisma.order.create({
+    data: {
+      organizationId: event.organizationId,
+      eventId,
+      checkoutId: randomUUID(),
+      code: `ML-${randomUUID().slice(0, 6).toUpperCase()}`,
+      status: 'PAID',
+      firstName: 'Ada',
+      lastName: 'Byron',
+      email: 'ada@example.com',
+      subtotalMinor: 2500,
+      discountMinor: 0,
+      buyerFeeMinor: 0,
+      vatMinor: 0,
+      totalMinor: 2500,
+      platformFeeMinor: 0,
+      currency: event.currency,
+      feeMode: 'PASS_ON',
+      vatRateBp: 0,
+      pricingVersion: 1,
+      paidAt: new Date(),
+    },
+  });
+
+  await prisma.orderItem.create({
+    data: {
+      orderId: order.id,
+      ticketTypeId,
+      nameSnapshot: 'Weekend Pass',
+      itemType: 'ADMISSION',
+      unitPriceMinor: 2500,
+      quantity: 1,
+      discountMinor: 0,
+      buyerFeeMinor: 0,
+      vatRateBp: 0,
+    },
+  });
+}
 
 describe('the ticket board', () => {
   let app: INestApplication<App>;
@@ -374,6 +418,27 @@ describe('the ticket board', () => {
         poolIds: [site],
         stock: { capacity: 500 },
       });
+    });
+
+    it('keeps which pools a sold ticket draws on, and lets its limit still change', async () => {
+      const created = await createTicket();
+      await sellOne(app.get(PrismaService), eventId, created.id);
+
+      // Moving it onto a shared pool would leave its sale counted where it no longer draws...
+      const pool = await send('post', owner, `${eventPath()}/pools`)
+        .send({ name: 'Field', capacity: 500 })
+        .expect(201);
+      const path = `${eventPath()}/ticket-types/${created.id}`;
+      const refused = await send('patch', owner, path, created.version)
+        .send(ticket({ ownCapacity: null, poolIds: [(pool.body as { id: string }).id] }))
+        .expect(409);
+
+      expect(problemSchema.parse(refused.body).code).toBe('TICKET_POOLS_LOCKED');
+
+      // ...while its own limit can still change, as can anything else about it.
+      await send('patch', owner, path, created.version)
+        .send(ticket({ ownCapacity: 200 }))
+        .expect(200);
     });
 
     it("can't draw on another ticket's own limit", async () => {
