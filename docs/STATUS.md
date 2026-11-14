@@ -41,9 +41,9 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 
 ## Next step
 
-**`main` is pushed and deployed through `c7924801`:** `web` and `dashboard` released on 14 Nov
-after the full gate, with share tags and a picture on every page (618), Nepali headings (617) and
-the account switcher's reduced-motion fix; `api` and `worker` are unchanged since `fb86d34c`. The
+**Deployed through `c7924801`** (617, 618, a reduced-motion fix; `api` and `worker` as at
+`fb86d34c`). **The lockup fix (619) is committed, not released:** run the gate, push, and release
+`frontends`, since `@mela/ui` changed. Messenger still previews a bare address (doc 20). The
 owner checks shares live (doc 19, Marketing pages 16), tests account switching (615), the event
 header (616), Payouts in rupees, Platform controls and Discovery live (doc 19), and **reviews the
 marketing pages and cards** (doc 16's claims); `RELEASE` names an old commit, by choice (doc 20).
@@ -74,6 +74,6 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- The share cards' mark stands on the word's baseline at the site's proportions (619).
 - Released 617, 618 and a reduced-motion fix that `fb86d34c` shipped failing `check` (14 Nov).
 - Every share names Mela, its language and a picture, its own card or the home page's (618).
-- Nepali set at 1.2 and unspaced on `:lang(ne)` (617; doc 19, Marketing pages 15).

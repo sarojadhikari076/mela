@@ -16,6 +16,7 @@ export { IconButton, type IconButtonProps } from './icon-button.js';
 export { PendingButton, type PendingButtonProps } from './pending-button.js';
 export {
   CanopyMark,
+  LOCKUP,
   Logo,
   SMALL_MASTER_BELOW,
   type CanopyMarkProps,

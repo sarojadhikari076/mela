@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { BRAND_COLORS } from '@mela/contracts';
-import { CanopyMark } from '@mela/ui';
+import { CanopyMark, LOCKUP } from '@mela/ui';
 import { ImageResponse } from 'next/og';
 
 import { SITE_NAME, siteUrl } from '../../lib/site';
@@ -18,9 +18,9 @@ type Size = { width: number; height: number };
 const FRAME = { side: 72, top: 60, bottom: 72, band: 14, belowMark: 40 };
 const GAP = { eyebrow: 28, heading: 32 };
 
-/** The lockup's own proportions (`Logo` in `@mela/ui`), at the wordmark's size. */
+/** The lockup's own proportions (`LOCKUP` in `@mela/ui`), at the wordmark's size. */
 const WORDMARK_SIZE = 46;
-const MARK = Math.round(WORDMARK_SIZE * 1.022);
+const MARK = Math.round(WORDMARK_SIZE * LOCKUP.mark);
 
 /** `theme.css`'s dark Stage colours, in hex as the viewport's `themeColor` has them. */
 const COLORS = {
@@ -127,6 +127,9 @@ export async function drawShareCard(words: CardWords, locale: string, size: Size
       : setText(words.eyebrow, style.eyebrow, { ...box, maxLines: 1 });
   const aboveHeading = eyebrow ? eyebrow.height + GAP.eyebrow : 0;
   const wordmark = setText(SITE_NAME, style.wordmark, { ...box, language: 'en', maxLines: 1 });
+  // Its frame ends at its ink, and the round e and a dip below the baseline (at 0), so the frame
+  // has to rise that much less for the baseline to land on the mark's feet.
+  const wordmarkLift = WORDMARK_SIZE * LOCKUP.drop - (wordmark.top + wordmark.height);
   const address = setText(new URL(siteUrl()).host, style.address, { ...box, maxLines: 1 });
   const room =
     size.height -
@@ -163,12 +166,12 @@ export async function drawShareCard(words: CardWords, locale: string, size: Size
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        {/* The mark's feet sit 0.08em below its box, on the word's baseline, as in `Logo`. */}
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: WORDMARK_SIZE * 0.38 }}>
+        {/* The word's baseline sits as high above the mark's edge as the mark's feet do. */}
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: WORDMARK_SIZE * LOCKUP.gap }}>
           <div style={{ display: 'flex', width: MARK, height: MARK, color: COLORS.foreground }}>
             <CanopyMark size={MARK} />
           </div>
-          <Words color={COLORS.foreground} lift={WORDMARK_SIZE * 0.08} set={wordmark} />
+          <Words color={COLORS.foreground} lift={wordmarkLift} set={wordmark} />
         </div>
         <Words color={COLORS.muted} set={address} />
       </div>
