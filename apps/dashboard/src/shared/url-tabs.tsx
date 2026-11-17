@@ -2,7 +2,7 @@
 
 import { Tabs } from '@heroui/react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 
 export type UrlTab = { id: string; label: string; icon: ReactNode };
 
@@ -28,13 +28,25 @@ export function useUrlTab(tabs: readonly UrlTab[], fallback: string) {
 
 export type TabListProps = { label: string; tabs: readonly UrlTab[] };
 
+/**
+ * **Each icon sits in its own Suspense boundary, because a server page's icon can still be on its
+ * way when its tab first renders it** (decision 675).
+ *
+ * React Aria builds tabs as a collection, so a tab renders its content only after the page has
+ * committed, in an urgent update, and React waits for streamed content only in a transition. The
+ * server renderer splits a large row, which sends a page's later tab icons as rows of their own
+ * behind the content. An icon still in flight suspends that urgent update, and with no boundary
+ * nearer than the route's `loading.tsx` the whole page would hide, and the collection registering
+ * again as it came back would hide it again, until React stopped the loop with error #185. Here
+ * only that icon waits, and it appears when its row lands.
+ */
 export function TabList({ label, tabs }: TabListProps) {
   return (
     <Tabs.ListContainer className="w-fit max-w-full">
       <Tabs.List aria-label={label}>
         {tabs.map(({ id, label: tabLabel, icon }) => (
           <Tabs.Tab key={id} className="gap-1.5 whitespace-nowrap" id={id}>
-            {icon}
+            <Suspense fallback={null}>{icon}</Suspense>
             {tabLabel}
             <Tabs.Indicator />
           </Tabs.Tab>

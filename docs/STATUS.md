@@ -44,10 +44,10 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 
 **Deployed through `8477bb66`** (14 Nov, `pnpm release all`: hardening 620-628 and growth 650-653;
 all five green). The owner tests 620-628 on the live site (doc 19 names each decision), decides doc
-20's "pre-launch pass", and reviews the marketing pages. **P1a and P1b are committed, not
-released**; test them by doc 19's "Party palaces". **Build next: P1c** (doc 12): saait dates per
-BS year, then P1d to P1i, to demo standard for the palace visits from 4 Dec (669). Pitching and
-TikTok, X to make (doc 21) go on. Open: oversell, Outlook, Apple Mail, LCP, Hobby, console loop.
+20's "pre-launch pass", and reviews the marketing pages. **P1a, P1b and the tabs fix (675) are
+committed, not released**: doc 19's "Party palaces" and platform item 23. **Build next: P1c**
+(doc 12), saait dates per BS year, then P1d to P1i, to demo standard for the palace visits from 4
+Dec (669). Pitching, TikTok and X (doc 21) go on. Open: oversell, Outlook, Apple Mail, LCP, Hobby.
 
 ## The deployment
 
@@ -73,7 +73,7 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **The console's #185** (17 Nov, 675): a tab icon still streaming looped `loading.tsx`. Fixed.
 - **P1a, P1b** (17 Nov, 670-674): offers and menus, venue grants; the `venues` module, `/venue`
-  and Utsav's price card. Gates passed; three runs each failed one console test, a loop (doc 20).
+  and Utsav's price card. Gates passed but for that loop, now fixed.
 - **Party palaces** (17 Nov, 660-669): research in `reports/`, plan in doc 22, Phase P in doc 12.
-- **Pre-launch hardening** (14 Nov, 620-628, gate passed, released). Left: doc 20's pre-launch pass.

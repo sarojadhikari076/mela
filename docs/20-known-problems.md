@@ -309,16 +309,6 @@ code. Delete a line when it is fixed.
   steps and an order's actions show the API's own words instead of `useProblemText`, so a sold-out
   or rate-limit refusal reads in English though `ne.json` has it; and `basket.ts` builds "Choose
   {option} for {ticket}." in English.
-- **The console's organisation page sometimes fails with "This page didn't load".** Found by
-  P1a's browser runs on 17 November 2026: three runs in a row each failed one console test that
-  opens `/platform/organizations/<id>` (`platform.spec.ts`'s suspend, `platform-policy.spec.ts`'s
-  negotiated fee, `platform-settings.spec.ts`'s notice), each a different one, and the same code
-  had passed all of them in the run before. The API answered every request 200 and the dashboard
-  logged nothing; the browser's console in the trace has **React error #185, maximum update depth
-  exceeded**, from a ref callback inside a `map` (a `useMergeRefs`-shaped stack). So a client
-  component on that page sometimes renders itself in a loop: `PolicyPanel`, `ViewAsOrganiser`,
-  `OrganizationActions` or the tabs. P1a touches none of them. To find it, run the page with
-  `next dev` (unminified errors) and the CPU throttled as decision 382 describes.
 
 ## Unproven or untested
 
@@ -351,6 +341,16 @@ code. Delete a line when it is fixed.
 
 ## Traps when writing tests
 
+- **`platform-policy.spec.ts`'s negotiated fee fails under `--repeat-each`.** It ends its override
+  and expects one **Ended** on Lantern Rooms, and every earlier repeat in the same database leaves
+  another, so the second run is a strict-mode failure on 2 elements. `pnpm test:e2e` starts from a
+  fresh database and runs it once. Seen 17 November 2026; repeat the other console files, not this
+  one.
+- **A render loop that only a loaded production build shows needs that build to find it.** The
+  console's #185 (decision 675) never looped under `next dev`, even at 20x CPU, and looped on about
+  one cold visit in four to a production build. `next build --no-mangling` keeps React's and React
+  Aria's function names in the stack, and V8's `--js-flags=--stack-trace-limit=200` keeps the
+  frames past the first ten.
 - **`door.spec.ts` can time out in `buyTicket` while `pnpm dev` is starting.** Its setup waits 10
   seconds for the e2e worker to issue a ticket, and a dev stack building, migrating and seeding at
   the same moment can starve it. Seen once on 14 November 2026; the suite passed 9 of 9 alone. Start
@@ -554,7 +554,7 @@ Each row is a thing the product does not do, with what a reader needs to know be
 | A long email can still wrap over two lines in a narrow table column | Only between 600 and roughly 800px of table width: below 600 a row is a card and the address sits on one line (decision 394), and the card layout doc 16 had as an open question is therefore answered. In the band that remains it wraps at its own joints rather than mid-word — `sam.` `seacole.` `379@` `example.` `com`, not `sam.sea` `cole.379` — because `Breakable` in `@mela/ui` keeps the one-character column minimum and supplies `<wbr>` break opportunities (decision 393). Any new table showing an address or an identifier should use `Breakable`, never `break-all` |
 | Some touch targets are below the 44px doc 04 asks for | The navbar's menu, notifications and account buttons at 36, 36 and 32; a table's row action at 36; the storefront's theme control at 28 a segment. All clear WCAG 2.5.8's 24px, so this is the project's own standard, not a conformance failure. Decision 360 widened the one that mattered most, and **decision 392 did the storefront's header and footer links**, which were 18px. What is left is the hard half: those controls sit 8px apart in a row, so a blanket invisible hit area would overlap its neighbour. The footer links were the easy half precisely because they stack, where `pointer-coarse:min-h-11` grows the row instead of spilling over it |
 | A landscape phone gets a side panel, not a bottom one | At 812×375 the window is 812 wide, which is past the 600 threshold, so a panel comes in from the right and a question is a centred card. That is the rule working as written — the sheet decides on **width**, not on whether the device is a phone — and it is the better answer here, because a bottom sheet in 375px of height would leave almost no body. Worth knowing before it is reported as a bug |
-| The organisation's Settings page failed to render twice under the full browser suite | `shell.spec.ts`'s "the sidebar moves between sections" reached `/settings` and got the dashboard's own "This page didn't load" (its `error.tsx`, Error 500) in two consecutive full runs while slice 9b was being gated, then passed in the third, and it passes alone. It is not the API: every VAT and payouts request in that run's `api.log` was a 200. The dashboard's server log held one line, `undefined`, so something in the page's own render threw a value with no error in it, and only under three workers. The page's suspects are `getActiveMembership`, `getOrganizationPayouts`, `getOrganizationVat` and the `LiveSystemStatus` boundary (`connection()` then `getReadiness`). **If it fails again, open its trace** (`test-results/`, kept on failure) before rerunning: its console and network show which request or component it was |
+| The organisation's Settings page failed to render twice under the full browser suite | `shell.spec.ts`'s "the sidebar moves between sections" reached `/settings` and got the dashboard's own "This page didn't load" (its `error.tsx`, Error 500) in two consecutive full runs while slice 9b was being gated, then passed in the third, and it passes alone. It is not the API: every VAT and payouts request in that run's `api.log` was a 200. The dashboard's server log held one line, `undefined`, so something in the page's own render threw a value with no error in it, and only under three workers. The page's suspects are `getActiveMembership`, `getOrganizationPayouts`, `getOrganizationVat` and the `LiveSystemStatus` boundary (`connection()` then `getReadiness`). **Probably decision 675's loop**: Settings is built on the same `UrlTabs` with icons from the server, and that loop's page reads exactly this, Error 500 with every request a 200, only under load; so it may not come back, and a React #185 in its console would say 675 missed a case. **If it fails again, open its trace** (`test-results/`, kept on failure) before rerunning: its console and network show which request or component it was |
 | CI's browser jobs keep no server logs | The first CI run on `56b6778` failed `my-data.spec.ts` ("a buyer asks to be forgotten") and passed on a rerun of that shard. Its trace shows `POST /v1/buyer-data` answered **500** through the storefront's proxy, so the page said "We couldn't reach the server". Nothing that run changed touches that route. Why it was a 500 can't be told, because `scripts/e2e.sh` writes the API's and the apps' logs to a `mktemp` folder that CI never uploads. The fix is to upload that folder with the traces when a shard fails; until then, a 500 in a browser job is a guess |
 | Nothing automated checks that a sheet is on the right edge | `useIsCompactWindow` reads `matchMedia` in the browser, and the e2e suite runs at one width, so both placements have only ever been checked by hand (decision 410). A test would set two viewports and assert `[data-placement]` on `[data-slot="sheet-content"]`, which React Aria writes for us |
 | A sheet taller than its window would not scroll its body | Not reachable today: a panel is `h-full` and a bottom sheet is capped at `calc(100% - 2rem)`, and `theme.css` pins `.sheet__dialog` to `max-h-full` to keep it that way. It is written down because the failure is silent — HeroUI only makes the body scrollable once React Aria sets `[data-expanded]`, which an `IntersectionObserver` only sets when it can see the whole panel |
