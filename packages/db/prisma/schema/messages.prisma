@@ -1,11 +1,19 @@
-// Owned by the messaging module. One message Mela sent about an event, such as an SMS, through
-// which gateway and in how many segments, so Mela can see what it spends (decisions 448 and 453).
-// The buyer paid for it with their order's message fee. See doc 06, "Messages".
+// Owned by the messaging module. One message Mela sent, such as an SMS, through which gateway and
+// in how many segments, so Mela can see what it spends (decisions 448 and 453). It belongs to an
+// event, whose buyer paid for it with their order's message fee, or to a venue's booking, whose
+// texts are counted on the venue's plan (decision 721). See doc 06, "Messages".
 
 model Message {
   id                String    @id @default(uuid(7)) @db.Uuid
   organizationId    String    @map("organization_id") @db.Uuid
-  eventId           String    @map("event_id") @db.Uuid
+  // An event's, or else a booking's: `message_one_subject` holds it to exactly one of the two.
+  eventId           String?   @map("event_id") @db.Uuid
+  // The booking a receipt or reminder was about. Its foreign key comes with the `booking` table in
+  // P1f (decision 721).
+  bookingId         String?   @map("booking_id") @db.Uuid
+  // Names a booking's text, such as `receipt:<id>`, so a retried job sends it once:
+  // `message_booking_once` is unique on the booking and this. Null on an event's.
+  sendKey           String?   @map("send_key")
   // The order its tickets went to, or null for a code sent during checkout.
   orderId           String?   @map("order_id") @db.Uuid
   // The checkout a code was sent for. No foreign key, because closed checkouts are deleted after
@@ -13,8 +21,8 @@ model Message {
   checkoutId        String?   @map("checkout_id") @db.Uuid
   // `SMS` now; `WHATSAPP` and `VIBER` in slice 8c. Checked by `message_channel_known`.
   channel           String
-  // `CODE`, `TICKETS` or `RESEND`. Checked by `message_purpose_known`; an order's first `TICKETS`
-  // is unique, so a retried job never sends it twice.
+  // An event's `CODE`, `TICKETS` or `RESEND`; a booking's `RECEIPT` or `REMINDER`. Checked by
+  // `message_belongs`; an order's first `TICKETS` is unique, so a retried job never sends it twice.
   purpose           String
   // `PENDING` while the gateway is asked, then `SENT` or `FAILED`.
   status            String    @default("PENDING")
@@ -28,12 +36,13 @@ model Message {
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
   sentAt            DateTime? @map("sent_at") @db.Timestamptz
 
-  event Event  @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  event Event? @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
   order Order? @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
 
   // What an event's texts cost Mela.
   @@index([eventId, status])
   @@index([organizationId, createdAt])
   @@index([orderId])
+  @@index([bookingId])
   @@map("message")
 }

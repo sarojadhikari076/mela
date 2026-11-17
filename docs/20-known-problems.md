@@ -882,6 +882,16 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
   - **The platform console doesn't show a venue's setup.**
 - **The platform console doesn't show what an organisation offers.** Its organisation page and list
   read as before; add it when staff need to tell palaces from organisers.
+- **P1f's seams (decisions 720 and 721).** Built ahead of the screens that use them:
+  - **`message.booking_id` has no foreign key yet.** The `booking` table is the bookings stream's
+    (P1d); P1f's migration adds the key to `(booking_id, organization_id)`. Until then nothing
+    writes a booking's message outside `booking-messages.test.ts`.
+  - **A venue's texts are counted, not billed or capped by the month.** `BookingMessages.sentSince`
+    counts them; the plan's allowance waits for the price decision (668). The only cap is the
+    organisation's `smsPerDay`, which a reminder shares with its buyers' phone codes when it sells
+    tickets too. A text the gateway refuses still uses one of the day's.
+  - **The table is still called `invoice_sequence`** though it numbers receipts as well. Renaming it
+    would break the release still running, for nothing a reader can't learn from its comment.
 
 ### Dependencies
 

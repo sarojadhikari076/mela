@@ -253,17 +253,26 @@ reaches new checkouts only.
 
 ### Messages
 
-`message` is one SMS Mela sent about an event: `organization_id`, `event_id`, `order_id` or
-`checkout_id`, `channel`, `purpose` (`CODE`, `TICKETS` or `RESEND`), `segments`, `provider`
-(`SPARROW`, `TWILIO` or `MAILPIT`, checked by `message_provider_known`) and `provider_reference`,
-`status` (`PENDING`, `SENT` or `FAILED`) and `created_at`. It charges nobody (decision 453): it is
-how a retry never sends twice, and how Mela sees what it spends by gateway. It holds no number and
-no text, so erasure has nothing to find in it. Composite keys tie it to its event and organisation
-(decision 413); `checkout_id` has no foreign key, because closed checkouts are deleted after 30
-days. CHECKs hold the channel, purpose and status, and a code to a checkout and tickets to an
-order; `message_order_tickets_once` lets an order's tickets go once per channel by themselves, and
-an order's resends are capped at three. Codes for Find my tickets and My data are not recorded
-here: they belong to no event.
+`message` is one SMS Mela sent about an event or a venue's booking (decision 721):
+`organization_id`, `event_id` with `order_id` or `checkout_id`, or else `booking_id` with its
+`send_key`, `channel`,
+`purpose` (an event's `CODE`, `TICKETS` or `RESEND`; a booking's `RECEIPT` or `REMINDER`),
+`segments`, `provider` (`SPARROW`, `TWILIO` or `MAILPIT`, checked by `message_provider_known`) and
+`provider_reference`, `status` (`PENDING`, `SENT` or `FAILED`) and `created_at`. It charges nobody
+(decision 453): it is how a retry never sends twice, and how Mela sees what it spends by gateway. An
+event's texts are paid by its buyers' message fees; a booking's are on the venue's plan, each
+taking one of the organisation's texts for the day atomically with its row, before it is sent, and
+none for a key already sent; refused once they are used up; and counted by
+`BookingMessages.sentSince`.
+It holds no number and no text, so erasure has nothing to find in it. Composite keys tie it to its
+event and organisation (decision 413); `booking_id` gets its key to `booking` in P1f, when that
+table exists. `checkout_id` has no foreign key, because closed checkouts are deleted after 30 days.
+CHECKs hold the channel, purpose and status; `message_one_subject` holds exactly one of event and
+booking, and `message_belongs` a code to a checkout, tickets to an order, and a booking's message
+to neither, with a key. `message_order_tickets_once` lets an order's tickets go once per channel
+by themselves, `message_booking_once` a booking's text once per key, and an order's resends are
+capped at three. Codes for Find my tickets and My data are
+not recorded here: they belong to no event.
 
 ### Tickets
 
