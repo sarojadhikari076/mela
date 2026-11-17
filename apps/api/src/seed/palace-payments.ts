@@ -1,11 +1,11 @@
-import type { PaymentMethod } from '@mela/contracts';
 import type { Prisma, PrismaClient } from '@mela/db';
 import { addDays, dateInNepal, nepaliFiscalYear } from '@mela/i18n';
 
 import { instalmentDues } from '../modules/bookings/domain/instalment-dues.js';
-import { instalmentSchedule, type Payer } from '../modules/bookings/domain/instalment-schedule.js';
+import { instalmentSchedule } from '../modules/bookings/domain/instalment-schedule.js';
 import { DocumentSequencesRepository } from '../modules/invoices/infrastructure/document-sequences.repository.js';
 
+import { MONEY, type SeedMoney, type SeedPayment } from './palace-money-data.js';
 import { USERS } from './shared.js';
 
 /**
@@ -17,107 +17,6 @@ import { USERS } from './shared.js';
  */
 
 type Db = Prisma.TransactionClient;
-
-type SeedPayment = {
-  amount: number;
-  method: PaymentMethod;
-  payer: string;
-  /** Who took it: `finance@` unless said. */
-  by?: 'finance' | 'admin';
-  /** Days ago it was taken; 0 is today. */
-  daysAgo: number;
-  reference?: string;
-  billNumber?: string;
-  /** Recorded and not yet seen arrive, as a QR screenshot is. */
-  waiting?: boolean;
-  voidReason?: string;
-};
-
-type SeedMoney = {
-  familyName: string;
-  /** All in, VAT inside, in rupees. */
-  total: number;
-  payers: Payer[];
-  /** Days before seeding the schedule was agreed. */
-  agreedDaysAgo: number;
-  payments: SeedPayment[];
-};
-
-const MONEY: readonly SeedMoney[] = [
-  {
-    familyName: 'Shrestha family',
-    total: 19_50_000,
-    payers: [
-      { name: 'Hari Shrestha', shareBp: 6_000 },
-      { name: 'Gopal Shrestha', shareBp: 4_000 },
-    ],
-    agreedDaysAgo: 2,
-    payments: [
-      { amount: 3_51_000, method: 'CASH', payer: 'Hari Shrestha', daysAgo: 2, billNumber: '1041' },
-      {
-        amount: 50_000,
-        method: 'CASH',
-        payer: 'Hari Shrestha',
-        daysAgo: 2,
-        voidReason: 'Entered twice by mistake',
-      },
-      {
-        amount: 2_34_000,
-        method: 'QR',
-        payer: 'Gopal Shrestha',
-        daysAgo: 0,
-        reference: 'FP-2611-889120',
-        billNumber: '1047',
-      },
-    ],
-  },
-  {
-    familyName: 'Karki family',
-    total: 8_40_000,
-    payers: [{ name: 'Sunita Karki', shareBp: 10_000 }],
-    agreedDaysAgo: 6,
-    payments: [
-      {
-        amount: 2_52_000,
-        method: 'BANK',
-        payer: 'Sunita Karki',
-        by: 'admin',
-        daysAgo: 6,
-        reference: 'NIC-55302',
-      },
-      {
-        amount: 1_00_000,
-        method: 'QR',
-        payer: 'Sunita Karki',
-        daysAgo: 0,
-        reference: 'Screenshot shown',
-        waiting: true,
-      },
-    ],
-  },
-  {
-    familyName: 'Bhattarai family',
-    total: 5_40_000,
-    payers: [{ name: 'Ramesh Bhattarai', shareBp: 10_000 }],
-    agreedDaysAgo: 9,
-    payments: [
-      {
-        amount: 1_62_000,
-        method: 'CASH',
-        payer: 'Ramesh Bhattarai',
-        daysAgo: 0,
-        billNumber: '1048',
-      },
-    ],
-  },
-  {
-    familyName: 'Gurung family',
-    total: 9_00_000,
-    payers: [{ name: 'Maya Gurung', shareBp: 10_000 }],
-    agreedDaysAgo: 0,
-    payments: [],
-  },
-];
 
 /** A moment in Kathmandu on a day, which is 5 hours 45 minutes ahead of UTC all year. */
 const inNepal = (date: string, hour: number) =>
@@ -147,6 +46,30 @@ export async function seedPalacePayments(
     return;
   }
 
+  await seedMoney(prisma, organizationId, MONEY);
+}
+
+/** Schedules, payments and receipts for these families' bookings, in one transaction. */
+export async function seedMoney(
+  prisma: PrismaClient,
+  organizationId: string,
+  list: readonly SeedMoney[],
+): Promise<void> {
+  const context = await contextOf(prisma, organizationId);
+
+  if (!context) {
+    return;
+  }
+
+  await prisma.$transaction(async (transaction) => {
+    for (const money of list) {
+      await seedOne(transaction, context, money);
+    }
+  }, SEED_TRANSACTION);
+}
+
+/** The venue, its cashiers and halls, as every payment and receipt names them. */
+async function contextOf(prisma: PrismaClient, organizationId: string): Promise<Context | null> {
   const [organization, finance, admin, halls] = await Promise.all([
     prisma.organization.findUniqueOrThrow({ where: { id: organizationId } }),
     // The shared accounts as `palace.ts` makes them members: the finance one and the admin.
@@ -156,10 +79,10 @@ export async function seedPalacePayments(
   ]);
 
   if (!finance || !admin) {
-    return;
+    return null;
   }
 
-  const context: Context = {
+  return {
     organizationId,
     venueName: organization.name,
     currency: organization.currency.trim(),
@@ -167,30 +90,31 @@ export async function seedPalacePayments(
     cashiers: { finance, admin },
     halls: new Map(halls.map(({ id, name }) => [id, name])),
   };
-
-  await prisma.$transaction(async (transaction) => {
-    for (const money of MONEY) {
-      await seedOne(transaction, context, money);
-    }
-  }, SEED_TRANSACTION);
 }
 
-async function seedOne(transaction: Db, context: Context, money: SeedMoney): Promise<void> {
-  const booking = await transaction.booking.findFirst({
-    where: { organizationId: context.organizationId, familyName: money.familyName },
-  });
+type ScheduleArgs = {
+  booking: { id: string; advanceMinor: number | null };
+  money: SeedMoney;
+  totalMinor: number;
+  functionOn: string;
+};
 
-  if (!booking?.date) {
-    return;
-  }
-
-  const functionOn = booking.date.toISOString().slice(0, 10);
+/**
+ * The booking's schedule, as the bookings module draws it: an accepted quote's total and advance
+ * when it has one, the typed total and the terms' share when not.
+ */
+async function drawSchedule(
+  transaction: Db,
+  context: Context,
+  { booking, money, totalMinor, functionOn }: ScheduleArgs,
+) {
   const terms = await transaction.bookingTerms.findUnique({
     where: { organizationId: context.organizationId },
   });
   const schedule = instalmentSchedule({
-    totalMinor: rupees(money.total),
+    totalMinor,
     advanceBp: terms?.advanceBp ?? 3_000,
+    ...(booking.advanceMinor !== null && { advanceMinor: booking.advanceMinor }),
     balanceDueDays: terms?.balanceDueDays ?? 7,
     bookedOn: addDays(context.today, -money.agreedDaysAgo),
     functionOn,
@@ -210,9 +134,35 @@ async function seedOne(transaction: Db, context: Context, money: SeedMoney): Pro
   const scheduled = (
     await transaction.bookingInstalment.findMany({ where: { bookingId: booking.id } })
   ).map(({ dueOn, ...row }) => ({ ...row, dueOn: dueOn.toISOString().slice(0, 10) }));
+  const advanceMinor = schedule
+    .filter(({ stage }) => stage === 'ADVANCE')
+    .reduce((total, { amountMinor }) => total + amountMinor, 0);
+
+  return { scheduled, advanceMinor };
+}
+
+async function seedOne(transaction: Db, context: Context, money: SeedMoney): Promise<void> {
+  const booking = await transaction.booking.findFirst({
+    where: { organizationId: context.organizationId, familyName: money.familyName },
+  });
+
+  if (!booking?.date) {
+    return;
+  }
+
+  const functionOn = booking.date.toISOString().slice(0, 10);
+  const totalMinor = booking.totalMinor ?? rupees(money.total);
+  const { scheduled, advanceMinor } = await drawSchedule(transaction, context, {
+    booking,
+    money,
+    totalMinor,
+    functionOn,
+  });
   const paid: { amountMinor: number; payer: string }[] = [];
 
-  for (const [index, payment] of money.payments.entries()) {
+  for (const [index, seed] of money.payments.entries()) {
+    const seen = paid.reduce((total, { amountMinor }) => total + amountMinor, 0);
+    const payment = { ...seed, amountMinor: amountOf(seed, { totalMinor, advanceMinor, seen }) };
     const at = inNepal(addDays(context.today, -payment.daysAgo), 11 + index);
     const paymentId = await recordPayment(transaction, context, { booking, payment, index, at });
 
@@ -221,7 +171,7 @@ async function seedOne(transaction: Db, context: Context, money: SeedMoney): Pro
     }
 
     if (!payment.voidReason) {
-      paid.push({ amountMinor: rupees(payment.amount), payer: payment.payer });
+      paid.push({ amountMinor: payment.amountMinor, payer: payment.payer });
     }
 
     const dues = instalmentDues(scheduled, paid, context.today);
@@ -267,7 +217,32 @@ async function voidPayment(
 
 type SeededBooking = { id: string; hallId: string | null };
 
-type PaymentArgs = { booking: SeededBooking; payment: SeedPayment; index: number; at: Date };
+/** A seed payment with its amount worked out, in paisa. */
+type ResolvedPayment = SeedPayment & { amountMinor: number };
+
+type PaymentArgs = {
+  booking: SeededBooking;
+  payment: ResolvedPayment;
+  index: number;
+  at: Date;
+};
+
+type Owed = { totalMinor: number; advanceMinor: number; seen: number };
+
+/** A seed payment's amount in paisa, whole rupees for a share of the advance. */
+function amountOf({ amount }: SeedPayment, { totalMinor, advanceMinor, seen }: Owed): number {
+  if (amount === 'REST') {
+    return totalMinor - seen;
+  }
+
+  if (amount === 'ADVANCE_LEFT') {
+    return advanceMinor - seen;
+  }
+
+  return typeof amount === 'number'
+    ? rupees(amount)
+    : Math.round((advanceMinor * amount.advanceBp) / 10_000 / 100) * 100;
+}
 
 /** The payment as a cashier records it, seen or not; one voided is voided after its receipt. */
 async function recordPayment(
@@ -282,7 +257,7 @@ async function recordPayment(
       organizationId: context.organizationId,
       bookingId: booking.id,
       clientKey: `seed-${booking.id}-${String(index)}`,
-      amountMinor: rupees(payment.amount),
+      amountMinor: payment.amountMinor,
       currency: context.currency,
       method: payment.method,
       payer: payment.payer,
@@ -304,7 +279,7 @@ const tenMinutesOn = (at: Date) => new Date(at.getTime() + 600_000);
 
 type ReceiptArgs = {
   booking: SeededBooking;
-  payment: SeedPayment;
+  payment: ResolvedPayment;
   paymentId: string;
   at: Date;
   functionOn: string;
@@ -315,7 +290,7 @@ type ReceiptArgs = {
 /** Its receipt on Utsav's own series, as the bookings module issues one (decision 723). */
 async function issueReceipt(transaction: Db, context: Context, args: ReceiptArgs): Promise<void> {
   const { booking, payment, paymentId, at, functionOn, paidMinor, dueMinor } = args;
-  const amountMinor = rupees(payment.amount);
+  const { amountMinor } = payment;
   const fiscalYear = nepaliFiscalYear(at);
   const number = await new DocumentSequencesRepository().next(transaction, {
     organizationId: context.organizationId,

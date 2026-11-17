@@ -31,7 +31,7 @@ The lead session integrates each finished slice onto `main`; stream branches are
 - **palace-bookings, worktree** (690-719): P1d, P1e, P1g (690-710) and P1h's forward book (679)
   on `main`; **the function sheet (680) building**.
 - **palace-money, worktree** (720-749): seams, P1f, the schedule following a change (720-729) on
-  `main`; **P1i building**: the demo seed, `palace-demo.spec.ts` and doc 19's demo script.
+  `main`; **P1i built** (730): the demo seed, `palace-demo.spec.ts` and doc 19's demo script.
 - **Then** the whole gate on `main`, doc 12's P1 ticks, and the owner's test of P1 by doc 19.
 
 **Merged earlier:** A, money (462-470); B, platform controls (490-501); C, discovery (520-534);

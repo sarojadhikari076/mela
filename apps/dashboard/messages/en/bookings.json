@@ -103,7 +103,7 @@
       "noSlot": "No hall or date held yet.",
       "heldUntil": "Held until {until}. It lapses on its own after that.",
       "lapsed": "The hold lapsed on {when}. Hold a slot again if they still want it.",
-      "cancelled": "Cancelled on {when}",
+      "cancelled": "Cancelled on {when}.",
       "cancelReason": "Reason: {reason}",
       "phone": "Mobile",
       "noPhone": "No number yet",

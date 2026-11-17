@@ -355,8 +355,9 @@ bill book are lawful. One vertical slice each:
 - [ ] P1h: the function sheet (PDF and phone) and the venue's home, the forward book: today's
   functions, advances held, money due this week, saait dates sold and still free. **The forward
   book is built** (decision 679); the function sheet is next
-- [ ] P1i: a seeded palace with two halls that combine and a Mangsir with a booking in every
-  state, so each screen is seen full, partial and empty
+- [x] P1i: a seeded palace with two halls that combine and a Mangsir with a booking in every
+  state, so each screen is seen full, partial and empty (decision 730; the pitch is
+  `e2e/palace-demo.spec.ts` and doc 19's "The palace demo, in five minutes")
 
 **P1's demo standard**, for the visits: on seeded data, a manager answers "is this saait date
 free?" on a phone in under ten seconds, quotes, records an advance and sends the family a Nepali

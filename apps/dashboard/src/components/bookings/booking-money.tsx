@@ -99,9 +99,10 @@ function MoneySummary({ money, amount }: MoneySummaryProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <dl className="grid grid-cols-3 gap-3">
+      {/* A row a figure on a phone, where a lakh in three columns runs together; columns above. */}
+      <dl className="flex flex-col gap-1 sm:grid sm:grid-cols-3 sm:gap-3">
         {figures.map(({ label, value }) => (
-          <div key={label} className="flex flex-col">
+          <div key={label} className="flex items-baseline justify-between gap-3 sm:flex-col">
             <dt className="text-xs text-muted">{label}</dt>
             <dd className="text-base font-semibold tabular-nums">{value}</dd>
           </div>

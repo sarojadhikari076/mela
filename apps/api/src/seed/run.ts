@@ -20,6 +20,7 @@ import { seedLedger } from './ledger.js';
 import { seedAttendees, seedOrderAnswers, seedOrders } from './orders.js';
 import { seedSecondOrganization } from './organizations.js';
 import { seedOrganizerChecks } from './organizer-checks.js';
+import { seedPalaceBookStates } from './palace-book-states.js';
 import { seedPalaceWeek, seedQuietVenue } from './palace-forward-book.js';
 import { seedPalace } from './palace.js';
 import { seedPayouts } from './payouts.js';
@@ -128,7 +129,11 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedAnnouncements(prisma);
   await seedDiscovery(prisma, storage);
   await seedComplaints(prisma);
-  await seedPalaceWeek(prisma, await seedPalace(prisma, password));
+  const palaceId = await seedPalace(prisma, password);
+
+  await seedPalaceWeek(prisma, palaceId);
+  // After the forward book's week, so it keeps the days it books and these take others (730).
+  await seedPalaceBookStates(prisma, palaceId);
   await seedQuietVenue(prisma);
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);

@@ -19,20 +19,24 @@ const WEEKDAYS: Record<Language, readonly string[]> = {
   ne: ['आइत', 'सोम', 'मंगल', 'बुध', 'बिही', 'शुक्र', 'शनि'],
 };
 
-const AD_MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+/** The AD months, as each language writes them under a BS date. */
+const AD_MONTHS: Record<Language, readonly string[]> = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  ne: [
+    'जनवरी',
+    'फेब्रुअरी',
+    'मार्च',
+    'अप्रिल',
+    'मे',
+    'जुन',
+    'जुलाई',
+    'अगस्ट',
+    'सेप्टेम्बर',
+    'अक्टोबर',
+    'नोभेम्बर',
+    'डिसेम्बर',
+  ],
+};
 
 const digits = (value: number, language: Language) =>
   language === 'ne' ? inNepaliDigits(value) : String(value);
@@ -46,12 +50,12 @@ export function bsDate(date: string, language: Language): string {
     : date;
 }
 
-/** "Wed 25 Nov", the AD day under a BS one. */
+/** "Wed 25 Nov", or "बुध २५ नोभेम्बर": the AD day under a BS one, in the same language. */
 export function adDay(date: string, language: Language): string {
   const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
   const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 
-  return `${WEEKDAYS[language][weekday] ?? ''} ${String(day)} ${AD_MONTHS[month - 1] ?? ''}`;
+  return `${WEEKDAYS[language][weekday] ?? ''} ${digits(day, language)} ${AD_MONTHS[language][month - 1] ?? ''}`;
 }
 
 /** "Mangsir 2083", a calendar's heading. */

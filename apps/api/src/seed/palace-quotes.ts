@@ -19,8 +19,17 @@ import { priceQuote } from '../modules/venues/index.js';
 
 const BASIS_POINTS = 10_000;
 
+/** A family's quote, by the seeded card's names; accepted or still open. */
+export type SeedQuote = {
+  familyName: string;
+  packageName: string;
+  plates: number;
+  addOns: readonly string[];
+  accepted: boolean;
+};
+
 /** Which family gets which quote, from the seeded card's names. */
-const QUOTES = [
+const QUOTES: readonly SeedQuote[] = [
   {
     familyName: 'Gurung family',
     packageName: 'Standard',
@@ -35,7 +44,7 @@ const QUOTES = [
     addOns: ['Stage decoration', 'DJ and sound'],
     accepted: true,
   },
-] as const;
+];
 
 type Card = Awaited<ReturnType<typeof cardOf>>;
 
@@ -59,12 +68,14 @@ async function cardOf(prisma: PrismaClient, organizationId: string) {
   };
 }
 
+/** The function's day, its hall, and whether it is a saait day. */
+type QuotedDay = { date: string; hallName: string; isSaait: boolean };
+
 function priced(
   card: Card,
   terms: BookingTerms,
-  quote: (typeof QUOTES)[number],
-  date: string,
-  hallName: string,
+  quote: SeedQuote,
+  { date, hallName, isSaait }: QuotedDay,
 ) {
   const menuPackage = card.packages.find(({ name }) => name === quote.packageName) ?? null;
   const result = priceQuote({
@@ -73,10 +84,10 @@ function priced(
     rentMinor: null,
     menuPackage,
     addOns: card.addOns
-      .filter(({ name }) => (quote.addOns as readonly string[]).includes(name))
+      .filter(({ name }) => quote.addOns.includes(name))
       .map((addOn) => ({ addOn, quantity: 1 })),
     peakPrices: card.peaks,
-    day: { bsMonth: bikramSambatOfDate(date)?.month ?? 0, isSaait: false },
+    day: { bsMonth: bikramSambatOfDate(date)?.month ?? 0, isSaait },
     plates: quote.plates,
     discountMinor: 0,
   });
@@ -87,7 +98,7 @@ function priced(
       packageId: menuPackage?.id ?? null,
       plates: quote.plates,
       addOns: card.addOns
-        .filter(({ name }) => (quote.addOns as readonly string[]).includes(name))
+        .filter(({ name }) => quote.addOns.includes(name))
         .map(({ id }) => ({ id, quantity: 1 })),
       discountMinor: 0,
     },
@@ -112,6 +123,15 @@ export async function seedPalaceQuotes(
     return;
   }
 
+  await quoteBookings(prisma, organizationId, QUOTES);
+}
+
+/** Quotes these families' bookings as the bookings module prices them; accepted ones copied on. */
+export async function quoteBookings(
+  prisma: PrismaClient,
+  organizationId: string,
+  quotes: readonly SeedQuote[],
+): Promise<void> {
   const card = await cardOf(prisma, organizationId);
   const terms = card.terms;
 
@@ -119,7 +139,7 @@ export async function seedPalaceQuotes(
     return;
   }
 
-  for (const quote of QUOTES) {
+  for (const quote of quotes) {
     const booking = await prisma.booking.findFirst({
       where: { organizationId, familyName: quote.familyName },
       include: { hall: { select: { name: true } } },
@@ -130,13 +150,13 @@ export async function seedPalaceQuotes(
     }
 
     const now = new Date();
-    const made = priced(
-      card,
-      terms,
-      quote,
-      booking.date.toISOString().slice(0, 10),
-      booking.hall.name,
-    );
+    // A saait day costs what the card says it does, as the quote service prices it.
+    const isSaait = (await prisma.saaitDate.count({ where: { date: booking.date } })) > 0;
+    const made = priced(card, terms, quote, {
+      date: booking.date.toISOString().slice(0, 10),
+      hallName: booking.hall.name,
+      isSaait,
+    });
     const { id } = await prisma.bookingQuote.create({
       data: {
         organizationId,

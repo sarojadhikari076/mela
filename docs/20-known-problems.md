@@ -911,6 +911,13 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
     dates and counts are in Devanagari.
   - **The terms' cancellation rules aren't spelt out on the family's page**, only the advance, the
     balance days and the venue's notes. P1g applies them.
+- **P1i, the demo palace (decision 730).** Left as it is:
+  - **The demo test books as `manager@` and takes the advance as `finance@`**, the roles a palace
+    has; doc 19's script uses `admin@`, who can do both on one phone.
+  - **Utsav's VAT registration and the new states reach a database seeded before them only after
+    `pnpm db:reset`**: the seed adds them to a palace once, and never changes one already there.
+  - **The calendar's shift names wrap at 375 pixels** instead of being cut; a long shift name takes
+    two lines in the header.
 - **Changes after agreement, P1g (decisions 705 to 710).** Deliberately left for later or out:
   - **A cancellation's settlement isn't previewed before it is confirmed**; the booking shows it once
     cancelled. The dialog says the terms decide it.

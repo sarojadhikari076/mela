@@ -11,7 +11,7 @@ import { addDays, dateInNepal } from '@mela/i18n';
 
 type SeedSlot = { hall: string; shift: string; day: number };
 
-type SeedBooking = {
+export type SeedBooking = {
   familyName: string;
   phone: string | null;
   occasion: 'WEDDING' | 'RECEPTION' | 'BRATABANDHA' | 'PASNI' | 'BIRTHDAY';
@@ -22,6 +22,8 @@ type SeedBooking = {
   /** `day` counts from the day of seeding: 10 is ten days on, -8 eight days ago. */
   slot?: SeedSlot;
   lapsedDaysAgo?: number;
+  /** A hold lapsing this many days from seeding, at 18:00; by default the day before its day. */
+  heldForDays?: number;
   cancelReason?: string;
   waitsOn?: SeedSlot;
   appointment?: { kind: 'VISIT' | 'TASTING'; day: number; hour: number; note: string };
@@ -171,7 +173,15 @@ function datesOf(booking: SeedBooking, date: string | null) {
   const { status, lapsedDaysAgo } = booking;
 
   return {
-    heldUntil: status === 'HELD' && date ? inNepal(addDays(date, -1), 18) : null,
+    heldUntil:
+      status === 'HELD' && date
+        ? inNepal(
+            booking.heldForDays === undefined
+              ? addDays(date, -1)
+              : addDays(dateInNepal(now), booking.heldForDays),
+            18,
+          )
+        : null,
     lapsedAt:
       lapsedDaysAgo === undefined ? null : new Date(now.getTime() - lapsedDaysAgo * DAY_IN_MS),
     confirmedAt: status === 'CONFIRMED' || status === 'COMPLETED' ? now : null,
@@ -260,6 +270,18 @@ export async function seedPalaceBookings(
     return;
   }
 
+  await writeBookings(prisma, organizationId, BOOKINGS);
+}
+
+/**
+ * Writes these bookings as the bookings module would, with their blocks, waits and appointments,
+ * days counted from today in Nepal. In one transaction. Callers decide whether to write them.
+ */
+export async function writeBookings(
+  prisma: PrismaClient,
+  organizationId: string,
+  bookings: readonly SeedBooking[],
+): Promise<void> {
   const [halls, shifts] = await Promise.all([
     prisma.hall.findMany({
       where: { organizationId },
@@ -273,7 +295,7 @@ export async function seedPalaceBookings(
   const venue: Venue = { organizationId, today: dateInNepal(new Date()), halls, shifts };
 
   await prisma.$transaction(async (transaction) => {
-    for (const booking of BOOKINGS) {
+    for (const booking of bookings) {
       const { id } = await transaction.booking.create({
         data: rowOf(venue, booking),
         select: { id: true },
