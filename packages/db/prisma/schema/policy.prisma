@@ -156,3 +156,32 @@ model AnnouncementDismissal {
   @@id([announcementId, userId])
   @@map("announcement_dismissal")
 }
+
+enum SaaitKind {
+  MARRIAGE
+  BRATABANDHA
+  PASNI
+
+  @@map("saait_kind")
+}
+
+// A saait date: a day the patro names as auspicious for a marriage, a bratabandha or a pasni,
+// which palaces sell first (decisions 665 and 676). Mela's reference data, not any organisation's:
+// staff enter each Bikram Sambat year's list once from the published patro, and every venue's
+// calendar reads it. One row a day and kind. `date` is the AD calendar day it falls on, which
+// bookings match; the BS day is kept beside it as staff entered it, since the console lists a
+// year by its months.
+model SaaitDate {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  kind      SaaitKind
+  date      DateTime  @db.Date
+  bsYear    Int       @map("bs_year") @db.SmallInt
+  bsMonth   Int       @map("bs_month") @db.SmallInt
+  bsDay     Int       @map("bs_day") @db.SmallInt
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([kind, date])
+  @@unique([kind, bsYear, bsMonth, bsDay])
+  @@index([date])
+  @@map("saait_date")
+}

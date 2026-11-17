@@ -335,8 +335,8 @@ bill book are lawful. One vertical slice each:
   it; venue subjects in `GRANTS` (decisions 670 and 671)
 - [x] P1b: halls and the parts they combine from, shifts, the price card (per-plate packages with
   their menus, hall rent, add-ons, peak-date prices) and booking terms (decisions 672 to 674)
-- [ ] P1c: saait dates as platform reference data per BS year, a console form to enter them, and
-  BS 2083's loaded (decision 665)
+- [x] P1c: saait dates as platform reference data per BS year, a console form to enter them, and
+  BS 2083's loaded (decisions 665 and 676)
 - [ ] P1d: the calendar, phone first: BS months, hall × date × shift, saait days marked;
   enquiries logged in a few taps from a call or chat, visit and tasting appointments, tentative
   holds that lapse on their own, and the waitlist. `HallBlock`'s exclusion

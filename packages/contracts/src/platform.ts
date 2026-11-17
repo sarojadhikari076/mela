@@ -73,6 +73,9 @@ export const PLATFORM_ACTIONS = [
   'COMPLAINT_ASSIGNED',
   'COMPLAINT_REPLIED',
   'COMPLAINT_RESOLVED',
+  // Saait dates (decision 676).
+  'SAAIT_DATES_ADDED',
+  'SAAIT_DATE_REMOVED',
 ] as const;
 
 export const PLATFORM_TARGETS = [

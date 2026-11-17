@@ -77,6 +77,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
     'PlatformAnnouncement',
     'PlatformSetting',
     'PlatformViewGrant',
+    'SaaitDate',
   ],
   privacy: [],
   promotions: ['PromoCode', 'PromoCodeTicket', 'PromoRedemption'],

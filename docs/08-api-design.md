@@ -455,6 +455,10 @@ Server-Sent Events. The stream opens with `ready`, carrying `retry: 3000`, then 
 /v1/platform/view/end                                 POST, staff
 /v1/platform/announcements                            GET, staff; POST {…, reason}, admin
 /v1/platform/announcements/:id/end                    POST {reason}, admin
+/v1/platform/saait-dates?year=                        GET, staff: a BS year's saait dates and the years with any
+/v1/platform/saait-dates                              POST {kind, year, month, days}, admin: 200 {added};
+                                                      422 SAAIT_DAY_NOT_IN_MONTH for a day the month lacks
+/v1/platform/saait-dates/:id/remove                   POST {reason}, admin
 /v1/platform/discovery                                GET, staff: the featured shelf, listed events, cities
 /v1/platform/discovery/featured                       PUT {eventIds}, admin: the whole shelf, in order
 /v1/platform/discovery/artists?q= and venues?q=       GET, staff: candidates to merge

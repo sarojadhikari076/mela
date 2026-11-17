@@ -139,6 +139,8 @@
     "venueHallTwoOrMore": "Combine two halls or more",
     "venueHallOnce": "Choose each hall once",
     "venueRentPerShift": "Give each shift one rent",
-    "venueShiftWithinDay": "End within a day of the start"
+    "venueShiftWithinDay": "End within a day of the start",
+    "saaitDays": "Name at least one day",
+    "saaitDayOnce": "Name each day once"
   }
 }

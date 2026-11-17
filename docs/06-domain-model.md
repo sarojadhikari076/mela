@@ -204,11 +204,21 @@ platform_view_grant        staff_user_id, organization_id, reason, started_at, e
 platform_announcement      title_en, body_en, title_ne, body_ne, severity, audience, currency,
                            organization_ids, starts_at, ends_at, created_by_id, created_by_name
 announcement_dismissal     announcement_id, user_id, dismissed_at   PK(announcement_id, user_id)
+saait_date                 kind (MARRIAGE | BRATABANDHA | PASNI), date (AD DATE), bs_year, bs_month,
+                           bs_day, created_at   UNIQUE(kind, date), UNIQUE(kind, bs_year, bs_month, bs_day)
 complaint                  reference (UNIQUE), name, email, phone, order_code, organization_id,
                            category, message, language, status, assignee_id, assignee_name,
                            due_at, created_at, resolved_at
 complaint_reply            complaint_id (FK cascade), author_id, author_name, body, created_at
 ```
+
+A saait date (decisions 665 and 676) is Mela's reference data, not any organisation's, so it has
+no `organization_id` and isn't a tenant model: one row a day and kind, entered by staff a month at
+a time from the published patro. `date` is the AD calendar day it falls on, which a booking's date
+will match; the BS day beside it is what staff typed, kept so the console lists a year by its
+months. The console converts with `adDayOf` (`packages/i18n`), which refuses a day the month
+doesn't have, and a CHECK holds the month to 1-12 and the day to 1-32. The migration loads BS
+2083's 41 marriage dates.
 
 A complaint (decision 501) is `OPEN`, `ANSWERED` once staff reply, or `RESOLVED`. CHECKs hold its
 reference to `CMP-` and six characters, its language and category to the known ones, `due_at` to

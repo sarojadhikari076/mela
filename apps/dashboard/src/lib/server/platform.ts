@@ -10,6 +10,7 @@ import {
   platformComplaintsControllerFind,
   platformComplaintsControllerList,
   platformOrganizationPolicyControllerPolicy,
+  platformSaaitControllerYear,
   platformSettingsControllerList,
   platformOrganizationsControllerFind,
   platformOrganizationsControllerList,
@@ -28,6 +29,7 @@ import {
   platformComplaintListSchema,
   type ListPlatformComplaintsQuery,
   platformOrganizationPolicySchema,
+  saaitYearSchema,
   platformSettingListSchema,
   platformOverviewSchema,
   platformSystemSchema,
@@ -200,5 +202,14 @@ export async function getPlatformComplaint(id: string) {
     platformComplaintDetailSchema,
     'the complaint',
     platformComplaintsControllerFind({ ...(await signedIn()), path: { id } }),
+  );
+}
+
+/** One Bikram Sambat year's saait dates, and every year that has any (decision 676). */
+export async function getSaaitYear(year: number) {
+  return read(
+    saaitYearSchema,
+    'the saait dates',
+    platformSaaitControllerYear({ ...(await signedIn()), query: { year } }),
   );
 }

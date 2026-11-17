@@ -185,7 +185,7 @@ as an event with a pool of one would put a wedding's quote through a checkout bu
 |---|---|---|
 | `venues` | Halls and the parts they combine from, shifts, the price card (hall rent, per-plate packages and their menus, add-ons, peak-date pricing), booking terms | P1b, built (672-674) |
 | `bookings` | Enquiries, tentative holds and waitlists, the booking and its quote, the payment schedule, payments recorded, receipts, cancellations and date changes, the function sheet | P1 |
-| Saait dates | Platform reference data per BS year (marriage, bratabandha, pasni), entered by staff from the published patro, owned by `platform-settings` | P1 |
+| Saait dates | Platform reference data per BS year (marriage, bratabandha, pasni), entered by staff from the published patro, owned by `platform-settings` | P1c, built (676) |
 | `hosts` | The family's access, households, invitations and RSVPs, the link to the function's private event | P2 |
 | `gifts` | The sagun ledger, outside the venue's reach, carried across a family's functions | P2 |
 
@@ -201,7 +201,8 @@ Mela's own subscription fee is invoiced separately.
 ```
 Hall            organisation, name, seated and floating capacity, parts (a combined hall lists its parts)
 Shift           organisation, name (Morning, Evening, Whole day), local start and end times
-SaaitDate       BS year, date, kinds (marriage, bratabandha, pasni); platform reference data
+SaaitDate       kind (marriage, bratabandha, pasni), AD date, BS year, month and day; one row a
+                day and kind; platform reference data (built, P1c)
 Booking         organisation, hall, date, shift, family (name, verified phone), occasion,
                 status ENQUIRY → HELD → CONFIRMED → COMPLETED, or CANCELLED; held until;
                 guaranteed plates; terms snapshot; quote snapshot; total, paid, due (minor units, NPR)

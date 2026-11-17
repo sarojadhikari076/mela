@@ -33,3 +33,4 @@ export {
 export { formatDateIn, formatDateTimeIn, formatLongDateIn, formatTimeIn } from './dates-in.js';
 export { inNepaliDigits } from './nepali-dates.js';
 export { translationProblems, type MessageTree } from './translation.js';
+export { adDayOf, bikramSambatOfDate, type BikramSambatDay } from './bikram-sambat-days.js';

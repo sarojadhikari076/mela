@@ -17,6 +17,7 @@ import {
   PlatformSettingsController,
   PlatformViewController,
 } from './api/platform-policy.controllers.js';
+import { PlatformSaaitController } from './api/platform-saait.controller.js';
 import {
   PlatformController,
   PlatformEventsController,
@@ -30,6 +31,7 @@ import { PlatformDiscoveryService } from './application/platform-discovery.servi
 import { PlatformPolicyActionsService } from './application/platform-policy-actions.service.js';
 import { PlatformPolicyReadService } from './application/platform-policy-read.service.js';
 import { PlatformReadService } from './application/platform-read.service.js';
+import { PlatformSaaitService } from './application/platform-saait.service.js';
 import { PlatformSystemService } from './application/platform-system.service.js';
 import { PlatformViewService } from './application/platform-view.service.js';
 import { PlatformAuditRepository } from './infrastructure/platform-audit.repository.js';
@@ -59,6 +61,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformAnnouncementsController,
     PlatformDiscoveryController,
     PlatformComplaintsController,
+    PlatformSaaitController,
   ],
   providers: [
     PlatformOrganizationsRepository,
@@ -74,6 +77,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformViewService,
     PlatformAnnouncementsService,
     PlatformComplaintsService,
+    PlatformSaaitService,
   ],
 })
 export class PlatformAdminModule {}

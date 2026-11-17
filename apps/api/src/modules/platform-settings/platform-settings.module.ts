@@ -8,11 +8,13 @@ import { OrganizationLimits } from './application/organization-limits.js';
 import { OrganizationPolicies } from './application/organization-policies.js';
 import { PlatformSettings } from './application/platform-settings.js';
 import { PublicFeesService } from './application/public-fees.js';
+import { SaaitDates } from './application/saait-dates.js';
 import { SettingsChanges } from './application/settings-changes.js';
 import { ViewGrants } from './application/view-grants.js';
 import { AnnouncementsRepository } from './infrastructure/announcements.repository.js';
 import { OrganizationPolicyRepository } from './infrastructure/organization-policy.repository.js';
 import { PlatformSettingsRepository } from './infrastructure/platform-settings.repository.js';
+import { SaaitDatesRepository } from './infrastructure/saait-dates.repository.js';
 import { ViewGrantsRepository } from './infrastructure/view-grants.repository.js';
 
 const PROVIDERS = [
@@ -26,6 +28,8 @@ const PROVIDERS = [
   ViewGrants,
   ViewGrantsRepository,
   AnnouncementsRepository,
+  SaaitDatesRepository,
+  SaaitDates,
 ];
 
 /**

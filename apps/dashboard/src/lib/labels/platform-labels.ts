@@ -12,6 +12,7 @@ import {
   Receipt,
   Server,
   ShieldCheck,
+  Sparkles,
   Wallet,
   Star,
 } from '@gravity-ui/icons';
@@ -25,6 +26,7 @@ import type {
   PayoutStatus,
   PlatformAction,
   PlatformAttentionKind,
+  SaaitKind,
 } from '@mela/contracts';
 import type { Route } from 'next';
 
@@ -45,10 +47,24 @@ export const PLATFORM_NAV: { href: Route; label: string; icon: NavIcon; isExact?
   { href: '/platform/orders', label: 'Orders', icon: Receipt },
   { href: '/platform/complaints', label: 'Complaints', icon: Comments },
   { href: '/platform/announcements', label: 'Notices', icon: Megaphone },
+  { href: '/platform/saait', label: 'Saait dates', icon: Sparkles },
   { href: '/platform/settings', label: 'Settings', icon: Gear },
   { href: '/platform/audit-log', label: 'Platform log', icon: ClockArrowRotateLeft },
   { href: '/platform/system', label: 'System', icon: Server },
 ];
+
+/** What a saait date is auspicious for (decision 676). */
+export const SAAIT_KIND_LABELS: Record<SaaitKind, string> = {
+  MARRIAGE: 'Marriage',
+  BRATABANDHA: 'Bratabandha',
+  PASNI: 'Pasni',
+};
+
+export const SAAIT_KIND_COLORS: Record<SaaitKind, ChipColor> = {
+  MARRIAGE: 'accent',
+  BRATABANDHA: 'success',
+  PASNI: 'warning',
+};
 
 export const DISCOVERY_LABELS: Record<EventDiscovery, string> = {
   PENDING: 'In review',
@@ -121,6 +137,8 @@ export const PLATFORM_ACTION_LABELS: Record<PlatformAction, string> = {
   COMPLAINT_ASSIGNED: 'Took the complaint',
   COMPLAINT_REPLIED: 'Answered the complaint',
   COMPLAINT_RESOLVED: 'Resolved the complaint',
+  SAAIT_DATES_ADDED: 'Added saait dates in',
+  SAAIT_DATE_REMOVED: 'Took off the saait date',
 };
 
 export const PAYOUT_STATUS_LABELS: Record<BankPayoutStatus, string> = {

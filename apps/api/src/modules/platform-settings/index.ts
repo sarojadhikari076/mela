@@ -17,3 +17,5 @@ export {
   AnnouncementsRepository,
   toPlatformAnnouncement,
 } from './infrastructure/announcements.repository.js';
+export { SaaitDatesRepository } from './infrastructure/saait-dates.repository.js';
+export { SaaitDates } from './application/saait-dates.js';
