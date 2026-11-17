@@ -97,6 +97,7 @@ decision in doc 14 if it changes the design.
 
 | Question | Owner | Needed by |
 |---|---|---|
+| **Inside a palace's nearest cancellation rule, what do palaces keep?** A venue's terms say "cancelled N days before, or more, keep X%". For a cancellation closer in than the nearest rule, Mela keeps that rule's share (decision 705). Palaces may keep everything, or charge the whole function. Ask at the December visits | Owner (P0 visits) | Before a real palace cancels on Mela |
 | 🔴 Trademark clearance for "Mela" in classes 35, 41 and 42 across the UK, EU and Nepal. Desk research cannot settle it, and the word being an ordinary noun for a gathering is exactly why: a term that describes the goods is a weak mark. There are 1,435 UK Companies House matches and a dissolved MELA EVENTS LTD | Solicitor or trademark attorney | Before the name is used publicly |
 | 🔴 Trading entity: limited company or sole trader. The legal pages name no company until it exists | Saroj, with an accountant | Before M2 |
 | 🔴 May Mela collect Nepali buyers' payments and pay organisers out, or does that need a Nepal Rastra Bank licence? Decision 427 assumes it may. Also: must Nepali buyers' personal data be hosted in Nepal under the ICT minimum standards? | Nepali lawyer | Before Phase N takes real money |
