@@ -189,6 +189,49 @@
       "holdDays": "होल्ड १ देखि ६० दिनसम्म रहन्छ",
       "guaranteeDays": "६० दिनसम्म अघि",
       "keepsMore": "मिति नजिकिँदै जाँदा रद्दमा कम होइन, बढी राख्नुहोस्"
+    },
+    "home": {
+      "figures": {
+        "functions": "यो हप्ताका समारोह",
+        "saaitSold": "बिक्री भएका साइत स्लट, {month}",
+        "saaitSoldValue": "{total, number, count} मध्ये {sold, number, count}",
+        "lapsing": "दुई दिनभित्र सकिने होल्ड",
+        "advances": "राखिएको बैना",
+        "dueThisWeek": "यो हप्ता तिर्नुपर्ने"
+      },
+      "saait": {
+        "title": "{month} को साइत",
+        "headline": "{month} मा {total, number, count} साइत स्लट छन्, र तपाईंले {sold, number, count} बेच्नुभयो।",
+        "held": "{count, number, count} होल्डमा",
+        "free": "{count, number, count} खाली",
+        "taken": "{count, number, count} साझा हलले लिएको",
+        "passed": "{count, number, count} नबिकी बिते",
+        "none": "{month} मा साइत छैन।",
+        "unknown": "वि.सं. {year} का साइत मितिहरू अझै राखिएका छैनन्।",
+        "grid": "{month} का साइत स्लट, हल र सिफ्टअनुसार",
+        "cellSold": "{sold, number, count} बिक्री",
+        "cellFree": "{free, number, count} खाली",
+        "cellLabel": "{hall}, {shift}: {sold, number, count} बिक्री, {held, number, count} होल्डमा, {free, number, count} खाली"
+      },
+      "week": {
+        "title": "यो हप्ताका समारोह",
+        "empty": "यो हप्ता कुनै समारोह छैन।"
+      },
+      "lapsing": {
+        "title": "छिट्टै सकिने होल्ड",
+        "empty": "अर्को दुई दिनमा कुनै होल्ड सकिँदैन।"
+      },
+      "enquiries": {
+        "title": "होल्ड नभएका सोधपुछ",
+        "empty": "कुनै खुला सोधपुछ छैन।"
+      },
+      "waitlist": {
+        "title": "पर्खिरहेका परिवार",
+        "empty": "कुनै स्लटमा कोही पर्खिरहेको छैन।",
+        "freed": "अब खाली छ: फोन गर्नुहोस्",
+        "waitingOn": "{slot} पर्खिरहेका"
+      },
+      "seeAll": "सबै {count, number, count} हेर्नुहोस्"
     }
   }
 }

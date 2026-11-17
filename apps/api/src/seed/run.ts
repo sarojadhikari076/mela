@@ -20,6 +20,7 @@ import { seedLedger } from './ledger.js';
 import { seedAttendees, seedOrderAnswers, seedOrders } from './orders.js';
 import { seedSecondOrganization } from './organizations.js';
 import { seedOrganizerChecks } from './organizer-checks.js';
+import { seedPalaceWeek, seedQuietVenue } from './palace-forward-book.js';
 import { seedPalace } from './palace.js';
 import { seedPayouts } from './payouts.js';
 import { seedPlatform } from './platform.js';
@@ -127,7 +128,8 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedAnnouncements(prisma);
   await seedDiscovery(prisma, storage);
   await seedComplaints(prisma);
-  await seedPalace(prisma, password);
+  await seedPalaceWeek(prisma, await seedPalace(prisma, password));
+  await seedQuietVenue(prisma);
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);
 }

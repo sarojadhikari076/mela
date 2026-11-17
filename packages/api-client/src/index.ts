@@ -61,6 +61,7 @@ export {
 export { getEntertainmentTax } from './reads/tax.js';
 export { getBooking, getBookings, getVenueCalendar } from './reads/bookings.js';
 export { getBookingMoney, getMoneyDue, getTakings } from './reads/booking-money.js';
+export { getForwardBook } from './reads/forward-book.js';
 export { getVenueSetup } from './reads/venue.js';
 export {
   getEventSales,

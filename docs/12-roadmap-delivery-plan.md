@@ -353,7 +353,8 @@ bill book are lawful. One vertical slice each:
   with what is refunded or kept recorded (decisions 705
   to 710)
 - [ ] P1h: the function sheet (PDF and phone) and the venue's home, the forward book: today's
-  functions, advances held, money due this week, saait dates sold and still free
+  functions, advances held, money due this week, saait dates sold and still free. **The forward
+  book is built** (decision 679); the function sheet is next
 - [ ] P1i: a seeded palace with two halls that combine and a Mangsir with a booking in every
   state, so each screen is seen full, partial and empty
 

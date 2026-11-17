@@ -22,7 +22,7 @@ import type { Occupant } from '../domain/slots.js';
 export const toDay = (date: string) => new Date(`${date}T00:00:00Z`);
 const fromDay = (day: Date) => day.toISOString().slice(0, 10);
 
-const SUMMARY = {
+export const SUMMARY = {
   id: true,
   status: true,
   familyName: true,
@@ -86,7 +86,7 @@ function slotOf({ hallId, shiftId, date }: SummaryRow): Slot | null {
   return hallId && shiftId && date ? { hallId, shiftId, date: fromDay(date) } : null;
 }
 
-function toSummary(row: SummaryRow): BookingSummary {
+export function toSummary(row: SummaryRow): BookingSummary {
   return {
     id: row.id,
     status: row.status,

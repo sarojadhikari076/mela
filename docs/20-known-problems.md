@@ -919,16 +919,23 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
   - **A change re-quotes the agreed choices**, so a family changing package as well as date gets a
     new quote for the date first, then the venue's next change.
   - **A confirmed booking whose advance falls short after a void stays confirmed** (decision 710);
-    the money panel says so, and nothing else flags it until the forward book (P1h).
+    the money panel says so, and nothing else flags it: the forward book (decision 679) counts
+    money, not bookings short of their advance.
 - **The platform console doesn't show what an organisation offers.** Its organisation page and list
   read as before; add it when staff need to tell palaces from organisers.
+- **P1h, the forward book (decision 679).** Left out or for later:
+  - **An organisation that sells tickets and runs a venue gets the ticket home.** The forward book
+    is the home of a venue-only organisation; one offering both reaches its venue through the
+    calendar and bookings. Decide with the visits whether such a home shows both.
+  - **"Due this week" leaves out money already overdue**, which **Money due** lists; the home has
+    no overdue figure.
+  - **The rows' AD dates stay in Latin digits in Nepali** ("(शुक्र 20 Nov)"), as every booking row
+    does; the BS date beside them is in Nepali digits.
+  - **The function sheet, P1h's second part (decision 680), is not built yet.**
 - **P1f, money in (decisions 720 to 726).** Deliberately left for later slices or out:
   - **Before a quote is accepted, a schedule's total is typed** and its advance is the terms' share
     in whole rupees; nothing confirms the booking then, since only an accepted quote's advance does
     (P1e). Once accepted, the schedule keeps the quote's total and advance.
-  - **The forward book's money tiles aren't wired yet.** `heldAdvances` and `dueBetween` are built
-    and tested in `BookingMoneyReads`; the port the build session's forward book reads arrives on
-    `main` with P1h, and gets them then.
   - **Voiding a payment doesn't put a confirmed booking back to HELD.** Changes after
     confirmation, and what a cancellation keeps or refunds, are P1g's.
   - **The dashboard sets the payers, not instalments in between.** The API takes `between`; the

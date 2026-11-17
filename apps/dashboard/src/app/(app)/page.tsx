@@ -8,6 +8,7 @@ import { redirect } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
+import { ForwardBookView } from '../../components/bookings/forward-book';
 import { GetStarted } from '../../components/onboarding/get-started';
 import { describeCountdown, requestTime } from '../../lib/event-summary';
 import {
@@ -19,6 +20,7 @@ import {
 import { eventHref } from '../../lib/navigation';
 import { describeRange, rangeLabel, readCurrency, readSalesRange } from '../../lib/sales-range';
 import { getEventDirectory } from '../../lib/server/event-directory';
+import { getForwardBook } from '../../lib/server/forward-book';
 import { getOrganizationTrend } from '../../lib/server/sales';
 import {
   getActiveMembership,
@@ -141,8 +143,10 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const t = await getTranslations('home');
   const firstName = user?.name.split(/\s+/)[0] ?? '';
 
-  // A venue that sells no tickets has no sales to chart and no events coming up (decision 670).
+  // A venue that sells no tickets has no sales to chart: its home is the forward book (679).
   if (!includesLine(organization.offers, 'tickets')) {
+    const book = await getForwardBook(organization.id);
+
     return (
       <div className="flex flex-col gap-6">
         <PageHeader
@@ -150,6 +154,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           title={t('welcome', { name: firstName })}
         />
         {user && <GetStarted hasEvent={false} organization={organization} user={user} />}
+        {book && <ForwardBookView book={book} />}
       </div>
     );
   }

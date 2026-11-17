@@ -27,12 +27,12 @@ dates, the calendar, holds and waitlist, quotes the family accepts, money in and
 ## Phase P streams (decision 462)
 
 The lead session integrates each finished slice onto `main`; stream branches are never pushed.
-- **Build session** (676-689): P1c (676), pricing (677), venue guard (678) on `main`. It ran out of
-  usage in P1h: the forward book (679) is WIP on `wip/p1h-forward-book` (`3d0f9132`), unfinished.
-- **palace-bookings, worktree** (690-719): P1d, P1e, the hold lock (690-704) and P1g's rules
-  (705-706) on `main`; **P1g's steps built** (707-710, doc 19), waiting to merge.
-- **palace-money, worktree** (720-749): seams, P1f (720-727); schedule follows a change, no void after cancel (728, 729).
-- **Then** P1h by a new session (forward book from the WIP branch, function sheet), P1i, the gate.
+- **Build session** (676-689): P1c (676), pricing (677), venue guard (678) on `main`. Done.
+- **palace-bookings, worktree** (690-719): P1d, P1e, P1g (690-710) and P1h's forward book (679)
+  on `main`; **the function sheet (680) building**.
+- **palace-money, worktree** (720-749): seams, P1f, the schedule following a change (720-729) on
+  `main`; **P1i building**: the demo seed, `palace-demo.spec.ts` and doc 19's demo script.
+- **Then** the whole gate on `main`, doc 12's P1 ticks, and the owner's test of P1 by doc 19.
 
 **Merged earlier:** A, money (462-470); B, platform controls (490-501); C, discovery (520-534);
 D, gaps (550-571; D4's currencies wait for P). Doc 12 has their checklists, doc 19 their tests.

@@ -12,6 +12,7 @@ import { VenueReadsModule } from '../venues/index.js';
 import { BookingPaymentsController } from './api/booking-payments.controller.js';
 import { BookingQuotesController } from './api/booking-quotes.controller.js';
 import { BookingsController } from './api/bookings.controller.js';
+import { ForwardBookController } from './api/forward-book.controller.js';
 import { PublicQuotesController } from './api/public-quotes.controller.js';
 import { ReceiptsController } from './api/receipts.controller.js';
 import { BookingChanges } from './application/booking-changes.service.js';
@@ -23,6 +24,7 @@ import { BookingQuotes } from './application/booking-quotes.service.js';
 import { BookingSteps } from './application/booking-steps.js';
 import { BookingsService } from './application/bookings.service.js';
 import { CalendarService } from './application/calendar.service.js';
+import { ForwardBookService } from './application/forward-book.service.js';
 import { ScheduleFollowsAgreement } from './application/instalment-redraw.service.js';
 import { LapseHoldsProcessor, LAPSE_HOLDS_QUEUE } from './application/lapse-holds.processor.js';
 import { PaidSoFar } from './application/paid-so-far.js';
@@ -46,6 +48,7 @@ import { BookingAgreementsRepository } from './infrastructure/booking-agreements
 import { BookingNotesRepository } from './infrastructure/booking-notes.repository.js';
 import { BookingQuotesRepository } from './infrastructure/booking-quotes.repository.js';
 import { BookingsRepository } from './infrastructure/bookings.repository.js';
+import { ForwardBookRepository } from './infrastructure/forward-book.repository.js';
 import { HallBlocksRepository } from './infrastructure/hall-blocks.repository.js';
 import { InstalmentsRepository } from './infrastructure/instalments.repository.js';
 import { PaymentsRepository } from './infrastructure/payments.repository.js';
@@ -87,9 +90,9 @@ const MONEY = [
 
 /**
  * A venue's bookings (doc 22, P1d onwards): enquiries, holds, the waitlist, appointments, the
- * calendar, quotes and money. New beside ticketing (decision 662); it reads a venue's halls,
- * shifts and terms through `VenueReads`, saait days through `SaaitDates`, and owns its booking,
- * quote and money tables.
+ * calendar, quotes, money and the forward book (decision 679). New beside ticketing (decision
+ * 662); it reads a venue's halls, shifts and terms through `VenueReads`, saait days through
+ * `SaaitDates`, and owns its booking, quote and money tables.
  */
 @Module({
   imports: [
@@ -106,6 +109,7 @@ const MONEY = [
     PublicQuotesController,
     BookingPaymentsController,
     ReceiptsController,
+    ForwardBookController,
   ],
   providers: [
     ...CORE,
@@ -114,6 +118,8 @@ const MONEY = [
     BookingQuotes,
     BookingsService,
     CalendarService,
+    ForwardBookService,
+    ForwardBookRepository,
     QuoteAcceptance,
     VenueTexts,
     BookingPayments,

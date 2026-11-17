@@ -42,6 +42,19 @@ const PALACE_TEAM = [
   'sita@utsavpalace.example owner',
 ];
 
+/** The seed's second venue, Sagun Banquet: what it offers, its halls and its bookings. */
+async function quietVenue(prisma: PrismaClient) {
+  const { id, offers } = await prisma.organization.findUniqueOrThrow({
+    where: { slug: 'sagun-banquet' },
+  });
+  const [halls, bookings] = await Promise.all([
+    prisma.hall.count({ where: { organizationId: id } }),
+    prisma.booking.count({ where: { organizationId: id } }),
+  ]);
+
+  return { offers, halls, bookings };
+}
+
 describe('the seed against an empty database', () => {
   let prisma: PrismaClient;
   let adminUrl: string;
@@ -121,6 +134,8 @@ describe('the seed against an empty database', () => {
     // Two halls and the Grand Hall that joins them (P1b), so every venue screen has something.
     expect(await prisma.hallPart.count({ where: { organizationId: palace.id } })).toBe(2);
     expect(team.sort()).toEqual(PALACE_TEAM);
+    // Sagun Banquet has a hall and nothing booked, so a venue's home is seen empty (P1h).
+    expect(await quietVenue(prisma)).toEqual({ offers: 'VENUE', halls: 1, bookings: 0 });
   });
 
   /**

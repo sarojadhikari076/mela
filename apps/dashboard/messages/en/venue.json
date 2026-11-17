@@ -189,6 +189,49 @@
       "holdDays": "A hold lasts 1 to 60 days",
       "guaranteeDays": "Up to 60 days before",
       "keepsMore": "Keep more, not less, the closer a cancellation is to the date"
+    },
+    "home": {
+      "figures": {
+        "functions": "Functions this week",
+        "saaitSold": "Saait slots sold, {month}",
+        "saaitSoldValue": "{sold, number, count} of {total, number, count}",
+        "lapsing": "Holds lapsing in two days",
+        "advances": "Advances held",
+        "dueThisWeek": "Due this week"
+      },
+      "saait": {
+        "title": "Saait in {month}",
+        "headline": "{month} has {total, plural, one {# saait slot} other {# saait slots}} and you’ve sold {sold, number, count}.",
+        "held": "{count, number, count} held",
+        "free": "{count, number, count} free",
+        "taken": "{count, number, count} taken by a hall they share",
+        "passed": "{count, number, count} passed unsold",
+        "none": "{month} has no saait days.",
+        "unknown": "BS {year}’s saait dates aren’t entered yet.",
+        "grid": "Saait slots in {month}, by hall and shift",
+        "cellSold": "{sold, number, count} sold",
+        "cellFree": "{free, number, count} free",
+        "cellLabel": "{hall}, {shift}: {sold, number, count} sold, {held, number, count} held, {free, number, count} free"
+      },
+      "week": {
+        "title": "This week’s functions",
+        "empty": "No functions this week."
+      },
+      "lapsing": {
+        "title": "Holds lapsing soon",
+        "empty": "No hold lapses in the next two days."
+      },
+      "enquiries": {
+        "title": "Enquiries with no hold",
+        "empty": "No open enquiries."
+      },
+      "waitlist": {
+        "title": "Families waiting",
+        "empty": "Nobody is waiting on a slot.",
+        "freed": "Free now: call them",
+        "waitingOn": "Waiting on {slot}"
+      },
+      "seeAll": "See all {count, number, count}"
     }
   }
 }

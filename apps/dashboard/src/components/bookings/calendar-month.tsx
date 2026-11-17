@@ -169,7 +169,7 @@ function DayCard({ calendar, day, onOpen }: DayCardProps) {
       <div className="grid gap-1 text-xs" style={columns}>
         <span />
         {calendar.shifts.map((shift) => (
-          <span key={shift.id} className="truncate px-1 text-center text-muted">
+          <span key={shift.id} className="px-1 text-center leading-tight text-muted">
             {shift.name}
           </span>
         ))}
