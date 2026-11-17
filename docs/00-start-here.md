@@ -1,6 +1,6 @@
 # 00. Start Here
 
-Mela is a self-serve ticketing platform for festivals and independent events. Organisers set up an event, connect Stripe and start selling in minutes. Buyers get a fast checkout with honest, all-in prices. The differentiator the roadmap is aimed at is the one cheap tools rarely do well: real payment plans (doc 12, Phase 5 — not built yet). Its first market is now Nepal and Nepalis abroad, alongside the UK (decision 426), so doc 12's Phase N, which adds Nepal's wallets, NPR, Nepali and more currencies, comes before payment plans.
+Mela is a self-serve ticketing platform for festivals and independent events. Organisers set up an event, connect Stripe and start selling in minutes. Buyers get a fast checkout with honest, all-in prices. The differentiator the roadmap is aimed at is the one cheap tools rarely do well: real payment plans (doc 12, Phase 5 — not built yet). Its first market is now Nepal and Nepalis abroad, alongside the UK (decision 426), so doc 12's Phase N, which adds Nepal's wallets, NPR, Nepali and more currencies, comes before payment plans. Mela is also becoming the booking system for Nepal's party palaces and banquet halls, on the same platform (doc 22, decision 660).
 
 **The `docs/` folder in this repository is the single source of truth for people and AI.** Check the relevant doc before planning or working on any feature, and update it in the same commits as the change. There is no other copy of these docs.
 
@@ -32,6 +32,7 @@ Every doc is written so that a person or a Claude session can start from it with
 | 19 | Test Guide | How to test every built feature, step by step |
 | 20 | Known Problems and Open Requests | Everything broken or unfinished, and what has to happen outside the code |
 | 21 | Marketing and Growth | How Mela finds organisers and buyers with no ad budget, its social accounts, and the tools that run them |
+| 22 | Party Palaces and Banquet Halls | Mela's second product line: bookings, payments and receipts for palaces, a free family pack, and how ticketing fills their quiet dates |
 
 `runbooks/` holds what to do when something is wrong, from the first deployment to a leaked secret.
 
@@ -42,7 +43,7 @@ what phase it's in and what comes next. Docs 19 and 20 hold the detail it points
 
 | Area | Decision |
 |---|---|
-| Product | Self-serve multi-organiser SaaS. First market: Nepal and Nepalis abroad, alongside the UK (decisions 426 to 429) |
+| Product | Self-serve multi-organiser SaaS. First market: Nepal and Nepalis abroad, alongside the UK (decisions 426 to 429). A second product line, bookings for party palaces and banquet halls, comes next (decisions 660 to 669, doc 22) |
 | Built today | Core ticketing end to end: events, tickets, capacity pools, options, promo codes, checkout, orders, refunds, guest lists, attendee reports, the door scanner, the platform console, and a buyer's own data export and erasure |
 | Planned for the first release | **Nepal and the diaspora** (doc 12, Phase N): Khalti, eSewa, QR and ConnectIPS behind the same checkout, NPR, Nepali, SMS tickets and more currencies. Then **payment plans** (Phase 5), **reserved seating** (Phase 6), and **public discovery and the AI assistant** (Phase 7). None of the four exists in the code: payment plans appear only in marketing copy, correctly marked "Coming soon". Discovery is partly there — an event is listed on the home page once its organiser asks and staff approve — while browse, filters and search are not |
 | Check-in | Installable web scanner (PWA) at launch, native Expo app afterwards |

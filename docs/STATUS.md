@@ -13,20 +13,20 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **Phase N, Nepal and Nepalis abroad** (426-445): currencies, the provider seam, Khalti, eSewa, BS
-dates and Nepali everywhere were deployed on 12 Nov. **Pushed 13 Nov (`bc87a25e`):**
-slice 8, tickets by phone (447-455: SMS the buyer pays for, in 7 countries; Find my tickets and My
-data by a proved number); slice 11, the box office (456-459: door staff and Sellers sell in the
-door app; allocations, printing, takings by seller); the shutdown fixes (460, 461). Doc 19 items
-17 to 28.
+dates and Nepali everywhere were deployed on 12 Nov. **Pushed 13 Nov (`bc87a25e`):** slice 8,
+tickets by phone (447-455: SMS the buyer pays for, in 7 countries; Find my tickets and My data by a
+proved number); slice 11, the box office (456-459: door staff and Sellers sell in the door app;
+allocations, printing, takings by seller); the shutdown fixes (460, 461). Doc 19 items 17 to 28.
 
 **The marketing site, rebuilt for launch (580-587, 617, 618), live:** overview, payments, box
 office, door, `/pricing` by market, menus, a share card per page and language (doc 19, 20).
 **Growth, no ad budget (650-653, doc 21):** plan, accounts, Buffer; emails name `SOCIAL_*` accounts.
+**Party palaces, decided 17 Nov (660-669, doc 22):** a second product line on this platform, new
+modules beside ticketing; nothing built yet. Doc 12's Phase P comes before D4 and Phase 5.
 
 ## Streams (decision 462), merged into `main`
 
-The four streams built in parallel worktrees, then handed over; everything is on `main`, one linear
-history. Doc 12's "Parallel streams" has their checklists, doc 19 how to test each.
+Built in parallel worktrees, now one history on `main`; doc 12 has checklists, doc 19 tests.
 
 - **A, money** (462-470): ledger, organiser checks, rupee refunds, bank payouts (holds and advances
   from B's policy), PAN/VAT and buyers' invoices, the entertainment-tax report, door fees owed.
@@ -34,7 +34,7 @@ history. Doc 12's "Parallel streams" has their checklists, doc 19 how to test ea
   feature switches, view as organiser, the console's Settings and notices, the complaints desk.
 - **C, discovery** (520-534): cities, venues, artists and search; the storefront; the event form,
   public profile and console curation.
-- **D, gaps** (550-571): contracts, doc 20's bugs, scale, ops. **D4, more currencies, is next.**
+- **D, gaps** (550-571): contracts, doc 20's bugs, scale, ops. D4's last currencies wait for P.
 
 **The whole-repository pass (413-424) is deployed:** tenant keys and CHECKs, the door app's cache,
 abuse limits, encrypted OAuth tokens (**sign in with Google once on the live site**, doc 20),
@@ -43,12 +43,11 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 ## Next step
 
 **Deployed through `8477bb66`** (14 Nov, `pnpm release all`: hardening 620-628 and growth 650-653;
-all five green, no errors in the logs; Railway drains 30s api, 60s worker). The owner tests 620-628
-on the live site (doc 19 steps name each decision) and decides privacy-by-edited-email and the email
-font link (doc 20, "pre-launch pass"). The owner checks shares live, account switching (615), the event header
-(616), rupee payouts, Platform controls, Discovery (doc 19), and **reviews the marketing pages**.
-Then **doc 21's G0**: FB, IG, YouTube, LinkedIn live in the site's footer; TikTok, X to make. **D4's yen,
-a currency per event**, the MN exit test. Open: oversell gate, Outlook, Apple Mail, LCP, Vercel Hobby.
+all five green). The owner tests 620-628 on the live site (doc 19 names each decision), decides doc
+20's "pre-launch pass", and reviews the marketing pages. **Build next: Phase P1a** (doc 12): what
+an organisation offers, then P1b to P1i, the booking book, to demo standard for the owner's palace
+visits from 4 Dec (669); doc 22 has the design and the seams to generalise. The owner pitches
+organisers meanwhile; TikTok, X to make (doc 21). Open: oversell, Outlook, Apple Mail, LCP, Hobby.
 
 ## The deployment
 
@@ -74,6 +73,7 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **Party palaces** (17 Nov, 660-669): research in `reports/`, plan in doc 22, Phase P in doc 12.
 - **Pre-launch hardening** (14 Nov, 620-628, gate passed, released): promo uses, refunds, payouts,
   Sentry, jobs, staff files, door, limits, pools. Left: doc 20's "pre-launch pass".
 - Growth (650-653), released in `8477bb66`. Nepal ticketing research (14 Nov): doc 02, `reports/`.

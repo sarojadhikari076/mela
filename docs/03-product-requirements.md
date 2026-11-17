@@ -231,6 +231,29 @@ Decisions 426 to 429. The must-haves are doc 12's Phase N; doc 01 has the layers
 | Artist and vendor profiles, booking requests, quotes and payment links | L | Post |
 | Livestream tickets for fans abroad | L | Post |
 
+## Venue: party palaces and banquet halls
+
+Decisions 660 to 669. Doc 22 has the design and doc 12's Phase P the order. M is needed for MP, the
+first paying palace.
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| An organisation says whether it sells tickets, runs a venue, or both, and its menus follow | M | MP |
+| Halls, including halls that combine from parts; shifts; a price card with per-plate packages and menus, hall rent, add-ons and peak-date prices; booking terms | M | MP |
+| A calendar in BS months, phone first, with saait dates marked, that never lets a hall part be booked twice for one shift | M | MP |
+| Enquiries, tentative holds that lapse on their own, and a waitlist on a taken slot | M | MP |
+| A quote with one all-in price, VAT inside, sent as a Nepali link and accepted by the family with an SMS code | M | MP |
+| A payment schedule, payments recorded by method and by who took them, a numbered receipt for every amount, takings by cashier, money due and SMS reminders | M | MP |
+| Date moves, guarantee changes and cancellations by the booking's terms | M | MP |
+| A function sheet for the kitchen and floor, and a venue home with today's functions and this week's money due | M | MP |
+| The family's page: booking, payments, receipts and what's due, reached by phone proof | S | MP |
+| Households, RSVPs, household passes scanned offline, and a live headcount | S | Post-MP |
+| A sagun ledger the family keeps, at the gift table and offline, which the venue can't read | S | Post-MP |
+| A page for relatives abroad: livestream link, blessings on the hall's screen, how to send sagun | S | Post-MP |
+| Public nights and group bookings sold from the hall calendar through ticketing | S | Post-MP |
+| The venue's page on the storefront, with saait-date availability and enquiries | S | Post-MP |
+| Payment links into the venue's own merchant account; a VAT bill route; kitchen lists; casual staff; vendors; an enquiry assistant | L | Post |
+
 ## Platform admin
 
 | Feature | Pri | Milestone |

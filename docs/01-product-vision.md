@@ -66,7 +66,7 @@ In Nepal and abroad (decision 426):
 2. **Then the one-stop vision, one layer at a time.** Each layer must be useful on its own and bring traffic to the next.
    - **Sell:** tickets, the door and NPR payouts (doc 12's Phase N)
    - **Gather:** city pages, following artists and venues, and tours listed at home and abroad
-   - **Celebrate:** invitations, RSVPs and QR guest entry for weddings, bratabandha, pasni and other family functions
+   - **Celebrate:** invitations, RSVPs and QR guest entry for weddings, bratabandha, pasni and other family functions. **This layer now has a paying customer: the party palace.** Palaces pay a flat monthly fee for bookings, payments and receipts, and the family pack comes free with it, so the layer reaches families through the venues that host them (doc 22, decisions 660 to 669)
    - **Hire:** galleries for photographers, and bookings for artists and vendors. This becomes a marketplace only once the other layers bring traffic
 
 ## Differentiators

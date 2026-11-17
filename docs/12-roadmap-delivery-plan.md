@@ -31,6 +31,7 @@ flowchart LR
 | **M1: Demo slice** | End-to-end purchase working locally in Stripe test mode. Ready to demo |
 | **M2: Private alpha** | Core product complete, and a small real event has run on it |
 | **MN: First Nepali event** | A real Kathmandu event sells 200 or more tickets through local wallets, scans at the door, and pays its organiser in NPR |
+| **MP: First paying palace** | A real party palace runs a saait month's bookings, payments and receipts on Mela, and has paid for it |
 | **M3: Public launch** | Self-serve sign-up is open, with all first-release features |
 | **M4: Design partner** | The festival is onboarded for its 2028 on-sale. Confirm the date with them |
 
@@ -45,13 +46,15 @@ flowchart LR
 | Release gate | First push, CI and staging | **M2** |
 | 4 | Door, guest lists, reporting | |
 | N | Nepal and the diaspora | **MN** |
+| P | Party palaces and banquet halls | **MP** |
 | 5 | Payment plans | |
 | 6 | Reserved seating | |
 | 7 | Discovery and AI assistant | |
 | 8 | Hardening and launch preparation | **M3** |
 
 Phase N comes after Phase 4 and before Phase 5 (decision 428). It has a letter rather than a number
-so that Phases 5 to 8, which other docs cite, keep their numbers.
+so that Phases 5 to 8, which other docs cite, keep their numbers. **Phase P comes next, before D4's
+last currencies and Phase 5** (decision 660); ticketing keeps getting fixes meanwhile.
 
 ---
 
@@ -303,6 +306,105 @@ following and alerts are not in this round. Tick an item in the commit that fini
   **USD, CAD, EUR and NZD are built (decisions 572 to 574); JPY and a currency per event remain**
 - [x] D5: the API image's health check and size, Actions pinned by commit, the boundaries rule's
   test, docs that describe plans as built
+
+## Phase P: Party palaces and banquet halls
+
+Decisions 660 to 669. Doc 22 has the why, the product design, what is reused and what is new, and
+the questions the visits must answer. A palace's bookings are new modules (`venues`, `bookings`,
+later `hosts` and `gifts`); ticketing's checkout, pools, pricing, refunds, ledger and payouts are
+not changed (decision 662). The venue is the merchant and Mela issues receipts, not VAT bills
+(663, 664). Tick an item in the commit that finishes it.
+
+**P0, ground work** (the owner's; doc 20 lists it)
+
+- [ ] Visit 30 or more Valley palaces with P1 on a phone, and ask doc 22's eight questions
+- [ ] 15 or more of the 30 name a costly money or booking incident in the past year
+- [ ] Five or more prepay the founding plan. Fewer than three paying anything means stop, by the
+  drop rules in `reports/Untapped software businesses in Nepal.md`
+- [ ] Count the Valley's palaces from directories and maps: 600 or more to go on
+- [ ] A chartered accountant's answers to doc 22's four questions, and a lawyer's to its three
+- [ ] Ask Fonepay, Khalti and eSewa whether software may request payments into each venue's own
+  merchant account
+- [ ] Meet the party palace federation and EVAN
+
+**P1, the booking book.** Built to demo standard first (decision 669), on seeded data. A real
+palace gives receipts from it only once the accountant confirms non-tax receipts beside its own
+bill book are lawful. One vertical slice each:
+
+- [ ] P1a: what an organisation offers (tickets, a venue or both), with setup and menus following
+  it; venue subjects in `GRANTS`
+- [ ] P1b: halls and the parts they combine from, shifts, the price card (per-plate packages with
+  their menus, hall rent, add-ons, peak-date prices) and booking terms
+- [ ] P1c: saait dates as platform reference data per BS year, a console form to enter them, and
+  BS 2083's loaded (decision 665)
+- [ ] P1d: the calendar, phone first: BS months, hall × date × shift, saait days marked;
+  enquiries logged in a few taps from a call or chat, visit and tasting appointments, tentative
+  holds that lapse on their own, and the waitlist. `HallBlock`'s exclusion
+  constraint written test first, with concurrent bookings of one hall part
+- [ ] P1e: the quote: lines priced by a pure function, one all-in total with VAT inside, sent as
+  a Nepali link and accepted by the family with an SMS code; confirmed when the advance is paid
+- [ ] P1f: money in: the payment schedule with several payers, payments recorded by method and by
+  who took them, a receipt only once the cashier has seen the money arrive, receipts in their own
+  numbered series with the venue's bill number, voids with a reason, takings by cashier, money due
+  and SMS reminders. A message can belong to a booking
+- [ ] P1g: changes: moving the date, changing the guarantee, and cancelling by the booking's terms,
+  with what is refunded or kept recorded
+- [ ] P1h: the function sheet (PDF and phone) and the venue's home, the forward book: today's
+  functions, advances held, money due this week, saait dates sold and still free
+- [ ] P1i: a seeded palace with two halls that combine and a Mangsir with a booking in every
+  state, so each screen is seen full, partial and empty
+
+**P1's demo standard**, for the visits: on seeded data, a manager answers "is this saait date
+free?" on a phone in under ten seconds, quotes, records an advance and sends the family a Nepali
+receipt link during the meeting.
+
+**P1's exit test.** A paying palace runs every booking and payment for one run of saait dates on
+Mela and retires its paper diary. Two people booking the same hall part and shift at the same
+moment get one booking and one refusal, proved by a test. Every receipt names who took the money
+and matches a bill in the palace's own book.
+
+**P2, the family pack.** Designed in detail once P0 has answered how deposits, plates and the
+sagun book work today:
+
+- [ ] P2a: the family's page: the booking, payments, receipts and what's due; reached by phone
+  proof; people the host trusts added as delegates
+- [ ] P2b: households and RSVPs, invited by share link or SMS; the expected headcount; the
+  guarantee deadline
+- [ ] P2c: household passes on the function's private event, one pass admitting up to N, scanned
+  offline; arrivals live on the venue's screen
+- [ ] P2d: the sagun ledger: gift-table mode in the door app, offline, used by the family's
+  delegates; cash and QR side by side; totals and export; never visible to the venue; carried to
+  the family's next function (decision 666)
+- [ ] P2e: the page from abroad: the livestream link, blessings on the hall's screen, and how to
+  send sagun to the family
+
+**P2's exit test.** At three real functions, counted arrivals come within 5% of plates served and
+host and palace settle the bill on that number without dispute. Each family exports its ledger,
+and no venue role can read a gift.
+
+**P3, quiet dates** (decision 667)
+
+- [ ] P3a: the hall calendar holds ticketed events, and a public night made from a free slot
+  blocks the hall
+- [ ] P3b: Teej and other group bookings where each member pays her own share, through ticketing
+- [ ] P3c: the venue's page on the storefront: halls, packages from a per-plate price all-in,
+  saait-date availability, and an enquiry that lands in the booking book; guest pages link to it
+- [ ] P3d: promoters' nights: a promoter's booking linked to their ticketed event, its sales
+  visible to the venue, and a share of Mela's fee rebated to the palace if the test says so
+
+**P3's exit test.** A palace sells a public night through Mela, and one promoter's night at a
+palace is ticketed on Mela.
+
+**P4, online money and the back office.** Each item only once paying venues ask for it:
+
+- [ ] Payment links into the venue's own Khalti, eSewa or Fonepay merchant account
+- [ ] The VAT bill: through the venue's approved billing software, or Mela's own IRD approval with
+  hosting in Nepal
+- [ ] Kitchen production and purchase lists from plates and menus
+- [ ] Casual staff per function and a day-wage sheet
+- [ ] Vendors (decorators, DJs, photographers) and their commissions
+- [ ] The enquiry assistant on Messenger and WhatsApp, drafting answers a manager sends
+- [ ] A photo album guests reach by QR
 
 ## Phase 5: Payment plans
 

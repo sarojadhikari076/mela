@@ -30,6 +30,7 @@ Live project state: @docs/STATUS.md
 | Testing a built feature as the owner | `docs/19-owner-test-guide.md` |
 | Anything broken, unfinished or waiting on the owner | `docs/20-known-problems.md` |
 | Marketing, social accounts, growth | `docs/21-marketing-and-growth.md` |
+| Party palaces, halls, bookings, the family pack | `docs/22-party-palaces.md` |
 
 ## How work happens
 
