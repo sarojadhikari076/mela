@@ -1,4 +1,4 @@
-import { bookingListSchema, type OrganizationRole } from '@mela/contracts';
+import { bookingListSchema, shiftSchema, type OrganizationRole } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -135,6 +135,53 @@ describe('one physical hall, one booking at a time', () => {
     await expect(insert(11)).rejects.toThrow(/hall_block_no_overlap/);
     // Touching ends don't overlap: a range is [start, end).
     await insert(12);
+  });
+});
+
+describe('a hold against an edit of its venue (decision 678)', () => {
+  /** The local minute of the day the booking's blocks start at, and the shift's own start. */
+  async function startsOf(bookingId: string, shiftId: string) {
+    const [row] = await app.get(PrismaService).$queryRaw<{ block: number; shift: number }[]>`
+      SELECT
+        (SELECT min(extract(epoch FROM (lower(during) AT TIME ZONE 'Asia/Kathmandu')::time) / 60)
+         FROM hall_block WHERE booking_id = ${bookingId}::uuid AND released_at IS NULL)::int AS block,
+        (SELECT start_minute FROM shift WHERE id = ${shiftId}::uuid) AS shift`;
+
+    return row;
+  }
+
+  it('writes the blocks from the times that won, whichever goes first', async () => {
+    for (let round = 0; round < 5; round += 1) {
+      const shift = shiftSchema.parse(
+        (
+          await send('post', path(venue.id, '/shifts'), {
+            name: `Lunch ${String(round)}`,
+            startMinute: 11 * 60,
+            endMinute: 13 * 60,
+          }).expect(201)
+        ).body,
+      );
+      const booking = await logEnquiry(venue.id);
+      const slot = { hallId: venue.hallB, shiftId: shift.id, date: freshDate() };
+
+      const [edit, held] = await Promise.all([
+        send('patch', path(venue.id, `/shifts/${shift.id}`), {
+          name: shift.name,
+          startMinute: 14 * 60,
+          endMinute: 16 * 60,
+        }),
+        hold(venue.id, booking.id, slot),
+      ]);
+
+      expect(held.status).toBe(200);
+      // The edit went first and the hold read its times, or the hold went first and the edit was
+      // refused because a booking now stands on the shift.
+      expect([200, 409]).toContain(edit.status);
+      expect(await startsOf(booking.id, shift.id)).toEqual({
+        block: edit.status === 200 ? 14 * 60 : 11 * 60,
+        shift: edit.status === 200 ? 14 * 60 : 11 * 60,
+      });
+    }
   });
 });
 

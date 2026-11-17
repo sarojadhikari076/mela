@@ -123,6 +123,32 @@ export class HallsRepository {
     return row ?? null;
   }
 
+  /**
+   * For a hold (decision 678): key-share locks on a slot's hall, the halls it stands on and its
+   * shift, held to the end of the hold's transaction. A change to their times, parts or archiving
+   * locks the row `FOR UPDATE`, so it waits for the hold, or the hold waits for it and then reads
+   * what it committed. Ids in order, so two holds never deadlock.
+   */
+  async lockForHold(
+    transaction: TenantTransaction,
+    hallId: string,
+    shiftId: string,
+  ): Promise<void> {
+    const organizationId = this.tenant.organizationId;
+
+    await transaction.$queryRaw`
+      SELECT id FROM hall
+      WHERE organization_id = ${organizationId}::uuid
+        AND (id = ${hallId}::uuid
+             OR id IN (SELECT part_id FROM hall_part WHERE hall_id = ${hallId}::uuid))
+      ORDER BY id
+      FOR KEY SHARE`;
+    await transaction.$queryRaw`
+      SELECT id FROM shift
+      WHERE id = ${shiftId}::uuid AND organization_id = ${organizationId}::uuid
+      FOR KEY SHARE`;
+  }
+
   /** The venue's halls in use, as the combination rules need them, read under the lock. */
   async hallParts(transaction: TenantTransaction): Promise<HallParts[]> {
     const rows = await transaction.hall.findMany({

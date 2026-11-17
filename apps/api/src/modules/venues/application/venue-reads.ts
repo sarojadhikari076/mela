@@ -8,6 +8,8 @@ import type {
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';
+
 import { HallsRepository } from '../infrastructure/halls.repository.js';
 import { PriceCardRepository } from '../infrastructure/price-card.repository.js';
 
@@ -23,6 +25,14 @@ export class VenueReads {
     private readonly halls: HallsRepository,
     private readonly prices: PriceCardRepository,
   ) {}
+
+  /**
+   * Holds the slot's hall, its parts and its shift still until the hold's transaction ends, so
+   * what it reads next is what its blocks are written from (decision 678).
+   */
+  lockForHold(transaction: TenantTransaction, hallId: string, shiftId: string): Promise<void> {
+    return this.halls.lockForHold(transaction, hallId, shiftId);
+  }
 
   hallsInUse(): Promise<HallView[]> {
     return this.halls.halls();

@@ -891,13 +891,6 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
   - **The dashboard's cancel asks no reason**, though the API stores one.
   - **A hold's length can't be set by hand.** Holding the same slot again renews it for the full
     hold days, as often as a manager likes; there is no cap on renewals.
-  - **A hold reads the venue's halls and shifts without locking them** (decision 678). Venues
-    now refuses a change while a booking stands on it, under a row lock that a hold's new
-    reference to the hall or shift waits for. Two holds still slip past it: one that read the
-    halls and shifts just before the change committed, and one re-holding a slot whose shift its
-    booking already named, which takes no foreign-key lock. Either is written from the old times
-    or parts. The fix is `bookings`': lock the slot's hall and shift rows `FOR KEY SHARE` in the
-    hold's transaction, then read them, before the blocks are written.
   - **Each tab of the bookings list is its newest 200, with no search or paging.** Enough for a
     season; a search by name or number comes when a palace has more.
   - **Every venue's clock is Asia/Kathmandu** (decision 693). A venue abroad would need a column.

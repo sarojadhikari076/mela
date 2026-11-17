@@ -106,6 +106,10 @@ export class BookingHolds {
    */
   async holdIn(transaction: TenantTransaction, booking: LockedBooking, slot: Slot): Promise<void> {
     const now = this.clock.now();
+
+    // Locked before they are read, so the blocks are written from the times and parts that stand.
+    await this.venue.lockForHold(transaction, slot.hallId, slot.shiftId);
+
     const [placement, terms] = await Promise.all([this.placementOf(slot), this.venue.terms()]);
 
     if (startsAt(placement) <= now) {
