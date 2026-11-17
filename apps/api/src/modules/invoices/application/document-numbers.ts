@@ -1,8 +1,10 @@
-import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import type { DocumentNumberRequest } from '../domain/document-series.js';
-import { DocumentSequencesRepository } from '../infrastructure/document-sequences.repository.js';
+import {
+  DocumentSequencesRepository,
+  type NumberingTransaction,
+} from '../infrastructure/document-sequences.repository.js';
 
 /**
  * Numbers an organisation's documents without gaps, each series from 1 in every Nepali fiscal year
@@ -14,7 +16,7 @@ import { DocumentSequencesRepository } from '../infrastructure/document-sequence
 export class DocumentNumbers {
   constructor(private readonly sequences: DocumentSequencesRepository) {}
 
-  next(transaction: Prisma.TransactionClient, request: DocumentNumberRequest): Promise<number> {
+  next(transaction: NumberingTransaction, request: DocumentNumberRequest): Promise<number> {
     return this.sequences.next(transaction, request);
   }
 }

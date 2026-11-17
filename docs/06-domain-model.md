@@ -174,8 +174,13 @@ includes it in a composite foreign key.
 | `waitlist_entry` | An enquiry waiting on a hall, shift and day; `freed_at` once that slot is wholly free. `UNIQUE (booking_id, hall_id, shift_id, date)` |
 | `booking_appointment` | A visit or tasting (`appointment_kind`) at a time, with a note and `done_at` |
 | `booking_quote` | A quote for a held booking (P1e, decisions 699 to 703): what was asked for (`input`), the priced lines (`priced`), the total with its VAT inside, the rate, the advance, the currency, the terms as they stood, `texted_at`, `replaced_at`, `accepted_at`, and the family's code (hash, expiry, attempts, codes sent). `booking_quote_one_current_idx` allows one unreplaced quote a booking |
+| `booking_instalment` | One payer's part of one stage of the schedule (`instalment_stage`: ADVANCE, INSTALMENT, BALANCE), with its `sequence`, `due_on` and `amount_minor`, replaced whole when a new schedule is agreed (decision 722) |
+| `booking_payment` | Money a family paid the venue: amount and currency, `booking_payment_method`, payer, reference, the venue's bill number, `status` RECORDED → CONFIRMED or VOIDED, who took it, who saw it arrive and when, who voided it and why. `UNIQUE (booking_id, client_key)`; `booking_payment_state_recorded` holds each state to its own facts; a trigger refuses DELETE (decision 724) |
+| `receipt` | One confirmed payment's receipt: `fiscal_year` and `number` on the venue's RECEIPT series (`UNIQUE (organization_id, fiscal_year, number)`), `amount_minor`, `issued_at`, and `facts`, everything it says as issued. A trigger lets it change only by being voided once, with a reason (decisions 723 and 725) |
 
 `booking` gains the accepted quote's copy (P1e, decision 700): `quote` and `terms` as JSON, `total_minor`, `advance_minor`, `quote_accepted_at` and `phone_verified_at`, whole or absent by `booking_quote_whole`.
+
+None of these is a `LedgerEntry`: the money is the venue's, paid to the venue (decision 663).
 
 ### Checkout
 
@@ -271,7 +276,8 @@ reaches new checkouts only.
 `message` is one SMS Mela sent about an event or a venue's booking (decision 721):
 `organization_id`, `event_id` with `order_id` or `checkout_id`, or else `booking_id` with its
 `send_key`, `channel`,
-`purpose` (an event's `CODE`, `TICKETS` or `RESEND`; a booking's `RECEIPT` or `REMINDER`),
+`purpose` (an event's `CODE`, `TICKETS` or `RESEND`; a booking's `RECEIPT`, `REMINDER` or
+`WAITLIST`),
 `segments`, `provider` (`SPARROW`, `TWILIO` or `MAILPIT`, checked by `message_provider_known`) and
 `provider_reference`, `status` (`PENDING`, `SENT` or `FAILED`) and `created_at`. It charges nobody
 (decision 453): it is how a retry never sends twice, and how Mela sees what it spends by gateway. An

@@ -882,11 +882,10 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
   - **The platform console doesn't show a venue's setup.**
 - **The calendar and bookings, P1d (decisions 690 to 698).** Deliberately left for later slices
   or out:
-  - **A family on the waitlist isn't messaged.** Their entry is marked "Free now: call them" in the
-    same transaction that frees the slot; the SMS waits for palace-money's message seam (decision
-    695).
-  - **Nothing confirms a booking yet.** CONFIRMED comes with the quote and the advance (P1e, P1f);
-    the seed's confirmed bookings were written directly.
+  - **A family on the waitlist is texted by the worker** once the step that freed their slot
+    commits (decision 727), and their entry is marked "Free now: call them" either way.
+  - **Only the advance confirms a booking**, through P1f's payments; the seed's confirmed bookings
+    were written directly.
   - **A confirmed booking can't be cancelled or moved** until P1g, which applies the terms.
   - **The dashboard's cancel asks no reason**, though the API stores one.
   - **A hold's length can't be set by hand.** Holding the same slot again renews it for the full
@@ -916,23 +915,39 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
     balance days and the venue's notes. P1g applies them.
 - **The platform console doesn't show what an organisation offers.** Its organisation page and list
   read as before; add it when staff need to tell palaces from organisers.
-- **P1f's seams (decisions 720 and 721).** Built ahead of the screens that use them:
-  - **`message.booking_id` has no foreign key yet.** The `booking` table is the bookings stream's
-    (P1d); P1f's migration adds the key to `(booking_id, organization_id)`. Until then nothing
-    writes a booking's message outside `booking-messages.test.ts`.
+- **P1f, money in (decisions 720 to 726).** Deliberately left for later slices or out:
+  - **Before a quote is accepted, a schedule's total is typed** and its advance is the terms' share
+    in whole rupees; nothing confirms the booking then, since only an accepted quote's advance does
+    (P1e). Once accepted, the schedule keeps the quote's total and advance.
+  - **The forward book's money tiles aren't wired yet.** `heldAdvances` and `dueBetween` are built
+    and tested in `BookingMoneyReads`; the port the build session's forward book reads arrives on
+    `main` with P1h, and gets them then.
+  - **Voiding a payment doesn't put a confirmed booking back to HELD.** Changes after
+    confirmation, and what a cancellation keeps or refunds, are P1g's.
+  - **The dashboard sets the payers, not instalments in between.** The API takes `between`; the
+    sheet sends none, so a schedule is the advance and the balance.
+  - **A payment can't be edited**, only voided and recorded again, which is the point.
+  - **The receipt is a link page, with no PDF.** The family can print it from the browser. It
+    opens in Nepali; the family's own language isn't stored, and `?language=en` gives English.
+  - **The Money page shows today's takings only**, with no date picker, and money due for the
+    week ahead.
+  - **Reminders are in Nepali**: once for an instalment due in the next three days, once after its
+    day if still owed (up to 30 days on), with no setting per venue, and one text a booking and day
+    whoever the payers are.
+  - **A sum of a venue's money is an `Int`**: past about Rs 2 crore of advances held at once,
+    `heldAdvances` would need a `bigint` sum. Not reached by any palace yet.
+  - **The waitlist text is in Nepali only**, and goes to an enquiry still waiting; one that has
+    since been held elsewhere or cancelled isn't texted.
   - **A venue's texts are counted, not billed or capped by the month.** `BookingMessages.sentSince`
     counts them; the plan's allowance waits for the price decision (668). The only cap is the
     organisation's `smsPerDay`, which a reminder shares with its buyers' phone codes when it sells
     tickets too. A text the gateway refuses still uses one of the day's.
   - **The table is still called `invoice_sequence`** though it numbers receipts as well. Renaming it
     would break the release still running, for nothing a reader can't learn from its comment.
-- **P1f's pure parts (decisions 722 to 724), not yet wired to a booking.** The schedule, money due,
-  takings and the receipt document are domain functions with unit tests only, waiting for P1d's
-  `booking` table; nothing calls them yet.
   - **The receipt's Nepali wants a Nepali speaker's read.** The labels (बुझिलिएको, भुक्तानी
-    माध्यम, बुझिलिने, हालसम्म भुक्तानी, बाँकी) and the words for numbers below a hundred in
-    `receipt-amount-words.ts` follow common spellings; some, such as उनान्सय or छयसट्ठी, are
-    written more than one way.
+    माध्यम, बुझिलिने, हालसम्म भुक्तानी, बाँकी), the dashboard's `money.json` and the words for
+    numbers below a hundred in `receipt-amount-words.ts` follow common spellings; some, such as
+    उनान्सय or छयसट्ठी, are written more than one way.
   - **A payment goes to its own payer's instalments first**, so a father who pays more than his
     advance pays his balance before his brother's advance shows as paid. The advance still counts
     as covered on the total.

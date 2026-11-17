@@ -129,6 +129,19 @@ describe('instalmentSchedule', () => {
   });
 });
 
+describe('instalmentSchedule, after a quote is accepted', () => {
+  it('asks for exactly the advance an accepted quote fixed, rounded up, not the share', () => {
+    const schedule = instalmentSchedule(
+      request({ totalMinor: rupees(333_333) + 33, advanceBp: 1_000, advanceMinor: 3_333_334 }),
+    );
+
+    expect(schedule.map(({ amountMinor }) => amountMinor)).toEqual([3_333_334, 29_999_999]);
+    expect(() => instalmentSchedule(request({ advanceMinor: rupees(2_000_000) }))).toThrow(
+      InstalmentScheduleError,
+    );
+  });
+});
+
 describe('instalmentSchedule, for any total, terms and payers', () => {
   const shares = fc
     .array(fc.integer({ min: 1, max: 100 }), { minLength: 1, maxLength: 4 })

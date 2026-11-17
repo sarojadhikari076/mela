@@ -326,6 +326,22 @@ public, carry the link's token in `x-quote-token`, and answer a wrong token as 4
 /v1/booking-quotes/:quoteId/accept                              POST {code}: 422 QUOTE_CODE_NOT_VALID, 409 QUOTE_NOT_OPEN
 ```
 
+A booking's money (doc 22, P1f; decisions 722 to 726). Reading it needs `read Receipt` (every venue
+role but door staff and sellers); taking and voiding money `write Receipt` (finance, owners,
+admins); the schedule `write Booking`. Money is taken only once the hall is held (409
+`BOOKING_STATUS_CONFLICT` for an enquiry). Every step answers the booking's whole money.
+
+```
+/v1/organizations/:orgId/venue/bookings/:bookingId/money                       GET: total, instalments with what each still owes, paid, due, overdue, waiting, advanceCovered, payments with receipts and their links
+/v1/organizations/:orgId/venue/bookings/:bookingId/schedule                    PUT {totalMinor, between: [{dueOn, shareBp}], payers: [{name, shareBp}]}; the advance and balance from the terms. 422 SCHEDULE_INVALID, 409 BOOKING_TERMS_MISSING
+/v1/organizations/:orgId/venue/bookings/:bookingId/payments                    POST {key, amountMinor, method: CASH | QR | BANK | CHEQUE | WALLET, payer, reference, venueBillNumber, seen}: 201; the same key again records nothing more
+/v1/organizations/:orgId/venue/bookings/:bookingId/payments/:paymentId/confirm POST {venueBillNumber}: the money seen; issues the receipt and texts its link. 409 PAYMENT_STATUS_CONFLICT
+/v1/organizations/:orgId/venue/bookings/:bookingId/payments/:paymentId/void    POST {reason}: voids the payment and its receipt. 409 PAYMENT_STATUS_CONFLICT
+/v1/organizations/:orgId/venue/takings?from&to                                  GET: by cashier, confirmed by method, waiting and voided, for Nepal days
+/v1/organizations/:orgId/venue/money-due?by                                     GET: each standing booking's money owed on instalments due by the day, overdue, next due
+/v1/receipts/:receiptId?language                                                GET, public, with `x-receipt-token`: the receipt as the family's link shows it. 404 RECEIPT_NOT_FOUND for a wrong key
+```
+
 ### Check-in
 
 ```

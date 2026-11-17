@@ -8,8 +8,7 @@ model Message {
   organizationId    String    @map("organization_id") @db.Uuid
   // An event's, or else a booking's: `message_one_subject` holds it to exactly one of the two.
   eventId           String?   @map("event_id") @db.Uuid
-  // The booking a receipt or reminder was about. Its foreign key comes with the `booking` table in
-  // P1f (decision 721).
+  // The booking a receipt or reminder was about (decision 721).
   bookingId         String?   @map("booking_id") @db.Uuid
   // Names a booking's text, such as `receipt:<id>`, so a retried job sends it once:
   // `message_booking_once` is unique on the booking and this. Null on an event's.
@@ -36,8 +35,9 @@ model Message {
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
   sentAt            DateTime? @map("sent_at") @db.Timestamptz
 
-  event Event? @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
-  order Order? @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+  event   Event?   @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  order   Order?   @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+  booking Booking? @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
 
   // What an event's texts cost Mela.
   @@index([eventId, status])

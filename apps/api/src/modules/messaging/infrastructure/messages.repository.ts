@@ -7,7 +7,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import type { SmsProvider } from '#core/sms/sms-sender.js';
 
 export type EventMessagePurpose = 'CODE' | 'TICKETS' | 'RESEND';
-export type BookingMessagePurpose = 'RECEIPT' | 'REMINDER';
+export type BookingMessagePurpose = 'RECEIPT' | 'REMINDER' | 'WAITLIST' | 'QUOTE' | 'QUOTE_CODE';
 
 /**
  * What a message is about (decision 721): an event, with the checkout a code went to or the order

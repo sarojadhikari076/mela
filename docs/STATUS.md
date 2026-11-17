@@ -28,8 +28,8 @@ offers, and a venue's halls, shifts, price card and booking terms at `/venue`.
 The lead session integrates each finished slice onto `main`; stream branches are never pushed.
 - **Build session, on `main`** (676-689): **P1c** (676), quote pricing (677), venue guard (678).
 - **palace-bookings, worktree** (690-719): **P1d, P1e built** (690-704, doc 19); P1g's rules written (705-706), its steps wait on P1f.
-- **palace-money, worktree** (720-749): **seams built** (720, 721); P1f's pure parts built (722-724:
-  schedule, money due, takings, receipt); P1f (money in) next, on P1e.
+- **palace-money, worktree** (720-749): **P1f built** (720-727: payments, receipts, takings, money
+  due, reminders, waitlist and quote texts; doc 19). P1g builds on it.
 - **Then** P1h (function sheet, forward book) and P1i (the demo seed), once P1f and P1g are in.
 
 **Merged earlier:** A, money (462-470: ledger, rupee refunds, payouts, PAN/VAT invoices, tax

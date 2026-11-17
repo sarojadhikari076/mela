@@ -1,3 +1,5 @@
+import type { InstalmentStage } from '@mela/contracts';
+
 import { DomainError } from '#core/errors/domain-error.js';
 
 /**
@@ -22,9 +24,6 @@ export class InstalmentScheduleError extends DomainError {
   readonly title = 'This payment schedule doesn’t add up';
 }
 
-export const INSTALMENT_STAGES = ['ADVANCE', 'INSTALMENT', 'BALANCE'] as const;
-export type InstalmentStage = (typeof INSTALMENT_STAGES)[number];
-
 /** One of the family's payers and the share of every instalment they pay, in basis points. */
 export type Payer = { name: string; shareBp: number };
 
@@ -32,6 +31,11 @@ export type ScheduleRequest = {
   totalMinor: number;
   /** The terms' advance, as a share of the total. */
   advanceBp: number;
+  /**
+   * The advance itself, when an accepted quote has fixed it (P1e's `advanceDue`, rounded up), so
+   * the schedule asks exactly what confirms the booking. Otherwise the share, in whole rupees.
+   */
+  advanceMinor?: number;
   /** The balance is due this many days before the function. */
   balanceDueDays: number;
   /** AD calendar days, `YYYY-MM-DD`, as Nepal's clock reads them. */
@@ -75,6 +79,7 @@ export function instalmentSchedule(request: ScheduleRequest): Instalment[] {
 function stagesOf({
   totalMinor,
   advanceBp,
+  advanceMinor,
   balanceDueDays,
   bookedOn,
   functionOn,
@@ -91,8 +96,12 @@ function stagesOf({
   let left = totalMinor;
 
   for (const { stage, dueOn, shareBp } of asked) {
+    const share =
+      stage === 'ADVANCE' && advanceMinor !== undefined
+        ? advanceMinor
+        : wholeRupeesOf(totalMinor, shareBp);
     // Never more than is left, which rounding up to a rupee could otherwise ask for.
-    const amountMinor = Math.min(left, wholeRupeesOf(totalMinor, shareBp));
+    const amountMinor = Math.min(left, share);
 
     stages.push({ stage, dueOn, amountMinor });
     left -= amountMinor;
@@ -146,6 +155,7 @@ function shareOut(amountMinor: number, payers: Payer[]): number[] {
 function check({
   totalMinor,
   advanceBp,
+  advanceMinor,
   balanceDueDays,
   bookedOn,
   functionOn,
@@ -156,6 +166,8 @@ function check({
   const balanceDue = latest(bookedOn, addDays(functionOn, -balanceDueDays));
   const problems = [
     !Number.isSafeInteger(totalMinor) || totalMinor < 0,
+    advanceMinor !== undefined &&
+      (!Number.isSafeInteger(advanceMinor) || advanceMinor < 0 || advanceMinor > totalMinor),
     !isShare(advanceBp) || !Number.isInteger(balanceDueDays) || balanceDueDays < 0,
     functionOn < bookedOn,
     payers.length === 0 || payers.some(({ shareBp }) => !isShare(shareBp) || shareBp === 0),

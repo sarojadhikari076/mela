@@ -7,11 +7,12 @@ import { getTranslations } from 'next-intl/server';
 
 import { BookingAppointments } from '../../../../../components/bookings/booking-appointments';
 import { BookingDetails } from '../../../../../components/bookings/booking-details';
+import { BookingMoneyPanel } from '../../../../../components/bookings/booking-money';
 import { BookingQuotePanel } from '../../../../../components/bookings/booking-quote-panel';
 import type { Names } from '../../../../../components/bookings/booking-rows';
 import { BookingSlotPanel } from '../../../../../components/bookings/booking-slot-panel';
 import { STATUS_COLORS } from '../../../../../components/bookings/slot-styles';
-import { getBooking } from '../../../../../lib/server/bookings';
+import { getBooking, getBookingMoney } from '../../../../../lib/server/bookings';
 import { getActiveMembership } from '../../../../../lib/server/session';
 import { getVenueSetup } from '../../../../../lib/server/venue';
 import { PageHeader } from '../../../../../shared/shell/page-header';
@@ -27,7 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * One family's booking (doc 22, P1d): where it stands and the next step, the family's details,
- * the slots they wait on, and their visits and tastings. Phone first, one column.
+ * the slots they wait on, and their visits and tastings; once its hall is held, its money (P1f).
+ * Phone first, one column.
  */
 export default async function BookingPage({ params }: BookingPageProps) {
   const organization = await getActiveMembership();
@@ -37,10 +39,11 @@ export default async function BookingPage({ params }: BookingPageProps) {
   }
 
   const { bookingId } = await params;
-  const [t, booking, setup] = await Promise.all([
+  const [t, booking, setup, money] = await Promise.all([
     getTranslations('bookings'),
     getBooking(organization.id, bookingId),
     getVenueSetup(organization.id),
+    getBookingMoney(organization.id, bookingId),
   ]);
 
   if (!booking || !setup) {
@@ -73,6 +76,21 @@ export default async function BookingPage({ params }: BookingPageProps) {
       />
       <BookingSlotPanel {...props} names={names} setup={setup} />
       <BookingQuotePanel {...props} setup={setup} />
+      {money &&
+        (money.payments.length > 0 ||
+          (booking.status !== 'ENQUIRY' && booking.status !== 'CANCELLED')) && (
+          <BookingMoneyPanel
+            canSchedule={canWrite}
+            canTake={roleCan(organization.role, 'write', 'Receipt')}
+            familyName={booking.familyName}
+            isCompleted={booking.status === 'COMPLETED'}
+            money={money}
+            quotedTotalMinor={booking.totalMinor}
+            path={{ orgId: organization.id, bookingId: booking.id }}
+            terms={setup.terms}
+            venueName={organization.name}
+          />
+        )}
       <BookingDetails {...props} names={names} />
       <BookingAppointments {...props} />
     </div>

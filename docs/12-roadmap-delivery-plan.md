@@ -345,10 +345,10 @@ bill book are lawful. One vertical slice each:
 - [x] P1e: the quote: lines priced by a pure function, one all-in total with VAT inside, sent as
   a Nepali link and accepted by the family with an SMS code; confirmed when the advance is paid (decisions 699 to 703; the confirmation
   is `BookingConfirmations`, which P1f's payments call)
-- [ ] P1f: money in: the payment schedule with several payers, payments recorded by method and by
+- [x] P1f: money in: the payment schedule with several payers, payments recorded by method and by
   who took them, a receipt only once the cashier has seen the money arrive, receipts in their own
   numbered series with the venue's bill number, voids with a reason, takings by cashier, money due
-  and SMS reminders. A message can belong to a booking
+  and SMS reminders. A message can belong to a booking (decisions 720 to 727)
 - [ ] P1g: changes: moving the date, changing the guarantee, and cancelling by the booking's terms,
   with what is refunded or kept recorded
 - [ ] P1h: the function sheet (PDF and phone) and the venue's home, the forward book: today's

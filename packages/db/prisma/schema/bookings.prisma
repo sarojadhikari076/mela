@@ -84,6 +84,11 @@ model Booking {
   waitlist     WaitlistEntry[]
   appointments BookingAppointment[]
   quotes       BookingQuote[]
+  // P1f's money, owned by the same module (booking-payments.prisma), and the texts about it.
+  instalments  BookingInstalment[]
+  payments     BookingPayment[]
+  receipts     Receipt[]
+  messages     Message[]
 
   @@unique([id, organizationId])
   @@index([organizationId, status])

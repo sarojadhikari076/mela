@@ -1,4 +1,4 @@
-import type { Language } from '@mela/contracts';
+import type { Language, PaymentMethod } from '@mela/contracts';
 import {
   bikramSambatFor,
   formatDateIn,
@@ -9,7 +9,6 @@ import {
   NEPAL_TIME_ZONE,
 } from '@mela/i18n';
 
-import type { PaymentMethod } from './payment.js';
 import { amountInWords } from './receipt-amount-words.js';
 
 /**
@@ -38,7 +37,8 @@ export type ReceiptFacts = {
   functionOn: string;
   /** After this receipt. */
   paidToDateMinor: number;
-  balanceMinor: number;
+  /** Null until the booking has a schedule, so nobody knows the whole. */
+  balanceMinor: number | null;
   voided: { reason: string; at: Date } | null;
 };
 
@@ -130,7 +130,10 @@ export function receiptDocument(facts: ReceiptFacts, language: Language): Receip
     { label: words.booking, value: facts.bookingCode },
     { label: words.function, value: `${functionBs} (${functionAd}), ${facts.hallName}` },
     { label: words.paidSoFar, value: money(facts.paidToDateMinor) },
-    { label: words.stillToPay, value: money(facts.balanceMinor) },
+    {
+      label: words.stillToPay,
+      value: facts.balanceMinor === null ? null : money(facts.balanceMinor),
+    },
   ];
 
   return {

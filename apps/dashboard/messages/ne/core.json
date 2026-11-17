@@ -42,7 +42,8 @@
     "venue": "हल",
     "calendar": "क्यालेन्डर",
     "bookings": "बुकिङ",
-    "hallsAndPrices": "हल र मूल्य"
+    "hallsAndPrices": "हल र मूल्य",
+    "venueMoney": "पैसा"
   },
   "account": {
     "menu": "खाता मेनु",

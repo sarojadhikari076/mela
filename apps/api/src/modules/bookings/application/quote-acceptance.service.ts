@@ -122,12 +122,15 @@ export class QuoteAcceptance {
         throw new QuoteCodeLimitError();
       }
 
-      await this.texts.send(
-        this.tenant.organizationId,
-        phone,
-        `${code} is your Mela code to accept ${view.venueName}'s quote. ${view.venueName} को कोटेसन स्वीकार गर्न यो कोड प्रयोग गर्नुहोस्।`,
-        'booking-quote-code',
-      );
+      await this.texts.send({
+        organizationId: this.tenant.organizationId,
+        bookingId: quote.bookingId,
+        purpose: 'QUOTE_CODE',
+        key: `quote-code:${quote.id}:${String(now.getTime())}`,
+        to: phone,
+        text: `${code} is your Mela code to accept ${view.venueName}'s quote. ${view.venueName} को कोटेसन स्वीकार गर्न यो कोड प्रयोग गर्नुहोस्।`,
+        tag: 'booking-quote-code',
+      });
 
       return view;
     });

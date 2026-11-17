@@ -1,0 +1,117 @@
+// Owned by the bookings module (doc 22, P1f; decisions 722 to 726): a booking's payment schedule,
+// the payments a venue records against it, and the receipts it issues once a cashier has seen the
+// money arrive. The venue is the merchant (decision 663): these record money the family paid the
+// venue itself. None of it is a `LedgerEntry`, and Mela holds none of it. Every table carries
+// `organization_id`, and every link includes it, so nothing can name another venue's booking.
+
+enum InstalmentStage {
+  ADVANCE
+  INSTALMENT
+  BALANCE
+
+  @@map("instalment_stage")
+}
+
+enum BookingPaymentMethod {
+  CASH
+  QR
+  BANK
+  CHEQUE
+  WALLET
+
+  @@map("booking_payment_method")
+}
+
+// RECORDED → CONFIRMED (money seen, receipt issued), or either → VOIDED, with a reason.
+enum BookingPaymentStatus {
+  RECORDED
+  CONFIRMED
+  VOIDED
+
+  @@map("booking_payment_status")
+}
+
+// One payer's part of one stage of the schedule (decision 722). The schedule is replaced whole
+// when the family agrees a new one; payments are never touched by that.
+model BookingInstalment {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  bookingId      String          @map("booking_id") @db.Uuid
+  stage          InstalmentStage
+  sequence       Int
+  dueOn          DateTime        @map("due_on") @db.Date
+  payer          String
+  amountMinor    Int             @map("amount_minor")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@index([organizationId, dueOn])
+  @@map("booking_instalment")
+}
+
+// Money a family paid the venue (decision 724). Never deleted: a trigger refuses it, and a
+// mistake is voided with a reason. `received_by` is the cashier who took it; `confirmed_by` the one
+// who saw it arrive, when its receipt was issued. Names are copied, so a receipt still names who
+// took the money after they leave the team.
+model BookingPayment {
+  id              String               @id @default(uuid(7)) @db.Uuid
+  organizationId  String               @map("organization_id") @db.Uuid
+  bookingId       String               @map("booking_id") @db.Uuid
+  // The dashboard's key for this one payment, so a tap retried on a poor signal records it once.
+  clientKey       String               @map("client_key")
+  amountMinor     Int                  @map("amount_minor")
+  currency        String               @db.Char(3)
+  method          BookingPaymentMethod
+  // Who in the family paid it, as the cashier wrote it.
+  payer           String
+  // The wallet's or bank's transaction id, or the cheque's number.
+  reference       String?
+  // The number of the bill the venue wrote in its own bill book (decision 664).
+  venueBillNumber String?              @map("venue_bill_number")
+  status          BookingPaymentStatus @default(RECORDED)
+  receivedById    String               @map("received_by_id") @db.Uuid
+  receivedByName  String               @map("received_by_name")
+  recordedAt      DateTime             @default(now()) @map("recorded_at") @db.Timestamptz
+  confirmedById   String?              @map("confirmed_by_id") @db.Uuid
+  confirmedByName String?              @map("confirmed_by_name")
+  confirmedAt     DateTime?            @map("confirmed_at") @db.Timestamptz
+  voidedByName    String?              @map("voided_by_name")
+  voidedAt        DateTime?            @map("voided_at") @db.Timestamptz
+  voidReason      String?              @map("void_reason")
+
+  booking Booking  @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  receipt Receipt?
+
+  @@unique([bookingId, clientKey])
+  @@unique([id, organizationId])
+  @@index([organizationId, recordedAt])
+  @@map("booking_payment")
+}
+
+// The venue's receipt for one confirmed payment (decisions 664 and 723), numbered on its own
+// series per Nepali fiscal year (720). `facts` is everything the receipt says, copied when it was
+// issued, so it reads the same however the booking changes. Append-only but for being voided once.
+model Receipt {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  bookingId      String    @map("booking_id") @db.Uuid
+  paymentId      String    @map("payment_id") @db.Uuid
+  fiscalYear     String    @map("fiscal_year")
+  number         Int
+  amountMinor    Int       @map("amount_minor")
+  issuedAt       DateTime  @map("issued_at") @db.Timestamptz
+  facts          Json
+  voidedAt       DateTime? @map("voided_at") @db.Timestamptz
+  voidReason     String?   @map("void_reason")
+
+  booking Booking        @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  payment BookingPayment @relation(fields: [paymentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: NoAction)
+
+  // One receipt a payment; this pair is also what the composite relation to the payment needs.
+  @@unique([paymentId, organizationId])
+  @@unique([organizationId, fiscalYear, number])
+  @@index([bookingId])
+  @@map("receipt")
+}

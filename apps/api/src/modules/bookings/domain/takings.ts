@@ -1,4 +1,4 @@
-import { PAYMENT_METHODS, type PaymentMethod, type PaymentStatus } from './payment.js';
+import { PAYMENT_METHODS, type PaymentMethod, type PaymentStatus } from '@mela/contracts';
 
 /**
  * A venue's takings by cashier (decision 724), over whatever payments the caller chose, such as a

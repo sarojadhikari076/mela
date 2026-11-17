@@ -1,4 +1,4 @@
-import type { InstalmentStage } from './instalment-schedule.js';
+import type { InstalmentStage } from '@mela/contracts';
 
 /**
  * What a booking still owes (decision 724), from its schedule and the money a cashier has seen

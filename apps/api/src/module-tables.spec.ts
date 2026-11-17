@@ -42,7 +42,16 @@ const SCHEMA = join(HERE, '../../../packages/db/prisma/schema');
  */
 const MODULE_TABLES: Record<string, readonly string[]> = {
   audit: ['AuditLog'],
-  bookings: ['Booking', 'BookingAppointment', 'BookingQuote', 'HallBlock', 'WaitlistEntry'],
+  bookings: [
+    'Booking',
+    'BookingAppointment',
+    'BookingQuote',
+    'BookingInstalment',
+    'BookingPayment',
+    'HallBlock',
+    'Receipt',
+    'WaitlistEntry',
+  ],
   'box-office': ['Allocation'],
   catalog: [
     'OptionChoice',
@@ -132,6 +141,8 @@ const FOREIGN_WRITES: Record<string, string> = {
  * it costs to declare, and each says why.
  */
 const FOREIGN_READS: Record<string, string> = {
+  'bookings:Organization':
+    'A receipt and a reminder name the venue, and a payment is in its currency (decision 723).',
   'box-office:Order':
     'A retried sale finds the order its key made, and the takings report sums box office orders ' +
     'by seller and by how they were paid (decision 456). Writes go through `OrdersRepository`.',

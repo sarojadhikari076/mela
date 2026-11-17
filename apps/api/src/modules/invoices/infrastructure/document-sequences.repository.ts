@@ -3,6 +3,9 @@ import { Injectable } from '@nestjs/common';
 
 import type { DocumentNumberRequest } from '../domain/document-series.js';
 
+/** Any transaction that can run SQL: the root client's, or a tenant client's. */
+export type NumberingTransaction = Pick<Prisma.TransactionClient, '$queryRaw'>;
+
 /** `invoice_sequence`, owned by this module: the last number of each series (decision 720). */
 @Injectable()
 export class DocumentSequencesRepository {
@@ -12,7 +15,7 @@ export class DocumentSequencesRepository {
    * so does its number, and the next one takes it. That is what keeps the numbers without gaps.
    */
   async next(
-    transaction: Prisma.TransactionClient,
+    transaction: NumberingTransaction,
     { organizationId, series, fiscalYear }: DocumentNumberRequest,
   ): Promise<number> {
     const [row] = await transaction.$queryRaw<{ lastNumber: number }[]>`

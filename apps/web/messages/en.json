@@ -1448,5 +1448,12 @@
     "accepted": "You accepted this quote",
     "replaced": "The venue has sent a newer quote. Use the latest link they sent you.",
     "closed": "This booking isn’t open any more. Contact the venue."
+  },
+  "receipt": {
+    "metaTitle": "Your receipt",
+    "title": "Receipt",
+    "missing": "This link doesn’t open a receipt. Ask the venue to send it again.",
+    "unreachable": "We couldn’t reach Mela. Check your signal and try again.",
+    "retry": "Try again"
   }
 }

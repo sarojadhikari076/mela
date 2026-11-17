@@ -106,12 +106,16 @@ export class BookingQuotes {
     const organization = await this.organizations.current();
 
     await this.texts.assertMayText(organization.id, booking.phone);
-    await this.texts.send(
-      organization.id,
-      booking.phone,
-      quoteSms(organization.name, quote.link),
-      'booking-quote',
-    );
+    await this.texts.send({
+      organizationId: organization.id,
+      bookingId: booking.id,
+      purpose: 'QUOTE',
+      // Each press texts it again, so each is its own text.
+      key: `quote:${quote.id}:${String(this.clock.now().getTime())}`,
+      to: booking.phone,
+      text: quoteSms(organization.name, quote.link),
+      tag: 'booking-quote',
+    });
 
     return this.steps.step(id, 'quote', async (transaction) => {
       await this.quotes.markTexted(transaction, quote.id, this.clock.now());

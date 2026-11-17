@@ -9,30 +9,52 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { BookingMessages } from '../src/modules/messaging/index.js';
 import { LimitReachedError, OrganizationLimits } from '../src/modules/platform-settings/index.js';
 
-import { createAccount, createOrganization } from './support/accounts.js';
+import { createAccount, type Account } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { fakeSms, type FakeSms } from './support/fake-sms.js';
+import { BookingDesk, type Venue } from './support/venue-bookings.js';
 
 /**
  * Decision 721: a message belongs to an event or to a booking. A venue texts a family about their
  * booking, a receipt or a reminder, on the venue's plan rather than a buyer's fee: each text is
  * recorded against the booking, counted for the organisation, and refused once the day's texts are
- * used up, since nobody has paid for it. P1f gives `booking_id` its foreign key; until the
- * `booking` table exists, any id stands for a booking. `ticket-texts.test.ts` proves an event's
- * texts are as they were.
+ * used up, since nobody has paid for it. `ticket-texts.test.ts` proves an event's texts are as
+ * they were.
  */
 let app: INestApplication<App>;
 let prisma: PrismaService;
 let messages: BookingMessages;
 let sms: FakeSms;
 
+let owner: Account;
+
 const FAMILY = '+9779812345678';
 
-const venue = async () => (await createOrganization(app, await createAccount(app), 'NPR')).id;
+const desk = new BookingDesk({ app: () => app, owner: () => owner, venue: () => ({}) as Venue });
+/** A booking at each venue the tests make, for texts that don't care which. */
+const bookings = new Map<string, string>();
+
+const bookingAt = async (organizationId: string) =>
+  (await desk.logEnquiry(organizationId, {}, owner)).id;
+
+/** A palace with one family's enquiry, each with an owner of its own (decision 492). */
+async function venue(): Promise<string> {
+  owner = await createAccount(app);
+
+  const { id } = await desk.createVenue(owner);
+
+  bookings.set(id, await bookingAt(id));
+
+  return id;
+}
 
 const remind = (
   organizationId: string,
-  { bookingId = randomUUID(), to = FAMILY, key = `reminder:${randomUUID()}` } = {},
+  {
+    bookingId = bookings.get(organizationId) ?? '',
+    to = FAMILY,
+    key = `reminder:${randomUUID()}`,
+  } = {},
 ) =>
   messages.send({
     organizationId,
@@ -86,7 +108,7 @@ afterAll(async () => {
 describe('texting a family about their booking', () => {
   it('sends it and records it against the booking, with no event, order or checkout', async () => {
     const organizationId = await venue();
-    const bookingId = randomUUID();
+    const bookingId = await bookingAt(organizationId);
 
     expect(await remind(organizationId, { bookingId })).toBe('SENT');
     expect(sms.sent).toMatchObject([{ to: FAMILY, tag: 'reminder' }]);
@@ -124,7 +146,7 @@ describe('texting a family about their booking', () => {
 
   it('sends a text once, and uses one of the day’s, however often a job asks with its key', async () => {
     const organizationId = await venue();
-    const bookingId = randomUUID();
+    const bookingId = await bookingAt(organizationId);
     const key = 'receipt:2083-84-7';
 
     expect(
@@ -138,7 +160,7 @@ describe('texting a family about their booking', () => {
 
   it('answers a key already sent even once the day’s texts are used up', async () => {
     const organizationId = await venue();
-    const bookingId = randomUUID();
+    const bookingId = await bookingAt(organizationId);
     const key = 'reminder:instalment-2:2083-08-25';
 
     await useTextsLeaving(organizationId, 1);
@@ -225,7 +247,13 @@ describe('what a message belongs to', () => {
       await expect(row(organizationId, refused)).rejects.toThrow(/message_belongs/);
     }
 
-    await expect(row(organizationId, { purpose: 'RECEIPT', ...booking() })).resolves.toMatchObject({
+    await expect(
+      row(organizationId, {
+        purpose: 'RECEIPT',
+        bookingId: bookings.get(organizationId) ?? '',
+        sendKey: 'receipt:kept',
+      }),
+    ).resolves.toMatchObject({
       purpose: 'RECEIPT',
     });
   });

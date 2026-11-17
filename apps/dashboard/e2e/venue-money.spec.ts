@@ -1,0 +1,95 @@
+import { DASHBOARD, expect, FINANCE, signIn, STOREFRONT, test, type Page } from './support';
+
+/**
+ * A palace's money (doc 22, P1f): the demo's last step, where a cashier records an advance and the
+ * family gets a Nepali receipt link during the meeting. A QR screenshot stays "waiting" until the
+ * cashier says the money is seen; then the receipt is numbered and its link opens on the
+ * storefront. The money page adds up the day's takings and the week's money due. The rules
+ * themselves are proved in `apps/api/test/booking-payments.test.ts`.
+ *
+ * Sessions of their own, so switching to Utsav Party Palace never moves the shared admin session.
+ */
+test.use({ storageState: { cookies: [], origins: [] } });
+
+/** Signs in as `finance@`, who takes Utsav's money, and makes Utsav active. */
+async function atUtsav(page: Page) {
+  await signIn(page, FINANCE);
+
+  const response = await page.request.post(`${DASHBOARD}/v1/auth/organization/set-active`, {
+    headers: { Origin: DASHBOARD },
+    data: { organizationSlug: 'utsav-party-palace' },
+  });
+
+  expect(response.ok()).toBe(true);
+}
+
+/** A seeded family's booking page, from the bookings list. */
+async function openBooking(page: Page, familyName: string) {
+  await page.goto('/venue/bookings');
+  await page
+    .getByRole('link', { name: new RegExp(familyName) })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { name: familyName, level: 1 })).toBeVisible();
+}
+
+test('a payment waits until the money is seen, then gets a numbered receipt', async ({ page }) => {
+  await atUtsav(page);
+  await openBooking(page, 'Karki family');
+
+  const waiting = page
+    .getByRole('listitem')
+    .filter({ hasText: 'Waiting to be seen' })
+    .filter({
+      has: page.getByRole('button', { name: 'Money seen' }),
+    });
+
+  await expect(waiting).toHaveCount(1);
+  await waiting.getByRole('button', { name: 'Money seen' }).click();
+  await page.getByRole('button', { name: 'Yes, money seen' }).click();
+
+  await expect(page.getByRole('button', { name: 'Money seen' })).toHaveCount(0);
+  await expect(page.getByText(/^Receipt \d{4}\/\d{2}-\d{4}$/)).toHaveCount(2);
+});
+
+test('a cashier records cash in hand, and the family’s link opens the receipt in Nepali', async ({
+  page,
+}) => {
+  await atUtsav(page);
+  await openBooking(page, 'Gurung family');
+  await page.getByRole('button', { name: 'Record a payment' }).click();
+
+  const sheet = page.getByRole('dialog');
+
+  await sheet.getByLabel(/^Amount/).fill('270000');
+  await sheet.getByLabel('Your bill number').fill('1050');
+  await sheet.getByText('I have seen this money arrive', { exact: true }).click();
+  await expect(sheet.getByRole('switch', { name: 'I have seen this money arrive' })).toBeChecked();
+  await sheet.getByRole('button', { name: 'Record it' }).click();
+
+  await expect(page.getByText('Advance paid')).toBeVisible();
+
+  const whatsapp = page.getByRole('link', { name: 'WhatsApp' }).first();
+  const text = decodeURIComponent(
+    new URL((await whatsapp.getAttribute('href')) ?? '').searchParams.get('text') ?? '',
+  );
+  const link = /https?:\/\/\S+\/receipts\/\S+/.exec(text)?.[0] ?? '';
+
+  expect(link).toContain('#');
+  await page.goto(link.replace(/^https?:\/\/[^/]+/, STOREFRONT));
+  await expect(page.getByRole('heading', { name: /^रसिद/, level: 1 })).toBeVisible();
+  await expect(page.getByText('दुई लाख सत्तरी हजार रुपैयाँ मात्र')).toBeVisible();
+});
+
+test('the money page adds up today’s takings by cashier and the week’s money due', async ({
+  page,
+}) => {
+  await atUtsav(page);
+  await page.goto('/venue/money');
+
+  await expect(page.getByRole('heading', { name: 'Money', level: 1 })).toBeVisible();
+  await expect(page.getByText('Everyone')).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Money due' }).click();
+  await expect(page.getByRole('link', { name: 'Shrestha family' })).toBeVisible();
+});

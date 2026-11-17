@@ -1,13 +1,19 @@
 import {
   getApiClient,
+  getBookingMoney as fetchBookingMoney,
+  getMoneyDue as fetchMoneyDue,
+  getTakings as fetchTakings,
   getBooking as fetchBooking,
   getBookings as fetchBookings,
   getVenueCalendar as fetchVenueCalendar,
 } from '@mela/api-client';
 import {
   bookingListSchema,
+  bookingMoneySchema,
   bookingSchema,
   calendarSchema,
+  moneyDueSchema,
+  takingsSchema,
   type BookingStatus,
 } from '@mela/contracts';
 
@@ -34,4 +40,33 @@ export async function getBooking(organizationId: string, bookingId: string) {
   const booking = await fetchBooking(getApiClient(), await getCookie(), organizationId, bookingId);
 
   return booking && bookingSchema.parse(booking);
+}
+
+/** A booking's schedule, payments and receipts, or null for a role that can't read them (P1f). */
+export async function getBookingMoney(organizationId: string, bookingId: string) {
+  const money = await fetchBookingMoney(
+    getApiClient(),
+    await getCookie(),
+    organizationId,
+    bookingId,
+  );
+
+  return money && bookingMoneySchema.parse(money);
+}
+
+/** Takings by cashier over Nepal days, `YYYY-MM-DD` (decision 724). */
+export async function getTakings(organizationId: string, from: string, to: string) {
+  const takings = await fetchTakings(getApiClient(), await getCookie(), organizationId, {
+    from,
+    to,
+  });
+
+  return takings && takingsSchema.parse(takings);
+}
+
+/** What the venue's bookings owe on instalments due by a day (decision 726). */
+export async function getMoneyDue(organizationId: string, by: string) {
+  const due = await fetchMoneyDue(getApiClient(), await getCookie(), organizationId, by);
+
+  return due && moneyDueSchema.parse(due);
 }

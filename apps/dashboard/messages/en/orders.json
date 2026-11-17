@@ -741,6 +741,7 @@
       "PAYOUT_REQUESTED": "Asked for a payout of {amount}",
       "PAYOUT_CANCELLED": "Took back a payout of {amount}",
       "BOOKING_CHANGED": "{change, select, logged {Logged an enquiry from {target}} held {Held a hall for {target}} released {Released {target}’s hold} lapsed {{target}’s hold lapsed} waitlisted {Put {target} on the waitlist} cancelled {Cancelled {target}’s booking} moved {Moved {target}’s hold} quoted {Made {target} a quote} texted {Texted {target} their quote} accepted {{target} accepted their quote} confirmed {Confirmed {target}’s booking} completed {Marked {target}’s function done} other {Changed {target}’s booking}}",
+      "BOOKING_MONEY_CHANGED": "{change, select, scheduled {Set {target}’s payment schedule} recorded {Recorded a payment from {target}} confirmed {Saw {target}’s payment arrive and gave a receipt} voided {Voided a payment from {target}} other {Changed {target}’s payments}}",
       "PRICE_CARD_CHANGED": "{part, select, terms {Changed the booking terms} other {{change, select, added {Added} changed {Changed} other {Removed}} {target} on the price card}}"
     }
   },
