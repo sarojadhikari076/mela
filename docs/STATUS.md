@@ -73,7 +73,7 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Phase P streams** (17 Nov, lead): P1d to P1f rebased, checked and fast-forwarded onto `main`;
-  after each merge run `pnpm db:deploy`, both `generate`s and `pnpm db:seed` for `pnpm dev`.
+- **Phase P streams** (17 Nov, lead): P1d to P1f on `main`, whole `pnpm check` green at `51b5d415`.
+  After each merge: `pnpm db:deploy`, both `generate`s and `pnpm db:seed`, for `pnpm dev`.
 - **P1c, pricing, guard** (17 Nov, 676-678): Saait dates; `priceQuote`; venues spare bookings.
 - **The console's #185** (17 Nov, 675): a tab icon still streaming looped `loading.tsx`. Fixed.
