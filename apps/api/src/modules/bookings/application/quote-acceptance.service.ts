@@ -36,6 +36,7 @@ import { BookingsRepository } from '../infrastructure/bookings.repository.js';
 
 import { BookingConfirmations } from './booking-confirmations.js';
 import { BookingSteps } from './booking-steps.js';
+import { ScheduleFollowsAgreement } from './instalment-redraw.service.js';
 import { VenueTexts } from './venue-texts.js';
 
 /** How many of the number's last digits the page shows, so the family knows which phone to check. */
@@ -55,6 +56,7 @@ export class QuoteAcceptance {
     private readonly bookings: BookingsRepository,
     private readonly steps: BookingSteps,
     private readonly confirmations: BookingConfirmations,
+    private readonly schedule: ScheduleFollowsAgreement,
     private readonly venue: VenueReads,
     private readonly organizations: OrganizationsService,
     private readonly texts: VenueTexts,
@@ -179,6 +181,8 @@ export class QuoteAcceptance {
           quoteAcceptedAt: now,
           phoneVerifiedAt: now,
         });
+        // An agreed change's new total redraws the payment schedule (decision 728).
+        await this.schedule.redrawIn(transaction, booking.id);
         // The family accepts by the code on their phone; nobody on the venue's side did this.
         this.audit.enter({ ...SYSTEM_ACTOR, name: booking.familyName, email: 'SMS code' });
         await this.steps.record(transaction, booking, 'accepted');

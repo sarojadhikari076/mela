@@ -912,13 +912,6 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
   - **The terms' cancellation rules aren't spelt out on the family's page**, only the advance, the
     balance days and the venue's notes. P1g applies them.
 - **Changes after agreement, P1g (decisions 705 to 710).** Deliberately left for later or out:
-  - **The payment schedule doesn't follow a change.** P1f's instalments keep the total they were
-    drawn from when a change's new total is accepted, and their balance date keeps the old day
-    when the date moves, so the money panel, receipts and reminders read the old figures until the
-    schedule is saved again. The fix is palace-money's: redraw the schedule when the agreement or
-    the date changes (raised with the lead).
-  - **A payment can still be voided after a cancellation**, which changes what was paid but not
-    the recorded settlement. Palace-money's void should refuse on a cancelled booking (raised).
   - **A cancellation's settlement isn't previewed before it is confirmed**; the booking shows it once
     cancelled. The dialog says the terms decide it.
   - **Inside the nearest cancellation rule Mela keeps that rule's share** (decision 705); doc 16

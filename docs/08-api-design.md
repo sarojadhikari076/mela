@@ -338,7 +338,7 @@ admins); the schedule `write Booking`. Money is taken only once the hall is held
 /v1/organizations/:orgId/venue/bookings/:bookingId/schedule                    PUT {totalMinor, between: [{dueOn, shareBp}], payers: [{name, shareBp}]}; the advance and balance from the terms. 422 SCHEDULE_INVALID, 409 BOOKING_TERMS_MISSING
 /v1/organizations/:orgId/venue/bookings/:bookingId/payments                    POST {key, amountMinor, method: CASH | QR | BANK | CHEQUE | WALLET, payer, reference, venueBillNumber, seen}: 201; the same key again records nothing more
 /v1/organizations/:orgId/venue/bookings/:bookingId/payments/:paymentId/confirm POST {venueBillNumber}: the money seen; issues the receipt and texts its link. 409 PAYMENT_STATUS_CONFLICT
-/v1/organizations/:orgId/venue/bookings/:bookingId/payments/:paymentId/void    POST {reason}: voids the payment and its receipt. 409 PAYMENT_STATUS_CONFLICT
+/v1/organizations/:orgId/venue/bookings/:bookingId/payments/:paymentId/void    POST {reason}: voids the payment and its receipt. 409 PAYMENT_STATUS_CONFLICT; 409 PAYMENT_AFTER_CANCELLATION once the booking is cancelled
 /v1/organizations/:orgId/venue/takings?from&to                                  GET: by cashier, confirmed by method, waiting and voided, for Nepal days
 /v1/organizations/:orgId/venue/money-due?by                                     GET: each standing booking's money owed on instalments due by the day, overdue, next due
 /v1/receipts/:receiptId?language                                                GET, public, with `x-receipt-token`: the receipt as the family's link shows it. 404 RECEIPT_NOT_FOUND for a wrong key

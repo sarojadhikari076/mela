@@ -230,7 +230,11 @@
     "HALL_IN_COMBINATION": "A combined hall uses this hall. Remove that one first",
     "RENT_SHIFT_NOT_FOUND": "A shift has been removed. Reload the page and set the rents again.",
     "LINE_NOT_OFFERED": "Your organisation doesn’t offer this. Change what it offers in Settings.",
-    "BOOKINGS_STAND_ON_IT": "{count, plural, one {# booking from today on uses this} other {# bookings from today on use this}}, so it can’t change. Move or cancel them first, or add a new one instead."
+    "BOOKINGS_STAND_ON_IT": "{count, plural, one {# booking from today on uses this} other {# bookings from today on use this}}, so it can’t change. Move or cancel them first, or add a new one instead.",
+    "PAYMENT_NOT_FOUND": "There’s no such payment on this booking",
+    "PAYMENT_STATUS_CONFLICT": "This payment has already been seen or voided",
+    "PAYMENT_AFTER_CANCELLATION": "This booking was cancelled and its money settled, so its payments stay as they are",
+    "SCHEDULE_INVALID": "This payment schedule doesn’t add up"
   },
   "limits": {
     "eventsLive": "live events",

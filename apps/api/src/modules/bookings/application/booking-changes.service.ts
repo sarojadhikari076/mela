@@ -19,6 +19,7 @@ import { BookingHolds } from './booking-holds.service.js';
 import { BookingMoneyReads } from './booking-money-reads.service.js';
 import { BookingQuotes } from './booking-quotes.service.js';
 import { BookingSteps } from './booking-steps.js';
+import { ScheduleFollowsAgreement } from './instalment-redraw.service.js';
 import { PaidSoFar } from './paid-so-far.js';
 
 /**
@@ -39,6 +40,7 @@ export class BookingChanges {
     private readonly bookings: BookingsRepository,
     private readonly paid: PaidSoFar,
     private readonly money: BookingMoneyReads,
+    private readonly schedule: ScheduleFollowsAgreement,
     private readonly clock: Clock,
   ) {}
 
@@ -60,6 +62,9 @@ export class BookingChanges {
       await this.holds.moveIn(transaction, booking, slot);
 
       const requoted = await this.quotes.requoteIn(transaction, booking.id, slot, {});
+
+      // The balance falls the terms' days before the new day (decision 728).
+      await this.schedule.redrawIn(transaction, booking.id);
 
       return requoted === null ? 'moved' : 'movedRequoted';
     });

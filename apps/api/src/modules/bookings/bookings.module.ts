@@ -23,6 +23,7 @@ import { BookingQuotes } from './application/booking-quotes.service.js';
 import { BookingSteps } from './application/booking-steps.js';
 import { BookingsService } from './application/bookings.service.js';
 import { CalendarService } from './application/calendar.service.js';
+import { ScheduleFollowsAgreement } from './application/instalment-redraw.service.js';
 import { LapseHoldsProcessor, LAPSE_HOLDS_QUEUE } from './application/lapse-holds.processor.js';
 import { PaidSoFar } from './application/paid-so-far.js';
 import { SeenPaymentsPaidSoFar } from './application/payment-paid-so-far.js';
@@ -75,6 +76,7 @@ const CORE = [
  */
 const MONEY = [
   InstalmentsRepository,
+  ScheduleFollowsAgreement,
   PaymentReminders,
   PaymentsRepository,
   ReceiptLinks,

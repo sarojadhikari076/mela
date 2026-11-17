@@ -18,7 +18,8 @@
       "payments": "Payments",
       "paymentsEmpty": "No payments yet.",
       "dueOn": "Due {date}",
-      "paidOf": "{paid} of {amount} paid"
+      "paidOf": "{paid} of {amount} paid",
+      "overpaid": "Paid over"
     },
     "stage": {
       "ADVANCE": "Advance",

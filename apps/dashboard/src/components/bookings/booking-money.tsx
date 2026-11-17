@@ -118,6 +118,11 @@ function MoneySummary({ money, amount }: MoneySummaryProps) {
             {t('overdue')} {amount(money.overdueMinor)}
           </Chip>
         )}
+        {money.overpaidMinor > 0 && (
+          <Chip color="accent" size="sm" variant="soft">
+            {t('overpaid')} {amount(money.overpaidMinor)}
+          </Chip>
+        )}
         {money.waitingMinor > 0 && (
           <Chip color="warning" size="sm" variant="soft">
             {t('waiting')} {amount(money.waitingMinor)}

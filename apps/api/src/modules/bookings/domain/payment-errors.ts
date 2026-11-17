@@ -20,3 +20,14 @@ export class ReceiptNotFoundError extends DomainError {
   readonly status = 404;
   readonly title = 'There’s no such receipt';
 }
+
+/**
+ * A cancelled booking's money was settled by its terms (decision 707): what was kept, refunded and
+ * left unpaid is recorded, so a payment voided afterwards would make the record wrong (729).
+ */
+export class PaymentAfterCancellationError extends DomainError {
+  readonly code = 'PAYMENT_AFTER_CANCELLATION';
+  readonly status = 409;
+  readonly title =
+    'This booking was cancelled and its money settled, so its payments stay as they are';
+}
