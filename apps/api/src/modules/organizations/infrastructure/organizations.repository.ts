@@ -190,6 +190,16 @@ export class OrganizationsRepository {
     return { name: organization.name, wasSuspended: organization.suspendedAt !== null };
   }
 
+  /** What the organisation offers, for a route that belongs to one product line (decision 670). */
+  async findOffers(organizationId: string): Promise<OrganizationOffers | null> {
+    const row = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { offers: true },
+    });
+
+    return row?.offers ?? null;
+  }
+
   async findById(organizationId: string): Promise<Organization | null> {
     const row = await this.prisma.organization.findUnique({
       where: { id: organizationId },

@@ -118,6 +118,8 @@ describe('the seed against an empty database', () => {
     const team = palace.members.map(({ role, user }) => `${user.email} ${role}`);
 
     expect(palace).toMatchObject({ offers: 'VENUE', currency: 'NPR' });
+    // Two halls and the Grand Hall that joins them (P1b), so every venue screen has something.
+    expect(await prisma.hallPart.count({ where: { organizationId: palace.id } })).toBe(2);
     expect(team.sort()).toEqual(PALACE_TEAM);
   });
 

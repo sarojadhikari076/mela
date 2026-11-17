@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+  bikramSambatMonth,
   bikramSambatFor,
   nepaliFiscalYear,
   formatDayMonthIn,
@@ -18,6 +19,15 @@ const NEPAL = { timeZone: 'Asia/Kathmandu' };
  * national celebrations, and Dashain's and Tihar's days from Hamro Patro's holiday list. They pin
  * the calendar library's table, so a release that moves a month fails here, not on a ticket.
  */
+describe('bikramSambatMonth', () => {
+  it('names a month by its number, Baisakh first, as calendars spell it', () => {
+    expect(bikramSambatMonth(1)).toBe('Baisakh');
+    expect(bikramSambatMonth(8)).toBe('Mangsir');
+    expect(bikramSambatMonth(10, 'ne')).toBe('माघ');
+    expect(bikramSambatMonth(12, 'ne')).toBe('चैत');
+  });
+});
+
 describe('bikramSambatFor', () => {
   it('gives the day Nepal published for New Year, Dashain and Tihar', () => {
     expect(bikramSambatFor('2025-04-14T06:00:00Z', NEPAL)).toBe('1 Baisakh 2082 BS');

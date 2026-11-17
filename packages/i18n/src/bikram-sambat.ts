@@ -73,6 +73,11 @@ const MONTHS: Record<Language, readonly string[]> = {
   ],
 };
 
+/** A month by its number, 1 for Baisakh to 12 for Chaitra, as calendars spell it (decision 673). */
+export function bikramSambatMonth(month: number, language: Language = 'en'): string {
+  return MONTHS[language][month - 1] ?? String(month);
+}
+
 /** The calendar day it is in Nepal at that moment, as numbers, whatever zone this machine is in. */
 const nepalDay = new Intl.DateTimeFormat('en-US', {
   timeZone: NEPAL_TIME_ZONE,

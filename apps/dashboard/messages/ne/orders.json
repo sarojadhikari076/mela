@@ -642,7 +642,8 @@
       "EVENTS": "कार्यक्रमहरू",
       "PROMOTIONS": "प्रवर्द्धन",
       "ORDERS": "अर्डरहरू",
-      "SETTINGS": "सेटिङ"
+      "SETTINGS": "सेटिङ",
+      "VENUE": "हल"
     },
     "column": {
       "what": "के भयो",
@@ -738,7 +739,8 @@
       "PAYOUT_DETAILS_CHANGED": "पहिचान र बैंक विवरण बदलियो{account, select, other { (खाता {account})} none {}}",
       "PAYOUT_CHECK_SUBMITTED": "पहिचान जाँच Mela लाई पठाइयो",
       "PAYOUT_REQUESTED": "{amount} को भुक्तानी माग गर्नुभयो",
-      "PAYOUT_CANCELLED": "{amount} को भुक्तानी फिर्ता लिनुभयो"
+      "PAYOUT_CANCELLED": "{amount} को भुक्तानी फिर्ता लिनुभयो",
+      "PRICE_CARD_CHANGED": "{part, select, terms {बुकिङका सर्त परिवर्तन गरियो} other {मूल्य सूचीमा {target} {change, select, added {थपियो} changed {परिवर्तन गरियो} other {हटाइयो}}}}"
     }
   },
   "boxOffice": {

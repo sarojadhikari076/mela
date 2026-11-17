@@ -7,6 +7,7 @@ import {
   Gear,
   House,
   Layers,
+  LayoutCells,
   LayoutHeaderCellsLarge,
   Percent,
   Person,
@@ -79,6 +80,10 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: 'venue',
+    items: [{ href: '/venue', label: 'hallsAndPrices', icon: LayoutCells, line: 'venue' }],
+  },
+  {
     label: 'organisation',
     items: [
       { href: '/team', label: 'team', icon: Person },
@@ -123,6 +128,7 @@ export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {
   settings: 'settings',
   account: 'account',
   security: 'security',
+  venue: 'hallsAndPrices',
 };
 
 export function eventNavItems(

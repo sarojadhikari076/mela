@@ -59,6 +59,7 @@ export * from './return-path.js';
 export * from './slug.js';
 export * from './social.js';
 export * from './text.js';
+export * from './venues.js';
 export * from './sms-segments.js';
 export * from './spreadsheet.js';
 export * from './tax-report.js';

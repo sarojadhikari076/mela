@@ -69,3 +69,10 @@ export class TicketsStillSellingError extends DomainError {
   readonly status = 409;
   readonly title = 'An event is still to come, so tickets can’t be switched off yet';
 }
+
+/** Decision 670: a product line's routes answer only an organisation that offers it. */
+export class LineNotOfferedError extends DomainError {
+  readonly code = 'LINE_NOT_OFFERED';
+  readonly status = 403;
+  readonly title = 'Your organisation doesn’t offer this. Change what it offers in Settings';
+}

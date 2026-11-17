@@ -4,6 +4,7 @@ import {
   type AbilitySubject,
   type Feature,
   type PlatformRole,
+  type ProductLine,
 } from '@mela/contracts';
 import { applyDecorators, SetMetadata } from '@nestjs/common';
 import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
@@ -13,6 +14,7 @@ export const SUSPENSION_KEY = 'mela:allowed-while-suspended';
 export const EVENT_SLUG_KEY = 'mela:accepts-event-slug';
 export const FEATURE_KEY = 'mela:requires-feature';
 export const KEPT_FROM_STAFF_KEY = 'mela:kept-from-staff';
+export const LINE_KEY = 'mela:requires-line';
 
 export type Policy =
   | { kind: 'public' }
@@ -77,3 +79,10 @@ export const AcceptsEventSlug = () => SetMetadata(EVENT_SLUG_KEY, true);
  * with 403 `FEATURE_OFF`.
  */
 export const RequireFeature = (feature: Feature) => SetMetadata(FEATURE_KEY, feature);
+
+/**
+ * This route belongs to a product line (decision 670): a venue's routes answer only an organisation
+ * that offers a venue. Checked by `PolicyGuard` after membership, so an outsider still learns
+ * nothing; refused with 403 `LINE_NOT_OFFERED`.
+ */
+export const RequireLine = (line: ProductLine) => SetMetadata(LINE_KEY, line);

@@ -8,6 +8,14 @@ import { TenantContext } from './tenant-context.js';
 /** Add a model here when it gains `organization_id`. Anything else is refused. */
 const TENANT_MODELS = new Set([
   'Allocation',
+  'BookingTerms',
+  'Hall',
+  'HallPart',
+  'HallRent',
+  'MenuPackage',
+  'PeakPrice',
+  'Shift',
+  'VenueAddOn',
   'EventArtist',
   'EventStaff',
   'Gate',

@@ -58,9 +58,17 @@ export const AUDIT_ACTIONS = [
   'GUEST_REVOKED',
   'GUESTS_IMPORTED',
   'DATA_EXPORTED',
+  'PRICE_CARD_CHANGED',
 ] as const;
 
-export const AUDIT_CATEGORIES = ['TEAM', 'EVENTS', 'PROMOTIONS', 'ORDERS', 'SETTINGS'] as const;
+export const AUDIT_CATEGORIES = [
+  'TEAM',
+  'EVENTS',
+  'PROMOTIONS',
+  'ORDERS',
+  'SETTINGS',
+  'VENUE',
+] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export type AuditCategory = (typeof AUDIT_CATEGORIES)[number];
@@ -129,6 +137,8 @@ export const AUDIT_CATEGORY_ACTIONS: Record<AuditCategory, readonly AuditAction[
     'PAYOUT_REQUESTED',
     'PAYOUT_CANCELLED',
   ],
+  /** A venue's halls, shifts, price card and terms (decision 674). */
+  VENUE: ['PRICE_CARD_CHANGED'],
 };
 
 /** Short strings only, so a whole record, a token or an answer can never end up in the log. */

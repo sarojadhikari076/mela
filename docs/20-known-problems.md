@@ -845,6 +845,21 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
 - **Door staff and sellers have nothing to do at a venue-only organisation yet.** The gate at a
   function is P2's household passes, and a palace's public nights are P3's. Their venue hint says
   "Will count guests in at the gate, with the family pack".
+- **The price card, P1b (decisions 672 to 674).** Deliberately left for later slices or out:
+  - **Nothing is priced yet.** The price card is what P1e's quote will be priced from, by a pure
+    function; until then nothing adds plates, rent, add-ons and peak prices together.
+  - **Peak prices are by saait dates or whole BS months only.** A festival's single dates, such as
+    Dashain's or New Year's Eve, wait for a palace that asks. Saait dates themselves are P1c's.
+  - **The last save wins.** Two admins changing the same package at once each save, and the second
+    stands. Only owners and admins write here, and a quote will copy what it used (decision 674).
+  - **The audit log says what changed, not the old and new price.** "Changed Standard on the price
+    card" names the package and who changed it; the figures before and after aren't kept.
+  - **Halls, packages and add-ons can't be put in an order of your own.** Halls and add-ons list
+    as they were added, packages by price, shifts by start.
+  - **A combined hall's capacity is typed, not summed** from its parts, on purpose (decision 672).
+  - **A shift's rents are kept when the shift is removed**, unread, for the bookings P1d will add.
+  - **The currency's description in Settings mentions Stripe** for a venue that will never use it.
+  - **The platform console doesn't show a venue's setup.**
 - **The platform console doesn't show what an organisation offers.** Its organisation page and list
   read as before; add it when staff need to tell palaces from organisers.
 

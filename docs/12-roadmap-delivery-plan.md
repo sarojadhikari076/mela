@@ -333,8 +333,8 @@ bill book are lawful. One vertical slice each:
 
 - [x] P1a: what an organisation offers (tickets, a venue or both), with setup and menus following
   it; venue subjects in `GRANTS` (decisions 670 and 671)
-- [ ] P1b: halls and the parts they combine from, shifts, the price card (per-plate packages with
-  their menus, hall rent, add-ons, peak-date prices) and booking terms
+- [x] P1b: halls and the parts they combine from, shifts, the price card (per-plate packages with
+  their menus, hall rent, add-ons, peak-date prices) and booking terms (decisions 672 to 674)
 - [ ] P1c: saait dates as platform reference data per BS year, a console form to enter them, and
   BS 2083's loaded (decision 665)
 - [ ] P1d: the calendar, phone first: BS months, hall × date × shift, saait days marked;

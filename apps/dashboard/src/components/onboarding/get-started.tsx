@@ -6,6 +6,7 @@ import {
   type CurrentUser,
   type Membership,
   type ProductLine,
+  type VenueSetup,
 } from '@mela/contracts';
 import type { Route } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -16,9 +17,10 @@ import {
   getOrganizationPayouts,
   getOrganizationPublicProfile,
 } from '../../lib/server/session';
+import { getVenueSetup } from '../../lib/server/venue';
 import { ActionLink } from '../../shared/action-link';
 
-type Step = 'event' | 'payouts' | 'profile' | 'security' | 'team';
+type Step = 'event' | 'halls' | 'payouts' | 'prices' | 'profile' | 'security' | 'team' | 'terms';
 
 type StepState = { step: Step; href: string; isDone: boolean; isOptional: boolean };
 
@@ -43,11 +45,31 @@ async function canBePaid({ id, currency }: Membership): Promise<boolean> {
   return (await getOrganizationPayouts(id).catch(() => null))?.status === 'ACTIVE';
 }
 
+/** A venue's first steps: what it lets, what it charges, and on what terms (doc 22). */
+function venueSteps(role: Membership['role'], venue: VenueSetup | null): ShownStep[] {
+  const isShown = roleCan(role, 'write', 'Hall');
+  const shown = (step: Step, href: string, isDone: boolean): ShownStep => ({
+    step,
+    href,
+    isDone,
+    isOptional: false,
+    isShown,
+    line: 'venue',
+  });
+
+  return [
+    shown('halls', '/venue', (venue?.halls.length ?? 0) > 0),
+    shown('prices', '/venue?tab=prices', (venue?.packages.length ?? 0) > 0),
+    shown('terms', '/venue?tab=terms', venue !== null && venue.terms !== null),
+  ];
+}
+
 /** What this person can do towards a first sale. A step their role can't take is left out. */
 async function stepsFor({ organization, user, hasEvent }: GetStartedProps): Promise<StepState[]> {
   const { id, role } = organization;
-  const [isPaid, profile, members] = await Promise.all([
+  const [isPaid, venue, profile, members] = await Promise.all([
     includesLine(organization.offers, 'tickets') ? canBePaid(organization) : false,
+    includesLine(organization.offers, 'venue') ? getVenueSetup(id).catch(() => null) : null,
     getOrganizationPublicProfile(id).catch(() => null),
     getMembers(id, { page: 1, pageSize: 2 }).catch(() => null),
   ]);
@@ -68,6 +90,7 @@ async function stepsFor({ organization, user, hasEvent }: GetStartedProps): Prom
       isShown: roleCan(role, 'write', 'PayoutAccount'),
       line: 'tickets',
     },
+    ...venueSteps(role, venue),
     {
       step: 'security',
       href: '/security',

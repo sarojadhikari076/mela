@@ -7,6 +7,7 @@ import enPayouts from '../../messages/en/payouts.json';
 import enSettings from '../../messages/en/settings.json';
 import enShared from '../../messages/en/shared.json';
 import enValidation from '../../messages/en/validation.json';
+import enVenue from '../../messages/en/venue.json';
 import neCore from '../../messages/ne/core.json';
 import neEvents from '../../messages/ne/events.json';
 import neOrders from '../../messages/ne/orders.json';
@@ -14,6 +15,7 @@ import nePayouts from '../../messages/ne/payouts.json';
 import neSettings from '../../messages/ne/settings.json';
 import neShared from '../../messages/ne/shared.json';
 import neValidation from '../../messages/ne/validation.json';
+import neVenue from '../../messages/ne/venue.json';
 
 /**
  * The dashboard's words, one file per area (decision 442): `core` is the frame, sign-in and Home;
@@ -30,6 +32,7 @@ export const MESSAGE_FILES = {
     orders: enOrders,
     payouts: enPayouts,
     settings: enSettings,
+    venue: enVenue,
   },
   ne: {
     core: neCore,
@@ -39,6 +42,7 @@ export const MESSAGE_FILES = {
     orders: neOrders,
     payouts: nePayouts,
     settings: neSettings,
+    venue: neVenue,
   },
 } as const;
 
@@ -51,6 +55,7 @@ export const en = {
   ...enOrders,
   ...enPayouts,
   ...enSettings,
+  ...enVenue,
 };
 
 export type Messages = typeof en;
@@ -66,5 +71,6 @@ export const MESSAGES: Record<Language, Messages> = {
     ...neOrders,
     ...nePayouts,
     ...neSettings,
+    ...neVenue,
   },
 };

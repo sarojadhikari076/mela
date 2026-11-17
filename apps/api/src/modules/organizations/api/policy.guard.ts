@@ -2,8 +2,10 @@ import {
   type AbilitySubject,
   abilityFor,
   actionNeedsTwoFactor,
+  includesLine,
   isEventScoped,
   type Feature,
+  type ProductLine,
 } from '@mela/contracts';
 import {
   ForbiddenException,
@@ -21,6 +23,7 @@ import {
   EVENT_SLUG_KEY,
   FEATURE_KEY,
   KEPT_FROM_STAFF_KEY,
+  LINE_KEY,
   POLICY_KEY,
   SUSPENSION_KEY,
   type Policy,
@@ -36,6 +39,7 @@ import {
   ViewGrants,
 } from '../../platform-settings/index.js';
 import {
+  LineNotOfferedError,
   OrganizationNotFoundError,
   OrganizationSuspendedError,
 } from '../domain/organization-errors.js';
@@ -138,7 +142,27 @@ export class PolicyGuard implements CanActivate {
       await this.features.assertOn(request.params.orgId, feature);
     }
 
+    await this.assertLine(context, request.params.orgId);
+
     return true;
+  }
+
+  /** A venue's routes answer only an organisation that offers a venue (decision 670). */
+  private async assertLine(context: ExecutionContext, organizationId: string | undefined) {
+    const line = this.reflector.getAllAndOverride<ProductLine | undefined>(LINE_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (line === undefined || organizationId === undefined) {
+      return;
+    }
+
+    const offers = await this.organizations.findOffers(organizationId);
+
+    if (!offers || !includesLine(offers, line)) {
+      throw new LineNotOfferedError();
+    }
   }
 
   /**

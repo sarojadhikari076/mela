@@ -221,7 +221,15 @@
     "LIMIT_REACHED": "Your plan allows {max, number, count} {limit}, and you have {used, number, count}. Mela support can raise it.",
     "FEATURE_OFF": "Mela has switched this off for your organisation. Ask Mela support if you need it.",
     "READ_ONLY_VIEW": "You are viewing this organisation as Mela staff, so nothing can be changed.",
-    "TICKETS_STILL_SELLING": "An event is still to come, so tickets can’t be switched off yet"
+    "TICKETS_STILL_SELLING": "An event is still to come, so tickets can’t be switched off yet",
+    "VENUE_ITEM_NOT_FOUND": "That isn’t on this venue’s price card any more. Reload the page.",
+    "HALL_PART_NOT_FOUND": "Choose halls from this venue to combine",
+    "HALL_PART_IS_ITSELF": "A hall can’t be one of its own parts",
+    "HALL_PART_COMBINED": "Combine single halls, not a hall that is already combined",
+    "HALL_IS_A_PART": "A combined hall uses this hall, so it can’t be combined itself",
+    "HALL_IN_COMBINATION": "A combined hall uses this hall. Remove that one first",
+    "RENT_SHIFT_NOT_FOUND": "A shift has been removed. Reload the page and set the rents again.",
+    "LINE_NOT_OFFERED": "Your organisation doesn’t offer this. Change what it offers in Settings."
   },
   "limits": {
     "eventsLive": "live events",

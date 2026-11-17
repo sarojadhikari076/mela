@@ -128,6 +128,17 @@
     "complaintMessage": "Tell us what happened",
     "complaintCategory": "Choose what it is about",
     "complaintOrderCode": "Enter the order code as it is on your tickets, like ML-7K3M9Q",
-    "taxNumber": "Enter the tax number as your tax office writes it"
+    "taxNumber": "Enter the tax number as your tax office writes it",
+    "venueTermsDayOnce": "Give each number of days one rule",
+    "venueTermsKeepMore": "Keep more, not less, the closer a cancellation is to the date",
+    "venuePeakMonths": "Choose the months, and only for a rule by month",
+    "venueMonthOnce": "Choose each month once",
+    "venueUplift": "Enter how much more",
+    "venuePrice": "Enter a price",
+    "venuePricePerPlate": "Enter a price a plate",
+    "venueHallTwoOrMore": "Combine two halls or more",
+    "venueHallOnce": "Choose each hall once",
+    "venueRentPerShift": "Give each shift one rent",
+    "venueShiftWithinDay": "End within a day of the start"
   }
 }

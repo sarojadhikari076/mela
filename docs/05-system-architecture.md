@@ -158,7 +158,7 @@ A modular monolith has the clean boundaries of services without network failures
 
 Each module lives in `apps/api/src/modules/<name>`. Shared infrastructure that isn't a business module, such as configuration, the database, queues, logging, health and the error filter, lives in `apps/api/src/core`. Modules may import `core`, and `core` may never import a module.
 
-**24 modules exist today** (`ls apps/api/src/modules`). Those still to come are marked
+**25 modules exist today** (`ls apps/api/src/modules`). Those still to come are marked
 **(planned)** with the phase of doc 12 that builds them, so a reader can tell intent from reality.
 This table is behind the code: `complaints`, `invoices`, `payouts` and `platform-settings` exist
 and have no row yet, and `discovery` is built (decisions 520 to 534).
@@ -188,7 +188,7 @@ and have no row yet, and `discovery` is built (decisions 520 to 534).
 | `reporting` | **(planned, doc 12 Phase 4)** Read models, exports. Doc 18's open question 1 asks whether it should start sooner, to break the two worst edges in `catalog` |
 | `discovery` | **(planned, doc 12 Phase 7)** Public listing, search. Moderation is built: `event.is_listed` plus staff approval lives in `events` and `platform-admin` (decision 307) |
 | `assistant` | **(planned, doc 12 Phase 7)** AI features |
-| `venues` | **(planned, doc 12 Phase P)** A palace's halls and the parts they combine from, shifts, the price card and booking terms (doc 22) |
+| `venues` | A venue's halls and the parts they combine from, shifts, the price card and booking terms (doc 22, decisions 672 to 674), under `/v1/organizations/:orgId/venue`. Its routes carry `@RequireLine('venue')`, and every change is one `PRICE_CARD_CHANGED` audit entry. Sits above `organizations`, for the venue's currency |
 | `bookings` | **(planned, doc 12 Phase P)** Enquiries, holds and waitlists, bookings and quotes, payment schedules, payments recorded, receipts, function sheets. `HallBlock`'s exclusion constraint refuses a double booking (decision 662) |
 | `hosts` | **(planned, doc 12 Phase P2)** The family's access to its booking, households, invitations and RSVPs |
 | `gifts` | **(planned, doc 12 Phase P2)** The sagun ledger, which belongs to the family and is kept from the venue (decision 666) |

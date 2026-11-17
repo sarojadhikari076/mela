@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@mela/db';
 
+import { seedPalacePriceCard } from './palace-price-card.js';
 import { USERS } from './shared.js';
 import { seedUser } from './users.js';
 
@@ -50,6 +51,8 @@ export async function seedPalace(prisma: PrismaClient, password: string): Promis
       });
     }
   }
+
+  await seedPalacePriceCard(prisma, organization.id);
 
   return organization.id;
 }

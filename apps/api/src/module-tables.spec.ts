@@ -1,3 +1,5 @@
+/* eslint-disable max-lines -- one table of every module's tables and every exception's reason, which
+   grows by a line a table: split, the ratchet would have two places to read and keep stale. */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -80,6 +82,16 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   promotions: ['PromoCode', 'PromoCodeTicket', 'PromoRedemption'],
   refunds: ['Refund', 'RefundRun'],
   ticketing: ['IssuedTicket', 'TicketLookup'],
+  venues: [
+    'BookingTerms',
+    'Hall',
+    'HallPart',
+    'HallRent',
+    'MenuPackage',
+    'PeakPrice',
+    'Shift',
+    'VenueAddOn',
+  ],
 };
 
 /** `core/outbox` owns the outbox, and `writeOutboxEvent` is how a module publishes to it. */
@@ -154,9 +166,7 @@ const FOREIGN_READS: Record<string, string> = {
     'statement grouped by organisation and currency.',
   'organizations:User': 'The team list shows the person behind each membership.',
   'organizations:Event':
-    'Tickets can’t be switched off while a published event is still to come, by its occurrences’ ' +
-    'ends (decision 670), and `events` sits above `organizations`, so it can’t be asked. Read ' +
-    'under the organisation’s lock.',
+    'Tickets stay on while a published event is to come (670), and `events` sits above us.',
   'complaints:Organization':
     'The console names the organiser behind a complaint’s order (decision 501).',
   'platform-settings:Organization':

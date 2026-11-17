@@ -1,0 +1,157 @@
+// Owned by the venues module (doc 22, decisions 662 and 672 to 675): a venue's halls and the parts
+// they combine from, its shifts, its price card and its booking terms. Every table carries
+// `organization_id`, and every link between them includes it, so the database itself refuses a
+// hall, rent or part that crosses from one venue into another.
+
+// A hall, or a combined hall made of others (`hall_part`). Archived rather than deleted, because
+// bookings will name it (P1d).
+model Hall {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  name             String
+  seatedCapacity   Int       @map("seated_capacity")
+  floatingCapacity Int       @map("floating_capacity")
+  archivedAt       DateTime? @map("archived_at") @db.Timestamptz
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  parts        HallPart[]   @relation("CombinedHall")
+  partOf       HallPart[]   @relation("PartHall")
+  rents        HallRent[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId])
+  @@map("hall")
+}
+
+// One physical hall a combined hall stands on. A part is always a single hall: the code checks that,
+// and the CHECK keeps a hall from being a part of itself.
+model HallPart {
+  organizationId String @map("organization_id") @db.Uuid
+  hallId         String @map("hall_id") @db.Uuid
+  partId         String @map("part_id") @db.Uuid
+
+  hall Hall @relation("CombinedHall", fields: [hallId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  part Hall @relation("PartHall", fields: [partId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@id([hallId, partId])
+  @@index([partId])
+  @@map("hall_part")
+}
+
+// A shift a hall is let for, in the venue's own clock: minutes after midnight, an end past 1440
+// running into the next day (decision 672).
+model Shift {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  name           String
+  startMinute    Int       @map("start_minute")
+  endMinute      Int       @map("end_minute")
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  rents        HallRent[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId])
+  @@map("shift")
+}
+
+// What a hall costs on its own for a shift, food not included. No row: not let on its own.
+model HallRent {
+  organizationId String @map("organization_id") @db.Uuid
+  hallId         String @map("hall_id") @db.Uuid
+  shiftId        String @map("shift_id") @db.Uuid
+  amountMinor    Int    @map("amount_minor")
+
+  hall  Hall  @relation(fields: [hallId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  shift Shift @relation(fields: [shiftId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@id([hallId, shiftId])
+  @@index([shiftId])
+  @@map("hall_rent")
+}
+
+// A per-plate package and its menu, one dish or course a line.
+model MenuPackage {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  organizationId     String    @map("organization_id") @db.Uuid
+  name               String
+  pricePerPlateMinor Int       @map("price_per_plate_minor")
+  minimumPlates      Int       @map("minimum_plates")
+  includesHall       Boolean   @default(true) @map("includes_hall")
+  menu               String[]  @default([])
+  archivedAt         DateTime? @map("archived_at") @db.Timestamptz
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@map("menu_package")
+}
+
+enum VenueAddOnUnit {
+  BOOKING
+  PLATE
+
+  @@map("venue_add_on_unit")
+}
+
+// Something sold beside the hall and the food, once for the booking or for each plate.
+model VenueAddOn {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  name           String
+  priceMinor     Int            @map("price_minor")
+  per            VenueAddOnUnit
+  archivedAt     DateTime?      @map("archived_at") @db.Timestamptz
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@map("venue_add_on")
+}
+
+enum PeakPriceKind {
+  SAAIT_DATES
+  MONTHS
+
+  @@map("peak_price_kind")
+}
+
+// When prices rise: on saait dates, or across Bikram Sambat months, 1 for Baisakh to 12 for Chaitra
+// (decision 673). A quote snapshots what applied, so a rule is deleted rather than archived.
+model PeakPrice {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  name           String
+  appliesTo      PeakPriceKind @map("applies_to")
+  months         Int[]         @default([])
+  upliftBp       Int           @map("uplift_bp")
+  minimumPlates  Int?          @map("minimum_plates")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@map("peak_price")
+}
+
+// A venue's booking terms, one row each, which a booking will snapshot (doc 22). `cancellation` is
+// a short list of `{ daysBefore, keepBp }`, read and written whole and checked by the shared schema.
+model BookingTerms {
+  organizationId String   @id @map("organization_id") @db.Uuid
+  advanceBp      Int      @map("advance_bp")
+  balanceDueDays Int      @map("balance_due_days")
+  holdDays       Int      @map("hold_days")
+  guaranteeDays  Int      @map("guarantee_days")
+  cancellation   Json     @default("[]")
+  notes          String   @default("")
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@map("booking_terms")
+}

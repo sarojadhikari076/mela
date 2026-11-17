@@ -146,6 +146,22 @@ the API refuses to switch tickets off while a published event still has an occur
 
 `organization.vat_number` and `organization.vat_rate_bp` hold the VAT setting. No number means not registered, and `organization_vat_rate_valid` then insists on a rate of 0. An order copies the rate into `vat_rate_bp`, so changing the setting never changes past orders.
 
+### Venues (doc 22, decisions 672 to 674)
+
+Owned by `venues`. Every table has `organization_id`, and every link between them includes it in
+a composite foreign key, so the database refuses a part, rent or hall from another venue.
+
+| Table | Holds |
+|---|---|
+| `hall` | A hall: name, seated and standing capacity, `archived_at`. `UNIQUE (id, organization_id)` for the composite keys |
+| `hall_part` | One single hall a combined hall stands on: `(hall_id, part_id)`, `hall_part_not_itself` |
+| `shift` | Local start and end as minutes after midnight; an end past 1,440 is the next day. `shift_times_valid` keeps it within a day |
+| `hall_rent` | A hall's rent for a shift without food, in minor units. No row: not let on its own |
+| `menu_package` | A per-plate price, the guaranteed minimum, whether the hall is included and the menu as text lines |
+| `venue_add_on` | A price once a booking or for every plate (`venue_add_on_unit`) |
+| `peak_price` | A rise in basis points on saait dates or in BS months 1 to 12 (`peak_price_kind`), with an optional higher minimum; deleted, not archived, since a quote keeps the rise it used |
+| `booking_terms` | One row a venue: advance, balance and guarantee days, hold days, cancellation rules as JSON, notes |
+
 ### Checkout
 
 ```

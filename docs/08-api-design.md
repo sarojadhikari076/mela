@@ -267,6 +267,28 @@ POST  /v1/organizations/:orgId/orders/:orderId/tickets/:ticketId/send   emails i
 /v1/assistant/ask                                         (planned) the same
 ```
 
+### Venue
+
+A palace's or hall's setup (doc 22, decisions 672 to 674). Every route answers only an
+organisation that offers a venue (`@RequireLine('venue')`, 403 `LINE_NOT_OFFERED`); reading
+needs `read Hall`, changing `write Hall` (owners and admins, decision 671). A missing or another
+venue's item is one 404, `VENUE_ITEM_NOT_FOUND`.
+
+```
+/v1/organizations/:orgId/venue                       GET: halls, shifts, packages, add-ons, peak prices, terms and the currency
+/v1/organizations/:orgId/venue/halls                 POST {name, seatedCapacity, floatingCapacity, partIds, rents}
+/v1/organizations/:orgId/venue/halls/:hallId         PATCH (parts and rents replaced), DELETE archives; 409 HALL_IN_COMBINATION
+/v1/organizations/:orgId/venue/shifts                POST {name, startMinute, endMinute}; an end past 1440 is the next day
+/v1/organizations/:orgId/venue/shifts/:shiftId       PATCH, DELETE archives
+/v1/organizations/:orgId/venue/packages              POST {name, pricePerPlateMinor, minimumPlates, includesHall, menu}
+/v1/organizations/:orgId/venue/packages/:packageId   PATCH, DELETE archives
+/v1/organizations/:orgId/venue/add-ons               POST {name, priceMinor, per: BOOKING | PLATE}
+/v1/organizations/:orgId/venue/add-ons/:addOnId      PATCH, DELETE archives
+/v1/organizations/:orgId/venue/peak-prices           POST {name, appliesTo: SAAIT_DATES | MONTHS, months, upliftBp, minimumPlates}
+/v1/organizations/:orgId/venue/peak-prices/:peakPriceId  PATCH, DELETE
+/v1/organizations/:orgId/venue/terms                 PUT {advanceBp, balanceDueDays, holdDays, guaranteeDays, cancellation, notes}
+```
+
 ### Check-in
 
 ```

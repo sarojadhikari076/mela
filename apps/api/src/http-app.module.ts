@@ -33,6 +33,7 @@ import { PrivacyModule } from './modules/privacy/index.js';
 import { PromotionsModule } from './modules/promotions/index.js';
 import { RefundsModule } from './modules/refunds/index.js';
 import { TicketingModule } from './modules/ticketing/index.js';
+import { VenuesModule } from './modules/venues/index.js';
 
 @Module({
   imports: [
@@ -61,6 +62,7 @@ import { TicketingModule } from './modules/ticketing/index.js';
     GuestsModule,
     IssuesModule,
     RefundsModule,
+    VenuesModule,
     AuditModule,
     PlatformAdminModule,
     PlatformSettingsHttpModule,

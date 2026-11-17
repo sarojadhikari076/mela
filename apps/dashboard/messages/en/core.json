@@ -38,7 +38,9 @@
     "dashboardTitle": "Mela Dashboard",
     "dashboardDescription": "Set up events, sell tickets and run the door.",
     "account": "Your account",
-    "security": "Security"
+    "security": "Security",
+    "venue": "Venue",
+    "hallsAndPrices": "Halls and prices"
   },
   "account": {
     "menu": "Account menu",
@@ -333,6 +335,21 @@
         "title": "Invite your team",
         "why": "Managers, finance and door staff.",
         "action": "Invite"
+      },
+      "halls": {
+        "title": "Add your halls",
+        "why": "And the shifts they’re let for.",
+        "action": "Add"
+      },
+      "prices": {
+        "title": "Set your price card",
+        "why": "Packages a plate, add-ons and peak prices.",
+        "action": "Set"
+      },
+      "terms": {
+        "title": "Set your booking terms",
+        "why": "The advance, the balance and cancellations.",
+        "action": "Set"
       }
     }
   }

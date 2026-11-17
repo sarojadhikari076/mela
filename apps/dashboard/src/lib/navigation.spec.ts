@@ -30,6 +30,12 @@ describe('the menus an organisation sees (decision 670)', () => {
     expect(hrefs('BOTH')).toEqual(NAV_GROUPS.flatMap(({ items }) => items.map(({ href }) => href)));
   });
 
+  it('show a venue’s halls and prices only where a venue is offered (P1b)', () => {
+    expect(hrefs('VENUE')).toContain('/venue');
+    expect(hrefs('BOTH')).toContain('/venue');
+    expect(hrefs('TICKETS')).not.toContain('/venue');
+  });
+
   it('never show a heading with nothing under it', () => {
     for (const offers of ['TICKETS', 'VENUE', 'BOTH'] as const) {
       expect(navGroupsFor(offers).every(({ items }) => items.length > 0)).toBe(true);

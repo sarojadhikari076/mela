@@ -18,11 +18,11 @@ tickets by phone (447-455: SMS the buyer pays for, in 7 countries; Find my ticke
 proved number); slice 11, the box office (456-459: door staff and Sellers sell in the door app;
 allocations, printing, takings by seller); the shutdown fixes (460, 461). Doc 19 items 17 to 28.
 
-**The marketing site, rebuilt for launch (580-587, 617, 618), live:** overview, payments, box
-office, door, `/pricing` by market, menus, a share card per page and language (doc 19, 20).
-**Growth, no ad budget (650-653, doc 21):** plan, accounts, Buffer; emails name `SOCIAL_*` accounts.
+**Marketing site (580-587, 617, 618), live**, and **growth with no ad budget (650-653, doc 21):**
+plan, accounts, Buffer; emails name `SOCIAL_*` accounts.
 **Party palaces (660-669, doc 22):** a second product line on this platform, new modules beside
-ticketing, before D4 and Phase 5. **P1a is built** (670, 671): what an organisation offers.
+ticketing, before D4 and Phase 5. **P1a and P1b are built** (670-674): what an organisation
+offers, and a venue's halls, shifts, price card and booking terms at `/venue`.
 
 ## Streams (decision 462), merged into `main`
 
@@ -44,10 +44,10 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 
 **Deployed through `8477bb66`** (14 Nov, `pnpm release all`: hardening 620-628 and growth 650-653;
 all five green). The owner tests 620-628 on the live site (doc 19 names each decision), decides doc
-20's "pre-launch pass", and reviews the marketing pages. **P1a is committed, not released**; test it
-by doc 19's "Party palaces". **Build next: P1b** (doc 12): the `venues` module, then P1c to P1i,
-to demo standard for the palace visits from 4 Dec (669). The owner pitches organisers meanwhile;
-TikTok, X to make (doc 21). Open: oversell, Outlook, Apple Mail, LCP, Hobby.
+20's "pre-launch pass", and reviews the marketing pages. **P1a and P1b are committed, not
+released**; test them by doc 19's "Party palaces". **Build next: P1c** (doc 12): saait dates per
+BS year, then P1d to P1i, to demo standard for the palace visits from 4 Dec (669). Pitching and
+TikTok, X to make (doc 21) go on. Open: oversell, Outlook, Apple Mail, LCP, Hobby, console loop.
 
 ## The deployment
 
@@ -73,7 +73,7 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **P1a** (17 Nov, 670-671): `organization.offers`, menus and setup by offer, venue subjects in
-  `GRANTS`, the seeded palace. Gate passed bar one console test a run: a loop on that page (doc 20).
+- **P1a, P1b** (17 Nov, 670-674): offers and menus, venue grants; the `venues` module, `/venue`
+  and Utsav's price card. Gates passed; three runs each failed one console test, a loop (doc 20).
 - **Party palaces** (17 Nov, 660-669): research in `reports/`, plan in doc 22, Phase P in doc 12.
 - **Pre-launch hardening** (14 Nov, 620-628, gate passed, released). Left: doc 20's pre-launch pass.

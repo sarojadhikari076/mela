@@ -239,6 +239,12 @@ const DESCRIBE: Record<AuditAction, Describe> = {
       from: offersName(before?.offers, t),
       to: offersName(after?.offers, t),
     }),
+  PRICE_CARD_CHANGED: ({ after, targetLabel }, { t }) =>
+    t('action.PRICE_CARD_CHANGED', {
+      part: after?.part ?? '',
+      change: after?.change ?? '',
+      target: targetLabel,
+    }),
   VAT_SETTINGS_CHANGED: ({ before, after }, { t }) =>
     t('action.VAT_SETTINGS_CHANGED', { from: vatName(before, t), to: vatName(after, t) }),
   PAYOUTS_CONNECTED: ({ targetLabel }, { t }) =>
