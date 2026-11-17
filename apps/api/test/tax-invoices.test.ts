@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
 import { orderDetailSchema, problemSchema, vatSettingsSchema } from '@mela/contracts';
+import { nepaliFiscalYear } from '@mela/i18n';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { EnvService } from '#core/config/env.service.js';
 
+import { DocumentNumbers } from '../src/modules/invoices/index.js';
 import { signOrder } from '../src/modules/orders/index.js';
 
 import { addMember, assignToEvent, createAccount } from './support/accounts.js';
@@ -183,6 +185,38 @@ describe('invoices', () => {
     await expect(w.prisma.invoice.delete({ where: { id: invoice?.id } })).rejects.toThrow(
       /append-only/,
     );
+  });
+});
+
+describe('invoices beside receipts', () => {
+  it('keeps its numbers when the same organisation numbers receipts too (decision 720)', async () => {
+    const sale = await rupeeSale(w.app);
+    const numbers = w.app.get(DocumentNumbers);
+    const receipt = () =>
+      w.prisma.$transaction((transaction) =>
+        numbers.next(transaction, {
+          organizationId: sale.organizationId,
+          series: 'RECEIPT',
+          fiscalYear: nepaliFiscalYear(new Date()),
+        }),
+      );
+
+    await withPan(sale);
+    await receipt();
+    await receipt();
+
+    const first = await paidOrder(sale);
+
+    await receipt();
+
+    const second = await paidOrder(sale);
+
+    expect(
+      (await invoicesOf(sale.organizationId)).map(({ orderId, number }) => [orderId, number]),
+    ).toEqual([
+      [first, 1],
+      [second, 2],
+    ]);
   });
 });
 

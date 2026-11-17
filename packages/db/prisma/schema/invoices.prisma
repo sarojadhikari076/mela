@@ -4,6 +4,9 @@
 // `invoice_sequence`, in the transaction that pays the order: a number is taken and used, or the
 // whole payment rolls back and the number with it. Append-only: a trigger refuses UPDATE and
 // DELETE, because an invoice once issued is corrected by a credit note, never by editing it.
+//
+// `invoice_sequence` numbers more than invoices (decision 720): each document an organisation
+// issues has a series of its own, so a venue's receipts count from 1 beside its invoices.
 
 enum InvoiceKind {
   // VAT-registered: the VAT inside the ticket price is shown.
@@ -14,17 +17,29 @@ enum InvoiceKind {
   @@map("invoice_kind")
 }
 
-// One row per organiser and fiscal year, holding the last number issued. Taking the next is one
-// `INSERT … ON CONFLICT DO UPDATE … RETURNING`, which locks the row until the payment commits.
+// The documents an organisation numbers, each on its own series (decision 720).
+enum DocumentSeries {
+  // Buyers' invoices, tax invoices and invoices alike: one series, as decision 468 numbered them.
+  INVOICE
+  // A venue's receipts for money it has seen arrive (decision 664).
+  RECEIPT
+
+  @@map("document_series")
+}
+
+// One row per organiser, series and fiscal year, holding the last number issued. Taking the next
+// is one `INSERT … ON CONFLICT DO UPDATE … RETURNING`, which locks the row until the payment
+// commits.
 model InvoiceSequence {
-  organizationId String @map("organization_id") @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  series         DocumentSeries
   // Such as "2083/84": from 1 Shrawan to the end of Asar.
-  fiscalYear     String @map("fiscal_year")
-  lastNumber     Int    @map("last_number")
+  fiscalYear     String         @map("fiscal_year")
+  lastNumber     Int            @map("last_number")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
-  @@id([organizationId, fiscalYear])
+  @@id([organizationId, series, fiscalYear])
   @@map("invoice_sequence")
 }
 

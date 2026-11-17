@@ -5,34 +5,10 @@ import { PrismaService } from '#core/database/prisma.service.js';
 
 import type { InvoiceDraft } from '../domain/invoice.js';
 
-/** `invoice` and `invoice_sequence`, owned by this module (decision 468). */
+/** `invoice`, owned by this module (decision 468). Its numbers come from `DocumentNumbers`. */
 @Injectable()
 export class InvoicesRepository {
   constructor(private readonly prisma: PrismaService) {}
-
-  /**
-   * The next number in this organiser's fiscal year. The row stays locked until the caller's
-   * transaction ends, so a second payment waits for the first: if the first rolls back, so does
-   * its number, and the next payment takes it. That is what keeps the numbers without gaps.
-   */
-  async nextNumber(
-    transaction: Prisma.TransactionClient,
-    organizationId: string,
-    fiscalYear: string,
-  ): Promise<number> {
-    const [row] = await transaction.$queryRaw<{ lastNumber: number }[]>`
-      INSERT INTO invoice_sequence (organization_id, fiscal_year, last_number)
-      VALUES (${organizationId}::uuid, ${fiscalYear}, 1)
-      ON CONFLICT (organization_id, fiscal_year)
-      DO UPDATE SET last_number = invoice_sequence.last_number + 1
-      RETURNING last_number AS "lastNumber"`;
-
-    if (!row) {
-      throw new Error('The invoice sequence returned no number');
-    }
-
-    return row.lastNumber;
-  }
 
   async create(
     transaction: Prisma.TransactionClient,

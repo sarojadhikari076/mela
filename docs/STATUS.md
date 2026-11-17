@@ -18,8 +18,7 @@ tickets by phone (447-455: SMS the buyer pays for, in 7 countries; Find my ticke
 proved number); slice 11, the box office (456-459: door staff and Sellers sell in the door app;
 allocations, printing, takings by seller); the shutdown fixes (460, 461). Doc 19 items 17 to 28.
 
-**Marketing site (580-587, 617, 618), live**, and **growth with no ad budget (650-653, doc 21):**
-plan, accounts, Buffer; emails name `SOCIAL_*` accounts.
+**Marketing site (580-587, 617, 618), live**, and **growth with no ad budget (650-653, doc 21):** plan, accounts, Buffer; emails name `SOCIAL_*` accounts.
 **Party palaces (660-669, doc 22):** a second product line on this platform, new modules beside
 ticketing, before D4 and Phase 5. **P1a and P1b are built** (670-674): what an organisation
 offers, and a venue's halls, shifts, price card and booking terms at `/venue`.
@@ -29,7 +28,7 @@ offers, and a venue's halls, shifts, price card and booking terms at `/venue`.
 The lead session integrates each finished slice onto `main`; stream branches are never pushed.
 - **Build session, on `main`** (676-689): **P1c** (676) and the quote's pricing (677) built; done.
 - **palace-bookings, worktree** (690-719): P1d calendar, holds, `HallBlock`; P1e quote; P1g changes.
-- **palace-money, worktree** (720-749): receipt series, booking messages, then P1f money in.
+- **palace-money, worktree** (720-749): **receipt series built** (720); booking messages, then P1f.
 - **Then** P1h (function sheet, forward book) and P1i (the demo seed), once P1f and P1g are in.
 
 **Merged earlier:** A, money (462-470: ledger, rupee refunds, payouts, PAN/VAT invoices, tax

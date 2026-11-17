@@ -4,6 +4,8 @@ import { Injectable } from '@nestjs/common';
 import { invoiceFor, shouldInvoice } from '../domain/invoice.js';
 import { InvoicesRepository } from '../infrastructure/invoices.repository.js';
 
+import { DocumentNumbers } from './document-numbers.js';
+
 /**
  * Issues a paid order's invoice in the transaction that pays it (decision 468), so an order and
  * its invoice exist together or not at all, and its number is used or given back with it. Online
@@ -11,7 +13,10 @@ import { InvoicesRepository } from '../infrastructure/invoices.repository.js';
  */
 @Injectable()
 export class InvoiceIssuer {
-  constructor(private readonly invoices: InvoicesRepository) {}
+  constructor(
+    private readonly invoices: InvoicesRepository,
+    private readonly numbers: DocumentNumbers,
+  ) {}
 
   /** Last in the transaction where it can be, since the number's row stays locked until commit. */
   async issueFor(transaction: Prisma.TransactionClient, orderId: string): Promise<void> {
@@ -34,11 +39,11 @@ export class InvoiceIssuer {
     }
 
     const draft = invoiceFor(paid, { ...seller, taxNumber: seller.taxNumber });
-    const number = await this.invoices.nextNumber(
-      transaction,
-      order.organizationId,
-      draft.fiscalYear,
-    );
+    const number = await this.numbers.next(transaction, {
+      organizationId: order.organizationId,
+      series: 'INVOICE',
+      fiscalYear: draft.fiscalYear,
+    });
 
     await this.invoices.create(transaction, {
       ...draft,

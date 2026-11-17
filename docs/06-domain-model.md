@@ -359,7 +359,8 @@ stays sealed as on the check.
 Decision 468. A buyer's invoice for a paid rupee order, in the organiser's name:
 
 ```
-invoice_sequence  organization_id, fiscal_year ("2083/84"), last_number          PK (organization_id, fiscal_year)
+invoice_sequence  organization_id, series, fiscal_year ("2083/84"), last_number
+                                                   PK (organization_id, series, fiscal_year)
 invoice           organization_id, order_id, fiscal_year, number, kind, seller_name, seller_tax_number,
                   buyer_name, currency, tickets_minor, vat_rate_bp, vat_minor, fees_minor, total_minor,
                   issued_at                                   UNIQUE (organization_id, fiscal_year, number)
@@ -370,6 +371,12 @@ holds it to the rate. `invoice_amounts` holds `total = tickets + fees` and the V
 tickets; `invoice_seller_pan` holds the number to nine digits. Triggers refuse UPDATE, DELETE and
 TRUNCATE. One invoice per order (`UNIQUE (order_id, organization_id)`). An organisation's
 `vat_number` is its PAN when it sells in rupees (decision 467).
+
+`invoice_sequence` numbers every document an organisation issues, each on its own `series`
+(`document_series`: `INVOICE` for invoices of both kinds, `RECEIPT` for a venue's receipts), from
+1 in every fiscal year (decision 720). `DocumentNumbers.next` takes the next one with one `INSERT …
+ON CONFLICT DO UPDATE … RETURNING` in the transaction that issues the document, so its row stays
+locked until that commits and a rollback gives the number back.
 
 ### Attendees
 

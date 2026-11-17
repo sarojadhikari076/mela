@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@mela/db';
 
 import { invoiceFor, shouldInvoice } from '../modules/invoices/domain/invoice.js';
+import { DocumentSequencesRepository } from '../modules/invoices/infrastructure/document-sequences.repository.js';
 
 const RUPEE_ORGANISER_SLUG = 'dhun-live';
 /** Invented, as on its identity check: a PAN that belongs to nobody. */
@@ -36,6 +37,7 @@ export async function seedInvoices(prisma: PrismaClient) {
     orderBy: [{ paidAt: 'asc' }, { id: 'asc' }],
   });
   const seller = { name: organization.name, currency: organization.currency.trim(), taxNumber };
+  const sequences = new DocumentSequencesRepository();
 
   for (const order of orders) {
     const paid = { ...order, currency: order.currency.trim() };
@@ -47,20 +49,15 @@ export async function seedInvoices(prisma: PrismaClient) {
     const draft = invoiceFor(paid, seller);
 
     await prisma.$transaction(async (transaction) => {
-      const [row] = await transaction.$queryRaw<{ lastNumber: number }[]>`
-        INSERT INTO invoice_sequence (organization_id, fiscal_year, last_number)
-        VALUES (${organization.id}::uuid, ${draft.fiscalYear}, 1)
-        ON CONFLICT (organization_id, fiscal_year)
-        DO UPDATE SET last_number = invoice_sequence.last_number + 1
-        RETURNING last_number AS "lastNumber"`;
+      // The payment's own numbering, on the invoice series (decision 720).
+      const number = await sequences.next(transaction, {
+        organizationId: organization.id,
+        series: 'INVOICE',
+        fiscalYear: draft.fiscalYear,
+      });
 
       await transaction.invoice.create({
-        data: {
-          ...draft,
-          organizationId: organization.id,
-          orderId: order.id,
-          number: row?.lastNumber ?? 1,
-        },
+        data: { ...draft, organizationId: organization.id, orderId: order.id, number },
       });
     });
   }
