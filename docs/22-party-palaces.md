@@ -210,7 +210,8 @@ HallBlock       one row per physical hall part and time range a booking (or, in 
                 event) occupies; EXCLUDE USING gist (hall part =, during &&) while active.
                 The database, not the code, refuses a double booking
 WaitlistEntry   hall, date, shift, family; told when the slot frees
-BookingLine     hall rent, package × plates, add-on, discount; priced by a pure function
+BookingLine     hall rent, package × plates, add-on, discount; priced by a pure function,
+                `priceQuote` in `venues/domain` (built, decision 677)
 Instalment      booking, due date, amount
 BookingPayment  booking, amount, method (cash, QR, bank, cheque, wallet), received by,
                 reference, venue's bill number, receipt; voided with a reason, never deleted

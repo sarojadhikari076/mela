@@ -869,6 +869,15 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
     different day. Each is its own platform log entry.
   - **Patros sometimes disagree by a day.** Mela keeps one list; if palaces in a town follow a
     different patro, that is for the December visits to show.
+- **The quote's pricing, decision 677.** `priceQuote` in `venues/domain` has no caller on `main`
+  yet: P1e's quote in `bookings` is its first. Deliberately left out:
+  - **Raised prices round to a whole rupee** (the extra, half up), so a 25% rise on Rs 1,950 reads
+    Rs 2,438. A currency without whole units of 100 minor would round wrongly; venues price in NPR.
+  - **No price for a festival's single date, a Saturday or a weekday.** Peak rules are saait days
+    or whole BS months (decision 673); one rule applies a day, the dearest.
+  - **A per-plate add-on counts the plates charged**, the guarantee included, never a smaller
+    number of its own; an add-on for some guests only is an add-on a booking at a set price.
+  - **A discount is one amount**, not a percentage, and has no reason of its own yet.
   - **The currency's description in Settings mentions Stripe** for a venue that will never use it.
   - **The platform console doesn't show a venue's setup.**
 - **The platform console doesn't show what an organisation offers.** Its organisation page and list

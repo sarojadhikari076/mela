@@ -27,7 +27,7 @@ offers, and a venue's halls, shifts, price card and booking terms at `/venue`.
 ## Phase P streams (decision 462)
 
 The lead session integrates each finished slice onto `main`; stream branches are never pushed.
-- **Build session, on `main`** (676-689): **P1c built** (676, doc 19); next, the quote's pricing.
+- **Build session, on `main`** (676-689): **P1c** (676) and the quote's pricing (677) built; done.
 - **palace-bookings, worktree** (690-719): P1d calendar, holds, `HallBlock`; P1e quote; P1g changes.
 - **palace-money, worktree** (720-749): receipt series, booking messages, then P1f money in.
 - **Then** P1h (function sheet, forward book) and P1i (the demo seed), once P1f and P1g are in.
@@ -73,7 +73,7 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **P1c** (17 Nov, 676): the console's Saait dates, BS 2083's 41 loaded, `SaaitDates.between`.
+- **P1c, quote pricing** (17 Nov, 676, 677): the console's Saait dates; `priceQuote` for P1e.
 - **The console's #185** (17 Nov, 675): a tab icon still streaming looped `loading.tsx`. Fixed.
 - **P1a, P1b** (17 Nov, 670-674): offers and menus, venue grants; the `venues` module, `/venue`
   and Utsav's price card. Gates passed but for that loop, now fixed.
