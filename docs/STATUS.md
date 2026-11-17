@@ -18,36 +18,36 @@ tickets by phone (447-455: SMS the buyer pays for, in 7 countries; Find my ticke
 proved number); slice 11, the box office (456-459: door staff and Sellers sell in the door app;
 allocations, printing, takings by seller); the shutdown fixes (460, 461). Doc 19 items 17 to 28.
 
-**Marketing site (580-587, 617, 618), live**, and **growth with no ad budget (650-653, doc 21):** plan, accounts, Buffer; emails name `SOCIAL_*` accounts.
+**Marketing site (580-587, 617, 618), live**, and **growth with no ad budget (650-653, doc 21):**
+plan, accounts, Buffer; emails name `SOCIAL_*` accounts.
 **Party palaces (660-669, doc 22):** a second product line on this platform, new modules beside
-ticketing, before D4 and Phase 5. **P1a and P1b are built** (670-674): what an organisation
-offers, and a venue's halls, shifts, price card and booking terms at `/venue`.
+ticketing, before D4 and Phase 5. **P1a to P1f are on `main`**: offers, halls and prices, saait
+dates, the calendar, holds and waitlist, quotes the family accepts, money in and receipts.
 
 ## Phase P streams (decision 462)
 
 The lead session integrates each finished slice onto `main`; stream branches are never pushed.
-- **Build session, on `main`** (676-689): **P1c** (676), quote pricing (677), venue guard (678).
-- **palace-bookings, worktree** (690-719): **P1d, P1e built** (690-704, doc 19); P1g's rules written (705-706), its steps wait on P1f.
-- **palace-money, worktree** (720-749): **P1f built** (720-727: payments, receipts, takings, money
-  due, reminders, waitlist and quote texts; doc 19). P1g builds on it.
-- **Then** P1h (function sheet, forward book) and P1i (the demo seed), once P1f and P1g are in.
+- **Build session** (676-689): P1c (676), pricing (677), venue guard (678) on `main`. It ran out of
+  usage in P1h: the forward book (679) is WIP on `wip/p1h-forward-book` (`3d0f9132`), unfinished.
+- **palace-bookings, worktree** (690-719): P1d, P1e, the hold lock (690-704) and P1g's rules
+  (705-706) on `main`; **P1g's steps building now**.
+- **palace-money, worktree** (720-749): the seams and P1f (720-727) on `main`. Done.
+- **Then** P1h by a new session (forward book from the WIP branch, function sheet), P1i, the gate.
 
-**Merged earlier:** A, money (462-470: ledger, rupee refunds, payouts, PAN/VAT invoices, tax
-report); B, platform controls (490-501); C, discovery (520-534); D, gaps (550-571; D4's currencies
-wait for P). Doc 12 has their checklists, doc 19 their tests.
+**Merged earlier:** A, money (462-470); B, platform controls (490-501); C, discovery (520-534);
+D, gaps (550-571; D4's currencies wait for P). Doc 12 has their checklists, doc 19 their tests.
 
-**The whole-repository pass (413-424) is deployed:** tenant keys and CHECKs, the door app's cache,
-abuse limits, encrypted OAuth tokens (**sign in with Google once on the live site**, doc 20),
-refunds that can't stall, fewer statements on hot paths, accessible errors. Leftovers: doc 20.
+**The whole-repository pass (413-424) is deployed** (**sign in with Google once on the live
+site**, doc 20). Leftovers: doc 20.
 
 ## Next step
 
 **Deployed through `8477bb66`** (14 Nov, `pnpm release all`: hardening 620-628 and growth 650-653;
 all five green). The owner tests 620-628 on the live site (doc 19 names each decision), decides doc
-20's "pre-launch pass", and reviews the marketing pages. **P1a, P1b and the tabs fix (675) are
-committed, not pushed or released**: doc 19's "Party palaces" and platform item 23. **Building
-now: the rest of P1** by the streams above, to demo standard for the palace visits from 4 Dec
-(669). Pitching, TikTok and X (doc 21) go on. Open: oversell, Outlook, Apple Mail, LCP, Hobby.
+20's "pre-launch pass", and reviews the marketing pages. **P1a to P1f are committed, not pushed or
+released**: test them by doc 19's "Party palaces" sections. **Building now: P1g, then P1h and
+P1i** by the streams above, to demo standard for the palace visits from 4 Dec (669). Pitching,
+TikTok and X (doc 21) go on. Open: oversell, Outlook, Apple Mail, LCP, Hobby.
 
 ## The deployment
 
@@ -73,7 +73,7 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **Phase P streams** (17 Nov, lead): P1d to P1f rebased, checked and fast-forwarded onto `main`;
+  after each merge run `pnpm db:deploy`, both `generate`s and `pnpm db:seed` for `pnpm dev`.
 - **P1c, pricing, guard** (17 Nov, 676-678): Saait dates; `priceQuote`; venues spare bookings.
 - **The console's #185** (17 Nov, 675): a tab icon still streaming looped `loading.tsx`. Fixed.
-- **P1a, P1b** (17 Nov, 670-674): offers and menus, venue grants; the `venues` module, `/venue`
-  and Utsav's price card. Gates passed but for that loop, now fixed.
