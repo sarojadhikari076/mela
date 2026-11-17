@@ -26,6 +26,8 @@ export type AbilityAction = (typeof ABILITY_ACTIONS)[number];
  *
  * A venue's three (doc 22, decision 671): `Hall` is the halls, shifts, price card and booking terms;
  * `Booking` is enquiries, holds, quotes and changes; `Receipt` is money recorded and its receipts.
+ * `FunctionSheet` is the floor's copy of a function (decision 680): read by everyone who works it,
+ * door staff included, while the family's number and the money stay with `Booking` and `Receipt`.
  */
 export const ABILITY_SUBJECTS = [
   'Allocation',
@@ -36,6 +38,7 @@ export const ABILITY_SUBJECTS = [
   'Checkin',
   'Door',
   'Event',
+  'FunctionSheet',
   'Guest',
   'Hall',
   'Inventory',
@@ -128,6 +131,7 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
       'BoxOffice',
       'Checkin',
       'Event',
+      'FunctionSheet',
       'Guest',
       'Hall',
       'Inventory',
@@ -168,6 +172,7 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
       'Booking',
       'BoxOffice',
       'Event',
+      'FunctionSheet',
       'Guest',
       'Hall',
       'Inventory',
@@ -185,9 +190,19 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
   /**
    * The door, and the information point. Door staff see no sales and no money: doc 03 says the
    * door only needs to find a ticket, and decision 267 gives them the reports people bring there.
+   * At a venue they read the function sheet, without the family's number (decision 680).
    */
   door_staff: {
-    read: ['Attention', 'BoxOffice', 'Checkin', 'Event', 'Issue', 'LiveFeed', 'Organization'],
+    read: [
+      'Attention',
+      'BoxOffice',
+      'Checkin',
+      'Event',
+      'FunctionSheet',
+      'Issue',
+      'LiveFeed',
+      'Organization',
+    ],
     write: ['BoxOffice', 'Checkin', 'Issue'],
   },
   /**

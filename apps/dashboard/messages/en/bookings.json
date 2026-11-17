@@ -154,7 +154,8 @@
       "askedFor": "Asked for {slot}",
       "moveDateTitle": "Move the date",
       "moveDateButton": "Move it",
-      "movedToast": "Moved"
+      "movedToast": "Moved",
+      "sheet": "Function sheet"
     },
     "quote": {
       "title": "Quote",

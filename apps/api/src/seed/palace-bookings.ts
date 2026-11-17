@@ -38,6 +38,8 @@ const BOOKINGS: readonly SeedBooking[] = [
     guests: 650,
     status: 'CONFIRMED',
     slot: { hall: 'Grand Hall', shift: 'Evening', day: 10 },
+    notes:
+      'Vegetarian counter for 120 guests. Mandap on the garden side. The groom’s party arrives at 18:30 with a band.',
   },
   {
     familyName: 'Karki family',

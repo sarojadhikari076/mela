@@ -189,7 +189,7 @@ and have no row yet, and `discovery` is built (decisions 520 to 534).
 | `discovery` | **(planned, doc 12 Phase 7)** Public listing, search. Moderation is built: `event.is_listed` plus staff approval lives in `events` and `platform-admin` (decision 307) |
 | `assistant` | **(planned, doc 12 Phase 7)** AI features |
 | `venues` | A venue's halls and the parts they combine from, shifts, the price card and booking terms (doc 22, decisions 672 to 674), under `/v1/organizations/:orgId/venue`. Its routes carry `@RequireLine('venue')`, and every change is one `PRICE_CARD_CHANGED` audit entry. Sits above `organizations`, for the venue's currency |
-| `bookings` | **(planned, doc 12 Phase P)** Enquiries, holds and waitlists, bookings and quotes, payment schedules, payments recorded, receipts, function sheets. `HallBlock`'s exclusion constraint refuses a double booking (decision 662) |
+| `bookings` | **(doc 12 Phase P, P1d to P1h built)** Enquiries, holds and waitlists, bookings and quotes, payment schedules, payments recorded, receipts, changes, the forward book, function sheets. `HallBlock`'s exclusion constraint refuses a double booking (decision 662) |
 | `hosts` | **(planned, doc 12 Phase P2)** The family's access to its booking, households, invitations and RSVPs |
 | `gifts` | **(planned, doc 12 Phase P2)** The sagun ledger, which belongs to the family and is kept from the venue (decision 666) |
 | `audit` | Audit log |

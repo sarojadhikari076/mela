@@ -232,6 +232,33 @@
         "waitingOn": "Waiting on {slot}"
       },
       "seeAll": "See all {count, number, count}"
+    },
+    "sheet": {
+      "title": "Function sheet",
+      "dayTitle": "Functions",
+      "dayIntro": "What the kitchen, the decorators and the floor work from, function by function.",
+      "today": "Today",
+      "previous": "Previous day",
+      "next": "Next day",
+      "none": "No functions on {day}.",
+      "open": "Function sheet",
+      "print": "Print for the kitchen",
+      "printHint": "The printed copy has no money on it.",
+      "times": "{start} to {end}",
+      "held": "On hold, not yet confirmed",
+      "plates": "Plates guaranteed",
+      "platesUnknown": "Not agreed yet",
+      "menu": "Menu",
+      "hallOnly": "The hall alone, no package",
+      "hallIncluded": "The hall is included",
+      "hallExtra": "The hall is charged on its own",
+      "addOns": "Add-ons",
+      "addOn": "{name} × {quantity, number, count}",
+      "none_": "None",
+      "notes": "Notes",
+      "contact": "Family’s number",
+      "balanceDue": "Still to pay",
+      "booking": "Open the booking"
     }
   }
 }

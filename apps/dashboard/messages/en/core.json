@@ -43,7 +43,8 @@
     "calendar": "Calendar",
     "bookings": "Bookings",
     "hallsAndPrices": "Halls and prices",
-    "venueMoney": "Money"
+    "venueMoney": "Money",
+    "functions": "Functions"
   },
   "account": {
     "menu": "Account menu",

@@ -154,7 +154,8 @@
       "askedFor": "चाहेको: {slot}",
       "moveDateTitle": "मिति सार्नुहोस्",
       "moveDateButton": "सार्नुहोस्",
-      "movedToast": "सारियो"
+      "movedToast": "सारियो",
+      "sheet": "समारोह पाना"
     },
     "quote": {
       "title": "कोटेसन",

@@ -173,7 +173,7 @@ as an event with a pool of one would put a wedding's quote through a checkout bu
 | Seam | Today | Change | When |
 |---|---|---|---|
 | What an organisation does | Every organisation sells tickets | `Organization` says what it offers: tickets, a venue, or both. The dashboard's menus and the setup flow follow it | P1a, built (670) |
-| Roles and grants | Six roles over ticketing subjects | Keep the six roles; add venue subjects (Hall, Booking, Receipt) to `GRANTS`. `event_manager` books, `finance` takes payments, `door_staff` runs the gate. Labels can read differently for venues. A new role (kitchen) only when a venue asks | P1a, built (671) |
+| Roles and grants | Six roles over ticketing subjects | Keep the six roles; add venue subjects (Hall, Booking, Receipt) to `GRANTS`. `event_manager` books, `finance` takes payments, `door_staff` runs the gate and reads the function sheet (`FunctionSheet`, decision 680). Labels can read differently for venues. A new role (kitchen) only when a venue asks | P1a, built (671); `FunctionSheet` in P1h (680) |
 | Document numbering | `InvoiceSequence` numbers tax invoices and invoices per organisation and fiscal year | A series per sequence, so receipts number on their own without touching invoices | P1, built (720) |
 | Messages | `Message` belongs to an event; the buyer pays for SMS | A message belongs to an event or a booking; a venue's SMS counts against its plan | P1, built (721) |
 | One pass for a household | One ticket admits one person, once (`one_admission_per_ticket`) | A pass that admits up to N people, scanned once with "how many?" | P2 |
@@ -184,7 +184,7 @@ as an event with a pool of one would put a wedding's quote through a checkout bu
 | Module | Owns | Phase |
 |---|---|---|
 | `venues` | Halls and the parts they combine from, shifts, the price card (hall rent, per-plate packages and their menus, add-ons, peak-date pricing), booking terms | P1b, built (672-674) |
-| `bookings` | Enquiries, tentative holds and waitlists, the booking and its quote, the payment schedule, payments recorded, receipts, cancellations and date changes, the function sheet | P1; the calendar, enquiries, holds and waitlist built in P1d (690-698), the quote in P1e (699-703) |
+| `bookings` | Enquiries, tentative holds and waitlists, the booking and its quote, the payment schedule, payments recorded, receipts, cancellations and date changes, the function sheet | P1; the calendar, enquiries, holds and waitlist built in P1d (690-698), the quote in P1e (699-703), the forward book and the function sheet in P1h (679, 680) |
 | Saait dates | Platform reference data per BS year (marriage, bratabandha, pasni), entered by staff from the published patro, owned by `platform-settings` | P1c, built (676) |
 | `hosts` | The family's access, households, invitations and RSVPs, the link to the function's private event | P2 |
 | `gifts` | The sagun ledger, outside the venue's reach, carried across a family's functions | P2 |

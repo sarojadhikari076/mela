@@ -352,9 +352,9 @@ bill book are lawful. One vertical slice each:
 - [x] P1g: changes: moving the date, changing the guarantee, and cancelling by the booking's terms,
   with what is refunded or kept recorded (decisions 705
   to 710)
-- [ ] P1h: the function sheet (PDF and phone) and the venue's home, the forward book: today's
-  functions, advances held, money due this week, saait dates sold and still free. **The forward
-  book is built** (decision 679); the function sheet is next
+- [x] P1h: the function sheet (PDF and phone) and the venue's home, the forward book: today's
+  functions, advances held, money due this week, saait dates sold and still free (decisions 679
+  and 680)
 - [x] P1i: a seeded palace with two halls that combine and a Mangsir with a booking in every
   state, so each screen is seen full, partial and empty (decision 730; the pitch is
   `e2e/palace-demo.spec.ts` and doc 19's "The palace demo, in five minutes")

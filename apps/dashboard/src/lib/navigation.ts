@@ -85,6 +85,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/venue/calendar', label: 'calendar', icon: Calendar, line: 'venue' },
       { href: '/venue/bookings', label: 'bookings', icon: ListUl, line: 'venue' },
+      { href: '/venue/functions', label: 'functions', icon: Layers, line: 'venue' },
       { href: '/venue/money', label: 'venueMoney', icon: Receipt, line: 'venue' },
       { href: '/venue', label: 'hallsAndPrices', icon: LayoutCells, line: 'venue', isExact: true },
     ],
@@ -137,6 +138,7 @@ export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {
   venue: 'hallsAndPrices',
   calendar: 'calendar',
   bookings: 'bookings',
+  functions: 'functions',
   money: 'venueMoney',
 };
 

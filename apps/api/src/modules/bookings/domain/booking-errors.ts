@@ -136,3 +136,10 @@ export class PaymentsWaitingError extends DomainError {
   readonly status = 409;
   readonly title = 'A payment is recorded but not seen yet. See it arrive, or void it, then cancel';
 }
+
+/** An enquiry with no date, or a booking that ended, has no function to work from. */
+export class NoFunctionSheetError extends DomainError {
+  readonly code = 'NO_FUNCTION_SHEET';
+  readonly status = 409;
+  readonly title = 'Only a held or confirmed booking has a function sheet';
+}

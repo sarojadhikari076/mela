@@ -17,7 +17,7 @@ Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **MN*
 | Admin | Organization | Everything except billing ownership |
 | Event manager | Assigned events | Create and edit events, view orders |
 | Finance | Organization | Orders, refunds, reports, no event editing |
-| Door staff | Assigned events | Scan and search attendees only |
+| Door staff | Assigned events | Scan and search attendees only; at a venue, read the function sheets without the family's number or money (decision 680) |
 | Platform admin | Whole platform | Moderate, support, suspend, every action audited |
 
 ## Organiser: account and setup

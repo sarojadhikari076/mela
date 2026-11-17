@@ -1,7 +1,7 @@
 import { ArrowLeft } from '@gravity-ui/icons';
 import { Chip } from '@heroui/react';
-import { includesLine, roleCan } from '@mela/contracts';
-import type { Metadata } from 'next';
+import { includesLine, roleCan, type BookingView } from '@mela/contracts';
+import type { Metadata, Route } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
@@ -15,10 +15,15 @@ import { STATUS_COLORS } from '../../../../../components/bookings/slot-styles';
 import { getBooking, getBookingMoney } from '../../../../../lib/server/bookings';
 import { getActiveMembership } from '../../../../../lib/server/session';
 import { getVenueSetup } from '../../../../../lib/server/venue';
+import { ButtonLink } from '../../../../../shared/button-link';
 import { PageHeader } from '../../../../../shared/shell/page-header';
 import { TextLink } from '../../../../../shared/text-link';
 
 type BookingPageProps = { params: Promise<{ bookingId: string }> };
+
+/** A booking with a function to work from (decision 680): held, confirmed or completed. */
+const hasSheet = ({ status, slot }: BookingView) =>
+  slot !== null && (status === 'HELD' || status === 'CONFIRMED' || status === 'COMPLETED');
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('bookings.list');
@@ -74,6 +79,11 @@ export default async function BookingPage({ params }: BookingPageProps) {
         }
         title={booking.familyName}
       />
+      {hasSheet(booking) && (
+        <ButtonLink href={`/venue/functions/${booking.id}` as Route} variant="secondary">
+          {t('booking.sheet')}
+        </ButtonLink>
+      )}
       <BookingSlotPanel {...props} names={names} setup={setup} />
       <BookingQuotePanel {...props} setup={setup} />
       {money &&

@@ -28,11 +28,15 @@ const PALACE = {
   },
 } as const;
 
-/** `admin@` runs it with the owner, and `manager@` books and `finance@` takes the money. */
+/**
+ * `admin@` runs it with the owner, `manager@` books, `finance@` takes the money, and `door@` works
+ * the floor from the function sheets (decision 680).
+ */
 const SHARED_ROLES = [
   { email: USERS[0].email, role: 'admin' },
   { email: USERS[1].email, role: 'event_manager' },
   { email: USERS[2].email, role: 'finance' },
+  { email: USERS[3].email, role: 'door_staff' },
 ] as const;
 
 /** Safe to repeat: the organisation is made once, and memberships are added if missing. */

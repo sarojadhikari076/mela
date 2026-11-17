@@ -938,7 +938,16 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
     no overdue figure.
   - **The rows' AD dates stay in Latin digits in Nepali** ("(शुक्र 20 Nov)"), as every booking row
     does; the BS date beside them is in Nepali digits.
-  - **The function sheet, P1h's second part (decision 680), is not built yet.**
+- **P1h, the function sheet (decision 680).** Left out or for later:
+  - **The menu is the card's as it is now**, not copied when the family agreed. Editing a package's
+    menu changes every sheet that uses it; a package archived since shows its name and no menu.
+  - **Door staff read the sheets in the dashboard, not the door app.** The door app is for tickets;
+    a venue's gate is P2's private event.
+  - **The printed copy is one A4 page per function**, with no day's bundle to print at once; each
+    sheet has its own **Print for the kitchen**.
+  - **A name typed in Latin prints in Latin on the Nepali sheet**, as on the receipt; the sheet's
+    own words, digits and the BS date are Nepali.
+  - **Plates fall back to the guests expected** before a quote is agreed, and for a hall let alone.
 - **P1f, money in (decisions 720 to 726).** Deliberately left for later slices or out:
   - **Before a quote is accepted, a schedule's total is typed** and its advance is the terms' share
     in whole rupees; nothing confirms the booking then, since only an accepted quote's advance does

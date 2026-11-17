@@ -34,9 +34,13 @@ function withDatabase(url: string, name: string): string {
   return parsed.toString();
 }
 
-/** Doc 22's roles at a venue: `admin@` runs it, `manager@` books and `finance@` takes the money. */
+/**
+ * Doc 22's roles at a venue: `admin@` runs it, `manager@` books, `finance@` takes the money and
+ * `door@` works the floor from the function sheets.
+ */
 const PALACE_TEAM = [
   'admin@mela.com admin',
+  'door@mela.com door_staff',
   'finance@mela.com finance',
   'manager@mela.com event_manager',
   'sita@utsavpalace.example owner',

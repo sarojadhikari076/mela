@@ -52,8 +52,9 @@ const BEFORE_CASL = [
 /**
  * A venue's subjects (doc 22, decision 671), written out by hand from the doc rather than read from
  * `GRANTS`: the same six roles, with `event_manager` booking, `finance` taking payments and the
- * owner and admins setting the halls and the price card. Door staff and sellers get nothing yet:
- * the gate is the door app's `Checkin` on a function's private event (P2), not a booking.
+ * owner and admins setting the halls and the price card. Door staff read the function sheet, the
+ * floor's copy of a function (decision 680), and nothing else; sellers get nothing. The gate is
+ * the door app's `Checkin` on a function's private event (P2), not a booking.
  */
 const VENUE = [
   ['read', 'Hall', ['owner', 'admin', 'event_manager', 'finance']],
@@ -62,6 +63,7 @@ const VENUE = [
   ['write', 'Booking', ['owner', 'admin', 'event_manager']],
   ['read', 'Receipt', ['owner', 'admin', 'event_manager', 'finance']],
   ['write', 'Receipt', ['owner', 'admin', 'finance']],
+  ['read', 'FunctionSheet', ['owner', 'admin', 'event_manager', 'finance', 'door_staff']],
 ] as const;
 
 describe('the ability table', () => {
