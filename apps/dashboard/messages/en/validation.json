@@ -145,6 +145,9 @@
     "familyName": "Enter the family’s name",
     "bookingSlot": "Choose a hall, date and shift",
     "quoteAddOnOnce": "Choose each add-on once",
-    "quoteCode": "Enter the 6-digit code we sent"
+    "quoteCode": "Enter the 6-digit code we sent",
+    "payerName": "Say who pays",
+    "payerShares": "The payers’ shares make the whole",
+    "voidReason": "Say why"
   }
 }
