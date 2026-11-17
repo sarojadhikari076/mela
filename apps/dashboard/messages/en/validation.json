@@ -35,6 +35,7 @@
     "vatNumber": "Enter a VAT number like GB123456789",
     "vatRegistered": "Only a VAT-registered organisation can charge VAT",
     "currency": "Choose a currency",
+    "offers": "Choose what you’ll use Mela for",
     "changeSomething": "Change something",
     "nothingToChange": "Nothing to change",
     "phone": "Enter a phone number, like 07700 900123",

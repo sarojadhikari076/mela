@@ -74,8 +74,11 @@ test.describe('the brand colour', () => {
 
     await page.goto('/settings');
 
-    // Every colour is offered as a real radio.
-    await expect(page.getByRole('radio')).toHaveCount(10);
+    // Every colour is offered as a real radio. In its own group: what the organisation offers is
+    // a radio group on the same page.
+    await expect(
+      page.getByRole('radiogroup', { name: 'Brand colour' }).getByRole('radio'),
+    ).toHaveCount(10);
 
     // Whatever it is now, not whatever the seed gave it: `pnpm test:e2e:dev` runs this against
     // the owner's own database, where they may have chosen a colour of their own.

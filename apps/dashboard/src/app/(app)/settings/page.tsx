@@ -1,5 +1,5 @@
 import { ChartBar, CircleInfo, CreditCard, Globe, Percent } from '@gravity-ui/icons';
-import { roleCan, taxRulesFor } from '@mela/contracts';
+import { includesLine, roleCan, taxRulesFor } from '@mela/contracts';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -7,6 +7,7 @@ import { OrganizerCheckPanel } from '../../../components/payouts/organizer-check
 import { BrandColorForm } from '../../../components/settings/brand-color-form';
 import { OrganizationCurrencyForm } from '../../../components/settings/organization-currency-form';
 import { OrganizationNameForm } from '../../../components/settings/organization-name-form';
+import { OrganizationOffersForm } from '../../../components/settings/organization-offers-form';
 import { OrganizationProfileForm } from '../../../components/settings/organization-profile-form';
 import { PayoutsCard } from '../../../components/settings/payouts-card';
 import { PlanAndLimits } from '../../../components/settings/plan-and-limits';
@@ -41,15 +42,18 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   const t = await getTranslations('settings');
   const roles = await getTranslations('roles');
   const currencies = await getTranslations('currencies');
+  const offers = await getTranslations('offers');
   const organization = await getActiveMembership();
   // Mela collects rupees itself and pays organisers out (decision 427), so it checks who they are
   // first (decision 464). Elsewhere Stripe does that, and the card below is all there is.
   const collectsRupees = organization?.currency === 'NPR';
+  // A venue is paid by its own families, into its own account (decision 663): no payouts to show.
+  const sellsTickets = organization ? includesLine(organization.offers, 'tickets') : false;
   const [vat, payouts, check, plan, profile] = organization
     ? await Promise.all([
         getOrganizationVat(organization.id),
-        getOrganizationPayouts(organization.id),
-        collectsRupees ? getOrganizerCheck(organization.id) : null,
+        sellsTickets ? getOrganizationPayouts(organization.id) : null,
+        collectsRupees && sellsTickets ? getOrganizerCheck(organization.id) : null,
         getPlan(organization.id).catch(() => null),
         getOrganizationPublicProfile(organization.id),
       ])
@@ -70,6 +74,10 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
                   currency={organization.currency}
                   organizationId={organization.id}
                 />
+                <OrganizationOffersForm
+                  offers={organization.offers}
+                  organizationId={organization.id}
+                />
               </>
             ) : (
               <dl className="flex flex-col gap-4">
@@ -78,6 +86,9 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
                 </Fact>
                 <Fact layout="beside" label={t('general.currency')}>
                   {organization && currencies(organization.currency)}
+                </Fact>
+                <Fact layout="beside" label={offers('label')}>
+                  {organization && offers(`options.${organization.offers}`)}
                 </Fact>
               </dl>
             )}

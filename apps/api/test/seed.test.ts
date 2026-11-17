@@ -34,6 +34,14 @@ function withDatabase(url: string, name: string): string {
   return parsed.toString();
 }
 
+/** Doc 22's roles at a venue: `admin@` runs it, `manager@` books and `finance@` takes the money. */
+const PALACE_TEAM = [
+  'admin@mela.com admin',
+  'finance@mela.com finance',
+  'manager@mela.com event_manager',
+  'sita@utsavpalace.example owner',
+];
+
 describe('the seed against an empty database', () => {
   let prisma: PrismaClient;
   let adminUrl: string;
@@ -100,6 +108,17 @@ describe('the seed against an empty database', () => {
     expect(event).toMatchObject({ currency: 'NPR', timezone: 'Asia/Kathmandu' });
     expect(await prisma.ticketType.count({ where: { eventId: event.id } })).toBeGreaterThan(1);
     expect(await prisma.order.count({ where: { eventId: event.id } })).toBeGreaterThan(10);
+  });
+
+  it('has a palace that offers only its venue, run by the shared accounts in venue roles', async () => {
+    const palace = await prisma.organization.findUniqueOrThrow({
+      where: { slug: 'utsav-party-palace' },
+      include: { members: { select: { role: true, user: { select: { email: true } } } } },
+    });
+    const team = palace.members.map(({ role, user }) => `${user.email} ${role}`);
+
+    expect(palace).toMatchObject({ offers: 'VENUE', currency: 'NPR' });
+    expect(team.sort()).toEqual(PALACE_TEAM);
   });
 
   /**

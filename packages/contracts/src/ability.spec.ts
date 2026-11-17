@@ -49,7 +49,37 @@ const BEFORE_CASL = [
   ['write', 'Allocation', ['owner', 'admin', 'event_manager']],
 ] as const;
 
+/**
+ * A venue's subjects (doc 22, decision 671), written out by hand from the doc rather than read from
+ * `GRANTS`: the same six roles, with `event_manager` booking, `finance` taking payments and the
+ * owner and admins setting the halls and the price card. Door staff and sellers get nothing yet:
+ * the gate is the door app's `Checkin` on a function's private event (P2), not a booking.
+ */
+const VENUE = [
+  ['read', 'Hall', ['owner', 'admin', 'event_manager', 'finance']],
+  ['write', 'Hall', TOP],
+  ['read', 'Booking', ['owner', 'admin', 'event_manager', 'finance']],
+  ['write', 'Booking', ['owner', 'admin', 'event_manager']],
+  ['read', 'Receipt', ['owner', 'admin', 'event_manager', 'finance']],
+  ['write', 'Receipt', ['owner', 'admin', 'finance']],
+] as const;
+
 describe('the ability table', () => {
+  it.each(VENUE)(
+    'grants %s %s on a venue to exactly the roles doc 22 names',
+    (action, subject, roles) => {
+      expect([...rolesWith(action, subject)].sort()).toEqual([...roles].sort());
+    },
+  );
+
+  it('keeps door staff and sellers away from every venue subject', () => {
+    for (const subject of ['Hall', 'Booking', 'Receipt'] as const) {
+      for (const role of ['door_staff', 'seller'] as const) {
+        expect([role, subject, roleCan(role, 'read', subject)]).toEqual([role, subject, false]);
+      }
+    }
+  });
+
   it.each(BEFORE_CASL)(
     'grants %s %s to exactly the roles that held it',
     (action, subject, roles) => {

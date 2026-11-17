@@ -288,6 +288,7 @@
     "welcome": "Welcome, {name}",
     "welcomeBack": "Welcome back, {name}. You're managing {organisation}.",
     "newHere": "You're managing {organisation}. Here’s what’s left before your first sale.",
+    "venueLead": "You're running {organisation}’s halls on Mela. Here’s what’s left to set up.",
     "revenue": "Revenue",
     "orders": "Orders",
     "itemsSold": "Tickets and items sold",

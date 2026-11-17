@@ -1,5 +1,5 @@
 import { Calendar, Receipt } from '@gravity-ui/icons';
-import { roleCan, type EventView, type SalesTrend } from '@mela/contracts';
+import { includesLine, roleCan, type EventView, type SalesTrend } from '@mela/contracts';
 import { eventDay, formatCount, formatDateTimeIn, formatMoney } from '@mela/i18n';
 import { EmptyState, EventDateText } from '@mela/ui';
 import type { Route } from 'next';
@@ -138,9 +138,24 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     redirect('/organizations/new');
   }
 
+  const t = await getTranslations('home');
+  const firstName = user?.name.split(/\s+/)[0] ?? '';
+
+  // A venue that sells no tickets has no sales to chart and no events coming up (decision 670).
+  if (!includesLine(organization.offers, 'tickets')) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          description={t('venueLead', { organisation: organization.name })}
+          title={t('welcome', { name: firstName })}
+        />
+        {user && <GetStarted hasEvent={false} organization={organization} user={user} />}
+      </div>
+    );
+  }
+
   const params = await searchParams;
   const attentionWords = await getTranslations('attention');
-  const t = await getTranslations('home');
   const nav = await getTranslations('nav');
   const notifications = await getTranslations('notifications');
   const charts = await getTranslations('charts');
@@ -166,7 +181,6 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     .toSorted((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt))
     .slice(0, UPCOMING_SHOWN);
   const canEdit = roleCan(organization.role, 'write', 'Event');
-  const firstName = user?.name.split(/\s+/)[0] ?? '';
   const period = describeRange(days, charts);
   // No order yet, in any currency: a new organisation, shown the way to its first sale.
   const isNew = recent?.total === 0;

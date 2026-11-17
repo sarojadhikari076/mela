@@ -19,7 +19,13 @@ import {
   Ticket,
   Wallet,
 } from '@gravity-ui/icons';
-import type { Feature, FeatureMap } from '@mela/contracts';
+import {
+  includesLine,
+  type Feature,
+  type FeatureMap,
+  type OrganizationOffers,
+  type ProductLine,
+} from '@mela/contracts';
 import type { Route } from 'next';
 import type { ComponentType, SVGProps } from 'react';
 
@@ -49,22 +55,27 @@ export type NavItem = {
   isExact?: boolean;
   /** Hidden while Mela has this switched off for the organisation (decision 498). */
   feature?: Feature;
+  /** Shown only to an organisation that offers this product line (decision 670). */
+  line?: ProductLine;
 };
 
 export type NavGroup = { label: NavWord; items: NavItem[] };
 
-/** The organiser navigation from docs/04-ux-design-system.md. */
+/**
+ * The organiser navigation from docs/04-ux-design-system.md. Everything a ticket sale makes is
+ * marked `tickets`, so a venue that sells none never sees an empty Orders or Payouts page.
+ */
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'workspace',
     items: [
       { href: '/', label: 'home', icon: House },
-      { href: '/events', label: 'events', icon: Calendar, isExact: true },
-      { href: '/orders', label: 'orders', icon: Receipt },
-      { href: '/issues', label: 'issues', icon: Flag },
-      { href: '/audience', label: 'audience', icon: Persons },
-      { href: '/finance', label: 'finance', icon: CreditCard },
-      { href: '/payouts', label: 'payouts', icon: Wallet },
+      { href: '/events', label: 'events', icon: Calendar, isExact: true, line: 'tickets' },
+      { href: '/orders', label: 'orders', icon: Receipt, line: 'tickets' },
+      { href: '/issues', label: 'issues', icon: Flag, line: 'tickets' },
+      { href: '/audience', label: 'audience', icon: Persons, line: 'tickets' },
+      { href: '/finance', label: 'finance', icon: CreditCard, line: 'tickets' },
+      { href: '/payouts', label: 'payouts', icon: Wallet, line: 'tickets' },
     ],
   },
   {
@@ -77,8 +88,17 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-/** Flat, for the command palette. */
-export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap(({ items }) => items);
+/**
+ * The menus an organisation sees (decision 670): a product line's pages only where it offers that
+ * line, and no heading left over a group with nothing under it. The routes themselves stay as they
+ * were, so a ticketing page reached by its address still works.
+ */
+export function navGroupsFor(offers: OrganizationOffers): NavGroup[] {
+  return NAV_GROUPS.map(({ label, items }) => ({
+    label,
+    items: items.filter(({ line }) => line === undefined || includesLine(offers, line)),
+  })).filter(({ items }) => items.length > 0);
+}
 
 /** Each part of an address the crumbs name, by the page's name in `nav`. */
 export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {

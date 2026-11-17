@@ -10,7 +10,7 @@ import type {
   UpdateMemberRoleInput,
   VatSettings,
 } from '@mela/contracts';
-import { brandColor, canGrantRole, canManageMember, isUuid, vatSettingsFor } from '@mela/contracts';
+import { canGrantRole, canManageMember, isUuid, vatSettingsFor } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 import { ZodValidationException } from 'nestjs-zod';
@@ -19,6 +19,7 @@ import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { pageWindow, toPage } from '#core/http/pagination.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
 
 import { UserDirectory } from '../../identity/index.js';
 import { FeatureGate, OrganizationLimits } from '../../platform-settings/index.js';
@@ -26,7 +27,9 @@ import {
   MemberNotFoundError,
   OrganizationNotFoundError,
   RoleNotAllowedError,
+  TicketsStillSellingError,
 } from '../domain/organization-errors.js';
+import { dropsTickets, settingChanges } from '../domain/setting-changes.js';
 import {
   OrganizationsRepository,
   type MembershipRow,
@@ -53,6 +56,7 @@ export class OrganizationsService {
     private readonly tenant: TenantContext,
     private readonly limits: OrganizationLimits,
     private readonly features: FeatureGate,
+    private readonly clock: Clock,
   ) {}
 
   /** Decision 496: within how many organisations one account may belong to. */
@@ -153,47 +157,33 @@ export class OrganizationsService {
 
   /**
    * The organisation's name is on every email, every PDF ticket and every event page, its brand
-   * colour is on every page a buyer sees, and its currency is what every new event sells in, so
-   * each is recorded like a settings change and the slug is deliberately left alone. Saving a field
-   * at the value it already has is not a change, so it leaves no entry in the log.
+   * colour is on every page a buyer sees, its currency is what every new event sells in, and what it
+   * offers decides its menus, so each is recorded like a settings change and the slug is
+   * deliberately left alone. Saving a field at the value it already has is not a change, so it
+   * leaves no entry in the log.
    */
   async update(changes: UpdateOrganizationInput): Promise<Organization> {
     const { organizationId } = this.tenant;
 
     return this.prisma.$transaction(async (transaction) => {
       const before = await this.organizations.lockSettings(transaction, organizationId);
+
+      // Under the row lock, so an event can't be published between the check and the change.
+      if (
+        dropsTickets(changes, before) &&
+        (await this.organizations.hasEventsToCome(transaction, organizationId, this.clock.now()))
+      ) {
+        throw new TicketsStillSellingError();
+      }
+
       const after = await this.organizations.update(transaction, organizationId, changes);
 
-      if (changes.name !== undefined && changes.name !== before.name) {
+      for (const change of settingChanges(changes, before, after)) {
         await this.audit.record(transaction, {
           organizationId,
-          action: 'ORGANIZATION_RENAMED',
           targetId: organizationId,
           targetLabel: after.name,
-          before: { name: before.name },
-          after: { name: after.name },
-        });
-      }
-
-      if (changes.brandColor !== undefined && changes.brandColor !== before.brandColor) {
-        await this.audit.record(transaction, {
-          organizationId,
-          action: 'ORGANIZATION_BRAND_CHANGED',
-          targetId: organizationId,
-          targetLabel: after.name,
-          before: { brandColor: brandColor(before.brandColor).label },
-          after: { brandColor: brandColor(after.brandColor).label },
-        });
-      }
-
-      if (changes.currency !== undefined && changes.currency !== before.currency) {
-        await this.audit.record(transaction, {
-          organizationId,
-          action: 'ORGANIZATION_CURRENCY_CHANGED',
-          targetId: organizationId,
-          targetLabel: after.name,
-          before: { currency: before.currency },
-          after: { currency: after.currency },
+          ...change,
         });
       }
 

@@ -18377,6 +18377,14 @@
               "NZD"
             ]
           },
+          "offers": {
+            "type": "string",
+            "enum": [
+              "TICKETS",
+              "VENUE",
+              "BOTH"
+            ]
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -18454,6 +18462,7 @@
           "slug",
           "brandColor",
           "currency",
+          "offers",
           "role",
           "suspension",
           "features"
@@ -18560,6 +18569,14 @@
                     "NZD"
                   ]
                 },
+                "offers": {
+                  "type": "string",
+                  "enum": [
+                    "TICKETS",
+                    "VENUE",
+                    "BOTH"
+                  ]
+                },
                 "role": {
                   "type": "string",
                   "enum": [
@@ -18637,6 +18654,7 @@
                 "slug",
                 "brandColor",
                 "currency",
+                "offers",
                 "role",
                 "suspension",
                 "features"
@@ -18686,6 +18704,14 @@
                       "CAD",
                       "EUR",
                       "NZD"
+                    ]
+                  },
+                  "offers": {
+                    "type": "string",
+                    "enum": [
+                      "TICKETS",
+                      "VENUE",
+                      "BOTH"
                     ]
                   },
                   "role": {
@@ -18765,6 +18791,7 @@
                   "slug",
                   "brandColor",
                   "currency",
+                  "offers",
                   "role",
                   "suspension",
                   "features"
@@ -18863,6 +18890,14 @@
                     "NZD"
                   ]
                 },
+                "offers": {
+                  "type": "string",
+                  "enum": [
+                    "TICKETS",
+                    "VENUE",
+                    "BOTH"
+                  ]
+                },
                 "role": {
                   "type": "string",
                   "enum": [
@@ -18940,6 +18975,7 @@
                 "slug",
                 "brandColor",
                 "currency",
+                "offers",
                 "role",
                 "suspension",
                 "features"
@@ -18977,6 +19013,15 @@
               "CAD",
               "EUR",
               "NZD"
+            ]
+          },
+          "offers": {
+            "default": "TICKETS",
+            "type": "string",
+            "enum": [
+              "TICKETS",
+              "VENUE",
+              "BOTH"
             ]
           }
         },
@@ -19026,6 +19071,14 @@
               "EUR",
               "NZD"
             ]
+          },
+          "offers": {
+            "type": "string",
+            "enum": [
+              "TICKETS",
+              "VENUE",
+              "BOTH"
+            ]
           }
         },
         "required": [
@@ -19033,7 +19086,8 @@
           "name",
           "slug",
           "brandColor",
-          "currency"
+          "currency",
+          "offers"
         ],
         "additionalProperties": false
       },
@@ -19070,6 +19124,14 @@
               "CAD",
               "EUR",
               "NZD"
+            ]
+          },
+          "offers": {
+            "type": "string",
+            "enum": [
+              "TICKETS",
+              "VENUE",
+              "BOTH"
             ]
           }
         },
@@ -34413,6 +34475,7 @@
                     "ORGANIZATION_RENAMED",
                     "ORGANIZATION_BRAND_CHANGED",
                     "ORGANIZATION_CURRENCY_CHANGED",
+                    "ORGANIZATION_OFFERS_CHANGED",
                     "VAT_SETTINGS_CHANGED",
                     "PAYOUTS_CONNECTED",
                     "PAYOUTS_STATUS_CHANGED",

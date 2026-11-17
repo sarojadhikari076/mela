@@ -23,16 +23,21 @@ export type AbilityAction = (typeof ABILITY_ACTIONS)[number];
  * covers members and invitations, `Checkin` is the door's own work and `Door` is setting it up.
  * `BoxOffice` is selling at the door, and `Allocation` is setting places aside for a seller to
  * sell and reading every seller's takings (decisions 456 and 457).
+ *
+ * A venue's three (doc 22, decision 671): `Hall` is the halls, shifts, price card and booking terms;
+ * `Booking` is enquiries, holds, quotes and changes; `Receipt` is money recorded and its receipts.
  */
 export const ABILITY_SUBJECTS = [
   'Allocation',
   'Attention',
   'AuditEntry',
+  'Booking',
   'BoxOffice',
   'Checkin',
   'Door',
   'Event',
   'Guest',
+  'Hall',
   'Inventory',
   'Issue',
   'LiveFeed',
@@ -40,6 +45,7 @@ export const ABILITY_SUBJECTS = [
   'Organization',
   'PayoutAccount',
   'PromoCode',
+  'Receipt',
   'SensitiveAnswer',
   'Team',
   'VatSettings',
@@ -63,17 +69,20 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
     read: READS_EVERYTHING,
     write: [
       'Allocation',
+      'Booking',
       'BoxOffice',
       'Checkin',
       'Door',
       'Event',
       'Guest',
+      'Hall',
       'Inventory',
       'Issue',
       'Order',
       'Organization',
       'PayoutAccount',
       'PromoCode',
+      'Receipt',
       'Team',
       'VatSettings',
     ],
@@ -84,16 +93,19 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
     // Doc 03 keeps payouts with the owner: Stripe asks for the legal identity of whoever connects.
     write: [
       'Allocation',
+      'Booking',
       'BoxOffice',
       'Checkin',
       'Door',
       'Event',
       'Guest',
+      'Hall',
       'Inventory',
       'Issue',
       'Order',
       'Organization',
       'PromoCode',
+      'Receipt',
       'Team',
       'VatSettings',
     ],
@@ -103,25 +115,33 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
    * Doc 03: works only the events they're assigned to, which `TenantContext` enforces. Doc 07:
    * moving money is a finance decision, so an event manager who may change an order can't refund
    * one. Doc 09: health-related answers reach the people who run the event and nobody else.
+   *
+   * At a venue the same role books (decision 671): enquiries, holds and quotes from the price card,
+   * which the owner sets, and it sees what each booking has paid without taking the money itself,
+   * since a receipt names the cashier who saw it arrive.
    */
   event_manager: {
     read: [
       'Allocation',
       'Attention',
+      'Booking',
       'BoxOffice',
       'Checkin',
       'Event',
       'Guest',
+      'Hall',
       'Inventory',
       'Issue',
       'LiveFeed',
       'Order',
       'Organization',
       'PromoCode',
+      'Receipt',
       'SensitiveAnswer',
     ],
     write: [
       'Allocation',
+      'Booking',
       'BoxOffice',
       'Checkin',
       'Door',
@@ -137,23 +157,29 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
    * Money and reports. Giving away places is an event decision, not a money one, so finance only
    * reads guests. Doc 14, decision 267: no reports to deal with, and doc 03 keeps it away from the
    * door. Health answers are not theirs to read (doc 09).
+   *
+   * At a venue, finance is the cashier (decision 671): it records the money a family pays and gives
+   * the receipt, and reads the bookings and the price card that money is for.
    */
   finance: {
     read: [
       'Allocation',
       'Attention',
+      'Booking',
       'BoxOffice',
       'Event',
       'Guest',
+      'Hall',
       'Inventory',
       'LiveFeed',
       'Order',
       'Organization',
       'PayoutAccount',
       'PromoCode',
+      'Receipt',
       'VatSettings',
     ],
-    write: ['Order'],
+    write: ['Order', 'Receipt'],
     refund: ['Order'],
   },
   /**

@@ -174,7 +174,7 @@ routes use. `GET /v1/me` is a different thing entirely — the signed-in **organ
 ### Organiser
 
 ```
-/v1/organizations/:orgId                           PATCH takes any of name, brandColor and currency
+/v1/organizations/:orgId                           PATCH takes any of name, brandColor, currency and offers
 /v1/organizations/:orgId/vat
 /v1/organizations/:orgId/profile                   GET, PUT {about, links}: the public profile (decision 527)
 /v1/organizations/:orgId/discovery/cities          GET: the cities an event can be listed in

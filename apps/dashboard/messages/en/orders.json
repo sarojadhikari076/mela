@@ -661,6 +661,11 @@
     "noReason": "no reason given",
     "vatNotRegistered": "not registered",
     "vatAt": "{number} at {rate, number, count}%",
+    "offers": {
+      "TICKETS": "tickets",
+      "VENUE": "a venue",
+      "BOTH": "tickets and a venue"
+    },
     "exportRows": "{kind, select, orders {{count, plural, one {{count, number, count} order} other {{count, number, count} orders}}} attendees {{count, plural, one {{count, number, count} attendee} other {{count, number, count} attendees}}} guests {{count, plural, one {{count, number, count} guest} other {{count, number, count} guests}}} sales {{count, plural, one {{count, number, count} event’s sales} other {{count, number, count} events’ sales}}} other {{count, plural, one {{count, number, count} row} other {{count, number, count} rows}}}}",
     "payout": {
       "NOT_CONNECTED": "not connected",
@@ -726,6 +731,7 @@
       "ORGANIZATION_RENAMED": "Renamed the organisation from {from} to {to}",
       "ORGANIZATION_BRAND_CHANGED": "Changed the brand colour from {from} to {to}",
       "ORGANIZATION_CURRENCY_CHANGED": "Changed the currency for new events from {from} to {to}",
+      "ORGANIZATION_OFFERS_CHANGED": "Changed what the organisation offers from {from} to {to}",
       "VAT_SETTINGS_CHANGED": "Changed the VAT settings from {from} to {to}",
       "PAYOUTS_CONNECTED": "Started connecting Stripe for {target}",
       "PAYOUTS_STATUS_CHANGED": "Payouts for {target} changed from {from} to {to}",

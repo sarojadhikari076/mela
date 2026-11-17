@@ -139,6 +139,11 @@ about it (doc 14, decision 309).
 Stripe account opens (decision 433). It is copied onto each event when it is made, so changing it
 moves nothing: an event keeps its own (decision 430).
 
+`organization.offers` is what the organisation offers (decision 670): `TICKETS`, `VENUE` or
+`BOTH`, an `organization_offers` enum defaulting to `TICKETS`, so every organisation made before
+venues sells tickets with no backfill and none can offer nothing. The dashboard's menus follow it;
+the API refuses to switch tickets off while a published event still has an occurrence to come.
+
 `organization.vat_number` and `organization.vat_rate_bp` hold the VAT setting. No number means not registered, and `organization_vat_rate_valid` then insists on a rate of 0. An order copies the rate into `vat_rate_bp`, so changing the setting never changes past orders.
 
 ### Checkout

@@ -4,6 +4,7 @@ import { brandColorSchema } from './branding.js';
 import { SUPPORTED_CURRENCIES } from './currency.js';
 import { featureMapSchema } from './features.js';
 import { orNull } from './nullable.js';
+import { ORGANIZATION_OFFERS } from './offers.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 import { emailInput, singleLine } from './text.js';
 
@@ -53,6 +54,11 @@ export const ORGANIZATION_SLUG_MAX_LENGTH = 60;
  */
 const organizationCurrencySchema = z.enum(SUPPORTED_CURRENCIES, { error: 'Choose a currency' });
 
+/** Tickets, a venue or both (decision 670). Left out, it is tickets, as it was before venues. */
+export const organizationOffersSchema = z.enum(ORGANIZATION_OFFERS, {
+  error: 'Choose what you’ll use Mela for',
+});
+
 export const createOrganizationSchema = z.object({
   name: singleLine(ORGANIZATION_NAME_MAX_LENGTH).min(1, 'Enter your organisation name'),
   slug: z
@@ -61,6 +67,7 @@ export const createOrganizationSchema = z.object({
     .max(ORGANIZATION_SLUG_MAX_LENGTH, `Use ${ORGANIZATION_SLUG_MAX_LENGTH} characters or fewer`)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single hyphens'),
   currency: organizationCurrencySchema,
+  offers: organizationOffersSchema.default('TICKETS'),
 });
 
 /**
@@ -79,6 +86,8 @@ export const updateOrganizationSchema = z
     brandColor: brandColorSchema.optional(),
     /** For the events made after. Each event made before keeps its own. */
     currency: organizationCurrencySchema.optional(),
+    /** Which menus the dashboard shows. Tickets can't be dropped while an event is still to come. */
+    offers: organizationOffersSchema.optional(),
   })
   .refine((body) => Object.keys(body).length > 0, 'Change something');
 
@@ -90,6 +99,8 @@ export const organizationSchema = z.object({
   brandColor: brandColorSchema,
   /** What a new event sells in. An event's own is on the event. */
   currency: organizationCurrencySchema,
+  /** Tickets, a venue or both, which the dashboard's menus and setup follow (decision 670). */
+  offers: organizationOffersSchema,
 });
 
 /** An organization as seen by one of its members. */

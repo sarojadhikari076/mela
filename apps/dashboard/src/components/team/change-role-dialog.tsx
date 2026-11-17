@@ -13,6 +13,7 @@ import { useForm } from 'react-hook-form';
 import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
 import { FormSelectField } from '../../shared/forms/form-select-field';
+import { useOffers } from '../../shared/plan/plan-provider';
 
 import { roleOptions } from './role-field';
 
@@ -35,6 +36,7 @@ export function ChangeRoleDialog({
   const sayProblem = useProblem();
   const team = useTranslations('team');
   const roles = useTranslations('roles');
+  const offers = useOffers();
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<RoleFormValues>({
@@ -73,7 +75,7 @@ export function ChangeRoleDialog({
           control={control}
           name="role"
           label={t('role')}
-          options={roleOptions(actorRole, { team, roles })}
+          options={roleOptions(actorRole, { team, roles }, offers)}
         />
         {problem && <Problem message={problem} />}
         <PendingButton icon={FloppyDisk} fullWidth type="submit" isPending={formState.isSubmitting}>

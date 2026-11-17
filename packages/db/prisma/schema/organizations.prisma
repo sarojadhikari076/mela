@@ -19,6 +19,17 @@ enum BrandColor {
   @@map("brand_color")
 }
 
+// What an organisation offers (decision 670): tickets for events, its own venue's bookings, or both.
+// One of three rather than a flag for each, so an organisation offering nothing can't be stored.
+// Every organisation made before venues sold tickets, which is what the default keeps true.
+enum OrganizationOffers {
+  TICKETS
+  VENUE
+  BOTH
+
+  @@map("organization_offers")
+}
+
 model Organization {
   id              String     @id @default(uuid(7)) @db.Uuid
   name            String
@@ -30,6 +41,7 @@ model Organization {
   // What its new events sell in, and where its Stripe account opens. Each event keeps its own
   // (decision 430), so changing this moves nothing already made. Decision 433.
   currency        String     @db.Char(3)
+  offers          OrganizationOffers @default(TICKETS)
   // Null means not registered. Rates are basis points, and each order keeps the rate it used.
   vatNumber       String?    @map("vat_number")
   vatRateBp       Int        @default(0) @map("vat_rate_bp")

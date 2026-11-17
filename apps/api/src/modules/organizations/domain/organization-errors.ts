@@ -59,3 +59,13 @@ export class OrganizationSuspendedError extends DomainError {
   readonly status = 403;
   readonly title = 'Mela has suspended this organisation, so it can only read and refund';
 }
+
+/**
+ * Decision 670: tickets stay in the menus while an event is still to come, so its orders, door and
+ * refunds can't drop out of sight while buyers can still buy.
+ */
+export class TicketsStillSellingError extends DomainError {
+  readonly code = 'TICKETS_STILL_SELLING';
+  readonly status = 409;
+  readonly title = 'An event is still to come, so tickets can’t be switched off yet';
+}

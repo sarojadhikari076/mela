@@ -15,6 +15,7 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
 import { useResolver } from '../../lib/browser/use-resolver';
 import { FormSelectField } from '../../shared/forms/form-select-field';
+import { useOffers } from '../../shared/plan/plan-provider';
 
 import { roleOptions } from './role-field';
 
@@ -31,6 +32,7 @@ export function InviteDialog({ organizationId, actorRole, onClose }: InviteDialo
   const sayProblem = useProblem();
   const team = useTranslations('team');
   const roles = useTranslations('roles');
+  const offers = useOffers();
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<InviteMemberInput>({
@@ -78,7 +80,7 @@ export function InviteDialog({ organizationId, actorRole, onClose }: InviteDialo
           control={control}
           name="role"
           label={t('role')}
-          options={roleOptions(actorRole, { team, roles })}
+          options={roleOptions(actorRole, { team, roles }, offers)}
         />
         {problem && <Problem message={problem} />}
         <PendingButton icon={PaperPlane} fullWidth type="submit" isPending={formState.isSubmitting}>

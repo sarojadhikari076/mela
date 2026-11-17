@@ -1,6 +1,12 @@
 import { Circle, CircleCheckFill } from '@gravity-ui/icons';
 import { Card, Heading, Paragraph } from '@heroui/react';
-import { roleCan, type CurrentUser, type Membership } from '@mela/contracts';
+import {
+  includesLine,
+  roleCan,
+  type CurrentUser,
+  type Membership,
+  type ProductLine,
+} from '@mela/contracts';
 import type { Route } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -15,6 +21,9 @@ import { ActionLink } from '../../shared/action-link';
 type Step = 'event' | 'payouts' | 'profile' | 'security' | 'team';
 
 type StepState = { step: Step; href: string; isDone: boolean; isOptional: boolean };
+
+/** A step a product line needs: a venue sells no tickets, so it has none to be paid out for. */
+type ShownStep = StepState & { isShown: boolean; line?: ProductLine };
 
 export type GetStartedProps = {
   organization: Membership;
@@ -38,17 +47,18 @@ async function canBePaid({ id, currency }: Membership): Promise<boolean> {
 async function stepsFor({ organization, user, hasEvent }: GetStartedProps): Promise<StepState[]> {
   const { id, role } = organization;
   const [isPaid, profile, members] = await Promise.all([
-    canBePaid(organization),
+    includesLine(organization.offers, 'tickets') ? canBePaid(organization) : false,
     getOrganizationPublicProfile(id).catch(() => null),
     getMembers(id, { page: 1, pageSize: 2 }).catch(() => null),
   ]);
-  const steps: (StepState & { isShown: boolean })[] = [
+  const steps: ShownStep[] = [
     {
       step: 'event',
       href: '/events/new',
       isDone: hasEvent,
       isOptional: false,
       isShown: roleCan(role, 'write', 'Event'),
+      line: 'tickets',
     },
     {
       step: 'payouts',
@@ -56,6 +66,7 @@ async function stepsFor({ organization, user, hasEvent }: GetStartedProps): Prom
       isDone: isPaid,
       isOptional: false,
       isShown: roleCan(role, 'write', 'PayoutAccount'),
+      line: 'tickets',
     },
     {
       step: 'security',
@@ -81,7 +92,10 @@ async function stepsFor({ organization, user, hasEvent }: GetStartedProps): Prom
     },
   ];
 
-  return steps.filter(({ isShown }) => isShown);
+  return steps.filter(
+    ({ isShown, line }) =>
+      isShown && (line === undefined || includesLine(organization.offers, line)),
+  );
 }
 
 /**

@@ -661,6 +661,11 @@
     "noReason": "कारण दिइएन",
     "vatNotRegistered": "दर्ता नभएको",
     "vatAt": "{number}, {rate, number, count}% मा",
+    "offers": {
+      "TICKETS": "टिकट",
+      "VENUE": "हल बुकिङ",
+      "BOTH": "टिकट र हल बुकिङ"
+    },
     "exportRows": "{kind, select, orders {{count, number, count} अर्डर} attendees {{count, number, count} सहभागी} guests {{count, number, count} अतिथि} sales {{count, number, count} कार्यक्रमको बिक्री} other {{count, number, count} पङ्क्ति}}",
     "payout": {
       "NOT_CONNECTED": "नजोडिएको",
@@ -726,6 +731,7 @@
       "ORGANIZATION_RENAMED": "संस्थाको नाम {from} बाट {to} मा परिवर्तन गरियो",
       "ORGANIZATION_BRAND_CHANGED": "ब्रान्डको रङ {from} बाट {to} मा परिवर्तन गरियो",
       "ORGANIZATION_CURRENCY_CHANGED": "नयाँ कार्यक्रमको मुद्रा {from} बाट {to} मा परिवर्तन गरियो",
+      "ORGANIZATION_OFFERS_CHANGED": "संस्थाले दिने सेवा {from} बाट {to} मा परिवर्तन गरियो",
       "VAT_SETTINGS_CHANGED": "VAT सेटिङ {from} बाट {to} मा परिवर्तन गरियो",
       "PAYOUTS_CONNECTED": "{target} का लागि Stripe जोड्न सुरु गरियो",
       "PAYOUTS_STATUS_CHANGED": "{target} को रकम प्राप्ति {from} बाट {to} मा परिवर्तन भयो",

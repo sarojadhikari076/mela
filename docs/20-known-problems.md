@@ -309,6 +309,16 @@ code. Delete a line when it is fixed.
   steps and an order's actions show the API's own words instead of `useProblemText`, so a sold-out
   or rate-limit refusal reads in English though `ne.json` has it; and `basket.ts` builds "Choose
   {option} for {ticket}." in English.
+- **The console's organisation page sometimes fails with "This page didn't load".** Found by
+  P1a's browser runs on 17 November 2026: three runs in a row each failed one console test that
+  opens `/platform/organizations/<id>` (`platform.spec.ts`'s suspend, `platform-policy.spec.ts`'s
+  negotiated fee, `platform-settings.spec.ts`'s notice), each a different one, and the same code
+  had passed all of them in the run before. The API answered every request 200 and the dashboard
+  logged nothing; the browser's console in the trace has **React error #185, maximum update depth
+  exceeded**, from a ref callback inside a `map` (a `useMergeRefs`-shaped stack). So a client
+  component on that page sometimes renders itself in a loop: `PolicyPanel`, `ViewAsOrganiser`,
+  `OrganizationActions` or the tabs. P1a touches none of them. To find it, run the page with
+  `next dev` (unminified errors) and the CPU throttled as decision 382 describes.
 
 ## Unproven or untested
 
@@ -822,6 +832,21 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
 | A staff note on somebody else's report can name an erased buyer | Erasure reads only the reports that address raised. The guardrail cannot catch this, because it only creates reports the erased buyer raised |
 | Nothing is emailed to confirm an erasure | By then we no longer hold the address. The page is the only confirmation |
 | The audit log is untouched | A buyer can appear in its `target_label`. It is append-only by trigger, and its retention is still with the solicitor |
+
+### Party palaces (Phase P)
+
+- **What an organisation offers changes its menus, not its routes** (decision 670). A venue-only
+  organisation can still open `/events` or `/orders` by typing the address, and they work as they
+  always did. That is on purpose: hiding a menu must never strand an order.
+- **Role names don't change at a venue; only their hints in the team dialogs do** (decision 671).
+  "Event manager" and "Finance" are still the names on the team list, the account menu and the
+  audit log. Whether palaces want "Booking manager" and "Cashier" is a question for the December
+  visits; changing them means a venue variant of the `roles` messages at about fifteen call sites.
+- **Door staff and sellers have nothing to do at a venue-only organisation yet.** The gate at a
+  function is P2's household passes, and a palace's public nights are P3's. Their venue hint says
+  "Will count guests in at the gate, with the family pack".
+- **The platform console doesn't show what an organisation offers.** Its organisation page and list
+  read as before; add it when staff need to tell palaces from organisers.
 
 ### Dependencies
 

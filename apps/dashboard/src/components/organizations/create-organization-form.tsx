@@ -7,6 +7,7 @@ import { attempt, organizationsControllerCreate } from '@mela/api-client';
 import {
   createOrganizationSchema,
   ORGANIZATION_SLUG_MAX_LENGTH,
+  organizationOffersSchema,
   SUPPORTED_CURRENCIES,
   toCurrencyCode,
   toSlug,
@@ -24,12 +25,15 @@ import { useAuthCalls } from '../../lib/browser/use-auth-calls';
 import { useProblem } from '../../lib/browser/use-problem';
 import { useResolver } from '../../lib/browser/use-resolver';
 import { FormSelectField, NO_SELECTION } from '../../shared/forms/form-select-field';
+import { OffersField } from '../../shared/forms/offers-field';
 
 /**
  * The currency starts unchosen and has to be picked, rather than starting at pounds: it is where
  * the Stripe account opens, and an account can't move country once it's open (decision 433).
  */
 const createFormSchema = createOrganizationSchema.extend({
+  // Chosen on the form, which starts at tickets, rather than left to the API's default.
+  offers: organizationOffersSchema,
   currency: z
     .string()
     .refine((value) => SUPPORTED_CURRENCIES.some((code) => code === value), 'Choose a currency'),
@@ -43,12 +47,14 @@ export function CreateOrganizationForm() {
   const t = useTranslations('organisation');
   const sayProblem = useProblem();
   const names = useTranslations('currencies');
+  const offers = useTranslations('offers');
   const { runAuthCall } = useAuthCalls();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState, setError, setValue } = useForm<CreateFormValues>({
     resolver: useResolver(RESOLVER),
-    defaultValues: { name: '', slug: '', currency: NO_SELECTION },
+    // Tickets first, as every organisation before venues was (decision 670).
+    defaultValues: { name: '', slug: '', currency: NO_SELECTION, offers: 'TICKETS' },
     mode: 'onTouched',
   });
   const slug = useWatch({ control, name: 'slug' });
@@ -95,6 +101,7 @@ export function CreateOrganizationForm() {
     >
       {formError && <Problem message={formError} />}
 
+      <OffersField control={control} label={offers('question')} name="offers" />
       <FormTextField
         control={control}
         name="name"

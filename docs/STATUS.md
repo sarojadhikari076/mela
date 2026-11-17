@@ -21,8 +21,8 @@ allocations, printing, takings by seller); the shutdown fixes (460, 461). Doc 19
 **The marketing site, rebuilt for launch (580-587, 617, 618), live:** overview, payments, box
 office, door, `/pricing` by market, menus, a share card per page and language (doc 19, 20).
 **Growth, no ad budget (650-653, doc 21):** plan, accounts, Buffer; emails name `SOCIAL_*` accounts.
-**Party palaces, decided 17 Nov (660-669, doc 22):** a second product line on this platform, new
-modules beside ticketing; nothing built yet. Doc 12's Phase P comes before D4 and Phase 5.
+**Party palaces (660-669, doc 22):** a second product line on this platform, new modules beside
+ticketing, before D4 and Phase 5. **P1a is built** (670, 671): what an organisation offers.
 
 ## Streams (decision 462), merged into `main`
 
@@ -44,10 +44,10 @@ refunds that can't stall, fewer statements on hot paths, accessible errors. Left
 
 **Deployed through `8477bb66`** (14 Nov, `pnpm release all`: hardening 620-628 and growth 650-653;
 all five green). The owner tests 620-628 on the live site (doc 19 names each decision), decides doc
-20's "pre-launch pass", and reviews the marketing pages. **Build next: Phase P1a** (doc 12): what
-an organisation offers, then P1b to P1i, the booking book, to demo standard for the owner's palace
-visits from 4 Dec (669); doc 22 has the design and the seams to generalise. The owner pitches
-organisers meanwhile; TikTok, X to make (doc 21). Open: oversell, Outlook, Apple Mail, LCP, Hobby.
+20's "pre-launch pass", and reviews the marketing pages. **P1a is committed, not released**; test it
+by doc 19's "Party palaces". **Build next: P1b** (doc 12): the `venues` module, then P1c to P1i,
+to demo standard for the palace visits from 4 Dec (669). The owner pitches organisers meanwhile;
+TikTok, X to make (doc 21). Open: oversell, Outlook, Apple Mail, LCP, Hobby.
 
 ## The deployment
 
@@ -63,9 +63,9 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Local data and test data
 
-- `pnpm db:seed`: 6 organisations (Dhun Live sells in rupees, has an SMS order, box office sales
-  and `admin@` as an admin; Saptarangi sells in dollars), 3 Riverside events, each full, partial
-  or empty so every screen is seen in each state (19).
+- `pnpm db:seed`: 7 organisations (Dhun Live sells in rupees, has an SMS order, box office sales
+  and `admin@` as an admin; Saptarangi sells in dollars; Utsav Party Palace is a venue only), 3
+  Riverside events, each full, partial or empty so every screen is seen in each state (19).
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `seller@` (box office, Dhun Live),
   `support@mela.com`, all `Admin@123`. **`pnpm db:reset` restores the seed, and drops the rest.**
 - **The deployed database holds the same seed** (612): staff are `@melatickets.com`, all with
@@ -73,7 +73,7 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **P1a** (17 Nov, 670-671): `organization.offers`, menus and setup by offer, venue subjects in
+  `GRANTS`, the seeded palace. Gate passed bar one console test a run: a loop on that page (doc 20).
 - **Party palaces** (17 Nov, 660-669): research in `reports/`, plan in doc 22, Phase P in doc 12.
-- **Pre-launch hardening** (14 Nov, 620-628, gate passed, released): promo uses, refunds, payouts,
-  Sentry, jobs, staff files, door, limits, pools. Left: doc 20's "pre-launch pass".
-- Growth (650-653), released in `8477bb66`. Nepal ticketing research (14 Nov): doc 02, `reports/`.
+- **Pre-launch hardening** (14 Nov, 620-628, gate passed, released). Left: doc 20's pre-launch pass.

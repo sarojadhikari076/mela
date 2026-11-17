@@ -153,6 +153,10 @@ const FOREIGN_READS: Record<string, string> = {
     'The console’s door fees owed (decision 470) name each organisation beside its total, in one ' +
     'statement grouped by organisation and currency.',
   'organizations:User': 'The team list shows the person behind each membership.',
+  'organizations:Event':
+    'Tickets can’t be switched off while a published event is still to come, by its occurrences’ ' +
+    'ends (decision 670), and `events` sits above `organizations`, so it can’t be asked. Read ' +
+    'under the organisation’s lock.',
   'complaints:Organization':
     'The console names the organiser behind a complaint’s order (decision 501).',
   'platform-settings:Organization':

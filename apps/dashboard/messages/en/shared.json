@@ -220,7 +220,8 @@
     "NO_DOOR_FEES_OWED": "This organisation owes no door fees in that currency.",
     "LIMIT_REACHED": "Your plan allows {max, number, count} {limit}, and you have {used, number, count}. Mela support can raise it.",
     "FEATURE_OFF": "Mela has switched this off for your organisation. Ask Mela support if you need it.",
-    "READ_ONLY_VIEW": "You are viewing this organisation as Mela staff, so nothing can be changed."
+    "READ_ONLY_VIEW": "You are viewing this organisation as Mela staff, so nothing can be changed.",
+    "TICKETS_STILL_SELLING": "An event is still to come, so tickets can’t be switched off yet"
   },
   "limits": {
     "eventsLive": "live events",

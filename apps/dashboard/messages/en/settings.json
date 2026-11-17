@@ -179,6 +179,20 @@
       "door_staff": "Reads events, and scans tickets",
       "seller": "Sells the tickets set aside for them in the door app, and nothing else"
     },
+    "venueRoleHints": {
+      "admin": "Everything, including the team and the price card",
+      "event_manager": "Takes enquiries and makes bookings from the price card",
+      "finance": "Records the money families pay, and gives the receipts",
+      "door_staff": "Will count guests in at the gate, with the family pack",
+      "seller": "Sells tickets set aside for them, and nothing else"
+    },
+    "bothRoleHints": {
+      "admin": "Everything, including the team and the price card",
+      "event_manager": "Creates events and tickets, and makes bookings",
+      "finance": "Reads events, handles money, and gives booking receipts",
+      "door_staff": "Reads events, and scans tickets",
+      "seller": "Sells the tickets set aside for them in the door app, and nothing else"
+    },
     "roleOption": "{role}: {hint}",
     "invite": {
       "button": "Invite someone",
@@ -359,5 +373,23 @@
       "create": "Create another",
       "none": "You don’t belong to an organisation yet."
     }
+  },
+  "offers": {
+    "question": "What will you use Mela for?",
+    "label": "What you offer",
+    "description": "This decides which menus you see. Changing it deletes nothing.",
+    "options": {
+      "TICKETS": "Selling tickets",
+      "VENUE": "Running a venue’s bookings",
+      "BOTH": "Both"
+    },
+    "hints": {
+      "TICKETS": "Festivals, concerts, shows and other events",
+      "VENUE": "A party palace, banquet hall or hotel: halls, prices and bookings",
+      "BOTH": "Bookings for your venue, and tickets for events"
+    },
+    "submit": "Save what you offer",
+    "saved": "Your menus now show {offers, select, TICKETS {tickets} VENUE {your venue} other {tickets and your venue}}",
+    "stillSelling": "An event is still to come, so tickets stay on until it’s over. You can add a venue alongside them."
   }
 }

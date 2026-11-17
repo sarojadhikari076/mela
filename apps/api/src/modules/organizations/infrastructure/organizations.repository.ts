@@ -7,6 +7,7 @@ import {
   type CreateOrganizationInput,
   type Membership,
   type Organization,
+  type OrganizationOffers,
   type OrganizationRole,
   type UpdateOrganizationInput,
   type OrganizationProfile,
@@ -31,6 +32,7 @@ const ORGANIZATION_VIEW = {
   slug: true,
   brandColor: true,
   currency: true,
+  offers: true,
 } as const;
 
 type OrganizationRow = Omit<Organization, 'currency'> & { currency: string };
@@ -41,7 +43,12 @@ function toOrganization(row: OrganizationRow): Organization {
 }
 
 /** The settings a change is recorded against, read under the lock the change needs. */
-export type SettingsBefore = { name: string; brandColor: BrandColorId; currency: CurrencyCode };
+export type SettingsBefore = {
+  name: string;
+  brandColor: BrandColorId;
+  currency: CurrencyCode;
+  offers: OrganizationOffers;
+};
 
 const ORGANIZATION_WITH_SUSPENSION = {
   ...ORGANIZATION_VIEW,
@@ -257,10 +264,32 @@ export class OrganizationsRepository {
 
     const before = await transaction.organization.findUniqueOrThrow({
       where: { id: organizationId },
-      select: { name: true, brandColor: true, currency: true },
+      select: { name: true, brandColor: true, currency: true, offers: true },
     });
 
     return { ...before, currency: toCurrencyCode(before.currency) };
+  }
+
+  /**
+   * Whether a published event of the organisation's is still to come: on sale, or sold and not
+   * yet over. A foreign read of `events`' tables, declared in `module-tables.spec.ts`, because
+   * `events` sits above this module and can't be asked.
+   */
+  async hasEventsToCome(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    now: Date,
+  ): Promise<boolean> {
+    const event = await transaction.event.findFirst({
+      where: {
+        organizationId,
+        status: 'PUBLISHED',
+        occurrences: { some: { endsAt: { gt: now } } },
+      },
+      select: { id: true },
+    });
+
+    return event !== null;
   }
 
   /** The slug is untouched: it is an address, and an address that moves breaks links to it. */

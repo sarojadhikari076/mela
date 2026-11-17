@@ -26,8 +26,8 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { Autocomplete, Button as AriaButton } from 'react-aria-components';
 
-import { eventFromPath, eventNavItems, NAV_ITEMS } from '../../lib/navigation';
-import { useFeatures } from '../plan/plan-provider';
+import { eventFromPath, eventNavItems, navGroupsFor } from '../../lib/navigation';
+import { useFeatures, useOffers } from '../plan/plan-provider';
 
 import { COMMAND } from './command-items';
 import { CommandSection, Hint, type CommandItem } from './command-section';
@@ -66,6 +66,8 @@ export function CommandPalette({
 }: CommandPaletteProps) {
   const t = useTranslations('palette');
   const features = useFeatures();
+  // The pages it lists are the menus' (decision 670).
+  const offers = useOffers();
   const nav = useTranslations('nav');
   const accountWords = useTranslations('account');
   const router = useRouter();
@@ -140,7 +142,9 @@ export function CommandPalette({
   );
 
   const pages: CommandItem[] = [
-    ...NAV_ITEMS.map(({ href, label, icon }) => ({ id: href, label: nav(label), icon })),
+    ...navGroupsFor(offers).flatMap(({ items }) =>
+      items.map(({ href, label, icon }) => ({ id: href, label: nav(label), icon })),
+    ),
     ...account.settings,
   ];
 

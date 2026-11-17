@@ -3,6 +3,7 @@ import {
   type AuditEntry,
   DEFAULT_CURRENCY,
   FEE_MODES,
+  ORGANIZATION_OFFERS,
   organizationRoleSchema,
   PAYOUT_STATUSES,
   SUPPORTED_CURRENCIES,
@@ -65,6 +66,12 @@ function feeModeName(mode: string | undefined, t: AuditWords): string {
   const known = FEE_MODES.find((feeMode) => feeMode === mode);
 
   return known ? t(`feeMode.${known}`) : (mode ?? t('unknown'));
+}
+
+function offersName(offers: string | undefined, t: AuditWords): string {
+  const known = ORGANIZATION_OFFERS.find((offer) => offer === offers);
+
+  return known ? t(`offers.${known}`) : (offers ?? t('unknown'));
 }
 
 const GUEST_FIELDS = ['firstName', 'lastName', 'email', 'note'] as const;
@@ -226,6 +233,11 @@ const DESCRIBE: Record<AuditAction, Describe> = {
     t('action.ORGANIZATION_CURRENCY_CHANGED', {
       from: before?.currency ?? '',
       to: after?.currency ?? '',
+    }),
+  ORGANIZATION_OFFERS_CHANGED: ({ before, after }, { t }) =>
+    t('action.ORGANIZATION_OFFERS_CHANGED', {
+      from: offersName(before?.offers, t),
+      to: offersName(after?.offers, t),
     }),
   VAT_SETTINGS_CHANGED: ({ before, after }, { t }) =>
     t('action.VAT_SETTINGS_CHANGED', { from: vatName(before, t), to: vatName(after, t) }),

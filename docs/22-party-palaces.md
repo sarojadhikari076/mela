@@ -172,8 +172,8 @@ as an event with a pool of one would put a wedding's quote through a checkout bu
 
 | Seam | Today | Change | When |
 |---|---|---|---|
-| What an organisation does | Every organisation sells tickets | `Organization` says what it offers: tickets, a venue, or both. The dashboard's menus and the setup flow follow it | P1 |
-| Roles and grants | Six roles over ticketing subjects | Keep the six roles; add venue subjects (Hall, Booking, Receipt) to `GRANTS`. `event_manager` books, `finance` takes payments, `door_staff` runs the gate. Labels can read differently for venues. A new role (kitchen) only when a venue asks | P1 |
+| What an organisation does | Every organisation sells tickets | `Organization` says what it offers: tickets, a venue, or both. The dashboard's menus and the setup flow follow it | P1a, built (670) |
+| Roles and grants | Six roles over ticketing subjects | Keep the six roles; add venue subjects (Hall, Booking, Receipt) to `GRANTS`. `event_manager` books, `finance` takes payments, `door_staff` runs the gate. Labels can read differently for venues. A new role (kitchen) only when a venue asks | P1a, built (671) |
 | Document numbering | `InvoiceSequence` numbers tax invoices and invoices per organisation and fiscal year | A series per sequence, so receipts number on their own without touching invoices | P1 |
 | Messages | `Message` belongs to an event; the buyer pays for SMS | A message belongs to an event or a booking; a venue's SMS counts against its plan | P1 |
 | One pass for a household | One ticket admits one person, once (`one_admission_per_ticket`) | A pass that admits up to N people, scanned once with "how many?" | P2 |

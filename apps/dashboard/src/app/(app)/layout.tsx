@@ -1,5 +1,5 @@
 import { ToastProvider } from '@heroui/react';
-import { needsTwoFactor, roleCan } from '@mela/contracts';
+import { includesLine, needsTwoFactor, roleCan, type Membership } from '@mela/contracts';
 import { Logo, PageRail, PendingWorkProvider } from '@mela/ui';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -33,6 +33,20 @@ import { DesktopSidebar, SidebarToggle } from '../../shared/shell/sidebar';
 import { SidebarBrand } from '../../shared/shell/sidebar-brand';
 import { SidebarProvider } from '../../shared/shell/sidebar-state';
 import { UserMenu } from '../../shared/shell/user-menu';
+
+/**
+ * A venue that sells no tickets has no events for the sidebar and no event pages to edit (decision
+ * 670); the menus read what it offers from `PlanProvider`.
+ */
+function ticketingFor({ offers, role }: Membership) {
+  const sellsTickets = includesLine(offers, 'tickets');
+
+  return {
+    sellsTickets,
+    canEditEvents: sellsTickets && roleCan(role, 'write', 'Event'),
+    canReadOrders: sellsTickets && roleCan(role, 'read', 'Order'),
+  };
+}
 
 export type AppLayoutProps = {
   children: ReactNode;
@@ -71,15 +85,14 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
     redirect('/organizations/new');
   }
 
+  const { sellsTickets, canEditEvents, canReadOrders } = ticketingFor(active);
   // A problem here shouldn't take the whole dashboard down with it.
   const [bell, events, plan, notices] = await Promise.all([
     getBell(active.id).catch(() => ({ items: [], issues: null })),
-    getSidebarEvents(active.id).catch(() => []),
+    sellsTickets ? getSidebarEvents(active.id).catch(() => []) : [],
     getPlan(active.id).catch(() => null),
     getAnnouncements(active.id).catch(() => []),
   ]);
-  const canEditEvents = roleCan(active.role, 'write', 'Event');
-  const canReadOrders = roleCan(active.role, 'read', 'Order');
   const navigation = (
     <div className="flex flex-col gap-4">
       <OrganizationSwitcher organizations={memberships} activeId={active.id} />
@@ -99,7 +112,7 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
     <SidebarProvider defaultCollapsed={cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'}>
       <QueryProvider>
         <PendingWorkProvider>
-          <PlanProvider features={active.features} plan={plan}>
+          <PlanProvider features={active.features} offers={active.offers} plan={plan}>
             <LiveProvider events={events} organizationId={active.id}>
               <div className="flex h-dvh overflow-hidden">
                 <DesktopSidebar header={<SidebarBrand />}>{navigation}</DesktopSidebar>

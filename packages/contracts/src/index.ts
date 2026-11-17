@@ -46,6 +46,7 @@ export * from './organizer-payouts.js';
 export * from './pagination.js';
 export * from './platform.js';
 export * from './platform-settings.js';
+export * from './offers.js';
 export * from './organization-policy.js';
 export * from './privacy.js';
 export * from './payments.js';
