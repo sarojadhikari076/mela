@@ -8,10 +8,22 @@ import {
   calendarSchema,
   cancelBookingInputSchema,
   enquiryInputSchema,
+  guaranteeInputSchema,
   slotSchema,
 } from '@mela/contracts';
 import type { BookingList, BookingView, Calendar } from '@mela/contracts';
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
@@ -19,6 +31,7 @@ import { z } from 'zod';
 import { RequireAbility, RequireLine } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
+import { BookingChanges } from '../application/booking-changes.service.js';
 import { BookingHolds } from '../application/booking-holds.service.js';
 import { BookingsService } from '../application/bookings.service.js';
 import { CalendarService } from '../application/calendar.service.js';
@@ -26,6 +39,7 @@ import { CalendarService } from '../application/calendar.service.js';
 class EnquiryInputDto extends createZodDto(enquiryInputSchema) {}
 class BookingDetailsInputDto extends createZodDto(bookingDetailsInputSchema) {}
 class SlotDto extends createZodDto(slotSchema) {}
+class GuaranteeInputDto extends createZodDto(guaranteeInputSchema) {}
 class CancelBookingInputDto extends createZodDto(cancelBookingInputSchema) {}
 class AppointmentInputDto extends createZodDto(appointmentInputSchema) {}
 class AppointmentDoneDto extends createZodDto(z.strictObject({ done: z.boolean() })) {}
@@ -51,6 +65,7 @@ export class BookingsController {
   constructor(
     private readonly bookings: BookingsService,
     private readonly holds: BookingHolds,
+    private readonly changes: BookingChanges,
     private readonly calendar: CalendarService,
   ) {}
 
@@ -121,7 +136,27 @@ export class BookingsController {
     @Param('bookingId') bookingId: string,
     @Body() { reason }: CancelBookingInputDto,
   ): Promise<BookingView> {
-    return this.holds.cancel(bookingId, reason);
+    return this.changes.cancel(bookingId, reason);
+  }
+
+  @Post('bookings/:bookingId/move')
+  @RequireAbility('write', 'Booking')
+  @HttpCode(200)
+  @ZodResponse({ status: 200, type: BookingDto })
+  @ApiProblems('conflict', 'unprocessable')
+  move(@Param('bookingId') bookingId: string, @Body() body: SlotDto): Promise<BookingView> {
+    return this.changes.move(bookingId, body);
+  }
+
+  @Put('bookings/:bookingId/guarantee')
+  @RequireAbility('write', 'Booking')
+  @ZodResponse({ type: BookingDto })
+  @ApiProblems('conflict', 'unprocessable')
+  changeGuarantee(
+    @Param('bookingId') bookingId: string,
+    @Body() { plates }: GuaranteeInputDto,
+  ): Promise<BookingView> {
+    return this.changes.changeGuarantee(bookingId, plates);
   }
 
   @Post('bookings/:bookingId/waitlist')

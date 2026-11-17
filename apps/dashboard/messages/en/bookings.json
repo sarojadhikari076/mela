@@ -151,7 +151,10 @@
       "appointmentUndo": "Mark {kind} not done",
       "appointmentRemove": "Remove {kind}",
       "notes": "Notes",
-      "askedFor": "Asked for {slot}"
+      "askedFor": "Asked for {slot}",
+      "moveDateTitle": "Move the date",
+      "moveDateButton": "Move it",
+      "movedToast": "Moved"
     },
     "quote": {
       "title": "Quote",
@@ -188,6 +191,27 @@
       "viber": "Viber",
       "copy": "Copy link",
       "copied": "Link copied"
+    },
+    "changes": {
+      "move": "Move the date",
+      "plates": "Change plates",
+      "cancel": "Cancel by the terms",
+      "cancelTitle": "Cancel this booking by its terms?",
+      "cancelBody": "The terms the family agreed decide what you keep of what they paid; the rest is a refund you pay them yourself. The hall is freed, and it can't be undone.",
+      "cancelled": "Booking cancelled",
+      "platesTitle": "Change the plate count",
+      "platesLabel": "Plates",
+      "platesHint": "Until the final count is due by the terms. A new total goes to the family as a quote to accept.",
+      "platesSave": "Send the new count",
+      "platesSaved": "New count sent as a quote",
+      "platesInvalid": "Enter a number of plates",
+      "kept": "Kept by the terms: {kept} ({share}% of the total)",
+      "refund": "Refund to the family: {refund}",
+      "unpaid": "Never paid of the share kept: {unpaid}",
+      "refundIsYours": "A record only: you pay any refund yourself, and Mela moves no money.",
+      "release": "Release the hold",
+      "releaseTitle": "Release the hold?",
+      "releaseBody": "The hall is free for others and the family goes back to an enquiry, keeping the quote they agreed."
     }
   }
 }

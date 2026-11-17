@@ -45,37 +45,43 @@ enum AppointmentKind {
 // CANCELLED. A slot (hall, shift, date) is optional for an enquiry and required once the hall is
 // held; `held_until` is set exactly while HELD. The CHECKs in the migration hold both.
 model Booking {
-  id              String          @id @default(uuid(7)) @db.Uuid
-  organizationId  String          @map("organization_id") @db.Uuid
-  status          BookingStatus   @default(ENQUIRY)
-  source          BookingSource
-  occasion        BookingOccasion
-  familyName      String          @map("family_name")
+  id                String          @id @default(uuid(7)) @db.Uuid
+  organizationId    String          @map("organization_id") @db.Uuid
+  status            BookingStatus   @default(ENQUIRY)
+  source            BookingSource
+  occasion          BookingOccasion
+  familyName        String          @map("family_name")
   // E.164, proved by an SMS code before the family accepts a quote (P1e).
-  familyPhone     String?         @map("family_phone")
-  guests          Int?
-  notes           String          @default("")
-  hallId          String?         @map("hall_id") @db.Uuid
-  shiftId         String?         @map("shift_id") @db.Uuid
+  familyPhone       String?         @map("family_phone")
+  guests            Int?
+  notes             String          @default("")
+  hallId            String?         @map("hall_id") @db.Uuid
+  shiftId           String?         @map("shift_id") @db.Uuid
   // The day of the function in the venue's own clock (decision 693).
-  date            DateTime?       @db.Date
-  heldUntil       DateTime?       @map("held_until") @db.Timestamptz
-  lapsedAt        DateTime?       @map("lapsed_at") @db.Timestamptz
-  confirmedAt     DateTime?       @map("confirmed_at") @db.Timestamptz
-  completedAt     DateTime?       @map("completed_at") @db.Timestamptz
-  cancelledAt     DateTime?       @map("cancelled_at") @db.Timestamptz
-  cancelReason    String?         @map("cancel_reason")
+  date              DateTime?       @db.Date
+  heldUntil         DateTime?       @map("held_until") @db.Timestamptz
+  lapsedAt          DateTime?       @map("lapsed_at") @db.Timestamptz
+  confirmedAt       DateTime?       @map("confirmed_at") @db.Timestamptz
+  completedAt       DateTime?       @map("completed_at") @db.Timestamptz
+  cancelledAt       DateTime?       @map("cancelled_at") @db.Timestamptz
+  cancelReason      String?         @map("cancel_reason")
+  // What a cancellation by the terms kept, refunded and left unpaid (P1g, decision 707). A record:
+  // Mela moves no money (decision 663).
+  cancelKeepBp      Int?            @map("cancel_keep_bp")
+  cancelKeptMinor   Int?            @map("cancel_kept_minor")
+  cancelRefundMinor Int?            @map("cancel_refund_minor")
+  cancelUnpaidMinor Int?            @map("cancel_unpaid_minor")
   // The accepted quote and the terms it was accepted on, copied whole (P1e, decision 700): what
   // the family agreed to, whatever the price card or the terms say later.
-  quote           Json?
-  terms           Json?
-  totalMinor      Int?            @map("total_minor")
-  advanceMinor    Int?            @map("advance_minor")
-  quoteAcceptedAt DateTime?       @map("quote_accepted_at") @db.Timestamptz
+  quote             Json?
+  terms             Json?
+  totalMinor        Int?            @map("total_minor")
+  advanceMinor      Int?            @map("advance_minor")
+  quoteAcceptedAt   DateTime?       @map("quote_accepted_at") @db.Timestamptz
   // When the family proved the number by an SMS code, as they accepted.
-  phoneVerifiedAt DateTime?       @map("phone_verified_at") @db.Timestamptz
-  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+  phoneVerifiedAt   DateTime?       @map("phone_verified_at") @db.Timestamptz
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz
 
   organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   hall         Hall?                @relation(fields: [hallId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "booking_hall_fkey")

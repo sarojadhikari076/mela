@@ -13,6 +13,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { useVenueCall } from '../../shared/forms/venue-sheet';
 import { Panel } from '../../shared/panel';
 
+import { AgreedActions, Settlement } from './agreed-actions';
 import { useSlotText, type Names } from './booking-rows';
 import { HoldSheet } from './hold-sheet';
 import { STANDING } from './slot-styles';
@@ -30,6 +31,25 @@ export type BookingSlotPanelProps = {
  * steps a manager takes from here: hold, move, release or cancel. Confirming comes with the quote
  * and the advance (P1e, P1f); cancelling a confirmed booking by its terms with P1g.
  */
+/**
+ * Which steps the panel offers: holding for an enquiry or a hold not yet agreed, and changes for a
+ * booking the family agreed that still stands. A hold past its time is free for anyone, even
+ * before the sweep reaches it, so it offers neither until held again.
+ */
+function actionsFor(booking: BookingView, canWrite: boolean) {
+  const isAgreed = booking.advanceMinor !== null;
+  const isLive =
+    booking.status === 'CONFIRMED' ||
+    (booking.status === 'HELD' &&
+      booking.heldUntil !== null &&
+      new Date(booking.heldUntil) > new Date());
+
+  return {
+    canHold: canWrite && (booking.status === 'ENQUIRY' || (booking.status === 'HELD' && !isAgreed)),
+    canChange: canWrite && isAgreed && isLive,
+  };
+}
+
 export function BookingSlotPanel({
   organizationId,
   booking,
@@ -39,7 +59,7 @@ export function BookingSlotPanel({
 }: BookingSlotPanelProps) {
   const t = useTranslations('bookings.booking');
   const slotText = useSlotText(names);
-  const canHold = canWrite && (booking.status === 'ENQUIRY' || booking.status === 'HELD');
+  const { canHold, canChange } = actionsFor(booking, canWrite);
 
   return (
     <Panel title={t('slot')}>
@@ -51,17 +71,20 @@ export function BookingSlotPanel({
               ? slotText(booking.slot)
               : t('noSlot')}
         </Paragraph>
-        <SlotLines booking={booking} />
+        <SlotLines booking={booking} currency={setup.currency} />
         {canHold && <SlotActions booking={booking} organizationId={organizationId} setup={setup} />}
+        {canChange && (
+          <AgreedActions booking={booking} organizationId={organizationId} setup={setup} />
+        )}
       </div>
     </Panel>
   );
 }
 
-type SlotLinesProps = { booking: BookingView };
+type SlotLinesProps = { booking: BookingView; currency: string };
 
 /** How long a hold lasts, when one lapsed, or when and why it was cancelled. */
-function SlotLines({ booking }: SlotLinesProps) {
+function SlotLines({ booking, currency }: SlotLinesProps) {
   const t = useTranslations('bookings.booking');
   const language = languageOf(useLocale());
   const when = (value: string) => whenInNepal(value, language);
@@ -85,6 +108,7 @@ function SlotLines({ booking }: SlotLinesProps) {
           {booking.cancelReason && ` ${t('cancelReason', { reason: booking.cancelReason })}`}
         </Paragraph>
       )}
+      {booking.cancellation && <Settlement booking={booking} currency={currency} />}
     </>
   );
 }

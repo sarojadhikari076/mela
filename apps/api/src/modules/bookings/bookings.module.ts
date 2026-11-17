@@ -14,6 +14,7 @@ import { BookingQuotesController } from './api/booking-quotes.controller.js';
 import { BookingsController } from './api/bookings.controller.js';
 import { PublicQuotesController } from './api/public-quotes.controller.js';
 import { ReceiptsController } from './api/receipts.controller.js';
+import { BookingChanges } from './application/booking-changes.service.js';
 import { BookingConfirmations } from './application/booking-confirmations.js';
 import { BookingHolds } from './application/booking-holds.service.js';
 import { BookingMoneyReads } from './application/booking-money-reads.service.js';
@@ -40,6 +41,7 @@ import {
   WaitlistTexts,
   WaitlistTextsHandler,
 } from './application/waitlist-notices.js';
+import { BookingAgreementsRepository } from './infrastructure/booking-agreements.repository.js';
 import { BookingNotesRepository } from './infrastructure/booking-notes.repository.js';
 import { BookingQuotesRepository } from './infrastructure/booking-quotes.repository.js';
 import { BookingsRepository } from './infrastructure/bookings.repository.js';
@@ -55,6 +57,7 @@ import { StandingBookingsModule } from './infrastructure/standing-bookings.js';
  * (decision 727) and what a family has paid, which is money seen (725).
  */
 const CORE = [
+  BookingAgreementsRepository,
   BookingConfirmations,
   BookingHolds,
   BookingNotesRepository,
@@ -105,6 +108,7 @@ const MONEY = [
   providers: [
     ...CORE,
     ...MONEY,
+    BookingChanges,
     BookingQuotes,
     BookingsService,
     CalendarService,

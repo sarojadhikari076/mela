@@ -161,11 +161,13 @@ export class QuoteAcceptance {
 
       await this.prisma.client.$transaction(async (transaction) => {
         const booking = await this.bookings.lock(transaction, quote.bookingId);
-        // A hold past its time is free for anyone, even before the sweep reaches it.
-        const isHeld =
-          booking?.status === 'HELD' && booking.heldUntil !== null && booking.heldUntil > now;
+        // A hold past its time is free for anyone, even before the sweep reaches it. A confirmed
+        // booking takes a quote for a change to it, a new date or plate count (decision 708).
+        const isOpen =
+          booking?.status === 'CONFIRMED' ||
+          (booking?.status === 'HELD' && booking.heldUntil !== null && booking.heldUntil > now);
 
-        if (!booking || !isHeld || !(await this.quotes.accept(transaction, quote.id, now))) {
+        if (!booking || !isOpen || !(await this.quotes.accept(transaction, quote.id, now))) {
           throw new QuoteNotOpenError();
         }
 
@@ -270,7 +272,7 @@ function statusOf(quote: QuoteRecord, bookingStatus: string): PublicQuote['statu
     return 'REPLACED';
   }
 
-  return bookingStatus === 'HELD' ? 'OPEN' : 'CLOSED';
+  return bookingStatus === 'HELD' || bookingStatus === 'CONFIRMED' ? 'OPEN' : 'CLOSED';
 }
 
 /** The quote as the family accepted it, which the booking keeps whatever the card says later. */

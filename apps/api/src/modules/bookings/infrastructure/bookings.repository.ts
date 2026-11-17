@@ -232,7 +232,7 @@ export class BookingsRepository {
   async view(
     id: string,
     transaction?: TenantTransaction,
-  ): Promise<Omit<BookingView, 'quote'> | null> {
+  ): Promise<Omit<BookingView, 'quote' | 'cancellation'> | null> {
     if (!isUuid(id)) {
       return null;
     }

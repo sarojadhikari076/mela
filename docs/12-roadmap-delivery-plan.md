@@ -349,8 +349,9 @@ bill book are lawful. One vertical slice each:
   who took them, a receipt only once the cashier has seen the money arrive, receipts in their own
   numbered series with the venue's bill number, voids with a reason, takings by cashier, money due
   and SMS reminders. A message can belong to a booking (decisions 720 to 727)
-- [ ] P1g: changes: moving the date, changing the guarantee, and cancelling by the booking's terms,
-  with what is refunded or kept recorded
+- [x] P1g: changes: moving the date, changing the guarantee, and cancelling by the booking's terms,
+  with what is refunded or kept recorded (decisions 705
+  to 710)
 - [ ] P1h: the function sheet (PDF and phone) and the venue's home, the forward book: today's
   functions, advances held, money due this week, saait dates sold and still free
 - [ ] P1i: a seeded palace with two halls that combine and a Mangsir with a booking in every

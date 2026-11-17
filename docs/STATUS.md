@@ -30,7 +30,7 @@ The lead session integrates each finished slice onto `main`; stream branches are
 - **Build session** (676-689): P1c (676), pricing (677), venue guard (678) on `main`. It ran out of
   usage in P1h: the forward book (679) is WIP on `wip/p1h-forward-book` (`3d0f9132`), unfinished.
 - **palace-bookings, worktree** (690-719): P1d, P1e, the hold lock (690-704) and P1g's rules
-  (705-706) on `main`; **P1g's steps building now**.
+  (705-706) on `main`; **P1g's steps built** (707-710, doc 19), waiting to merge.
 - **palace-money, worktree** (720-749): the seams and P1f (720-727) on `main`. Done.
 - **Then** P1h by a new session (forward book from the WIP branch, function sheet), P1i, the gate.
 

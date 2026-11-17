@@ -6,7 +6,16 @@ import type { BookingStatus } from '@mela/contracts';
  * released goes back to ENQUIRY, so the family stays in the book while the hall comes free.
  */
 export type BookingStep =
-  'hold' | 'release' | 'lapse' | 'confirm' | 'complete' | 'cancel' | 'waitlist' | 'quote' | 'edit';
+  | 'hold'
+  | 'release'
+  | 'lapse'
+  | 'confirm'
+  | 'complete'
+  | 'cancel'
+  | 'waitlist'
+  | 'quote'
+  | 'change'
+  | 'edit';
 
 const FROM: Record<BookingStep, readonly BookingStatus[]> = {
   /** Holding again while HELD moves the hold to another slot. */
@@ -18,8 +27,10 @@ const FROM: Record<BookingStep, readonly BookingStatus[]> = {
   /** A quote is made for a held hall, and replaced until the family accepts one. */
   quote: ['HELD'],
   complete: ['CONFIRMED'],
-  /** A confirmed booking cancels by its terms, with money kept or refunded: P1g. */
-  cancel: ['ENQUIRY', 'HELD'],
+  /** One with an agreed quote cancels by its terms, with money kept or refunded (P1g). */
+  cancel: ['ENQUIRY', 'HELD', 'CONFIRMED'],
+  /** A new date or plate count for a booking the family agreed, re-quoted for them (P1g). */
+  change: ['HELD', 'CONFIRMED'],
   waitlist: ['ENQUIRY'],
   edit: ['ENQUIRY', 'HELD', 'CONFIRMED'],
 };

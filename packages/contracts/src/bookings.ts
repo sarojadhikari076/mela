@@ -239,7 +239,24 @@ export const bookingSchema = z.object({
   totalMinor: z.int().nullable(),
   advanceMinor: z.int().nullable(),
   phoneVerifiedAt: z.iso.datetime({ offset: true }).nullable(),
+  /**
+   * What a cancellation by the agreed terms kept and refunded of the money seen, and the share
+   * never paid (P1g). A record: the venue pays any refund itself. Null for any other booking.
+   */
+  cancellation: z
+    .object({
+      keepBp: z.int(),
+      keptMinor: z.int(),
+      refundMinor: z.int(),
+      unpaidMinor: z.int(),
+    })
+    .nullable(),
 });
+
+/** A new plate count, the family's final guarantee (P1g). */
+export const guaranteeInputSchema = z.strictObject({ plates: z.int().min(1).max(MAX_PLATES) });
+
+export type GuaranteeInput = z.infer<typeof guaranteeInputSchema>;
 
 export const bookingListQuerySchema = z.strictObject({
   status: z.enum(BOOKING_STATUSES).optional(),

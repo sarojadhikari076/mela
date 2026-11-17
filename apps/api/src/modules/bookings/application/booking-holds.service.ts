@@ -21,7 +21,7 @@ import {
   SlotNotFoundError,
   SlotTakenError,
 } from '../domain/booking-errors.js';
-import { mayTake } from '../domain/booking-status.js';
+import { mayTake, STANDING } from '../domain/booking-status.js';
 import { clashes, placementOf, startsAt, type SlotPlacement } from '../domain/slots.js';
 import { BookingNotesRepository } from '../infrastructure/booking-notes.repository.js';
 import { BookingQuotesRepository } from '../infrastructure/booking-quotes.repository.js';
@@ -78,24 +78,9 @@ export class BookingHolds {
   release(id: string): Promise<BookingView> {
     return this.steps.step(id, 'release', async (transaction, booking) => {
       await this.bookings.update(transaction, id, { status: 'ENQUIRY', heldUntil: null });
-      await this.free(transaction, booking);
+      await this.freeIn(transaction, booking);
 
       return 'released';
-    });
-  }
-
-  /** An enquiry or a hold ends. A confirmed booking cancels by its terms, which is P1g's. */
-  cancel(id: string, reason: string): Promise<BookingView> {
-    return this.steps.step(id, 'cancel', async (transaction, booking) => {
-      await this.bookings.update(transaction, id, {
-        status: 'CANCELLED',
-        heldUntil: null,
-        cancelledAt: this.clock.now(),
-        cancelReason: reason || null,
-      });
-      await this.free(transaction, booking);
-
-      return 'cancelled';
     });
   }
 
@@ -106,27 +91,61 @@ export class BookingHolds {
    */
   async holdIn(transaction: TenantTransaction, booking: LockedBooking, slot: Slot): Promise<void> {
     const now = this.clock.now();
-
-    // Locked before they are read, so the blocks are written from the times and parts that stand.
-    await this.venue.lockForHold(transaction, slot.hallId, slot.shiftId);
-
-    const [placement, terms] = await Promise.all([this.placementOf(slot), this.venue.terms()]);
-
-    if (startsAt(placement) <= now) {
-      throw new SlotInPastError();
-    }
+    const terms = await this.venue.terms();
 
     if (!terms) {
       throw new BookingTermsMissingError();
     }
 
     await this.keepQuoteToItsSlot(transaction, booking, slot, now);
+    await this.standIn(transaction, booking, slot, async () => {
+      await this.bookings.update(transaction, booking.id, {
+        status: 'HELD',
+        slot,
+        heldUntil: new Date(now.getTime() + terms.holdDays * DAY_IN_MS),
+      });
+    });
+  }
 
+  /**
+   * Moves a booking that stands in a hall to another slot, keeping its state: one transaction
+   * releases its blocks and writes the new ones, so it never holds both or neither (P1g, decision
+   * 709). The caller re-prices it.
+   */
+  async moveIn(transaction: TenantTransaction, booking: LockedBooking, slot: Slot): Promise<void> {
+    await this.standIn(transaction, booking, slot, () =>
+      this.bookings.update(transaction, booking.id, { slot }),
+    );
+  }
+
+  /**
+   * Writes the booking's blocks for `slot`, after `write` puts the booking there: the hall and
+   * shift locked and read (decision 704), its old blocks released, any lapsed hold in the way let
+   * go, and the waitlist told of what was freed only once the new blocks stand.
+   */
+  private async standIn(
+    transaction: TenantTransaction,
+    booking: LockedBooking,
+    slot: Slot,
+    write: () => Promise<void>,
+  ): Promise<void> {
+    const now = this.clock.now();
+
+    // Locked before they are read, so the blocks are written from the times and parts that stand.
+    await this.venue.lockForHold(transaction, slot.hallId, slot.shiftId);
+
+    const placement = await this.placementOf(slot);
+
+    if (startsAt(placement) <= now) {
+      throw new SlotInPastError();
+    }
+
+    const stands = STANDING.includes(booking.status);
     // Slots this step frees, told only once the new block is written, so nobody waiting on the
     // slot being taken hears that it is free.
-    const freed: Slot[] = booking.status === 'HELD' && booking.slot ? [booking.slot] : [];
+    const freed: Slot[] = stands && booking.slot ? [booking.slot] : [];
 
-    if (booking.status === 'HELD') {
+    if (stands) {
       await this.blocks.release(transaction, booking.id, now);
     }
 
@@ -141,11 +160,7 @@ export class BookingHolds {
       throw violatesConstraint(error, NO_OVERLAP_CONSTRAINT) ? new SlotTakenError() : error;
     }
 
-    await this.bookings.update(transaction, booking.id, {
-      status: 'HELD',
-      slot,
-      heldUntil: new Date(now.getTime() + terms.holdDays * DAY_IN_MS),
-    });
+    await write();
     // The family no longer waits on the slot it now holds.
     await this.notes.leaveSlot(transaction, booking.id, slot);
 
@@ -260,7 +275,7 @@ export class BookingHolds {
     await this.steps.record(transaction, booking, 'lapsed');
 
     if (tell) {
-      await this.free(transaction, booking);
+      await this.freeIn(transaction, booking);
 
       return [];
     }
@@ -271,7 +286,7 @@ export class BookingHolds {
   }
 
   /** Releases the booking's blocks, then tells anyone waiting on a slot that is now free. */
-  private async free(transaction: TenantTransaction, booking: LockedBooking): Promise<void> {
+  async freeIn(transaction: TenantTransaction, booking: LockedBooking): Promise<void> {
     const released = await this.blocks.release(transaction, booking.id, this.clock.now());
 
     if (released > 0 && booking.slot) {

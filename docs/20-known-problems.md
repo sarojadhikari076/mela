@@ -886,7 +886,6 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
     commits (decision 727), and their entry is marked "Free now: call them" either way.
   - **Only the advance confirms a booking**, through P1f's payments; the seed's confirmed bookings
     were written directly.
-  - **A confirmed booking can't be cancelled or moved** until P1g, which applies the terms.
   - **The dashboard's cancel asks no reason**, though the API stores one.
   - **A hold's length can't be set by hand.** Holding the same slot again renews it for the full
     hold days, as often as a manager likes; there is no cap on renewals.
@@ -901,8 +900,7 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
   - **Texts go straight through `SmsSender`**, so they aren't recorded as messages yet; they do
     follow the venue's SMS switch and count against its daily limit. Recording waits for the
     booking message seam (721).
-  - **Once a quote is accepted the hold can't move to another slot** (409); moving a booked date
-    with a new quote is P1g's.
+  - **Once a quote is accepted, a hold moves only by Move the date** (P1g), never by Hold.
   - **An add-on is priced once or per plate, never several of one** from the dashboard: the sheet
     sends a quantity of one. The API takes a quantity.
   - **A family can't change their number on the quote page**; the venue changes it on the booking,
@@ -913,6 +911,22 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
     dates and counts are in Devanagari.
   - **The terms' cancellation rules aren't spelt out on the family's page**, only the advance, the
     balance days and the venue's notes. P1g applies them.
+- **Changes after agreement, P1g (decisions 705 to 710).** Deliberately left for later or out:
+  - **The payment schedule doesn't follow a change.** P1f's instalments keep the total they were
+    drawn from when a change's new total is accepted, and their balance date keeps the old day
+    when the date moves, so the money panel, receipts and reminders read the old figures until the
+    schedule is saved again. The fix is palace-money's: redraw the schedule when the agreement or
+    the date changes (raised with the lead).
+  - **A payment can still be voided after a cancellation**, which changes what was paid but not
+    the recorded settlement. Palace-money's void should refuse on a cancelled booking (raised).
+  - **A cancellation's settlement isn't previewed before it is confirmed**; the booking shows it once
+    cancelled. The dialog says the terms decide it.
+  - **Inside the nearest cancellation rule Mela keeps that rule's share** (decision 705); doc 16
+    asks the visits what palaces do.
+  - **A change re-quotes the agreed choices**, so a family changing package as well as date gets a
+    new quote for the date first, then the venue's next change.
+  - **A confirmed booking whose advance falls short after a void stays confirmed** (decision 710);
+    the money panel says so, and nothing else flags it until the forward book (P1h).
 - **The platform console doesn't show what an organisation offers.** Its organisation page and list
   read as before; add it when staff need to tell palaces from organisers.
 - **P1f, money in (decisions 720 to 726).** Deliberately left for later slices or out:

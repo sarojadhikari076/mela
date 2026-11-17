@@ -305,7 +305,9 @@ is one 404, `BOOKING_NOT_FOUND`.
 /v1/organizations/:orgId/venue/bookings/:bookingId        GET; PATCH {familyName, phone, country, occasion, guests, notes}
 /v1/organizations/:orgId/venue/bookings/:bookingId/hold   POST {hallId, shiftId, date}: holds, or moves a hold. 409 SLOT_TAKEN, 422 SLOT_NOT_FOUND or SLOT_IN_PAST, 409 BOOKING_TERMS_MISSING
 /v1/organizations/:orgId/venue/bookings/:bookingId/release           POST: back to an enquiry
-/v1/organizations/:orgId/venue/bookings/:bookingId/cancel            POST {reason}: an enquiry or a hold
+/v1/organizations/:orgId/venue/bookings/:bookingId/cancel            POST {reason}: an enquiry, a hold, or a confirmed booking settled by its agreed terms (P1g)
+/v1/organizations/:orgId/venue/bookings/:bookingId/move              POST {hallId, shiftId, date}: moves an agreed booking, re-quoting a different price (P1g). 409 SLOT_TAKEN
+/v1/organizations/:orgId/venue/bookings/:bookingId/guarantee         PUT {plates}: a new plate count as a quote. 409 GUARANTEE_DUE, QUOTE_NOT_AGREED
 /v1/organizations/:orgId/venue/bookings/:bookingId/waitlist          POST {hallId, shiftId, date}; 409 SLOT_IS_FREE
 /v1/organizations/:orgId/venue/bookings/:bookingId/waitlist/:entryId DELETE
 /v1/organizations/:orgId/venue/bookings/:bookingId/appointments      POST {kind: VISIT | TASTING, at, note}

@@ -1,4 +1,5 @@
 import type {
+  BookingTerms,
   BookingView,
   MenuPackageView,
   QuoteInput,
@@ -9,21 +10,26 @@ import { bikramSambatOfDate } from '@mela/i18n';
 import { Injectable } from '@nestjs/common';
 
 import { PhoneNotTextableError } from '#core/sms/sms-errors.js';
+import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { OrganizationsService } from '../../organizations/index.js';
 import { SaaitDates } from '../../platform-settings/index.js';
-import { priceQuote, VenueReads, type QuoteParts } from '../../venues/index.js';
+import { priceQuote, VenueReads, type PricedQuote, type QuoteParts } from '../../venues/index.js';
 import { advanceDue } from '../domain/advance.js';
 import {
   BookingTermsMissingError,
   QuoteAlreadyAcceptedError,
   QuoteItemNotFoundError,
+  QuoteNotAgreedError,
   QuoteNotOpenError,
   SaaitDatesUnknownError,
   SlotNotFoundError,
 } from '../domain/booking-errors.js';
-import { BookingQuotesRepository } from '../infrastructure/booking-quotes.repository.js';
+import {
+  BookingQuotesRepository,
+  type QuoteRecord,
+} from '../infrastructure/booking-quotes.repository.js';
 import type { LockedBooking } from '../infrastructure/bookings.repository.js';
 
 import { BookingSteps } from './booking-steps.js';
@@ -49,41 +55,83 @@ export class BookingQuotes {
 
   quote(id: string, input: QuoteInput): Promise<BookingView> {
     return this.steps.step(id, 'quote', async (transaction, booking) => {
-      const slot = this.openSlotOf(booking);
-      const [parts, terms, organization] = await Promise.all([
-        this.partsFor(slot, input),
-        this.venue.terms(),
-        this.organizations.current(),
-      ]);
+      const terms = await this.venue.terms();
 
       if (!terms) {
         throw new BookingTermsMissingError();
       }
 
-      const priced = priceQuote(parts);
-
-      await this.quotes.replace(
-        transaction,
-        {
-          bookingId: id,
-          input,
-          lines: priced.lines,
-          plates: priced.plates,
-          minimumPlates: priced.minimumPlates,
-          hallIncluded: priced.hallIncluded,
-          peakName: priced.peak?.name ?? null,
-          totalMinor: priced.totalMinor,
-          vatMinor: priced.vatMinor,
-          vatRateBp: parts.vatRateBp,
-          advanceMinor: advanceDue(priced.totalMinor, terms.advanceBp),
-          currency: organization.currency,
-          terms,
-        },
-        this.clock.now(),
-      );
+      await this.priceIn(transaction, booking.id, this.openSlotOf(booking), input, terms);
 
       return 'quoted';
     });
+  }
+
+  /**
+   * A new quote for a booking the family agreed, for a change to it (P1g, decision 708): the
+   * agreed choices with `change` applied, priced for `slot` on the terms they agreed. The total, or
+   * null when it prices the same as the agreed quote and nothing needs agreeing again.
+   */
+  async requoteIn(
+    transaction: TenantTransaction,
+    bookingId: string,
+    slot: Slot,
+    change: Partial<QuoteInput>,
+  ): Promise<number | null> {
+    const agreed = await this.quotes.agreed(transaction, bookingId);
+
+    if (!agreed) {
+      throw new QuoteNotAgreedError();
+    }
+
+    const input = { ...agreed.input, ...change };
+    const priced = priceQuote(await this.partsFor(slot, input));
+
+    // Any quote still open was for an earlier change, priced for another slot or count.
+    await this.quotes.closeOpen(transaction, bookingId, this.clock.now());
+
+    if (isSameQuote(agreed, input, priced)) {
+      return null;
+    }
+
+    return this.priceIn(transaction, bookingId, slot, input, agreed.terms);
+  }
+
+  /** Prices `input` for `slot` and makes it the open quote, replacing any. Its total. */
+  private async priceIn(
+    transaction: TenantTransaction,
+    bookingId: string,
+    slot: Slot,
+    input: QuoteInput,
+    terms: BookingTerms,
+  ): Promise<number> {
+    const [parts, organization] = await Promise.all([
+      this.partsFor(slot, input),
+      this.organizations.current(),
+    ]);
+    const priced = priceQuote(parts);
+
+    await this.quotes.replace(
+      transaction,
+      {
+        bookingId,
+        input,
+        lines: priced.lines,
+        plates: priced.plates,
+        minimumPlates: priced.minimumPlates,
+        hallIncluded: priced.hallIncluded,
+        peakName: priced.peak?.name ?? null,
+        totalMinor: priced.totalMinor,
+        vatMinor: priced.vatMinor,
+        vatRateBp: parts.vatRateBp,
+        advanceMinor: advanceDue(priced.totalMinor, terms.advanceBp),
+        currency: organization.currency,
+        terms,
+      },
+      this.clock.now(),
+    );
+
+    return priced.totalMinor;
   }
 
   /**
@@ -95,7 +143,7 @@ export class BookingQuotes {
     const booking = await this.steps.get(id);
     const quote = booking.quote;
 
-    if (booking.status !== 'HELD' || !quote || quote.acceptedAt) {
+    if (!['HELD', 'CONFIRMED'].includes(booking.status) || !quote || quote.acceptedAt) {
       throw new QuoteNotOpenError();
     }
 
@@ -117,7 +165,7 @@ export class BookingQuotes {
       tag: 'booking-quote',
     });
 
-    return this.steps.step(id, 'quote', async (transaction) => {
+    return this.steps.step(id, 'change', async (transaction) => {
       await this.quotes.markTexted(transaction, quote.id, this.clock.now());
 
       return 'texted';
@@ -175,6 +223,19 @@ export class BookingQuotes {
       discountMinor: input.discountMinor,
     };
   }
+}
+
+/**
+ * Whether a change prices exactly as the family agreed: the same choices and the same lines,
+ * totals and VAT, so the agreed quote still says what they will pay (decision 709).
+ */
+function isSameQuote(agreed: QuoteRecord, input: QuoteInput, priced: PricedQuote): boolean {
+  return (
+    agreed.input.plates === input.plates &&
+    agreed.totalMinor === priced.totalMinor &&
+    agreed.vatMinor === priced.vatMinor &&
+    JSON.stringify(agreed.lines) === JSON.stringify(priced.lines)
+  );
 }
 
 /** The card's package and add-ons the input names, or refused when one isn't on this card. */

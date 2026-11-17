@@ -110,3 +110,29 @@ export class SaaitDatesUnknownError extends DomainError {
   readonly status = 422;
   readonly title = 'Saait dates for that year aren’t entered yet, so its saait price can’t be told';
 }
+
+// ---- Changes after agreement (P1g) -------------------------------------------------------------
+
+export class QuoteNotAgreedError extends DomainError {
+  readonly code = 'QUOTE_NOT_AGREED';
+  readonly status = 409;
+  readonly title = 'The family hasn’t agreed a quote yet, so hold or quote it instead';
+}
+
+export class GuaranteeDueError extends DomainError {
+  readonly code = 'GUARANTEE_DUE';
+  readonly status = 409;
+  readonly title = 'The final plate count was due by the terms, so it stands';
+}
+
+export class HoldLapsedError extends DomainError {
+  readonly code = 'HOLD_LAPSED';
+  readonly status = 409;
+  readonly title = 'The hold has lapsed. Hold the slot again first';
+}
+
+export class PaymentsWaitingError extends DomainError {
+  readonly code = 'PAYMENTS_WAITING';
+  readonly status = 409;
+  readonly title = 'A payment is recorded but not seen yet. See it arrive, or void it, then cancel';
+}

@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { bookingsControllerHold } from '@mela/api-client';
+import { bookingsControllerHold, bookingsControllerMove } from '@mela/api-client';
 import { languageOf, type BookingView, type Language, type VenueSetup } from '@mela/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { useForm, useWatch } from 'react-hook-form';
@@ -63,10 +63,14 @@ export function HoldSheet({ organizationId, booking, setup, onClose }: HoldSheet
   });
   const date = useWatch({ control: form.control, name: 'date' });
   const isMove = booking.status === 'HELD';
+  // A booking the family agreed moves its date and is re-quoted if the price changes (P1g).
+  const isAgreed =
+    booking.advanceMinor !== null && (booking.status === 'HELD' || booking.status === 'CONFIRMED');
+  const request = isAgreed ? bookingsControllerMove : bookingsControllerHold;
 
   function send(values: HoldValues) {
     return call(() =>
-      bookingsControllerHold({
+      request({
         client: browserApi,
         path: { orgId: organizationId, bookingId: booking.id },
         body: values,
@@ -80,9 +84,9 @@ export function HoldSheet({ organizationId, booking, setup, onClose }: HoldSheet
       form={form}
       send={send}
       words={wordsFrom({
-        addTitle: t(isMove ? 'moveTitle' : 'holdTitle'),
-        add: t('holdButton'),
-        added: t('heldToast'),
+        addTitle: t(isAgreed ? 'moveDateTitle' : isMove ? 'moveTitle' : 'holdTitle'),
+        add: t(isAgreed ? 'moveDateButton' : 'holdButton'),
+        added: t(isAgreed ? 'movedToast' : 'heldToast'),
       })}
       onClose={onClose}
     >

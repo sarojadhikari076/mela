@@ -78,3 +78,25 @@ test('a manager prices a quote, and the family accepts it with the code texted t
   await expect(page.getByText(/Accepted by SMS code/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'New quote' })).toHaveCount(0);
 });
+
+test('a manager sends a confirmed family a new plate count as a quote', async ({ page }) => {
+  await atUtsav(page);
+  await page.goto('/venue/bookings?tab=confirmed');
+  await page
+    .getByRole('link', { name: /Shrestha family/ })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Shrestha family' })).toBeVisible();
+
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Change plates' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await page.getByLabel('Plates').fill('700');
+  await page.getByRole('dialog').getByRole('button', { name: 'Send the new count' }).click();
+  await expect(page.getByText('New count sent as a quote')).toBeVisible();
+
+  // The new count waits for the family as a quote; the booking stays confirmed meanwhile.
+  await expect(page.getByText(/× 700 at/)).toBeVisible();
+  await expect(page.getByText('Confirmed', { exact: true })).toBeVisible();
+});

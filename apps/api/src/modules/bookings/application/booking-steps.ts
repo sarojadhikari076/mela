@@ -12,6 +12,7 @@ import {
 import { BookingNotFoundError, BookingStatusConflictError } from '../domain/booking-errors.js';
 import { mayTake, type BookingStep } from '../domain/booking-status.js';
 import { signQuote } from '../domain/quote-token.js';
+import { BookingAgreementsRepository } from '../infrastructure/booking-agreements.repository.js';
 import {
   BookingQuotesRepository,
   type QuoteRecord,
@@ -32,6 +33,9 @@ export type BookingChange =
   | 'texted'
   | 'accepted'
   | 'confirmed'
+  | 'movedRequoted'
+  | 'guaranteeChanged'
+  | 'cancelledByTerms'
   | 'changed';
 
 /**
@@ -45,6 +49,7 @@ export class BookingSteps {
     private readonly prisma: TenantPrismaService,
     private readonly bookings: BookingsRepository,
     private readonly quotes: BookingQuotesRepository,
+    private readonly agreements: BookingAgreementsRepository,
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
     private readonly env: EnvService,
@@ -99,16 +104,17 @@ export class BookingSteps {
   }
 
   async viewIn(transaction: TenantTransaction | undefined, id: string): Promise<BookingView> {
-    const [view, quote] = await Promise.all([
+    const [view, quote, cancellation] = await Promise.all([
       this.bookings.view(id, transaction),
       this.quotes.current(id, transaction),
+      this.agreements.cancellationOf(id, transaction),
     ]);
 
     if (!view) {
       throw new BookingNotFoundError();
     }
 
-    return { ...view, quote: quote && this.quoteView(quote) };
+    return { ...view, quote: quote && this.quoteView(quote), cancellation };
   }
 
   /** The storefront page the family opens, in Nepali, the token in its fragment (decision 701). */

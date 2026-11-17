@@ -99,11 +99,25 @@ export class BookingQuotesRepository {
     private readonly tenant: TenantContext,
   ) {}
 
-  /** The open or accepted quote, or null before the first. */
+  /**
+   * The quote a booking shows: the open one waiting for the family, else the one they agreed, or
+   * null before the first. A change after agreement can leave both standing (decision 708).
+   */
   async current(bookingId: string, transaction?: TenantTransaction): Promise<QuoteRecord | null> {
     const client = transaction ?? this.prisma.client;
-    const row = await client.bookingQuote.findFirst({
+    const rows = await client.bookingQuote.findMany({
       where: { bookingId, replacedAt: null },
+      select: RECORD,
+    });
+    const row = rows.find(({ acceptedAt }) => acceptedAt === null) ?? rows[0];
+
+    return row ? toRecord(row) : null;
+  }
+
+  /** The quote the family agreed, which a change prices from, or null before they agree one. */
+  async agreed(transaction: TenantTransaction, bookingId: string): Promise<QuoteRecord | null> {
+    const row = await transaction.bookingQuote.findFirst({
+      where: { bookingId, replacedAt: null, acceptedAt: { not: null } },
       select: RECORD,
     });
 
@@ -230,14 +244,30 @@ export class BookingQuotesRepository {
     return row?.code_hash ?? null;
   }
 
-  /** Accepted, and its code spent for good. False when it wasn't the open quote. */
+  /**
+   * Accepted, and its code spent for good; the quote it changes, if any, is replaced by it
+   * (decision 708). False when it wasn't the open quote.
+   */
   async accept(transaction: TenantTransaction, id: string, at: Date): Promise<boolean> {
-    const { count } = await transaction.bookingQuote.updateMany({
+    const quote = await transaction.bookingQuote.findFirst({
       where: { id, replacedAt: null, acceptedAt: null },
+      select: { bookingId: true },
+    });
+
+    if (!quote) {
+      return false;
+    }
+
+    await transaction.bookingQuote.updateMany({
+      where: { bookingId: quote.bookingId, replacedAt: null, acceptedAt: { not: null } },
+      data: { replacedAt: at },
+    });
+    await transaction.bookingQuote.updateMany({
+      where: { id },
       data: { acceptedAt: at, codeHash: null, codeExpiresAt: null },
     });
 
-    return count > 0;
+    return true;
   }
 }
 

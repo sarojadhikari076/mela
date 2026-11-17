@@ -23,6 +23,21 @@ import { QuoteSheet } from './quote-sheet';
 
 const BASIS_POINTS_IN_PERCENT = 100;
 
+const IS_OPEN = new Set(['HELD', 'CONFIRMED']);
+
+/**
+ * A new quote from the card is for a held booking not yet agreed; a change after agreement is
+ * re-quoted by moving the date or the plates (P1g), and its open quote is shared the same way.
+ */
+function whatMayBeDone(booking: BookingView, canWrite: boolean) {
+  const isAgreed = booking.advanceMinor !== null;
+
+  return {
+    canQuote: canWrite && booking.status === 'HELD' && !isAgreed,
+    canShare: canWrite && IS_OPEN.has(booking.status) && booking.quote?.acceptedAt === null,
+  };
+}
+
 export type BookingQuotePanelProps = {
   organizationId: string;
   booking: BookingView;
@@ -44,7 +59,7 @@ export function BookingQuotePanel({
   const t = useTranslations('bookings.quote');
   const [isQuoting, setQuoting] = useState(false);
   const { quote } = booking;
-  const canQuote = canWrite && booking.status === 'HELD' && !quote?.acceptedAt;
+  const { canQuote, canShare } = whatMayBeDone(booking, canWrite);
 
   if (!quote && booking.status !== 'HELD') {
     return null;
@@ -71,7 +86,7 @@ export function BookingQuotePanel({
       {quote ? (
         <QuoteBody
           booking={booking}
-          canShare={canQuote}
+          canShare={canShare}
           organizationId={organizationId}
           quote={quote}
         />
