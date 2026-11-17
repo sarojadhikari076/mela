@@ -926,6 +926,16 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
     tickets too. A text the gateway refuses still uses one of the day's.
   - **The table is still called `invoice_sequence`** though it numbers receipts as well. Renaming it
     would break the release still running, for nothing a reader can't learn from its comment.
+- **P1f's pure parts (decisions 722 to 724), not yet wired to a booking.** The schedule, money due,
+  takings and the receipt document are domain functions with unit tests only, waiting for P1d's
+  `booking` table; nothing calls them yet.
+  - **The receipt's Nepali wants a Nepali speaker's read.** The labels (बुझिलिएको, भुक्तानी
+    माध्यम, बुझिलिने, हालसम्म भुक्तानी, बाँकी) and the words for numbers below a hundred in
+    `receipt-amount-words.ts` follow common spellings; some, such as उनान्सय or छयसट्ठी, are
+    written more than one way.
+  - **A payment goes to its own payer's instalments first**, so a father who pays more than his
+    advance pays his balance before his brother's advance shows as paid. The advance still counts
+    as covered on the total.
 
 ### Dependencies
 
