@@ -42,3 +42,22 @@ export class RentShiftNotFoundError extends DomainError {
   readonly status = 422;
   readonly title = 'Give rents for this venue’s shifts';
 }
+
+/**
+ * A booking from today on stands on what was to change (decision 678): its hall blocks were
+ * written from the shift's times and the combined hall's parts, so those stay as they were.
+ */
+export class BookingsStandOnItError extends DomainError {
+  readonly code = 'BOOKINGS_STAND_ON_IT';
+  readonly status = 409;
+  readonly title = 'Bookings from today on use this, so it can’t change';
+
+  constructor(count: number, item: 'hall' | 'shift') {
+    super(
+      count === 1
+        ? `1 booking from today on uses this ${item}. Move or cancel it first, or add a new ${item}.`
+        : `${String(count)} bookings from today on use this ${item}. Move or cancel them first, or add a new ${item}.`,
+      { count },
+    );
+  }
+}

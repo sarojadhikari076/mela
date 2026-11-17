@@ -77,6 +77,7 @@ export class VenueController {
   @Patch('shifts/:shiftId')
   @RequireAbility('write', 'Hall')
   @ZodResponse({ type: ShiftDto })
+  @ApiProblems('conflict')
   updateShift(@Param('shiftId') shiftId: string, @Body() body: ShiftInputDto): Promise<ShiftView> {
     return this.venue.updateShift(shiftId, body);
   }
@@ -85,6 +86,7 @@ export class VenueController {
   @RequireAbility('write', 'Hall')
   @HttpCode(204)
   @ApiNoContentResponse()
+  @ApiProblems('conflict')
   removeShift(@Param('shiftId') shiftId: string): Promise<void> {
     return this.venue.removeShift(shiftId);
   }

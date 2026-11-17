@@ -86,6 +86,43 @@ export class HallsRepository {
     });
   }
 
+  /**
+   * Locks a hall row in use against a hold for the rest of the transaction: a hold's blocks and its
+   * booking reference the hall, and that reference takes a key-share lock this one waits for and
+   * refuses (decision 678). False when there is no such hall in use here.
+   */
+  async lockHall(transaction: TenantTransaction, id: string): Promise<boolean> {
+    if (!isUuid(id)) {
+      return false;
+    }
+
+    const rows = await transaction.$queryRaw<{ id: string }[]>`
+      SELECT id FROM hall
+      WHERE id = ${id}::uuid AND organization_id = ${this.tenant.organizationId}::uuid
+        AND archived_at IS NULL
+      FOR UPDATE`;
+
+    return rows.length > 0;
+  }
+
+  /** The same for a shift, with its times as they stand. Null when there is no such shift in use. */
+  async lockShift(
+    transaction: TenantTransaction,
+    id: string,
+  ): Promise<{ startMinute: number; endMinute: number } | null> {
+    if (!isUuid(id)) {
+      return null;
+    }
+
+    const [row] = await transaction.$queryRaw<{ startMinute: number; endMinute: number }[]>`
+      SELECT start_minute AS "startMinute", end_minute AS "endMinute" FROM shift
+      WHERE id = ${id}::uuid AND organization_id = ${this.tenant.organizationId}::uuid
+        AND archived_at IS NULL
+      FOR UPDATE`;
+
+    return row ?? null;
+  }
+
   /** The venue's halls in use, as the combination rules need them, read under the lock. */
   async hallParts(transaction: TenantTransaction): Promise<HallParts[]> {
     const rows = await transaction.hall.findMany({

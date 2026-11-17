@@ -13,6 +13,7 @@ import { LoggedWaitlistNotices, WaitlistNotices } from './application/waitlist-n
 import { BookingNotesRepository } from './infrastructure/booking-notes.repository.js';
 import { BookingsRepository } from './infrastructure/bookings.repository.js';
 import { HallBlocksRepository } from './infrastructure/hall-blocks.repository.js';
+import { StandingBookingsModule } from './infrastructure/standing-bookings.js';
 
 /** What both apps share: the hold steps and the repositories, with the waitlist's message to wire. */
 const CORE = [
@@ -30,7 +31,7 @@ const CORE = [
  * `booking_appointment`.
  */
 @Module({
-  imports: [PlatformSettingsModule, VenueReadsModule],
+  imports: [PlatformSettingsModule, VenueReadsModule, StandingBookingsModule],
   controllers: [BookingsController],
   providers: [...CORE, BookingsService, CalendarService],
   exports: [BookingHolds],

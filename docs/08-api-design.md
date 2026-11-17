@@ -277,9 +277,10 @@ venue's item is one 404, `VENUE_ITEM_NOT_FOUND`.
 ```
 /v1/organizations/:orgId/venue                       GET: halls, shifts, packages, add-ons, peak prices, terms and the currency
 /v1/organizations/:orgId/venue/halls                 POST {name, seatedCapacity, floatingCapacity, partIds, rents}
-/v1/organizations/:orgId/venue/halls/:hallId         PATCH (parts and rents replaced), DELETE archives; 409 HALL_IN_COMBINATION
+/v1/organizations/:orgId/venue/halls/:hallId         PATCH (parts and rents replaced), DELETE archives; 409 HALL_IN_COMBINATION;
+                                                     409 BOOKINGS_STAND_ON_IT, meta {count}, for new parts or archiving
 /v1/organizations/:orgId/venue/shifts                POST {name, startMinute, endMinute}; an end past 1440 is the next day
-/v1/organizations/:orgId/venue/shifts/:shiftId       PATCH, DELETE archives
+/v1/organizations/:orgId/venue/shifts/:shiftId       PATCH, DELETE archives; 409 BOOKINGS_STAND_ON_IT for new times or archiving
 /v1/organizations/:orgId/venue/packages              POST {name, pricePerPlateMinor, minimumPlates, includesHall, menu}
 /v1/organizations/:orgId/venue/packages/:packageId   PATCH, DELETE archives
 /v1/organizations/:orgId/venue/add-ons               POST {name, priceMinor, per: BOOKING | PLATE}

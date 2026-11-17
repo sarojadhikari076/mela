@@ -45,3 +45,13 @@ export function combinationProblem(
 export function isPartOfAnother(hallId: string, halls: readonly HallParts[]): boolean {
   return halls.some(({ id, partIds }) => id !== hallId && partIds.includes(hallId));
 }
+
+/**
+ * Whether two lists name the same halls, in any order: a combined hall's parts are a set, so only
+ * a different set moves its bookings' blocks (decision 678). Each list holds a hall once.
+ */
+export function sameParts(before: readonly string[], after: readonly string[]): boolean {
+  const kept = new Set(before);
+
+  return before.length === after.length && after.every((id) => kept.has(id));
+}

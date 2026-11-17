@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { combinationProblem, isPartOfAnother, type HallParts } from './hall-combination.js';
+import {
+  combinationProblem,
+  isPartOfAnother,
+  sameParts,
+  type HallParts,
+} from './hall-combination.js';
 
 /** Utsav's halls: two single halls, A and B, and the Grand hall that joins them. */
 const HALLS: HallParts[] = [
@@ -44,5 +49,15 @@ describe('archiving a hall', () => {
     expect(isPartOfAnother('a', HALLS)).toBe(true);
     expect(isPartOfAnother('garden', HALLS)).toBe(false);
     expect(isPartOfAnother('grand', HALLS)).toBe(false);
+  });
+});
+
+describe('whether a change moves a hall’s parts', () => {
+  it('reads the same halls in any order as no change, and any other set as one', () => {
+    expect(sameParts(['a', 'b'], ['b', 'a'])).toBe(true);
+    expect(sameParts([], [])).toBe(true);
+    expect(sameParts(['a', 'b'], ['a', 'garden'])).toBe(false);
+    expect(sameParts(['a', 'b'], ['a', 'b', 'garden'])).toBe(false);
+    expect(sameParts([], ['a', 'b'])).toBe(false);
   });
 });

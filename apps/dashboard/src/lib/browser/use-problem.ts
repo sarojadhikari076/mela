@@ -19,6 +19,13 @@ function isProblemCode(words: ProblemWords, code: string): code is keyof Problem
   return Object.hasOwn(words, code);
 }
 
+/** A problem that names how many, such as the bookings standing on a hall (decision 678). */
+function countIn(meta: unknown): { count: number } | undefined {
+  const count = (meta as { count?: unknown } | null | undefined)?.count;
+
+  return typeof count === 'number' ? { count } : undefined;
+}
+
 /**
  * Says what went wrong in the account's language (decision 442). The API writes its problems in
  * English with a stable `code` (doc 08), so a code the `problem` messages know is said from them,
@@ -53,7 +60,7 @@ export function useProblem(): (failure: Failure, unreachable?: string) => string
         return status === null ? (unreachable ?? t('unreachable')) : message;
       }
 
-      return isProblemCode(problem, code) ? t(code) : message;
+      return isProblemCode(problem, code) ? t(code, countIn(meta)) : message;
     },
     [language, limits, problem, t],
   );

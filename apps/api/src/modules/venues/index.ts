@@ -1,3 +1,4 @@
+export { StandingBookings } from './application/standing-bookings.js';
 export { VenueReads } from './application/venue-reads.js';
 export { VenueReadsModule, VenuesModule } from './venues.module.js';
 /**
