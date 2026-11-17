@@ -903,6 +903,24 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
   - **Every venue's clock is Asia/Kathmandu** (decision 693). A venue abroad would need a column.
   - **Shifts show in start order**, so Whole day can sit between Morning and Evening.
   - **Released holds are kept as released blocks** forever; nothing prunes them yet.
+- **The quote, P1e (decisions 699 to 703).** Deliberately left for later slices or out:
+  - **Nothing confirms a booking until P1f records payments.** `BookingConfirmations` is ready for
+    it, and `PaidSoFar` answers "nothing paid" until P1f provides the real one.
+  - **Texts go straight through `SmsSender`**, so they aren't recorded as messages yet; they do
+    follow the venue's SMS switch and count against its daily limit. Recording waits for the
+    booking message seam (721).
+  - **Once a quote is accepted the hold can't move to another slot** (409); moving a booked date
+    with a new quote is P1g's.
+  - **An add-on is priced once or per plate, never several of one** from the dashboard: the sheet
+    sends a quantity of one. The API takes a quantity.
+  - **A family can't change their number on the quote page**; the venue changes it on the booking,
+    and the code goes to whatever number is there.
+  - **An accepted quote doesn't stop the hold lapsing**, by decision 702: until the advance comes,
+    the manager renews the hold by holding the slot again.
+  - **Money on the family's page is in Latin digits** ("Rs 6,00,000.00"), as Nepal prints prices;
+    dates and counts are in Devanagari.
+  - **The terms' cancellation rules aren't spelt out on the family's page**, only the advance, the
+    balance days and the venue's notes. P1g applies them.
 - **The platform console doesn't show what an organisation offers.** Its organisation page and list
   read as before; add it when staff need to tell palaces from organisers.
 - **P1f's seams (decisions 720 and 721).** Built ahead of the screens that use them:

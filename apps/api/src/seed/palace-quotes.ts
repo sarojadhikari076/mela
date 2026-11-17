@@ -1,0 +1,176 @@
+import {
+  bookingTermsSchema,
+  menuPackageSchema,
+  peakPriceSchema,
+  venueAddOnSchema,
+  type BookingTerms,
+} from '@mela/contracts';
+import type { PrismaClient } from '@mela/db';
+import { bikramSambatOfDate } from '@mela/i18n';
+
+import { priceQuote } from '../modules/venues/index.js';
+
+/**
+ * Utsav's quotes (doc 22, P1e): the held Gurung wedding has an open quote waiting for the family,
+ * and the confirmed Shrestha wedding the one its family accepted, copied onto the booking as the
+ * bookings module copies it. Priced by the venues module's own `priceQuote`, so the seed's figures
+ * are the ones a manager would get. Safe to repeat: a palace with quotes keeps them.
+ */
+
+const BASIS_POINTS = 10_000;
+
+/** Which family gets which quote, from the seeded card's names. */
+const QUOTES = [
+  {
+    familyName: 'Gurung family',
+    packageName: 'Standard',
+    plates: 300,
+    addOns: ['Stage decoration'],
+    accepted: false,
+  },
+  {
+    familyName: 'Shrestha family',
+    packageName: 'Premium',
+    plates: 650,
+    addOns: ['Stage decoration', 'DJ and sound'],
+    accepted: true,
+  },
+] as const;
+
+type Card = Awaited<ReturnType<typeof cardOf>>;
+
+async function cardOf(prisma: PrismaClient, organizationId: string) {
+  const where = { organizationId, archivedAt: null };
+  const [packages, addOns, peaks, terms, organization] = await Promise.all([
+    prisma.menuPackage.findMany({ where }),
+    prisma.venueAddOn.findMany({ where }),
+    prisma.peakPrice.findMany({ where: { organizationId } }),
+    prisma.bookingTerms.findUnique({ where: { organizationId } }),
+    prisma.organization.findUniqueOrThrow({ where: { id: organizationId } }),
+  ]);
+
+  return {
+    packages: packages.map((row) => menuPackageSchema.parse(row)),
+    addOns: addOns.map((row) => venueAddOnSchema.parse(row)),
+    peaks: peaks.map((row) => peakPriceSchema.parse(row)),
+    terms: terms && bookingTermsSchema.parse(terms),
+    vatRateBp: organization.vatRateBp,
+    currency: organization.currency.trim(),
+  };
+}
+
+function priced(
+  card: Card,
+  terms: BookingTerms,
+  quote: (typeof QUOTES)[number],
+  date: string,
+  hallName: string,
+) {
+  const menuPackage = card.packages.find(({ name }) => name === quote.packageName) ?? null;
+  const result = priceQuote({
+    vatRateBp: card.vatRateBp,
+    hallName,
+    rentMinor: null,
+    menuPackage,
+    addOns: card.addOns
+      .filter(({ name }) => (quote.addOns as readonly string[]).includes(name))
+      .map((addOn) => ({ addOn, quantity: 1 })),
+    peakPrices: card.peaks,
+    day: { bsMonth: bikramSambatOfDate(date)?.month ?? 0, isSaait: false },
+    plates: quote.plates,
+    discountMinor: 0,
+  });
+  const advanceMinor = Math.ceil((result.totalMinor * terms.advanceBp) / BASIS_POINTS);
+
+  return {
+    input: {
+      packageId: menuPackage?.id ?? null,
+      plates: quote.plates,
+      addOns: card.addOns
+        .filter(({ name }) => (quote.addOns as readonly string[]).includes(name))
+        .map(({ id }) => ({ id, quantity: 1 })),
+      discountMinor: 0,
+    },
+    priced: {
+      lines: result.lines,
+      plates: result.plates,
+      minimumPlates: result.minimumPlates,
+      hallIncluded: result.hallIncluded,
+      peakName: result.peak?.name ?? null,
+    },
+    totalMinor: result.totalMinor,
+    vatMinor: result.vatMinor,
+    advanceMinor,
+  };
+}
+
+export async function seedPalaceQuotes(
+  prisma: PrismaClient,
+  organizationId: string,
+): Promise<void> {
+  if ((await prisma.bookingQuote.count({ where: { organizationId } })) > 0) {
+    return;
+  }
+
+  const card = await cardOf(prisma, organizationId);
+  const terms = card.terms;
+
+  if (!terms) {
+    return;
+  }
+
+  for (const quote of QUOTES) {
+    const booking = await prisma.booking.findFirst({
+      where: { organizationId, familyName: quote.familyName },
+      include: { hall: { select: { name: true } } },
+    });
+
+    if (!booking?.date || !booking.hall) {
+      continue;
+    }
+
+    const now = new Date();
+    const made = priced(
+      card,
+      terms,
+      quote,
+      booking.date.toISOString().slice(0, 10),
+      booking.hall.name,
+    );
+    const { id } = await prisma.bookingQuote.create({
+      data: {
+        organizationId,
+        bookingId: booking.id,
+        input: made.input,
+        priced: made.priced,
+        totalMinor: made.totalMinor,
+        vatMinor: made.vatMinor,
+        vatRateBp: card.vatRateBp,
+        advanceMinor: made.advanceMinor,
+        currency: card.currency,
+        terms,
+        acceptedAt: quote.accepted ? now : null,
+      },
+      select: { id: true },
+    });
+
+    if (quote.accepted) {
+      await prisma.booking.update({
+        where: { id: booking.id },
+        data: {
+          quote: {
+            quoteId: id,
+            ...made.priced,
+            totalMinor: made.totalMinor,
+            vatMinor: made.vatMinor,
+          },
+          terms,
+          totalMinor: made.totalMinor,
+          advanceMinor: made.advanceMinor,
+          quoteAcceptedAt: now,
+          phoneVerifiedAt: now,
+        },
+      });
+    }
+  }
+}

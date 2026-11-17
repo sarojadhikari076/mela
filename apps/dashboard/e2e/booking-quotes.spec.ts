@@ -1,0 +1,80 @@
+import { clearTexts, DASHBOARD, expect, readText, signIn, test, type Page } from './support';
+
+/**
+ * A booking's quote (doc 22, P1e). The demo the visits rest on: the manager prices a held booking
+ * from the card, shares the Nepali link, and the family accepts it on their phone with the code
+ * texted to the number the venue has. The seed gives the held Gurung wedding an open quote.
+ *
+ * A session of its own, so switching to Utsav Party Palace never moves the shared admin session.
+ */
+test.use({ storageState: { cookies: [], origins: [] } });
+
+const MANAGER = { email: 'manager@mela.com', password: 'Admin@123' };
+/** The Gurung family's seeded number, which Mailpit receives texts for. */
+const GURUNG_INBOX = '9779861000004@sms.localhost';
+
+async function atUtsav(page: Page) {
+  await signIn(page, MANAGER);
+
+  const response = await page.request.post(`${DASHBOARD}/v1/auth/organization/set-active`, {
+    headers: { Origin: DASHBOARD },
+    data: { organizationSlug: 'utsav-party-palace' },
+  });
+
+  expect(response.ok()).toBe(true);
+}
+
+test('a manager prices a quote, and the family accepts it with the code texted to them', async ({
+  page,
+}) => {
+  await atUtsav(page);
+  await page.goto('/venue/bookings');
+  await page
+    .getByRole('link', { name: /Gurung family/ })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Gurung family' })).toBeVisible();
+
+  // The seeded quote, then a new one from the same choices, which replaces it, link and all.
+  await expect(page.getByText('Total, all in')).toBeVisible();
+
+  const whatsapp = page.getByRole('link', { name: 'WhatsApp' });
+  const seeded = await whatsapp.getAttribute('href');
+
+  await expect(async () => {
+    await page.getByRole('button', { name: 'New quote' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await page.getByRole('dialog').getByRole('button', { name: 'Make a quote' }).click();
+  await expect(page.getByText('Quote made')).toBeVisible();
+  await expect(whatsapp).not.toHaveAttribute('href', seeded ?? '');
+
+  // The family's link, as WhatsApp would carry it.
+  const shared = decodeURIComponent((await whatsapp.getAttribute('href')) ?? '');
+  const link = /https?:\/\/\S+#[\w-]+/.exec(shared)?.[0] ?? '';
+
+  expect(link).toMatch(/\/ne\/q\//);
+
+  const bookingPage = page.url();
+
+  await clearTexts(page, GURUNG_INBOX);
+  await page.goto(link);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Gurung family');
+  await expect(page.getByText(/भ्याट|VAT|पूरा मूल्य/)).toBeVisible();
+
+  // The page is the route's own client component: a press before it hydrates is lost.
+  await expect(async () => {
+    await page.getByRole('button', { name: 'यो कोटेसन स्वीकार गर्नुहोस्' }).click();
+    await expect(page.getByLabel('SMS को कोड')).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+
+  const code = await readText(page, GURUNG_INBOX, /^(\d{6}) is your Mela code to accept/);
+
+  await page.getByLabel('SMS को कोड').fill(code);
+  await page.getByRole('button', { name: 'स्वीकार गर्नुहोस्', exact: true }).click();
+  await expect(page.getByText('तपाईंले यो कोटेसन स्वीकार गर्नुभयो')).toBeVisible();
+
+  await page.goto(bookingPage);
+  await expect(page.getByText(/Accepted by SMS code/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New quote' })).toHaveCount(0);
+});

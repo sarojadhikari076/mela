@@ -292,3 +292,50 @@ export async function confirmAge(page: Page) {
     await asked.click();
   }
 }
+
+/**
+ * Texts, read from Mailpit: without a gateway an SMS reaches it as an email to
+ * `<number>@sms.localhost` (decision 455). Shared by the specs that read a texted code.
+ */
+type Mailbox = { messages: { ID: string }[] };
+type Message = { Text: string };
+
+async function textsTo(page: Page, address: string): Promise<string[]> {
+  const box = (await page.request
+    .get(`${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${address}"`)}`)
+    .then((response) => response.json())) as Mailbox;
+
+  return Promise.all(
+    box.messages.map(async ({ ID }) => {
+      const message = (await page.request
+        .get(`${MAILPIT_API}/message/${ID}`)
+        .then((response) => response.json())) as Message;
+
+      return message.Text.trim();
+    }),
+  );
+}
+
+/** Waits for a text to this address that `pattern` matches, and returns its first group. */
+export async function readText(page: Page, address: string, pattern: RegExp): Promise<string> {
+  let found = '';
+
+  await expect(async () => {
+    const match = (await textsTo(page, address))
+      .map((text) => pattern.exec(text))
+      .find((result) => result !== null);
+
+    if (!match?.[1]) {
+      throw new Error(`No SMS to ${address} matching ${String(pattern)} yet`);
+    }
+
+    found = match[1];
+  }).toPass({ timeout: 20_000 });
+
+  return found;
+}
+
+/** Clears what earlier runs texted this address, so a code read next is this run's. */
+export async function clearTexts(page: Page, address: string): Promise<void> {
+  await page.request.delete(`${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${address}"`)}`);
+}

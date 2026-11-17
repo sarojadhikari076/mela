@@ -23,9 +23,11 @@ import {
   SlotIsFreeError,
 } from '../domain/booking-errors.js';
 import { BookingNotesRepository } from '../infrastructure/booking-notes.repository.js';
+import { BookingQuotesRepository } from '../infrastructure/booking-quotes.repository.js';
 import { BookingsRepository, type LockedBooking } from '../infrastructure/bookings.repository.js';
 
 import { BookingHolds } from './booking-holds.service.js';
+import { BookingSteps } from './booking-steps.js';
 
 /** A number the family gave, as Mela stores it, or null for none. Refused unless Mela can text it. */
 function phoneOf({ phone, country }: Pick<EnquiryInput, 'phone' | 'country'>): string | null {
@@ -54,7 +56,9 @@ export class BookingsService {
     private readonly prisma: TenantPrismaService,
     private readonly bookings: BookingsRepository,
     private readonly notes: BookingNotesRepository,
+    private readonly quotes: BookingQuotesRepository,
     private readonly holds: BookingHolds,
+    private readonly steps: BookingSteps,
     private readonly clock: Clock,
   ) {}
 
@@ -62,14 +66,8 @@ export class BookingsService {
     return { bookings: await this.bookings.list(status) };
   }
 
-  async get(id: string): Promise<BookingView> {
-    const booking = await this.bookings.view(id);
-
-    if (!booking) {
-      throw new BookingNotFoundError();
-    }
-
-    return booking;
+  get(id: string): Promise<BookingView> {
+    return this.steps.get(id);
   }
 
   logEnquiry(input: EnquiryInput): Promise<BookingView> {
@@ -90,31 +88,36 @@ export class BookingsService {
         familyName: input.familyName,
         slot: null,
         heldUntil: null,
+        advanceMinor: null,
       };
 
-      await this.holds.record(transaction, booking, 'logged');
+      await this.steps.record(transaction, booking, 'logged');
 
       if (input.slot && input.then === 'HOLD') {
         await this.holds.holdIn(transaction, booking, input.slot);
-        await this.holds.record(transaction, booking, 'held');
+        await this.steps.record(transaction, booking, 'held');
       }
 
       if (input.slot && input.then === 'WAITLIST') {
         await this.waitlistIn(transaction, booking, input.slot);
-        await this.holds.record(transaction, booking, 'waitlisted');
+        await this.steps.record(transaction, booking, 'waitlisted');
       }
 
-      return this.holds.viewIn(transaction, id);
+      return this.steps.viewIn(transaction, id);
     });
   }
 
   changeDetails(id: string, input: BookingDetailsInput): Promise<BookingView> {
     const familyPhone = phoneOf(input);
 
-    return this.holds.step(id, 'edit', async (transaction) => {
+    return this.steps.step(id, 'edit', async (transaction) => {
+      const before = await this.quotes.phoneFor(transaction, id);
+
       await this.bookings.update(transaction, id, {
         familyName: input.familyName,
         familyPhone,
+        // A number nobody has proved isn't proved because the old one was.
+        ...(before !== familyPhone && { phoneVerifiedAt: null }),
         occasion: input.occasion,
         guests: input.guests,
         notes: input.notes,
@@ -125,7 +128,7 @@ export class BookingsService {
   }
 
   joinWaitlist(id: string, slot: Slot): Promise<BookingView> {
-    return this.holds.step(id, 'waitlist', async (transaction, booking) => {
+    return this.steps.step(id, 'waitlist', async (transaction, booking) => {
       await this.waitlistIn(transaction, booking, slot);
 
       return 'waitlisted';
@@ -133,7 +136,7 @@ export class BookingsService {
   }
 
   leaveWaitlist(id: string, entryId: string): Promise<BookingView> {
-    return this.holds.step(id, 'edit', async (transaction) => {
+    return this.steps.step(id, 'edit', async (transaction) => {
       if ((await this.notes.removeFromWaitlist(transaction, id, entryId)) === 0) {
         throw new BookingNotFoundError();
       }
@@ -143,7 +146,7 @@ export class BookingsService {
   }
 
   addAppointment(id: string, input: AppointmentInput): Promise<BookingView> {
-    return this.holds.step(id, 'edit', async (transaction) => {
+    return this.steps.step(id, 'edit', async (transaction) => {
       await this.notes.addAppointment(transaction, id, input);
 
       return null;
@@ -151,7 +154,7 @@ export class BookingsService {
   }
 
   markAppointment(id: string, appointmentId: string, done: boolean): Promise<BookingView> {
-    return this.holds.step(id, 'edit', async (transaction) => {
+    return this.steps.step(id, 'edit', async (transaction) => {
       const doneAt = done ? this.clock.now() : null;
 
       if ((await this.notes.markAppointment(transaction, id, appointmentId, doneAt)) === 0) {
@@ -163,7 +166,7 @@ export class BookingsService {
   }
 
   removeAppointment(id: string, appointmentId: string): Promise<BookingView> {
-    return this.holds.step(id, 'edit', async (transaction) => {
+    return this.steps.step(id, 'edit', async (transaction) => {
       if ((await this.notes.removeAppointment(transaction, id, appointmentId)) === 0) {
         throw new AppointmentNotFoundError();
       }

@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { BookingAppointments } from '../../../../../components/bookings/booking-appointments';
 import { BookingDetails } from '../../../../../components/bookings/booking-details';
+import { BookingQuotePanel } from '../../../../../components/bookings/booking-quote-panel';
 import type { Names } from '../../../../../components/bookings/booking-rows';
 import { BookingSlotPanel } from '../../../../../components/bookings/booking-slot-panel';
 import { STATUS_COLORS } from '../../../../../components/bookings/slot-styles';
@@ -71,6 +72,7 @@ export default async function BookingPage({ params }: BookingPageProps) {
         title={booking.familyName}
       />
       <BookingSlotPanel {...props} names={names} setup={setup} />
+      <BookingQuotePanel {...props} setup={setup} />
       <BookingDetails {...props} names={names} />
       <BookingAppointments {...props} />
     </div>

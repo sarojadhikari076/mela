@@ -4,7 +4,7 @@ import { orNull } from './nullable.js';
 import { phoneSchema, SMS_COUNTRY_CODES } from './phone.js';
 import { SAAIT_KINDS } from './saait.js';
 import { singleLine } from './text.js';
-import { MAX_PLATES } from './venues.js';
+import { bookingTermsSchema, MAX_PLATES, MAX_VENUE_PRICE_MINOR } from './venues.js';
 
 /**
  * A venue's bookings (doc 22, P1d; decisions 690 onwards): enquiries logged from a call or chat,
@@ -113,6 +113,99 @@ export const waitlistEntrySchema = z.object({
   createdAt: z.iso.datetime({ offset: true }),
 });
 
+// ---- The quote (P1e) -------------------------------------------------------------------------
+
+export const QUOTE_LINE_KINDS = ['HALL_RENT', 'PLATES', 'ADD_ON', 'DISCOUNT'] as const;
+export const MAX_QUOTE_ADD_ONS = 20;
+export const MAX_ADD_ON_QUANTITY = 50;
+
+const isoDateTime = z.iso.datetime({ offset: true });
+
+/**
+ * What the manager prices for the family (doc 22, P1e; decision 677): a package and its plates,
+ * or the hall alone, add-ons, and a discount agreed on the phone. The hall, shift and day are the
+ * booking's own; the server finds every price, the day's peak rule and the VAT inside.
+ */
+export const quoteInputSchema = z
+  .strictObject({
+    packageId: z.uuid().nullable(),
+    plates: z.int().min(0).max(MAX_PLATES),
+    addOns: z
+      .array(z.strictObject({ id: z.uuid(), quantity: z.int().min(1).max(MAX_ADD_ON_QUANTITY) }))
+      .max(MAX_QUOTE_ADD_ONS),
+    discountMinor: z.int().min(0).max(MAX_VENUE_PRICE_MINOR),
+  })
+  .refine(({ addOns }) => new Set(addOns.map(({ id }) => id)).size === addOns.length, {
+    path: ['addOns'],
+    message: 'Choose each add-on once',
+  });
+
+export const quoteLineSchema = z.object({
+  kind: z.enum(QUOTE_LINE_KINDS),
+  name: z.string(),
+  quantity: z.int(),
+  unitMinor: z.int(),
+  /** `unitMinor × quantity`; a discount's is negative. */
+  amountMinor: z.int(),
+});
+
+/** A priced quote: its lines, the all-in total with the VAT inside it, and the advance. */
+export const pricedQuoteSchema = z.object({
+  lines: z.array(quoteLineSchema),
+  plates: z.int(),
+  minimumPlates: z.int(),
+  hallIncluded: z.boolean(),
+  /** The peak rule that raised the prices, or null on an ordinary day. */
+  peakName: orNull(z.string()),
+  totalMinor: z.int(),
+  vatMinor: z.int(),
+  vatRateBp: z.int(),
+  /** The advance the terms ask for, which confirms the booking once it is paid. */
+  advanceMinor: z.int(),
+  currency: z.string(),
+});
+
+/** A quote as the dashboard shows it, with the link the family opens. */
+export const quoteSchema = pricedQuoteSchema.extend({
+  id: z.uuid(),
+  input: quoteInputSchema,
+  createdAt: isoDateTime,
+  /** When the link was last texted to the family, or null when it was only shared by hand. */
+  textedAt: isoDateTime.nullable(),
+  acceptedAt: isoDateTime.nullable(),
+  /** The storefront path the family opens, in Nepali: `/ne/q/<id>#<token>`. */
+  link: z.string(),
+});
+
+/** What the family sees on the link: the venue, the slot, the quote and the terms it holds to. */
+export const publicQuoteSchema = pricedQuoteSchema.extend({
+  id: z.uuid(),
+  venueName: z.string(),
+  familyName: z.string(),
+  occasion: z.enum(BOOKING_OCCASIONS),
+  hallName: z.string(),
+  shiftName: z.string(),
+  startMinute: z.int(),
+  endMinute: z.int(),
+  date: calendarDateSchema,
+  terms: bookingTermsSchema,
+  /** OPEN to accept; ACCEPTED once done; REPLACED by a newer quote; CLOSED when the booking ended. */
+  status: z.enum(['OPEN', 'ACCEPTED', 'REPLACED', 'CLOSED']),
+  acceptedAt: isoDateTime.nullable(),
+  /** The last digits of the number the code goes to, or null when the venue has none. */
+  phoneEnding: orNull(z.string()),
+});
+
+export const quoteCodeSchema = z.strictObject({
+  code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code we sent'),
+});
+
+export type QuoteInput = z.infer<typeof quoteInputSchema>;
+export type QuoteLineView = z.infer<typeof quoteLineSchema>;
+export type QuoteView = z.infer<typeof quoteSchema>;
+export type PublicQuote = z.infer<typeof publicQuoteSchema>;
+export type QuoteCode = z.infer<typeof quoteCodeSchema>;
+
 const bookingFields = {
   id: z.uuid(),
   status: z.enum(BOOKING_STATUSES),
@@ -140,6 +233,12 @@ export const bookingSchema = z.object({
   appointments: z.array(appointmentSchema),
   /** The slots this family waits on. */
   waitlist: z.array(waitlistEntrySchema),
+  /** The current quote: the open one, or the one the family accepted. Null before the first. */
+  quote: quoteSchema.nullable(),
+  /** The accepted total and advance, copied with the quote (P1e). Null until accepted. */
+  totalMinor: z.int().nullable(),
+  advanceMinor: z.int().nullable(),
+  phoneVerifiedAt: z.iso.datetime({ offset: true }).nullable(),
 });
 
 export const bookingListQuerySchema = z.strictObject({

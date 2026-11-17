@@ -42,7 +42,7 @@ const SCHEMA = join(HERE, '../../../packages/db/prisma/schema');
  */
 const MODULE_TABLES: Record<string, readonly string[]> = {
   audit: ['AuditLog'],
-  bookings: ['Booking', 'BookingAppointment', 'HallBlock', 'WaitlistEntry'],
+  bookings: ['Booking', 'BookingAppointment', 'BookingQuote', 'HallBlock', 'WaitlistEntry'],
   'box-office': ['Allocation'],
   catalog: [
     'OptionChoice',

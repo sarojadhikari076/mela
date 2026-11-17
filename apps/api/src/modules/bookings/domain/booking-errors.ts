@@ -51,3 +51,62 @@ export class BookingStatusConflictError extends DomainError {
   readonly status = 409;
   readonly title = 'This booking can’t do that in its current state';
 }
+
+// ---- The quote (P1e) ------------------------------------------------------------------------
+
+/** One answer for a quote that doesn't exist and a link that doesn't match it. */
+export class QuoteNotFoundError extends DomainError {
+  readonly code = 'QUOTE_NOT_FOUND';
+  readonly status = 404;
+  readonly title = 'This quote link doesn’t work. Ask the venue to send it again';
+}
+
+export class QuoteItemNotFoundError extends DomainError {
+  readonly code = 'QUOTE_ITEM_NOT_FOUND';
+  readonly status = 422;
+  readonly title = 'Choose a package and add-ons from this venue’s price card';
+}
+
+export class QuoteAlreadyAcceptedError extends DomainError {
+  readonly code = 'QUOTE_ALREADY_ACCEPTED';
+  readonly status = 409;
+  readonly title = 'The family has accepted a quote, which stands as it is';
+}
+
+/** Replaced by a newer quote, already accepted, or the booking isn't held any more. */
+export class QuoteNotOpenError extends DomainError {
+  readonly code = 'QUOTE_NOT_OPEN';
+  readonly status = 409;
+  readonly title = 'This quote can’t be accepted any more';
+}
+
+export class QuoteNotTextedError extends DomainError {
+  readonly code = 'QUOTE_NOT_TEXTED';
+  readonly status = 422;
+  readonly title = 'The text didn’t go. Share the link another way';
+}
+
+export class QuoteNoPhoneError extends DomainError {
+  readonly code = 'QUOTE_NO_PHONE';
+  readonly status = 409;
+  readonly title = 'The venue has no mobile number for you yet. Ask them to add it';
+}
+
+export class QuoteCodeLimitError extends DomainError {
+  readonly code = 'QUOTE_CODE_LIMIT';
+  readonly status = 429;
+  readonly title = 'Too many codes. Wait a minute, or ask the venue';
+}
+
+export class QuoteCodeNotValidError extends DomainError {
+  readonly code = 'QUOTE_CODE_NOT_VALID';
+  readonly status = 422;
+  readonly title = 'That code isn’t right, or it has expired. Ask for a new one';
+}
+
+/** The card has a saait price and the day's BS year has no saait list yet (decision 699). */
+export class SaaitDatesUnknownError extends DomainError {
+  readonly code = 'SAAIT_DATES_UNKNOWN';
+  readonly status = 422;
+  readonly title = 'Saait dates for that year aren’t entered yet, so its saait price can’t be told';
+}

@@ -342,8 +342,9 @@ bill book are lawful. One vertical slice each:
   holds that lapse on their own, and the waitlist. `HallBlock`'s exclusion
   constraint written test first, with concurrent bookings of one hall part (decisions 690 to 698;
   the waitlist's message waits on P1f's seam, doc 20)
-- [ ] P1e: the quote: lines priced by a pure function, one all-in total with VAT inside, sent as
-  a Nepali link and accepted by the family with an SMS code; confirmed when the advance is paid
+- [x] P1e: the quote: lines priced by a pure function, one all-in total with VAT inside, sent as
+  a Nepali link and accepted by the family with an SMS code; confirmed when the advance is paid (decisions 699 to 703; the confirmation
+  is `BookingConfirmations`, which P1f's payments call)
 - [ ] P1f: money in: the payment schedule with several payers, payments recorded by method and by
   who took them, a receipt only once the cashier has seen the money arrive, receipts in their own
   numbered series with the venue's bill number, voids with a reason, takings by cashier, money due

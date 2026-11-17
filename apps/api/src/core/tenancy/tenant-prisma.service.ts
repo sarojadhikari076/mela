@@ -10,6 +10,7 @@ const TENANT_MODELS = new Set([
   'Allocation',
   'Booking',
   'BookingAppointment',
+  'BookingQuote',
   'BookingTerms',
   'HallBlock',
   'WaitlistEntry',

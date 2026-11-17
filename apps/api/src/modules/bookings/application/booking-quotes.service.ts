@@ -1,0 +1,199 @@
+import type {
+  BookingView,
+  MenuPackageView,
+  QuoteInput,
+  Slot,
+  VenueAddOnView,
+} from '@mela/contracts';
+import { bikramSambatOfDate } from '@mela/i18n';
+import { Injectable } from '@nestjs/common';
+
+import { PhoneNotTextableError } from '#core/sms/sms-errors.js';
+import { Clock } from '#core/time/clock.js';
+
+import { OrganizationsService } from '../../organizations/index.js';
+import { SaaitDates } from '../../platform-settings/index.js';
+import { priceQuote, VenueReads, type QuoteParts } from '../../venues/index.js';
+import { advanceDue } from '../domain/advance.js';
+import {
+  BookingTermsMissingError,
+  QuoteAlreadyAcceptedError,
+  QuoteItemNotFoundError,
+  QuoteNotOpenError,
+  SaaitDatesUnknownError,
+  SlotNotFoundError,
+} from '../domain/booking-errors.js';
+import { BookingQuotesRepository } from '../infrastructure/booking-quotes.repository.js';
+import type { LockedBooking } from '../infrastructure/bookings.repository.js';
+
+import { BookingSteps } from './booking-steps.js';
+import { VenueTexts } from './venue-texts.js';
+
+/**
+ * A booking's quote (doc 22, P1e; decisions 699 to 703): priced from the venue's card by
+ * `priceQuote` (decision 677) for the booking's own hall, shift and day, with the day's peak rule
+ * and its VAT inside, and the terms' advance on top of it. A new quote replaces the open one; one
+ * the family has accepted stands. The link is texted, or shared by the manager from a phone.
+ */
+@Injectable()
+export class BookingQuotes {
+  constructor(
+    private readonly steps: BookingSteps,
+    private readonly quotes: BookingQuotesRepository,
+    private readonly venue: VenueReads,
+    private readonly saait: SaaitDates,
+    private readonly organizations: OrganizationsService,
+    private readonly texts: VenueTexts,
+    private readonly clock: Clock,
+  ) {}
+
+  quote(id: string, input: QuoteInput): Promise<BookingView> {
+    return this.steps.step(id, 'quote', async (transaction, booking) => {
+      const slot = this.openSlotOf(booking);
+      const [parts, terms, organization] = await Promise.all([
+        this.partsFor(slot, input),
+        this.venue.terms(),
+        this.organizations.current(),
+      ]);
+
+      if (!terms) {
+        throw new BookingTermsMissingError();
+      }
+
+      const priced = priceQuote(parts);
+
+      await this.quotes.replace(
+        transaction,
+        {
+          bookingId: id,
+          input,
+          lines: priced.lines,
+          plates: priced.plates,
+          minimumPlates: priced.minimumPlates,
+          hallIncluded: priced.hallIncluded,
+          peakName: priced.peak?.name ?? null,
+          totalMinor: priced.totalMinor,
+          vatMinor: priced.vatMinor,
+          vatRateBp: parts.vatRateBp,
+          advanceMinor: advanceDue(priced.totalMinor, terms.advanceBp),
+          currency: organization.currency,
+          terms,
+        },
+        this.clock.now(),
+      );
+
+      return 'quoted';
+    });
+  }
+
+  /**
+   * Texts the family the link to the open quote, at the number on the booking. Read and checked
+   * first, sent with no lock held, so a slow gateway never holds the booking; then recorded as a
+   * step, which checks again that the quote is still the open one.
+   */
+  async text(id: string): Promise<BookingView> {
+    const booking = await this.steps.get(id);
+    const quote = booking.quote;
+
+    if (booking.status !== 'HELD' || !quote || quote.acceptedAt) {
+      throw new QuoteNotOpenError();
+    }
+
+    if (!booking.phone) {
+      throw new PhoneNotTextableError();
+    }
+
+    const organization = await this.organizations.current();
+
+    await this.texts.assertMayText(organization.id, booking.phone);
+    await this.texts.send(
+      organization.id,
+      booking.phone,
+      quoteSms(organization.name, quote.link),
+      'booking-quote',
+    );
+
+    return this.steps.step(id, 'quote', async (transaction) => {
+      await this.quotes.markTexted(transaction, quote.id, this.clock.now());
+
+      return 'texted';
+    });
+  }
+
+  /** A quote is for a held hall, and only until the family accepts one. */
+  private openSlotOf(booking: LockedBooking): Slot {
+    if (booking.advanceMinor !== null) {
+      throw new QuoteAlreadyAcceptedError();
+    }
+
+    if (!booking.slot) {
+      throw new SlotNotFoundError();
+    }
+
+    return booking.slot;
+  }
+
+  /** Everything `priceQuote` needs, found on this venue's card, or refused when it isn't there. */
+  private async partsFor(slot: Slot, input: QuoteInput): Promise<QuoteParts> {
+    const [halls, packages, addOns, peakPrices, vat, saait] = await Promise.all([
+      this.venue.hallsInUse(),
+      this.venue.packages(),
+      this.venue.addOns(),
+      this.venue.peakPrices(),
+      this.organizations.vatSettings(),
+      this.saait.between(slot.date, slot.date),
+    ]);
+    const hall = halls.find(({ id }) => id === slot.hallId);
+
+    if (!hall) {
+      throw new SlotNotFoundError();
+    }
+
+    const { menuPackage, chosen } = itemsOf(input, packages, addOns);
+
+    // A saait price on a day nobody can say is saait or not would be a guess either way.
+    if (!saait.known && peakPrices.some(({ appliesTo }) => appliesTo === 'SAAIT_DATES')) {
+      throw new SaaitDatesUnknownError();
+    }
+
+    return {
+      vatRateBp: vat.vatRateBp,
+      hallName: hall.name,
+      rentMinor: hall.rents.find(({ shiftId }) => shiftId === slot.shiftId)?.amountMinor ?? null,
+      menuPackage,
+      addOns: chosen,
+      peakPrices,
+      day: {
+        bsMonth: bikramSambatOfDate(slot.date)?.month ?? 0,
+        isSaait: (saait.days.get(slot.date)?.length ?? 0) > 0,
+      },
+      plates: input.plates,
+      discountMinor: input.discountMinor,
+    };
+  }
+}
+
+/** The card's package and add-ons the input names, or refused when one isn't on this card. */
+function itemsOf(
+  input: QuoteInput,
+  packages: readonly MenuPackageView[],
+  addOns: readonly VenueAddOnView[],
+) {
+  const menuPackage = input.packageId ? packages.find(({ id }) => id === input.packageId) : null;
+  const chosen = input.addOns.flatMap(({ id, quantity }) => {
+    const addOn = addOns.find((item) => item.id === id);
+
+    return addOn ? [{ addOn, quantity }] : [];
+  });
+
+  if (menuPackage === undefined || chosen.length !== input.addOns.length) {
+    throw new QuoteItemNotFoundError();
+  }
+
+  return { menuPackage, chosen };
+}
+
+/** Nepali first, since the family reads it; the link opens the page in Nepali too. */
+function quoteSms(venueName: string, link: string): string {
+  return `${venueName}: तपाईंको बुकिङको कोटेसन यहाँ हेर्नुहोस्, र स्वीकार गर्नुहोस्। Your quote: ${link}`;
+}

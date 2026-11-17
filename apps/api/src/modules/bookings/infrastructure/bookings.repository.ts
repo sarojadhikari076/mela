@@ -43,6 +43,9 @@ const VIEW = {
   notes: true,
   cancelledAt: true,
   cancelReason: true,
+  totalMinor: true,
+  advanceMinor: true,
+  phoneVerifiedAt: true,
   appointments: {
     select: { id: true, kind: true, at: true, note: true, doneAt: true },
     orderBy: [{ at: 'asc' }, { id: 'asc' }],
@@ -106,10 +109,18 @@ export type LockedBooking = {
   familyName: string;
   slot: Slot | null;
   heldUntil: Date | null;
+  /** The accepted quote's advance, or null before a quote is accepted. */
+  advanceMinor: number | null;
 };
 
 export type BookingWrite = {
   status?: BookingStatus;
+  quote?: Prisma.InputJsonValue;
+  terms?: Prisma.InputJsonValue;
+  totalMinor?: number;
+  advanceMinor?: number;
+  quoteAcceptedAt?: Date;
+  phoneVerifiedAt?: Date | null;
   source?: BookingSummary['source'];
   occasion?: BookingSummary['occasion'];
   familyName?: string;
@@ -175,9 +186,10 @@ export class BookingsRepository {
         shift_id: string | null;
         date: Date | null;
         held_until: Date | null;
+        advance_minor: number | null;
       }[]
     >`
-      SELECT id, status, family_name, hall_id, shift_id, date, held_until FROM booking
+      SELECT id, status, family_name, hall_id, shift_id, date, held_until, advance_minor FROM booking
       WHERE id = ${id}::uuid AND organization_id = ${this.tenant.organizationId}::uuid
       FOR UPDATE ${skipLocked ? Prisma.sql`SKIP LOCKED` : Prisma.empty}`;
 
@@ -193,6 +205,7 @@ export class BookingsRepository {
       familyName: row.family_name,
       slot: hallId && shiftId && date ? { hallId, shiftId, date: fromDay(date) } : null,
       heldUntil: row.held_until,
+      advanceMinor: row.advance_minor,
     };
   }
 
@@ -216,7 +229,10 @@ export class BookingsRepository {
     await transaction.booking.updateMany({ where: { id }, data: columns(write) });
   }
 
-  async view(id: string, transaction?: TenantTransaction): Promise<BookingView | null> {
+  async view(
+    id: string,
+    transaction?: TenantTransaction,
+  ): Promise<Omit<BookingView, 'quote'> | null> {
     if (!isUuid(id)) {
       return null;
     }
@@ -242,6 +258,9 @@ export class BookingsRepository {
       notes: row.notes,
       cancelledAt: iso(row.cancelledAt),
       cancelReason: row.cancelReason,
+      totalMinor: row.totalMinor,
+      advanceMinor: row.advanceMinor,
+      phoneVerifiedAt: iso(row.phoneVerifiedAt),
       appointments: row.appointments.map((appointment) => ({
         ...appointment,
         at: appointment.at.toISOString(),

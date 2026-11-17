@@ -80,6 +80,10 @@ A palace's booking holds a hall for days, not minutes, and is a different flow f
 - Moving a hold releases the old blocks and writes the new ones in one transaction.
 - A step that frees a slot marks every waiting entry whose slot is now wholly free, in the same
   transaction, and calls `WaitlistNotices`.
+- A quote (P1e) is priced by `priceQuote` for a held booking and accepted by the family with an
+  SMS code to the booking's number; the booking keeps a copy of the quote and the terms. HELD →
+  CONFIRMED is `BookingConfirmations.confirmIfAdvanceCovered`, which P1f's payment recording calls
+  inside the payment's own transaction (decisions 699 to 703).
 
 ## Image upload
 

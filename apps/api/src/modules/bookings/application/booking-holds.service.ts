@@ -15,22 +15,23 @@ import { Clock } from '#core/time/clock.js';
 
 import { VenueReads } from '../../venues/index.js';
 import {
-  BookingNotFoundError,
-  BookingStatusConflictError,
   BookingTermsMissingError,
+  QuoteAlreadyAcceptedError,
   SlotInPastError,
   SlotNotFoundError,
   SlotTakenError,
 } from '../domain/booking-errors.js';
-import { mayTake, type BookingStep } from '../domain/booking-status.js';
+import { mayTake } from '../domain/booking-status.js';
 import { clashes, placementOf, startsAt, type SlotPlacement } from '../domain/slots.js';
 import { BookingNotesRepository } from '../infrastructure/booking-notes.repository.js';
+import { BookingQuotesRepository } from '../infrastructure/booking-quotes.repository.js';
 import { BookingsRepository, type LockedBooking } from '../infrastructure/bookings.repository.js';
 import {
   HallBlocksRepository,
   NO_OVERLAP_CONSTRAINT,
 } from '../infrastructure/hall-blocks.repository.js';
 
+import { BookingSteps } from './booking-steps.js';
 import { WaitlistNotices } from './waitlist-notices.js';
 
 const DAY_IN_MS = 86_400_000;
@@ -39,18 +40,6 @@ type LapseArgs = { tell: boolean };
 
 /** Lapses handled in one run of the sweep, each in its own transaction. */
 const SWEEP_BATCH = 100;
-
-/** What each step writes to the audit log's `change`, which the dashboard's labels read. */
-export type BookingChange =
-  | 'logged'
-  | 'held'
-  | 'moved'
-  | 'released'
-  | 'lapsed'
-  | 'waitlisted'
-  | 'cancelled'
-  | 'completed'
-  | 'changed';
 
 /**
  * A booking's hold on its hall (decisions 691 to 695): taking it, moving it, releasing it, the
@@ -64,8 +53,10 @@ export class BookingHolds {
 
   constructor(
     private readonly prisma: TenantPrismaService,
+    private readonly steps: BookingSteps,
     private readonly bookings: BookingsRepository,
     private readonly notes: BookingNotesRepository,
+    private readonly quotes: BookingQuotesRepository,
     private readonly blocks: HallBlocksRepository,
     private readonly venue: VenueReads,
     private readonly notices: WaitlistNotices,
@@ -76,7 +67,7 @@ export class BookingHolds {
   ) {}
 
   hold(id: string, slot: Slot): Promise<BookingView> {
-    return this.step(id, 'hold', async (transaction, booking) => {
+    return this.steps.step(id, 'hold', async (transaction, booking) => {
       await this.holdIn(transaction, booking, slot);
 
       return booking.slot && booking.status === 'HELD' ? 'moved' : 'held';
@@ -85,7 +76,7 @@ export class BookingHolds {
 
   /** Back to an enquiry, by hand: the family stays in the book and the hall is free. */
   release(id: string): Promise<BookingView> {
-    return this.step(id, 'release', async (transaction, booking) => {
+    return this.steps.step(id, 'release', async (transaction, booking) => {
       await this.bookings.update(transaction, id, { status: 'ENQUIRY', heldUntil: null });
       await this.free(transaction, booking);
 
@@ -95,7 +86,7 @@ export class BookingHolds {
 
   /** An enquiry or a hold ends. A confirmed booking cancels by its terms, which is P1g's. */
   cancel(id: string, reason: string): Promise<BookingView> {
-    return this.step(id, 'cancel', async (transaction, booking) => {
+    return this.steps.step(id, 'cancel', async (transaction, booking) => {
       await this.bookings.update(transaction, id, {
         status: 'CANCELLED',
         heldUntil: null,
@@ -124,6 +115,8 @@ export class BookingHolds {
     if (!terms) {
       throw new BookingTermsMissingError();
     }
+
+    await this.keepQuoteToItsSlot(transaction, booking, slot, now);
 
     // Slots this step frees, told only once the new block is written, so nobody waiting on the
     // slot being taken hears that it is free.
@@ -155,6 +148,27 @@ export class BookingHolds {
     for (const freedSlot of freed) {
       await this.tellWaitlist(transaction, freedSlot);
     }
+  }
+
+  /**
+   * A quote is priced for its slot. One the family accepted holds the booking to it, so moving is
+   * P1g's, with a new quote; an open one priced for another slot is replaced (decision 699).
+   */
+  private async keepQuoteToItsSlot(
+    transaction: TenantTransaction,
+    booking: LockedBooking,
+    slot: Slot,
+    now: Date,
+  ): Promise<void> {
+    if (booking.slot === null || sameSlot(booking.slot, slot)) {
+      return;
+    }
+
+    if (booking.advanceMinor !== null) {
+      throw new QuoteAlreadyAcceptedError();
+    }
+
+    await this.quotes.closeOpen(transaction, booking.id, now);
   }
 
   /** Whether a slot is taken right now, for joining its waitlist. */
@@ -193,7 +207,7 @@ export class BookingHolds {
               status: 'COMPLETED',
               completedAt: this.clock.now(),
             });
-            await this.record(transaction, booking, 'completed');
+            await this.steps.record(transaction, booking, 'completed');
           }
         }),
       );
@@ -239,7 +253,7 @@ export class BookingHolds {
       heldUntil: null,
       lapsedAt: now,
     });
-    await this.record(transaction, booking, 'lapsed');
+    await this.steps.record(transaction, booking, 'lapsed');
 
     if (tell) {
       await this.free(transaction, booking);
@@ -313,61 +327,7 @@ export class BookingHolds {
 
     return placement;
   }
-
-  /**
-   * One step on one booking: locked, checked against its state, written, recorded, read back. A
-   * null change is a note, such as an appointment, rather than a step the audit log records.
-   */
-  async step(
-    id: string,
-    step: BookingStep,
-    write: (
-      transaction: TenantTransaction,
-      booking: LockedBooking,
-    ) => Promise<BookingChange | null>,
-  ): Promise<BookingView> {
-    return this.prisma.client.$transaction(async (transaction) => {
-      const booking = await this.bookings.lock(transaction, id);
-
-      if (!booking) {
-        throw new BookingNotFoundError();
-      }
-
-      if (!mayTake(step, booking.status)) {
-        throw new BookingStatusConflictError();
-      }
-
-      const change = await write(transaction, booking);
-
-      if (change) {
-        await this.record(transaction, booking, change);
-      }
-
-      return this.viewIn(transaction, id);
-    });
-  }
-
-  async record(
-    transaction: TenantTransaction,
-    booking: Pick<LockedBooking, 'id' | 'familyName'>,
-    change: BookingChange,
-  ): Promise<void> {
-    await this.audit.record(transaction, {
-      organizationId: this.tenant.organizationId,
-      action: 'BOOKING_CHANGED',
-      targetId: booking.id,
-      targetLabel: booking.familyName,
-      after: { change },
-    });
-  }
-
-  async viewIn(transaction: TenantTransaction, id: string): Promise<BookingView> {
-    const view = await this.bookings.view(id, transaction);
-
-    if (!view) {
-      throw new BookingNotFoundError();
-    }
-
-    return view;
-  }
 }
+
+const sameSlot = (first: Slot, second: Slot) =>
+  first.hallId === second.hallId && first.shiftId === second.shiftId && first.date === second.date;

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { addOne, expect, MAILPIT_API, STOREFRONT, test } from './support';
+import { addOne, clearTexts, expect, readText, STOREFRONT, test } from './support';
 
 /**
  * Tickets by SMS (decisions 448, 453 and 455). Any order with something to pay can have its
@@ -12,49 +12,6 @@ import { addOne, expect, MAILPIT_API, STOREFRONT, test } from './support';
  * the seeded one's old texts are cleared first. A browser test can't pay with a wallet, so the
  * paid order is checked up to its total.
  */
-type Mailbox = { messages: { ID: string }[] };
-type Message = { Text: string };
-
-async function textsTo(page: Page, address: string): Promise<string[]> {
-  const box = (await page.request
-    .get(`${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${address}"`)}`)
-    .then((response) => response.json())) as Mailbox;
-
-  return Promise.all(
-    box.messages.map(async ({ ID }) => {
-      const message = (await page.request
-        .get(`${MAILPIT_API}/message/${ID}`)
-        .then((response) => response.json())) as Message;
-
-      return message.Text.trim();
-    }),
-  );
-}
-
-/** Waits for a text to this address that `pattern` matches, and returns its first group. */
-async function readText(page: Page, address: string, pattern: RegExp): Promise<string> {
-  let found = '';
-
-  await expect(async () => {
-    const match = (await textsTo(page, address))
-      .map((text) => pattern.exec(text))
-      .find((result) => result !== null);
-
-    if (!match?.[1]) {
-      throw new Error(`No SMS to ${address} matching ${String(pattern)} yet`);
-    }
-
-    found = match[1];
-  }).toPass({ timeout: 20_000 });
-
-  return found;
-}
-
-/** Clears what earlier runs texted this address, so a code read next is this run's. */
-async function clearTexts(page: Page, address: string): Promise<void> {
-  await page.request.delete(`${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${address}"`)}`);
-}
-
 async function startCheckout(page: Page, ticket: string) {
   await page.goto(`${STOREFRONT}/e/dhun-nights-kathmandu-2027`);
 

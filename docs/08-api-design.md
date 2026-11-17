@@ -315,6 +315,17 @@ is one 404, `BOOKING_NOT_FOUND`.
 A step the booking's state doesn't allow is 409 `BOOKING_STATUS_CONFLICT`; a number Mela can't text
 is 422 `PHONE_NOT_TEXTABLE`.
 
+The quote (P1e, decisions 699 to 703). The venue's routes need `write Booking`; the family's are
+public, carry the link's token in `x-quote-token`, and answer a wrong token as 404 `QUOTE_NOT_FOUND`:
+
+```
+/v1/organizations/:orgId/venue/bookings/:bookingId/quote       POST {packageId, plates, addOns: [{id, quantity}], discountMinor}: a held booking's quote, replacing the open one. 409 QUOTE_ALREADY_ACCEPTED, 422 QUOTE_ITEM_NOT_FOUND, HALL_NOT_LET, DISCOUNT_TOO_LARGE
+/v1/organizations/:orgId/venue/bookings/:bookingId/quote/text  POST: texts the family the link. 422 PHONE_NOT_TEXTABLE, QUOTE_NOT_TEXTED
+/v1/booking-quotes/:quoteId                                     GET: the family's view, status OPEN, ACCEPTED, REPLACED or CLOSED
+/v1/booking-quotes/:quoteId/code                                POST: texts a code to the booking's number. 409 QUOTE_NOT_OPEN, QUOTE_NO_PHONE; 429 QUOTE_CODE_LIMIT
+/v1/booking-quotes/:quoteId/accept                              POST {code}: 422 QUOTE_CODE_NOT_VALID, 409 QUOTE_NOT_OPEN
+```
+
 ### Check-in
 
 ```

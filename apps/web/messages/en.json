@@ -1424,5 +1424,29 @@
       "body": "Send a complaint through our <link>complaints page</link>. We answer every one within 15 days.",
       "named": "Our grievance officer is {name}, at {email}."
     }
+  },
+  "quote": {
+    "metaTitle": "Your quote · Mela",
+    "loading": "Loading your quote",
+    "missing": "This quote link doesn’t work",
+    "missingHint": "Ask the venue to send it again.",
+    "from": "A quote from {venue}",
+    "title": "{family}’s booking",
+    "linesLabel": "What the quote includes",
+    "discount": "Discount",
+    "total": "Total, all in",
+    "vatInside": "VAT {vat} is inside this total. Nothing is added on top.",
+    "allIn": "This is the whole price. Nothing is added on top.",
+    "advance": "Advance to confirm the booking: {advance}",
+    "balanceDue": "{days, plural, =0 {The balance is due on the day.} one {The balance is due {days, number, count} day before.} other {The balance is due {days, number, count} days before.}}",
+    "accept": "Accept this quote",
+    "codeWillGo": "We’ll text a code to your number ending {ending}.",
+    "noPhone": "The venue has no mobile number for you yet. Ask them to add it, then accept here.",
+    "code": "Code from the SMS",
+    "confirmAccept": "Accept",
+    "sendAgain": "Send the code again",
+    "accepted": "You accepted this quote",
+    "replaced": "The venue has sent a newer quote. Use the latest link they sent you.",
+    "closed": "This booking isn’t open any more. Contact the venue."
   }
 }

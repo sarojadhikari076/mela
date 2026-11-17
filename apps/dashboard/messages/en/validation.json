@@ -143,6 +143,8 @@
     "saaitDays": "Name at least one day",
     "saaitDayOnce": "Name each day once",
     "familyName": "Enter the family’s name",
-    "bookingSlot": "Choose a hall, date and shift"
+    "bookingSlot": "Choose a hall, date and shift",
+    "quoteAddOnOnce": "Choose each add-on once",
+    "quoteCode": "Enter the 6-digit code we sent"
   }
 }

@@ -173,6 +173,9 @@ includes it in a composite foreign key.
 | `hall_block` | One physical hall a booking stands in, for a `tstzrange` (`during`), until `released_at`. **`hall_block_no_overlap` excludes two unreleased blocks of one hall at overlapping times** (decision 691); a combined hall writes one for each part |
 | `waitlist_entry` | An enquiry waiting on a hall, shift and day; `freed_at` once that slot is wholly free. `UNIQUE (booking_id, hall_id, shift_id, date)` |
 | `booking_appointment` | A visit or tasting (`appointment_kind`) at a time, with a note and `done_at` |
+| `booking_quote` | A quote for a held booking (P1e, decisions 699 to 703): what was asked for (`input`), the priced lines (`priced`), the total with its VAT inside, the rate, the advance, the currency, the terms as they stood, `texted_at`, `replaced_at`, `accepted_at`, and the family's code (hash, expiry, attempts, codes sent). `booking_quote_one_current_idx` allows one unreplaced quote a booking |
+
+`booking` gains the accepted quote's copy (P1e, decision 700): `quote` and `terms` as JSON, `total_minor`, `advance_minor`, `quote_accepted_at` and `phone_verified_at`, whole or absent by `booking_quote_whole`.
 
 ### Checkout
 
@@ -594,7 +597,7 @@ stateDiagram-v2
 ### Booking (doc 22, decision 692)
 
 ```
-ENQUIRY ──hold──▶ HELD ──advance covered (P1e, P1f)──▶ CONFIRMED ──a day after its date──▶ COMPLETED
+ENQUIRY ──hold──▶ HELD ──quote accepted, advance covered (P1e, P1f)──▶ CONFIRMED ──a day after its date──▶ COMPLETED
    ▲               │ │
    └─release/lapse─┘ └─hold again: moves the hold
 ENQUIRY or HELD ──cancel──▶ CANCELLED      (a confirmed booking cancels by its terms in P1g)

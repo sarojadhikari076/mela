@@ -45,28 +45,37 @@ enum AppointmentKind {
 // CANCELLED. A slot (hall, shift, date) is optional for an enquiry and required once the hall is
 // held; `held_until` is set exactly while HELD. The CHECKs in the migration hold both.
 model Booking {
-  id             String          @id @default(uuid(7)) @db.Uuid
-  organizationId String          @map("organization_id") @db.Uuid
-  status         BookingStatus   @default(ENQUIRY)
-  source         BookingSource
-  occasion       BookingOccasion
-  familyName     String          @map("family_name")
+  id              String          @id @default(uuid(7)) @db.Uuid
+  organizationId  String          @map("organization_id") @db.Uuid
+  status          BookingStatus   @default(ENQUIRY)
+  source          BookingSource
+  occasion        BookingOccasion
+  familyName      String          @map("family_name")
   // E.164, proved by an SMS code before the family accepts a quote (P1e).
-  familyPhone    String?         @map("family_phone")
-  guests         Int?
-  notes          String          @default("")
-  hallId         String?         @map("hall_id") @db.Uuid
-  shiftId        String?         @map("shift_id") @db.Uuid
+  familyPhone     String?         @map("family_phone")
+  guests          Int?
+  notes           String          @default("")
+  hallId          String?         @map("hall_id") @db.Uuid
+  shiftId         String?         @map("shift_id") @db.Uuid
   // The day of the function in the venue's own clock (decision 693).
-  date           DateTime?       @db.Date
-  heldUntil      DateTime?       @map("held_until") @db.Timestamptz
-  lapsedAt       DateTime?       @map("lapsed_at") @db.Timestamptz
-  confirmedAt    DateTime?       @map("confirmed_at") @db.Timestamptz
-  completedAt    DateTime?       @map("completed_at") @db.Timestamptz
-  cancelledAt    DateTime?       @map("cancelled_at") @db.Timestamptz
-  cancelReason   String?         @map("cancel_reason")
-  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+  date            DateTime?       @db.Date
+  heldUntil       DateTime?       @map("held_until") @db.Timestamptz
+  lapsedAt        DateTime?       @map("lapsed_at") @db.Timestamptz
+  confirmedAt     DateTime?       @map("confirmed_at") @db.Timestamptz
+  completedAt     DateTime?       @map("completed_at") @db.Timestamptz
+  cancelledAt     DateTime?       @map("cancelled_at") @db.Timestamptz
+  cancelReason    String?         @map("cancel_reason")
+  // The accepted quote and the terms it was accepted on, copied whole (P1e, decision 700): what
+  // the family agreed to, whatever the price card or the terms say later.
+  quote           Json?
+  terms           Json?
+  totalMinor      Int?            @map("total_minor")
+  advanceMinor    Int?            @map("advance_minor")
+  quoteAcceptedAt DateTime?       @map("quote_accepted_at") @db.Timestamptz
+  // When the family proved the number by an SMS code, as they accepted.
+  phoneVerifiedAt DateTime?       @map("phone_verified_at") @db.Timestamptz
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz
 
   organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   hall         Hall?                @relation(fields: [hallId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "booking_hall_fkey")
@@ -74,6 +83,7 @@ model Booking {
   blocks       HallBlock[]
   waitlist     WaitlistEntry[]
   appointments BookingAppointment[]
+  quotes       BookingQuote[]
 
   @@unique([id, organizationId])
   @@index([organizationId, status])
@@ -139,4 +149,40 @@ model BookingAppointment {
   @@index([bookingId])
   @@index([organizationId, at])
   @@map("booking_appointment")
+}
+
+// A quote for a held booking (doc 22, P1e; decisions 699 to 703): the lines `priceQuote` gave,
+// the all-in total with its VAT inside, the advance and the terms as they stood. A new quote
+// replaces the open one; an accepted one never changes, and the booking keeps a copy of it.
+model BookingQuote {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  bookingId      String    @map("booking_id") @db.Uuid
+  // What the manager asked for: package, plates, add-ons and discount, so the next quote starts there.
+  input          Json
+  // The priced quote: lines, plates, the minimum, whether the hall is included, the peak rule.
+  priced         Json
+  totalMinor     Int       @map("total_minor")
+  vatMinor       Int       @map("vat_minor")
+  vatRateBp      Int       @map("vat_rate_bp")
+  advanceMinor   Int       @map("advance_minor")
+  currency       String    @db.Char(3)
+  terms          Json
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  textedAt       DateTime? @map("texted_at") @db.Timestamptz
+  replacedAt     DateTime? @map("replaced_at") @db.Timestamptz
+  acceptedAt     DateTime? @map("accepted_at") @db.Timestamptz
+  // The family's acceptance code, hashed and bound to this quote and number (decisions 447-455).
+  codeHash       String?   @map("code_hash")
+  codeExpiresAt  DateTime? @map("code_expires_at") @db.Timestamptz
+  codeAttempts   Int       @default(0) @map("code_attempts")
+  codesSent      Int       @default(0) @map("codes_sent")
+  codeSentAt     DateTime? @map("code_sent_at") @db.Timestamptz
+
+  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@unique([id, organizationId])
+  @@index([bookingId])
+  @@index([organizationId])
+  @@map("booking_quote")
 }
