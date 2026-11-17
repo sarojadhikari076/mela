@@ -337,10 +337,11 @@ bill book are lawful. One vertical slice each:
   their menus, hall rent, add-ons, peak-date prices) and booking terms (decisions 672 to 674)
 - [x] P1c: saait dates as platform reference data per BS year, a console form to enter them, and
   BS 2083's loaded (decisions 665 and 676)
-- [ ] P1d: the calendar, phone first: BS months, hall × date × shift, saait days marked;
+- [x] P1d: the calendar, phone first: BS months, hall × date × shift, saait days marked;
   enquiries logged in a few taps from a call or chat, visit and tasting appointments, tentative
   holds that lapse on their own, and the waitlist. `HallBlock`'s exclusion
-  constraint written test first, with concurrent bookings of one hall part
+  constraint written test first, with concurrent bookings of one hall part (decisions 690 to 698;
+  the waitlist's message waits on P1f's seam, doc 20)
 - [ ] P1e: the quote: lines priced by a pure function, one all-in total with VAT inside, sent as
   a Nepali link and accepted by the family with an SMS code; confirmed when the advance is paid
 - [ ] P1f: money in: the payment schedule with several payers, payments recorded by method and by

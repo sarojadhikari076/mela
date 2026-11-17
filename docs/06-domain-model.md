@@ -162,6 +162,18 @@ a composite foreign key, so the database refuses a part, rent or hall from anoth
 | `peak_price` | A rise in basis points on saait dates or in BS months 1 to 12 (`peak_price_kind`), with an optional higher minimum; deleted, not archived, since a quote keeps the rise it used |
 | `booking_terms` | One row a venue: advance, balance and guarantee days, hold days, cancellation rules as JSON, notes |
 
+### Bookings (doc 22, decisions 690 to 698)
+
+Owned by `bookings`. Every table has `organization_id`, and every link to a hall, shift or booking
+includes it in a composite foreign key.
+
+| Table | Holds |
+|---|---|
+| `booking` | One family's enquiry, then booking: status, source, occasion, family name and E.164 number, guests, notes, the slot (`hall_id`, `shift_id`, `date`, a calendar day in the venue's clock), `held_until`, `lapsed_at`, `confirmed_at`, `completed_at`, `cancelled_at`, `cancel_reason`. CHECKs: the slot is whole or absent and required once held; `held_until` exactly while HELD; `cancelled_at` exactly while CANCELLED |
+| `hall_block` | One physical hall a booking stands in, for a `tstzrange` (`during`), until `released_at`. **`hall_block_no_overlap` excludes two unreleased blocks of one hall at overlapping times** (decision 691); a combined hall writes one for each part |
+| `waitlist_entry` | An enquiry waiting on a hall, shift and day; `freed_at` once that slot is wholly free. `UNIQUE (booking_id, hall_id, shift_id, date)` |
+| `booking_appointment` | A visit or tasting (`appointment_kind`) at a time, with a note and `done_at` |
+
 ### Checkout
 
 ```
@@ -578,6 +590,18 @@ stateDiagram-v2
 ```
 
 `CLOSED` means no action, such as spam or a duplicate, and the reporter can't reply to it. `RESOLVED` sets `resolved_at`, and a reporter's reply reopens it. A first reply from the team moves an open issue to `IN_PROGRESS`.
+
+### Booking (doc 22, decision 692)
+
+```
+ENQUIRY ──hold──▶ HELD ──advance covered (P1e, P1f)──▶ CONFIRMED ──a day after its date──▶ COMPLETED
+   ▲               │ │
+   └─release/lapse─┘ └─hold again: moves the hold
+ENQUIRY or HELD ──cancel──▶ CANCELLED      (a confirmed booking cancels by its terms in P1g)
+```
+
+Blocks stand while HELD, CONFIRMED or COMPLETED. Releasing, lapsing or cancelling releases them in
+the same transaction, and tells the waitlist of any slot now wholly free (decision 695).
 
 ### Instalment (planned, Phase 5: no such table yet)
 

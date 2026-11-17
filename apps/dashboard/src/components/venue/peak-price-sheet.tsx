@@ -23,8 +23,7 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { basisPointsOf, percentOf } from '../../lib/venue-format';
 import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
 import { FormRadioGroup } from '../../shared/forms/form-radio-group';
-
-import { useVenueCall, VenueSheet } from './venue-sheet';
+import { useVenueCall, VenueSheet } from '../../shared/forms/venue-sheet';
 
 type PeakWords = ReturnType<typeof useTranslations<'venue.peak'>>;
 

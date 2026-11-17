@@ -10,6 +10,7 @@ import { ZodValidationException } from 'nestjs-zod';
 import { z } from 'zod';
 
 import { AuditLog } from '#core/audit/audit-log.js';
+import { violatesConstraint } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -175,7 +176,7 @@ export class PlatformPolicyActionsService {
         });
       });
     } catch (error) {
-      throw violates(error, OVERLAP_CONSTRAINT) ? new FeeOverrideOverlapsError() : error;
+      throw violatesConstraint(error, OVERLAP_CONSTRAINT) ? new FeeOverrideOverlapsError() : error;
     }
 
     this.changes.publish({ scope: 'organization', organizationId });
@@ -247,15 +248,4 @@ export class PlatformPolicyActionsService {
 
     return actor;
   }
-}
-
-/**
- * Whether a database constraint refused the write. An exclusion constraint has no Prisma code of
- * its own, so this looks for the constraint's name, which Postgres puts in the message.
- */
-function violates(error: unknown, constraint: string): boolean {
-  const text = (value: unknown): string =>
-    value instanceof Error ? `${value.message} ${text(value.cause)}` : '';
-
-  return text(error).includes(constraint) || JSON.stringify(error ?? null).includes(constraint);
 }

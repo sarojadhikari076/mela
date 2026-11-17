@@ -18,8 +18,7 @@ import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { FormRadioGroup } from '../../shared/forms/form-radio-group';
-
-import { useVenueCall, VenueSheet } from './venue-sheet';
+import { useVenueCall, VenueSheet } from '../../shared/forms/venue-sheet';
 
 type AddOnWords = ReturnType<typeof useTranslations<'venue.addOn'>>;
 

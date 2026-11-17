@@ -34,3 +34,14 @@ export async function retryOnUniqueViolation<Result>(
     }
   }
 }
+
+/**
+ * Whether a named constraint refused the write. An exclusion or check constraint has no Prisma
+ * code of its own, so this looks for the name, which PostgreSQL puts in its message.
+ */
+export function violatesConstraint(error: unknown, constraint: string): boolean {
+  const text = (value: unknown): string =>
+    value instanceof Error ? `${value.message} ${text(value.cause)}` : '';
+
+  return text(error).includes(constraint) || JSON.stringify(error ?? null).includes(constraint);
+}

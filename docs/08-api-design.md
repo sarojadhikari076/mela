@@ -289,6 +289,31 @@ venue's item is one 404, `VENUE_ITEM_NOT_FOUND`.
 /v1/organizations/:orgId/venue/terms                 PUT {advanceBp, balanceDueDays, holdDays, guaranteeDays, cancellation, notes}
 ```
 
+### Bookings
+
+A venue's enquiries, holds, waitlist, appointments and calendar (doc 22, decisions 690 to 698). Only
+for an organisation that offers a venue (`@RequireLine('venue')`). Reading needs `read Booking`
+(every role at a venue but door staff and sellers); everything else `write Booking` (owners,
+admins, event managers). Every step answers the whole booking. A missing or another venue's booking
+is one 404, `BOOKING_NOT_FOUND`.
+
+```
+/v1/organizations/:orgId/venue/calendar?year&month       GET: a BS month, each day's slots by hall and shift (FREE, HELD, CONFIRMED, COMPLETED, BLOCKED), saait kinds, waiting counts
+/v1/organizations/:orgId/venue/bookings?status            GET: the newest 200, or one state
+/v1/organizations/:orgId/venue/bookings                   POST {familyName, phone, country, occasion, guests, notes, source, slot, then: NOTHING | HOLD | WAITLIST}
+/v1/organizations/:orgId/venue/bookings/:bookingId        GET; PATCH {familyName, phone, country, occasion, guests, notes}
+/v1/organizations/:orgId/venue/bookings/:bookingId/hold   POST {hallId, shiftId, date}: holds, or moves a hold. 409 SLOT_TAKEN, 422 SLOT_NOT_FOUND or SLOT_IN_PAST, 409 BOOKING_TERMS_MISSING
+/v1/organizations/:orgId/venue/bookings/:bookingId/release           POST: back to an enquiry
+/v1/organizations/:orgId/venue/bookings/:bookingId/cancel            POST {reason}: an enquiry or a hold
+/v1/organizations/:orgId/venue/bookings/:bookingId/waitlist          POST {hallId, shiftId, date}; 409 SLOT_IS_FREE
+/v1/organizations/:orgId/venue/bookings/:bookingId/waitlist/:entryId DELETE
+/v1/organizations/:orgId/venue/bookings/:bookingId/appointments      POST {kind: VISIT | TASTING, at, note}
+/v1/organizations/:orgId/venue/bookings/:bookingId/appointments/:id  PATCH {done}, DELETE
+```
+
+A step the booking's state doesn't allow is 409 `BOOKING_STATUS_CONFLICT`; a number Mela can't text
+is 422 `PHONE_NOT_TEXTABLE`.
+
 ### Check-in
 
 ```

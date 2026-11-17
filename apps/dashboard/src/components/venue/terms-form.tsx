@@ -12,6 +12,7 @@ import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { FormSection } from '../../shared/forms/form-section';
+import { useVenueCall } from '../../shared/forms/venue-sheet';
 
 import { CancellationRules } from './cancellation-rules';
 import {
@@ -21,7 +22,6 @@ import {
   toValues,
   type TermsValues,
 } from './terms-values';
-import { useVenueCall } from './venue-sheet';
 
 /** The four numbers every booking is held to, each with the line that says what it counts. */
 const MONEY_FIELDS = [

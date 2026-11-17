@@ -60,3 +60,61 @@ export function bikramSambatOfDate(adDay: string): BikramSambatDay | null {
     return null;
   }
 }
+
+/** The years the library's table covers, and the last month of its last year. */
+const FIRST_YEAR = 2000;
+const LAST_YEAR = 2090;
+const LAST_MONTH_OF_LAST_YEAR = 11;
+
+const DAY_IN_MS = 86_400_000;
+
+/** Whole days from one `YYYY-MM-DD` to another, counted in UTC so no clock change moves them. */
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_IN_MS);
+}
+
+/** The `YYYY-MM-DD` that many days after another. */
+export function addDays(adDay: string, days: number): string {
+  return new Date(Date.parse(`${adDay}T00:00:00Z`) + days * DAY_IN_MS).toISOString().slice(0, 10);
+}
+
+/** Whether a BS year and month are ones the table holds, so a calendar can stop its arrows there. */
+export function isBikramSambatMonthKnown(year: number, month: number): boolean {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
+    return false;
+  }
+
+  return year >= FIRST_YEAR && (year < LAST_YEAR || month <= LAST_MONTH_OF_LAST_YEAR);
+}
+
+/**
+ * The AD day of every day of a BS month, first to last, as `YYYY-MM-DD`, for a venue's calendar
+ * (doc 22, P1d). A BS month has 29 to 32 days and the count changes from year to year, so it is
+ * measured to the next month's first day rather than looked up. Throws for a month outside the
+ * table, since a calendar can't guess one.
+ */
+export function bikramSambatMonthDays(year: number, month: number): string[] {
+  const first = isBikramSambatMonthKnown(year, month) ? adDayOf({ year, month, day: 1 }) : null;
+  const next =
+    month === 12
+      ? adDayOf({ year: year + 1, month: 1, day: 1 })
+      : adDayOf({ year, month: month + 1, day: 1 });
+
+  if (first === null || next === null) {
+    throw new RangeError(`BS ${String(year)}-${String(month)} is outside the calendar's table`);
+  }
+
+  return Array.from({ length: daysBetween(first, next) }, (_, index) => addDays(first, index));
+}
+
+const nepalDay = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kathmandu',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** The calendar day it is in Nepal at that moment, as `YYYY-MM-DD`. */
+export function dateInNepal(value: Date): string {
+  return nepalDay.format(value);
+}

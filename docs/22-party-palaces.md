@@ -184,7 +184,7 @@ as an event with a pool of one would put a wedding's quote through a checkout bu
 | Module | Owns | Phase |
 |---|---|---|
 | `venues` | Halls and the parts they combine from, shifts, the price card (hall rent, per-plate packages and their menus, add-ons, peak-date pricing), booking terms | P1b, built (672-674) |
-| `bookings` | Enquiries, tentative holds and waitlists, the booking and its quote, the payment schedule, payments recorded, receipts, cancellations and date changes, the function sheet | P1 |
+| `bookings` | Enquiries, tentative holds and waitlists, the booking and its quote, the payment schedule, payments recorded, receipts, cancellations and date changes, the function sheet | P1; the calendar, enquiries, holds and waitlist built in P1d (690-698) |
 | Saait dates | Platform reference data per BS year (marriage, bratabandha, pasni), entered by staff from the published patro, owned by `platform-settings` | P1c, built (676) |
 | `hosts` | The family's access, households, invitations and RSVPs, the link to the function's private event | P2 |
 | `gifts` | The sagun ledger, outside the venue's reach, carried across a family's functions | P2 |

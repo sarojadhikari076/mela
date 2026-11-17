@@ -23,8 +23,7 @@ import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { FormSwitch } from '../../shared/forms/form-switch';
-
-import { useVenueCall, VenueSheet } from './venue-sheet';
+import { useVenueCall, VenueSheet } from '../../shared/forms/venue-sheet';
 
 type PackageWords = ReturnType<typeof useTranslations<'venue.package'>>;
 

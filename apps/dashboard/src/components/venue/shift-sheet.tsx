@@ -12,8 +12,7 @@ import { z } from 'zod';
 import { browserApi } from '../../lib/browser/browser-api';
 import { minutesOf, shiftEnd, timeOf } from '../../lib/venue-format';
 import { TimeOfDayField } from '../../shared/forms/time-of-day-field';
-
-import { useVenueCall, VenueSheet } from './venue-sheet';
+import { useVenueCall, VenueSheet } from '../../shared/forms/venue-sheet';
 
 type ShiftWords = ReturnType<typeof useTranslations<'venue.shift'>>;
 

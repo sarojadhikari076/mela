@@ -73,6 +73,7 @@ model Organization {
   venueAddOns      VenueAddOn[]
   peakPrices       PeakPrice[]
   bookingTerms     BookingTerms?
+  bookings         Booking[]
 
   @@map("organization")
 }

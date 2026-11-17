@@ -59,6 +59,7 @@ export {
   getPayouts,
 } from './reads/ledger.js';
 export { getEntertainmentTax } from './reads/tax.js';
+export { getBooking, getBookings, getVenueCalendar } from './reads/bookings.js';
 export { getVenueSetup } from './reads/venue.js';
 export {
   getEventSales,

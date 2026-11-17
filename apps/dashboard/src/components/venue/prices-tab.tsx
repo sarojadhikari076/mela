@@ -10,13 +10,13 @@ import { toCurrencyCode, type VenueSetup } from '@mela/contracts';
 import { useTranslations } from 'next-intl';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useVenueCall } from '../../shared/forms/venue-sheet';
 
 import { AddOnSheet } from './add-on-sheet';
 import { PackageSheet } from './package-sheet';
 import { PeakPriceSheet } from './peak-price-sheet';
 import { usePriceDetails } from './price-details';
 import { VenueItems } from './venue-items';
-import { useVenueCall } from './venue-sheet';
 
 export type PricesTabProps = {
   organizationId: string;

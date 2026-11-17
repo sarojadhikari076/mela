@@ -20,8 +20,7 @@ import { z } from 'zod';
 import { browserApi } from '../../lib/browser/browser-api';
 import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
 import { FormSection } from '../../shared/forms/form-section';
-
-import { useVenueCall, VenueSheet } from './venue-sheet';
+import { useVenueCall, VenueSheet } from '../../shared/forms/venue-sheet';
 
 type HallWords = ReturnType<typeof useTranslations<'venue.hall'>>;
 

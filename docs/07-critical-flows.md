@@ -65,6 +65,22 @@ This single conditional update is atomic, with no read-then-write gap. The CHECK
 - A partial unique index allows one active hold per checkout and pool, so a repeated request can't hold capacity twice.
 - Overlapping sweepers claim holds with `FOR UPDATE SKIP LOCKED`, so capacity is only returned once. Each expiry writes `hold.expired` to the outbox in the same transaction.
 
+### Hall holds at a venue
+
+A palace's booking holds a hall for days, not minutes, and is a different flow from a ticket hold
+(doc 22, decisions 691 to 695):
+
+- The database is the guard: holding writes a `hall_block` for each physical hall the booking
+  stands in, and `hall_block_no_overlap` refuses an overlap with any unreleased block. Nothing
+  checks first. Two people holding one hall part at one time get one hold and one 409 `SLOT_TAKEN`,
+  proved in `apps/api/test/bookings.test.ts`.
+- A hold lasts the venue's `hold_days` from when it was taken. A worker job, `lapse-booking-holds`,
+  lapses holds past `held_until` every minute, each in its own transaction under the booking's
+  lock; a read treats such a hold as free at once, and a new hold releases a lapsed one in its way.
+- Moving a hold releases the old blocks and writes the new ones in one transaction.
+- A step that frees a slot marks every waiting entry whose slot is now wholly free, in the same
+  transaction, and calls `WaitlistNotices`.
+
 ## Image upload
 
 1. The dashboard asks `POST .../images` for an upload address, stating the kind, type and size.

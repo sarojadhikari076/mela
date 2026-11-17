@@ -1,0 +1,187 @@
+import type {
+  AppointmentInput,
+  BookingDetailsInput,
+  BookingList,
+  BookingListQuery,
+  BookingView,
+  EnquiryInput,
+  Slot,
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
+
+import { toTextableNumber } from '#core/sms/phone-numbers.js';
+import { PhoneNotTextableError } from '#core/sms/sms-errors.js';
+import {
+  TenantPrismaService,
+  type TenantTransaction,
+} from '#core/tenancy/tenant-prisma.service.js';
+import { Clock } from '#core/time/clock.js';
+
+import {
+  AppointmentNotFoundError,
+  BookingNotFoundError,
+  SlotIsFreeError,
+} from '../domain/booking-errors.js';
+import { BookingNotesRepository } from '../infrastructure/booking-notes.repository.js';
+import { BookingsRepository, type LockedBooking } from '../infrastructure/bookings.repository.js';
+
+import { BookingHolds } from './booking-holds.service.js';
+
+/** A number the family gave, as Mela stores it, or null for none. Refused unless Mela can text it. */
+function phoneOf({ phone, country }: Pick<EnquiryInput, 'phone' | 'country'>): string | null {
+  if (phone === '') {
+    return null;
+  }
+
+  const textable = toTextableNumber(phone, country);
+
+  if (textable === null) {
+    throw new PhoneNotTextableError();
+  }
+
+  return textable;
+}
+
+/**
+ * Enquiries and what a manager keeps on them (doc 22, P1d): logged in one step from a call or chat,
+ * with the hall held or the family waitlisted in the same transaction when a slot is chosen, so a
+ * refused hold leaves nothing half made. Then the family's details, the waitlist and visit and
+ * tasting appointments.
+ */
+@Injectable()
+export class BookingsService {
+  constructor(
+    private readonly prisma: TenantPrismaService,
+    private readonly bookings: BookingsRepository,
+    private readonly notes: BookingNotesRepository,
+    private readonly holds: BookingHolds,
+    private readonly clock: Clock,
+  ) {}
+
+  async list({ status }: BookingListQuery): Promise<BookingList> {
+    return { bookings: await this.bookings.list(status) };
+  }
+
+  async get(id: string): Promise<BookingView> {
+    const booking = await this.bookings.view(id);
+
+    if (!booking) {
+      throw new BookingNotFoundError();
+    }
+
+    return booking;
+  }
+
+  logEnquiry(input: EnquiryInput): Promise<BookingView> {
+    const familyPhone = phoneOf(input);
+
+    return this.prisma.client.$transaction(async (transaction) => {
+      const id = await this.bookings.create(transaction, {
+        source: input.source,
+        occasion: input.occasion,
+        familyName: input.familyName,
+        familyPhone,
+        guests: input.guests,
+        notes: input.notes,
+      });
+      const booking: LockedBooking = {
+        id,
+        status: 'ENQUIRY',
+        familyName: input.familyName,
+        slot: null,
+        heldUntil: null,
+      };
+
+      await this.holds.record(transaction, booking, 'logged');
+
+      if (input.slot && input.then === 'HOLD') {
+        await this.holds.holdIn(transaction, booking, input.slot);
+        await this.holds.record(transaction, booking, 'held');
+      }
+
+      if (input.slot && input.then === 'WAITLIST') {
+        await this.waitlistIn(transaction, booking, input.slot);
+        await this.holds.record(transaction, booking, 'waitlisted');
+      }
+
+      return this.holds.viewIn(transaction, id);
+    });
+  }
+
+  changeDetails(id: string, input: BookingDetailsInput): Promise<BookingView> {
+    const familyPhone = phoneOf(input);
+
+    return this.holds.step(id, 'edit', async (transaction) => {
+      await this.bookings.update(transaction, id, {
+        familyName: input.familyName,
+        familyPhone,
+        occasion: input.occasion,
+        guests: input.guests,
+        notes: input.notes,
+      });
+
+      return 'changed';
+    });
+  }
+
+  joinWaitlist(id: string, slot: Slot): Promise<BookingView> {
+    return this.holds.step(id, 'waitlist', async (transaction, booking) => {
+      await this.waitlistIn(transaction, booking, slot);
+
+      return 'waitlisted';
+    });
+  }
+
+  leaveWaitlist(id: string, entryId: string): Promise<BookingView> {
+    return this.holds.step(id, 'edit', async (transaction) => {
+      if ((await this.notes.removeFromWaitlist(transaction, id, entryId)) === 0) {
+        throw new BookingNotFoundError();
+      }
+
+      return null;
+    });
+  }
+
+  addAppointment(id: string, input: AppointmentInput): Promise<BookingView> {
+    return this.holds.step(id, 'edit', async (transaction) => {
+      await this.notes.addAppointment(transaction, id, input);
+
+      return null;
+    });
+  }
+
+  markAppointment(id: string, appointmentId: string, done: boolean): Promise<BookingView> {
+    return this.holds.step(id, 'edit', async (transaction) => {
+      const doneAt = done ? this.clock.now() : null;
+
+      if ((await this.notes.markAppointment(transaction, id, appointmentId, doneAt)) === 0) {
+        throw new AppointmentNotFoundError();
+      }
+
+      return null;
+    });
+  }
+
+  removeAppointment(id: string, appointmentId: string): Promise<BookingView> {
+    return this.holds.step(id, 'edit', async (transaction) => {
+      if ((await this.notes.removeAppointment(transaction, id, appointmentId)) === 0) {
+        throw new AppointmentNotFoundError();
+      }
+
+      return null;
+    });
+  }
+
+  /** Only on a slot someone has: a free one is held, not waited for. */
+  private async waitlistIn(
+    transaction: TenantTransaction,
+    booking: LockedBooking,
+    slot: Slot,
+  ): Promise<void> {
+    if (!(await this.holds.isTaken(transaction, slot))) {
+      throw new SlotIsFreeError();
+    }
+
+    await this.notes.addToWaitlist(transaction, booking.id, slot);
+  }
+}

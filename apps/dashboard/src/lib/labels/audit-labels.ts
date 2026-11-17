@@ -245,6 +245,8 @@ const DESCRIBE: Record<AuditAction, Describe> = {
       change: after?.change ?? '',
       target: targetLabel,
     }),
+  BOOKING_CHANGED: ({ after, targetLabel }, { t }) =>
+    t('action.BOOKING_CHANGED', { change: after?.change ?? '', target: targetLabel }),
   VAT_SETTINGS_CHANGED: ({ before, after }, { t }) =>
     t('action.VAT_SETTINGS_CHANGED', { from: vatName(before, t), to: vatName(after, t) }),
   PAYOUTS_CONNECTED: ({ targetLabel }, { t }) =>

@@ -1,0 +1,142 @@
+// Owned by the bookings module (doc 22, P1d; decisions 690 to 697): a venue's enquiries and
+// bookings, the halls they stand in, the waitlist on a taken slot, and visit and tasting
+// appointments. Every table carries `organization_id`, and every link includes it, so a booking
+// can't name another venue's hall, shift or family.
+
+enum BookingStatus {
+  ENQUIRY
+  HELD
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+
+  @@map("booking_status")
+}
+
+enum BookingSource {
+  CALL
+  CHAT
+  WALK_IN
+  OTHER
+
+  @@map("booking_source")
+}
+
+enum BookingOccasion {
+  WEDDING
+  RECEPTION
+  BRATABANDHA
+  PASNI
+  BIRTHDAY
+  CORPORATE
+  OTHER
+
+  @@map("booking_occasion")
+}
+
+enum AppointmentKind {
+  VISIT
+  TASTING
+
+  @@map("appointment_kind")
+}
+
+// One family's enquiry, then their booking: ENQUIRY → HELD → CONFIRMED → COMPLETED, or
+// CANCELLED. A slot (hall, shift, date) is optional for an enquiry and required once the hall is
+// held; `held_until` is set exactly while HELD. The CHECKs in the migration hold both.
+model Booking {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  status         BookingStatus   @default(ENQUIRY)
+  source         BookingSource
+  occasion       BookingOccasion
+  familyName     String          @map("family_name")
+  // E.164, proved by an SMS code before the family accepts a quote (P1e).
+  familyPhone    String?         @map("family_phone")
+  guests         Int?
+  notes          String          @default("")
+  hallId         String?         @map("hall_id") @db.Uuid
+  shiftId        String?         @map("shift_id") @db.Uuid
+  // The day of the function in the venue's own clock (decision 693).
+  date           DateTime?       @db.Date
+  heldUntil      DateTime?       @map("held_until") @db.Timestamptz
+  lapsedAt       DateTime?       @map("lapsed_at") @db.Timestamptz
+  confirmedAt    DateTime?       @map("confirmed_at") @db.Timestamptz
+  completedAt    DateTime?       @map("completed_at") @db.Timestamptz
+  cancelledAt    DateTime?       @map("cancelled_at") @db.Timestamptz
+  cancelReason   String?         @map("cancel_reason")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  hall         Hall?                @relation(fields: [hallId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "booking_hall_fkey")
+  shift        Shift?               @relation(fields: [shiftId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "booking_shift_fkey")
+  blocks       HallBlock[]
+  waitlist     WaitlistEntry[]
+  appointments BookingAppointment[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, date])
+  @@index([heldUntil])
+  @@map("booking")
+}
+
+// One physical hall a booking stands in, for its time (decision 691). A combined hall writes one
+// row per part. `during` is a tstzrange the module writes in SQL, so Prisma can't see it; the
+// exclusion constraint on it, while `released_at` is null, is what refuses a double booking.
+model HallBlock {
+  id             String                   @id @default(uuid(7)) @db.Uuid
+  organizationId String                   @map("organization_id") @db.Uuid
+  bookingId      String                   @map("booking_id") @db.Uuid
+  hallId         String                   @map("hall_id") @db.Uuid
+  during         Unsupported("tstzrange")
+  releasedAt     DateTime?                @map("released_at") @db.Timestamptz
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz
+
+  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  hall    Hall    @relation(fields: [hallId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@index([organizationId])
+  @@map("hall_block")
+}
+
+// A family waiting on a taken slot (decision 665). `freed_at` is set, once, when the slot comes
+// free, which is when they are due to hear.
+model WaitlistEntry {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  bookingId      String    @map("booking_id") @db.Uuid
+  hallId         String    @map("hall_id") @db.Uuid
+  shiftId        String    @map("shift_id") @db.Uuid
+  date           DateTime  @db.Date
+  freedAt        DateTime? @map("freed_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  hall    Hall    @relation(fields: [hallId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  shift   Shift   @relation(fields: [shiftId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@unique([bookingId, hallId, shiftId, date])
+  @@index([organizationId, date])
+  @@map("waitlist_entry")
+}
+
+// A visit to see the hall, or a tasting of the menu, booked with the family.
+model BookingAppointment {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  bookingId      String          @map("booking_id") @db.Uuid
+  kind           AppointmentKind
+  at             DateTime        @db.Timestamptz
+  note           String          @default("")
+  doneAt         DateTime?       @map("done_at") @db.Timestamptz
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([bookingId])
+  @@index([organizationId, at])
+  @@map("booking_appointment")
+}

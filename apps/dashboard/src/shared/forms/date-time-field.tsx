@@ -10,7 +10,7 @@ import {
   I18nProvider,
   Label,
 } from '@heroui/react';
-import { parseDateTime } from '@internationalized/date';
+import { parseDate, parseDateTime } from '@internationalized/date';
 import { useTranslations } from 'next-intl';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
@@ -21,6 +21,8 @@ type DateTimeFieldProps<Values extends FieldValues> = {
   isDisabled?: boolean;
   isRequired?: boolean;
   description?: string;
+  /** A day alone, held as `YYYY-MM-DD`, such as a booking's date; a time of day too by default. */
+  granularity?: 'day' | 'minute';
 };
 
 /**
@@ -34,7 +36,10 @@ export function DateTimeField<Values extends FieldValues>({
   isDisabled,
   isRequired = true,
   description,
+  granularity = 'minute',
 }: DateTimeFieldProps<Values>) {
+  const parse = granularity === 'day' ? parseDate : parseDateTime;
+
   const t = useTranslations('form');
 
   return (
@@ -49,14 +54,14 @@ export function DateTimeField<Values extends FieldValues>({
           <I18nProvider locale="en-GB">
             <DatePicker
               className="w-full"
-              granularity="minute"
+              granularity={granularity}
               hourCycle={24}
               isDisabled={isDisabled}
               isInvalid={fieldState.invalid}
               isRequired={isRequired}
               name={field.name}
               validationBehavior="aria"
-              value={field.value ? parseDateTime(field.value) : null}
+              value={field.value ? parse(field.value) : null}
               onChange={(value) => {
                 field.onChange(value?.toString() ?? '');
               }}

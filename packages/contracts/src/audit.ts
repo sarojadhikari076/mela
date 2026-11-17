@@ -59,6 +59,7 @@ export const AUDIT_ACTIONS = [
   'GUESTS_IMPORTED',
   'DATA_EXPORTED',
   'PRICE_CARD_CHANGED',
+  'BOOKING_CHANGED',
 ] as const;
 
 export const AUDIT_CATEGORIES = [
@@ -137,8 +138,11 @@ export const AUDIT_CATEGORY_ACTIONS: Record<AuditCategory, readonly AuditAction[
     'PAYOUT_REQUESTED',
     'PAYOUT_CANCELLED',
   ],
-  /** A venue's halls, shifts, price card and terms (decision 674). */
-  VENUE: ['PRICE_CARD_CHANGED'],
+  /**
+   * A venue's halls, shifts, price card and terms (decision 674), and its bookings: each step a
+   * booking takes, with who took it (decision 696).
+   */
+  VENUE: ['PRICE_CARD_CHANGED', 'BOOKING_CHANGED'],
 };
 
 /** Short strings only, so a whole record, a token or an answer can never end up in the log. */

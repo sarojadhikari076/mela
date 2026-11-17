@@ -141,6 +141,8 @@
     "venueRentPerShift": "Give each shift one rent",
     "venueShiftWithinDay": "End within a day of the start",
     "saaitDays": "Name at least one day",
-    "saaitDayOnce": "Name each day once"
+    "saaitDayOnce": "Name each day once",
+    "familyName": "Enter the family’s name",
+    "bookingSlot": "Choose a hall, date and shift"
   }
 }

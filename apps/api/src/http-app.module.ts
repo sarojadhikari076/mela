@@ -12,6 +12,7 @@ import { LiveStreamModule } from '#core/live/live.module.js';
 import { RateLimitModule } from '#core/rate-limit/rate-limit.module.js';
 
 import { AuditModule } from './modules/audit/index.js';
+import { BookingsModule } from './modules/bookings/index.js';
 import { BoxOfficeModule } from './modules/box-office/index.js';
 import { CatalogModule } from './modules/catalog/index.js';
 import { CheckinModule } from './modules/checkin/index.js';
@@ -63,6 +64,7 @@ import { VenuesModule } from './modules/venues/index.js';
     IssuesModule,
     RefundsModule,
     VenuesModule,
+    BookingsModule,
     AuditModule,
     PlatformAdminModule,
     PlatformSettingsHttpModule,

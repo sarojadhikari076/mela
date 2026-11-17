@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { adDayOf, bikramSambatOfDate } from './bikram-sambat-days.js';
+import {
+  adDayOf,
+  addDays,
+  bikramSambatMonthDays,
+  bikramSambatOfDate,
+  dateInNepal,
+  isBikramSambatMonthKnown,
+} from './bikram-sambat-days.js';
 
 /**
  * Decision 676. The expected days are BS 2083's marriage saait dates as Merokalam prints them in
@@ -39,5 +46,41 @@ describe('bikramSambatOfDate', () => {
     expect(bikramSambatOfDate('2040-01-01')).toBeNull();
     expect(bikramSambatOfDate('2026-02-30')).toBeNull();
     expect(bikramSambatOfDate('not a day')).toBeNull();
+  });
+});
+
+/**
+ * Doc 22, P1d. Mangsir 2083 is the month palaces are visited in: Hamro Patro puts 1 Mangsir on 17
+ * November 2026, and its marriage dates run from 25 November to 12 December.
+ */
+describe('bikramSambatMonthDays', () => {
+  it('lays out Mangsir 2083 from 17 November, one AD date a day', () => {
+    const days = bikramSambatMonthDays(2083, 8);
+
+    expect(days[0]).toBe('2026-11-17');
+    expect(days).toHaveLength(29);
+    expect(days.at(-1)).toBe('2026-12-15');
+  });
+
+  it('runs Chaitra into the next year’s Baisakh without a gap', () => {
+    const chaitra = bikramSambatMonthDays(2082, 12);
+    const baisakh = bikramSambatMonthDays(2083, 1);
+
+    expect(addDays(chaitra.at(-1) ?? '', 1)).toBe(baisakh[0]);
+    expect(baisakh[0]).toBe('2026-04-14');
+  });
+
+  it('refuses a month outside the table rather than guess', () => {
+    expect(() => bikramSambatMonthDays(2091, 1)).toThrow(RangeError);
+    expect(() => bikramSambatMonthDays(2083, 13)).toThrow(RangeError);
+    expect(isBikramSambatMonthKnown(2083, 8)).toBe(true);
+    expect(isBikramSambatMonthKnown(1999, 12)).toBe(false);
+  });
+});
+
+describe('dateInNepal', () => {
+  it('is the next day in Kathmandu once UTC passes 18:15', () => {
+    expect(dateInNepal(new Date('2026-11-24T18:14:00Z'))).toBe('2026-11-24');
+    expect(dateInNepal(new Date('2026-11-24T18:15:00Z'))).toBe('2026-11-25');
   });
 });

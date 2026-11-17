@@ -880,6 +880,28 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
   - **A discount is one amount**, not a percentage, and has no reason of its own yet.
   - **The currency's description in Settings mentions Stripe** for a venue that will never use it.
   - **The platform console doesn't show a venue's setup.**
+- **The calendar and bookings, P1d (decisions 690 to 698).** Deliberately left for later slices
+  or out:
+  - **A family on the waitlist isn't messaged.** Their entry is marked "Free now: call them" in the
+    same transaction that frees the slot; the SMS waits for palace-money's message seam (decision
+    695).
+  - **Nothing confirms a booking yet.** CONFIRMED comes with the quote and the advance (P1e, P1f);
+    the seed's confirmed bookings were written directly.
+  - **A confirmed booking can't be cancelled or moved** until P1g, which applies the terms.
+  - **The dashboard's cancel asks no reason**, though the API stores one.
+  - **A hold's length can't be set by hand.** Holding the same slot again renews it for the full
+    hold days, as often as a manager likes; there is no cap on renewals.
+  - **Changing a shift's times, a combined hall's parts, or archiving a hall or shift doesn't move
+    the blocks of bookings already on it.** The blocks keep the times and halls they were written
+    with, so the database stays right for what was booked, but the calendar draws from the venue's
+    current halls and shifts, and a booking on an archived hall or shift drops off it. `venues`
+    should refuse those edits while a standing booking uses them (raised with the lead; it needs a
+    read from `bookings`).
+  - **Each tab of the bookings list is its newest 200, with no search or paging.** Enough for a
+    season; a search by name or number comes when a palace has more.
+  - **Every venue's clock is Asia/Kathmandu** (decision 693). A venue abroad would need a column.
+  - **Shifts show in start order**, so Whole day can sit between Morning and Evening.
+  - **Released holds are kept as released blocks** forever; nothing prunes them yet.
 - **The platform console doesn't show what an organisation offers.** Its organisation page and list
   read as before; add it when staff need to tell palaces from organisers.
 - **P1f's seams (decisions 720 and 721).** Built ahead of the screens that use them:

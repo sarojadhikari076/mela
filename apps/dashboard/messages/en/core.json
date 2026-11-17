@@ -40,6 +40,8 @@
     "account": "Your account",
     "security": "Security",
     "venue": "Venue",
+    "calendar": "Calendar",
+    "bookings": "Bookings",
     "hallsAndPrices": "Halls and prices"
   },
   "account": {

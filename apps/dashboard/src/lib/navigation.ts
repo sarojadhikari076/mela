@@ -9,6 +9,7 @@ import {
   Layers,
   LayoutCells,
   LayoutHeaderCellsLarge,
+  ListUl,
   Percent,
   Person,
   PersonPlus,
@@ -81,7 +82,11 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'venue',
-    items: [{ href: '/venue', label: 'hallsAndPrices', icon: LayoutCells, line: 'venue' }],
+    items: [
+      { href: '/venue/calendar', label: 'calendar', icon: Calendar, line: 'venue' },
+      { href: '/venue/bookings', label: 'bookings', icon: ListUl, line: 'venue' },
+      { href: '/venue', label: 'hallsAndPrices', icon: LayoutCells, line: 'venue', isExact: true },
+    ],
   },
   {
     label: 'organisation',
@@ -129,6 +134,8 @@ export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {
   account: 'account',
   security: 'security',
   venue: 'hallsAndPrices',
+  calendar: 'calendar',
+  bookings: 'bookings',
 };
 
 export function eventNavItems(

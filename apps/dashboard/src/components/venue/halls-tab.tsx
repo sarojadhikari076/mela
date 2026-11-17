@@ -14,11 +14,11 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { clockTime, endsNextDay } from '../../lib/venue-format';
+import { useVenueCall } from '../../shared/forms/venue-sheet';
 
 import { HallSheet } from './hall-sheet';
 import { ShiftSheet } from './shift-sheet';
 import { VenueItems } from './venue-items';
-import { useVenueCall } from './venue-sheet';
 
 export type HallsTabProps = {
   organizationId: string;

@@ -1,0 +1,216 @@
+import { z } from 'zod';
+
+import { orNull } from './nullable.js';
+import { phoneSchema, SMS_COUNTRY_CODES } from './phone.js';
+import { SAAIT_KINDS } from './saait.js';
+import { singleLine } from './text.js';
+import { MAX_PLATES } from './venues.js';
+
+/**
+ * A venue's bookings (doc 22, P1d; decisions 690 onwards): enquiries logged from a call or chat,
+ * tentative holds that lapse on their own, the waitlist on a taken slot, visit and tasting
+ * appointments, and the calendar of halls by date and shift. A slot is a hall, a calendar date in
+ * the venue's own clock and a shift; the database refuses two bookings that would stand in one
+ * physical hall at once (`hall_block`).
+ */
+
+/**
+ * ENQUIRY → HELD → CONFIRMED → COMPLETED, or CANCELLED from any but COMPLETED. A hold that lapses
+ * goes back to ENQUIRY, so the family's details stay and the hall is free (decision 692).
+ */
+export const BOOKING_STATUSES = ['ENQUIRY', 'HELD', 'CONFIRMED', 'COMPLETED', 'CANCELLED'] as const;
+
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+
+/** How the family reached the venue, which is how a manager remembers them. */
+export const BOOKING_SOURCES = ['CALL', 'CHAT', 'WALK_IN', 'OTHER'] as const;
+
+/** What the function is. Wedding first: it is most of a palace's year. */
+export const BOOKING_OCCASIONS = [
+  'WEDDING',
+  'RECEPTION',
+  'BRATABANDHA',
+  'PASNI',
+  'BIRTHDAY',
+  'CORPORATE',
+  'OTHER',
+] as const;
+
+export const APPOINTMENT_KINDS = ['VISIT', 'TASTING'] as const;
+
+export const FAMILY_NAME_MAX_LENGTH = 80;
+export const BOOKING_NOTE_MAX_LENGTH = 1_000;
+export const CANCEL_REASON_MAX_LENGTH = 300;
+
+/** A calendar day, `YYYY-MM-DD`, with no time or zone: the day of the function in the venue's clock. */
+export const calendarDateSchema = z.iso.date();
+
+/** A hall for a shift on a day. */
+export const slotSchema = z.strictObject({
+  hallId: z.uuid(),
+  shiftId: z.uuid(),
+  date: calendarDateSchema,
+});
+
+const familyFields = {
+  familyName: singleLine(FAMILY_NAME_MAX_LENGTH).min(1, 'Enter the family’s name'),
+  /** Blank when they haven't given one yet. A number is checked to be a mobile Mela can text. */
+  phone: z.union([z.literal(''), phoneSchema]),
+  country: z.enum(SMS_COUNTRY_CODES),
+  occasion: z.enum(BOOKING_OCCASIONS),
+  /** Roughly how many guests, which the quote will turn into plates. */
+  guests: z.int().min(1).max(MAX_PLATES).nullable(),
+  notes: z.string().trim().max(BOOKING_NOTE_MAX_LENGTH),
+};
+
+/**
+ * An enquiry, as a manager logs it from a call or chat. With a slot it can hold the hall at once,
+ * or join the waitlist on a slot someone else has; without one it is only an enquiry.
+ */
+export const enquiryInputSchema = z
+  .strictObject({
+    ...familyFields,
+    source: z.enum(BOOKING_SOURCES),
+    slot: slotSchema.nullable(),
+    then: z.enum(['NOTHING', 'HOLD', 'WAITLIST']),
+  })
+  .refine(({ slot, then }) => then === 'NOTHING' || slot !== null, {
+    path: ['slot'],
+    message: 'Choose a hall, date and shift',
+  });
+
+/** The family's details, changed while the booking is still to come. */
+export const bookingDetailsInputSchema = z.strictObject(familyFields);
+
+export const cancelBookingInputSchema = z.strictObject({
+  reason: z.string().trim().max(CANCEL_REASON_MAX_LENGTH),
+});
+
+export const appointmentInputSchema = z.strictObject({
+  kind: z.enum(APPOINTMENT_KINDS),
+  at: z.iso.datetime({ offset: true }),
+  note: z.string().trim().max(BOOKING_NOTE_MAX_LENGTH),
+});
+
+export const appointmentSchema = z.object({
+  id: z.uuid(),
+  kind: z.enum(APPOINTMENT_KINDS),
+  at: z.iso.datetime({ offset: true }),
+  note: z.string(),
+  doneAt: z.iso.datetime({ offset: true }).nullable(),
+});
+
+export const waitlistEntrySchema = z.object({
+  id: z.uuid(),
+  bookingId: z.uuid(),
+  familyName: z.string(),
+  phone: orNull(z.string()),
+  hallId: z.uuid(),
+  shiftId: z.uuid(),
+  date: calendarDateSchema,
+  /** When the slot came free and the family was due to hear, or null while it is still taken. */
+  freedAt: z.iso.datetime({ offset: true }).nullable(),
+  createdAt: z.iso.datetime({ offset: true }),
+});
+
+const bookingFields = {
+  id: z.uuid(),
+  status: z.enum(BOOKING_STATUSES),
+  familyName: z.string(),
+  /** E.164, such as `+9779812345678`, or null. */
+  phone: orNull(z.string()),
+  occasion: z.enum(BOOKING_OCCASIONS),
+  source: z.enum(BOOKING_SOURCES),
+  guests: z.int().nullable(),
+  /** Null for an enquiry with no slot yet. */
+  slot: slotSchema.nullable(),
+  heldUntil: z.iso.datetime({ offset: true }).nullable(),
+  /** When a hold last lapsed on its own, so an enquiry can say "your hold lapsed". */
+  lapsedAt: z.iso.datetime({ offset: true }).nullable(),
+  createdAt: z.iso.datetime({ offset: true }),
+};
+
+export const bookingSummarySchema = z.object(bookingFields);
+
+export const bookingSchema = z.object({
+  ...bookingFields,
+  notes: z.string(),
+  cancelledAt: z.iso.datetime({ offset: true }).nullable(),
+  cancelReason: orNull(z.string()),
+  appointments: z.array(appointmentSchema),
+  /** The slots this family waits on. */
+  waitlist: z.array(waitlistEntrySchema),
+});
+
+export const bookingListQuerySchema = z.strictObject({
+  status: z.enum(BOOKING_STATUSES).optional(),
+});
+
+export const bookingListSchema = z.object({ bookings: z.array(bookingSummarySchema) });
+
+// ---- The calendar ---------------------------------------------------------------------------
+
+export const calendarQuerySchema = z.strictObject({
+  /** BS 2000 to 2089: the converter's table ends inside 2090, so a whole year stops there. */
+  year: z.coerce.number().int().min(2000).max(2089),
+  month: z.coerce.number().int().min(1).max(12),
+});
+
+/** What a slot is to a manager: free, taken by a booking, or taken because a hall it shares is. */
+export const SLOT_STATES = ['FREE', 'HELD', 'CONFIRMED', 'COMPLETED', 'BLOCKED'] as const;
+
+export type SlotState = (typeof SLOT_STATES)[number];
+
+export const calendarSlotSchema = z.object({
+  hallId: z.uuid(),
+  shiftId: z.uuid(),
+  state: z.enum(SLOT_STATES),
+  /** The booking in this hall for this shift, or the one in a hall it shares when BLOCKED. */
+  bookingId: z.uuid().nullable(),
+  familyName: orNull(z.string()),
+  heldUntil: z.iso.datetime({ offset: true }).nullable(),
+  /** Families waiting on this slot, not yet told it is free. */
+  waiting: z.int(),
+});
+
+export const calendarDaySchema = z.object({
+  date: calendarDateSchema,
+  /** The day of the BS month, 1 to 32. */
+  day: z.int(),
+  /** The kinds of saait that fall on it, empty for none. */
+  saait: z.array(z.enum(SAAIT_KINDS)),
+  slots: z.array(calendarSlotSchema),
+});
+
+export const calendarSchema = z.object({
+  year: z.int(),
+  month: z.int(),
+  /** Today in the venue's clock, so the page can open on it. */
+  today: calendarDateSchema,
+  halls: z.array(z.object({ id: z.uuid(), name: z.string(), partIds: z.array(z.uuid()) })),
+  shifts: z.array(
+    z.object({ id: z.uuid(), name: z.string(), startMinute: z.int(), endMinute: z.int() }),
+  ),
+  days: z.array(calendarDaySchema),
+  /** Whether saait dates are known for this year: an empty list then means none, not unknown. */
+  saaitKnown: z.boolean(),
+});
+
+export type Slot = z.infer<typeof slotSchema>;
+export type EnquiryInput = z.infer<typeof enquiryInputSchema>;
+export type BookingDetailsInput = z.infer<typeof bookingDetailsInputSchema>;
+export type CancelBookingInput = z.infer<typeof cancelBookingInputSchema>;
+export type AppointmentInput = z.infer<typeof appointmentInputSchema>;
+export type AppointmentView = z.infer<typeof appointmentSchema>;
+export type WaitlistEntryView = z.infer<typeof waitlistEntrySchema>;
+export type BookingSummary = z.infer<typeof bookingSummarySchema>;
+export type BookingView = z.infer<typeof bookingSchema>;
+export type BookingListQuery = z.infer<typeof bookingListQuerySchema>;
+export type BookingList = z.infer<typeof bookingListSchema>;
+export type CalendarQuery = z.infer<typeof calendarQuerySchema>;
+export type CalendarSlot = z.infer<typeof calendarSlotSchema>;
+export type CalendarDay = z.infer<typeof calendarDaySchema>;
+export type Calendar = z.infer<typeof calendarSchema>;
+export type BookingSource = (typeof BOOKING_SOURCES)[number];
+export type BookingOccasion = (typeof BOOKING_OCCASIONS)[number];
+export type AppointmentKind = (typeof APPOINTMENT_KINDS)[number];

@@ -14,10 +14,14 @@ model Hall {
   archivedAt       DateTime? @map("archived_at") @db.Timestamptz
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  parts        HallPart[]   @relation("CombinedHall")
-  partOf       HallPart[]   @relation("PartHall")
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  parts        HallPart[]      @relation("CombinedHall")
+  partOf       HallPart[]      @relation("PartHall")
   rents        HallRent[]
+  // Owned by bookings (P1d).
+  bookings     Booking[]
+  blocks       HallBlock[]
+  waitlist     WaitlistEntry[]
 
   @@unique([id, organizationId])
   @@index([organizationId])
@@ -50,8 +54,11 @@ model Shift {
   archivedAt     DateTime? @map("archived_at") @db.Timestamptz
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   rents        HallRent[]
+  // Owned by bookings (P1d).
+  bookings     Booking[]
+  waitlist     WaitlistEntry[]
 
   @@unique([id, organizationId])
   @@index([organizationId])
