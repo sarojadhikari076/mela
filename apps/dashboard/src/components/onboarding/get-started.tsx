@@ -1,181 +1,136 @@
-import { Circle, CircleCheckFill } from '@gravity-ui/icons';
-import { Card, Heading, Paragraph } from '@heroui/react';
-import {
-  includesLine,
-  roleCan,
-  type CurrentUser,
-  type Membership,
-  type ProductLine,
-  type VenueSetup,
-} from '@mela/contracts';
+import { Circle, CircleCheckFill, Clock } from '@gravity-ui/icons';
+import { Card, Chip, Disclosure, Heading, Label, ProgressBar } from '@heroui/react';
+import type { Membership, ReadinessStep } from '@mela/contracts';
 import type { Route } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { getOrganizerCheck } from '../../lib/server/ledger';
-import {
-  getMembers,
-  getOrganizationPayouts,
-  getOrganizationPublicProfile,
-} from '../../lib/server/session';
-import { getVenueSetup } from '../../lib/server/venue';
+import { getReadiness } from '../../lib/server/readiness';
 import { ActionLink } from '../../shared/action-link';
 
-type Step = 'event' | 'halls' | 'payouts' | 'prices' | 'profile' | 'security' | 'team' | 'terms';
+import { HideSetupSteps } from './hide-setup-steps';
 
-type StepState = { step: Step; href: string; isDone: boolean; isOptional: boolean };
+type Words = Awaited<ReturnType<typeof getTranslations<'getStarted'>>>;
 
-/** A step a product line needs: a venue sells no tickets, so it has none to be paid out for. */
-type ShownStep = StepState & { isShown: boolean; line?: ProductLine };
+/** Rupee payments have a title of their own, as nothing about Stripe applies to them (UX-4). */
+const titleKey = (step: ReadinessStep, currency: string) =>
+  step.id === 'payments' && currency === 'NPR' ? 'rupees' : step.id;
 
-export type GetStartedProps = {
-  organization: Membership;
-  user: Pick<CurrentUser, 'hasPassword' | 'twoFactor'>;
-  hasEvent: boolean;
-};
+/** The few steps whose line says a fact, kept to eight words (decision 765). */
+const WHY = new Set(['payments', 'rupees', 'twoStep']);
 
-/**
- * Whether money can reach this organiser yet. Rupees are collected by Mela and paid out once it
- * has checked who they are (decision 464); every other currency is Stripe's to pay out.
- */
-async function canBePaid({ id, currency }: Membership): Promise<boolean> {
-  if (currency === 'NPR') {
-    return (await getOrganizerCheck(id).catch(() => null))?.status === 'APPROVED';
-  }
+type StepRowProps = { step: ReadinessStep; currency: string; t: Words };
 
-  return (await getOrganizationPayouts(id).catch(() => null))?.status === 'ACTIVE';
-}
+function StepRow({ step, currency, t }: StepRowProps) {
+  const key = titleKey(step, currency);
+  const title = t(`steps.${key}.title`);
+  const isDone = step.status === 'done';
+  const Icon = isDone ? CircleCheckFill : step.status === 'comingSoon' ? Clock : Circle;
 
-/** A venue's first steps: what it lets, what it charges, and on what terms (doc 22). */
-function venueSteps(role: Membership['role'], venue: VenueSetup | null): ShownStep[] {
-  const isShown = roleCan(role, 'write', 'Hall');
-  const shown = (step: Step, href: string, isDone: boolean): ShownStep => ({
-    step,
-    href,
-    isDone,
-    isOptional: false,
-    isShown,
-    line: 'venue',
-  });
-
-  return [
-    shown('halls', '/venue', (venue?.halls.length ?? 0) > 0),
-    shown('prices', '/venue?tab=prices', (venue?.packages.length ?? 0) > 0),
-    shown('terms', '/venue?tab=terms', venue !== null && venue.terms !== null),
-  ];
-}
-
-/** What this person can do towards a first sale. A step their role can't take is left out. */
-async function stepsFor({ organization, user, hasEvent }: GetStartedProps): Promise<StepState[]> {
-  const { id, role } = organization;
-  const [isPaid, venue, profile, members] = await Promise.all([
-    includesLine(organization.offers, 'tickets') ? canBePaid(organization) : false,
-    includesLine(organization.offers, 'venue') ? getVenueSetup(id).catch(() => null) : null,
-    getOrganizationPublicProfile(id).catch(() => null),
-    getMembers(id, { page: 1, pageSize: 2 }).catch(() => null),
-  ]);
-  const steps: ShownStep[] = [
-    {
-      step: 'event',
-      href: '/events/new',
-      isDone: hasEvent,
-      isOptional: false,
-      isShown: roleCan(role, 'write', 'Event'),
-      line: 'tickets',
-    },
-    {
-      step: 'payouts',
-      href: '/settings?tab=payouts',
-      isDone: isPaid,
-      isOptional: false,
-      isShown: roleCan(role, 'write', 'PayoutAccount'),
-      line: 'tickets',
-    },
-    ...venueSteps(role, venue),
-    {
-      step: 'security',
-      href: '/security',
-      // An account with no password signs in through Google or Apple, which checks who it is.
-      isDone: user.twoFactor.enabled || !user.hasPassword,
-      isOptional: false,
-      isShown: roleCan(role, 'write', 'PayoutAccount') || roleCan(role, 'refund', 'Order'),
-    },
-    {
-      step: 'profile',
-      href: '/settings?tab=profile',
-      isDone: (profile?.about ?? '') !== '',
-      isOptional: true,
-      isShown: roleCan(role, 'write', 'Organization'),
-    },
-    {
-      step: 'team',
-      href: '/team',
-      isDone: (members?.total ?? 0) > 1,
-      isOptional: true,
-      isShown: roleCan(role, 'write', 'Team'),
-    },
-  ];
-
-  return steps.filter(
-    ({ isShown, line }) =>
-      isShown && (line === undefined || includesLine(organization.offers, line)),
+  return (
+    <li className="flex min-h-12 items-center gap-3 py-2.5">
+      <Icon aria-hidden className={`size-5 shrink-0 ${isDone ? 'text-success' : 'text-muted'}`} />
+      <span className="flex min-w-0 grow flex-col">
+        <span className={`text-sm font-medium ${isDone ? 'text-muted' : ''}`}>
+          <span className="sr-only">{isDone ? t('done') : t('toDo')}</span>
+          {title}
+        </span>
+        {!isDone && WHY.has(key) && (
+          <span className="text-xs text-muted">
+            {t(`steps.${key}.why` as 'steps.payments.why')}
+          </span>
+        )}
+      </span>
+      {step.status === 'comingSoon' && (
+        <Chip className="shrink-0 whitespace-nowrap" size="sm" variant="soft">
+          {t('comingSoon')}
+        </Chip>
+      )}
+      {step.status === 'todo' && step.href !== null && (
+        <ActionLink href={step.href as Route}>
+          {t(`steps.${key}.action` as 'steps.event.action')}
+          <span className="sr-only">: {title}</span>
+        </ActionLink>
+      )}
+    </li>
   );
 }
 
-/**
- * A new organisation's first screen (decision 598): the few steps between signing up and a first
- * sale, each a link to where it is done, in place of charts with nothing in them. It reads what
- * is already true, so it can't disagree with the pages it points at, and it goes once an order
- * has been taken.
- */
-export async function GetStarted(props: GetStartedProps) {
-  const [t, steps] = await Promise.all([getTranslations('getStarted'), stepsFor(props)]);
-  const required = steps.filter(({ isOptional }) => !isOptional);
-  const done = required.filter(({ isDone }) => isDone).length;
+export type GetStartedProps = { organization: Membership };
 
-  if (steps.length === 0) {
+/**
+ * The steps from a new organisation to a first sale or booking (decisions 598, 765), read from
+ * the one readiness source an event's checklist reads too. Done steps fold into one line, so the
+ * card shrinks as it fills; it goes once the required steps are done, the first order or booking
+ * exists, or the member hides it.
+ */
+export async function GetStarted({ organization }: GetStartedProps) {
+  const [t, readiness] = await Promise.all([
+    getTranslations('getStarted'),
+    getReadiness(organization.id).catch(() => null),
+  ]);
+
+  if (!readiness || readiness.isHidden) {
     return null;
   }
 
+  const required = readiness.steps.filter((step) => step.required);
+  const done = readiness.steps.filter((step) => step.status === 'done');
+  const requiredDone = required.filter((step) => step.status === 'done').length;
+  const open = readiness.steps.filter((step) => step.required && step.status !== 'done');
+  const optional = readiness.steps.filter((step) => !step.required && step.status !== 'done');
+  const row = (step: ReadinessStep) => (
+    <StepRow key={step.id} currency={organization.currency} step={step} t={t} />
+  );
+  const progress = t('progress', { done: requiredDone, total: required.length });
+
   return (
     <section aria-label={t('title')}>
-      <Card className="gap-5 p-5">
-        <div className="flex flex-col gap-0.5">
-          <Heading level={2} className="text-base font-semibold">
-            {t('title')}
-          </Heading>
-          <Paragraph size="sm" className="text-muted">
-            {done === required.length
-              ? t('allDone')
-              : t('progress', { done, total: required.length })}
-          </Paragraph>
+      <Card className="gap-4 p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 grow flex-col gap-2">
+            <Heading className="text-base font-semibold" level={2}>
+              {t('title')}
+            </Heading>
+            <ProgressBar
+              aria-label={progress}
+              aria-valuetext={t('progressLabel', { done: requiredDone, total: required.length })}
+              className="max-w-sm"
+              maxValue={required.length}
+              size="sm"
+              value={requiredDone}
+            >
+              <Label className="text-xs text-muted">{progress}</Label>
+              <ProgressBar.Track>
+                <ProgressBar.Fill />
+              </ProgressBar.Track>
+            </ProgressBar>
+          </div>
+          <HideSetupSteps organizationId={organization.id} />
         </div>
-        <ol className="flex flex-col divide-y divide-separator">
-          {steps.map(({ step, href, isDone, isOptional }) => (
-            <li key={step} className="flex min-h-14 items-center gap-3 py-3 first:pt-0 last:pb-0">
-              {isDone ? (
-                <CircleCheckFill aria-hidden className="size-5 shrink-0 text-success" />
-              ) : (
-                <Circle aria-hidden className="size-5 shrink-0 text-muted" />
-              )}
-              <span className="flex min-w-0 grow flex-col">
-                <span className={`text-sm font-medium ${isDone ? 'text-muted' : ''}`}>
-                  <span className="sr-only">{isDone ? t('done') : t('toDo')}</span>
-                  {t(`steps.${step}.title`)}
-                </span>
-                <span className="text-xs text-muted">
-                  {isOptional && `${t('optional')} · `}
-                  {t(`steps.${step}.why`)}
-                </span>
-              </span>
-              {!isDone && (
-                <ActionLink href={href as Route}>
-                  {t(`steps.${step}.action`)}
-                  <span className="sr-only">: {t(`steps.${step}.title`)}</span>
-                </ActionLink>
-              )}
-            </li>
-          ))}
-        </ol>
+        <ol className="flex flex-col divide-y divide-separator">{open.map(row)}</ol>
+        {optional.length > 0 && (
+          <div className="flex flex-col">
+            <Heading className="text-xs font-medium text-muted uppercase" level={3}>
+              {t('optional')}
+            </Heading>
+            <ol className="flex flex-col divide-y divide-separator">{optional.map(row)}</ol>
+          </div>
+        )}
+        {done.length > 0 && (
+          <Disclosure>
+            <Disclosure.Heading>
+              <Disclosure.Trigger className="text-xs text-muted">
+                {t('doneCount', { count: done.length })}
+                <Disclosure.Indicator />
+              </Disclosure.Trigger>
+            </Disclosure.Heading>
+            <Disclosure.Content>
+              <Disclosure.Body>
+                <ol className="flex flex-col divide-y divide-separator">{done.map(row)}</ol>
+              </Disclosure.Body>
+            </Disclosure.Content>
+          </Disclosure>
+        )}
       </Card>
     </section>
   );

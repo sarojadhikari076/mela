@@ -328,51 +328,73 @@
   },
   "getStarted": {
     "title": "Get started",
-    "progress": "{done, number, count} of {total, number, count} done.",
-    "allDone": "You’re ready to sell.",
+    "progress": "{done, number, count} of {total, number, count} required",
+    "progressLabel": "{done, number, count} of {total, number, count} done",
+    "doneCount": "{count, number, count} done",
     "done": "Done: ",
     "toDo": "To do: ",
     "optional": "Optional",
+    "comingSoon": "Coming soon",
+    "hide": "Hide",
+    "hidden": "Hidden. Find it in Settings › General.",
+    "undo": "Undo",
+    "show": "Show setup steps",
     "steps": {
+      "account": {
+        "title": "Create your account"
+      },
+      "organisation": {
+        "title": "Set up your organisation"
+      },
       "event": {
         "title": "Create your first event",
-        "why": "It stays a draft until you publish.",
         "action": "Create"
       },
-      "payouts": {
-        "title": "Set up how you’re paid",
-        "why": "Needed before you sell a paid ticket.",
-        "action": "Set up"
+      "ticket": {
+        "title": "Put a ticket on sale",
+        "action": "Add ticket"
       },
-      "security": {
-        "title": "Turn on two-step verification",
-        "why": "Needed before refunds, payouts and team changes.",
-        "action": "Turn on"
+      "publish": {
+        "title": "Publish your event",
+        "action": "Publish"
       },
-      "profile": {
-        "title": "Add your public profile",
-        "why": "Shown on your organiser page.",
-        "action": "Add"
+      "payments": {
+        "title": "Connect Stripe to get paid",
+        "why": "Needed for paid tickets.",
+        "action": "Connect"
       },
-      "team": {
-        "title": "Invite your team",
-        "why": "Managers, finance and door staff.",
-        "action": "Invite"
+      "rupees": {
+        "title": "Online rupee payments",
+        "why": "Sell at the door and through sellers now."
+      },
+      "identity": {
+        "title": "Verify identity for payouts",
+        "action": "Verify"
       },
       "halls": {
         "title": "Add your halls",
-        "why": "And the shifts they’re let for.",
         "action": "Add"
       },
       "prices": {
         "title": "Set your price card",
-        "why": "Packages a plate, add-ons and peak prices.",
         "action": "Set"
       },
       "terms": {
         "title": "Set your booking terms",
-        "why": "The advance, the balance and cancellations.",
         "action": "Set"
+      },
+      "profile": {
+        "title": "Add your public profile",
+        "action": "Add"
+      },
+      "team": {
+        "title": "Invite your team",
+        "action": "Invite"
+      },
+      "twoStep": {
+        "title": "Turn on two-step verification",
+        "why": "Needed for refunds and payouts.",
+        "action": "Turn on"
       }
     }
   },

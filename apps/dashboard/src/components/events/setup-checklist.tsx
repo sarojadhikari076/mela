@@ -1,6 +1,11 @@
-import { Circle, CircleCheckFill } from '@gravity-ui/icons';
-import { Card, Heading, Paragraph } from '@heroui/react';
-import type { EventReadiness, EventReadinessCheck, EventView } from '@mela/contracts';
+import { Circle, CircleCheckFill, Clock } from '@gravity-ui/icons';
+import { Card, Chip, Heading, Paragraph } from '@heroui/react';
+import type {
+  EventReadiness,
+  EventReadinessCheck,
+  EventView,
+  ReadinessStep,
+} from '@mela/contracts';
 import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
 
@@ -22,10 +27,55 @@ const LINKS: Record<EventReadinessCheck, (eventSlug: string) => string> = {
 export type SetupChecklistProps = {
   event: EventView;
   readiness: EventReadiness;
+  /** The organisation's own steps (decision 765), which say how money reaches it (UX-4). */
+  organizationSteps: readonly ReadinessStep[];
 };
 
-/** Follows the API's checks, so this can never disagree with what publishing will accept. */
-export function SetupChecklist({ event, readiness: { checks, isReady } }: SetupChecklistProps) {
+type IdentityRowProps = { step: ReadinessStep };
+
+/** Mela's check of who is paid out in rupees: asked for, never blocking a publish. */
+function IdentityRow({ step }: IdentityRowProps) {
+  const t = useTranslations('eventDetail.checklist');
+  const steps = useTranslations('getStarted.steps');
+  const isDone = step.status === 'done';
+
+  return (
+    <li className="flex min-h-8 items-center gap-3">
+      {isDone ? (
+        <CircleCheckFill aria-hidden className="size-4 shrink-0 text-success" />
+      ) : (
+        <Circle aria-hidden className="size-4 shrink-0 text-muted" />
+      )}
+      <span className="flex min-w-0 grow flex-col">
+        <span className="text-sm">{steps('identity.title')}</span>
+        <span className="text-xs text-muted">{t('recommended')}</span>
+      </span>
+      {!isDone && step.href !== null && (
+        <ActionLink href={step.href as Route}>
+          {t('open')}
+          <span className="sr-only">: {steps('identity.title')}</span>
+        </ActionLink>
+      )}
+    </li>
+  );
+}
+
+/**
+ * Follows the API's checks, so this can never disagree with what publishing will accept. How the
+ * organiser is paid is the organisation's step, read from the same source as the home card: in
+ * rupees, while the wallets are off, it says so rather than "Connect Stripe" (UX-4).
+ */
+export function SetupChecklist({
+  event,
+  readiness: { checks, isReady },
+  organizationSteps,
+}: SetupChecklistProps) {
+  const payments = organizationSteps.find(({ id }) => id === 'payments');
+  const identity = organizationSteps.find(({ id }) => id === 'identity');
+  const steps = useTranslations('getStarted');
+  const isRupees = event.currency === 'NPR';
+  const labelOf = (check: EventReadinessCheck) =>
+    check === 'PAYOUTS' && isRupees ? steps('steps.rupees.title') : labels(`readiness.${check}`);
   const required = checks.filter(({ isRequired }) => isRequired);
   const done = required.filter(({ isDone }) => isDone).length;
   const t = useTranslations('eventDetail.checklist');
@@ -43,33 +93,46 @@ export function SetupChecklist({ event, readiness: { checks, isReady } }: SetupC
           </Paragraph>
         </div>
         <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-          {checks.map(({ check, isRequired, isDone }) => (
-            <li key={check} className="flex min-h-8 items-center gap-3">
-              {isDone ? (
-                <CircleCheckFill aria-hidden className="size-4 shrink-0 text-success" />
-              ) : (
-                <Circle aria-hidden className="size-4 shrink-0 text-muted" />
-              )}
-              <span className="flex min-w-0 grow flex-col">
-                <span className="text-sm">
-                  <span className="sr-only">{isDone ? t('done') : t('toDo')}</span>
-                  {labels(`readiness.${check}`)}
+          {checks.map(({ check, isRequired, isDone: checked }) => {
+            const isSoon = check === 'PAYOUTS' && payments?.status === 'comingSoon';
+            const isDone = checked && !isSoon;
+
+            return (
+              <li key={check} className="flex min-h-8 items-center gap-3">
+                {isSoon ? (
+                  <Clock aria-hidden className="size-4 shrink-0 text-muted" />
+                ) : isDone ? (
+                  <CircleCheckFill aria-hidden className="size-4 shrink-0 text-success" />
+                ) : (
+                  <Circle aria-hidden className="size-4 shrink-0 text-muted" />
+                )}
+                <span className="flex min-w-0 grow flex-col">
+                  <span className="text-sm">
+                    <span className="sr-only">{isDone ? t('done') : t('toDo')}</span>
+                    {labelOf(check)}
+                  </span>
+                  {!isRequired && <span className="text-xs text-muted">{t('recommended')}</span>}
                 </span>
-                {!isRequired && <span className="text-xs text-muted">{t('recommended')}</span>}
-              </span>
-              {!isDone && (
-                /*
-                 * The visible word has to be part of the accessible name, or "click Open" does
-                 * nothing (WCAG 2.5.3) — on a new organiser's first screen. An `aria-label`
-                 * would replace it; a hidden suffix adds the step to it, as the line above does.
-                 */
-                <ActionLink href={LINKS[check](event.slug) as Route}>
-                  {t('open')}
-                  <span className="sr-only">: {labels(`readiness.${check}`)}</span>
-                </ActionLink>
-              )}
-            </li>
-          ))}
+                {isSoon && (
+                  <Chip className="shrink-0 whitespace-nowrap" size="sm" variant="soft">
+                    {steps('comingSoon')}
+                  </Chip>
+                )}
+                {!isDone && !isSoon && (
+                  /*
+                   * The visible word has to be part of the accessible name, or "click Open" does
+                   * nothing (WCAG 2.5.3) — on a new organiser's first screen. An `aria-label`
+                   * would replace it; a hidden suffix adds the step to it, as the line above does.
+                   */
+                  <ActionLink href={LINKS[check](event.slug) as Route}>
+                    {t('open')}
+                    <span className="sr-only">: {labelOf(check)}</span>
+                  </ActionLink>
+                )}
+              </li>
+            );
+          })}
+          {identity && <IdentityRow step={identity} />}
         </ul>
       </Card>
     </section>

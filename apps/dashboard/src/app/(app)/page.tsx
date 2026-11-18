@@ -107,7 +107,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           description={t('venueLead', { organisation: organization.name })}
           title={t('welcome', { name: firstName })}
         />
-        {user && <GetStarted hasEvent={false} organization={organization} user={user} />}
+        <GetStarted organization={organization} />
         {book && <ForwardBookView book={book} />}
       </div>
     );
@@ -180,7 +180,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           />
           {/* Until a first order, the way to one stands where the charts would be empty. */}
           {isNew && user && (
-            <GetStarted hasEvent={events.length > 0} organization={organization} user={user} />
+            <GetStarted organization={organization} />
           )}
           {sales && <SalesCurrencyNote own={organization.currency} sold={sales.currencies} />}
         </>

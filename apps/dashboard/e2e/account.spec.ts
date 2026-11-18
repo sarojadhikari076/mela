@@ -46,10 +46,19 @@ test('a new organisation is shown the way to its first sale', async ({ page }) =
   const steps = page.getByRole('region', { name: 'Get started' });
 
   await expect(page.getByRole('heading', { name: 'Welcome, New' })).toBeVisible();
-  await expect(steps).toContainText('0 of 3 done.');
-  await expect(steps).toContainText('Set up how you’re paid');
+  // The account and the organisation are done already (decision 765).
+  await expect(steps).toContainText('2 of 5 required');
+  // Rupees are paid out once Mela has checked who is paid, which never blocks (UX-4).
+  await expect(steps).toContainText('Verify identity for payouts');
+  await expect(steps).not.toContainText('Stripe');
   // No sales yet, so no chart of them.
   await expect(page.getByRole('heading', { name: 'Latest orders' })).toHaveCount(0);
+
+  // Each member can hide it, and take that back at once.
+  await steps.getByRole('button', { name: 'Hide' }).click();
+  await expect(steps).toBeHidden();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(steps).toBeVisible();
 
   await steps.getByRole('link', { name: /Create your first event/ }).click();
   await expect(page).toHaveURL('/events/new');

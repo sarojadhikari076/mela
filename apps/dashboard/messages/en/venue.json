@@ -259,6 +259,18 @@
       "contact": "Family’s number",
       "balanceDue": "Still to pay",
       "booking": "Open the booking"
+    },
+    "setup": {
+      "title": "Set up your venue · {done, number, count} of {total, number, count}",
+      "steps": {
+        "halls": "Halls",
+        "prices": "Price card",
+        "terms": "Booking terms"
+      },
+      "done": "Done: ",
+      "toDo": "To do: ",
+      "ready": "Your venue is ready. Log an enquiry from any date.",
+      "calendar": "Open the calendar"
     }
   }
 }

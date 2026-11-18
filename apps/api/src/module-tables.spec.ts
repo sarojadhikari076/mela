@@ -184,6 +184,15 @@ const FOREIGN_READS: Record<string, string> = {
   'organizations:User': 'The team list shows the person behind each membership.',
   'organizations:Event':
     'Tickets stay on while a published event is to come (670), and `events` sits above us.',
+  // The readiness read model (decision 765): counts only, for the steps to a first sale.
+  'organizations:Booking': 'Readiness: a first booking ends the setup steps.',
+  'organizations:BookingTerms': 'Readiness: whether a venue has set its booking terms.',
+  'organizations:Hall': 'Readiness: whether a venue has a hall.',
+  'organizations:MenuPackage': 'Readiness: whether a venue has a price card.',
+  'organizations:Order': 'Readiness: a first order ends the setup steps.',
+  'organizations:OrganizerVerification': 'Readiness: whether Mela has checked a rupee payee.',
+  'organizations:PaymentAccount': 'Readiness: whether Stripe takes charges for it.',
+  'organizations:TicketType': 'Readiness: whether an event has a ticket.',
   'complaints:Organization':
     'The console names the organiser behind a complaint’s order (decision 501).',
   'platform-settings:Organization':

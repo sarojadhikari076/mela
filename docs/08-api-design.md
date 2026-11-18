@@ -179,6 +179,8 @@ routes use. `GET /v1/me` is a different thing entirely — the signed-in **organ
 /v1/organizations/:orgId                           PATCH takes any of name, brandColor, currency and offers
 /v1/organizations/:orgId/vat
 /v1/organizations/:orgId/profile                   GET, PUT {about, links}: the public profile (decision 527)
+/v1/organizations/:orgId/readiness                 GET: steps to a first sale or booking, for the member (decision 765)
+/v1/organizations/:orgId/readiness/visibility      PUT {hidden}: hides or shows the home card, for that member only
 /v1/organizations/:orgId/discovery/cities          GET: the cities an event can be listed in
 /v1/organizations/:orgId/discovery/venues?q=&cityId=   GET: shared venues, for the event form
 /v1/organizations/:orgId/discovery/artists?q=      GET: shared artists, for the lineup

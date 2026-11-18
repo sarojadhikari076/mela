@@ -8,17 +8,20 @@ import { InvitationsController } from './api/invitations.controller.js';
 import { MeController } from './api/me.controller.js';
 import { OrganizationsController } from './api/organizations.controller.js';
 import { PolicyGuard } from './api/policy.guard.js';
+import { ReadinessController } from './api/readiness.controller.js';
 import { InvitationsService } from './application/invitations.service.js';
 import { OrganizationsService } from './application/organizations.service.js';
+import { ReadinessService } from './application/readiness.service.js';
 import { TeamUsage } from './application/team-usage.js';
 import { EventStaffRepository } from './infrastructure/event-staff.repository.js';
 import { InvitationsRepository } from './infrastructure/invitations.repository.js';
 import { MembersRepository } from './infrastructure/members.repository.js';
 import { OrganizationsRepository } from './infrastructure/organizations.repository.js';
+import { ReadinessReadModel } from './infrastructure/readiness.read-model.js';
 
 @Module({
   imports: [IdentityModule, PlatformSettingsModule],
-  controllers: [InvitationsController, MeController, OrganizationsController],
+  controllers: [InvitationsController, MeController, OrganizationsController, ReadinessController],
   providers: [
     EventStaffRepository,
     InvitationsRepository,
@@ -26,6 +29,8 @@ import { OrganizationsRepository } from './infrastructure/organizations.reposito
     MembersRepository,
     OrganizationsRepository,
     OrganizationsService,
+    ReadinessReadModel,
+    ReadinessService,
     TeamUsage,
     { provide: APP_GUARD, useClass: PolicyGuard },
   ],

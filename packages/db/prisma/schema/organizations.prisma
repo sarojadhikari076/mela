@@ -93,6 +93,8 @@ model Member {
   userId         String   @map("user_id") @db.Uuid
   role           String
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  // When this member hid the home's Get started card (decision 765).
+  getStartedHiddenAt DateTime? @map("get_started_hidden_at") @db.Timestamptz
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)

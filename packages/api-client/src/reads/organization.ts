@@ -11,6 +11,7 @@ import {
   organizationsControllerVatSettings,
   organizationPlanControllerDescribe,
   announcementsControllerList,
+  readinessControllerGet,
   stripeControllerCurrent,
 } from '../generated/sdk.gen.js';
 import type {
@@ -25,6 +26,7 @@ import type {
   IssuesControllerListData,
   MemberListDtoOutput,
   OrganizationPlanDtoOutput,
+  OrganizationReadinessDtoOutput,
   AnnouncementListDtoOutput,
   OrganizationsControllerMembersData,
   PayoutAccountDtoOutput,
@@ -174,4 +176,16 @@ export async function listAttention(
   const reply = await attentionControllerList({ ...signedIn(client, cookie), path: { orgId } });
 
   return required('alerts', reply);
+}
+
+/** How far the organisation is from a first sale or booking, for whoever is signed in (765). */
+export async function getOrganizationReadiness(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+): Promise<OrganizationReadinessDtoOutput> {
+  return required(
+    'the setup steps',
+    await readinessControllerGet({ ...signedIn(client, cookie), path: { orgId } }),
+  );
 }

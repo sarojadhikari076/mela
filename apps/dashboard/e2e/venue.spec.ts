@@ -33,6 +33,8 @@ async function signUpAsPalace(page: Page) {
   await createOrganisation(page, { name: PALACE_NAME, offers: 'A venue', country: 'Nepal' });
   // A venue starts on its halls.
   await expect(page).toHaveURL(/\/venue\?tab=halls/);
+  // Its three steps sit over the tabs until they're done.
+  await expect(page.getByText('Set up your venue · 0 of 3')).toBeVisible();
   await page.goto('/');
 }
 

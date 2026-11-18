@@ -51,6 +51,7 @@ export * from './platform-settings.js';
 export * from './offers.js';
 export * from './organization-policy.js';
 export * from './privacy.js';
+export * from './readiness.js';
 export * from './payments.js';
 export * from './problem.js';
 export * from './promotion.js';

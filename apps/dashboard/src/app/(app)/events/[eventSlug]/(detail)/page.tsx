@@ -22,6 +22,7 @@ import {
 } from '../../../../../lib/event-summary';
 import { describeRange, readSalesRange } from '../../../../../lib/sales-range';
 import { requireEvent, type EventRouteProps } from '../../../../../lib/server/event-route';
+import { getReadiness } from '../../../../../lib/server/readiness';
 import { getEventSales, getEventTrend } from '../../../../../lib/server/sales';
 import {
   getAttention,
@@ -99,7 +100,11 @@ export default async function EventPage({ params, searchParams }: EventPageProps
             }
           />
         )}
-        {canEdit && <SetupChecklist event={event} readiness={readiness} />}
+        {canEdit && <SetupChecklist
+              event={event}
+              organizationSteps={(await getReadiness(organization.id).catch(() => null))?.steps ?? []}
+              readiness={readiness}
+            />}
         {live.length === 0 ? (
           noTickets
         ) : (
