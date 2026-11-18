@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { ProfileEvents, ProfileHeader } from '../../../../../components/discovery/profile';
+import { TourList } from '../../../../../components/discovery/tour-list';
 import { getArtist } from '../../../../../lib/discovery';
 import { artistStructuredData } from '../../../../../lib/discovery-structured-data';
 import { pageAddresses } from '../../../../../lib/page-alternates';
@@ -62,15 +63,13 @@ export default async function ArtistPage({ params }: Props) {
 
   return (
     <main className="flex w-full flex-1 flex-col">
-      <ProfileHeader
-        eyebrow={t('kinds.artist')}
-        lead={t('upcoming', { count: artist.upcomingCount })}
-        seed={artist.slug}
-        title={artist.name}
-      />
+      <ProfileHeader eyebrow={t('kinds.artist')} seed={artist.slug} title={artist.name} />
       <div className="mx-auto flex w-full max-w-site flex-col gap-8 px-4 py-10 sm:px-8 sm:py-14">
         <ProfileEvents
           query={{ artist: artist.slug }}
+          render={(events) => (
+            <TourList events={events} label={t('artistDates')} language={language} />
+          )}
           structuredData={(events) => artistStructuredData(artist, events, language)}
           title={t('artistDates')}
         />

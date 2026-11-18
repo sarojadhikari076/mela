@@ -104,7 +104,9 @@ Availability uses a short CDN cache of 2-5 seconds. It is advisory only, because
 
 The listing is one card per event at its next date, soonest first, keyset paged: `nextCursor` asks
 for the page after, and is null on the last. A card's `fromPrice` is all-in and may be a minute
-behind the event page (decision 523). Unknown parameters, a `maxPrice` without a `currency` and a
+behind the event page (decision 523). `fromPaidPrice` is the cheapest paid ticket, set only when
+`fromPrice` is free, and `featured` says staff chose the event rather than its being merely soon
+(decisions 787, 788). Unknown parameters, a `maxPrice` without a `currency` and a
 cursor that doesn't read back are refused with 422. An artist, venue or organiser page exists only
 once something listed points at it, and answers 404 otherwise, exactly as for no such slug
 (decision 526). None of these send `Cache-Control`, for the reason doc 20 gives.

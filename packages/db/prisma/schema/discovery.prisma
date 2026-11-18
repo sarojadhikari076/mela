@@ -81,13 +81,15 @@ model EventArtist {
 // price, worked out by the catalog every minute (decision 523), and the place staff gave it on
 // the home page. One row per event that has been priced or featured; none is not an error.
 model EventListing {
-  eventId        String    @id @map("event_id") @db.Uuid
+  eventId            String    @id @map("event_id") @db.Uuid
   // Buyer pays, fees included, for the cheapest ticket on sale. Null when nothing is on sale.
-  fromPriceMinor Int?      @map("from_price_minor")
-  pricedAt       DateTime? @map("priced_at") @db.Timestamptz
+  fromPriceMinor     Int?      @map("from_price_minor")
+  // The cheapest ticket on sale that costs something, so a card with free tickets can say both.
+  fromPaidPriceMinor Int?      @map("from_paid_price_minor")
+  pricedAt           DateTime? @map("priced_at") @db.Timestamptz
   // Lower first. Null is not featured.
-  featuredRank   Int?      @map("featured_rank")
-  featuredAt     DateTime? @map("featured_at") @db.Timestamptz
+  featuredRank       Int?      @map("featured_rank")
+  featuredAt         DateTime? @map("featured_at") @db.Timestamptz
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
 

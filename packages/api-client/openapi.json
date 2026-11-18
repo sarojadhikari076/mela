@@ -27255,6 +27255,28 @@
                   "additionalProperties": false,
                   "nullable": true
                 },
+                "fromPaidPrice": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false,
+                  "nullable": true
+                },
+                "featured": {
+                  "type": "boolean"
+                },
                 "updatedAt": {
                   "type": "string",
                   "format": "date-time",
@@ -27277,6 +27299,8 @@
                 "organiserSlug",
                 "place",
                 "fromPrice",
+                "fromPaidPrice",
+                "featured",
                 "updatedAt"
               ],
               "additionalProperties": false

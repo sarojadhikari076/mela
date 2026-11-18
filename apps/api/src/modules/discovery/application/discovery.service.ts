@@ -48,7 +48,9 @@ export class DiscoveryService {
   ) {}
 
   private toCard(row: CardRow): PublicEventCard {
-    const { placeSlug, placeName, placeNameNe, fromPriceMinor, currency } = row;
+    const { placeSlug, placeName, placeNameNe, fromPriceMinor, fromPaidPriceMinor, currency } = row;
+    const money = (amountMinor: number | null) =>
+      amountMinor === null ? null : { amountMinor, currency };
 
     return {
       id: row.id,
@@ -69,7 +71,10 @@ export class DiscoveryService {
         placeSlug && placeName && placeNameNe
           ? { slug: placeSlug, name: placeName, nameNe: placeNameNe }
           : null,
-      fromPrice: fromPriceMinor === null ? null : { amountMinor: fromPriceMinor, currency },
+      fromPrice: money(fromPriceMinor),
+      // Only beside a free ticket: otherwise it would only repeat `fromPrice`.
+      fromPaidPrice: fromPriceMinor === 0 ? money(fromPaidPriceMinor) : null,
+      featured: row.featured,
     };
   }
 

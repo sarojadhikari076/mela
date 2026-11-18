@@ -12,11 +12,23 @@ import { EventCard } from './event-card';
  */
 const LAYOUT = {
   shelf:
-    '-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3',
-  grid: 'grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3',
+    '-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:grid-cols-4',
+  grid: 'grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
 } as const;
 
-const ITEM = { shelf: 'w-[78%] shrink-0 snap-start sm:w-auto', grid: '' } as const;
+const ITEM = { shelf: 'w-[80%] shrink-0 snap-start sm:w-auto', grid: '' } as const;
+
+/**
+ * A shelf is one row from a laptop up and two on a tablet (decision 787): every card on a phone,
+ * where it scrolls, four on a tablet, three on a laptop and four on a wide screen.
+ */
+function shelfItem(position: number): string {
+  if (position >= 4) {
+    return 'sm:hidden';
+  }
+
+  return position === 3 ? 'lg:hidden xl:block' : '';
+}
 
 export type EventListProps = {
   events: PublicEventCard[];
@@ -31,7 +43,7 @@ export function EventList({ events, language, layout = 'grid', label }: EventLis
       {events.map((event, position) => (
         <EventCard
           key={event.id}
-          className={ITEM[layout]}
+          className={`${ITEM[layout]} ${layout === 'shelf' ? shelfItem(position) : ''}`}
           event={event}
           language={language}
           position={position}

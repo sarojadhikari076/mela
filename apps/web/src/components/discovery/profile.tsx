@@ -1,7 +1,7 @@
 import { Calendar } from '@gravity-ui/icons';
 import { Heading, Paragraph } from '@heroui/react';
 import type { PublicEventQuery } from '@mela/api-client';
-import { languageOf, type PublicEventCard } from '@mela/contracts';
+import { languageOf, type BrandColorId, type PublicEventCard } from '@mela/contracts';
 import { artworkGradient, EmptyState } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -17,31 +17,59 @@ import { LoadError } from './load-error';
 const PROFILE_LIMIT = 48;
 
 export type ProfileHeaderProps = {
-  /** What this is: "City", a country, "Venue". */
+  /** What this is: "City", a country, "Artist". */
   eyebrow: string;
   title: string;
-  lead: string;
-  /** Seeds the banner's colour, so each page has its own and keeps it. */
+  /** A line on what it is: an organiser's own words. Never a count, which the list below shows. */
+  lead?: string;
+  /** Seeds the glow's colour, so each page has its own and keeps it. */
   seed: string;
+  /** An organiser's colour, which fills the glow in place of the seeded one. */
+  brand?: BrandColorId;
+  /** A logo or picture beside the name. */
+  media?: ReactNode;
   children?: ReactNode;
 };
 
-/** A banner in the page's own colour, its name, and a line on what is coming up. */
-export function ProfileHeader({ eyebrow, title, lead, seed, children }: ProfileHeaderProps) {
+/**
+ * The page's name over a soft glow in its own colour, as an event page has (decision 790): only as
+ * tall as its words, with no hard-edged band.
+ */
+export function ProfileHeader(props: ProfileHeaderProps) {
+  const { eyebrow, title, lead, seed, brand, media, children } = props;
+  const fade = '[mask-image:linear-gradient(to_bottom,black,transparent)]';
+
   return (
     <header
-      className="relative overflow-hidden text-white"
-      style={{ backgroundImage: artworkGradient(seed) }}
+      className="relative isolate overflow-hidden border-b border-separator"
+      data-brand={brand}
     >
-      <div className="mx-auto flex w-full max-w-site flex-col gap-3 px-4 pt-14 pb-10 sm:px-8 sm:pt-20 sm:pb-14">
-        <Paragraph size="sm" className="font-semibold tracking-[0.14em] text-white/80 uppercase">
-          {eyebrow}
-        </Paragraph>
-        <Heading level={1} className="text-4xl leading-none text-balance text-inherit sm:text-6xl">
-          {title}
-        </Heading>
-        <Paragraph className="text-lg text-white/85">{lead}</Paragraph>
-        {children}
+      {brand ? (
+        <div
+          aria-hidden
+          className={`brand-glow pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] opacity-40 ${fade}`}
+        />
+      ) : (
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] opacity-30 blur-[64px] ${fade}`}
+          style={{ backgroundImage: artworkGradient(seed) }}
+        />
+      )}
+      <div className="mx-auto flex w-full max-w-site items-center gap-5 px-4 py-10 sm:px-8 sm:py-14">
+        {media}
+        <div className="flex min-w-0 flex-col gap-2">
+          <Paragraph size="sm" className="font-semibold tracking-[0.14em] text-muted uppercase">
+            {eyebrow}
+          </Paragraph>
+          <Heading level={1} className="text-4xl leading-none text-balance break-words sm:text-6xl">
+            {title}
+          </Heading>
+          {lead && (
+            <Paragraph className="max-w-2xl text-lg text-pretty text-muted">{lead}</Paragraph>
+          )}
+          {children}
+        </div>
       </div>
     </header>
   );
@@ -52,9 +80,14 @@ export type ProfileEventsProps = {
   query: PublicEventQuery;
   /** The page's own structured data, which needs its events. */
   structuredData?: (events: PublicEventCard[]) => unknown;
+  /** Says what to do when there is nothing, in place of the general line. */
+  empty?: { title: string; body: string; action?: ReactNode };
+  /** Draws the events another way than as cards, such as an artist's dated list. */
+  render?: (events: PublicEventCard[]) => ReactNode;
 };
 
-async function ProfileEventList({ title, query, structuredData }: ProfileEventsProps) {
+async function ProfileEventList(props: ProfileEventsProps) {
+  const { title, query, structuredData, empty, render } = props;
   const [list, t, language] = await Promise.all([
     tryEvents({ ...query, limit: PROFILE_LIMIT }),
     getTranslations('discovery'),
@@ -71,11 +104,16 @@ async function ProfileEventList({ title, query, structuredData }: ProfileEventsP
     <>
       <StructuredData data={structuredData?.(items) ?? listStructuredData(items, language)} />
       {items.length === 0 ? (
-        <EmptyState icon={Calendar} size="lg" title={t('noUpcoming')}>
-          {t('noUpcomingBody')}
+        <EmptyState
+          action={empty?.action}
+          icon={Calendar}
+          size="lg"
+          title={empty?.title ?? t('noUpcoming')}
+        >
+          {empty?.body ?? t('noUpcomingBody')}
         </EmptyState>
       ) : (
-        <EventList events={items} label={title} language={language} />
+        (render?.(items) ?? <EventList events={items} label={title} language={language} />)
       )}
     </>
   );

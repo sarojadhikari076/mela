@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import {
   ListingPricesRepository,
+  type CardPrices,
   type DuePricing,
 } from '../infrastructure/listing-prices.repository.js';
 
@@ -17,7 +18,7 @@ export class ListingPricesService {
     return this.prices.due(now, staleBefore, limit);
   }
 
-  record(eventId: string, fromPriceMinor: number | null, at: Date): Promise<void> {
-    return this.prices.record(eventId, fromPriceMinor, at);
+  record(eventId: string, prices: CardPrices, at: Date): Promise<void> {
+    return this.prices.record(eventId, prices, at);
   }
 }

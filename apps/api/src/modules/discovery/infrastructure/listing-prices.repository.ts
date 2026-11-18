@@ -7,6 +7,9 @@ import { LISTED, upcoming } from './listed-sql.js';
 /** An event whose card price is due to be worked out again. */
 export type DuePricing = { eventId: string; slug: string };
 
+/** All-in, in minor units. Each is null when no ticket fits. */
+export type CardPrices = { fromPriceMinor: number | null; fromPaidPriceMinor: number | null };
+
 /**
  * The card's "from" price is a projection (decision 523): the catalog works it out with the same
  * code as the event page and records it here, so the listing can filter and sort on a column
@@ -33,11 +36,11 @@ export class ListingPricesRepository {
   }
 
   /** Null when nothing is on sale. Leaves the featured place alone. */
-  async record(eventId: string, fromPriceMinor: number | null, at: Date): Promise<void> {
+  async record(eventId: string, prices: CardPrices, at: Date): Promise<void> {
     await this.prisma.eventListing.upsert({
       where: { eventId },
-      create: { eventId, fromPriceMinor, pricedAt: at },
-      update: { fromPriceMinor, pricedAt: at },
+      create: { eventId, ...prices, pricedAt: at },
+      update: { ...prices, pricedAt: at },
     });
   }
 }

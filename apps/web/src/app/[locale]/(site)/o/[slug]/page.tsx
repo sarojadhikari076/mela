@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
+import { OrganiserAvatar } from '../../../../../components/discovery/organiser-avatar';
 import { ProfileEvents, ProfileHeader } from '../../../../../components/discovery/profile';
 import { getOrganizer } from '../../../../../lib/discovery';
 import {
@@ -65,8 +66,9 @@ export default async function OrganizerPage({ params }: Props) {
     <main className="flex w-full flex-1 flex-col">
       <StructuredData data={organizerStructuredData(organizer, language)} />
       <ProfileHeader
+        brand={organizer.brandColor}
         eyebrow={t('kinds.organiser')}
-        lead={t('upcoming', { count: organizer.upcomingCount })}
+        media={<OrganiserAvatar logoUrl={organizer.logoUrl} name={organizer.name} />}
         seed={organizer.slug}
         title={organizer.name}
       />

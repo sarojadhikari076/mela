@@ -13,7 +13,7 @@ test('the home page lists what is on sale, and what is on lists everything', asy
   await page.goto(STOREFRONT);
 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'On sale now' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Coming up' })).toBeVisible();
   // The home page shows the soonest few; the listing behind "See all" has the rest.
   await page.goto(`${STOREFRONT}/events`);
   await page.getByRole('link', { name: /Riverside Festival 2027/ }).click();

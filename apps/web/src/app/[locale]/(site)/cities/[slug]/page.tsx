@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
+import { NearbyCities } from '../../../../../components/discovery/browse-links';
 import { ProfileEvents, ProfileHeader } from '../../../../../components/discovery/profile';
 import { Link } from '../../../../../i18n/navigation';
 import { getCity } from '../../../../../lib/discovery';
@@ -57,13 +58,21 @@ export default async function CityPage({ params }: Props) {
   return (
     <main className="flex w-full flex-1 flex-col">
       <ProfileHeader
-        eyebrow={country.of(city.countryCode) ?? t('kinds.city')}
-        lead={t('upcoming', { count: city.upcomingCount })}
+        eyebrow={t('kinds.city')}
+        lead={country.of(city.countryCode)}
         seed={city.slug}
         title={name}
       />
       <div className="mx-auto flex w-full max-w-site flex-col gap-8 px-4 py-10 sm:px-8 sm:py-14">
-        <ProfileEvents query={{ city: city.slug }} title={t('cityTitle', { city: name })} />
+        <ProfileEvents
+          query={{ city: city.slug }}
+          title={t('cityTitle', { city: name })}
+          empty={{
+            title: t('cityEmpty', { city: name }),
+            body: t('cityEmptyBody'),
+            action: <NearbyCities countryCode={city.countryCode} except={city.slug} />,
+          }}
+        />
         <Link
           className={buttonVariants({ variant: 'secondary', className: 'self-start' })}
           href={`/events?city=${city.slug}`}

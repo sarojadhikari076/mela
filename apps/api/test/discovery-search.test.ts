@@ -73,7 +73,7 @@ beforeAll(async () => {
   );
   events.festival = await publish(
     { name: 'Valley Festival', eventType: 'FESTIVAL', ...at(1, 5) },
-    { cityId: pokhara.id, priceMinor: 0 },
+    { cityId: pokhara.id, priceMinor: 0, alsoPaidMinor: 3000 },
   );
   events.abroad = await publish(
     { name: 'Dashain in Sydney', eventType: 'COMMUNITY', ...at(4) },
@@ -113,9 +113,15 @@ describe('discovery search', () => {
       place: { slug: refs.city, nameNe: 'पोखरा' },
       // £20 plus 1.5% and 35p, as the event page says.
       fromPrice: { amountMinor: 2065, currency: 'GBP' },
+      fromPaidPrice: null,
+      featured: false,
       updatedAt: expect.any(String) as string,
     });
-    expect(items[0]?.fromPrice).toEqual({ amountMinor: 0, currency: 'GBP' });
+    // Free entry, and camping at £30 plus 1.5% and 35p: the card says both (decision 788).
+    expect(items[0]).toMatchObject({
+      fromPrice: { amountMinor: 0, currency: 'GBP' },
+      fromPaidPrice: { amountMinor: 3080, currency: 'GBP' },
+    });
   });
 
   it('agrees with the event page about the price', async () => {
@@ -197,10 +203,11 @@ describe('discovery pages and the featured shelf', () => {
       data: { featuredRank: 2 },
     });
 
-    expect(slugsOf(await listPublic(app, { featured: 'true' }))).toEqual([
-      events.abroad?.slug,
-      events.nepali?.slug,
-    ]);
+    const chosen = await listPublic(app, { featured: 'true' });
+
+    expect(slugsOf(chosen)).toEqual([events.abroad?.slug, events.nepali?.slug]);
+    // So the home page labels its poster Featured only when staff chose it.
+    expect(chosen.items.every(({ featured }) => featured)).toBe(true);
   });
 
   it('gives the event page its city, venue, lineup and organiser', async () => {

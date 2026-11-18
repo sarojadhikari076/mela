@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 
 import { salesContact, socialLinks } from '../lib/contact';
 import { LEGAL } from '../lib/legal';
-import { dashboardUrl } from '../lib/site';
 import { STICKY_BAR_HEIGHT } from '../lib/sticky-bar';
 
 import { AppLink } from './app-link';
@@ -63,7 +62,10 @@ const FOOTER_LIST = 'flex flex-col gap-2';
 const FOOTER_LINK =
   'inline-flex min-h-6 items-center text-muted transition-colors hover:text-foreground';
 
-/** Sellers are the organisers, so it says so wherever a buyer might look for who they paid. */
+/**
+ * Two columns on a phone, so it is half the height it was (decision 789): sign-in and Start selling
+ * are in the header's menu, and who sells a ticket is in the ticket terms and on every order.
+ */
 export function SiteFooter() {
   const t = useTranslations('site.footer');
   const social = socialLinks();
@@ -76,14 +78,11 @@ export function SiteFooter() {
       className="border-t border-separator print:hidden"
       style={{ paddingBottom: `var(${STICKY_BAR_HEIGHT}, 0px)` }}
     >
-      <div className="mx-auto grid w-full max-w-site gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] sm:px-8">
-        <div className="flex flex-col gap-3 text-sm text-muted">
+      <div className="mx-auto grid w-full max-w-site grid-cols-2 gap-x-6 gap-y-8 px-4 py-8 sm:gap-y-10 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
+        <div className="col-span-2 flex flex-col gap-3 text-sm text-muted lg:col-span-1">
           <Logo />
           <Paragraph size="sm" className="max-w-xs text-pretty text-inherit">
             {t('tagline')}
-          </Paragraph>
-          <Paragraph size="sm" className="max-w-xs text-pretty text-inherit">
-            {t('sellers')}
           </Paragraph>
           {LEGAL.entityDetails && (
             <Paragraph size="sm" className="max-w-xs text-pretty text-inherit">
@@ -107,25 +106,10 @@ export function SiteFooter() {
             </ul>
           </nav>
         ))}
-        <nav aria-label={t('account')} className="flex flex-col gap-3 text-sm">
+        {/* A person to ask, for an organiser deciding (decision 584). WhatsApp only once a number
+            is set; email always. */}
+        <nav aria-label={t('talkToUs')} className="flex flex-col gap-3 text-sm">
           <Heading level={2} className="text-sm font-semibold plain-heading">
-            {t('account')}
-          </Heading>
-          <ul className={FOOTER_LIST}>
-            <li>
-              <Link className={FOOTER_LINK} href={dashboardUrl('/sign-in')}>
-                {t('signIn')}
-              </Link>
-            </li>
-            <li>
-              <Link className={FOOTER_LINK} href={dashboardUrl()}>
-                {t('startSelling')}
-              </Link>
-            </li>
-          </ul>
-          {/* A person to ask, for an organiser deciding (decision 584). WhatsApp only once a
-              number is set; email always. */}
-          <Heading level={2} className="pt-3 text-sm font-semibold plain-heading">
             {t('talkToUs')}
           </Heading>
           <ul className={FOOTER_LIST}>

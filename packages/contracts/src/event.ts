@@ -313,6 +313,8 @@ export const publicAddOnSchema = publicTicketSchema.extend({
  * One event in the public list, however many dates it has (decision 525). `fromPrice` is all-in,
  * worked out on the server for the cheapest ticket on sale, and may be a minute behind the event's
  * own page, where prices are always live. Null when nothing is on sale or it isn't priced yet.
+ * `fromPaidPrice` is set only when `fromPrice` is free and a paid ticket is on sale too, so a card
+ * reads "Free · from Rs 1,575" rather than a bare "Free" (decision 788).
  */
 export const publicEventCardSchema = publicEventSchema
   .pick({
@@ -333,6 +335,9 @@ export const publicEventCardSchema = publicEventSchema
     organiserSlug: z.string(),
     place: publicPlaceSchema.nullable(),
     fromPrice: publicMoneySchema.nullable(),
+    fromPaidPrice: publicMoneySchema.nullable(),
+    /** Staff chose it for the featured shelf, as opposed to its being merely soon. */
+    featured: z.boolean(),
     /** When the event itself last changed, for a sitemap's `lastmod`. */
     updatedAt: z.iso.datetime(),
   });

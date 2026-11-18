@@ -34,9 +34,20 @@ export class PublicEventPrices {
 
     for (const { eventId, slug } of due) {
       try {
-        const { fromPrice } = await this.events.availability(slug);
+        const { fromPrice, categories } = await this.events.availability(slug);
+        const paid = categories
+          .flatMap(({ tickets }) => tickets)
+          .filter(({ state, price }) => state === 'ON_SALE' && price.amountMinor > 0)
+          .map(({ price }) => price.amountMinor);
 
-        await this.prices.record(eventId, fromPrice?.amountMinor ?? null, now);
+        await this.prices.record(
+          eventId,
+          {
+            fromPriceMinor: fromPrice?.amountMinor ?? null,
+            fromPaidPriceMinor: paid.length > 0 ? Math.min(...paid) : null,
+          },
+          now,
+        );
         priced += 1;
       } catch (error) {
         // One event's failure mustn't hold up the rest. It stays due, so the next run tries again.

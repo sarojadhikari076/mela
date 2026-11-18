@@ -1,7 +1,11 @@
 import { HeroField } from '@mela/ui/hero-field';
 import type { ReactNode } from 'react';
 
-export type HeroSectionProps = { children: ReactNode };
+export type HeroSectionProps = {
+  children: ReactNode;
+  /** On a phone, only as tall as its words, so what comes next shows above the fold. */
+  compactAuto?: boolean;
+};
 
 /**
  * The storefront's hero: the field, two columns, and the room at the foot the field needs.
@@ -16,7 +20,7 @@ export type HeroSectionProps = { children: ReactNode };
  * The padding is deliberately small for that reason: it is there only for a window too short for
  * the rule, and anything bigger would drive the height itself and the 85 would stop being true.
  */
-export function HeroSection({ children }: HeroSectionProps) {
+export function HeroSection({ children, compactAuto = false }: HeroSectionProps) {
   return (
     <section className="relative overflow-hidden border-b border-separator">
       {/* The hero's red glow, drawn here and not by the field. It belongs to the storefront's
@@ -27,7 +31,9 @@ export function HeroSection({ children }: HeroSectionProps) {
         className="pointer-events-none absolute inset-x-0 -top-40 h-[36rem] bg-[radial-gradient(ellipse_at_top,color-mix(in_oklch,var(--accent)_28%,transparent),transparent_65%)]"
       />
       <HeroField />
-      <div className="relative mx-auto grid w-full grid-cols-1 max-w-site content-center items-center min-h-[85svh] gap-14 px-4 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div
+        className={`relative mx-auto grid w-full grid-cols-1 max-w-site content-center items-center gap-10 px-4 py-10 sm:gap-14 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] ${compactAuto ? 'sm:min-h-[85svh]' : 'min-h-[85svh]'}`}
+      >
         {children}
       </div>
     </section>

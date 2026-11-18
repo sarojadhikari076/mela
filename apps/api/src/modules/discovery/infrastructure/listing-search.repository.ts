@@ -28,6 +28,9 @@ export type CardRow = {
   startsAt: Date;
   endsAt: Date;
   fromPriceMinor: number | null;
+  fromPaidPriceMinor: number | null;
+  /** Chosen by staff, not merely soon (decision 528). */
+  featured: boolean;
   placeSlug: string | null;
   placeName: string | null;
   placeNameNe: string | null;
@@ -51,7 +54,8 @@ const COLUMNS = Prisma.sql`
   e.organization_id AS "organizationId", org.name AS "organiserName",
   org.slug AS "organiserSlug", e.updated_at AS "updatedAt",
   oc.starts_at AS "startsAt", oc.ends_at AS "endsAt",
-  l.from_price_minor AS "fromPriceMinor",
+  l.from_price_minor AS "fromPriceMinor", l.from_paid_price_minor AS "fromPaidPriceMinor",
+  l.featured_rank IS NOT NULL AS featured,
   c.slug AS "placeSlug", c.name AS "placeName", c.name_ne AS "placeNameNe"`;
 
 const JOINS = Prisma.sql`

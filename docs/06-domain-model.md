@@ -571,7 +571,7 @@ every organiser, not tenant-owned; an event's lineup is.
 | `venue` | Slug, name, address and city. `merged_into_id` points at the venue it was merged into, and the slug keeps working |
 | `artist` | Slug and name, with `merged_into_id` the same way |
 | `event_artist` | An event's lineup in billing order: `(event_id, artist_id)`, a unique `position`, and `(event_id, organization_id)` → `event` |
-| `event_listing` | One row per priced or featured event: the all-in `from_price_minor` and when it was worked out (decision 523), and `featured_rank` |
+| `event_listing` | One row per priced or featured event: the all-in `from_price_minor`, the cheapest paid `from_paid_price_minor` beside a free ticket (decision 788), when they were worked out (decision 523), and `featured_rank` |
 
 `event` gains `city_id` and `venue_id`, which may be null, and `search_vector`, a stored generated
 column (decision 522). `event.city` stays as the address line's town.

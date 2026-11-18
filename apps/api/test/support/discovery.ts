@@ -19,6 +19,8 @@ export type Listing = {
   venueId?: string | null;
   artistIds?: string[];
   priceMinor?: number;
+  /** A second, paid ticket beside the first, as a mixed free and paid event has. */
+  alsoPaidMinor?: number;
 };
 
 /**
@@ -60,6 +62,12 @@ export function discoveryFixtures(
         }),
       )
       .expect(201);
+
+    if (listing.alsoPaidMinor !== undefined) {
+      await send(`${eventsPath}/${event.id}/ticket-types`)
+        .send(ticketTypePayload(categoryId, { name: 'Camping', priceMinor: listing.alsoPaidMinor }))
+        .expect(201);
+    }
 
     const { version } = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
 

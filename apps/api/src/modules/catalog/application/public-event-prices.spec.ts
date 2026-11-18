@@ -37,7 +37,42 @@ describe('PublicEventPrices', () => {
 
     await expect(job.refreshDue()).resolves.toBe(1);
     expect(due).toHaveBeenCalledWith(NOW, new Date(NOW.getTime() - PRICE_STALE_MS), 200);
-    expect(record).toHaveBeenCalledExactlyOnceWith('fine', 2065, NOW);
+    expect(record).toHaveBeenCalledExactlyOnceWith(
+      'fine',
+      { fromPriceMinor: 2065, fromPaidPriceMinor: null },
+      NOW,
+    );
+  });
+
+  it('records the cheapest paid ticket beside a free one, so a card can say both', async () => {
+    const ticket = (amountMinor: number, state: string) => ({
+      id: `${String(amountMinor)}-${state}`,
+      state,
+      price: { amountMinor, currency: 'NPR' },
+    });
+    const { job, record } = prices(() =>
+      Promise.resolve({
+        saleStatus: 'OPEN',
+        fromPrice: { amountMinor: 0, currency: 'NPR' },
+        categories: [
+          { id: 'free', name: 'Free', tickets: [ticket(0, 'ON_SALE'), ticket(500, 'SOLD_OUT')] },
+          {
+            id: 'paid',
+            name: 'Paid',
+            tickets: [ticket(315_000, 'ON_SALE'), ticket(157_500, 'ON_SALE')],
+          },
+        ],
+        addOns: [],
+      } as unknown as Awaited<ReturnType<PublicEventsService['availability']>>),
+    );
+
+    await job.refreshDue();
+
+    expect(record).toHaveBeenCalledWith(
+      'fine',
+      { fromPriceMinor: 0, fromPaidPriceMinor: 157_500 },
+      NOW,
+    );
   });
 
   it('records no price when nothing is on sale', async () => {
@@ -52,6 +87,10 @@ describe('PublicEventPrices', () => {
 
     await job.refreshDue();
 
-    expect(record).toHaveBeenCalledWith('fine', null, NOW);
+    expect(record).toHaveBeenCalledWith(
+      'fine',
+      { fromPriceMinor: null, fromPaidPriceMinor: null },
+      NOW,
+    );
   });
 });

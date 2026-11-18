@@ -22,6 +22,7 @@ export {
   type CanopyMarkProps,
   type LogoProps,
 } from './logo.js';
+export { PosterFallback, type PosterFallbackProps } from './poster-fallback.js';
 export { Problem, type ProblemProps } from './problem.js';
 export { saveBlob } from './save-blob.js';
 export {

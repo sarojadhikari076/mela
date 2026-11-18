@@ -28,19 +28,27 @@ async function photograph(page: Page, name: string) {
   }
 }
 
-test('the home page leads with staff choices, this week, cities and kinds of event', async ({
-  page,
-}) => {
+test('the home page searches above the fold and shows each event once', async ({ page }) => {
   await page.goto(STOREFRONT);
 
-  for (const shelf of ['Featured', 'This week', 'Browse by city', 'Browse by category']) {
-    await expect(page.getByRole('heading', { level: 2, name: shelf })).toBeVisible();
-  }
-
-  await expect(page.getByRole('heading', { level: 2, name: 'Nepali events abroad' })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Nepali events abroad' })).toContainText(
-    'Asha Gurung Live in Sydney',
+  await expect(
+    page.getByRole('search').getByRole('searchbox', { name: 'Search events, artists and venues' }),
+  ).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Quick links' })).toContainText('This weekend');
+  // The poster is staff's first pick, so it says Featured rather than Next up (decision 787).
+  await expect(page.getByRole('link', { name: /Pokhara Lakeside Live/ }).first()).toContainText(
+    'Featured',
   );
+  await expect(page.getByRole('heading', { level: 2, name: 'Coming up' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Browse by category' })).toBeVisible();
+
+  const events = await page
+    .getByRole('main')
+    .locator('a[href*="/e/"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+
+  expect(events.length).toBeGreaterThan(3);
+  expect(new Set(events).size).toBe(events.length);
   await page
     .getByRole('list', { name: 'Browse by city' })
     .getByRole('link', { name: /Pokhara/ })

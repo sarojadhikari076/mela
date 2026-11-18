@@ -26,7 +26,7 @@ const WEEK = [14, 15, 16, 17, 18, 19, 20] as const;
 const SAAIT: ReadonlySet<number> = new Set([16, 17]);
 
 /** A week of Mangsir, its saait days marked, as the calendar's top row. */
-export function MonthStripFigure() {
+function MonthStripFigure() {
   const t = useTranslations('marketing.palaces');
   const language = languageOf(useLocale());
 
@@ -48,7 +48,7 @@ export function MonthStripFigure() {
 }
 
 /** A quote as a family receives it: a plain chat bubble with the link's preview, no app's brand. */
-export function QuoteMessageFigure() {
+function QuoteMessageFigure() {
   const t = useTranslations('marketing.palaces.figures');
 
   return (
@@ -65,7 +65,7 @@ export function QuoteMessageFigure() {
 }
 
 /** An advance's receipt: its number, the BS date, the venue's own bill number and the cashier. */
-export function ReceiptFigure() {
+function ReceiptFigure() {
   const t = useTranslations('marketing.palaces.figures');
   const language = languageOf(useLocale());
 
@@ -94,7 +94,7 @@ const ARRIVED = 312;
 const EXPECTED = 340;
 
 /** The family pack's arrival count, muted, as a preview of something not built yet. */
-export function ArrivalsFigure() {
+function ArrivalsFigure() {
   const t = useTranslations('marketing.palaces.figures');
   const language = languageOf(useLocale());
 
