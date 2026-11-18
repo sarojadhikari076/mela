@@ -18,6 +18,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { useProblem } from '../../lib/browser/use-problem';
+import { ButtonLink } from '../../shared/button-link';
 import { RowMenu } from '../../shared/row-menu';
 
 import { DuplicateEventDialog } from './duplicate-event-dialog';
@@ -94,6 +95,13 @@ export function EventHeaderActions({
   return (
     <div className="flex shrink-0 items-center justify-end gap-2">
       <EventShareAction event={event} publicUrl={publicUrl} />
+      {/* A role that can't edit has no menu, so the preview is a link of its own. */}
+      {!canEdit && isLive && (
+        <ButtonLink href={`/events/${event.slug}/preview` as Route} variant="secondary">
+          <Eye aria-hidden />
+          {t('preview')}
+        </ButtonLink>
+      )}
       {canPublish && (
         <Button
           isDisabled={!isReady}

@@ -7,10 +7,6 @@ test.describe('as the owner', () => {
     const name = `E2E Fees ${String(Date.now())}`;
 
     await createEvent(page, name);
-    await expect(page.getByText('Added to the buyer’s price')).toBeVisible();
-
-    const overview = page.url();
-
     await openEventTab(page, 'Settings');
     await page.getByRole('tab', { name: 'Sales rules' }).click();
 
@@ -20,8 +16,12 @@ test.describe('as the owner', () => {
     await expect(page.getByText('buyers pay £20.00 and you receive £19.35')).toBeVisible();
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByText('Event saved')).toBeVisible();
-    await page.goto(overview);
-    await expect(page.getByRole('main').getByText('Taken from your price')).toBeVisible();
+    // The fee lives in Settings now that the overview has no details panel (746).
+    await page.reload();
+    await page.getByRole('tab', { name: 'Sales rules' }).click();
+    await expect(page.getByRole('button', { name: /Mela fee/ })).toContainText(
+      'Taken from your price',
+    );
 
     await page.goto('/audit-log?category=EVENTS');
     await expect(
