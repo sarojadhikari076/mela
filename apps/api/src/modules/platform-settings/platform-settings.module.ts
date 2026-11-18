@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 
 import { AnnouncementsController } from './api/announcements.controller.js';
 import { OrganizationPlanController, PublicFeesController } from './api/fees.controller.js';
+import { StaffViewPages } from './api/staff-view-pages.interceptor.js';
 import { Announcements } from './application/announcements.js';
 import { FeatureGate } from './application/feature-gate.js';
 import { OrganizationLimits } from './application/organization-limits.js';
@@ -45,6 +47,10 @@ export class PlatformSettingsModule {}
 @Module({
   imports: [PlatformSettingsModule],
   controllers: [PublicFeesController, OrganizationPlanController, AnnouncementsController],
-  providers: [PublicFeesService, Announcements],
+  providers: [
+    PublicFeesService,
+    Announcements,
+    { provide: APP_INTERCEPTOR, useClass: StaffViewPages },
+  ],
 })
 export class PlatformSettingsHttpModule {}

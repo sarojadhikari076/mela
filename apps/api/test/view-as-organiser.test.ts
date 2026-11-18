@@ -190,6 +190,20 @@ describe('viewing as an organiser', () => {
     await as(support, 'get', `${orgPath(otherOrganizationId)}/events`).expect(404);
   });
 
+  // Decision 807: only a page that answered is noted, so made-up ids can't fill the record.
+  it('notes a page only once it has answered', async () => {
+    const madeUp = `${orgPath()}/orders/${randomUUID()}`;
+
+    await as(support, 'get', madeUp).expect(404);
+
+    const grant = await prisma.platformViewGrant.findFirstOrThrow({
+      where: { staffUserId: support.id, endedAt: null },
+    });
+
+    expect(grant.viewedPaths).not.toContain(madeUp);
+    expect(grant.viewedPaths).toContain(`${orgPath()}/events`);
+  });
+
   it('ends on Exit, logging the pages that were opened', async () => {
     await as(support, 'post', '/v1/platform/view/end').expect(204);
     await as(support, 'get', `${orgPath()}/events`).expect(404);

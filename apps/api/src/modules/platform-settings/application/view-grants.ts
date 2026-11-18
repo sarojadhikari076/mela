@@ -14,6 +14,8 @@ import {
 @Injectable()
 export class ViewGrants {
   private readonly logger = new Logger(ViewGrants.name);
+  /** Requests read under a staff view, by the grant, until they answer (decision 807). */
+  private readonly viewing = new WeakMap<object, string>();
 
   constructor(
     private readonly grants: ViewGrantsRepository,
@@ -28,6 +30,15 @@ export class ViewGrants {
     const grant = await this.current(staffUserId);
 
     return grant?.organizationId === organizationId ? grant : null;
+  }
+
+  /** Marks a request as read under `grantId`. `StaffViewPages` notes its page once it answers. */
+  markViewing(request: object, grantId: string): void {
+    this.viewing.set(request, grantId);
+  }
+
+  grantFor(request: object): string | undefined {
+    return this.viewing.get(request);
   }
 
   /** Never fails the read it describes: a page that loaded is shown even if noting it failed. */

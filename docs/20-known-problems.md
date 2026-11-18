@@ -248,10 +248,7 @@ code. Delete a line when it is fixed.
 ### Auth, tenancy and privacy
 
 - **A buyer whose address staff corrected reaches that order by the old one.** Privacy rights follow the address an order was placed with since decision 806, so a typo fixed by staff leaves My data on the typo; support answers such a request by hand.
-- **The staff view's record of pages read can be filled with junk.** `noteViewed` runs before the
-  handler, so made-up addresses that 404 count, it stops at 200 paths, and the platform log keeps
-  the first 2,000 characters (about 25 paths). Log each request as its own row, after
-  authorisation.
+- **The staff view's record of pages read stops at 200 paths**, and the platform log keeps its first 2,000 characters (about 25 paths). Only pages that answered are noted since decision 807; a row per page would lift the limit.
 - **A checkout started with someone else's address makes it known** to Find my tickets and My data until the checkout is cleared after 30 days. Codes to one address are capped at five an hour and twenty a day since decision 803, so this is a nuisance, not a flood.
 - **People named as attendees can't download or erase their data.** Attendee emails and names on
   issued tickets and order items are no privacy key.

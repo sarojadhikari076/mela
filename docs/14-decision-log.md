@@ -2553,3 +2553,7 @@ Decision 004's trade-offs are managed deliberately:
 
 **Instead of:** The order's current `email`, which anyone with write on orders can change (they could set it to their own, download the buyer's health answers that finance is otherwise refused, or erase the buyer); or refusing erasure for any edited order **Why:** A trigger fills `given_email` from `email` on every insert, so no path can leave it out, and Find my tickets keeps the current address, which is where tickets go. The cost is a staff-corrected typo, which support answers by hand
 
+### 807. A page read under a staff view is noted only once it has answered
+
+**Instead of:** Noting it in `PolicyGuard`, before the handler (an address with a made-up id passed the guard, 404ed and was noted, so the record could be filled with junk) **Why:** The guard now only marks the request, and an interceptor notes the page when the handler succeeds; a refused or missing page never reaches the platform log
+

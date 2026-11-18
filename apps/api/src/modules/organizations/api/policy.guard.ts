@@ -197,7 +197,8 @@ export class PolicyGuard implements CanActivate {
       throw new StaffViewRestrictedError();
     }
 
-    this.views.noteViewed(grant.id, (request.url ?? '').split('?')[0] ?? '');
+    // Noted once it answers, by `StaffViewPages` (decision 807).
+    this.views.markViewing(request, grant.id);
 
     return { role: 'admin', isSuspended: false };
   }
