@@ -66,7 +66,7 @@ has said they have.
 | Problem | Evidence | Feature | Phase |
 |---|---|---|---|
 | Rent and loans against 100-150 trading days, and a saait year that can swing from one Mangsir date to eight | Documented | The forward book: advances held, balances due and saait dates unsold. Saait dates marked, with their own minimums and prices | P1 |
-| "How much will it be?" takes calls, and the price comes "taxes extra" | Documented | A quote from the price card with one all-in total, VAT inside, sent as a Nepali link the manager can paste into Viber, accepted by the family on their phone | P1 |
+| "How much will it be?" takes calls, and the price comes "taxes extra" | Documented | A quote from the price card with one all-in total, VAT inside, sent as a Nepali link the manager can paste into Viber, accepted by the family on their phone, or recorded by staff when they agree in person (decision 736) | P1 |
 | A family's interest goes cold after "book now, confirm later" | Partly (partySewa's forms hold with no expiry) | Enquiries logged in a few taps from a call or chat; a tentative hold that lapses on its own; visit and tasting appointments; a waitlist told when a slot frees | P1 |
 | Nobody knows what's due before the function | Documented as cash strain | A payment schedule, several payers, SMS reminders and "money due this week" | P1 |
 | Every amount needs a receipt, and wallet scams use fake screenshots | Law (Consumer Protection Act) and documented scam | A numbered receipt for every amount, issued only once the cashier sees the money arrive, with takings by cashier | P1 |

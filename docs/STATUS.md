@@ -74,7 +74,13 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 - **Phase P1 streams** (17-18 Nov, lead): P1c to P1i in three parallel streams, on `main` through
   `7580531a`. After a merge: `pnpm db:deploy`, both `generate`s and `pnpm db:seed`, for `pnpm dev`.
 - **P1c, pricing, guard** (17 Nov, 676-678): Saait dates; `priceQuote`; venues spare bookings.
+- **Pre-launch pass** (18 Nov, from 731): audit, then fixes in slices: whole rupees (731), refund
+  race (732), storefront signed out (733), team links (734), per-person limits (735), quotes agreed
+  in person (736).
+- **Phase P1 streams** (17-18 Nov, lead): P1c to P1i in three parallel streams, on `main` through
+  `7580531a`. After a merge: `pnpm db:deploy`, both `generate`s and `pnpm db:seed`, for `pnpm dev`.
+- **P1c, pricing, guard** (17 Nov, 676-678): Saait dates; `priceQuote`; venues spare bookings.
 - **Pre-launch pass** (18 Nov, from 731): a whole-codebase audit, then fixes in slices. Rupees are
   written whole (731); a late refund can't undo a parallel completion (732);
   the storefront is always signed out (733); a team link from another site asks first (734);
-  signed-in rate limits count per person (735).
+  signed-in rate limits count per person (735); staff can record a quote agreed in person (736).

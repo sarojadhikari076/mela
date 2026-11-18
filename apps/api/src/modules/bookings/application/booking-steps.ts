@@ -32,6 +32,7 @@ export type BookingChange =
   | 'quoted'
   | 'texted'
   | 'accepted'
+  | 'acceptedInPerson'
   | 'confirmed'
   | 'movedRequoted'
   | 'guaranteeChanged'
@@ -141,6 +142,7 @@ export class BookingSteps {
       createdAt: quote.createdAt.toISOString(),
       textedAt: quote.textedAt?.toISOString() ?? null,
       acceptedAt: quote.acceptedAt?.toISOString() ?? null,
+      acceptedInPerson: quote.acceptedInPerson,
       link: this.linkOf(quote.id),
     };
   }

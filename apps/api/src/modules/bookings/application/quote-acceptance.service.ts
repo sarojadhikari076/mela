@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 
-import type { PublicQuote, Slot } from '@mela/contracts';
+import type { BookingView, PublicQuote, Slot } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
@@ -190,6 +190,44 @@ export class QuoteAcceptance {
       });
 
       return this.publicOf((await this.quotes.byId(quote.id)) ?? quote);
+    });
+  }
+
+  /**
+   * The venue's staff record that the family agreed in person, on paper or by word: for a family
+   * with no number Mela can text, or while SMS is off (decision 736). The same writes as `accept`,
+   * under the booking's lock, except that no number is proved, and the audit log names who did it.
+   */
+  acceptInPerson(bookingId: string): Promise<BookingView> {
+    return this.steps.step(bookingId, 'change', async (transaction, booking) => {
+      const now = this.clock.now();
+      const quote = await this.quotes.current(booking.id, transaction);
+      const isHeld =
+        booking.status === 'HELD' && booking.heldUntil !== null && booking.heldUntil > now;
+      const isOpen = isHeld || booking.status === 'CONFIRMED';
+
+      if (
+        !quote ||
+        quote.acceptedAt ||
+        !isOpen ||
+        !(await this.quotes.accept(transaction, quote.id, now, { inPerson: true }))
+      ) {
+        throw new QuoteNotOpenError();
+      }
+
+      await this.bookings.update(transaction, booking.id, {
+        quote: snapshotOf(quote),
+        terms: quote.terms,
+        totalMinor: quote.totalMinor,
+        advanceMinor: quote.advanceMinor,
+        quoteAcceptedAt: now,
+      });
+      await this.schedule.redrawIn(transaction, booking.id);
+      // Recorded before the confirmation it may earn, so the log reads in the order it happened.
+      await this.steps.record(transaction, booking, 'acceptedInPerson');
+      await this.confirmations.confirmIfAdvanceCovered(transaction, booking.id, 0);
+
+      return null;
     });
   }
 

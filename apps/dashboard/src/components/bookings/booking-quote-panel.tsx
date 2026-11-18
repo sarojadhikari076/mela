@@ -1,8 +1,11 @@
 'use client';
 
-import { Copy, FileText, Smartphone } from '@gravity-ui/icons';
+import { CircleCheck, Copy, FileText, Smartphone } from '@gravity-ui/icons';
 import { Button, buttonVariants, Chip, Paragraph, toast } from '@heroui/react';
-import { bookingQuotesControllerText } from '@mela/api-client';
+import {
+  bookingQuotesControllerAcceptInPerson,
+  bookingQuotesControllerText,
+} from '@mela/api-client';
 import {
   languageOf,
   toCurrencyCode,
@@ -16,6 +19,7 @@ import { useState } from 'react';
 
 import { whenInNepal } from '../../lib/booking-format';
 import { browserApi } from '../../lib/browser/browser-api';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { useVenueCall } from '../../shared/forms/venue-sheet';
 import { Panel } from '../../shared/panel';
 
@@ -48,7 +52,8 @@ export type BookingQuotePanelProps = {
 /**
  * The booking's quote (doc 22, P1e): its lines, one all-in total with the VAT inside it, and the
  * advance that confirms the booking. Sent as a Nepali link, texted from here or shared from the
- * manager's own phone into WhatsApp or Viber, and accepted by the family with an SMS code.
+ * manager's own phone into WhatsApp or Viber, and accepted by the family with an SMS code, or
+ * recorded here by staff when the family agreed in person (decision 736).
  */
 export function BookingQuotePanel({
   organizationId,
@@ -157,7 +162,9 @@ function QuoteBody({ organizationId, booking, quote, canShare }: QuoteBodyProps)
       <Paragraph size="sm">{t('advance', { advance: price(quote.advanceMinor) })}</Paragraph>
       {quote.acceptedAt ? (
         <Chip className="self-start" color="success" variant="soft">
-          {t('accepted', { when: whenInNepal(quote.acceptedAt, language) })}
+          {t(quote.acceptedInPerson ? 'acceptedInPerson' : 'accepted', {
+            when: whenInNepal(quote.acceptedAt, language),
+          })}
         </Chip>
       ) : (
         <QuoteShare
@@ -176,7 +183,9 @@ function QuoteShare({ organizationId, booking, quote, canShare }: QuoteBodyProps
   const t = useTranslations('bookings.quote');
   const language = languageOf(useLocale());
   const call = useVenueCall();
+  const [isRecording, setRecording] = useState(false);
   const message = t('shareText', { family: booking.familyName, link: quote.link });
+  const path = { orgId: organizationId, bookingId: booking.id };
 
   if (!canShare) {
     return null;
@@ -194,18 +203,15 @@ function QuoteShare({ organizationId, booking, quote, canShare }: QuoteBodyProps
           isDisabled={!booking.phone}
           size="sm"
           onPress={() =>
-            void call(() =>
-              bookingQuotesControllerText({
-                client: browserApi,
-                path: { orgId: organizationId, bookingId: booking.id },
-              }),
-            ).then((failure) => {
-              if (failure) {
-                toast.danger(failure);
-              } else {
-                toast.success(t('textedToast'));
-              }
-            })
+            void call(() => bookingQuotesControllerText({ client: browserApi, path })).then(
+              (failure) => {
+                if (failure) {
+                  toast.danger(failure);
+                } else {
+                  toast.success(t('textedToast'));
+                }
+              },
+            )
           }
         >
           <Smartphone aria-hidden />
@@ -235,7 +241,40 @@ function QuoteShare({ organizationId, booking, quote, canShare }: QuoteBodyProps
           <Copy aria-hidden />
           {t('copy')}
         </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onPress={() => {
+            setRecording(true);
+          }}
+        >
+          <CircleCheck aria-hidden />
+          {t('inPerson')}
+        </Button>
       </div>
+      {isRecording && (
+        <ConfirmDialog
+          body={t('inPersonBody')}
+          cancel={t('inPersonCancel')}
+          confirm={t('inPersonConfirm')}
+          status="accent"
+          title={t('inPersonTitle', { family: booking.familyName })}
+          onClose={() => {
+            setRecording(false);
+          }}
+          onConfirm={async () => {
+            const failure = await call(() =>
+              bookingQuotesControllerAcceptInPerson({ client: browserApi, path }),
+            );
+
+            if (!failure) {
+              toast.success(t('inPersonDone'));
+            }
+
+            return failure;
+          }}
+        />
+      )}
     </div>
   );
 }

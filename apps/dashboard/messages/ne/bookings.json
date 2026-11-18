@@ -191,7 +191,14 @@
       "whatsapp": "WhatsApp",
       "viber": "Viber",
       "copy": "लिङ्क कपी",
-      "copied": "लिङ्क कपी भयो"
+      "copied": "लिङ्क कपी भयो",
+      "acceptedInPerson": "प्रत्यक्ष स्वीकार गरियो, {when}",
+      "inPerson": "प्रत्यक्ष सहमति",
+      "inPersonTitle": "{family} ले सहमति जनाएको दर्ता गर्ने?",
+      "inPersonBody": "कागजमा वा मौखिक रूपमा सहमति भएमा प्रयोग गर्नुहोस्। बयाना तिरेपछि बुकिङ पक्का हुन्छ।",
+      "inPersonConfirm": "सहमति दर्ता गर्नुहोस्",
+      "inPersonDone": "सहमति दर्ता भयो",
+      "inPersonCancel": "अहिले होइन"
     },
     "changes": {
       "move": "मिति सार्नुहोस्",

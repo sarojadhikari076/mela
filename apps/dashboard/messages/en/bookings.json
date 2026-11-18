@@ -191,7 +191,14 @@
       "whatsapp": "WhatsApp",
       "viber": "Viber",
       "copy": "Copy link",
-      "copied": "Link copied"
+      "copied": "Link copied",
+      "acceptedInPerson": "Accepted in person, {when}",
+      "inPerson": "Agreed in person",
+      "inPersonTitle": "Record that {family} agreed?",
+      "inPersonBody": "Use this when they agreed on paper or by word. The booking confirms once the advance is paid.",
+      "inPersonConfirm": "Record agreement",
+      "inPersonDone": "Agreement recorded",
+      "inPersonCancel": "Not yet"
     },
     "changes": {
       "move": "Move the date",

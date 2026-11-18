@@ -49,11 +49,13 @@ export type QuoteRecord = {
   textedAt: Date | null;
   replacedAt: Date | null;
   acceptedAt: Date | null;
+  /** True when the venue's staff recorded the family's agreement in person (decision 736). */
+  acceptedInPerson: boolean;
 };
 
 export type NewQuote = Omit<
   QuoteRecord,
-  'id' | 'createdAt' | 'textedAt' | 'replacedAt' | 'acceptedAt'
+  'id' | 'createdAt' | 'textedAt' | 'replacedAt' | 'acceptedAt' | 'acceptedInPerson'
 >;
 
 const RECORD = {
@@ -71,6 +73,7 @@ const RECORD = {
   textedAt: true,
   replacedAt: true,
   acceptedAt: true,
+  acceptedInPerson: true,
 } satisfies Prisma.BookingQuoteSelect;
 
 type RecordRow = Prisma.BookingQuoteGetPayload<{ select: typeof RECORD }>;
@@ -248,7 +251,12 @@ export class BookingQuotesRepository {
    * Accepted, and its code spent for good; the quote it changes, if any, is replaced by it
    * (decision 708). False when it wasn't the open quote.
    */
-  async accept(transaction: TenantTransaction, id: string, at: Date): Promise<boolean> {
+  async accept(
+    transaction: TenantTransaction,
+    id: string,
+    at: Date,
+    { inPerson = false }: { inPerson?: boolean } = {},
+  ): Promise<boolean> {
     const quote = await transaction.bookingQuote.findFirst({
       where: { id, replacedAt: null, acceptedAt: null },
       select: { bookingId: true },
@@ -264,7 +272,7 @@ export class BookingQuotesRepository {
     });
     await transaction.bookingQuote.updateMany({
       where: { id },
-      data: { acceptedAt: at, codeHash: null, codeExpiresAt: null },
+      data: { acceptedAt: at, acceptedInPerson: inPerson, codeHash: null, codeExpiresAt: null },
     });
 
     return true;

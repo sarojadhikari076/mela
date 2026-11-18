@@ -173,6 +173,8 @@ export const quoteSchema = pricedQuoteSchema.extend({
   /** When the link was last texted to the family, or null when it was only shared by hand. */
   textedAt: isoDateTime.nullable(),
   acceptedAt: isoDateTime.nullable(),
+  /** Recorded by the venue's staff for a family who agreed in person, rather than by their code. */
+  acceptedInPerson: z.boolean(),
   /** The storefront path the family opens, in Nepali: `/ne/q/<id>#<token>`. */
   link: z.string(),
 });

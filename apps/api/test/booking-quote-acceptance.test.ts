@@ -236,3 +236,60 @@ describe('accepting, around the edges', () => {
     expect((await desk.bookingOf(booking.id)).phoneVerifiedAt).toBeNull();
   });
 });
+
+// Decision 736: a family who agrees in person, with no number Mela can text or while SMS is off.
+describe('accepting in person, recorded by the venue', () => {
+  const acceptInPerson = (bookingId: string) =>
+    send('post', path(venue.id, `/bookings/${bookingId}/quote/accept-in-person`));
+
+  it('copies the quote onto the booking with no code, and names who recorded it', async () => {
+    const booking = await quoteOf((await heldBooking(newMobile())).id);
+    const sent = sms.sent.length;
+
+    await acceptInPerson(booking.id).expect(200);
+
+    const after = await desk.bookingOf(booking.id);
+
+    expect(after).toMatchObject({
+      status: 'HELD',
+      totalMinor: booking.quote?.totalMinor,
+      advanceMinor: booking.quote?.advanceMinor,
+      phoneVerifiedAt: null,
+    });
+    expect(after.quote).toMatchObject({ acceptedInPerson: true });
+    expect(after.quote?.acceptedAt).not.toBeNull();
+    // Nothing was texted to accept it.
+    expect(sms.sent).toHaveLength(sent);
+
+    const entry = await app.get(PrismaService).auditLog.findFirstOrThrow({
+      where: { targetId: booking.id, action: 'BOOKING_CHANGED' },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    expect(entry).toMatchObject({ actorEmail: owner.email, after: { change: 'acceptedInPerson' } });
+  });
+
+  it('confirms at once when what is already paid covers the advance', async () => {
+    const booking = await quoteOf((await heldBooking(newMobile())).id);
+
+    vi.spyOn(app.get(PaidSoFar), 'paidFor').mockResolvedValue(booking.quote?.advanceMinor ?? 0);
+    await acceptInPerson(booking.id).expect(200);
+
+    expect((await desk.bookingOf(booking.id)).status).toBe('CONFIRMED');
+  });
+
+  it('refuses a hold past its time, and a quote already accepted', async () => {
+    const lapsed = await quoteOf((await heldBooking(newMobile())).id);
+
+    await app.get(PrismaService).booking.update({
+      where: { id: lapsed.id },
+      data: { heldUntil: new Date(Date.now() - 60_000) },
+    });
+    expect(codeOf((await acceptInPerson(lapsed.id).expect(409)).body)).toBe('QUOTE_NOT_OPEN');
+
+    const accepted = await quoteOf((await heldBooking(newMobile())).id);
+
+    await acceptInPerson(accepted.id).expect(200);
+    expect(codeOf((await acceptInPerson(accepted.id).expect(409)).body)).toBe('QUOTE_NOT_OPEN');
+  });
+});

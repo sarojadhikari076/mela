@@ -183,6 +183,8 @@ model BookingQuote {
   textedAt       DateTime? @map("texted_at") @db.Timestamptz
   replacedAt     DateTime? @map("replaced_at") @db.Timestamptz
   acceptedAt     DateTime? @map("accepted_at") @db.Timestamptz
+  // Recorded by the venue's staff for a family who agreed in person, not by the family's code.
+  acceptedInPerson Boolean @default(false) @map("accepted_in_person")
   // The family's acceptance code, hashed and bound to this quote and number (decisions 447-455).
   codeHash       String?   @map("code_hash")
   codeExpiresAt  DateTime? @map("code_expires_at") @db.Timestamptz
