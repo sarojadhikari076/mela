@@ -28,15 +28,16 @@ Mela should feel like a well-made physical ticket: tactile, confident and a litt
 | Personality | Dark, confident, music-first. The artwork brings the colour |
 | Base palette | The Netflix preset's neutrals, with no tint: `oklch(12%)` background and `oklch(21%)` surfaces in dark, `oklch(97%)` and white in light |
 | Primary action | Red `oklch(58.14% 0.2349 27.99)` with white text, at 4.67:1. It's the only accent, so red never means "fine" or "ready": those states are neutral or green |
+| Status | **Accent is the organiser's colour and means "press this", never a state.** Statuses take four tones, live, attention, problem and neutral, through `StatusChip` (decision 740) |
 | Display type | Archivo at full width and weight, uppercase, on `h1` and `h2`. It's the closest free match to Shotgun's paid Monument Extended. Every app that draws the Stage theme loads the font's width axis (decision 423). A section's or card's heading under it takes `plain-heading`, which sets it in the body face |
 | Body type | Space Grotesk |
-| Nepali | Noto Sans Devanagari, behind both faces. Nepali has no capitals, so what Stage sets for them doesn't apply: on a page in Nepali, display headings are set at 1.2, not solid, so the marks above the headline bar and below the baseline clear the next line, and no letter is spaced, wider or tighter, because the bar joins a word's letters. It follows `:lang(ne)` in `apps/web/src/app/globals.css`, so nothing at a call site asks for it. A code in the mono face keeps its spacing, and a solid line that isn't a heading takes `[&:lang(ne)]:leading-[1.2]` (decision 617). The share cards set Nepali the same way |
+| Nepali | Noto Sans Devanagari, behind every face. Devanagari's headline bar joins a word's letters, so no Nepali text is letter-spaced except codes in the mono face, and `h1` to `h3` take a 1.25 line so the marks clear the next line. The rule is `:lang(ne)` in `packages/ui/theme.css`, for all three apps, so no call site asks for it (decisions 617, 741); Stage's display headings keep their own 1.2 |
 | Numbers | Tabular figures in all prices and tables |
 | Corners | `--radius` and `--field-radius` of `0.125rem`, which makes buttons and cards 6px and fields 2px, as the theme builder shows them |
 | Elevation | Surface steps and thin borders, with shadows reserved for overlays |
 | Imagery | Organiser artwork, beside the title on desktop and below it on phones |
 | Fields | The preset's own: no border, and a fill. On anything raised (cards, drawers, dialogs, tables) they take `--default`, the fill of HeroUI's secondary variant, through tokens, so no field sets a variant. They're 36px beside a 36px button, and 40px below `md`, where buttons are |
-| Links | `TextLink` inside a sentence or as a row's name, taking its size and weight from what's around it; elsewhere, the same look is the `text-link` utility. `ActionLink` in a panel's header: small, muted, with a chevron, so it never competes with the heading. `BackLink` above a page's title |
+| Links | `TextLink` inside a sentence or as a row's name, taking its size and weight from what's around it; elsewhere, the same look is the `text-link` utility. `ActionLink` in a panel's header: small, muted, with a chevron, so it never competes with the heading. Breadcrumbs carry the way back; there is no back link |
 | Icons | Gravity UI icons on every button with a verb, every menu item and every tab. An icon-only button is `IconButton`, whose label is its accessible name and its tooltip. A button that waits on the server is `PendingButton`, whose icon becomes the spinner. A row's spare actions are a `RowMenu`. A bin means delete: archiving has its own icon |
 | Page glow | The artwork blurred by 64px, behind the top 480px of the page and fading into the background |
 | Signature motif | The ticket stub, on issued tickets only |
@@ -45,7 +46,7 @@ Mela should feel like a well-made physical ticket: tactile, confident and a litt
 | Dashboard | The Netflix preset with Inter. It follows the system's light or dark setting until the account menu's System, Light and Dark control says otherwise. Pages use the full width, with no centred column |
 | Sign-in and sign-up | One centred column on the hero field: the logo above a plain form, with the page's own colour pooled under it so the words always have clean ground. The same shape at every width. Mela red, never an organiser's colour, because there is no organiser yet (doc 14, decision 318) |
 
-**Avoid:** purple gradients, glassmorphism everywhere, generic hero illustrations, stock dashboard card grids, and icons in coloured circles.
+**Avoid:** purple gradients, glassmorphism, generic hero illustrations, stock dashboard card grids, icons in coloured circles, dashed boxes that nothing can be dropped into, and `rounded-xl` or larger in product UI.
 
 **Worth using on event pages:** a bar pinned to the bottom on phones with the all-in price and the buy button (DICE), and add to calendar with one clear host line (Humanitix). That bar is `StickyActionBar`: it measures itself into `--sticky-bar-height`, and the site footer leaves that much room below itself, so the bar never covers the end of the page (decision 313).
 
@@ -311,7 +312,7 @@ its three.js chunk: the second scene in the storefront costs **2.8 KB** on top o
 
 - Mobile: full-bleed image, title, date, place, all-in "from" price, sticky "Get tickets" bar.
 - An event in Nepal gives its date in Bikram Sambat after the AD one, as "Sat, 20 Mar 2027, 18:00 · 6 Chaitra 2083 BS", wherever a buyer sees it. Months are spelled as Nepali calendars spell them (decision 439).
-- Desktop: one column, with tickets edge to edge and a bar pinned to the bottom for the basket.
+- Desktop: from 1024px of page, two columns, the details on the left and the ticket picker with its all-in total in a sticky column on the right; below that, one column with the bar pinned to the bottom.
 - Sections: tickets, about, lineup or timetable, location, FAQs, organiser, refund policy. Built so far: tickets, about, organiser, age and refund policy, in `EventPage` from `packages/ui`.
 - Its columns follow its own width, not the window's, so the dashboard's preview matches.
 
@@ -343,164 +344,147 @@ Show every date before payment. If a plan costs more, show exactly how much.
 
 A beautiful ticket view that works offline after first load, with screen brightness guidance, add-to-calendar and clear entry information.
 
+## Page templates
+
+Every dashboard page is one of a few templates in `apps/dashboard/src/shared/templates/`, so a page
+states its shape instead of composing it from `div`s (decision 745). Inside the main column they
+follow **the column's own width** through `@container/page` on `<main>`, at the size classes below
+(compact < 600, medium 600–839, expanded ≥ 840), so a 1024 window with the sidebar open is medium.
+
+| Template | For | Shape |
+|---|---|---|
+| `ListTemplate` | Events, Orders, Audience, Issues, Team, an event's lists, every console list | Title, at most one primary and one secondary action, one `ListToolbar` row, then a `DataGrid` that fills the height left and scrolls inside itself. Nothing else above the list |
+| `DetailTemplate` | A complaint, an organiser check, a person, a booking | The object's header with its status beside the title, panels in the main column, and supporting facts in a 320px rail (`--container-rail`) from expanded; below it the rail follows the main column |
+| `OverviewTemplate` | Home, an event's overview, the console's overview | A sentence as the title, three to five figures, what needs attention (only when there is any, first on a phone), a wide panel beside a narrow one from expanded, then full-width panels |
+| Settings | Organisation, account, event and console settings | One form per tab, one save bar; instant actions (connect Stripe, two-step, invite) are rows with a trailing button |
+| Focused | Create organisation, create event, the payout check | A step label and `ProgressBar`, one 40rem column (`--container-reading`), Back left and the one primary right |
+
+**States, per template.** Loading is that template's skeleton from `shared/skeletons.tsx` or
+`shared/event-skeletons.tsx` (`ListPageSkeleton`, `DetailSkeleton`, `OverviewSkeleton`,
+`FormPageSkeleton`, `BoardSkeleton`), so a skeleton never promises another page. Empty is
+`EmptySection`. A failure inside a shell is `ShellError`, which keeps the navigation and shows the
+error's digest as a reference; `app/error.tsx` is the last resort only. If the current user can't be
+read for a network reason, the layout renders the shell with a retrying banner (`ShellUnavailable`),
+and the API client reads once more after a dropped connection or a 502 or 503 (UX-13).
+
+**Empty states** (`EmptyState`): a bare 24px muted icon, never in a disc; a surface card on a bare
+page, nothing inside a card, and a dashed edge only where something can be dropped in
+(`isDropTarget`). First use: "No X yet", one sentence on what makes X appear, one action. No
+results: no icon, "No X match", never the create action. Not permitted: a lock and "Ask an owner
+for access." A draft shows no figures of zero.
+
+**Overlays.** A **page** has its own URL, more than about eight fields, or tabs. A `SheetPanel` reads
+or quick-edits one row without losing the list. A `FormSheet` is a create or edit of six fields or
+fewer. A `ConfirmDialog` asks before something costly or irreversible. A `Popover` picks one thing
+from a short list, such as switching event.
+
 ## Organiser experience
 
 ### Navigation
 
-```
-Home (needs attention, upcoming events)
-Events
-Orders
-Audience
-Finance
-[Event picker]
-  └ Overview · Tickets · Options · Capacity · Orders · Promotions · Preview · Settings
-    (and later Attendees · Seating · Door · Reports)
-Team
-Audit log
-Settings
-```
+The sidebar is **the workspace only** (decision 742): Home; Events, Orders, Audience, Finance,
+Issues for ticketing; Calendar, Bookings, Functions, Money, Halls and prices for a venue, each
+group labelled only where an organisation offers both; Team, Audit log and Settings. No label
+names two places. Its foot is the person's own menu: avatar, name and role, opening Account,
+organisation settings, the platform console for staff, the door app, theme, language and sign out.
+It collapses to a 56px rail (Cmd or Ctrl B, remembered in a cookie). The top bar holds the toggle,
+breadcrumbs for every route including `/venue/*`, search, notifications, and on a phone the person's
+menu.
+
+**An event's pages are tabs in its header**, on every page of it: Overview, Tickets (Board,
+Options, Capacity, Promo codes), Orders, People (Attendees, Guest list), Event day (Door, Box office,
+Issues) and Settings. A tab with several pages shows them as a second row. Tabs are links with
+`aria-current`, not HeroUI `Tabs`, because each is a page. The switcher after the event's name keeps
+the current sub-page. The header carries at most one primary and one secondary action: Publish and
+Preview on a draft, Share once live, the rest in the `⋯` menu. Finance shows Overview, Payouts and,
+for rupee organisations, Entertainment tax as tabs over their own routes.
+
+**Phones** get a bottom bar of the four places each kind of organisation uses most, plus More,
+which opens the full navigation as a bottom sheet. It hides while typing and on full-height pages.
+
+The previous shape, an event picker in the sidebar with the event's 13 pages under it, is recorded
+in decision 742.
 
 ### Key patterns
 
 | Pattern | Use |
 |---|---|
-| Command palette | `⌘K` to search events, pages and actions, grouped, with the current event's pages first and keyboard hints in the footer. Orders and attendees join it as they arrive. It also reaches the settings tabs and does everything the account menu and organisation picker do: switch organisation, language and theme, open the door app, sign out. **A new page or account action is added here in the same change** |
-| Setup checklist | Guides a new organiser through publishing, at the top of a draft's overview. It shows the API's readiness checks, so it can't disagree with what publishing accepts, and each open step links to where it's done |
-| Live page preview | Side-by-side editing of the event page, as the Preview tab. Prices are all-in and follow an unsaved fee choice. Phones switch between Edit and Preview. It's always dark, like the storefront, but uses the dashboard's type until the storefront's event page exists |
-| Ticket board | A full-height page of Kanban columns by category. Only columns scroll, inside a fixed title and an "Add ticket" footer, and each column is a flat list with a line between tickets. Cards move by mouse, touch, arrow keys or a menu. Grips and menus sit at the end of the row and appear on hover where a device can hover, keeping their space while hidden so nothing shifts or looks indented. The category's count sits beside its name. Fee notes live in a tooltip beside the page title, which a tap also opens. Filtering turns dragging off, because positions in a filtered list mean nothing |
-| Option list | An event's options are one bordered list, each row showing how it's answered, its choices with price and stock left, and which tickets ask it. An empty list offers the presets. Tickets pick options from a searchable multi-select in the ticket drawer |
-| Multi-select | `FormMultiSelectField`, on HeroUI's Autocomplete: one field that opens a searchable list, with the choices as text in the trigger. Use it wherever a form would otherwise list a column of checkboxes |
-| Ticket details | Choosing a ticket on the board opens a drawer with what it has done: sold, orders, revenue, what's left, 30 days of sales and the latest orders, then how it's set up. Its button goes on to the editor. Door staff see the set-up, with no sales. Stock in this drawer is left to sell only, because a shared pool's sold count isn't this ticket's |
-| Settings | Organisation and event settings are tabbed pages with the open tab in the address, so a link can open one. `UrlTabs` for separate panels, and `EventForm`'s `tabs` layout for one form across tabs, which opens the first tab with a problem when a save fails |
-| Overlays | **Every overlay is a HeroUI Sheet**, from `@mela/ui`, in one of three shapes (decision 410). `SheetPanel` is work beside the page — an order, a ticket type, the filters, the navigation: **from the right at 600 and above, up from the bottom below it**, in `sm`/`md`/`lg` widths. `ConfirmSheet` is a blocking question, with a status mark and two buttons and `role="alertdialog"`. `FormSheet` is a short form that doesn't deserve a page. Both of those stay **in front of you at every width**: a bottom sheet on a phone, and a centred 28rem card floating off the bottom edge on a pointer, because a question is not beside the work, it *is* the work until it is answered. A panel is for quick work without losing your place, not for reading something that has its own page: editing an event has its own page, and only creating one uses a panel |
-| How a sheet knows its edge | `useIsCompactWindow()` — one `matchMedia('(width < 600px)')` on `useSyncExternalStore`, at the Compact threshold above, not Tailwind's `sm`. **This is the one place a window media query is right**, because an overlay is pinned to the window rather than sitting in a cell of it. It is read in JavaScript because `placement` is a prop: React Aria drives a sheet's gestures and exit from a scroll container, and `sheet.css` says in as many words not to move the panel with CSS |
-| Sheet traps | Two, both commented in `sheet.tsx`. **`isDetached` and a width cap are needed together** — detached alone is full width, and a margin alone never lands, because React Aria cancels its overscroll padding with an *inline* `margin-bottom`. And **a sheet taller than its window never scrolls its body**, because `[data-expanded]` only arrives when an `IntersectionObserver` sees the whole panel |
-| Card and table views | Lists that benefit from artwork offer both, with the choice remembered in a cookie. Choosing an event opens its overview. Its "⋯" menu goes to its settings |
-| Page height | A page whose main thing should fill the window wraps it in `PageFill`, which marks itself `data-page-fill` so the event layout knows to be exactly as tall as the window. `ListPage` is `PageFill`. An empty section uses `EmptyState` with `isFill`, so it is as tall as the list it replaces instead of a small box above a field of background |
-| Lists | Every table is one `DataGrid`, inside a `ListScope`, with `ListToolbar` above it, on a `ListPage`. The table fills the height left over, its rows scroll under a fixed header, and paging sits on the table's own surface, always in view. Search, filters, sort and page live in the address, so a view can be shared and the back button works, and the server does the work. A change keeps the old rows on screen, dimmed, until the new ones arrive. A filter that returns nothing says what to try, and only a list with no data at all offers the main action |
-| Saved table views | Filters and columns persist per user |
-| Inline edit | Capacity and price updates in the table |
-| Undo toast | For safe reversible actions |
-| Confirm by typing | Only for destructive bulk actions, such as cancelling an event |
+| Status tone | One `StatusChip` and one `STATUS_TONES` registry in `packages/ui` (decision 740). Four tones: live (`success`), attention (`warning`), problem (`danger`), neutral (`default`). **Accent is never a status.** Over imagery, `onMedia` draws a solid pill with a tone dot. `status.spec.ts` measures every tone's contrast in both themes |
+| Command palette | `⌘K` searches events, pages and actions, with the current event's pages first, and does everything the person's menu and the organisation switcher do. **A new page or account action is added here in the same change** |
+| Setup checklist | At the top of a draft's overview, from the API's readiness checks, so it can't disagree with what publishing accepts |
+| Live page preview | The header's Preview action on a draft: side-by-side editing, always dark like the storefront. Phones switch between Edit and Preview |
+| Ticket board | Columns by category from 600px of board, each scrolling under its own header; below that, one list grouped by category with a worded Add ticket in each group. The counts by state are toggles that filter, on one line that scrolls. Cards move by mouse, touch, arrow keys or a menu; filtering turns dragging off. Fee notes sit in a tooltip beside the title |
+| Option list | One list, each row showing how it's answered, its choices with price and stock, and which tickets ask it. Tickets pick options with `FormMultiSelectField` |
+| Ticket details | Choosing a ticket opens a drawer: sold, orders, revenue, what's left, 30 days of sales, then its set-up. Door staff see the set-up only |
+| Settings | Tabbed pages with the tab in the address. `UrlTabs` for separate panels, `EventForm`'s `tabs` layout for one form across tabs, which opens the first tab with a problem |
+| Overlays | Every overlay is a HeroUI Sheet from `@mela/ui` (decision 410): `SheetPanel` from the right at 600 and above and from the bottom below; `ConfirmSheet` and `FormSheet` in front at every width, a centred 28rem card on a pointer. `useIsCompactWindow()` is the one window query, because a sheet's edge is a prop |
+| Card and table views | Lists that benefit from artwork offer both, remembered in a cookie; a phone always gets cards |
+| Page height | `PageFill` (and `ListTemplate` on it) marks `data-page-fill`, so the event layout is exactly as tall as the window |
+| Lists | One `DataGrid` in a `ListScope` under one `ListToolbar`. Search, filters, sort and page live in the address; old rows dim until new ones arrive. A filter that finds nothing says what to try |
+| Undo toast | For safe reversible actions only, past tense, five words or fewer |
+| Confirm by typing | Only for cancelling an event with sales, closing an organisation, deleting an account |
 
-HeroUI's Command, DataGrid and Filters components are paid Pro items, so we build our own on the free parts, following Pro's shapes. `DataGrid` takes columns, rows and a page. The command palette uses HeroUI's Modal, SearchField and ListBox with React Aria's `Autocomplete`.
-
-An order opens in a drawer over its list, at `?order=`, with no page of its own. A question that comes with a ticket sits under that ticket, once per item, and extras appear under the tickets once one that offers them is chosen.
-
-A drawer's whole-form errors sit in its footer above the save button, because a long form can scroll its top out of view. Its Cancel closes through `SheetClose`, so it animates out like every other way out. When a drawer, panel or step replaces its own view, `useFocusOnChange` takes focus to the new heading. In a long editor, a failed save also says there to check the fields marked in red, because a field's own message can land just out of view.
-
-Event times are entered as wall-clock time in the event's timezone and stored in UTC. Use HeroUI's Autocomplete for long pick-lists, not ComboBox, whose popover closed unpredictably inside the event form.
-
-HeroUI v3 has no Navbar or Sidebar. The shell is a 240px sidebar that collapses to a 56px icon rail with tooltips, using Cmd or Ctrl B or the navbar toggle, and remembers its state in a cookie. Between the workspace and organisation links sits an event picker, with that event's pages under it. It shows the event in the address, or the last one you had open, or the next coming up, so those pages stay in reach from anywhere. Choosing another event keeps you on the same kind of page. Phones use a right Drawer with the same navigation. The navbar holds the sidebar toggle, breadcrumbs, search, notifications and the account menu, and only the main column scrolls. The account menu's card is two rows, with the name and role above the email, and the theme control sits below it as a segmented control. Organisations and events share one `SidebarPicker`: a field showing what you're in, which opens a searchable list, and on the rail only the thumbnail. The navbar's search is a button drawn as HeroUI's search field, so it reads as a place to type; it is a 40px icon below `lg` and opens out to 256px at `lg`, because the breadcrumbs arrive at `md` and a field that wide left them nothing on a tablet. The breadcrumbs themselves truncate rather than run out of their box, and the crumb that gives way is whichever sits between the section and the page you are on.
-
-HeroUI's Segment is a Pro component, so `Segmented` in `packages/ui` is our own, on `ToggleButtonGroup`. React Aria's `SelectionIndicator` slides the selected pill between segments, as Pro's does, and nothing else behind a segment paints. Use it for every choice of two to four short things. `sm` is for inside a card, and `md` sits level with a field in a toolbar.
-
-A switch, tick box or radio puts its control and `Label` inside `Content`, with any `Description` beside `Content`. Anything else stacks the label under the control. A date that can be empty clears from an icon inside its field.
+HeroUI's Command, DataGrid, Filters and Segment are Pro items, so we build our own on the free
+parts, following Pro's shapes. `Segmented`, on `ToggleButtonGroup`, is every choice of two to four
+short things. An order opens in a drawer at `?order=`. A drawer's whole-form errors sit in its
+footer; `useFocusOnChange` takes focus to a replaced view's heading. Event times are entered as
+wall-clock time in the event's zone and stored in UTC. A switch, tick box or radio puts its control
+and `Label` inside `Content`.
 
 ### Event overview
 
-It answers the same three questions for one event, in the order an organiser asks them, following the primary and secondary columns of Shopify's and Stripe's detail pages and the sections of ticketing overviews such as Hi.Events and Eventcube:
+It shows the state the event is in (decision 746).
 
-0. On a draft, the setup checklist. On a cancelled or archived event, a notice saying so.
-1. Four KPIs in one divided card: Revenue, Sold, Left to sell, and the countdown. Two by two on a phone. A role that can't see sales gets three.
-2. Needs your attention, only when something does, using the bell's items for this event.
-3. Sales over time with a range control, beside Coming up.
-4. Capacity, Top sellers and Ticket line-up, side by side on a wide screen.
-5. A table of tickets grouped by category, beside the event's details. Images are in the event's Settings.
+- **Draft:** what is left to publish (the schedule notice and the setup checklist), then its tickets
+  by category, read-only, linking to Tickets. No figures, no chart.
+- **On sale, ended, cancelled or archived:** a notice for the last two; four figures in one divided
+  card (Revenue, Sold, Left to sell, the countdown); Needs your attention when something does; Sales
+  over time beside Coming up; Capacity beside the top five sellers.
 
-**Only show totals that are true.** A ticket's `stock` is its tightest pool, so tickets on a shared pool report the same numbers, and pools can overlap. Never add `stock.sold` up across tickets, and never multiply it by a price. Stock totals come from one pool, and each ticket shows only what's left of it. Sold per ticket, revenue and sales over time come from orders, never from stock, and a refunded or cancelled order counts in none of them. Empty categories are left out. **Never add two currencies** (decision 431): a headline or chart shows one, with a currency switch beside the range only when there are several, and a row across events shows each currency's amount side by side, "£82.60 · A$99.00".
+**Only show totals that are true.** A ticket's `stock` is its tightest pool, so tickets on a shared
+pool report the same numbers and pools can overlap. Never add `stock.sold` across tickets or
+multiply it by a price; stock totals come from one pool. Sold, revenue and sales over time come
+from orders, and refunds count in none of them. **Never add two currencies** (decision 431).
 
-Charts use `--accent` for sold, `--muted` for on hold and `--default` for what's left. `--warning` beside `--accent` fails a colour-blind check in light mode, with a ΔE of 2.1. Every chart states its numbers in text. A stacked bar per pool beats a donut, because a pool is a ratio against a limit.
+Charts use `--accent` for sold, `--muted` for held and `--default` for what's left, and every chart
+states its numbers in text. Recharts draws only what needs a pointer; capacity, top sellers and
+sparklines are HTML or SVG from the server.
 
-Recharts draws only what needs a pointer: sales over time, with one axis, a 2px line, a hairline grid and a tooltip that leads with the value. Anything that can be read at rest, such as capacity, top sellers and sparklines, is plain HTML or SVG drawn on the server, so it's there on first paint with nothing to hydrate.
+### Promotions, audit log, home
 
-### Promotions
-
-A table on the event's Promotions tab, with each code's discount, tickets, uses and live status, edited in a side drawer. Delete is disabled once a code is used, and the drawer says why its name and discount are locked. Door staff can't see codes, because a code is worth money to anyone who reads it.
-
-### Audit log
-
-A table of plain sentences, newest first, such as "Changed Finn Finance's role from Finance to Admin", with who and when. Owners and admins only, with filters as links, so a filtered view can be shared. Times are formatted on the server, because browsers name timezones differently.
-
-### Dashboard home
-
-It answers in five seconds: How are sales? Do I need to do anything? When is my next event? It leads with a sentence, such as "142 tickets sold this week, up 18%", then three KPIs with sparklines, a chart, what's coming up, what needs attention and the latest orders. System status moved to Settings.
+- **Promo codes:** a table with discount, tickets, uses and status, edited in a drawer. A used code
+  can't be deleted. Door staff can't see codes.
+- **Audit log:** plain sentences, newest first, owners and admins only, filters as links.
+- **Home:** answers in five seconds how sales are, what needs doing and what's next. A sentence as
+  the title; the organisation is named under it only for someone in several.
 
 ## Layout across devices
 
-The rule, in one line: **the page skeleton is set by the window, and everything that fills a cell
-of it is set by its own width.** Media queries for the skeleton, container queries for the parts.
+**The page skeleton is set by the window, and everything that fills a cell of it by its own
+width**: media queries for the shell, container queries for the rest (decision 394). The main
+column is the window less the 240px sidebar (from `lg`) and its padding, so 768 and 1024 hand a
+page the same 736px, and collapsing the sidebar hands back 184px no window breakpoint notices.
 
-### Why the window is the wrong ruler for a part
-
-A dashboard component is not on the window, it is in a slot the shell hands it. The shell's main
-area is the window less the sidebar (`w-60`, 240px, appearing only from `lg`) and its padding
-(`p-4`, then `lg:p-6`), so a table's actual width is:
-
-| Window | Sidebar | The table gets |
-|---|---|---|
-| 390 | none | 358px |
-| 768 | none | **736px** |
-| 1024 | 240px | **736px** |
-| 1024 | collapsed | 920px |
-| 1440 | 240px | 1152px |
-| 1440 | collapsed | 1336px |
-
-Two rows of that table carry the whole lesson. **768 and 1024 give the component exactly the same
-736px**, because the sidebar arrives at the width that was supposed to pay for more columns — so
-every `lg:` rule revealed a column into a space that had not grown by one pixel, and a laptop was
-the worst place to read a table. And **collapsing the sidebar hands back 184px that nothing could
-spend**, because no window breakpoint notices a sidebar.
-
-### The size classes
-
-The thresholds are Material 3's window size classes, used because Material defines them against
-*the window an app has been given* rather than the device it is on — the same correction. Applied
-to a component's own width:
-
-| Class | Width | What a list does | What a form does |
+| Class | Width | A list | A form |
 |---|---|---|---|
-| Compact | < 600 | Cards, one per row | One column |
-| Medium | 600–839 | Table: the row header and the `roomy` tier | One column |
-| Expanded | 840–1199 | adds the `wide` tier | Two columns where fields pair |
-| Large | ≥ 1200 | adds the `widest` tier | Two columns |
+| Compact | < 600 | Ledger lines | One column |
+| Medium | 600–839 | Table: row header and `roomy` columns | One column |
+| Expanded | 840–1199 | adds `wide` | Two columns where fields pair |
+| Large | ≥ 1200 | adds `widest` | Two columns |
 
-`DataGrid` names its container `@container/grid`, and a column says how much room it is worth with
-`from: 'roomy' | 'wide' | 'widest'`. The names are deliberately not `sm`/`md`/`lg`: those read as
-window breakpoints, and reading them that way is what caused the cramping.
+The tokens are `--container-medium`, `--container-expanded` and `--container-large`, spelt
+`@medium/page:`, `@expanded/grid:` and so on. `DataGrid` names `@container/grid`, the board
+`@container/board`, and the main column `@container/page`.
 
-### Compact is not a smaller table, it is a different shape
+**Compact is a different shape, never a worse account.** A row becomes a ledger line that carries
+every field. Rules:
 
-Below 600px a row becomes a card, because three columns in 358px is a table's remains rather than
-a table — and keeping those columns alive is what forced `break-all` to shred addresses down the
-page. A card says what the row is, puts the figure that matters opposite it, and labels the rest
-underneath.
-
-**A card carries more than the narrow table did, not less.** It has vertical room where a column
-has none, so it shows every field including the ones only a `large` table reaches. Information
-parity is the standard: a phone is a different shape, never a worse account of the same data.
-
-### Rules
-
-- **Never put a window breakpoint on a component that sits in the shell.** `sm:`/`lg:` belong to
-  the skeleton: the sidebar, the drawer-versus-page decision, the page gutters.
-- **Give a component a named container** and query that, so a component nested in a cell can own a
-  container without stealing its parent's.
-- **Restyle one markup; never render the shape twice.** The card and the row are the same cells
-  told to sit differently, not a table and a list with one hidden. Rendering both puts every value
-  in the document twice, and `display: none` does not undo that — anything reading the page finds
-  two of each. The test suite said so in the plainest words available, "strict mode violation:
-  resolved to 2 elements", and a test runner tripping over it is the cheap version of a screen
-  reader or a scraper doing the same.
-- **Label a card's lines with `content: attr(data-label)`,** not a `<span>` per cell, for the same
-  reason: a pseudo-element paints the column's name without adding it to the document once a row.
-- **Decide the shape in CSS, not JavaScript.** A `ResizeObserver` measures after paint, so every
-  load shows a frame of the wrong layout; a container query has the answer before the first paint.
-- **A container must not resize itself from its own query**, or it oscillates. Query the wrapper,
-  size the children.
-- **Test by the component's width, not the window's.** The same table at window 1024 is a
-  different size class with the sidebar open and closed, and both need looking at.
+- No window breakpoint on a component inside the shell; give it a named container.
+- **Restyle one markup; never render the shape twice**, or every value is in the document twice.
+- Label a card's lines with `content: attr(data-label)`, not a span per cell.
+- Decide the shape in CSS, not with a `ResizeObserver`, which paints a wrong frame first.
+- A container must not resize itself from its own query. Query the wrapper.
+- Test by the component's width: the same window is two size classes with the sidebar open and shut.
 
 ## Marketing pages
 
@@ -549,6 +533,11 @@ Plain, warm, human. Write "Your card was declined. Try another card or contact y
 | Error occurred | We couldn't reach the server. Your card hasn't been charged. |
 | No data | No orders yet. Share your event link to start selling. |
 
+- **A hint is eight words or fewer and never restates its label.** Longer goes in a tooltip behind an info button, or in doc 19.
+- **A page title has a lead only when it adds a fact** the title and the page don't show: a period, a scope, a zone.
+- **Buttons are verbs**, plus a noun only where the verb alone is ambiguous. Never Submit, OK or Open.
+- **One network-error vocabulary:** "Couldn't load this page" and "Check your connection, then try again", with a second sentence only where money needs reassurance.
+
 ### A list's own furniture
 
 - **A section's action sits beside its title, and the description runs under both** -- one
@@ -589,18 +578,8 @@ Plain, warm, human. Write "Your card was declined. Try another card or contact y
   of nothing, so the space between two links grows larger than the space between a heading and its
   own list, and the grouping inverts (decision 397). Prefer a size every pointer gets over a
   `pointer-coarse:` one, which cannot be seen by resizing the window it is built in.
-- **A sheet carries its own close button.** On a phone a sheet is the full width of the screen, so
-  there is little page behind it to press and a phone has no Escape key. `SheetShell` renders
-  HeroUI's `SheetCloseTrigger` once for every panel and form, so a new one never has to remember
-  (decisions 402, 410). A `ConfirmSheet` is the exception and has none: its two buttons include
-  the way out, and a third control that also means "no" is one more place to miss.
-- **A phone sheet has a drag handle**, and it is the affordance, not the mechanism: touch
-  dismissal is React Aria's native scroll snapping and works without it. A sheet against the right
-  edge of a desktop is not dragged, so it doesn't pretend to be.
-- **Under the handle, the title and the cross share one line**, close to the grip, and the last
-  thing in any sheet ends 24px up, or above a phone's home indicator. `theme.css` holds both,
-  measured in its comment.
-- Status never shown by colour alone, and never on two lines: `.chip` is `nowrap` here, because
+- **A sheet carries its own close button** (`SheetShell` renders it once), because a phone has no Escape and little page behind it; a `ConfirmSheet` has none, since Cancel is the way out. A phone sheet has a drag handle as the affordance (dismissal is native scroll snapping), its title and cross share one line under it, and its last line ends 24px up or above the home indicator (decisions 402, 410).
+- Status never shown by colour alone (every chip has its word; a calendar state has a word or a pattern), and never on two lines: `.chip` is `nowrap` here, because
   HeroUI lets a pill wrap and a wrapped pill is a blob (decision 391).
 - **Alignment is set by the container, not the component.** HeroUI's `Paragraph`, `Heading` and
   `Label` default to `align="start"` and write it on the element, which beats a parent's
