@@ -4,6 +4,8 @@ import { ArrowShapeTurnUpRight } from '@gravity-ui/icons';
 import { buttonVariants, Paragraph } from '@heroui/react';
 import { useTranslations } from 'next-intl';
 
+import { shareLinks } from '../lib/share';
+
 export type ShareTicketsProps = { eventName: string };
 
 /**
@@ -13,7 +15,8 @@ export type ShareTicketsProps = { eventName: string };
  */
 export function ShareTickets({ eventName }: ShareTicketsProps) {
   const t = useTranslations('tickets.share');
-  const text = encodeURIComponent(t('text', { event: eventName, url: window.location.href }));
+  const url = window.location.href;
+  const links = shareLinks(t('text', { event: eventName, url }), url);
   const secondary = buttonVariants({ size: 'sm', variant: 'secondary' });
 
   return (
@@ -22,16 +25,11 @@ export function ShareTickets({ eventName }: ShareTicketsProps) {
         {t('warning')}
       </Paragraph>
       <div className="flex flex-wrap gap-2">
-        <a
-          className={secondary}
-          href={`https://wa.me/?text=${text}`}
-          rel="noreferrer"
-          target="_blank"
-        >
+        <a className={secondary} href={links.whatsapp} rel="noreferrer" target="_blank">
           <ArrowShapeTurnUpRight aria-hidden />
           {t('whatsapp')}
         </a>
-        <a className={secondary} href={`viber://forward?text=${text}`}>
+        <a className={secondary} href={links.viber}>
           <ArrowShapeTurnUpRight aria-hidden />
           {t('viber')}
         </a>

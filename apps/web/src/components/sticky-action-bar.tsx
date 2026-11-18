@@ -7,7 +7,7 @@ import { STICKY_BAR_HEIGHT } from '../lib/sticky-bar';
 export type StickyActionBarProps = {
   /** Said about the bar as a whole, such as "Your basket". */
   label: string;
-  /** Hidden at this width and above, for a bar that only phones need. */
+  /** Hidden where its page's container is expanded, whose own layout has the action in view. */
   isCompactOnly?: boolean;
   children: ReactNode;
 };
@@ -51,7 +51,7 @@ export function StickyActionBar({ label, isCompactOnly = false, children }: Stic
       ref={bar}
       aria-label={label}
       className={`fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm print:hidden ${
-        isCompactOnly ? 'lg:hidden' : ''
+        isCompactOnly ? '@expanded:hidden' : ''
       }`}
       role="region"
     >

@@ -66,12 +66,15 @@ export function toPageContent(event: PublicEvent, { t, language }: EventWording)
   const location = [venueName, event.venueAddress, event.city].filter(Boolean).join(', ');
 
   return {
+    id: event.id,
     name,
     summary,
     description,
     coverImageUrl,
     logoImageUrl,
     organiser: event.organiserName,
+    organiserHref: `${language === 'en' ? '' : `/${language}`}/o/${event.organiserSlug}`,
+    directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`,
     when: when(event.startsAt, event.timezone, language),
     venue: venueName,
     address: [event.venueAddress, event.city].filter((part) => part !== '').join(', '),
@@ -95,10 +98,6 @@ export function toPageContent(event: PublicEvent, { t, language }: EventWording)
           url: '',
         }),
       },
-      {
-        label: t('directions'),
-        href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`,
-      },
     ],
   };
 }
@@ -120,10 +119,7 @@ function noteOf(ticket: PublicTicket, timeZone: string, { t, language }: EventWo
   return parts.filter((part) => part !== null).join(' · ') || null;
 }
 
-export function displayPrice(
-  price: PublicAvailability['fromPrice'],
-  t: EventMessages,
-): string | null {
+function displayPrice(price: PublicAvailability['fromPrice'], t: EventMessages): string | null {
   return price && (price.amountMinor === 0 ? t('free') : formatMoney(price));
 }
 

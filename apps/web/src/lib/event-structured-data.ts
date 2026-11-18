@@ -31,6 +31,8 @@ export function eventStructuredData(
     eventStatus: SALE_STATUS[saleStatus],
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     url,
+    // An event in Nepal is announced in both languages (decision 439).
+    ...(event.timezone === 'Asia/Kathmandu' && { inLanguage: ['ne', 'en'] }),
     ...(event.coverImageUrl && { image: [event.coverImageUrl] }),
     location: {
       '@type': 'Place',

@@ -113,24 +113,22 @@
     "notFound": "Event not found",
     "fallbackDescription": "{name}, by {organiser}.",
     "free": "Free",
-    "fromAllIn": "From {price}, all fees included",
     "from": "From {price}",
-    "unavailableTitle": "Tickets can't be shown right now",
-    "unavailableBody": "This is on our side, not yours. Try again shortly.",
+    "unavailableTitle": "Couldn’t load tickets",
+    "unavailableBody": "Try again in a moment.",
     "cancelledTitle": "This event has been cancelled",
     "cancelledBody": "The organiser will contact ticket holders about refunds.",
-    "noTicketsTitle": "No tickets are on sale yet",
-    "noTicketsBody": "Check back soon, or follow the organiser for news.",
+    "noTicketsTitle": "Tickets aren’t on sale yet",
+    "noTicketsBody": "Check back soon.",
     "ended": "This event has ended, so tickets are no longer on sale.",
     "loadingTickets": "Loading tickets",
     "helpRegion": "Help at this event",
-    "helpTitle": "Lost something, or need help?",
-    "helpBody": "Tell {organiser} about lost property or a problem at the event.",
+    "helpTitle": "Lost something or need help?",
     "report": "Report a problem",
     "tickets": "Tickets",
     "about": "About",
     "aboutRegion": "About this event",
-    "location": "Location",
+    "location": "Venue",
     "byline": "By {organiser}",
     "age": "Age",
     "allAges": "All ages",
@@ -144,14 +142,26 @@
       "UP_TO_30_DAYS": "Refunds up to 30 days before"
     },
     "addToCalendar": "Add to calendar",
-    "directions": "Get directions",
+    "directions": "Directions",
     "onSaleFrom": "On sale {when}",
     "state": {
-      "NOT_YET": "Coming soon",
+      "NOT_YET": "Not on sale yet",
       "NEXT_RELEASE": "Next release",
       "PAUSED": "Sales paused",
       "SOLD_OUT": "Sold out",
       "ENDED": "Sales ended"
+    },
+    "copyAddress": "Copy address",
+    "copied": "Copied",
+    "ticketsNote": "Prices include all fees.",
+    "organiser": "Organiser",
+    "organiserUpcoming": "{count, plural, one {# event coming up} other {# events coming up}}",
+    "seeAllEvents": "See all events",
+    "share": {
+      "label": "Share",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "text": "{event}: {url}"
     }
   },
   "picker": {
@@ -170,7 +180,7 @@
     "more": "One more {name}",
     "needed": "This is needed",
     "numbered": "{name} {number}",
-    "inclFees": "incl. fees"
+    "chooseTickets": "Choose tickets"
   },
   "checkout": {
     "metaTitle": "Checkout",

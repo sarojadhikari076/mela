@@ -12,7 +12,9 @@ import { useRouter } from '../../i18n/navigation';
  * A listing the API couldn't give, said as such (PERF-1). It is never cached, so trying again asks
  * the API afresh rather than serving the failure back.
  */
-export function LoadError() {
+export type LoadErrorProps = { title?: string; body?: string };
+
+export function LoadError({ title, body }: LoadErrorProps) {
   const t = useTranslations('discovery');
   const router = useRouter();
 
@@ -32,7 +34,9 @@ export function LoadError() {
       }
       icon={CircleExclamation}
       size="lg"
-      title={t('loadError')}
-    />
+      title={title ?? t('loadError')}
+    >
+      {body}
+    </EmptyState>
   );
 }

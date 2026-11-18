@@ -1,17 +1,8 @@
 'use client';
 
-import { Ticket } from '@gravity-ui/icons';
-import { buttonVariants } from '@heroui/react';
 import { attempt, checkoutsControllerCreate } from '@mela/api-client';
 import type { PublicAddOn, PublicAvailability, PublicTicket } from '@mela/contracts';
-import { formatMoney } from '@mela/i18n';
-import {
-  AnimatedNumber,
-  type EventPageSection,
-  type EventPageTicket,
-  EventTicketList,
-  Problem,
-} from '@mela/ui';
+import { type EventPageSection, type EventPageTicket, EventTicketList } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
@@ -29,7 +20,7 @@ import { browserApi, deviceKey, saveCheckoutToken } from '../../lib/browser-api'
 import { BotCheck } from '../bot-check';
 import { StickyActionBar } from '../sticky-action-bar';
 
-import { ContinueButton } from './continue-button';
+import { BasketSummary } from './basket-summary';
 import { ItemOptions } from './item-options';
 import { QuantityStepper } from './quantity-stepper';
 
@@ -90,7 +81,6 @@ export function TicketPicker({
     0,
   );
   const currency = currencyOf(onSale);
-  const asTotal = (amountMinor: number) => formatMoney({ amountMinor, currency });
   const hasAddOn = selected.some(({ id }) => addOns.some((addOn) => addOn.id === id));
   // Next keeps this page's state while it's out of view, so a buyer who comes back has the same
   // basket. Their last attempt belongs to that checkout, and this one has to start its own.
@@ -228,62 +218,47 @@ export function TicketPicker({
     return addOn && limit > 0 ? [withControls(row, addOn, limit)] : [];
   });
 
+  const paid = tickets.filter(({ state, price }) => state === 'ON_SALE' && price.amountMinor > 0);
+  const summary = {
+    fromPrice,
+    fromPaidPrice:
+      paid.toSorted((a, b) => a.price.amountMinor - b.price.amountMinor)[0]?.price ?? null,
+    count,
+    subtotal,
+    currency,
+    hasAddOn,
+    hasPricedChoice,
+    error,
+    isHolding: isSending || isLeaving,
+    onContinue: () => void checkout(),
+  };
+
+  // The basket is the panel's footer where the page has two columns and the bar on a phone
+  // (decision 791). Each is hidden where the other shows, so only one is ever read out.
   return (
     <>
       <EventTicketList
-        feesNote={t('picker.inclFees')}
+        density="panel"
         sections={
           extras.length > 0
             ? [...ticketSections, { title: t('picker.addToOrder'), tickets: extras }]
             : ticketSections
         }
       />
+      <BotCheck resetRef={resetBotCheck} siteKey={BOT_CHECK_SITE_KEY} onToken={setBotCheckToken} />
       {onSale.length > 0 && (
-        <StickyActionBar isCompactOnly={count === 0} label={t('picker.basket')}>
-          {error && <Problem message={error} />}
-          <BotCheck
-            resetRef={resetBotCheck}
-            siteKey={BOT_CHECK_SITE_KEY}
-            onToken={setBotCheckToken}
-          />
-          <div className="flex items-center justify-between gap-4">
-            {count === 0 ? (
-              <>
-                <span className="font-semibold">
-                  {fromPrice &&
-                    (fromPrice.amountMinor === 0
-                      ? t('event.free')
-                      : t('event.from', { price: formatMoney(fromPrice) }))}
-                </span>
-                <a className={buttonVariants()} href="#tickets">
-                  <Ticket aria-hidden />
-                  {t('picker.getTickets')}
-                </a>
-              </>
-            ) : (
-              <>
-                <div className="flex min-w-0 flex-col">
-                  {/* The note rides with the count: beside the total it wrapped mid-phrase on a phone. */}
-                  <span className="text-sm text-muted">
-                    {t(hasAddOn ? 'picker.items' : 'picker.tickets', { count })} ·{' '}
-                    {t('picker.allIn')}
-                  </span>
-                  {/* Doc 04: a quantity change rolls the total rather than swapping it, so the
-                      figure that moved is the one the buyer just changed. */}
-                  <span className="font-semibold whitespace-nowrap">
-                    {t.rich(hasPricedChoice ? 'picker.fromTotal' : 'picker.total', {
-                      total: () => <AnimatedNumber format={asTotal} value={subtotal} />,
-                    })}
-                  </span>
-                </div>
-                <ContinueButton
-                  isHolding={isSending || isLeaving}
-                  onPress={() => void checkout()}
-                />
-              </>
-            )}
+        <>
+          <div
+            aria-label={t('picker.basket')}
+            className="hidden @expanded:sticky @expanded:bottom-0 @expanded:-mx-5 @expanded:-mb-5 @expanded:mt-2 @expanded:flex @expanded:flex-col @expanded:gap-2 @expanded:border-t @expanded:border-separator @expanded:bg-surface @expanded:px-5 @expanded:py-4"
+            role="region"
+          >
+            <BasketSummary place="panel" {...summary} />
           </div>
-        </StickyActionBar>
+          <StickyActionBar isCompactOnly label={t('picker.basket')}>
+            <BasketSummary place="bar" {...summary} />
+          </StickyActionBar>
+        </>
       )}
     </>
   );

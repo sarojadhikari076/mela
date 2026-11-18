@@ -32,7 +32,7 @@ export function HeroSection({ children, compactAuto = false }: HeroSectionProps)
       />
       <HeroField />
       <div
-        className={`relative mx-auto grid w-full grid-cols-1 max-w-site content-center items-center gap-10 px-4 py-10 sm:gap-14 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] ${compactAuto ? 'sm:min-h-[85svh]' : 'min-h-[85svh]'}`}
+        className={`relative mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-site content-center items-center gap-10 px-4 py-10 sm:gap-14 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] ${compactAuto ? 'sm:min-h-[85svh]' : 'min-h-[85svh]'}`}
       >
         {children}
       </div>

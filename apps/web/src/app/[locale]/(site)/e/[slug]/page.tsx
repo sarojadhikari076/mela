@@ -1,5 +1,5 @@
 import { CircleQuestion, CircleXmark, Ticket } from '@gravity-ui/icons';
-import { buttonVariants, Heading, Paragraph, Skeleton } from '@heroui/react';
+import { buttonVariants, Paragraph, Skeleton } from '@heroui/react';
 import type { PublicEvent } from '@mela/contracts';
 import { EmptyState, EventPage } from '@mela/ui';
 import type { Metadata } from 'next';
@@ -8,13 +8,16 @@ import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { LoadError } from '../../../../../components/discovery/load-error';
+import { CopyButton } from '../../../../../components/event/copy-button';
 import { EventLinks } from '../../../../../components/event/event-links';
+import { OrganiserCard } from '../../../../../components/event/organiser-card';
+import { ShareButton } from '../../../../../components/event/share-button';
 import { TicketPicker } from '../../../../../components/event/ticket-picker';
 import { EventImage } from '../../../../../components/event-image';
 import { Link } from '../../../../../i18n/navigation';
 import { eventStructuredData, toScriptJson } from '../../../../../lib/event-structured-data';
 import {
-  displayPrice,
   getAvailability,
   getPublicEvent,
   toPageContent,
@@ -56,7 +59,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: t('notFound') };
   }
 
-  const title = event.name;
+  const city = event.place
+    ? language === 'ne'
+      ? event.place.nameNe
+      : event.place.name
+    : event.city;
+  const day = new Intl.DateTimeFormat(language === 'ne' ? 'ne-NP' : 'en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: event.timezone,
+  }).format(new Date(event.startsAt));
+  // "Dhun Nights: Kathmandu · 20 Mar 2027 · Lalitpur", which is how a buyer searches for it.
+  const title = [event.name, day, city].filter(Boolean).join(' · ');
   // openGraph and twitter titles do not go through `title.template`, so they carry the
   // brand themselves or a shared card reads as a bare event name.
   const shareTitle = `${event.name} · ${SITE_NAME}`;
@@ -85,20 +100,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export type FromPriceProps = { slug: string };
-
-async function FromPrice({ slug }: FromPriceProps) {
-  const [availability, t] = await Promise.all([getAvailability(slug), getTranslations('event')]);
-  const fromPrice = availability?.fromPrice ?? null;
-  const price = displayPrice(fromPrice, t);
-
-  return (
-    price && (
-      <Paragraph>{fromPrice?.amountMinor === 0 ? price : t('fromAllIn', { price })}</Paragraph>
-    )
-  );
-}
-
 export type LiveTicketsProps = { event: PublicEvent };
 
 async function LiveTickets({ event }: LiveTicketsProps) {
@@ -107,11 +108,7 @@ async function LiveTickets({ event }: LiveTicketsProps) {
   const { t } = words;
 
   if (!availability) {
-    return (
-      <EmptyState icon={Ticket} title={t('unavailableTitle')}>
-        {t('unavailableBody')}
-      </EmptyState>
-    );
+    return <LoadError body={t('unavailableBody')} title={t('unavailableTitle')} />;
   }
 
   const structuredData = (
@@ -175,12 +172,17 @@ function TicketsSkeleton() {
       className="flex flex-col gap-3"
       role="status"
     >
-      <Skeleton className="h-5 w-32 rounded-md" />
-      <div className="flex flex-col gap-px overflow-hidden rounded-lg">
-        <Skeleton className="h-20 w-full rounded-none" />
-        <Skeleton className="h-20 w-full rounded-none" />
-        <Skeleton className="h-20 w-full rounded-none" />
-      </div>
+      <Skeleton className="h-4 w-24 rounded-md" />
+      {/* The panel's rows: a name and a price over its stepper. */}
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="flex items-start justify-between gap-4 py-2">
+          <Skeleton className="h-5 w-2/5 rounded-md" />
+          <div className="flex flex-col items-end gap-2">
+            <Skeleton className="h-5 w-16 rounded-md" />
+            <Skeleton className="h-9 w-28 rounded-full" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -195,53 +197,63 @@ export default async function PublicEventPage({ params }: Props) {
 
   const words = await wording();
   const { t } = words;
+  const content = toPageContent(event, words);
 
   return (
     <main className="w-full pb-12">
       <EventPage
         Image={EventImage}
+        actions={<ShareButton eventName={event.name} />}
         brand={event.brandColor}
-        content={toPageContent(event, words)}
+        content={content}
         labels={{
           tickets: t('tickets'),
           about: t('about'),
           aboutRegion: t('aboutRegion'),
           location: t('location'),
           byline: t('byline', { organiser: event.organiserName }),
+          directions: t('directions'),
         }}
-        fromPrice={
-          <Suspense fallback={<Skeleton className="h-6 w-48 rounded-md" />}>
-            <FromPrice slug={slug} />
-          </Suspense>
+        more={
+          <>
+            <EventLinks event={event} language={words.language} />
+            <Suspense fallback={null}>
+              <OrganiserCard event={event} />
+            </Suspense>
+            {/* Storefront only, so the dashboard's preview doesn't offer it. Decision 265. */}
+            <aside
+              aria-label={t('helpRegion')}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+            >
+              <Paragraph size="sm" className="text-muted">
+                {t('helpTitle')}
+              </Paragraph>
+              <Link
+                className={buttonVariants({ variant: 'tertiary', size: 'sm' })}
+                href={`/e/${slug}/help`}
+              >
+                <CircleQuestion aria-hidden />
+                {t('report')}
+              </Link>
+            </aside>
+          </>
         }
         tickets={
           <Suspense fallback={<TicketsSkeleton />}>
             <LiveTickets event={event} />
           </Suspense>
         }
+        ticketsNote={t('ticketsNote')}
+        venueActions={
+          content.address && (
+            <CopyButton
+              copiedLabel={t('copied')}
+              label={t('copyAddress')}
+              text={[content.venue, content.address].join(', ')}
+            />
+          )
+        }
       />
-      <EventLinks event={event} language={words.language} />
-      {/* Storefront only, so the dashboard's preview doesn't offer it. Decision 265. */}
-      <aside
-        aria-label={t('helpRegion')}
-        className="mx-auto flex w-full max-w-site flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-8"
-      >
-        <div className="flex flex-col gap-0.5">
-          <Heading level={2} className="text-base font-semibold plain-heading">
-            {t('helpTitle')}
-          </Heading>
-          <Paragraph size="sm" className="text-muted">
-            {t('helpBody', { organiser: event.organiserName })}
-          </Paragraph>
-        </div>
-        <Link
-          className={buttonVariants({ variant: 'secondary', className: 'self-start sm:self-auto' })}
-          href={`/e/${slug}/help`}
-        >
-          <CircleQuestion aria-hidden />
-          {t('report')}
-        </Link>
-      </aside>
     </main>
   );
 }

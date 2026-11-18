@@ -28,6 +28,17 @@
  * Nepali without knowing it. In `utilities`, and more specific than one class, because it must
  * beat the `leading-*` and `tracking-*` beside it, set for English, and HeroUI's own `tracking-tight`.
  */
+/*
+ * WCAG 2.2's 2.4.11, Focus Not Obscured: whatever is focused or jumped to stops clear of the
+ * sticky header above and the basket bar below, which `StickyActionBar` measures into the property.
+ */
+@layer base {
+  html {
+    scroll-padding-top: 4.5rem;
+    scroll-padding-bottom: var(--sticky-bar-height, 0px);
+  }
+}
+
 @layer utilities {
   [data-theme='stage'] :is(h1, h2):lang(ne):not(.plain-heading) {
     line-height: 1.2;
@@ -100,6 +111,24 @@
       .anchored-menu:popover-open {
         translate: -50% -0.25rem;
       }
+    }
+  }
+
+  /* An event's share menu where there is no share sheet: under its button, else centred. */
+  .share-menu {
+    position: fixed;
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+  }
+
+  @supports (anchor-name: --a) {
+    .share-menu {
+      position-anchor: --share-menu;
+      top: calc(anchor(bottom) + 0.375rem);
+      left: anchor(left);
+      translate: 0 0;
     }
   }
 

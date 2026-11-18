@@ -113,19 +113,17 @@
     "notFound": "कार्यक्रम फेला परेन",
     "fallbackDescription": "{organiser} द्वारा {name}।",
     "free": "निःशुल्क",
-    "fromAllIn": "{price} देखि, सबै शुल्क जोडेर",
     "from": "{price} देखि",
-    "unavailableTitle": "अहिले टिकट देखाउन सकिएन",
-    "unavailableBody": "समस्या हाम्रो तर्फ हो, तपाईंको होइन। केही बेरपछि फेरि प्रयास गर्नुहोस्।",
+    "unavailableTitle": "टिकट खुलेनन्",
+    "unavailableBody": "केही बेरमा फेरि प्रयास गर्नुहोस्।",
     "cancelledTitle": "यो कार्यक्रम रद्द भएको छ",
     "cancelledBody": "आयोजकले टिकट भएकाहरूलाई पैसा फिर्ताबारे सम्पर्क गर्नेछन्।",
-    "noTicketsTitle": "अहिलेसम्म कुनै टिकट बिक्रीमा छैन",
-    "noTicketsBody": "छिट्टै फेरि हेर्नुहोस्, वा खबरका लागि आयोजकलाई पछ्याउनुहोस्।",
+    "noTicketsTitle": "टिकट अझै बिक्रीमा छैन",
+    "noTicketsBody": "छिट्टै फेरि हेर्नुहोस्।",
     "ended": "यो कार्यक्रम सकिएकाले टिकट अब बिक्रीमा छैन।",
     "loadingTickets": "टिकट खुल्दै",
     "helpRegion": "यस कार्यक्रममा सहायता",
-    "helpTitle": "केही हराउनुभयो, वा सहायता चाहियो?",
-    "helpBody": "हराएको सामान वा कार्यक्रममा भएको समस्याबारे {organiser} लाई भन्नुहोस्।",
+    "helpTitle": "केही हरायो वा सहायता चाहियो?",
     "report": "समस्या बताउनुहोस्",
     "tickets": "टिकट",
     "about": "बारेमा",
@@ -147,11 +145,23 @@
     "directions": "बाटो हेर्नुहोस्",
     "onSaleFrom": "{when} बाट बिक्रीमा",
     "state": {
-      "NOT_YET": "छिट्टै आउँदै",
+      "NOT_YET": "अझै बिक्रीमा छैन",
       "NEXT_RELEASE": "अर्को चरण",
       "PAUSED": "बिक्री रोकिएको",
       "SOLD_OUT": "सबै बिकियो",
       "ENDED": "बिक्री सकियो"
+    },
+    "copyAddress": "ठेगाना कपी गर्नुहोस्",
+    "copied": "कपी भयो",
+    "ticketsNote": "मूल्यमा सबै शुल्क समावेश छ।",
+    "organiser": "आयोजक",
+    "organiserUpcoming": "{count, plural, other {# कार्यक्रम आउँदै}}",
+    "seeAllEvents": "सबै कार्यक्रम",
+    "share": {
+      "label": "सेयर गर्नुहोस्",
+      "copyLink": "लिङ्क कपी गर्नुहोस्",
+      "copied": "लिङ्क कपी भयो",
+      "text": "{event}: {url}"
     }
   },
   "picker": {
@@ -170,7 +180,7 @@
     "more": "{name} एउटा थप्नुहोस्",
     "needed": "यो आवश्यक छ",
     "numbered": "{name} {number}",
-    "inclFees": "शुल्क सहित"
+    "chooseTickets": "टिकट छान्नुहोस्"
   },
   "checkout": {
     "metaTitle": "चेकआउट",

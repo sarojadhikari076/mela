@@ -1,5 +1,6 @@
 import { chipVariants } from '@heroui/react';
 import { EVENT_TYPES, languageOf, type PublicEventCard } from '@mela/contracts';
+import { connection } from 'next/server';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { Link } from '../../i18n/navigation';
@@ -33,8 +34,13 @@ function ChipRow({ label, links }: ChipRowProps) {
   );
 }
 
-/** Cities with something on, busiest first, in the page's language. Empty if they can't be read. */
+/**
+ * Cities with something on, busiest first, in the page's language. Empty if they can't be read.
+ * Made on request: the build prerenders with no API, and a read that throws there fails the build.
+ */
 async function busyCities() {
+  await connection();
+
   const [cities, language] = await Promise.all([
     getCities().catch(() => []),
     getLocale().then(languageOf),

@@ -38,18 +38,26 @@ test('a buyer can choose light or dark, and the choice stays', async ({ page }) 
 test('anyone can open a published event, with all-in prices', async ({ page }) => {
   await page.goto(`${STOREFRONT}/e/riverside-festival-2027`);
 
-  await expect(page).toHaveTitle('Riverside Festival 2027 · Mela');
+  // Its name, day and town, as a buyer searches for it.
+  await expect(page).toHaveTitle('Riverside Festival 2027 · 2 Jul 2027 · Bristol · Mela');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Riverside Festival 2027' }),
   ).toBeVisible();
-  await expect(page.getByText('By Riverside Events')).toBeVisible();
-  await expect(page.getByText('From £122.15, all fees included')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'By Riverside Events' })).toBeVisible();
 
   const tickets = page.getByRole('region', { name: 'Tickets' });
 
+  // All-in is said once over the list, and the panel's basket gives the from price (decision 791).
+  await expect(tickets).toContainText('Prices include all fees.');
+  await expect(tickets).not.toContainText('incl. fees');
+  await expect(page.getByRole('region', { name: 'Your basket' })).toContainText('From £122.15');
   await expect(tickets.getByText('Weekend Pass', { exact: true })).toBeVisible();
   await expect(tickets.getByText('Sold out').first()).toBeVisible();
+  await expect(tickets).not.toContainText('Coming soon');
   await expect(tickets).not.toContainText('1,240');
+  await expect(page.getByRole('heading', { level: 2, name: 'Venue' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copy address' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Organiser' })).toBeVisible();
 });
 
 /**

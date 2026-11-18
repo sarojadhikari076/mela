@@ -48,13 +48,11 @@ export { useIsCompactWindow } from './use-compact-window.js';
 export { useFocusOnChange } from './use-focus-on-change.js';
 export {
   EventPage,
-  EventTicketList,
   type EventImageProps,
   type EventPageContent,
   type EventPageLabels,
-  type EventPageSection,
-  type EventPageTicket,
 } from './event-page.js';
+export { EventTicketList, type EventPageSection, type EventPageTicket } from './event-tickets.js';
 export {
   PageRail,
   PendingWork,
