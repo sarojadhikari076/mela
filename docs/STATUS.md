@@ -37,13 +37,14 @@ site**, doc 20). Leftovers: doc 20.
 
 ## Next step
 
-**Deployed through `8477bb66`** (14 Nov, `pnpm release all`: hardening 620-628 and growth 650-653).
-The owner tests 620-628 live, decides doc 20's "pre-launch pass", reviews the marketing pages.
-**P1 is committed, not pushed or released.** The owner tests it by doc 19's "Party palaces"
-sections and rehearses "The palace demo, in five minutes" as `admin@` at Utsav, then decides
-whether P1 goes live for the 4 Dec visits (`pnpm release all`, which migrates production; the
-demo needs Utsav's seed there). P2 waits for the visits (669). Open: oversell, Outlook, Apple
-Mail, LCP, Hobby.
+**Deployed through `3742f455`** (18 Nov, `pnpm release all`, all five green: P1, the booking book,
+with hardening 620-628 and growth 650-653 before it). Sites, API logs and Sentry clean after it.
+**The live database has no palace demo data yet**: BS 2083's saait dates came with P1c's
+migration, but Utsav and its bookings only come from the seed, and `runbooks/deployed-demo-data.md`
+empties every table first. The owner decides that, tests P1 by doc 19's "Party palaces" sections,
+rehearses "The palace demo, in five minutes" as `admin@` at Utsav for the 4 Dec visits, and decides
+doc 20's "pre-launch pass". P2 waits for the visits (669). Open: oversell, Outlook, Apple Mail,
+LCP, Hobby.
 
 ## The deployment
 
