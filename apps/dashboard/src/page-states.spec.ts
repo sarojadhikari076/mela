@@ -41,6 +41,8 @@ const WITHOUT_LOADING: Record<string, string> = {
     'Reads its preview in the browser from a fragment token, so the server has nothing to wait ' +
     'for. Doc 18 open question 8 is about moving that read, and the loading state comes with it.',
   '(setup)/organizations/new': 'A form, shown when somebody has no organisation yet.',
+  '(setup)/switch/confirm':
+    'One button, naming teams from the account the layout has already read, so nothing is left to wait for.',
   '(app)/events/new': 'The event form, with nothing to read until it is saved.',
   '(app)/bad-request': 'A static screen explaining a bad link.',
   '(app)/events/[eventSlug]/(detail)/preview':

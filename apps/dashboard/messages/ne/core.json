@@ -356,5 +356,15 @@
         "action": "राख्नुहोस्"
       }
     }
+  },
+  "switchTeam": {
+    "metaTitle": "टोली बदल्नुहोस्",
+    "heading": "{organisation} खोल्ने?",
+    "lead": "यो लिङ्क {organisation} को हो। तपाईं अहिले {current} मा काम गर्दै हुनुहुन्छ।",
+    "open": "{organisation} खोल्नुहोस्",
+    "stay": "{current} मै रहनुहोस्",
+    "notMemberHeading": "यो लिङ्क अर्को टोलीको हो",
+    "notMemberLead": "तपाईं यो टोलीमा हुनुहुन्न। यसका मालिकसँग निमन्त्रणा माग्नुहोस्।",
+    "back": "ड्यासबोर्डमा फर्कनुहोस्"
   }
 }

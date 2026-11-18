@@ -356,5 +356,15 @@
         "action": "Set"
       }
     }
+  },
+  "switchTeam": {
+    "metaTitle": "Switch team",
+    "heading": "Open {organisation}?",
+    "lead": "This link is for {organisation}. You're working in {current}.",
+    "open": "Open {organisation}",
+    "stay": "Stay in {current}",
+    "notMemberHeading": "This link is for another team",
+    "notMemberLead": "You're not on the team it opens. Ask its owner for an invitation.",
+    "back": "Back to the dashboard"
   }
 }

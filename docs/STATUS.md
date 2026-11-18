@@ -76,4 +76,4 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 - **P1c, pricing, guard** (17 Nov, 676-678): Saait dates; `priceQuote`; venues spare bookings.
 - **Pre-launch pass** (18 Nov, from 731): a whole-codebase audit, then fixes in slices. Rupees are
   written whole (731); a late refund can't undo a parallel completion (732);
-  the storefront is always signed out (733).
+  the storefront is always signed out (733); a team link from another site asks first (734).

@@ -5,7 +5,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { createAccount } from './support/accounts.js';
+import { anyAddress, createAccount, type Account } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 
 // Before the imports, because the environment is read as the app's modules load.
@@ -36,6 +36,16 @@ describe('who a rate limit counts', () => {
       .set('X-Forwarded-For', client)
       .set('Cookie', [...cookie])
       .send({ code: 'GUESS' });
+
+  /** A second session for the same person, as signing in on another device makes. */
+  const signInAgain = async ({ email }: Account): Promise<string[]> =>
+    (
+      await http()
+        .post('/v1/auth/sign-in/email')
+        .set('X-Forwarded-For', anyAddress())
+        .send({ email, password: 'correct-horse-battery-staple' })
+        .expect(200)
+    ).headers['set-cookie'] as unknown as string[];
 
   beforeAll(async () => {
     app = await createHttpApp();
@@ -81,6 +91,18 @@ describe('who a rate limit counts', () => {
 
     expect((await invite(shared, second.cookie)).status).not.toBe(429);
     expect((await invite(shared, first.cookie)).status).toBe(429);
+  });
+
+  // Decision 735: a session is free to make, so a fresh one must not bring a fresh allowance.
+  it("counts one person's sessions together, however many they sign in", async () => {
+    const person = await createAccount(app);
+    const second = await signInAgain(person);
+
+    for (let index = 0; index < 20; index += 1) {
+      expect((await invite(address(), person.cookie)).status).not.toBe(429);
+    }
+
+    expect((await invite(address(), second)).status).toBe(429);
   });
 
   it('counts a public route by address, however many real sessions the caller holds', async () => {

@@ -269,9 +269,6 @@ code. Delete a line when it is fixed.
 - **Erasure by phone reaches complaints someone else filed** naming that number, and the "My data"
   download leaves complaints out.
 - **The door app's origin may make signed-in calls to every API route**, not only check-in and the box office. It is a Mela app people sign in to, so this only widens what an XSS there would reach; none is known. The storefront's half was fixed by decision 733.
-- **`/switch` changes the active organisation on a cross-site GET.** A link on another site can flip
-  a multi-team user's active organisation, so their next action in another tab lands in the wrong
-  one. Make it a page with a POST button.
 
 ### Inventory, events and the door
 

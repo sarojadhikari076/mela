@@ -53,6 +53,26 @@ test.describe('as the owner', () => {
   });
 });
 
+// Decision 734: a team link from another site asks first, so nobody else can flip the team.
+test('a team link from another site asks before switching, then opens the page', async ({
+  page,
+}) => {
+  await signIn(page, ADMIN);
+
+  const me = (await (await page.request.get('/v1/me')).json()) as {
+    memberships: { id: string; name: string }[];
+  };
+  const dhun = me.memberships.find(({ name }) => name === 'Dhun Live');
+
+  expect(dhun, 'the seed puts admin@ on Dhun Live').toBeDefined();
+  await page.goto(`/switch/confirm?org=${dhun?.id ?? ''}&to=/orders`);
+  await expect(page.getByRole('heading', { name: 'Open Dhun Live?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open Dhun Live' }).click();
+
+  await expect(page).toHaveURL('/orders');
+  await expect(organizationPicker(page)).toContainText('Dhun Live');
+});
+
 test.describe('the brand colour', () => {
   test.use({ storageState: STORAGE_STATE });
 
