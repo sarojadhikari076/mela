@@ -247,13 +247,7 @@ code. Delete a line when it is fixed.
 
 ### Auth, tenancy and privacy
 
-- **Buyers' privacy rights follow an order's email, which staff can edit.** Someone with write on
-  orders (finance, event managers, admins) can set an order's email to their own, ask for the
-  buyer's data as "access" and receive health answers finance is otherwise refused, or ask for
-  "erasure" and pseudonymise the buyer; the audit log shows only two buyer edits. The fix is to key
-  privacy on an email the checkout captured, which staff can't change, or to leave sensitive
-  answers out of the download and refuse erasure for an order whose email staff edited. Needs a
-  decision on which.
+- **A buyer whose address staff corrected reaches that order by the old one.** Privacy rights follow the address an order was placed with since decision 806, so a typo fixed by staff leaves My data on the typo; support answers such a request by hand.
 - **The staff view's record of pages read can be filled with junk.** `noteViewed` runs before the
   handler, so made-up addresses that 404 count, it stops at 200 paths, and the platform log keeps
   the first 2,000 characters (about 25 paths). Log each request as its own row, after

@@ -194,6 +194,7 @@ export class ErasureRepository {
         firstName: pseudonym.firstName,
         lastName: pseudonym.lastName,
         email: pseudonym.email,
+        givenEmail: pseudonym.email,
         ...NO_ADDRESS,
       },
     });

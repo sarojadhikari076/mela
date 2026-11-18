@@ -32,6 +32,9 @@ model Order {
   firstName                String      @map("first_name")
   lastName                 String      @map("last_name")
   email                    String
+  // The address the order was placed with, which staff edits never change: privacy rights follow
+  // it (decision 806). Filled from `email` on insert by `order_given_email`.
+  givenEmail               String      @default("") @map("given_email")
   // Empty on orders from before these were asked for.
   phone                    String      @default("")
   // Copied from the checkout: the paid channel the buyer picked, and when they proved the number
@@ -130,6 +133,7 @@ model Order {
   // Find my tickets and My data find a buyer across every organisation. A proved phone has its
   // own partial index, in SQL, since Prisma can't say "only where it was proved" (decision 453).
   @@index([email], map: "order_buyer_email_idx")
+  @@index([givenEmail], map: "order_given_email_idx")
   @@index([eventId, kind])
   // Order search is a contains match on these, which only a trigram index can serve. See doc 06.
   @@index([code(ops: raw("gin_trgm_ops"))], type: Gin)

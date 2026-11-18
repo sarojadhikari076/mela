@@ -5,7 +5,7 @@ import { buyerOrdersWhere } from '../../orders/index.js';
 
 /**
  * Where a person's data is, by what they proved (decision 455). An address reaches everything
- * written with it. A number reaches only the orders and checkouts it was proved on with a code: a
+ * written with it, and an order by the address it was placed with (decision 806). A number reaches only the orders and checkouts it was proved on with a code: a
  * report's phone and an unproved number were typed by someone, maybe not its owner, so they are
  * never a key to anyone's record.
  */
@@ -31,7 +31,8 @@ export type BuyerKeys = {
 export function buyerKeysOf(contact: LookupContact): BuyerKeys {
   if ('email' in contact) {
     return {
-      orders: buyerOrdersWhere(contact),
+      // The address it was placed with, which staff can't change, unlike `email` (decision 806).
+      orders: { givenEmail: contact.email },
       checkouts: { email: contact.email },
       reports: { reporterEmail: contact.email },
       complaints: { email: contact.email },

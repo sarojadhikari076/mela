@@ -2549,3 +2549,7 @@ Decision 004's trade-offs are managed deliberately:
 
 **Instead of:** Erasing by phone every complaint that named the number (it reached complaints other people filed), and leaving complaints out of the download **Why:** The form's phone is typed, never proved, so it follows decision 455's rule for reports. The address is the one Mela's replies went to, so the person behind it gets the complaint and the replies in their copy
 
+### 806. A buyer's privacy rights follow the address an order was placed with (`given_email`), which staff edits never change
+
+**Instead of:** The order's current `email`, which anyone with write on orders can change (they could set it to their own, download the buyer's health answers that finance is otherwise refused, or erase the buyer); or refusing erasure for any edited order **Why:** A trigger fills `given_email` from `email` on every insert, so no path can leave it out, and Find my tickets keeps the current address, which is where tickets go. The cost is a staff-corrected typo, which support answers by hand
+
