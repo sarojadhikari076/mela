@@ -298,8 +298,7 @@
     "soldThisWeek": "{count, plural, one {{count, number, count} ticket} other {{count, number, count} tickets}} sold this week",
     "soldThisWeekChange": "{sold}, {direction, select, up {up} other {down}} {percent}",
     "welcome": "Welcome, {name}",
-    "welcomeBack": "Welcome back, {name}. You're managing {organisation}.",
-    "newHere": "You're managing {organisation}. Here’s what’s left before your first sale.",
+    "managing": "You're managing {organisation}.",
     "venueLead": "You're running {organisation}’s halls on Mela. Here’s what’s left to set up.",
     "revenue": "Revenue",
     "orders": "Orders",
@@ -309,9 +308,7 @@
     "nothingOnSale": "Nothing on sale yet",
     "publishHint": "Publish an event and it will appear here.",
     "allOrders": "All orders",
-    "latestOrders": "Latest orders",
-    "noOrders": "No orders yet",
-    "shareHint": "Share an event’s link to start selling."
+    "latestOrders": "Latest orders"
   },
   "getStarted": {
     "title": "Get started",

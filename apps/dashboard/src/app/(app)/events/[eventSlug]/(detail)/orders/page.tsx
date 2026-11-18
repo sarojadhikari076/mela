@@ -32,14 +32,7 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
   const orders = await getOrders(organization.id, eventId, query);
 
   if (!orders) {
-    return (
-      <ForbiddenSection
-        level={2}
-        description={t('eventDescription')}
-        emptyTitle={t('forbidden')}
-        title={t('title')}
-      />
-    );
+    return <ForbiddenSection level={2} emptyTitle={t('forbidden')} title={t('title')} />;
   }
 
   const isFiltered = Boolean(query.q ?? query.status ?? query.from ?? query.to);

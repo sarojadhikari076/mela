@@ -24,7 +24,6 @@ export default async function IssuesPage({ searchParams }: IssuesPageProps) {
   const [t, language] = await Promise.all([getTranslations('issue'), getLocale()]);
   const timeZone = await getTimeZone();
   const title = t('title');
-  const description = t('description');
   const organization = await getActiveMembership();
   const params = await searchParams;
   const query = readListParams(listIssuesQuerySchema, params);
@@ -37,13 +36,13 @@ export default async function IssuesPage({ searchParams }: IssuesPageProps) {
     : [null, null, []];
 
   if (!organization || !issues || !counts) {
-    return <ForbiddenSection description={description} emptyTitle={t('forbidden')} title={title} />;
+    return <ForbiddenSection emptyTitle={t('forbidden')} title={title} />;
   }
 
   return (
     <IssuesManager
       showEvent
-      header={<PageHeader title={title} description={description} />}
+      header={<PageHeader title={title} />}
       counts={counts}
       eventFilter={{
         param: 'eventId',

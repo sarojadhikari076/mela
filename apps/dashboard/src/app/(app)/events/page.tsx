@@ -1,3 +1,4 @@
+import { Plus } from '@gravity-ui/icons';
 import { listEventsQuerySchema, roleCan, type Language } from '@mela/contracts';
 import { formatDayMonthIn, eventWhen } from '@mela/i18n';
 import type { Metadata } from 'next';
@@ -11,8 +12,8 @@ import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { getEvents } from '../../../lib/server/event-directory';
 import { getSalesByEvent } from '../../../lib/server/sales';
 import { getActiveMembership } from '../../../lib/server/session';
+import { ButtonLink } from '../../../shared/button-link';
 import { ListScope } from '../../../shared/data/list-scope';
-import { PageHeader } from '../../../shared/shell/page-header';
 import { ListTemplate } from '../../../shared/templates/list-template';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -71,16 +72,30 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
     getLocale(),
     getTranslations('events'),
   ]);
+  const canEdit = roleCan(organization.role, 'write', 'Event');
+  const isFiltered = Boolean(query.q ?? query.status);
+  // With nothing yet, the empty state carries the one way to make something.
+  const isEmpty = events.total === 0 && !isFiltered;
   const salesOf = new Map(sales?.items.map((row) => [row.eventId, row]));
 
   return (
-    <ListTemplate>
-      <PageHeader title={t('title')} description={t('description')} />
+    <ListTemplate
+      actions={
+        canEdit &&
+        !isEmpty && (
+          <ButtonLink href="/events/new">
+            <Plus aria-hidden />
+            {t('createEvent')}
+          </ButtonLink>
+        )
+      }
+      title={t('title')}
+    >
       <ListScope>
         <EventsBrowser
-          canEdit={roleCan(organization.role, 'write', 'Event')}
+          canEdit={canEdit}
           defaultView={cookieStore.get(EVENTS_VIEW_COOKIE)?.value === 'table' ? 'table' : 'cards'}
-          isFiltered={Boolean(query.q ?? query.status)}
+          isFiltered={isFiltered}
           page={{
             ...events,
             items: events.items.map((event) => ({

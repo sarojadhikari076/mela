@@ -27,19 +27,17 @@ export default async function AudiencePage({ searchParams }: AudiencePageProps) 
   const [t, language] = await Promise.all([getTranslations('audience'), getLocale()]);
   const timeZone = await getTimeZone();
   const title = t('title');
-  const description = t('description');
   const organization = await getActiveMembership();
   const query = readListParams(listAudienceQuerySchema, await searchParams);
   const audience = organization && (await getAudience(organization.id, query));
 
   if (!audience) {
-    return <ForbiddenSection description={description} emptyTitle={t('forbidden')} title={title} />;
+    return <ForbiddenSection emptyTitle={t('forbidden')} title={title} />;
   }
 
   if (audience.total === 0 && !query.q) {
     return (
       <EmptySection
-        description={description}
         emptyHint={t('emptyHint')}
         emptyTitle={t('emptyTitle')}
         icon={Persons}
@@ -50,7 +48,7 @@ export default async function AudiencePage({ searchParams }: AudiencePageProps) 
 
   return (
     <ListTemplate>
-      <PageHeader title={title} description={description} />
+      <PageHeader title={title} />
       <ListScope>
         <ListToolbar searchLabel={t('search')} />
         <AudienceTable

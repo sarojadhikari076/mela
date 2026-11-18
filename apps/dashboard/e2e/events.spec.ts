@@ -215,13 +215,8 @@ test('a problem on a tab that is out of sight opens that tab', async ({ page }) 
   await expect(page.getByText('Enter the event name')).toBeVisible();
 });
 
-test('an event overview summarises its tickets', async ({ page }) => {
+test('a live event shows its sales, capacity and what comes next', async ({ page }) => {
   await openEvent(page, 'Riverside Festival 2027');
-
-  const tickets = page.getByRole('region', { name: 'Tickets by category' });
-
-  await expect(tickets).toContainText('Merchandise');
-  await expect(tickets).toContainText('Early Bird Weekend');
 
   // Tickets share pools and Camping overlaps Site capacity, so these must never be added together.
   await expect(page.getByText('Sold', { exact: true }).first()).toBeVisible();
@@ -237,7 +232,6 @@ test('an event overview summarises its tickets', async ({ page }) => {
   await expect(
     capacity.getByRole('img', { name: /Site capacity: [1-9][\d,]* sold/ }),
   ).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Ticket line-up' })).toContainText('Sold out');
   await expect(page.getByRole('region', { name: 'Top sellers' })).toContainText('VIP Weekend');
   await expect(
     page.getByRole('region', { name: 'Sales over time' }).locator('.recharts-area-curve'),

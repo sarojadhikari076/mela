@@ -2,7 +2,7 @@ import type { SalesSummary } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
 import { arriveAfter } from '@mela/ui';
 
-const SHOWN = 6;
+const SHOWN = 5;
 
 export type TicketSalesBarsProps = { tickets: SalesSummary['byTicket'] };
 

@@ -10,6 +10,8 @@ export type PanelProps = {
   /** For `useFocusOnChange`, when the panel's body is replaced in place. */
   headingRef?: Ref<HTMLHeadingElement>;
   className?: string;
+  /** Makes the panel a named landmark, for a page that is a set of panels. */
+  'aria-label'?: string;
   children: ReactNode;
 };
 
@@ -25,10 +27,14 @@ export function Panel({
   action,
   headingRef,
   className = '',
+  'aria-label': label,
   children,
 }: PanelProps) {
   return (
-    <Card className={`min-w-0 gap-4 p-5 ${className}`}>
+    <Card
+      className={`min-w-0 gap-4 p-5 ${className}`}
+      {...(label !== undefined && { 'aria-label': label, role: 'region' })}
+    >
       <SectionHeader
         action={action}
         description={description}

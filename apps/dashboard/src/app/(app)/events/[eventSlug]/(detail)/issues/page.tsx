@@ -31,14 +31,7 @@ export default async function EventIssuesPage({ params, searchParams }: EventLis
   ]);
 
   if (!issues || !counts) {
-    return (
-      <ForbiddenSection
-        level={2}
-        description={t('eventDescription')}
-        emptyTitle={t('forbidden')}
-        title={t('title')}
-      />
-    );
+    return <ForbiddenSection level={2} emptyTitle={t('forbidden')} title={t('title')} />;
   }
 
   return (

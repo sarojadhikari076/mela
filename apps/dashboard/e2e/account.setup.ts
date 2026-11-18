@@ -14,7 +14,7 @@ import {
 
 setup('sign in as the seeded admin', async ({ page }) => {
   await signIn(page, ADMIN);
-  await expect(page.getByText('Welcome back, Admin.')).toBeVisible();
+  await expect(page.getByText(/^You're managing /)).toBeVisible();
   await page.context().storageState({ path: STORAGE_STATE });
 });
 
@@ -40,7 +40,6 @@ setup('a new organiser has to create an organisation first', async ({ page }) =>
 
   // A new organisation's home is the way to a first sale, not charts with nothing in them.
   await expect(page.getByRole('heading', { name: 'Welcome, Playwright' })).toBeVisible();
-  await expect(page.getByText(`You're managing ${organizationName()}.`)).toBeVisible();
   await expect(page.getByRole('region', { name: 'Get started' })).toContainText(
     'Create your first event',
   );

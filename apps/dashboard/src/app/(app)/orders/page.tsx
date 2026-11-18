@@ -33,7 +33,6 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   ]);
   const timeZone = await getTimeZone();
   const title = t('title');
-  const description = t('description');
   const organization = await getActiveMembership();
   const query = readListParams(listOrganizationOrdersQuerySchema, await searchParams);
   // Beside the orders, not after them. The sidebar's read of the events is the same, cached one.
@@ -45,7 +44,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     : [null, []];
 
   if (!organization || !orders) {
-    return <ForbiddenSection description={description} emptyTitle={t('forbidden')} title={title} />;
+    return <ForbiddenSection emptyTitle={t('forbidden')} title={title} />;
   }
 
   const isFiltered = Boolean(query.q ?? query.status ?? query.eventId ?? query.from ?? query.to);
@@ -53,7 +52,6 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   if (orders.total === 0 && !isFiltered) {
     return (
       <EmptySection
-        description={description}
         emptyHint={t('emptyHint')}
         emptyTitle={t('emptyTitle')}
         icon={Receipt}
@@ -71,7 +69,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
 
   return (
     <ListTemplate>
-      <PageHeader title={title} description={description} />
+      <PageHeader title={title} />
       <ListScope>
         <ListToolbar
           filters={[eventFilter, orderStatusFilter(tOrder), orderPaidFilter(tOrder)]}

@@ -2,9 +2,8 @@
   "events": {
     "metaTitle": "Events",
     "title": "Events",
-    "description": "Create events and manage their tickets.",
     "notFoundTitle": "We couldn't find that event",
-    "notFoundHint": "It may belong to a different organisation. Check the one selected in the sidebar.",
+    "notFoundHint": "It may belong to another organisation.",
     "filterStatus": "Filter by status",
     "allEvents": "All events",
     "view": "View",
@@ -91,17 +90,14 @@
     "archivedBody": "It stays here for your records, and can’t be changed.",
     "addTickets": "Add tickets",
     "noTickets": "No tickets yet",
-    "noTicketsHint": "Add your first ticket to see stock and prices here.",
     "salesOver": "{gross} over {period}",
     "comingUp": "Coming up",
     "capacity": "Capacity",
     "manage": "Manage",
     "topSellers": "Top sellers",
     "byRevenue": "By revenue",
-    "lineUp": "Ticket line-up",
     "ticketsByCategory": "Tickets by category",
     "tickets": "Tickets",
-    "leftToSellNote": "Left to sell follows each ticket's tightest limit, so tickets on a <link>shared pool</link> go down together.",
     "attention": {
       "title": "Needs your attention",
       "review": "Review"
@@ -114,23 +110,6 @@
       "noLimit": "Add tickets to set a limit",
       "leftToSell": "Left to sell",
       "leftDetail": "{held, number, count} on hold · {onSale, number, count} of {total, number, count} tickets on sale"
-    },
-    "details": {
-      "title": "Event details",
-      "edit": "Edit",
-      "starts": "Starts",
-      "ends": "Ends",
-      "type": "Type",
-      "venue": "Venue",
-      "webAddress": "Web address",
-      "age": "Age",
-      "allAges": "All ages",
-      "ageAndOver": "{age, number, count} and over",
-      "refundPolicy": "Refund policy",
-      "notChosen": "Not chosen yet",
-      "melaFee": "Mela fee",
-      "summary": "Summary",
-      "about": "About"
     },
     "checklist": {
       "title": "Get ready to publish",
@@ -165,7 +144,9 @@
       "free": "Free",
       "stockLabel": "{name}: {available, number, count} of {capacity, number, count} left",
       "stock": "{available} <muted>of {capacity}</muted>"
-    }
+    },
+    "sharedPoolsNote": "Shared pools go down together.",
+    "allTickets": "All tickets"
   },
   "eventActions": {
     "conflict": "This event has changed. Reload the page and try again.",

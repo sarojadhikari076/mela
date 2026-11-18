@@ -162,16 +162,11 @@ test('an event duplicates into a clean draft for next year', async ({ page }) =>
   await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
   await expect(page.getByText('Draft', { exact: true })).toBeVisible();
   await expect(page.getByText('2 Jul 2028, 16:00 BST').first()).toBeVisible();
-  await expect(page.getByText('of 5,000 · Site capacity')).toBeVisible();
+  // A draft shows its tickets and what is left to publish, with no figures of zero (746).
   await expect(page.getByRole('region', { name: 'Tickets by category' })).toContainText(
     'Weekend Pass',
   );
-
-  await expect(
-    page
-      .getByRole('region', { name: 'Capacity' })
-      .getByRole('img', { name: /^Site capacity: 0 sold/ }),
-  ).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Capacity' })).toBeHidden();
 
   // The original is untouched.
   await openEvent(page, 'Riverside Festival 2027');

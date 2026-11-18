@@ -1,12 +1,15 @@
 'use client';
 
 import { CircleInfo } from '@gravity-ui/icons';
-import { Button, Paragraph, Tooltip } from '@heroui/react';
-import type { EventView, TicketSalesState } from '@mela/contracts';
+import { Button, ScrollShadow, ToggleButton, Tooltip } from '@heroui/react';
+import type { EventView } from '@mela/contracts';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { countSalesStates } from '../../lib/event-summary';
 import type { BoardTicket } from '../../lib/ticket-timing';
+
+import { SHOWN_BY_DEFAULT } from './use-board-filter';
 
 export type FeeInfoProps = { feeMode: EventView['feeMode'] };
 
@@ -34,23 +37,36 @@ export function FeeInfo({ feeMode }: FeeInfoProps) {
   );
 }
 
-export type BoardSummaryProps = { tickets: BoardTicket[] };
+export type BoardSummaryProps = {
+  tickets: BoardTicket[];
+  stateFilter: string;
+  onStateFilterChange: (state: string) => void;
+};
 
-export function BoardSummary({ tickets }: BoardSummaryProps) {
-  const t = useTranslations('tickets.summary');
-  const counts = new Map<Exclude<TicketSalesState, 'ARCHIVED'>, number>();
-
-  for (const { salesState } of tickets) {
-    if (salesState !== 'ARCHIVED') {
-      counts.set(salesState, (counts.get(salesState) ?? 0) + 1);
-    }
-  }
-
-  const parts = [...counts].map(([state, count]) => t(state, { count }));
+/** The count in each state, each a filter. One line that scrolls sideways rather than wraps. */
+export function BoardSummary({ tickets, stateFilter, onStateFilterChange }: BoardSummaryProps) {
+  const t = useTranslations('tickets');
 
   return (
-    <Paragraph size="sm" className="text-muted">
-      {parts.join(' · ')}
-    </Paragraph>
+    <div aria-label={t('filterStatus')} role="group">
+      <ScrollShadow hideScrollBar orientation="horizontal">
+        <div className="flex w-max gap-1">
+          {countSalesStates(tickets).map(({ state, count }) => (
+            <ToggleButton
+              key={state}
+              className="whitespace-nowrap"
+              isSelected={stateFilter === state}
+              size="sm"
+              variant="ghost"
+              onChange={(isSelected) => {
+                onStateFilterChange(isSelected ? state : SHOWN_BY_DEFAULT);
+              }}
+            >
+              {t(`summary.${state}`, { count })}
+            </ToggleButton>
+          ))}
+        </div>
+      </ScrollShadow>
+    </div>
   );
 }

@@ -87,9 +87,7 @@ export function EventsBrowser({
   );
 
   const noResults: ReactNode = isFiltered ? (
-    <EmptyState icon={Calendar} title={t('noMatch')}>
-      {t('noMatchHint')}
-    </EmptyState>
+    <EmptyState title={t('noMatch')}>{t('noMatchHint')}</EmptyState>
   ) : (
     <EmptyState action={createButton} icon={Calendar} size="lg" title={t('noEvents')}>
       {canEdit ? t('noEventsEditor') : t('noEventsViewer')}
@@ -101,8 +99,10 @@ export function EventsBrowser({
   return (
     <>
       <ListToolbar filters={[statusFilter]} searchLabel={t('search')}>
-        <ViewToggle view={view} onChange={changeView} />
-        {createButton}
+        {/* A phone always gets cards: a table of events is a list of names there. */}
+        <div className="hidden @medium/page:flex">
+          <ViewToggle view={view} onChange={changeView} />
+        </div>
       </ListToolbar>
 
       {page.total === 0 ? (
@@ -110,7 +110,7 @@ export function EventsBrowser({
       ) : view === 'cards' ? (
         <>
           <div
-            className={`-m-1 grid min-h-0 flex-1 auto-rows-max gap-4 overflow-y-auto p-1 transition-opacity sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 ${isPending ? 'opacity-60' : ''}`}
+            className={`-m-1 grid min-h-0 flex-1 auto-rows-max gap-4 overflow-y-auto p-1 transition-opacity @medium/page:grid-cols-2 @expanded/page:grid-cols-3 @large/page:grid-cols-4 ${isPending ? 'opacity-60' : ''}`}
           >
             {page.items.map((event) => (
               <EventCard key={event.id} canEdit={canEdit} event={event} showSales={showSales} />

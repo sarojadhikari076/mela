@@ -3,7 +3,7 @@
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Grip, Plus } from '@gravity-ui/icons';
-import { Button, Chip, Heading, Tooltip } from '@heroui/react';
+import { Button, Chip, Heading } from '@heroui/react';
 import { useTranslations } from 'next-intl';
 import type { KeyboardEvent, ReactNode } from 'react';
 
@@ -125,7 +125,7 @@ export function SortableColumn({
     <section
       ref={setNodeRef}
       aria-label={category.name}
-      className={`group/column flex h-full w-72 shrink-0 snap-start flex-col rounded-3xl bg-default/50 ${isDragging ? 'opacity-40' : ''}`}
+      className={`group/column flex w-full shrink-0 snap-start flex-col rounded-lg bg-default/50 @medium/board:h-full @medium/board:w-72 ${isDragging ? 'opacity-40' : ''}`}
       style={{ transform: CSS.Translate.toString(transform), transition }}
     >
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-separator pr-2.5 pl-4">
@@ -153,18 +153,16 @@ export function SortableColumn({
           )}
           {menu && <div className={REVEAL_ON_COLUMN}>{menu}</div>}
           {canEdit && (
-            <Tooltip delay={300}>
-              <Button
-                isIconOnly
-                aria-label={t('addTicketTo', { name: category.name })}
-                size="sm"
-                variant="ghost"
-                onPress={onAdd}
-              >
-                <Plus aria-hidden />
-              </Button>
-              <Tooltip.Content>{t('addTicket')}</Tooltip.Content>
-            </Tooltip>
+            // Worded where the list is a phone's whole width, an icon in a column's narrow header.
+            <Button
+              aria-label={t('addTicketTo', { name: category.name })}
+              size="sm"
+              variant="ghost"
+              onPress={onAdd}
+            >
+              <Plus aria-hidden />
+              <span className="@medium/board:sr-only">{t('addTicket')}</span>
+            </Button>
           )}
         </div>
       </header>
@@ -178,7 +176,7 @@ export function SortableColumn({
           Only this part scrolls, so the title and the add button are always in reach. Only
           upwards and downwards is contained: sideways has to reach the board behind it.
         */}
-        <div className="flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto overscroll-y-contain px-1">
+        <div className="flex min-h-0 flex-1 flex-col divide-y divide-border px-1 @medium/board:overflow-y-auto @medium/board:overscroll-y-contain">
           {children}
         </div>
       </SortableContext>

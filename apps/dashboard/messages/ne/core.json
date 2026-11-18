@@ -298,8 +298,7 @@
     "soldThisWeek": "यो हप्ता {count, plural, other {{count, number, count} टिकट}} बिक्यो",
     "soldThisWeekChange": "{sold}, {percent} {direction, select, up {बढी} other {कम}}",
     "welcome": "स्वागत छ, {name}",
-    "welcomeBack": "फेरि स्वागत छ, {name}। तपाईं {organisation} व्यवस्थापन गर्दै हुनुहुन्छ।",
-    "newHere": "तपाईं {organisation} व्यवस्थापन गर्दै हुनुहुन्छ। पहिलो बिक्रीअघि यति बाँकी छ।",
+    "managing": "तपाईं {organisation} व्यवस्थापन गर्दै हुनुहुन्छ।",
     "venueLead": "तपाईं Mela मा {organisation} का हलहरू चलाउँदै हुनुहुन्छ। तयार गर्न यति बाँकी छ।",
     "revenue": "आम्दानी",
     "orders": "अर्डर",
@@ -309,9 +308,7 @@
     "nothingOnSale": "अहिलेसम्म केही बिक्रीमा छैन",
     "publishHint": "कार्यक्रम प्रकाशित गर्नुहोस्, अनि यहाँ देखिनेछ।",
     "allOrders": "सबै अर्डर",
-    "latestOrders": "पछिल्ला अर्डर",
-    "noOrders": "अहिलेसम्म कुनै अर्डर छैन",
-    "shareHint": "बेच्न सुरु गर्न कार्यक्रमको लिङ्क सेयर गर्नुहोस्।"
+    "latestOrders": "पछिल्ला अर्डर"
   },
   "getStarted": {
     "title": "सुरु गरौं",

@@ -2,9 +2,8 @@
   "events": {
     "metaTitle": "कार्यक्रमहरू",
     "title": "कार्यक्रमहरू",
-    "description": "कार्यक्रम बनाउनुहोस् र तिनका टिकट व्यवस्थापन गर्नुहोस्।",
     "notFoundTitle": "हामीले त्यो कार्यक्रम भेटाउन सकेनौं",
-    "notFoundHint": "यो अर्को संस्थाको हुन सक्छ। साइडबारमा छानिएको संस्था जाँच्नुहोस्।",
+    "notFoundHint": "यो अर्को संस्थाको हुन सक्छ।",
     "filterStatus": "स्थितिअनुसार छान्नुहोस्",
     "allEvents": "सबै कार्यक्रम",
     "view": "दृश्य",
@@ -91,17 +90,14 @@
     "archivedBody": "यो तपाईंको अभिलेखका लागि यहीँ रहन्छ, र परिवर्तन गर्न मिल्दैन।",
     "addTickets": "टिकट थप्नुहोस्",
     "noTickets": "अहिलेसम्म कुनै टिकट छैन",
-    "noTicketsHint": "यहाँ स्टक र मूल्य हेर्न पहिलो टिकट थप्नुहोस्।",
     "salesOver": "{period} मा {gross}",
     "comingUp": "आउँदै गरेका",
     "capacity": "क्षमता",
     "manage": "व्यवस्थापन गर्नुहोस्",
     "topSellers": "धेरै बिक्ने",
     "byRevenue": "आम्दानीअनुसार",
-    "lineUp": "टिकटको सूची",
     "ticketsByCategory": "वर्गअनुसार टिकट",
     "tickets": "टिकट",
-    "leftToSellNote": "बेच्न बाँकी सङ्ख्या हरेक टिकटको सबैभन्दा कडा सीमाअनुसार चल्छ, त्यसैले <link>साझा पूल</link> मा भएका टिकट सँगै घट्छन्।",
     "attention": {
       "title": "तपाईंको ध्यान चाहिने",
       "review": "हेर्नुहोस्"
@@ -114,23 +110,6 @@
       "noLimit": "सीमा राख्न टिकट थप्नुहोस्",
       "leftToSell": "बेच्न बाँकी",
       "leftDetail": "{held, number, count} राखिएको · {total, number, count} मध्ये {onSale, number, count} टिकट बिक्रीमा"
-    },
-    "details": {
-      "title": "कार्यक्रमको विवरण",
-      "edit": "सम्पादन गर्नुहोस्",
-      "starts": "सुरु हुने",
-      "ends": "सकिने",
-      "type": "प्रकार",
-      "venue": "स्थल",
-      "webAddress": "वेब ठेगाना",
-      "age": "उमेर",
-      "allAges": "सबै उमेर",
-      "ageAndOver": "{age, number, count} वर्ष वा माथि",
-      "refundPolicy": "पैसा फिर्ता नीति",
-      "notChosen": "अहिलेसम्म छानिएको छैन",
-      "melaFee": "मेलाको शुल्क",
-      "summary": "सारांश",
-      "about": "बारेमा"
     },
     "checklist": {
       "title": "प्रकाशनका लागि तयार हुनुहोस्",
@@ -165,7 +144,9 @@
       "free": "निःशुल्क",
       "stockLabel": "{name}: {capacity, number, count} मध्ये {available, number, count} बाँकी",
       "stock": "{available} <muted>/ {capacity}</muted>"
-    }
+    },
+    "sharedPoolsNote": "साझा पूलका टिकट सँगै घट्छन्।",
+    "allTickets": "सबै टिकट"
   },
   "eventActions": {
     "conflict": "यो कार्यक्रम परिवर्तन भएको छ। पृष्ठ फेरि लोड गरेर प्रयास गर्नुहोस्।",

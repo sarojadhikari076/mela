@@ -112,7 +112,7 @@ export function TicketBoard({
   }
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+    <div className="@container/board flex min-h-0 min-w-0 flex-1 flex-col gap-3">
       <BoardToolbar
         allTickets={allTickets}
         canEdit={canEdit}
@@ -152,7 +152,8 @@ export function TicketBoard({
         onDragOver={onDragOver}
         onDragStart={onDragStart}
       >
-        <div className="flex min-h-0 flex-1 snap-x gap-3 overflow-x-auto pb-1">
+        {/* Columns side by side from 600px of board; below it, one list grouped by category. */}
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-1 @medium/board:snap-x @medium/board:flex-row @medium/board:overflow-x-auto @medium/board:overflow-y-hidden">
           <SortableContext
             items={columns.map(({ category }) => category.id)}
             strategy={horizontalListSortingStrategy}
@@ -227,7 +228,7 @@ export function TicketBoard({
         <DragOverlay>
           {dragged?.type === 'card' && <TicketCard isOverlay ticket={dragged.ticket} />}
           {dragged?.type === 'column' && (
-            <Card className="w-80 rotate-1 cursor-grabbing p-3 shadow-xl">
+            <Card className="w-72 rotate-1 cursor-grabbing p-3 shadow-xl">
               <Card.Title className="text-sm">{dragged.column.category.name}</Card.Title>
               <Paragraph size="sm" className="text-muted">
                 {t('overlayCount', { count: dragged.column.tickets.length })}

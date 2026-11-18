@@ -258,8 +258,6 @@
   },
   "issue": {
     "title": "Issues",
-    "description": "Lost property and problems that attendees report, across your events.",
-    "eventDescription": "Lost property and problems attendees report at this event.",
     "forbidden": "Your role can't see reports",
     "filterEvent": "Filter by event",
     "allEvents": "All events",
@@ -529,8 +527,6 @@
   },
   "ordersPage": {
     "title": "Orders",
-    "description": "Every order across your events.",
-    "eventDescription": "Everyone who has bought from this event.",
     "forbidden": "Your role can't see orders",
     "emptyTitle": "No orders yet",
     "emptyHint": "Share an event's link to start selling.",
@@ -587,7 +583,6 @@
   },
   "audience": {
     "title": "Audience",
-    "description": "Everyone who has bought from you, across all your events.",
     "forbidden": "Your role can't see your audience",
     "emptyHint": "People who buy tickets will appear here.",
     "emptyTitle": "No buyers yet",
