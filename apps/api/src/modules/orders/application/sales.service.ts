@@ -268,7 +268,7 @@ export class SalesService {
 
   /**
    * Decision 431: the currency asked for, else the one with the most orders. Before anything is
-   * sold, the organisation's own (decision 435), so a new rupee organiser starts at Rs 0.00. Read
+   * sold, the organisation's own (decision 435), so a new rupee organiser starts at Rs 0. Read
    * only then, so the usual answer costs nothing more.
    */
   private async chooseCurrency(asked: CurrencyCode | undefined): Promise<CurrencyChoice> {

@@ -203,7 +203,6 @@ unless it says so. Delete a line when it is fixed.
 ### Dashboard, storefront and door
 
 - **The event form still asks about eighteen things across its steps.** Its town now follows the listing city, and the ticket form folds its sale dates away (decision 602), but creating an event still shows fee mode, refund policy, age and listing before it exists. A first event could ask for a name, a date and a place, and leave the rest to Settings.
-- **Rupee prices show paisa**, as `Rs 1,260.00` (decision 432). Nepal writes whole rupees. Dropping `.00` when it is zero touches every price a test reads, so it waits for a decision.
 - **The same events repeat across the home page's shelves** while there are few of them: Featured, This week and On sale now can each show the same three.
 - **On `next dev` the live indicator can sit on "Connecting"** after a full page load, though the stream opens and answers. Not seen on a production build; watch for it in the browser suite.
 

@@ -62,13 +62,13 @@ test('a rupee event is priced, and totalled, in rupees', async ({ page }) => {
   const tickets = page.getByRole('region', { name: 'Tickets' });
 
   // Rs 1,500 with Nepal's 5% fee passed on.
-  await expect(tickets).toContainText(/Rs\s1,575\.00/);
+  await expect(tickets).toContainText(/Rs\s1,575(?!\.)/);
   await addOne(tickets, 'General entry');
   await addOne(tickets, 'General entry');
   const basket = page.getByRole('region', { name: 'Your basket' });
 
   await expect(basket).toContainText('2 tickets · all fees included');
-  await expect(basket).toContainText(/Rs\s3,150\.00/);
+  await expect(basket).toContainText(/Rs\s3,150(?!\.)/);
 });
 
 // Decision 440. The marker set before the switch is gone after it, so the page loaded afresh: a

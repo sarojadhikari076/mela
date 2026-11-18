@@ -58,8 +58,8 @@ describe('receiptDocument', () => {
     expect(valueOf(receipt.rows, 'Function')).toBe(
       '25 Mangsir 2083 BS (11 Dec 2026), Sagarmatha Hall',
     );
-    expect(valueOf(receipt.rows, 'Paid so far')).toBe(nbsp('Rs 3,12,500.00'));
-    expect(valueOf(receipt.rows, 'Still to pay')).toBe(nbsp('Rs 9,37,500.00'));
+    expect(valueOf(receipt.rows, 'Paid so far')).toBe(nbsp('Rs 3,12,500'));
+    expect(valueOf(receipt.rows, 'Still to pay')).toBe(nbsp('Rs 9,37,500'));
     expect(valueOf(receipt.rows, 'Reference')).toBeUndefined();
   });
 

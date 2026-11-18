@@ -470,7 +470,7 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
     renderRefundByHandEmail({
       site: PREVIEW_SITE,
       providerName: 'eSewa',
-      amount: 'Rs 1,575.00',
+      amount: 'Rs 1,575',
       transactionId: '0197a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b-0-9f3c2a1b-157500',
       eventName: 'Dhun Nights',
       organiserName: 'Dhun Live',

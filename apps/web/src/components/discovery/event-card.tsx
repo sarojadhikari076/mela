@@ -14,7 +14,7 @@ export type EventCardProps = {
   className?: string;
 };
 
-/** "Free", "From Rs 1,260.00", or nothing while it isn't priced or nothing is on sale. */
+/** "Free", "From Rs 1,260", or nothing while it isn't priced or nothing is on sale. */
 async function priceOf({ fromPrice }: PublicEventCard): Promise<string | null> {
   if (!fromPrice) {
     return null;

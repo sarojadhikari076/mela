@@ -51,12 +51,19 @@ function inMajorUnits({ amountMinor, currency }: Money, locale: string): number 
   return amountMinor / 10 ** maximumFractionDigits;
 }
 
+type CurrencyStyle = {
+  locale: string;
+  display: 'narrowSymbol';
+  trailingZeros: 'auto' | 'stripIfInteger';
+};
+
 /**
- * How a currency is written when the caller names no locale (decision 432). Rupees are grouped in
- * lakh and crore and marked Rs, as Nepal writes them: Rs 1,20,000.00, never NPR 120,000.00.
+ * How a currency is written when the caller names no locale (decisions 432 and 731). Rupees are
+ * grouped in lakh and crore, marked Rs and written whole, as Nepal writes them: Rs 1,20,000, and
+ * Rs 1,20,000.50 only when there are paisa. Never NPR 120,000.00.
  */
-const CURRENCY_STYLES: ReadonlyMap<string, { locale: string; display: 'narrowSymbol' }> = new Map([
-  ['NPR', { locale: 'en-IN', display: 'narrowSymbol' }],
+const CURRENCY_STYLES: ReadonlyMap<string, CurrencyStyle> = new Map([
+  ['NPR', { locale: 'en-IN', display: 'narrowSymbol', trailingZeros: 'stripIfInteger' }],
 ]);
 
 function moneyOptions(value: Money, locale: string | undefined) {
@@ -67,7 +74,10 @@ function moneyOptions(value: Money, locale: string | undefined) {
     options: {
       style: 'currency',
       currency: value.currency,
-      ...(style && { currencyDisplay: style.display }),
+      ...(style && {
+        currencyDisplay: style.display,
+        trailingZeroDisplay: style.trailingZeros,
+      }),
     } satisfies Intl.NumberFormatOptions,
   };
 }

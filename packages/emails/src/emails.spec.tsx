@@ -262,12 +262,12 @@ describe('buyer notices', () => {
   it('says money sent back by hand is on its way, to the wallet it came from', async () => {
     const { subject, text } = await renderLatePaymentRefundEmail({
       ...lateRefund,
-      amount: 'Rs 1,575.00',
+      amount: 'Rs 1,575',
       reason: 'SOLD_OUT',
       byHandThrough: 'eSewa',
     });
 
-    expect(subject).toBe('We’re refunding your Rs 1,575.00 for Riverside Festival');
+    expect(subject).toBe('We’re refunding your Rs 1,575 for Riverside Festival');
     expect(text).toContain('back to the eSewa account you paid from');
     expect(text).not.toContain('We’ve refunded');
   });
@@ -292,7 +292,7 @@ describe('buyer notices', () => {
     const notice = {
       site,
       language: 'en' as const,
-      amount: 'Rs 1,575.00',
+      amount: 'Rs 1,575',
       isEventCancelled: false,
       voided: 1,
       isWhole: true,

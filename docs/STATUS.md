@@ -74,4 +74,5 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 - **Phase P1 streams** (17-18 Nov, lead): P1c to P1i in three parallel streams, on `main` through
   `7580531a`. After a merge: `pnpm db:deploy`, both `generate`s and `pnpm db:seed`, for `pnpm dev`.
 - **P1c, pricing, guard** (17 Nov, 676-678): Saait dates; `priceQuote`; venues spare bookings.
-- **The console's #185** (17 Nov, 675): a tab icon still streaming looped `loading.tsx`. Fixed.
+- **Pre-launch pass** (18 Nov, from 731): a whole-codebase audit, then fixes in slices. Rupees are
+  written whole (731).

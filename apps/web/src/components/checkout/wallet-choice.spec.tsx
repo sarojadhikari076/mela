@@ -5,7 +5,7 @@ import { render } from '../../../test/render';
 
 import { WalletChoice } from './wallet-choice';
 
-const TOTAL = 'Rs 1,575.00';
+const TOTAL = 'Rs 1,575';
 
 /** Nepal's wallets, in a real browser (decision 437). */
 describe('WalletChoice', () => {

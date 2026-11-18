@@ -106,12 +106,12 @@ test.describe('the pricing page', () => {
 
     const result = page.locator('output');
 
-    await expect(result).toContainText('Rs 1,575.00');
+    await expect(result).toContainText('Rs 1,575');
     await expect(result).toContainText('5%');
     await expect(result).toContainText('Khalti’s and eSewa’s processing is inside our fee');
 
     await page.getByLabel('Ticket price').fill('Rs 25,000');
-    await expect(result).toContainText('Rs 26,000.00');
+    await expect(result).toContainText('Rs 26,000');
   });
 
   test('questions open without JavaScript, and are published for search engines', async ({

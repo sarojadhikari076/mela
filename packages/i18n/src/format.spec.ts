@@ -12,7 +12,7 @@ describe('formatDate', () => {
 describe('formatMoney', () => {
   // Intl separates the symbol with a no-break space, so a line never ends between it and the number.
   it('writes rupees in lakh and crore, marked Rs, as Nepal does', () => {
-    expect(formatMoney(money(12_000_000, 'NPR'))).toBe('Rs\u00a01,20,000.00');
+    expect(formatMoney(money(12_000_000, 'NPR'))).toBe('Rs\u00a01,20,000');
     expect(formatMoney(money(1_250_000_050, 'NPR'))).toBe('Rs\u00a01,25,00,000.50');
   });
 
