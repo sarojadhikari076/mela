@@ -97,10 +97,15 @@ export function SecondaryLink({ href, children }: SecondaryLinkProps) {
   );
 }
 
-export type ClosingCallProps = { title: ReactNode; children: ReactNode };
+export type ClosingCallProps = {
+  title: ReactNode;
+  children: ReactNode;
+  /** Somewhere other than this page: pricing, unless the page is pricing. */
+  secondary?: { href: string; label: string } | null;
+};
 
 /** Ends every marketing page, so the next step is always one click away, and a person one more. */
-export function ClosingCall({ title, children }: ClosingCallProps) {
+export function ClosingCall({ title, children, secondary }: ClosingCallProps) {
   const t = useTranslations('marketing.common');
 
   return (
@@ -116,7 +121,11 @@ export function ClosingCall({ title, children }: ClosingCallProps) {
         <Paragraph className="max-w-xl text-lg text-pretty text-muted">{children}</Paragraph>
         <div className="flex flex-wrap gap-3">
           <StartLink />
-          <SecondaryLink href="/pricing">{t('seePricing')}</SecondaryLink>
+          {secondary !== null && (
+            <SecondaryLink href={secondary?.href ?? '/pricing'}>
+              {secondary?.label ?? t('seePricing')}
+            </SecondaryLink>
+          )}
         </div>
         <TalkToUs />
       </Container>

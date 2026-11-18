@@ -5,9 +5,11 @@ problem than not.
 
 ## Reporting a vulnerability
 
-**Use GitHub's private vulnerability reporting:** open the **Security** tab on this repository and
-choose **Report a vulnerability**. That opens a private thread with me and needs no email address
-from either of us.
+**Email security@melatickets.com.** The repository is private for now, so GitHub's private
+reporting can't reach it from outside. The live site says the same in
+[`/.well-known/security.txt`](https://melatickets.com/.well-known/security.txt) (RFC 9116), which
+has to be renewed before the date in its `Expires` line. Once the repository is public, its
+**Security** tab's **Report a vulnerability** works too.
 
 Please don't open a public issue for a security problem, and please don't post it anywhere public
 until it's fixed.

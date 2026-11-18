@@ -6,9 +6,15 @@ import { PAGES_WITH_OWN_CARD, siteShareImage } from './share-image';
 const CARD_FILES = Object.keys(import.meta.glob('/src/app/\\[locale\\]/**/opengraph-image.ts'));
 const TWITTER_FILES = Object.keys(import.meta.glob('/src/app/\\[locale\\]/**/twitter-image.ts'));
 
-/** `/src/app/[locale]/organisers/payments/opengraph-image.ts` is `/organisers/payments`. */
+/**
+ * `/src/app/[locale]/(marketing)/organisers/payments/opengraph-image.ts` is `/organisers/payments`:
+ * a route group, in brackets, is not part of the address.
+ */
 function addressOf(file: string): string {
-  const folder = file.replace(/^\/src\/app\/\[locale\]/, '').replace(/\/[^/]+$/, '');
+  const folder = file
+    .replace(/^\/src\/app\/\[locale\]/, '')
+    .replace(/\/\([^/]+\)/g, '')
+    .replace(/\/[^/]+$/, '');
 
   return folder === '' ? '/' : folder;
 }

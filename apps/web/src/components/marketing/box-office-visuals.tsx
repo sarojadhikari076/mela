@@ -1,4 +1,4 @@
-import { Minus, Plus } from '@gravity-ui/icons';
+import { CreditCard, Minus, Plus, QrCode, Wallet } from '@gravity-ui/icons';
 import { Paragraph } from '@heroui/react';
 import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -20,7 +20,12 @@ const LINES = [
   { key: 'frontOfStage', priceMinor: EXAMPLE_EVENT.frontMinor, quantity: 0, left: 12 },
 ] as const;
 
-const METHODS = ['cash', 'qr', 'card'] as const;
+/** As the door app draws them: radio cards, the icon above the label, so no label wraps. */
+const METHODS = [
+  { key: 'cash', icon: Wallet },
+  { key: 'qr', icon: QrCode },
+  { key: 'card', icon: CreditCard },
+] as const;
 
 export type BoxOfficeSaleVisualProps = { className?: string };
 
@@ -70,13 +75,14 @@ export function BoxOfficeSaleVisual({ className = '' }: BoxOfficeSaleVisualProps
         <Paragraph size="xs" className="pt-1 font-semibold tracking-wide text-muted uppercase">
           {t('paidBy')}
         </Paragraph>
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-default p-1 text-center text-xs font-medium">
-          {METHODS.map((method, index) => (
+        <div className="grid grid-cols-3 gap-1.5 text-center text-xs font-medium">
+          {METHODS.map(({ key, icon: MethodIcon }, index) => (
             <span
-              key={method}
-              className={`rounded-md px-1 py-1.5 ${index === 0 ? 'bg-background text-foreground shadow-sm' : 'text-muted'}`}
+              key={key}
+              className={`flex flex-col items-center gap-1 rounded-lg border px-1 py-2 ${index === 0 ? 'border-2 border-accent text-foreground' : 'border-separator text-muted'}`}
             >
-              {t(method)}
+              <MethodIcon aria-hidden className="size-4" />
+              <span className="whitespace-nowrap">{t(key)}</span>
             </span>
           ))}
         </div>

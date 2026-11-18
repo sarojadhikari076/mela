@@ -3,7 +3,7 @@ import type { Language } from '@mela/contracts';
 export const SITE_NAME = 'Mela';
 
 export const SITE_DESCRIPTION =
-  'Tickets for festivals and independent events, with honest all-in prices.';
+  'Tickets for concerts, festivals and Nepali events in Nepal, the UK, Australia and beyond. All fees included.';
 
 /** Each language as a share card names it, which Open Graph spells with an underscore. */
 export const OPEN_GRAPH_LOCALE: Record<Language, string> = { en: 'en_GB', ne: 'ne_NP' };

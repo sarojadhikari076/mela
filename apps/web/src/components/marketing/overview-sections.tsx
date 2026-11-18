@@ -1,28 +1,36 @@
-import { ArrowUturnCcwLeft, Palette, PersonsLock } from '@gravity-ui/icons';
 import { Heading, Paragraph } from '@heroui/react';
-import { SUPPORTED_CURRENCIES } from '@mela/contracts';
+import { SUPPORTED_CURRENCIES, type CurrencyCode } from '@mela/contracts';
 import type { FeeSchedule } from '@mela/pricing';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Link } from '../../i18n/navigation';
+import type { Claims } from '../../lib/claims';
 
-import { SalesPulseVisual } from './dashboard-visuals';
-import { EXAMPLE_EVENT } from './example-event';
 import { Container, SectionHeading } from './layout';
 import { CapacityVisual, FeeVisual } from './product-visuals';
 
 const CHIP =
   'chip inline-flex items-center rounded-full border border-separator bg-surface px-3 py-1 text-sm font-semibold text-surface-foreground';
 
+export type PayStripProps = { claims: Claims };
+
 /**
- * How buyers pay and where an organiser can sell, straight under the hero: the two questions an
- * organiser in Nepal or abroad asks first. Names in text, not the wallets' logos, until there are
- * merchant agreements that allow them (decision 583).
+ * How buyers pay and where an organiser can sell, straight under the hero. Only what's live is
+ * listed as a method (decision 780); the rest follows, muted, as coming. Names in text, not the
+ * wallets' logos, until merchant agreements allow them (decision 583).
  */
-export function PayStrip() {
+export function PayStrip({ claims }: PayStripProps) {
   const t = useTranslations('marketing.organisers.strip');
-  const methods = ['Khalti', 'eSewa', t('cards'), t('cash')];
+  const wallets = ['Khalti', 'eSewa'];
+  const methods = [
+    ...(claims.wallets ? wallets : []),
+    t('cards'),
+    t('applePay'),
+    t('googlePay'),
+    t('cash'),
+  ];
+  const rupeesLive = claims.wallets;
 
   return (
     <section aria-label={t('label')} className="border-b border-separator bg-surface-secondary/40">
@@ -31,12 +39,17 @@ export function PayStrip() {
           <Paragraph size="sm" className="shrink-0 text-muted">
             {t('payWith')}
           </Paragraph>
-          <ul className="flex flex-wrap gap-2">
+          <ul className="flex flex-wrap items-center gap-2">
             {methods.map((method) => (
               <li key={method} className={CHIP}>
                 {method}
               </li>
             ))}
+            {!claims.wallets && (
+              <li className="text-sm whitespace-nowrap text-muted">
+                {t('soon')} {wallets.join(' · ')}
+              </li>
+            )}
           </ul>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
@@ -44,14 +57,20 @@ export function PayStrip() {
             {t('sellIn')}
           </Paragraph>
           <ul className="flex flex-wrap gap-1.5">
-            {SUPPORTED_CURRENCIES.map((currency) => (
-              <li
-                key={currency}
-                className="chip rounded-md border border-separator px-2 py-1 font-mono text-xs text-muted"
-              >
-                {currency}
-              </li>
-            ))}
+            {SUPPORTED_CURRENCIES.map((currency) => {
+              const soon = currency === 'NPR' && !rupeesLive;
+
+              return (
+                <li
+                  key={currency}
+                  aria-label={soon ? t('soonCurrency', { currency }) : undefined}
+                  className={`chip inline-flex items-center gap-1 rounded-md border border-separator px-2 py-1 font-mono text-xs text-muted ${soon ? 'opacity-60' : ''}`}
+                >
+                  {currency}
+                  {soon && <span aria-hidden className="size-1.5 rounded-full bg-warning" />}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </Container>
@@ -77,22 +96,16 @@ function Tile({ title, children, visual }: TileProps) {
   );
 }
 
-const SMALL_TILES = [
-  { key: 'refunds', icon: ArrowUturnCcwLeft },
-  { key: 'team', icon: PersonsLock },
-  { key: 'brand', icon: Palette },
-] as const;
-
 export type HardPartsProps = {
-  /** The rupee fee as staff have set it, so the figure agrees with checkout. */
-  rupeeFee: FeeSchedule;
+  /** A ticket's price and its market's fee as staff have set it, so the figure agrees with checkout. */
+  fee: { schedule: FeeSchedule; currency: CurrencyCode; priceMinor: number };
 };
 
 /**
- * The depth cheap tools skip, as a grid: three tiles with the product's own figures, then three
- * with a line each. One section rather than six alternating rows, so the page keeps its pace.
+ * The depth cheap tools skip, in four tiles: all-in prices and shared capacity with the product's
+ * own figures, then refunds and team roles in a line each.
  */
-export function HardParts({ rupeeFee }: HardPartsProps) {
+export function HardParts({ fee }: HardPartsProps) {
   const t = useTranslations('marketing.organisers.hard');
 
   return (
@@ -101,14 +114,14 @@ export function HardParts({ rupeeFee }: HardPartsProps) {
         <SectionHeading eyebrow={t('eyebrow')} id="hard-title" title={t('title')}>
           {t('lead')}
         </SectionHeading>
-        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Tile
             title={t('prices.title')}
             visual={
               <FeeVisual
-                currency="NPR"
-                priceMinor={EXAMPLE_EVENT.generalMinor}
-                schedule={rupeeFee}
+                currency={fee.currency}
+                priceMinor={fee.priceMinor}
+                schedule={fee.schedule}
               />
             }
           >
@@ -120,24 +133,8 @@ export function HardParts({ rupeeFee }: HardPartsProps) {
           <Tile title={t('capacity.title')} visual={<CapacityVisual />}>
             {t('capacity.text')}
           </Tile>
-          <Tile title={t('live.title')} visual={<SalesPulseVisual />}>
-            {t('live.text')}
-          </Tile>
-        </ul>
-        <ul className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-3">
-          {SMALL_TILES.map(({ key, icon: TileIcon }) => (
-            <li key={key} className="reveal flex gap-4">
-              <TileIcon aria-hidden className="mt-1 size-5 shrink-0 text-accent" />
-              <div className="flex flex-col gap-1">
-                <Heading level={3} className="font-semibold">
-                  {t(`${key}.title`)}
-                </Heading>
-                <Paragraph size="sm" className="text-pretty text-muted">
-                  {t(`${key}.text`)}
-                </Paragraph>
-              </div>
-            </li>
-          ))}
+          <Tile title={t('refunds.title')}>{t('refunds.text')}</Tile>
+          <Tile title={t('team.title')}>{t('team.text')}</Tile>
         </ul>
       </Container>
     </section>

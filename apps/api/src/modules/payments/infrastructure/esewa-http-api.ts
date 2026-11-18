@@ -37,6 +37,9 @@ function rupees(amountMinor: number): string {
   return paisa === 0 ? whole : `${whole}.${String(paisa).padStart(2, '0')}`;
 }
 
+/** Production's form; the default, `rc-epay.esewa.com.np`, is the test server. */
+const ESEWA_LIVE_HOST = 'epay.esewa.com.np';
+
 /** eSewa's ePay v2 over HTTP, as `ESEWA_PRODUCT_CODE`, signing with `ESEWA_SECRET_KEY`. */
 @Injectable()
 export class HttpEsewaApi extends EsewaApi {
@@ -49,6 +52,10 @@ export class HttpEsewaApi extends EsewaApi {
       this.env.get('ESEWA_PRODUCT_CODE') !== undefined &&
       this.env.get('ESEWA_SECRET_KEY') !== undefined
     );
+  }
+
+  override get isLive(): boolean {
+    return this.isConfigured && new URL(this.env.get('ESEWA_FORM_URL')).host === ESEWA_LIVE_HOST;
   }
 
   form({ transactionUuid, amountMinor, successUrl, failureUrl }: NewEsewaPayment): EsewaForm {

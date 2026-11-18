@@ -36,6 +36,10 @@ export type KhaltiLookup = {
  */
 export abstract class KhaltiApi {
   abstract get isConfigured(): boolean;
+  /** Keyed for Khalti's production API, so it takes real money. A sandbox is never live. */
+  get isLive(): boolean {
+    return false;
+  }
   abstract initiate(payment: NewKhaltiPayment): Promise<{ pidx: string; paymentUrl: string }>;
   abstract lookup(pidx: string): Promise<KhaltiLookup>;
   /** All of a completed transaction back. Khalti refunds a transaction once, so this can't twice. */

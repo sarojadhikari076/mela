@@ -21836,6 +21836,27 @@
         ]
       }
     },
+    "/v1/public/capabilities": {
+      "get": {
+        "operationId": "PublicCapabilitiesController_describe",
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCapabilitiesDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    },
     "/v1/public/cities": {
       "get": {
         "operationId": "PublicDiscoveryController_cities",
@@ -23777,6 +23798,88 @@
         },
         "required": [
           "role"
+        ],
+        "additionalProperties": false
+      },
+      "PublicCapabilitiesDto_Output": {
+        "type": "object",
+        "properties": {
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "STRIPE",
+                    "KHALTI",
+                    "ESEWA"
+                  ]
+                },
+                "currencies": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "GBP",
+                      "AUD",
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
+                    ]
+                  }
+                },
+                "live": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "currencies",
+                "live"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "payoutsInNpr": {
+            "type": "boolean"
+          },
+          "smsCountries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "NP",
+                "GB",
+                "IE",
+                "US",
+                "CA",
+                "AU",
+                "NZ"
+              ]
+            }
+          },
+          "palaces": {
+            "type": "object",
+            "properties": {
+              "live": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "live"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "providers",
+          "payoutsInNpr",
+          "smsCountries",
+          "palaces"
         ],
         "additionalProperties": false
       },

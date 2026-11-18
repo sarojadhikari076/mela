@@ -24,7 +24,7 @@ test.describe('marketing pages', () => {
     await nav.getByRole('button', { name: 'For organisers' }).click();
     await menu.getByRole('link', { name: /Payments and payouts/ }).click();
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Every wallet. Every currency. One checkout.' }),
+      page.getByRole('heading', { level: 1, name: 'Every card. Six currencies. One checkout.' }),
     ).toBeVisible();
 
     await nav.getByRole('button', { name: 'For organisers' }).click();
@@ -77,10 +77,7 @@ test.describe('the pricing page', () => {
   test('the calculator charges what checkout charges, in pounds', async ({ page }) => {
     // Named in the address, so the test doesn't depend on the machine's timezone.
     await page.goto(`${STOREFRONT}/pricing#gb`);
-    await expect(page.getByRole('tab', { name: 'United Kingdom' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    await expect(page.getByRole('tab', { name: 'UK' })).toHaveAttribute('aria-selected', 'true');
 
     const result = page.locator('output');
 

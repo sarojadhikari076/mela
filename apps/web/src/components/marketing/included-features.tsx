@@ -1,40 +1,28 @@
-import {
-  ArrowDownToLine,
-  Calendar,
-  CircleQuestion,
-  Envelope,
-  Layers,
-  ListCheck,
-  Lock,
-  PersonPlus,
-  Persons,
-  ShieldCheck,
-  Tag,
-  Ticket,
-} from '@gravity-ui/icons';
+import { Check } from '@gravity-ui/icons';
 import { Heading, Paragraph } from '@heroui/react';
 import { useTranslations } from 'next-intl';
-import type { ComponentType, SVGProps } from 'react';
 
 import { Container, SectionHeading } from './layout';
 
-type Icon = ComponentType<SVGProps<SVGSVGElement>>;
-
 const INCLUDED = [
-  { key: 'promo', icon: Tag },
-  { key: 'addOns', icon: Layers },
-  { key: 'releases', icon: Ticket },
-  { key: 'guests', icon: PersonPlus },
-  { key: 'emails', icon: Envelope },
-  { key: 'roles', icon: Persons },
-  { key: 'audit', icon: ListCheck },
-  { key: 'scheduled', icon: Calendar },
-  { key: 'exports', icon: ArrowDownToLine },
-  { key: 'issues', icon: CircleQuestion },
-  { key: 'private', icon: Lock },
-  { key: 'noGates', icon: ShieldCheck },
-] as const satisfies readonly { key: string; icon: Icon }[];
+  'live',
+  'promo',
+  'addOns',
+  'releases',
+  'guests',
+  'emails',
+  'roles',
+  'audit',
+  'scheduled',
+  'exports',
+  'issues',
+  'private',
+  'brand',
+  'access',
+  'noGates',
+] as const;
 
+/** One compact checklist, which answers "is X extra?" faster than cards do. */
 export function IncludedFeatures() {
   const t = useTranslations('marketing.included');
 
@@ -44,12 +32,12 @@ export function IncludedFeatures() {
         <SectionHeading eyebrow={t('eyebrow')} id="included-title" title={t('title')}>
           {t('lead')}
         </SectionHeading>
-        <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {INCLUDED.map(({ key, icon: ItemIcon }) => (
-            <li key={key} className="reveal flex gap-4">
-              <ItemIcon aria-hidden className="mt-1 size-5 shrink-0 text-accent" />
+        <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+          {INCLUDED.map((key) => (
+            <li key={key} className="reveal flex gap-3">
+              <Check aria-hidden className="mt-1 size-4 shrink-0 text-success" />
               <div className="flex flex-col gap-1">
-                <Heading level={3} className="font-semibold">
+                <Heading level={3} className="text-base font-semibold">
                   {t(`items.${key}.title`)}
                 </Heading>
                 <Paragraph size="sm" className="text-pretty text-muted">

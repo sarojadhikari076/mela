@@ -17,6 +17,8 @@
     "LEGAL_PRIVACY_EMAIL",
     "SALES_EMAIL",
     "SALES_WHATSAPP",
+    "SALES_PHONE",
+    "DEMO_MODE",
     "SOCIAL_*",
     "TURNSTILE_SITE_KEY",
     "SENTRY_DSN",

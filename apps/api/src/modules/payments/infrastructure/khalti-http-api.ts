@@ -23,6 +23,9 @@ const lookupSchema = z.object({
 
 type Answer = { status: number; body: unknown };
 
+/** Production's API; the default, `dev.khalti.com`, is the sandbox. */
+const KHALTI_LIVE_HOST = 'khalti.com';
+
 /** Khalti over HTTP, keyed with `KHALTI_SECRET_KEY`. Its API base is `KHALTI_API_URL`. */
 @Injectable()
 export class HttpKhaltiApi extends KhaltiApi {
@@ -32,6 +35,10 @@ export class HttpKhaltiApi extends KhaltiApi {
 
   get isConfigured(): boolean {
     return this.env.get('KHALTI_SECRET_KEY') !== undefined;
+  }
+
+  override get isLive(): boolean {
+    return this.isConfigured && new URL(this.env.get('KHALTI_API_URL')).host === KHALTI_LIVE_HOST;
   }
 
   async initiate(payment: NewKhaltiPayment): Promise<{ pidx: string; paymentUrl: string }> {

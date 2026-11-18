@@ -28,6 +28,11 @@ export class PaymentProviders {
     this.byId = new Map(this.all.map((provider) => [provider.id, provider]));
   }
 
+  /** Every provider, set up or not, in the order a buyer is offered them. */
+  get every(): readonly PaymentProvider[] {
+    return this.all;
+  }
+
   /**
    * Stripe for pounds and Australian dollars; Khalti and eSewa for rupees (decisions 436 and 437),
    * each only where this server has its keys. Read from the environment alone, so every checkout

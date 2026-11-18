@@ -116,6 +116,9 @@ that local development does not.
 | `DATABASE_POOL_MAX` | API, worker | Connections each process holds to the pooler. Defaults to 10 |
 | `RATE_LIMITS`, `TWO_FACTOR_REQUIRED` | API | On by default. Never set either to `off` in a deployed environment |
 | `STORAGE_*` | API, worker, storefront | The storefront bakes `STORAGE_PUBLIC_URL` in at build time |
+| `DEMO_MODE` | storefront | `on` while the deployment serves the seeded demo, not real events (decision 781): `robots.txt` disallows everything, the sitemap is empty, every page carries `noindex`, and a slim "Demo — tickets aren't real" line sits above each page. Off unless set to exactly `on`. Read at build time, so redeploy the storefront after changing it. Production keeps it on until the demo data is emptied (runbook `deployed-demo-data.md`) |
+| `SALES_WHATSAPP`, `SALES_PHONE` | storefront | Optional. A WhatsApp chat pinned to the organiser and venue pages, and a Call us link beside Talk to us and on `/palaces` (decision 784). International numbers, with or without `+` and spaces |
+| `KHALTI_API_URL`, `ESEWA_FORM_URL` | API | A wallet counts as live, and the storefront may claim it, only when its keys are set **and** it points at the provider's production host (`khalti.com`, `epay.esewa.com.np`). On its sandbox it still works in checkout for testing, but `GET /v1/public/capabilities` says it isn't live (decision 780) |
 
 ## Operating it from a terminal
 

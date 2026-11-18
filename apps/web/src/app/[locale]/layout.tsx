@@ -7,10 +7,10 @@ import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
 
-import { SiteFooter } from '../../components/site-footer';
-import { SiteHeader } from '../../components/site-header';
+import { DemoBanner } from '../../components/site-chrome';
 import { clientMessages } from '../../i18n/client-messages';
 import { routing } from '../../i18n/routing';
+import { isDemoMode } from '../../lib/demo-mode';
 import { toScriptJson } from '../../lib/event-structured-data';
 import { siteShareImage } from '../../lib/share-image';
 import { SITE_DESCRIPTION, SITE_NAME, siteOpenGraph, siteUrl } from '../../lib/site';
@@ -67,6 +67,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // image into `twitter:image` itself, when `twitter` names none.
     openGraph: { ...siteOpenGraph(locale), images: [siteShareImage(locale)] },
     twitter: { card: 'summary_large_image' },
+    // A demo deployment's seeded events must never be indexed as real ones (decision 781).
+    ...(isDemoMode() && { robots: { index: false, follow: false } }),
   };
 }
 
@@ -110,17 +112,9 @@ export default async function RootLayout({ children }: RootLayoutProps) {
             are below it.
           */}
             <PendingWorkProvider>
-              <SiteHeader />
-              {/*
-            The anchor lives on this wrapper rather than on a `main`, which is the one difference
-            from the dashboard and the door app. Every storefront route renders its own `main`, so
-            an id per route is an id that a new route can forget; the wrapper is the only element
-            that is always here, so the link can never dangle.
-          */}
-              <div className="flex flex-1 flex-col" id="main">
-                {children}
-              </div>
-              <SiteFooter />
+              <DemoBanner />
+              {/* Each shell -- site, marketing, focus -- renders its own chrome round the page. */}
+              {children}
             </PendingWorkProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

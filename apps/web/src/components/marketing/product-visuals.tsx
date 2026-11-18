@@ -5,7 +5,7 @@ import { quoteTicket, type FeeSchedule } from '@mela/pricing';
 import { arriveAfter } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
-import { allInRupees, EXAMPLE_EVENT } from './example-event';
+import { allIn, allInRupees, EXAMPLE_ABROAD, EXAMPLE_EVENT } from './example-event';
 import { money } from './money';
 import { Frame, LiveDot } from './visual-frame';
 
@@ -16,61 +16,78 @@ import { Frame, LiveDot } from './visual-frame';
 
 type Age = { unit: 'now' } | { unit: 'seconds' | 'minutes'; count: number };
 
-/** How each order was paid: a wallet by its own name, or cash at the box office. */
-type PaidWith = 'Khalti' | 'eSewa' | 'cash';
+/** How each order was paid: by its method's own name, or cash at the box office. */
+type PaidWith = 'Khalti' | 'eSewa' | 'card' | 'applePay' | 'cash';
 
-const ORDERS = [
-  {
-    code: 'ML-8KQ2MD',
-    name: 'Aarati Gurung',
-    item: 'order1',
-    paid: allInRupees(EXAMPLE_EVENT.generalMinor) * 2,
-    with: 'Khalti',
-    age: { unit: 'now' },
-  },
-  {
-    code: 'ML-4HX7RA',
-    name: 'Bikash Thapa',
-    item: 'order2',
-    paid: allInRupees(EXAMPLE_EVENT.frontMinor),
-    with: 'eSewa',
-    age: { unit: 'seconds', count: 12 },
-  },
-  {
-    code: 'ML-Z3N9WE',
-    name: 'Sujata Rai',
-    item: 'order3',
-    paid: allInRupees(EXAMPLE_EVENT.tableMinor),
-    with: 'Khalti',
-    age: { unit: 'seconds', count: 40 },
-  },
-  {
-    code: 'ML-6TB7QC',
-    name: 'Nischal Shrestha',
-    item: 'order4',
-    paid: allInRupees(EXAMPLE_EVENT.generalMinor) * 3,
-    with: 'cash',
-    age: { unit: 'minutes', count: 1 },
-  },
-] as const satisfies readonly {
+type Order = {
   code: string;
   name: string;
-  item: 'order1' | 'order2' | 'order3' | 'order4';
+  item: (typeof BUYERS)[number]['item'] | (typeof CARD_ITEMS)[number];
   paid: number;
   with: PaidWith;
   age: Age;
-}[];
+};
 
-export type LiveOrdersVisualProps = { className?: string };
+const AGES: readonly Age[] = [
+  { unit: 'now' },
+  { unit: 'seconds', count: 12 },
+  { unit: 'seconds', count: 40 },
+  { unit: 'minutes', count: 1 },
+];
+
+const BUYERS = [
+  { code: 'ML-8KQ2MD', name: 'Aarati Gurung', item: 'order1', quantity: 2 },
+  { code: 'ML-4HX7RA', name: 'Bikash Thapa', item: 'order2', quantity: 1 },
+  { code: 'ML-Z3N9WE', name: 'Sujata Rai', item: 'order3', quantity: 1 },
+  { code: 'ML-6TB7QC', name: 'Nischal Shrestha', item: 'order4', quantity: 3 },
+] as const;
+
+/** What the Sydney buyers bought: the show sells general admission and front rows. */
+const CARD_ITEMS = ['cardOrder', 'frontRows', 'frontRows', 'cardOrder3'] as const;
+
+/** The Kathmandu gig paid by wallet, or the Sydney show paid by card, as production takes. */
+function ordersFor(wallets: boolean): Order[] {
+  const rupees = [
+    EXAMPLE_EVENT.generalMinor,
+    EXAMPLE_EVENT.frontMinor,
+    EXAMPLE_EVENT.tableMinor,
+    EXAMPLE_EVENT.generalMinor,
+  ];
+  const dollars = [
+    EXAMPLE_ABROAD.generalMinor,
+    EXAMPLE_ABROAD.frontMinor,
+    EXAMPLE_ABROAD.frontMinor,
+    EXAMPLE_ABROAD.generalMinor,
+  ];
+  const methods: readonly PaidWith[] = wallets
+    ? ['Khalti', 'eSewa', 'Khalti', 'cash']
+    : ['card', 'applePay', 'card', 'cash'];
+
+  return BUYERS.map((buyer, index) => ({
+    ...buyer,
+    item: wallets ? buyer.item : (CARD_ITEMS[index] ?? 'cardOrder'),
+    paid: wallets
+      ? allInRupees(rupees[index] ?? 0) * buyer.quantity
+      : allIn(dollars[index] ?? 0, EXAMPLE_ABROAD.currency) * buyer.quantity,
+    with: methods[index] ?? 'cash',
+    age: AGES[index] ?? { unit: 'now' },
+  }));
+}
+
+/** A method's words: a wallet by its own name, everything else in the page's language. */
+const METHOD_KEYS = { card: 'card', applePay: 'applePay', cash: 'cashAtDoor' } as const;
+
+export type LiveOrdersVisualProps = { wallets: boolean; className?: string };
 
 /** New rows arrive one after another, as they do on the dashboard's Orders page. */
-export function LiveOrdersVisual({ className = '' }: LiveOrdersVisualProps) {
+export function LiveOrdersVisual({ wallets, className = '' }: LiveOrdersVisualProps) {
   const t = useTranslations('marketing.visuals');
+  const currency = wallets ? 'NPR' : EXAMPLE_ABROAD.currency;
 
   return (
     <Frame aside={<LiveDot />} className={className} title={t('orders')}>
       <ol className="divide-y divide-separator">
-        {ORDERS.map(({ code, name, item, paid, with: paidWith, age }, index) => (
+        {ordersFor(wallets).map(({ code, name, item, paid, with: paidWith, age }, index) => (
           <li
             key={code}
             className="arrive grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-4 py-3"
@@ -78,10 +95,11 @@ export function LiveOrdersVisual({ className = '' }: LiveOrdersVisualProps) {
           >
             <span className="truncate text-sm font-medium">{name}</span>
             <span className="text-right text-sm font-semibold tabular-nums">
-              {money(paid, 'NPR')}
+              {money(paid, currency)}
             </span>
             <span className="truncate text-xs text-muted">
-              {t(item)} · {paidWith === 'cash' ? t('cashAtDoor') : paidWith}
+              {t(item)} ·{' '}
+              {paidWith === 'Khalti' || paidWith === 'eSewa' ? paidWith : t(METHOD_KEYS[paidWith])}
             </span>
             <span className="text-right text-xs text-muted">
               {age.unit === 'now'

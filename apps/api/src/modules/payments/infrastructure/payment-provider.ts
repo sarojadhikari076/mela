@@ -84,6 +84,11 @@ export abstract class PaymentProvider {
   /** Whether this server has the provider's keys. Read from the environment alone, so it is free. */
   abstract get isSetUp(): boolean;
 
+  /** Whether it takes real money here, which every public claim waits for (decision 780). */
+  get isLive(): boolean {
+    return this.isSetUp;
+  }
+
   /** Whether it takes payments in this currency at all. */
   abstract sellsIn(currency: CurrencyCode): boolean;
 

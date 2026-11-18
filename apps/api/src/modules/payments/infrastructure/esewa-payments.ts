@@ -59,6 +59,10 @@ export class EsewaPayments extends PaymentProvider {
     return this.api.isConfigured;
   }
 
+  override get isLive(): boolean {
+    return this.api.isLive;
+  }
+
   sellsIn(currency: CurrencyCode): boolean {
     return currency === 'NPR';
   }

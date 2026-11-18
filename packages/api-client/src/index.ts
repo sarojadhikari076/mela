@@ -47,6 +47,7 @@ export {
 } from './reads/discovery.js';
 export {
   getPublicAvailability,
+  getPublicCapabilities,
   getPublicFees,
   getPublicEvent,
   getReadiness,

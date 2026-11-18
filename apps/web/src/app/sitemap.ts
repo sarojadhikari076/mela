@@ -2,6 +2,7 @@ import type { PublicEventCard } from '@mela/contracts';
 import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
 
+import { isDemoMode } from '../lib/demo-mode';
 import { getCities, getEvents, getSitemapPages } from '../lib/discovery';
 import { siteUrl } from '../lib/site';
 
@@ -11,17 +12,16 @@ type Entry = MetadataRoute.Sitemap[number];
 const MAX_EVENT_PAGES = 100;
 const EVENT_PAGE_SIZE = 48;
 
-/** One page in both languages: English at its address, Nepali under `/ne` (decision 440). */
-function entry(path: string, fields: Omit<Entry, 'url'>): Entry {
+/**
+ * One page in both languages: English at its address, Nepali under `/ne` (decision 440). Each
+ * language is its own entry naming both, as Google asks of a site in more than one language.
+ */
+function entries(path: string, fields: Omit<Entry, 'url'>): Entry[] {
   const base = siteUrl();
   const rest = path === '/' ? '' : path;
-  const english = `${base}${rest}`;
+  const languages = { en: `${base}${rest}`, ne: `${base}/ne${rest}` };
 
-  return {
-    url: english,
-    alternates: { languages: { en: english, ne: `${base}/ne${rest}` } },
-    ...fields,
-  };
+  return Object.values(languages).map((url) => ({ url, alternates: { languages }, ...fields }));
 }
 
 /** Every listed event still to come, page by page, so a crawler finds them all. */
@@ -55,6 +55,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // whatever the build saw, which with no API is no events at all.
   await connection();
 
+  // A demo's events are invented, so it offers a crawler nothing (decision 781).
+  if (isDemoMode()) {
+    return [];
+  }
+
   // An empty list is better than a failed sitemap if the API is briefly away.
   const [events, cities, { artists, venues }] = await Promise.all([
     allListedEvents().catch(() => []),
@@ -64,33 +69,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const organizers = [...new Set(events.map(({ organiserSlug }) => organiserSlug))];
 
   return [
-    entry('/', { changeFrequency: 'daily', priority: 1 }),
-    entry('/events', { changeFrequency: 'daily', priority: 0.9 }),
-    entry('/organisers', { changeFrequency: 'monthly', priority: 0.9 }),
-    entry('/pricing', { changeFrequency: 'monthly', priority: 0.9 }),
-    entry('/organisers/payments', { changeFrequency: 'monthly', priority: 0.8 }),
-    entry('/organisers/box-office', { changeFrequency: 'monthly', priority: 0.8 }),
-    entry('/organisers/check-in', { changeFrequency: 'monthly', priority: 0.7 }),
-    entry('/terms', { changeFrequency: 'yearly', priority: 0.3 }),
-    entry('/organiser-terms', { changeFrequency: 'yearly', priority: 0.3 }),
-    entry('/privacy', { changeFrequency: 'yearly', priority: 0.3 }),
-    entry('/cookies', { changeFrequency: 'yearly', priority: 0.3 }),
-    ...events.map(({ slug, updatedAt }) =>
-      entry(`/e/${slug}`, { lastModified: updatedAt, changeFrequency: 'daily', priority: 0.8 }),
+    ...entries('/', { changeFrequency: 'daily', priority: 1 }),
+    ...entries('/events', { changeFrequency: 'daily', priority: 0.9 }),
+    ...entries('/organisers', { changeFrequency: 'monthly', priority: 0.9 }),
+    ...entries('/pricing', { changeFrequency: 'monthly', priority: 0.9 }),
+    ...entries('/organisers/payments', { changeFrequency: 'monthly', priority: 0.8 }),
+    ...entries('/organisers/box-office', { changeFrequency: 'monthly', priority: 0.8 }),
+    ...entries('/organisers/check-in', { changeFrequency: 'monthly', priority: 0.7 }),
+    ...entries('/terms', { changeFrequency: 'yearly', priority: 0.3 }),
+    ...entries('/organiser-terms', { changeFrequency: 'yearly', priority: 0.3 }),
+    ...entries('/privacy', { changeFrequency: 'yearly', priority: 0.3 }),
+    ...entries('/cookies', { changeFrequency: 'yearly', priority: 0.3 }),
+    ...events.flatMap(({ slug, updatedAt }) =>
+      entries(`/e/${slug}`, { lastModified: updatedAt, changeFrequency: 'daily', priority: 0.8 }),
     ),
     ...cities
       .filter(({ upcomingCount }) => upcomingCount > 0)
-      .map(({ slug }) => entry(`/cities/${slug}`, { changeFrequency: 'daily', priority: 0.7 })),
-    ...organizers.map((slug) => entry(`/o/${slug}`, { changeFrequency: 'weekly', priority: 0.6 })),
-    ...artists.map(({ slug, updatedAt }) =>
-      entry(`/artists/${slug}`, {
+      .flatMap(({ slug }) =>
+        entries(`/cities/${slug}`, { changeFrequency: 'daily', priority: 0.7 }),
+      ),
+    ...organizers.flatMap((slug) =>
+      entries(`/o/${slug}`, { changeFrequency: 'weekly', priority: 0.6 }),
+    ),
+    ...artists.flatMap(({ slug, updatedAt }) =>
+      entries(`/artists/${slug}`, {
         lastModified: updatedAt,
         changeFrequency: 'weekly',
         priority: 0.6,
       }),
     ),
-    ...venues.map(({ slug, updatedAt }) =>
-      entry(`/venues/${slug}`, {
+    ...venues.flatMap(({ slug, updatedAt }) =>
+      entries(`/venues/${slug}`, {
         lastModified: updatedAt,
         changeFrequency: 'weekly',
         priority: 0.6,

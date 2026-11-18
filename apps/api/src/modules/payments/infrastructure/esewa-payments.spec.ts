@@ -17,6 +17,7 @@ const OPEN = {
 function esewaAt(status: EsewaStatus) {
   const api = {
     isConfigured: true,
+    isLive: false,
     check: vi.fn().mockResolvedValue({ status, totalAmountMinor: 157_500, refId: null }),
     form: vi.fn(({ transactionUuid }: NewEsewaPayment) => ({
       url: 'https://pay.test/form',

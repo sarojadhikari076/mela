@@ -42,6 +42,10 @@ export type EsewaPaymentCheck = {
  */
 export abstract class EsewaApi {
   abstract get isConfigured(): boolean;
+  /** Keyed for eSewa's production form, so it takes real money. The test server is never live. */
+  get isLive(): boolean {
+    return false;
+  }
   /** Signed here, so the amount the buyer pays is the server's. */
   abstract form(payment: NewEsewaPayment): EsewaForm;
   /** eSewa finds a payment by its id and total together; with any other total it says NOT_FOUND. */

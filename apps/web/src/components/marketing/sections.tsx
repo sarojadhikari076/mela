@@ -125,33 +125,6 @@ export function DetailList({ id, eyebrow, title, details, figures = false }: Det
   );
 }
 
-export type Fact = { value: string; label: string };
-
-export type FactRowProps = { label: string; facts: readonly Fact[] };
-
-/** Four figures with a line each, ruled between them: two by two on a phone. */
-export function FactRow({ label, facts }: FactRowProps) {
-  return (
-    <section aria-label={label} className="border-b border-separator">
-      <Container>
-        <dl className="grid grid-cols-2 lg:grid-cols-4">
-          {facts.map(({ value, label: text }, index) => (
-            <div
-              key={text}
-              className={`reveal flex flex-col gap-2 py-8 pr-6 ${index > 0 ? 'lg:border-l lg:border-separator lg:pl-8' : ''} ${index % 2 === 1 ? 'border-l border-separator pl-6 lg:pl-8' : ''} ${index > 1 ? 'border-t border-separator lg:border-t-0' : ''}`}
-            >
-              <dt className="order-2 text-sm text-pretty text-muted">{text}</dt>
-              <dd className="order-1 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </Container>
-    </section>
-  );
-}
-
 export type Card = {
   title: string;
   text: string;
@@ -179,7 +152,10 @@ const COLUMNS = {
   4: 'sm:grid-cols-2 lg:grid-cols-4',
 } as const;
 
-/** Cards on borders, with no shadow (doc 04's Elevation): who it's for, ways to pay, what's next. */
+/**
+ * Cards on borders, with no shadow (doc 04's Elevation): ways to pay, what's next. An icon sits
+ * inline before the title, never in a coloured shape.
+ */
 export function CardGrid({
   id,
   eyebrow,
@@ -201,21 +177,18 @@ export function CardGrid({
               key={cardTitle}
               className="reveal flex flex-col gap-3 rounded-xl border border-separator bg-surface p-6 text-surface-foreground"
             >
-              {(CardIcon !== undefined || tag !== undefined) && (
-                <div className="flex items-start justify-between gap-3">
-                  {CardIcon !== undefined && (
-                    <span className="grid size-10 place-items-center rounded-lg bg-accent/12 text-accent">
-                      <CardIcon aria-hidden className="size-5" />
-                    </span>
-                  )}
-                  {tag !== undefined && (
-                    <span className="chip ml-auto rounded-full border border-separator px-2 py-0.5 text-xs text-muted">
-                      {tag}
-                    </span>
-                  )}
-                </div>
+              {tag !== undefined && (
+                <span className="chip self-start rounded-full border border-separator px-2 py-0.5 text-xs whitespace-nowrap text-muted">
+                  {tag}
+                </span>
               )}
-              <Heading level={3} className="text-lg font-semibold text-balance">
+              <Heading
+                level={3}
+                className="flex items-center gap-2 text-lg font-semibold text-balance"
+              >
+                {CardIcon !== undefined && (
+                  <CardIcon aria-hidden className="size-5 shrink-0 text-muted" />
+                )}
                 {cardTitle}
               </Heading>
               {items !== undefined && (

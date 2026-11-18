@@ -7,6 +7,7 @@ export * from './auth-result.js';
 export * from './box-office.js';
 export * from './branding.js';
 export * from './calendar.js';
+export * from './capabilities.js';
 export * from './catalog.js';
 export * from './checkin.js';
 export * from './entry-window.js';

@@ -11,6 +11,7 @@ const PAYMENT = { provider: 'KHALTI', reference: 'p1', accountId: null } as cons
 function khaltiAt(status: KhaltiStatus) {
   const api = {
     isConfigured: true,
+    isLive: false,
     lookup: vi.fn().mockResolvedValue({ status, totalAmountMinor: 157_500, transactionId: 't1' }),
     initiate: vi.fn().mockResolvedValue({ pidx: 'p2', paymentUrl: 'https://pay.test/?pidx=p2' }),
     refundAll: vi.fn().mockResolvedValue(undefined),

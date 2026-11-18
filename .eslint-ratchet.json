@@ -113,7 +113,7 @@
     "apps/door/src/lib/door-state.spec.ts": 1,
     "apps/door/src/lib/door-state.ts": 2,
     "apps/door/src/lib/use-door-event.ts": 2,
-    "apps/web/src/app/[locale]/organisers/page.tsx": 1,
+    "apps/web/src/app/[locale]/(marketing)/organisers/page.tsx": 1,
     "apps/web/src/components/checkout/checkout-flow.tsx": 2,
     "apps/web/src/components/checkout/details-form.tsx": 2,
     "apps/web/src/components/checkout/promo-field.spec.tsx": 1,

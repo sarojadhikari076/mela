@@ -1,6 +1,7 @@
-import { REQUEST_TIMEOUT_MS, unlessMissing, type ApiClient } from '../client.js';
+import { REQUEST_TIMEOUT_MS, required, unlessMissing, type ApiClient } from '../client.js';
 import {
   healthControllerReady,
+  publicCapabilitiesControllerDescribe,
   publicEventsControllerAvailability,
   publicEventsControllerFind,
   publicFeesControllerDescribe,
@@ -8,6 +9,7 @@ import {
 } from '../generated/sdk.gen.js';
 import type {
   PublicAvailabilityDtoOutput,
+  PublicCapabilitiesDtoOutput,
   PublicEventDtoOutput,
   PublicFeesDtoOutput,
   ReadinessDtoOutput,
@@ -84,6 +86,19 @@ export async function getPublicAvailability(
   } catch {
     return null;
   }
+}
+
+/** What production can do. A failure throws, so a cache never keeps it (decision 780). */
+export async function getPublicCapabilities(
+  client: ApiClient,
+): Promise<PublicCapabilitiesDtoOutput> {
+  return required(
+    'capabilities',
+    await publicCapabilitiesControllerDescribe({
+      client,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    }),
+  );
 }
 
 /** Mela's standard fees. Null when the API can't be reached, so a page falls back to the code's. */

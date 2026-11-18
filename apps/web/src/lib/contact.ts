@@ -17,7 +17,16 @@ export type SalesContact = {
   email: string;
   /** A `wa.me` chat link, or null until a number is set. */
   whatsapp: string | null;
+  /** A `tel:` link from `SALES_PHONE`, or null until a number is set. */
+  phone: string | null;
 };
+
+/** Digits alone, as `wa.me` and `tel:` want them, or null for anything that isn't a number. */
+function phoneDigits(value: string | undefined): string | null {
+  const digits = (value ?? '').replace(/[\s+()-]/g, '');
+
+  return /^\d{8,15}$/.test(digits) ? digits : null;
+}
 
 /**
  * Where "Talk to us" goes. A Nepali organiser expects WhatsApp before email, so the number comes
@@ -25,12 +34,19 @@ export type SalesContact = {
  * with a `+` and spaces; `wa.me` wants the digits alone.
  */
 export function salesContact(env: Environment = process.env): SalesContact {
-  const digits = (env.SALES_WHATSAPP ?? '').replace(/[\s+()-]/g, '');
+  const whatsapp = phoneDigits(env.SALES_WHATSAPP);
+  const phone = phoneDigits(env.SALES_PHONE);
 
   return {
     // The same fallback as `LEGAL.contactEmail`, read here rather than imported, so the variables
     // come from the one `env` a test hands in.
     email: env.SALES_EMAIL || env.LEGAL_CONTACT_EMAIL || 'support@melatickets.com',
-    whatsapp: /^\d{8,15}$/.test(digits) ? `https://wa.me/${digits}` : null,
+    whatsapp: whatsapp && `https://wa.me/${whatsapp}`,
+    phone: phone && `tel:+${phone}`,
   };
+}
+
+/** A WhatsApp chat that opens with the visitor's first line already typed. */
+export function whatsappWith(chat: string, text: string): string {
+  return `${chat}?text=${encodeURIComponent(text)}`;
 }
