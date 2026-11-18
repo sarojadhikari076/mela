@@ -45,7 +45,8 @@ export type CodeRequest = {
  *
  * A contact with nothing to open gets nothing, and asking again within a minute sends nothing, so
  * this can't fill a stranger's inbox or text a stranger. A number passes the same hourly and daily
- * limits as checkout's codes too, because each SMS is Mela's own cost.
+ * limits as checkout's codes too, because each SMS is Mela's own cost, and an address has hourly
+ * and daily limits of its own (decision 803).
  */
 @Injectable()
 export class LookupCodeIssuer {
@@ -97,10 +98,16 @@ export class LookupCodeIssuer {
     }
   }
 
-  /** An address always may; a number only within the per-number and daily limits. */
+  /** Within the address's own limits, or the number's and Mela's daily ones. */
   private async mayText(contact: LookupContact): Promise<boolean> {
     if ('email' in contact) {
-      return true;
+      const answer = await this.allowance.takeAddress(contact.email);
+
+      if (answer !== 'ALLOWED') {
+        this.logger.warn('A lookup code was not emailed: the address has had enough for now');
+      }
+
+      return answer === 'ALLOWED';
     }
 
     const answer = await this.allowance.take(contact.phone);

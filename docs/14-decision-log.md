@@ -2537,3 +2537,7 @@ Decision 004's trade-offs are managed deliberately:
 
 **Instead of:** Copying it with its status and no links (an add-on whose parents were all archived then sold with any entry ticket, and a release whose earlier ticket was archived went on sale at once) **Why:** A copy must never sell more widely than its original; the organiser chooses again, as copied promo codes already make them
 
+### 803. Find my tickets and My data email one address at most five codes an hour and twenty a day, whatever asks
+
+**Instead of:** No limit beyond one a minute, for an address (a checkout started with someone else's address made it known, and a loop of requests could then email them every minute); or refusing to count abandoned checkouts as known (which would leave their typed data out of erasure) **Why:** A number already had hourly and daily limits because each SMS is Mela's cost; an address now has its own, counted in Redis by a keyed hash, so a legitimate buyer never meets it and a stranger's inbox can't be filled
+

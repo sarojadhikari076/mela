@@ -258,9 +258,7 @@ code. Delete a line when it is fixed.
   handler, so made-up addresses that 404 count, it stops at 200 paths, and the platform log keeps
   the first 2,000 characters (about 25 paths). Log each request as its own row, after
   authorisation.
-- **Code emails can be sent to almost any address**, about three a minute: start a checkout with
-  someone's address, then loop "My data" access and erasure requests. Add an hourly and daily cap
-  per address, and don't count an abandoned checkout as a known buyer.
+- **A checkout started with someone else's address makes it known** to Find my tickets and My data until the checkout is cleared after 30 days. Codes to one address are capped at five an hour and twenty a day since decision 803, so this is a nuisance, not a flood.
 - **People named as attendees can't download or erase their data.** Attendee emails and names on
   issued tickets and order items are no privacy key.
 - **Erasure by phone reaches complaints someone else filed** naming that number, and the "My data"

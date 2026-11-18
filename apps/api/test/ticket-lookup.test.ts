@@ -4,10 +4,11 @@ import { ticketLookupResultSchema } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import { Clock } from '#core/time/clock.js';
 
 import { signOrder } from '../src/modules/orders/index.js';
 import type { TicketLookupCodeHandler } from '../src/modules/ticketing/application/ticket-lookup-code.handler.js';
@@ -247,6 +248,25 @@ describe('find my tickets', () => {
     await handler.handle({ email });
 
     expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  // Decision 803: a started checkout makes an address known, so codes to it are capped too.
+  it('emails one address at most five codes an hour, however often it is asked', async () => {
+    const email = address();
+
+    await addOrder(email);
+
+    const start = Date.now();
+    const clock = vi.spyOn(app.get(Clock), 'now');
+
+    for (let index = 0; index < 7; index += 1) {
+      // Each ask a minute after the last, which the one-a-minute rule allows.
+      clock.mockReturnValue(new Date(start + index * 61_000));
+      await handler.handle({ email });
+    }
+
+    clock.mockRestore();
+    expect(send.mock.calls.filter(([sent]) => sent.to === email)).toHaveLength(5);
   });
 
   it('stores neither the address nor the code', async () => {
