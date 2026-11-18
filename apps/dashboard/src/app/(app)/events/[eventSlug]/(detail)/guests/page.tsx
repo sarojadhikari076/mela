@@ -34,6 +34,7 @@ export default async function EventGuestsPage({ params, searchParams }: EventLis
   if (!guests) {
     return (
       <ForbiddenSection
+        level={2}
         description={t('description')}
         emptyTitle={t('forbidden')}
         title={t('title')}
@@ -43,7 +44,7 @@ export default async function EventGuestsPage({ params, searchParams }: EventLis
 
   return (
     <GuestsManager
-      header={<PageHeader title={t('title')} />}
+      header={<PageHeader level={2} title={t('title')} />}
       canEdit={roleCan(organization.role, 'write', 'Guest')}
       canReadHealth={roleCan(organization.role, 'read', 'SensitiveAnswer')}
       canRefund={roleCan(organization.role, 'refund', 'Order')}

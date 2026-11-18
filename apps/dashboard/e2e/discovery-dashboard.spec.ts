@@ -1,6 +1,15 @@
 import type { Page } from '@playwright/test';
 
-import { API, chooseFilter, createEvent, expect, PASSWORD, STORAGE_STATE, test } from './support';
+import {
+  API,
+  chooseFilter,
+  createEvent,
+  expect,
+  PASSWORD,
+  STORAGE_STATE,
+  test,
+  openEventTab,
+} from './support';
 
 /**
  * Stream C's slice C3 (decisions 532 and 533): the event form's city, venue and lineup, the
@@ -29,7 +38,7 @@ test.describe('as the seeded admin', () => {
     const name = `E2E Placed ${stamp}`;
 
     await createEvent(page, name);
-    await page.getByRole('link', { name: 'Edit event' }).click();
+    await openEventTab(page, 'Settings');
     await page.getByRole('tab', { name: 'Date and place' }).click();
     await page.getByRole('button', { name: /Listed in/ }).click();
     await page.getByRole('option', { name: 'London' }).click();

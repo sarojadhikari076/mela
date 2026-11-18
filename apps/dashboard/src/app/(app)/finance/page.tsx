@@ -39,8 +39,6 @@ export type FinancePageProps = {
 
 export default async function FinancePage({ searchParams }: FinancePageProps) {
   const t = await getTranslations('finance');
-  const title = t('title');
-  const description = t('description');
   const organization = await getActiveMembership();
   const params = await searchParams;
   const days = readSalesRange(params.days);
@@ -59,18 +57,22 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
     : [null, null, null, []];
 
   if (!organization || !sales || !trend || !byEvent) {
-    return <ForbiddenSection description={description} emptyTitle={t('forbidden')} title={title} />;
+    return (
+      <ForbiddenSection
+        emptyTitle={t('forbidden')}
+        header={<FinanceHeader currency={organization?.currency ?? ''} />}
+      />
+    );
   }
 
   // Nothing in any currency. One currency with no sales still shows, with the others to switch to.
   if (sales.currencies.length === 0) {
     return (
       <EmptySection
-        description={description}
         emptyHint={t('emptyHint')}
         emptyTitle={t('emptyTitle')}
+        header={<FinanceHeader currency={organization.currency} />}
         icon={CreditCard}
-        title={title}
       />
     );
   }
@@ -96,7 +98,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
   return (
     <ListScope>
       <div className="flex flex-col gap-6">
-        <FinanceHeader currency={organization.currency} description={description} title={title} />
+        <FinanceHeader currency={organization.currency} />
 
         <SalesCurrencyNote own={organization.currency} sold={sales.currencies} />
 

@@ -5,9 +5,8 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { requestTime } from '../../lib/event-summary';
-import { SIDEBAR_COOKIE, SIDEBAR_EVENT_COOKIE } from '../../lib/navigation';
-import { getSidebarEvents } from '../../lib/server/event-directory';
+import { SIDEBAR_COOKIE } from '../../lib/navigation';
+import { getEventChoices } from '../../lib/server/event-directory';
 import { isOwnPage, signInReturningHere } from '../../lib/server/return-path';
 import {
   getActiveMembership,
@@ -17,12 +16,12 @@ import {
   getMemberships,
   getPlan,
 } from '../../lib/server/session';
-import { chooseSidebarEvent } from '../../lib/sidebar-event';
 import { LiveIndicator } from '../../shared/live/live-indicator';
 import { LiveProvider } from '../../shared/live/live-provider';
 import { PlanProvider } from '../../shared/plan/plan-provider';
 import { QueryProvider } from '../../shared/query/query-provider';
 import { BareShell } from '../../shared/shell/bare-shell';
+import { BottomNav } from '../../shared/shell/bottom-nav';
 import { CommandPalette } from '../../shared/shell/command-palette';
 import { MobileNav } from '../../shared/shell/mobile-nav';
 import { NavLinks } from '../../shared/shell/nav-links';
@@ -35,8 +34,8 @@ import { SidebarProvider } from '../../shared/shell/sidebar-state';
 import { UserMenu } from '../../shared/shell/user-menu';
 
 /**
- * A venue that sells no tickets has no events for the sidebar and no event pages to edit (decision
- * 670); the menus read what it offers from `PlanProvider`.
+ * A venue that sells no tickets has no events and no event pages to edit (decision 670); the
+ * menus read what it offers from `PlanProvider`.
  */
 function ticketingFor({ offers, role }: Membership) {
   const sellsTickets = includesLine(offers, 'tickets');
@@ -89,24 +88,19 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
   // A problem here shouldn't take the whole dashboard down with it.
   const [bell, events, plan, notices] = await Promise.all([
     getBell(active.id).catch(() => ({ items: [], issues: null })),
-    sellsTickets ? getSidebarEvents(active.id).catch(() => []) : [],
+    sellsTickets ? getEventChoices(active.id).catch(() => []) : [],
     getPlan(active.id).catch(() => null),
     getAnnouncements(active.id).catch(() => []),
   ]);
+  const doorUrl = process.env.DOOR_URL ?? '';
   const navigation = (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-4">
       <OrganizationSwitcher organizations={memberships} activeId={active.id} />
-      <NavLinks
-        canEditEvents={canEditEvents}
-        defaultEventId={chooseSidebarEvent(
-          events,
-          cookieStore.get(SIDEBAR_EVENT_COOKIE)?.value,
-          requestTime(),
-        )}
-        events={events}
-      />
+      <NavLinks />
     </div>
   );
+  const { email, name, platformRole } = user;
+  const menu = { doorUrl, email, name, platformRole, role: active.role };
 
   return (
     <SidebarProvider defaultCollapsed={cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'}>
@@ -115,13 +109,15 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
           <PlanProvider features={active.features} offers={active.offers} plan={plan}>
             <LiveProvider events={events} organizationId={active.id}>
               <div className="flex h-dvh overflow-hidden">
-                <DesktopSidebar header={<SidebarBrand />}>{navigation}</DesktopSidebar>
+                <DesktopSidebar
+                  footer={<UserMenu {...menu} shape="block" />}
+                  header={<SidebarBrand />}
+                >
+                  {navigation}
+                </DesktopSidebar>
 
                 <div className="flex min-w-0 flex-1 flex-col">
-                  {/*
-                  `relative` is what the page rail is positioned against: it sits on this header's
-                  bottom border, so a slow page never pushes the one below it down.
-                */}
+                  {/* `relative` positions the page rail on this header's bottom border. */}
                   <header className="relative flex h-14 shrink-0 items-center gap-2 border-b border-separator bg-background px-4">
                     <div className="flex items-center gap-2 lg:hidden">
                       <MobileNav>{navigation}</MobileNav>
@@ -134,19 +130,16 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                       <CommandPalette
                         canEditEvents={canEditEvents}
                         canReadOrders={canReadOrders}
-                        doorUrl={process.env.DOOR_URL ?? ''}
+                        doorUrl={doorUrl}
                         memberships={memberships}
                         organizationId={active.id}
                         platformRole={user.platformRole}
                         role={active.role}
                       />
                       <NotificationsMenu issues={bell.issues} items={bell.items} />
-                      <UserMenu
-                        email={user.email}
-                        name={user.name}
-                        platformRole={user.platformRole}
-                        role={active.role}
-                      />
+                      <div className="flex lg:hidden">
+                        <UserMenu {...menu} />
+                      </div>
                     </div>
                     <PageRail />
                   </header>
@@ -157,9 +150,13 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                     notices={notices}
                     viewing={user.viewing}
                   />
-                  <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6" id="main">
+                  <main
+                    className="@container/page min-h-0 flex-1 overflow-y-auto p-4 lg:p-6"
+                    id="main"
+                  >
                     {children}
                   </main>
+                  <BottomNav />
                 </div>
 
                 <ToastProvider />

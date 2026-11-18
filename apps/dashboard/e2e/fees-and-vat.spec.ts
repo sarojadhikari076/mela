@@ -1,4 +1,4 @@
-import { expect, test, createEvent, FINANCE, signIn, STORAGE_STATE } from './support';
+import { expect, test, createEvent, FINANCE, signIn, STORAGE_STATE, openEventTab } from './support';
 
 test.describe('as the owner', () => {
   test.use({ storageState: STORAGE_STATE });
@@ -11,7 +11,7 @@ test.describe('as the owner', () => {
 
     const overview = page.url();
 
-    await page.getByRole('link', { name: 'Edit event' }).click();
+    await openEventTab(page, 'Settings');
     await page.getByRole('tab', { name: 'Sales rules' }).click();
 
     await expect(page.getByText('buyers pay £20.65 and you receive £20.00')).toBeVisible();

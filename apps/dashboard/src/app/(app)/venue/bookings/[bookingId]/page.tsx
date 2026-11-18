@@ -64,7 +64,7 @@ export default async function BookingPage({ params }: BookingPageProps) {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <TextLink
-        className="inline-flex items-center gap-1 self-start text-sm"
+        className="inline-flex items-center gap-1 self-start text-sm md:hidden"
         href="/venue/bookings"
       >
         <ArrowLeft aria-hidden />

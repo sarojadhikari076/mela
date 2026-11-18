@@ -21,12 +21,15 @@ export type PageBreadcrumbsProps = { items: { label: string; href?: Route }[] };
  */
 const TRUNCATES = 'min-w-0 [&>[data-slot=link]]:truncate [&>svg]:shrink-0';
 
+/** The page you're on reads as text: `text-link` is underlined in this theme, not just coloured. */
+const CURRENT = '[&>[data-current=true]]:text-foreground [&>[data-current=true]]:no-underline';
+
 function itemClassName(index: number, count: number) {
   if (index === 0) {
-    return '';
+    return CURRENT;
   }
 
-  return `${TRUNCATES} ${index === count - 1 ? 'shrink' : 'shrink-[9999]'}`;
+  return `${TRUNCATES} ${CURRENT} ${index === count - 1 ? 'shrink' : 'shrink-[9999]'}`;
 }
 
 /** The last item is the current page, so it has no link. */

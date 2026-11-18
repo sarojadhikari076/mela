@@ -561,7 +561,6 @@
   },
   "finance": {
     "title": "Finance",
-    "description": "Track sales, fees and what reaches your bank.",
     "forbidden": "Your role can't see sales",
     "emptyHint": "Sales and payouts will appear here after your first order.",
     "emptyTitle": "No sales yet",

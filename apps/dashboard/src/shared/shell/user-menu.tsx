@@ -1,6 +1,13 @@
 'use client';
 
-import { ArrowRightFromSquare, Gear, Person, Persons, Server, Shield } from '@gravity-ui/icons';
+import {
+  ArrowRightFromSquare,
+  ArrowUpRightFromSquare,
+  ChevronsExpandVertical,
+  Gear,
+  Person,
+  Server,
+} from '@gravity-ui/icons';
 import {
   AvatarFallback,
   AvatarRoot,
@@ -19,6 +26,7 @@ import { useTranslations } from 'next-intl';
 
 import { AccountSwitcher, initials } from './account-switcher';
 import { LanguageSegment } from './language-segment';
+import { useSidebar } from './sidebar-state';
 import {
   useDeviceAccounts,
   useSignOut,
@@ -28,10 +36,8 @@ import {
 
 /** The menu's own pages, by the key of the item that opens each. */
 const PAGES = {
-  team: '/team',
   settings: '/settings',
   account: '/account',
-  security: '/security',
   platform: '/platform',
 } as const;
 
@@ -39,7 +45,7 @@ const PAGES = {
  * The accounts signed in on this browser besides this one (decision 615), and what each control
  * does: open a page, switch account, add one, or sign one or all of them out.
  */
-function useUserMenuActions(email: string) {
+function useUserMenuActions(email: string, doorUrl: string) {
   const router = useRouter();
   const signOut = useSignOut();
   const signOutOfAccount = useSignOutOfAccount();
@@ -54,6 +60,8 @@ function useUserMenuActions(email: string) {
       void signOutOfAccount(current.sessionToken);
     } else if (id === 'sign-out') {
       void signOut();
+    } else if (id === 'door' && doorUrl) {
+      window.open(doorUrl, '_blank', 'noopener,noreferrer');
     } else if (id in PAGES) {
       router.push(PAGES[id as keyof typeof PAGES]);
     }
@@ -96,22 +104,72 @@ export type UserMenuProps = {
   role?: OrganizationRole;
   /** Mela staff, who can open the platform console from here. */
   platformRole?: PlatformRole | null;
+  /** The door app's address, opened from the menu; empty where it isn't set. */
+  doorUrl?: string;
+  /** `block` is the sidebar's foot: avatar, name and role. `avatar` is the top bar's, on phones. */
+  shape?: 'avatar' | 'block';
 };
 
-export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
+function BlockTrigger({ name, role }: Pick<UserMenuProps, 'name' | 'role'>) {
+  const roles = useTranslations('roles');
+  const { isCollapsed } = useSidebar();
+
+  return (
+    <>
+      <AvatarRoot className="shrink-0" size="sm">
+        <AvatarFallback>{initials(name)}</AvatarFallback>
+      </AvatarRoot>
+      {!isCollapsed && (
+        <>
+          <span className="flex min-w-0 flex-1 flex-col text-start">
+            <span className="truncate text-sm font-medium">{name}</span>
+            {role && <span className="truncate text-xs text-muted">{roles(role)}</span>}
+          </span>
+          <ChevronsExpandVertical aria-hidden className="size-4 shrink-0 text-muted" />
+        </>
+      )}
+    </>
+  );
+}
+
+/** The person's own menu (decision 742): their account, the organisation, theme, language, sign out. */
+export function UserMenu({
+  name,
+  email,
+  role,
+  platformRole,
+  doorUrl = '',
+  shape = 'avatar',
+}: UserMenuProps) {
   const t = useTranslations('account');
-  const nav = useTranslations('nav');
-  const { others, canSignOutOfThis, onSwitch, onAdd, onAction } = useUserMenuActions(email);
+  const { others, canSignOutOfThis, onSwitch, onAdd, onAction } = useUserMenuActions(
+    email,
+    doorUrl,
+  );
   const signOutLabel = others.length > 0 ? t('signOutOfAll') : t('signOut');
 
   return (
     <DropdownRoot>
-      <DropdownTrigger aria-label={t('menu')} className="rounded-full">
-        <AvatarRoot size="sm">
-          <AvatarFallback>{initials(name)}</AvatarFallback>
-        </AvatarRoot>
+      <DropdownTrigger
+        aria-label={t('menuFor', { name })}
+        className={
+          shape === 'block'
+            ? 'flex min-h-12 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 outline-none hover:bg-default focus-visible:ring-2 focus-visible:ring-focus'
+            : 'rounded-full'
+        }
+      >
+        {shape === 'block' ? (
+          <BlockTrigger name={name} role={role} />
+        ) : (
+          <AvatarRoot size="sm">
+            <AvatarFallback>{initials(name)}</AvatarFallback>
+          </AvatarRoot>
+        )}
       </DropdownTrigger>
-      <DropdownPopover className="min-w-64" placement="bottom end">
+      <DropdownPopover
+        className="min-w-64"
+        placement={shape === 'block' ? 'top start' : 'bottom end'}
+      >
         <AccountSwitcher
           name={name}
           email={email}
@@ -122,35 +180,31 @@ export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
         />
         <PreferenceRows />
         <DropdownMenu aria-label={t('account')} onAction={onAction}>
-          {role ? (
-            <DropdownSection>
-              <DropdownItem id="team" textValue={nav('team')}>
-                <Persons aria-hidden />
-                <Label>{nav('team')}</Label>
-              </DropdownItem>
-              <DropdownItem id="settings" textValue={t('organisationSettings')}>
-                <Gear aria-hidden />
-                <Label>{t('organisationSettings')}</Label>
-              </DropdownItem>
-            </DropdownSection>
-          ) : null}
-          {platformRole ? (
-            <DropdownSection>
-              <DropdownItem id="platform" textValue={t('platform')}>
-                <Server aria-hidden />
-                <Label>{t('platform')}</Label>
-              </DropdownItem>
-            </DropdownSection>
-          ) : null}
           <DropdownSection>
             <DropdownItem id="account" textValue={t('yourAccount')}>
               <Person aria-hidden />
               <Label>{t('yourAccount')}</Label>
             </DropdownItem>
-            <DropdownItem id="security" textValue={t('security')}>
-              <Shield aria-hidden />
-              <Label>{t('security')}</Label>
-            </DropdownItem>
+            {role ? (
+              <DropdownItem id="settings" textValue={t('organisationSettings')}>
+                <Gear aria-hidden />
+                <Label>{t('organisationSettings')}</Label>
+              </DropdownItem>
+            ) : null}
+          </DropdownSection>
+          <DropdownSection>
+            {platformRole ? (
+              <DropdownItem id="platform" textValue={t('platform')}>
+                <Server aria-hidden />
+                <Label>{t('platform')}</Label>
+              </DropdownItem>
+            ) : null}
+            {role && doorUrl ? (
+              <DropdownItem id="door" textValue={t('openDoorApp')}>
+                <ArrowUpRightFromSquare aria-hidden />
+                <Label>{t('openDoorApp')}</Label>
+              </DropdownItem>
+            ) : null}
             {canSignOutOfThis ? (
               <DropdownItem id="sign-out-this" textValue={t('signOutOfThis')}>
                 <ArrowRightFromSquare aria-hidden />

@@ -2,7 +2,7 @@ import path from 'node:path';
 
 import type { Locator, Page } from '@playwright/test';
 
-import { expect, test, createEvent, STORAGE_STATE } from './support';
+import { expect, test, createEvent, STORAGE_STATE, openEventTab } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
@@ -15,7 +15,7 @@ const fileInput = (picker: Locator) => picker.locator('input[type="file"]');
 
 async function openImages(page: Page, name: string) {
   await createEvent(page, name);
-  await page.getByRole('link', { name: 'Edit event' }).click();
+  await openEventTab(page, 'Settings');
   await page.getByRole('tab', { name: 'Images' }).click();
 
   return {

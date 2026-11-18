@@ -169,8 +169,11 @@
   },
   "eventActions": {
     "conflict": "This event has changed. Reload the page and try again.",
-    "editEvent": "Edit event",
-    "manageTickets": "Manage tickets",
+    "preview": "Preview",
+    "share": "Share",
+    "viewPage": "View public page",
+    "linkCopied": "Link copied",
+    "copyFailed": "Couldn't copy the link",
     "publish": "Publish",
     "publishNow": "Publish now",
     "moreActions": "More event actions",

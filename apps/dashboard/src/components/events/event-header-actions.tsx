@@ -3,17 +3,16 @@
 import {
   Archive,
   ArrowRotateLeft,
+  ArrowUpRightFromSquare,
   CircleXmark,
   Clock,
   Copy,
-  Pencil,
+  Eye,
   Rocket,
-  Ticket,
 } from '@gravity-ui/icons';
-import { Button, buttonVariants, DropdownItem, Label, toast } from '@heroui/react';
+import { Button, DropdownItem, Label, toast } from '@heroui/react';
 import type { EventAction, EventReadiness, EventView } from '@mela/contracts';
 import type { Route } from 'next';
-import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -24,6 +23,7 @@ import { RowMenu } from '../../shared/row-menu';
 import { DuplicateEventDialog } from './duplicate-event-dialog';
 import { EventActionDialog } from './event-action-dialog';
 import { runEventAction } from './event-lifecycle';
+import { EventShareAction } from './event-share-action';
 import { SchedulePublishDialog } from './schedule-publish-dialog';
 
 type MenuAction = Exclude<EventAction, 'PUBLISH'>;
@@ -36,6 +36,8 @@ const MENU_ICONS: Record<MenuAction, typeof Copy> = {
 
 const DUPLICATE = 'DUPLICATE';
 const SCHEDULE = 'SCHEDULE';
+const PREVIEW = 'PREVIEW';
+const VIEW_PAGE = 'VIEW_PAGE';
 
 const MENU_ORDER: readonly MenuAction[] = ['UNPUBLISH', 'ARCHIVE', 'CANCEL'];
 
@@ -44,6 +46,8 @@ export type EventHeaderActionsProps = {
   event: EventView;
   canEdit: boolean;
   readiness: EventReadiness;
+  /** The event's page on the storefront. */
+  publicUrl: string;
 };
 
 export function EventHeaderActions({
@@ -51,6 +55,7 @@ export function EventHeaderActions({
   event,
   canEdit,
   readiness,
+  publicUrl,
 }: EventHeaderActionsProps) {
   const router = useRouter();
   const t = useTranslations('eventActions');
@@ -62,7 +67,7 @@ export function EventHeaderActions({
   const { actions, isReady } = readiness;
   const canPublish = canEdit && actions.includes('PUBLISH');
   const menuActions = canEdit ? MENU_ORDER.filter((action) => actions.includes(action)) : [];
-  const isEditable = event.status === 'DRAFT' || event.status === 'PUBLISHED';
+  const isLive = event.status === 'PUBLISHED';
   const scheduleLabel = event.publishAt ? t('changePublishTime') : t('schedulePublish');
 
   function finish(action: EventAction) {
@@ -87,30 +92,8 @@ export function EventHeaderActions({
   }
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-      {/*
-        Both of these are navigation, and below `lg` the tab row sits directly above this header
-        with Tickets and Settings in it -- so on a phone they would be a second copy of two things
-        already one tap away, taking a whole row of a screen that has none to spare. They show
-        from `lg`, where the tab row is gone and the sidebar is the only other way through.
-        Publishing is a real action rather than a destination, so it stays at every width.
-      */}
-      {canEdit && isEditable && (
-        <NextLink
-          className={`${buttonVariants({ variant: 'secondary' })} max-lg:hidden`}
-          href={`/events/${event.slug}/settings` as Route}
-        >
-          <Pencil aria-hidden />
-          {t('editEvent')}
-        </NextLink>
-      )}
-      <NextLink
-        className={`${buttonVariants({ variant: canPublish ? 'secondary' : 'primary' })} max-lg:hidden`}
-        href={`/events/${event.slug}/tickets` as Route}
-      >
-        <Ticket aria-hidden />
-        {t('manageTickets')}
-      </NextLink>
+    <div className="flex shrink-0 items-center justify-end gap-2">
+      <EventShareAction event={event} publicUrl={publicUrl} />
       {canPublish && (
         <Button
           isDisabled={!isReady}
@@ -128,7 +111,11 @@ export function EventHeaderActions({
           label={t('moreActions')}
           variant="secondary"
           onAction={(key) => {
-            if (key === DUPLICATE) {
+            if (key === PREVIEW) {
+              router.push(`/events/${event.slug}/preview` as Route);
+            } else if (key === VIEW_PAGE) {
+              window.open(publicUrl, '_blank', 'noopener,noreferrer');
+            } else if (key === DUPLICATE) {
               setIsDuplicating(true);
             } else if (key === SCHEDULE) {
               setIsScheduling(true);
@@ -137,6 +124,20 @@ export function EventHeaderActions({
             }
           }}
         >
+          <>
+            {isLive && (
+              <DropdownItem id={PREVIEW} textValue={t('preview')}>
+                <Eye aria-hidden />
+                <Label>{t('preview')}</Label>
+              </DropdownItem>
+            )}
+            {isLive && (
+              <DropdownItem id={VIEW_PAGE} textValue={t('viewPage')}>
+                <ArrowUpRightFromSquare aria-hidden />
+                <Label>{t('viewPage')}</Label>
+              </DropdownItem>
+            )}
+          </>
           <>
             {canPublish && isReady && (
               <DropdownItem id={SCHEDULE} textValue={scheduleLabel}>

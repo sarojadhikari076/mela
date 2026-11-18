@@ -120,7 +120,6 @@ test('cancelling needs the event’s name, and is final', async ({ page }) => {
   await confirm.click();
 
   await expect(page.getByText('This event is cancelled')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Edit event' })).toBeHidden();
   await expect(publishButton(page)).toBeHidden();
 });
 

@@ -14,9 +14,9 @@ import {
 } from '@heroui/react';
 import { Logo, useIsCompactWindow, IconButton } from '@mela/ui';
 import { useTranslations } from 'next-intl';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
 
-import { ExpandedSidebarScope } from './sidebar-state';
+import { ExpandedSidebarScope, useMenuSheet } from './sidebar-state';
 
 export type MobileNavProps = { children: ReactNode };
 
@@ -31,10 +31,10 @@ export type MobileNavProps = { children: ReactNode };
 export function MobileNav({ children }: MobileNavProps) {
   const t = useTranslations('nav');
   const isCompact = useIsCompactWindow();
-  const [isOpen, setIsOpen] = useState(false);
+  const { isOpen, setIsOpen } = useMenuSheet();
   const close = useCallback(() => {
     setIsOpen(false);
-  }, []);
+  }, [setIsOpen]);
 
   return (
     <SheetRoot isOpen={isOpen} placement={isCompact ? 'bottom' : 'right'} onOpenChange={setIsOpen}>

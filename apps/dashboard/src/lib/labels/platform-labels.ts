@@ -32,23 +32,46 @@ import type { Route } from 'next';
 
 import type { NavIcon } from '../navigation';
 
-export const PLATFORM_NAV: { href: Route; label: string; icon: NavIcon; isExact?: boolean }[] = [
-  { href: '/platform', label: 'Overview', icon: House, isExact: true },
-  { href: '/platform/organizations', label: 'Organisations', icon: Briefcase },
-  { href: '/platform/events', label: 'Events', icon: Calendar },
-  { href: '/platform/discovery', label: 'Discovery', icon: Star },
-  { href: '/platform/users', label: 'People', icon: Persons },
-  { href: '/platform/checks', label: 'Organiser checks', icon: ShieldCheck },
-  { href: '/platform/payouts', label: 'Payouts', icon: Wallet },
-  { href: '/platform/door-fees', label: 'Door fees', icon: CreditCard },
-  { href: '/platform/refunds', label: 'Refunds to send', icon: ArrowUturnCcwLeft },
-  { href: '/platform/orders', label: 'Orders', icon: Receipt },
-  { href: '/platform/complaints', label: 'Complaints', icon: Comments },
-  { href: '/platform/announcements', label: 'Notices', icon: Megaphone },
-  { href: '/platform/saait', label: 'Saait dates', icon: Sparkles },
-  { href: '/platform/settings', label: 'Settings', icon: Gear },
-  { href: '/platform/audit-log', label: 'Platform log', icon: ClockArrowRotateLeft },
-  { href: '/platform/system', label: 'System', icon: Server },
+type PlatformLink = { href: Route; label: string; icon: NavIcon; isExact?: boolean };
+
+/** The console's sections in four groups, as HeroUI Pro's grouped sidebar does (decision 744). */
+export const PLATFORM_NAV: { label: string | null; items: PlatformLink[] }[] = [
+  { label: null, items: [{ href: '/platform', label: 'Overview', icon: House, isExact: true }] },
+  {
+    label: 'Review',
+    items: [
+      { href: '/platform/events', label: 'Events', icon: Calendar },
+      { href: '/platform/discovery', label: 'Discovery', icon: Star },
+      { href: '/platform/checks', label: 'Organiser checks', icon: ShieldCheck },
+      { href: '/platform/complaints', label: 'Complaints', icon: Comments },
+    ],
+  },
+  {
+    label: 'Money',
+    items: [
+      { href: '/platform/payouts', label: 'Payouts', icon: Wallet },
+      { href: '/platform/refunds', label: 'Refunds to send', icon: ArrowUturnCcwLeft },
+      { href: '/platform/door-fees', label: 'Door fees', icon: CreditCard },
+      { href: '/platform/orders', label: 'Orders', icon: Receipt },
+    ],
+  },
+  {
+    label: 'Directory',
+    items: [
+      { href: '/platform/organizations', label: 'Organisations', icon: Briefcase },
+      { href: '/platform/users', label: 'People', icon: Persons },
+    ],
+  },
+  {
+    label: 'Platform',
+    items: [
+      { href: '/platform/announcements', label: 'Notices', icon: Megaphone },
+      { href: '/platform/saait', label: 'Saait dates', icon: Sparkles },
+      { href: '/platform/settings', label: 'Settings', icon: Gear },
+      { href: '/platform/audit-log', label: 'Platform log', icon: ClockArrowRotateLeft },
+      { href: '/platform/system', label: 'System', icon: Server },
+    ],
+  },
 ];
 
 /** What a saait date is auspicious for (decision 676). */

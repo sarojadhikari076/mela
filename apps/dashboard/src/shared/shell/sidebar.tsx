@@ -18,9 +18,10 @@ import { useSidebar } from './sidebar-state';
 const EXPANDED_WIDTH = 'w-60';
 const COLLAPSED_WIDTH = 'w-14';
 
-export type DesktopSidebarProps = { header: ReactNode; children: ReactNode };
+export type DesktopSidebarProps = { header: ReactNode; footer: ReactNode; children: ReactNode };
 
-export function DesktopSidebar({ header, children }: DesktopSidebarProps) {
+/** The workspace's sidebar from `lg`: brand, the navigation, and the person's menu at its foot. */
+export function DesktopSidebar({ header, footer, children }: DesktopSidebarProps) {
   const { isCollapsed } = useSidebar();
 
   return (
@@ -30,8 +31,9 @@ export function DesktopSidebar({ header, children }: DesktopSidebarProps) {
     >
       {header}
       <ScrollShadow hideScrollBar className="min-h-0 flex-1 px-2 py-3">
-        {children}
+        <div className="flex min-h-full flex-col">{children}</div>
       </ScrollShadow>
+      <div className="shrink-0 border-t border-separator p-2">{footer}</div>
     </aside>
   );
 }

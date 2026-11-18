@@ -1,7 +1,6 @@
 {
   "payouts": {
     "title": "Payouts",
-    "description": "What Mela owes you, and what you owe Mela.",
     "forbidden": "Only the owner, admins and finance can see payouts.",
     "emptyTitle": "Nothing here yet",
     "emptyHint": "Money Mela collects for you, and its fee on door sales, shows here.",

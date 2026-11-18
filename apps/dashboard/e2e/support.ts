@@ -260,6 +260,24 @@ export async function followLink(page: Page, link: Locator) {
 }
 
 /** Opens a seeded event from its card, as an organiser would. */
+/**
+ * One of an event's pages from its header (decision 743): the tab, then the page under it when the
+ * tab holds several, such as Tickets › Capacity.
+ */
+export async function openEventTab(page: Page, tab: string, subpage?: string) {
+  await page
+    .getByRole('navigation', { name: 'Event pages' })
+    .getByRole('link', { name: tab, exact: true })
+    .click();
+
+  if (subpage) {
+    await page
+      .getByRole('navigation', { name: `${tab} pages` })
+      .getByRole('link', { name: subpage, exact: true })
+      .click();
+  }
+}
+
 export async function openEvent(page: Page, name: string) {
   await page.goto('/events');
   await followLink(page, page.getByRole('link', { name, exact: true }));

@@ -29,7 +29,7 @@ export default async function EventSettingsPage({ params }: EventRouteProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={t('settingsMetaTitle')} />
+      <PageHeader level={2} title={t('settingsMetaTitle')} />
       {!isEditable && (
         <Alert>
           <Alert.Indicator />

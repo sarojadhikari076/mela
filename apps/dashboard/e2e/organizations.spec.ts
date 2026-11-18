@@ -163,7 +163,9 @@ test.describe('as finance', () => {
 
     await openEvent(page, 'Moonlight Jazz Night');
     await expect(page.getByRole('region', { name: 'Capacity' })).toContainText('Main room');
-    await expect(page.getByRole('link', { name: 'Edit event' })).toBeHidden();
+    await expect(
+      page.getByRole('navigation', { name: 'Event pages' }).getByRole('link', { name: 'Settings' }),
+    ).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'More event actions' })).toBeHidden();
     await expect(page.getByRole('button', { name: 'Save changes' })).toBeHidden();
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { ChevronDown } from '@gravity-ui/icons';
 import { Autocomplete, Label, ListBox, Paragraph, SearchField, useFilter } from '@heroui/react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
@@ -42,6 +43,8 @@ export type SidebarPickerProps = {
   items: SidebarPickerItem[];
   selected: SidebarPickerItem | undefined;
   isCollapsed: boolean;
+  /** A chevron beside a title instead of a field, as the event header's switcher is. */
+  isChevron?: boolean;
   action?: SidebarPickerAction;
   onChoose: (id: string) => void;
 };
@@ -58,6 +61,7 @@ export function SidebarPicker({
   items,
   selected,
   isCollapsed,
+  isChevron = false,
   action,
   onChoose,
 }: SidebarPickerProps) {
@@ -65,8 +69,8 @@ export function SidebarPicker({
 
   return (
     <Autocomplete
-      fullWidth
       aria-label={label}
+      fullWidth={!isChevron}
       placeholder={words.placeholder}
       value={selected?.id ?? null}
       onChange={(key) => {
@@ -75,38 +79,42 @@ export function SidebarPicker({
         }
       }}
     >
-      <Autocomplete.Trigger className={isCollapsed ? 'justify-center px-0' : 'gap-2 px-2'}>
-        {/*
-          The preset gives the value `flex: 1 1 0%`, so it fills the trigger and the trigger's own
-          `justify-center` never reaches the thumbnail inside it. On the collapsed rail that would
-          leave the thumbnail against the start edge, 7.5px off the centre every nav icon sits on.
-          The value centres its own contents instead.
-        */}
-        <Autocomplete.Value className={`min-w-0 ${isCollapsed ? 'flex justify-center' : ''}`}>
-          {({ defaultChildren }) => {
-            if (selected) {
-              return (
-                <span className="flex min-w-0 items-center gap-2">
-                  {selected.thumbnail}
-                  {!isCollapsed && <span className="truncate font-medium">{selected.name}</span>}
-                </span>
-              );
-            }
+      {isChevron ? (
+        <Autocomplete.Trigger
+          aria-label={label}
+          className="size-8 min-h-8 w-8 shrink-0 justify-center rounded-md border-0 bg-transparent px-0 text-muted shadow-none hover:bg-default md:min-h-8"
+        >
+          <ChevronDown aria-hidden className="size-4" />
+        </Autocomplete.Trigger>
+      ) : (
+        <Autocomplete.Trigger className={isCollapsed ? 'justify-center px-0' : 'gap-2 px-2'}>
+          {/* The value fills the trigger, so on the rail it centres its own thumbnail. */}
+          <Autocomplete.Value className={`min-w-0 ${isCollapsed ? 'flex justify-center' : ''}`}>
+            {({ defaultChildren }) => {
+              if (selected) {
+                return (
+                  <span className="flex min-w-0 items-center gap-2">
+                    {selected.thumbnail}
+                    {!isCollapsed && <span className="truncate font-medium">{selected.name}</span>}
+                  </span>
+                );
+              }
 
-            return isCollapsed ? (
-              <span
-                aria-hidden
-                className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-dashed border-border text-muted"
-              >
-                <EmptyIcon className="size-3.5" />
-              </span>
-            ) : (
-              defaultChildren
-            );
-          }}
-        </Autocomplete.Value>
-        {!isCollapsed && <Autocomplete.Indicator />}
-      </Autocomplete.Trigger>
+              return isCollapsed ? (
+                <span
+                  aria-hidden
+                  className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-dashed border-border text-muted"
+                >
+                  <EmptyIcon className="size-3.5" />
+                </span>
+              ) : (
+                defaultChildren
+              );
+            }}
+          </Autocomplete.Value>
+          {!isCollapsed && <Autocomplete.Indicator />}
+        </Autocomplete.Trigger>
+      )}
       <Autocomplete.Popover className="w-72 max-w-[calc(100vw-2rem)]" placement="bottom start">
         <Autocomplete.Filter filter={contains}>
           <SearchField autoFocus aria-label={words.search}>

@@ -10,12 +10,13 @@ import {
   openEvent,
   STORAGE_STATE,
   submitEvent,
+  openEventTab,
 } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
 async function openEditor(page: Page, tab: string) {
-  await page.getByRole('link', { name: 'Edit event' }).click();
+  await openEventTab(page, 'Settings');
   await expect(page).toHaveURL(/\/settings/);
   await page.getByRole('tab', { name: tab }).click();
 
@@ -205,7 +206,7 @@ test('a second tab that saves late is told, and nothing is overwritten', async (
 
 test('a problem on a tab that is out of sight opens that tab', async ({ page }) => {
   await openEvent(page, 'Community Picnic');
-  await page.getByRole('link', { name: 'Edit event' }).click();
+  await openEventTab(page, 'Settings');
   await page.getByLabel('Event name').fill('');
   await page.getByRole('tab', { name: 'Sales rules' }).click();
   await page.getByRole('button', { name: 'Save changes' }).click();

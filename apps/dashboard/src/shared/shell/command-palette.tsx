@@ -18,7 +18,12 @@ import {
   Spinner,
   useFilter,
 } from '@heroui/react';
-import type { Membership, OrganizationRole, PlatformRole } from '@mela/contracts';
+import {
+  includesLine,
+  type Membership,
+  type OrganizationRole,
+  type PlatformRole,
+} from '@mela/contracts';
 import { useBrowserValue } from '@mela/ui';
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
@@ -26,7 +31,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { Autocomplete, Button as AriaButton } from 'react-aria-components';
 
-import { eventFromPath, eventNavItems, navGroupsFor } from '../../lib/navigation';
+import { eventFromPath, eventNavItems, financeTabs, navGroupsFor } from '../../lib/navigation';
 import { useFeatures, useOffers } from '../plan/plan-provider';
 
 import { COMMAND } from './command-items';
@@ -113,12 +118,14 @@ export function CommandPalette({
   }, [events, pathname]);
 
   const inThisEvent: CommandItem[] = currentEvent
-    ? eventNavItems(currentEvent.slug, canEditEvents, features).map(({ href, label, icon }) => ({
-        id: `${HERE_PREFIX}${href}`,
-        label: nav(label),
-        keywords: currentEvent.name,
-        icon,
-      }))
+    ? eventNavItems({ slug: currentEvent.slug, canEdit: canEditEvents, features }).map(
+        ({ href, label, icon }) => ({
+          id: `${HERE_PREFIX}${href}`,
+          label: nav(label),
+          keywords: currentEvent.name,
+          icon,
+        }),
+      )
     : [];
 
   const eventItems: CommandItem[] = (results?.events ?? events ?? []).map(
@@ -145,6 +152,12 @@ export function CommandPalette({
     ...navGroupsFor(offers).flatMap(({ items }) =>
       items.map(({ href, label, icon }) => ({ id: href, label: nav(label), icon })),
     ),
+    // Finance's tabs past its overview, which left the sidebar.
+    ...(includesLine(offers, 'tickets')
+      ? financeTabs(false)
+          .slice(1)
+          .map(({ href, label, icon }) => ({ id: href, label: nav(label), icon }))
+      : []),
     ...account.settings,
   ];
 

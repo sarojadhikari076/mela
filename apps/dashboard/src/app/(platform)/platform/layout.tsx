@@ -1,4 +1,4 @@
-import { Chip, ToastProvider } from '@heroui/react';
+import { Chip, ToastProvider, Tooltip } from '@heroui/react';
 import { PLATFORM_ROLE_LABELS } from '@mela/contracts';
 import { messageFormats } from '@mela/i18n';
 import { Logo, PageRail, PendingWorkProvider } from '@mela/ui';
@@ -51,6 +51,9 @@ export default async function PlatformLayout({ children }: PlatformLayoutProps) 
     }).catch(() => null),
   ]);
   const navigation = <PlatformNav reviewCount={review?.total ?? 0} />;
+  const userMenu = (shape: 'avatar' | 'block') => (
+    <UserMenu email={user.email} name={user.name} platformRole={user.platformRole} shape={shape} />
+  );
 
   // Mela's own console stays English whatever the account reads the dashboard in (decision 442),
   // shared pieces such as the sidebar and the charts included.
@@ -60,7 +63,9 @@ export default async function PlatformLayout({ children }: PlatformLayoutProps) 
         <SidebarProvider defaultCollapsed={cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'}>
           <PendingWorkProvider>
             <div className="flex h-dvh overflow-hidden">
-              <DesktopSidebar header={<SidebarBrand />}>{navigation}</DesktopSidebar>
+              <DesktopSidebar footer={userMenu('block')} header={<SidebarBrand />}>
+                {navigation}
+              </DesktopSidebar>
 
               <div className="flex min-w-0 flex-1 flex-col">
                 {/* `relative` positions the page rail on this header's bottom border. */}
@@ -70,18 +75,19 @@ export default async function PlatformLayout({ children }: PlatformLayoutProps) 
                     <Logo />
                   </div>
                   <SidebarToggle />
-                  <Chip color="danger" size="sm" variant="soft">
-                    {PLATFORM_ROLE_LABELS[user.platformRole]}
-                  </Chip>
-                  <span className="hidden text-sm text-muted md:inline">
-                    Everything here is across every organisation, and every change is logged.
-                  </span>
-                  <div className="ml-auto flex items-center gap-2">
-                    <UserMenu
-                      email={user.email}
-                      name={user.name}
-                      platformRole={user.platformRole}
-                    />
+                  <Tooltip delay={300}>
+                    <Tooltip.Trigger
+                      className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                      tabIndex={0}
+                    >
+                      <Chip color="danger" size="sm" variant="soft">
+                        {PLATFORM_ROLE_LABELS[user.platformRole]}
+                      </Chip>
+                    </Tooltip.Trigger>
+                    <Tooltip.Content>Every change here is logged.</Tooltip.Content>
+                  </Tooltip>
+                  <div className="ml-auto flex items-center gap-2 lg:hidden">
+                    {userMenu('avatar')}
                   </div>
                   <PageRail />
                 </header>

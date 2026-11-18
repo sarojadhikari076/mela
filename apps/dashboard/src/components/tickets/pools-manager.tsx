@@ -165,7 +165,7 @@ export function PoolsManager({
         The description is what tells an organiser what a pool even is, so it stays on the page
         and not only in the empty state. The action sits beside the title, as every page's does.
       */}
-      <PageHeader actions={addPool} description={t('description')} title={t('title')} />
+      <PageHeader level={2} actions={addPool} description={t('description')} title={t('title')} />
 
       {/*
         The empty state carries no button of its own: the header's is a few pixels above it, and

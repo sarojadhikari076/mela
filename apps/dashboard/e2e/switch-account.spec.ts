@@ -11,7 +11,7 @@ import { expect, test, ADMIN, FINANCE, signIn } from './support';
 async function openAccountMenu(page: Page) {
   await expect(async () => {
     await page.getByRole('button', { name: 'Account menu' }).click();
-    await expect(page.getByRole('menuitem', { name: 'Your account' })).toBeVisible({
+    await expect(page.getByRole('menuitem', { name: 'Account settings' })).toBeVisible({
       timeout: 1_000,
     });
   }).toPass();

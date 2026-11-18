@@ -1,31 +1,29 @@
-import { Receipt } from '@gravity-ui/icons';
-import { buttonVariants } from '@heroui/react';
-import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import type { ReactNode } from 'react';
 
+import { financeTabs } from '../../lib/navigation';
+import { NavTabs } from '../../shared/nav-tabs';
 import { PageHeader } from '../../shared/shell/page-header';
 
-export type FinanceHeaderProps = { currency: string; title: string; description: string };
+export type FinanceHeaderProps = { currency: string; actions?: ReactNode };
 
-/** Finance's header, with Nepal's entertainment tax (decision 469) for a rupee organisation. */
-export async function FinanceHeader({ currency, title, description }: FinanceHeaderProps) {
-  const t = await getTranslations('finance');
+/**
+ * Finance's title and its tabs: the overview, payouts, and Nepal's entertainment tax (decision
+ * 469) for a rupee organisation. Each tab keeps the route it always had (decision 742).
+ */
+export async function FinanceHeader({ currency, actions }: FinanceHeaderProps) {
+  const [t, nav] = await Promise.all([getTranslations('finance'), getTranslations('nav')]);
 
   return (
-    <PageHeader
-      actions={
-        currency === 'NPR' ? (
-          <NextLink
-            className={buttonVariants({ size: 'sm', variant: 'secondary' })}
-            href="/finance/entertainment-tax"
-          >
-            <Receipt aria-hidden />
-            {t('entertainmentTax')}
-          </NextLink>
-        ) : undefined
-      }
-      description={description}
-      title={title}
-    />
+    <div className="flex flex-col gap-4">
+      <PageHeader actions={actions} title={t('title')} />
+      <NavTabs
+        label={nav('financePages')}
+        tabs={financeTabs(currency === 'NPR').map(({ href, label }) => ({
+          href,
+          label: nav(label),
+        }))}
+      />
+    </div>
   );
 }

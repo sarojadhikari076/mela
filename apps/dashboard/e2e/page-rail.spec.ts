@@ -128,8 +128,6 @@ test('a slow link raises the rail', async ({ page }) => {
 
   // Finance is prefetched by the time the sidebar has rendered, so a plain click would be
   // instant. Asking for it cold is what a real slow connection does to every first visit.
-  // 'Issues' is in the sidebar twice, the organisation's and the open event's. The first is
-  // the organisation's.
   const link = page
     .getByRole('navigation', { name: 'Main' })
     .getByRole('link', { name: 'Issues', exact: true })

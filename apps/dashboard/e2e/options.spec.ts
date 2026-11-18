@@ -1,12 +1,12 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test, createEvent, STORAGE_STATE } from './support';
+import { openEventTab, expect, test, createEvent, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
 async function openOptions(page: Page, name: string) {
   await createEvent(page, name);
-  await page.getByRole('link', { name: 'Options', exact: true }).click();
+  await openEventTab(page, 'Tickets', 'Options');
   await expect(page.getByRole('heading', { name: 'No options yet' })).toBeVisible();
 }
 

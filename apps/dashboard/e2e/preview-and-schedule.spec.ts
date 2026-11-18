@@ -3,7 +3,15 @@ import type { Page } from '@playwright/test';
 import { expect, test, FINANCE, openEvent, signIn, STORAGE_STATE } from './support';
 
 async function openPreview(page: Page) {
-  await page.getByRole('link', { name: 'Preview', exact: true }).first().click();
+  // A draft has Preview beside Publish; a live event keeps it in the ⋯ menu.
+  const link = page.getByRole('main').getByRole('link', { name: 'Preview', exact: true });
+
+  if (await link.isVisible()) {
+    await link.click();
+  } else {
+    await page.getByRole('button', { name: 'More event actions' }).click();
+    await page.getByRole('menuitem', { name: 'Preview' }).click();
+  }
   await expect(page.getByRole('region', { name: 'Preview of your event page' })).toBeVisible();
 }
 

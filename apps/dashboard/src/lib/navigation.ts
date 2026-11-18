@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Calendar,
   ClockArrowRotateLeft,
   CreditCard,
@@ -8,6 +9,7 @@ import {
   House,
   Layers,
   LayoutCells,
+  LayoutCellsLarge,
   LayoutHeaderCellsLarge,
   ListUl,
   Percent,
@@ -39,9 +41,6 @@ import type en from '../../messages/en/core.json';
  */
 export const SIDEBAR_COOKIE = 'sidebar_state';
 
-/** The event the sidebar keeps open, so its pages stay in reach from anywhere. */
-export const SIDEBAR_EVENT_COOKIE = 'sidebar_event';
-
 export type NavIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 /** A page's name, as a key of the `nav` messages, so the sidebar says it in the account's language. */
@@ -55,38 +54,51 @@ export type NavItem = {
   needsEventEditor?: boolean;
   /** Stays unmarked on the pages underneath, which have navigation of their own. */
   isExact?: boolean;
+  /** Other addresses that mark this one current, such as Payouts under Finance. */
+  also?: readonly string[];
   /** Hidden while Mela has this switched off for the organisation (decision 498). */
   feature?: Feature;
   /** Shown only to an organisation that offers this product line (decision 670). */
   line?: ProductLine;
 };
 
-export type NavGroup = { label: NavWord; items: NavItem[] };
+export type NavGroup = {
+  label: NavWord;
+  items: NavItem[];
+  /** Named only where an organisation offers both lines, so the two lists can be told apart. */
+  isLabelled?: boolean;
+};
 
 /**
- * The organiser navigation from docs/04-ux-design-system.md. Everything a ticket sale makes is
- * marked `tickets`, so a venue that sells none never sees an empty Orders or Payouts page.
+ * The workspace navigation (decision 742): the organisation's own pages and nothing of one event,
+ * whose pages are tabs in its header. Everything a ticket sale makes is marked `tickets`, so a
+ * venue that sells none never sees an empty Orders or Finance page.
  */
 export const NAV_GROUPS: NavGroup[] = [
+  { label: 'workspace', items: [{ href: '/', label: 'home', icon: House }] },
   {
-    label: 'workspace',
+    label: 'events',
     items: [
-      { href: '/', label: 'home', icon: House },
-      { href: '/events', label: 'events', icon: Calendar, isExact: true, line: 'tickets' },
+      { href: '/events', label: 'events', icon: Calendar, line: 'tickets' },
       { href: '/orders', label: 'orders', icon: Receipt, line: 'tickets' },
-      { href: '/issues', label: 'issues', icon: Flag, line: 'tickets' },
       { href: '/audience', label: 'audience', icon: Persons, line: 'tickets' },
-      { href: '/finance', label: 'finance', icon: CreditCard, line: 'tickets' },
-      { href: '/payouts', label: 'payouts', icon: Wallet, line: 'tickets' },
+      {
+        href: '/finance',
+        label: 'finance',
+        icon: CreditCard,
+        line: 'tickets',
+        also: ['/payouts'],
+      },
+      { href: '/issues', label: 'issues', icon: Flag, line: 'tickets' },
     ],
   },
   {
     label: 'venue',
     items: [
-      { href: '/venue/calendar', label: 'calendar', icon: Calendar, line: 'venue' },
+      { href: '/venue/calendar', label: 'calendar', icon: LayoutCellsLarge, line: 'venue' },
       { href: '/venue/bookings', label: 'bookings', icon: ListUl, line: 'venue' },
       { href: '/venue/functions', label: 'functions', icon: Layers, line: 'venue' },
-      { href: '/venue/money', label: 'venueMoney', icon: Receipt, line: 'venue' },
+      { href: '/venue/money', label: 'venueMoney', icon: BookOpen, line: 'venue' },
       { href: '/venue', label: 'hallsAndPrices', icon: LayoutCells, line: 'venue', isExact: true },
     ],
   },
@@ -102,14 +114,32 @@ export const NAV_GROUPS: NavGroup[] = [
 
 /**
  * The menus an organisation sees (decision 670): a product line's pages only where it offers that
- * line, and no heading left over a group with nothing under it. The routes themselves stay as they
- * were, so a ticketing page reached by its address still works.
+ * line, and no group left with nothing under it. The routes themselves stay as they were, so a
+ * ticketing page reached by its address still works.
  */
 export function navGroupsFor(offers: OrganizationOffers): NavGroup[] {
   return NAV_GROUPS.map(({ label, items }) => ({
     label,
     items: items.filter(({ line }) => line === undefined || includesLine(offers, line)),
+    isLabelled: offers === 'BOTH' && (label === 'events' || label === 'venue'),
   })).filter(({ items }) => items.length > 0);
+}
+
+/** Finance's own tabs: the money pages that used to be a sidebar link each (decision 742). */
+export function financeTabs(hasEntertainmentTax: boolean): NavItem[] {
+  return [
+    { href: '/finance', label: 'overview', icon: CreditCard, isExact: true },
+    { href: '/payouts', label: 'payouts', icon: Wallet },
+    ...(hasEntertainmentTax
+      ? [
+          {
+            href: '/finance/entertainment-tax' as Route,
+            label: 'entertainmentTax' as const,
+            icon: Receipt,
+          },
+        ]
+      : []),
+  ];
 }
 
 /** Each part of an address the crumbs name, by the page's name in `nav`. */
@@ -130,6 +160,7 @@ export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {
   audience: 'audience',
   'audit-log': 'auditLog',
   finance: 'finance',
+  'entertainment-tax': 'entertainmentTax',
   payouts: 'payouts',
   team: 'team',
   settings: 'settings',
@@ -142,43 +173,88 @@ export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {
   money: 'venueMoney',
 };
 
-export function eventNavItems(
-  eventSlug: string,
-  canEditEvents: boolean,
-  features: FeatureMap | null = null,
-): NavItem[] {
-  const base = `/events/${eventSlug}`;
-  const items: NavItem[] = [
-    { href: base as Route, label: 'overview', icon: LayoutHeaderCellsLarge },
-    { href: `${base}/tickets` as Route, label: 'tickets', icon: Ticket },
-    { href: `${base}/options` as Route, label: 'options', icon: Sliders },
-    { href: `${base}/capacity` as Route, label: 'capacity', icon: Layers },
-    { href: `${base}/orders` as Route, label: 'orders', icon: Receipt },
-    { href: `${base}/attendees` as Route, label: 'attendees', icon: Persons },
+/** One header tab of an event, and the pages under it, shown as a second row when there are two. */
+export type EventNavGroup = { label: NavWord; href: Route; pages: NavItem[] };
+
+type EventNavArgs = { slug: string; canEdit: boolean; features?: FeatureMap | null };
+
+function isShown(
+  { needsEventEditor, feature }: NavItem,
+  canEdit: boolean,
+  features: FeatureMap | null,
+) {
+  return (
+    (canEdit || !needsEventEditor) &&
+    (feature === undefined || features === null || features[feature])
+  );
+}
+
+/** An event's pages as six header tabs (decision 743). Every route is the one it always was. */
+export function eventNavGroups({ slug, canEdit, features = null }: EventNavArgs): EventNavGroup[] {
+  const base = `/events/${slug}`;
+  const page = (path: string) => `${base}${path}` as Route;
+  const groups: { label: NavWord; pages: NavItem[] }[] = [
     {
-      href: `${base}/guests` as Route,
-      label: 'guestList',
-      icon: PersonPlus,
-      feature: 'guestLists',
+      label: 'overview',
+      pages: [{ href: page(''), label: 'overview', icon: LayoutHeaderCellsLarge, isExact: true }],
     },
-    { href: `${base}/promotions` as Route, label: 'promotions', icon: Percent },
-    { href: `${base}/door` as Route, label: 'door', icon: QrCode },
     {
-      href: `${base}/box-office` as Route,
-      label: 'boxOffice',
-      icon: ShoppingCart,
-      feature: 'boxOffice',
+      label: 'tickets',
+      pages: [
+        { href: page('/tickets'), label: 'board', icon: Ticket },
+        { href: page('/options'), label: 'options', icon: Sliders },
+        { href: page('/capacity'), label: 'capacity', icon: Layers },
+        { href: page('/promotions'), label: 'promotions', icon: Percent },
+      ],
     },
-    { href: `${base}/issues` as Route, label: 'issues', icon: Flag },
-    { href: `${base}/preview` as Route, label: 'preview', icon: Eye },
-    { href: `${base}/settings` as Route, label: 'settings', icon: Gear, needsEventEditor: true },
+    { label: 'orders', pages: [{ href: page('/orders'), label: 'orders', icon: Receipt }] },
+    {
+      label: 'people',
+      pages: [
+        { href: page('/attendees'), label: 'attendees', icon: Persons },
+        { href: page('/guests'), label: 'guestList', icon: PersonPlus, feature: 'guestLists' },
+      ],
+    },
+    {
+      label: 'eventDay',
+      pages: [
+        { href: page('/door'), label: 'door', icon: QrCode },
+        { href: page('/box-office'), label: 'boxOffice', icon: ShoppingCart, feature: 'boxOffice' },
+        { href: page('/issues'), label: 'issues', icon: Flag },
+      ],
+    },
+    {
+      label: 'settings',
+      pages: [{ href: page('/settings'), label: 'settings', icon: Gear, needsEventEditor: true }],
+    },
   ];
 
-  return items.filter(
-    ({ needsEventEditor, feature }) =>
-      (canEditEvents || !needsEventEditor) &&
-      (feature === undefined || features === null || features[feature]),
-  );
+  return groups.flatMap(({ label, pages }) => {
+    const shown = pages.filter((item) => isShown(item, canEdit, features));
+    const [first] = shown;
+
+    return first ? [{ label, href: first.href, pages: shown }] : [];
+  });
+}
+
+/** Every page of an event in one list, for the command palette and the crumbs. */
+export function eventNavItems(args: EventNavArgs): NavItem[] {
+  const preview: NavItem = {
+    href: `/events/${args.slug}/preview` as Route,
+    label: 'preview',
+    icon: Eye,
+  };
+
+  return [...eventNavGroups(args).flatMap(({ pages }) => pages), preview];
+}
+
+/** The address among these that this page is under: the longest one that matches wins. */
+export function currentHref(hrefs: readonly string[], pathname: string): string | undefined {
+  return hrefs.reduce<string | undefined>((best, href) => {
+    const matches = pathname === href || pathname.startsWith(`${href}/`);
+
+    return matches && (!best || href.length > best.length) ? href : best;
+  }, undefined);
 }
 
 const EVENT_PATH = /^\/events\/([\da-z]+(?:-[\da-z]+)*)(\/.*)?$/;
@@ -204,4 +280,9 @@ export function isActive(href: string, pathname: string, isExact = false): boole
   return href === '/' || isExact
     ? pathname === href
     : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Whether a sidebar link is the page's own, counting the other addresses it stands for. */
+export function isItemActive({ href, isExact, also = [] }: NavItem, pathname: string): boolean {
+  return [href, ...also].some((candidate) => isActive(candidate, pathname, isExact));
 }

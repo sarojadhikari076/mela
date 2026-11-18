@@ -5,22 +5,26 @@ export type PageHeaderProps = {
   title: string;
   description?: string;
   actions?: ReactNode;
-  /** 2 where something else on the page is its `h1`, as the storefront's in an event's preview. */
+  /** 2 under an object's header, such as an event's tab, where the object's name is the `h1`. */
   level?: 1 | 2;
 };
 
 /**
- * Every page's title, with its actions on the right.
- *
- * From `sm` the actions keep the right edge whatever the description's length: the title block
- * gives way and its sentence wraps. Wrapping the row instead dropped three buttons under a long
- * description on a screen with room for both. On a phone they take the line under the title.
+ * Every page's title, with its actions on the right from `sm`, where the title block gives way
+ * and its sentence wraps. On a phone the actions take the line under the title.
  */
 export function PageHeader({ title, description, actions, level = 1 }: PageHeaderProps) {
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <Heading level={level} className="font-display text-2xl font-semibold tracking-tight">
+        <Heading
+          level={level}
+          className={
+            level === 1
+              ? 'font-display text-2xl font-semibold tracking-tight text-balance'
+              : 'text-lg font-semibold'
+          }
+        >
           {title}
         </Heading>
         {description && <Paragraph className="text-muted">{description}</Paragraph>}

@@ -12,6 +12,7 @@ import { BalanceKpis } from '../../../components/payouts/balance-kpis';
 import { BankPayoutsPanel } from '../../../components/payouts/bank-payouts-panel';
 import { LedgerTable } from '../../../components/payouts/ledger-table';
 import { StatementDownloads } from '../../../components/payouts/statement-downloads';
+import { FinanceHeader } from '../../../components/tax/finance-header';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { readCurrency } from '../../../lib/sales-range';
 import { getLedgerStatement, getLedgerSummary } from '../../../lib/server/ledger';
@@ -20,7 +21,6 @@ import { CurrencyTabs } from '../../../shared/charts/currency-tabs';
 import { ListScope } from '../../../shared/data/list-scope';
 import { Panel } from '../../../shared/panel';
 import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
-import { PageHeader } from '../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('payouts');
@@ -45,14 +45,17 @@ export type PayoutsPageProps = {
 export default async function PayoutsPage({ searchParams }: PayoutsPageProps) {
   const [t, language] = await Promise.all([getTranslations('payouts'), getLocale()]);
   const timeZone = await getTimeZone();
-  const title = t('title');
-  const description = t('description');
   const organization = await getActiveMembership();
   const params = await searchParams;
   const summary = organization && (await getLedgerSummary(organization.id));
 
   if (!organization || !summary) {
-    return <ForbiddenSection description={description} emptyTitle={t('forbidden')} title={title} />;
+    return (
+      <ForbiddenSection
+        emptyTitle={t('forbidden')}
+        header={<FinanceHeader currency={organization?.currency ?? ''} />}
+      />
+    );
   }
 
   const currencies = summary.currencies.map(({ currency }) => currency);
@@ -63,11 +66,10 @@ export default async function PayoutsPage({ searchParams }: PayoutsPageProps) {
   if (!balance) {
     return (
       <EmptySection
-        description={description}
         emptyHint={t('emptyHint')}
         emptyTitle={t('emptyTitle')}
+        header={<FinanceHeader currency={organization.currency} />}
         icon={Wallet}
-        title={title}
       />
     );
   }
@@ -81,7 +83,7 @@ export default async function PayoutsPage({ searchParams }: PayoutsPageProps) {
   return (
     <ListScope>
       <div className="flex flex-col gap-6">
-        <PageHeader title={title} description={description} />
+        <FinanceHeader currency={organization.currency} />
 
         <BalanceKpis balance={balance} />
 

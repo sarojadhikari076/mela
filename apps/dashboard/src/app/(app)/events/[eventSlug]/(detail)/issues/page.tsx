@@ -33,6 +33,7 @@ export default async function EventIssuesPage({ params, searchParams }: EventLis
   if (!issues || !counts) {
     return (
       <ForbiddenSection
+        level={2}
         description={t('eventDescription')}
         emptyTitle={t('forbidden')}
         title={t('title')}
@@ -42,7 +43,7 @@ export default async function EventIssuesPage({ params, searchParams }: EventLis
 
   return (
     <IssuesManager
-      header={<PageHeader title={t('title')} />}
+      header={<PageHeader level={2} title={t('title')} />}
       counts={counts}
       eventId={event.id}
       isFiltered={Boolean(query.q ?? query.kind ?? search.status)}

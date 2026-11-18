@@ -16,6 +16,7 @@ import {
   takingsSchema,
   type BookingStatus,
 } from '@mela/contracts';
+import { cache } from 'react';
 
 import { getCookie } from './request-cookie';
 
@@ -36,11 +37,12 @@ export async function getBookings(organizationId: string, status?: BookingStatus
 }
 
 /** Null when it isn't this venue's booking. */
-export async function getBooking(organizationId: string, bookingId: string) {
+/** One booking, read once per request: its page and its crumb both ask. */
+export const getBooking = cache(async (organizationId: string, bookingId: string) => {
   const booking = await fetchBooking(getApiClient(), await getCookie(), organizationId, bookingId);
 
   return booking && bookingSchema.parse(booking);
-}
+});
 
 /** A booking's schedule, payments and receipts, or null for a role that can't read them (P1f). */
 export async function getBookingMoney(organizationId: string, bookingId: string) {

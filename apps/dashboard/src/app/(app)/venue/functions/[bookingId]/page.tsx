@@ -39,7 +39,7 @@ export default async function FunctionSheetPage({ params }: FunctionSheetPagePro
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <TextLink
-        className="inline-flex items-center gap-1 self-start text-sm"
+        className="inline-flex items-center gap-1 self-start text-sm md:hidden"
         href={`/venue/functions?date=${sheet.date}`}
       >
         <ArrowLeft aria-hidden />

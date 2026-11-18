@@ -53,6 +53,13 @@ const SidebarContext = createContext<SidebarState>({
 
 export const useSidebar = () => use(SidebarContext);
 
+type MenuState = { isOpen: boolean; setIsOpen: (isOpen: boolean) => void };
+
+/** The phone sheet, opened from the top bar's menu button or the bottom bar's More. */
+const MenuContext = createContext<MenuState>({ isOpen: false, setIsOpen: () => undefined });
+
+export const useMenuSheet = () => use(MenuContext);
+
 export type SidebarProviderProps = {
   defaultCollapsed: boolean;
   children: ReactNode;
@@ -60,6 +67,7 @@ export type SidebarProviderProps = {
 
 export function SidebarProvider({ defaultCollapsed, children }: SidebarProviderProps) {
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // The cookie is written here and not inside the updater: React may call an updater twice, and
   // a reducer that has a side effect in it is a reducer that runs it twice.
@@ -93,8 +101,13 @@ export function SidebarProvider({ defaultCollapsed, children }: SidebarProviderP
   }, [toggle]);
 
   const value = useMemo(() => ({ isCollapsed, toggle }), [isCollapsed, toggle]);
+  const menu = useMemo(() => ({ isOpen: isMenuOpen, setIsOpen: setIsMenuOpen }), [isMenuOpen]);
 
-  return <SidebarContext value={value}>{children}</SidebarContext>;
+  return (
+    <SidebarContext value={value}>
+      <MenuContext value={menu}>{children}</MenuContext>
+    </SidebarContext>
+  );
 }
 
 export type ExpandedSidebarScopeProps = {

@@ -38,6 +38,7 @@ export default async function EventDoorPage({ params }: EventRouteProps) {
   if (!gates || !stats) {
     return (
       <ForbiddenSection
+        level={2}
         description={t('description')}
         emptyTitle={t('forbidden')}
         title={t('title')}
@@ -47,7 +48,7 @@ export default async function EventDoorPage({ params }: EventRouteProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('title')} />
+      <PageHeader level={2} title={t('title')} />
       <DoorManager
         canAssignManagers={canAssignManagers}
         canManage={canManage}

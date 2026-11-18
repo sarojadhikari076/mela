@@ -16,8 +16,15 @@ test.describe('a rupee organiser', () => {
     await page.getByRole('option', { name: /^Switch to Dhun Live/ }).click();
     await expect(page.getByText("You're managing Dhun Live.")).toBeVisible();
 
-    await page.getByRole('link', { name: 'Payouts' }).first().click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Payouts' })).toBeVisible();
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Finance' })
+      .click();
+    await page
+      .getByRole('navigation', { name: 'Finance pages' })
+      .getByRole('link', { name: 'Payouts' })
+      .click();
+    await expect(page).toHaveURL(/\/payouts/);
 
     // Dhun Nights is in March 2027, so everything it took is still held.
     await expect(page.getByText(/^The first part is released on /)).toBeVisible();

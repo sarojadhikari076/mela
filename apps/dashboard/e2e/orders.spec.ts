@@ -1,6 +1,15 @@
 import { readFile } from 'node:fs/promises';
 
-import { chooseFilter, expect, FINANCE, openEvent, signIn, STORAGE_STATE, test } from './support';
+import {
+  chooseFilter,
+  expect,
+  FINANCE,
+  openEvent,
+  openEventTab,
+  signIn,
+  STORAGE_STATE,
+  test,
+} from './support';
 
 const SEARCH = 'Search orders';
 
@@ -33,7 +42,7 @@ test.describe('as the owner', () => {
 
     await expect(page.getByRole('term').filter({ hasText: 'Revenue' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Orders', exact: true }).first().click();
+    await openEventTab(page, 'Orders');
     await expect(page.getByRole('grid', { name: 'Orders' })).toBeVisible();
     await expect(page.getByRole('link', { name: /^ML-/ })).toHaveCount(25);
 
@@ -103,7 +112,7 @@ test.describe('as the owner', () => {
 
   test('attendees are listed, searched and open their order', async ({ page }) => {
     await openEvent(page, 'Riverside Festival 2027');
-    await page.getByRole('link', { name: 'Attendees', exact: true }).first().click();
+    await openEventTab(page, 'People', 'Attendees');
     await expect(page.getByRole('grid', { name: 'Attendees' })).toBeVisible();
 
     await page.getByRole('searchbox', { name: 'Search attendees' }).fill('grace hopper');

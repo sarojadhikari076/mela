@@ -7,12 +7,16 @@ import { PageFill } from './page-fill';
 import { PageHeader } from './page-header';
 
 export type EmptySectionProps = {
-  title: string;
-  description: string;
+  /** Left out where `header` stands in for the page title. */
+  title?: string;
+  description?: string;
   emptyTitle: string;
   emptyHint: string;
   icon?: ComponentProps<typeof EmptyState>['icon'];
   action?: ReactNode;
+  level?: 1 | 2;
+  /** In the page title's place, where a section has a header of its own, such as Finance's tabs. */
+  header?: ReactNode;
 };
 
 /**
@@ -27,10 +31,12 @@ export function EmptySection({
   emptyHint,
   icon,
   action,
+  level = 1,
+  header,
 }: EmptySectionProps) {
   return (
     <PageFill>
-      <PageHeader description={description} title={title} />
+      {header ?? <PageHeader description={description} level={level} title={title ?? ''} />}
       <EmptyState isFill action={action} icon={icon} size="lg" title={emptyTitle}>
         {emptyHint}
       </EmptyState>
@@ -39,13 +45,21 @@ export function EmptySection({
 }
 
 export type ForbiddenSectionProps = {
-  title: string;
-  description: string;
+  title?: string;
+  description?: string;
   emptyTitle: string;
+  level?: 1 | 2;
+  header?: ReactNode;
 };
 
 /** A section this member's role can't open. The API refuses it whatever this page shows. */
-export function ForbiddenSection({ title, description, emptyTitle }: ForbiddenSectionProps) {
+export function ForbiddenSection({
+  title,
+  description,
+  emptyTitle,
+  level = 1,
+  header,
+}: ForbiddenSectionProps) {
   const t = useTranslations('nav');
 
   return (
@@ -53,7 +67,9 @@ export function ForbiddenSection({ title, description, emptyTitle }: ForbiddenSe
       description={description}
       emptyHint={t('askOwner')}
       emptyTitle={emptyTitle}
+      header={header}
       icon={Lock}
+      level={level}
       title={title}
     />
   );

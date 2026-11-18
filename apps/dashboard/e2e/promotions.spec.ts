@@ -5,6 +5,7 @@ import {
   createEvent,
   expect,
   openEvent,
+  openEventTab,
   signIn,
   STORAGE_STATE,
   test,
@@ -13,7 +14,7 @@ import {
 const DOOR = { email: 'door@mela.com', password: 'Admin@123' };
 
 async function openPromotions(page: Page) {
-  await page.getByRole('link', { name: 'Promotions', exact: true }).first().click();
+  await openEventTab(page, 'Tickets', 'Promo codes');
   await expect(
     page
       .getByRole('searchbox', { name: 'Search codes' })
@@ -135,7 +136,7 @@ test.describe('as door staff', () => {
   test('codes stay hidden', async ({ page }) => {
     await signIn(page, DOOR);
     await openEvent(page, 'Riverside Festival 2027');
-    await page.getByRole('link', { name: 'Promotions', exact: true }).first().click();
+    await openEventTab(page, 'Tickets', 'Promo codes');
 
     await expect(page.getByText("Your role can't see promo codes")).toBeVisible();
     await expect(page.getByText('FRIENDS10')).toBeHidden();

@@ -3,7 +3,7 @@ import { eventListSchema, type ListEventsQuery } from '@mela/contracts';
 import { formatLongDate } from '@mela/i18n';
 import { cache } from 'react';
 
-import type { SidebarEvent } from '../sidebar-event';
+import type { EventChoice } from '../event-choice';
 
 import { getCookie } from './request-cookie';
 
@@ -37,8 +37,8 @@ export async function getEventOptions(organizationId: string) {
     .toSorted((first, second) => first.label.localeCompare(second.label, 'en-GB'));
 }
 
-/** Enough for the sidebar's picker. Formatted here, because browsers name timezones differently. */
-export async function getSidebarEvents(organizationId: string): Promise<SidebarEvent[]> {
+/** Enough to switch events. Formatted here, because browsers name timezones differently. */
+export async function getEventChoices(organizationId: string): Promise<EventChoice[]> {
   return (await getEventDirectory(organizationId))
     .toSorted((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt))
     .map(({ id, slug, name, status, startsAt, timezone, coverImageUrl }) => ({

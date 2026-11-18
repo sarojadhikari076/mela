@@ -1,3 +1,4 @@
+import { Paragraph } from '@heroui/react';
 import { entertainmentTaxQuerySchema, type EntertainmentTaxQuery } from '@mela/contracts';
 import { formatDateIn, formatMoney } from '@mela/i18n';
 import type { Metadata } from 'next';
@@ -6,13 +7,13 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { EntertainmentTaxControls } from '../../../../components/tax/entertainment-tax-controls';
 import { EntertainmentTaxDownload } from '../../../../components/tax/entertainment-tax-download';
 import { EntertainmentTaxTable } from '../../../../components/tax/entertainment-tax-table';
+import { FinanceHeader } from '../../../../components/tax/finance-header';
 import { getActiveMembership } from '../../../../lib/server/session';
 import { getEntertainmentTax } from '../../../../lib/server/tax';
 import { Kpi, KpiGroup } from '../../../../shared/charts/kpi';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { Panel } from '../../../../shared/panel';
 import { ForbiddenSection } from '../../../../shared/shell/empty-section';
-import { PageHeader } from '../../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('entertainmentTax');
@@ -57,6 +58,7 @@ export default async function EntertainmentTaxPage({ searchParams }: Entertainme
       <ForbiddenSection
         description={t('description')}
         emptyTitle={t('forbidden')}
+        header={<FinanceHeader currency={organization?.currency ?? ''} />}
         title={t('title')}
       />
     );
@@ -67,11 +69,11 @@ export default async function EntertainmentTaxPage({ searchParams }: Entertainme
   return (
     <ListScope>
       <div className="flex flex-col gap-6">
-        <PageHeader
+        <FinanceHeader
           actions={<EntertainmentTaxDownload organizationId={organization.id} query={query} />}
-          description={t('description')}
-          title={t('title')}
+          currency={organization.currency}
         />
+        <Paragraph className="text-muted">{t('description')}</Paragraph>
         <EntertainmentTaxControls
           from={query.from ?? ''}
           ratePercent={percent}

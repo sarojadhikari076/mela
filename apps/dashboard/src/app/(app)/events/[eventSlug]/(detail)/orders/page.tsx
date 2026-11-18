@@ -34,6 +34,7 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
   if (!orders) {
     return (
       <ForbiddenSection
+        level={2}
         description={t('eventDescription')}
         emptyTitle={t('forbidden')}
         title={t('title')}
@@ -46,7 +47,7 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
   if (orders.total === 0 && !isFiltered) {
     return (
       <ListPage>
-        <PageHeader title={t('title')} />
+        <PageHeader level={2} title={t('title')} />
         <EmptyState icon={Receipt} size="lg" title={t('emptyTitle')}>
           {t('eventEmptyHint')}
         </EmptyState>
@@ -56,7 +57,7 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
 
   return (
     <ListPage>
-      <PageHeader title={t('title')} />
+      <PageHeader level={2} title={t('title')} />
       <ListScope>
         <ListToolbar
           filters={[orderStatusFilter(tOrder), orderPaidFilter(tOrder)]}

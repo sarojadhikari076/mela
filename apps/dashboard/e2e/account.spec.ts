@@ -17,7 +17,7 @@ test('someone changes their own name, and the dashboard greets them by it', asyn
   await signUp(page, 'First Name');
 
   await page.getByRole('button', { name: 'Account menu' }).click();
-  await page.getByRole('menuitem', { name: 'Your account' }).click();
+  await page.getByRole('menuitem', { name: 'Account settings' }).click();
   await expect(page).toHaveURL('/account');
 
   const name = page.getByLabel('Your name');

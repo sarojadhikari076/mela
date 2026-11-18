@@ -45,7 +45,7 @@ export function BoardToolbar({
     <div className="@container/board flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
       <div className="flex min-w-0 flex-col">
         <div className="flex items-center gap-1">
-          <Heading level={1} className="text-lg leading-tight">
+          <Heading level={2} className="text-lg leading-tight">
             {t('heading')}
           </Heading>
           <FeeInfo feeMode={feeMode} />

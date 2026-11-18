@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { expect, test, createEvent, openEvent, STORAGE_STATE } from './support';
+import { expect, test, createEvent, openEvent, openEventTab, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
@@ -376,7 +376,7 @@ test('a release waits for the ticket before it', async ({ page }) => {
 test('the board fills the window, and only columns scroll', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 620 });
   await openEvent(page, 'Riverside Festival 2027');
-  await page.getByRole('link', { name: 'Manage tickets' }).first().click();
+  await openEventTab(page, 'Tickets');
 
   const column = page.getByRole('region', { name: 'General admission' });
   const add = page.getByRole('button', { name: 'Add ticket to General admission' });
@@ -384,9 +384,6 @@ test('the board fills the window, and only columns scroll', async ({ page }) => 
 
   await expect(add).toBeInViewport();
   await expect(heading).toBeInViewport();
-
-  // The event's header belongs to the overview, so the board keeps that space.
-  await expect(page.getByRole('link', { name: 'Edit event' })).toBeHidden();
 
   const scroll = await page.getByRole('main').evaluate((main) => ({
     page: main.scrollHeight - main.clientHeight,
@@ -408,7 +405,7 @@ test('the board fills the window, and only columns scroll', async ({ page }) => 
 
 test('shared capacity is managed on its own page', async ({ page }) => {
   await createEvent(page, `E2E Capacity ${String(Date.now())}`);
-  await page.getByRole('link', { name: 'Capacity', exact: true }).click();
+  await openEventTab(page, 'Tickets', 'Capacity');
 
   await page.getByRole('button', { name: 'Add pool' }).click();
 
