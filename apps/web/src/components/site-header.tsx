@@ -1,6 +1,7 @@
 import { Logo, PageRail, ThemeSegment } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
+import { salesContact } from '../lib/contact';
 import { dashboardUrl } from '../lib/site';
 import type { DashboardLinks } from '../lib/site-links';
 
@@ -27,7 +28,11 @@ const LINK =
 export function SiteHeader() {
   const t = useTranslations('site');
   // Read here, on the server: the dashboard's address is not in the client's environment.
-  const links: DashboardLinks = { signUp: dashboardUrl(), signIn: dashboardUrl('/sign-in') };
+  const links: DashboardLinks = {
+    signUp: dashboardUrl(),
+    signIn: dashboardUrl('/sign-in'),
+    whatsapp: salesContact().whatsapp,
+  };
   const themeLabels = {
     theme: t('theme.theme'),
     system: t('theme.system'),

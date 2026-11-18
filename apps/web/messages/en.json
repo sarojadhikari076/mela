@@ -34,7 +34,8 @@
       "followUs": "Follow us",
       "talkToUs": "Talk to us",
       "whatsapp": "WhatsApp",
-      "email": "Email"
+      "email": "Email",
+      "palaces": "Party palaces"
     },
     "notFound": {
       "metaTitle": "Page not found",
@@ -81,7 +82,10 @@
       "closeMenu": "Close the menu",
       "goingOut": "Going out",
       "whatsOn": "What’s on",
-      "settings": "Language and theme"
+      "settings": "Language and theme",
+      "palaces": "Party palaces and halls",
+      "palacesText": "Bookings, quotes and receipts",
+      "whatsapp": "WhatsApp us"
     },
     "demoBanner": "Demo — tickets aren’t real",
     "focus": {
@@ -761,6 +765,10 @@
         "title": "Get paid in your currency",
         "p1": "One artist, every city: Sydney in dollars, London in pounds, each with our fee set in that currency. Card sales land in your own Stripe account.",
         "link": "How payments and payouts work"
+      },
+      "palaces": {
+        "title": "Run a party palace or banquet hall?",
+        "link": "See Mela for venues"
       }
     },
     "payments": {
@@ -1026,7 +1034,9 @@
       "closing": {
         "title": "Free to start. Fair when you sell.",
         "body": "Set up your event, choose how you’ll be paid and publish. You pay nothing until a paid ticket sells."
-      }
+      },
+      "palaces": "Party palace or banquet hall?",
+      "palacesLink": "Mela for venues"
     },
     "checkIn": {
       "metaTitle": "Door app: scan tickets with no signal",
@@ -1106,6 +1116,118 @@
       "closing": {
         "title": "Doors open. Phones ready.",
         "body": "Every event comes with the door app. Set up gates and staff from your dashboard in a few minutes."
+      }
+    },
+    "palaces": {
+      "metaTitle": "Party palace and banquet hall booking software for Nepal",
+      "metaDescription": "Saait calendar, quotes on Viber, advances and numbered receipts by cashier. In Nepali and Bikram Sambat, built for phones.",
+      "eyebrow": "For party palaces and banquet halls",
+      "heading": "Bookings, quotes and receipts, on one phone.",
+      "lead": "Saait dates, halls and shifts, advances and balances. In Nepali, in Bikram Sambat.",
+      "whatsapp": "Message us on WhatsApp",
+      "whatsappText": "Hello, I’d like to know about Mela for my palace.",
+      "call": "Call us",
+      "email": "Email us",
+      "note": "In the Valley, we’ll come and show you.",
+      "calendar": {
+        "label": "The saait calendar on a phone, with one day open",
+        "saait": "Saait day",
+        "booked": "Booked",
+        "hold": "Hold",
+        "free": "Free",
+        "morning": "Morning",
+        "evening": "Evening"
+      },
+      "features": {
+        "eyebrow": "What it does",
+        "title": "The whole season, from your phone",
+        "calendar": {
+          "title": "Every saait date at a glance",
+          "text": "See which hall and shift is free, on your phone. A hall and shift can only be booked once."
+        },
+        "quote": {
+          "title": "A quote on Viber in a minute",
+          "text": "One total, VAT inside, from your price card. Send the link on Viber or WhatsApp. The family opens it on their phone."
+        },
+        "receipt": {
+          "title": "A receipt for every rupee, and who took it",
+          "text": "A numbered receipt only once the money is seen to arrive. Takings by cashier."
+        },
+        "family": {
+          "title": "Free for the family",
+          "text": "A guest list, an arrival count and a sagun ledger the family owns."
+        }
+      },
+      "figures": {
+        "quoteLabel": "A quote sent as a link in a chat",
+        "quoteTitle": "Utsav Party Palace · Quote",
+        "quoteMessage": "Namaste! Your quote for 9 Mangsir is ready.",
+        "receiptLabel": "A numbered receipt for an advance",
+        "receipt": "Receipt",
+        "receiptNo": "No. {number}",
+        "advance": "Advance received",
+        "takenBy": "Taken by {name}",
+        "billNo": "Bill no. {number}",
+        "arrivedLabel": "The family’s arrival count",
+        "arrived": "{arrived} of {expected} arrived"
+      },
+      "book": {
+        "eyebrow": "The forward book",
+        "title": "The season on one screen",
+        "body": "Advances held, balances due and saait dates still unsold. The same figures a bank asks for.",
+        "label": "The forward book: what is held, what is due and what is unsold",
+        "advances": "Advances held",
+        "balance": "Balance due",
+        "unsold": "Unsold saait dates",
+        "wedding": "Wedding",
+        "reception": "Reception",
+        "bratabandha": "Bratabandha",
+        "confirmed": "Confirmed",
+        "held": "Held"
+      },
+      "start": {
+        "eyebrow": "How it starts",
+        "title": "Set up in one visit",
+        "visit": {
+          "title": "We visit",
+          "text": "We visit and set up your halls and prices."
+        },
+        "team": {
+          "title": "Your team books",
+          "text": "Your team takes bookings from their phones."
+        },
+        "count": {
+          "title": "Every rupee counted",
+          "text": "A receipt for every amount, a total every week."
+        }
+      },
+      "founding": {
+        "title": "Founding plan for the first 20 venues",
+        "body": "Ask us for the price and terms. No charge per staff account."
+      },
+      "faqEyebrow": "Questions",
+      "faqTitle": "What palace owners ask first",
+      "faq": {
+        "money": {
+          "question": "Does the family’s money go through Mela?",
+          "answer": "No. It goes straight to your account, QR or wallet. Mela keeps the record and the receipts."
+        },
+        "vat": {
+          "question": "Does it issue VAT bills?",
+          "answer": "Receipts now, with your own bill number on them."
+        },
+        "halls": {
+          "question": "How many halls and staff?",
+          "answer": "As many halls and staff as you have."
+        },
+        "internet": {
+          "question": "What if the internet drops?",
+          "answer": "Bookings need a connection. Mobile data is enough."
+        }
+      },
+      "closing": {
+        "title": "Let’s look at it in your palace.",
+        "body": "Message, call or email us. In the Valley, we come to you."
       }
     }
   },

@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
+import { Link } from '../../i18n/navigation';
 import type { Claims } from '../../lib/claims';
 import { isWalletMarket, MARKETS, type Market, type MarketId } from '../../lib/markets';
 import type { CurrencyPricing, PublicPricing } from '../../lib/public-pricing';
@@ -170,6 +171,14 @@ async function MarketPanel({ market, pricing, claims }: MarketPanelProps) {
           <PlanCard key={plan.id} {...plan} soonLabel={common('comingSoon')} />
         ))}
       </ul>
+      {isWalletMarket(id) && (
+        <Paragraph className="flex flex-wrap items-center gap-x-2 text-pretty text-muted">
+          {t('palaces')}
+          <Link className="font-medium whitespace-nowrap text-foreground text-link" href="/palaces">
+            {t('palacesLink')} →
+          </Link>
+        </Paragraph>
+      )}
       <section aria-labelledby={`calculator-${id}`} className="flex flex-col gap-6">
         <header className="flex max-w-2xl flex-col gap-2">
           <Heading level={3} className="text-2xl font-semibold" id={`calculator-${id}`}>

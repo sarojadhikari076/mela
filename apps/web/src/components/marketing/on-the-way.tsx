@@ -1,7 +1,11 @@
+import { ArrowRight } from '@gravity-ui/icons';
+import { Heading } from '@heroui/react';
 import { useTranslations } from 'next-intl';
 
+import { Link } from '../../i18n/navigation';
 import type { Claims } from '../../lib/claims';
 
+import { Container } from './layout';
 import { CardGrid } from './sections';
 
 export type OnTheWayProps = { claims: Claims };
@@ -35,5 +39,33 @@ export function OnTheWay({ claims }: OnTheWayProps) {
       lead={t('lead')}
       title={t('title')}
     />
+  );
+}
+
+/** A line pointing a palace or hall owner to their own page (decision 785). */
+export function PalaceBand() {
+  const t = useTranslations('marketing.organisers.palaces');
+
+  return (
+    <section aria-labelledby="palaces-band" className="border-b border-separator">
+      <Container className="py-10">
+        <div className="reveal flex flex-col items-start justify-between gap-4 rounded-xl border border-separator p-6 sm:flex-row sm:items-center">
+          <Heading
+            level={2}
+            className="text-xl font-semibold text-balance plain-heading"
+            id="palaces-band"
+          >
+            {t('title')}
+          </Heading>
+          <Link
+            className="inline-flex min-h-11 items-center gap-2 font-medium whitespace-nowrap text-foreground text-link"
+            href="/palaces"
+          >
+            {t('link')}
+            <ArrowRight aria-hidden className="size-4" />
+          </Link>
+        </div>
+      </Container>
+    </section>
   );
 }

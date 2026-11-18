@@ -102,10 +102,12 @@ export type ClosingCallProps = {
   children: ReactNode;
   /** Somewhere other than this page: pricing, unless the page is pricing. */
   secondary?: { href: string; label: string } | null;
+  /** In place of sign-up, for a page whose next step is a conversation. */
+  actions?: ReactNode;
 };
 
 /** Ends every marketing page, so the next step is always one click away, and a person one more. */
-export function ClosingCall({ title, children, secondary }: ClosingCallProps) {
+export function ClosingCall({ title, children, secondary, actions }: ClosingCallProps) {
   const t = useTranslations('marketing.common');
 
   return (
@@ -120,11 +122,15 @@ export function ClosingCall({ title, children, secondary }: ClosingCallProps) {
         </Heading>
         <Paragraph className="max-w-xl text-lg text-pretty text-muted">{children}</Paragraph>
         <div className="flex flex-wrap gap-3">
-          <StartLink />
-          {secondary !== null && (
-            <SecondaryLink href={secondary?.href ?? '/pricing'}>
-              {secondary?.label ?? t('seePricing')}
-            </SecondaryLink>
+          {actions ?? (
+            <>
+              <StartLink />
+              {secondary !== null && (
+                <SecondaryLink href={secondary?.href ?? '/pricing'}>
+                  {secondary?.label ?? t('seePricing')}
+                </SecondaryLink>
+              )}
+            </>
           )}
         </div>
         <TalkToUs />

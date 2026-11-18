@@ -28,6 +28,7 @@ const COLUMNS = [
       { href: '/organisers/box-office', label: 'boxOffice' },
       { href: '/organisers/check-in', label: 'doorApp' },
       { href: '/pricing', label: 'pricing' },
+      { href: '/palaces', label: 'palaces' },
     ],
   },
   {

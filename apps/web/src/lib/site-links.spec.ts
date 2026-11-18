@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isOrganiserPath } from './site-links';
+import { isOrganiserPath, isVenuePath } from './site-links';
 
 describe('the organiser pages, as the header knows them', () => {
   it.each([
@@ -9,6 +9,7 @@ describe('the organiser pages, as the header knows them', () => {
     '/organisers/box-office',
     '/organisers/check-in',
     '/pricing',
+    '/palaces',
   ])('counts %s', (path) => {
     expect(isOrganiserPath(path)).toBe(true);
   });
@@ -22,5 +23,10 @@ describe('the organiser pages, as the header knows them', () => {
     '/o/dhun-live',
   ])('leaves out %s, a buyer’s page', (path) => {
     expect(isOrganiserPath(path)).toBe(false);
+  });
+
+  it('sends palaces to a conversation, not to sign-up', () => {
+    expect(isVenuePath('/palaces')).toBe(true);
+    expect(isVenuePath('/organisers')).toBe(false);
   });
 });

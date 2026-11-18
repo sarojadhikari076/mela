@@ -8,12 +8,21 @@ export const ORGANISER_PAGES = [
   { href: '/organisers/box-office', key: 'boxOffice' },
   { href: '/organisers/check-in', key: 'doorApp' },
   { href: '/pricing', key: 'pricing' },
+  { href: '/palaces', key: 'palaces' },
 ] as const;
 
 export type OrganiserPageKey = (typeof ORGANISER_PAGES)[number]['key'];
 
-/** Where sign-up and sign-in live, which only the server knows (`dashboardUrl`). */
-export type DashboardLinks = { signUp: string; signIn: string };
+/**
+ * Where sign-up and sign-in live, which only the server knows (`dashboardUrl`), and the sales
+ * WhatsApp, which `/palaces` offers instead of sign-up: palaces are set up by hand (decision 785).
+ */
+export type DashboardLinks = { signUp: string; signIn: string; whatsapp: string | null };
+
+/** Venue pages, where the next step is a conversation rather than a sign-up. */
+export function isVenuePath(pathname: string): boolean {
+  return pathname === '/palaces';
+}
 
 /**
  * Whether a path, without its language prefix, is one of the organiser pages, where the header

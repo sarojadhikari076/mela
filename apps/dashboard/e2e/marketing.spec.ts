@@ -46,6 +46,36 @@ test.describe('marketing pages', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'One fee. Shown up front.' }),
     ).toBeVisible();
+
+    await nav.getByRole('button', { name: 'For organisers' }).click();
+    await menu.getByRole('link', { name: /Party palaces and halls/ }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Bookings, quotes and receipts, on one phone.' }),
+    ).toBeVisible();
+  });
+
+  // Decision 785: written in Nepali first, and every action a conversation, never a sign-up.
+  test('palaces read in Nepali, with no price and no way to sign up', async ({ page }) => {
+    await page.goto(`${STOREFRONT}/ne/palaces`);
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'बुकिङ, कोटेसन र रसिद — एउटै फोनमा।' }),
+    ).toBeVisible();
+    await expect(page.getByText('पहिलो २० भेन्युका लागि संस्थापक योजना')).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: /बेच्न सुरु/ })).toHaveCount(0);
+    await expect(
+      page.getByRole('main').getByRole('link', { name: 'इमेल गर्नुहोस्' }).first(),
+    ).toHaveAttribute('href', /^mailto:/);
+  });
+
+  test('organiser pages claim only what production takes', async ({ page }) => {
+    await page.goto(`${STOREFRONT}/organisers`);
+
+    const hero = page.getByRole('main').locator('section').first();
+
+    await expect(hero).toContainText('Apple Pay');
+    await expect(hero).not.toContainText('Khalti');
+    await expect(page.getByRole('heading', { name: 'Khalti and eSewa' })).toBeVisible();
   });
 
   test('on a phone, the menu holds the organiser pages and the way to sign up', async ({
@@ -134,6 +164,7 @@ const SHARED_PAGES = [
   '/organisers/box-office',
   '/organisers/check-in',
   '/pricing',
+  '/palaces',
 ];
 
 /** The picture a link preview takes from a page's head, by its `property` or `name`. */

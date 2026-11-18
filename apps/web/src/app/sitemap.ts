@@ -76,6 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entries('/organisers/payments', { changeFrequency: 'monthly', priority: 0.8 }),
     ...entries('/organisers/box-office', { changeFrequency: 'monthly', priority: 0.8 }),
     ...entries('/organisers/check-in', { changeFrequency: 'monthly', priority: 0.7 }),
+    ...entries('/palaces', { changeFrequency: 'monthly', priority: 0.9 }),
     ...entries('/terms', { changeFrequency: 'yearly', priority: 0.3 }),
     ...entries('/organiser-terms', { changeFrequency: 'yearly', priority: 0.3 }),
     ...entries('/privacy', { changeFrequency: 'yearly', priority: 0.3 }),

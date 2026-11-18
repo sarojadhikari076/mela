@@ -17,7 +17,7 @@ import {
   SecondaryLink,
   StartLink,
 } from '../../../../components/marketing/layout';
-import { OnTheWay } from '../../../../components/marketing/on-the-way';
+import { OnTheWay, PalaceBand } from '../../../../components/marketing/on-the-way';
 import { HardParts, PayStrip } from '../../../../components/marketing/overview-sections';
 import { DoorVisual, LiveOrdersVisual } from '../../../../components/marketing/product-visuals';
 import { StepList } from '../../../../components/marketing/sections';
@@ -169,6 +169,8 @@ export default async function OrganisersPage() {
       <IncludedFeatures />
 
       <OnTheWay claims={claims} />
+
+      <PalaceBand />
 
       <FaqSection eyebrow={t('faqEyebrow')} items={faq} title={t('faqTitle')} />
 

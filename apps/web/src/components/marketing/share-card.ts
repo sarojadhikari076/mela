@@ -11,7 +11,7 @@ import { SITE_NAME } from '../../lib/site';
 import type { CardWords } from './share-card-image';
 
 /** The organiser pages that have a card of their own, by their messages' namespace. */
-type MarketingPage = 'organisers' | 'payments' | 'boxOffice' | 'checkIn' | 'pricing';
+type MarketingPage = 'organisers' | 'payments' | 'boxOffice' | 'checkIn' | 'pricing' | 'palaces';
 
 /**
  * Those, and the home page, whose card is every other page's too (`siteShareImage`). Its hero

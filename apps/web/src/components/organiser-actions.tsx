@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 
 import { usePathname } from '../i18n/navigation';
-import { isOrganiserPath, type DashboardLinks } from '../lib/site-links';
+import { isOrganiserPath, isVenuePath, type DashboardLinks } from '../lib/site-links';
 
 const HEADER_LINK =
   'inline-flex min-h-11 items-center text-sm whitespace-nowrap text-muted transition-colors hover:text-foreground';
@@ -25,9 +25,20 @@ function ActionsForPage({ links }: OrganiserActionsProps) {
       <a className={HEADER_LINK} href={links.signIn}>
         {t('signIn')}
       </a>
-      <a className={buttonVariants({ size: 'sm', className: 'press' })} href={links.signUp}>
-        {t('startSelling')}
-      </a>
+      {isVenuePath(pathname) && links.whatsapp ? (
+        <a
+          className={buttonVariants({ size: 'sm', className: 'press' })}
+          href={links.whatsapp}
+          rel="noopener"
+          target="_blank"
+        >
+          {t('whatsapp')}
+        </a>
+      ) : (
+        <a className={buttonVariants({ size: 'sm', className: 'press' })} href={links.signUp}>
+          {t('startSelling')}
+        </a>
+      )}
     </div>
   );
 }
