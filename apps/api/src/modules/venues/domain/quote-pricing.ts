@@ -1,4 +1,9 @@
-import type { MenuPackageView, PeakPriceView, VenueAddOnView } from '@mela/contracts';
+import {
+  MAX_QUOTE_TOTAL_MINOR,
+  type MenuPackageView,
+  type PeakPriceView,
+  type VenueAddOnView,
+} from '@mela/contracts';
 
 import { DomainError } from '#core/errors/domain-error.js';
 
@@ -23,6 +28,12 @@ export class DiscountTooLargeError extends DomainError {
   readonly code = 'DISCOUNT_TOO_LARGE';
   readonly status = 422;
   readonly title = 'A discount can’t be more than the quote';
+}
+
+export class QuoteTooLargeError extends DomainError {
+  readonly code = 'QUOTE_TOO_LARGE';
+  readonly status = 422;
+  readonly title = 'A quote can’t total more than Rs 2 crore';
 }
 
 /** What the booking asks for, with the card's own items already found for this venue. */
@@ -172,6 +183,10 @@ export function priceQuote(parts: QuoteParts): PricedQuote {
   }
 
   const totalMinor = beforeDiscount - discountMinor;
+
+  if (totalMinor > MAX_QUOTE_TOTAL_MINOR) {
+    throw new QuoteTooLargeError();
+  }
 
   return {
     lines,

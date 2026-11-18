@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus } from '@gravity-ui/icons';
-import { Button, Chip, Heading, Paragraph } from '@heroui/react';
+import { Button, Heading, Paragraph } from '@heroui/react';
 import { bookingPaymentsControllerConfirm } from '@mela/api-client';
 import {
   languageOf,
@@ -21,6 +21,7 @@ import { useVenueCall } from '../../shared/forms/venue-sheet';
 import { Panel } from '../../shared/panel';
 
 import type { Amount, Open } from './money-panel-types';
+import { MoneySummary } from './money-summary';
 import { PaymentRow } from './payment-row';
 import { RecordPaymentSheet, VoidPaymentSheet, type BookingPath } from './payment-sheets';
 import { ScheduleSheet } from './schedule-sheet';
@@ -37,6 +38,11 @@ export type BookingMoneyPanelProps = {
   quotedTotalMinor: number | null;
   /** A completed function's schedule stays as it was. */
   isCompleted: boolean;
+  /**
+   * A cancelled booking takes no more money: no schedule, nothing still due, and what was paid
+   * stays with its receipts. The settlement above the panel says what was kept and refunded.
+   */
+  isCancelled: boolean;
   /** Finance, owners and admins take money (decision 671). */
   canTake: boolean;
   /** Whoever writes bookings agrees the schedule. */
@@ -49,7 +55,7 @@ export type BookingMoneyPanelProps = {
  * "money seen" issues the receipt (decision 724).
  */
 export function BookingMoneyPanel(props: BookingMoneyPanelProps) {
-  const { money, canTake } = props;
+  const { money, canTake, isCancelled } = props;
   const t = useTranslations('money');
   const language = languageOf(useLocale());
   const [open, setOpen] = useState<Open>(null);
@@ -58,7 +64,8 @@ export function BookingMoneyPanel(props: BookingMoneyPanelProps) {
   return (
     <Panel
       action={
-        canTake && (
+        canTake &&
+        !isCancelled && (
           <Button
             size="sm"
             onPress={() => {
@@ -70,12 +77,20 @@ export function BookingMoneyPanel(props: BookingMoneyPanelProps) {
           </Button>
         )
       }
-      description={t('panel.description')}
+      description={t(isCancelled ? 'panel.cancelledDescription' : 'panel.description')}
       title={t('panel.title')}
     >
-      <MoneySummary amount={amount} money={money} />
-      <ScheduleSection {...props} amount={amount} language={language} onOpen={setOpen} />
-      <PaymentsSection {...props} amount={amount} onOpen={setOpen} />
+      <MoneySummary amount={amount} isCancelled={isCancelled} money={money} />
+      {!isCancelled && (
+        <ScheduleSection {...props} amount={amount} language={language} onOpen={setOpen} />
+      )}
+      {/* The API refuses money seen and voids once a booking is cancelled (decision 729). */}
+      <PaymentsSection
+        {...props}
+        amount={amount}
+        canTake={canTake && !isCancelled}
+        onOpen={setOpen}
+      />
       <MoneySheets
         {...props}
         open={open}
@@ -84,53 +99,6 @@ export function BookingMoneyPanel(props: BookingMoneyPanelProps) {
         }}
       />
     </Panel>
-  );
-}
-
-type MoneySummaryProps = { money: BookingMoney; amount: Amount };
-
-function MoneySummary({ money, amount }: MoneySummaryProps) {
-  const t = useTranslations('money.panel');
-  const figures = [
-    { label: t('total'), value: money.totalMinor === null ? '–' : amount(money.totalMinor) },
-    { label: t('paid'), value: amount(money.paidMinor) },
-    { label: t('due'), value: amount(money.dueMinor) },
-  ];
-
-  return (
-    <div className="flex flex-col gap-3">
-      {/* A row a figure on a phone, where a lakh in three columns runs together; columns above. */}
-      <dl className="flex flex-col gap-1 sm:grid sm:grid-cols-3 sm:gap-3">
-        {figures.map(({ label, value }) => (
-          <div key={label} className="flex items-baseline justify-between gap-3 sm:flex-col">
-            <dt className="text-xs text-muted">{label}</dt>
-            <dd className="text-base font-semibold tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="flex flex-wrap gap-2">
-        {money.totalMinor !== null && (
-          <Chip color={money.advanceCovered ? 'success' : 'warning'} size="sm" variant="soft">
-            {t(money.advanceCovered ? 'advanceCovered' : 'advanceOpen')}
-          </Chip>
-        )}
-        {money.overdueMinor > 0 && (
-          <Chip color="danger" size="sm" variant="soft">
-            {t('overdue')} {amount(money.overdueMinor)}
-          </Chip>
-        )}
-        {money.overpaidMinor > 0 && (
-          <Chip color="accent" size="sm" variant="soft">
-            {t('overpaid')} {amount(money.overpaidMinor)}
-          </Chip>
-        )}
-        {money.waitingMinor > 0 && (
-          <Chip color="warning" size="sm" variant="soft">
-            {t('waiting')} {amount(money.waitingMinor)}
-          </Chip>
-        )}
-      </div>
-    </div>
   );
 }
 

@@ -1,7 +1,13 @@
+import { MAX_QUOTE_TOTAL_MINOR } from '@mela/contracts';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
-import { HallNotLetError, priceQuote, type QuoteParts } from './quote-pricing.js';
+import {
+  HallNotLetError,
+  priceQuote,
+  QuoteTooLargeError,
+  type QuoteParts,
+} from './quote-pricing.js';
 
 /** Decision 677: what holds for any card, day and booking, however the numbers fall. */
 const ID = '00000000-0000-4000-8000-000000000001';
@@ -56,7 +62,8 @@ describe('priceQuote, for any card and day', () => {
     try {
       return priceQuote(input);
     } catch (error) {
-      if (error instanceof HallNotLetError) {
+      // A card the hall isn't let on, or a quote past Rs 2 crore (decision 739), is refused.
+      if (error instanceof HallNotLetError || error instanceof QuoteTooLargeError) {
         return null;
       }
 
@@ -73,6 +80,7 @@ describe('priceQuote, for any card and day', () => {
           const sum = quote.lines.reduce((total, line) => total + line.amountMinor, 0);
 
           expect(quote.totalMinor).toBe(sum);
+          expect(quote.totalMinor).toBeLessThanOrEqual(MAX_QUOTE_TOTAL_MINOR);
           expect(quote.vatMinor).toBeGreaterThanOrEqual(0);
           expect(quote.vatMinor).toBeLessThanOrEqual(quote.totalMinor);
           expect(

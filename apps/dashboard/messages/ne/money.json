@@ -19,7 +19,8 @@
       "paymentsEmpty": "अहिलेसम्म कुनै भुक्तानी छैन।",
       "dueOn": "{date} मा तिर्ने",
       "paidOf": "{amount} मध्ये {paid} तिरियो",
-      "overpaid": "बढी तिरेको"
+      "overpaid": "बढी तिरेको",
+      "cancelledDescription": "रद्द हुनुअघि तिरिएको। अब केही तिर्न बाँकी छैन।"
     },
     "stage": {
       "ADVANCE": "अग्रिम",

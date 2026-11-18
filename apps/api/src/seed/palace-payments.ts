@@ -1,3 +1,4 @@
+import { readableCode } from '@mela/contracts';
 import type { Prisma, PrismaClient } from '@mela/db';
 import { addDays, dateInNepal, nepaliFiscalYear } from '@mela/i18n';
 
@@ -318,7 +319,7 @@ async function issueReceipt(transaction: Db, context: Context, args: ReceiptArgs
         venueBillNumber: payment.billNumber ?? null,
         receivedFrom: payment.payer,
         cashierName: context.cashiers[payment.by ?? 'finance'].name,
-        bookingCode: booking.id.slice(0, 8).toUpperCase(),
+        bookingCode: readableCode(booking.id),
         hallName: (booking.hallId && context.halls.get(booking.hallId)) ?? '',
         functionOn,
         paidToDateMinor: paidMinor,

@@ -30,7 +30,7 @@ export const VOID_REASON_MAX_LENGTH = 300;
 /** Payers and instalments in between: a family is a few people, a schedule a few dates. */
 export const MAX_PAYERS = 6;
 export const MAX_INSTALMENTS_BETWEEN = 6;
-/** Rs 10 crore: more than any hall is paid at once, and far inside an integer. */
+/** Rs 1 crore: more than any hall is paid at once, and inside a 32-bit integer. */
 export const MAX_PAYMENT_MINOR = 1_000_000_000;
 
 const share = z.int().min(1).max(BASIS_POINTS);

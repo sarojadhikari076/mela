@@ -15,7 +15,8 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 three frontends in a browser, engineering, DevOps and docs), then a design research round, then
 fixes in slices on `main`. Landed so far: whole rupees (731), the late-refund race (732), the
 storefront always signed out (733), team links that ask first (734), per-person rate limits (735),
-quotes agreed in person (736), the private folder (737), SMS approval and per-number caps (738).
+quotes agreed in person (736), the private folder (737), SMS approval and per-number caps (738), palace
+hardening: readable codes, the quote cap, cancelled bookings (739).
 
 **What the owner decided on 18 Nov** (recorded as decisions as each slice lands):
 
@@ -34,7 +35,7 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 
 ## Next step
 
-Continue the pass, in this order: booking codes and cancelled bookings asking for money; demo mode and launch-scope copy;
+Continue the pass, in this order: demo mode and launch-scope copy;
 the timezone, venue-field and terms blockers in the dashboard; account settings, deletion and
 onboarding; the design direction from the research round across all three apps; the release gate
 (`pnpm gate`) and docs restructure. Then the full gate, and the owner tests.

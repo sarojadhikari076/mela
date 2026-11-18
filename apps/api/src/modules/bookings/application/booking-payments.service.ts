@@ -5,6 +5,7 @@ import type {
   ScheduleInput,
   VoidPaymentInput,
 } from '@mela/contracts';
+import { readableCode } from '@mela/contracts';
 import { dateInNepal, nepaliFiscalYear } from '@mela/i18n';
 import { Injectable } from '@nestjs/common';
 
@@ -92,10 +93,9 @@ export class BookingPayments {
 
     await this.prisma.client.$transaction(async (transaction) => {
       const booking = await this.lockTaking(transaction, bookingId);
-      const [view, before] = await Promise.all([
-        this.bookings.view(booking.id, transaction),
-        this.instalments.ofBooking(booking.id, transaction),
-      ]);
+      // One after the other: a transaction is one connection, which runs one query at a time.
+      const view = await this.bookings.view(booking.id, transaction);
+      const before = await this.instalments.ofBooking(booking.id, transaction);
       // An accepted quote fixes the total and the advance that confirms the booking (P1e).
       const quoted = view?.advanceMinor != null && view.totalMinor != null;
       const totalMinor = quoted ? (view.totalMinor ?? 0) : input.totalMinor;
@@ -247,10 +247,8 @@ export class BookingPayments {
     });
 
     const { halls, venue } = context;
-    const [paid, schedule] = await Promise.all([
-      this.payments.confirmed(transaction, booking.id),
-      this.instalments.ofBooking(booking.id, transaction),
-    ]);
+    const paid = await this.payments.confirmed(transaction, booking.id);
+    const schedule = await this.instalments.ofBooking(booking.id, transaction);
     const dues = instalmentDues(schedule, paid, this.today());
 
     // HELD → CONFIRMED in the payment's own transaction, on the money seen so far (decision 725).
@@ -285,7 +283,7 @@ export class BookingPayments {
         venueBillNumber,
         receivedFrom: payment.payer,
         cashierName: payment.receivedByName,
-        bookingCode: booking.id.slice(0, 8).toUpperCase(),
+        bookingCode: readableCode(booking.id),
         hallName: halls.find(({ id }) => id === booking.slot?.hallId)?.name ?? '',
         functionOn: booking.slot?.date ?? '',
         paidToDateMinor: dues.paidMinor,

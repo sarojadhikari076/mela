@@ -48,6 +48,8 @@ model BookingInstalment {
 
   @@index([bookingId])
   @@index([organizationId, dueOn])
+  // The hourly reminder sweep reads every venue's instalments by day (decision 739).
+  @@index([dueOn])
   @@map("booking_instalment")
 }
 

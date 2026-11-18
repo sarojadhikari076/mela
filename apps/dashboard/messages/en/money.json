@@ -19,7 +19,8 @@
       "paymentsEmpty": "No payments yet.",
       "dueOn": "Due {date}",
       "paidOf": "{paid} of {amount} paid",
-      "overpaid": "Paid over"
+      "overpaid": "Paid over",
+      "cancelledDescription": "Paid before it was cancelled. Nothing more is due."
     },
     "stage": {
       "ADVANCE": "Advance",

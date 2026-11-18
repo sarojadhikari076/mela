@@ -8,7 +8,7 @@ import type {
   PlatformPayout,
   PlatformPayoutList,
 } from '@mela/contracts';
-import { isUuid, minorToDecimal, toCurrencyCode } from '@mela/contracts';
+import { isUuid, minorToDecimal, readableCode, toCurrencyCode } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
@@ -167,7 +167,7 @@ export class PayoutsReview {
 
       const now = this.clock.now();
       const lines = rows.map((payout) => [
-        payout.id.slice(0, 8).toUpperCase(),
+        readableCode(payout.id),
         payout.organization.name,
         payout.accountName,
         payout.bankName,
@@ -175,7 +175,7 @@ export class PayoutsReview {
         this.seal.open(payout.accountNumberSealed, payout.organizationId),
         minorToDecimal(payout.amountMinor),
         payout.currency.trim(),
-        `MELA ${payout.id.slice(0, 8).toUpperCase()}`,
+        `MELA ${readableCode(payout.id)}`,
       ]);
 
       for (const payout of rows) {

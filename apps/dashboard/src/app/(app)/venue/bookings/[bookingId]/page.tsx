@@ -93,6 +93,7 @@ export default async function BookingPage({ params }: BookingPageProps) {
             canSchedule={canWrite}
             canTake={roleCan(organization.role, 'write', 'Receipt')}
             familyName={booking.familyName}
+            isCancelled={booking.status === 'CANCELLED'}
             isCompleted={booking.status === 'COMPLETED'}
             money={money}
             quotedTotalMinor={booking.totalMinor}

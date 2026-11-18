@@ -14,6 +14,11 @@ export const MAX_HALL_CAPACITY = 5_000;
 export const MAX_PLATES = 5_000;
 /** NPR 1 crore: no rent, plate or add-on in a palace costs more, and a typo with an extra zero does. */
 export const MAX_VENUE_PRICE_MINOR = 1_000_000_000;
+/**
+ * NPR 2 crore: the most one quote may total. Money columns are 32-bit, which stops at about
+ * Rs 2.15 crore, so a bigger quote is refused by name rather than failing as it is saved (739).
+ */
+export const MAX_QUOTE_TOTAL_MINOR = 2_000_000_000;
 export const MAX_MENU_LINES = 40;
 export const MENU_LINE_MAX_LENGTH = 120;
 /** A combined hall is two halls or more, and no palace has more than a handful to join. */

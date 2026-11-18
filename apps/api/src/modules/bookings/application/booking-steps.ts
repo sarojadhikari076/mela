@@ -105,11 +105,10 @@ export class BookingSteps {
   }
 
   async viewIn(transaction: TenantTransaction | undefined, id: string): Promise<BookingView> {
-    const [view, quote, cancellation] = await Promise.all([
-      this.bookings.view(id, transaction),
-      this.quotes.current(id, transaction),
-      this.agreements.cancellationOf(id, transaction),
-    ]);
+    // One after the other: inside a transaction, which runs one query at a time.
+    const view = await this.bookings.view(id, transaction);
+    const quote = await this.quotes.current(id, transaction);
+    const cancellation = await this.agreements.cancellationOf(id, transaction);
 
     if (!view) {
       throw new BookingNotFoundError();

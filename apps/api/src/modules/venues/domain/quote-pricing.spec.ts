@@ -5,6 +5,7 @@ import {
   DiscountTooLargeError,
   HallNotLetError,
   priceQuote,
+  QuoteTooLargeError,
   type QuoteLine,
   type QuoteParts,
 } from './quote-pricing.js';
@@ -247,5 +248,16 @@ describe('a discount', () => {
     expect(() => priceQuote(parts({ discountMinor: rupees(700_000) }))).toThrow(
       DiscountTooLargeError,
     );
+  });
+});
+
+// Decision 739: the money columns are 32-bit, so a quote over Rs 2 crore is refused by name.
+describe('a quote’s total', () => {
+  it('is refused past Rs 2 crore, and allowed up to it', () => {
+    const plates = (pricePerPlateMinor: number) =>
+      parts({ menuPackage: { ...STANDARD, pricePerPlateMinor }, plates: 5_000 });
+
+    expect(priceQuote(plates(rupees(4_000))).totalMinor).toBe(rupees(20_000_000));
+    expect(() => priceQuote(plates(rupees(4_001)))).toThrow(QuoteTooLargeError);
   });
 });
