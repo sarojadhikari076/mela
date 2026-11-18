@@ -11,16 +11,12 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The pre-launch pass** (18 Nov, decisions from 731): three audits (backend and security, the
-three frontends in a browser, engineering, DevOps and docs), then a design research round, then
-fixes in slices on `main`. Landed so far: whole rupees (731), the late-refund race (732), the
-storefront always signed out (733), team links that ask first (734), per-person rate limits (735),
-quotes agreed in person (736), the private folder (737), SMS approval and per-number caps (738), palace
-hardening: readable codes, the quote cap, cancelled bookings (739), Next 16.4.5, `pnpm gate` (800),
-the docs: private material out of git, a readable decision log, ten ADRs (`docs/adr/`), and palace
-families in My data and erasure (801), orphaned add-ons and releases copied as drafts (802), a
-cap on code emails to one address (803), no second lookup text after a timeout (804),
-complaints in the data export and no longer keyed by phone (805).
+**The pre-launch pass** (18 Nov, decisions 731-805): three audits, a design research round, then
+fixes in slices on `main` (`git log` has each). Money and security: whole rupees, the late-refund
+race, the storefront always signed out, team links that ask first, per-person rate limits, SMS
+approval and caps, code-email caps. Palaces: quotes agreed in person, readable codes, the quote cap,
+cancelled bookings, families' privacy rights. Ops and docs: Next 16.4.5, `pnpm gate`, private
+material out of git, a readable decision log, ten ADRs (`docs/adr/`).
 
 **What the owner decided on 18 Nov** (recorded as decisions as each slice lands):
 
@@ -29,8 +25,8 @@ complaints in the data export and no longer keyed by phone (805).
   merchant agreements and the lawyer's view exist.
 - **Production stays the demo** until the 4 Dec palace visits, behind a demo mode (no indexing,
   empty sitemap, a banner); it is emptied for the real launch after them.
-- **Approved:** staff record a quote agreed in person (736); SMS for a new organisation waits for
-  staff approval; self-serve account deletion; Mela is the processor for palace families' data.
+- **Approved:** quotes agreed in person (736), SMS waiting for staff approval (738), self-serve
+  account deletion, and Mela as processor for palace families' data (801).
 - **The repository stays private**; private material moves to a git-ignored `private/` folder.
 - **New event keeps its steps**, tightened by design judgement; NPR is written whole (731).
 
