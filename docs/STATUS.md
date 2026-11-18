@@ -21,33 +21,29 @@ allocations, printing, takings by seller); the shutdown fixes (460, 461). Doc 19
 **Marketing site (580-587, 617, 618), live**, and **growth with no ad budget (650-653, doc 21):**
 plan, accounts, Buffer; emails name `SOCIAL_*` accounts.
 **Party palaces (660-669, doc 22):** a second product line on this platform, new modules beside
-ticketing, before D4 and Phase 5. **P1a to P1f are on `main`**: offers, halls and prices, saait
-dates, the calendar, holds and waitlist, quotes the family accepts, money in and receipts.
+ticketing, before D4 and Phase 5. **P1, the booking book, is complete on `main`**: halls and
+prices, saait dates, the calendar, holds, waitlist, quotes, money in, receipts, changes after
+agreement, the forward book, function sheets and the demo palace (670-680, 690-710, 720-730).
 
-## Phase P streams (decision 462)
+## Phase P streams (decision 462), merged into `main`
 
-The lead session integrates each finished slice onto `main`; stream branches are never pushed.
-- **Build session** (676-689): P1c (676), pricing (677), venue guard (678) on `main`. Done.
-- **palace-bookings, worktree** (690-719): P1d, P1e, P1g (690-710) and P1h's forward book (679)
-  on `main`; **the function sheet (680) built** (doc 19), waiting to merge.
-- **palace-money, worktree** (720-749): seams, P1f, the schedule following a change (720-729) on
-  `main`; **P1i built** (730): the demo seed, `palace-demo.spec.ts` and doc 19's demo script.
-- **Then** the whole gate on `main`, doc 12's P1 ticks, and the owner's test of P1 by doc 19.
-
-**Merged earlier:** A, money (462-470); B, platform controls (490-501); C, discovery (520-534);
-D, gaps (550-571; D4's currencies wait for P). Doc 12 has their checklists, doc 19 their tests.
+P1 was built by the build session (676-680), palace-bookings (690-719) and palace-money (720-749),
+with a lead session rebasing and fast-forwarding each slice. No stream branch is ahead of `main`.
+Whole gate on `7580531a`: check, coverage, build green; e2e 247/249 + 9/9, and the two failures
+(`switch-account`, `team`) pass alone (10/10), as doc 20's load flakes.
 
 **The whole-repository pass (413-424) is deployed** (**sign in with Google once on the live
 site**, doc 20). Leftovers: doc 20.
 
 ## Next step
 
-**Deployed through `8477bb66`** (14 Nov, `pnpm release all`: hardening 620-628 and growth 650-653;
-all five green). The owner tests 620-628 on the live site (doc 19 names each decision), decides doc
-20's "pre-launch pass", and reviews the marketing pages. **P1a to P1f are committed, not pushed or
-released**: test them by doc 19's "Party palaces" sections. **Building now: P1g, then P1h and
-P1i** by the streams above, to demo standard for the palace visits from 4 Dec (669). Pitching,
-TikTok and X (doc 21) go on. Open: oversell, Outlook, Apple Mail, LCP, Hobby.
+**Deployed through `8477bb66`** (14 Nov, `pnpm release all`: hardening 620-628 and growth 650-653).
+The owner tests 620-628 live, decides doc 20's "pre-launch pass", reviews the marketing pages.
+**P1 is committed, not pushed or released.** The owner tests it by doc 19's "Party palaces"
+sections and rehearses "The palace demo, in five minutes" as `admin@` at Utsav, then decides
+whether P1 goes live for the 4 Dec visits (`pnpm release all`, which migrates production; the
+demo needs Utsav's seed there). P2 waits for the visits (669). Open: oversell, Outlook, Apple
+Mail, LCP, Hobby.
 
 ## The deployment
 
@@ -73,7 +69,7 @@ DNS**. **`pnpm ops` runs all seven services' CLIs** (613, doc 10); Railway write
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Phase P streams** (17 Nov, lead): P1d to P1f on `main`, whole `pnpm check` green at `51b5d415`.
-  After each merge: `pnpm db:deploy`, both `generate`s and `pnpm db:seed`, for `pnpm dev`.
+- **Phase P1 streams** (17-18 Nov, lead): P1c to P1i in three parallel streams, on `main` through
+  `7580531a`. After a merge: `pnpm db:deploy`, both `generate`s and `pnpm db:seed`, for `pnpm dev`.
 - **P1c, pricing, guard** (17 Nov, 676-678): Saait dates; `priceQuote`; venues spare bookings.
 - **The console's #185** (17 Nov, 675): a tab icon still streaming looped `loading.tsx`. Fixed.
