@@ -1,12 +1,10 @@
 'use client';
 
-import { ArrowLeft, ChartColumn, CloudSlash, Magnifier, QrCode } from '@gravity-ui/icons';
-import { Button, Chip, Heading, Paragraph, Tabs } from '@heroui/react';
-import { languageOf, type ScanResult } from '@mela/contracts';
-import { formatTimeIn } from '@mela/i18n';
-import { IconButton } from '@mela/ui';
+import { ChartColumn, Magnifier, QrCode } from '@gravity-ui/icons';
+import { Button, Chip, Paragraph, Tabs } from '@heroui/react';
+import type { ScanResult } from '@mela/contracts';
 import { useCallback, useRef, useState } from 'react';
-import { useLocale, useTranslations } from 'use-intl';
+import { useTranslations } from 'use-intl';
 
 import { arrivals } from '../lib/door-state';
 import { useDoorEvent, type ScanAnswer, type ScanInput } from '../lib/use-door-event';
@@ -16,6 +14,7 @@ import { CameraReader } from './camera-reader';
 import { GuestSearch } from './guest-search';
 import { signalScan } from './scan-feedback';
 import { isAdmitted, ScanResultScreen } from './scan-result';
+import { ScannerHeader } from './scanner-header';
 import { StatsPanel } from './stats-panel';
 
 /** Long enough to read, and short enough not to hold up a queue. A refusal waits for a tap. */
@@ -49,7 +48,6 @@ export function ScannerScreen({
   onSessionEnded,
 }: ScannerScreenProps) {
   const t = useTranslations('scanner');
-  const language = languageOf(useLocale());
   const door = useDoorEvent({
     organizationId: event.organizationId,
     eventId: event.id,
@@ -103,6 +101,13 @@ export function ScannerScreen({
     }
   }
 
+  /** A group from one order, one after another, as if each had been scanned. */
+  async function admit(ticketIds: string[]) {
+    for (const ticketId of ticketIds) {
+      await check({ ticketId });
+    }
+  }
+
   function read(credential: string) {
     const now = Date.now();
 
@@ -149,53 +154,21 @@ export function ScannerScreen({
         `scan-result.tsx` takes the focus and hands it back on the way out.
       */}
       <main className="flex h-dvh flex-col" id="main" inert={shown !== null}>
-        <header className="flex items-center gap-2 p-3">
-          <IconButton
-            icon={ArrowLeft}
-            iconClassName="size-6"
-            label={t('chooseAnother')}
-            size="lg"
-            variant="ghost"
-            onPress={onBack}
-          />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <Heading level={1} className="truncate font-semibold">
-              {event.name}
-            </Heading>
-            {gateName && (
-              <Paragraph size="sm" className="truncate text-muted">
-                {gateName}
-              </Paragraph>
-            )}
-          </div>
-          {counts && (
-            <Paragraph size="sm" className="shrink-0 tabular-nums">
-              <span className="sr-only">{t('letInSoFar')}</span>
-              {t('headerCount', {
-                admitted: Math.max(door.serverStats?.admitted ?? 0, counts.admitted),
-                total: counts.total,
-              })}
-            </Paragraph>
-          )}
-        </header>
-
-        <Paragraph
-          className={`flex items-center justify-center gap-2 px-3 py-1.5 text-center text-sm ${
-            isOnline ? 'bg-surface text-muted' : 'bg-warning text-warning-foreground'
-          }`}
-          role="status"
-        >
-          {!isOnline && <CloudSlash aria-hidden />}
-          {isOnline
-            ? door.lastSyncAt
-              ? t('onlineSynced', {
-                  time: formatTimeIn(door.lastSyncAt, { timeZone: event.timezone, language }),
-                })
-              : t('online')
-            : state && state.queue.length > 0
-              ? t('offlineQueued', { count: state.queue.length })
-              : t('offline')}
-        </Paragraph>
+        <ScannerHeader
+          counts={
+            counts && {
+              admitted: Math.max(door.serverStats?.admitted ?? 0, counts.admitted),
+              total: counts.total,
+            }
+          }
+          eventName={event.name}
+          gateName={gateName}
+          isOnline={isOnline}
+          lastSyncAt={door.lastSyncAt}
+          queued={state?.queue.length ?? 0}
+          timeZone={event.timezone}
+          onBack={onBack}
+        />
 
         {problem && (
           <Paragraph
@@ -247,7 +220,7 @@ export function ScannerScreen({
                   isBusy={isChecking}
                   state={state}
                   timeZone={event.timezone}
-                  onAdmit={(ticketId) => void check({ ticketId })}
+                  onAdmit={(ticketIds) => void admit(ticketIds)}
                   onUndo={(ticketId) =>
                     void door.undo(ticketId).then((failure) => {
                       setProblem(failure);

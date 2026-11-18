@@ -130,13 +130,14 @@ export async function signIn(page: Page) {
   await page.getByLabel('Email').fill(DOOR.email);
   await page.getByLabel('Password').fill(DOOR.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Which event are you scanning?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your events' })).toBeVisible();
 }
 
 /** Opens Moonlight and waits until its guest list is on the phone. */
 export async function openMoonlight(page: Page) {
   await page.getByRole('button', { name: /Moonlight Jazz Night/ }).click();
-  await expect(page.getByRole('status').filter({ hasText: /Up to date/ })).toBeVisible({
+  // The list is on the phone once the header says Live.
+  await expect(page.getByRole('status').filter({ hasText: /Live/ })).toBeVisible({
     timeout: 20_000,
   });
 }

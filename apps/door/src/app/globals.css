@@ -1,5 +1,10 @@
 @import '@mela/ui/theme.css';
 
+@theme {
+  --font-sans:
+    var(--font-body-face), var(--font-devanagari-face), ui-sans-serif, system-ui, sans-serif;
+}
+
 /* Held up at a gate in sunlight and at night, so nothing here is subtle. */
 html,
 body {

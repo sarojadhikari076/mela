@@ -37,7 +37,12 @@ const buildName = process.env.VERCEL_GIT_COMMIT_SHA ?? randomUUID();
  */
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  env: { NEXT_PUBLIC_API_URL: '', NEXT_PUBLIC_BUILD_NAME: buildName },
+  env: {
+    NEXT_PUBLIC_API_URL: '',
+    NEXT_PUBLIC_BUILD_NAME: buildName,
+    // For the links that leave the app, such as setting a password (decision 793).
+    NEXT_PUBLIC_DASHBOARD_URL: process.env.DASHBOARD_URL ?? 'http://localhost:3001',
+  },
   rewrites: () =>
     Promise.resolve(apiUrl ? [{ source: '/v1/:path*', destination: `${apiUrl}/v1/:path*` }] : []),
   typedRoutes: true,

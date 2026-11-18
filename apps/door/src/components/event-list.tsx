@@ -1,11 +1,11 @@
 'use client';
 
 import { ArrowRightFromSquare, ChevronRight } from '@gravity-ui/icons';
-import { Button, Heading, Paragraph, Spinner } from '@heroui/react';
+import { Button, Chip, Heading, Paragraph, Spinner } from '@heroui/react';
 import { languageOf } from '@mela/contracts';
 import { eventStart } from '@mela/i18n';
 import { Logo } from '@mela/ui';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import type { DoorUser, ScannableEvent } from '../lib/use-session';
@@ -41,22 +41,23 @@ export function EventList({
   const t = useTranslations('events');
   const content = (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-6 p-4">
-      <header className="flex items-center justify-between gap-4 pt-2">
+      <header className="pt-2">
         <Logo />
-        <Button size="sm" variant="ghost" onPress={onSignOut}>
-          <ArrowRightFromSquare aria-hidden />
-          {t('signOut')}
-        </Button>
       </header>
       <div className="flex flex-col gap-1">
         <Heading level={1} className="text-2xl font-bold">
           {isSelling ? t('sellHeading') : t('heading')}
         </Heading>
-        <Paragraph size="sm" className="text-muted">
+        <Paragraph size="sm" className="truncate text-muted">
           {t('signedInAs', { email: user.email })}
         </Paragraph>
       </div>
       {sellList ?? <ScanList events={events} problem={problem} onChoose={onChoose} />}
+      {/* At the foot, away from the thumb's way to an event: a mis-tap here costs a sign-in. */}
+      <Button fullWidth className="mt-2" variant="tertiary" onPress={onSignOut}>
+        <ArrowRightFromSquare aria-hidden />
+        {t('signOut')}
+      </Button>
     </div>
   );
 
@@ -73,10 +74,17 @@ export function EventList({
 
 type ScanListProps = Pick<EventListProps, 'events' | 'problem' | 'onChoose'>;
 
+/** The day it is somewhere, as 2026-11-18, to compare days in an event's own zone. */
+const dayIn = (at: number | string, timeZone: string) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(at));
+
 /** The events to scan at, or why there are none to show. */
 function ScanList({ events, problem, onChoose }: ScanListProps) {
   const t = useTranslations('events');
   const language = languageOf(useLocale());
+  // Read once: the list is chosen from in a minute, and Today won't change under the thumb.
+  const [now] = useState(() => Date.now());
+  const sorted = events?.toSorted((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
 
   return (
     <>
@@ -89,13 +97,18 @@ function ScanList({ events, problem, onChoose }: ScanListProps) {
           {t(problem)}
         </Paragraph>
       )}
-      {events === null ? (
+      {sorted === undefined ? (
         <Spinner aria-label={t('loading')} />
-      ) : events.length === 0 ? (
-        <Paragraph className="text-muted">{t('empty')}</Paragraph>
+      ) : sorted.length === 0 ? (
+        <div className="flex flex-col gap-1">
+          <Paragraph className="font-semibold">{t('empty')}</Paragraph>
+          <Paragraph size="sm" className="text-muted">
+            {t('emptyBody')}
+          </Paragraph>
+        </div>
       ) : (
         <ul className="flex flex-col gap-3">
-          {events.map((event) => (
+          {sorted.map((event) => (
             <li key={event.id}>
               <Button
                 fullWidth
@@ -106,8 +119,13 @@ function ScanList({ events, problem, onChoose }: ScanListProps) {
                   onChoose(event);
                 }}
               >
-                <span className="flex min-w-0 flex-col">
-                  <span className="text-lg font-semibold">{event.name}</span>
+                <span className="flex min-w-0 flex-col items-start gap-0.5">
+                  {dayIn(event.startsAt, event.timezone) === dayIn(now, event.timezone) && (
+                    <Chip color="success" size="sm">
+                      {t('today')}
+                    </Chip>
+                  )}
+                  <span className="text-lg font-semibold text-foreground">{event.name}</span>
                   <span className="text-sm text-muted">
                     {eventStart(event.startsAt, { timeZone: event.timezone, language }).text} ·{' '}
                     {event.venueName}

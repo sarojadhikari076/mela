@@ -111,7 +111,7 @@ test('with no signal it checks tickets itself, then sends them when signal retur
 
   // Search works from the list on the phone.
   await page.getByRole('tab', { name: 'Search' }).click();
-  await page.getByLabel('Name, door code or order code').fill(second.manualCode);
+  await page.getByLabel('Find a guest').fill(second.manualCode);
   await page
     .getByRole('listitem')
     .filter({ hasText: second.name })

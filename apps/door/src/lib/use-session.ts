@@ -21,6 +21,7 @@ import { authClient, runAuthCall, signInWithPassword } from './auth-client';
 import { browserApi, ONLINE_TIMEOUT_MS } from './browser-api';
 import { belongsToSomeoneElse, isSignOutPending, markSignOutPending, resume } from './device-owner';
 import { OFFLINE_GRACE_MS } from './door-state';
+import { useRetryWhile } from './reconnect';
 import { useAuthMessages } from './use-auth-messages';
 import { forget, seal, sealedNames, unseal, wipe } from './vault';
 
@@ -259,6 +260,20 @@ export function useSession() {
       isCurrent = false;
     };
   }, [accept]);
+
+  // A server that didn't answer at launch is asked again until it does, and the first answer
+  // clears the banner by starting up afresh (UX-20, decision 794).
+  const retry = useCallback(async () => {
+    if ((await askServer()) === undefined) {
+      return false;
+    }
+
+    await startUp({ accept, setSession, isCurrent: () => true });
+
+    return true;
+  }, [accept]);
+
+  useRetryWhile(session.kind === 'signed-out' && session.reason === 'unreachable', retry);
 
   /**
    * With `code`, finishes a sign-in that 2FA held back. Without, starts one, and returns

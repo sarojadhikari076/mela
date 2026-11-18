@@ -1,9 +1,20 @@
 'use client';
 
 import { ArrowRight } from '@gravity-ui/icons';
-import { FieldError, Form, Heading, Input, Label, Paragraph, TextField } from '@heroui/react';
+import {
+  Button,
+  FieldError,
+  Form,
+  Heading,
+  Input,
+  Label,
+  Link,
+  Paragraph,
+  Spinner,
+  TextField,
+} from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Logo, PendingButton } from '@mela/ui';
+import { Logo } from '@mela/ui';
 import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
@@ -26,6 +37,9 @@ function fieldsSchemaWith(messages: FieldMessages) {
 type FieldsSchema = ReturnType<typeof fieldsSchemaWith>;
 type Fields = z.infer<FieldsSchema>;
 
+/** The dashboard, where an account's password is set or reset: a flow an installed app can't host. */
+const DASHBOARD_URL = process.env.NEXT_PUBLIC_DASHBOARD_URL ?? '';
+
 const AUTOCOMPLETE = {
   email: 'username',
   password: 'current-password',
@@ -37,9 +51,60 @@ export type SignInScreenProps = {
   onSignIn: (email: string, password: string, code?: string) => Promise<SignInResult>;
 };
 
+type SignInNoticeProps = {
+  isConnecting: boolean;
+  problem: string | null;
+  mayUseGoogle: boolean;
+};
+
+/** Connecting is news, not a fault, so it is neutral; only a refusal is red. */
+function SignInNotice({ isConnecting, problem, mayUseGoogle }: SignInNoticeProps) {
+  const t = useTranslations('signIn');
+
+  if (isConnecting) {
+    return (
+      <Paragraph
+        className="flex items-center gap-3 rounded-lg bg-surface p-3 text-muted"
+        role="status"
+      >
+        <Spinner color="current" size="sm" />
+        {t('reasons.unreachable')}
+      </Paragraph>
+    );
+  }
+
+  return (
+    problem && (
+      <div
+        className="flex flex-col gap-1 rounded-lg bg-danger-soft p-3 text-danger-soft-foreground"
+        role="alert"
+      >
+        <Paragraph className="text-inherit">{problem}</Paragraph>
+        {mayUseGoogle && (
+          <Paragraph size="sm" className="text-inherit">
+            {t.rich('googleHint', {
+              link: (words) => (
+                <Link
+                  className="text-inherit underline"
+                  href={`${DASHBOARD_URL}/security`}
+                  rel="noopener"
+                  target="_blank"
+                >
+                  {words}
+                </Link>
+              ),
+            })}
+          </Paragraph>
+        )}
+      </div>
+    )
+  );
+}
+
 /** The same account as the dashboard. Someone has to have put you on an event to see it here. */
 export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
   const t = useTranslations('signIn');
+  const auth = useTranslations('auth');
   const schema = useMemo(
     () => fieldsSchemaWith({ email: t('emailError'), password: t('passwordError') }),
     [t],
@@ -64,8 +129,13 @@ export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
     setNeedsCode(result.needsCode);
   });
 
-  const shownProblem = problem ?? (reason ? t(`reasons.${reason}`) : null);
+  // A server that hasn't answered yet is being asked again, and the form still works meanwhile.
+  const isConnecting = problem === null && reason === 'unreachable';
+  const shownProblem = problem ?? (reason === 'ended' ? t('reasons.ended') : null);
   const fields = needsCode ? (['code'] as const) : (['email', 'password'] as const);
+  // Better Auth can't say an account has no password without telling anyone which emails exist,
+  // so a wrong password says where a Google account sets one (UX-12, decision 793).
+  const mayUseGoogle = problem === auth('byCode.INVALID_EMAIL_OR_PASSWORD');
 
   return (
     <main
@@ -84,14 +154,11 @@ export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
         validationBehavior="aria"
         onSubmit={(event) => void submit(event)}
       >
-        {shownProblem && (
-          <Paragraph
-            className="rounded-lg bg-danger-soft p-3 text-danger-soft-foreground"
-            role="alert"
-          >
-            {shownProblem}
-          </Paragraph>
-        )}
+        <SignInNotice
+          isConnecting={isConnecting}
+          mayUseGoogle={mayUseGoogle}
+          problem={shownProblem}
+        />
         {needsCode && <Paragraph className="text-muted">{t('codeLead')}</Paragraph>}
         {fields.map((name) => (
           <Controller
@@ -121,15 +188,25 @@ export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
             )}
           />
         ))}
-        <PendingButton
-          icon={ArrowRight}
-          fullWidth
-          isPending={formState.isSubmitting}
-          size="lg"
-          type="submit"
-        >
-          {needsCode ? t('verify') : t('submit')}
-        </PendingButton>
+        {/* The arrow after the words: it means onward (decision 356). */}
+        <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit">
+          {({ isPending }) => (
+            <>
+              {needsCode ? t('verify') : t('submit')}
+              {isPending ? <Spinner color="current" size="sm" /> : <ArrowRight aria-hidden />}
+            </>
+          )}
+        </Button>
+        {!needsCode && (
+          <Link
+            className="self-center text-sm"
+            href={`${DASHBOARD_URL}/forgot-password`}
+            rel="noopener"
+            target="_blank"
+          >
+            {t('forgot')}
+          </Link>
+        )}
       </Form>
     </main>
   );

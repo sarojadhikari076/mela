@@ -143,25 +143,33 @@ export function SaleForm({ event, onSold }: SaleFormProps) {
           {t('offline')}
         </Paragraph>
       )}
-      {error && (
-        <Paragraph size="sm" className="text-danger" role="alert">
-          {error}
-        </Paragraph>
-      )}
-      <Button
-        fullWidth
-        isDisabled={lines.length === 0 || !isOnline}
-        isPending={isSelling}
-        size="lg"
-        onPress={() => void sell()}
-      >
-        {({ isPending }) => (
-          <>
-            {isPending && <Spinner color="current" size="sm" />}
-            {t('complete', { total: formatMoney(total.total) })}
-          </>
+      {/* Under the thumb, and saying what to take: a cash sale reads the amount to collect off the
+          button (decision 797). */}
+      <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-separator bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
+        {error && (
+          <Paragraph size="sm" className="text-danger" role="alert">
+            {error}
+          </Paragraph>
         )}
-      </Button>
+        <Button
+          fullWidth
+          isDisabled={lines.length === 0 || !isOnline}
+          isPending={isSelling}
+          size="lg"
+          onPress={() => void sell()}
+        >
+          {({ isPending }) => (
+            <>
+              {isPending && <Spinner color="current" size="sm" />}
+              {lines.length === 0
+                ? t('chooseTickets')
+                : t(payment === 'CASH' ? 'takeCash' : 'complete', {
+                    total: formatMoney(total.total),
+                  })}
+            </>
+          )}
+        </Button>
+      </div>
     </>
   );
 }

@@ -14,9 +14,7 @@ test('a seller sells what was set aside for them, and shows the tickets to photo
   await page.getByLabel('Email').fill(SELLER.email);
   await page.getByLabel('Password').fill(SELLER.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Which event are you selling at?' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your events' })).toBeVisible();
   // A Seller can't scan, so there is nothing to switch to.
   await expect(page.getByRole('tab', { name: 'Scan tickets' })).toHaveCount(0);
 
@@ -48,14 +46,13 @@ test('door staff switch from scanning to selling, and sell from open stock', asy
     'true',
   );
   await page.getByRole('tab', { name: 'Sell tickets' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Which event are you selling at?' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your events' })).toBeVisible();
   await page.getByRole('button', { name: /Riverside Festival 2027/ }).click();
   // The seed's Early Bird is sold out, and shows "0 left" with nothing to add.
   await expect(page.getByRole('button', { name: 'One more Early Bird Weekend' })).toBeDisabled();
   await page.getByRole('button', { name: 'One more Weekend Pass' }).click();
-  await page.getByRole('button', { name: /^Complete sale · £/ }).click();
+  // Cash is the default, so the button says what to collect.
+  await page.getByRole('button', { name: /^Take £[\d.,]+ cash$/ }).click();
 
   await expect(page.getByRole('heading', { name: /^Sold · ML-/ })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(/in cash$/)).toBeVisible();

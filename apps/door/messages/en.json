@@ -1,7 +1,7 @@
 {
   "signIn": {
-    "heading": "Door scanner",
-    "lead": "Sign in with your Mela account. You’ll see the events you’ve been put on.",
+    "heading": "Door",
+    "lead": "Scan and sell tickets at your event.",
     "email": "Email",
     "password": "Password",
     "code": "Code from your app",
@@ -12,9 +12,11 @@
     "verify": "Verify",
     "submit": "Sign in",
     "reasons": {
-      "unreachable": "We can't reach the server, so you can't sign in yet.",
+      "unreachable": "Connecting… You can still sign in.",
       "ended": "Your session ended. Sign in again to carry on."
-    }
+    },
+    "forgot": "Forgot password?",
+    "googleHint": "Use Google for Mela? <link>Set a password</link> in the dashboard first."
   },
   "auth": {
     "byCode": {
@@ -23,18 +25,20 @@
       "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Wait 15 minutes, then try again.",
       "INVALID_TWO_FACTOR_COOKIE": "That took too long. Sign in again."
     },
-    "unreachable": "We couldn't reach the server. Check your signal and try again.",
+    "unreachable": "No connection. Find signal and try again.",
     "tooManyAttempts": "Too many attempts. Wait a minute, then try again."
   },
   "events": {
     "starting": "Starting",
     "signOut": "Sign out",
-    "heading": "Which event are you scanning?",
+    "heading": "Your events",
     "signedInAs": "Signed in as {email}",
     "loading": "Loading your events",
-    "empty": "You haven’t been put on any live event. Ask the organiser to add you on the event’s Door page.",
+    "empty": "You’re not on any event today.",
     "noSignal": "No signal, so these are the events this phone already knows.",
-    "sellHeading": "Which event are you selling at?"
+    "sellHeading": "Your events",
+    "today": "Today",
+    "emptyBody": "Ask the organiser to add you."
   },
   "gates": {
     "back": "Choose another event",
@@ -61,14 +65,15 @@
     "gettingList": "Getting the guest list…",
     "letInSoFar": "Let in so far: ",
     "headerCount": "{admitted, number, count} of {total, number, count}",
-    "online": "Online",
-    "onlineSynced": "Online. Up to date at {time}",
-    "offline": "No signal. Checking tickets on this phone.",
-    "offlineQueued": "No signal. Checking tickets on this phone, {count, number, count} to send.",
+    "offline": "No signal · checking on this phone",
+    "offlineQueued": "No signal · checking on this phone · {count, number, count} to send",
     "sessionEnded": "Your session ended. Sign in again.",
     "serverSaid": "The server said no ({status}).",
     "offlineStale": "No signal, and this phone hasn’t been online recently enough to check tickets by itself. Find signal, or let them wait.",
-    "undoNeedsSignal": "Undo needs signal. Try again in a moment."
+    "undoNeedsSignal": "Undo needs signal. Try again in a moment.",
+    "live": "Live",
+    "connecting": "Getting the list…",
+    "updatedAt": "Updated {time}"
   },
   "result": {
     "outcomes": {
@@ -93,14 +98,18 @@
     "tap": "Tap to scan the next one"
   },
   "search": {
-    "label": "Name, door code or order code",
-    "hint": "Type at least two letters. This searches the list on this phone, so it works without signal.",
-    "none": "Nobody matches that on this event.",
+    "label": "Find a guest",
+    "hint": "Works with no signal.",
+    "none": "No one by that name or code.",
     "bookedBy": "Booked by {name}",
-    "inAt": "In at {time}, by {name}",
+    "inAt": "In {time} · {name}",
     "cancelled": "Cancelled",
     "undo": "Undo",
-    "letIn": "Let in"
+    "letIn": "Let in",
+    "placeholder": "Name or code",
+    "order": "Order for {name}",
+    "orderCount": "{count, plural, one {# ticket} other {# tickets}} · {admitted, number} in",
+    "letInAll": "Let in all {count, number}"
   },
   "stats": {
     "progress": "Let in so far",
@@ -171,7 +180,7 @@
       "SMS_UNAVAILABLE": "Texts can’t be sent to that country right now. Leave the number out, or use an email."
     },
     "buyer": {
-      "heading": "Buyer, if they want their tickets sent",
+      "heading": "Send tickets to the buyer",
       "firstName": "First name",
       "lastName": "Last name",
       "email": "Email the tickets to",
@@ -199,6 +208,8 @@
       "heading": "Your takings",
       "summary": "You’ve sold {tickets, plural, one {{tickets, number, count} ticket} other {{tickets, number, count} tickets}}, {total} in all",
       "byPayment": "Cash {cash} · QR {qr} · Card {card}"
-    }
+    },
+    "chooseTickets": "Choose tickets",
+    "takeCash": "Take {total} cash"
   }
 }
