@@ -20,6 +20,7 @@ import {
 } from '../src/modules/identity/infrastructure/account-outbox.js';
 import { OrdersRepository, OrderTimeline } from '../src/modules/orders/index.js';
 import { TeamNoticesHandler } from '../src/modules/organizations/application/team-notices.handler.js';
+import { MembersRepository } from '../src/modules/organizations/infrastructure/members.repository.js';
 import { OrganizationsRepository } from '../src/modules/organizations/infrastructure/organizations.repository.js';
 import {
   MEMBER_REMOVED_TOPIC,
@@ -210,6 +211,7 @@ describe('notification emails', () => {
       handler = new TeamNoticesHandler(
         NO_REGISTRY,
         app.get(OrganizationsRepository, { strict: false }),
+        app.get(MembersRepository, { strict: false }),
         app.get(UserDirectory, { strict: false }),
         sender,
       );

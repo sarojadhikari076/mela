@@ -239,6 +239,8 @@ const DESCRIBE: Record<AuditAction, Describe> = {
       from: offersName(before?.offers, t),
       to: offersName(after?.offers, t),
     }),
+  ORGANISER_TERMS_ACCEPTED: ({ after }, { t }) =>
+    t('action.ORGANISER_TERMS_ACCEPTED', { version: after?.termsVersion ?? '' }),
   PRICE_CARD_CHANGED: ({ after, targetLabel }, { t }) =>
     t('action.PRICE_CARD_CHANGED', {
       part: after?.part ?? '',

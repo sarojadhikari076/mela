@@ -1,10 +1,11 @@
-import { Heading, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
 import { getApiClient, getSignInMethods } from '@mela/api-client';
 import { Problem } from '@mela/ui';
 import type { Metadata, Route } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { SignUpForm } from '../../../components/auth/sign-up-form';
+import { TermsLine } from '../../../components/auth/terms-line';
 import { nextPage, nextQuery, type AuthParams } from '../../../lib/auth-params';
 import { providerErrorMessage } from '../../../lib/labels/auth-messages';
 import { SocialSignIn } from '../../../shared/social-sign-in';
@@ -27,24 +28,27 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Heading level={1} className="text-2xl">
-          {t('heading')}
-        </Heading>
-        <Paragraph>{t('lead')}</Paragraph>
-      </div>
-
-      {providerError && <Problem message={providerError} />}
-      <SocialSignIn action="signUp" methods={methods} next={next} />
-      <SignUpForm next={next} />
-
-      <Paragraph size="sm">
-        {t.rich('haveAccount', {
-          link: (chunks) => (
-            <TextLink href={`/sign-in${nextQuery(next)}` as Route}>{chunks}</TextLink>
-          ),
-        })}
-      </Paragraph>
+      <SignUpForm
+        next={next}
+        before={
+          <>
+            {providerError && <Problem message={providerError} />}
+            <SocialSignIn action="signUp" methods={methods} next={next} />
+          </>
+        }
+        after={
+          <>
+            <TermsLine />
+            <Paragraph size="sm">
+              {t.rich('haveAccount', {
+                link: (chunks) => (
+                  <TextLink href={`/sign-in${nextQuery(next)}` as Route}>{chunks}</TextLink>
+                ),
+              })}
+            </Paragraph>
+          </>
+        }
+      />
     </div>
   );
 }

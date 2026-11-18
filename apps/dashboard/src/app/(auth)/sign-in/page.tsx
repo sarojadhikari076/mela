@@ -3,7 +3,6 @@ import {
   AlertDescription,
   AlertIndicator,
   AlertRoot,
-  Heading,
   Paragraph,
 } from '@heroui/react';
 import { getApiClient, getSignInMethods } from '@mela/api-client';
@@ -12,6 +11,7 @@ import type { Metadata, Route } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { SignInForm } from '../../../components/auth/sign-in-form';
+import { TermsLine } from '../../../components/auth/terms-line';
 import { nextPage, nextQuery, type AuthParams } from '../../../lib/auth-params';
 import { providerErrorMessage } from '../../../lib/labels/auth-messages';
 import { SocialSignIn } from '../../../shared/social-sign-in';
@@ -35,33 +35,39 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Heading level={1} className="text-2xl">
-          {t('heading')}
-        </Heading>
-        <Paragraph>{t('lead')}</Paragraph>
-      </div>
-
-      {isReset && (
-        <AlertRoot status="success">
-          <AlertIndicator />
-          <AlertContent>
-            <AlertDescription>{t('resetDone')}</AlertDescription>
-          </AlertContent>
-        </AlertRoot>
-      )}
-      {providerError && <Problem message={providerError} />}
-      <SocialSignIn methods={methods} next={next} />
-      <SignInForm next={next} />
-
-      <Paragraph size="sm">
-        {t.rich('newToMela', {
-          link: (chunks) => (
-            // Wherever they were going, as the sign-up page's own link back here carries it.
-            <TextLink href={`/sign-up${nextQuery(next)}` as Route}>{chunks}</TextLink>
-          ),
-        })}
-      </Paragraph>
+      <SignInForm
+        heading={t('heading')}
+        lead={t('lead')}
+        next={next}
+        before={
+          <>
+            {isReset && (
+              <AlertRoot status="success">
+                <AlertIndicator />
+                <AlertContent>
+                  <AlertDescription>{t('resetDone')}</AlertDescription>
+                </AlertContent>
+              </AlertRoot>
+            )}
+            {providerError && <Problem message={providerError} />}
+            <SocialSignIn methods={methods} next={next} />
+          </>
+        }
+        after={
+          <>
+            {/* A first sign-in with Google makes an account, so the terms are said here too. */}
+            <TermsLine />
+            <Paragraph size="sm">
+              {t.rich('newToMela', {
+                link: (chunks) => (
+                  // Wherever they were going, as the sign-up page's own link back here carries it.
+                  <TextLink href={`/sign-up${nextQuery(next)}` as Route}>{chunks}</TextLink>
+                ),
+              })}
+            </Paragraph>
+          </>
+        }
+      />
     </div>
   );
 }

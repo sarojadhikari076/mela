@@ -431,7 +431,10 @@ describe('audit log', () => {
 
       const own = await read(otherOwner, '', otherOrganizationId).expect(200);
 
-      expect(auditListSchema.parse(own.body).items).toEqual([]);
+      // Only its own record of the terms it was created under.
+      expect(
+        auditListSchema.parse(own.body).items.map(({ action, targetId }) => ({ action, targetId })),
+      ).toEqual([{ action: 'ORGANISER_TERMS_ACCEPTED', targetId: otherOrganizationId }]);
       await read(otherOwner).expect(404);
     });
 

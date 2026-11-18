@@ -1,4 +1,5 @@
-import { expect, test, ADMIN, signIn } from './support';
+import { emailedCode } from './sign-up';
+import { expect, test, ADMIN, PASSWORD, signIn } from './support';
 
 test('a signed-out visitor is sent to sign-in', async ({ page }) => {
   await page.goto('/');
@@ -14,6 +15,47 @@ test('sign-up explains what to fix in each field', async ({ page }) => {
   await expect(page.getByText('Enter your name')).toBeVisible();
   await expect(page.getByText('Enter a valid email address')).toBeVisible();
   await expect(page.getByText('Use at least 12 characters')).toBeVisible();
+});
+
+// Decision 761: no session until the emailed code is in, on the same screen.
+test('a new account confirms its email by code before it can sign in', async ({ page }) => {
+  const email = `e2e-confirm-${String(Date.now())}@example.com`;
+
+  await page.goto('/sign-up');
+  await expect(page.getByRole('link', { name: 'Organiser terms' })).toHaveAttribute(
+    'href',
+    /\/organiser-terms$/,
+  );
+  await page.getByLabel('Your name').fill('Priya Sharma');
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+  await expect(page.getByText(`We sent a 6-digit code to ${email}.`)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Resend in/ })).toBeDisabled();
+
+  const code = await emailedCode(page, email);
+
+  await page
+    .getByRole('textbox')
+    .first()
+    .fill(code === '000000' ? '111111' : '000000');
+  await expect(page.getByText("That code isn't right.")).toBeVisible();
+
+  // Leaving now and signing in comes back to the code, with a fresh one sent.
+  await page.goto('/sign-in');
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+  await expect(async () => {
+    expect(await emailedCode(page, email)).not.toBe(code);
+  }).toPass();
+  await page
+    .getByRole('textbox')
+    .first()
+    .fill(await emailedCode(page, email));
+  await expect(page).toHaveURL('/organizations/new');
 });
 
 test('a wrong password shows a clear message', async ({ page }) => {

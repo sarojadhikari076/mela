@@ -729,6 +729,7 @@
       "ORGANIZATION_BRAND_CHANGED": "Changed the brand colour from {from} to {to}",
       "ORGANIZATION_CURRENCY_CHANGED": "Changed the currency for new events from {from} to {to}",
       "ORGANIZATION_OFFERS_CHANGED": "Changed what the organisation offers from {from} to {to}",
+      "ORGANISER_TERMS_ACCEPTED": "Accepted the organiser terms of {version}",
       "VAT_SETTINGS_CHANGED": "Changed the VAT settings from {from} to {to}",
       "PAYOUTS_CONNECTED": "Started connecting Stripe for {target}",
       "PAYOUTS_STATUS_CHANGED": "Payouts for {target} changed from {from} to {to}",

@@ -2,6 +2,7 @@ import { Heading, Paragraph } from '@heroui/react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { TermsLine } from '../../../../components/auth/terms-line';
 import { CreateOrganizationForm } from '../../../../components/organizations/create-organization-form';
 import { getMemberships } from '../../../../lib/server/session';
 import { TextLink } from '../../../../shared/text-link';
@@ -26,6 +27,7 @@ export default async function NewOrganizationPage() {
       </div>
 
       <CreateOrganizationForm />
+      <TermsLine kind="organization" />
 
       {memberships.length > 0 && (
         <Paragraph size="sm">

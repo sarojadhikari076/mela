@@ -23,6 +23,7 @@ import { EmailSender } from '#core/email/email-sender.js';
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
 import { firstName, UserDirectory, type UserSummary } from '../../identity/index.js';
+import { MembersRepository } from '../infrastructure/members.repository.js';
 import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
 import {
   MEMBER_REMOVED_TOPIC,
@@ -68,6 +69,7 @@ export class TeamNoticesHandler implements OnModuleInit {
   constructor(
     private readonly registry: DomainEventRegistry,
     private readonly organizations: OrganizationsRepository,
+    private readonly members: MembersRepository,
     private readonly users: UserDirectory,
     private readonly email: EmailSender,
   ) {}
@@ -87,8 +89,8 @@ export class TeamNoticesHandler implements OnModuleInit {
     }
 
     const roles = RECIPIENTS[notice.kind];
-    const members = (await this.organizations.listMembers(notice.organizationId)).filter(
-      ({ role }) => roles.includes(role),
+    const members = (await this.members.listMembers(notice.organizationId)).filter(({ role }) =>
+      roles.includes(role),
     );
     const users = await this.users.findByIds(members.map(({ userId }) => userId));
 

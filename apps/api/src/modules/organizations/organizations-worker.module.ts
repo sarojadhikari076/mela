@@ -8,6 +8,7 @@ import { IdentityModule } from '../identity/index.js';
 import { InvitationEmailHandler } from './application/invitation-email.handler.js';
 import { TeamNoticesHandler } from './application/team-notices.handler.js';
 import { InvitationsRepository } from './infrastructure/invitations.repository.js';
+import { MembersRepository } from './infrastructure/members.repository.js';
 import { OrganizationsRepository } from './infrastructure/organizations.repository.js';
 
 /** The worker's side of organizations. It has no controllers, so no HTTP code loads here. */
@@ -17,6 +18,7 @@ import { OrganizationsRepository } from './infrastructure/organizations.reposito
     EmailSender,
     InvitationEmailHandler,
     InvitationsRepository,
+    MembersRepository,
     OrganizationsRepository,
     TeamNoticesHandler,
   ],

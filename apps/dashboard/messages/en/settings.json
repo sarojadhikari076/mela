@@ -273,7 +273,8 @@
     "currencyChoose": "Choose a currency",
     "currencyNepal": "Buyers pay by Khalti or eSewa, and Mela pays you out in rupees.",
     "currencyHint": "The currency your bank account is in. New events sell in it.",
-    "submit": "Create organisation"
+    "submit": "Create organisation",
+    "terms": "By creating an organisation you agree to the <terms>Organiser terms</terms> and <privacy>Privacy notice</privacy>."
   },
   "security": {
     "metaTitle": "Security",
@@ -392,5 +393,10 @@
     "submit": "Save what you offer",
     "saved": "Your menus now show {offers, select, TICKETS {tickets} VENUE {your venue} other {tickets and your venue}}",
     "stillSelling": "An event is still to come, so tickets stay on until it’s over. You can add a venue alongside them."
+  },
+  "termsBanner": {
+    "body": "We've updated the Organiser terms.",
+    "read": "Read them",
+    "accept": "Accept"
   }
 }

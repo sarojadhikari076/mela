@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 
+import { signUpAndConfirm } from './sign-up';
 import {
   ADMIN,
   chooseFilter,
@@ -32,12 +33,11 @@ const choose = (page: Page, name: RegExp) =>
   page.locator('label[data-slot="radio-content"]', { hasText: name }).click();
 
 async function signUpAsPalace(page: Page) {
-  await page.goto('/sign-up');
-  await page.getByLabel('Your name').fill('Sita Shrestha');
-  await page.getByLabel('Email', { exact: true }).fill(organiserEmail().replace('@', '+palace@'));
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL('/organizations/new');
+  await signUpAndConfirm(page, {
+    name: 'Sita Shrestha',
+    email: organiserEmail().replace('@', '+palace@'),
+    password: PASSWORD,
+  });
 
   // A dev server can still be hydrating here, and a click before that doesn't reach the form.
   await expect(async () => {

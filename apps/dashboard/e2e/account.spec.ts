@@ -1,15 +1,13 @@
+import { signUpAndConfirm } from './sign-up';
 import { chooseFilter, expect, organizationName, PASSWORD, test, type Page } from './support';
 
 /** A new person, because a name changed on a shared account would change it for every test. */
 async function signUp(page: Page, name: string): Promise<void> {
-  await page.goto('/sign-up');
-  await page.getByLabel('Your name').fill(name);
-  await page
-    .getByLabel('Email', { exact: true })
-    .fill(`e2e-account-${String(Date.now())}@example.com`);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL('/organizations/new');
+  await signUpAndConfirm(page, {
+    name: name,
+    email: `e2e-account-${String(Date.now())}@example.com`,
+    password: PASSWORD,
+  });
 }
 
 // Decision 598: the person's own account, apart from any organisation.

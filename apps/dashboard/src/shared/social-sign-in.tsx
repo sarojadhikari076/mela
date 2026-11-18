@@ -111,7 +111,7 @@ export function SocialSignIn({
               fullWidth
               isDisabled={pending !== null && pending !== provider}
               isPending={pending === provider}
-              variant="secondary"
+              variant="outline"
               onPress={() => void signIn(provider)}
             >
               {({ isPending }) => (

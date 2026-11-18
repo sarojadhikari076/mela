@@ -1,4 +1,3 @@
-import { Heading, Paragraph } from '@heroui/react';
 import { getApiClient, getSignInMethods } from '@mela/api-client';
 import { Problem } from '@mela/ui';
 import type { Metadata } from 'next';
@@ -27,20 +26,22 @@ export default async function AddAccountPage({ searchParams }: AddAccountPagePro
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Heading level={1} className="text-2xl">
-          {t('heading')}
-        </Heading>
-        <Paragraph>{t('lead')}</Paragraph>
-      </div>
-
-      {providerError && <Problem message={providerError} />}
-      <SocialSignIn methods={methods} next="/" errorPath="/add-account" />
-      <SignInForm adding />
-
-      <TextLink className="self-start text-sm" href="/">
-        {t('back')}
-      </TextLink>
+      <SignInForm
+        adding
+        heading={t('heading')}
+        lead={t('lead')}
+        before={
+          <>
+            {providerError && <Problem message={providerError} />}
+            <SocialSignIn methods={methods} next="/" errorPath="/add-account" />
+          </>
+        }
+        after={
+          <TextLink className="self-start text-sm" href="/">
+            {t('back')}
+          </TextLink>
+        }
+      />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import {
+  ORGANISER_TERMS_VERSION,
   organizationRoleSchema,
   toCurrencyCode,
   vatSettingsSchema,
@@ -21,8 +22,6 @@ import { PrismaService } from '#core/database/prisma.service.js';
 
 import { OrganizationSlugTakenError } from '../domain/organization-errors.js';
 
-export type MemberRecord = { id: string; userId: string; role: OrganizationRole; joinedAt: Date };
-
 /** The organisation's name and its VAT settings, read under the lock the change needs. */
 export type VatSettingsBefore = { name: string; currency: string; settings: VatSettings };
 
@@ -33,6 +32,7 @@ const ORGANIZATION_VIEW = {
   brandColor: true,
   currency: true,
   offers: true,
+  termsVersion: true,
 } as const;
 
 type OrganizationRow = Omit<Organization, 'currency'> & { currency: string };
@@ -76,6 +76,12 @@ function toMembership(organization: ToMembershipArgs, role: string): MembershipR
   };
 }
 
+/** Run in the creating transaction: the account's limit before, the terms' record after. */
+type CreateHooks = {
+  beforeCreate: (transaction: Prisma.TransactionClient) => Promise<void>;
+  afterCreate: (transaction: Prisma.TransactionClient, created: Organization) => Promise<void>;
+};
+
 @Injectable()
 export class OrganizationsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -84,18 +90,29 @@ export class OrganizationsRepository {
   async createWithOwner(
     input: CreateOrganizationInput,
     ownerId: string,
-    beforeCreate: (transaction: Prisma.TransactionClient) => Promise<void>,
+    hooks: CreateHooks,
   ): Promise<Organization> {
     try {
       return await this.prisma.$transaction(async (transaction) => {
-        await beforeCreate(transaction);
+        await hooks.beforeCreate(transaction);
 
-        return toOrganization(
+        const created = toOrganization(
           await transaction.organization.create({
-            data: { ...input, members: { create: { userId: ownerId, role: 'owner' } } },
+            data: {
+              ...input,
+              // Creating it is accepting the terms in force, which the form says (decision 762).
+              termsVersion: ORGANISER_TERMS_VERSION,
+              termsAcceptedAt: new Date(),
+              termsAcceptedById: ownerId,
+              members: { create: { userId: ownerId, role: 'owner' } },
+            },
             select: ORGANIZATION_VIEW,
           }),
         );
+
+        await hooks.afterCreate(transaction, created);
+
+        return created;
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -302,6 +319,24 @@ export class OrganizationsRepository {
     return event !== null;
   }
 
+  async acceptTerms(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    userId: string,
+  ): Promise<Organization> {
+    return toOrganization(
+      await transaction.organization.update({
+        where: { id: organizationId },
+        data: {
+          termsVersion: ORGANISER_TERMS_VERSION,
+          termsAcceptedAt: new Date(),
+          termsAcceptedById: userId,
+        },
+        select: ORGANIZATION_VIEW,
+      }),
+    );
+  }
+
   /** The slug is untouched: it is an address, and an address that moves breaks links to it. */
   async update(
     transaction: Prisma.TransactionClient,
@@ -315,71 +350,5 @@ export class OrganizationsRepository {
         select: ORGANIZATION_VIEW,
       }),
     );
-  }
-
-  async findMember(organizationId: string, id: string): Promise<MemberRecord | null> {
-    const member = await this.prisma.member.findFirst({ where: { id, organizationId } });
-
-    return (
-      member && {
-        id: member.id,
-        userId: member.userId,
-        role: organizationRoleSchema.parse(member.role),
-        joinedAt: member.createdAt,
-      }
-    );
-  }
-
-  /**
-   * The old role is in the same statement as the write, so a role that moved on first means this
-   * change didn't happen. False then, and nothing is recorded about it.
-   */
-  async setMemberRole(
-    transaction: Prisma.TransactionClient,
-    organizationId: string,
-    { id, role: from }: MemberRecord,
-    role: OrganizationRole,
-  ): Promise<boolean> {
-    const { count } = await transaction.member.updateMany({
-      where: { id, organizationId, role: from },
-      data: { role },
-    });
-
-    return count > 0;
-  }
-
-  /**
-   * Their door assignments go with them, so rejoining later starts with none. Returns the user
-   * whose membership went, which the notice needs, or null when the row had already gone.
-   */
-  async removeMember(
-    transaction: Prisma.TransactionClient,
-    organizationId: string,
-    { id }: MemberRecord,
-  ): Promise<string | null> {
-    const member = await transaction.member.findFirst({ where: { id, organizationId } });
-    const { count } = await transaction.member.deleteMany({ where: { id, organizationId } });
-
-    if (member) {
-      await transaction.eventStaff.deleteMany({
-        where: { organizationId, userId: member.userId },
-      });
-    }
-
-    return count > 0 && member ? member.userId : null;
-  }
-
-  async listMembers(organizationId: string): Promise<MemberRecord[]> {
-    const members = await this.prisma.member.findMany({
-      where: { organizationId },
-      orderBy: { createdAt: 'asc' },
-    });
-
-    return members.map(({ id, userId, role, createdAt }) => ({
-      id,
-      userId,
-      role: organizationRoleSchema.parse(role),
-      joinedAt: createdAt,
-    }));
   }
 }

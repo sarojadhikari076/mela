@@ -51,6 +51,11 @@ model Organization {
   // The public profile at /o/<slug> (decision 527): a few paragraphs, and up to five https links.
   about           String             @default("")
   profileLinks    String[]           @default([]) @map("profile_links")
+  // The organiser terms it runs under (decision 762): the version, when and by whom. The user id
+  // has no foreign key, because the agreement outlives the account that made it.
+  termsVersion      String?   @map("terms_version")
+  termsAcceptedAt   DateTime? @map("terms_accepted_at") @db.Timestamptz
+  termsAcceptedById String?   @map("terms_accepted_by_id") @db.Uuid
   createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz
 
   members          Member[]

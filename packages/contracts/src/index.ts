@@ -60,6 +60,7 @@ export * from './return-path.js';
 export * from './saait.js';
 export * from './slug.js';
 export * from './social.js';
+export * from './terms.js';
 export * from './text.js';
 export * from './time-zones.js';
 export * from './venues.js';

@@ -5,6 +5,7 @@ import {
   type AuthMessages,
 } from '@mela/contracts';
 import {
+  emailOTPClient,
   multiSessionClient,
   organizationClient,
   twoFactorClient,
@@ -21,7 +22,7 @@ export const authClient = createAuthClient({
   fetchOptions: { credentials: 'include' },
   // The sign-in form reads `twoFactorRedirect` itself, because it knows where to go next.
   // `multiSessionClient` is the account switcher's: several accounts on one browser (615).
-  plugins: [organizationClient(), twoFactorClient(), multiSessionClient()],
+  plugins: [organizationClient(), twoFactorClient(), multiSessionClient(), emailOTPClient()],
 });
 
 /** Better Auth's refusals in English, for `runAuthCall`'s callers outside a page's language (442). */

@@ -5,6 +5,7 @@ export {
   renderPasswordResetEmail,
   renderSignInMethodEmail,
   renderTwoFactorChangedEmail,
+  renderVerifyEmail,
   renderWelcomeEmail,
 } from './account-emails.js';
 export {

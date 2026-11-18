@@ -4,102 +4,133 @@ import { ArrowRightToSquare } from '@gravity-ui/icons';
 import { Form } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signInSchema, type SignInInput } from '@mela/contracts';
-import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { FormTextField, Problem, PendingButton, useFocusOnChange } from '@mela/ui';
 import type { Route } from 'next';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { nextQuery } from '../../lib/auth-params';
-import { authClient } from '../../lib/browser/auth-client';
-import { useAuthCalls } from '../../lib/browser/use-auth-calls';
 import { useResolver } from '../../lib/browser/use-resolver';
 import { TextLink } from '../../shared/text-link';
 
+import { AuthHeader } from './auth-header';
+import { ConfirmEmailStep } from './confirm-email-step';
+import { usePasswordSignIn } from './use-password-sign-in';
+
 export type SignInFormProps = {
+  heading: string;
+  lead?: ReactNode;
   next?: Route;
   /** Signing in another account beside the one already signed in (decision 615). */
   adding?: boolean;
+  /** Notices and Google and Apple, above the form, while the form is showing. */
+  before?: ReactNode;
+  after?: ReactNode;
 };
 
 const RESOLVER = zodResolver(signInSchema);
 
-export function SignInForm({ next = '/', adding = false }: SignInFormProps) {
-  const t = useTranslations('auth.signIn');
-  const { runAuthCallFor } = useAuthCalls();
-  const router = useRouter();
+/**
+ * Email and password. An address not yet confirmed gets its code on the same screen and signs in
+ * once it is in (decision 761), so an account made before verification existed isn't stuck.
+ */
+export function SignInForm({
+  heading,
+  lead,
+  next = '/',
+  adding = false,
+  before,
+  after,
+}: SignInFormProps) {
+  const t = useTranslations('auth');
+  const signIn = usePasswordSignIn({ next, adding });
   const [formError, setFormError] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState<SignInInput | null>(null);
+  const headingRef = useFocusOnChange(unconfirmed === null);
   const { control, handleSubmit, formState } = useForm<SignInInput>({
     resolver: useResolver(RESOLVER),
     defaultValues: { email: '', password: '' },
     mode: 'onTouched',
   });
 
-  async function signIn(values: SignInInput) {
+  async function submit(values: SignInInput) {
     setFormError(null);
 
-    const result = await runAuthCallFor(() => authClient.signIn.email(values));
+    const outcome = await signIn(values);
 
-    if (!result.ok) {
-      setFormError(result.message);
-      return;
+    if (outcome.kind === 'unconfirmed') {
+      setUnconfirmed(values);
+    } else if (outcome.kind === 'failed') {
+      setFormError(outcome.message);
     }
+  }
 
-    // The password was right, and the account has 2FA, so there's no session until the code.
-    if ('twoFactorRedirect' in result.data && result.data.twoFactorRedirect) {
-      router.push(`${adding ? '/add-account' : '/sign-in'}/verify${nextQuery(next)}` as Route);
-      return;
-    }
+  if (unconfirmed) {
+    return (
+      <>
+        <AuthHeader
+          heading={t('confirmEmail.heading')}
+          headingRef={headingRef}
+          lead={t('confirmEmail.lead', { email: unconfirmed.email })}
+        />
+        <ConfirmEmailStep
+          email={unconfirmed.email}
+          onChangeEmail={() => {
+            setUnconfirmed(null);
+          }}
+          onConfirmed={async () => {
+            const outcome = await signIn(unconfirmed);
 
-    if (adding) {
-      // Everything drawn so far, and every cached answer, was the other account's.
-      window.location.assign(next);
-      return;
-    }
-
-    router.replace(next);
-    router.refresh();
+            return outcome.kind === 'failed' ? outcome.message : null;
+          }}
+        />
+      </>
+    );
   }
 
   return (
-    <Form
-      method="post"
-      className="flex flex-col gap-4"
-      validationBehavior="aria"
-      onSubmit={(event) => void handleSubmit(signIn)(event)}
-    >
-      {formError && <Problem message={formError} />}
-
-      <FormTextField
-        control={control}
-        name="email"
-        label={t('email')}
-        type="email"
-        autoComplete="email"
-      />
-      <FormTextField
-        control={control}
-        name="password"
-        label={t('password')}
-        type="password"
-        autoComplete="current-password"
-      />
-      <TextLink
-        className="-mt-2 self-end text-sm text-muted hover:text-foreground"
-        href="/forgot-password"
+    <>
+      <AuthHeader heading={heading} headingRef={headingRef} lead={lead} />
+      {before}
+      <Form
+        method="post"
+        className="flex flex-col gap-4"
+        validationBehavior="aria"
+        onSubmit={(event) => void handleSubmit(submit)(event)}
       >
-        {t('forgot')}
-      </TextLink>
+        {formError && <Problem message={formError} />}
 
-      <PendingButton
-        icon={ArrowRightToSquare}
-        fullWidth
-        type="submit"
-        isPending={formState.isSubmitting}
-      >
-        {t('submit')}
-      </PendingButton>
-    </Form>
+        <FormTextField
+          control={control}
+          name="email"
+          label={t('signIn.email')}
+          type="email"
+          autoComplete="email"
+        />
+        <FormTextField
+          control={control}
+          name="password"
+          label={t('signIn.password')}
+          type="password"
+          autoComplete="current-password"
+        />
+        <TextLink
+          className="-mt-2 self-end text-sm text-muted hover:text-foreground"
+          href="/forgot-password"
+        >
+          {t('signIn.forgot')}
+        </TextLink>
+
+        <PendingButton
+          icon={ArrowRightToSquare}
+          fullWidth
+          type="submit"
+          isPending={formState.isSubmitting}
+        >
+          {t('signIn.submit')}
+        </PendingButton>
+      </Form>
+      {after}
+    </>
   );
 }

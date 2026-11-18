@@ -1,11 +1,16 @@
 import { randomInt, randomUUID } from 'node:crypto';
+import type { Server } from 'node:http';
 
 import type { CurrencyCode, OrganizationRole } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
+import { symmetricDecrypt } from 'better-auth/crypto';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
+import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+
+import { EMAIL_CODE_REQUESTED_TOPIC } from '../../src/modules/identity/infrastructure/email-verification.js';
 
 export const DASHBOARD_ORIGIN = 'http://localhost:3001';
 
@@ -14,21 +19,63 @@ export type Account = { id: string; email: string; cookie: string[] };
 /** A made-up address, so Better Auth's per-address limits don't carry from one test to the next. */
 export const anyAddress = () => `198.51.100.${String(randomInt(1, 255))}`;
 
-/** Each call looks like a different address, so sign-up's rate limit doesn't apply across tests. */
+const TEST_PASSWORD = 'correct-horse-battery-staple';
+
+/** The code emailed to an address, read from the outbox as the worker would (decision 761). */
+export async function emailedCode(app: INestApplication<App>, email: string): Promise<string> {
+  const row = await app.get(PrismaService).outboxEvent.findFirstOrThrow({
+    where: {
+      topic: EMAIL_CODE_REQUESTED_TOPIC,
+      payload: { path: ['email'], equals: email.toLowerCase() },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+  const { encryptedCode } = row.payload as { encryptedCode: string };
+
+  return symmetricDecrypt({
+    key: app.get(EnvService, { strict: false }).get('BETTER_AUTH_SECRET'),
+    data: encryptedCode,
+  });
+}
+
+/**
+ * Signs up, confirms the address with the emailed code and signs in, as a person does. Each call
+ * looks like a different address, so sign-up's rate limit doesn't apply across tests.
+ */
 export async function createAccount(
   app: INestApplication<App>,
   email = `${randomUUID()}@example.com`,
 ): Promise<Account> {
-  const response = await request(app.getHttpServer())
-    .post('/v1/auth/sign-up/email')
-    .set('X-Forwarded-For', anyAddress())
-    .send({ name: 'Test Organiser', email, password: 'correct-horse-battery-staple' })
+  // Nest's HTTP adapter hands back the Node server, which supertest's `App` type doesn't say.
+  const server = app.getHttpServer() as unknown as Server;
+
+  // Three requests each, and callers make accounts in parallel: supertest closes a server it had to
+  // start once its own request ends, which would refuse the other account's next request.
+  if (!server.listening) {
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  }
+
+  const post = (path: string) =>
+    request(server)
+      .post(`/v1/auth${path}`)
+      .set('X-Forwarded-For', anyAddress())
+      .set('Origin', DASHBOARD_ORIGIN);
+  const response = await post('/sign-up/email')
+    .send({ name: 'Test Organiser', email, password: TEST_PASSWORD })
+    .expect(200);
+
+  await post('/email-otp/verify-email')
+    .send({ email, otp: await emailedCode(app, email) })
+    .expect(200);
+
+  const signedIn = await post('/sign-in/email')
+    .send({ email, password: TEST_PASSWORD })
     .expect(200);
 
   return {
     id: (response.body as { user: { id: string } }).user.id,
     email,
-    cookie: response.headers['set-cookie'] as unknown as string[],
+    cookie: signedIn.headers['set-cookie'] as unknown as string[],
   };
 }
 

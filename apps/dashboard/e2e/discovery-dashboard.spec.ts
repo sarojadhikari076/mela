@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 
+import { signUpAndConfirm } from './sign-up';
 import {
   API,
   chooseFilter,
@@ -116,12 +117,11 @@ test.describe('as the seeded admin', () => {
 });
 
 test('a Nepali organiser sees the same fields in Nepali', async ({ page }) => {
-  await page.goto('/sign-up');
-  await page.getByLabel('Your name').fill('Bhasa Organiser');
-  await page.getByLabel('Email', { exact: true }).fill(`placing-${String(Date.now())}@example.com`);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL('/organizations/new');
+  await signUpAndConfirm(page, {
+    name: 'Bhasa Organiser',
+    email: `placing-${String(Date.now())}@example.com`,
+    password: PASSWORD,
+  });
   await page.getByLabel('Organisation name').fill(`E2E Nepali ${String(Date.now())}`);
   await chooseFilter(page, 'Currency', 'Nepali rupees (NPR)');
   await page.getByRole('button', { name: 'Create organisation' }).click();

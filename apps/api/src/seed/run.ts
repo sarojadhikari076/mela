@@ -25,7 +25,7 @@ import { seedPalaceWeek, seedQuietVenue } from './palace-forward-book.js';
 import { seedPalace } from './palace.js';
 import { seedPayouts } from './payouts.js';
 import { seedPlatform } from './platform.js';
-import { seedAnnouncements, seedPolicies } from './policies.js';
+import { seedAnnouncements, seedPolicies, seedTermsAccepted } from './policies.js';
 import { seedPromoCodes } from './promotions.js';
 import { seedRefundsByHand } from './refunds-by-hand.js';
 import { ORGANIZATION, PASSWORD, SEEDED_STRIPE_ACCOUNT, SEEDED_VAT, USERS } from './shared.js';
@@ -136,6 +136,7 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedQuietVenue(prisma);
   // Last, so every organisation it names exists, the palaces included.
   await seedPolicies(prisma);
+  await seedTermsAccepted(prisma);
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);
 }

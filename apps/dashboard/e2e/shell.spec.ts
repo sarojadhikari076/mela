@@ -1,3 +1,4 @@
+import { signUpAndConfirm } from './sign-up';
 import { expect, openEvent, organizationPicker, PASSWORD, test, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
@@ -302,14 +303,11 @@ test.describe('in Nepali', () => {
   test('the account menu switches the dashboard to Nepali, and the account keeps it', async ({
     page,
   }) => {
-    await page.goto('/sign-up');
-    await page.getByLabel('Your name').fill('Bhasa Tester');
-    await page
-      .getByLabel('Email', { exact: true })
-      .fill(`language-${String(Date.now())}@example.com`);
-    await page.getByLabel('Password').fill(PASSWORD);
-    await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page).toHaveURL('/organizations/new');
+    await signUpAndConfirm(page, {
+      name: 'Bhasa Tester',
+      email: `language-${String(Date.now())}@example.com`,
+      password: PASSWORD,
+    });
 
     await expect(async () => {
       await page.getByRole('button', { name: 'Account menu' }).click();

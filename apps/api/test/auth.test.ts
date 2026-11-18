@@ -8,7 +8,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 
 import { SIGN_IN_LIMIT } from '../src/modules/identity/infrastructure/create-auth.js';
 
-import { anyAddress, DASHBOARD_ORIGIN } from './support/accounts.js';
+import { anyAddress, DASHBOARD_ORIGIN, emailedCode } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 
 // Before the imports, because the environment is read as the app's modules load. This file proves
@@ -58,6 +58,13 @@ describe('Better Auth inside NestJS', () => {
     const { user } = response.body as { user: { id: string } };
 
     expect(user.id).toMatch(UUID_V7);
+
+    await request(app.getHttpServer())
+      .post('/v1/auth/email-otp/verify-email')
+      .set('X-Forwarded-For', anyAddress())
+      .set('Origin', DASHBOARD_ORIGIN)
+      .send({ email: credentials.email, otp: await emailedCode(app, credentials.email) })
+      .expect(200);
   });
 
   it('rejects the wrong password', async () => {
@@ -185,14 +192,19 @@ describe('Better Auth inside NestJS', () => {
     expect(response.body).toMatchObject({ code: 'VALIDATION_FAILED' });
   });
 
-  it('refuses a second account with the same email', async () => {
+  it('makes no second account with the same email, and answers as for a new one', async () => {
+    const before = await app.get(PrismaService).user.count({ where: { email: credentials.email } });
     const response = await request(app.getHttpServer())
       .post('/v1/auth/sign-up/email')
       .set('X-Forwarded-For', anyAddress())
       .send(credentials)
-      .expect(422);
+      .expect(200);
 
-    expect(response.body).toMatchObject({ code: 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' });
+    // The same reply either way, so sign-up no longer says which addresses have accounts.
+    expect(response.body).toMatchObject({ token: null });
+    expect(await app.get(PrismaService).user.count({ where: { email: credentials.email } })).toBe(
+      before,
+    );
   });
 
   it('lets an allow-listed origin send credentials', async () => {

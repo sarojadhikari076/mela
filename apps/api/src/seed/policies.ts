@@ -1,4 +1,4 @@
-import type { TrustLevel } from '@mela/contracts';
+import { ORGANISER_TERMS_VERSION, type TrustLevel } from '@mela/contracts';
 import type { PrismaClient } from '@mela/db';
 
 import { DAY_MS } from './orders.js';
@@ -22,6 +22,34 @@ const POLICIES: readonly {
   // Approved, so it may text its families; Sagun is new and waits for staff (decision 738).
   { slug: 'utsav-party-palace', trustLevel: 'STANDARD' },
 ];
+
+/**
+ * Every seeded organisation and account runs under the organiser terms in force, so no demo opens
+ * on the "accept the new terms" banner (decision 762). Each organisation's owner accepted them.
+ */
+export async function seedTermsAccepted(prisma: PrismaClient): Promise<void> {
+  const now = new Date();
+  const unaccepted = await prisma.organization.findMany({
+    where: { termsVersion: null },
+    select: { id: true, members: { where: { role: 'owner' }, select: { userId: true }, take: 1 } },
+  });
+
+  for (const { id, members } of unaccepted) {
+    await prisma.organization.update({
+      where: { id },
+      data: {
+        termsVersion: ORGANISER_TERMS_VERSION,
+        termsAcceptedAt: now,
+        termsAcceptedById: members[0]?.userId ?? null,
+      },
+    });
+  }
+
+  await prisma.user.updateMany({
+    where: { termsVersion: null },
+    data: { termsVersion: ORGANISER_TERMS_VERSION, termsAcceptedAt: now },
+  });
+}
 
 /**
  * A negotiated fee in force, on an organisation whose prices no browser test reads: 1.2% + 30p,

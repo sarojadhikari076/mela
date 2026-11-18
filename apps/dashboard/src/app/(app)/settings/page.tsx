@@ -1,8 +1,9 @@
 import { ChartBar, CircleInfo, CreditCard, Globe, Percent } from '@gravity-ui/icons';
-import { includesLine, roleCan, taxRulesFor } from '@mela/contracts';
+import { hasCurrentTerms, includesLine, roleCan, taxRulesFor } from '@mela/contracts';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { TermsBanner } from '../../../components/organizations/terms-banner';
 import { OrganizerCheckPanel } from '../../../components/payouts/organizer-check-panel';
 import { BrandColorForm } from '../../../components/settings/brand-color-form';
 import { OrganizationCurrencyForm } from '../../../components/settings/organization-currency-form';
@@ -212,6 +213,14 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('title')} description={t('description')} />
+      {organization &&
+        roleCan(organization.role, 'write', 'Organization') &&
+        !hasCurrentTerms(organization.termsVersion) && (
+          <TermsBanner
+            organizationId={organization.id}
+            termsUrl={`${process.env.WEB_URL ?? ''}/organiser-terms`}
+          />
+        )}
       {/* Stripe sends people back here, so that's the tab they should land on. */}
       <UrlTabs fallback={stripe ? 'payouts' : 'general'} label={t('tabs.label')} tabs={tabs} />
     </div>

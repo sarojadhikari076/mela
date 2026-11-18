@@ -62,6 +62,8 @@ export const AUDIT_ACTIONS = [
   'BOOKING_CHANGED',
   // A booking's schedule, a payment recorded, seen or voided (doc 22, P1f; decision 724).
   'BOOKING_MONEY_CHANGED',
+  // Organiser terms accepted, on creating the organisation or after a new version (decision 762).
+  'ORGANISER_TERMS_ACCEPTED',
 ] as const;
 
 export const AUDIT_CATEGORIES = [
@@ -133,6 +135,7 @@ export const AUDIT_CATEGORY_ACTIONS: Record<AuditCategory, readonly AuditAction[
     'ORGANIZATION_CURRENCY_CHANGED',
     'ORGANIZATION_OFFERS_CHANGED',
     'VAT_SETTINGS_CHANGED',
+    'ORGANISER_TERMS_ACCEPTED',
     'PAYOUTS_CONNECTED',
     'PAYOUTS_STATUS_CHANGED',
     'PAYOUT_DETAILS_CHANGED',

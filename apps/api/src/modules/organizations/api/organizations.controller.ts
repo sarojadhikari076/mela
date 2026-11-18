@@ -90,6 +90,16 @@ export class OrganizationsController {
     return this.organizations.update(body);
   }
 
+  @Post(':orgId/terms')
+  @HttpCode(200)
+  @RequireAbility('write', 'Organization')
+  @ApiParam({ name: 'orgId', type: String })
+  @ZodResponse({ type: OrganizationDto })
+  @ApiProblems('forbidden', 'notFound')
+  acceptTerms(@Session() { user }: UserSession): Promise<Organization> {
+    return this.organizations.acceptTerms(user.id);
+  }
+
   @Get(':orgId/profile')
   @RequireAbility('read', 'Organization')
   @ApiParam({ name: 'orgId', type: String })

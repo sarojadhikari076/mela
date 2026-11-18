@@ -12912,6 +12912,71 @@
         ]
       }
     },
+    "/v1/organizations/{orgId}/terms": {
+      "post": {
+        "operationId": "OrganizationsController_acceptTerms",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Organizations"
+        ]
+      }
+    },
     "/v1/organizations/{orgId}/vat": {
       "get": {
         "operationId": "OrganizationsController_vatSettings",
@@ -22852,6 +22917,10 @@
               "BOTH"
             ]
           },
+          "termsVersion": {
+            "type": "string",
+            "nullable": true
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -22930,6 +22999,7 @@
           "brandColor",
           "currency",
           "offers",
+          "termsVersion",
           "role",
           "suspension",
           "features"
@@ -23044,6 +23114,10 @@
                     "BOTH"
                   ]
                 },
+                "termsVersion": {
+                  "type": "string",
+                  "nullable": true
+                },
                 "role": {
                   "type": "string",
                   "enum": [
@@ -23122,6 +23196,7 @@
                 "brandColor",
                 "currency",
                 "offers",
+                "termsVersion",
                 "role",
                 "suspension",
                 "features"
@@ -23180,6 +23255,10 @@
                       "VENUE",
                       "BOTH"
                     ]
+                  },
+                  "termsVersion": {
+                    "type": "string",
+                    "nullable": true
                   },
                   "role": {
                     "type": "string",
@@ -23259,6 +23338,7 @@
                   "brandColor",
                   "currency",
                   "offers",
+                  "termsVersion",
                   "role",
                   "suspension",
                   "features"
@@ -23365,6 +23445,10 @@
                     "BOTH"
                   ]
                 },
+                "termsVersion": {
+                  "type": "string",
+                  "nullable": true
+                },
                 "role": {
                   "type": "string",
                   "enum": [
@@ -23443,6 +23527,7 @@
                 "brandColor",
                 "currency",
                 "offers",
+                "termsVersion",
                 "role",
                 "suspension",
                 "features"
@@ -23546,6 +23631,10 @@
               "VENUE",
               "BOTH"
             ]
+          },
+          "termsVersion": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -23554,7 +23643,8 @@
           "slug",
           "brandColor",
           "currency",
-          "offers"
+          "offers",
+          "termsVersion"
         ],
         "additionalProperties": false
       },
@@ -43275,7 +43365,8 @@
                     "DATA_EXPORTED",
                     "PRICE_CARD_CHANGED",
                     "BOOKING_CHANGED",
-                    "BOOKING_MONEY_CHANGED"
+                    "BOOKING_MONEY_CHANGED",
+                    "ORGANISER_TERMS_ACCEPTED"
                   ]
                 },
                 "actorName": {

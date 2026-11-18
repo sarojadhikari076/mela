@@ -1,3 +1,4 @@
+import { signUpAndConfirm } from './sign-up';
 import {
   chooseFilter,
   expect,
@@ -19,13 +20,7 @@ setup('sign in as the seeded admin', async ({ page }) => {
 });
 
 setup('a new organiser has to create an organisation first', async ({ page }) => {
-  await page.goto('/sign-up');
-  await page.getByLabel('Your name').fill(NAME);
-  await page.getByLabel('Email', { exact: true }).fill(organiserEmail());
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-
-  await expect(page).toHaveURL('/organizations/new');
+  await signUpAndConfirm(page, { name: NAME, email: organiserEmail(), password: PASSWORD });
   await page.goto('/events');
   await expect(page).toHaveURL('/organizations/new');
 

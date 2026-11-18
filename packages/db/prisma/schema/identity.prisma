@@ -24,6 +24,9 @@ model User {
   disabledReason   String?       @map("disabled_reason")
   // The dashboard's language, `en` or `ne`, which a CHECK holds it to (decision 442).
   language         String        @default("en")
+  // The organiser terms agreed to by signing up, by version (decision 762).
+  termsVersion     String?       @map("terms_version")
+  termsAcceptedAt  DateTime?     @map("terms_accepted_at") @db.Timestamptz
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz
 

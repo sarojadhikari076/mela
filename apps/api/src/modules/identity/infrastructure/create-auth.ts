@@ -21,10 +21,16 @@ import {
   SOCIAL_PROVIDERS,
   TWO_FACTOR_CHANGED_TOPIC,
   TWO_FACTOR_PATHS,
-  USER_SIGNED_UP_TOPIC,
 } from './account-outbox.js';
 import { appleClientSecret } from './apple-client-secret.js';
 import { createRateLimitStorage } from './create-rate-limit-storage.js';
+import {
+  emailCodes,
+  emailVerification,
+  isClosedEmailCodeRoute,
+  recordSignUp,
+  SEND_CODE_PATH,
+} from './email-verification.js';
 import { switchableAccounts } from './multi-session.js';
 import { queuePasswordChanged, queueResetEmail, RESET_LINK_MINUTES } from './password-outbox.js';
 import { hashPassword, verifyPassword } from './password.js';
@@ -115,7 +121,7 @@ function databaseHooks(prisma: PrismaService): BetterAuthOptions['databaseHooks'
       create: {
         after: async (user, context) => {
           await adoptSignUpLanguage(prisma, user.id, context?.headers);
-          await queueAccountEmail(prisma, USER_SIGNED_UP_TOPIC, { userId: user.id });
+          await recordSignUp(prisma, user);
         },
       },
       update: {
@@ -190,6 +196,9 @@ function rateLimit(redis: RedisService, env: EnvService): BetterAuthOptions['rat
       },
       '/two-factor/enable': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
       '/two-factor/disable': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
+      // Each one emails someone, like a reset; each wrong code also counts against the code.
+      [SEND_CODE_PATH]: { window: RATE_LIMIT_WINDOW_SECONDS, max: PASSWORD_RESET_LIMIT },
+      '/email-otp/verify-email': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
     },
   };
 }
@@ -206,6 +215,11 @@ function requestRules() {
 
     // A name is changed through `PATCH /v1/me`, which holds it to the shared schema.
     if (context.path === '/update-user') {
+      throw new APIError('NOT_FOUND');
+    }
+
+    // An emailed code confirms an address and nothing else (decision 761).
+    if (isClosedEmailCodeRoute(context.path, context.body)) {
       throw new APIError('NOT_FOUND');
     }
 
@@ -264,6 +278,8 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
     },
     emailAndPassword: {
       enabled: true,
+      // No session until the address is confirmed by code (decision 761).
+      requireEmailVerification: true,
       minPasswordLength: PASSWORD_MIN_LENGTH,
       maxPasswordLength: PASSWORD_MAX_LENGTH,
       password: { hash: hashPassword, verify: verifyPassword },
@@ -276,6 +292,7 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
       revokeSessionsOnPasswordReset: true,
       onPasswordReset: ({ user }) => queuePasswordChanged(prisma, user.id),
     },
+    emailVerification: emailVerification(prisma),
     socialProviders: socialProviders(env),
     // Each runs after Better Auth's write commits, and only queues an email. Decision 257.
     databaseHooks: databaseHooks(prisma),
@@ -283,9 +300,9 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
     // database can't be used to take over an account.
     verification: { storeIdentifier: 'hashed' },
     account: {
-      // Nobody's email is verified yet, so a Google sign-in must never join an account someone
-      // else may have made with that address and a password. Linking happens from Security, while
-      // signed in. Doc 14, decision 248.
+      // Accounts made before decision 761 may hold an address nobody proved, so a Google sign-in
+      // must never join an account someone else may have made with it and a password. Linking
+      // happens from Security, while signed in. Doc 14, decision 248.
       accountLinking: { disableImplicitLinking: true },
       // Google's and Apple's tokens are stored by Better Auth and read by nothing here. Encrypted,
       // a copy of the database holds nothing that can be replayed at the provider.
@@ -304,6 +321,7 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
         backupCodeOptions: { storeBackupCodes: 'encrypted' },
       }),
       ...switchableAccounts(),
+      emailCodes(prisma, env),
     ],
   });
 }

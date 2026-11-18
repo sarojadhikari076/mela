@@ -101,6 +101,8 @@ export const organizationSchema = z.object({
   currency: organizationCurrencySchema,
   /** Tickets, a venue or both, which the dashboard's menus and setup follow (decision 670). */
   offers: organizationOffersSchema,
+  /** The organiser terms it runs under; owners are asked again when it is not the current one. */
+  termsVersion: orNull(z.string()),
 });
 
 /** An organization as seen by one of its members. */

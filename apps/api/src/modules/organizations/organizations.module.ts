@@ -13,6 +13,7 @@ import { OrganizationsService } from './application/organizations.service.js';
 import { TeamUsage } from './application/team-usage.js';
 import { EventStaffRepository } from './infrastructure/event-staff.repository.js';
 import { InvitationsRepository } from './infrastructure/invitations.repository.js';
+import { MembersRepository } from './infrastructure/members.repository.js';
 import { OrganizationsRepository } from './infrastructure/organizations.repository.js';
 
 @Module({
@@ -22,6 +23,7 @@ import { OrganizationsRepository } from './infrastructure/organizations.reposito
     EventStaffRepository,
     InvitationsRepository,
     InvitationsService,
+    MembersRepository,
     OrganizationsRepository,
     OrganizationsService,
     TeamUsage,

@@ -1,3 +1,4 @@
+import { signUpAndConfirm } from './sign-up';
 import { expect, MAILPIT_API, test, type Page } from './support';
 
 const OLD_PASSWORD = 'e2e-only-test-password';
@@ -39,12 +40,7 @@ test('a forgotten password is reset from an emailed link, which works once', asy
   // A new person, because resetting a shared account's password would change everyone's sign-in.
   const email = `e2e-reset-${String(Date.now())}@example.com`;
 
-  await page.goto('/sign-up');
-  await page.getByLabel('Your name').fill('Reset Person');
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password').fill(OLD_PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL('/organizations/new');
+  await signUpAndConfirm(page, { name: 'Reset Person', email: email, password: OLD_PASSWORD });
   await page.getByRole('button', { name: 'Account menu' }).click();
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
 
@@ -118,12 +114,7 @@ test('a reset link with nothing after the # explains what to do', async ({ page 
 test('a signed-in person changes their password on Security', async ({ page, browser }) => {
   const email = `e2e-change-${String(Date.now())}@example.com`;
 
-  await page.goto('/sign-up');
-  await page.getByLabel('Your name').fill('Change Person');
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password').fill(OLD_PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL('/organizations/new');
+  await signUpAndConfirm(page, { name: 'Change Person', email: email, password: OLD_PASSWORD });
 
   // A second device, which the change signs out.
   const other = await browser.newContext();

@@ -22,6 +22,15 @@ export const teamEn = {
       body: 'Hi {name}, choose a new password with the button below. The link works once, for {minutes, number} minutes, and signs you out everywhere else.',
       preview: 'Choose a new password. The link works for {minutes, number} minutes.',
     },
+    verify: {
+      subject: '{code} is your Mela code',
+      heading: 'Confirm your email',
+      body: 'Hi {name}, enter this code on the page you came from to confirm this address.',
+      caption: 'Works for {minutes, number} minutes',
+      preview: 'Your code is {code}. It works for {minutes, number} minutes.',
+      footer:
+        "If you didn't create a Mela account, you can ignore this. Nothing happens without the code.",
+    },
     changed: {
       subject: 'Your Mela password was changed',
       action: 'Reset my password',

@@ -1,5 +1,6 @@
 import { secretFrom, totpCode } from '../../api/test/support/totp';
 
+import { signUpAndConfirm } from './sign-up';
 import { expect, test, type Page } from './support';
 
 const PASSWORD = 'e2e-only-test-password';
@@ -8,12 +9,7 @@ const PASSWORD = 'e2e-only-test-password';
 async function signUp(page: Page): Promise<string> {
   const email = `e2e-2fa-${String(Date.now())}@example.com`;
 
-  await page.goto('/sign-up');
-  await page.getByLabel('Your name').fill('Two Step');
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL('/organizations/new');
+  await signUpAndConfirm(page, { name: 'Two Step', email: email, password: PASSWORD });
 
   return email;
 }

@@ -56,6 +56,34 @@ export function renderPasswordResetEmail({
   );
 }
 
+type RenderVerifyEmailArgs = AccountEmailArgs & { code: string; minutes: number };
+
+/** The 6-digit code that confirms a new account's address (decision 761). */
+export function renderVerifyEmail({
+  site,
+  name,
+  language,
+  code,
+  minutes,
+}: RenderVerifyEmailArgs): Promise<RenderedEmail> {
+  const t = translatorFor(language);
+
+  return renderEmailIn(
+    language,
+    t('security.verify.subject', { code }),
+    <NoticeEmail
+      audience="organiser"
+      code={{ value: code, caption: t('security.verify.caption', { minutes }) }}
+      eyebrow={t('security.eyebrow')}
+      footer={t('security.verify.footer')}
+      heading={t('security.verify.heading')}
+      paragraphs={[t('security.verify.body', { name })]}
+      preview={t('security.verify.preview', { code, minutes })}
+      site={site}
+    />,
+  );
+}
+
 type RenderPasswordChangedEmailArgs = AccountEmailArgs & { resetUrl: string };
 
 export function renderPasswordChangedEmail({

@@ -10,7 +10,13 @@ import type {
   UpdateMemberRoleInput,
   VatSettings,
 } from '@mela/contracts';
-import { canGrantRole, canManageMember, isUuid, vatSettingsFor } from '@mela/contracts';
+import {
+  canGrantRole,
+  canManageMember,
+  hasCurrentTerms,
+  isUuid,
+  vatSettingsFor,
+} from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 import { ZodValidationException } from 'nestjs-zod';
@@ -30,6 +36,7 @@ import {
   TicketsStillSellingError,
 } from '../domain/organization-errors.js';
 import { dropsTickets, settingChanges } from '../domain/setting-changes.js';
+import { MembersRepository } from '../infrastructure/members.repository.js';
 import {
   OrganizationsRepository,
   type MembershipRow,
@@ -51,6 +58,7 @@ export class OrganizationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly organizations: OrganizationsRepository,
+    private readonly members: MembersRepository,
     private readonly users: UserDirectory,
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
@@ -61,11 +69,40 @@ export class OrganizationsService {
 
   /** Decision 496: within how many organisations one account may belong to. */
   create(input: CreateOrganizationInput, ownerId: string): Promise<Organization> {
-    return this.organizations.createWithOwner(input, ownerId, (transaction) =>
-      this.limits.assertAccountRoom(transaction, ownerId, () =>
-        transaction.member.count({ where: { userId: ownerId } }),
-      ),
-    );
+    return this.organizations.createWithOwner(input, ownerId, {
+      beforeCreate: (transaction) =>
+        this.limits.assertAccountRoom(transaction, ownerId, () =>
+          transaction.member.count({ where: { userId: ownerId } }),
+        ),
+      afterCreate: (transaction, created) => this.recordTerms(transaction, created),
+    });
+  }
+
+  /** An owner or admin accepting the terms now in force, once they have changed (decision 762). */
+  async acceptTerms(userId: string): Promise<Organization> {
+    const current = await this.current();
+
+    if (hasCurrentTerms(current.termsVersion)) {
+      return current;
+    }
+
+    return this.prisma.$transaction(async (transaction) => {
+      const accepted = await this.organizations.acceptTerms(transaction, current.id, userId);
+
+      await this.recordTerms(transaction, accepted);
+
+      return accepted;
+    });
+  }
+
+  private recordTerms(transaction: Prisma.TransactionClient, organization: Organization) {
+    return this.audit.record(transaction, {
+      organizationId: organization.id,
+      action: 'ORGANISER_TERMS_ACCEPTED',
+      targetId: organization.id,
+      targetLabel: organization.name,
+      after: { termsVersion: organization.termsVersion ?? '' },
+    });
   }
 
   /** With what Mela has switched on for each, so the dashboard hides what is off (decision 498). */
@@ -195,7 +232,7 @@ export class OrganizationsService {
   private async manageable(memberId: string, actorId: string) {
     const { organizationId } = this.tenant;
     const member = isUuid(memberId)
-      ? await this.organizations.findMember(organizationId, memberId)
+      ? await this.members.findMember(organizationId, memberId)
       : null;
 
     if (!member) {
@@ -227,7 +264,7 @@ export class OrganizationsService {
     const { organizationId } = this.tenant;
 
     await this.prisma.$transaction(async (transaction) => {
-      if (!(await this.organizations.setMemberRole(transaction, organizationId, member, role))) {
+      if (!(await this.members.setMemberRole(transaction, organizationId, member, role))) {
         return;
       }
 
@@ -254,7 +291,7 @@ export class OrganizationsService {
     const { organizationId } = this.tenant;
 
     await this.prisma.$transaction(async (transaction) => {
-      const userId = await this.organizations.removeMember(transaction, organizationId, member);
+      const userId = await this.members.removeMember(transaction, organizationId, member);
 
       if (userId === null) {
         return;
@@ -289,7 +326,7 @@ export class OrganizationsService {
   async listTeam(
     roles: readonly OrganizationRole[],
   ): Promise<{ userId: string; name: string; role: OrganizationRole }[]> {
-    const members = (await this.organizations.listMembers(this.tenant.organizationId)).filter(
+    const members = (await this.members.listMembers(this.tenant.organizationId)).filter(
       ({ role }) => roles.includes(role),
     );
     const users = await this.users.findByIds(members.map(({ userId }) => userId));
@@ -306,7 +343,7 @@ export class OrganizationsService {
   /** Filtered here, because names live with identity and a team is only ever a few rows. */
   async listMembers(query: ListMembersQuery): Promise<MemberList> {
     const { q, role: wanted } = query;
-    const members = await this.organizations.listMembers(this.tenant.organizationId);
+    const members = await this.members.listMembers(this.tenant.organizationId);
     const users = await this.users.findByIds(members.map(({ userId }) => userId));
     const words = q?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
     const matching = members.flatMap(({ id, userId, role, joinedAt }) => {
@@ -340,7 +377,7 @@ export class OrganizationsService {
    * id rather than reading the tenant context — staff are not a member of it.
    */
   async listResponsible(organizationId: string): Promise<string[]> {
-    const members = await this.organizations.listMembers(organizationId);
+    const members = await this.members.listMembers(organizationId);
 
     return members.filter(({ role }) => RESPONSIBLE.includes(role)).map(({ userId }) => userId);
   }

@@ -168,7 +168,7 @@
     "signUp": {
       "metaTitle": "Create your account",
       "heading": "Create your account",
-      "lead": "Set up events and start selling tickets.",
+      "lead": "Sell tickets or take hall bookings.",
       "haveAccount": "Already have an account? <link>Sign in</link>",
       "name": "Your name",
       "passwordHint": "At least {count, number, count} characters.",
@@ -228,7 +228,11 @@
         "PASSWORD_TOO_SHORT": "Use at least 12 characters.",
         "PASSWORD_UNCHANGED": "Choose a password you’re not using now.",
         "VALIDATION_FAILED": "Check the form and try again.",
-        "FAILED_TO_UNLINK_LAST_ACCOUNT": "This is your only way to sign in, so it can't be removed."
+        "FAILED_TO_UNLINK_LAST_ACCOUNT": "This is your only way to sign in, so it can't be removed.",
+        "INVALID_OTP": "That code isn't right. Check it and try again.",
+        "OTP_EXPIRED": "That code has expired. We've sent a new one.",
+        "TOO_MANY_ATTEMPTS": "Too many tries. Ask for a new code.",
+        "EMAIL_NOT_VERIFIED": "Confirm your email to sign in."
       },
       "unreachable": "We couldn't reach the server. Check your connection and try again.",
       "tooManyAttempts": "Too many attempts. Wait a minute, then try again."
@@ -247,6 +251,18 @@
       "heading": "Add another account",
       "lead": "Sign in to another account. You'll stay signed in to this one, and can switch between them from the account menu.",
       "back": "Back to the dashboard"
+    },
+    "terms": "By continuing you agree to the <terms>Organiser terms</terms> and <privacy>Privacy notice</privacy>.",
+    "confirmEmail": {
+      "heading": "Check your email",
+      "lead": "We sent a 6-digit code to {email}.",
+      "code": "Code from the email",
+      "verify": "Verify",
+      "resendIn": "Resend in {seconds, number} s",
+      "resend": "Resend code",
+      "resent": "New code sent.",
+      "changeEmail": "Change email",
+      "verified": "Email confirmed. Sign in to carry on."
     }
   },
   "charts": {
