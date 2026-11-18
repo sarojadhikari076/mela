@@ -2516,6 +2516,38 @@ earlier one says so, and the earlier entry gains *Superseded by NNN.*
 
 **Instead of:** A code column per table, backfilled (more schema for a display value); BigInt money columns for venues **Why:** The first eight characters are a timestamp, so ten of the seventeen seeded bookings shared one code and two payouts in a minute shared a bank reference. Money columns are 32-bit, so a bigger quote failed as it was saved. A transaction is one connection, so `Promise.all` on it only queued, and pg 9 refuses it
 
+### 740. One status vocabulary: `STATUS_TONES` + `StatusChip` in packages/ui, four tones (live/attention/problem/neutral = success/warning/danger/default), never the accent; `onMedia` solid pill with a tone dot over imagery
+
+**Instead of:** 18 per-domain colour maps; accent as a status colour; translucent chips over covers **Why:** Accent is the organiser's brand and means "press this": Confirmed rendered red or orange beside amber Held. One registry is measured once for contrast (status.spec.ts)
+
+### 741. The Nepali type guard lives in packages/ui/theme.css for every app: no letter-spacing under :lang(ne) except mono, 1.25 line on h1-h3
+
+**Instead of:** Keeping it in apps/web globals.css; per-component guards **Why:** The dashboard tracked Nepali titles and KPIs with tracking-tight, breaking the headline bar
+
+### 742. Workspace-only sidebar with a footer user block; an event's pages are six grouped link tabs in its header (Overview, Tickets, Orders, People, Event day, Settings); Finance tabs over existing routes; every route kept
+
+**Instead of:** Sidebar event picker with 13 links (and its cookie); HeroUI Tabs for page navigation **Why:** 25+ links, Orders and Issues twice (UX-8); sub-navigation belongs to the object (Linear, Stripe). Links with aria-current because each tab is a page
+
+### 743. Phones get a bottom bar of four places per organisation kind plus More (the full nav as a bottom sheet), hidden while typing and on full-height pages
+
+**Instead of:** Hamburger sheet only **Why:** Thumb reach for the four most used places
+
+### 744. Breadcrumbs for /venue/* and Finance tabs via @crumbs; the current crumb is not underlined
+
+**Instead of:** Hand-rolled back links; a BackLink component **Why:** Breadcrumbs carry the way back on every route
+
+### 745. Page templates in apps/dashboard/src/shared/templates (ListTemplate, DetailTemplate with a 320px rail from 840px of page, OverviewTemplate), measured on @container/page; one ShellError for in-shell failures with the digest as a reference; the shell renders with a retrying banner when the current user can't be read, and the API client retries idempotent GETs once on network error, 502 or 503 after 300ms
+
+**Instead of:** Per-page divs and widths; throwing to app/error.tsx; retrying writes or API-answered errors **Why:** Each page picked its own width and skeleton; one cold-API blip took the whole shell down (UX-13)
+
+### 746. An event overview shows its state: a draft is its schedule notice, setup checklist and tickets by category, with no figures; a live event is figures, attention, sales beside coming up, capacity beside top five sellers. Ticket line-up, the repeated ticket table and the details panel leave the overview. The ticket board is one grouped list below 600px of board with worded Add ticket; state counts are filter toggles
+
+**Instead of:** Zero KPIs on drafts; a horizontal one-column-at-a-time board on phones; Disclosure-collapsed groups (kept always open for simplicity) **Why:** A draft showed four zeros; the phone overview was 4,800px; UX-19
+
+### 747. List and detail pages adopt the templates: Orders shows Event at every table width; door app links are header buttons on Door and Box office; console complaint and check pages are detail pages with a rail; PageHeader takes a status beside the title; page leads that restate the title are deleted and hints cut to 8 words or fewer
+
+**Instead of:** Event column only from 1200px; raw URL as a lead; status chip at the far right **Why:** Information parity with the phone card; short copy per the owner
+
 ### 780. One capability source gates every claim: `GET /v1/public/capabilities`, worked out from the providers and SMS gateways checkout uses, read by the storefront through `getClaims()`; falls back to cards only. Buyers never see Coming soon; organisers see it only in On the way or on a card
 
 *Hard-coded claims in messages and figures.* **Instead of:** A page can only under-claim, and can't drift from what production charges or sends

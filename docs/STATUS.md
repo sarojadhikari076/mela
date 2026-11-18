@@ -20,6 +20,8 @@ and a staff view notes only pages that answered (807). Doc 20 lists the owner's 
 material out of git, a readable decision log, ten ADRs (`docs/adr/`).
 **Stream C merged** (780-797): launch-scope claims from one capability source, `DEMO_MODE`, `/palaces`
 (Nepali first), a focused checkout, a home feed with no repeats, a two-column event page, door polish.
+**Stream A merged** (740-747): one status vocabulary, workspace sidebar and event header tabs, page
+templates, a shell that survives a failed read, overviews by state, a phone-shaped ticket board.
 
 **What the owner decided on 18 Nov** (recorded as decisions as each slice lands):
 

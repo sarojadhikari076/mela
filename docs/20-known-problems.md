@@ -979,6 +979,18 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **With reduced motion on, the home page's document is 1265–1583px wide at 375** (`documentElement.scrollWidth`), and it is the same on main. The page doesn't scroll sideways, and a full-page screenshot comes out that wide. It looks like the hero field's static frame. It needs a look before anyone relies on the 'no horizontal scroll' crawl with reduced motion.
 - **`fromPaidPrice` is empty until the pricing job runs** after the migration, about a minute. Until then a mixed event's card reads 'Free' alone.
 
+### Dashboard shell and system (stream A, 740-747)
+
+- **discovery-dashboard.spec.ts "an organiser places an event in a city, at a new venue, with a lineup in order" fails on this branch, and also with the API client reverted to main's** (artist suggestions never open for "Asha Gur" although the API answers 200). Not caused by stream A as far as measured; it lives in the event Settings lineup field (stream B's 4.13 rework replaces that field). Needs a look on main.
+- **The door project's e2e tests failed twice once (a scan lets someone in once; offline scan) on one run and passed 9/9 on four others**: looks like a load flake, not a regression.
+- **Board drag at compact is still on** (spec 4.4 asked for it off below 600px); the groups are always open rather than `Disclosure`s; there is no toolbar-level "Add ticket" (a ticket needs a category, so each group carries its own) and no Tickets › Table view. The search shares its row with the status select at 375 rather than taking the whole row.
+- **Not built from 02-dashboard 4.x:** Events state Segmented (Upcoming · Drafts · Past · All, needs an API time filter); Issues "To do · Waiting · All" view; Attendees Checked in column (no check-in time in the attendee API); Door "Gate codes" sheet; Box office "Copy link"; Payouts "Ask for a payout" header action (rupee payouts read Coming soon per the owner); platform overview day boundary by currency and NPT times; organisation detail KPIs by product line and the Terms two-column inline edit; event Settings save bar (depends on stream B's SaveBar).
+- **Consolidation left:** 10 direct `ConfirmSheet` uses (C7) stay, since most carry fields or money flows; `PanelsSkeleton` still serves venue, settings, account and some console pages (wave 2 / stream B own them); `EventCardsSkeleton` and `FormPageSkeleton` kept; raw `TextField`s (C15) untouched; DataGrid row height kept at HeroUI's default rather than the spec's 52px.
+- **Seed admin is still named "Admin"** (spec asks "Asha Admin"); the greeting reads "Welcome, Admin" only for a new organisation, since Home's title is the sales sentence.
+- **Doc 04 now describes** the Settings one-form/one-save-bar pattern, the Focused template, the two-column storefront event page from 1024px and the typographic placeholder only as rules: they are built by streams B and C. The lead should confirm those landed, or soften doc 04 to match.
+- **EmptyState's frame change is shared with apps/web and apps/door** (default is now a surface card, no dashed edge, icon without a disc). Stream C should look at the storefront's empty states on the dark ground.
+- **Copy-lint script** (01-system §5.9, 02-dashboard §6) is not built; hints touched here were shortened by hand. Nepali for the new and shortened strings (door, box office, payouts hold notes, options, capacity, home "managing", audience ledger) wants a native speaker's read.
+
 ## Outside the code
 
 What nobody can do from the repository, with the point each is needed.
