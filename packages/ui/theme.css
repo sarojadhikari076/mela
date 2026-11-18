@@ -503,6 +503,22 @@
 }
 
 /*
+ * Nepali in every app (decision 741). Devanagari's headline bar joins a word's letters, so any
+ * letter-spacing breaks it, and its vowel signs need a looser heading line. Codes in the mono face
+ * are never Nepali and keep their spacing. In `utilities`, and specific enough to beat
+ * `tracking-*` and `leading-*` set for English.
+ */
+@layer utilities {
+  :lang(ne):not(.font-mono, .font-mono *) {
+    letter-spacing: normal;
+  }
+
+  :is(h1, h2, h3):lang(ne) {
+    line-height: 1.25;
+  }
+}
+
+/*
  * "Stage": the public site's type, on HeroUI's dark colours. Use it with
  * `class="dark" data-theme="stage"` on <html>.
  */
