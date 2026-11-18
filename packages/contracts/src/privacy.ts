@@ -83,6 +83,22 @@ const exportedReportSchema = z.object({
   ),
 });
 
+/** A complaint the person made to Mela itself, with Mela's replies (decision 805). */
+const exportedComplaintSchema = z.object({
+  reference: z.string(),
+  category: z.string(),
+  status: z.string(),
+  createdAt: z.iso.datetime(),
+  name: z.string(),
+  email: z.string(),
+  phone: z.string(),
+  orderCode: orNull(z.string()),
+  message: z.string(),
+  replies: z.array(
+    z.object({ authorName: z.string(), body: z.string(), createdAt: z.iso.datetime() }),
+  ),
+});
+
 /**
  * A palace family's booking (decision 801): the venue, the function, and the money they paid,
  * which the venue holds as the controller and Mela as its processor.
@@ -126,6 +142,8 @@ export const buyerDataExportSchema = z.object({
   account: orNull(z.object({ name: z.string(), createdAt: z.iso.datetime() })),
   orders: z.array(exportedOrderSchema),
   reports: z.array(exportedReportSchema),
+  /** Complaints to Mela, by the address they were made from (decision 805). */
+  complaints: z.array(exportedComplaintSchema),
   /** A palace family's bookings, by a number they proved (decision 801). */
   bookings: z.array(exportedBookingSchema),
 });

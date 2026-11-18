@@ -11,9 +11,13 @@ import type { ErasureWrite, ScrubTerm } from './erasure-write.js';
  */
 export async function eraseComplaints(
   transaction: Prisma.TransactionClient,
-  where: Prisma.ComplaintWhereInput,
+  where: Prisma.ComplaintWhereInput | null,
   { pseudonym, terms }: ErasureWrite,
 ): Promise<void> {
+  if (where === null) {
+    return;
+  }
+
   const complaints = await transaction.complaint.findMany({
     where,
     select: { id: true, name: true, message: true, replies: { select: { id: true, body: true } } },

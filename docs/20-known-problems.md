@@ -261,8 +261,6 @@ code. Delete a line when it is fixed.
 - **A checkout started with someone else's address makes it known** to Find my tickets and My data until the checkout is cleared after 30 days. Codes to one address are capped at five an hour and twenty a day since decision 803, so this is a nuisance, not a flood.
 - **People named as attendees can't download or erase their data.** Attendee emails and names on
   issued tickets and order items are no privacy key.
-- **Erasure by phone reaches complaints someone else filed** naming that number, and the "My data"
-  download leaves complaints out.
 - **The door app's origin may make signed-in calls to every API route**, not only check-in and the box office. It is a Mela app people sign in to, so this only widens what an XSS there would reach; none is known. The storefront's half was fixed by decision 733.
 
 ### Inventory, events and the door

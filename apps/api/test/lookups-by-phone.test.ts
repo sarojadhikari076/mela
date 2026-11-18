@@ -12,6 +12,7 @@ import { BUYER_DATA_REQUESTED_TOPIC } from '../src/modules/privacy/domain/privac
 import { TICKET_LOOKUP_REQUESTED_TOPIC } from '../src/modules/ticketing/application/ticket-lookup.service.js';
 
 import { fakeEmails } from './support/emails.js';
+import { familyBooking } from './support/family-bookings.js';
 import { lookupCodeHandlers } from './support/handlers.js';
 import { phoneSaleSteps, startPhoneSale, type PhoneSale } from './support/phone-sale.js';
 
@@ -254,6 +255,43 @@ describe('My data by phone', () => {
   });
 });
 
+// Decision 805: a complaint's phone was typed by whoever filed it, so it is no key to their record.
+describe('My data by phone, and complaints', () => {
+  it('leaves a complaint someone else filed that only names the number', async () => {
+    const phone = nextNumber();
+
+    await paidByPhone(phone);
+
+    const createdAt = new Date();
+    const complaint = await phoneSale.prisma.complaint.create({
+      data: {
+        reference: `CMP-${phone.slice(-6).replaceAll(/[01]/g, '2')}`,
+        name: 'Someone Else',
+        email: 'someone@example.com',
+        phone: e164(phone),
+        category: 'REFUND',
+        message: `Please call ${e164(phone)}.`,
+        createdAt,
+        dueAt: new Date(createdAt.getTime() + 15 * 86_400_000),
+      },
+    });
+
+    await http()
+      .post('/v1/buyer-data')
+      .send({ phone, country: 'NP', purpose: 'erasure' })
+      .expect(202);
+    await handlers.buyerData.handle(await queued(BUYER_DATA_REQUESTED_TOPIC));
+    await http()
+      .post('/v1/buyer-data/erasure')
+      .send({ phone, country: 'NP', code: codeIn(phone) })
+      .expect(200);
+
+    expect(
+      await phoneSale.prisma.complaint.findUniqueOrThrow({ where: { id: complaint.id } }),
+    ).toMatchObject({ name: 'Someone Else', email: 'someone@example.com', phone: e164(phone) });
+  });
+});
+
 // Decision 801: a palace family's booking is theirs to download and erase, by a number they
 // proved with the quote's code. A number the venue only typed reaches nothing.
 describe('My data by phone, for a palace family', () => {
@@ -267,63 +305,18 @@ describe('My data by phone, for a palace family', () => {
     return codeIn(phone);
   }
 
-  type BookingForArgs = { isProved: boolean };
-
-  /** A booking for `phone`, proved or only typed, with one payment and its receipt. */
-  async function bookingFor(phone: string, { isProved }: BookingForArgs) {
-    const { prisma, sale } = phoneSale;
-    const organizationId = sale.organizationId;
-    const booking = await prisma.booking.create({
-      data: {
-        organizationId,
-        status: 'ENQUIRY',
-        source: 'CALL',
-        occasion: 'WEDDING',
-        familyName: 'Shrestha family',
-        familyPhone: e164(phone),
-        notes: 'Shrestha family want the garden',
-        phoneVerifiedAt: isProved ? new Date() : null,
-      },
+  const bookingFor = (phone: string, isProved: boolean) =>
+    familyBooking(phoneSale.prisma, {
+      organizationId: phoneSale.sale.organizationId,
+      phone: e164(phone),
+      isProved,
     });
-    const payment = await prisma.bookingPayment.create({
-      data: {
-        organizationId,
-        bookingId: booking.id,
-        clientKey: booking.id,
-        amountMinor: 5_000_000,
-        currency: 'NPR',
-        method: 'CASH',
-        payer: 'Ram Shrestha',
-        status: 'CONFIRMED',
-        receivedById: booking.id,
-        receivedByName: 'Sita Cashier',
-        confirmedById: booking.id,
-        confirmedByName: 'Sita Cashier',
-        confirmedAt: new Date(),
-      },
-    });
-
-    await prisma.receipt.create({
-      data: {
-        organizationId,
-        bookingId: booking.id,
-        paymentId: payment.id,
-        fiscalYear: '2083/84',
-        number: Math.floor(Math.random() * 1_000_000),
-        amountMinor: 5_000_000,
-        issuedAt: new Date(),
-        facts: { receivedFrom: 'Ram Shrestha', cashierName: 'Sita Cashier' },
-      },
-    });
-
-    return booking;
-  }
 
   it('downloads the bookings the number was proved on, with their payments', async () => {
     const phone = nextNumber();
-    const proved = await bookingFor(phone, { isProved: true });
+    const proved = await bookingFor(phone, true);
 
-    await bookingFor(phone, { isProved: false });
+    await bookingFor(phone, false);
 
     const code = await codeFor(phone, 'access');
     const data = buyerDataExportSchema.parse(
@@ -341,8 +334,8 @@ describe('My data by phone, for a palace family', () => {
 
   it('erases the family from a proved booking, keeping its money and its receipts', async () => {
     const phone = nextNumber();
-    const proved = await bookingFor(phone, { isProved: true });
-    const typed = await bookingFor(phone, { isProved: false });
+    const proved = await bookingFor(phone, true);
+    const typed = await bookingFor(phone, false);
     const code = await codeFor(phone, 'erasure');
     const result = erasureResultSchema.parse(
       (await http().post('/v1/buyer-data/erasure').send({ phone, country: 'NP', code }).expect(200))

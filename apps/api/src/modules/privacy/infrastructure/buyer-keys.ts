@@ -14,8 +14,11 @@ export type BuyerKeys = {
   checkouts: Prisma.CheckoutWhereInput;
   /** Null for a number, which reports never prove. */
   reports: Prisma.IssueWhereInput | null;
-  /** Complaints made to Mela itself, by the address or number given on the form. */
-  complaints: Prisma.ComplaintWhereInput;
+  /**
+   * Complaints made to Mela itself, by the address given on the form, which Mela's replies went to.
+   * Null for a number: the form's phone is typed, never proved, so it is no key (decision 805).
+   */
+  complaints: Prisma.ComplaintWhereInput | null;
   /** The sign-in account an address may have. A number has none. */
   accountEmail: string | null;
   /**
@@ -41,7 +44,7 @@ export function buyerKeysOf(contact: LookupContact): BuyerKeys {
     orders: buyerOrdersWhere(contact),
     checkouts: { phone: contact.phone, phoneVerifiedAt: { not: null } },
     reports: null,
-    complaints: { phone: contact.phone },
+    complaints: null,
     accountEmail: null,
     bookings: { familyPhone: contact.phone, phoneVerifiedAt: { not: null } },
   };

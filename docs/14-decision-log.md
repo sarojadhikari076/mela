@@ -2545,3 +2545,7 @@ Decision 004's trade-offs are managed deliberately:
 
 **Instead of:** Deleting the code on any failure (each retry texted a fresh code, using the number's allowance and leaving the one that arrived, if it did, not working) **Why:** A timeout may have reached the phone; only `SmsNotSentError` says nothing went. An email's failure still frees its retry, since nothing went
 
+### 805. A complaint to Mela is in its maker's data export, by address; a complaint's phone is no key to anyone's data
+
+**Instead of:** Erasing by phone every complaint that named the number (it reached complaints other people filed), and leaving complaints out of the download **Why:** The form's phone is typed, never proved, so it follows decision 455's rule for reports. The address is the one Mela's replies went to, so the person behind it gets the complaint and the replies in their copy
+

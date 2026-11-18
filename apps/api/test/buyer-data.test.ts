@@ -306,6 +306,52 @@ describe('a buyer asks for their own data', () => {
     expect(everything).not.toContain('do not promise yet');
   });
 
+  // Decision 805: a complaint to Mela is the person's too.
+  it('includes the complaints the address made to Mela, with Mela’s replies', async () => {
+    const email = address();
+
+    await addOrder(email);
+
+    const createdAt = new Date();
+    const complaint = await prisma.complaint.create({
+      data: {
+        reference: `CMP-${randomUUID()
+          .replaceAll(/[^A-HJ-NP-Z2-9]/gi, '')
+          .slice(0, 6)
+          .toUpperCase()
+          .padEnd(6, 'X')}`,
+        name: 'Ada Byron',
+        email,
+        category: 'REFUND',
+        message: 'I was charged twice.',
+        createdAt,
+        dueAt: new Date(createdAt.getTime() + 15 * 86_400_000),
+      },
+    });
+
+    await prisma.complaintReply.create({
+      data: {
+        complaintId: complaint.id,
+        authorId: randomUUID(),
+        authorName: 'Sam Support',
+        body: 'The second charge has gone back.',
+      },
+    });
+    await handler.handle({ email });
+
+    const body = buyerDataExportSchema.parse(
+      (await exportFor(email, codeSentTo(email)).expect(200)).body,
+    );
+
+    expect(body.complaints).toEqual([
+      expect.objectContaining({
+        reference: complaint.reference,
+        message: 'I was charged twice.',
+        replies: [expect.objectContaining({ body: 'The second charge has gone back.' })],
+      }),
+    ]);
+  });
+
   it('works once', async () => {
     const email = address();
 

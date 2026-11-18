@@ -83,6 +83,35 @@ export class BuyerDataRepository {
     });
   }
 
+  /** Complaints the address made to Mela, with what Mela wrote back (decision 805). */
+  async complaintsFor(contact: LookupContact) {
+    const where = buyerKeysOf(contact).complaints;
+
+    if (where === null) {
+      return [];
+    }
+
+    return this.prisma.complaint.findMany({
+      where,
+      select: {
+        reference: true,
+        category: true,
+        status: true,
+        createdAt: true,
+        name: true,
+        email: true,
+        phone: true,
+        orderCode: true,
+        message: true,
+        replies: {
+          select: { authorName: true, body: true, createdAt: true },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   /** A palace family's bookings, with the venue and what they paid (decision 801). */
   async bookingsFor(contact: LookupContact) {
     const where = buyerKeysOf(contact).bookings;
