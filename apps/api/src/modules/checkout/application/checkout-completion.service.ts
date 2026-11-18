@@ -201,6 +201,11 @@ export class CheckoutCompletion {
         return 'unpaid';
       }
 
+      // Claimed for a refund by a call that stopped before finishing it: finish it.
+      if (record.status === 'REFUNDING') {
+        return this.giveBack(record, payment, state, 'NOT_ISSUED');
+      }
+
       if (state.checkoutId !== null && state.checkoutId !== record.id) {
         reportProblem(this.logger, payment, 'Payment names another checkout');
         return 'ignored';
@@ -232,9 +237,10 @@ export class CheckoutCompletion {
   }
 
   /**
-   * A paid checkout that can't become an order. Refunded before it is marked, because a crash
-   * between the two leaves a payment the provider reports as refunded, which the next call
-   * finishes. Marked first, a crash would leave the money kept and nothing left to look at it.
+   * A paid checkout that can't become an order (decision 732). Claimed first, so a call completing
+   * it in parallel either wins, and this one gives nothing back, or finds it claimed and writes no
+   * order. Then refunded, then marked: a crash after the claim leaves a `REFUNDING` checkout, which
+   * reconciliation finds and finishes, so the money is never kept with nothing left to look at it.
    *
    * eSewa can't send money back, so what it took is owed instead: marked, and support asked to send
    * it back by hand from eSewa's portal, in the same transaction, so it can't be forgotten.
@@ -244,7 +250,11 @@ export class CheckoutCompletion {
     payment: PaymentRef,
     state: PaymentState,
     reason: LateRefundReason,
-  ): Promise<'refunded'> {
+  ): Promise<'refunded' | 'ignored'> {
+    if (!(await this.checkouts.claimForRefund(record.organizationId, record.id))) {
+      return 'ignored';
+    }
+
     const provider = this.providers.get(payment.provider);
     const isOwed = state.refundedMinor < state.amountMinor;
     const byHand = isOwed && !provider.sendsRefunds;

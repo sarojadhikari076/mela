@@ -14,10 +14,11 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { CheckoutCompletion } from '../src/modules/checkout/application/checkout-completion.service.js';
 import { LatePaymentEmailHandler } from '../src/modules/checkout/application/late-payment-email.handler.js';
+import { PaymentReconciliation } from '../src/modules/checkout/application/payment-reconciliation.service.js';
 import { LATE_PAYMENT_REFUNDED_TOPIC } from '../src/modules/checkout/domain/checkout-topics.js';
 import { CheckoutsRepository } from '../src/modules/checkout/infrastructure/checkouts.repository.js';
 import { EventsService } from '../src/modules/events/index.js';
-import { HoldsService } from '../src/modules/inventory/index.js';
+import { HoldsService, InsufficientCapacityError } from '../src/modules/inventory/index.js';
 import { StripeWebhookProcessor } from '../src/modules/payments/application/stripe-webhook.processor.js';
 
 import {
@@ -653,6 +654,68 @@ describe('paying for a checkout', () => {
       expect(sent).toHaveLength(1);
       expect(sent[0]?.subject).toMatch(/^We’ve refunded your £41\.30 /);
       expect(sent[0]?.html).not.toContain('cid:');
+    });
+
+    // Decision 732: one call fails for capacity while a parallel one (the webhook, the confirm
+    // poll or reconciliation) completes after a hold frees. The order stands; nothing goes back.
+    it('never refunds an order a parallel call completed first', async () => {
+      const ticket = await addTicket();
+      const started = await paid(ticket);
+      const completion = app.get(CheckoutCompletion, { strict: false });
+      const complete = completion.complete.bind(completion);
+
+      vi.spyOn(completion, 'complete').mockImplementationOnce(async (record, payment) => {
+        await complete(record, payment);
+        throw new InsufficientCapacityError();
+      });
+
+      await confirm(started).expect(200);
+
+      expect(stripe.refunds).toEqual([]);
+      expect(await orderOf(started)).not.toBeNull();
+      expect(await noticeOf(started)).toHaveLength(0);
+      expect(await prisma.checkout.findUniqueOrThrow({ where: { id: started.id } })).toMatchObject({
+        status: 'COMPLETED',
+      });
+      expect(await stock(ticket)).toMatchObject({ held: 0, sold: 2 });
+    });
+
+    it('finishes a refund that a crash left claimed and unsent', async () => {
+      const ticket = await addTicket();
+      const started = await paid(ticket);
+
+      // As a crash between claiming and refunding leaves it: claimed, and the money still kept.
+      await prisma.checkout.update({
+        where: { id: started.id },
+        data: { status: 'REFUNDING', paymentStartedAt: new Date(Date.now() - 60 * 60_000) },
+      });
+
+      const body: unknown = (await confirm(started).expect(200)).body;
+
+      expect(body).toMatchObject({ status: 'REFUNDED', orderCode: null });
+      expect(stripe.refunds).toEqual([intentOf(started)]);
+      expect(await orderOf(started)).toBeNull();
+      expect(await stock(ticket)).toMatchObject({ held: 0, sold: 0 });
+      expect(await noticeOf(started)).toHaveLength(1);
+    });
+
+    it('lets reconciliation find a refund a crash left claimed', async () => {
+      const started = await paid(await addTicket());
+
+      await prisma.checkout.update({
+        where: { id: started.id },
+        data: { status: 'REFUNDING', paymentStartedAt: new Date(Date.now() - 60 * 60_000) },
+      });
+
+      const result = await app
+        .get(PaymentReconciliation, { strict: false })
+        .reconcile(organizationId);
+
+      expect(result).toMatchObject({ refunded: 1, completed: 0 });
+      expect(stripe.refunds).toEqual([intentOf(started)]);
+      expect(await prisma.checkout.findUniqueOrThrow({ where: { id: started.id } })).toMatchObject({
+        status: 'REFUNDED',
+      });
     });
 
     it('still emails a notice written before it carried an amount or a reason', async () => {

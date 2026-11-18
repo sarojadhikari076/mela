@@ -23,7 +23,8 @@ type PricedItem = Parameters<typeof priceOf>[0]['items'][number];
 
 type Viewable = Omit<Parameters<typeof priceOf>[0], 'items'> & {
   id: string;
-  status: CheckoutView['status'];
+  /** The row's own, which has one the buyer never sees: a refund claimed but not yet sent. */
+  status: CheckoutView['status'] | 'REFUNDING';
   expiresAt: Date;
   firstName: string;
   lastName: string;
@@ -109,12 +110,11 @@ export function toCheckoutView({
   const currency = z.enum(SUPPORTED_CURRENCIES).parse(record.currency);
   const price = priceOf(record);
   const money = inCurrency(currency);
-  const hasLapsed = record.status === 'OPEN' && record.expiresAt <= now;
   const answers = parseOrderAnswers(record.orderAnswers);
 
   return {
     id,
-    status: hasLapsed ? 'EXPIRED' : record.status,
+    status: buyerStatus(record, now),
     eventSlug: event.slug,
     eventName: event.name,
     event: {
@@ -180,4 +180,19 @@ export function toCheckoutView({
     orderCode: order?.code ?? null,
     orderToken: order?.token ?? null,
   };
+}
+
+/**
+ * The status as the buyer reads it: a lapsed hold is over, and a refund claimed is a refund, since
+ * the money is on its way back either way (decision 732).
+ */
+function buyerStatus(
+  { status, expiresAt }: Pick<Viewable, 'status' | 'expiresAt'>,
+  now: Date,
+): CheckoutView['status'] {
+  if (status === 'REFUNDING') {
+    return 'REFUNDED';
+  }
+
+  return status === 'OPEN' && expiresAt <= now ? 'EXPIRED' : status;
 }

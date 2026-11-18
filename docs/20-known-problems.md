@@ -239,12 +239,6 @@ code. Delete a line when it is fixed.
   no alert. The window is the form's auto-submit, so it is short, but the loss is silent. The fix
   is to keep every reference handed out per checkout and to treat `NOT_FOUND` as over only once
   eSewa's session lifetime has passed since the form was signed.
-- **A late payment's refund can race a completion by milliseconds.** If one call's `complete`
-  fails for capacity and a parallel call (the webhook, the confirm poll or reconciliation)
-  completes after a hold frees, the first call's `giveBack` refunds the whole payment and
-  `markRefunded` turns `COMPLETED` into `REFUNDED`: a paid order with valid tickets, and the money
-  back. The fix is to claim the checkout (a `REFUNDING` state) before refunding, and to let
-  `markRefunded` move only `OPEN`, `EXPIRED` and `CANCELLED`.
 - **A refund still waiting to be sent is held at the buyer's whole amount** (decision 622), which
   over-holds Mela's fee share for the few days it waits.
 - **Door fees paid to Mela directly are credited as every unsettled fee**, including ones a payout

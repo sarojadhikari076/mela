@@ -137,6 +137,7 @@ sequenceDiagram
 | Promo code applied in one tab while another starts payment | `savePromo` refuses once a payment is attached and starts a new `payment_attempt`; a payment is saved only under the attempt it was priced at. The code change loses with `PAYMENT_IN_PROGRESS`, or the payment is cancelled at Stripe and answers `CHECKOUT_CHANGED` (decision 419) |
 | Payment succeeds for a different amount than the checkout | Refunded in full and the checkout marked `REFUNDED`, with the buyer told what they paid. Logged as an error, because the fence above should make it impossible |
 | Payment already refunded at Stripe, checkout not marked | Any refund on the charge means no order. The checkout is marked and the buyer told; nothing is refunded twice. This is what a crash between refunding a late payment and recording it leaves |
+| A late payment fails for capacity while a parallel call completes it | The refund claims the checkout (`REFUNDING`) before any money moves, and only an unfinished checkout can be claimed, so whichever call writes first wins: the order stands and nothing goes back, or the refund goes ahead and no order can be written. A crash after the claim leaves `REFUNDING`, which reconciliation finishes (decision 732) |
 | Double click on pay | Idempotency key returns the same result |
 | Webhook arrives twice | `webhook_event` uniqueness turns the replay into a no-op |
 | Webhook arrives out of order | Handlers fetch the current object from Stripe and act on that state |

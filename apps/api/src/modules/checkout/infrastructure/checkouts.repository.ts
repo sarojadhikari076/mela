@@ -36,10 +36,13 @@ const OPEN_PAYMENT = {
 
 export type OpenPayment = Prisma.CheckoutGetPayload<{ select: typeof OPEN_PAYMENT }>;
 
-/** A payment that might have gone through with no order: never finished, and never given back. */
+/**
+ * A payment that might have gone through with no order: never finished, and never given back. A
+ * claimed refund that a crash left unsent is one too, so the next run sends it (decision 732).
+ */
 function openPayment(startedBefore: Date): Prisma.CheckoutWhereInput {
   return {
-    status: { in: ['OPEN', 'EXPIRED', 'CANCELLED'] },
+    status: { in: ['OPEN', 'EXPIRED', 'CANCELLED', 'REFUNDING'] },
     paymentReference: { not: null },
     paymentStartedAt: { lt: startedBefore },
   };
@@ -281,8 +284,23 @@ export class CheckoutsRepository {
   }
 
   /**
-   * The status check is in the same statement as the write, so however often Stripe repeats the
-   * payment that led here, only the first call returns true and the buyer is told once.
+   * Takes a paid checkout that can't become an order out of `finish`'s reach before its money goes
+   * back (decision 732). False when a parallel call completed it first: that order stands, and the
+   * payment is its. Claiming again is allowed, so a refund a crash interrupted can be finished.
+   */
+  async claimForRefund(organizationId: string, id: string): Promise<boolean> {
+    const { count } = await this.prisma.checkout.updateMany({
+      where: { id, organizationId, status: { in: ['OPEN', 'EXPIRED', 'CANCELLED', 'REFUNDING'] } },
+      data: { status: 'REFUNDING' },
+    });
+
+    return count > 0;
+  }
+
+  /**
+   * Only a claimed checkout can be marked, in the same statement as the write, so however often a
+   * provider repeats the payment that led here, only the first call returns true and the buyer is
+   * told once, and an order completed in parallel is never turned into a refund.
    */
   async markRefunded(
     transaction: Prisma.TransactionClient,
@@ -290,7 +308,7 @@ export class CheckoutsRepository {
     id: string,
   ): Promise<boolean> {
     const { count } = await transaction.checkout.updateMany({
-      where: { id, organizationId, status: { not: 'REFUNDED' } },
+      where: { id, organizationId, status: 'REFUNDING' },
       data: { status: 'REFUNDED' },
     });
 

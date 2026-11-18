@@ -6,6 +6,8 @@ enum CheckoutStatus {
   COMPLETED
   EXPIRED
   CANCELLED
+  // Paid but never to be an order: claimed for a refund, which is on its way. Nothing completes it.
+  REFUNDING
   // Paid after the tickets had gone, so the money went back.
   REFUNDED
 

@@ -305,7 +305,7 @@ describe('eSewa: money that has to go back', () => {
     expect(sent.map(({ to, subject }) => ({ to, subject }))).toEqual([
       {
         to: SUPPORT_EMAIL,
-        subject: expect.stringMatching(/^Refund Rs\s1,574\.00 by hand in eSewa$/) as string,
+        subject: expect.stringMatching(/^Refund Rs\s1,574 by hand in eSewa$/) as string,
       },
       {
         to: expect.any(String) as string,
