@@ -14,9 +14,9 @@ import { useProblem } from '../../lib/browser/use-problem';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { DataGrid } from '../../shared/data/data-grid';
 import { DownloadButton } from '../../shared/data/download-button';
-import { ListPage } from '../../shared/data/list-page';
 import { ListScope } from '../../shared/data/list-scope';
 import { ListToolbar, ToolbarLabel } from '../../shared/data/list-toolbar';
+import { ListTemplate } from '../../shared/templates/list-template';
 import { OrderDrawer, useOpenOrder } from '../orders/order-drawer';
 
 import { guestColumns } from './guest-columns';
@@ -130,7 +130,7 @@ export function GuestsManager({
   });
 
   return (
-    <ListPage aria-label={t('title')}>
+    <ListTemplate aria-label={t('title')}>
       {header}
       {page.total === 0 && !isFiltered ? (
         <EmptyState action={addButtons(false)} icon={PersonPlus} size="lg" title={t('noneTitle')}>
@@ -157,7 +157,7 @@ export function GuestsManager({
           <DataGrid
             columns={columns}
             empty={
-              <EmptyState isPlain icon={PersonPlus} size="sm" title={t('noMatch')}>
+              <EmptyState isPlain size="sm" title={t('noMatch')}>
                 {t('noMatchHint')}
               </EmptyState>
             }
@@ -215,6 +215,6 @@ export function GuestsManager({
           onClose={close}
         />
       )}
-    </ListPage>
+    </ListTemplate>
   );
 }

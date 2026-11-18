@@ -13,6 +13,8 @@ export type StatusScreenProps = {
   isFullPage?: boolean;
   /** Set to `main` where no layout provides the skip link's target. */
   id?: string;
+  /** An id support can look the failure up by, such as the error's digest. */
+  reference?: string;
 };
 
 /**
@@ -26,6 +28,7 @@ export function StatusScreen({
   actions,
   isFullPage = true,
   id,
+  reference,
 }: StatusScreenProps) {
   const Root = isFullPage ? 'main' : 'div';
 
@@ -40,12 +43,17 @@ export function StatusScreen({
         <Paragraph size="sm" className="font-medium text-muted tabular-nums">
           Error {code}
         </Paragraph>
-        <Heading level={1} className="font-display text-3xl font-bold text-balance sm:text-4xl">
+        <Heading level={1} className="font-display text-3xl font-semibold text-balance sm:text-4xl">
           {title}
         </Heading>
         <div className="text-pretty text-muted">{children}</div>
       </div>
       <div className="flex flex-wrap items-center gap-2">{actions}</div>
+      {reference !== undefined && (
+        <Paragraph size="xs" className="font-mono text-muted">
+          {reference}
+        </Paragraph>
+      )}
     </Root>
   );
 }

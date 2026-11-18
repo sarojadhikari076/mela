@@ -4,7 +4,7 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
 const SIZES = {
   sm: 'gap-3 px-6 py-8',
   md: 'gap-4 px-6 py-12',
-  lg: 'gap-5 px-6 py-16',
+  lg: 'gap-4 px-6 py-16',
 };
 
 export type EmptyStateProps = {
@@ -15,30 +15,26 @@ export type EmptyStateProps = {
   /** One action, or a short row of them. They wrap rather than widen the box. */
   action?: ReactNode;
   size?: keyof typeof SIZES;
+  /** Inside a card already: no frame of its own. */
   isPlain?: boolean;
-  /**
-   * Takes the height its parent has left and centres itself in it, so a page with nothing in it
-   * looks deliberate instead of a small box above a field of nothing.
-   *
-   * **Defaults to true at `lg`,** because `lg` is already how this component says "I am the whole
-   * page": every `lg` in the dashboard is a list's stand-in, inside a `ListPage`. Left to be paired
-   * by hand, the two come apart, and a list is left as a short dashed box at the top of a tall
-   * empty page. Pass `isFill={false}` for an `lg` that is genuinely a section.
-   */
+  /** Somewhere things can be dropped or added into, such as an empty board column: dashed. */
+  isDropTarget?: boolean;
+  /** Takes the height its parent has left, as a list's stand-in does. True at `lg`. */
   isFill?: boolean;
-  /**
-   * `h1` where this *is* the page — a closed checkout, an order that can't be opened — because a
-   * screen with no `h1` under a footer full of `h2`s has no first heading to jump to.
-   */
+  /** `h1` where this is the page, such as a closed checkout. */
   headingLevel?: 'h1' | 'h2' | 'h3';
 };
 
+const FRAMES = {
+  plain: '',
+  card: 'rounded-lg bg-surface',
+  drop: 'rounded-lg border border-dashed border-border',
+};
+
 /**
- * Says what's missing and what to do about it. One action at most, and an icon only where it says
- * something the title doesn't. Bordered on a bare page, plain inside a card.
- *
- * Its heading is a plain `h1`, `h2` or `h3`, as `headingLevel` says, and `plain-heading` keeps it
- * in the body's face under the Stage theme.
+ * What's missing and the one thing that makes it appear (doc 04). The icon is bare and muted,
+ * never in a disc; the frame is a surface card on a bare page, nothing inside a card, and dashed
+ * only where something can be dropped in.
  */
 export function EmptyState({
   icon: Icon,
@@ -47,6 +43,7 @@ export function EmptyState({
   action,
   size = 'md',
   isPlain = false,
+  isDropTarget = false,
   isFill = size === 'lg',
   headingLevel: Heading = 'h2',
 }: EmptyStateProps) {
@@ -56,16 +53,12 @@ export function EmptyState({
         'flex w-full flex-col items-center justify-center text-center text-foreground',
         SIZES[size],
         isFill ? 'min-h-64 flex-1' : '',
-        isPlain ? '' : 'rounded-lg border border-dashed border-border',
+        FRAMES[isDropTarget ? 'drop' : isPlain ? 'plain' : 'card'],
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      {Icon && (
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-default text-muted">
-          <Icon aria-hidden className="size-5" />
-        </span>
-      )}
+      {Icon && <Icon aria-hidden className="size-6 shrink-0 text-muted" />}
       <div className="flex max-w-md flex-col gap-1">
         <Heading className="text-base font-semibold plain-heading">{title}</Heading>
         {children && (

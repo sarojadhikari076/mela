@@ -5,10 +5,10 @@ import type { Metadata } from 'next';
 import { ComplaintsTable } from '../../../../components/platform/complaints-table';
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { getPlatformComplaints } from '../../../../lib/server/platform';
-import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
+import { ListTemplate } from '../../../../shared/templates/list-template';
 
 export const metadata: Metadata = { title: 'Complaints · Platform · Mela' };
 
@@ -22,7 +22,7 @@ export default async function PlatformComplaintsPage({
   const page = await getPlatformComplaints(query);
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader
         description="Complaints buyers send from the storefront. Each is answered by email in their language, within 15 days."
         title="Complaints"
@@ -52,6 +52,6 @@ export default async function PlatformComplaintsPage({
           }}
         />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

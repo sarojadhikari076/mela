@@ -9,11 +9,11 @@ import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { toOrderPage } from '../../../lib/order-rows';
 import { getEventOptions } from '../../../lib/server/event-directory';
 import { getActiveMembership, getOrganizationOrders } from '../../../lib/server/session';
-import { ListPage } from '../../../shared/data/list-page';
 import { ListScope } from '../../../shared/data/list-scope';
 import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
+import { ListTemplate } from '../../../shared/templates/list-template';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('ordersPage');
@@ -70,7 +70,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   };
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader title={title} description={description} />
       <ListScope>
         <ListToolbar
@@ -89,6 +89,6 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           page={toOrderPage(orders, timeZone, language)}
         />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

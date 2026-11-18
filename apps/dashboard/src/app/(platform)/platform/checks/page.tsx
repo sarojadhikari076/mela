@@ -5,10 +5,10 @@ import { OrganizerChecksTable } from '../../../../components/platform/organizer-
 import { CHECK_STATUS_LABELS } from '../../../../lib/labels/platform-labels';
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { listPlatformOrganizerChecks } from '../../../../lib/server/platform-checks';
-import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
+import { ListTemplate } from '../../../../shared/templates/list-template';
 
 export const metadata: Metadata = { title: 'Organiser checks · Platform · Mela' };
 
@@ -20,7 +20,7 @@ export default async function PlatformChecksPage({ searchParams }: PlatformCheck
   const page = await listPlatformOrganizerChecks(query);
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader
         description="Identity and bank details organisers send before Mela pays them in rupees. Waiting first, oldest first."
         title="Organiser checks"
@@ -40,6 +40,6 @@ export default async function PlatformChecksPage({ searchParams }: PlatformCheck
         />
         <OrganizerChecksTable page={page} />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

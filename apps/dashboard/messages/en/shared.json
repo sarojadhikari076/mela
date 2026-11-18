@@ -49,8 +49,10 @@
   "errors": {
     "server": {
       "retry": "Try again",
-      "title": "We couldn't reach the server",
-      "body": "Your account is safe. Try again in a moment."
+      "title": "Couldn't load this page",
+      "body": "Check your connection, then try again.",
+      "home": "Back to home",
+      "reference": "Ref {id}"
     },
     "notFound": {
       "metaTitle": "Page not found",
@@ -63,6 +65,11 @@
       "action": "Go to events",
       "title": "That link doesn't look right",
       "body": "Part of the address may have been cut off. Check it and try again."
+    },
+    "unreachable": {
+      "title": "Couldn't reach Mela",
+      "body": "Trying again in a moment.",
+      "retry": "Try now"
     }
   },
   "list": {

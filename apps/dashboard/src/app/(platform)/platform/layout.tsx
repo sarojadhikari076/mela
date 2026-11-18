@@ -1,7 +1,7 @@
 import { Chip, ToastProvider, Tooltip } from '@heroui/react';
 import { PLATFORM_ROLE_LABELS } from '@mela/contracts';
 import { messageFormats } from '@mela/i18n';
-import { Logo, PageRail, PendingWorkProvider } from '@mela/ui';
+import { PendingWorkProvider } from '@mela/ui';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
@@ -14,10 +14,10 @@ import { SIDEBAR_COOKIE } from '../../../lib/navigation';
 import { getPlatformEvents } from '../../../lib/server/platform';
 import { signInReturningHere } from '../../../lib/server/return-path';
 import { getCurrentUser } from '../../../lib/server/session';
-import { MobileNav } from '../../../shared/shell/mobile-nav';
-import { DesktopSidebar, SidebarToggle } from '../../../shared/shell/sidebar';
+import { DesktopSidebar } from '../../../shared/shell/sidebar';
 import { SidebarBrand } from '../../../shared/shell/sidebar-brand';
 import { SidebarProvider } from '../../../shared/shell/sidebar-state';
+import { TopBar } from '../../../shared/shell/top-bar';
 import { UserMenu } from '../../../shared/shell/user-menu';
 
 export const metadata: Metadata = { title: 'Platform · Mela', robots: { index: false } };
@@ -51,9 +51,6 @@ export default async function PlatformLayout({ children }: PlatformLayoutProps) 
     }).catch(() => null),
   ]);
   const navigation = <PlatformNav reviewCount={review?.total ?? 0} />;
-  const userMenu = (shape: 'avatar' | 'block') => (
-    <UserMenu email={user.email} name={user.name} platformRole={user.platformRole} shape={shape} />
-  );
 
   // Mela's own console stays English whatever the account reads the dashboard in (decision 442),
   // shared pieces such as the sidebar and the charts included.
@@ -63,36 +60,50 @@ export default async function PlatformLayout({ children }: PlatformLayoutProps) 
         <SidebarProvider defaultCollapsed={cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'}>
           <PendingWorkProvider>
             <div className="flex h-dvh overflow-hidden">
-              <DesktopSidebar footer={userMenu('block')} header={<SidebarBrand />}>
+              <DesktopSidebar
+                footer={
+                  <UserMenu
+                    email={user.email}
+                    name={user.name}
+                    platformRole={user.platformRole}
+                    shape="block"
+                  />
+                }
+                header={<SidebarBrand />}
+              >
                 {navigation}
               </DesktopSidebar>
 
               <div className="flex min-w-0 flex-1 flex-col">
-                {/* `relative` positions the page rail on this header's bottom border. */}
-                <header className="relative flex h-14 shrink-0 items-center gap-2 border-b border-separator bg-background px-4">
-                  <div className="flex items-center gap-2 lg:hidden">
-                    <MobileNav>{navigation}</MobileNav>
-                    <Logo />
+                <TopBar
+                  badge={
+                    <Tooltip delay={300}>
+                      <Tooltip.Trigger
+                        className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                        tabIndex={0}
+                      >
+                        <Chip color="danger" size="sm" variant="soft">
+                          {PLATFORM_ROLE_LABELS[user.platformRole]}
+                        </Chip>
+                      </Tooltip.Trigger>
+                      <Tooltip.Content>Every change here is logged.</Tooltip.Content>
+                    </Tooltip>
+                  }
+                  navigation={navigation}
+                >
+                  <div className="lg:hidden">
+                    <UserMenu
+                      email={user.email}
+                      name={user.name}
+                      platformRole={user.platformRole}
+                    />
                   </div>
-                  <SidebarToggle />
-                  <Tooltip delay={300}>
-                    <Tooltip.Trigger
-                      className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                      tabIndex={0}
-                    >
-                      <Chip color="danger" size="sm" variant="soft">
-                        {PLATFORM_ROLE_LABELS[user.platformRole]}
-                      </Chip>
-                    </Tooltip.Trigger>
-                    <Tooltip.Content>Every change here is logged.</Tooltip.Content>
-                  </Tooltip>
-                  <div className="ml-auto flex items-center gap-2 lg:hidden">
-                    {userMenu('avatar')}
-                  </div>
-                  <PageRail />
-                </header>
+                </TopBar>
 
-                <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6" id="main">
+                <main
+                  className="@container/page min-h-0 flex-1 overflow-y-auto p-4 lg:p-6"
+                  id="main"
+                >
                   {children}
                 </main>
               </div>

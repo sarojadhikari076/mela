@@ -2,7 +2,7 @@
 
 import { DndContext, DragOverlay, MeasuringStrategy } from '@dnd-kit/core';
 import { horizontalListSortingStrategy, SortableContext } from '@dnd-kit/sortable';
-import { Magnifier, Pencil, Ticket } from '@gravity-ui/icons';
+import { Pencil, Ticket } from '@gravity-ui/icons';
 import { Button, Card, Paragraph } from '@heroui/react';
 import {
   CATEGORY_STARTERS,
@@ -183,9 +183,9 @@ export function TicketBoard({
                 {column.tickets.length === 0 && (
                   <div className="flex flex-1 items-center justify-center">
                     <EmptyState
-                      isPlain
                       headingLevel="h3"
-                      icon={isFiltered ? Magnifier : Ticket}
+                      isDropTarget={!isFiltered}
+                      isPlain={isFiltered}
                       size="sm"
                       title={isFiltered ? t('nothingMatches') : t('noTickets')}
                     />

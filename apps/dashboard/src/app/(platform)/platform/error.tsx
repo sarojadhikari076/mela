@@ -1,52 +1,20 @@
 'use client';
 
-import { ArrowRotateRight, Gear } from '@gravity-ui/icons';
-import { Button } from '@heroui/react';
-import { StatusScreen, type ErrorBoundaryProps } from '@mela/ui';
-import { useRouter } from 'next/navigation';
-import { startTransition, useEffect } from 'react';
+import { Gear } from '@gravity-ui/icons';
+import type { ErrorBoundaryProps } from '@mela/ui';
 
-import { ButtonLink } from '../../../shared/button-link';
+import { ShellError } from '../../../shared/shell/error-screen';
 
-/**
- * Inside the console's own layout, so its navigation stays. Without this, a failure on one
- * platform page falls through to the root boundary and takes the whole console with it — which
- * matters most here, because the person reading it is on call and the next thing they need is
- * another page of the console.
- */
-export default function PlatformError({ error, reset }: ErrorBoundaryProps) {
-  const router = useRouter();
-
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
-
+/** Inside the console, so whoever is on call keeps its navigation. The console is English only. */
+export default function PlatformError(props: ErrorBoundaryProps) {
   return (
-    <StatusScreen
-      actions={
-        <>
-          <Button
-            onPress={() => {
-              startTransition(() => {
-                router.refresh();
-                reset();
-              });
-            }}
-          >
-            <ArrowRotateRight aria-hidden />
-            Try again
-          </Button>
-          <ButtonLink href="/platform" variant="secondary">
-            <Gear aria-hidden />
-            Back to the console
-          </ButtonLink>
-        </>
-      }
-      code="500"
-      isFullPage={false}
-      title="This page didn't load"
-    >
-      Nothing has been changed. The rest of the console still works, so try again in a moment.
-    </StatusScreen>
+    <ShellError
+      {...props}
+      body="Nothing has changed. Try again in a moment."
+      home={{ href: '/platform', label: 'Back to the console', icon: Gear }}
+      reference={(id) => `Ref ${id}`}
+      retry="Try again"
+      title="Couldn't load this page"
+    />
   );
 }

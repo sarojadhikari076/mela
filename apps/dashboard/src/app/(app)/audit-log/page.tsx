@@ -6,11 +6,11 @@ import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 import { AuditLogTable } from '../../../components/audit/audit-log-table';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { getActiveMembership, getAuditLog } from '../../../lib/server/session';
-import { ListPage } from '../../../shared/data/list-page';
 import { ListScope } from '../../../shared/data/list-scope';
 import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
+import { ListTemplate } from '../../../shared/templates/list-template';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('audit');
@@ -42,7 +42,7 @@ export default async function AuditLogPage({ searchParams }: AuditLogPageProps) 
   }
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader title={title} description={description} />
       <ListScope>
         <ListToolbar filters={[categoryFilter]} searchLabel={t('search')} />
@@ -57,6 +57,6 @@ export default async function AuditLogPage({ searchParams }: AuditLogPageProps) 
           }}
         />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

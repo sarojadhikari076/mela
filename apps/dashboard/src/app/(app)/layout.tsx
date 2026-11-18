@@ -1,6 +1,6 @@
 import { ToastProvider } from '@heroui/react';
 import { includesLine, needsTwoFactor, roleCan, type Membership } from '@mela/contracts';
-import { Logo, PageRail, PendingWorkProvider } from '@mela/ui';
+import { PendingWorkProvider } from '@mela/ui';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -23,14 +23,15 @@ import { QueryProvider } from '../../shared/query/query-provider';
 import { BareShell } from '../../shared/shell/bare-shell';
 import { BottomNav } from '../../shared/shell/bottom-nav';
 import { CommandPalette } from '../../shared/shell/command-palette';
-import { MobileNav } from '../../shared/shell/mobile-nav';
 import { NavLinks } from '../../shared/shell/nav-links';
 import { NotificationsMenu } from '../../shared/shell/notifications-menu';
 import { OrganizationSwitcher } from '../../shared/shell/organization-switcher';
 import { PageBanners } from '../../shared/shell/page-banners';
-import { DesktopSidebar, SidebarToggle } from '../../shared/shell/sidebar';
+import { ShellUnavailable } from '../../shared/shell/shell-unavailable';
+import { DesktopSidebar } from '../../shared/shell/sidebar';
 import { SidebarBrand } from '../../shared/shell/sidebar-brand';
 import { SidebarProvider } from '../../shared/shell/sidebar-state';
+import { TopBar } from '../../shared/shell/top-bar';
 import { UserMenu } from '../../shared/shell/user-menu';
 
 /**
@@ -59,17 +60,27 @@ export type AppLayoutProps = {
  * on first paint, with nothing to fill in after hydration.
  */
 export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
-  const user = await getCurrentUser();
+  // A read that fails for the network's sake keeps the shell, with a retry (UX-13). Signed out is
+  // null; unknown is undefined.
+  const user = await getCurrentUser().catch(() => undefined);
+
+  if (user === undefined) {
+    return <ShellUnavailable />;
+  }
 
   if (!user) {
     redirect(await signInReturningHere());
   }
 
-  const [memberships, active, cookieStore] = await Promise.all([
-    getMemberships(),
-    getActiveMembership(),
-    cookies(),
-  ]);
+  const session = await Promise.all([getMemberships(), getActiveMembership(), cookies()]).catch(
+    () => null,
+  );
+
+  if (!session) {
+    return <ShellUnavailable />;
+  }
+
+  const [memberships, active, cookieStore] = session;
 
   if (!active) {
     // Their own account and how they sign in need no organisation. Everything else does.
@@ -117,32 +128,22 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                 </DesktopSidebar>
 
                 <div className="flex min-w-0 flex-1 flex-col">
-                  {/* `relative` positions the page rail on this header's bottom border. */}
-                  <header className="relative flex h-14 shrink-0 items-center gap-2 border-b border-separator bg-background px-4">
-                    <div className="flex items-center gap-2 lg:hidden">
-                      <MobileNav>{navigation}</MobileNav>
-                      <Logo />
+                  <TopBar crumbs={crumbs} navigation={navigation}>
+                    <LiveIndicator />
+                    <CommandPalette
+                      canEditEvents={canEditEvents}
+                      canReadOrders={canReadOrders}
+                      doorUrl={doorUrl}
+                      memberships={memberships}
+                      organizationId={active.id}
+                      platformRole={user.platformRole}
+                      role={active.role}
+                    />
+                    <NotificationsMenu issues={bell.issues} items={bell.items} />
+                    <div className="flex lg:hidden">
+                      <UserMenu {...menu} />
                     </div>
-                    <SidebarToggle />
-                    <div className="hidden min-w-0 md:block">{crumbs}</div>
-                    <div className="ml-auto flex items-center gap-2">
-                      <LiveIndicator />
-                      <CommandPalette
-                        canEditEvents={canEditEvents}
-                        canReadOrders={canReadOrders}
-                        doorUrl={doorUrl}
-                        memberships={memberships}
-                        organizationId={active.id}
-                        platformRole={user.platformRole}
-                        role={active.role}
-                      />
-                      <NotificationsMenu issues={bell.issues} items={bell.items} />
-                      <div className="flex lg:hidden">
-                        <UserMenu {...menu} />
-                      </div>
-                    </div>
-                    <PageRail />
-                  </header>
+                  </TopBar>
 
                   <PageBanners
                     active={active}

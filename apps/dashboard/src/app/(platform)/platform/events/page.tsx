@@ -7,10 +7,10 @@ import { DISCOVERY_LABELS } from '../../../../lib/labels/platform-labels';
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { getPlatformEvents } from '../../../../lib/server/platform';
 import { getCurrentUser } from '../../../../lib/server/session';
-import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
+import { ListTemplate } from '../../../../shared/templates/list-template';
 
 export const metadata: Metadata = { title: 'Events · Platform · Mela' };
 
@@ -30,7 +30,7 @@ export default async function PlatformEventsPage({ searchParams }: PlatformEvent
   const [page, user] = await Promise.all([getPlatformEvents(query), getCurrentUser()]);
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader
         description="Published events wait for review before Mela lists them. Their own links work either way."
         title="Events"
@@ -83,6 +83,6 @@ export default async function PlatformEventsPage({ searchParams }: PlatformEvent
           webUrl={process.env.WEB_URL ?? ''}
         />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

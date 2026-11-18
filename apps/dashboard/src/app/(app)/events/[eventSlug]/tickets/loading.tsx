@@ -1,4 +1,4 @@
-import { BoardSkeleton } from '../../../../../shared/skeletons';
+import { BoardSkeleton } from '../../../../../shared/event-skeletons';
 
 export default function Loading() {
   return <BoardSkeleton />;

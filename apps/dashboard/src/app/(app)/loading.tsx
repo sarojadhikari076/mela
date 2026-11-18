@@ -1,5 +1,5 @@
-import { DashboardSkeleton } from '../../shared/skeletons';
+import { OverviewSkeleton } from '../../shared/skeletons';
 
 export default function Loading() {
-  return <DashboardSkeleton />;
+  return <OverviewSkeleton />;
 }

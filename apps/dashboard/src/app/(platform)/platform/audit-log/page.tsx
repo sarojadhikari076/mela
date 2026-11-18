@@ -5,10 +5,10 @@ import type { Metadata } from 'next';
 import { AuditTable } from '../../../../components/platform/platform-audit-table';
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { getPlatformAuditLog } from '../../../../lib/server/platform';
-import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
+import { ListTemplate } from '../../../../shared/templates/list-template';
 
 export const metadata: Metadata = { title: 'Platform log · Mela' };
 
@@ -21,7 +21,7 @@ export default async function PlatformAuditPage({ searchParams }: PlatformAuditP
   const page = await getPlatformAuditLog(query);
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader
         description="Everything Mela staff have changed, with who, when and why. Nobody can edit or delete it."
         title="Platform log"
@@ -53,6 +53,6 @@ export default async function PlatformAuditPage({ searchParams }: PlatformAuditP
           }}
         />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

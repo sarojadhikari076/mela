@@ -7,18 +7,14 @@ import { DataGridSkeleton } from './data/data-grid-skeleton';
 import { PageFill } from './shell/page-fill';
 
 const CARD_COUNT = 6;
-const BOARD_COLUMNS = 3;
-const BOARD_CARDS = 3;
 const PANEL_ROWS = 4;
 const PANELS_COUNT = 3;
 const FORM_TABS = 4;
 const FORM_FIELDS = 5;
 
 /**
- * A skeleton is a promise about the layout, so each piece here is built from the component it
- * stands in for, at the same size: `PageFill` and `DataGrid` for a list, `KpiGroup` for the
- * figures, and `Card` with a panel's own padding for a panel. Only the text inside is a
- * placeholder, so nothing moves when the real thing arrives (doc 04).
+ * One skeleton per page template, each built from the component it stands in for at its size, so
+ * nothing moves when the page arrives (doc 04).
  */
 
 export type HeaderProps = {
@@ -62,7 +58,7 @@ function KpiCell({ hasChart = true }: KpiCellProps) {
 
 export type KpisProps = { columns?: KpiGroupProps['columns']; count?: number; hasChart?: boolean };
 
-function Kpis({ columns = 4, count = columns, hasChart = true }: KpisProps) {
+export function Kpis({ columns = 4, count = columns, hasChart = true }: KpisProps) {
   return (
     <KpiGroup columns={columns}>
       {Array.from({ length: count }, (_, index) => (
@@ -88,7 +84,7 @@ function PanelSkeleton({ className = '', children }: PanelSkeletonProps) {
 
 export type ChartPanelProps = { className?: string };
 
-function ChartPanel({ className = '' }: ChartPanelProps) {
+export function ChartPanel({ className = '' }: ChartPanelProps) {
   return (
     <PanelSkeleton className={className}>
       <Skeleton className="h-60 w-full rounded-md" />
@@ -98,7 +94,7 @@ function ChartPanel({ className = '' }: ChartPanelProps) {
 
 export type RowsPanelProps = { className?: string; rows?: number };
 
-function RowsPanel({ className = '', rows = PANEL_ROWS }: RowsPanelProps) {
+export function RowsPanel({ className = '', rows = PANEL_ROWS }: RowsPanelProps) {
   return (
     <PanelSkeleton className={className}>
       <div className="flex flex-col gap-3">
@@ -113,7 +109,7 @@ function RowsPanel({ className = '', rows = PANEL_ROWS }: RowsPanelProps) {
 export type PageProps = { children: ReactNode; isFill?: boolean };
 
 /** Shares a boundary's semantics, so a screen reader hears one "Loading" and no placeholders. */
-function Page({ children, isFill = false }: PageProps) {
+export function Page({ children, isFill = false }: PageProps) {
   const t = useTranslations('common');
   const shared = { 'aria-busy': true as const, 'aria-label': t('loading'), role: 'status' };
 
@@ -138,7 +134,8 @@ export function ListPageSkeleton(header: ListPageSkeletonProps) {
   );
 }
 
-export function DashboardSkeleton() {
+/** The overview template: a summary sentence, its figures, a chart and the lists beside it. */
+export function OverviewSkeleton() {
   return (
     <Page>
       <Header />
@@ -148,57 +145,6 @@ export function DashboardSkeleton() {
         <RowsPanel rows={3} />
       </div>
       <RowsPanel />
-    </Page>
-  );
-}
-
-/** The overview's body: `EventOverviewHeader`, then the figures and the first panels under it. */
-function EventOverview() {
-  return (
-    <>
-      {/* `EventArtwork` beside the name, its chips and the date line, and the actions. */}
-      <div className="flex flex-nowrap items-start justify-between gap-4 lg:flex-wrap">
-        <div className="flex min-w-0 items-center gap-4">
-          <Skeleton className="hidden h-16 w-24 shrink-0 rounded-xl sm:block" />
-          <div className="flex min-w-0 flex-col gap-1">
-            <Skeleton className="h-8 w-64 max-w-full rounded-md" />
-            <Skeleton className="h-6 w-80 max-w-full rounded-md" />
-          </div>
-        </div>
-        <Skeleton className="h-9 w-10 shrink-0 rounded-xl lg:w-72" />
-      </div>
-      <Kpis columns={4} hasChart={false} />
-      <div className="grid items-start gap-6 xl:grid-cols-3">
-        <ChartPanel className="xl:col-span-2" />
-        <RowsPanel rows={3} />
-      </div>
-    </>
-  );
-}
-
-/**
- * The event's tab strip and its overview, standing in for `(detail)/layout.tsx` while it loads.
- *
- * Without this, opening an event would show **the events list's card grid**: the layout is
- * async, so its nearest loading boundary would be `events/loading.tsx` one segment up, and that
- * is six event cards. A skeleton is a promise about the layout, and that one promises the wrong
- * page. This sits at the `[eventSlug]` segment so the layout has a boundary of its own, and
- * shows the overview because that is the page an event is opened to.
- */
-export function EventPageSkeleton() {
-  return (
-    <Page>
-      {/* `EventTabs`, one segmented track below `lg`, where the sidebar does not carry them. */}
-      <Skeleton className="h-10 w-full rounded-3xl lg:hidden" />
-      <EventOverview />
-    </Page>
-  );
-}
-
-export function EventOverviewSkeleton() {
-  return (
-    <Page>
-      <EventOverview />
     </Page>
   );
 }
@@ -285,18 +231,28 @@ export function FormPageSkeleton({
   );
 }
 
-export function BoardSkeleton() {
+const RAIL_FACTS = 6;
+
+/** The detail template: the object's header, two panels, and a rail of facts beside them. */
+export function DetailSkeleton() {
   return (
-    <Page isFill>
-      <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
-        {Array.from({ length: BOARD_COLUMNS }, (_, column) => (
-          <Card key={column} className="w-80 shrink-0 gap-3 p-4">
-            <Skeleton className="h-5 w-32 rounded-md" />
-            {Array.from({ length: BOARD_CARDS }, (_, card) => (
-              <Skeleton key={card} className="h-20 w-full rounded-md" />
+    <Page>
+      <Header />
+      <div className="grid items-start gap-6 @expanded/page:grid-cols-[minmax(0,1fr)_var(--container-rail)]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <RowsPanel rows={3} />
+          <RowsPanel rows={2} />
+        </div>
+        <PanelSkeleton>
+          <div className="flex flex-col gap-3">
+            {Array.from({ length: RAIL_FACTS }, (_, index) => (
+              <div key={index} className="flex flex-col gap-1">
+                <Skeleton className="h-4 w-20 rounded-md" />
+                <Skeleton className="h-5 w-40 max-w-full rounded-md" />
+              </div>
             ))}
-          </Card>
-        ))}
+          </div>
+        </PanelSkeleton>
       </div>
     </Page>
   );

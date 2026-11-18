@@ -16,9 +16,9 @@ import { useState, type ReactNode } from 'react';
 
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { DataGrid } from '../../shared/data/data-grid';
-import { ListPage } from '../../shared/data/list-page';
 import { ListScope } from '../../shared/data/list-scope';
 import { ListToolbar, ToolbarLabel } from '../../shared/data/list-toolbar';
+import { ListTemplate } from '../../shared/templates/list-template';
 
 import { promoCodeColumns } from './promo-code-columns';
 import { PromoCodeDrawer } from './promo-code-drawer';
@@ -112,7 +112,7 @@ export function PromoCodesManager({
   });
 
   return (
-    <ListPage aria-label={t('region')}>
+    <ListTemplate aria-label={t('region')}>
       {header}
       {page.total === 0 && !isFiltered ? (
         <EmptyState action={addCode} icon={Percent} size="lg" title={t('empty')}>
@@ -130,7 +130,7 @@ export function PromoCodesManager({
           <DataGrid
             columns={columns}
             empty={
-              <EmptyState isPlain icon={Percent} size="sm" title={t('noMatch')}>
+              <EmptyState isPlain size="sm" title={t('noMatch')}>
                 {t('noMatchHint')}
               </EmptyState>
             }
@@ -175,6 +175,6 @@ export function PromoCodesManager({
           onConfirm={() => remove(removing)}
         />
       )}
-    </ListPage>
+    </ListTemplate>
   );
 }

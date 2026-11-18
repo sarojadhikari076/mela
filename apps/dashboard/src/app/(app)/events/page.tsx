@@ -11,9 +11,9 @@ import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { getEvents } from '../../../lib/server/event-directory';
 import { getSalesByEvent } from '../../../lib/server/sales';
 import { getActiveMembership } from '../../../lib/server/session';
-import { ListPage } from '../../../shared/data/list-page';
 import { ListScope } from '../../../shared/data/list-scope';
 import { PageHeader } from '../../../shared/shell/page-header';
+import { ListTemplate } from '../../../shared/templates/list-template';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('events');
@@ -74,7 +74,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
   const salesOf = new Map(sales?.items.map((row) => [row.eventId, row]));
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader title={t('title')} description={t('description')} />
       <ListScope>
         <EventsBrowser
@@ -96,6 +96,6 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
           showSales={sales !== null}
         />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

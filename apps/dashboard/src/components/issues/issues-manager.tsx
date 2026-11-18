@@ -9,9 +9,9 @@ import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
-import { ListPage } from '../../shared/data/list-page';
 import { ListScope } from '../../shared/data/list-scope';
 import { ListToolbar, type ListFilter } from '../../shared/data/list-toolbar';
+import { ListTemplate } from '../../shared/templates/list-template';
 
 import { IssueDrawer, useOpenIssue } from './issue-drawer';
 import { issueKindFilter, issueStatusFilter } from './issue-labels';
@@ -133,7 +133,7 @@ export function IssuesManager({
   ];
 
   return (
-    <ListPage aria-label={t('title')}>
+    <ListTemplate aria-label={t('title')}>
       {header}
       {page.total === 0 && !isFiltered ? (
         <EmptyState action={logButton} icon={Flag} size="lg" title={t('noneTitle')}>
@@ -158,7 +158,7 @@ export function IssuesManager({
           <DataGrid
             columns={columns}
             empty={
-              <EmptyState isPlain icon={Flag} size="sm" title={t('noMatch')}>
+              <EmptyState isPlain size="sm" title={t('noMatch')}>
                 {t('noMatchHint')}
               </EmptyState>
             }
@@ -195,6 +195,6 @@ export function IssuesManager({
           }}
         />
       )}
-    </ListPage>
+    </ListTemplate>
   );
 }

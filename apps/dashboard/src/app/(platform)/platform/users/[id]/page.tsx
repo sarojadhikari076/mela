@@ -14,6 +14,7 @@ import { getPlatformUser } from '../../../../../lib/server/platform';
 import { getCurrentUser } from '../../../../../lib/server/session';
 import { Panel } from '../../../../../shared/panel';
 import { PageHeader } from '../../../../../shared/shell/page-header';
+import { DetailTemplate } from '../../../../../shared/templates/detail-template';
 
 export const metadata: Metadata = { title: 'Person · Platform · Mela' };
 
@@ -29,69 +30,74 @@ export default async function PlatformUserPage({ params }: PlatformUserPageProps
   const isSelf = me?.id === user.id;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        actions={<UserActions isAdmin={isAdmin} isSelf={isSelf} user={user} />}
-        description={`${user.email} · joined ${formatDate(user.createdAt)}`}
-        title={user.name}
-      />
+    <DetailTemplate
+      header={
+        <>
+          <PageHeader
+            actions={<UserActions isAdmin={isAdmin} isSelf={isSelf} user={user} />}
+            description={`${user.email} · joined ${formatDate(user.createdAt)}`}
+            title={user.name}
+          />
 
-      {user.disabledAt && (
-        <Alert status="danger">
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Title>Disabled on {formatDateTime(user.disabledAt, LONDON)}</Alert.Title>
-            <Alert.Description>“{user.disabledReason}” They can’t sign in.</Alert.Description>
-          </Alert.Content>
-        </Alert>
-      )}
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Account">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-muted">Signs in with</dt>
-              <dd className="capitalize">{user.signInMethods.join(', ') || 'Nothing yet'}</dd>
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-muted">Two-step verification</dt>
-              <dd>{user.twoFactorEnabled ? 'On' : 'Off'}</dd>
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-muted">Last signed in</dt>
-              <dd>{user.lastSignInAt ? formatDateTime(user.lastSignInAt, LONDON) : 'Never'}</dd>
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-muted">Signed in now</dt>
-              <dd>
-                {activeSessions === 1
-                  ? '1 browser or device'
-                  : `${String(activeSessions)} browsers or devices`}
-              </dd>
-            </div>
-          </dl>
-        </Panel>
-
-        <Panel
-          description={
-            isSelf
-              ? 'Another admin changes your own access.'
-              : 'Who on Mela’s own team can open this console'
-          }
-          title="Mela staff"
-        >
-          {isAdmin ? (
-            <PlatformRoleSelect isDisabled={isSelf} user={user} />
-          ) : (
-            <Paragraph size="sm">
-              {user.platformRole
-                ? PLATFORM_ROLE_LABELS[user.platformRole]
-                : NO_PLATFORM_ACCESS_LABEL}
-            </Paragraph>
+          {user.disabledAt && (
+            <Alert status="danger">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Title>Disabled on {formatDateTime(user.disabledAt, LONDON)}</Alert.Title>
+                <Alert.Description>“{user.disabledReason}” They can’t sign in.</Alert.Description>
+              </Alert.Content>
+            </Alert>
           )}
-        </Panel>
-      </div>
+        </>
+      }
+      rail={
+        <>
+          <Panel title="Account">
+            <dl className="grid gap-y-4 text-sm">
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-muted">Signs in with</dt>
+                <dd className="capitalize">{user.signInMethods.join(', ') || 'Nothing yet'}</dd>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-muted">Two-step verification</dt>
+                <dd>{user.twoFactorEnabled ? 'On' : 'Off'}</dd>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-muted">Last signed in</dt>
+                <dd>{user.lastSignInAt ? formatDateTime(user.lastSignInAt, LONDON) : 'Never'}</dd>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-muted">Signed in now</dt>
+                <dd>
+                  {activeSessions === 1
+                    ? '1 browser or device'
+                    : `${String(activeSessions)} browsers or devices`}
+                </dd>
+              </div>
+            </dl>
+          </Panel>
 
+          <Panel
+            description={
+              isSelf
+                ? 'Another admin changes your own access.'
+                : 'Who on Mela’s own team can open this console'
+            }
+            title="Mela staff"
+          >
+            {isAdmin ? (
+              <PlatformRoleSelect isDisabled={isSelf} user={user} />
+            ) : (
+              <Paragraph size="sm">
+                {user.platformRole
+                  ? PLATFORM_ROLE_LABELS[user.platformRole]
+                  : NO_PLATFORM_ACCESS_LABEL}
+              </Paragraph>
+            )}
+          </Panel>
+        </>
+      }
+    >
       <Panel description="Where they work, and their role there" title="Organisations">
         {memberships.length === 0 ? (
           <Paragraph size="sm" className="text-muted">
@@ -141,6 +147,6 @@ export default async function PlatformUserPage({ params }: PlatformUserPageProps
           </ul>
         )}
       </Panel>
-    </div>
+    </DetailTemplate>
   );
 }

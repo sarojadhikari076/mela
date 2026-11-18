@@ -103,7 +103,7 @@ export function GuestImportDrawer({
 
         <DropZone
           aria-label={t('drop')}
-          className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-separator p-6 text-center data-[drop-target]:border-accent"
+          className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-separator p-6 text-center data-[drop-target]:border-accent"
           getDropOperation={(types) =>
             CSV_TYPES.some((type) => types.has(type)) ? 'copy' : 'cancel'
           }

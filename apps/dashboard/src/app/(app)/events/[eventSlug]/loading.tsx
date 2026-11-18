@@ -1,4 +1,4 @@
-import { EventPageSkeleton } from '../../../../shared/skeletons';
+import { EventPageSkeleton } from '../../../../shared/event-skeletons';
 
 /**
  * The boundary for the event's own layout. Without one here, `(detail)/layout.tsx` suspends up to

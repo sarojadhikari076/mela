@@ -10,11 +10,11 @@ import { orderPaidFilter, orderStatusFilter } from '../../../../../../lib/labels
 import { readListParams } from '../../../../../../lib/list-params';
 import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import { getOrders } from '../../../../../../lib/server/session';
-import { ListPage } from '../../../../../../shared/data/list-page';
 import { ListScope } from '../../../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 import { PageHeader } from '../../../../../../shared/shell/page-header';
+import { ListTemplate } from '../../../../../../shared/templates/list-template';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('ordersPage');
@@ -46,17 +46,17 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
 
   if (orders.total === 0 && !isFiltered) {
     return (
-      <ListPage>
+      <ListTemplate>
         <PageHeader level={2} title={t('title')} />
         <EmptyState icon={Receipt} size="lg" title={t('emptyTitle')}>
           {t('eventEmptyHint')}
         </EmptyState>
-      </ListPage>
+      </ListTemplate>
     );
   }
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader level={2} title={t('title')} />
       <ListScope>
         <ListToolbar
@@ -83,6 +83,6 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
           timeZone={event.timezone}
         />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

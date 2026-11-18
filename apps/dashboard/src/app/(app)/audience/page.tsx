@@ -7,11 +7,11 @@ import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 import { AudienceTable } from '../../../components/orders/audience-table';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { getActiveMembership, getAudience } from '../../../lib/server/session';
-import { ListPage } from '../../../shared/data/list-page';
 import { ListScope } from '../../../shared/data/list-scope';
 import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
+import { ListTemplate } from '../../../shared/templates/list-template';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('audience');
@@ -49,7 +49,7 @@ export default async function AudiencePage({ searchParams }: AudiencePageProps) 
   }
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader title={title} description={description} />
       <ListScope>
         <ListToolbar searchLabel={t('search')} />
@@ -63,6 +63,6 @@ export default async function AudiencePage({ searchParams }: AudiencePageProps) 
           }}
         />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

@@ -5,9 +5,9 @@ import { DoorFeesTable } from '../../../../components/platform/door-fees-table';
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { listDoorFeesOwed } from '../../../../lib/server/platform-door-fees';
 import { getCurrentUser } from '../../../../lib/server/session';
-import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { PageHeader } from '../../../../shared/shell/page-header';
+import { ListTemplate } from '../../../../shared/templates/list-template';
 
 export const metadata: Metadata = { title: 'Door fees · Platform · Mela' };
 
@@ -19,7 +19,7 @@ export default async function PlatformDoorFeesPage({ searchParams }: PlatformDoo
   const [page, user] = await Promise.all([listDoorFeesOwed(query), getCurrentUser()]);
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader
         description="Mela's fee on each door sale is owed until a paid payout nets it or the organiser pays Mela directly. A rupee organiser's next paid payout settles its own; record a payment only when money has reached Mela's account."
         title="Door fees owed"
@@ -27,6 +27,6 @@ export default async function PlatformDoorFeesPage({ searchParams }: PlatformDoo
       <ListScope>
         <DoorFeesTable isAdmin={user?.platformRole === 'ADMIN'} page={page} />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

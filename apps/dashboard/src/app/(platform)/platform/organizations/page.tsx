@@ -5,10 +5,10 @@ import type { Metadata } from 'next';
 import { OrganizationsTable } from '../../../../components/platform/platform-tables';
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { getPlatformOrganizations } from '../../../../lib/server/platform';
-import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
+import { ListTemplate } from '../../../../shared/templates/list-template';
 
 export const metadata: Metadata = { title: 'Organisations · Platform · Mela' };
 
@@ -23,7 +23,7 @@ export default async function PlatformOrganizationsPage({
   const page = await getPlatformOrganizations(query);
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader
         description="Every organiser on Mela, with what they sell and how they're paid."
         title="Organisations"
@@ -53,6 +53,6 @@ export default async function PlatformOrganizationsPage({
           }}
         />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

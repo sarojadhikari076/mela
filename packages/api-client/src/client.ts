@@ -1,4 +1,5 @@
 import { createClient, createConfig, type Client } from './generated/client/index.js';
+import { retryOnce } from './retry.js';
 
 export type ApiClient = Client;
 
@@ -12,9 +13,12 @@ type CreateApiClientArgs = {
   credentials?: RequestCredentials;
 };
 
+/** Every client retries a failed read once (`retry.ts`); `fetch` is read when a call is made. */
 export function createApiClient({ baseUrl, fetch, credentials }: CreateApiClientArgs): ApiClient {
+  const send: typeof globalThis.fetch = (input, init) => (fetch ?? globalThis.fetch)(input, init);
+
   return createClient(
-    createConfig({ baseUrl, ...(fetch && { fetch }), ...(credentials && { credentials }) }),
+    createConfig({ baseUrl, fetch: retryOnce(send), ...(credentials && { credentials }) }),
   );
 }
 

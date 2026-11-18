@@ -1,5 +1,5 @@
-import { PanelsSkeleton } from '../../../../../shared/skeletons';
+import { DetailSkeleton } from '../../../../../shared/skeletons';
 
 export default function Loading() {
-  return <PanelsSkeleton panels={4} rows={3} />;
+  return <DetailSkeleton />;
 }

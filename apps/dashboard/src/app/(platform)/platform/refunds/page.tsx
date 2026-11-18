@@ -5,10 +5,10 @@ import { RefundsByHandTable } from '../../../../components/platform/refunds-by-h
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { listRefundsByHand } from '../../../../lib/server/platform-refunds';
 import { getCurrentUser } from '../../../../lib/server/session';
-import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
+import { ListTemplate } from '../../../../shared/templates/list-template';
 
 export const metadata: Metadata = { title: 'Refunds to send · Platform · Mela' };
 
@@ -20,7 +20,7 @@ export default async function PlatformRefundsPage({ searchParams }: PlatformRefu
   const [page, user] = await Promise.all([listRefundsByHand(query), getCurrentUser()]);
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader
         description={`eSewa refunds, and part of a Khalti payment, sent from the wallet's merchant portal. Nepal gives ${String(REFUND_BY_HAND_DAYS)} days. Oldest first.`}
         title="Refunds to send"
@@ -38,6 +38,6 @@ export default async function PlatformRefundsPage({ searchParams }: PlatformRefu
         />
         <RefundsByHandTable isAdmin={user?.platformRole === 'ADMIN'} page={page} />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

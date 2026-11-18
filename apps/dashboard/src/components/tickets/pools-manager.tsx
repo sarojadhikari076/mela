@@ -9,10 +9,10 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
-import { ListPage } from '../../shared/data/list-page';
 import { ListScope } from '../../shared/data/list-scope';
 import { ListToolbar } from '../../shared/data/list-toolbar';
 import { PageHeader } from '../../shared/shell/page-header';
+import { ListTemplate } from '../../shared/templates/list-template';
 
 import { PoolDialog } from './pool-dialog';
 
@@ -160,7 +160,7 @@ export function PoolsManager({
   });
 
   return (
-    <ListPage aria-label={t('region')}>
+    <ListTemplate aria-label={t('region')}>
       {/*
         The description is what tells an organiser what a pool even is, so it stays on the page
         and not only in the empty state. The action sits beside the title, as every page's does.
@@ -182,7 +182,7 @@ export function PoolsManager({
             columns={columns}
             defaultSort={{ column: 'name', direction: 'asc' }}
             empty={
-              <EmptyState isPlain icon={Layers} size="sm" title={t('noPoolsMatch')}>
+              <EmptyState isPlain size="sm" title={t('noPoolsMatch')}>
                 {t('noPoolsMatchHint')}
               </EmptyState>
             }
@@ -208,6 +208,6 @@ export function PoolsManager({
           }}
         />
       )}
-    </ListPage>
+    </ListTemplate>
   );
 }

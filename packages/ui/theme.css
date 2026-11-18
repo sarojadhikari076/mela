@@ -470,6 +470,9 @@
  */
 @theme {
   --container-site: 72rem;
+  /* A detail page's right rail, and a one-column form's width (decision 745). */
+  --container-rail: 20rem;
+  --container-reading: 40rem;
 
   /*
    * The size classes a component is measured against, named rather than typed out. Doc 04's

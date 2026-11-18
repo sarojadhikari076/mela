@@ -8,10 +8,10 @@ import { PAYOUT_STATUS_LABELS } from '../../../../lib/labels/platform-labels';
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { listPlatformPayouts } from '../../../../lib/server/platform-payouts';
 import { getCurrentUser } from '../../../../lib/server/session';
-import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
+import { ListTemplate } from '../../../../shared/templates/list-template';
 
 export const metadata: Metadata = { title: 'Payouts · Platform · Mela' };
 
@@ -30,7 +30,7 @@ export default async function PlatformPayoutsPage({ searchParams }: PlatformPayo
   const approved = query.status === 'APPROVED' ? page.items.map(({ id }) => id) : [];
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader
         actions={
           isAdmin && query.status === 'APPROVED' ? (
@@ -58,6 +58,6 @@ export default async function PlatformPayoutsPage({ searchParams }: PlatformPayo
         />
         <PlatformPayoutsTable isAdmin={isAdmin} page={page} />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

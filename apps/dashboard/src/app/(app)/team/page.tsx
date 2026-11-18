@@ -7,11 +7,11 @@ import { MembersTable } from '../../../components/team/members-table';
 import { PendingInvitations } from '../../../components/team/pending-invitations';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { getActiveMembership, getInvitations, getMembers } from '../../../lib/server/session';
-import { ListPage } from '../../../shared/data/list-page';
 import { ListScope } from '../../../shared/data/list-scope';
 import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
+import { ListTemplate } from '../../../shared/templates/list-template';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('team');
@@ -50,7 +50,7 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
   }
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader
         actions={<InviteButton actorRole={organization.role} organizationId={organization.id} />}
         description={t('description')}
@@ -67,6 +67,6 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
           page={members}
         />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }

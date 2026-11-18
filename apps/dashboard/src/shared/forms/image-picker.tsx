@@ -90,7 +90,7 @@ export function ImagePicker({
 
       <DropZone
         aria-label={t('drop', { label })}
-        className="relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed border-separator p-4 text-center data-[drop-target]:border-accent"
+        className="relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-dashed border-separator p-4 text-center data-[drop-target]:border-accent"
         getDropOperation={(types) =>
           IMAGE_CONTENT_TYPES.some((type) => types.has(type)) ? 'copy' : 'cancel'
         }

@@ -7,10 +7,10 @@ import { OrdersTable } from '../../../../components/platform/platform-orders-tab
 import { orderStatusFilter } from '../../../../lib/labels/order-labels';
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { getPlatformOrders } from '../../../../lib/server/platform';
-import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
+import { ListTemplate } from '../../../../shared/templates/list-template';
 
 export const metadata: Metadata = { title: 'Orders · Platform · Mela' };
 
@@ -28,7 +28,7 @@ export default async function PlatformOrdersPage({ searchParams }: PlatformOrder
   );
 
   return (
-    <ListPage>
+    <ListTemplate>
       <PageHeader
         description="Find any order by its code, the buyer's name or email, or its Stripe payment."
         title="Orders"
@@ -45,6 +45,6 @@ export default async function PlatformOrdersPage({ searchParams }: PlatformOrder
           }}
         />
       </ListScope>
-    </ListPage>
+    </ListTemplate>
   );
 }
