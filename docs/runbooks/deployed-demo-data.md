@@ -12,8 +12,10 @@ anyone real has bought a ticket, this runbook is closed: ask for a staging envir
 
 1. **Backs up.** A Neon branch copies the live database as it is (instant, copy-on-write), and the
    runner copies whatever R2 holds to a local folder before the seed empties both buckets.
-2. **Empties every table but `_prisma_migrations`,** in one transaction, and puts back the 15 cities,
-   the only rows a migration inserts as data (`20261112170000_discovery`). Dropping the schema
+2. **Empties every table but `_prisma_migrations`,** in one transaction, and puts back the 15 cities
+   and BS 2083's 41 saait dates, the only rows migrations insert as data
+   (`20261112170000_discovery`, `20261117181345_saait_dates`); the seed's palace reads the saait
+   dates. Dropping the schema
    instead would take `pg_trgm`, `btree_gist` and Neon's own `pg_session_jwt` with it, because they
    live in `public`. The four append-only tables (`audit_log`, `invoice`, `ledger_entry`,
    `platform_audit_entry`) refuse `TRUNCATE`; their `*_no_truncate` guards come off inside the
@@ -47,13 +49,15 @@ anyone real has bought a ticket, this runbook is closed: ask for a staging envir
    --no-compute`, then `pnpm ops neonctl branches list` until it says `ready`. No compute is needed
    until you want to read it.
 2. **Empty.** `psql "$DIRECT_DATABASE_URL" -X -f wipe.sql`. It ends with `users|0`,
-   `cities|15` and `guards enabled|8 of 8`; anything else and it rolled back.
+   `cities|15`, `saait dates|41` and `guards enabled|12 of 12`; anything else and it rolled back.
 3. **Seed.** `node seed-deployed.mjs <backup folder>`, with a folder you keep rather than a
    temporary one. It took 136 seconds on 13 November, every statement crossing the network to
    London. It prints the R2 objects it backed up and ends with
    `admin verifies with DEMO_PASSWORD: true` and `old password still works: false`.
 4. **Rename.** `psql "$DIRECT_DATABASE_URL" -X -f rename-staff.sql`. It lists each column it
-   changed and ends with `guards enabled|8 of 8` and the six staff addresses.
+   changed and ends with `guards enabled|12 of 12` and the six staff addresses. Last run on 18
+   November 2026, for P1's release: 17 bookings at Utsav, backup branch
+   `before-demo-seed-2026-11-18`.
 5. **Look.** `https://melatickets.com` lists the seeded events with their artwork, and
    `https://app.melatickets.com` signs in as `admin@melatickets.com`.
 6. **Tell the owner** that their own accounts went with it: Google sign-in makes a new, empty user,
@@ -97,8 +101,10 @@ ALTER TABLE audit_log ENABLE TRIGGER audit_log_no_truncate;
 ALTER TABLE invoice ENABLE TRIGGER invoice_no_truncate;
 ALTER TABLE ledger_entry ENABLE TRIGGER ledger_entry_no_truncate;
 ALTER TABLE platform_audit_entry ENABLE TRIGGER platform_audit_no_truncate;
--- Paste the INSERT INTO "city" statement from 20261112170000_discovery/migration.sql here.
+-- Paste the INSERT INTO "city" statement from 20261112170000_discovery/migration.sql and the
+-- INSERT INTO "saait_date" statement from 20261117181345_saait_dates/migration.sql here.
 SELECT 'cities', count(*) FROM city;
+SELECT 'saait dates', count(*) FROM saait_date;
 SELECT 'users', count(*) FROM "user";
 SELECT 'guards enabled', count(*) FILTER (WHERE t.tgenabled = 'O') || ' of ' || count(*)
   FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
@@ -177,6 +183,8 @@ ALTER TABLE audit_log DISABLE TRIGGER audit_log_no_changes;
 ALTER TABLE invoice DISABLE TRIGGER invoice_no_changes;
 ALTER TABLE ledger_entry DISABLE TRIGGER ledger_entry_no_changes;
 ALTER TABLE platform_audit_entry DISABLE TRIGGER platform_audit_no_changes;
+ALTER TABLE receipt DISABLE TRIGGER receipt_no_changes;
+ALTER TABLE booking_payment DISABLE TRIGGER booking_payment_forward_only;
 DO $$
 DECLARE col record; changed bigint;
 BEGIN
@@ -203,6 +211,8 @@ ALTER TABLE audit_log ENABLE TRIGGER audit_log_no_changes;
 ALTER TABLE invoice ENABLE TRIGGER invoice_no_changes;
 ALTER TABLE ledger_entry ENABLE TRIGGER ledger_entry_no_changes;
 ALTER TABLE platform_audit_entry ENABLE TRIGGER platform_audit_no_changes;
+ALTER TABLE receipt ENABLE TRIGGER receipt_no_changes;
+ALTER TABLE booking_payment ENABLE TRIGGER booking_payment_forward_only;
 SELECT 'guards enabled', count(*) FILTER (WHERE t.tgenabled = 'O') || ' of ' || count(*)
   FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
   JOIN pg_namespace n ON n.oid = c.relnamespace

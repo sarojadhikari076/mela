@@ -39,9 +39,10 @@ site**, doc 20). Leftovers: doc 20.
 
 **Deployed through `3742f455`** (18 Nov, `pnpm release all`, all five green: P1, the booking book,
 with hardening 620-628 and growth 650-653 before it). Sites, API logs and Sentry clean after it.
-**The live database has no palace demo data yet**: BS 2083's saait dates came with P1c's
-migration, but Utsav and its bookings only come from the seed, and `runbooks/deployed-demo-data.md`
-empties every table first. The owner decides that, tests P1 by doc 19's "Party palaces" sections,
+**The live database was reset to the seed on 18 Nov** (runbook `deployed-demo-data.md`, backup
+branch `before-demo-seed-2026-11-18`): Utsav has 17 bookings in every state, Sagun is empty, staff
+are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow (doc 20), so the
+family's SMS code works only locally. The owner tests P1 by doc 19's "Party palaces" sections,
 rehearses "The palace demo, in five minutes" as `admin@` at Utsav for the 4 Dec visits, and decides
 doc 20's "pre-launch pass". P2 waits for the visits (669). Open: oversell, Outlook, Apple Mail,
 LCP, Hobby.
