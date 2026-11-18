@@ -26,9 +26,9 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { useAuthCalls } from '../../lib/browser/use-auth-calls';
 import { useProblem } from '../../lib/browser/use-problem';
 import { useResolver } from '../../lib/browser/use-resolver';
+import { CountryField } from '../../shared/forms/country-field';
 import { OffersField } from '../../shared/forms/offers-field';
 
-import { CountryField } from './country-field';
 import { PageAddressLine } from './page-address-line';
 
 /** The country sets the currency and home zone on the API (decision 763), so neither is asked. */

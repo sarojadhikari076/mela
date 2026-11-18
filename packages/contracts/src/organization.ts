@@ -7,7 +7,9 @@ import { orNull } from './nullable.js';
 import { ORGANIZATION_OFFERS } from './offers.js';
 import { ORGANIZATION_COUNTRY_CODES } from './org-countries.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
+import { phoneSchema } from './phone.js';
 import { emailInput, singleLine } from './text.js';
+import { timeZoneSchema } from './time-zones.js';
 
 /** The organization roles from docs/03-product-requirements.md. */
 export const ORGANIZATION_ROLES = [
@@ -99,6 +101,12 @@ export const updateOrganizationSchema = z
     currency: organizationCurrencySchema.optional(),
     /** Which menus the dashboard shows. Tickets can't be dropped while an event is still to come. */
     offers: organizationOffersSchema.optional(),
+    /** Sets nothing else by itself: the currency and zone are their own settings (decision 766). */
+    country: organizationCountrySchema.optional(),
+    timeZone: timeZoneSchema.optional(),
+    /** How buyers and families reach the organiser. Empty takes it off. */
+    supportEmail: z.literal('').or(emailInput()).optional(),
+    supportPhone: z.literal('').or(phoneSchema).optional(),
   })
   .refine((body) => Object.keys(body).length > 0, 'Change something');
 
@@ -115,6 +123,8 @@ export const organizationSchema = z.object({
   country: organizationCountrySchema,
   /** Where its records that belong to no one event are read (decision 597). */
   timeZone: z.string(),
+  supportEmail: z.string(),
+  supportPhone: z.string(),
   /** The organiser terms it runs under; owners are asked again when it is not the current one. */
   termsVersion: orNull(z.string()),
 });

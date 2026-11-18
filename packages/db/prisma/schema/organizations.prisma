@@ -46,6 +46,9 @@ model Organization {
   // records that belong to no one event are read: a day of sales, a ledger entry.
   country         String             @db.Char(2)
   timeZone        String             @map("time_zone")
+  // How buyers and families reach it (decision 766). Empty until set.
+  supportEmail    String             @default("") @map("support_email")
+  supportPhone    String             @default("") @map("support_phone")
   // Null means not registered. Rates are basis points, and each order keeps the rate it used.
   vatNumber       String?            @map("vat_number")
   vatRateBp       Int                @default(0) @map("vat_rate_bp")

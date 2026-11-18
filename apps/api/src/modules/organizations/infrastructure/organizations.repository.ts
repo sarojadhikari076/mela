@@ -5,8 +5,6 @@ import {
   organizationRoleSchema,
   toCurrencyCode,
   vatSettingsSchema,
-  type BrandColorId,
-  type CurrencyCode,
   type CreateOrganizationInput,
   type Membership,
   type Organization,
@@ -23,6 +21,7 @@ import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 
 import { OrganizationSlugTakenError } from '../domain/organization-errors.js';
+import type { OrganizationSettings } from '../domain/setting-changes.js';
 
 /** The organisation's name and its VAT settings, read under the lock the change needs. */
 export type VatSettingsBefore = { name: string; currency: string; settings: VatSettings };
@@ -36,6 +35,8 @@ const ORGANIZATION_VIEW = {
   offers: true,
   country: true,
   timeZone: true,
+  supportEmail: true,
+  supportPhone: true,
   termsVersion: true,
 } as const;
 
@@ -53,13 +54,15 @@ function toOrganization(row: OrganizationRow): Organization {
   };
 }
 
+const SETTINGS_VIEW = {
+  ...ORGANIZATION_VIEW,
+  id: false,
+  slug: false,
+  termsVersion: false,
+} as const;
+
 /** The settings a change is recorded against, read under the lock the change needs. */
-export type SettingsBefore = {
-  name: string;
-  brandColor: BrandColorId;
-  currency: CurrencyCode;
-  offers: OrganizationOffers;
-};
+export type SettingsBefore = OrganizationSettings;
 
 const ORGANIZATION_WITH_SUSPENSION = {
   ...ORGANIZATION_VIEW,
@@ -303,7 +306,7 @@ export class OrganizationsRepository {
 
     const before = await transaction.organization.findUniqueOrThrow({
       where: { id: organizationId },
-      select: { name: true, brandColor: true, currency: true, offers: true },
+      select: SETTINGS_VIEW,
     });
 
     return { ...before, currency: toCurrencyCode(before.currency) };

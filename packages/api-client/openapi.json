@@ -23040,6 +23040,12 @@
           "timeZone": {
             "type": "string"
           },
+          "supportEmail": {
+            "type": "string"
+          },
+          "supportPhone": {
+            "type": "string"
+          },
           "termsVersion": {
             "type": "string",
             "nullable": true
@@ -23124,6 +23130,8 @@
           "offers",
           "country",
           "timeZone",
+          "supportEmail",
+          "supportPhone",
           "termsVersion",
           "role",
           "suspension",
@@ -23263,6 +23271,12 @@
                 "timeZone": {
                   "type": "string"
                 },
+                "supportEmail": {
+                  "type": "string"
+                },
+                "supportPhone": {
+                  "type": "string"
+                },
                 "termsVersion": {
                   "type": "string",
                   "nullable": true
@@ -23347,6 +23361,8 @@
                 "offers",
                 "country",
                 "timeZone",
+                "supportEmail",
+                "supportPhone",
                 "termsVersion",
                 "role",
                 "suspension",
@@ -23429,6 +23445,12 @@
                     ]
                   },
                   "timeZone": {
+                    "type": "string"
+                  },
+                  "supportEmail": {
+                    "type": "string"
+                  },
+                  "supportPhone": {
                     "type": "string"
                   },
                   "termsVersion": {
@@ -23515,6 +23537,8 @@
                   "offers",
                   "country",
                   "timeZone",
+                  "supportEmail",
+                  "supportPhone",
                   "termsVersion",
                   "role",
                   "suspension",
@@ -23646,6 +23670,12 @@
                 "timeZone": {
                   "type": "string"
                 },
+                "supportEmail": {
+                  "type": "string"
+                },
+                "supportPhone": {
+                  "type": "string"
+                },
                 "termsVersion": {
                   "type": "string",
                   "nullable": true
@@ -23730,6 +23760,8 @@
                 "offers",
                 "country",
                 "timeZone",
+                "supportEmail",
+                "supportPhone",
                 "termsVersion",
                 "role",
                 "suspension",
@@ -23879,6 +23911,12 @@
           "timeZone": {
             "type": "string"
           },
+          "supportEmail": {
+            "type": "string"
+          },
+          "supportPhone": {
+            "type": "string"
+          },
           "termsVersion": {
             "type": "string",
             "nullable": true
@@ -23893,6 +23931,8 @@
           "offers",
           "country",
           "timeZone",
+          "supportEmail",
+          "supportPhone",
           "termsVersion"
         ],
         "additionalProperties": false
@@ -23938,6 +23978,55 @@
               "TICKETS",
               "VENUE",
               "BOTH"
+            ]
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "NP",
+              "GB",
+              "AU",
+              "US",
+              "CA",
+              "NZ",
+              "IE",
+              "DE",
+              "FR",
+              "NL",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "AT",
+              "FI"
+            ]
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "supportEmail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "maxLength": 254
+              }
+            ]
+          },
+          "supportPhone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "maxLength": 40
+              }
             ]
           }
         },
@@ -43383,6 +43472,9 @@
                     "ORGANIZATION_BRAND_CHANGED",
                     "ORGANIZATION_CURRENCY_CHANGED",
                     "ORGANIZATION_OFFERS_CHANGED",
+                    "ORGANIZATION_COUNTRY_CHANGED",
+                    "ORGANIZATION_TIME_ZONE_CHANGED",
+                    "ORGANIZATION_CONTACT_CHANGED",
                     "VAT_SETTINGS_CHANGED",
                     "PAYOUTS_CONNECTED",
                     "PAYOUTS_STATUS_CHANGED",

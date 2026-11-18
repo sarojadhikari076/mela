@@ -3,17 +3,17 @@ import { hasCurrentTerms, includesLine, roleCan, taxRulesFor } from '@mela/contr
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { ShowSetupSteps } from '../../../components/onboarding/hide-setup-steps';
 import { TermsBanner } from '../../../components/organizations/terms-banner';
 import { OrganizerCheckPanel } from '../../../components/payouts/organizer-check-panel';
 import { BrandColorForm } from '../../../components/settings/brand-color-form';
-import { OrganizationCurrencyForm } from '../../../components/settings/organization-currency-form';
-import { OrganizationNameForm } from '../../../components/settings/organization-name-form';
-import { OrganizationOffersForm } from '../../../components/settings/organization-offers-form';
+import { GeneralSettingsForm } from '../../../components/settings/general-settings-form';
 import { OrganizationProfileForm } from '../../../components/settings/organization-profile-form';
 import { PayoutsCard } from '../../../components/settings/payouts-card';
 import { PlanAndLimits } from '../../../components/settings/plan-and-limits';
 import { VatSettingsForm } from '../../../components/settings/vat-settings-form';
 import { getOrganizerCheck } from '../../../lib/server/ledger';
+import { getReadiness } from '../../../lib/server/readiness';
 import {
   getActiveMembership,
   getOrganizationPayouts,
@@ -50,15 +50,18 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   const collectsRupees = organization?.currency === 'NPR';
   // A venue is paid by its own families, into its own account (decision 663): no payouts to show.
   const sellsTickets = organization ? includesLine(organization.offers, 'tickets') : false;
-  const [vat, payouts, check, plan, profile] = organization
+  const [vat, payouts, check, plan, profile, readiness] = organization
     ? await Promise.all([
         getOrganizationVat(organization.id),
         sellsTickets ? getOrganizationPayouts(organization.id) : null,
         collectsRupees && sellsTickets ? getOrganizerCheck(organization.id) : null,
         getPlan(organization.id).catch(() => null),
         getOrganizationPublicProfile(organization.id),
+        getReadiness(organization.id).catch(() => null),
       ])
-    : [null, null, null, null, null];
+    : [null, null, null, null, null, null];
+  // A member who hid the home's setup steps can bring them back from here (decision 765).
+  const setupHidden = readiness?.hiddenAt !== null && readiness?.hiddenAt !== undefined;
 
   const tabs = [
     {
@@ -69,17 +72,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
         <Panel className="max-w-3xl" title={t('general.title')}>
           <div className="flex flex-col gap-6">
             {organization && roleCan(organization.role, 'write', 'Organization') ? (
-              <>
-                <OrganizationNameForm name={organization.name} organizationId={organization.id} />
-                <OrganizationCurrencyForm
-                  currency={organization.currency}
-                  organizationId={organization.id}
-                />
-                <OrganizationOffersForm
-                  offers={organization.offers}
-                  organizationId={organization.id}
-                />
-              </>
+              <GeneralSettingsForm organization={organization} />
             ) : (
               <dl className="flex flex-col gap-4">
                 <Fact layout="beside" label={t('general.name')}>
@@ -107,6 +100,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
                 {organization && roles(organization.role)}
               </Fact>
             </dl>
+            {organization && setupHidden && <ShowSetupSteps organizationId={organization.id} />}
             {organization && (
               <BrandColorForm
                 brandColor={organization.brandColor}

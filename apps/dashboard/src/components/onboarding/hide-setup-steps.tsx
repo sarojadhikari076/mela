@@ -1,6 +1,6 @@
 'use client';
 
-import { EyeSlash } from '@gravity-ui/icons';
+import { Eye, EyeSlash } from '@gravity-ui/icons';
 import { Button, toast } from '@heroui/react';
 import { attempt, readinessControllerSetVisibility } from '@mela/api-client';
 import { useRouter } from 'next/navigation';
@@ -72,6 +72,27 @@ export function HideSetupSteps({ organizationId }: HideSetupStepsProps) {
     >
       <EyeSlash aria-hidden />
       {t('hide')}
+    </Button>
+  );
+}
+
+/** Brings the home's setup steps back for a member who hid them, from Settings › General. */
+export function ShowSetupSteps({ organizationId }: HideSetupStepsProps) {
+  const t = useTranslations('getStarted');
+  const { isPending, setHidden } = useSetupStepsVisibility(organizationId);
+
+  return (
+    <Button
+      className="self-start"
+      isPending={isPending}
+      size="sm"
+      variant="ghost"
+      onPress={() => {
+        void setHidden(false);
+      }}
+    >
+      <Eye aria-hidden />
+      {t('show')}
     </Button>
   );
 }

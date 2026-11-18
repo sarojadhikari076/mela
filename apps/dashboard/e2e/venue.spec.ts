@@ -61,9 +61,14 @@ test('a palace signs up as a venue, and its menus show no ticket pages', async (
   // Settings says what it offers, and changing it brings ticketing's menus back beside the venue.
   await page.goto('/settings');
   await expect(page.getByRole('radio', { name: /^A venue/ })).toBeChecked();
+  // One form with one save bar, which appears only once something changes (decision 766).
+  const saveBar = page.getByRole('region', { name: 'Unsaved changes' });
+
+  await expect(saveBar).toBeHidden();
   await choose(page, /^Both/);
-  await page.getByRole('button', { name: 'Save what you offer' }).click();
-  await expect(page.getByText('Your menus now show tickets and your venue')).toBeVisible();
+  await saveBar.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Settings saved')).toBeVisible();
+  await expect(saveBar).toBeHidden();
   await expect(mainMenu(page).getByRole('link', { name: 'Events', exact: true })).toBeVisible();
 });
 

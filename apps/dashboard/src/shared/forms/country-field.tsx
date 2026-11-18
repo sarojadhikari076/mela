@@ -10,7 +10,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import type { Control, FieldPath, FieldValues } from 'react-hook-form';
 
-import { FormSelectField } from '../../shared/forms/form-select-field';
+import { FormSelectField } from './form-select-field';
 
 type CountryFieldProps<Values extends FieldValues> = {
   control: Control<Values>;
@@ -21,6 +21,8 @@ type CountryFieldProps<Values extends FieldValues> = {
   currencyName: (currency: CurrencyCode) => string;
   /** A line under that, such as online rupee payments still to come. */
   note?: string;
+  /** In place of what the country sets, where choosing it sets nothing else (Settings). */
+  hint?: string;
 };
 
 /**
@@ -33,6 +35,7 @@ export function CountryField<Values extends FieldValues>({
   value,
   currencyName,
   note,
+  hint,
 }: CountryFieldProps<Values>) {
   const t = useTranslations('organisation');
   const locale = useLocale();
@@ -49,11 +52,12 @@ export function CountryField<Values extends FieldValues>({
   }, [locale]);
   const country = countryOf(value);
   const sets =
-    country &&
-    t('countryHint', {
-      currency: currencyName(country.currency),
-      zone: timeZoneLabel(country.timeZone),
-    });
+    hint ??
+    (country &&
+      t('countryHint', {
+        currency: currencyName(country.currency),
+        zone: timeZoneLabel(country.timeZone),
+      }));
 
   return (
     <FormSelectField

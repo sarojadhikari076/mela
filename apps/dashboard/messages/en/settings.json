@@ -6,28 +6,23 @@
       "label": "Settings",
       "general": "General",
       "payouts": "Payouts",
-      "vat": "VAT",
+      "vat": "Tax",
       "plan": "Plan and limits",
       "profile": "Public profile"
     },
     "general": {
       "title": "Organisation",
-      "name": "Name",
+      "name": "Organisation name",
       "currency": "Currency",
       "webAddress": "Web address",
-      "yourRole": "Your role"
-    },
-    "name": {
-      "label": "Organisation name",
-      "description": "Buyers see this on the event page, in their ticket email and on the PDF. Changing it changes all of them.",
-      "submit": "Save name",
-      "saved": "Organisation renamed"
-    },
-    "currency": {
-      "label": "Currency",
-      "description": "New events sell in this, and a new Stripe account opens to pay out in it. Events you've already made keep their own.",
-      "submit": "Save currency",
-      "saved": "New events will sell in {currency}"
+      "yourRole": "Your role",
+      "nameHint": "On tickets, emails and your page.",
+      "currencyHint": "New events sell in this.",
+      "countryHint": "Sets defaults for new events.",
+      "supportEmail": "Support email",
+      "supportPhone": "Support phone",
+      "supportHint": "Shown to buyers and families.",
+      "saved": "Settings saved"
     },
     "brand": {
       "label": "Brand colour",
@@ -377,7 +372,7 @@
   "offers": {
     "question": "What do you run?",
     "label": "What you run",
-    "description": "This decides which menus you see. Changing it deletes nothing.",
+    "description": "Changing it deletes nothing.",
     "options": {
       "TICKETS": "Events",
       "VENUE": "A venue",
@@ -388,9 +383,7 @@
       "VENUE": "Take hall bookings",
       "BOTH": "Halls and tickets"
     },
-    "submit": "Save what you offer",
-    "saved": "Your menus now show {offers, select, TICKETS {tickets} VENUE {your venue} other {tickets and your venue}}",
-    "stillSelling": "An event is still to come, so tickets stay on until it’s over. You can add a venue alongside them."
+    "stillSelling": "An event is still to come, so tickets stay on."
   },
   "termsBanner": {
     "body": "We've updated the Organiser terms.",

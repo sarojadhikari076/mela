@@ -30,7 +30,13 @@
       "uploading": "अपलोड हुँदै"
     },
     "steps": "चरणहरू",
-    "stepOf": "{total, number, count} मध्ये चरण {current, number, count} · {label}"
+    "stepOf": "{total, number, count} मध्ये चरण {current, number, count} · {label}",
+    "saveBar": {
+      "label": "सेभ नगरिएका परिवर्तन",
+      "unsaved": "सेभ नगरिएका परिवर्तन",
+      "discard": "हटाउनुहोस्",
+      "save": "सेभ गर्नुहोस्"
+    }
   },
   "live": {
     "connecting": {

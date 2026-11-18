@@ -239,6 +239,17 @@ const DESCRIBE: Record<AuditAction, Describe> = {
       from: offersName(before?.offers, t),
       to: offersName(after?.offers, t),
     }),
+  ORGANIZATION_COUNTRY_CHANGED: ({ before, after }, { t }) =>
+    t('action.ORGANIZATION_COUNTRY_CHANGED', {
+      from: before?.country ?? '',
+      to: after?.country ?? '',
+    }),
+  ORGANIZATION_TIME_ZONE_CHANGED: ({ before, after }, { t }) =>
+    t('action.ORGANIZATION_TIME_ZONE_CHANGED', {
+      from: before?.timeZone ?? '',
+      to: after?.timeZone ?? '',
+    }),
+  ORGANIZATION_CONTACT_CHANGED: (_, { t }) => t('action.ORGANIZATION_CONTACT_CHANGED'),
   ORGANISER_TERMS_ACCEPTED: ({ after }, { t }) =>
     t('action.ORGANISER_TERMS_ACCEPTED', { version: after?.termsVersion ?? '' }),
   PRICE_CARD_CHANGED: ({ after, targetLabel }, { t }) =>

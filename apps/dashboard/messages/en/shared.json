@@ -30,7 +30,13 @@
       "uploading": "Uploading"
     },
     "steps": "Steps",
-    "stepOf": "Step {current, number, count} of {total, number, count} · {label}"
+    "stepOf": "Step {current, number, count} of {total, number, count} · {label}",
+    "saveBar": {
+      "label": "Unsaved changes",
+      "unsaved": "Unsaved changes",
+      "discard": "Discard",
+      "save": "Save"
+    }
   },
   "live": {
     "connecting": {

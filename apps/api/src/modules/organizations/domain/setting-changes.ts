@@ -14,6 +14,10 @@ export type OrganizationSettings = {
   brandColor: BrandColorId;
   currency: CurrencyCode;
   offers: OrganizationOffers;
+  country: string;
+  timeZone: string;
+  supportEmail: string;
+  supportPhone: string;
 };
 
 type SettingField = keyof OrganizationSettings;
@@ -35,6 +39,10 @@ const RECORDED: readonly [SettingField, AuditAction, (settings: OrganizationSett
     ],
     ['currency', 'ORGANIZATION_CURRENCY_CHANGED', ({ currency }) => currency],
     ['offers', 'ORGANIZATION_OFFERS_CHANGED', ({ offers }) => offers],
+    ['country', 'ORGANIZATION_COUNTRY_CHANGED', ({ country }) => country],
+    ['timeZone', 'ORGANIZATION_TIME_ZONE_CHANGED', ({ timeZone }) => timeZone],
+    ['supportEmail', 'ORGANIZATION_CONTACT_CHANGED', ({ supportEmail }) => supportEmail || '—'],
+    ['supportPhone', 'ORGANIZATION_CONTACT_CHANGED', ({ supportPhone }) => supportPhone || '—'],
   ];
 
 /**

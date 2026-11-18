@@ -7,6 +7,10 @@ const RIVERSIDE: OrganizationSettings = {
   brandColor: 'RED',
   currency: 'GBP',
   offers: 'TICKETS',
+  country: 'GB',
+  timeZone: 'Europe/London',
+  supportEmail: '',
+  supportPhone: '',
 };
 
 describe('the settings an audit entry records', () => {
