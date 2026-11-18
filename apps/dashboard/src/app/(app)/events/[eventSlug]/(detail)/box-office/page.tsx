@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { BoxOfficeManager } from '../../../../../../components/box-office/box-office-manager';
+import { DoorAppLink } from '../../../../../../components/door/door-app-link';
 import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
 import {
   getAllocations,
@@ -45,11 +46,19 @@ export default async function EventBoxOfficePage({ params }: EventRouteProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader level={2} title={t('title')} />
+      <PageHeader
+        actions={
+          <DoorAppLink href={process.env.DOOR_URL ?? ''} variant="secondary">
+            {t('openDoorApp')}
+          </DoorAppLink>
+        }
+        description={t('lead')}
+        level={2}
+        title={t('title')}
+      />
       <BoxOfficeManager
         allocations={canAllocate ? allocations : null}
         candidates={staff?.candidates ?? []}
-        doorUrl={process.env.DOOR_URL ?? ''}
         eventId={event.id}
         organizationId={organization.id}
         report={report}

@@ -12,6 +12,7 @@ import { AuditSentence } from '../../../../../components/platform/platform-audit
 import { PlatformRoleSelect, UserActions } from '../../../../../components/platform/user-actions';
 import { getPlatformUser } from '../../../../../lib/server/platform';
 import { getCurrentUser } from '../../../../../lib/server/session';
+import { Fact } from '../../../../../shared/fact';
 import { Panel } from '../../../../../shared/panel';
 import { PageHeader } from '../../../../../shared/shell/page-header';
 import { DetailTemplate } from '../../../../../shared/templates/detail-template';
@@ -53,27 +54,19 @@ export default async function PlatformUserPage({ params }: PlatformUserPageProps
       rail={
         <>
           <Panel title="Account">
-            <dl className="grid gap-y-4 text-sm">
-              <div className="flex flex-col gap-0.5">
-                <dt className="text-muted">Signs in with</dt>
-                <dd className="capitalize">{user.signInMethods.join(', ') || 'Nothing yet'}</dd>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <dt className="text-muted">Two-step verification</dt>
-                <dd>{user.twoFactorEnabled ? 'On' : 'Off'}</dd>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <dt className="text-muted">Last signed in</dt>
-                <dd>{user.lastSignInAt ? formatDateTime(user.lastSignInAt, LONDON) : 'Never'}</dd>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <dt className="text-muted">Signed in now</dt>
-                <dd>
-                  {activeSessions === 1
-                    ? '1 browser or device'
-                    : `${String(activeSessions)} browsers or devices`}
-                </dd>
-              </div>
+            <dl className="flex flex-col gap-3">
+              <Fact label="Signs in with">
+                <span className="capitalize">{user.signInMethods.join(', ') || 'Nothing yet'}</span>
+              </Fact>
+              <Fact label="Two-step verification">{user.twoFactorEnabled ? 'On' : 'Off'}</Fact>
+              <Fact label="Last signed in">
+                {user.lastSignInAt ? formatDateTime(user.lastSignInAt, LONDON) : 'Never'}
+              </Fact>
+              <Fact label="Signed in now">
+                {activeSessions === 1
+                  ? '1 browser or device'
+                  : `${String(activeSessions)} browsers or devices`}
+              </Fact>
             </dl>
           </Panel>
 

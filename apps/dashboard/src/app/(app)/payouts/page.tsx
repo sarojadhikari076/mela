@@ -103,7 +103,7 @@ export default async function PayoutsPage({ searchParams }: PayoutsPageProps) {
               <StatementDownloads currency={balance.currency} organizationId={organization.id} />
             </div>
           }
-          description={`${t('statementDescription')} ${holdNote(t, summary.hold)}`}
+          description={holdNote(t, summary.hold)}
           title={t('statement')}
         >
           {statement && (

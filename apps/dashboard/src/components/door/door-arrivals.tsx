@@ -24,15 +24,30 @@ export function Arrivals({ stats, gates }: ArrivalsProps) {
         </ProgressBar.Track>
       </ProgressBar>
       {gates.length > 0 && (
-        <dl className="grid gap-2 sm:grid-cols-2">
-          {gates.map(({ id, name }) => (
-            <div key={id} className="flex justify-between gap-4 text-sm">
-              <dt className="text-muted">{name}</dt>
-              <dd className="tabular-nums">
-                {formatCount(stats.byGate.find(({ gateId }) => gateId === id)?.admitted ?? 0)}
-              </dd>
-            </div>
-          ))}
+        <dl className="flex flex-col divide-y divide-separator">
+          {gates.map(({ id, name }) => {
+            const admitted = stats.byGate.find(({ gateId }) => gateId === id)?.admitted ?? 0;
+
+            return (
+              <div key={id} className="flex items-center gap-3 py-2 text-sm first:pt-0 last:pb-0">
+                <dt className="min-w-0 flex-1 truncate">{name}</dt>
+                <dd className="flex shrink-0 items-center gap-3">
+                  <span className="tabular-nums">{formatCount(admitted)}</span>
+                  <span
+                    aria-hidden
+                    className="block h-1.5 w-16 overflow-hidden rounded-sm bg-default"
+                  >
+                    <span
+                      className="block h-full bg-accent"
+                      style={{
+                        width: `${String((admitted / Math.max(stats.admitted, 1)) * 100)}%`,
+                      }}
+                    />
+                  </span>
+                </dd>
+              </div>
+            );
+          })}
         </dl>
       )}
       {stats.conflicts > 0 && (

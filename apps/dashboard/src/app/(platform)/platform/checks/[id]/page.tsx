@@ -15,6 +15,7 @@ import { getCurrentUser } from '../../../../../lib/server/session';
 import { Fact } from '../../../../../shared/fact';
 import { Panel } from '../../../../../shared/panel';
 import { PageHeader } from '../../../../../shared/shell/page-header';
+import { DetailTemplate } from '../../../../../shared/templates/detail-template';
 
 export const metadata: Metadata = { title: 'Organiser check · Platform · Mela' };
 
@@ -30,31 +31,30 @@ export default async function PlatformCheckPage({ params }: PlatformCheckPagePro
   const isAdmin = user?.platformRole === 'ADMIN';
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        actions={
-          isAdmin && (
-            <OrganizerCheckActions
-              isWaiting={check.status === 'SUBMITTED'}
-              organizationId={check.organization.id}
-            />
-          )
-        }
-        description={`Sent ${when(check.submittedAt)}${check.approvedAt ? ` · last approved ${when(check.approvedAt)}` : ''}`}
-        title={check.legalName || check.organization.name}
-      />
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel
-          action={
+    <DetailTemplate
+      header={
+        <PageHeader
+          actions={
+            isAdmin && (
+              <OrganizerCheckActions
+                isWaiting={check.status === 'SUBMITTED'}
+                organizationId={check.organization.id}
+              />
+            )
+          }
+          description={`Sent ${when(check.submittedAt)}${check.approvedAt ? ` · last approved ${when(check.approvedAt)}` : ''}`}
+          status={
             <StatusChip tone={STATUS_TONES.check[check.status]}>
               {CHECK_STATUS_LABELS[check.status]}
             </StatusChip>
           }
-          title="Who they are"
-        >
+          title={check.legalName || check.organization.name}
+        />
+      }
+      rail={
+        <Panel title="Who they are">
           <dl className="flex flex-col gap-4">
-            <Fact layout="beside" label="Organisation">
+            <Fact label="Organisation">
               <NextLink
                 className="font-medium hover:underline"
                 href={`/platform/organizations/${check.organization.id}` as Route}
@@ -62,31 +62,21 @@ export default async function PlatformCheckPage({ params }: PlatformCheckPagePro
                 {check.organization.name}
               </NextLink>
             </Fact>
-            <Fact layout="beside" label="Kind">
-              {check.kind === 'COMPANY' ? 'Company' : 'Person'}
-            </Fact>
-            <Fact layout="beside" label="Legal name">
-              {check.legalName}
-            </Fact>
-            <Fact layout="beside" label="PAN">
+            <Fact label="Kind">{check.kind === 'COMPANY' ? 'Company' : 'Person'}</Fact>
+            <Fact label="Legal name">{check.legalName}</Fact>
+            <Fact label="PAN">
               <span className="tabular-nums">{check.panNumber}</span>
             </Fact>
             {check.kind === 'COMPANY' && (
-              <Fact layout="beside" label="Registration">
-                {check.registrationNumber}
-              </Fact>
+              <Fact label="Registration">{check.registrationNumber}</Fact>
             )}
-            <Fact layout="beside" label="Address">
-              {check.address}
-            </Fact>
-            <Fact layout="beside" label="Mobile">
-              {check.phone}
-            </Fact>
+            <Fact label="Address">{check.address}</Fact>
+            <Fact label="Mobile">{check.phone}</Fact>
           </dl>
         </Panel>
-
-        <CheckBankPanel check={check} isAdmin={isAdmin} />
-      </div>
+      }
+    >
+      <CheckBankPanel check={check} isAdmin={isAdmin} />
 
       <CheckDocumentsPanel check={check} />
 
@@ -98,6 +88,6 @@ export default async function PlatformCheckPage({ params }: PlatformCheckPagePro
           </Paragraph>
         </Panel>
       )}
-    </div>
+    </DetailTemplate>
   );
 }

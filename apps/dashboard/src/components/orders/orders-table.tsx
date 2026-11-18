@@ -140,9 +140,8 @@ export function OrdersDownload({ organizationId, eventId }: OrdersDownloadProps)
 const eventColumn = (t: OrderWords): DataColumn<OrderRow> => ({
   id: 'event',
   header: t('column.event'),
-  from: 'widest',
   card: 'meta',
-  cell: ({ eventName }) => eventName,
+  cell: ({ eventName }) => <span className="block max-w-56 truncate">{eventName}</span>,
 });
 
 export type OrdersTableProps = {

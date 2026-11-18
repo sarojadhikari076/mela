@@ -116,7 +116,7 @@ export function SettingsBoard({ settings, isAdmin }: SettingsBoardProps) {
     label: title,
     icon: <Icon aria-hidden className="size-4" />,
     content: (
-      <Panel className="max-w-3xl" description={note} title={title}>
+      <Panel className="max-w-reading" description={note} title={title}>
         <ul className="flex flex-col divide-y divide-separator">
           {keys.map(({ key, title: name }) => {
             const setting = byKey.get(key);

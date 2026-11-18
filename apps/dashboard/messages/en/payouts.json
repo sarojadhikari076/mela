@@ -14,10 +14,9 @@
     "doorFeesDetail": "Mela's fee on door sales, not yet settled by a payout or a payment",
     "collected": "Collected for you",
     "collectedDetail": "All time, after Mela's fees",
-    "holdNote": "Held until {days, plural, one {# day} other {# days}} after the event ends, in case of refunds.",
-    "holdNotePayment": "Each order’s money is held for {days, plural, one {# day} other {# days}} after payment, in case of refunds.",
+    "holdNote": "Held {days, plural, one {# day} other {# days}} after the event, for refunds.",
+    "holdNotePayment": "Each sale is held {days, plural, one {# day} other {# days}} for refunds.",
     "statement": "Statement",
-    "statementDescription": "Every amount added or taken off, newest first.",
     "column": {
       "date": "Date",
       "what": "What",

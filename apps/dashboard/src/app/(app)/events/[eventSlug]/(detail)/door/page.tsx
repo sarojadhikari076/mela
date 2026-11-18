@@ -2,6 +2,7 @@ import { roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { DoorAppLink } from '../../../../../../components/door/door-app-link';
 import { DoorManager } from '../../../../../../components/door/door-manager';
 import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
 import {
@@ -48,11 +49,14 @@ export default async function EventDoorPage({ params }: EventRouteProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader level={2} title={t('title')} />
+      <PageHeader
+        actions={<DoorAppLink href={process.env.DOOR_URL ?? ''}>{t('openScanner')}</DoorAppLink>}
+        level={2}
+        title={t('title')}
+      />
       <DoorManager
         canAssignManagers={canAssignManagers}
         canManage={canManage}
-        doorUrl={process.env.DOOR_URL ?? ''}
         eventId={event.id}
         gates={gates}
         organizationId={organization.id}

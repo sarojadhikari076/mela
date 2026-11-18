@@ -1,7 +1,5 @@
 'use client';
 
-import { ArrowUpRightFromSquare } from '@gravity-ui/icons';
-import { Link } from '@heroui/react';
 import { attempt, doorControllerArchiveGate, doorControllerRemove } from '@mela/api-client';
 import type { CheckinStats, EventStaffList, GateView } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
@@ -30,7 +28,6 @@ export type DoorManagerProps = {
   tickets: MultiSelectOption[];
   canManage: boolean;
   canAssignManagers: boolean;
-  doorUrl: string;
 };
 
 /** The door, from the office: where people come in, who lets them, and how many are in. */
@@ -43,7 +40,6 @@ export function DoorManager({
   tickets,
   canManage,
   canAssignManagers,
-  doorUrl,
 }: DoorManagerProps) {
   const t = useTranslations('door');
   const sayProblem = useProblem();
@@ -60,23 +56,7 @@ export function DoorManager({
 
   return (
     <div className="flex flex-col gap-6">
-      <Panel
-        action={
-          doorUrl && (
-            <Link
-              className="inline-flex items-center gap-1.5 text-sm font-medium hover:underline"
-              href={doorUrl}
-              rel="noreferrer"
-              target="_blank"
-            >
-              <ArrowUpRightFromSquare aria-hidden />
-              {t('openScanner')}
-            </Link>
-          )
-        }
-        description={t('arrivalsHint')}
-        title={t('arrivals')}
-      >
+      <Panel description={t('arrivalsHint')} title={t('arrivals')}>
         <Arrivals gates={gates} stats={stats} />
       </Panel>
 

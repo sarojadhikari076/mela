@@ -33,7 +33,13 @@ const columns = (t: AudienceWords): DataColumn<AudienceRow>[] => [
     header: t('column.orders'),
     align: 'end',
     allowsSorting: true,
-    cell: ({ orders }) => <span className="tabular-nums">{formatCount(orders)}</span>,
+    // A bare number on a phone's ledger line says nothing, so the line words it.
+    cell: ({ orders }) => (
+      <>
+        <span className="hidden tabular-nums @medium/grid:inline">{formatCount(orders)}</span>
+        <span className="@medium/grid:hidden">{t('ordersCount', { count: orders })}</span>
+      </>
+    ),
   },
   {
     id: 'items',
@@ -57,7 +63,12 @@ const columns = (t: AudienceWords): DataColumn<AudienceRow>[] => [
     header: t('column.lastOrder'),
     from: 'roomy',
     allowsSorting: true,
-    cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
+    cell: ({ when }) => (
+      <span className="whitespace-nowrap text-muted">
+        <span className="@medium/grid:hidden">{t('lastOn', { when })}</span>
+        <span className="hidden @medium/grid:inline">{when}</span>
+      </span>
+    ),
   },
 ];
 

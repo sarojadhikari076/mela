@@ -606,7 +606,7 @@
   "options": {
     "metaTitle": "Options",
     "title": "Options",
-    "description": "What you ask buyers, like a size or access needs. Create an option once, then pick it on each ticket that needs it.",
+    "description": "Questions buyers answer, like T-shirt size.",
     "inUse": "Some of this option is sold or held, so it can’t be removed.",
     "addOption": "Add option",
     "startFromScratch": "Start from scratch",
@@ -681,7 +681,7 @@
     "metaTitle": "Capacity",
     "title": "Shared capacity",
     "region": "Shared capacity",
-    "description": "For limits several tickets share, like a site licence. A ticket’s own limit is set on the ticket.",
+    "description": "Limits several tickets share.",
     "filter": "Filter by what is left",
     "anything": "Anything left",
     "hasSpace": "Has space",
@@ -724,8 +724,8 @@
     }
   },
   "promotions": {
-    "metaTitle": "Promotions",
-    "title": "Promotions",
+    "metaTitle": "Promo codes",
+    "title": "Promo codes",
     "forbiddenDescription": "Discount codes for this event.",
     "forbiddenTitle": "Your role can't see promo codes",
     "filterStatus": "Filter by status",

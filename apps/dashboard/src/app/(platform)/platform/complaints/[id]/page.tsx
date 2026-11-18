@@ -13,8 +13,10 @@ import {
 } from '../../../../../lib/labels/platform-labels';
 import { getPlatformComplaint } from '../../../../../lib/server/platform';
 import { getCurrentUser } from '../../../../../lib/server/session';
+import { Fact } from '../../../../../shared/fact';
 import { Panel } from '../../../../../shared/panel';
 import { PageHeader } from '../../../../../shared/shell/page-header';
+import { DetailTemplate } from '../../../../../shared/templates/detail-template';
 
 export const metadata: Metadata = { title: 'Complaint · Platform · Mela' };
 
@@ -41,56 +43,56 @@ export default async function PlatformComplaintPage({ params }: PlatformComplain
   ] as const;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        actions={
-          <ComplaintActions
-            id={complaint.id}
-            isMine={complaint.assigneeId === me?.id}
-            isResolved={isResolved}
-            reference={complaint.reference}
+    <DetailTemplate
+      header={
+        <>
+          <PageHeader
+            actions={
+              <ComplaintActions
+                id={complaint.id}
+                isMine={complaint.assigneeId === me?.id}
+                isResolved={isResolved}
+                reference={complaint.reference}
+              />
+            }
+            description={`Sent ${formatDateTime(complaint.createdAt, LONDON)}`}
+            status={
+              <StatusChip tone={STATUS_TONES.complaint[complaint.status]}>
+                {COMPLAINT_STATUS_LABELS[complaint.status]}
+              </StatusChip>
+            }
+            title={complaint.reference}
           />
-        }
-        description={`Sent ${formatDateTime(complaint.createdAt, LONDON)}`}
-        title={complaint.reference}
-      />
-
-      {complaint.isOverdue && (
-        <Alert status="danger">
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Title>Overdue</Alert.Title>
-            <Alert.Description>
-              We promised an answer by {formatDateTime(complaint.dueAt, LONDON)}.
-            </Alert.Description>
-          </Alert.Content>
-        </Alert>
-      )}
-
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <Panel
-          action={
-            <StatusChip tone={STATUS_TONES.complaint[complaint.status]}>
-              {COMPLAINT_STATUS_LABELS[complaint.status]}
-            </StatusChip>
-          }
-          title="What they wrote"
-        >
-          <Paragraph className="whitespace-pre-line" size="sm">
-            {complaint.message}
-          </Paragraph>
-        </Panel>
+          {complaint.isOverdue && (
+            <Alert status="danger">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Title>Overdue</Alert.Title>
+                <Alert.Description>
+                  We promised an answer by {formatDateTime(complaint.dueAt, LONDON)}.
+                </Alert.Description>
+              </Alert.Content>
+            </Alert>
+          )}
+        </>
+      }
+      rail={
         <Panel title="Details">
-          <dl className="grid gap-3 text-sm">
+          <dl className="flex flex-col gap-3">
             {facts.map(([term, value]) => (
-              <div key={term} className="flex flex-col gap-0.5">
-                <dt className="text-muted">{term}</dt>
-                <dd className="break-words">{value}</dd>
-              </div>
+              <Fact key={term} label={term}>
+                {value}
+              </Fact>
             ))}
           </dl>
         </Panel>
-      </div>
+      }
+    >
+      <Panel title="What they wrote">
+        <Paragraph className="whitespace-pre-line" size="sm">
+          {complaint.message}
+        </Paragraph>
+      </Panel>
 
       <Panel description="Each was emailed to the buyer" title="Replies">
         {complaint.replies.length === 0 ? (
@@ -111,6 +113,6 @@ export default async function PlatformComplaintPage({ params }: PlatformComplain
         )}
         {!isResolved && <ComplaintReplyForm id={complaint.id} languageName={languageName} />}
       </Panel>
-    </div>
+    </DetailTemplate>
   );
 }

@@ -5,7 +5,7 @@
     "forbidden": "Your role can't see the door",
     "openScanner": "Open the scanner",
     "arrivals": "Arrivals",
-    "arrivalsHint": "Live, from every scanner that's online.",
+    "arrivalsHint": "Live, from every online scanner.",
     "letInSoFar": "Let in so far",
     "inOf": "{admitted, number, count} of {total, number, count} in",
     "conflicts": "{count, plural, one {{count, number, count} offline scan was} other {{count, number, count} offline scans were}} of a ticket already used. Each order’s timeline shows where.",
@@ -22,7 +22,7 @@
     },
     "gates": {
       "add": "Add gate",
-      "description": "With no gates, there's one way in and every ticket uses it.",
+      "description": "No gates means one way in.",
       "title": "Gates",
       "emptyTitle": "One way in",
       "emptyHint": "Add gates to send tickets to different entrances, and staff to different doors.",
@@ -35,8 +35,8 @@
     },
     "team": {
       "add": "Add someone",
-      "description": "Event managers and door staff only see the events they're added to. Owners, admins and finance see every event.",
-      "title": "Event team",
+      "description": "Owners, admins and finance see every event.",
+      "title": "Staff on this event",
       "emptyTitle": "Nobody yet",
       "emptyHint": "Add an event manager to run this event, or door staff to scan at it.",
       "anyGate": "Any gate",
@@ -563,7 +563,7 @@
     "archivedEvent": "Archived event",
     "buyersPaid": "Buyers paid",
     "allTime": "All time",
-    "beforeProcessing": "Before any payment processing fee",
+    "beforeProcessing": "Before card processing fees",
     "youReceive": "You receive",
     "melaFees": "Mela fees",
     "ticketsAndItems": "{count, number, count} tickets and items",
@@ -598,7 +598,9 @@
     "empty": {
       "title": "Nobody matches that search",
       "hint": "Try part of a name or an email address."
-    }
+    },
+    "ordersCount": "{count, plural, one {{count, number, count} order} other {{count, number, count} orders}}",
+    "lastOn": "Last {when}"
   },
   "attendee": {
     "label": "Attendees",
@@ -743,10 +745,9 @@
     "title": "Box office",
     "description": "Sell at the door and through outlets and agents, in the door app, on the same tickets as online.",
     "forbidden": "The box office isn’t open to your role.",
-    "doorAppHint": "Sellers, door staff and managers sell in the door app at {url}. A Seller sees only what is set aside for them below.",
     "allocations": {
       "title": "Set aside for sellers",
-      "description": "Tickets held back from online sale for an outlet or agent to sell. Lower a number to hand the rest back.",
+      "description": "Held back from online sale for a seller.",
       "add": "Set tickets aside",
       "emptyTitle": "Nothing set aside yet",
       "emptyHint": "Invite an outlet or agent as a Seller in Team, then set tickets aside for them here.",
@@ -771,7 +772,7 @@
     },
     "takings": {
       "title": "Takings",
-      "description": "What each seller took at the door, by how it was paid: what they should hand over.",
+      "description": "What each seller should hand over.",
       "emptyTitle": "Nothing sold at the box office yet",
       "emptyHint": "Sales from the door app show here as they happen.",
       "seller": "Seller",
@@ -783,7 +784,9 @@
       "formerMember": "Someone no longer on the team",
       "totalRow": "All sellers",
       "feeOwed": "Mela’s fee on these, owed until a payout settles it"
-    }
+    },
+    "lead": "Sell at the gate in the door app.",
+    "openDoorApp": "Open the door app"
   },
   "entertainmentTax": {
     "title": "Entertainment tax",

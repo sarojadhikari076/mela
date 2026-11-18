@@ -1,7 +1,7 @@
 'use client';
 
 import { Pencil, Plus, ShoppingCart } from '@gravity-ui/icons';
-import { Button, Paragraph } from '@heroui/react';
+import { Button } from '@heroui/react';
 import type {
   AllocationList,
   AllocationView,
@@ -26,7 +26,6 @@ export type BoxOfficeManagerProps = {
   candidates: EventStaffList['candidates'];
   tickets: AllocationTicket[];
   report: BoxOfficeReport;
-  doorUrl: string;
 };
 
 type Editing = { seller: { userId: string; name: string } | null } | null;
@@ -57,7 +56,6 @@ export function BoxOfficeManager({
   candidates,
   tickets,
   report,
-  doorUrl,
 }: BoxOfficeManagerProps) {
   const t = useTranslations('boxOffice');
   const router = useRouter();
@@ -65,9 +63,6 @@ export function BoxOfficeManager({
 
   return (
     <div className="flex flex-col gap-6">
-      <Paragraph size="sm" className="text-muted">
-        {t('doorAppHint', { url: doorUrl })}
-      </Paragraph>
       {allocations && (
         <Panel
           action={

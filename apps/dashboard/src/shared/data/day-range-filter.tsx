@@ -168,13 +168,11 @@ export function DayRangeFilter({
     <PopoverRoot isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button
         aria-label={`${label}: ${shown}`}
-        className={`justify-between gap-2 ${className}`}
-        // The same weight as the selects beside it, set or not: the label already says which
-        // range is on, exactly as "All statuses" does, and a filled button in a row of outlined
-        // ones reads as the page's main action rather than as a filter.
+        // Neutral like the selects beside it: accent text would read as the page's action.
+        className={`justify-between gap-2 text-foreground ${className}`}
         variant="secondary"
       >
-        <Calendar aria-hidden />
+        <Calendar aria-hidden className="text-muted" />
         <span className="truncate">{shown}</span>
       </Button>
       <PopoverContent className="w-80 max-w-[calc(100vw-2rem)]" placement="bottom start">
