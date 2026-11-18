@@ -63,3 +63,25 @@ test('a new organisation is shown the way to its first sale', async ({ page }) =
   await steps.getByRole('link', { name: /Create your first event/ }).click();
   await expect(page).toHaveURL('/events/new');
 });
+
+// Decision 767: a person deletes their own account behind their address typed back.
+test('someone deletes their own account, and can’t sign in with it again', async ({ page }) => {
+  const email = `e2e-delete-${String(Date.now())}@example.com`;
+
+  await signUpAndConfirm(page, { name: 'Leaving Soon', email, password: PASSWORD });
+  await page.goto('/account');
+  await page.getByRole('button', { name: 'Delete account' }).click();
+
+  const sheet = page.getByRole('alertdialog', { name: 'Delete your account?' });
+  const confirm = sheet.getByRole('button', { name: 'Delete account' });
+
+  await expect(confirm).toBeDisabled();
+  await sheet.getByLabel('Type your email to confirm').fill(email);
+  await confirm.click();
+  await expect(page).toHaveURL(/\/sign-in/);
+
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/sign-in/);
+});

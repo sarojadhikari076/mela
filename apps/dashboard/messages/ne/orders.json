@@ -684,6 +684,7 @@
     "action": {
       "MEMBER_ROLE_CHANGED": "{target} को भूमिका {from} बाट {to} मा परिवर्तन गरियो",
       "MEMBER_REMOVED": "{target} लाई टोलीबाट हटाइयो ({role})",
+      "ACCOUNT_DELETED": "{target} ले आफ्नो खाता मेटाएर टोली छोड्नुभयो ({role})",
       "INVITATION_SENT": "{target} लाई {role} का रूपमा निम्तो पठाइयो",
       "INVITATION_RESENT": "{target} लाई नयाँ निम्तो पठाइयो",
       "INVITATION_WITHDRAWN": "{target} लाई पठाएको निम्तो फिर्ता लिइयो",

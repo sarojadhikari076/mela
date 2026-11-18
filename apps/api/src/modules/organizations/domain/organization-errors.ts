@@ -70,6 +70,19 @@ export class TicketsStillSellingError extends DomainError {
   readonly title = 'An event is still to come, so tickets can’t be switched off yet';
 }
 
+/** Decision 767: an organisation can't be left with nobody to answer for what it still owes. */
+export class AccountDeletionBlockedError extends DomainError {
+  readonly code = 'ACCOUNT_DELETION_BLOCKED';
+  readonly status = 409;
+  readonly title = 'Transfer or close your organisations first';
+}
+
+export class ConfirmationMismatchError extends DomainError {
+  readonly code = 'CONFIRMATION_MISMATCH';
+  readonly status = 422;
+  readonly title = 'Type your own email address to confirm';
+}
+
 /** Decision 670: a product line's routes answer only an organisation that offers it. */
 export class LineNotOfferedError extends DomainError {
   readonly code = 'LINE_NOT_OFFERED';

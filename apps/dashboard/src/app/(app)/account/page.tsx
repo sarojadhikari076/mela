@@ -2,6 +2,7 @@ import { Chip, Paragraph } from '@heroui/react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { DeleteAccount } from '../../../components/account/delete-account';
 import { Preferences } from '../../../components/account/preferences';
 import { ProfileForm } from '../../../components/account/profile-form';
 import { getCurrentUser } from '../../../lib/server/session';
@@ -83,6 +84,8 @@ export default async function AccountPage() {
           </ul>
         )}
       </Panel>
+
+      <DeleteAccount email={user.email} />
     </div>
   );
 }

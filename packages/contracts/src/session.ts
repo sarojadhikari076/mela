@@ -4,7 +4,7 @@ import type { AbilityAction, AbilitySubject } from './ability.js';
 import { NAME_MAX_LENGTH, TWO_FACTOR_ROLES } from './auth.js';
 import { LANGUAGES } from './languages.js';
 import { membershipSchema, type OrganizationRole } from './organization.js';
-import { singleLine } from './text.js';
+import { emailInput, singleLine } from './text.js';
 
 export const currentUserSchema = z.object({
   id: z.uuid(),
@@ -47,6 +47,17 @@ export const updateMeSchema = z
   });
 
 export type UpdateMe = z.infer<typeof updateMeSchema>;
+
+/** Deleting your own account (decision 767): the address typed back, as the page asks. */
+export const deleteMeSchema = z.strictObject({ confirmEmail: emailInput() });
+
+/** The organisations that stop it, each one you alone own with something still to come. */
+export const accountDeletionBlockersSchema = z.object({
+  organizations: z.array(z.object({ id: z.uuid(), name: z.string() })),
+});
+
+export type DeleteMe = z.infer<typeof deleteMeSchema>;
+export type AccountDeletionBlockers = z.infer<typeof accountDeletionBlockersSchema>;
 
 /**
  * What a privileged role can't do on a password alone (decision 596): move money, say where it

@@ -253,7 +253,9 @@
     "PAYMENT_AFTER_CANCELLATION": "This booking was cancelled and its money settled, so its payments stay as they are",
     "SCHEDULE_INVALID": "This payment schedule doesn’t add up",
     "SMS_UNAVAILABLE": "Texts can't go out right now. Share the link by WhatsApp or Viber instead.",
-    "QUOTE_TOO_LARGE": "A quote can’t total more than Rs 2 crore. Split it into two bookings."
+    "QUOTE_TOO_LARGE": "A quote can’t total more than Rs 2 crore. Split it into two bookings.",
+    "ACCOUNT_DELETION_BLOCKED": "Transfer or close your organisations first",
+    "CONFIRMATION_MISMATCH": "Type your own email address to confirm"
   },
   "limits": {
     "eventsLive": "live events",

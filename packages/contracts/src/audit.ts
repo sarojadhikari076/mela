@@ -7,6 +7,7 @@ import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 export const AUDIT_ACTIONS = [
   'MEMBER_ROLE_CHANGED',
   'MEMBER_REMOVED',
+  'ACCOUNT_DELETED',
   'INVITATION_SENT',
   'INVITATION_RESENT',
   'INVITATION_WITHDRAWN',
@@ -85,6 +86,7 @@ export const AUDIT_CATEGORY_ACTIONS: Record<AuditCategory, readonly AuditAction[
   TEAM: [
     'MEMBER_ROLE_CHANGED',
     'MEMBER_REMOVED',
+    'ACCOUNT_DELETED',
     'INVITATION_SENT',
     'INVITATION_RESENT',
     'INVITATION_WITHDRAWN',

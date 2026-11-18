@@ -8,6 +8,9 @@ import { TWO_FACTOR_CHANGED_TOPIC } from '../infrastructure/account-outbox.js';
 
 export type AccountTarget = { name: string; email: string };
 
+/** What a deleted account is called wherever it is still named, such as an old audit entry. */
+const ERASED_ACCOUNT_NAME = 'Deleted account';
+
 /**
  * What Mela staff can do to someone's account. Each takes the caller's transaction, so the
  * platform log is written with the change, and returns null if there's no such person.
@@ -33,6 +36,42 @@ export class AccountControls {
     const { count } = await transaction.session.deleteMany({ where: { userId } });
 
     return { ...user, sessions: count };
+  }
+
+  /**
+   * A person deleting their own account (decision 767). The row stays, because orders, receipts
+   * and the activity log point at it, but nothing about the person does: the name and address
+   * are replaced, every sign-in method and session goes, and the account can't sign in again.
+   */
+  async erase(
+    transaction: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<AccountTarget | null> {
+    const user = await find(transaction, userId);
+
+    if (!user) {
+      return null;
+    }
+
+    await transaction.session.deleteMany({ where: { userId } });
+    await transaction.account.deleteMany({ where: { userId } });
+    await transaction.twoFactor.deleteMany({ where: { userId } });
+    await transaction.user.update({
+      where: { id: userId },
+      data: {
+        name: ERASED_ACCOUNT_NAME,
+        // Unique and undeliverable (RFC 6761), so the old address is free to sign up again.
+        email: `deleted-${userId}@deleted.invalid`,
+        emailVerified: false,
+        image: null,
+        twoFactorEnabled: false,
+        platformRole: null,
+        disabledAt: new Date(),
+        disabledReason: 'Deleted by its owner',
+      },
+    });
+
+    return user;
   }
 
   async enable(transaction: Prisma.TransactionClient, userId: string) {

@@ -1,6 +1,6 @@
-import { currentUserSchema, updateMeSchema } from '@mela/contracts';
+import { currentUserSchema, deleteMeSchema, updateMeSchema } from '@mela/contracts';
 import type { CurrentUser } from '@mela/contracts';
-import { Body, Controller, Get, HttpCode, Patch } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Patch } from '@nestjs/common';
 import { ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
@@ -10,10 +10,12 @@ import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { TwoFactorPolicy, UserDirectory, type SessionUser } from '../../identity/index.js';
 import { ViewGrants } from '../../platform-settings/index.js';
+import { AccountDeletionService } from '../application/account-deletion.service.js';
 import { OrganizationsService } from '../application/organizations.service.js';
 
 class CurrentUserDto extends createZodDto(currentUserSchema) {}
 class UpdateMeDto extends createZodDto(updateMeSchema) {}
+class DeleteMeDto extends createZodDto(deleteMeSchema) {}
 
 type SessionWithOrganization = UserSession & {
   user: UserSession['user'] & SessionUser;
@@ -33,6 +35,7 @@ export class MeController {
     private readonly organizations: OrganizationsService,
     private readonly users: UserDirectory,
     private readonly views: ViewGrants,
+    private readonly deletion: AccountDeletionService,
   ) {}
 
   @Get()
@@ -74,6 +77,27 @@ export class MeController {
     await this.users.update(user.id, {
       ...(name !== undefined && { name }),
       ...(language !== undefined && { language }),
+    });
+  }
+
+  /**
+   * Deletes the signed-in account (decision 767), with its address typed back. Refused, naming
+   * them, while it alone owns an organisation with an event, booking or payout still to come.
+   */
+  @Delete()
+  @Authenticated()
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  @ApiProblems('unauthorized', 'conflict', 'unprocessable')
+  async remove(
+    @Session() { user }: SessionWithOrganization,
+    @Body() { confirmEmail }: DeleteMeDto,
+  ): Promise<void> {
+    await this.deletion.deleteAccount({
+      userId: user.id,
+      name: user.name,
+      email: user.email,
+      confirmEmail,
     });
   }
 }

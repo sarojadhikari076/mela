@@ -1589,6 +1589,63 @@
         "tags": [
           "Identity"
         ]
+      },
+      "delete": {
+        "operationId": "MeController_remove",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteMeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Identity"
+        ]
       }
     },
     "/v1/orders/{code}": {
@@ -23592,6 +23649,19 @@
         },
         "additionalProperties": false
       },
+      "DeleteMeDto": {
+        "type": "object",
+        "properties": {
+          "confirmEmail": {
+            "type": "string",
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "confirmEmail"
+        ],
+        "additionalProperties": false
+      },
       "MembershipListDto_Output": {
         "type": "object",
         "properties": {
@@ -43449,6 +43519,7 @@
                   "enum": [
                     "MEMBER_ROLE_CHANGED",
                     "MEMBER_REMOVED",
+                    "ACCOUNT_DELETED",
                     "INVITATION_SENT",
                     "INVITATION_RESENT",
                     "INVITATION_WITHDRAWN",

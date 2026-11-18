@@ -367,6 +367,17 @@
       "title": "Your organisations",
       "create": "Create another",
       "none": "You don’t belong to an organisation yet."
+    },
+    "delete": {
+      "title": "Delete account",
+      "description": "Removes your sign-in and details. Records stay with each team.",
+      "open": "Delete account",
+      "question": "Delete your account?",
+      "body": "You’ll be signed out everywhere. This can’t be undone.",
+      "email": "Type your email to confirm",
+      "cancel": "Keep account",
+      "confirm": "Delete account",
+      "blocked": "Transfer or close these first:"
     }
   },
   "offers": {

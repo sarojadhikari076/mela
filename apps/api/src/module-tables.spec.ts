@@ -193,6 +193,7 @@ const FOREIGN_READS: Record<string, string> = {
   'organizations:OrganizerVerification': 'Readiness: whether Mela has checked a rupee payee.',
   'organizations:PaymentAccount': 'Readiness: whether Stripe takes charges for it.',
   'organizations:TicketType': 'Readiness: whether an event has a ticket.',
+  'organizations:Payout': 'Deleting an account waits for a payout on its way (decision 767).',
   'complaints:Organization':
     'The console names the organiser behind a complaint’s order (decision 501).',
   'platform-settings:Organization':
