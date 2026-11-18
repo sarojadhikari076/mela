@@ -2516,6 +2516,78 @@ earlier one says so, and the earlier entry gains *Superseded by NNN.*
 
 **Instead of:** A code column per table, backfilled (more schema for a display value); BigInt money columns for venues **Why:** The first eight characters are a timestamp, so ten of the seventeen seeded bookings shared one code and two payouts in a minute shared a bank reference. Money columns are 32-bit, so a bigger quote failed as it was saved. A transaction is one connection, so `Promise.all` on it only queued, and pg 9 refuses it
 
+### 780. One capability source gates every claim: `GET /v1/public/capabilities`, worked out from the providers and SMS gateways checkout uses, read by the storefront through `getClaims()`; falls back to cards only. Buyers never see Coming soon; organisers see it only in On the way or on a card
+
+*Hard-coded claims in messages and figures.* **Instead of:** A page can only under-claim, and can't drift from what production charges or sends
+
+### 781. `DEMO_MODE=on` hides a demo deployment: robots disallow all, empty sitemap, `noindex` on every page, a slim 'Demo — tickets aren't real' line
+
+*Password-protecting the site; leaving it indexable.* **Instead of:** The seeded demo stays public for the 4 Dec visits without search engines or buyers taking it for real
+
+### 782. Three page shells by route group: (site), (marketing), (focus). Checkout, quotes and receipts carry FocusHeader/FocusFooter with no site navigation
+
+*One layout for every route.* **Instead of:** Every exit on the money path lowers completion (Baymard); URLs don't change
+
+### 783. /organisers is eight sections, every claim live, its hero a card checkout for the Sydney show; what isn't live sits in On the way
+
+*Leading with Khalti/eSewa.* **Instead of:** Decision 580: claim only what production does
+
+### 784. `SALES_WHATSAPP` pins a WhatsApp chat to organiser pages, `SALES_PHONE` adds Call us
+
+*Email only.* **Instead of:** Organisers and palace owners in Nepal do business on WhatsApp first
+
+### 785. /ne/palaces is the outreach address, written in Nepali first; claims only P1, the family pack marked Coming soon, no price ('Founding plan for the first 20 venues — ask us')
+
+*Pointing palaces at /venues or /organisers.* **Instead of:** /venues is for ticketing venues; the visits need a page that speaks to a palace owner
+
+### 786. A typographic poster is the fallback art (`PosterFallback` in packages/ui): the event's name in Archivo over its gradient, sized to the poster's own width
+
+*Gradient plus circle.* **Instead of:** Type as the poster reads as a line-up, not stock illustration
+
+### 787. The home page is one feed with no repeats: four listings read once, each event shown in the first place it fits, a shelf under three cards dropped; the poster says Featured only when `card.featured` (staff's pick)
+
+*Independent shelves that each skip a few.* **Instead of:** Asha Gurung Live appeared four times; the API's featured fallback is merely soon, so it can't be called Featured
+
+### 788. A card carries `fromPaidPrice` beside a free `fromPrice` (new nullable `event_listing.from_paid_price_minor`, filled by the pricing job), and reads 'Free · from Rs 1,575'. `hasFree` is not a field: it is `fromPrice.amountMinor === 0`
+
+*Spec's separate `hasFree` boolean; showing 'Free entry'.* **Instead of:** A mixed event said Free entry while General entry was Rs 1,575; a derived flag can't disagree with the price
+
+### 789. The storefront footer is two columns on a phone, without the 'Your account' column or the sellers sentence
+
+*Five stacked columns.* **Instead of:** Sign in and Start selling are in the header menu; who sells a ticket is in the ticket terms' first section and on every order
+
+### 790. City, organiser and artist pages lead with a glow in their own colour, never a count; organisers get their logo (HeroUI Avatar), artists a dated tour list with the event's name, an empty city points to others in the country
+
+*A hard gradient band with the count as lead.* **Instead of:** 'Nothing coming up' was said twice; a tour list is how buyers read an artist
+
+### 791. The event page is two columns from the container's expanded width: details left, a sticky ticket panel right whose footer is the basket; one column with StickyActionBar below. DOM order is hero, tickets, details. Only one basket is rendered once `matchMedia('(min-width: 840px)')` is known (CSS picks before hydration)
+
+*One column with a mobile-first bar at every width; rendering both baskets hidden by CSS.* **Instead of:** A buyer reading the lineup had no price or button in view; two baskets in the DOM made every text lookup ambiguous
+
+### 792. Share uses the phone's share sheet, else a native-popover menu (Copy link, WhatsApp, Viber on coarse pointers, Facebook) with `?ref=share`
+
+*HeroUI Dropdown/Popover.* **Instead of:** No overlay library on the storefront (decision 586); WhatsApp and Viber are how events spread in Nepal
+
+### 793. The door app doesn't reveal that an account has no password: a wrong password adds 'Use Google for Mela? Set a password in the dashboard first' linking to `/security`; Forgot password opens the dashboard. `NEXT_PUBLIC_DASHBOARD_URL` is baked from `DASHBOARD_URL`
+
+*An API that says 'this account signs in with Google' (spec 6.1).* **Instead of:** Saying which emails have Google accounts is account enumeration; the hint helps the same people without it
+
+### 794. The door sign-in reconnects: retries at 1, 2, 4, 8s then every 15s, and at once on `online` or the app coming to the front; the banner is neutral ('Connecting… You can still sign in.') and clears on the first answer; only a failed submit is red
+
+*A sticky danger banner after one slow answer.* **Instead of:** UX-20: the form worked while the banner said the server was down
+
+### 795. The door app draws Nepali in Noto Sans Devanagari behind Inter, `preload: false`, and its scanner header is one 56px line with a live dot instead of an always-on Online row
+
+*System Devanagari; a full-width status row.* **Instead of:** Every phone's own Devanagari differs; the row cost 40px of every scan screen
+
+### 796. Door search groups results by order, one Let in per ticket (secondary) and one primary 'Let in all N' for a group still outside
+
+*One red primary per ticket.* **Instead of:** Four identical red buttons for one order (door-search-results.png)
+
+### 797. The box office's action is a sticky bottom bar: 'Choose tickets' disabled while nothing is chosen, 'Take Rs 1,575 cash' for cash, 'Complete sale · …' otherwise
+
+*'Complete sale · Rs 0' mid-screen.* **Instead of:** The seller reads the amount to collect off the button, under the thumb
+
 ### 800. `pnpm gate` runs check, coverage, build and the browser suite in one command and stamps the commit; `pnpm release` refuses an unstamped commit (unless `--skip-gate`) and asks each released site for a page afterwards. The Vercel apps declare Node 24
 
 **Instead of:** The four commands by convention (nothing proved they ran, with CI off); a CI job (decision 614 keeps CI off until revenue) **Why:** With CI off, the gate's friction was the reason it would be skipped, and a deploy that boots but serves errors was found by users. The stamp sits in the shared git directory, so a gate run in a worktree counts. Vercel was building on Node 26 while everything tested ran on 24
@@ -2556,4 +2628,3 @@ Decision 004's trade-offs are managed deliberately:
 ### 807. A page read under a staff view is noted only once it has answered
 
 **Instead of:** Noting it in `PolicyGuard`, before the handler (an address with a made-up id passed the guard, 404ed and was noted, so the record could be filled with junk) **Why:** The guard now only marks the request, and an interceptor notes the page when the handler succeeds; a refused or missing page never reaches the platform log
-

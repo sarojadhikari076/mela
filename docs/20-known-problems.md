@@ -961,6 +961,24 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
 | The API image is 990 MB, about 295 MB of it Next.js | `better-auth` lists `next` as an optional peer and pnpm links it from the web apps. `autoInstallPeers: false` and re-resolving the pruned workspace did not remove it. Look at this again with the deployment work, without using overrides |
 | ~~The code exists only on this machine~~ — it is on GitHub, private, and deployed | Resolved at the release gate |
 
+## Left by the pre-launch redesign
+
+What the 18 November redesign streams built only in part, or left out, by stream.
+
+### Storefront and door (stream C, 780-797)
+
+- **Checkout details and payment step (spec 4.1) are only partly done.** C3 gave checkout its focus chrome, pinned the summary with the promo code inside it, moved Change tickets to a back link and shortened hints. Not built: the 'More options' disclosure for 'Someone else is going' / billing address, first and last name paired, the phone field with an inline country select, the payment-start error 'We couldn't start the payment. You haven't been charged.' with Try again and the held-until line on a second failure, Express Checkout before the Payment Element, NPR wallets as radio cards with one Pay button, and the hold-expired sheet ('Your hold ended' / Hold them again).
+- **The order page (spec 4.2), Find my tickets (4.3) and Your data (4.4) were not restructured.** C3 only limited the email/mobile switch to deployments that can text. Still to do: the order page's order and actions row, InputOTP code entry with resend countdown, my-data's verify-first then Download/Delete cards, and the help form's fields from 7 to 5 (4.5).
+- **Event page leftovers (spec 3.4, 3.6):** the time still shows its UTC offset ('18:00 GMT+5:45') because `eventWhen` in packages/i18n is shared with emails and tickets; the `LocalTime` island ('· 11:15 pm your time') is not built. 'Tickets aren't on sale yet' has no on-sale time or add-to-calendar, and a sold-out event has no 'Sold out' line in the panel footer (rows show chips).
+- **The dashboard's event preview still passes `feesNote`**, so it shows 'incl. fees' under every price while the storefront says it once over the list. Stream A owns that page; dropping the prop there and passing `ticketsNote` makes them match.
+- **The organiser card has no Contact button**: the public organiser has no support email field.
+- **No 'Kathmandu Valley' region** (spec 2.4): `Place` has no `region`, so Lalitpur's events don't count for Kathmandu and there is no /events?where=valley.
+- **/events (spec 2.3) is unchanged in this stream**: filter triggers, one SearchField, the 'Search' placeholder and the 1-up grid on a phone were not done. 404 and bad-request (2.5) don't have search or Find my tickets yet.
+- **Door app leftovers (spec 6.2–6.5):** gate codes are not built (see notDone). Not built either: skipping the list when there is one event and one gate, Screen Wake Lock, the torch toggle and 'Type a code' in the scanner, the Stats tab's display number and progress bar, the box office's takings chip opening a sheet, and a danger bar for 'too long offline'.
+- **NPR prices still show paise** ('Rs 1,575.00'): decision 731 (NPR written whole) isn't in `formatMoney` on this branch.
+- **With reduced motion on, the home page's document is 1265–1583px wide at 375** (`documentElement.scrollWidth`), and it is the same on main. The page doesn't scroll sideways, and a full-page screenshot comes out that wide. It looks like the hero field's static frame. It needs a look before anyone relies on the 'no horizontal scroll' crawl with reduced motion.
+- **`fromPaidPrice` is empty until the pricing job runs** after the migration, about a minute. Until then a mixed event's card reads 'Free' alone.
+
 ## Outside the code
 
 What nobody can do from the repository, with the point each is needed.
