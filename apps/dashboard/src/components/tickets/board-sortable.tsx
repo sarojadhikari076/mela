@@ -129,7 +129,7 @@ export function SortableColumn({
       style={{ transform: CSS.Translate.toString(transform), transition }}
     >
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-separator pr-2.5 pl-4">
-        <Heading level={2} className="min-w-0 truncate text-sm font-semibold">
+        <Heading level={3} className="min-w-0 truncate text-sm font-semibold">
           {category.name}
         </Heading>
         <Chip size="sm">{tickets.length}</Chip>

@@ -112,7 +112,7 @@ export function TicketBoard({
   }
 
   return (
-    <div className="@container/board flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
       <BoardToolbar
         allTickets={allTickets}
         canEdit={canEdit}
@@ -152,77 +152,86 @@ export function TicketBoard({
         onDragOver={onDragOver}
         onDragStart={onDragStart}
       >
-        {/* Columns side by side from 600px of board; below it, one list grouped by category. */}
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-1 @medium/board:snap-x @medium/board:flex-row @medium/board:overflow-x-auto @medium/board:overflow-y-hidden">
-          <SortableContext
-            items={columns.map(({ category }) => category.id)}
-            strategy={horizontalListSortingStrategy}
+        {/*
+          Columns side by side from 600px of board; below it, one list grouped by category. The
+          container is this wrapper, not the board: containment would make it the drag overlay's
+          containing block and put the overlay in the wrong place.
+        */}
+        <div className="@container/board flex min-h-0 flex-1 flex-col">
+          <div
+            data-board-scroller
+            className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-1 @medium/board:snap-x @medium/board:flex-row @medium/board:overflow-x-auto @medium/board:overflow-y-hidden"
           >
-            {visible.map((column) => (
-              <SortableColumn
-                key={column.category.id}
-                canEdit={canEdit}
-                column={column}
-                isDragDisabled={isDragDisabled}
-                menu={
-                  canEdit && (
-                    <ColumnMenu
-                      column={column}
-                      onAction={(key) => {
-                        onColumnAction(column, key);
+            <SortableContext
+              items={columns.map(({ category }) => category.id)}
+              strategy={horizontalListSortingStrategy}
+            >
+              {visible.map((column) => (
+                <SortableColumn
+                  key={column.category.id}
+                  canEdit={canEdit}
+                  column={column}
+                  isDragDisabled={isDragDisabled}
+                  menu={
+                    canEdit && (
+                      <ColumnMenu
+                        column={column}
+                        onAction={(key) => {
+                          onColumnAction(column, key);
+                        }}
+                      />
+                    )
+                  }
+                  onAdd={() => {
+                    setPanel({ kind: 'ticket', category: column.category });
+                  }}
+                  onHandleKeyDown={(keyEvent) => {
+                    onColumnKey(keyEvent, column);
+                  }}
+                >
+                  {column.tickets.length === 0 && (
+                    <div className="flex flex-1 items-center justify-center">
+                      <EmptyState
+                        headingLevel="h4"
+                        isDropTarget={!isFiltered}
+                        isPlain={isFiltered}
+                        size="sm"
+                        title={isFiltered ? t('nothingMatches') : t('noTickets')}
+                      />
+                    </div>
+                  )}
+                  {column.tickets.map((ticket) => (
+                    <SortableCard
+                      key={ticket.id}
+                      isDragDisabled={isDragDisabled}
+                      ticket={ticket}
+                      onHandleKeyDown={(keyEvent) => {
+                        onCardKey(keyEvent, ticket);
+                      }}
+                      menu={
+                        canEdit && (
+                          <div className={REVEAL_ON_CARD}>
+                            <TicketMenu
+                              otherCategories={columns
+                                .map(({ category }) => category)
+                                .filter(({ id }) => id !== ticket.categoryId)}
+                              ticket={ticket}
+                              onAction={(key) => {
+                                onCardAction(ticket, column.category, key);
+                              }}
+                            />
+                          </div>
+                        )
+                      }
+                      onOpen={() => {
+                        setPanel({ kind: 'details', category: column.category, ticket });
                       }}
                     />
-                  )
-                }
-                onAdd={() => {
-                  setPanel({ kind: 'ticket', category: column.category });
-                }}
-                onHandleKeyDown={(keyEvent) => {
-                  onColumnKey(keyEvent, column);
-                }}
-              >
-                {column.tickets.length === 0 && (
-                  <div className="flex flex-1 items-center justify-center">
-                    <EmptyState
-                      headingLevel="h3"
-                      isDropTarget={!isFiltered}
-                      isPlain={isFiltered}
-                      size="sm"
-                      title={isFiltered ? t('nothingMatches') : t('noTickets')}
-                    />
-                  </div>
-                )}
-                {column.tickets.map((ticket) => (
-                  <SortableCard
-                    key={ticket.id}
-                    isDragDisabled={isDragDisabled}
-                    ticket={ticket}
-                    onHandleKeyDown={(keyEvent) => {
-                      onCardKey(keyEvent, ticket);
-                    }}
-                    menu={
-                      canEdit && (
-                        <div className={REVEAL_ON_CARD}>
-                          <TicketMenu
-                            otherCategories={columns
-                              .map(({ category }) => category)
-                              .filter(({ id }) => id !== ticket.categoryId)}
-                            ticket={ticket}
-                            onAction={(key) => {
-                              onCardAction(ticket, column.category, key);
-                            }}
-                          />
-                        </div>
-                      )
-                    }
-                    onOpen={() => {
-                      setPanel({ kind: 'details', category: column.category, ticket });
-                    }}
-                  />
-                ))}
-              </SortableColumn>
-            ))}
-          </SortableContext>
+                  ))}
+                </SortableColumn>
+              ))}
+            </SortableContext>
+          </div>
         </div>
 
         <DragOverlay>

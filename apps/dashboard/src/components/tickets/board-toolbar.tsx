@@ -39,7 +39,7 @@ export function BoardToolbar({
   const labels = useTranslations('ticketLabels');
 
   return (
-    <div className="flex shrink-0 flex-col gap-2">
+    <div className="@container/board flex shrink-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex min-w-0 items-center gap-1">
           <Heading level={2} className="text-lg leading-tight">

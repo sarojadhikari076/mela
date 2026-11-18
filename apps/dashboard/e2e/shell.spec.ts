@@ -58,7 +58,7 @@ test('the header switches event, and stays on the same kind of page', async ({ p
     .getByRole('link', { name: 'Capacity' })
     .click();
   await expect(page).toHaveURL(/\/capacity$/);
-  await page.getByRole('button', { name: 'Switch event' }).click();
+  await page.getByRole('group', { name: 'Switch event' }).click();
   await page.getByRole('searchbox', { name: 'Search events' }).fill('river');
   await page.getByRole('option', { name: /Riverside Festival 2027/ }).click();
 
@@ -142,7 +142,8 @@ test('the account menu shows who you are and how to leave', async ({ page }) => 
   await page.goto('/');
   await page.getByRole('button', { name: 'Account menu' }).click();
 
-  await expect(page.getByText('Owner', { exact: true })).toBeVisible();
+  // The sidebar's foot names the role too, so this is the menu's own line.
+  await expect(page.getByText('Owner', { exact: true }).last()).toBeVisible();
   await expect(page.getByText('admin@mela.com')).toBeVisible();
   await page.getByRole('menuitem', { name: 'Organisation settings' }).click();
   await expect(page).toHaveURL('/settings');

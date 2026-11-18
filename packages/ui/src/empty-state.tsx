@@ -22,7 +22,7 @@ export type EmptyStateProps = {
   /** Takes the height its parent has left, as a list's stand-in does. True at `lg`. */
   isFill?: boolean;
   /** `h1` where this is the page, such as a closed checkout. */
-  headingLevel?: 'h1' | 'h2' | 'h3';
+  headingLevel?: 'h1' | 'h2' | 'h3' | 'h4';
 };
 
 const FRAMES = {

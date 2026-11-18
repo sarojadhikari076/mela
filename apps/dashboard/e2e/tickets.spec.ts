@@ -242,7 +242,7 @@ test('cards move with the arrow keys, keeping focus and saying what happened', a
 test('columns can be reordered, and a drag can be cancelled', async ({ page }) => {
   await openBoard(page, `E2E Columns ${String(Date.now())}`);
 
-  const titles = () => page.getByRole('heading', { level: 2 }).allTextContents();
+  const titles = () => page.getByRole('heading', { level: 3 }).allTextContents();
   const access = page.getByRole('button', { name: 'Reorder Access' });
 
   await expect.poll(titles).toEqual(['Tickets', 'Merchandise', 'Access']);
@@ -380,7 +380,7 @@ test('the board fills the window, and only columns scroll', async ({ page }) => 
 
   const column = page.getByRole('region', { name: 'General admission' });
   const add = page.getByRole('button', { name: 'Add ticket to General admission' });
-  const heading = column.getByRole('heading', { level: 2 });
+  const heading = column.getByRole('heading', { level: 3 });
 
   await expect(add).toBeInViewport();
   await expect(heading).toBeInViewport();
@@ -457,6 +457,8 @@ test('the board scrolls sideways with the pointer over a ticket', async ({ page 
   await card.hover();
   await page.mouse.wheel(300, 0);
   await expect
-    .poll(() => card.evaluate((element) => element.closest('.snap-x')?.scrollLeft ?? 0))
+    .poll(() =>
+      card.evaluate((element) => element.closest('[data-board-scroller]')?.scrollLeft ?? 0),
+    )
     .toBeGreaterThan(0);
 });
