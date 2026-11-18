@@ -2548,6 +2548,26 @@ earlier one says so, and the earlier entry gains *Superseded by NNN.*
 
 **Instead of:** Event column only from 1200px; raw URL as a lead; status chip at the far right **Why:** Information parity with the phone card; short copy per the owner
 
+### 763. Organisation setup asks the name, what you run (three cards) and the country; the country sets currency and home zone, stored as `organization.country` and `organization.time_zone`
+
+*Name first with the page address as an inline line (Change reveals the field; a taken address reopens it with the reason); country preselected from the browser's zone, Nepal fallback; existing rows backfilled from their currency (EUR as France); API still accepts a currency alone.* **Instead of:** A currency dropdown (UX-18); deriving the zone from the currency forever; storing no country **Why:** One choice a person understands sets two technical ones; the zone becomes editable in Settings and the dashboard clock reads it
+
+### 764. The create page has its own three-step wizard; the full event form stays for Settings
+
+*Basics (name, optional kind chips), When and where (dates with the end following the start, one venue field; a known venue fills address, city and zone, a new one asks address and one city; zone behind Change), Selling (all defaulted: newest event's refund policy, all ages, listed when discovery is on, fee under Advanced). Draft opens with a first-ticket sheet; publish asks first and ends on a share sheet (link, WhatsApp, Viber, QR, invite door staff).* **Instead of:** Reusing the Settings tabs as steps; a four-field single screen; a cover image in the wizard (images upload to an event that doesn't exist yet) **Why:** UX-17: 16 controls with traps became 7 visible, 4 required. Description stays a publish requirement, asked on the checklist
+
+### 765. One readiness source: `GET /v1/organizations/:orgId/readiness`, a read model in organizations, read by the home card and the event checklist
+
+*Steps account, organisation, event, ticket, publish, payments (+ identity for NPR) or halls, prices, terms; profile, team, two-step optional; role-filtered; rupee payments `comingSoon` while the khalti/esewa switches are off (`sellsOnlineIn`); hidden once required steps are done, after the first order or booking, or when the member hides it (`member.get_started_hidden_at`, `PUT .../readiness/visibility`, Undo toast, Show again in Settings › General).* **Instead of:** Each page computing its own checks (UX-4); a per-user preference table for one flag **Why:** Two places can't disagree about payouts again, and an established palace no longer opens on a checklist
+
+### 766. Settings › General is one form with one contextual save bar; country, home zone and a support email and phone are settings
+
+*`SaveBar` appears only when dirty (Discard/Save, problem in the bar, beforeunload guard); only changed fields are PATCHed; new audit actions ORGANIZATION_COUNTRY_CHANGED, ORGANIZATION_TIME_ZONE_CHANGED, ORGANIZATION_CONTACT_CHANGED; columns `support_email`, `support_phone`.* **Instead of:** A Save button per field; autosave for text fields **Why:** Shopify/Linear pattern; each change still lands in the activity log on its own
+
+### 767. Self-service account deletion: `DELETE /v1/me` with the address typed back
+
+*Refused (409 ACCOUNT_DELETION_BLOCKED, organisations in meta) while the person is the only owner of an organisation with a published event still to come, a held/confirmed booking ahead, or a payout requested/approved/sent; otherwise ACCOUNT_DELETED is logged per team, memberships and event assignments go, and identity erases the user in the same transaction (name 'Deleted account', `deleted-<id>@deleted.invalid`, no accounts/sessions/two-step, disabled).* **Instead of:** Hard-deleting the user row (orders, receipts and the log point at it); refusing whenever the person owns anything **Why:** Owner's approved rule; keeps records intact while nothing personal remains
+
 ### 780. One capability source gates every claim: `GET /v1/public/capabilities`, worked out from the providers and SMS gateways checkout uses, read by the storefront through `getClaims()`; falls back to cards only. Buyers never see Coming soon; organisers see it only in On the way or on a card
 
 *Hard-coded claims in messages and figures.* **Instead of:** A page can only under-claim, and can't drift from what production charges or sends

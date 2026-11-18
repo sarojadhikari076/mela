@@ -991,6 +991,21 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **EmptyState's frame change is shared with apps/web and apps/door** (default is now a surface card, no dashed edge, icon without a disc). Stream C should look at the storefront's empty states on the dark ground.
 - **Copy-lint script** (01-system §5.9, 02-dashboard §6) is not built; hints touched here were shortened by hand. Nepali for the new and shortened strings (door, box office, payouts hold notes, options, capacity, home "managing", audience ledger) wants a native speaker's read.
 
+### Onboarding, settings and account (stream B, 760-767)
+
+- **Settings layout is still the horizontal tab strip** (decision 766 is partial): no vertical sub-navigation at expanded widths, no path routes (`/settings/branding` etc.), no separate Branding/Payments/Danger-zone sections, and the brand colour, profile and VAT forms keep their own buttons. Only General has the save bar.
+- **The page address can't be changed after setup.** Editing the slug needs old slugs kept as redirects on the storefront (stream C's app); Settings shows it read-only.
+- **Account (B7) is only partly built:** delete account is done; Preferences (date display AD/BS, start page, stored per user), Notifications (`user_preference` table and `PATCH /v1/me/preferences` honoured by the team/order email handlers), Sessions (Better Auth list/revoke, Sign out everywhere else), Organisations (leave, refused for the last owner) and merging /security into /account?tab=security were not built. Email change was left out (needs a verified-new-address flow).
+- **Deleting the last member of an organisation leaves it with no members** when it had nothing to come (no events, bookings or payouts in flight). Nothing reaches it, but the row stays.
+- **Account deletion's money check counts payouts in flight only**, not an unpaid ledger balance with no payout requested yet.
+- **The venue setup path is a strip of three links**; the hall sheet has no shift presets (Morning/Whole day/Evening) and the package sheet no setup defaults (2.7).
+- **Rupee 'coming soon' follows the khalti/esewa platform switches.** Locally they are on, so readiness shows rupee payments as done; production must keep both switched off until the merchant agreements exist (launch scope).
+- **First-ticket sheet:** a paid rupee ticket while wallets are off saves as STAFF_ONLY (sold by door staff and sellers); there is no explicit "door only" flag. "More options" goes to the ticket board, not a pre-filled drawer.
+- **Publish confirm has no "Schedule instead" button** (ConfirmSheet's cancel button can only close); scheduling stays in the ⋯ menu.
+- **`apps/web/src/lib/markets.ts` still has its own zone→market map**, now duplicated by `packages/contracts/src/org-countries.ts`; stream C should move the storefront onto the shared one.
+- **The timezone field draws a placeholder shape until hydrated** (React Aria builds its list only in the browser, which caused React #418 on Settings); a brief swap is visible on a full page load.
+- **Sales trend and entertainment tax still pick their zone from the currency**, not `organization.time_zone`; identical for every existing row, differs only if someone changes the home zone in Settings.
+
 ## Outside the code
 
 What nobody can do from the repository, with the point each is needed.

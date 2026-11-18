@@ -18,10 +18,11 @@ approval and caps, code-email caps. Palaces: quotes agreed in person, readable c
 cancelled bookings, families' privacy rights. Privacy follows the address an order was placed with,
 and a staff view notes only pages that answered (807). Doc 20 lists the owner's launch settings. Ops and docs: Next 16.4.5, `pnpm gate`, private
 material out of git, a readable decision log, ten ADRs (`docs/adr/`).
-**Stream C merged** (780-797): launch-scope claims from one capability source, `DEMO_MODE`, `/palaces`
-(Nepali first), a focused checkout, a home feed with no repeats, a two-column event page, door polish.
-**Stream A merged** (740-747): one status vocabulary, workspace sidebar and event header tabs, page
-templates, a shell that survives a failed read, overviews by state, a phone-shaped ticket board.
+**Wave 1 of the redesign is merged:** stream A (740-747) the dashboard's status tones, workspace
+sidebar, event header tabs, page templates and overviews by state; B (760-767) email-code sign-up,
+organiser terms, setup by country, a three-step first event, one readiness source, Settings ›
+General with one save bar, account deletion; C (780-797) launch-scope claims, `DEMO_MODE`,
+`/palaces`, a focused checkout, a home feed with no repeats, a two-column event page, door polish.
 
 **What the owner decided on 18 Nov** (recorded as decisions as each slice lands):
 
@@ -40,10 +41,10 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 
 ## Next step
 
-Continue the pass, in this order: demo mode and launch-scope copy;
-the timezone, venue-field and terms blockers in the dashboard; account settings, deletion and
-onboarding; the design direction from the research round across all three apps; the release gate
-(`pnpm gate`) and docs restructure. Then the full gate, and the owner tests.
+Wave 2 of the redesign: the venue pages (calendar, bookings list with search, booking detail),
+the rest of Account (preferences, notifications, sessions, security) and Settings, the storefront's
+checkout and order-page leftovers, then the docs curation of doc 20. Then `pnpm gate`, and the
+owner tests. What wave 1 left is in doc 20's "Left by the pre-launch redesign".
 
 The audit reports for this pass are in `private/audits-2026-11-18/` (git-ignored, on the owner's
 Mac); what is left of them goes into doc 20 as each slice lands.
@@ -76,4 +77,3 @@ live until Sparrow (doc 20).
 - **Pre-launch pass** (18 Nov, from 731): above.
 - **Phase P1 streams** (17-18 Nov, lead): P1c to P1i in three parallel streams, on `main` through
   `7580531a`; whole gate green there, e2e 247/249 with two load flakes that pass alone.
-- **P1c, pricing, guard** (17 Nov, 676-678): saait dates; `priceQuote`; venues spare bookings.
