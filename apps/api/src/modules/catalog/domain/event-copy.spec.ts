@@ -128,3 +128,47 @@ describe('planning a copy', () => {
     expect(plan.imageIds).toEqual(['y']);
   });
 });
+
+// Decision 802: a copy may not sell more widely than its original.
+describe('a ticket that loses its link in the copy', () => {
+  it('is copied as a draft when every one of its parents was archived', () => {
+    const plan = planCopy(
+      [ticket('parent', { status: 'ARCHIVED' }), ticket('add-on', { parentIds: ['parent'] })],
+      [],
+      [],
+    );
+
+    expect(plan.tickets).toEqual([
+      expect.objectContaining({ id: 'add-on', parentIds: [], status: 'DRAFT' }),
+    ]);
+  });
+
+  it('is copied as a draft when the ticket it was released after was archived', () => {
+    const plan = planCopy(
+      [ticket('early', { status: 'ARCHIVED' }), ticket('later', { releaseAfterId: 'early' })],
+      [],
+      [],
+    );
+
+    expect(plan.tickets).toEqual([
+      expect.objectContaining({ id: 'later', releaseAfterId: null, status: 'DRAFT' }),
+    ]);
+  });
+
+  it('keeps its status while one of its parents is still live', () => {
+    const plan = planCopy(
+      [
+        ticket('gone', { status: 'ARCHIVED' }),
+        ticket('day'),
+        ticket('add-on', { parentIds: ['gone', 'day'] }),
+      ],
+      [],
+      [],
+    );
+
+    expect(plan.tickets.find(({ id }) => id === 'add-on')).toMatchObject({
+      parentIds: ['day'],
+      status: 'ACTIVE',
+    });
+  });
+});

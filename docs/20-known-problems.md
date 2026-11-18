@@ -273,10 +273,6 @@ code. Delete a line when it is fixed.
   626 keeps that rule and now applies it after an ended session too). Those admissions never reach
   the server, so those tickets could be used again at another gate. A warning before the wipe, or
   sending them first under the first person's session, is wanted.
-- **Duplicating an event can sell more widely than the original.** An add-on whose parents were all
-  archived is copied with no parents, which means "with any entry ticket", and a release whose
-  earlier ticket was archived loses its trigger and goes on sale at once. Copy those as drafts, as
-  promo codes already are.
 
 ### Background work
 

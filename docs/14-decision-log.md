@@ -2533,3 +2533,7 @@ Decision 004's trade-offs are managed deliberately:
 
 **Instead of:** Leaving families out of the privacy tools (they had no right of access or erasure at all); or rewriting payments and receipts on erasure **Why:** The owner chose processor (18 November). A number the family proved accepting a quote is a key as one proved at checkout is (decision 455); one staff typed is not. Payments and receipts are the venue's money and tax record, which the law has it keep and the database refuses to rewrite, so erasure leaves them and takes the family off the booking and its schedule
 
+### 802. A ticket whose every link a copy drops goes over as a draft
+
+**Instead of:** Copying it with its status and no links (an add-on whose parents were all archived then sold with any entry ticket, and a release whose earlier ticket was archived went on sale at once) **Why:** A copy must never sell more widely than its original; the organiser chooses again, as copied promo codes already make them
+
