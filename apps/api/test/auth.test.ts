@@ -20,6 +20,7 @@ vi.hoisted(() => {
 // Each sign-in and sign-up comes from its own address, as across the suite, so another file using
 // up the loopback address's limit can't reach these.
 
+const STOREFRONT_ORIGIN = 'http://localhost:3000';
 const UUID_V7 = /^[\da-f]{8}-[\da-f]{4}-7[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/;
 
 const credentials = {
@@ -212,6 +213,31 @@ describe('Better Auth inside NestJS', () => {
       .set('Access-Control-Request-Method', 'POST');
 
     expect(response.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  // Decision 733: the storefront has no sign-in, and shares the dashboard's site.
+  it('lets the storefront call, but never with credentials', async () => {
+    const response = await request(app.getHttpServer())
+      .options('/v1/checkouts')
+      .set('Origin', STOREFRONT_ORIGIN)
+      .set('Access-Control-Request-Method', 'POST')
+      .expect(204);
+
+    expect(response.headers['access-control-allow-origin']).toBe(STOREFRONT_ORIGIN);
+    expect(response.headers['access-control-allow-credentials']).toBeUndefined();
+  });
+
+  it('reads a session sent from the storefront as signed out', async () => {
+    await request(app.getHttpServer())
+      .get('/v1/me')
+      .set('Cookie', cookie)
+      .set('Origin', STOREFRONT_ORIGIN)
+      .expect(401);
+    await request(app.getHttpServer())
+      .get('/v1/me')
+      .set('Cookie', cookie)
+      .set('Origin', DASHBOARD_ORIGIN)
+      .expect(200);
   });
 
   it('limits repeated sign-in attempts from one address', async () => {

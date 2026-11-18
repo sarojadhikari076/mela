@@ -246,8 +246,8 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
     baseURL: env.get('API_URL'),
     basePath: AUTH_BASE_PATH,
     secret: env.get('BETTER_AUTH_SECRET'),
+    // Only the apps people sign in to: the storefront has no sign-in (decision 733).
     trustedOrigins: [
-      env.get('WEB_URL'),
       env.get('DASHBOARD_URL'),
       env.get('DOOR_URL'),
       // Apple posts its answer back to the API from its own site.

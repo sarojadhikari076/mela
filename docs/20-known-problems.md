@@ -268,11 +268,7 @@ code. Delete a line when it is fixed.
   issued tickets and order items are no privacy key.
 - **Erasure by phone reaches complaints someone else filed** naming that number, and the "My data"
   download leaves complaints out.
-- **The storefront's and door app's origins may make signed-in calls to every API route.** Cookies
-  are host-only and `SameSite=Lax`, but `melatickets.com` and `app.melatickets.com` are one site, so
-  a script running on the storefront could call the dashboard's API with the organiser's cookie. No
-  XSS is known; this only widens what one would reach. Allow cookies from `DASHBOARD_URL` only, and
-  from `DOOR_URL` for check-in routes.
+- **The door app's origin may make signed-in calls to every API route**, not only check-in and the box office. It is a Mela app people sign in to, so this only widens what an XSS there would reach; none is known. The storefront's half was fixed by decision 733.
 - **`/switch` changes the active organisation on a cross-site GET.** A link on another site can flip
   a multi-team user's active organisation, so their next action in another tab lands in the wrong
   one. Make it a page with a POST button.
