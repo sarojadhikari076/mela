@@ -1013,6 +1013,25 @@ allowance looks the same as an outage.
 **`EDGE_PROXY_SECRET` has to be set on the API and all three Vercel projects** before launch
 (decision 589), or every buyer shares one rate limit. Then prove it, as "Unproven" says above.
 
+**Before the first real sale: what the 18 November audit asks of the owner.** None of these is
+code; each is a setting or an account.
+
+- **Move the API, worker and Redis next to the database.** Railway runs them in `iad` (Virginia)
+  while Neon is in London, so every query crosses the Atlantic; a cold dashboard sign-in measured
+  2.56 s. Europe (Amsterdam) for Railway and `lhr1` for the Vercel functions puts all of it within
+  about 10 ms; Singapore for all three is the Nepal-first choice, after a latency test from Kathmandu.
+- **External uptime checks**, on the storefront, the dashboard's sign-in and `/health/ready` with a
+  keyword check on the worker, paging the owner. Nothing alerts anyone today when the worker dies,
+  which freezes held capacity and ticket email.
+- **Statement, lock and idle-in-transaction timeouts on the production role** (`ALTER ROLE … SET
+  statement_timeout = '10s', lock_timeout = '3s', idle_in_transaction_session_timeout = '15s'`).
+- **A custom domain for the R2 public bucket** (`cdn.melatickets.com`, with long cache rules), in
+  place of the rate-limited `r2.dev` URL, then `STORAGE_PUBLIC_URL` on the API, worker and storefront.
+- **Vercel Pro and a paid Railway plan**, and `DEMO_MODE=on` on the storefront until the demo data
+  goes (decision 781).
+- **Sentry source maps** (`SENTRY_AUTH_TOKEN` at build), and `RELEASE` set to the commit on Railway.
+- **One Neon restore drill**, timed, written into `runbooks/database-restore.md`.
+
 These do not block local development. Each is needed at the point shown.
 
 | Needed | When |

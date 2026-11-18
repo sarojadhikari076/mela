@@ -15,7 +15,8 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 fixes in slices on `main` (`git log` has each). Money and security: whole rupees, the late-refund
 race, the storefront always signed out, team links that ask first, per-person rate limits, SMS
 approval and caps, code-email caps. Palaces: quotes agreed in person, readable codes, the quote cap,
-cancelled bookings, families' privacy rights. Privacy follows the address an order was placed with. Ops and docs: Next 16.4.5, `pnpm gate`, private
+cancelled bookings, families' privacy rights. Privacy follows the address an order was placed with,
+and a staff view notes only pages that answered (807). Doc 20 lists the owner's launch settings. Ops and docs: Next 16.4.5, `pnpm gate`, private
 material out of git, a readable decision log, ten ADRs (`docs/adr/`).
 
 **What the owner decided on 18 Nov** (recorded as decisions as each slice lands):
