@@ -5,7 +5,7 @@ import { canonicalTimeZone } from './time-zones.js';
 /**
  * Where an organisation can be set up, and what each country sets for it (decision 763): the
  * currency its events sell in and the zone its own records are read in. Nepal first, the first
- * market (decision 426). Browsers name the countries, so no names are kept here.
+ * market (decision 426). Each app names them in its own messages.
  */
 export const ORGANIZATION_COUNTRIES = [
   { code: 'NP', currency: 'NPR', timeZone: 'Asia/Kathmandu' },

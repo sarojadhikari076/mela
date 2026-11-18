@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
 import { zoneOptions, type ZoneOption } from '../../lib/time-zone-options';
+import { useIsHydrated } from '../use-is-hydrated';
 
 type TimezoneFieldProps<Values extends FieldValues> = {
   control: Control<Values>;
@@ -23,6 +24,7 @@ export function TimezoneField<Values extends FieldValues>({
 }: TimezoneFieldProps<Values>) {
   const t = useTranslations('form');
   const { contains } = useFilter({ sensitivity: 'base' });
+  const isHydrated = useIsHydrated();
 
   return (
     <Controller
@@ -30,6 +32,17 @@ export function TimezoneField<Values extends FieldValues>({
       name={name}
       render={({ field, fieldState }) => {
         const zones = zoneOptions(field.value, homeTimeZone);
+
+        // React Aria builds the list the label comes from in the browser only, so the server's
+        // field and the browser's first one disagree (React #418). Until then, its shape alone.
+        if (!isHydrated) {
+          return (
+            <div aria-hidden className="flex flex-col gap-1">
+              <span className="text-sm font-medium">{t('timezone')}</span>
+              <span className="h-9 rounded-field bg-field" />
+            </div>
+          );
+        }
 
         return (
           <Autocomplete

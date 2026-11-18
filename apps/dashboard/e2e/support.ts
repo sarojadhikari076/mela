@@ -172,6 +172,8 @@ export async function submitEvent(page: Page) {
   await expect(firstTicket).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(firstTicket).toBeHidden();
+  // Closing it drops `?new=1`, so a second tab opened on this address doesn't open it again.
+  await expect(page).not.toHaveURL(/new=1/);
 }
 
 export async function createEvent(page: Page, name: string) {

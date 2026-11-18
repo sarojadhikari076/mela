@@ -1,9 +1,8 @@
 import type { Page } from '@playwright/test';
 
-import { signUpAndConfirm } from './sign-up';
+import { createOrganisation, signUpAndConfirm } from './sign-up';
 import {
   API,
-  chooseFilter,
   createEvent,
   expect,
   PASSWORD,
@@ -122,9 +121,7 @@ test('a Nepali organiser sees the same fields in Nepali', async ({ page }) => {
     email: `placing-${String(Date.now())}@example.com`,
     password: PASSWORD,
   });
-  await page.getByLabel('Organisation name').fill(`E2E Nepali ${String(Date.now())}`);
-  await chooseFilter(page, 'Currency', 'Nepali rupees (NPR)');
-  await page.getByRole('button', { name: 'Create organisation' }).click();
+  await createOrganisation(page, { name: `E2E Nepali ${String(Date.now())}`, country: 'Nepal' });
   await expect(page).not.toHaveURL('/organizations/new');
 
   await expect(async () => {
@@ -138,8 +135,8 @@ test('a Nepali organiser sees the same fields in Nepali', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'सार्वजनिक प्रोफाइल' })).toBeVisible();
   await photograph(page, 'settings-profile-ne');
 
-  // The lineup is set on the event, not in the three steps that make it.
-  await page.goto('/events/riverside-festival-2027/settings');
-  await expect(page.getByText('कलाकार', { exact: true }).first()).toBeVisible();
-  await photograph(page, 'event-form-lineup-ne');
+  // The three steps that make an event, in Nepali; the lineup is set on the event after.
+  await page.goto('/events/new');
+  await expect(page.getByRole('heading', { level: 2, name: 'आधारभूत' })).toBeVisible();
+  await photograph(page, 'event-form-ne');
 });

@@ -61,8 +61,11 @@ test('a new event takes its first ticket in a sheet, then publishes to a share s
   const main = page.getByRole('main');
 
   await main.getByRole('button', { name: 'Next' }).click();
-  // Every selling answer has a default, so the draft is one press away.
-  await expect(page.getByRole('radio', { name: 'Refunds up to 7 days before' })).toBeChecked();
+  // Every selling answer has a default -- the refund policy is the newest event's -- so the
+  // draft is one press away.
+  await expect(
+    page.getByRole('radiogroup', { name: 'Refund policy' }).getByRole('radio', { checked: true }),
+  ).toHaveCount(1);
   await main.getByRole('button', { name: 'Create draft' }).click();
 
   const sheet = page.getByRole('dialog', { name: 'Add your first ticket' });

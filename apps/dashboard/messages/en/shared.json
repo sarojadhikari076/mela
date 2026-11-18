@@ -285,5 +285,23 @@
     "copyFailed": "Couldn’t copy the link. Press and hold it to copy instead.",
     "whatsapp": "WhatsApp",
     "viber": "Viber"
+  },
+  "countryNames": {
+    "NP": "Nepal",
+    "GB": "United Kingdom",
+    "AU": "Australia",
+    "US": "United States",
+    "CA": "Canada",
+    "NZ": "New Zealand",
+    "IE": "Ireland",
+    "DE": "Germany",
+    "FR": "France",
+    "NL": "Netherlands",
+    "BE": "Belgium",
+    "ES": "Spain",
+    "IT": "Italy",
+    "PT": "Portugal",
+    "AT": "Austria",
+    "FI": "Finland"
   }
 }
