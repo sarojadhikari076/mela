@@ -6,6 +6,7 @@
  *   pnpm release backend        API and worker
  *   pnpm release frontends      storefront, dashboard and door app
  *   pnpm release api door       any of api, worker, web, dashboard, door
+ *   pnpm release all --skip-gate     the same, on a commit `pnpm gate` has not passed
  *
  * A push deploys nothing and runs no CI until Mela earns money, so this is the only way code
  * reaches production. It deploys the pushed commit from GitHub, never the files on this machine,
@@ -14,12 +15,16 @@
  * its pre-deploy step runs the migrations, and a frontend newer than the API took the dashboard
  * down on 12 November 2026 (doc 20). Everything else then goes at once: the worker and the apps
  * each need the API's schema, and none needs another. Tokens come from `scripts/ops.sh`, which
- * hands over only the two this needs. Tested by `release.test.mjs`; doc 10 and
- * `runbooks/release.md` say when to run it.
+ * hands over only the two this needs. It refuses a commit `pnpm gate` has not stamped (decision
+ * 800), and once everything is out it asks each released site for a page, so a deploy that boots
+ * but serves errors is caught here rather than by a buyer. Tested by `release.test.mjs`; doc 10
+ * and `runbooks/release.md` say when to run it.
  */
 import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { isStamped } from './gate.mjs';
 
 // The project and environment come from the project token itself, and each service's id from its
 // name, so nothing here can point at the wrong environment.
@@ -46,6 +51,35 @@ const GROUPS = {
 
 const POLL_MS = 10_000;
 const TIMEOUT_MS = 30 * 60_000;
+const SKIP_GATE = '--skip-gate';
+
+/**
+ * What a released target must answer once it is out. The API and the worker are asked through the
+ * dashboard's `/v1` proxy, which is how every browser reaches them, with a call that needs nothing.
+ */
+const SMOKE = {
+  web: 'https://melatickets.com/',
+  dashboard: 'https://app.melatickets.com/sign-in',
+  door: 'https://door.melatickets.com/',
+  api: 'https://app.melatickets.com/v1/auth/get-session',
+};
+const SMOKE_ATTEMPTS = 6;
+const SMOKE_GAP_MS = 10_000;
+
+/** The pages to ask for after releasing `targets`, each once. The worker serves none of its own. */
+export function smokeChecksFor(targets) {
+  const urls = targets.flatMap((target) => (target === 'worker' ? [] : [SMOKE[target]]));
+
+  return [...new Set(urls)];
+}
+
+/** The release targets and whether the gate is skipped, from the command line. */
+export function readArguments(argv) {
+  return {
+    names: argv.filter((argument) => argument !== SKIP_GATE),
+    skipGate: argv.includes(SKIP_GATE),
+  };
+}
 
 /** The targets to deploy, in release order, each once. Throws on a name it does not know. */
 export function planRelease(names) {
@@ -244,7 +278,8 @@ async function releaseApp(token, target, sha) {
 async function main() {
   process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
-  const targets = planRelease(process.argv.slice(2));
+  const { names, skipGate } = readArguments(process.argv.slice(2));
+  const targets = planRelease(names);
 
   git('fetch', '--quiet', 'origin', 'main');
 
@@ -258,6 +293,16 @@ async function main() {
 
   if (reason) {
     throw new Error(reason);
+  }
+
+  if (!isStamped(git('rev-parse', '--path-format=absolute', '--git-common-dir'), head)) {
+    if (!skipGate) {
+      throw new Error(
+        `pnpm gate has not passed on ${head.slice(0, 8)}. Run it, or add ${SKIP_GATE} to release anyway`,
+      );
+    }
+
+    console.warn(`Releasing ${head.slice(0, 8)} without the gate, as asked.`);
   }
 
   const { RAILWAY_TOKEN, VERCEL_TOKEN } = readTokens();
@@ -283,7 +328,39 @@ async function main() {
     }
   }
 
+  await smokeTest(smokeChecksFor(targets));
   console.log(`Released ${head.slice(0, 8)}: ${targets.join(', ')}`);
+}
+
+/** Asks each URL until it answers 200, a few times, since a new deployment takes a moment to serve. */
+async function smokeTest(urls) {
+  const failures = [];
+
+  for (const url of urls) {
+    let status = 0;
+
+    for (let attempt = 1; attempt <= SMOKE_ATTEMPTS && status !== 200; attempt += 1) {
+      status = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15_000) })
+        .then((response) => response.status)
+        .catch(() => 0);
+
+      if (status !== 200 && attempt < SMOKE_ATTEMPTS) {
+        await sleep(SMOKE_GAP_MS);
+      }
+    }
+
+    console.log(`${url}: ${status === 0 ? 'no answer' : String(status)}`);
+
+    if (status !== 200) {
+      failures.push(url);
+    }
+  }
+
+  if (failures.length > 0) {
+    throw new Error(
+      `Released, but these don't answer 200: ${failures.join(', ')}. runbooks/bad-deployment.md says how to roll back`,
+    );
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

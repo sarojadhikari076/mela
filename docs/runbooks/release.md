@@ -6,8 +6,10 @@ this is the only way code reaches `melatickets.com`.
 
 ## Before you release
 
-1. **The local gate passes on this commit**, with `pnpm dev` stopped for the two that rebuild the
-   API: `pnpm check`, `pnpm coverage`, `pnpm test:e2e`, `pnpm build`. Nothing else runs them now.
+1. **`pnpm gate` passes on this commit** (decision 800). It runs `pnpm check`, `pnpm coverage`,
+   `pnpm build` and `pnpm test:e2e`, refuses a dirty tree or a running `pnpm dev`, and stamps the
+   commit; `pnpm release` refuses a commit without the stamp unless given `--skip-gate`. The stamp
+   lives in the shared git directory, so a gate run in a worktree of the commit counts.
    For a change you want checked on a clean machine as well, `gh workflow run ci.yml --ref main`
    runs CI by hand, at about 55 of the month's 2,000 private-repository minutes. To keep
    `pnpm dev` up, run the gate in a worktree of the commit instead, with `.env` and `.env.e2e`

@@ -1,7 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { planRelease, RELEASE_ORDER, releaseStages, whyNotReleasable } from './release.mjs';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { isStamped, stampPath, whyNoGate } from './gate.mjs';
+import {
+  planRelease,
+  readArguments,
+  RELEASE_ORDER,
+  releaseStages,
+  smokeChecksFor,
+  whyNotReleasable,
+} from './release.mjs';
 
 test('all is the API, the worker and the three apps, in that order', () => {
   assert.deepEqual(planRelease(['all']), ['api', 'worker', 'web', 'dashboard', 'door']);
@@ -49,4 +61,33 @@ test('another branch, changes on disk, or a commit GitHub lacks cannot', () => {
   assert.match(whyNotReleasable({ ...clean, branch: 'spike' }), /Releases come from main/);
   assert.match(whyNotReleasable({ ...clean, dirty: true }), /working tree has changes/);
   assert.match(whyNotReleasable({ ...clean, head: 'def' }), /Push it first/);
+});
+
+test('--skip-gate is a flag, not a target', () => {
+  assert.deepEqual(readArguments(['all', '--skip-gate']), { names: ['all'], skipGate: true });
+  assert.deepEqual(readArguments(['api', 'door']), { names: ['api', 'door'], skipGate: false });
+});
+
+test('a commit is released only once the gate has stamped it', () => {
+  const gitDir = mkdtempSync(join(tmpdir(), 'mela-gate-'));
+
+  assert.equal(isStamped(gitDir, 'abc123'), false);
+  mkdirSync(join(gitDir, 'mela-gate'));
+  writeFileSync(stampPath(gitDir, 'abc123'), 'now\n');
+  assert.equal(isStamped(gitDir, 'abc123'), true);
+  assert.equal(isStamped(gitDir, 'def456'), false);
+});
+
+test('the gate refuses a dirty tree and a running dev stack', () => {
+  assert.match(whyNoGate({ dirty: true, devRunning: false }), /working tree has changes/);
+  assert.match(whyNoGate({ dirty: false, devRunning: true }), /pnpm dev is running/);
+  assert.equal(whyNoGate({ dirty: false, devRunning: false }), undefined);
+});
+
+test('after a release, each released site is asked for a page, and the API through its proxy', () => {
+  assert.deepEqual(smokeChecksFor(['worker']), []);
+  assert.deepEqual(smokeChecksFor(['api', 'worker', 'web']), [
+    'https://app.melatickets.com/v1/auth/get-session',
+    'https://melatickets.com/',
+  ]);
 });
