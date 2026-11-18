@@ -1,11 +1,11 @@
-import { createHmac } from 'node:crypto';
-
 import { Injectable, Logger } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
 import { reportProblem } from '#core/errors/report-problem.js';
 import { RedisService } from '#core/redis/redis.service.js';
 import { Clock } from '#core/time/clock.js';
+
+import { numberKey } from '../domain/number-key.js';
 
 /** Codes one number may be sent in an hour, across every checkout (doc 07, "Tickets by phone"). */
 const CODES_PER_NUMBER_PER_HOUR = 5;
@@ -57,8 +57,6 @@ export class CodeAllowance {
   }
 
   private hash(phone: string): string {
-    return createHmac('sha256', this.env.get('TICKET_SIGNING_SECRET'))
-      .update(`sms-allowance:${phone}`)
-      .digest('base64url');
+    return numberKey(this.env.get('TICKET_SIGNING_SECRET'), 'sms-allowance', phone);
   }
 }

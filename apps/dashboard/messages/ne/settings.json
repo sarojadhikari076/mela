@@ -144,7 +144,8 @@
         "smsPerDay": "दिनको SMS",
         "imagesPerEvent": "एउटा कार्यक्रमका तस्बिर",
         "boxOfficeSellers": "बक्स अफिस बिक्रेता",
-        "organizationsPerAccount": "एउटा खातामा संस्था"
+        "organizationsPerAccount": "एउटा खातामा संस्था",
+        "textsToOneNumberPerDay": "एउटा नम्बरमा दिनको SMS"
       },
       "feeTerms": "{percent}% + {fixed}, प्रति टिकट बढीमा {cap}",
       "feePercentOnly": "{percent}%, प्रति टिकट बढीमा {cap}"

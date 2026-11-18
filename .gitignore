@@ -64,3 +64,6 @@ docs/15-portfolio-career-plan.md
 
 # Demo data for the deployed database. Names a design partner, so it stays out of the repository.
 scripts/demo-*.local.*
+
+# The owner's private material: business research, plans, audit notes. Never committed (decision 737).
+/private/

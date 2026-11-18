@@ -1,13 +1,15 @@
 import { moneyDueSchema, publicReceiptSchema, takingsSchema } from '@mela/contracts';
+import { dateInNepal } from '@mela/i18n';
 import type { INestApplication } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
+import { Clock } from '#core/time/clock.js';
 
 import { BookingMoneyReads } from '../src/modules/bookings/application/booking-money-reads.service.js';
 import {
@@ -138,6 +140,40 @@ describe('the family’s receipt', () => {
 });
 
 describe('reminders', () => {
+  /** Midday in Nepal today, so the sweep runs whatever time the suite does (decision 738). */
+  const middayInNepal = () => new Date(`${dateInNepal(new Date())}T12:00:00+05:45`);
+
+  beforeEach(() => {
+    vi.spyOn(app.get(Clock), 'now').mockImplementation(middayInNepal);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('sends nothing at night in Nepal, and what it held back on the first sweep after 09:00', async () => {
+    const reminders = app.get(PaymentReminders);
+
+    await reminders.sendDue();
+
+    const owing = await heldBooking();
+
+    await schedule(owing.id, { between: [{ dueOn: nepalDay(3), shareBp: 2_000 }] }).expect(200);
+    sms.reset();
+
+    vi.spyOn(app.get(Clock), 'now').mockReturnValue(
+      new Date(`${dateInNepal(new Date())}T23:30:00+05:45`),
+    );
+    await reminders.sendDue();
+    expect(sms.sent).toEqual([]);
+
+    vi.spyOn(app.get(Clock), 'now').mockReturnValue(
+      new Date(`${dateInNepal(new Date())}T09:05:00+05:45`),
+    );
+    await reminders.sendDue();
+    expect(sms.sent).toHaveLength(1);
+  });
+
   it('texts the family three days before an instalment is due, once, and not once paid', async () => {
     const reminders = app.get(PaymentReminders);
 

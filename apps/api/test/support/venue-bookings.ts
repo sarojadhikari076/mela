@@ -125,7 +125,15 @@ export class BookingDesk {
   hold = (organizationId: string, bookingId: string, slot: Slot, account = this.args.owner()) =>
     this.send('post', this.path(organizationId, `/bookings/${bookingId}/hold`), slot, account);
 
-  createVenue = async (account: Account): Promise<Venue> => {
+  /**
+   * A venue as most tests want one: approved, so it may text its families. A new organisation
+   * texts nobody until staff raise its trust level (decision 738); `booking-messages.test.ts`
+   * passes `{ approved: false }` to test exactly that.
+   */
+  createVenue = async (
+    account: Account,
+    { approved = true }: { approved?: boolean } = {},
+  ): Promise<Venue> => {
     const created = await this.send(
       'post',
       '/v1/organizations',
@@ -138,6 +146,14 @@ export class BookingDesk {
       account,
     ).expect(201);
     const id = organizationSchema.parse(created.body).id;
+
+    if (approved) {
+      await this.args
+        .app()
+        .get(PrismaService)
+        .organizationPolicy.create({ data: { organizationId: id, trustLevel: 'STANDARD' } });
+    }
+
     const make = async (part: string, body: object) =>
       (await this.send('post', this.path(id, part), body, account).expect(201)).body as unknown;
     const shift = async (name: string, startMinute: number, endMinute: number) =>

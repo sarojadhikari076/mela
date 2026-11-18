@@ -118,3 +118,14 @@ const nepalDay = new Intl.DateTimeFormat('en-CA', {
 export function dateInNepal(value: Date): string {
   return nepalDay.format(value);
 }
+
+const nepalHour = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kathmandu',
+  hour: 'numeric',
+  hourCycle: 'h23',
+});
+
+/** The hour of the day it is in Nepal at that moment, from 0 to 23. */
+export function hourInNepal(value: Date): number {
+  return Number(nepalHour.format(value));
+}

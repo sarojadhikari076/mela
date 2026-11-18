@@ -4,6 +4,7 @@ import {
   bikramSambatFor,
   dateInNepal,
   formatMoney,
+  hourInNepal,
   LANGUAGE_LOCALES,
 } from '@mela/i18n';
 import { Injectable, Logger } from '@nestjs/common';
@@ -25,6 +26,8 @@ import { ReceiptNamesRepository } from '../infrastructure/receipt-names.reposito
 const DAYS_BEFORE = 3;
 /** How long after its day an unpaid instalment is still worth one text. */
 const OVERDUE_FOR = 30;
+/** Families hear about money between 09:00 and 20:00 in Nepal, never at night (decision 738). */
+const WAKING_HOURS = { from: 9, until: 20 } as const;
 
 type Kind = 'soon' | 'overdue';
 
@@ -33,7 +36,8 @@ type Kind = 'soon' | 'overdue';
  * the next three days, and once when its day has passed with something still owed. Each text is
  * named by its booking's day and kind, so a sweep run every hour sends each once (decision 721),
  * and one a sweep missed, with the day's texts used up or the worker down, goes on the next. Only
- * confirmed money counts as paid.
+ * confirmed money counts as paid. A sweep at night sends nothing, so the first one after 09:00 sends
+ * what the night held back.
  */
 @Injectable()
 export class PaymentReminders {
@@ -51,7 +55,14 @@ export class PaymentReminders {
   ) {}
 
   async sendDue(): Promise<void> {
-    const today = dateInNepal(this.clock.now());
+    const now = this.clock.now();
+    const hour = hourInNepal(now);
+
+    if (hour < WAKING_HOURS.from || hour >= WAKING_HOURS.until) {
+      return;
+    }
+
+    const today = dateInNepal(now);
     const due = await this.instalments.bookingsDueBetween(
       addDays(today, -OVERDUE_FOR),
       addDays(today, DAYS_BEFORE),

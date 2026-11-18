@@ -144,7 +144,8 @@
         "smsPerDay": "texts a day",
         "imagesPerEvent": "images on one event",
         "boxOfficeSellers": "box office sellers",
-        "organizationsPerAccount": "organisations on one account"
+        "organizationsPerAccount": "organisations on one account",
+        "textsToOneNumberPerDay": "texts to one number a day"
       },
       "feeTerms": "{percent}% + {fixed}, at most {cap} a ticket",
       "feePercentOnly": "{percent}%, at most {cap} a ticket"

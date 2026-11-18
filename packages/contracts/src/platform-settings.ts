@@ -41,7 +41,8 @@ export const ORGANIZATION_LIMITS = {
   ticketTypesPerEvent: { ceiling: 300, standard: 150, new: 30 },
   teamMembers: { ceiling: 500, standard: 100, new: 10 },
   guestEmailsPerDay: { ceiling: 50_000, standard: 5_000, new: 300 },
-  smsPerDay: { ceiling: 20_000, standard: 2_000, new: 100 },
+  // A new organisation texts nobody until staff raise its trust level (decision 738).
+  smsPerDay: { ceiling: 20_000, standard: 2_000, new: 0 },
   imagesPerEvent: { ceiling: MAX_IMAGES_PER_EVENT, standard: 100, new: 30 },
   boxOfficeSellers: { ceiling: 200, standard: 50, new: 5 },
 } as const satisfies Record<string, { ceiling: number; standard: number; new: number }>;
@@ -72,8 +73,15 @@ export const PER_EVENT_LIMIT_KEYS = [
   'imagesPerEvent',
 ] as const satisfies readonly LimitKey[];
 
-/** Every limit a refusal can name: an organisation's, and organisations per account. */
-export const REFUSABLE_LIMITS = [...LIMIT_KEYS, 'organizationsPerAccount'] as const;
+/**
+ * Every limit a refusal can name: an organisation's, organisations per account, and a venue's
+ * texts to one number in a day (decision 738), which no setting changes.
+ */
+export const REFUSABLE_LIMITS = [
+  ...LIMIT_KEYS,
+  'organizationsPerAccount',
+  'textsToOneNumberPerDay',
+] as const;
 export type RefusableLimit = (typeof REFUSABLE_LIMITS)[number];
 
 /**
@@ -99,6 +107,7 @@ export const LIMIT_LABELS: Record<RefusableLimit, string> = {
   imagesPerEvent: 'images on one event',
   boxOfficeSellers: 'box office sellers',
   organizationsPerAccount: 'organisations on one account',
+  textsToOneNumberPerDay: 'texts to one number a day',
 };
 
 /** How many organisations one account may own or join, which no organisation's policy changes. */

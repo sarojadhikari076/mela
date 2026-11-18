@@ -818,6 +818,10 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
 
 ### Party palaces (Phase P)
 
+- **A waitlist text can go at night.** It goes when a hold lapses, which is the hold's length to
+  the minute after it was made; reminders keep to 09:00 to 20:00 (decision 738), these don't yet.
+- **Check the deployed `limits.new` before Sparrow goes on.** A value saved in the console before
+  decision 738 still says 100 texts a day for a new organisation; set it to 0.
 - **What an organisation offers changes its menus, not its routes** (decision 670). A venue-only
   organisation can still open `/events` or `/orders` by typing the address, and they work as they
   always did. That is on purpose: hiding a menu must never strand an order.

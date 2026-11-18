@@ -7,6 +7,7 @@ import {
   type BookingTexts,
 } from '../infrastructure/messages.repository.js';
 
+import { RecipientAllowance } from './recipient-allowance.service.js';
 import { RecordedSms, type MessageOutcome, type OutgoingText } from './recorded-sms.js';
 
 type BookingMessage = OutgoingText & {
@@ -28,6 +29,7 @@ type BookingMessage = OutgoingText & {
  * row and all, once they are used up: that is Mela's guard on what it spends (decision 497). A key
  * already sent takes nothing, so a reminder job may scan what is due as often as it likes. A text
  * the gateway refuses keeps the one it took: rare, and cheaper than a second trip to give it back.
+ * A new text also takes one of the number's own texts from this venue today (decision 738).
  */
 @Injectable()
 export class BookingMessages {
@@ -35,6 +37,7 @@ export class BookingMessages {
     private readonly recorded: RecordedSms,
     private readonly messages: MessagesRepository,
     private readonly limits: OrganizationLimits,
+    private readonly recipients: RecipientAllowance,
   ) {}
 
   /** Throws `LIMIT_REACHED`, having sent and kept nothing, once today's texts are used up. */
@@ -48,7 +51,10 @@ export class BookingMessages {
     return this.recorded.send(
       { organizationId, channel: 'SMS', bookingId, purpose, sendKey: key },
       text,
-      (transaction) => this.limits.consumeDaily(transaction, organizationId, 'smsPerDay', 1),
+      async (transaction) => {
+        await this.recipients.take(organizationId, text.to);
+        await this.limits.consumeDaily(transaction, organizationId, 'smsPerDay', 1);
+      },
     );
   }
 

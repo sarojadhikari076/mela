@@ -38,10 +38,10 @@ const bookingAt = async (organizationId: string) =>
   (await desk.logEnquiry(organizationId, {}, owner)).id;
 
 /** A palace with one family's enquiry, each with an owner of its own (decision 492). */
-async function venue(): Promise<string> {
+async function venue({ approved = true } = {}): Promise<string> {
   owner = await createAccount(app);
 
-  const { id } = await desk.createVenue(owner);
+  const { id } = await desk.createVenue(owner, { approved });
 
   bookings.set(id, await bookingAt(id));
 
@@ -180,6 +180,28 @@ describe('texting a family about their booking', () => {
     await expect(remind(organizationId)).rejects.toBeInstanceOf(LimitReachedError);
     expect(sms.sent).toEqual([]);
     expect(await prisma.message.count({ where: { organizationId } })).toBe(0);
+  });
+
+  // Decision 738: a new organisation's texts wait for staff, and no number is texted endlessly.
+  it('texts nobody from a venue staff have not approved yet', async () => {
+    const organizationId = await venue({ approved: false });
+
+    await expect(remind(organizationId)).rejects.toBeInstanceOf(LimitReachedError);
+    expect(sms.sent).toEqual([]);
+  });
+
+  it('texts one number at most ten times a day from one venue, and others still', async () => {
+    const organizationId = await venue();
+
+    for (let index = 0; index < 10; index += 1) {
+      expect(await remind(organizationId)).toBe('SENT');
+    }
+
+    await expect(remind(organizationId)).rejects.toMatchObject({
+      meta: { limit: 'textsToOneNumberPerDay' },
+    });
+    expect(await remind(organizationId, { to: '+9779801234567' })).toBe('SENT');
+    expect(sms.sent).toHaveLength(11);
   });
 
   it('sends only as many as are left, when many are sent at once', async () => {

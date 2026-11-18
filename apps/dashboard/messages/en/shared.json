@@ -234,7 +234,8 @@
     "PAYMENT_NOT_FOUND": "There’s no such payment on this booking",
     "PAYMENT_STATUS_CONFLICT": "This payment has already been seen or voided",
     "PAYMENT_AFTER_CANCELLATION": "This booking was cancelled and its money settled, so its payments stay as they are",
-    "SCHEDULE_INVALID": "This payment schedule doesn’t add up"
+    "SCHEDULE_INVALID": "This payment schedule doesn’t add up",
+    "SMS_UNAVAILABLE": "Texts can't go out right now. Share the link by WhatsApp or Viber instead."
   },
   "limits": {
     "eventsLive": "live events",
@@ -245,7 +246,8 @@
     "smsPerDay": "texts a day",
     "imagesPerEvent": "images on one event",
     "boxOfficeSellers": "box office sellers",
-    "organizationsPerAccount": "organisations on one account"
+    "organizationsPerAccount": "organisations on one account",
+    "textsToOneNumberPerDay": "texts to one number a day"
   },
   "viewing": {
     "title": "Viewing {name} as Mela staff",

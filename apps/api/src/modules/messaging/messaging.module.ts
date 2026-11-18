@@ -7,6 +7,7 @@ import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { BookingMessages } from './application/booking-messages.service.js';
 import { CodeAllowance } from './application/code-allowance.service.js';
 import { PaidMessages } from './application/paid-messages.service.js';
+import { RecipientAllowance } from './application/recipient-allowance.service.js';
 import { RecordedSms } from './application/recorded-sms.js';
 import { MessagesRepository } from './infrastructure/messages.repository.js';
 
@@ -24,6 +25,7 @@ import { MessagesRepository } from './infrastructure/messages.repository.js';
     PaidMessages,
     BookingMessages,
     CodeAllowance,
+    RecipientAllowance,
   ],
   exports: [SmsSender, MessagesRepository, PaidMessages, BookingMessages, CodeAllowance],
 })

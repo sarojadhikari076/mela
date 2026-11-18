@@ -125,7 +125,6 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedPayouts(prisma);
   await seedInvoices(prisma);
   await seedRefundsByHand(prisma);
-  await seedPolicies(prisma);
   await seedAnnouncements(prisma);
   await seedDiscovery(prisma, storage);
   await seedComplaints(prisma);
@@ -135,6 +134,8 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   // After the forward book's week, so it keeps the days it books and these take others (730).
   await seedPalaceBookStates(prisma, palaceId);
   await seedQuietVenue(prisma);
+  // Last, so every organisation it names exists, the palaces included.
+  await seedPolicies(prisma);
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);
 }

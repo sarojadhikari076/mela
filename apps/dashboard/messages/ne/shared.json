@@ -234,7 +234,8 @@
     "PAYMENT_NOT_FOUND": "यो बुकिङमा त्यस्तो भुक्तानी छैन",
     "PAYMENT_STATUS_CONFLICT": "यो भुक्तानी पहिले नै पुष्टि वा रद्द भइसकेको छ",
     "PAYMENT_AFTER_CANCELLATION": "यो बुकिङ रद्द भएर हिसाब मिलाइसकिएको छ, त्यसैले यसका भुक्तानी जस्ताको तस्तै रहन्छन्",
-    "SCHEDULE_INVALID": "यो भुक्तानी तालिका मिलेन"
+    "SCHEDULE_INVALID": "यो भुक्तानी तालिका मिलेन",
+    "SMS_UNAVAILABLE": "अहिले SMS पठाउन सकिँदैन। लिङ्क WhatsApp वा Viber बाट पठाउनुहोस्।"
   },
   "limits": {
     "eventsLive": "चालु कार्यक्रम",
@@ -245,7 +246,8 @@
     "smsPerDay": "दिनको SMS",
     "imagesPerEvent": "एउटा कार्यक्रमका तस्बिर",
     "boxOfficeSellers": "बक्स अफिस बिक्रेता",
-    "organizationsPerAccount": "एउटा खातामा संस्था"
+    "organizationsPerAccount": "एउटा खातामा संस्था",
+    "textsToOneNumberPerDay": "एउटा नम्बरमा दिनको SMS"
   },
   "viewing": {
     "title": "मेला कर्मचारीका रूपमा {name} हेर्दै",

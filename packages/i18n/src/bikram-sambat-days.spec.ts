@@ -6,6 +6,7 @@ import {
   bikramSambatMonthDays,
   bikramSambatOfDate,
   dateInNepal,
+  hourInNepal,
   isBikramSambatMonthKnown,
 } from './bikram-sambat-days.js';
 
@@ -82,5 +83,13 @@ describe('dateInNepal', () => {
   it('is the next day in Kathmandu once UTC passes 18:15', () => {
     expect(dateInNepal(new Date('2026-11-24T18:14:00Z'))).toBe('2026-11-24');
     expect(dateInNepal(new Date('2026-11-24T18:15:00Z'))).toBe('2026-11-25');
+  });
+});
+
+describe('hourInNepal', () => {
+  it('reads the hour in Nepal, five hours and three quarters ahead of UTC', () => {
+    expect(hourInNepal(new Date('2026-11-18T18:20:00Z'))).toBe(0);
+    expect(hourInNepal(new Date('2026-11-18T03:15:00Z'))).toBe(9);
+    expect(hourInNepal(new Date('2026-11-18T14:14:00Z'))).toBe(19);
   });
 });

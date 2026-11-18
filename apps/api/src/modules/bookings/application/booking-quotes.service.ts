@@ -35,6 +35,9 @@ import type { LockedBooking } from '../infrastructure/bookings.repository.js';
 import { BookingSteps } from './booking-steps.js';
 import { VenueTexts } from './venue-texts.js';
 
+/** How soon the family's quote link can be texted again (decision 738). */
+const QUOTE_RETEXT_GAP_MS = 10 * 60_000;
+
 /**
  * A booking's quote (doc 22, P1e; decisions 699 to 703): priced from the venue's card by
  * `priceQuote` (decision 677) for the booking's own hall, shift and day, with the day's peak rule
@@ -158,8 +161,8 @@ export class BookingQuotes {
       organizationId: organization.id,
       bookingId: booking.id,
       purpose: 'QUOTE',
-      // Each press texts it again, so each is its own text.
-      key: `quote:${quote.id}:${String(this.clock.now().getTime())}`,
+      // Again on a later press, but at most once in ten minutes, however often it is pressed.
+      key: `quote:${quote.id}:${String(Math.floor(this.clock.now().getTime() / QUOTE_RETEXT_GAP_MS))}`,
       to: booking.phone,
       text: quoteSms(organization.name, quote.link),
       tag: 'booking-quote',

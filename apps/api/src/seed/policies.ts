@@ -19,6 +19,8 @@ const POLICIES: readonly {
   { slug: 'harbour-sound', trustLevel: 'STANDARD', limitOverrides: { eventsLive: 150 } },
   { slug: 'saptarangi-events', trustLevel: 'STANDARD' },
   { slug: 'dhun-live', trustLevel: 'STANDARD' },
+  // Approved, so it may text its families; Sagun is new and waits for staff (decision 738).
+  { slug: 'utsav-party-palace', trustLevel: 'STANDARD' },
 ];
 
 /**

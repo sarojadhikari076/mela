@@ -39,6 +39,7 @@ export {
   bikramSambatMonthDays,
   bikramSambatOfDate,
   dateInNepal,
+  hourInNepal,
   isBikramSambatMonthKnown,
   type BikramSambatDay,
 } from './bikram-sambat-days.js';
