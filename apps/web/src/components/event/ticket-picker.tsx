@@ -23,6 +23,7 @@ import { StickyActionBar } from '../sticky-action-bar';
 import { BasketSummary } from './basket-summary';
 import { ItemOptions } from './item-options';
 import { QuantityStepper } from './quantity-stepper';
+import { useIsExpanded } from './use-expanded';
 
 // It can't promise that nothing was reserved: the server may have taken the hold and lost the
 // reply. Trying again is safe, because the same client key returns the same checkout.
@@ -219,6 +220,7 @@ export function TicketPicker({
   });
 
   const paid = tickets.filter(({ state, price }) => state === 'ON_SALE' && price.amountMinor > 0);
+  const isExpanded = useIsExpanded();
   const summary = {
     fromPrice,
     fromPaidPrice:
@@ -248,16 +250,20 @@ export function TicketPicker({
       <BotCheck resetRef={resetBotCheck} siteKey={BOT_CHECK_SITE_KEY} onToken={setBotCheckToken} />
       {onSale.length > 0 && (
         <>
-          <div
-            aria-label={t('picker.basket')}
-            className="hidden @expanded:sticky @expanded:bottom-0 @expanded:-mx-5 @expanded:-mb-5 @expanded:mt-2 @expanded:flex @expanded:flex-col @expanded:gap-2 @expanded:border-t @expanded:border-separator @expanded:bg-surface @expanded:px-5 @expanded:py-4"
-            role="region"
-          >
-            <BasketSummary place="panel" {...summary} />
-          </div>
-          <StickyActionBar isCompactOnly label={t('picker.basket')}>
-            <BasketSummary place="bar" {...summary} />
-          </StickyActionBar>
+          {isExpanded !== false && (
+            <div
+              aria-label={t('picker.basket')}
+              className="hidden @expanded:sticky @expanded:bottom-0 @expanded:-mx-5 @expanded:-mb-5 @expanded:mt-2 @expanded:flex @expanded:flex-col @expanded:gap-2 @expanded:border-t @expanded:border-separator @expanded:bg-surface @expanded:px-5 @expanded:py-4"
+              role="region"
+            >
+              <BasketSummary place="panel" {...summary} />
+            </div>
+          )}
+          {isExpanded !== true && (
+            <StickyActionBar isCompactOnly label={t('picker.basket')}>
+              <BasketSummary place="bar" {...summary} />
+            </StickyActionBar>
+          )}
         </>
       )}
     </>

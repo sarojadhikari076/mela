@@ -68,7 +68,7 @@ export async function HeroPoster() {
       className="group lift press block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-focus"
       href={`/e/${slug}`}
     >
-      <article className="relative aspect-3/2 overflow-hidden rounded-xl border border-separator sm:aspect-2/1 lg:aspect-4/5">
+      <div className="relative aspect-3/2 overflow-hidden rounded-xl border border-separator sm:aspect-2/1 lg:aspect-4/5">
         {coverImageUrl ? (
           <Image
             fill
@@ -99,7 +99,7 @@ export async function HeroPoster() {
             · {venueName}, {city}
           </Paragraph>
         </div>
-      </article>
+      </div>
     </AppLink>
   );
 }

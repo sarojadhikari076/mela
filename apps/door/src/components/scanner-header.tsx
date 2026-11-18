@@ -92,7 +92,12 @@ export function ScannerHeader(props: ScannerHeaderProps) {
             className="flex items-center gap-1.5 truncate text-muted"
             role="status"
           >
-            {gateName && <span className="truncate">{gateName} ·</span>}
+            {gateName && (
+              <>
+                <span className="truncate">{gateName}</span>
+                <span aria-hidden>·</span>
+              </>
+            )}
             {isOnline && <SyncState isStale={isStale} lastSyncAt={lastSyncAt} time={time} />}
           </Paragraph>
         </div>

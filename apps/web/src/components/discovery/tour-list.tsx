@@ -28,27 +28,26 @@ export async function TourList({ events, language, label }: TourListProps) {
         return (
           <li key={event.id}>
             <AppLink
-              className="group grid min-h-16 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-0.5 py-3 outline-none focus-visible:ring-2 focus-visible:ring-focus sm:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)_auto_auto]"
+              className="group grid min-h-16 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-0.5 py-3 outline-none focus-visible:ring-2 focus-visible:ring-focus sm:grid-cols-[11rem_minmax(0,1fr)_auto_auto]"
               href={`/e/${event.slug}`}
             >
-              <span className="col-start-1 row-start-1 text-sm font-semibold sm:text-base">
+              <span className="col-start-1 row-start-1 text-sm font-semibold sm:row-span-2">
                 <EventDateText
                   date={eventDay(event.startsAt, { timeZone: event.timezone, language })}
                 />
               </span>
-              <span className="col-start-1 row-start-2 truncate text-sm text-muted sm:col-start-2 sm:row-start-1 sm:text-base sm:text-foreground">
-                {town}
-                <span className="sm:hidden"> · {event.venueName}</span>
+              <span className="col-start-1 row-start-2 truncate font-medium sm:col-start-2 sm:row-start-1">
+                {event.name}
               </span>
-              <span className="truncate text-muted max-sm:hidden sm:col-start-3 sm:row-start-1">
-                {event.venueName}
+              <span className="col-start-1 row-start-3 truncate text-sm text-muted sm:col-start-2 sm:row-start-2">
+                {town} · {event.venueName}
               </span>
-              <span className="col-start-2 row-start-1 text-sm font-medium whitespace-nowrap tabular-nums sm:col-start-4">
+              <span className="col-start-2 row-start-1 text-sm font-medium whitespace-nowrap tabular-nums sm:col-start-3 sm:row-span-2">
                 {prices[index]}
               </span>
               <ChevronRight
                 aria-hidden
-                className="col-start-3 row-span-2 row-start-1 size-4 text-muted transition-transform group-hover:translate-x-0.5 sm:col-start-5 sm:row-span-1 motion-reduce:transition-none"
+                className="col-start-3 row-span-3 row-start-1 size-4 text-muted transition-transform group-hover:translate-x-0.5 sm:col-start-4 sm:row-span-2 motion-reduce:transition-none"
               />
             </AppLink>
           </li>

@@ -57,7 +57,9 @@ test('anyone can open a published event, with all-in prices', async ({ page }) =
   await expect(tickets).not.toContainText('1,240');
   await expect(page.getByRole('heading', { level: 2, name: 'Venue' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copy address' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Organiser' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Organiser', exact: true }),
+  ).toBeVisible();
 });
 
 /**
