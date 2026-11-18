@@ -1,6 +1,7 @@
 'use client';
 
 import { Description, FieldError, Label, ListBox, Select } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
 type FormSelectFieldProps<Values extends FieldValues> = {
@@ -8,6 +9,8 @@ type FormSelectFieldProps<Values extends FieldValues> = {
   name: FieldPath<Values>;
   label: string;
   description?: string;
+  /** Shown with nothing chosen. HeroUI's own is English, so one is always passed. */
+  placeholder?: string;
   options: readonly { value: string; label: string }[];
   isDisabled?: boolean;
   /** Called with the new choice, after the form has it. */
@@ -22,10 +25,13 @@ export function FormSelectField<Values extends FieldValues>({
   name,
   label,
   description,
+  placeholder,
   options,
   isDisabled,
   onValueChange,
 }: FormSelectFieldProps<Values>) {
+  const t = useTranslations('form');
+
   return (
     <Controller
       control={control}
@@ -36,6 +42,7 @@ export function FormSelectField<Values extends FieldValues>({
           isDisabled={isDisabled}
           isInvalid={fieldState.invalid}
           name={field.name}
+          placeholder={placeholder ?? t('choose')}
           validationBehavior="aria"
           value={field.value}
           onChange={(value) => {

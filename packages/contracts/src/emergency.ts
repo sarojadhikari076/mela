@@ -1,3 +1,5 @@
+import { canonicalTimeZone } from './time-zones.js';
+
 /** The US and Canadian zones events are held in. The rest of the Americas ring other numbers. */
 const NORTH_AMERICA = new Set([
   'America/New_York',
@@ -21,7 +23,9 @@ const NORTH_AMERICA = new Set([
  * of its own, and its time zone says where its venue is. A safety notice that names the wrong
  * country's number is worse than one that names none, so a zone not listed here has no number.
  */
-export function emergencyNumberIn(timeZone: string): string | null {
+export function emergencyNumberIn(stored: string): string | null {
+  const timeZone = canonicalTimeZone(stored);
+
   if (timeZone === 'Asia/Kathmandu') {
     return '100';
   }

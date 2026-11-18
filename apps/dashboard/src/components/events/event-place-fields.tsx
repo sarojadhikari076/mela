@@ -108,6 +108,7 @@ export function EventPlaceFields({ control, organizationId, isDisabled }: PlaceF
         emptyText={t('searchEmpty')}
         errorMessage={venueName.fieldState.error?.message}
         isDisabled={isDisabled}
+        isRequired
         label={t('venue')}
         search={searchVenues}
         text={venueName.field.value}

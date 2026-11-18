@@ -89,7 +89,12 @@ export function EventDetailsFields({ control, isDisabled, organizationId }: Plac
   );
 }
 
-export function EventScheduleFields({ control, isDisabled, organizationId }: PlacedFieldsProps) {
+export function EventScheduleFields({
+  control,
+  isDisabled,
+  organizationId,
+  homeTimeZone,
+}: PlacedFieldsProps & { homeTimeZone: string }) {
   const t = useTranslations('eventForm.fields');
 
   return (
@@ -120,7 +125,12 @@ export function EventScheduleFields({ control, isDisabled, organizationId }: Pla
           />
         </div>
       </div>
-      <TimezoneField control={control} name="timezone" isDisabled={isDisabled} />
+      <TimezoneField
+        control={control}
+        homeTimeZone={homeTimeZone}
+        isDisabled={isDisabled}
+        name="timezone"
+      />
       <EventPlaceFields control={control} isDisabled={isDisabled} organizationId={organizationId} />
       <FormTextField
         control={control}

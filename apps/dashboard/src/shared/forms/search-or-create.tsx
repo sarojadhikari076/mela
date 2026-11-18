@@ -1,6 +1,6 @@
 'use client';
 
-import { ComboBox, Description, Input, Label, ListBox, Paragraph } from '@heroui/react';
+import { ComboBox, Description, FieldError, Input, Label, ListBox, Paragraph } from '@heroui/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 /** Long enough that a word being typed is one request. */
@@ -19,6 +19,7 @@ export type SearchOrCreateProps = {
   /** Asked after each pause in typing. */
   search: (q: string) => Promise<SearchOption[]>;
   isDisabled?: boolean;
+  isRequired?: boolean;
   errorMessage?: string;
   /** Shown while nothing Mela knows matches, so an open, empty list still says something. */
   emptyText: string;
@@ -38,6 +39,7 @@ export function SearchOrCreate({
   onPick,
   search,
   isDisabled,
+  isRequired,
   errorMessage,
   emptyText,
 }: SearchOrCreateProps) {
@@ -60,6 +62,7 @@ export function SearchOrCreate({
       inputValue={text}
       isDisabled={isDisabled}
       isInvalid={errorMessage !== undefined}
+      isRequired={isRequired}
       menuTrigger="input"
       validationBehavior="aria"
       onInputChange={(typed) => {
@@ -91,7 +94,7 @@ export function SearchOrCreate({
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       {description !== undefined && <Description>{description}</Description>}
-      {errorMessage && <Description className="text-danger">{errorMessage}</Description>}
+      <FieldError>{errorMessage}</FieldError>
       <ComboBox.Popover>
         <ListBox
           renderEmptyState={() => (

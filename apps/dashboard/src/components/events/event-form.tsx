@@ -110,6 +110,7 @@ export function EventForm({
   const schedule = (
     <EventScheduleFields
       control={control}
+      homeTimeZone={homeTimeZoneOf(currency)}
       isDisabled={isDisabled}
       organizationId={organizationId}
     />

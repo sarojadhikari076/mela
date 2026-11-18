@@ -46798,7 +46798,8 @@
             "pattern": "^[A-Z]{2}$"
           },
           "timezone": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 64
           }
         },
         "required": [

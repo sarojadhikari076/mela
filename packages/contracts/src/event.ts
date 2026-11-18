@@ -6,6 +6,7 @@ import { SUPPORTED_CURRENCIES } from './currency.js';
 import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 import { singleLine } from './text.js';
+import { timeZoneSchema } from './time-zones.js';
 
 export const EVENT_STATUSES = ['DRAFT', 'PUBLISHED', 'CANCELLED', 'ARCHIVED'] as const;
 
@@ -56,18 +57,6 @@ export const EVENT_SUMMARY_MAX_LENGTH = 160;
 export const REFUND_DETAILS_MAX_LENGTH = 1_000;
 const VENUE_TEXT_MAX_LENGTH = 200;
 const MAX_MINIMUM_AGE = 99;
-/** The longest IANA name is about 30, so this only stops something absurd reaching `Intl`. */
-const TIMEZONE_MAX_LENGTH = 64;
-
-export function isTimeZone(value: string): boolean {
-  try {
-    new Intl.DateTimeFormat('en-GB', { timeZone: value });
-
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 const requiredText = (message: string, maxLength: number) => singleLine(maxLength).min(1, message);
 
@@ -111,7 +100,7 @@ export const eventDetailsSchema = z.strictObject({
   venueName: requiredText('Enter the venue name', VENUE_TEXT_MAX_LENGTH),
   venueAddress: requiredText('Enter the venue address', VENUE_TEXT_MAX_LENGTH),
   city: requiredText('Enter the city', VENUE_TEXT_MAX_LENGTH),
-  timezone: z.string().max(TIMEZONE_MAX_LENGTH).refine(isTimeZone, 'Choose a timezone'),
+  timezone: timeZoneSchema,
   /** Null means all ages. A ticket can still ask for more. */
   minimumAge: z.number().int().min(1).max(MAX_MINIMUM_AGE).nullable().default(null),
   /** Null until chosen. Publishing needs one, because buyers must see it before paying. */

@@ -1,8 +1,9 @@
 import { z } from 'zod';
 
 import { brandColorSchema } from './branding.js';
-import { EVENT_TYPES, isTimeZone, publicPlaceSchema } from './event.js';
+import { EVENT_TYPES, publicPlaceSchema } from './event.js';
 import { orNull } from './nullable.js';
+import { timeZoneSchema } from './time-zones.js';
 
 /** A page of the public listing. Small, because each card carries an image. */
 export const DISCOVERY_PAGE_SIZE = 24;
@@ -180,7 +181,7 @@ export const cityInputSchema = z.strictObject({
   name: z.string().trim().min(1, 'Enter the name').max(80),
   nameNe: z.string().trim().min(1, 'Enter the Nepali name').max(80),
   countryCode: z.string().regex(/^[A-Z]{2}$/, 'Use a two-letter country code, such as NP'),
-  timezone: z.string().refine(isTimeZone, 'Choose a timezone'),
+  timezone: timeZoneSchema,
 });
 
 export type PublicEventSearch = z.infer<typeof publicEventSearchSchema>;

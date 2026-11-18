@@ -254,7 +254,7 @@
       "listCity": "Listed in",
       "listCityHint": "Buyers browsing a city on Mela find your event there.",
       "noCity": "Not in a city",
-      "venueHint": "Pick a venue Mela knows, or type a new one, made in the city above when you save.",
+      "venueHint": "Pick a known venue or type one.",
       "lineup": "Lineup",
       "lineupHint": "In billing order. Pick an artist Mela knows, or type a new name.",
       "artistSearch": "Find or add an artist",

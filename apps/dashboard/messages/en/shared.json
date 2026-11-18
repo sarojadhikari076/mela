@@ -18,6 +18,8 @@
     "timezone": "Timezone",
     "searchTimezones": "Search timezones",
     "timezones": "Timezones",
+    "chooseTimezone": "Choose a timezone",
+    "choose": "Choose one",
     "image": {
       "unreachable": "We couldn't save that. Check your connection and try again.",
       "drop": "Drop {label}",
