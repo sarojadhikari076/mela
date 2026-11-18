@@ -1,22 +1,25 @@
 # Mela
 
-**Self-serve ticketing for concerts, festivals and community events, built for Nepal and Nepalis abroad.** An organiser sets up an event and sells in minutes. A buyer pays by Khalti, eSewa or card, sees one all-in price, and gets a ticket by email or SMS that scans at the door with no signal.
+**Two products on one platform, built for Nepal and Nepalis abroad.**
+
+- **Ticketing** for concerts, festivals and community events. An organiser sets up an event and sells in minutes; a buyer sees one all-in price and gets a ticket by email or SMS that scans at the door with no signal.
+- **Bookings for party palaces and banquet halls.** Halls and prices, the saait calendar, holds, quotes the family accepts, payments and receipts by cashier, and the forward book, for a business that runs on paper diaries today.
 
 A single-developer, production-intent SaaS: multi-tenant, real money, two countries' tax rules, two languages. It is a modular monolith whose hard parts — not overselling a ticket, not charging twice, not leaking one organiser's data to another — are enforced by the database rather than by good intentions.
 
-> **Status.** Deployed on [`melatickets.com`](https://melatickets.com). Paid checkout, the ticket email and a scan at the door have each been run end to end there in Stripe test mode. **No real payment has been taken yet.** [What's built](#whats-built) says what exists, and [`docs/20-known-problems.md`](docs/20-known-problems.md) says what doesn't.
+> **Status.** Deployed on [`melatickets.com`](https://melatickets.com), running demo data until the first palace visits. Launching with palace bookings in Nepal and Stripe ticketing for UK and diaspora events; Khalti, eSewa and rupee payouts are built and wait on the Nepal company and merchant agreements. **No real payment has been taken yet.** [What's built](#whats-built) says what exists, and [`docs/20-known-problems.md`](docs/20-known-problems.md) says what doesn't.
 
 |               |                                                                                                                                            |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Stack**     | TypeScript 6 · NestJS 11 · Next.js 16 · React 19 · PostgreSQL 18 + Prisma 7 · Redis + BullMQ · Stripe Connect, Khalti, eSewa · Better Auth |
-| **Shape**     | 3 Next.js apps and 1 API (HTTP and worker) in a pnpm + Turborepo monorepo · 25 API modules · 68 tables · 244 API operations                |
-| **Tested by** | 156 unit spec files · 88 integration suites against real Postgres, PgBouncer and Redis · 47 browser specs                                  |
-| **Decisions** | [Every one recorded](docs/14-decision-log.md), with the option rejected and why                                                            |
+| **Shape**     | 3 Next.js apps and 1 API (HTTP and worker) in a pnpm + Turborepo monorepo · 27 API modules · 85 tables · 297 API operations                |
+| **Tested by** | 195 unit spec files · 105 integration suites against real Postgres, PgBouncer and Redis · 57 browser specs                                 |
+| **Decisions** | [Ten ADRs](docs/adr) for the load-bearing ones, and [every decision](docs/14-decision-log.md) with the option rejected and why             |
 | **Licence**   | [AGPL-3.0](LICENSE)                                                                                                                        |
 
 ---
 
-## The four interesting problems
+## The five interesting problems
 
 If you're reviewing this, start here. Each one is a real constraint with a measurable answer, not a framework tour.
 
@@ -58,6 +61,12 @@ Each event's signing key is derived with HKDF from one secret and **never stored
 
 → [`ticket-credential.ts`](apps/api/src/modules/ticketing/domain/ticket-credential.ts) · [`apps/door`](apps/door)
 
+### 5. A palace can't book one hall twice, even when its halls combine
+
+A palace's Grand Hall is often its two smaller halls opened into one, so booking the Grand Hall must block both, and either must block it. Each booking's blocks are written as ranges per physical hall part, and a GiST exclusion constraint refuses any two active blocks that overlap, so two managers holding the same saait date from two phones can't both win. The money follows the same rules as ticketing: integer paisa, receipts numbered per fiscal year, and payments recorded and seen by a named cashier before a receipt exists.
+
+→ [`bookings`](apps/api/src/modules/bookings) · [`docs/22-party-palaces.md`](docs/22-party-palaces.md)
+
 ---
 
 ## Architecture
@@ -77,7 +86,7 @@ flowchart TB
   door --> api
 
   subgraph one["One codebase, two processes"]
-    api["api — HTTP<br/>NestJS, 25 modules"]
+    api["api — HTTP<br/>NestJS, 27 modules"]
     worker["api — worker<br/>jobs and schedules"]
   end
 
@@ -93,32 +102,33 @@ flowchart TB
   classDef person fill:#1f2937,stroke:#9ca3af,color:#f9fafb
 ```
 
-The API is a **modular monolith**: 25 modules with enforced boundaries, run as an HTTP process and a worker process from one image, so what was tested is what runs. Writes publish to a **transactional outbox** in the same transaction as the change, and the worker relays them — a sale and the email about it can't disagree.
+The API is a **modular monolith**: 27 modules with enforced boundaries, run as an HTTP process and a worker process from one image, so what was tested is what runs. Writes publish to a **transactional outbox** in the same transaction as the change, and the worker relays them — a sale and the email about it can't disagree.
 
 Module boundaries aren't a convention here; [`module-tables.spec.ts`](apps/api/src/module-tables.spec.ts) asserts that a module touches only its own tables, with every exception listed and given a reason, and fails if an exception outlives the code that needed it.
 
-→ [`docs/05-system-architecture.md`](docs/05-system-architecture.md) · [`docs/07-critical-flows.md`](docs/07-critical-flows.md)
+→ [`docs/adr`](docs/adr) · [`docs/05-system-architecture.md`](docs/05-system-architecture.md) · [`docs/07-critical-flows.md`](docs/07-critical-flows.md)
 
 ---
 
 ## What's built
 
-| Built and working                                                                               | Designed, not built                                                                      |
-| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Accounts, organisations, roles, two-step verification, event-scoped staff                       | **Payment plans**: deposit and instalments ([Phase 5](docs/12-roadmap-delivery-plan.md)) |
-| A first-run checklist for new organisers, and an account page                                   | **Reserved seating** (Phase 6)                                                           |
-| Events, ticket types, categories, add-ons, releases, option groups                              | **AI event drafting and sales questions** (Phase 7)                                      |
-| Promo codes, fee modes, UK VAT and Nepal PAN/VAT invoices, entertainment-tax report             | Fonepay, NepalPay QR and ConnectIPS                                                      |
-| Checkout with holds, in seven currencies                                                        | Attendee messaging, a waiting room                                                       |
-| Stripe Connect, Khalti and eSewa payments, webhooks, reconciliation, refunds                    | Email change, passkeys                                                                   |
-| A ledger, organiser checks and bank payouts in rupees                                           |                                                                                          |
-| Signed QR tickets, PDFs, email and SMS delivery, Find My Tickets                                |                                                                                          |
-| Offline door scanner, gates, guest lists, a box office that sells at the door                   |                                                                                          |
-| Discovery: cities, venues, artists, search, a curated home page                                 |                                                                                          |
-| Dashboard reporting, CSV exports, live updates                                                  |                                                                                          |
-| Platform console: moderation, settings, fees, limits, complaints, view-as-organiser, audit logs |                                                                                          |
-| English and Nepali throughout, with Bikram Sambat dates                                         |                                                                                          |
-| A buyer's own data export and erasure                                                           |                                                                                          |
+| Built and working                                                                                                    | Designed, not built                                                                      |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Accounts, organisations, roles, two-step verification, event-scoped staff                                            | **Payment plans**: deposit and instalments ([Phase 5](docs/12-roadmap-delivery-plan.md)) |
+| A first-run checklist for new organisers, and an account page                                                        | **Reserved seating** (Phase 6)                                                           |
+| Events, ticket types, categories, add-ons, releases, option groups                                                   | **AI event drafting and sales questions** (Phase 7)                                      |
+| Promo codes, fee modes, UK VAT and Nepal PAN/VAT invoices, entertainment-tax report                                  | Fonepay, NepalPay QR and ConnectIPS                                                      |
+| Checkout with holds, in seven currencies                                                                             | Attendee messaging, a waiting room                                                       |
+| Stripe Connect, Khalti and eSewa payments, webhooks, reconciliation, refunds                                         | Email change, passkeys                                                                   |
+| A ledger, organiser checks and bank payouts in rupees                                                                |                                                                                          |
+| Signed QR tickets, PDFs, email and SMS delivery, Find My Tickets                                                     |                                                                                          |
+| Offline door scanner, gates, guest lists, a box office that sells at the door                                        |                                                                                          |
+| Discovery: cities, venues, artists, search, a curated home page                                                      |                                                                                          |
+| Dashboard reporting, CSV exports, live updates                                                                       |                                                                                          |
+| Platform console: moderation, settings, fees, limits, complaints, view-as-organiser, audit logs                      |                                                                                          |
+| Party palaces: halls, saait calendar, holds, waitlist, quotes, payments, receipts, function sheets, the forward book | The family pack, and palace payments online                                              |
+| English and Nepali throughout, with Bikram Sambat dates                                                              |                                                                                          |
+| A buyer's own data export and erasure                                                                                |                                                                                          |
 
 The marketing site says "Coming soon" for anything in the right-hand column. [`docs/20-known-problems.md`](docs/20-known-problems.md) is the full register of what's unfinished or deliberately left out.
 
@@ -151,7 +161,7 @@ Sign in as `admin@mela.com` / `Admin@123`. The seed keeps one event in each stat
 
 ## Quality gates
 
-All but the load test run in CI on each push, and most run in the commit hook on the files you touched. `pnpm load:oversell` needs a running stack and is run by hand.
+`pnpm gate` runs the first four in one go and stamps the commit, and `pnpm release` refuses a commit without the stamp; CI stays off until the product earns money ([ADR 0009](docs/adr/0009-manual-releases.md)). Most also run in the commit hook on the files you touched. `pnpm load:oversell` needs a running stack and is run by hand.
 
 | Command                         | What it holds                                                                                                                                             |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -172,7 +182,7 @@ Versions live in one catalog in `pnpm-workspace.yaml`, and `strictPeerDependenci
 
 ```
 apps/
-  api/          NestJS: 18 modules, run as an HTTP process and a worker
+  api/          NestJS: 27 modules, run as an HTTP process and a worker
   web/          Storefront: discovery, event pages, checkout, buyer tickets
   dashboard/    Organiser dashboard and the platform admin console
   door/         Installable scanner that works without signal
@@ -186,18 +196,18 @@ packages/
   i18n/         Money, date and timezone formatting
   config/       Shared TypeScript and ESLint configuration
 infra/          Docker Compose and the API image
-docs/           The single source of truth — plans, decisions, runbooks
+docs/           The single source of truth: architecture, ADRs, decisions, runbooks
 ```
 
 ## Documentation
 
 `docs/` is written so that a person or an AI session can start from it with no other context, and it's updated in the same commit as the code it describes.
 
-[**Start here**](docs/00-start-here.md) · [Architecture](docs/05-system-architecture.md) · [Critical flows](docs/07-critical-flows.md) · [Security and privacy](docs/09-security-privacy-compliance.md) · [Engineering standards](docs/11-engineering-standards.md) · [Decision log](docs/14-decision-log.md) · [Risks and open questions](docs/16-risks-open-questions.md) · [Runbooks](docs/runbooks)
+[**Start here**](docs/00-start-here.md) · [ADRs](docs/adr) · [Architecture](docs/05-system-architecture.md) · [Critical flows](docs/07-critical-flows.md) · [Security and privacy](docs/09-security-privacy-compliance.md) · [Engineering standards](docs/11-engineering-standards.md) · [Decision log](docs/14-decision-log.md) · [Risks and open questions](docs/16-risks-open-questions.md) · [Runbooks](docs/runbooks)
 
 ## How this was built
 
-AI writes the code; I review it, test it and own the decisions. One `main` branch, no pull requests — each vertical slice is committed with its documentation in the same commit. [`docs/13-ai-assisted-workflow.md`](docs/13-ai-assisted-workflow.md) describes the workflow, and the decision log records where I disagreed with it.
+With an AI pair: it writes most of the code; I set the direction, review the code, test every feature by hand and own the decisions, and the decision log records where I overruled it. One `main` branch, no pull requests: each vertical slice is committed with its tests and its documentation, and lint, type, boundary, duplication and secret checks run before every commit.
 
 ## Licence
 
