@@ -20,7 +20,7 @@ import {
 } from '../../../components/discovery/home-sections';
 import { HeroSection } from '../../../components/hero-section';
 import { Link } from '../../../i18n/navigation';
-import { getEvents } from '../../../lib/discovery';
+import { tryEvents } from '../../../lib/discovery';
 import { pageAddresses } from '../../../lib/page-alternates';
 
 /** Each language's home names itself as canonical, so `/ne` is no longer folded into `/`. */
@@ -37,9 +37,9 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
 async function leadEvent(): Promise<PublicEventCard | undefined> {
   await connection();
 
-  const { items } = await getEvents({ featured: 'true', limit: 1 });
+  const list = await tryEvents({ featured: 'true', limit: 1 });
 
-  return items[0];
+  return list?.items[0];
 }
 
 /**

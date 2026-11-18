@@ -9,9 +9,10 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 import { EventList } from '../../../../components/discovery/event-list';
 import { FilterBar } from '../../../../components/discovery/filter-bar';
+import { LoadError } from '../../../../components/discovery/load-error';
 import { SearchBox } from '../../../../components/discovery/search-box';
 import { Link } from '../../../../i18n/navigation';
-import { getCities, getEvents } from '../../../../lib/discovery';
+import { getCities, tryEvents } from '../../../../lib/discovery';
 import { listStructuredData, StructuredData } from '../../../../lib/discovery-structured-data';
 import {
   addressParams,
@@ -53,7 +54,8 @@ async function Results({ searchParams }: Pick<Props, 'searchParams'>) {
   await connection();
 
   const [cities, t, language] = await Promise.all([
-    getCities(),
+    // Without cities the filters still work, by what the address already says.
+    getCities().catch(() => []),
     getTranslations('discovery'),
     getLocale().then(languageOf),
   ]);
@@ -62,7 +64,8 @@ async function Results({ searchParams }: Pick<Props, 'searchParams'>) {
     now: new Date(),
     timeZone: city?.timezone ?? listingZone(language),
   });
-  const { items, nextCursor } = await getEvents(query);
+  const list = await tryEvents(query);
+  const { items, nextCursor } = list ?? { items: [], nextCursor: null };
   // Bands in the currencies on show, and in the chosen band's own, so it can be seen and undone.
   const currencies = [
     ...items.flatMap(({ fromPrice }) => (fromPrice ? [fromPrice.currency] : [])),
@@ -102,7 +105,9 @@ async function Results({ searchParams }: Pick<Props, 'searchParams'>) {
         </form>
         <FilterBar cities={cities} currencies={currencies} filters={filters} language={language} />
       </div>
-      {items.length === 0 ? (
+      {list === null ? (
+        <LoadError />
+      ) : items.length === 0 ? (
         <EmptyState icon={Calendar} size="lg" title={t('noResults')}>
           {t('noResultsBody')}
           {isFiltered && (

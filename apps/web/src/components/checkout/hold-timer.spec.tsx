@@ -53,7 +53,7 @@ describe('the hold timer', () => {
       <HoldTimer expiresAt={endingIn(4 * MINUTE + 5_000)} onEnd={vi.fn()} />,
     );
 
-    expect(textOf(screen.getByRole('timer').element())).toContain('Tickets held for 4:05');
+    expect(textOf(screen.getByRole('timer').element())).toContain('Held 4:05');
   });
 
   it('pads the seconds, so the figures do not jump about', async () => {
@@ -78,22 +78,20 @@ describe('the hold timer', () => {
   it('never shows a negative time', async () => {
     const screen = await render(<HoldTimer expiresAt={endingIn(-30_000)} onEnd={vi.fn()} />);
 
-    expect(textOf(screen.getByRole('timer').element())).toContain('Tickets held for 0:00');
+    expect(textOf(screen.getByRole('timer').element())).toContain('0:00 left');
   });
 
   describe('under two minutes', () => {
     it('says so in words, not only in colour', async () => {
       const screen = await render(<HoldTimer expiresAt={endingIn(MINUTE)} onEnd={vi.fn()} />);
 
-      expect(textOf(screen.getByRole('timer').element())).toContain(
-        'Almost out of time. Tickets held for 1:00',
-      );
+      expect(textOf(screen.getByRole('timer').element())).toContain('1:00 left');
     });
 
     it('says nothing of the sort with plenty of time', async () => {
       const screen = await render(<HoldTimer expiresAt={endingIn(10 * MINUTE)} onEnd={vi.fn()} />);
 
-      expect(textOf(screen.getByRole('timer').element())).not.toContain('Almost out of time');
+      expect(textOf(screen.getByRole('timer').element())).not.toContain('left');
     });
 
     it('warns a screen reader, and only once there is something to warn about', async () => {
@@ -106,9 +104,7 @@ describe('the hold timer', () => {
 
       await vi.advanceTimersByTimeAsync(4_000);
 
-      expect(warningFrom(timer)).toBe(
-        'Under 2 minutes left to finish, then your tickets are released.',
-      );
+      expect(warningFrom(timer)).toBe('Under 2 minutes left, then your tickets are released.');
     });
 
     /** Once it has run out there is nothing left to warn about: the page itself changes. */

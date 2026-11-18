@@ -7,10 +7,11 @@ import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense, type ReactNode } from 'react';
 
-import { getEvents } from '../../lib/discovery';
+import { tryEvents } from '../../lib/discovery';
 import { listStructuredData, StructuredData } from '../../lib/discovery-structured-data';
 
 import { DiscoverySection, EventList, EventListSkeleton } from './event-list';
+import { LoadError } from './load-error';
 
 /** A profile shows every listed date still to come, which for one city or artist is a page. */
 const PROFILE_LIMIT = 48;
@@ -54,11 +55,17 @@ export type ProfileEventsProps = {
 };
 
 async function ProfileEventList({ title, query, structuredData }: ProfileEventsProps) {
-  const [{ items }, t, language] = await Promise.all([
-    getEvents({ ...query, limit: PROFILE_LIMIT }),
+  const [list, t, language] = await Promise.all([
+    tryEvents({ ...query, limit: PROFILE_LIMIT }),
     getTranslations('discovery'),
     getLocale().then(languageOf),
   ]);
+
+  if (list === null) {
+    return <LoadError />;
+  }
+
+  const { items } = list;
 
   return (
     <>

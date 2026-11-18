@@ -1,12 +1,12 @@
 'use client';
 
-import { ChevronDown } from '@gravity-ui/icons';
+import { ChevronDown, Lock } from '@gravity-ui/icons';
 import { Paragraph } from '@heroui/react';
 import type { CheckoutView } from '@mela/contracts';
 import { eventStart, formatMoney } from '@mela/i18n';
 import { AnimatedNumber, EventDateText } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 
 import { EventImage } from '../event-image';
 
@@ -88,14 +88,20 @@ function Lines({ checkout }: LinesProps) {
   );
 }
 
-export type OrderSummaryProps = { checkout: CheckoutView };
+export type OrderSummaryProps = {
+  checkout: CheckoutView;
+  /** Who the buyer is paying, said once, under the total. */
+  organiser?: string | null;
+  /** The promo code, inside the card rather than under it. */
+  footer?: ReactNode;
+};
 
 /**
- * Always in view on a wide screen, and one tap away on a phone, with the total always showing.
- * One region either way, restyled rather than rendered twice (doc 04): below `lg` a button opens
- * its body, and from `lg` the body is always shown and the button is gone.
+ * Always in view: beside the form on a wide screen, and pinned under the header on a phone, where
+ * a tap opens the lines over the form rather than pushing it down. One region either way,
+ * restyled rather than rendered twice (doc 04).
  */
-export function OrderSummary({ checkout }: OrderSummaryProps) {
+export function OrderSummary({ checkout, organiser = null, footer }: OrderSummaryProps) {
   const t = useTranslations('checkout.summary');
   const [isOpen, setIsOpen] = useState(false);
   const body = useId();
@@ -103,19 +109,19 @@ export function OrderSummary({ checkout }: OrderSummaryProps) {
   return (
     <section
       aria-label={t('region')}
-      className="flex flex-col rounded-lg border border-border bg-surface lg:gap-3 lg:p-5"
+      className="relative flex flex-col border-b border-border bg-surface max-sm:rounded-none sm:rounded-lg sm:border lg:gap-3 lg:p-5"
     >
       <button
         aria-controls={body}
         aria-expanded={isOpen}
-        className="flex w-full items-center justify-between gap-4 rounded-lg p-4 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden"
+        className="flex min-h-12 w-full items-center justify-between gap-4 rounded-lg px-4 py-2 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden"
         type="button"
         onClick={() => {
           setIsOpen((open) => !open);
         }}
       >
         <span className="flex items-center gap-2 text-sm font-medium">
-          {isOpen ? t('hide') : t('show')}
+          {t('show')}
           <ChevronDown
             aria-hidden
             className={`transition-transform motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`}
@@ -124,11 +130,18 @@ export function OrderSummary({ checkout }: OrderSummaryProps) {
         <span className="tabular-nums">{formatMoney(checkout.total)}</span>
       </button>
       <div
-        className={`flex-col gap-3 px-4 pb-4 lg:flex lg:p-0 ${isOpen ? 'flex' : 'hidden'}`}
+        className={`flex-col gap-3 px-4 pb-4 max-lg:absolute max-lg:inset-x-0 max-lg:top-full max-lg:max-h-[70dvh] max-lg:overflow-y-auto max-lg:border-b max-lg:border-border max-lg:bg-surface max-lg:pt-1 max-lg:shadow-lg lg:flex lg:p-0 ${isOpen ? 'flex' : 'hidden'}`}
         id={body}
       >
         <EventHeading checkout={checkout} />
         <Lines checkout={checkout} />
+        {footer}
+        {organiser && (
+          <Paragraph size="xs" className="flex items-center gap-1.5 text-muted">
+            <Lock aria-hidden className="size-3.5 shrink-0" />
+            {t('payingTo', { organiser })}
+          </Paragraph>
+        )}
       </div>
     </section>
   );

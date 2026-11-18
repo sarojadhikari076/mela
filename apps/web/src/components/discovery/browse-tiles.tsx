@@ -20,7 +20,7 @@ export async function CityTiles() {
   await connection();
 
   const [cities, t, language] = await Promise.all([
-    getCities(),
+    getCities().catch(() => []),
     getTranslations('discovery'),
     getLocale().then(languageOf),
   ]);

@@ -190,7 +190,7 @@
     "changeTickets": "Change tickets",
     "declined": "Your bank didn’t approve that payment, and nothing has left your account. Check your details and try again, or use another card.",
     "left": "You came back without paying, so nothing was taken. Pay again when you’re ready.",
-    "noPayment": "We couldn't start your payment. You haven't been charged.",
+    "noPayment": "We couldn’t start the payment. You haven’t been charged.",
     "otherTab": {
       "title": "This checkout can't be opened here",
       "hint": "Checkouts stay in the tab they started in, to keep your details private."
@@ -223,18 +223,18 @@
     },
     "summary": {
       "region": "Order summary",
-      "show": "Show order summary",
-      "hide": "Hide order summary",
+      "show": "Order summary",
       "line": "{quantity} × {name}",
       "promo": "Promo code {code}",
       "bookingFee": "Booking fee",
       "messageFee": "SMS delivery",
-      "total": "Total"
+      "total": "Total",
+      "payingTo": "You’re paying {organiser}."
     },
     "hold": {
-      "heldFor": "Tickets held for <clock></clock>",
-      "endingHeldFor": "Almost out of time. Tickets held for <clock></clock>",
-      "warning": "Under 2 minutes left to finish, then your tickets are released."
+      "heldFor": "Held <clock></clock>",
+      "endingHeldFor": "<clock></clock> left",
+      "warning": "Under 2 minutes left, then your tickets are released."
     },
     "promo": {
       "unreachable": "We couldn't reach the server. Try that again.",
@@ -257,11 +257,11 @@
       "didYouMean": "Did you mean {suggestion}?",
       "phone": "Phone",
       "phoneCountry": "Country code",
-      "phoneHint": "Only used if something changes on the day.",
-      "phoneHintSms": "Only used if something changes on the day, or for your tickets by SMS.",
+      "phoneHint": "Only if plans change.",
+      "phoneHintSms": "If plans change, or for SMS tickets.",
       "whoFor": "Who are the tickets for?",
-      "whoForHint": "Optional. Leave a ticket empty if it’s yours, and it stays in your name.",
-      "forSomeoneElse": "This ticket is for someone else",
+      "whoForHint": "Leave a ticket empty to keep it yours.",
+      "forSomeoneElse": "Someone else is going",
       "billing": "Billing address",
       "addBilling": "Add a billing address",
       "removeBilling": "Remove address",
@@ -319,7 +319,7 @@
     "change": "Change",
     "sms": {
       "choose": "Send my tickets to this number by SMS, for {fee}",
-      "chooseHint": "{fee} is added to your order. We text a code to check the number first, and then your email is optional.",
+      "chooseHint": "{fee} extra. Email becomes optional.",
       "sendCode": "Text me a code",
       "sendAgain": "Send a new code",
       "sent": "We texted a code to {phone}.",
@@ -1464,7 +1464,9 @@
     },
     "allIn": "See them all with filters",
     "showEvents": "Show events",
-    "closeFilters": "Close filters"
+    "closeFilters": "Close filters",
+    "loadError": "Couldn’t load events",
+    "tryAgain": "Try again"
   },
   "complaints": {
     "metaTitle": "Make a complaint",

@@ -41,7 +41,7 @@ async function BrandedCheckout({ params }: CheckoutPageProps) {
     <>
       <FocusHeader help={`/e/${slug}/help`} home={`/e/${slug}`} />
       <div className="flex flex-1 flex-col" data-brand={event?.brandColor}>
-        <CheckoutFlow />
+        <CheckoutFlow organiser={event?.organiserName ?? null} />
       </div>
       <FocusFooter organiser={event?.organiserName} />
     </>

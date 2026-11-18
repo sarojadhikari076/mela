@@ -189,6 +189,23 @@ test.describe('checkout', () => {
     await expect(page).toHaveURL(/\/checkout\//);
   });
 
+  // Decision 782: the money path has its own chrome, with no way off it but help and the event.
+  test('checkout carries no site navigation, only help and the documents', async ({ page }) => {
+    await start(page);
+
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Start selling/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Help' })).toHaveAttribute(
+      'href',
+      /\/e\/riverside-festival-2027\/help$/,
+    );
+
+    const footer = page.getByRole('contentinfo');
+
+    await expect(footer).toContainText('Sold by Riverside Events. Tickets issued by Mela.');
+    await expect(footer.getByRole('link')).toHaveText(['Ticket terms', 'Privacy']);
+  });
+
   test('a buyer holds tickets, and sees a server price and a timer', async ({ page }) => {
     await start(page);
 
@@ -196,7 +213,7 @@ test.describe('checkout', () => {
 
     await expect(summary).toContainText('2 × Weekend Pass');
     await expect(summary).toContainText('£244.30');
-    await expect(page.getByRole('timer')).toContainText(/Tickets held for 1[45]:/);
+    await expect(page.getByRole('timer')).toContainText(/Held 1[45]:/);
   });
 
   test('the form explains itself, and keeps the hold through a reload', async ({ page }) => {

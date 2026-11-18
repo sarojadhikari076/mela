@@ -157,7 +157,7 @@ test.describe('order actions', () => {
     await addOne(tickets, 'Free Pre-show Talk');
     await tickets.getByRole('button', { name: 'Continue' }).click();
     await fillBuyer(buyer, buyerEmail);
-    await buyer.getByRole('button', { name: 'This ticket is for someone else' }).click();
+    await buyer.getByRole('button', { name: 'Someone else is going' }).click();
 
     const place = buyer.getByRole('group', { name: 'Free Pre-show Talk' });
 

@@ -31,13 +31,13 @@ import type { z } from 'zod';
 
 /**
  * Everything discovery reads, cached for a minute at most (decision 118): a listing, a search, a
- * page. Each is tagged so a later revalidation call has something to name, though none is made
+ * page. A read the API can't answer throws, so it is never cached; the page catches it and says
+ * so (PERF-1). Each is tagged so a later revalidation call has something to name, though none is made
  * today. A page that isn't there is kept for less, so one that has just been listed doesn't stay
  * missing. Every call is keyed by its arguments, so `?q=pokh` and `?q=pokha` are two entries.
  */
 const FOUND = { stale: 30, revalidate: 60, expire: 300 };
 const MISSING = { stale: 5, revalidate: 10, expire: 30 };
-const EMPTY: PublicEventList = { items: [], nextCursor: null };
 
 export async function getEvents(query: PublicEventQuery): Promise<PublicEventList> {
   'use cache';
@@ -45,10 +45,7 @@ export async function getEvents(query: PublicEventQuery): Promise<PublicEventLis
   cacheTag('events');
   cacheLife(FOUND);
 
-  const list = await listPublicEvents(getApiClient(), query);
-
-  // A listing that can't be read is shown as empty rather than failing the page around it.
-  return list ? publicEventListSchema.parse(list) : EMPTY;
+  return publicEventListSchema.parse(await listPublicEvents(getApiClient(), query));
 }
 
 export async function getCities(): Promise<PublicCity[]> {
@@ -57,9 +54,7 @@ export async function getCities(): Promise<PublicCity[]> {
   cacheTag('cities');
   cacheLife(FOUND);
 
-  const cities = await listCities(getApiClient());
-
-  return cities ? publicCityListSchema.parse(cities).items : [];
+  return publicCityListSchema.parse(await listCities(getApiClient())).items;
 }
 
 /** One page's subject, or null. The generated client types some fields loosely, so it's parsed. */
@@ -107,14 +102,21 @@ export async function getOrganizer(slug: string): Promise<PublicOrganizer | null
   return onePage(publicOrganizerSchema, () => fetchOrganizer(getApiClient(), slug));
 }
 
-/** The artist and venue pages with something on, for the sitemap. Empty if the API is away. */
+/** The artist and venue pages with something on, for the sitemap. */
 export async function getSitemapPages(): Promise<PublicSitemap> {
   'use cache';
 
   cacheTag('sitemap');
   cacheLife(FOUND);
 
-  const pages = await fetchSitemapPages(getApiClient());
+  return publicSitemapSchema.parse(await fetchSitemapPages(getApiClient()));
+}
 
-  return pages ? publicSitemapSchema.parse(pages) : { artists: [], venues: [] };
+/** A listing, or null when the API couldn't answer, for a page that says so instead of failing. */
+export async function tryEvents(query: PublicEventQuery): Promise<PublicEventList | null> {
+  try {
+    return await getEvents(query);
+  } catch {
+    return null;
+  }
 }

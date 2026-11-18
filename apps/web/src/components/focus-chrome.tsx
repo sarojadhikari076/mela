@@ -1,9 +1,9 @@
 import { Paragraph } from '@heroui/react';
 import { Logo } from '@mela/ui';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 
 import { Link } from '../i18n/navigation';
+import { FOCUS_SLOT_ID } from '../lib/focus-slot-id';
 import { STICKY_BAR_HEIGHT } from '../lib/sticky-bar';
 
 const QUIET_LINK =
@@ -12,17 +12,15 @@ const QUIET_LINK =
 export type FocusHeaderProps = {
   /** Where the logo goes back to: the event, from checkout. A family's quote links nowhere. */
   home?: string;
-  /** Where to ask for help, beside the slot. */
+  /** Where to ask for help, beside the page's own status (`FocusSlot`). */
   help?: string;
-  /** Checkout's hold timer. */
-  children?: ReactNode;
 };
 
 /**
  * The money path's header (decision 782): the logo, the task's own status and a way to help, with
  * no navigation. Baymard's checkout research is that every exit lowers completion.
  */
-export function FocusHeader({ home, help, children }: FocusHeaderProps) {
+export function FocusHeader({ home, help }: FocusHeaderProps) {
   const t = useTranslations('site');
 
   return (
@@ -36,7 +34,7 @@ export function FocusHeader({ home, help, children }: FocusHeaderProps) {
           <Logo />
         )}
         <div className="flex items-center gap-4">
-          {children}
+          <div className="flex items-center" id={FOCUS_SLOT_ID} />
           {help && (
             <Link className={QUIET_LINK} href={help}>
               {t('focus.help')}

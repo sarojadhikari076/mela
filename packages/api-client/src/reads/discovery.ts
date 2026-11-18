@@ -1,4 +1,4 @@
-import { REQUEST_TIMEOUT_MS, unlessMissing, type ApiClient } from '../client.js';
+import { REQUEST_TIMEOUT_MS, required, unlessMissing, type ApiClient } from '../client.js';
 import {
   publicDiscoveryControllerArtist,
   publicDiscoveryControllerCities,
@@ -24,29 +24,22 @@ export type PublicEventQuery = NonNullable<PublicDiscoveryControllerListData['qu
 
 const signal = () => AbortSignal.timeout(REQUEST_TIMEOUT_MS);
 
-/** Returns null when the API can't be reached, so a page never fails over a list. */
+/**
+ * Each listing throws when the API can't answer, so a cache never keeps a failure as an empty list
+ * (PERF-1). The page catches it outside the cache and says so.
+ */
 export async function listPublicEvents(
   client: ApiClient,
   query: PublicEventQuery = {},
-): Promise<PublicEventListDtoOutput | null> {
-  try {
-    const { data } = await publicDiscoveryControllerList({ client, query, signal: signal() });
-
-    return data ?? null;
-  } catch {
-    return null;
-  }
+): Promise<PublicEventListDtoOutput> {
+  return required(
+    'events',
+    await publicDiscoveryControllerList({ client, query, signal: signal() }),
+  );
 }
 
-/** Returns null when the API can't be reached, so "Browse by city" is simply left out. */
-export async function listCities(client: ApiClient): Promise<PublicCityListDtoOutput | null> {
-  try {
-    const { data } = await publicDiscoveryControllerCities({ client, signal: signal() });
-
-    return data ?? null;
-  } catch {
-    return null;
-  }
+export async function listCities(client: ApiClient): Promise<PublicCityListDtoOutput> {
+  return required('cities', await publicDiscoveryControllerCities({ client, signal: signal() }));
 }
 
 /** Each returns null when there is no such page for buyers, which isn't a failure. */
@@ -90,13 +83,10 @@ export async function getOrganizer(
   );
 }
 
-/** Returns null when the API can't be reached, so the sitemap still lists everything else. */
-export async function getSitemapPages(client: ApiClient): Promise<PublicSitemapDtoOutput | null> {
-  try {
-    const { data } = await publicDiscoveryControllerSitemap({ client, signal: signal() });
-
-    return data ?? null;
-  } catch {
-    return null;
-  }
+/** Throws when the API can't answer; the sitemap lists everything else without it. */
+export async function getSitemapPages(client: ApiClient): Promise<PublicSitemapDtoOutput> {
+  return required(
+    'the sitemap',
+    await publicDiscoveryControllerSitemap({ client, signal: signal() }),
+  );
 }

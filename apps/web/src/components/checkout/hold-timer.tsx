@@ -95,8 +95,8 @@ export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
         splits the lines evenly rather than leaving a single orphaned word.
       */}
       <Paragraph
-        className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1 text-center text-sm font-medium text-balance tabular-nums ${
-          isEnding ? 'bg-danger text-danger-foreground' : 'bg-default text-foreground'
+        className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium whitespace-nowrap tabular-nums ${
+          isEnding ? 'bg-warning text-warning-foreground' : 'bg-default text-foreground'
         }`}
         role="timer"
       >

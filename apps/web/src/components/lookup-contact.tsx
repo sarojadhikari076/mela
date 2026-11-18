@@ -18,6 +18,8 @@ import { z } from 'zod';
  * Loaded only once someone picks a mobile: a select and its list box are a weight Find my tickets
  * can't carry for everyone (doc 11's budget), and most people look up by email.
  */
+import { useSmsCountries } from './sms-countries';
+
 const PhoneCountrySelect = dynamic(
   () => import('./phone-country-select').then(({ PhoneCountrySelect: Select }) => Select),
   { ssr: false, loading: () => <div aria-hidden className="h-[4.25rem] w-full sm:w-52" /> },
@@ -106,33 +108,36 @@ export type LookupContactFieldsProps = {
  */
 export function LookupContactFields({ control, labels, onKindChange }: LookupContactFieldsProps) {
   const kind = useWatch({ control, name: 'kind' });
+  const countries = useSmsCountries();
 
   return (
     <div className="flex flex-col gap-4">
-      <Controller
-        control={control}
-        name="kind"
-        render={({ field }) => (
-          <div aria-label={labels.switch} className="flex gap-2" role="group">
-            {CONTACT_KINDS.map((option) => (
-              <Button
-                key={option}
-                aria-pressed={field.value === option}
-                size="sm"
-                variant={field.value === option ? 'secondary' : 'ghost'}
-                onPress={() => {
-                  field.onChange(option);
-                  onKindChange(option);
-                }}
-              >
-                {option === 'email' ? <Envelope aria-hidden /> : <Smartphone aria-hidden />}
-                {option === 'email' ? labels.byEmail : labels.byPhone}
-              </Button>
-            ))}
-          </div>
-        )}
-      />
-      {kind === 'email' ? (
+      {countries.length > 0 && (
+        <Controller
+          control={control}
+          name="kind"
+          render={({ field }) => (
+            <div aria-label={labels.switch} className="flex gap-2" role="group">
+              {CONTACT_KINDS.map((option) => (
+                <Button
+                  key={option}
+                  aria-pressed={field.value === option}
+                  size="sm"
+                  variant={field.value === option ? 'secondary' : 'ghost'}
+                  onPress={() => {
+                    field.onChange(option);
+                    onKindChange(option);
+                  }}
+                >
+                  {option === 'email' ? <Envelope aria-hidden /> : <Smartphone aria-hidden />}
+                  {option === 'email' ? labels.byEmail : labels.byPhone}
+                </Button>
+              ))}
+            </div>
+          )}
+        />
+      )}
+      {kind === 'email' || countries.length === 0 ? (
         <FormTextField
           autoComplete="email"
           control={control}
@@ -148,7 +153,7 @@ export function LookupContactFields({ control, labels, onKindChange }: LookupCon
             name="country"
             render={({ field }) => (
               <PhoneCountrySelect
-                countries={SMS_COUNTRY_CODES}
+                countries={countries}
                 label={labels.country}
                 value={field.value}
                 onChange={field.onChange}
