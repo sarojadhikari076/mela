@@ -1,6 +1,5 @@
-import { signUpAndConfirm } from './sign-up';
+import { createOrganisation, signUpAndConfirm } from './sign-up';
 import {
-  chooseFilter,
   expect,
   test as setup,
   ADMIN,
@@ -24,16 +23,14 @@ setup('a new organiser has to create an organisation first', async ({ page }) =>
   await page.goto('/events');
   await expect(page).toHaveURL('/organizations/new');
 
-  // A dev server can still be hydrating here, and text typed before that doesn't reach the form.
-  await expect(async () => {
-    await page.getByLabel('Organisation name').fill(organizationName());
-    await expect(page.getByLabel('Web address')).toHaveValue(/^riverside-\d+$/, { timeout: 1_000 });
-  }).toPass();
-  // Asked, never assumed: it is where the Stripe account opens (decision 433).
-  await chooseFilter(page, 'Currency', 'Pounds sterling (GBP)');
-  await page.getByRole('button', { name: 'Create organisation' }).click();
+  // The country sets pounds, where the Stripe account opens (decisions 433, 763).
+  await createOrganisation(page, { name: organizationName() });
 
-  // A new organisation's home is the way to a first sale, not charts with nothing in them.
+  // An organisation that sells tickets starts on its first event.
+  await expect(page).toHaveURL('/events/new');
+
+  // Its home is the way to a first sale, not charts with nothing in them.
+  await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Welcome, Playwright' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Get started' })).toContainText(
     'Create your first event',

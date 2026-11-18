@@ -42,6 +42,7 @@ export * from './nullable.js';
 export * from './order-status.js';
 export * from './orders.js';
 export * from './organization.js';
+export * from './org-countries.js';
 export * from './organizer-check.js';
 export * from './organizer-payouts.js';
 export * from './pagination.js';

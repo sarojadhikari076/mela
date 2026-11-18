@@ -1,7 +1,9 @@
-import { Heading, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
+import { organizationOffersSchema } from '@mela/contracts';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { AuthHeader } from '../../../../components/auth/auth-header';
 import { TermsLine } from '../../../../components/auth/terms-line';
 import { CreateOrganizationForm } from '../../../../components/organizations/create-organization-form';
 import { getMemberships } from '../../../../lib/server/session';
@@ -13,20 +15,31 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t('metaTitle')} · Mela` };
 }
 
-export default async function NewOrganizationPage() {
+type NewOrganizationPageProps = { searchParams: Promise<{ offers?: string | string[] }> };
+
+/** The storefront's host as a person types it, such as `melatickets.com`. */
+function pageHost(): string {
+  try {
+    return new URL(process.env.WEB_URL ?? '').host;
+  } catch {
+    return 'melatickets.com';
+  }
+}
+
+export default async function NewOrganizationPage({ searchParams }: NewOrganizationPageProps) {
   const t = await getTranslations('organisation');
   const memberships = await getMemberships();
+  // The marketing site's palace page links with `?offers=VENUE`, so a palace starts on its card.
+  const offers = organizationOffersSchema.safeParse((await searchParams).offers);
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Heading level={1} className="text-2xl">
-          {t('heading')}
-        </Heading>
-        <Paragraph>{t('lead')}</Paragraph>
-      </div>
+      <AuthHeader heading={t('heading')} />
 
-      <CreateOrganizationForm />
+      <CreateOrganizationForm
+        offers={offers.success ? offers.data : undefined}
+        pageHost={pageHost()}
+      />
       <TermsLine kind="organization" />
 
       {memberships.length > 0 && (

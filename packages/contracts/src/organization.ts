@@ -5,6 +5,7 @@ import { SUPPORTED_CURRENCIES } from './currency.js';
 import { featureMapSchema } from './features.js';
 import { orNull } from './nullable.js';
 import { ORGANIZATION_OFFERS } from './offers.js';
+import { ORGANIZATION_COUNTRY_CODES } from './org-countries.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 import { emailInput, singleLine } from './text.js';
 
@@ -56,9 +57,18 @@ const organizationCurrencySchema = z.enum(SUPPORTED_CURRENCIES, { error: 'Choose
 
 /** Tickets, a venue or both (decision 670). Left out, it is tickets, as it was before venues. */
 export const organizationOffersSchema = z.enum(ORGANIZATION_OFFERS, {
-  error: 'Choose what you’ll use Mela for',
+  error: 'Choose what you run',
 });
 
+/** Where it is set up, which picks its currency and home zone (decision 763). */
+export const organizationCountrySchema = z.enum(ORGANIZATION_COUNTRY_CODES, {
+  error: 'Choose a country',
+});
+
+/**
+ * The country sets the currency and home zone (decision 763). A currency sent without one, as
+ * before countries, picks the country its home zone is in.
+ */
 export const createOrganizationSchema = z.object({
   name: singleLine(ORGANIZATION_NAME_MAX_LENGTH).min(1, 'Enter your organisation name'),
   slug: z
@@ -66,7 +76,8 @@ export const createOrganizationSchema = z.object({
     .min(ORGANIZATION_SLUG_MIN_LENGTH, `Use at least ${ORGANIZATION_SLUG_MIN_LENGTH} characters`)
     .max(ORGANIZATION_SLUG_MAX_LENGTH, `Use ${ORGANIZATION_SLUG_MAX_LENGTH} characters or fewer`)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single hyphens'),
-  currency: organizationCurrencySchema,
+  currency: organizationCurrencySchema.optional(),
+  country: organizationCountrySchema.optional(),
   offers: organizationOffersSchema.default('TICKETS'),
 });
 
@@ -101,6 +112,9 @@ export const organizationSchema = z.object({
   currency: organizationCurrencySchema,
   /** Tickets, a venue or both, which the dashboard's menus and setup follow (decision 670). */
   offers: organizationOffersSchema,
+  country: organizationCountrySchema,
+  /** Where its records that belong to no one event are read (decision 597). */
+  timeZone: z.string(),
   /** The organiser terms it runs under; owners are asked again when it is not the current one. */
   termsVersion: orNull(z.string()),
 });

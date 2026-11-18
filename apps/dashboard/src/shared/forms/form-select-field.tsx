@@ -2,13 +2,14 @@
 
 import { Description, FieldError, Label, ListBox, Select } from '@heroui/react';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
 type FormSelectFieldProps<Values extends FieldValues> = {
   control: Control<Values>;
   name: FieldPath<Values>;
   label: string;
-  description?: string;
+  description?: ReactNode;
   /** Shown with nothing chosen. HeroUI's own is English, so one is always passed. */
   placeholder?: string;
   options: readonly { value: string; label: string }[];
@@ -55,7 +56,7 @@ export function FormSelectField<Values extends FieldValues>({
             <Select.Value />
             <Select.Indicator />
           </Select.Trigger>
-          {description && <Description>{description}</Description>}
+          {description !== undefined && <Description>{description}</Description>}
           <FieldError>{fieldState.error?.message}</FieldError>
           <Select.Popover>
             <ListBox>

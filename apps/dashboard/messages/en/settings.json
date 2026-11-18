@@ -260,21 +260,19 @@
     "haveAccount": "Already have one? <link>Sign in</link>"
   },
   "organisation": {
-    "metaTitle": "Create your organisation",
-    "heading": "Create your organisation",
-    "lead": "This is the name buyers see on your events and tickets.",
+    "metaTitle": "Set up your organisation",
+    "heading": "Set up your organisation",
     "backToDashboard": "Back to the dashboard",
     "name": "Organisation name",
-    "webAddress": "Web address",
-    "webAddressHint": "Your organiser page: /o/{address}",
-    "webAddressPlaceholder": "your-name",
-    "slugTaken": "That web address is taken. Try another.",
-    "currency": "Currency",
-    "currencyChoose": "Choose a currency",
-    "currencyNepal": "Buyers pay by Khalti or eSewa, and Mela pays you out in rupees.",
-    "currencyHint": "The currency your bank account is in. New events sell in it.",
+    "slugTaken": "That page address is taken. Try another.",
     "submit": "Create organisation",
-    "terms": "By creating an organisation you agree to the <terms>Organiser terms</terms> and <privacy>Privacy notice</privacy>."
+    "terms": "By creating an organisation you agree to the <terms>Organiser terms</terms> and <privacy>Privacy notice</privacy>.",
+    "pageAddress": "Page address",
+    "changeAddress": "Change",
+    "changeAddressLabel": "Change the page address",
+    "country": "Country",
+    "countryHint": "{currency} · {zone}",
+    "rupeesComingSoon": "Online rupee payments: coming soon."
   },
   "security": {
     "metaTitle": "Security",
@@ -377,18 +375,18 @@
     }
   },
   "offers": {
-    "question": "What will you use Mela for?",
-    "label": "What you offer",
+    "question": "What do you run?",
+    "label": "What you run",
     "description": "This decides which menus you see. Changing it deletes nothing.",
     "options": {
-      "TICKETS": "Selling tickets",
-      "VENUE": "Running a venue’s bookings",
+      "TICKETS": "Events",
+      "VENUE": "A venue",
       "BOTH": "Both"
     },
     "hints": {
-      "TICKETS": "Festivals, concerts, shows and other events",
-      "VENUE": "A party palace, banquet hall or hotel: halls, prices and bookings",
-      "BOTH": "Bookings for your venue, and tickets for events"
+      "TICKETS": "Sell tickets",
+      "VENUE": "Take hall bookings",
+      "BOTH": "Halls and tickets"
     },
     "submit": "Save what you offer",
     "saved": "Your menus now show {offers, select, TICKETS {tickets} VENUE {your venue} other {tickets and your venue}}",

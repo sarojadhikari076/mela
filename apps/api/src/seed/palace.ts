@@ -20,6 +20,8 @@ const PALACE = {
     slug: 'utsav-party-palace',
     brandColor: 'ORANGE',
     currency: 'NPR',
+    country: 'NP',
+    timeZone: 'Asia/Kathmandu',
     offers: 'VENUE',
     // VAT-registered, as a palace of its size is, so a quote shows the VAT inside one total
     // (decision 664). An invented PAN, as Dhun Live's is.

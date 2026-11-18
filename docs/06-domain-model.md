@@ -144,6 +144,11 @@ moves nothing: an event keeps its own (decision 430).
 venues sells tickets with no backfill and none can offer nothing. The dashboard's menus follow it;
 the API refuses to switch tickets off while a published event still has an occurrence to come.
 
+`organization.country` (ISO 3166 alpha-2) and `organization.time_zone` record where it was set up
+(decision 763). Setup asks only the country, which sets the currency and the home zone; the zone is
+where records belonging to no one event are read, and a new event starts on it. Rows made before
+took the country and zone their currency implied (EUR as France), so no record moved.
+
 `organization.vat_number` and `organization.vat_rate_bp` hold the VAT setting. No number means not registered, and `organization_vat_rate_valid` then insists on a rate of 0. An order copies the rate into `vat_rate_bp`, so changing the setting never changes past orders.
 
 ### Venues (doc 22, decisions 672 to 674)

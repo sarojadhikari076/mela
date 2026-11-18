@@ -76,6 +76,55 @@ describe('organizations', () => {
     expect(theirs.memberships).toEqual([]);
   });
 
+  it('sets the currency and home zone from the country it is set up in', async () => {
+    const founder = await createAccount(app);
+    const slug = `nepal-${organization.id}`;
+    const response = await post(founder, { name: 'Nepal', slug, country: 'NP' }).expect(201);
+
+    expect(organizationSchema.parse(response.body)).toMatchObject({
+      country: 'NP',
+      currency: 'NPR',
+      timeZone: 'Asia/Kathmandu',
+    });
+  });
+
+  it('keeps a currency chosen with the country, and a currency alone picks its country', async () => {
+    const founder = await createAccount(app);
+    const chosen = await post(founder, {
+      name: 'Dublin',
+      slug: `dublin-${organization.id}`,
+      country: 'IE',
+      currency: 'GBP',
+    }).expect(201);
+    const legacy = await post(founder, {
+      name: 'Sydney',
+      slug: `sydney-${organization.id}`,
+      currency: 'AUD',
+    }).expect(201);
+
+    expect(organizationSchema.parse(chosen.body)).toMatchObject({
+      country: 'IE',
+      currency: 'GBP',
+      timeZone: 'Europe/Dublin',
+    });
+    expect(organizationSchema.parse(legacy.body)).toMatchObject({
+      country: 'AU',
+      timeZone: 'Australia/Sydney',
+    });
+  });
+
+  it('refuses a country Mela does not set up in', async () => {
+    const response = await post(owner, {
+      name: 'Tokyo',
+      slug: `tokyo-${organization.id}`,
+      country: 'JP',
+    }).expect(422);
+
+    expect(problemSchema.parse(response.body).meta).toMatchObject({
+      fields: [expect.objectContaining({ path: 'country' })],
+    });
+  });
+
   it('rejects an invalid slug, listing the field', async () => {
     const response = await post(owner, { name: 'Bad', slug: 'Not A Slug', currency: 'GBP' }).expect(
       422,

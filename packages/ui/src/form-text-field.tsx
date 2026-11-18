@@ -1,6 +1,14 @@
 'use client';
 
-import { Description, FieldError, Input, Label, TextArea, TextField } from '@heroui/react';
+import {
+  Description,
+  FieldError,
+  Input,
+  InputGroup,
+  Label,
+  TextArea,
+  TextField,
+} from '@heroui/react';
 import type { ComponentProps, ReactNode } from 'react';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
@@ -20,6 +28,8 @@ export type FormTextFieldProps<Values extends FieldValues> = {
   /** A text area rather than one line. */
   multiline?: boolean;
   rows?: number;
+  /** Fixed text inside the field before what is typed, such as `mela.com/o/`. */
+  prefix?: ReactNode;
   onValueChange?: (value: string) => void;
   /** Called with what was typed, such as to suggest a fix for an email address. */
   onBlur?: (value: string) => void;
@@ -41,6 +51,7 @@ export function FormTextField<Values extends FieldValues>({
   isDisabled,
   multiline = false,
   rows = 5,
+  prefix,
   onValueChange,
   onBlur,
 }: FormTextFieldProps<Values>) {
@@ -70,8 +81,13 @@ export function FormTextField<Values extends FieldValues>({
           <Label>{label}</Label>
           {multiline ? (
             <TextArea ref={field.ref} rows={rows} />
-          ) : (
+          ) : prefix === undefined ? (
             <Input ref={field.ref} autoComplete={autoComplete} inputMode={inputMode} />
+          ) : (
+            <InputGroup fullWidth>
+              <InputGroup.Prefix className="text-muted">{prefix}</InputGroup.Prefix>
+              <InputGroup.Input ref={field.ref} autoComplete={autoComplete} inputMode={inputMode} />
+            </InputGroup>
           )}
           {description && !fieldState.invalid && <Description>{description}</Description>}
           <FieldError>{fieldState.error?.message}</FieldError>

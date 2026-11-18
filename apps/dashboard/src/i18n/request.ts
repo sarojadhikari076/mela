@@ -1,10 +1,4 @@
-import {
-  DEFAULT_LANGUAGE,
-  DEFAULT_TIMEZONE,
-  homeTimeZoneOf,
-  languageOf,
-  type Language,
-} from '@mela/contracts';
+import { DEFAULT_LANGUAGE, DEFAULT_TIMEZONE, languageOf, type Language } from '@mela/contracts';
 import { messageFormats } from '@mela/i18n';
 import { cookies } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
@@ -33,7 +27,7 @@ async function organisationTimeZone(): Promise<string> {
   try {
     const active = await getActiveMembership();
 
-    return active ? homeTimeZoneOf(active.currency) : DEFAULT_TIMEZONE;
+    return active?.timeZone ?? DEFAULT_TIMEZONE;
   } catch {
     return DEFAULT_TIMEZONE;
   }

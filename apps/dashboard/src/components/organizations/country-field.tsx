@@ -1,0 +1,72 @@
+'use client';
+
+import {
+  countryOf,
+  ORGANIZATION_COUNTRIES,
+  timeZoneLabel,
+  type CurrencyCode,
+} from '@mela/contracts';
+import { useLocale, useTranslations } from 'next-intl';
+import { useMemo } from 'react';
+import type { Control, FieldPath, FieldValues } from 'react-hook-form';
+
+import { FormSelectField } from '../../shared/forms/form-select-field';
+
+type CountryFieldProps<Values extends FieldValues> = {
+  control: Control<Values>;
+  name: FieldPath<Values>;
+  /** The country chosen now, for the line saying what it sets. */
+  value: string;
+  /** What the currency it sets is called, as the currencies list names it. */
+  currencyName: (currency: CurrencyCode) => string;
+  /** A line under that, such as online rupee payments still to come. */
+  note?: string;
+};
+
+/**
+ * The countries Mela sets up in, named by the browser in the reader's language, with Nepal first
+ * (decision 426) and the rest by name. The line under it says what the choice sets (decision 763).
+ */
+export function CountryField<Values extends FieldValues>({
+  control,
+  name,
+  value,
+  currencyName,
+  note,
+}: CountryFieldProps<Values>) {
+  const t = useTranslations('organisation');
+  const locale = useLocale();
+  const options = useMemo(() => {
+    const names = new Intl.DisplayNames([locale], { type: 'region' });
+    const [first, ...rest] = ORGANIZATION_COUNTRIES.map(({ code }) => ({
+      value: code,
+      label: names.of(code) ?? code,
+    }));
+
+    return [first, ...rest.toSorted((a, b) => a.label.localeCompare(b.label, locale))].filter(
+      (option) => option !== undefined,
+    );
+  }, [locale]);
+  const country = countryOf(value);
+  const sets =
+    country &&
+    t('countryHint', {
+      currency: currencyName(country.currency),
+      zone: timeZoneLabel(country.timeZone),
+    });
+
+  return (
+    <FormSelectField
+      control={control}
+      description={
+        <>
+          {sets}
+          {note && <span className="block">{note}</span>}
+        </>
+      }
+      label={t('country')}
+      name={name}
+      options={options}
+    />
+  );
+}

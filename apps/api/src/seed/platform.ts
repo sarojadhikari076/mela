@@ -96,6 +96,8 @@ export async function seedPlatform(prisma: PrismaClient, password: string) {
       data: {
         ...organization,
         currency: DEFAULT_CURRENCY,
+        country: 'GB',
+        timeZone: 'Europe/London',
         members: { create: { userId: ownerId, role: 'owner' } },
         ...(suspension && {
           suspendedAt: new Date(Date.now() - 2 * DAY_MS),

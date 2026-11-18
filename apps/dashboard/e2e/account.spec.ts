@@ -1,5 +1,5 @@
-import { signUpAndConfirm } from './sign-up';
-import { chooseFilter, expect, organizationName, PASSWORD, test, type Page } from './support';
+import { createOrganisation, signUpAndConfirm } from './sign-up';
+import { expect, organizationName, PASSWORD, test, type Page } from './support';
 
 /** A new person, because a name changed on a shared account would change it for every test. */
 async function signUp(page: Page, name: string): Promise<void> {
@@ -39,12 +39,9 @@ test('a new organisation is shown the way to its first sale', async ({ page }) =
 
   const organisation = `${organizationName()} Onboarding`;
 
-  await expect(async () => {
-    await page.getByLabel('Organisation name').fill(organisation);
-    await expect(page.getByLabel('Web address')).not.toHaveValue('', { timeout: 1_000 });
-  }).toPass();
-  await chooseFilter(page, 'Currency', 'Nepali rupees (NPR)');
-  await page.getByRole('button', { name: 'Create organisation' }).click();
+  await createOrganisation(page, { name: organisation, country: 'Nepal' });
+  await expect(page).toHaveURL('/events/new');
+  await page.goto('/');
 
   const steps = page.getByRole('region', { name: 'Get started' });
 

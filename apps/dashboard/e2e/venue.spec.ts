@@ -1,16 +1,7 @@
 import type { Locator } from '@playwright/test';
 
-import { signUpAndConfirm } from './sign-up';
-import {
-  ADMIN,
-  chooseFilter,
-  expect,
-  organiserEmail,
-  PASSWORD,
-  signIn,
-  test,
-  type Page,
-} from './support';
+import { createOrganisation, signUpAndConfirm } from './sign-up';
+import { ADMIN, expect, organiserEmail, PASSWORD, signIn, test, type Page } from './support';
 
 /**
  * Mela for venues (doc 22). A palace says it runs a venue's bookings when it signs up, and from then
@@ -39,16 +30,10 @@ async function signUpAsPalace(page: Page) {
     password: PASSWORD,
   });
 
-  // A dev server can still be hydrating here, and a click before that doesn't reach the form.
-  await expect(async () => {
-    await choose(page, /Running a venue’s bookings/);
-    await expect(page.getByRole('radio', { name: /Running a venue’s bookings/ })).toBeChecked({
-      timeout: 1_000,
-    });
-  }).toPass();
-  await page.getByLabel('Organisation name').fill(PALACE_NAME);
-  await chooseFilter(page, 'Currency', 'Nepali rupees (NPR)');
-  await page.getByRole('button', { name: 'Create organisation' }).click();
+  await createOrganisation(page, { name: PALACE_NAME, offers: 'A venue', country: 'Nepal' });
+  // A venue starts on its halls.
+  await expect(page).toHaveURL(/\/venue\?tab=halls/);
+  await page.goto('/');
 }
 
 test('a palace signs up as a venue, and its menus show no ticket pages', async ({ page }) => {
@@ -73,7 +58,7 @@ test('a palace signs up as a venue, and its menus show no ticket pages', async (
 
   // Settings says what it offers, and changing it brings ticketing's menus back beside the venue.
   await page.goto('/settings');
-  await expect(page.getByRole('radio', { name: /Running a venue’s bookings/ })).toBeChecked();
+  await expect(page.getByRole('radio', { name: /^A venue/ })).toBeChecked();
   await choose(page, /^Both/);
   await page.getByRole('button', { name: 'Save what you offer' }).click();
   await expect(page.getByText('Your menus now show tickets and your venue')).toBeVisible();

@@ -24,6 +24,8 @@ export const ORGANIZATION = {
   slug: 'riverside-events',
   brandColor: 'RED',
   currency: DEFAULT_CURRENCY,
+  country: 'GB',
+  timeZone: 'Europe/London',
 } as const;
 
 /** A second organisation the same owner belongs to, kept empty on purpose. See `organizations.ts`. */
@@ -32,6 +34,8 @@ export const SECOND_ORGANIZATION = {
   slug: 'lantern-rooms',
   brandColor: 'TEAL',
   currency: DEFAULT_CURRENCY,
+  country: 'GB',
+  timeZone: 'Europe/London',
 } as const;
 
 export const SEEDED_VAT = { vatNumber: 'GB123456789', vatRateBp: 2000 };

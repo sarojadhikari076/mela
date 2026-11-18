@@ -22917,6 +22917,30 @@
               "BOTH"
             ]
           },
+          "country": {
+            "type": "string",
+            "enum": [
+              "NP",
+              "GB",
+              "AU",
+              "US",
+              "CA",
+              "NZ",
+              "IE",
+              "DE",
+              "FR",
+              "NL",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "AT",
+              "FI"
+            ]
+          },
+          "timeZone": {
+            "type": "string"
+          },
           "termsVersion": {
             "type": "string",
             "nullable": true
@@ -22999,6 +23023,8 @@
           "brandColor",
           "currency",
           "offers",
+          "country",
+          "timeZone",
           "termsVersion",
           "role",
           "suspension",
@@ -23114,6 +23140,30 @@
                     "BOTH"
                   ]
                 },
+                "country": {
+                  "type": "string",
+                  "enum": [
+                    "NP",
+                    "GB",
+                    "AU",
+                    "US",
+                    "CA",
+                    "NZ",
+                    "IE",
+                    "DE",
+                    "FR",
+                    "NL",
+                    "BE",
+                    "ES",
+                    "IT",
+                    "PT",
+                    "AT",
+                    "FI"
+                  ]
+                },
+                "timeZone": {
+                  "type": "string"
+                },
                 "termsVersion": {
                   "type": "string",
                   "nullable": true
@@ -23196,6 +23246,8 @@
                 "brandColor",
                 "currency",
                 "offers",
+                "country",
+                "timeZone",
                 "termsVersion",
                 "role",
                 "suspension",
@@ -23255,6 +23307,30 @@
                       "VENUE",
                       "BOTH"
                     ]
+                  },
+                  "country": {
+                    "type": "string",
+                    "enum": [
+                      "NP",
+                      "GB",
+                      "AU",
+                      "US",
+                      "CA",
+                      "NZ",
+                      "IE",
+                      "DE",
+                      "FR",
+                      "NL",
+                      "BE",
+                      "ES",
+                      "IT",
+                      "PT",
+                      "AT",
+                      "FI"
+                    ]
+                  },
+                  "timeZone": {
+                    "type": "string"
                   },
                   "termsVersion": {
                     "type": "string",
@@ -23338,6 +23414,8 @@
                   "brandColor",
                   "currency",
                   "offers",
+                  "country",
+                  "timeZone",
                   "termsVersion",
                   "role",
                   "suspension",
@@ -23445,6 +23523,30 @@
                     "BOTH"
                   ]
                 },
+                "country": {
+                  "type": "string",
+                  "enum": [
+                    "NP",
+                    "GB",
+                    "AU",
+                    "US",
+                    "CA",
+                    "NZ",
+                    "IE",
+                    "DE",
+                    "FR",
+                    "NL",
+                    "BE",
+                    "ES",
+                    "IT",
+                    "PT",
+                    "AT",
+                    "FI"
+                  ]
+                },
+                "timeZone": {
+                  "type": "string"
+                },
                 "termsVersion": {
                   "type": "string",
                   "nullable": true
@@ -23527,6 +23629,8 @@
                 "brandColor",
                 "currency",
                 "offers",
+                "country",
+                "timeZone",
                 "termsVersion",
                 "role",
                 "suspension",
@@ -23567,6 +23671,27 @@
               "NZD"
             ]
           },
+          "country": {
+            "type": "string",
+            "enum": [
+              "NP",
+              "GB",
+              "AU",
+              "US",
+              "CA",
+              "NZ",
+              "IE",
+              "DE",
+              "FR",
+              "NL",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "AT",
+              "FI"
+            ]
+          },
           "offers": {
             "default": "TICKETS",
             "type": "string",
@@ -23579,8 +23704,7 @@
         },
         "required": [
           "name",
-          "slug",
-          "currency"
+          "slug"
         ]
       },
       "OrganizationDto_Output": {
@@ -23632,6 +23756,30 @@
               "BOTH"
             ]
           },
+          "country": {
+            "type": "string",
+            "enum": [
+              "NP",
+              "GB",
+              "AU",
+              "US",
+              "CA",
+              "NZ",
+              "IE",
+              "DE",
+              "FR",
+              "NL",
+              "BE",
+              "ES",
+              "IT",
+              "PT",
+              "AT",
+              "FI"
+            ]
+          },
+          "timeZone": {
+            "type": "string"
+          },
           "termsVersion": {
             "type": "string",
             "nullable": true
@@ -23644,6 +23792,8 @@
           "brandColor",
           "currency",
           "offers",
+          "country",
+          "timeZone",
           "termsVersion"
         ],
         "additionalProperties": false

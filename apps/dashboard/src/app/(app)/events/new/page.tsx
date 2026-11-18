@@ -25,7 +25,12 @@ export default async function NewEventPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('newTitle')} description={t('newDescription')} />
-      <EventForm currency={organization.currency} layout="steps" organizationId={organization.id} />
+      <EventForm
+        currency={organization.currency}
+        homeTimeZone={organization.timeZone}
+        layout="steps"
+        organizationId={organization.id}
+      />
     </div>
   );
 }

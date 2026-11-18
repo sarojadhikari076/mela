@@ -1,8 +1,8 @@
 import { BRAND_COLORS, BRAND_COLOR_IDS, brandColorId } from '@mela/contracts';
 
+import { createOrganisation } from './sign-up';
 import {
   ADMIN,
-  chooseFilter,
   expect,
   fillEvent,
   FINANCE,
@@ -42,13 +42,12 @@ test.describe('as the owner', () => {
     await expect(organisation).toContainText('Owner');
   });
 
-  test('a taken web address is explained on the field', async ({ page }) => {
+  test('a taken page address opens its field, with the reason', async ({ page }) => {
     await page.goto('/organizations/new');
-    await page.getByLabel('Organisation name').fill(SEEDED_ORGANIZATION.name);
-    await chooseFilter(page, 'Currency', 'Pounds sterling (GBP)');
-    await page.getByRole('button', { name: 'Create organisation' }).click();
+    await createOrganisation(page, { name: SEEDED_ORGANIZATION.name });
 
-    await expect(page.getByText('That web address is taken. Try another.')).toBeVisible();
+    await expect(page.getByText('That page address is taken. Try another.')).toBeVisible();
+    await expect(page.getByLabel('Page address')).toHaveValue(SEEDED_ORGANIZATION.slug);
     await expect(page).toHaveURL('/organizations/new');
   });
 });
@@ -193,9 +192,9 @@ test.describe('as a new organiser', () => {
     await page.getByRole('option', { name: 'New organisation' }).click();
     await expect(page).toHaveURL('/organizations/new');
 
-    await page.getByLabel('Organisation name').fill(second);
-    await chooseFilter(page, 'Currency', 'Pounds sterling (GBP)');
-    await page.getByRole('button', { name: 'Create organisation' }).click();
+    await createOrganisation(page, { name: second });
+    await expect(page).toHaveURL('/events/new');
+    await page.goto('/');
     await expect(page.getByText(`You're managing ${second}.`)).toBeVisible();
 
     await organizationPicker(page).click();
@@ -212,9 +211,10 @@ test.describe('as a new organiser', () => {
     const sydney = `Sydney ${organizationName()}`;
 
     await page.goto('/organizations/new');
-    await page.getByLabel('Organisation name').fill(sydney);
-    await chooseFilter(page, 'Currency', 'Australian dollars (AUD)');
-    await page.getByRole('button', { name: 'Create organisation' }).click();
+    // The country sets the currency (decision 763).
+    await createOrganisation(page, { name: sydney, country: 'Australia' });
+    await expect(page).toHaveURL('/events/new');
+    await page.goto('/');
     await expect(page.getByText(`You're managing ${sydney}.`)).toBeVisible();
 
     // Settings shows it, where it can be changed for the events made after. A select's button is

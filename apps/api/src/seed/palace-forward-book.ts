@@ -187,6 +187,8 @@ const QUIET = {
   slug: 'sagun-banquet',
   brandColor: 'TEAL',
   currency: 'NPR',
+  country: 'NP',
+  timeZone: 'Asia/Kathmandu',
   offers: 'VENUE',
 } as const;
 

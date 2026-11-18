@@ -24,7 +24,7 @@ export default async function SetupLayout({ children }: SetupLayoutProps) {
         <UserMenu name={user.name} email={user.email} />
       </header>
       <main
-        className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-12"
+        className="mx-auto flex w-full max-w-[25rem] flex-1 flex-col justify-center px-4 py-12"
         id="main"
       >
         {children}

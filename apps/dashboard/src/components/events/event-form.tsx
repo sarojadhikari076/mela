@@ -52,6 +52,8 @@ export type EventFormProps = {
   event?: EventView;
   /** What its prices are in: the event's own, or for a new one its organisation's (433). */
   currency: CurrencyCode;
+  /** The organisation's own zone (decision 763): a new event starts on it, and it is listed first. */
+  homeTimeZone?: string;
   canEdit?: boolean;
   /**
    * A panel has one column, `tabs` splits the form up for Settings, and `steps` walks through
@@ -70,6 +72,7 @@ export function EventForm({
   organizationId,
   event,
   currency,
+  homeTimeZone = homeTimeZoneOf(currency),
   canEdit = true,
   layout = 'page',
   images,
@@ -85,9 +88,7 @@ export function EventForm({
   const { control, handleSubmit, formState, reset, subscribe, trigger } = useForm<EventFormValues>({
     resolver: useResolver(resolver),
     // A new event starts on its organisation's clock (decision 597), not on London's.
-    defaultValues: event
-      ? toFormValues(event)
-      : { ...EMPTY_VALUES, timezone: homeTimeZoneOf(currency) },
+    defaultValues: event ? toFormValues(event) : { ...EMPTY_VALUES, timezone: homeTimeZone },
     mode: 'onTouched',
   });
   const isDisabled = !canEdit;
@@ -110,7 +111,7 @@ export function EventForm({
   const schedule = (
     <EventScheduleFields
       control={control}
-      homeTimeZone={homeTimeZoneOf(currency)}
+      homeTimeZone={homeTimeZone}
       isDisabled={isDisabled}
       organizationId={organizationId}
     />

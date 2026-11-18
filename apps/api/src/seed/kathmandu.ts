@@ -21,6 +21,8 @@ const ORGANISER = {
     slug: 'dhun-live',
     brandColor: 'INDIGO',
     currency: 'NPR',
+    country: 'NP',
+    timeZone: 'Asia/Kathmandu',
   },
 } as const;
 

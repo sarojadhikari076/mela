@@ -42,6 +42,10 @@ model Organization {
   // (decision 430), so changing this moves nothing already made. Decision 433.
   currency        String             @db.Char(3)
   offers          OrganizationOffers @default(TICKETS)
+  // Where it was set up, which chose its currency and home zone (decision 763). The zone is where
+  // records that belong to no one event are read: a day of sales, a ledger entry.
+  country         String             @db.Char(2)
+  timeZone        String             @map("time_zone")
   // Null means not registered. Rates are basis points, and each order keeps the rate it used.
   vatNumber       String?            @map("vat_number")
   vatRateBp       Int                @default(0) @map("vat_rate_bp")

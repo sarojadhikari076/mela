@@ -1,4 +1,4 @@
-import { expect, MAILPIT_API, type Page } from './support';
+import { chooseFilter, expect, MAILPIT_API, type Page } from './support';
 
 type Mailbox = { messages: { ID: string; Subject: string }[] };
 
@@ -20,6 +20,35 @@ export async function emailedCode(page: Page, to: string): Promise<string> {
   }).toPass({ timeout: 20_000 });
 
   return code;
+}
+
+type NewOrganisation = {
+  name: string;
+  /** The card's title: `Events`, `A venue` or `Both`. */
+  offers?: 'Events' | 'A venue' | 'Both';
+  /** As the browser names it. The browser's zone picks one first, so it is always chosen. */
+  country?: string;
+};
+
+/**
+ * Fills the setup form on `/organizations/new` and creates it (decision 763). It lands where that
+ * kind of organisation starts: a first event, its halls, or home.
+ */
+export async function createOrganisation(
+  page: Page,
+  { name, offers = 'Events', country = 'United Kingdom' }: NewOrganisation,
+): Promise<void> {
+  // A dev server can still be hydrating here, and text typed before that doesn't reach the form:
+  // the address under the name follows it only once it has.
+  await expect(async () => {
+    await page.getByLabel('Organisation name').fill(name);
+    await expect(page.getByText('/o/…')).toHaveCount(0, { timeout: 1_000 });
+  }).toPass();
+  await page
+    .locator('label[data-slot="radio-content"]', { hasText: new RegExp(`^${offers}`) })
+    .click();
+  await chooseFilter(page, 'Country', country);
+  await page.getByRole('button', { name: 'Create organisation' }).click();
 }
 
 type SignUpArgs = { name: string; email: string; password: string };

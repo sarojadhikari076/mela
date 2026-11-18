@@ -20,6 +20,8 @@ const ORGANISER = {
     brandColor: 'ORANGE',
     // So a new event here is in dollars too, and Stripe would open in Australia (decision 433).
     currency: 'AUD',
+    country: 'AU',
+    timeZone: 'Australia/Sydney',
   },
 } as const;
 

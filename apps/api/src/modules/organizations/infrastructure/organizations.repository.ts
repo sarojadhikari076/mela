@@ -1,5 +1,7 @@
 import {
   ORGANISER_TERMS_VERSION,
+  organizationCountrySchema,
+  organizationHome,
   organizationRoleSchema,
   toCurrencyCode,
   vatSettingsSchema,
@@ -32,14 +34,23 @@ const ORGANIZATION_VIEW = {
   brandColor: true,
   currency: true,
   offers: true,
+  country: true,
+  timeZone: true,
   termsVersion: true,
 } as const;
 
-type OrganizationRow = Omit<Organization, 'currency'> & { currency: string };
+type OrganizationRow = Omit<Organization, 'currency' | 'country'> & {
+  currency: string;
+  country: string;
+};
 
-/** The database keeps a currency as text, so it is read back into the codes Mela sells in. */
+/** The database keeps a currency and country as text, so they are read back into Mela's codes. */
 function toOrganization(row: OrganizationRow): Organization {
-  return { ...row, currency: toCurrencyCode(row.currency) };
+  return {
+    ...row,
+    currency: toCurrencyCode(row.currency),
+    country: organizationCountrySchema.parse(row.country),
+  };
 }
 
 /** The settings a change is recorded against, read under the lock the change needs. */
@@ -100,6 +111,7 @@ export class OrganizationsRepository {
           await transaction.organization.create({
             data: {
               ...input,
+              ...organizationHome(input),
               // Creating it is accepting the terms in force, which the form says (decision 762).
               termsVersion: ORGANISER_TERMS_VERSION,
               termsAcceptedAt: new Date(),
