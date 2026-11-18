@@ -138,7 +138,8 @@ test('a Nepali organiser sees the same fields in Nepali', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'सार्वजनिक प्रोफाइल' })).toBeVisible();
   await photograph(page, 'settings-profile-ne');
 
-  await page.goto('/events/new');
+  // The lineup is set on the event, not in the three steps that make it.
+  await page.goto('/events/riverside-festival-2027/settings');
   await expect(page.getByText('कलाकार', { exact: true }).first()).toBeVisible();
   await photograph(page, 'event-form-lineup-ne');
 });

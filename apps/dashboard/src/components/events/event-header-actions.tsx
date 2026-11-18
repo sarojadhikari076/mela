@@ -25,6 +25,7 @@ import { DuplicateEventDialog } from './duplicate-event-dialog';
 import { EventActionDialog } from './event-action-dialog';
 import { runEventAction } from './event-lifecycle';
 import { EventShareAction } from './event-share-action';
+import { PublishConfirm, PublishedSheet } from './publish-sheets';
 import { SchedulePublishDialog } from './schedule-publish-dialog';
 
 type MenuAction = Exclude<EventAction, 'PUBLISH'>;
@@ -62,6 +63,7 @@ export function EventHeaderActions({
   const t = useTranslations('eventActions');
   const sayProblem = useProblem();
   const [isPublishing, setIsPublishing] = useState(false);
+  const [publishStep, setPublishStep] = useState<'confirm' | 'done' | null>(null);
   const [confirming, setConfirming] = useState<MenuAction | null>(null);
   const [isDuplicating, setIsDuplicating] = useState(false);
   const [isScheduling, setIsScheduling] = useState(false);
@@ -85,11 +87,13 @@ export function EventHeaderActions({
     setIsPublishing(false);
 
     if (failure) {
+      setPublishStep(null);
       toast.danger(sayProblem(failure));
       return;
     }
 
-    finish('PUBLISH');
+    setPublishStep('done');
+    router.refresh();
   }
 
   return (
@@ -107,7 +111,7 @@ export function EventHeaderActions({
           isDisabled={!isReady}
           isPending={isPublishing}
           onPress={() => {
-            void publish();
+            setPublishStep('confirm');
           }}
         >
           <Rocket aria-hidden />
@@ -176,6 +180,28 @@ export function EventHeaderActions({
             })}
           </>
         </RowMenu>
+      )}
+      {publishStep === 'confirm' && (
+        <PublishConfirm
+          event={event}
+          isPending={isPublishing}
+          publicUrl={publicUrl}
+          onClose={() => {
+            setPublishStep(null);
+          }}
+          onConfirm={() => {
+            void publish();
+          }}
+        />
+      )}
+      {publishStep === 'done' && (
+        <PublishedSheet
+          event={event}
+          publicUrl={publicUrl}
+          onClose={() => {
+            setPublishStep(null);
+          }}
+        />
       )}
       {isScheduling && (
         <SchedulePublishDialog

@@ -46,12 +46,7 @@
       "seen": "पैसा आयो",
       "void": "रद्द गर्नुहोस्",
       "share": "रसिद पठाउनुहोस्",
-      "copy": "लिङ्क कपी गर्नुहोस्",
-      "copied": "लिङ्क कपी भयो",
-      "whatsapp": "WhatsApp",
-      "viber": "Viber",
-      "shareText": "{venue} को रसिद: {link}",
-      "copyFailed": "लिङ्क कपी हुन सकेन। थिचिराखेर कपी गर्नुहोस्।"
+      "shareText": "{venue} को रसिद: {link}"
     },
     "record": {
       "addTitle": "भुक्तानी लेख्नुहोस्",

@@ -33,3 +33,13 @@ export type FeatureMap = z.infer<typeof featureMapSchema>;
 export const PROVIDER_FEATURES = { STRIPE: 'stripe', KHALTI: 'khalti', ESEWA: 'esewa' } as const;
 
 export type FeatureSwitches = z.infer<typeof featureSwitchesSchema>;
+
+/**
+ * Whether buyers can pay online in a currency for this organisation now: rupees through Khalti or
+ * eSewa, everything else through Stripe. The wallets stay switched off until Nepal's merchant
+ * agreements exist, so a rupee event sells free tickets, at the door and through sellers until
+ * then (launch scope, 18 Nov).
+ */
+export function sellsOnlineIn(currency: string, features: FeatureMap): boolean {
+  return currency === 'NPR' ? features.khalti || features.esewa : features.stripe;
+}

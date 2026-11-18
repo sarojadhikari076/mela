@@ -132,38 +132,46 @@ export async function fillDateTime(page: Page, label: string, digits: string) {
  */
 export async function fillEvent(page: Page, name: string) {
   await page.getByLabel('Event name').fill(name);
-  await page.getByLabel('Description').fill('Three days by the river.');
   await page.getByRole('main').getByRole('button', { name: 'Next' }).click();
-  // The panel swaps a beat after the press, and these fields live in the one that arrives.
-  await expect(page.getByText('Step 2 of 3')).toBeVisible();
+  // The step swaps a beat after the press, and these fields live in the one that arrives.
+  await expect(page.getByText('Step 2 of 3', { exact: true })).toBeVisible();
   await fillDateTime(page, 'Starts', '020720271900');
   await fillDateTime(page, 'Ends', '040720272200');
+  // A name Mela doesn't know is a new venue, which asks its address and one city.
   await page.getByRole('combobox', { name: 'Venue' }).fill('Riverside Park');
+  await page.keyboard.press('Escape');
   await page.getByLabel('Address').fill('1 River Road');
-  await page.getByRole('textbox', { name: /^City/ }).fill('Bristol');
+  await page.getByRole('combobox', { name: /^City/ }).fill('Bristol');
+  await page.keyboard.press('Escape');
 }
 
 /**
- * Next until the last step, then Create event.
+ * Next until the last step, then Create draft, then closes the first-ticket sheet a new event
+ * opens with, so a test goes on from the event's page.
  *
- * **Each pass waits for the footer to name a new step before asking for another Next.**
- * `isVisible` is a question about this instant and does not retry, so without the wait the loop
- * reads the step it has just left, presses Next a second time, and then sits for the whole test
- * timeout waiting for a button that the last step does not have.
+ * **Each pass waits for the footer to change before asking for another Next.** `isVisible` is a
+ * question about this instant and does not retry, so without the wait the loop reads the step it
+ * has just left and presses Next a second time.
  */
 export async function submitEvent(page: Page) {
   const main = page.getByRole('main');
-  const create = main.getByRole('button', { name: 'Create event' });
+  const create = main.getByRole('button', { name: 'Create draft' });
   const step = page.getByText(/^Step \d of \d$/);
 
   for (let pass = 0; pass < STEP_LIMIT && !(await create.isVisible()); pass += 1) {
     const before = await step.innerText();
 
     await main.getByRole('button', { name: 'Next' }).click();
-    await expect(step).not.toHaveText(before);
+    await expect(create.or(step.filter({ hasNotText: before }))).toBeVisible();
   }
 
   await create.click();
+
+  const firstTicket = page.getByRole('dialog', { name: 'Add your first ticket' });
+
+  await expect(firstTicket).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(firstTicket).toBeHidden();
 }
 
 export async function createEvent(page: Page, name: string) {

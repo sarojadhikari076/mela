@@ -1,6 +1,6 @@
 import { Ticket } from '@gravity-ui/icons';
 import { Alert } from '@heroui/react';
-import { roleCan } from '@mela/contracts';
+import { roleCan, sellsOnlineIn } from '@mela/contracts';
 import { eventWhen, formatMoney } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import type { Metadata, Route } from 'next';
@@ -11,6 +11,7 @@ import { EventOverviewKpis } from '../../../../../components/events/event-overvi
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
 import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
 import { SetupChecklist } from '../../../../../components/events/setup-checklist';
+import { FirstTicketSheet } from '../../../../../components/tickets/first-ticket-sheet';
 import { RefundRunPanel } from '../../../../../components/orders/refund-run-panel';
 import {
   capacityRows,
@@ -44,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export type EventPageProps = EventRouteProps & {
-  searchParams: Promise<{ days?: string | string[] }>;
+  searchParams: Promise<{ days?: string | string[]; new?: string | string[] }>;
 };
 
 /**
@@ -54,7 +55,8 @@ export type EventPageProps = EventRouteProps & {
  */
 export default async function EventPage({ params, searchParams }: EventPageProps) {
   const { eventSlug } = await params;
-  const days = readSalesRange((await searchParams).days);
+  const query = await searchParams;
+  const days = readSalesRange(query.days);
   const { organization, event } = await requireEvent(eventSlug, '');
   const eventId = event.id;
   const isDraft = event.status === 'DRAFT';
@@ -144,6 +146,15 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       }
       header={
         <>
+          {/* Straight after the create step, while the event has nothing to sell (2.4). */}
+          {query.new === '1' && canEdit && isDraft && tickets.length === 0 && (
+            <FirstTicketSheet
+              categories={categories}
+              event={event}
+              organizationId={organization.id}
+              sellsOnline={sellsOnlineIn(event.currency, organization.features)}
+            />
+          )}
           {event.status === 'CANCELLED' && (
             <Alert status="danger">
               <Alert.Indicator />

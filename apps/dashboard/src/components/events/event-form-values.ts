@@ -147,10 +147,3 @@ export function firstProblem(
 ): keyof EventFormValues | undefined {
   return (Object.keys(FIELD_TABS) as (keyof EventFormValues)[]).find((field) => field in errors);
 }
-
-/** A step's own fields, read from the map the tabs already use, so the two can never disagree. */
-export function fieldsIn(step: string): (keyof EventFormValues)[] {
-  return (Object.keys(FIELD_TABS) as (keyof EventFormValues)[]).filter(
-    (field) => FIELD_TABS[field] === step,
-  );
-}

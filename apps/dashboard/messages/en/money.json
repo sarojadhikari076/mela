@@ -46,12 +46,7 @@
       "seen": "Money seen",
       "void": "Void",
       "share": "Send the receipt",
-      "copy": "Copy the link",
-      "copied": "Link copied",
-      "whatsapp": "WhatsApp",
-      "viber": "Viber",
-      "shareText": "Your receipt from {venue}: {link}",
-      "copyFailed": "Couldn’t copy the link. Press and hold it to copy instead."
+      "shareText": "Your receipt from {venue}: {link}"
     },
     "record": {
       "addTitle": "Record a payment",

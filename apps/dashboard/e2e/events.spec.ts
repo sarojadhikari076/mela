@@ -31,7 +31,7 @@ test('an organiser creates a draft from the list, and it appears in it', async (
   // an address, so it can be reloaded, shared and backed out of.
   await page.getByRole('link', { name: 'Create event' }).click();
   await expect(page).toHaveURL(/\/events\/new$/);
-  await expect(page.getByText('Step 1 of 3')).toBeVisible();
+  await expect(page.getByText('Step 1 of 3', { exact: true })).toBeVisible();
 
   await fillEvent(page, name);
   await submitEvent(page);
@@ -47,6 +47,55 @@ test('an organiser creates a draft from the list, and it appears in it', async (
   await expect(row).toContainText('2 Jul 2027, 19:00 BST');
   await expect(row).toContainText('Riverside Park, Bristol');
   await expect(row).toContainText('Draft');
+});
+
+// 2.4 and 2.5: a new draft opens on its first ticket, and publishing ends on what to share.
+test('a new event takes its first ticket in a sheet, then publishes to a share sheet', async ({
+  page,
+}) => {
+  const name = `E2E First Sale ${String(Date.now())}`;
+
+  await page.goto('/events/new');
+  await fillEvent(page, name);
+
+  const main = page.getByRole('main');
+
+  await main.getByRole('button', { name: 'Next' }).click();
+  // Every selling answer has a default, so the draft is one press away.
+  await expect(page.getByRole('radio', { name: 'Refunds up to 7 days before' })).toBeChecked();
+  await main.getByRole('button', { name: 'Create draft' }).click();
+
+  const sheet = page.getByRole('dialog', { name: 'Add your first ticket' });
+
+  await expect(sheet.getByLabel('Ticket name')).toHaveValue('General admission');
+  await expect(sheet.getByLabel('How many?')).toHaveValue('100');
+  await sheet.getByLabel('Price').fill('20');
+  await expect(sheet.getByText(/^Buyers pay £/)).toBeVisible();
+  await sheet.getByRole('button', { name: 'Add ticket' }).click();
+  await expect(page.getByText('Ticket added')).toBeVisible();
+  await expect(page).not.toHaveURL(/new=1/);
+
+  // What buyers read is asked on the event, not in the three steps; publishing needs it.
+  await openEditor(page, 'Details');
+  await page.getByLabel('Description').fill('An evening by the river.');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Event saved')).toBeVisible();
+  await openEvent(page, name);
+
+  await main.getByRole('button', { name: 'Publish' }).click();
+
+  const confirm = page.getByRole('alertdialog', { name: `Publish ${name}?` });
+
+  await expect(confirm).toContainText('Tickets go on sale at');
+  await confirm.getByRole('button', { name: 'Publish' }).click();
+
+  const shared = page.getByRole('dialog', { name: `${name} is on sale` });
+
+  await expect(shared.getByLabel('Event link')).toHaveValue(/\/e\/e2e-first-sale-\d+$/);
+  await expect(shared.getByRole('link', { name: 'WhatsApp' })).toBeVisible();
+  await expect(shared.getByRole('img', { name: `QR code for ${name}` })).toBeVisible();
+  await shared.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByText('Published', { exact: true }).first()).toBeVisible();
 });
 
 test('the list remembers its view and can be searched and filtered', async ({ page }) => {
@@ -104,17 +153,19 @@ test('the form explains what is missing or wrong, on the step it is missing from
   // in the form at once.
   await main.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Enter the event name')).toBeVisible();
-  await expect(page.getByText('Step 1 of 3')).toBeVisible();
+  await expect(page.getByText('Step 1 of 3', { exact: true })).toBeVisible();
 
   // The form revalidates on blur (`mode: 'onTouched'`), so leave the field before asking to move
   // on -- a filled box the form has not been told about yet is still an empty one to it.
   await page.getByLabel('Event name').fill(`E2E Checks ${String(Date.now())}`);
   await page.getByLabel('Event name').press('Tab');
   await main.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByText('Step 2 of 3')).toBeVisible();
+  await expect(page.getByText('Step 2 of 3', { exact: true })).toBeVisible();
 
   await main.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Choose when the event starts')).toBeVisible();
+  // The venue says what it needs on the field itself (UX-3).
+  await expect(page.getByText('Enter the venue name')).toBeVisible();
 
   await fillDateTime(page, 'Starts', '020720271900');
   await fillDateTime(page, 'Ends', '010720271900');
@@ -128,9 +179,14 @@ test('times stay as typed in the event timezone', async ({ page }) => {
 
   await page.goto('/events/new');
   await fillEvent(page, name);
-  await page.getByRole('group').filter({ hasText: 'Europe/London' }).click();
+  // The zone is derived and shown as a line; Change opens the list.
+  await page.getByRole('button', { name: 'Change the timezone' }).click();
+  await page
+    .getByRole('group')
+    .filter({ hasText: /^London/ })
+    .click();
   await page.getByRole('searchbox', { name: 'Search timezones' }).fill('Paris');
-  await page.getByRole('option', { name: 'Europe/Paris' }).click();
+  await page.getByRole('option', { name: /^Paris/ }).click();
   await submitEvent(page);
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   await expect(page.getByRole('main')).toContainText('19:00 CEST');

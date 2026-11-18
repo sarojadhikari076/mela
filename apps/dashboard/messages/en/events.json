@@ -206,7 +206,6 @@
   "eventForm": {
     "newMetaTitle": "Create event",
     "newTitle": "Create event",
-    "newDescription": "It stays a draft until you publish it.",
     "settingsMetaTitle": "Event settings",
     "lockedTitle": "This event can't be changed",
     "lockedBody": "It's cancelled or archived, so its details are kept as they were.",
@@ -834,5 +833,58 @@
     "salesEnd": "Sales end",
     "eventStarts": "Event starts",
     "allTickets": "All tickets"
+  },
+  "newEvent": {
+    "steps": {
+      "basics": "Basics",
+      "where": "When and where",
+      "selling": "Selling"
+    },
+    "kind": "What kind of event?",
+    "changeZone": "Change",
+    "changeZoneLabel": "Change the timezone",
+    "venueAt": "{address}, {city}",
+    "allAges": "All ages",
+    "agePlus": "{age, number, count}+",
+    "listed": "List on Mela",
+    "listedHint": "We check each listing first.",
+    "advanced": "Advanced",
+    "createDraft": "Create draft",
+    "draftNote": "It stays a draft until you publish.",
+    "cityHint": "Pick a city or type one."
+  },
+  "firstTicket": {
+    "title": "Add your first ticket",
+    "name": "Ticket name",
+    "nameDefault": "General admission",
+    "category": "Tickets",
+    "price": "Price",
+    "free": "Free",
+    "quantity": "How many?",
+    "add": "Add ticket",
+    "more": "More options",
+    "buyersPay": "Buyers pay {amount}",
+    "doorOnly": "Paid online sales: coming soon. Sell at the door now.",
+    "added": "Ticket added",
+    "errors": {
+      "name": "Enter the ticket name",
+      "price": "Enter a price, or make it free",
+      "quantity": "Enter how many, from 1"
+    }
+  },
+  "publish": {
+    "title": "Publish {event}?",
+    "body": "Tickets go on sale at {link}.",
+    "review": "Listing on Mela needs a quick review.",
+    "notYet": "Not yet",
+    "confirm": "Publish",
+    "onSale": "{event} is on sale",
+    "link": "Event link",
+    "qr": "QR code for {event}",
+    "downloadQr": "Download QR",
+    "shareText": "Tickets for {event}, {date} at {venue}: {link}",
+    "next": "Next",
+    "inviteDoor": "Invite door staff",
+    "done": "Done"
   }
 }

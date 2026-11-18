@@ -4,12 +4,10 @@ import { ArrowDown, ArrowUp, Plus, TrashBin } from '@gravity-ui/icons';
 import { Button, ButtonGroup, Chip, Label, Paragraph } from '@heroui/react';
 import {
   organizerPlacesControllerArtists,
-  organizerPlacesControllerCities,
   organizerPlacesControllerVenues,
 } from '@mela/api-client';
-import type { DiscoveryCity } from '@mela/contracts';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useController, useFieldArray, type Control } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -17,31 +15,13 @@ import { FormSelectField, NO_SELECTION } from '../../shared/forms/form-select-fi
 import { SearchOrCreate, type SearchOption } from '../../shared/forms/search-or-create';
 
 import type { EventFormValues } from './event-form-values';
+import { useCities } from './use-cities';
 
 export type PlaceFieldsProps = {
   control: Control<EventFormValues>;
   organizationId: string;
   isDisabled?: boolean;
 };
-
-/** The cities Mela lists events in, read once when the form opens. */
-function useCities(organizationId: string): DiscoveryCity[] {
-  const [cities, setCities] = useState<DiscoveryCity[]>([]);
-
-  useEffect(() => {
-    void organizerPlacesControllerCities({
-      client: browserApi,
-      path: { orgId: organizationId },
-    })
-      .then(({ data }) => {
-        setCities(data?.items ?? []);
-      })
-      // The list is a convenience: without it the event is still placed by its address.
-      .catch(() => undefined);
-  }, [organizationId]);
-
-  return cities;
-}
 
 /**
  * Where buyers browsing Mela find the event (decision 532), and the venue: one Mela knows, picked

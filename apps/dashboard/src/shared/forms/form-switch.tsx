@@ -7,7 +7,7 @@ export type FormSwitchProps<Values extends FieldValues> = {
   control: Control<Values>;
   name: FieldPath<Values>;
   label: string;
-  description: string;
+  description?: string;
   /** For a form whose event can no longer be edited, like every other field here. */
   isDisabled?: boolean;
 };
@@ -32,7 +32,7 @@ export function FormSwitch<Values extends FieldValues>({
             </Switch.Control>
             <Label>{label}</Label>
           </Switch.Content>
-          <Description>{description}</Description>
+          {description !== undefined && <Description>{description}</Description>}
         </Switch>
       )}
     />

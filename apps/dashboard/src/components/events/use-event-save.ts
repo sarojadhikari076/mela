@@ -3,6 +3,7 @@
 import { toast } from '@heroui/react';
 import { attempt, eventsControllerCreate, eventsControllerUpdate } from '@mela/api-client';
 import type { EventInput, EventView } from '@mela/contracts';
+import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -18,10 +19,18 @@ export type UseEventSaveArgs = {
   event?: EventView;
   onSaved?: () => void;
   reset: UseFormReset<EventFormValues>;
+  /** Where a new event opens, such as its page with the first-ticket sheet up. */
+  createdHref?: (slug: string) => Route;
 };
 
 /** Creates the event, or saves it against the version it was read at. */
-export function useEventSave({ organizationId, event, onSaved, reset }: UseEventSaveArgs) {
+export function useEventSave({
+  organizationId,
+  event,
+  onSaved,
+  reset,
+  createdHref = (slug) => `/events/${slug}` as Route,
+}: UseEventSaveArgs) {
   const router = useRouter();
   const t = useTranslations('eventForm');
   // Only an update sends a version, so only an update can find the event changed.
@@ -45,7 +54,7 @@ export function useEventSave({ organizationId, event, onSaved, reset }: UseEvent
 
     onSaved?.();
     // The list behind the drawer and the sidebar both need to know about it.
-    router.push(`/events/${result.data.slug}`);
+    router.push(createdHref(result.data.slug));
     router.refresh();
   }
 

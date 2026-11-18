@@ -14,7 +14,7 @@ import { useResolver } from '../../lib/browser/use-resolver';
 import { TabList, useUrlTab, type UrlTab } from '../../shared/url-tabs';
 
 import { EventDetailsFields, EventRulesFields, EventScheduleFields } from './event-form-fields';
-import { StepsForm, TabCard } from './event-form-steps';
+import { TabCard } from './event-form-steps';
 import {
   EMPTY_VALUES,
   eventFormSchema,
@@ -56,11 +56,10 @@ export type EventFormProps = {
   homeTimeZone?: string;
   canEdit?: boolean;
   /**
-   * A panel has one column, `tabs` splits the form up for Settings, and `steps` walks through
-   * those same groups one at a time for a first-time create. `page` puts every group on one
-   * two-column sheet.
+   * A panel has one column, `tabs` splits the form up for Settings, and `page` puts every group on
+   * one two-column sheet. A new event has its own three steps (`new-event/new-event-form.tsx`).
    */
-  layout?: 'page' | 'panel' | 'tabs' | 'steps';
+  layout?: 'page' | 'panel' | 'tabs';
   /** The Images tab, which saves each image as it's chosen. */
   images?: ReactNode;
   onSaved?: () => void;
@@ -85,7 +84,7 @@ export function EventForm({
   const tabs = images ? allTabs : allTabs.filter(({ id }) => id !== NO_FORM_TAB);
   const [tab, selectTab] = useUrlTab(tabs, 'details');
   const resolver = useMemo(() => zodResolver(eventFormSchema(errors)), [errors]);
-  const { control, handleSubmit, formState, reset, subscribe, trigger } = useForm<EventFormValues>({
+  const { control, handleSubmit, formState, reset, subscribe } = useForm<EventFormValues>({
     resolver: useResolver(resolver),
     // A new event starts on its organisation's clock (decision 597), not on London's.
     defaultValues: event ? toFormValues(event) : { ...EMPTY_VALUES, timezone: homeTimeZone },
@@ -148,28 +147,6 @@ export function EventForm({
       }
     })(submitEvent);
   };
-
-  const GROUPS: Record<string, { title: string; body: ReactNode }> = {
-    details: { title: t('groups.details'), body: details },
-    schedule: { title: t('groups.schedule'), body: schedule },
-    rules: { title: t('groups.rules'), body: rules },
-  };
-
-  if (layout === 'steps') {
-    return (
-      <StepsForm
-        groups={GROUPS}
-        label={t('createLabel')}
-        problem={problem}
-        saveButton={saveButton}
-        selectTab={selectTab}
-        submit={submit}
-        tab={tab}
-        tabs={tabs}
-        trigger={trigger}
-      />
-    );
-  }
 
   if (layout === 'tabs') {
     // Only the selected panel is mounted, so one footer is in the document at a time.

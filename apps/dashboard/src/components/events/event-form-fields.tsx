@@ -150,6 +150,30 @@ export function EventScheduleFields({
   );
 }
 
+export type FeeModeFieldProps = EventFieldsProps & {
+  feeMode: EventFormValues['feeMode'];
+  currency: CurrencyCode;
+};
+
+/** Who pays Mela's fee, with a worked example in the event's own currency. */
+export function FeeModeField({ control, isDisabled, feeMode, currency }: FeeModeFieldProps) {
+  const t = useTranslations('eventForm.fields');
+  const labels = useTranslations('eventLabels');
+  const currencies = useTranslations('currencies');
+  const feeScheduleFor = useFeeSchedules();
+
+  return (
+    <FormSelectField
+      control={control}
+      description={feeExample(feeMode, currency, feeScheduleFor(currency), t, currencies(currency))}
+      isDisabled={isDisabled}
+      label={t('melaFee')}
+      name="feeMode"
+      options={FEE_MODES.map((value) => ({ value, label: labels(`feeMode.${value}`) }))}
+    />
+  );
+}
+
 export type EventRulesFieldsProps = EventFieldsProps & {
   refundPolicy: EventFormValues['refundPolicy'];
   feeMode: EventFormValues['feeMode'];
@@ -165,8 +189,6 @@ export function EventRulesFields({
 }: EventRulesFieldsProps) {
   const t = useTranslations('eventForm.fields');
   const labels = useTranslations('eventLabels');
-  const currencies = useTranslations('currencies');
-  const feeScheduleFor = useFeeSchedules();
 
   return (
     <>
@@ -198,18 +220,10 @@ export function EventRulesFields({
           isDisabled={isDisabled}
         />
       )}
-      <FormSelectField
+      <FeeModeField
         control={control}
-        name="feeMode"
-        label={t('melaFee')}
-        description={feeExample(
-          feeMode,
-          currency,
-          feeScheduleFor(currency),
-          t,
-          currencies(currency),
-        )}
-        options={FEE_MODES.map((value) => ({ value, label: labels(`feeMode.${value}`) }))}
+        currency={currency}
+        feeMode={feeMode}
         isDisabled={isDisabled}
       />
       <FormSwitch

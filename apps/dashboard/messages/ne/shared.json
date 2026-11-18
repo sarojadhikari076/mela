@@ -28,7 +28,9 @@
       "choose": "तस्बिर छान्नुहोस्",
       "remove": "हटाउनुहोस्",
       "uploading": "अपलोड हुँदै"
-    }
+    },
+    "steps": "चरणहरू",
+    "stepOf": "{total, number, count} मध्ये चरण {current, number, count} · {label}"
   },
   "live": {
     "connecting": {
@@ -268,5 +270,12 @@
   "announcements": {
     "label": "मेलाका सूचनाहरू",
     "dismiss": "हटाउनुहोस्"
+  },
+  "share": {
+    "copy": "लिङ्क कपी गर्नुहोस्",
+    "copied": "लिङ्क कपी भयो",
+    "copyFailed": "लिङ्क कपी हुन सकेन। थिचिराखेर कपी गर्नुहोस्।",
+    "whatsapp": "WhatsApp",
+    "viber": "Viber"
   }
 }

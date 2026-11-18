@@ -28,7 +28,9 @@
       "choose": "Choose image",
       "remove": "Remove",
       "uploading": "Uploading"
-    }
+    },
+    "steps": "Steps",
+    "stepOf": "Step {current, number, count} of {total, number, count} · {label}"
   },
   "live": {
     "connecting": {
@@ -268,5 +270,12 @@
   "announcements": {
     "label": "Notices from Mela",
     "dismiss": "Dismiss"
+  },
+  "share": {
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Couldn’t copy the link. Press and hold it to copy instead.",
+    "whatsapp": "WhatsApp",
+    "viber": "Viber"
   }
 }

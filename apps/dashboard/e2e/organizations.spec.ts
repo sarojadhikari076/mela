@@ -229,6 +229,8 @@ test.describe('as a new organiser', () => {
     await page.goto('/events/new');
     await fillEvent(page, 'e2e-Dashain Sanjh');
     await page.getByRole('main').getByRole('button', { name: 'Next' }).click();
+    // Who pays the fee is folded under Advanced, at its default.
+    await page.getByRole('button', { name: 'Advanced' }).click();
     await expect(
       page.getByText(
         'Prices are in Australian dollars (AUD). On a A$20.00 ticket, buyers pay A$20.95',
