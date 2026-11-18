@@ -53,7 +53,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 - Allow-listed CORS origins, with credentials only for the dashboard and the door app. A call from the storefront, which has no sign-in, has its sign-in cookies dropped before anything reads them, so it is always anonymous even though it shares the dashboard's site (decision 733).
 - Helmet headers and HSTS on the API. Every Next.js app sends a CSP from `@mela/ui/content-security-policy`: nonce-based on the dashboard, and on the storefront and door app, whose pages are cached, inline scripts are allowed while everything else stays locked down. Stripe's required domains are allow-listed on the storefront (doc 14, decision 280), and its `form-action` adds eSewa's two form hosts, test and live, because eSewa takes a payment only as a posted form (decision 437). `connect-src` names no API, because every app proxies `/v1` through its own origin. Every response, static files and prefetches included, also carries `nosniff`, a referrer policy and a `Permissions-Policy` that denies the camera, microphone and location, except the door app's camera (decision 424).
 - CSRF protection for cookie-authenticated mutations, via Origin checks.
-- Global rate limit per route, by session or address, with tighter limits on auth, lookup, promo, checkout and invitations (doc 14, decision 189).
+- Global rate limit per route, by person on signed-in routes and by address on public ones, with tighter limits on auth, lookup, promo, checkout and invitations (doc 14, decisions 189 and 735).
 - Body size limits.
 - API docs are not publicly exposed in production until the public API launches.
 

@@ -258,9 +258,6 @@ code. Delete a line when it is fixed.
   handler, so made-up addresses that 404 count, it stops at 200 paths, and the platform log keeps
   the first 2,000 characters (about 25 paths). Log each request as its own row, after
   authorisation.
-- **Signed-in rate limits count per session, and a session costs nothing.** Ten sign-ins a minute
-  each bring fresh allowances for guest imports, invitations and order emails. Count by user once
-  the session is resolved.
 - **Code emails can be sent to almost any address**, about three a minute: start a checkout with
   someone's address, then loop "My data" access and erasure requests. Add an hourly and daily cap
   per address, and don't count an abandoned checkout as a known buyer.

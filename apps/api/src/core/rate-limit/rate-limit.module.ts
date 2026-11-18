@@ -8,11 +8,17 @@ import { EnvService } from '../config/env.service.js';
 
 import { RedisThrottlerStorage } from './redis-throttler-storage.js';
 import { verifiedSessionToken } from './session-cookie.js';
+import { SessionOwners } from './session-owners.js';
 
 /** Each route has its own count. Routes worth guessing at set tighter limits with `@Throttle`. */
 const REQUESTS_PER_MINUTE = 600;
 
-type TrackerArgs = { request: Record<string, unknown>; isPublic: boolean; secret: string };
+type TrackerArgs = {
+  request: Record<string, unknown>;
+  isPublic: boolean;
+  secret: string;
+  owners: SessionOwners;
+};
 
 /**
  * Who a request is counted as.
@@ -22,32 +28,44 @@ type TrackerArgs = { request: Record<string, unknown>; isPublic: boolean; secret
  * fresh allowance for every sign-in: the report form, the ticket lookup and the promo code box are
  * all public, and all are limits on guessing or on sending email. Decision 418.
  *
- * **A route that needs signing in is counted by session.** Pages render on the Next server, so
+ * **A route that needs signing in is counted by person.** Pages render on the Next server, so
  * every organiser's server-side read arrives from one address, and only the session tells them
- * apart. It must be the *verified* session; `session-cookie.ts` says why an unverified cookie
- * would defeat every limit in this file.
+ * apart. Counted by session, ten sign-ins a minute would bring ten fresh allowances for guest
+ * imports, invitations and order emails, so the session is read back to its person (decision
+ * 735). It must be the *verified* session; `session-cookie.ts` says why an unverified cookie
+ * would defeat every limit in this file. A signed token with no session left counts by address.
  */
-function trackerFor({ request, isPublic, secret }: TrackerArgs): string {
+async function trackerFor({ request, isPublic, secret, owners }: TrackerArgs): Promise<string> {
   // `@nestjs/throttler` types the request as `Record<string, unknown>`, while what it passes is an
   // Express request. `Record<string, unknown>` is not a supertype of `Request`, so there is no
   // narrowing that gets from one to the other; the alternative is reading the properties back out
   // as `unknown` and type-guarding a shape we already know.
   // eslint-disable-next-line no-restricted-syntax -- forced by @nestjs/throttler's signature
   const { headers, ip } = request as unknown as Pick<Request, 'headers' | 'ip'>;
-  const session = isPublic ? null : verifiedSessionToken(headers.cookie, secret);
+  const byAddress = ip ?? 'unknown';
+  const token = isPublic ? null : verifiedSessionToken(headers.cookie, secret);
+  const owner = token === null ? null : await owners.ownerOf(token);
 
-  return session ?? ip ?? 'unknown';
+  return owner === null ? byAddress : `user:${owner}`;
 }
 
-@Module({ providers: [RedisThrottlerStorage], exports: [RedisThrottlerStorage] })
+@Module({
+  providers: [RedisThrottlerStorage, SessionOwners],
+  exports: [RedisThrottlerStorage, SessionOwners],
+})
 class ThrottlerStorageModule {}
 
 @Module({
   imports: [
     ThrottlerModule.forRootAsync({
       imports: [ThrottlerStorageModule],
-      inject: [EnvService, RedisThrottlerStorage, Reflector],
-      useFactory: (env: EnvService, storage: RedisThrottlerStorage, reflector: Reflector) => ({
+      inject: [EnvService, RedisThrottlerStorage, Reflector, SessionOwners],
+      useFactory: (
+        env: EnvService,
+        storage: RedisThrottlerStorage,
+        reflector: Reflector,
+        owners: SessionOwners,
+      ) => ({
         throttlers: [{ ttl: minutes(1), limit: REQUESTS_PER_MINUTE }],
         storage,
         skipIf: () => env.get('RATE_LIMITS') === 'off',
@@ -63,6 +81,7 @@ class ThrottlerStorageModule {}
                 context.getClass(),
               ])?.kind === 'public',
             secret: env.get('BETTER_AUTH_SECRET'),
+            owners,
           }),
       }),
     }),
