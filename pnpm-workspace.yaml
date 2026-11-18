@@ -36,7 +36,7 @@ catalog:
   '@types/node': 24.19.2
 
   # Web
-  next: 16.4.3
+  next: 16.4.5
   # The storefront in English and Nepali, Nepali under /ne (decision 440). Its message extractor,
   # which needs @swc/core and @parcel/watcher, is not used.
   next-intl: 4.14.10
@@ -144,7 +144,7 @@ catalog:
   eslint: 9.39.5
   '@eslint/js': 9.39.5
   typescript-eslint: 8.72.1
-  eslint-config-next: 16.4.3
+  eslint-config-next: 16.4.5
   eslint-config-prettier: 10.1.8
   # Held at 65: unicorn 70 and above need ESLint 10.4, and decision 034 holds ESLint at 9.
   eslint-plugin-unicorn: 65.0.1

@@ -9,7 +9,7 @@ import { LimitReachedError } from '../../platform-settings/index.js';
 import { numberKey } from '../domain/number-key.js';
 
 /** Texts one venue may send one number in a day: receipts, reminders and quotes together. */
-export const TEXTS_TO_ONE_NUMBER_PER_DAY = 10;
+const TEXTS_TO_ONE_NUMBER_PER_DAY = 10;
 
 const TWO_DAYS_SECONDS = 172_800;
 
