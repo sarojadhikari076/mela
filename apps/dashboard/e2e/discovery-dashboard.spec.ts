@@ -1,15 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { createOrganisation, signUpAndConfirm } from './sign-up';
-import {
-  API,
-  createEvent,
-  expect,
-  PASSWORD,
-  STORAGE_STATE,
-  test,
-  openEventTab,
-} from './support';
+import { API, createEvent, expect, PASSWORD, STORAGE_STATE, test, openEventTab } from './support';
 
 /**
  * Stream C's slice C3 (decisions 532 and 533): the event form's city, venue and lineup, the

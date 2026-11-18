@@ -22078,6 +22078,27 @@
         ]
       }
     },
+    "/v1/public/capabilities": {
+      "get": {
+        "operationId": "PublicCapabilitiesController_describe",
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCapabilitiesDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    },
     "/v1/public/cities": {
       "get": {
         "operationId": "PublicDiscoveryController_cities",
@@ -24376,6 +24397,88 @@
         },
         "required": [
           "hidden"
+        ],
+        "additionalProperties": false
+      },
+      "PublicCapabilitiesDto_Output": {
+        "type": "object",
+        "properties": {
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "STRIPE",
+                    "KHALTI",
+                    "ESEWA"
+                  ]
+                },
+                "currencies": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "GBP",
+                      "AUD",
+                      "NPR",
+                      "USD",
+                      "CAD",
+                      "EUR",
+                      "NZD"
+                    ]
+                  }
+                },
+                "live": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "currencies",
+                "live"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "payoutsInNpr": {
+            "type": "boolean"
+          },
+          "smsCountries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "NP",
+                "GB",
+                "IE",
+                "US",
+                "CA",
+                "AU",
+                "NZ"
+              ]
+            }
+          },
+          "palaces": {
+            "type": "object",
+            "properties": {
+              "live": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "live"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "providers",
+          "payoutsInNpr",
+          "smsCountries",
+          "palaces"
         ],
         "additionalProperties": false
       },
@@ -27751,6 +27854,28 @@
                   "additionalProperties": false,
                   "nullable": true
                 },
+                "fromPaidPrice": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false,
+                  "nullable": true
+                },
+                "featured": {
+                  "type": "boolean"
+                },
                 "updatedAt": {
                   "type": "string",
                   "format": "date-time",
@@ -27773,6 +27898,8 @@
                 "organiserSlug",
                 "place",
                 "fromPrice",
+                "fromPaidPrice",
+                "featured",
                 "updatedAt"
               ],
               "additionalProperties": false
@@ -37158,6 +37285,173 @@
               ],
               "additionalProperties": false
             }
+          },
+          "complaints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reference": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "orderCode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "message": {
+                  "type": "string"
+                },
+                "replies": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "authorName": {
+                        "type": "string"
+                      },
+                      "body": {
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      }
+                    },
+                    "required": [
+                      "authorName",
+                      "body",
+                      "createdAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "reference",
+                "category",
+                "status",
+                "createdAt",
+                "name",
+                "email",
+                "phone",
+                "orderCode",
+                "message",
+                "replies"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "bookings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "venueName": {
+                  "type": "string"
+                },
+                "familyName": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "occasion": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "guests": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
+                "notes": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "payer": {
+                        "type": "string"
+                      },
+                      "amountMinor": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "method": {
+                        "type": "string"
+                      },
+                      "receivedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "payer",
+                      "amountMinor",
+                      "currency",
+                      "method",
+                      "receivedAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "venueName",
+                "familyName",
+                "phone",
+                "occasion",
+                "status",
+                "date",
+                "guests",
+                "notes",
+                "createdAt",
+                "payments"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -37166,7 +37460,9 @@
           "requestedAt",
           "account",
           "orders",
-          "reports"
+          "reports",
+          "complaints",
+          "bookings"
         ],
         "additionalProperties": false
       },
@@ -37203,6 +37499,11 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "bookings": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "account": {
             "type": "string",
             "enum": [
@@ -37219,6 +37520,7 @@
           "answers",
           "checkouts",
           "reports",
+          "bookings",
           "account"
         ],
         "additionalProperties": false

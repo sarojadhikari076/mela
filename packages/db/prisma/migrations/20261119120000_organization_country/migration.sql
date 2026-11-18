@@ -21,5 +21,10 @@ FROM home WHERE "organization"."currency" = home.currency;
 
 UPDATE "organization" SET "country" = 'GB', "time_zone" = 'Europe/London' WHERE "country" IS NULL;
 
-ALTER TABLE "organization" ALTER COLUMN "country" SET NOT NULL,
+-- safe to deploy: both columns have defaults, so the running release's inserts still succeed.
+-- With defaults, so the release still running while this deploys can create an organisation
+-- without naming either; the new release always names both.
+ALTER TABLE "organization" ALTER COLUMN "country" SET DEFAULT 'GB',
+ALTER COLUMN "country" SET NOT NULL,
+ALTER COLUMN "time_zone" SET DEFAULT 'Europe/London',
 ALTER COLUMN "time_zone" SET NOT NULL;

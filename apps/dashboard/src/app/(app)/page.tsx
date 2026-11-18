@@ -179,9 +179,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
             title={week && !isNew ? salesSentence(week, t) : t('welcome', { name: firstName })}
           />
           {/* Until a first order, the way to one stands where the charts would be empty. */}
-          {isNew && user && (
-            <GetStarted organization={organization} />
-          )}
+          {isNew && user && <GetStarted organization={organization} />}
           {sales && <SalesCurrencyNote own={organization.currency} sold={sales.currencies} />}
         </>
       }

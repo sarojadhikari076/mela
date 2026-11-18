@@ -11,8 +11,8 @@ import { EventOverviewKpis } from '../../../../../components/events/event-overvi
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
 import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
 import { SetupChecklist } from '../../../../../components/events/setup-checklist';
-import { FirstTicketSheet } from '../../../../../components/tickets/first-ticket-sheet';
 import { RefundRunPanel } from '../../../../../components/orders/refund-run-panel';
+import { FirstTicketSheet } from '../../../../../components/tickets/first-ticket-sheet';
 import {
   capacityRows,
   comingUp,
@@ -89,6 +89,15 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   if (isDraft) {
     return (
       <div className="flex flex-col gap-6">
+        {/* Straight after the create step, while the event has nothing to sell (2.4). */}
+        {query.new === '1' && canEdit && tickets.length === 0 && (
+          <FirstTicketSheet
+            categories={categories}
+            event={event}
+            organizationId={organization.id}
+            sellsOnline={sellsOnlineIn(event.currency, organization.features)}
+          />
+        )}
         {canEdit && (
           <PublishScheduleNotice
             event={event}
@@ -100,11 +109,13 @@ export default async function EventPage({ params, searchParams }: EventPageProps
             }
           />
         )}
-        {canEdit && <SetupChecklist
-              event={event}
-              organizationSteps={(await getReadiness(organization.id).catch(() => null))?.steps ?? []}
-              readiness={readiness}
-            />}
+        {canEdit && (
+          <SetupChecklist
+            event={event}
+            organizationSteps={(await getReadiness(organization.id).catch(() => null))?.steps ?? []}
+            readiness={readiness}
+          />
+        )}
         {live.length === 0 ? (
           noTickets
         ) : (
@@ -151,15 +162,6 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       }
       header={
         <>
-          {/* Straight after the create step, while the event has nothing to sell (2.4). */}
-          {query.new === '1' && canEdit && isDraft && tickets.length === 0 && (
-            <FirstTicketSheet
-              categories={categories}
-              event={event}
-              organizationId={organization.id}
-              sellsOnline={sellsOnlineIn(event.currency, organization.features)}
-            />
-          )}
           {event.status === 'CANCELLED' && (
             <Alert status="danger">
               <Alert.Indicator />
