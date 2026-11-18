@@ -2528,3 +2528,8 @@ Decision 004's trade-offs are managed deliberately:
 - Use raw conditional SQL for inventory and seats, rather than read-then-update through the ORM.
 - Hand-edit migrations for constraints Prisma cannot express.
 - Keep Prisma inside `infrastructure/`, so domain code is not coupled to it.
+
+### 801. A palace family's bookings are in their data export and their erasure, by a number they proved; the venue is the controller and Mela its processor
+
+**Instead of:** Leaving families out of the privacy tools (they had no right of access or erasure at all); or rewriting payments and receipts on erasure **Why:** The owner chose processor (18 November). A number the family proved accepting a quote is a key as one proved at checkout is (decision 455); one staff typed is not. Payments and receipts are the venue's money and tax record, which the law has it keep and the database refuses to rewrite, so erasure leaves them and takes the family off the booking and its schedule
+

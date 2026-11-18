@@ -17,7 +17,8 @@ fixes in slices on `main`. Landed so far: whole rupees (731), the late-refund ra
 storefront always signed out (733), team links that ask first (734), per-person rate limits (735),
 quotes agreed in person (736), the private folder (737), SMS approval and per-number caps (738), palace
 hardening: readable codes, the quote cap, cancelled bookings (739), Next 16.4.5, `pnpm gate` (800),
-and the docs: private material out of git, a readable decision log, ten ADRs (`docs/adr/`).
+the docs: private material out of git, a readable decision log, ten ADRs (`docs/adr/`), and palace
+families in My data and erasure (801).
 
 **What the owner decided on 18 Nov** (recorded as decisions as each slice lands):
 

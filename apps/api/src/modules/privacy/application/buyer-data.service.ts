@@ -58,10 +58,11 @@ export class BuyerDataService {
 
     await this.codes.spend(contact, body.code, 'privacy');
 
-    const [orders, reports, account] = await Promise.all([
+    const [orders, reports, account, bookings] = await Promise.all([
       this.buyer.ordersFor(contact),
       this.buyer.reportsFor(contact),
       this.buyer.accountFor(contact),
+      this.buyer.bookingsFor(contact),
     ]);
 
     return {
@@ -108,6 +109,24 @@ export class BuyerDataService {
           authorName: message.authorName,
           body: message.body,
           createdAt: message.createdAt.toISOString(),
+        })),
+      })),
+      bookings: bookings.map((booking) => ({
+        venueName: booking.organization.name,
+        familyName: booking.familyName,
+        phone: booking.familyPhone,
+        occasion: booking.occasion,
+        status: booking.status,
+        date: booking.date?.toISOString().slice(0, 10) ?? null,
+        guests: booking.guests,
+        notes: booking.notes,
+        createdAt: booking.createdAt.toISOString(),
+        payments: booking.payments.map((payment) => ({
+          payer: payment.payer,
+          amountMinor: payment.amountMinor,
+          currency: payment.currency.trim(),
+          method: payment.method,
+          receivedAt: payment.confirmedAt?.toISOString() ?? null,
         })),
       })),
     };

@@ -117,6 +117,10 @@ const FOREIGN_WRITES: Record<string, string> = {
   'platform-admin:User':
     'Disabling an account is a platform power over a person, not over a tenant, and `identity` ' +
     'has no concept of platform staff. Doc 03 gives this action to the console.',
+  'privacy:Booking':
+    'A palace family leaves their bookings by a number they proved (decision 801); the venue ' +
+    'keeps the booking, its dates and its money.',
+  'privacy:BookingInstalment': 'A payment schedule names who in the family pays each part.',
   'privacy:Checkout':
     'Erasure takes the buyer out of an abandoned checkout too (decision 319). The checkout ' +
     'module has no buyer-wide operation and should not grow one.',
@@ -216,6 +220,7 @@ const FOREIGN_READS: Record<string, string> = {
   'platform-admin:Refund': 'Refunds in flight, as a platform figure.',
   'platform-admin:Session': 'When a person last signed in, for support.',
   'platform-admin:User': 'People search across the platform.',
+  'privacy:Booking': 'A palace family’s bookings, by the number they proved (decision 801).',
   'privacy:Checkout': 'The export covers an abandoned checkout’s answers.',
   'privacy:Complaint': 'Finding the complaints an address or number made, to erase the person.',
   'privacy:Issue': 'Reports the address raised, with the reporter’s own words.',

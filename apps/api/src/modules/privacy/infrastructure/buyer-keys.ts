@@ -18,6 +18,11 @@ export type BuyerKeys = {
   complaints: Prisma.ComplaintWhereInput;
   /** The sign-in account an address may have. A number has none. */
   accountEmail: string | null;
+  /**
+   * A palace family's bookings, by the number they proved when accepting a quote (decision 801).
+   * Null for an address, which bookings don't carry. A number staff only typed reaches nothing.
+   */
+  bookings: Prisma.BookingWhereInput | null;
 };
 
 export function buyerKeysOf(contact: LookupContact): BuyerKeys {
@@ -28,6 +33,7 @@ export function buyerKeysOf(contact: LookupContact): BuyerKeys {
       reports: { reporterEmail: contact.email },
       complaints: { email: contact.email },
       accountEmail: contact.email,
+      bookings: null,
     };
   }
 
@@ -37,5 +43,6 @@ export function buyerKeysOf(contact: LookupContact): BuyerKeys {
     reports: null,
     complaints: { phone: contact.phone },
     accountEmail: null,
+    bookings: { familyPhone: contact.phone, phoneVerifiedAt: { not: null } },
   };
 }

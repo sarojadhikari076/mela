@@ -83,22 +83,60 @@ export class BuyerDataRepository {
     });
   }
 
+  /** A palace family's bookings, with the venue and what they paid (decision 801). */
+  async bookingsFor(contact: LookupContact) {
+    const where = buyerKeysOf(contact).bookings;
+
+    if (where === null) {
+      return [];
+    }
+
+    return this.prisma.booking.findMany({
+      where,
+      select: {
+        familyName: true,
+        familyPhone: true,
+        occasion: true,
+        status: true,
+        date: true,
+        guests: true,
+        notes: true,
+        createdAt: true,
+        organization: { select: { name: true } },
+        payments: {
+          where: { status: 'CONFIRMED' },
+          select: {
+            payer: true,
+            amountMinor: true,
+            currency: true,
+            method: true,
+            confirmedAt: true,
+          },
+          orderBy: { confirmedAt: 'asc' },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   /**
    * Whether the contact is known at all. Checked before a code is sent, so this cannot be used to
    * fill a stranger's inbox or text a stranger, and an unknown contact is told nothing either way.
    */
   async isKnown(contact: LookupContact): Promise<boolean> {
     const keys = buyerKeysOf(contact);
-    const [order, checkout, report, account] = await Promise.all([
+    const [order, checkout, report, account, booking] = await Promise.all([
       this.prisma.order.findFirst({ where: keys.orders, select: { id: true } }),
       // A checkout nobody finished still holds what they typed, which erasure takes too.
       this.prisma.checkout.findFirst({ where: keys.checkouts, select: { id: true } }),
       keys.reports && this.prisma.issue.findFirst({ where: keys.reports, select: { id: true } }),
       keys.accountEmail &&
         this.prisma.user.findUnique({ where: { email: keys.accountEmail }, select: { id: true } }),
+      keys.bookings &&
+        this.prisma.booking.findFirst({ where: keys.bookings, select: { id: true } }),
     ]);
 
-    return Boolean(order ?? checkout ?? report ?? account);
+    return Boolean(order ?? checkout ?? report ?? account ?? booking);
   }
 
   /** Most buyers have no account, so this is usually null, and always for a number. */

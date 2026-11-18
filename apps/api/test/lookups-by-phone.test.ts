@@ -237,3 +237,119 @@ describe('My data by phone', () => {
     ).toMatchObject({ email: 'typed@example.com', phone: e164(phone) });
   });
 });
+
+// Decision 801: a palace family's booking is theirs to download and erase, by a number they
+// proved with the quote's code. A number the venue only typed reaches nothing.
+describe('My data by phone, for a palace family', () => {
+  const ask = (phone: string, purpose: 'access' | 'erasure') =>
+    http().post('/v1/buyer-data').send({ phone, country: 'NP', purpose });
+
+  async function codeFor(phone: string, purpose: 'access' | 'erasure') {
+    await ask(phone, purpose).expect(202);
+    await handlers.buyerData.handle(await queued(BUYER_DATA_REQUESTED_TOPIC));
+
+    return codeIn(phone);
+  }
+
+  type BookingForArgs = { isProved: boolean };
+
+  /** A booking for `phone`, proved or only typed, with one payment and its receipt. */
+  async function bookingFor(phone: string, { isProved }: BookingForArgs) {
+    const { prisma, sale } = phoneSale;
+    const organizationId = sale.organizationId;
+    const booking = await prisma.booking.create({
+      data: {
+        organizationId,
+        status: 'ENQUIRY',
+        source: 'CALL',
+        occasion: 'WEDDING',
+        familyName: 'Shrestha family',
+        familyPhone: e164(phone),
+        notes: 'Shrestha family want the garden',
+        phoneVerifiedAt: isProved ? new Date() : null,
+      },
+    });
+    const payment = await prisma.bookingPayment.create({
+      data: {
+        organizationId,
+        bookingId: booking.id,
+        clientKey: booking.id,
+        amountMinor: 5_000_000,
+        currency: 'NPR',
+        method: 'CASH',
+        payer: 'Ram Shrestha',
+        status: 'CONFIRMED',
+        receivedById: booking.id,
+        receivedByName: 'Sita Cashier',
+        confirmedById: booking.id,
+        confirmedByName: 'Sita Cashier',
+        confirmedAt: new Date(),
+      },
+    });
+
+    await prisma.receipt.create({
+      data: {
+        organizationId,
+        bookingId: booking.id,
+        paymentId: payment.id,
+        fiscalYear: '2083/84',
+        number: Math.floor(Math.random() * 1_000_000),
+        amountMinor: 5_000_000,
+        issuedAt: new Date(),
+        facts: { receivedFrom: 'Ram Shrestha', cashierName: 'Sita Cashier' },
+      },
+    });
+
+    return booking;
+  }
+
+  it('downloads the bookings the number was proved on, with their payments', async () => {
+    const phone = nextNumber();
+    const proved = await bookingFor(phone, { isProved: true });
+
+    await bookingFor(phone, { isProved: false });
+
+    const code = await codeFor(phone, 'access');
+    const data = buyerDataExportSchema.parse(
+      (await http().post('/v1/buyer-data/export').send({ phone, country: 'NP', code }).expect(200))
+        .body,
+    );
+
+    expect(data.bookings).toHaveLength(1);
+    expect(data.bookings[0]).toMatchObject({
+      familyName: proved.familyName,
+      phone: e164(phone),
+      payments: [{ payer: 'Ram Shrestha', amountMinor: 5_000_000, currency: 'NPR' }],
+    });
+  });
+
+  it('erases the family from a proved booking, keeping its money and its receipts', async () => {
+    const phone = nextNumber();
+    const proved = await bookingFor(phone, { isProved: true });
+    const typed = await bookingFor(phone, { isProved: false });
+    const code = await codeFor(phone, 'erasure');
+    const result = erasureResultSchema.parse(
+      (await http().post('/v1/buyer-data/erasure').send({ phone, country: 'NP', code }).expect(200))
+        .body,
+    );
+
+    expect(result.bookings).toBe(1);
+
+    const { prisma } = phoneSale;
+    const erased = await prisma.booking.findUniqueOrThrow({
+      where: { id: proved.id },
+      include: { payments: true, receipts: true },
+    });
+
+    expect(erased).toMatchObject({ familyPhone: null, phoneVerifiedAt: null });
+    expect(erased.familyName).not.toMatch(/Shrestha/);
+    expect(erased.notes).not.toMatch(/Shrestha/);
+    // The money is the venue's record and its receipt the tax record: both stay whole.
+    expect(erased.payments[0]).toMatchObject({ amountMinor: 5_000_000, payer: 'Ram Shrestha' });
+    expect(erased.receipts[0]?.facts).toMatchObject({ receivedFrom: 'Ram Shrestha' });
+    expect(await prisma.booking.findUniqueOrThrow({ where: { id: typed.id } })).toMatchObject({
+      familyName: 'Shrestha family',
+      familyPhone: e164(phone),
+    });
+  });
+});

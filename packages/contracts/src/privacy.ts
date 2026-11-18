@@ -84,6 +84,32 @@ const exportedReportSchema = z.object({
 });
 
 /**
+ * A palace family's booking (decision 801): the venue, the function, and the money they paid,
+ * which the venue holds as the controller and Mela as its processor.
+ */
+const exportedBookingSchema = z.object({
+  venueName: z.string(),
+  familyName: z.string(),
+  phone: orNull(z.string()),
+  occasion: z.string(),
+  status: z.string(),
+  /** The function's day, `YYYY-MM-DD`, or null for an enquiry with no date yet. */
+  date: orNull(z.string()),
+  guests: orNull(z.number().int()),
+  notes: z.string(),
+  createdAt: z.iso.datetime(),
+  payments: z.array(
+    z.object({
+      payer: z.string(),
+      amountMinor: z.number().int(),
+      currency: z.string(),
+      method: z.string(),
+      receivedAt: orNull(z.iso.datetime()),
+    }),
+  ),
+});
+
+/**
  * A buyer's own copy of everything held about them, for the UK GDPR right of access (doc 09). The
  * address is proved with an emailed code, as a ticket lookup is, because buyers have no accounts.
  *
@@ -100,6 +126,8 @@ export const buyerDataExportSchema = z.object({
   account: orNull(z.object({ name: z.string(), createdAt: z.iso.datetime() })),
   orders: z.array(exportedOrderSchema),
   reports: z.array(exportedReportSchema),
+  /** A palace family's bookings, by a number they proved (decision 801). */
+  bookings: z.array(exportedBookingSchema),
 });
 
 /**
@@ -115,6 +143,8 @@ export const erasureResultSchema = z.object({
   answers: z.number().int(),
   checkouts: z.number().int(),
   reports: z.number().int(),
+  /** A palace family's bookings: the family goes, the money and receipt numbers stay (801). */
+  bookings: z.number().int(),
   /**
    * `removed` when a sign-in account went with it, `none` when the address had none, and `kept`
    * when it belongs to an organisation's team: that account is how an organiser runs their events,

@@ -7,6 +7,7 @@ import { spellingsOf } from '#core/sms/phone-numbers.js';
 
 import { ERASED_NAME, scrubText } from '../domain/erasure.js';
 
+import { eraseBookings } from './booking-erasure.js';
 import { buyerKeysOf, type BuyerKeys } from './buyer-keys.js';
 import { eraseComplaints } from './complaint-erasure.js';
 import type { ErasureWrite, ScrubTerm } from './erasure-write.js';
@@ -135,6 +136,7 @@ export class ErasureRepository {
       const reports = await this.eraseReports(transaction, keys, write);
 
       await eraseComplaints(transaction, keys.complaints, write);
+      const bookings = await eraseBookings(transaction, keys.bookings, write);
       const account = await this.eraseAccount(transaction, keys);
 
       return {
@@ -144,6 +146,7 @@ export class ErasureRepository {
         answers,
         checkouts,
         reports,
+        bookings,
         account,
       };
     }, ERASURE_TRANSACTION);

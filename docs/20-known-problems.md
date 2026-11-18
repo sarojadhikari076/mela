@@ -818,6 +818,8 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
 
 ### Party palaces (Phase P)
 
+- **The "My data" page doesn't yet name bookings** in what it says it erased, though the result
+  counts them (decision 801), and `/privacy` doesn't yet say that palace families ask their venue.
 - **A waitlist text can go at night.** It goes when a hold lapses, which is the hold's length to
   the minute after it was made; reminders keep to 09:00 to 20:00 (decision 738), these don't yet.
 - **Check the deployed `limits.new` before Sparrow goes on.** A value saved in the console before
