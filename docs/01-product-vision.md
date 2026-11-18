@@ -103,7 +103,7 @@ Organisers choose whether to absorb the fee or pass it to the buyer. Either way,
 
 ### Nepal and the diaspora
 
-Also a hypothesis, from doc 02's research:
+Also a hypothesis, from the owner's market research:
 
 | Plan | Price | Notes |
 |---|---|---|

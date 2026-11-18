@@ -3,9 +3,8 @@
 Mela's second product line: software that runs a party palace's or banquet hall's bookings, and
 gives the families who book it a guest list, a door and a sagun ledger. It sits on the same
 platform as ticketing, which keeps running. This doc covers the strategy and the product design,
-and answers whether to change existing code or add new code. The research behind it is
-`reports/Party palace platform for Nepal.md` (17 November 2026) and the earlier
-`reports/Untapped software businesses in Nepal.md`, which chose palaces. Doc 12's Phase P has the
+and answers whether to change existing code or add new code. The research behind it is the
+owner's (`private/research/`, git-ignored). Doc 12's Phase P has the
 build checklist and `STATUS.md` the build state. Decisions 660 to 669.
 
 ## The idea

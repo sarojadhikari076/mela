@@ -1,0 +1,18 @@
+# Architecture decision records
+
+The decisions the rest of the system leans on, each with its context and its consequences. The
+[decision log](../14-decision-log.md) holds every decision, small ones included, and the numbers
+code comments cite; each record below names the log entries it summarises.
+
+| # | Decision | Log |
+|---|---|---|
+| [0001](0001-modular-monolith.md) | One NestJS modular monolith, run as an API and a worker | 001, 013 |
+| [0002](0002-inventory-in-the-database.md) | Capacity is guarded by the database, not the application | 009 |
+| [0003](0003-tenancy.md) | Shared-schema multi-tenancy that fails closed | 012 |
+| [0004](0004-transactional-outbox.md) | Side effects leave through a transactional outbox | 010 |
+| [0005](0005-money.md) | Money is integers with a currency, and the server prices everything | 011, 432, 731 |
+| [0006](0006-ticket-credentials.md) | Tickets are signed with derived keys and scan offline | 014 |
+| [0007](0007-payment-providers.md) | Stripe Connect direct charges, behind a provider seam | 008, 427 |
+| [0008](0008-authorization.md) | Every endpoint is denied until it declares who may call it | 007 |
+| [0009](0009-manual-releases.md) | Releases are manual and gated until Mela earns money | 614, 800 |
+| [0010](0010-two-product-lines.md) | Party-palace bookings are a second product on the same platform | 660 to 669 |

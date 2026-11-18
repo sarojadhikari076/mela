@@ -246,8 +246,8 @@ After the exit test, hire one Kathmandu-based operations and sales person (decis
 ## Parallel streams (decision 462)
 
 The rest of Phase N, Phase 7's discovery, platform controls the owner asked for, and doc 20's open
-items, built as four streams at once. Each stream owns its files and its decision numbers; doc 13
-has how they meet on `main`. Slices 7 and 8c wait on test accounts; Phase 7's AI assistant,
+items, built as four streams at once. Each stream owns its files and its decision numbers, and
+meets `main` by rebase and fast-forward (decision 462). Slices 7 and 8c wait on test accounts; Phase 7's AI assistant,
 following and alerts are not in this round. Tick an item in the commit that finishes it.
 
 **A, money (lead session, decisions 462-489)**
@@ -320,7 +320,7 @@ not changed (decision 662). The venue is the merchant and Mela issues receipts, 
 - [ ] Visit 30 or more Valley palaces with P1 on a phone, and ask doc 22's eight questions
 - [ ] 15 or more of the 30 name a costly money or booking incident in the past year
 - [ ] Five or more prepay the founding plan. Fewer than three paying anything means stop, by the
-  drop rules in `reports/Untapped software businesses in Nepal.md`
+  drop rules in the owner's research (`private/research/`)
 - [ ] Count the Valley's palaces from directories and maps: 600 or more to go on
 - [ ] A chartered accountant's answers to doc 22's four questions, and a lawyer's to its three
 - [ ] Ask Fonepay, Khalti and eSewa whether software may request payments into each venue's own
@@ -357,7 +357,7 @@ bill book are lawful. One vertical slice each:
   and 680)
 - [x] P1i: a seeded palace with two halls that combine and a Mangsir with a booking in every
   state, so each screen is seen full, partial and empty (decision 730; the pitch is
-  `e2e/palace-demo.spec.ts` and doc 19's "The palace demo, in five minutes")
+  `e2e/palace-demo.spec.ts` and the owner's test guide's "The palace demo, in five minutes")
 
 **P1's demo standard**, for the visits: on seeded data, a manager answers "is this saait date
 free?" on a phone in under ten seconds, quotes, records an advance and sends the family a Nepali

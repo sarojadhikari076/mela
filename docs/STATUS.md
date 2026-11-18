@@ -4,7 +4,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 | Looking for | Read |
 |---|---|
-| How to test a built feature, step by step | `docs/19-owner-test-guide.md` |
+| How to test a built feature, step by step | `private/docs/19-owner-test-guide.md` (git-ignored) |
 | Everything broken, unfinished or waiting on the owner | `docs/20-known-problems.md` |
 | What to build next, with exit tests | `docs/12-roadmap-delivery-plan.md` |
 | What to do when something is wrong, and why | `docs/runbooks/`, `docs/14-decision-log.md` |
@@ -16,7 +16,8 @@ three frontends in a browser, engineering, DevOps and docs), then a design resea
 fixes in slices on `main`. Landed so far: whole rupees (731), the late-refund race (732), the
 storefront always signed out (733), team links that ask first (734), per-person rate limits (735),
 quotes agreed in person (736), the private folder (737), SMS approval and per-number caps (738), palace
-hardening: readable codes, the quote cap, cancelled bookings (739).
+hardening: readable codes, the quote cap, cancelled bookings (739), Next 16.4.5, `pnpm gate` (800),
+and the docs: private material out of git, a readable decision log, ten ADRs (`docs/adr/`).
 
 **What the owner decided on 18 Nov** (recorded as decisions as each slice lands):
 
