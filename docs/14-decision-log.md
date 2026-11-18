@@ -2541,3 +2541,7 @@ Decision 004's trade-offs are managed deliberately:
 
 **Instead of:** No limit beyond one a minute, for an address (a checkout started with someone else's address made it known, and a loop of requests could then email them every minute); or refusing to count abandoned checkouts as known (which would leave their typed data out of erasure) **Why:** A number already had hourly and daily limits because each SMS is Mela's cost; an address now has its own, counted in Redis by a keyed hash, so a legitimate buyer never meets it and a stranger's inbox can't be filled
 
+### 804. A lookup code whose text timed out is kept, so the job retrying it texts nothing new within the minute
+
+**Instead of:** Deleting the code on any failure (each retry texted a fresh code, using the number's allowance and leaving the one that arrived, if it did, not working) **Why:** A timeout may have reached the phone; only `SmsNotSentError` says nothing went. An email's failure still frees its retry, since nothing went
+

@@ -4,7 +4,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
 import { EmailSender } from '#core/email/email-sender.js';
-import { SmsSender } from '#core/sms/sms-sender.js';
+import { SmsNotSentError, SmsSender } from '#core/sms/sms-sender.js';
 import { Clock } from '#core/time/clock.js';
 
 import { CodeAllowance } from '../../messaging/index.js';
@@ -92,8 +92,13 @@ export class LookupCodeIssuer {
         await this.lookups.remove(contactHash);
       }
     } catch (error) {
-      // Or the job's retry would count as asking again within the minute.
-      await this.lookups.remove(contactHash);
+      // Nothing went, so the job's retry must be free to send it, which the minute's rule would
+      // refuse. A text that timed out may have reached the phone, so its code stays and the retry
+      // sends nothing new within the minute (decision 804).
+      if ('email' in contact || error instanceof SmsNotSentError) {
+        await this.lookups.remove(contactHash);
+      }
+
       throw error;
     }
   }

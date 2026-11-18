@@ -160,6 +160,22 @@ describe('Find my tickets by phone', () => {
     expect(await phoneSale.prisma.ticketLookup.count()).toBe(before);
   });
 
+  // Decision 804: a text that timed out may have reached the phone, so its retry sends no second.
+  it('keeps a code whose text timed out, so the job retrying it texts nothing new', async () => {
+    const phone = nextNumber();
+
+    await paidByPhone(phone);
+    phoneSale.sms.send.mockRejectedValueOnce(
+      Object.assign(new Error('The gateway took too long'), { name: 'TimeoutError' }),
+    );
+
+    await expect(handlers.tickets.handle({ phone: e164(phone) })).rejects.toThrow(/too long/);
+    await handlers.tickets.handle({ phone: e164(phone) });
+
+    expect(textedTo(phone)).toEqual([]);
+    expect(phoneSale.sms.send).toHaveBeenCalledTimes(1);
+  });
+
   it('stores neither the number nor the code', async () => {
     const phone = nextNumber();
 

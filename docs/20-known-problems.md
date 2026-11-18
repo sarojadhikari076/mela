@@ -274,11 +274,7 @@ code. Delete a line when it is fixed.
 
 ### Background work
 
-- **A retried job can text the same thing twice, at Mela's cost.** A lookup code whose gateway call
-  timed out is deleted and a new one sent on each retry, using the number's allowance and leaving
-  none that works; and `RESEND` message rows have no unique key, so one click can use all three
-  resends. Use the outbox event id as the key for both, keep the code on a timeout, and pass it as
-  Resend's idempotency key for the email that goes with it (decision 624 added the key).
+- **One click can use all three of an order's SMS resends.** `RESEND` message rows have no unique key, so a retried resend job texts again. Key them by the outbox event id, and pass it as Resend's idempotency key for the email that goes with it (decision 624 added the key). A lookup code whose text timed out is kept since decision 804, so its retry texts nothing new.
 
 ### Frontends
 

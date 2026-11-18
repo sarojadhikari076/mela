@@ -19,7 +19,7 @@ quotes agreed in person (736), the private folder (737), SMS approval and per-nu
 hardening: readable codes, the quote cap, cancelled bookings (739), Next 16.4.5, `pnpm gate` (800),
 the docs: private material out of git, a readable decision log, ten ADRs (`docs/adr/`), and palace
 families in My data and erasure (801), orphaned add-ons and releases copied as drafts (802), a
-cap on code emails to one address (803).
+cap on code emails to one address (803), no second lookup text after a timeout (804).
 
 **What the owner decided on 18 Nov** (recorded as decisions as each slice lands):
 
