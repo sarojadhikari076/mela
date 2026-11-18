@@ -1,16 +1,15 @@
 'use client';
 
 import { Receipt } from '@gravity-ui/icons';
-import { Chip } from '@heroui/react';
 import { ordersControllerExportOrders } from '@mela/api-client';
 import { ORDER_STATUSES, type Page } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
-import { Breakable, EmptyState } from '@mela/ui';
+import { Breakable, EmptyState, STATUS_TONES, StatusChip } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import type { MouseEvent } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { ORDER_STATUS_COLORS, type OrderWords } from '../../lib/labels/order-labels';
+import { type OrderWords } from '../../lib/labels/order-labels';
 import type { OrderRow } from '../../lib/order-rows';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { DownloadButton } from '../../shared/data/download-button';
@@ -90,9 +89,7 @@ const columns = (t: OrderWords): [DataColumn<OrderRow>, ...DataColumn<OrderRow>[
     from: 'roomy',
     card: 'state',
     cell: ({ status }) => (
-      <Chip color={ORDER_STATUS_COLORS[status]} size="sm" variant="soft">
-        {t(`status.${status}`)}
-      </Chip>
+      <StatusChip tone={STATUS_TONES.order[status]}>{t(`status.${status}`)}</StatusChip>
     ),
   },
   {

@@ -8,7 +8,7 @@ import { AppLink } from '../../shared/app-link';
 import type { DataColumn } from '../../shared/data/data-grid';
 import { EventArtwork } from '../../shared/event-artwork';
 
-import { EventMenu, eventHref, StatusChip, type EventRow } from './event-card';
+import { EventMenu, eventHref, EventStatusChip, type EventRow } from './event-card';
 
 /** The `events.columns` messages, from `useTranslations`. */
 export type EventColumnWords = ReturnType<typeof useTranslations<'events.columns'>>;
@@ -88,7 +88,7 @@ export function eventColumns({ canEdit, showSales, t }: EventColumnsArgs): DataC
       card: 'state' as const,
       header: t('status'),
       allowsSorting: true,
-      cell: (event) => <StatusChip event={event} />,
+      cell: (event) => <EventStatusChip event={event} />,
     },
     {
       id: 'actions',

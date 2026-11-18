@@ -1,8 +1,9 @@
 'use client';
 
-import { Chip, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
 import { languageOf, type BookingSummary, type ForwardBook } from '@mela/contracts';
 import { formatMoney, inNepaliDigits } from '@mela/i18n';
+import { StatusChip } from '@mela/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
@@ -173,11 +174,7 @@ function WaitlistRows({ entries, names }: WaitlistRowsProps) {
           >
             <span className="flex items-center gap-2">
               <span className="grow truncate font-medium">{entry.familyName}</span>
-              {entry.freedAt && (
-                <Chip color="success" size="sm" variant="soft">
-                  {t('freed')}
-                </Chip>
-              )}
+              {entry.freedAt && <StatusChip tone="live">{t('freed')}</StatusChip>}
             </span>
             <span className="text-sm text-muted">{t('waitingOn', { slot: slotText(entry) })}</span>
           </Link>

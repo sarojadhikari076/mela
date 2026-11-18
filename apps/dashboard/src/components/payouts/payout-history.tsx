@@ -1,10 +1,10 @@
 'use client';
 
 import { ArrowUpFromLine } from '@gravity-ui/icons';
-import { Button, Chip, Paragraph, toast } from '@heroui/react';
+import { Button, Paragraph, toast } from '@heroui/react';
 import { attempt, payoutsControllerCancel } from '@mela/api-client';
-import type { BankPayout, BankPayoutStatus, Page } from '@mela/contracts';
-import { ConfirmSheet, EmptyState, Problem } from '@mela/ui';
+import type { BankPayout, Page } from '@mela/contracts';
+import { ConfirmSheet, EmptyState, Problem, STATUS_TONES, StatusChip } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -17,15 +17,6 @@ import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 export type PayoutRow = BankPayout & { when: string; amountText: string };
 
 type Words = ReturnType<typeof useTranslations<'payouts.bank'>>;
-
-const COLORS: Record<BankPayoutStatus, 'default' | 'accent' | 'success' | 'danger' | 'warning'> = {
-  REQUESTED: 'warning',
-  APPROVED: 'accent',
-  SENT: 'accent',
-  PAID: 'success',
-  FAILED: 'danger',
-  CANCELLED: 'default',
-};
 
 type CancelPayoutProps = { organizationId: string; payout: PayoutRow };
 
@@ -133,9 +124,7 @@ const columns = (t: Words, organizationId: string, canEdit: boolean): DataColumn
     card: 'state',
     cell: ({ status, bankReference, failureReason }) => (
       <span className="flex flex-col items-start gap-1">
-        <Chip color={COLORS[status]} size="sm" variant="soft">
-          {t(`status.${status}`)}
-        </Chip>
+        <StatusChip tone={STATUS_TONES.payout[status]}>{t(`status.${status}`)}</StatusChip>
         {bankReference && (
           <span className="on-card-hidden font-mono text-xs text-muted">
             {t('reference', { reference: bankReference })}

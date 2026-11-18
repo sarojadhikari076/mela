@@ -1,9 +1,9 @@
 'use client';
 
 import { Wallet } from '@gravity-ui/icons';
-import { Chip } from '@heroui/react';
 import type { Page, PlatformPayout } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
@@ -58,9 +58,9 @@ const columns = (isAdmin: boolean): DataColumn<PlatformPayoutRow>[] => [
     card: 'state',
     cell: (row) =>
       row.status === 'REQUESTED' || row.status === 'APPROVED' ? (
-        <Chip color={row.status === 'REQUESTED' ? 'warning' : 'accent'} size="sm" variant="soft">
+        <StatusChip tone={STATUS_TONES.payout[row.status]}>
           {PAYOUT_STATUS_LABELS[row.status]}
-        </Chip>
+        </StatusChip>
       ) : (
         <span className="text-xs whitespace-normal text-muted">{lastStep(row)}</span>
       ),

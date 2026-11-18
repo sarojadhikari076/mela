@@ -1,24 +1,16 @@
 'use client';
 
 import { CreditCard } from '@gravity-ui/icons';
-import { CardContent, CardHeader, CardRoot, CardTitle, Chip, Paragraph } from '@heroui/react';
+import { CardContent, CardHeader, CardRoot, CardTitle, Paragraph } from '@heroui/react';
 import { attempt, stripeControllerOnboardingLink, stripeControllerRefresh } from '@mela/api-client';
 import type { CurrencyCode, PayoutAccount, PayoutStatus } from '@mela/contracts';
-import { Problem, PendingButton } from '@mela/ui';
+import { PendingButton, Problem, STATUS_TONES, StatusChip } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
-
-const COLORS: Record<PayoutStatus, 'default' | 'warning' | 'success' | 'danger'> = {
-  NOT_CONNECTED: 'default',
-  ACTION_NEEDED: 'warning',
-  IN_REVIEW: 'warning',
-  ACTIVE: 'success',
-  DISCONNECTED: 'danger',
-};
 
 /** The statuses that offer a button, which also decides the words on it. */
 const ACTION_STATUSES = ['NOT_CONNECTED', 'DISCONNECTED', 'ACTION_NEEDED'] as const;
@@ -105,9 +97,7 @@ export function PayoutsCard({
     <CardRoot id="payouts">
       <CardHeader className="flex flex-row items-center justify-between gap-3">
         <CardTitle>{t('title')}</CardTitle>
-        <Chip color={COLORS[status]} size="sm" variant="soft">
-          {t(`status.${status}.label`)}
-        </Chip>
+        <StatusChip tone={STATUS_TONES.payments[status]}>{t(`status.${status}.label`)}</StatusChip>
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-4">
         {error && <Problem message={error} />}

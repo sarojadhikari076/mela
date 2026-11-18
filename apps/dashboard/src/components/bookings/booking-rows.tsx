@@ -1,15 +1,14 @@
 'use client';
 
 import { ListUl } from '@gravity-ui/icons';
-import { Chip } from '@heroui/react';
 import { languageOf, type BookingSummary, type Slot } from '@mela/contracts';
-import { EmptyState } from '@mela/ui';
+import { EmptyState, STATUS_TONES, StatusChip } from '@mela/ui';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { adDay, bsDate, whenInNepal } from '../../lib/booking-format';
 
-import { STANDING, STATUS_COLORS } from './slot-styles';
+import { STANDING } from './slot-styles';
 
 /** A hall's or a shift's name by id, which a slot names. */
 export type Names = { halls: Record<string, string>; shifts: Record<string, string> };
@@ -64,9 +63,9 @@ export function BookingRows({ bookings, names }: BookingRowsProps) {
           >
             <span className="flex items-center gap-2">
               <span className="grow truncate font-medium">{booking.familyName}</span>
-              <Chip color={STATUS_COLORS[booking.status]} size="sm" variant="soft">
+              <StatusChip tone={STATUS_TONES.booking[booking.status]}>
                 {t(`status.${booking.status}`)}
-              </Chip>
+              </StatusChip>
             </span>
             <span className="text-sm text-muted">{slotLine(booking)}</span>
             <span className="text-xs text-muted">

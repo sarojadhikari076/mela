@@ -1,7 +1,7 @@
 'use client';
 
-import { Chip } from '@heroui/react';
 import type { BookingMoney } from '@mela/contracts';
+import { StatusChip } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
 import type { Amount } from './money-panel-types';
@@ -30,24 +30,24 @@ export function MoneySummary({ money, amount, isCancelled }: MoneySummaryProps) 
       </dl>
       <div className="flex flex-wrap gap-2">
         {money.totalMinor !== null && !isCancelled && (
-          <Chip color={money.advanceCovered ? 'success' : 'warning'} size="sm" variant="soft">
+          <StatusChip tone={money.advanceCovered ? 'live' : 'attention'}>
             {t(money.advanceCovered ? 'advanceCovered' : 'advanceOpen')}
-          </Chip>
+          </StatusChip>
         )}
         {money.overdueMinor > 0 && !isCancelled && (
-          <Chip color="danger" size="sm" variant="soft">
+          <StatusChip tone="problem">
             {t('overdue')} {amount(money.overdueMinor)}
-          </Chip>
+          </StatusChip>
         )}
         {money.overpaidMinor > 0 && (
-          <Chip color="accent" size="sm" variant="soft">
+          <StatusChip tone="attention">
             {t('overpaid')} {amount(money.overpaidMinor)}
-          </Chip>
+          </StatusChip>
         )}
         {money.waitingMinor > 0 && (
-          <Chip color="warning" size="sm" variant="soft">
+          <StatusChip tone="attention">
             {t('waiting')} {amount(money.waitingMinor)}
-          </Chip>
+          </StatusChip>
         )}
       </div>
     </div>

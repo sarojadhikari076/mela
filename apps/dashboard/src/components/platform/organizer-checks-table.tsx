@@ -1,12 +1,12 @@
 'use client';
 
 import { ShieldCheck } from '@gravity-ui/icons';
-import { Chip } from '@heroui/react';
 import type { OrganizerCheckRow, Page } from '@mela/contracts';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
-import { CHECK_STATUS_COLORS, CHECK_STATUS_LABELS } from '../../lib/labels/platform-labels';
+import { CHECK_STATUS_LABELS } from '../../lib/labels/platform-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
 import { Empty, LINK, type Dated } from './platform-table-parts';
@@ -36,9 +36,7 @@ const COLUMNS: DataColumn<Dated<OrganizerCheckRow>>[] = [
     id: 'status',
     header: 'Status',
     cell: ({ status }) => (
-      <Chip color={CHECK_STATUS_COLORS[status]} size="sm" variant="soft">
-        {CHECK_STATUS_LABELS[status]}
-      </Chip>
+      <StatusChip tone={STATUS_TONES.check[status]}>{CHECK_STATUS_LABELS[status]}</StatusChip>
     ),
   },
   {

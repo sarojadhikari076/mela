@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, Plus, TrashBin } from '@gravity-ui/icons';
-import { Button, Chip, Paragraph } from '@heroui/react';
+import { Button, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   bookingsControllerAddAppointment,
@@ -14,7 +14,7 @@ import {
   type AppointmentView,
   type BookingView,
 } from '@mela/contracts';
-import { FormTextField, IconButton } from '@mela/ui';
+import { FormTextField, IconButton, StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -124,11 +124,7 @@ function AppointmentRow({ appointment, path, canChange }: AppointmentRowProps) {
           <span className="truncate text-xs text-muted">{appointment.note}</span>
         )}
       </div>
-      {appointment.doneAt && (
-        <Chip color="success" size="sm" variant="soft">
-          {t('booking.appointmentDone')}
-        </Chip>
-      )}
+      {appointment.doneAt && <StatusChip tone="live">{t('booking.appointmentDone')}</StatusChip>}
       {canChange && (
         <>
           <IconButton

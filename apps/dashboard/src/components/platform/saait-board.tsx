@@ -8,7 +8,7 @@ import { bikramSambatMonth, formatCount } from '@mela/i18n';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { SAAIT_KIND_COLORS, SAAIT_KIND_LABELS } from '../../lib/labels/platform-labels';
+import { SAAIT_KIND_LABELS } from '../../lib/labels/platform-labels';
 
 import { ReasonDialog } from './reason-dialog';
 import { SaaitForm } from './saait-form';
@@ -36,7 +36,7 @@ function SaaitDay({ date, isAdmin, onRemove }: SaaitDayProps) {
     <li className="flex items-center gap-2 rounded-full border border-separator py-1 pr-1 pl-3 text-sm">
       <span className="font-medium tabular-nums">{date.day}</span>
       <span className="text-muted">{adDay(date.date)}</span>
-      <Chip color={SAAIT_KIND_COLORS[date.kind]} size="sm" variant="soft">
+      <Chip size="sm" variant="soft">
         {SAAIT_KIND_LABELS[date.kind]}
       </Chip>
       {isAdmin && (

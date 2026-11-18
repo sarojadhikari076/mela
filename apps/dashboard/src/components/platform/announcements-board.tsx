@@ -1,10 +1,11 @@
 'use client';
 
 import { Plus } from '@gravity-ui/icons';
-import { Button, Chip, Paragraph } from '@heroui/react';
+import { Button, Paragraph } from '@heroui/react';
 import { platformAnnouncementsControllerEnd } from '@mela/api-client';
 import type { PlatformAnnouncement } from '@mela/contracts';
 import { formatCount, formatDateTime, HOME_TIME_ZONE } from '@mela/i18n';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -17,8 +18,6 @@ import { run, useDone } from './use-staff-action';
 const LONDON = { timeZone: HOME_TIME_ZONE };
 
 const STATE_LABELS = { SCHEDULED: 'Scheduled', SHOWING: 'Showing', ENDED: 'Ended' } as const;
-const STATE_COLORS = { SCHEDULED: 'default', SHOWING: 'success', ENDED: 'default' } as const;
-const SEVERITY_COLORS = { INFO: 'accent', WARNING: 'warning', CRITICAL: 'danger' } as const;
 
 function audienceOf({ audience, currency, organizationIds }: PlatformAnnouncement): string {
   if (audience === 'CURRENCY') {
@@ -69,12 +68,12 @@ export function AnnouncementsBoard({
             <li key={notice.id} className="flex flex-col gap-1 py-3 text-sm">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{notice.titleEn}</span>
-                <Chip color={SEVERITY_COLORS[notice.severity]} size="sm" variant="soft">
+                <StatusChip tone={STATUS_TONES.severity[notice.severity]}>
                   {notice.severity.toLowerCase()}
-                </Chip>
-                <Chip color={STATE_COLORS[notice.state]} size="sm" variant="soft">
+                </StatusChip>
+                <StatusChip tone={STATUS_TONES.announcement[notice.state]}>
                   {STATE_LABELS[notice.state]}
-                </Chip>
+                </StatusChip>
                 {isAdmin && notice.state !== 'ENDED' && (
                   <Button
                     className="ml-auto"

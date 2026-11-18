@@ -5,7 +5,7 @@ import { Chip } from '@heroui/react';
 import type { Page, PlatformUser } from '@mela/contracts';
 import { PLATFORM_ROLE_LABELS } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
-import { Breakable } from '@mela/ui';
+import { Breakable, StatusChip } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
@@ -28,15 +28,11 @@ export function UsersTable({ page }: UsersTableProps) {
               {name}
             </NextLink>
             {platformRole && (
-              <Chip color="accent" size="sm" variant="soft">
+              <Chip size="sm" variant="soft">
                 {PLATFORM_ROLE_LABELS[platformRole]}
               </Chip>
             )}
-            {disabledAt && (
-              <Chip color="danger" size="sm" variant="soft">
-                Disabled
-              </Chip>
-            )}
+            {disabledAt && <StatusChip tone="problem">Disabled</StatusChip>}
           </span>
           <Breakable className="on-card-hidden text-xs text-muted" value={email} />
         </span>

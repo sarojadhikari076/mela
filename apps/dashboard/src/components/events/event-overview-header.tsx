@@ -1,10 +1,10 @@
-import { Chip, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
 import type { EventReadiness, EventView } from '@mela/contracts';
 import { eventWhen } from '@mela/i18n';
-import { EventDateText } from '@mela/ui';
+import { EventDateText, STATUS_TONES, StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { eventStatusChip, LISTING_COLORS } from '../../lib/labels/event-status';
+import { eventStatusChip } from '../../lib/labels/event-status';
 import { EventArtwork } from '../../shared/event-artwork';
 import { PageHeader } from '../../shared/shell/page-header';
 
@@ -50,14 +50,12 @@ export function EventOverviewHeader({
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-3">
             <PageHeader title={event.name} />
-            <Chip color={chip.color} size="sm" variant="soft">
-              {chip.label}
-            </Chip>
+            <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
             {/* Nothing about listing for an event its organiser hasn't asked to list. */}
             {event.status === 'PUBLISHED' && !event.takedown && event.isListed && (
-              <Chip color={LISTING_COLORS[event.discovery]} size="sm" variant="soft">
+              <StatusChip tone={STATUS_TONES.listing[event.discovery]}>
                 {labels(`listing.${event.discovery}`)}
-              </Chip>
+              </StatusChip>
             )}
           </div>
           <Paragraph className="text-muted">

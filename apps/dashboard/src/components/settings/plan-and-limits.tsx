@@ -1,7 +1,8 @@
-import { Chip, Label, Meter, Paragraph } from '@heroui/react';
+import { Label, Meter, Paragraph } from '@heroui/react';
 import type { CurrencyCode, OrganizationPlan } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { money } from '@mela/pricing';
+import { StatusChip } from '@mela/ui';
 import { getTranslations } from 'next-intl/server';
 
 import { Fact } from '../../shared/fact';
@@ -81,9 +82,9 @@ export async function PlanAndLimits({ plan, currency }: PlanAndLimitsProps) {
                 </Meter>
               )}
               {used !== null && used >= limit && (
-                <Chip className="self-start" color="danger" size="sm" variant="soft">
+                <StatusChip className="self-start" tone="problem">
                   {t('full')}
-                </Chip>
+                </StatusChip>
               )}
               {DAILY.has(key) && (
                 <Paragraph size="sm" className="text-muted">

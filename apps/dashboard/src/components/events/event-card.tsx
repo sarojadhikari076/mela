@@ -1,9 +1,10 @@
 'use client';
 
 import { Pencil, Receipt, Ticket } from '@gravity-ui/icons';
-import { Card, Chip, DropdownItem, Label, Paragraph } from '@heroui/react';
+import { Card, DropdownItem, Label, Paragraph } from '@heroui/react';
 import type { EventSales, EventView } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
+import { StatusChip } from '@mela/ui';
 import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
 
@@ -24,16 +25,12 @@ export type EventRow = EventView & {
 
 export const eventHref = ({ slug }: EventRow) => `/events/${slug}`;
 
-export type StatusChipProps = { event: EventView };
+export type EventStatusChipProps = { event: EventView };
 
-export function StatusChip({ event }: StatusChipProps) {
-  const { label, color } = eventStatusChip(event, useTranslations('eventLabels'));
+export function EventStatusChip({ event }: EventStatusChipProps) {
+  const { label, tone } = eventStatusChip(event, useTranslations('eventLabels'));
 
-  return (
-    <Chip color={color} size="sm" variant="soft">
-      {label}
-    </Chip>
-  );
+  return <StatusChip tone={tone}>{label}</StatusChip>;
 }
 
 export type EventMenuProps = { event: EventRow; canEdit: boolean };
@@ -73,7 +70,7 @@ function SalesLine({ sales }: SalesLineProps) {
   const t = useTranslations('events');
 
   return (
-    <Paragraph size="sm" className="text-muted tabular-nums">
+    <Paragraph size="sm" className="truncate text-muted tabular-nums">
       {sales
         ? t.rich('salesLine', {
             sold: formatCount(sales.items),
@@ -107,9 +104,6 @@ export function EventCard({ event, canEdit, showSales }: EventCardProps) {
           <span className="text-[0.65rem] font-medium text-muted uppercase">{monthLabel}</span>
           <span className="text-base font-semibold tabular-nums">{dayLabel}</span>
         </div>
-        <div className="absolute top-3 right-3">
-          <StatusChip event={event} />
-        </div>
       </div>
       <div className="flex flex-col gap-3 p-4">
         <div className="flex min-w-0 flex-col gap-1">
@@ -129,7 +123,10 @@ export function EventCard({ event, canEdit, showSales }: EventCardProps) {
           </Paragraph>
         </div>
         <div className="flex min-h-8 items-center justify-between gap-2 border-t border-separator pt-3">
-          {showSales ? <SalesLine sales={event.sales} /> : <span />}
+          <div className="flex min-w-0 items-center gap-2">
+            <EventStatusChip event={event} />
+            {showSales && <SalesLine sales={event.sales} />}
+          </div>
           <div className="relative z-10 -my-1">
             <EventMenu canEdit={canEdit} event={event} />
           </div>

@@ -1,8 +1,8 @@
 'use client';
 
 import { Key, ShieldCheck, TrashBin } from '@gravity-ui/icons';
-import { Button, Chip, Paragraph, toast } from '@heroui/react';
-import { useFocusOnChange } from '@mela/ui';
+import { Button, Paragraph, toast } from '@heroui/react';
+import { StatusChip, useFocusOnChange } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import QRCode from 'qrcode';
@@ -88,13 +88,9 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
   };
 
   const status = (
-    <Chip
-      color={isEnabled ? 'success' : isRequired ? 'warning' : 'default'}
-      size="sm"
-      variant="soft"
-    >
+    <StatusChip tone={isEnabled ? 'live' : isRequired ? 'attention' : 'neutral'}>
       {isEnabled ? t('on') : isRequired ? t('needed') : t('off')}
-    </Chip>
+    </StatusChip>
   );
 
   let body;

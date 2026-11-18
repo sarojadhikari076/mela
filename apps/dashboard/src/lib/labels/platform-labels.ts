@@ -17,8 +17,8 @@ import {
   Star,
 } from '@gravity-ui/icons';
 import type {
-  ComplaintStatus,
   BankPayoutStatus,
+  ComplaintStatus,
   EventDiscovery,
   OrganizerCheckStatus,
   PaymentProviderId,
@@ -31,8 +31,6 @@ import type {
 import type { Route } from 'next';
 
 import type { NavIcon } from '../navigation';
-
-type ChipColor = 'default' | 'accent' | 'success' | 'warning' | 'danger';
 
 export const PLATFORM_NAV: { href: Route; label: string; icon: NavIcon; isExact?: boolean }[] = [
   { href: '/platform', label: 'Overview', icon: House, isExact: true },
@@ -60,22 +58,10 @@ export const SAAIT_KIND_LABELS: Record<SaaitKind, string> = {
   PASNI: 'Pasni',
 };
 
-export const SAAIT_KIND_COLORS: Record<SaaitKind, ChipColor> = {
-  MARRIAGE: 'accent',
-  BRATABANDHA: 'success',
-  PASNI: 'warning',
-};
-
 export const DISCOVERY_LABELS: Record<EventDiscovery, string> = {
   PENDING: 'In review',
   APPROVED: 'Listed',
   REJECTED: 'Not listed',
-};
-
-export const DISCOVERY_COLORS: Record<EventDiscovery, ChipColor> = {
-  PENDING: 'warning',
-  APPROVED: 'success',
-  REJECTED: 'default',
 };
 
 export const PAYOUT_LABELS: Record<PayoutStatus, string> = {
@@ -84,14 +70,6 @@ export const PAYOUT_LABELS: Record<PayoutStatus, string> = {
   IN_REVIEW: 'In review',
   ACTIVE: 'Active',
   DISCONNECTED: 'Disconnected',
-};
-
-export const PAYOUT_COLORS: Record<PayoutStatus, ChipColor> = {
-  NOT_CONNECTED: 'default',
-  ACTION_NEEDED: 'danger',
-  IN_REVIEW: 'warning',
-  ACTIVE: 'success',
-  DISCONNECTED: 'danger',
 };
 
 /** Each entry reads as a sentence: "Suspended Riverside Events". */
@@ -162,14 +140,6 @@ export const CHECK_STATUS_LABELS: Record<OrganizerCheckStatus, string> = {
   CHANGES_REQUESTED: 'Changes asked for',
   APPROVED: 'Approved',
   REJECTED: 'Refused',
-};
-
-export const CHECK_STATUS_COLORS: Record<OrganizerCheckStatus, ChipColor> = {
-  DRAFT: 'default',
-  SUBMITTED: 'warning',
-  CHANGES_REQUESTED: 'accent',
-  APPROVED: 'success',
-  REJECTED: 'danger',
 };
 
 export const CHECK_DOCUMENT_LABELS: Record<VerificationDocumentKind, string> = {

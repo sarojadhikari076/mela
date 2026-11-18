@@ -1,16 +1,13 @@
 'use client';
 
 import { Pencil, TrashBin } from '@gravity-ui/icons';
-import { Chip, DropdownItem, Label } from '@heroui/react';
+import { DropdownItem, Label } from '@heroui/react';
 import type { PromoCodeView, TicketTypeView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 import type { useTranslations } from 'next-intl';
 
-import {
-  describeDiscount,
-  PROMO_STATE_COLORS,
-  type PromoLabelWords,
-} from '../../lib/labels/promo-labels';
+import { describeDiscount, type PromoLabelWords } from '../../lib/labels/promo-labels';
 import type { DataColumn } from '../../shared/data/data-grid';
 import { RowMenu } from '../../shared/row-menu';
 
@@ -80,9 +77,7 @@ export function promoCodeColumns({
       card: 'state',
       header: t('columns.status'),
       cell: ({ state }) => (
-        <Chip color={PROMO_STATE_COLORS[state]} size="sm" variant="soft">
-          {labels(`state.${state}`)}
-        </Chip>
+        <StatusChip tone={STATUS_TONES.promo[state]}>{labels(`state.${state}`)}</StatusChip>
       ),
     },
     {

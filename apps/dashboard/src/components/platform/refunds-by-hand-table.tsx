@@ -1,9 +1,9 @@
 'use client';
 
 import { ArrowUturnCcwLeft } from '@gravity-ui/icons';
-import { Chip } from '@heroui/react';
 import type { Page, RefundByHand } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
+import { StatusChip } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
@@ -62,9 +62,9 @@ const columns = (isAdmin: boolean): DataColumn<RefundByHandRow>[] => [
     card: 'state',
     cell: ({ due, isOverdue, status, handReference, failureReason }) =>
       status === 'PENDING' ? (
-        <Chip color={isOverdue ? 'danger' : 'warning'} size="sm" variant="soft">
+        <StatusChip tone={isOverdue ? 'problem' : 'attention'}>
           {isOverdue ? `Overdue since ${due}` : `By ${due}`}
-        </Chip>
+        </StatusChip>
       ) : (
         <span className="text-xs text-muted">
           {status === 'SUCCEEDED' ? `Sent · ${handReference ?? ''}` : (failureReason ?? 'Not sent')}

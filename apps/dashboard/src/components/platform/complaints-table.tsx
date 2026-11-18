@@ -1,8 +1,8 @@
 'use client';
 
 import { Comments } from '@gravity-ui/icons';
-import { Chip } from '@heroui/react';
 import type { Page, PlatformComplaint } from '@mela/contracts';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
@@ -40,14 +40,10 @@ export function ComplaintsTable({ page }: ComplaintsTableProps) {
       header: 'Status',
       cell: ({ status, isOverdue }) => (
         <span className="flex flex-wrap gap-1">
-          <Chip color={status === 'RESOLVED' ? 'success' : 'default'} size="sm" variant="soft">
+          <StatusChip tone={STATUS_TONES.complaint[status]}>
             {COMPLAINT_STATUS_LABELS[status]}
-          </Chip>
-          {isOverdue && (
-            <Chip color="danger" size="sm" variant="soft">
-              Overdue
-            </Chip>
-          )}
+          </StatusChip>
+          {isOverdue && <StatusChip tone="problem">Overdue</StatusChip>}
         </span>
       ),
     },

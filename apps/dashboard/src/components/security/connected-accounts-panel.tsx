@@ -1,9 +1,9 @@
 'use client';
 
 import { Link as LinkIcon, TrashBin } from '@gravity-ui/icons';
-import { Button, Chip, Spinner, toast } from '@heroui/react';
+import { Button, Spinner, toast } from '@heroui/react';
 import { SOCIAL_PROVIDERS, type SignInMethods, type SocialProvider } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { Problem, StatusChip } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -102,11 +102,7 @@ export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps)
             <li key={provider} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
               <Mark />
               <span className="text-sm font-medium">{PROVIDER_LABELS[provider]}</span>
-              {isLinked && (
-                <Chip color="success" size="sm" variant="soft">
-                  {t('connected')}
-                </Chip>
-              )}
+              {isLinked && <StatusChip tone="live">{t('connected')}</StatusChip>}
               <div className="ml-auto">
                 {linked === null ? (
                   <Spinner size="sm" />

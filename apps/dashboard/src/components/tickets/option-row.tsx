@@ -4,6 +4,7 @@ import { Pencil, Sliders, TrashBin } from '@gravity-ui/icons';
 import { Chip, DropdownItem, Heading, Label, Paragraph } from '@heroui/react';
 import type { OptionGroupView } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
+import { StatusChip } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
 import { RowMenu } from '../../shared/row-menu';
@@ -62,11 +63,7 @@ export function OptionRow({ group, ticketNames, canEdit, onEdit, onRemove }: Opt
           <Chip size="sm">{labels(`optionTypeBadge.${type}`)}</Chip>
           <Chip size="sm">{labels(`optionScopeBadge.${scope}`)}</Chip>
           <Chip size="sm">{isRequired ? labels('required') : labels('optional')}</Chip>
-          {isSensitive && (
-            <Chip color="warning" size="sm" variant="soft">
-              {t('healthData')}
-            </Chip>
-          )}
+          {isSensitive && <StatusChip tone="attention">{t('healthData')}</StatusChip>}
         </div>
         {choices.length > 0 && (
           <Paragraph size="sm">

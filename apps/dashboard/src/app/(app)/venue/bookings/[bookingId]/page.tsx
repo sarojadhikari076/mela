@@ -1,6 +1,6 @@
 import { ArrowLeft } from '@gravity-ui/icons';
-import { Chip } from '@heroui/react';
 import { includesLine, roleCan, type BookingView } from '@mela/contracts';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 import type { Metadata, Route } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -11,7 +11,6 @@ import { BookingMoneyPanel } from '../../../../../components/bookings/booking-mo
 import { BookingQuotePanel } from '../../../../../components/bookings/booking-quote-panel';
 import type { Names } from '../../../../../components/bookings/booking-rows';
 import { BookingSlotPanel } from '../../../../../components/bookings/booking-slot-panel';
-import { STATUS_COLORS } from '../../../../../components/bookings/slot-styles';
 import { getBooking, getBookingMoney } from '../../../../../lib/server/bookings';
 import { getActiveMembership } from '../../../../../lib/server/session';
 import { getVenueSetup } from '../../../../../lib/server/venue';
@@ -73,9 +72,9 @@ export default async function BookingPage({ params }: BookingPageProps) {
       </TextLink>
       <PageHeader
         actions={
-          <Chip color={STATUS_COLORS[booking.status]} variant="soft">
+          <StatusChip tone={STATUS_TONES.booking[booking.status]}>
             {t(`status.${booking.status}`)}
-          </Chip>
+          </StatusChip>
         }
         title={booking.familyName}
       />

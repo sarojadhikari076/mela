@@ -4,11 +4,9 @@ import { Pencil } from '@gravity-ui/icons';
 import { Chip, Heading, Link, Paragraph } from '@heroui/react';
 import type { OrderDetail } from '@mela/contracts';
 import { formatDateTimeIn, formatMoney } from '@mela/i18n';
-import { Breakable, IconButton } from '@mela/ui';
+import { Breakable, IconButton, onOffTone, STATUS_TONES, StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-
-import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
 
 import { OrderInvoice } from './order-invoice';
 import { OrderTimeline } from './order-timeline';
@@ -96,13 +94,13 @@ export function OrderDetails({ organizationId, order, health, onEditTicket }: Or
 
   const status =
     order.kind === 'GUEST' ? (
-      <Chip color={order.status === 'CANCELLED' ? 'default' : 'success'} size="sm" variant="soft">
+      <StatusChip tone={onOffTone(order.status !== 'CANCELLED')}>
         {order.status === 'CANCELLED' ? t('revokedGuest') : t('guest')}
-      </Chip>
+      </StatusChip>
     ) : (
-      <Chip color={ORDER_STATUS_COLORS[order.status]} size="sm" variant="soft">
+      <StatusChip tone={STATUS_TONES.order[order.status]}>
         {tOrder(`status.${order.status}`)}
-      </Chip>
+      </StatusChip>
     );
 
   return (
@@ -263,11 +261,7 @@ export function OrderDetails({ organizationId, order, health, onEditTicket }: Or
 
       {health.length > 0 && (
         <Section
-          action={
-            <Chip color="warning" size="sm" variant="soft">
-              {t('healthData')}
-            </Chip>
-          }
+          action={<StatusChip tone="attention">{t('healthData')}</StatusChip>}
           title={t('accessNeeds')}
         >
           <Answers answers={health} />

@@ -1,11 +1,11 @@
 'use client';
 
 import { Pencil, TrashBin } from '@gravity-ui/icons';
-import { Button, Chip, Paragraph } from '@heroui/react';
+import { Button, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { bookingsControllerChangeDetails, bookingsControllerLeaveWaitlist } from '@mela/api-client';
 import { languageOf, type BookingView } from '@mela/contracts';
-import { IconButton } from '@mela/ui';
+import { IconButton, StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -131,11 +131,7 @@ function WaitlistPanel({ booking, names, path, canChange }: WaitlistPanelProps) 
         {booking.waitlist.map((entry) => (
           <li key={entry.id} className="flex items-center gap-2 py-2">
             <span className="grow text-sm">{slotText(entry)}</span>
-            {entry.freedAt && (
-              <Chip color="success" size="sm" variant="soft">
-                {t('booking.waitlistFreed')}
-              </Chip>
-            )}
+            {entry.freedAt && <StatusChip tone="live">{t('booking.waitlistFreed')}</StatusChip>}
             {canChange && (
               <IconButton
                 icon={TrashBin}

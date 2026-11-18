@@ -8,16 +8,6 @@ import {
 import { formatMoney } from '@mela/i18n';
 import type { useTranslations } from 'next-intl';
 
-export const ORDER_STATUS_COLORS: Record<
-  OrderStatus,
-  'default' | 'success' | 'warning' | 'danger'
-> = {
-  PAID: 'success',
-  PARTIALLY_REFUNDED: 'warning',
-  REFUNDED: 'default',
-  CANCELLED: 'danger',
-};
-
 export type OrderEventTone = 'default' | 'success' | 'warning' | 'danger';
 
 export const ORDER_EVENT_TONES: Record<OrderEventType, OrderEventTone> = {

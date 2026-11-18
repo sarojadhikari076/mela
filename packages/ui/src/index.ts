@@ -37,6 +37,8 @@ export { Segmented, type SegmentedOption } from './segmented.js';
 export { SkipLink } from './skip-link.js';
 export { ErrorScreen, type ErrorScreenProps } from './error-screen.js';
 export { StatusScreen } from './status-screen.js';
+export { StatusChip, type StatusChipProps } from './status-chip.js';
+export { onOffTone, STATUS_TONES, TONE_COLORS, type StatusTone } from './status.js';
 export { SystemStatus, SystemStatusSkeleton } from './system-status.js';
 export { ThemeSegment, type ThemeLabels } from './theme-segment.js';
 export { arriveAfter, DURATION, swapFrom } from './motion.js';

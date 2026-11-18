@@ -1,5 +1,6 @@
-import { Chip, Paragraph } from '@heroui/react';
-import type { OrganizerCheck, OrganizerCheckStatus } from '@mela/contracts';
+import { Paragraph } from '@heroui/react';
+import type { OrganizerCheck } from '@mela/contracts';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 import { getTranslations } from 'next-intl/server';
 
 import { Fact } from '../../shared/fact';
@@ -8,17 +9,6 @@ import { Panel } from '../../shared/panel';
 import { CheckDocuments } from './check-documents';
 import { OrganizerCheckForm } from './organizer-check-form';
 import { SubmitCheckButton } from './submit-check-button';
-
-const COLORS: Record<
-  OrganizerCheckStatus,
-  'default' | 'accent' | 'warning' | 'success' | 'danger'
-> = {
-  DRAFT: 'default',
-  SUBMITTED: 'accent',
-  CHANGES_REQUESTED: 'warning',
-  APPROVED: 'success',
-  REJECTED: 'danger',
-};
 
 /** What staff asked for, when they sent the check back or refused it. */
 type ReviewNoteProps = { note: string };
@@ -109,9 +99,9 @@ export async function OrganizerCheckPanel({
   return (
     <Panel
       action={
-        <Chip color={COLORS[check.status]} size="sm" variant="soft">
+        <StatusChip tone={STATUS_TONES.check[check.status]}>
           {t(`status.${check.status}.label`)}
-        </Chip>
+        </StatusChip>
       }
       description={t(`status.${check.status}.description`)}
       title={t('title')}

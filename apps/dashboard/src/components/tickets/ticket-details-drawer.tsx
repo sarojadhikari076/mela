@@ -18,12 +18,11 @@ import {
   ticketSalesSchema,
 } from '@mela/contracts';
 import { formatLongDateIn, formatMoney } from '@mela/i18n';
-import { SheetPanel } from '@mela/ui';
+import { SheetPanel, STATUS_TONES, StatusChip } from '@mela/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { TICKET_SALES_STATE_COLORS } from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
 import { Sparkline } from '../../shared/charts/sparkline';
 import { Fact } from '../../shared/fact';
@@ -95,9 +94,9 @@ export function TicketDetailsDrawer({
       <SheetHeader className="gap-2">
         <SheetHeading>{name}</SheetHeading>
         <div className="flex flex-wrap items-center gap-1">
-          <Chip color={TICKET_SALES_STATE_COLORS[ticket.salesState]} size="sm" variant="soft">
+          <StatusChip tone={STATUS_TONES.ticket[ticket.salesState]}>
             {labels(`salesState.${ticket.salesState}`)}
-          </Chip>
+          </StatusChip>
           <Chip size="sm">{category.name}</Chip>
         </div>
       </SheetHeader>

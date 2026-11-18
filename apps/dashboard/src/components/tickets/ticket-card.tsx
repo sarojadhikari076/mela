@@ -2,11 +2,12 @@
 
 import { Card, Chip, Meter, Paragraph } from '@heroui/react';
 import { formatMoney } from '@mela/i18n';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { TICKET_ITEM_TYPE_ICONS, TICKET_SALES_STATE_COLORS } from '../../lib/labels/ticket-labels';
+import { TICKET_ITEM_TYPE_ICONS } from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
 
 export type PriceLineProps = { ticket: BoardTicket };
@@ -119,9 +120,9 @@ export function TicketCard({ ticket, controls, isOverlay = false, onOpen }: Tick
       <StockMeter ticket={ticket} />
 
       <div className="flex flex-wrap gap-1">
-        <Chip color={TICKET_SALES_STATE_COLORS[salesState]} size="sm" variant="soft">
+        <StatusChip tone={STATUS_TONES.ticket[salesState]}>
           {labels(`salesState.${salesState}`)}
-        </Chip>
+        </StatusChip>
         {saleMode === 'ADD_ON' && <Chip size="sm">{t('addOn')}</Chip>}
         {minimumAge !== null && <Chip size="sm">{t('age', { age: minimumAge })}</Chip>}
         {visibilityBadge && <Chip size="sm">{visibilityBadge}</Chip>}

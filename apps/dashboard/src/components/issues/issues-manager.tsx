@@ -1,9 +1,9 @@
 'use client';
 
 import { Flag, Plus } from '@gravity-ui/icons';
-import { Button, Chip } from '@heroui/react';
+import { Button } from '@heroui/react';
 import type { IssueCounts, IssueList, IssueSummary } from '@mela/contracts';
-import { EmptyState } from '@mela/ui';
+import { EmptyState, STATUS_TONES, StatusChip } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
@@ -14,7 +14,7 @@ import { ListScope } from '../../shared/data/list-scope';
 import { ListToolbar, type ListFilter } from '../../shared/data/list-toolbar';
 
 import { IssueDrawer, useOpenIssue } from './issue-drawer';
-import { ISSUE_STATUS_COLORS, issueKindFilter, issueStatusFilter } from './issue-labels';
+import { issueKindFilter, issueStatusFilter } from './issue-labels';
 import { LogIssueDrawer } from './log-issue-drawer';
 
 /** Formatted on the server, because Node and browsers name time zones differently. */
@@ -69,11 +69,7 @@ export function IssuesManager({
       cell: (issue) => (
         <span className="cell-stack whitespace-normal">
           <span className="flex flex-wrap items-center gap-2">
-            {issue.priority === 'URGENT' && (
-              <Chip color="danger" size="sm" variant="soft">
-                {t('urgent')}
-              </Chip>
-            )}
+            {issue.priority === 'URGENT' && <StatusChip tone="problem">{t('urgent')}</StatusChip>}
             <span className="font-medium">{issue.summary}</span>
           </span>
           <span className="text-xs text-muted">
@@ -120,9 +116,7 @@ export function IssuesManager({
       header: t('column.status'),
       cell: ({ status, needsReply }) => (
         <span className="cell-stack items-start gap-1">
-          <Chip color={ISSUE_STATUS_COLORS[status]} size="sm" variant="soft">
-            {t(`status.${status}`)}
-          </Chip>
+          <StatusChip tone={STATUS_TONES.issue[status]}>{t(`status.${status}`)}</StatusChip>
           {needsReply && status !== 'CLOSED' && (
             <span className="text-xs text-warning">{t('waiting')}</span>
           )}

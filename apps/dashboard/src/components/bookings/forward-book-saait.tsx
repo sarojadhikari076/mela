@@ -3,6 +3,7 @@
 import { Chip, Paragraph } from '@heroui/react';
 import { languageOf, type SaaitMonth } from '@mela/contracts';
 import { inNepaliDigits } from '@mela/i18n';
+import { StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { bsMonthTitle } from '../../lib/booking-format';
@@ -49,12 +50,8 @@ export function SaaitPanel({ month, halls, shifts, names }: SaaitPanelProps) {
             {t('headline', { month: title, total, sold: month.total.sold })}
           </Paragraph>
           <div className="flex flex-wrap gap-2">
-            <Chip color="warning" size="sm" variant="soft">
-              {t('held', { count: month.total.held })}
-            </Chip>
-            <Chip color="success" size="sm" variant="soft">
-              {t('free', { count: month.total.free })}
-            </Chip>
+            <StatusChip tone="attention">{t('held', { count: month.total.held })}</StatusChip>
+            <StatusChip tone="live">{t('free', { count: month.total.free })}</StatusChip>
             <Chip size="sm" variant="soft">
               {t('taken', { count: month.total.taken })}
             </Chip>

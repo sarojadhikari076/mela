@@ -1,20 +1,14 @@
 'use client';
 
 import { Briefcase, Calendar } from '@gravity-ui/icons';
-import { Chip } from '@heroui/react';
 import type { Page, PlatformEvent, PlatformOrganization } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
-import { Breakable } from '@mela/ui';
+import { Breakable, STATUS_TONES, StatusChip } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
 import { formatAmounts } from '../../lib/amounts';
-import {
-  DISCOVERY_COLORS,
-  DISCOVERY_LABELS,
-  PAYOUT_COLORS,
-  PAYOUT_LABELS,
-} from '../../lib/labels/platform-labels';
+import { DISCOVERY_LABELS, PAYOUT_LABELS } from '../../lib/labels/platform-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
 import { EventActions } from './event-actions';
@@ -32,11 +26,7 @@ const ORGANIZATION_COLUMNS: DataColumn<Dated<PlatformOrganization>>[] = [
           <NextLink className={LINK} href={`/platform/organizations/${id}` as Route}>
             {name}
           </NextLink>
-          {suspendedAt && (
-            <Chip color="danger" size="sm" variant="soft">
-              Suspended
-            </Chip>
-          )}
+          {suspendedAt && <StatusChip tone="problem">Suspended</StatusChip>}
         </span>
         <span className="on-card-hidden text-xs text-muted">{slug}</span>
       </span>
@@ -65,9 +55,7 @@ const ORGANIZATION_COLUMNS: DataColumn<Dated<PlatformOrganization>>[] = [
     header: 'Payouts',
     from: 'wide',
     cell: ({ payouts }) => (
-      <Chip className="whitespace-nowrap" color={PAYOUT_COLORS[payouts]} size="sm" variant="soft">
-        {PAYOUT_LABELS[payouts]}
-      </Chip>
+      <StatusChip tone={STATUS_TONES.payments[payouts]}>{PAYOUT_LABELS[payouts]}</StatusChip>
     ),
   },
   {
@@ -148,11 +136,7 @@ function eventColumns({
         <span className="cell-stack whitespace-normal">
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{name}</span>
-            {takenDownAt && (
-              <Chip color="danger" size="sm" variant="soft">
-                Taken down
-              </Chip>
-            )}
+            {takenDownAt && <StatusChip tone="problem">Taken down</StatusChip>}
           </span>
           <span className="on-card-hidden text-xs text-muted">
             {takenDownAt ? takedownReason : [venueName, city].filter(Boolean).join(', ')}
@@ -190,14 +174,9 @@ function eventColumns({
       card: 'off' as const,
       header: 'Listing',
       cell: ({ discovery }) => (
-        <Chip
-          className="whitespace-nowrap"
-          color={DISCOVERY_COLORS[discovery]}
-          size="sm"
-          variant="soft"
-        >
+        <StatusChip tone={STATUS_TONES.listing[discovery]}>
           {DISCOVERY_LABELS[discovery]}
-        </Chip>
+        </StatusChip>
       ),
     },
     {

@@ -5,11 +5,10 @@ import { Chip } from '@heroui/react';
 import type { Page, PlatformOrder } from '@mela/contracts';
 import { ORDER_STATUS_LABELS, PAYMENT_PROVIDER_NAMES } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { Breakable } from '@mela/ui';
+import { Breakable, STATUS_TONES, StatusChip } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
-import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
 import { Empty, type Dated } from './platform-table-parts';
@@ -97,9 +96,7 @@ export function OrdersTable({ page }: OrdersTableProps) {
       header: 'Status',
       from: 'roomy',
       cell: ({ status }) => (
-        <Chip color={ORDER_STATUS_COLORS[status]} size="sm" variant="soft">
-          {ORDER_STATUS_LABELS[status]}
-        </Chip>
+        <StatusChip tone={STATUS_TONES.order[status]}>{ORDER_STATUS_LABELS[status]}</StatusChip>
       ),
     },
     {

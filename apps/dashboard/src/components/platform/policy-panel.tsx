@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus } from '@gravity-ui/icons';
-import { Button, Chip, Heading, Paragraph } from '@heroui/react';
+import { Button, Heading, Paragraph } from '@heroui/react';
 import { platformOrganizationPolicyControllerEndFeeOverride } from '@mela/api-client';
 import type {
   CurrencyCode,
@@ -10,6 +10,7 @@ import type {
   PlatformOrganizationPolicy,
 } from '@mela/contracts';
 import { formatDateTime, HOME_TIME_ZONE } from '@mela/i18n';
+import { onOffTone, StatusChip } from '@mela/ui';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -97,9 +98,9 @@ function FeesNow({ fees }: FeesNowProps) {
           >
             <span className="w-12 font-medium">{fee.currency}</span>
             <span className="min-w-0 flex-1">{describeFee(fee, fee.currency)}</span>
-            <Chip color={fee.source === 'OVERRIDE' ? 'accent' : 'default'} size="sm" variant="soft">
+            <StatusChip tone={fee.source === 'OVERRIDE' ? 'attention' : 'neutral'}>
               {FEE_SOURCE_LABELS[fee.source]}
-            </Chip>
+            </StatusChip>
           </li>
         ))}
       </ul>
@@ -126,13 +127,9 @@ function OverrideList({ organizationId, organizationName, described, isAdmin }: 
             <span className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{override.currency}</span>
               <span>{describeFee(override, override.currency)}</span>
-              <Chip
-                color={override.state === 'ACTIVE' ? 'success' : 'default'}
-                size="sm"
-                variant="soft"
-              >
+              <StatusChip tone={onOffTone(override.state === 'ACTIVE')}>
                 {FEE_OVERRIDE_STATE_LABELS[override.state]}
-              </Chip>
+              </StatusChip>
               {isAdmin && override.state !== 'ENDED' && (
                 <Button
                   className="ml-auto"

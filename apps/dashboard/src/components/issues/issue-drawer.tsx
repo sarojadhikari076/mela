@@ -3,7 +3,6 @@
 import { Link as LinkIcon, Receipt } from '@gravity-ui/icons';
 import {
   Button,
-  Chip,
   Heading,
   Link,
   Paragraph,
@@ -25,7 +24,7 @@ import {
   type IssueKind,
 } from '@mela/contracts';
 import { formatDateTimeIn } from '@mela/i18n';
-import { Breakable, SheetPanel } from '@mela/ui';
+import { Breakable, SheetPanel, STATUS_TONES, StatusChip } from '@mela/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Route } from 'next';
 import NextLink from 'next/link';
@@ -37,7 +36,6 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
 import { Fact } from '../../shared/fact';
 
-import { ISSUE_STATUS_COLORS } from './issue-labels';
 import { Composer, Thread } from './issue-thread';
 import { Triage } from './issue-triage';
 
@@ -151,14 +149,10 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
         <SheetHeading>{issue?.summary ?? t('drawer.report')}</SheetHeading>
         {issue && (
           <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
-            <Chip color={ISSUE_STATUS_COLORS[issue.status]} size="sm" variant="soft">
+            <StatusChip tone={STATUS_TONES.issue[issue.status]}>
               {t(`status.${issue.status}`)}
-            </Chip>
-            {issue.priority === 'URGENT' && (
-              <Chip color="danger" size="sm" variant="soft">
-                {t('urgent')}
-              </Chip>
-            )}
+            </StatusChip>
+            {issue.priority === 'URGENT' && <StatusChip tone="problem">{t('urgent')}</StatusChip>}
             <span className="text-muted">
               {t(`kind.${issue.kind}`)} · <span className="font-mono">{issue.reference}</span> ·{' '}
               {issue.eventName}

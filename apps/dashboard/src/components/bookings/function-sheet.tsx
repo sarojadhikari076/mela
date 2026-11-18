@@ -1,7 +1,8 @@
 import { Printer } from '@gravity-ui/icons';
-import { buttonVariants, Chip, Paragraph } from '@heroui/react';
+import { buttonVariants, Paragraph } from '@heroui/react';
 import { languageOf, type FunctionSheet, type Language } from '@mela/contracts';
 import { formatMoney, inNepaliDigits } from '@mela/i18n';
+import { StatusChip } from '@mela/ui';
 import type { Route } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -38,11 +39,7 @@ export function FunctionSheetView({
   return (
     <Panel
       action={
-        sheet.status === 'HELD' ? (
-          <Chip color="warning" variant="soft">
-            {t('held')}
-          </Chip>
-        ) : undefined
+        sheet.status === 'HELD' ? <StatusChip tone="attention">{t('held')}</StatusChip> : undefined
       }
       description={`${bsDate(sheet.date, language)} (${adDay(sheet.date, language)}) · ${t(
         'times',

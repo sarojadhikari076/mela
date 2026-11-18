@@ -5,9 +5,10 @@ import {
   Layers,
   TriangleExclamation,
 } from '@gravity-ui/icons';
-import { Chip, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
 import type { PlatformSystem } from '@mela/contracts';
 import { HOME_TIME_ZONE, formatCount, formatDateTime } from '@mela/i18n';
+import { onOffTone, StatusChip } from '@mela/ui';
 import type { Metadata } from 'next';
 
 import { QueueTable } from '../../../../components/platform/queue-table';
@@ -69,11 +70,7 @@ function configuration(environment: PlatformSystem['environment']): Configuratio
 export type OnOffProps = { isOn: boolean };
 
 function OnOff({ isOn }: OnOffProps) {
-  return (
-    <Chip color={isOn ? 'success' : 'default'} size="sm" variant="soft">
-      {isOn ? 'On' : 'Off'}
-    </Chip>
-  );
+  return <StatusChip tone={onOffTone(isOn)}>{isOn ? 'On' : 'Off'}</StatusChip>;
 }
 
 /** For whoever is on call: is it up, how is it set, and is any background work stuck? */

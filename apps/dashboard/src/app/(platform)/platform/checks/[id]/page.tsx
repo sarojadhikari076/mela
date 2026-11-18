@@ -1,5 +1,6 @@
-import { Chip, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
 import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 import type { Metadata, Route } from 'next';
 import NextLink from 'next/link';
 
@@ -8,10 +9,7 @@ import {
   CheckBankPanel,
   CheckDocumentsPanel,
 } from '../../../../../components/platform/organizer-check-panels';
-import {
-  CHECK_STATUS_COLORS,
-  CHECK_STATUS_LABELS,
-} from '../../../../../lib/labels/platform-labels';
+import { CHECK_STATUS_LABELS } from '../../../../../lib/labels/platform-labels';
 import { getPlatformOrganizerCheck } from '../../../../../lib/server/platform-checks';
 import { getCurrentUser } from '../../../../../lib/server/session';
 import { Fact } from '../../../../../shared/fact';
@@ -49,9 +47,9 @@ export default async function PlatformCheckPage({ params }: PlatformCheckPagePro
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel
           action={
-            <Chip color={CHECK_STATUS_COLORS[check.status]} size="sm" variant="soft">
+            <StatusChip tone={STATUS_TONES.check[check.status]}>
               {CHECK_STATUS_LABELS[check.status]}
-            </Chip>
+            </StatusChip>
           }
           title="Who they are"
         >

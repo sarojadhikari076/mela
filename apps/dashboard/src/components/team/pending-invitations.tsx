@@ -1,7 +1,7 @@
 'use client';
 
 import { PaperPlane, Xmark } from '@gravity-ui/icons';
-import { Card, Chip, DropdownItem, Heading, Label, toast } from '@heroui/react';
+import { Card, DropdownItem, Heading, Label, toast } from '@heroui/react';
 import {
   attempt,
   invitationsControllerResend,
@@ -10,6 +10,7 @@ import {
 import type { InvitationView } from '@mela/contracts';
 import { languageOf } from '@mela/contracts';
 import { formatDateIn } from '@mela/i18n';
+import { StatusChip } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTimeZone, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -49,11 +50,7 @@ function InvitationRow({ invitation, onResend, onWithdraw }: InvitationRowProps)
         </span>
       </div>
       <div className="flex items-center gap-2">
-        {invitation.state === 'EXPIRED' && (
-          <Chip color="warning" size="sm" variant="soft">
-            {t('expired')}
-          </Chip>
-        )}
+        {invitation.state === 'EXPIRED' && <StatusChip tone="attention">{t('expired')}</StatusChip>}
         <RowMenu
           label={t('actions', { email: invitation.email })}
           onAction={(key) => {

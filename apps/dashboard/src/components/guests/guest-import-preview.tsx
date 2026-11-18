@@ -2,13 +2,13 @@
 
 import { Chip, Paragraph, Table } from '@heroui/react';
 import type { GuestImportPreview, GuestImportRow } from '@mela/contracts';
-import { Breakable } from '@mela/ui';
+import { Breakable, StatusChip, type StatusTone } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
-const ROW_COLORS: Record<GuestImportRow['status'], 'success' | 'default' | 'danger'> = {
-  READY: 'success',
-  DUPLICATE: 'default',
-  ERROR: 'danger',
+const ROW_TONES: Record<GuestImportRow['status'], StatusTone> = {
+  READY: 'live',
+  DUPLICATE: 'neutral',
+  ERROR: 'problem',
 };
 
 export type SummaryProps = { preview: GuestImportPreview };
@@ -20,15 +20,13 @@ export function Summary({ preview }: SummaryProps) {
   return (
     <div className="flex flex-col gap-2" role="status">
       <div className="flex flex-wrap gap-2">
-        <Chip color="success" size="sm" variant="soft">
-          {t('ready', { count: preview.ready })}
-        </Chip>
+        <StatusChip tone="live">{t('ready', { count: preview.ready })}</StatusChip>
         <Chip size="sm" variant="soft">
           {t('duplicates', { count: preview.duplicates })}
         </Chip>
-        <Chip color={preview.errors > 0 ? 'danger' : 'default'} size="sm" variant="soft">
+        <StatusChip tone={preview.errors > 0 ? 'problem' : 'neutral'}>
           {t('errors', { count: preview.errors })}
-        </Chip>
+        </StatusChip>
       </div>
       {preview.capacity.map(({ ticketTypeId, ticketName, needed, available }) => (
         <Paragraph
@@ -95,9 +93,9 @@ export function Rows({ rows }: RowsProps) {
                   </span>
                 </Table.Cell>
                 <Table.Cell>
-                  <Chip color={ROW_COLORS[row.status]} size="sm" variant="soft">
+                  <StatusChip tone={ROW_TONES[row.status]}>
                     {t(`rowStatus.${row.status}`)}
-                  </Chip>
+                  </StatusChip>
                   {row.problems.map((text) => (
                     <span key={text} className="block text-xs whitespace-normal text-muted">
                       {text}

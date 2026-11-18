@@ -4,7 +4,7 @@ import { Persons } from '@gravity-ui/icons';
 import { Chip } from '@heroui/react';
 import { ordersControllerExportAttendees } from '@mela/api-client';
 import type { Attendee, Page } from '@mela/contracts';
-import { Breakable, EmptyState } from '@mela/ui';
+import { Breakable, EmptyState, onOffTone, StatusChip } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -50,9 +50,9 @@ const columns = (t: AttendeeWords): DataColumn<Attendee>[] => [
     header: t('column.status'),
     from: 'roomy',
     cell: ({ status }) => (
-      <Chip color={status === 'VALID' ? 'success' : 'default'} size="sm" variant="soft">
+      <StatusChip tone={onOffTone(status === 'VALID')}>
         {status === 'VALID' ? t('valid') : t('void')}
-      </Chip>
+      </StatusChip>
     ),
   },
 ];

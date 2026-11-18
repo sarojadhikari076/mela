@@ -1,10 +1,10 @@
 'use client';
 
 import { Pencil, PersonXmark } from '@gravity-ui/icons';
-import { Chip, DropdownItem, Label } from '@heroui/react';
+import { DropdownItem, Label } from '@heroui/react';
 import { fullName, type GuestView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
-import { Breakable } from '@mela/ui';
+import { Breakable, STATUS_TONES, StatusChip } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
 import type { DataColumn } from '../../shared/data/data-grid';
@@ -118,9 +118,7 @@ export function guestColumns({
       card: 'state',
       header: t('column.status'),
       cell: ({ status }) => (
-        <Chip color={status === 'ACTIVE' ? 'success' : 'default'} size="sm" variant="soft">
-          {t(`status.${status}`)}
-        </Chip>
+        <StatusChip tone={STATUS_TONES.guest[status]}>{t(`status.${status}`)}</StatusChip>
       ),
     },
     {

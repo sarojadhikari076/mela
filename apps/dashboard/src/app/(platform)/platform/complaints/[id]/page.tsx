@@ -1,5 +1,6 @@
-import { Alert, Chip, Paragraph } from '@heroui/react';
+import { Alert, Paragraph } from '@heroui/react';
 import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 import type { Metadata } from 'next';
 
 import {
@@ -69,9 +70,9 @@ export default async function PlatformComplaintPage({ params }: PlatformComplain
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <Panel
           action={
-            <Chip color={isResolved ? 'success' : 'default'} size="sm" variant="soft">
+            <StatusChip tone={STATUS_TONES.complaint[complaint.status]}>
               {COMPLAINT_STATUS_LABELS[complaint.status]}
-            </Chip>
+            </StatusChip>
           }
           title="What they wrote"
         >

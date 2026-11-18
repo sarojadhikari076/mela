@@ -1,14 +1,13 @@
 'use client';
 
 import { CircleXmark, Eye } from '@gravity-ui/icons';
-import { Button, Chip } from '@heroui/react';
+import { Button } from '@heroui/react';
 import type { BookingPaymentView } from '@mela/contracts';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
 import type { Amount, Open } from './money-panel-types';
 import { ReceiptShare } from './receipt-share';
-
-const STATUS_COLORS = { RECORDED: 'warning', CONFIRMED: 'success', VOIDED: 'default' } as const;
 
 type PaymentRowProps = {
   payment: BookingPaymentView;
@@ -43,9 +42,9 @@ export function PaymentRow({ payment, amount, canTake, venueName, onOpen }: Paym
             </span>
           ))}
         </div>
-        <Chip color={STATUS_COLORS[payment.status]} size="sm" variant="soft">
+        <StatusChip tone={STATUS_TONES.bookingPayment[payment.status]}>
           {t(`status.${payment.status}`)}
-        </Chip>
+        </StatusChip>
       </div>
       {canTake && payment.status !== 'VOIDED' && (
         <PaymentActions payment={payment} onOpen={onOpen} />

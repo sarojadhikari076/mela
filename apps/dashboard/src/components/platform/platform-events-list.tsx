@@ -1,10 +1,11 @@
 'use client';
 
-import { Chip, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
 import type { PlatformEvent } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 
-import { DISCOVERY_COLORS, DISCOVERY_LABELS } from '../../lib/labels/platform-labels';
+import { DISCOVERY_LABELS } from '../../lib/labels/platform-labels';
 
 import { EventActions } from './event-actions';
 
@@ -31,14 +32,10 @@ export function PlatformEventsList({ events, canAct, webUrl }: PlatformEventsLis
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{event.name}</span>
-              <Chip color={DISCOVERY_COLORS[event.discovery]} size="sm" variant="soft">
+              <StatusChip tone={STATUS_TONES.listing[event.discovery]}>
                 {DISCOVERY_LABELS[event.discovery]}
-              </Chip>
-              {event.takenDownAt && (
-                <Chip color="danger" size="sm" variant="soft">
-                  Taken down
-                </Chip>
-              )}
+              </StatusChip>
+              {event.takenDownAt && <StatusChip tone="problem">Taken down</StatusChip>}
             </span>
             <span className="text-xs text-muted">
               {event.when} · <span className="capitalize">{event.status.toLowerCase()}</span>

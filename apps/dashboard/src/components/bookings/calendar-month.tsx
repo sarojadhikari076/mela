@@ -160,7 +160,7 @@ function DayCard({ calendar, day, onOpen }: DayCardProps) {
         )}
         <span className="ms-auto flex flex-wrap justify-end gap-1">
           {day.saait.map((kind) => (
-            <Chip key={kind} color="accent" size="sm" variant="soft">
+            <Chip key={kind} size="sm" variant="soft">
               {t(`saait.${kind}`)}
             </Chip>
           ))}

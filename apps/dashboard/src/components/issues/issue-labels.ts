@@ -1,20 +1,10 @@
-import { ISSUE_KINDS, ISSUE_STATUSES, type IssueStatus } from '@mela/contracts';
+import { ISSUE_KINDS, ISSUE_STATUSES } from '@mela/contracts';
 import type { useTranslations } from 'next-intl';
 
 import type { ListFilter } from '../../shared/data/list-toolbar';
 
 /** The `issue` messages, from `useTranslations` or `getTranslations`, which type alike. */
 export type IssueWords = ReturnType<typeof useTranslations<'issue'>>;
-
-export const ISSUE_STATUS_COLORS: Record<
-  IssueStatus,
-  'warning' | 'accent' | 'success' | 'default'
-> = {
-  OPEN: 'warning',
-  IN_PROGRESS: 'accent',
-  RESOLVED: 'success',
-  CLOSED: 'default',
-};
 
 /** With no status chosen, the list shows what's still to do, as the API does. */
 export function issueStatusFilter(t: IssueWords): ListFilter {

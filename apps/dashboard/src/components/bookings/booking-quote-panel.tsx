@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, Copy, FileText, Smartphone } from '@gravity-ui/icons';
-import { Button, buttonVariants, Chip, Paragraph, toast } from '@heroui/react';
+import { Button, buttonVariants, Paragraph, toast } from '@heroui/react';
 import {
   bookingQuotesControllerAcceptInPerson,
   bookingQuotesControllerText,
@@ -14,6 +14,7 @@ import {
   type VenueSetup,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
+import { StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -161,11 +162,11 @@ function QuoteBody({ organizationId, booking, quote, canShare }: QuoteBodyProps)
       </Paragraph>
       <Paragraph size="sm">{t('advance', { advance: price(quote.advanceMinor) })}</Paragraph>
       {quote.acceptedAt ? (
-        <Chip className="self-start" color="success" variant="soft">
+        <StatusChip className="self-start" tone="live">
           {t(quote.acceptedInPerson ? 'acceptedInPerson' : 'accepted', {
             when: whenInNepal(quote.acceptedAt, language),
           })}
-        </Chip>
+        </StatusChip>
       ) : (
         <QuoteShare
           booking={booking}

@@ -1,6 +1,7 @@
 import { Chip, Paragraph } from '@heroui/react';
 import type { Language, MoneyDue, PaymentMethod, TakingsView } from '@mela/contracts';
 import { PAYMENT_METHODS } from '@mela/contracts';
+import { StatusChip } from '@mela/ui';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -68,9 +69,9 @@ function TakingsRow({ name, takings, amount, isTotal = false }: TakingsRowProps)
       </span>
       <div className="flex flex-wrap gap-2">
         {takings.waitingCount > 0 && (
-          <Chip color="warning" size="sm" variant="soft">
+          <StatusChip tone="attention">
             {t('page.waiting')} {amount(takings.waitingMinor)}
-          </Chip>
+          </StatusChip>
         )}
         {takings.voidedCount > 0 && (
           <Chip size="sm" variant="soft">
@@ -123,9 +124,9 @@ export function MoneyDueList({ due, language }: MoneyDueListProps) {
               <div className="flex flex-col items-end gap-1">
                 <span className="font-semibold tabular-nums">{amount(booking.dueByMinor)}</span>
                 {booking.overdueMinor > 0 && (
-                  <Chip color="danger" size="sm" variant="soft">
+                  <StatusChip tone="problem">
                     {t('overdue', { amount: amount(booking.overdueMinor) })}
-                  </Chip>
+                  </StatusChip>
                 )}
               </div>
             </li>

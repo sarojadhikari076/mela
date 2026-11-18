@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Chip,
   TableBody,
   TableCell,
   TableColumn,
@@ -13,9 +12,8 @@ import {
 } from '@heroui/react';
 import type { CategoryView, TicketTypeView } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
+import { STATUS_TONES, StatusChip } from '@mela/ui';
 import { useTranslations } from 'next-intl';
-
-import { TICKET_SALES_STATE_COLORS } from '../../lib/labels/ticket-labels';
 
 /*
  * Its own table rather than a `DataGrid`, for the category rows, but it opts into the same card
@@ -41,9 +39,9 @@ function StateChip({ ticket }: StateChipProps) {
   const labels = useTranslations('ticketLabels');
 
   return (
-    <Chip color={TICKET_SALES_STATE_COLORS[ticket.salesState]} size="sm" variant="soft">
+    <StatusChip tone={STATUS_TONES.ticket[ticket.salesState]}>
       {labels(`salesState.${ticket.salesState}`)}
-    </Chip>
+    </StatusChip>
   );
 }
 
