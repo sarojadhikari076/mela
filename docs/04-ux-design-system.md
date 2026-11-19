@@ -270,6 +270,13 @@ because the arrow is where the button goes. A padlock, an envelope or a bin lead
 says what the thing is. Going back takes a leading left arrow — "Change tickets", "Use a
 different address". Doc 14, decision 356.
 
+**A quiet button keeps its shape, and its box sits on the edge** (decision 881). A low-emphasis
+action in the storefront (Change tickets, Add a promo code, Change, Clear all, Send again) is
+HeroUI's `tertiary`, so it reads as a control beside filled fields and buttons, and nothing
+pulls it out with a negative margin: its box lines up with the column's edge as the fields, the
+step circles and the headings do. `ghost` is left to an icon button inside a row or a field, such
+as removing a promo code or copying the order code, and to a suggestion inside a field's hint.
+
 **An icon rides inside its wording, not beside the stack, wherever the wordings differ much in
 length.** `swap-label` is as wide as its widest wording, so an icon parked outside it sits a fixed
 distance from the box and a variable distance from the words: on the checkout's Get tickets
@@ -321,6 +328,7 @@ its three.js chunk: the second scene in the storefront costs **2.8 KB** on top o
 One page, in three short steps: **Tickets → Details → Pay.**
 
 - Total always visible, in a sticky summary.
+- **The form's column has one left edge** (decision 881): Change tickets, the steps and the heading are one group, 16px apart, 24px under the summary bar on a phone and 24px over the form; every box in the column starts where the fields do.
 - Express pay first: Apple Pay and Google Pay.
 - Guest by default, with no forced account.
 - Details are saved in the session, and survive a refresh.

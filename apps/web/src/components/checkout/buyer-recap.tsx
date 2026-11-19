@@ -21,7 +21,7 @@ export function BuyerRecap({ checkout, onEdit }: BuyerRecapProps) {
         <Breakable className="text-muted" value={email} />
         <span className="text-muted">{phone}</span>
       </div>
-      <Button size="sm" variant="ghost" onPress={onEdit}>
+      <Button size="sm" variant="tertiary" onPress={onEdit}>
         <Pencil aria-hidden />
         {t('change')}
       </Button>

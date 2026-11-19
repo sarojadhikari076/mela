@@ -56,15 +56,19 @@ export function CheckoutSkeleton() {
     <main
       aria-busy="true"
       aria-label={t('loading')}
-      className="mx-auto grid w-full max-w-site flex-1 gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem]"
+      className="mx-auto grid w-full max-w-site flex-1 content-start gap-6 px-4 pb-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8 lg:py-8"
       role="status"
     >
-      <div className="flex flex-col gap-6">
-        <Skeleton className="h-6 w-64 rounded-md" />
-        <Skeleton className="h-9 w-48 rounded-md" />
+      <div className="flex flex-col gap-6 max-lg:order-2">
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-9 w-40 rounded-lg" />
+          <Skeleton className="h-6 w-64 rounded-md" />
+          <Skeleton className="h-9 w-48 rounded-md" />
+        </div>
         <Skeleton className="h-72 w-full rounded-lg" />
       </div>
-      <Skeleton className="hidden h-64 rounded-lg lg:block" />
+      {/* The summary: a bar pinned under the header on a phone, a card beside the form above. */}
+      <Skeleton className="h-12 rounded-none max-lg:order-1 max-sm:-mx-4 sm:rounded-lg lg:h-64" />
     </main>
   );
 }
@@ -189,26 +193,29 @@ export function CheckoutFlow({ organiser }: CheckoutFlowProps) {
           </FocusSlot>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
           <div className="flex min-w-0 flex-col gap-6 max-lg:order-2">
-            <Button
-              className="-ml-3 self-start"
-              size="sm"
-              variant="tertiary"
-              onPress={() => void changeTickets()}
-            >
-              <ArrowLeft aria-hidden />
-              {t('changeTickets')}
-            </Button>
-            <CheckoutSteps current={isPaymentStep ? 'Payment' : 'Your details'} />
-            <Heading
-              level={1}
-              ref={heading}
-              className="text-2xl outline-none sm:text-3xl"
-              tabIndex={-1}
-            >
-              {isPaymentStep ? t('payment') : t('details')}
-            </Heading>
+            {/*
+             * The way back, where the buyer is and what this step is, as one tight group above the
+             * form. The button keeps its shape, and its box sits on the column's edge as the step
+             * circles and the heading do, so nothing in the column starts further left (decision
+             * 881).
+             */}
+            <div className="flex flex-col items-start gap-4">
+              <Button size="sm" variant="tertiary" onPress={() => void changeTickets()}>
+                <ArrowLeft aria-hidden />
+                {t('changeTickets')}
+              </Button>
+              <CheckoutSteps current={isPaymentStep ? 'Payment' : 'Your details'} />
+              <Heading
+                level={1}
+                ref={heading}
+                className="text-2xl outline-none sm:text-3xl"
+                tabIndex={-1}
+              >
+                {isPaymentStep ? t('payment') : t('details')}
+              </Heading>
+            </div>
             {isPaymentStep ? (
               <>
                 <BuyerRecap

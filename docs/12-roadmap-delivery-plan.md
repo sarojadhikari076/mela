@@ -522,6 +522,7 @@ is the event page's LCP, which doc 11 and doc 16 carry.
 
 - [x] The event page's hero across the page, with the details and the sticky ticket panel in two
   columns under it (880)
+- [x] Checkout's column on one left edge, and quiet buttons that keep their shape (881)
 
 **Launch**
 

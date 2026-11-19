@@ -107,7 +107,7 @@ export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
         <Button
           className="self-start"
           size="sm"
-          variant="ghost"
+          variant="tertiary"
           onPress={() => {
             setIsOpen(true);
           }}

@@ -92,7 +92,7 @@ function SheetFooter({ clear, show }: SheetFooterProps) {
   return (
     <>
       {clear ? (
-        <Link className={buttonVariants({ variant: 'ghost' })} href={clear.href} scroll={false}>
+        <Link className={buttonVariants({ variant: 'tertiary' })} href={clear.href} scroll={false}>
           {clear.label}
         </Link>
       ) : (

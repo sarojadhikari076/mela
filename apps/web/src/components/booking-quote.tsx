@@ -270,7 +270,7 @@ function AcceptSteps({ quote, onChange }: QuoteDecisionProps) {
           <Button fullWidth isPending={isPending} size="lg" type="submit">
             {t('confirmAccept')}
           </Button>
-          <Button variant="ghost" onPress={() => void requestCode()}>
+          <Button variant="tertiary" onPress={() => void requestCode()}>
             {t('sendAgain')}
           </Button>
         </form>
