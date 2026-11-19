@@ -45,7 +45,6 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 
 - **A draft event can email its guests.** Adding guests, uploads and `guestEmailsPerDay` are limited, but nothing decides whether an event nobody can buy from should send tickets at all.
 - **One click can use all three of an order's SMS resends.** `RESEND` message rows have no unique key, so a retried job texts again; key them by the outbox event id, and pass it as Resend's idempotency key for the email too (decision 624).
-- **Every email links a Google Fonts stylesheet** (`packages/emails/src/components/theme.ts`), which tells Google the reader's address in clients that fetch it, and `/privacy` doesn't say so. Say it there, or drop the link and let the fallback stack carry the headings.
 
 ### Auth, privacy and security
 

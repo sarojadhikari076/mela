@@ -2692,3 +2692,7 @@ Decision 004's trade-offs are managed deliberately:
 ### 810. Every email an outbox job sends carries an idempotency key made from the job and which email it is
 
 **Instead of:** Passing the outbox event id to each handler and keying each send by hand (some sixty handlers, and any forgotten one still repeats); or recording each send in a table before it goes **Why:** A job retried after a later send failed sent the earlier ones again, so a team notice reached its first recipients twice. The processor now runs each handler in an async-local send scope named by the outbox row and the handler's place, and `EmailSender` keys an unnamed email by that scope, its kind, its recipient and how many of those came before it, which a retry repeats exactly. Resend keeps a key 24 hours and answers 409 for one it has seen, which counts as sent. A caller's own key still wins
+
+### 811. Emails link no web font; the storefront's faces are named first for a reader who has them
+
+**Instead of:** Keeping the Google Fonts stylesheet and naming Google in `/privacy`; self-hosting the fonts on Mela's domain **Why:** Every client that fetched the stylesheet told Google the reader's IP address when they opened a ticket email, which the privacy notice didn't say. Gmail and Outlook draw the fallback stack anyway, so the link bought the display face only in Apple Mail and a few others. Self-hosting would still need the R2 custom domain and a cache rule, for headings few readers see

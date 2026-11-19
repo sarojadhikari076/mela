@@ -26,10 +26,11 @@ export const COLORS = {
   danger: '#b20710',
 };
 
-/** Archivo and Space Grotesk, as on the storefront, where a client loads web fonts. */
-export const FONT_STYLESHEET =
-  'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=Space+Grotesk:wght@400;500;700&display=swap';
-
+/**
+ * The storefront's faces first, for a reader who has them, then each system's own. No web font is
+ * linked (decision 811): a stylesheet from Google would tell it every reader's address in the
+ * clients that fetch it, and Gmail and Outlook draw the fallback anyway.
+ */
 export const FONTS = {
   body: '"Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
   display: 'Archivo, "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif',

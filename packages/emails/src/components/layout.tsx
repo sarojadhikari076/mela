@@ -18,7 +18,7 @@ import {
 import { useLanguage, useWords } from '../i18n.js';
 
 import { accentOf, BrandProvider } from './brand.js';
-import { CLASS, COLORS, darkModeCss, FONT_STYLESHEET, FONTS, text } from './theme.js';
+import { CLASS, COLORS, darkModeCss, FONTS, text } from './theme.js';
 
 /**
  * Where the email's own links and images point, and Mela's own social accounts, from the API's
@@ -180,7 +180,6 @@ export function EmailLayout({
         <meta content="light dark" name="color-scheme" />
         <meta content="light dark" name="supported-color-schemes" />
         <meta content="telephone=no, date=no, address=no, email=no" name="format-detection" />
-        <link href={FONT_STYLESHEET} rel="stylesheet" />
         <style>{darkModeCss(accent)}</style>
       </Head>
       <Preview>{preview}</Preview>

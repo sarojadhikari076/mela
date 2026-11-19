@@ -11,15 +11,14 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The pre-launch pass** (18 Nov, decisions 731-810): three audits, a design research round, then
-fixes in slices on `main` (`git log` has each). Money and security: whole rupees, the late-refund
-race, the storefront always signed out, team links that ask first, per-person rate limits, SMS
-approval and caps, code-email caps. Palaces: quotes agreed in person, readable codes, the quote cap,
-cancelled bookings, families' privacy rights. Privacy follows the address an order was placed with,
-and a staff view notes only pages that answered (807). Short tables hug their rows (808), the
-console's trend no longer names the clock change's day twice, account numbers have a key ring (809), and a retried job's emails can't repeat (810). Doc 20 lists the owner's launch
-settings. Ops and docs: Next 16.4.5, `pnpm gate`, private material out of git, a readable decision
-log, ten ADRs (`docs/adr/`).
+**The pre-launch pass** (18-19 Nov, decisions 731-811): three audits, a design research round,
+then fixes in slices on `main` (`git log` has each). Money and security: whole rupees, the
+late-refund race, the storefront always signed out, team links that ask first, per-person rate
+limits, SMS approval and caps, code-email caps, a key ring for sealed accounts (809), emails that
+can't repeat on a retry (810) and link no Google font (811). Palaces: quotes agreed in person,
+readable codes, the quote cap, cancelled bookings, families' privacy rights. Short tables hug their
+rows (808). Doc 20 is now a one-line-an-item register, starting with the owner's launch settings.
+Ops and docs: Next 16.4.5, `pnpm gate`, private material out of git, ten ADRs (`docs/adr/`).
 **Wave 1 of the redesign is merged:** stream A (740-747) the dashboard's status tones, workspace
 sidebar, event header tabs, page templates and overviews by state; B (760-767) email-code sign-up,
 organiser terms, setup by country, a three-step first event, one readiness source, Settings ›
