@@ -44,11 +44,11 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 
 ## Next step
 
-**The owner tests wave 2**: the test guide's "Wave 2" section, after `pnpm install`, `db:deploy`,
-`db generate` and `db:seed`. The gate's eight browser failures of 19 Nov are fixed: specs wave 1
-left stale, and the ticket board's drag overlay, now in a portal (815). `pnpm gate` stamps a commit
-before any release. Then doc 20's "Left by the pre-launch redesign", by area, and the owner's
-launch settings at its top. The spec is `private/audits-2026-11-18/` (git-ignored).
+**The owner's UI review (19 Nov) is being fixed** by three agents in `.claude/worktrees/`, one
+branch each: the storefront's event page and checkout (880-889), the dashboard's event links back
+in the sidebar with a breadcrumb hover card and the account menu (890-899), one tab style, settings
+layout, form spacing and ghost buttons (900-909). Merge them, then the owner reviews; no full e2e
+or `pnpm gate` until they say. Then doc 20's "Left by the pre-launch redesign" and launch settings.
 
 ## The deployment
 
