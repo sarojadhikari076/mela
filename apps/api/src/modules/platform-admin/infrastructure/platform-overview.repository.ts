@@ -11,11 +11,11 @@ import {
   FEE,
   GROSS,
   HOME_TIMEZONE,
-  homeDate,
   moneyIn,
   toSales,
   TOP_ORGANIZATIONS,
   TREND_DAYS,
+  trendDates,
   type SalesRow,
 } from './platform-sales.js';
 
@@ -81,11 +81,10 @@ export class PlatformOverviewRepository {
       last30Days: toSales(byWindow.get('last'), currency),
       previous30Days: toSales(byWindow.get('previous'), currency),
       allTime: toSales(allTime, currency),
-      trend: Array.from({ length: TREND_DAYS }, (_, index) => {
-        const date = homeDate(new Date(now.getTime() - (TREND_DAYS - 1 - index) * DAY_MS));
-
-        return { date, ...toSales(byDay.get(date), currency) };
-      }),
+      trend: trendDates(now, TREND_DAYS).map((date) => ({
+        date,
+        ...toSales(byDay.get(date), currency),
+      })),
       topOrganizations: top.map(({ key, name, ...row }) => ({
         id: key,
         name,

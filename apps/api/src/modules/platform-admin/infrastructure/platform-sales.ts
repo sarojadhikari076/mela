@@ -1,5 +1,6 @@
 import { DEFAULT_TIMEZONE, toCurrencyCode, type CurrencyCode } from '@mela/contracts';
 import { Prisma } from '@mela/db';
+import { addDays } from '@mela/i18n';
 import { inCurrency, type Money } from '@mela/pricing';
 
 export const DAY_MS = 86_400_000;
@@ -57,11 +58,21 @@ export function salesByCurrency(rows: readonly CurrencySalesRow[]) {
 }
 
 /** A calendar day in Mela's home timezone, as the trend's SQL groups them. */
-export function homeDate(at: Date): string {
+function homeDate(at: Date): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: HOME_TIMEZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).format(at);
+}
+
+/**
+ * The trend's days, oldest first, ending today. Counted back on the calendar, not in steps of 24
+ * hours, which named the autumn clock change's day twice and left a day out.
+ */
+export function trendDates(now: Date, days: number): string[] {
+  const today = homeDate(now);
+
+  return Array.from({ length: days }, (_, index) => addDays(today, index - days + 1));
 }
