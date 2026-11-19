@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { SaveBarSlot } from '../forms/save-bar';
 import { PageHeader } from '../shell/page-header';
 
 import { SettingsNav, type SettingsNavItem } from './settings-nav';
@@ -28,7 +29,11 @@ export function SettingsLayout({ title, label, items, banner, children }: Settin
       {banner}
       <div className="flex min-h-0 flex-col gap-6 has-data-page-fill:flex-1 @min-[52.5rem]/settings:flex-row @min-[52.5rem]/settings:gap-10">
         <SettingsNav items={items} label={label} />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6">{children}</div>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6">
+          {children}
+          {/* A page's save bar, after everything on it (decision 847). */}
+          <SaveBarSlot className="max-w-3xl" />
+        </div>
       </div>
     </div>
   );

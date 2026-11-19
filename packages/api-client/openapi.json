@@ -1648,6 +1648,96 @@
         ]
       }
     },
+    "/v1/me/preferences": {
+      "get": {
+        "operationId": "MyPreferencesController_read",
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferencesDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Identity"
+        ]
+      },
+      "patch": {
+        "operationId": "MyPreferencesController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferencesDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Identity"
+        ]
+      }
+    },
     "/v1/me/sessions": {
       "get": {
         "operationId": "MySessionsController_list",
@@ -23003,6 +23093,82 @@
         "required": [
           "items"
         ],
+        "additionalProperties": false
+      },
+      "PreferencesDto_Output": {
+        "type": "object",
+        "properties": {
+          "startPage": {
+            "type": "string",
+            "enum": [
+              "HOME",
+              "EVENTS",
+              "CALENDAR",
+              "BOOKINGS"
+            ]
+          },
+          "emails": {
+            "type": "object",
+            "properties": {
+              "URGENT_ISSUE": {
+                "type": "boolean"
+              },
+              "PUBLISH_FAILED": {
+                "type": "boolean"
+              },
+              "REFUNDS_OWED": {
+                "type": "boolean"
+              },
+              "PAYOUT_SENT": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "URGENT_ISSUE",
+              "PUBLISH_FAILED",
+              "REFUNDS_OWED",
+              "PAYOUT_SENT"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "startPage",
+          "emails"
+        ],
+        "additionalProperties": false
+      },
+      "UpdatePreferencesDto": {
+        "type": "object",
+        "properties": {
+          "startPage": {
+            "type": "string",
+            "enum": [
+              "HOME",
+              "EVENTS",
+              "CALENDAR",
+              "BOOKINGS"
+            ]
+          },
+          "emails": {
+            "type": "object",
+            "properties": {
+              "URGENT_ISSUE": {
+                "type": "boolean"
+              },
+              "PUBLISH_FAILED": {
+                "type": "boolean"
+              },
+              "REFUNDS_OWED": {
+                "type": "boolean"
+              },
+              "PAYOUT_SENT": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
         "additionalProperties": false
       },
       "InvitationListDto_Output": {

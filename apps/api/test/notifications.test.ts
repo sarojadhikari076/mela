@@ -12,7 +12,7 @@ import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../src/modules/events/index.js';
 import { AccountEmailHandler } from '../src/modules/identity/application/account-email.handler.js';
-import { UserDirectory } from '../src/modules/identity/index.js';
+import { PersonalPreferences, UserDirectory } from '../src/modules/identity/index.js';
 import {
   SIGN_IN_METHOD_CHANGED_TOPIC,
   TWO_FACTOR_CHANGED_TOPIC,
@@ -213,6 +213,7 @@ describe('notification emails', () => {
         app.get(OrganizationsRepository, { strict: false }),
         app.get(MembersRepository, { strict: false }),
         app.get(UserDirectory, { strict: false }),
+        app.get(PersonalPreferences, { strict: false }),
         sender,
       );
     });

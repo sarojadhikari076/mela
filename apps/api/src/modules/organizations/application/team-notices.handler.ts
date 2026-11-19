@@ -1,5 +1,6 @@
 import {
   EVENT_READINESS_CHECKS,
+  NOTIFICATION_RECIPIENTS,
   switchLink,
   type EventReadinessCheck,
   type OrganizationRole,
@@ -22,7 +23,13 @@ import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { EmailSender } from '#core/email/email-sender.js';
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
-import { firstName, UserDirectory, type UserSummary } from '../../identity/index.js';
+import {
+  firstName,
+  PersonalPreferences,
+  UserDirectory,
+  type UserSummary,
+} from '../../identity/index.js';
+import { switchFor } from '../domain/notice-switches.js';
 import { MembersRepository } from '../infrastructure/members.repository.js';
 import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
 import {
@@ -50,19 +57,19 @@ function isReadinessCheck(item: string): item is EventReadinessCheck {
 
 /** Who hears about each notice: the people who can act on it. */
 const RECIPIENTS: Record<TeamNotice['kind'], readonly OrganizationRole[]> = {
-  PUBLISH_FAILED: ['owner', 'admin', 'event_manager'],
+  PUBLISH_FAILED: NOTIFICATION_RECIPIENTS.PUBLISH_FAILED,
   PAYOUTS_CHANGED: ['owner', 'finance'],
   PAYOUT_CHECK_DECIDED: ['owner', 'finance'],
   PAYOUT_UPDATED: ['owner', 'finance'],
-  // Decision 199: the roles that can move money, because only they can press Refund everyone.
-  REFUNDS_OWED: ['owner', 'admin', 'finance'],
-  // Decision 268: the people who run events, because safety can't wait for the inbox.
-  URGENT_ISSUE: ['owner', 'admin', 'event_manager'],
+  // Decisions 199 and 268, kept with the switches that can stop them (decision 846).
+  REFUNDS_OWED: NOTIFICATION_RECIPIENTS.REFUNDS_OWED,
+  URGENT_ISSUE: NOTIFICATION_RECIPIENTS.URGENT_ISSUE,
 };
 
 /**
  * Emails the team about things that happened while nobody was looking, and tells a person when
- * their own place on a team changes. Nothing here is marketing, so there are no preferences yet.
+ * their own place on a team changes. Nothing here is marketing; each person can still switch off
+ * the notices Account › Notifications lists (decision 846), and the rest always go.
  */
 @Injectable()
 export class TeamNoticesHandler implements OnModuleInit {
@@ -71,6 +78,7 @@ export class TeamNoticesHandler implements OnModuleInit {
     private readonly organizations: OrganizationsRepository,
     private readonly members: MembersRepository,
     private readonly users: UserDirectory,
+    private readonly preferences: PersonalPreferences,
     private readonly email: EmailSender,
   ) {}
 
@@ -92,7 +100,12 @@ export class TeamNoticesHandler implements OnModuleInit {
     const members = (await this.members.listMembers(notice.organizationId)).filter(({ role }) =>
       roles.includes(role),
     );
-    const users = await this.users.findByIds(members.map(({ userId }) => userId));
+    const switchKind = switchFor(notice);
+    const ids = members.map(({ userId }) => userId);
+    const switchedOff = switchKind
+      ? await this.preferences.switchedOff(ids, switchKind)
+      : new Set<string>();
+    const users = await this.users.findByIds(ids.filter((id) => !switchedOff.has(id)));
 
     for (const user of users.values()) {
       await this.email.send({

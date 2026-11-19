@@ -294,7 +294,7 @@
     },
     "twoFactor": {
       "title": "Two-step verification",
-      "description": "A code from your phone when you sign in with a password.",
+      "description": "A code from your phone, so a stolen password isn’t enough.",
       "on": "On",
       "needed": "Needed",
       "off": "Off",
@@ -302,12 +302,10 @@
       "turnedOff": "Two-step verification is off",
       "turnedOn": "Two-step verification is on",
       "providerOnly": "You sign in with Google or Apple, so they check it’s you. Turn on 2-step verification in that account to protect it.",
-      "enabled": "Signing in with your password also asks for a code from your authenticator app.",
-      "enabledRequired": "Your role needs it. If you turn it off, you’ll be asked to set it up again before you can carry on.",
+      "enabledRequired": "Your role needs it, so turning it off asks you to set it up again.",
       "newCodes": "New backup codes",
       "turnOff": "Turn off",
-      "intro": "Ask for a code from an app on your phone as well as your password, so a stolen password isn’t enough.",
-      "introRequired": "Owners, admins and finance can move money and change the team, so Mela asks for a code from an app on your phone as well as your password.",
+      "introRequired": "Your role can move money or change the team, so it’s needed.",
       "setUp": "Set up",
       "continue": "Continue",
       "makeCodes": "Make new codes",
@@ -366,7 +364,16 @@
     "preferences": {
       "title": "Preferences",
       "languageNote": "Saved to your account.",
-      "themeNote": "For this browser."
+      "themeNote": "For this browser.",
+      "saved": "Saved",
+      "startPage": "Open on",
+      "startPageNote": "After you sign in.",
+      "startPages": {
+        "HOME": "Home",
+        "EVENTS": "Events",
+        "CALENDAR": "Calendar",
+        "BOOKINGS": "Bookings"
+      }
     },
     "organisations": {
       "title": "Your organisations",
@@ -387,7 +394,51 @@
     "pages": {
       "label": "Account pages",
       "profile": "Profile",
-      "security": "Security"
+      "security": "Security",
+      "preferences": "Preferences",
+      "notifications": "Notifications"
+    },
+    "notifications": {
+      "to": "Sent to {email}.",
+      "alwaysSent": "Always sent",
+      "groups": {
+        "eventDay": "Event day",
+        "events": "Events",
+        "money": "Money",
+        "account": "Your account"
+      },
+      "kinds": {
+        "URGENT_ISSUE": {
+          "label": "Urgent report",
+          "description": "A safety or medical report at one of your events."
+        },
+        "PUBLISH_FAILED": {
+          "label": "Scheduled publish failed",
+          "description": "An event couldn’t go on sale at its time."
+        },
+        "REFUNDS_OWED": {
+          "label": "Refunds owed",
+          "description": "A cancelled event still has orders to refund."
+        },
+        "PAYOUT_SENT": {
+          "label": "Payout sent",
+          "description": "Money on its way to your bank."
+        }
+      },
+      "always": {
+        "payoutProblems": {
+          "label": "Payout held or failed",
+          "description": "And changes to how you’re paid."
+        },
+        "access": {
+          "label": "Changes to your access",
+          "description": "When your role changes or you’re removed."
+        },
+        "security": {
+          "label": "Sign-in and security",
+          "description": "Passwords, two-step verification and new sign-in methods."
+        }
+      }
     }
   },
   "offers": {

@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { DeleteAccount } from '../../../components/account/delete-account';
-import { Preferences } from '../../../components/account/preferences';
 import { ProfileForm } from '../../../components/account/profile-form';
 import { getCurrentUser } from '../../../lib/server/session';
 import { ActionLink } from '../../../shared/action-link';
@@ -17,8 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The person's own account, apart from any organisation (decision 598): their name, how the
- * dashboard reads to them, and the organisations they belong to. How they sign in is Security.
+ * The person's own account, apart from any organisation (decision 598): their name and the
+ * organisations they belong to. How the dashboard reads to them is Preferences, how they sign in
+ * is Security.
  */
 export default async function AccountPage() {
   const [user, t, roles] = await Promise.all([
@@ -41,10 +41,6 @@ export default async function AccountPage() {
             {user.email}
           </Fact>
         </dl>
-      </Panel>
-
-      <Panel title={t('preferences.title')}>
-        <Preferences />
       </Panel>
 
       <Panel

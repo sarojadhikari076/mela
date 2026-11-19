@@ -30,7 +30,7 @@ import { seedPromoCodes } from './promotions.js';
 import { seedRefundsByHand } from './refunds-by-hand.js';
 import { ORGANIZATION, PASSWORD, SEEDED_STRIPE_ACCOUNT, SEEDED_VAT, USERS } from './shared.js';
 import { seedTicketsBySms } from './sms.js';
-import { seedInvitation, seedUser } from './users.js';
+import { seedInvitation, seedPreferences, seedUser } from './users.js';
 
 /**
  * The shared test data for local development: run it with `pnpm db:seed`. It is safe to repeat and
@@ -95,6 +95,8 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
       create: { organizationId: organization.id, userId, role: user.role },
     });
   }
+
+  await seedPreferences(prisma);
 
   const inviter = await prisma.user.findUniqueOrThrow({ where: { email: USERS[0].email } });
 

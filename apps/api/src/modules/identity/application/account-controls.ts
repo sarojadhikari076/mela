@@ -56,6 +56,7 @@ export class AccountControls {
     await transaction.session.deleteMany({ where: { userId } });
     await transaction.account.deleteMany({ where: { userId } });
     await transaction.twoFactor.deleteMany({ where: { userId } });
+    await transaction.userPreference.deleteMany({ where: { userId } });
     await transaction.user.update({
       where: { id: userId },
       data: {

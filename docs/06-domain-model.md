@@ -505,6 +505,16 @@ CREATE UNIQUE INDEX one_admission_per_ticket
 
 Multi-day tickets get one admission per occurrence or day, as the ticket type defines. `result` also records turned-away attempts on real tickets, `method` is `QR` or `MANUAL`, and an undone entry sets `voided_at` and `voided_by_name`. A code that isn't a real ticket leaves no row.
 
+### A person's own choices
+
+`user_preference` (identity, decisions 845 and 846) holds what a person chose for themselves,
+apart from any organisation: `start_page` (`HOME`, `EVENTS`, `CALENDAR`, `BOOKINGS`), where
+signing in lands, and `emails_off`, the `notification_kind`s they switched off (`URGENT_ISSUE`,
+`PUBLISH_FAILED`, `REFUNDS_OWED`, `PAYOUT_SENT`). No row is every default, and only what is off is
+stored, so a kind added later starts on for everyone. One row per user, its primary key the user's
+id, deleted with the account's other personal data. The dashboard's language stays on `user`, and
+the theme in the browser.
+
 ## State machines
 
 Keep each transition in one domain function, with a test for every legal and illegal move.

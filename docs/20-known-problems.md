@@ -168,7 +168,7 @@ What the 18 November redesign streams built only in part, or left out, by stream
 ### Onboarding, settings and account (stream B, 760-767)
 
 - **The page address can't be changed after setup.** Editing the slug needs old slugs kept as redirects on the storefront (stream C's app); Settings shows it read-only.
-- **Account is missing parts of spec 3.2** (decisions 767 and 844): not built are Preferences (AD or BS dates, start page, stored per person), Notifications (a `user_preference` table and `PATCH /v1/me/preferences` the team and order emails honour), Organisations (leave, refused for the last owner) and an email change, which needs the new address verified.
+- **Account is missing parts of spec 3.2** (decisions 767 and 844): not built are Organisations (leave, refused for the last owner) and an email change, which needs the new address verified.
 - **Deleting the last member of an organisation leaves it with no members** when it had nothing to come (no events, bookings or payouts in flight). Nothing reaches it, but the row stays.
 - **Account deletion's money check counts payouts in flight only**, not an unpaid ledger balance with no payout requested yet.
 - **The venue setup path is a strip of three links**; the hall sheet has no shift presets (Morning/Whole day/Evening) and the package sheet no setup defaults (2.7).
@@ -185,6 +185,8 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **Settings › Branding has no logo field** (spec 3.3): nothing uploads `organization.logo` yet, so the page holds the brand colour alone.
 - **Settings › Payments is the two cards it was** (Stripe's and the rupee identity check), not spec 3.3's one row per way of getting paid with a status chip each; Khalti and eSewa's "Coming soon", the payout bank account and the box office rows aren't on it.
 - **Signed-in devices say no place and no time of day** (decision 843): the API keeps no city for an address, and "Active" is by the day because Better Auth renews a session at most daily. The door app's sessions are listed with the dashboard's, by browser.
+- **Preferences has no AD or BS date choice, no rupee digit grouping and no default organisation** (spec 3.2, decision 845): dates follow the language, as before. The choice needs `packages/i18n`'s date helpers to read it from the request, which touches every page with a date, the venue pages among them.
+- **Notifications are one set per person, not per organisation** (decision 846), and there is no "New order", "Daily sales summary" or bookings email to switch, because none exists yet; the four switches are the team notices that do.
 - **Security's password row doesn't say when it last changed** (spec 3.2): nothing records the date apart from the account row's own update time, which other changes move too.
 - **Team keeps the page it had**: no "You" chip, "Last active" column, roles popover or Resend for an expired invitation (spec 3.3), and the audit log's table is still named "Audit log" under its new title, Activity.
 

@@ -38,6 +38,7 @@ model User {
   soldOrders  Order[]      @relation("BoxOfficeSeller")
   invitations Invitation[]
   twoFactors  TwoFactor[]
+  preference  UserPreference?
 
   @@map("user")
 }
@@ -108,4 +109,39 @@ model TwoFactor {
   @@index([userId])
   @@index([secret])
   @@map("two_factor")
+}
+
+// Where the dashboard opens once someone signs in (decision 845).
+enum StartPage {
+  HOME
+  EVENTS
+  CALENDAR
+  BOOKINGS
+
+  @@map("start_page")
+}
+
+// An email to the team that a person can switch off for themselves (decision 846). Payout
+// failures, changes to someone's own access and sign-in alerts are never on this list.
+enum NotificationKind {
+  URGENT_ISSUE
+  PUBLISH_FAILED
+  REFUNDS_OWED
+  PAYOUT_SENT
+
+  @@map("notification_kind")
+}
+
+// A person's own choices, apart from any organisation's (decision 845). No row is every default:
+// the dashboard opens on Home and every email is on. Only the emails switched off are kept, so a
+// kind added later starts on for everyone.
+model UserPreference {
+  userId    String             @id @map("user_id") @db.Uuid
+  startPage StartPage          @default(HOME) @map("start_page")
+  emailsOff NotificationKind[] @default([]) @map("emails_off")
+  updatedAt DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preference")
 }

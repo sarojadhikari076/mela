@@ -127,7 +127,6 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
   } else if (isEnabled) {
     body = (
       <div className="flex flex-col items-start gap-4">
-        <Paragraph size="sm">{t('enabled')}</Paragraph>
         {isRequired && <Paragraph size="sm">{t('enabledRequired')}</Paragraph>}
         <div className="flex flex-wrap gap-2">
           <Button
@@ -156,7 +155,7 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
   } else {
     body = (
       <div className="flex flex-col items-start gap-4">
-        <Paragraph size="sm">{isRequired ? t('introRequired') : t('intro')}</Paragraph>
+        {isRequired && <Paragraph size="sm">{t('introRequired')}</Paragraph>}
         <Button
           onPress={() => {
             setStep({ kind: 'password', then: 'enable' });

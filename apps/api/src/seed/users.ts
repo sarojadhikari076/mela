@@ -57,3 +57,20 @@ export async function seedInvitation(
     },
   });
 }
+
+/**
+ * Finance reads payouts in Finance rather than by email, so Account › Notifications shows a
+ * switch turned off (decision 846). Nobody's start page is set: every browser test expects
+ * signing in to land on Home. A second run leaves a choice made on screen alone.
+ */
+export async function seedPreferences(prisma: PrismaClient): Promise<void> {
+  const finance = await prisma.user.findUnique({ where: { email: 'finance@mela.com' } });
+
+  if (finance) {
+    await prisma.userPreference.upsert({
+      where: { userId: finance.id },
+      update: {},
+      create: { userId: finance.id, emailsOff: ['PAYOUT_SENT'] },
+    });
+  }
+}
