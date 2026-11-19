@@ -19,11 +19,13 @@ can't repeat on a retry (810) and link no Google font (811), resent texts keyed 
 readable codes, the quote cap, cancelled bookings, families' privacy rights. Short tables hug their
 rows (808). Doc 20 is now a one-line-an-item register, starting with the owner's launch settings.
 Ops and docs: Next 16.4.5, `pnpm gate`, private material out of git, ten ADRs (`docs/adr/`).
-**Wave 1 of the redesign is merged:** stream A (740-747) the dashboard's status tones, workspace
-sidebar, event header tabs, page templates and overviews by state; B (760-767) email-code sign-up,
-organiser terms, setup by country, a three-step first event, one readiness source, Settings ›
-General with one save bar, account deletion; C (780-797) launch-scope claims, `DEMO_MODE`,
-`/palaces`, a focused checkout, a home feed with no repeats, a two-column event page, door polish.
+**The redesign is merged.** Wave 1 (740-797): the dashboard's status tones, workspace sidebar,
+event header tabs and page templates; email-code sign-up, setup by country, a three-step first
+event, account deletion; launch-scope claims, `DEMO_MODE`, `/palaces`, a focused checkout, a
+two-column event page. Wave 2 (19 Nov): the venue's calendar, bookings search, booking page,
+forward book, Takings, functions and halls (820-827); Settings as pages with one save bar, and
+Account's Security, Preferences, Notifications and Organisations (840-848); checkout, the order
+page, Find my tickets, Your data and the help form (860-870).
 
 **What the owner decided on 18 Nov** (recorded as decisions as each slice lands):
 
@@ -42,13 +44,11 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 
 ## Next step
 
-Wave 2 of the redesign is being built (19 Nov) by three agents in worktrees under
-`.claude/worktrees/`, each on its own branch: V the venue pages (820-839), S Account and Settings
-(840-859), W the storefront's checkout and order pages (860-879). Once all three finish, rebase
-each onto `main` and fast-forward, curate doc 20, run `pnpm gate`; then the owner tests. A lost
-session loses no work: `git worktree list` finds each stream's branch and commits.
-
-The pass's audit reports are in `private/audits-2026-11-18/` (git-ignored); doc 20 has what's left.
+**The owner tests wave 2**: the test guide's "Wave 2" section, after `pnpm install`,
+`pnpm db:deploy`, `pnpm --filter @mela/db generate` and `pnpm db:seed`. `pnpm gate` stamps a
+commit before any release. Then doc 20's "Left by the pre-launch redesign", by area (an email
+change, the event page's extras, Record refund, the door app's leftovers), and the owner's launch
+settings at its top. The spec is `private/audits-2026-11-18/` (git-ignored).
 
 ## The deployment
 
@@ -75,5 +75,5 @@ live until Sparrow (doc 20).
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Phase P1 streams** (17-18 Nov, lead): P1c to P1i in three parallel streams, on `main` through
-  `7580531a`; whole gate green there, e2e 247/249 with two load flakes that pass alone.
+- **Pre-launch pass, wave 2** (19 Nov, lead): the first lead session was deleted mid-814; this one
+  finished 814, ran the three wave 2 streams in worktrees and stacked them onto `main`.

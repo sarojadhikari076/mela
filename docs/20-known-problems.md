@@ -85,6 +85,8 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 - **Seen once, passing since:** `options.spec.ts`'s "the editor explains the rules before anything is saved" and `lookups-by-phone.test.ts`'s "keeps no code it could not text" (both 13 November). Load, until one fails twice.
 - **The Lighthouse budget for the event page's LCP is a warning only**, so it can't fail however far it slips.
 - **If CI comes back:** upload `scripts/e2e.sh`'s log folder with a failed shard's traces, since a 500 in a browser job is otherwise a guess; and bump the SHA-pinned Actions by hand, since nothing proposes updates (decision 570).
+- **`discovery-dashboard.spec.ts`'s "an organiser places an event in a city, at a new venue, with a lineup in order" fails in the browser suite** (18 and 19 November), with artist suggestions never opening for "Asha Gur" though the API answered 200, and with main's API client; the event Settings lineup field is the suspect.
+- **`sms-tickets.spec.ts`'s "a buyer finds their tickets with the number they proved" fails in the browser suite**, waiting for the Email or Mobile switch: `next build` prerenders `/find-tickets` with no API, so `getClaims()` caches `LAUNCH_CAPABILITIES` (no SMS countries) and the switch stays hidden until the cache revalidates, after the test has given up. It failed the same way before wave 2 (decision 780's capability read); the checkout half of the spec passes.
 
 ### Dependencies
 
@@ -128,21 +130,18 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 
 ## Left by the pre-launch redesign
 
-What the 18 November redesign streams built only in part, or left out, by stream.
+What the 18 and 19 November redesign (decisions 740-870) built only in part, or left out, by
+area. A spec section such as §4.1 is in the owner's design audit, `private/audits-2026-11-18/`.
 
-### Storefront and door (stream C, 780-797)
+### Storefront
 
 - **Event page leftovers (spec 3.4, 3.6):** the time still shows its UTC offset ('18:00 GMT+5:45') because `eventWhen` in packages/i18n is shared with emails and tickets; the `LocalTime` island ('· 11:15 pm your time') is not built. 'Tickets aren't on sale yet' has no on-sale time or add-to-calendar, and a sold-out event has no 'Sold out' line in the panel footer (rows show chips).
-- **The dashboard's event preview shows 'incl. fees' under every price** while the storefront says it once over the list; passing `ticketsNote` in place of `feesNote` in `event-preview-workspace.tsx` makes them match.
 - **The organiser card has no Contact button**: Settings stores a support email (decision 766), but the public organiser doesn't carry it.
 - **No 'Kathmandu Valley' region** (spec 2.4): `Place` has no `region`, so Lalitpur's events don't count for Kathmandu and there is no /events?where=valley.
 - **/events (spec 2.3) is unchanged in this stream**: filter triggers, one SearchField, the 'Search' placeholder and the 1-up grid on a phone were not done. 404 and bad-request (2.5) don't have search or Find my tickets yet.
-- **Door app leftovers (spec 6.2–6.5):** not built are gate codes (and the dashboard's Gate codes sheet), skipping the list when there is one event and one gate, Screen Wake Lock, the torch toggle and 'Type a code' in the scanner, the Stats tab's display number and progress bar, the box office's takings chip opening a sheet, and a danger bar for 'too long offline'.
 - **With reduced motion on, the home page's document is 1265–1583 px wide in a 375 px window** (`documentElement.scrollWidth`), probably the hero field's static frame; the page doesn't scroll sideways, but look before relying on a 'no horizontal scroll' check with reduced motion.
 - **`fromPaidPrice` is empty on a release until the pricing job runs**, about a minute after the migration, so a mixed event's card reads 'Free' alone until then.
-
-### Storefront checkout and order pages (wave 2, stream W, 860-879)
-
+- **`apps/web/src/lib/markets.ts` keeps its own zone-to-market map**, which `packages/contracts/src/org-countries.ts` now duplicates; move the storefront onto the shared one.
 - **The paid Stripe step has never been seen in a browser.** The seed's `acct_seeded_riverside` isn't a Stripe account, so a paid checkout stops at "We couldn't start the payment" (which is how decision 862's alert and Try again are tested end to end); Express Checkout's "or pay by card" (863) and the Payment Element under it are proved by types and Stripe's documented events only, until a Connect test account is attached (doc 17).
 - **Khalti isn't configured locally or in the browser suite**, so the wallet radio cards (864) are seen with eSewa alone, which shows no choice; two cards are proved in `wallet-choice.spec.tsx`.
 - **"Hold them again" carries only what the buyer saved** (865): details typed but not yet sent when the hold ended are lost, a proved number has to be proved again, and names for other people start empty. A tab that kept no basket (storage blocked, or a checkout from before this change) gets the old "Your hold has ended" page. The sheet has no browser test: a hold runs fifteen real minutes, so it is proved in `hold-ended.spec.tsx`.
@@ -152,35 +151,46 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **Find my tickets' rows give no ticket count** (spec 4.3 asks for one): the lookup's answer carries the order, not its tickets, so a row shows the event, its date and place, and the order code.
 - **The resend countdown is the page's own** (decision 868): a reload starts the page over, and the API's caps per address and number (decision 803) are what actually limit codes.
 - **Deleting your data costs two codes** (decision 869): one opens the page, and the sheet asks for an erasure code of its own, which counts against the same five an hour (decision 803); a buyer who opened the page, downloaded and deleted twice in an hour can be refused until it passes.
-- **`sms-tickets.spec.ts`'s "a buyer finds their tickets with the number they proved" fails in the browser suite**, waiting for the Email or Mobile switch: `next build` prerenders `/find-tickets` with no API, so `getClaims()` caches `LAUNCH_CAPABILITIES` (no SMS countries) and the switch stays hidden until the cache revalidates, after the test has given up. It failed the same way before wave 2 (decision 780's capability read); the checkout half of the spec passes.
 - **A report from the public no longer fills `item`, `location` or `when`** (decision 870): they arrive inside the details, so a lost item and its found match (decision 264) are linked by reading the summary and details of new reports; staff logging a report themselves still fill them.
 
-### Dashboard shell and system (stream A, 740-747)
+### Door app
 
-- **`discovery-dashboard.spec.ts`'s "an organiser places an event in a city, at a new venue, with a lineup in order" failed on stream A's branch**, with artist suggestions never opening for "Asha Gur" though the API answered 200, and also with main's API client; run it on `main`, where the event Settings lineup field is the suspect.
+- **Door app leftovers (spec 6.2–6.5):** not built are gate codes (and the dashboard's Gate codes sheet), skipping the list when there is one event and one gate, Screen Wake Lock, the torch toggle and 'Type a code' in the scanner, the Stats tab's display number and progress bar, the box office's takings chip opening a sheet, and a danger bar for 'too long offline'.
+
+### Dashboard
+
+- **The dashboard's event preview shows 'incl. fees' under every price** while the storefront says it once over the list; passing `ticketsNote` in place of `feesNote` in `event-preview-workspace.tsx` makes them match.
 - **The ticket board misses parts of spec 4.4**: drag stays on below 600 px, the groups are always open rather than `Disclosure`s, there is no toolbar "Add ticket" (each category group has its own) or Tickets › Table view, and at 375 px the search shares its row with the status select.
 - **Not built from the dashboard spec (02-dashboard 4.x):** the Events state switch (Upcoming · Drafts · Past · All, which needs an API time filter), Issues' To do · Waiting · All, Attendees' Checked in column (the attendee API has no check-in time), Box office's Copy link, Payouts' Ask for a payout (rupee payouts read Coming soon), the platform overview's day by currency and NPT times, the organisation detail's KPIs by product line and two-column Terms edit, and event Settings' save bar.
 - **Consolidation left:** 10 direct `ConfirmSheet` uses stay (most carry fields or money), `PanelsSkeleton` still serves venue, settings, account and some console pages, `EventCardsSkeleton` and `FormPageSkeleton` are kept, raw `TextField`s are untouched, and DataGrid rows keep HeroUI's height rather than the spec's 52 px.
 - **The seed's admin is still named "Admin"** (the spec asks "Asha Admin"), so a new organisation's greeting reads "Welcome, Admin".
 - **EmptyState's new frame (a surface card, no dashed edge, no disc behind the icon) is shared by all three apps**, and nobody has looked at the storefront's empty states on the dark ground.
-- **The copy-lint script** (01-system §5.9, 02-dashboard §6) isn't built, so hints were shortened by hand.
-
-### Onboarding, settings and account (stream B, 760-767)
-
 - **The page address can't be changed after setup.** Editing the slug needs old slugs kept as redirects on the storefront (stream C's app); Settings shows it read-only.
-- **Account is missing parts of spec 3.2** (decisions 767 and 844): not built is an email change, which needs the new address verified.
-- **Deleting the last member of an organisation leaves it with no members** when it had nothing to come (no events, bookings or payouts in flight). Nothing reaches it, but the row stays.
-- **Account deletion's money check counts payouts in flight only**, not an unpaid ledger balance with no payout requested yet.
-- **The venue setup path is a strip of three links** with no `StepIndicator` and no "Your venue is ready" toast into the calendar (spec 2.7); the usual shifts and a first package's defaults came with decision 827.
 - **Rupee 'coming soon' follows the khalti/esewa platform switches.** Locally they are on, so readiness shows rupee payments as done; production must keep both switched off until the merchant agreements exist (launch scope).
 - **First-ticket sheet:** a paid rupee ticket while wallets are off saves as STAFF_ONLY (sold by door staff and sellers); there is no explicit "door only" flag. "More options" goes to the ticket board, not a pre-filled drawer.
 - **Publish confirm has no "Schedule instead" button** (ConfirmSheet's cancel button can only close); scheduling stays in the ⋯ menu.
-- **`apps/web/src/lib/markets.ts` keeps its own zone-to-market map**, which `packages/contracts/src/org-countries.ts` now duplicates; move the storefront onto the shared one.
 - **The timezone field draws a placeholder shape until hydrated** (React Aria builds its list only in the browser, which caused React #418 on Settings); a brief swap is visible on a full page load.
 - **Records that belong to no one event ignore the organisation's chosen zone** (decision 763): the sales trend and entertainment tax take it from the currency, and the cross-event Orders list's day filter and its export read London days (`DEFAULT_TIMEZONE` in `orders.service.ts`), which differs only once someone changes the home zone in Settings.
 
-### Venue pages (wave 2, stream V, 820-839)
+### Account and Settings
 
+- **Account has no email change or profile photo** (spec 3.2): an email change needs the new address proved, which means reopening the email-code change routes decision 761 closed and telling the old address, test first.
+- **Deleting the last member of an organisation leaves it with no members** when it had nothing to come (no events, bookings or payouts in flight). Nothing reaches it, but the row stays.
+- **Account deletion's money check counts payouts in flight only**, not an unpaid ledger balance with no payout requested yet.
+- **The save bar's leave question doesn't catch the browser's Back button** (decision 840): Next gives no way to stop a history pop, so only links inside the dashboard and the breadcrumbs ask; closing or reloading the tab gets the browser's own question.
+- **Settings › Branding has no logo field** (spec 3.3): nothing uploads `organization.logo` yet, so the page holds the brand colour alone.
+- **Settings › Payments is the two cards it was** (Stripe's and the rupee identity check), not spec 3.3's one row per way of getting paid with a status chip each; Khalti and eSewa's "Coming soon", the payout bank account and the box office rows aren't on it.
+- **Signed-in devices say no place and no time of day** (decision 843): the API keeps no city for an address, and "Active" is by the day because Better Auth renews a session at most daily. The door app's sessions are listed with the dashboard's, by browser.
+- **Preferences has no AD or BS date choice, no rupee digit grouping and no default organisation** (spec 3.2, decision 845): dates follow the language, as before. The choice needs `packages/i18n`'s date helpers to read it from the request, which touches every page with a date, the venue pages among them.
+- **Notifications are one set per person, not per organisation** (decision 846), and there is no "New order", "Daily sales summary" or bookings email to switch, because none exists yet; the four switches are the team notices that do.
+- **Nobody can hand an organisation over** (spec 3.3's Danger zone, decision 848): there is no transfer of ownership and no closing an organisation, so its only owner can't leave it, and Account › Organisations says "Only owner" with no Leave. A role can't be changed to owner from Team either.
+- **Leaving an organisation tells nobody by email** (decision 848): Activity records it as "left the team", and there is no "Someone joins or leaves" notice to send.
+- **Security's password row doesn't say when it last changed** (spec 3.2): nothing records the date apart from the account row's own update time, which other changes move too.
+- **Team keeps the page it had**: no "You" chip, "Last active" column, roles popover or Resend for an expired invitation (spec 3.3), and the audit log's table is still named "Audit log" under its new title, Activity.
+
+### Venue
+
+- **The venue setup path is a strip of three links** with no `StepIndicator` and no "Your venue is ready" toast into the calendar (spec 2.7); the usual shifts and a first package's defaults came with decision 827.
 - **The calendar's Halls view is from 840 px of column only** (decision 820), and its cells' tooltips want a pointer; a phone has the week strip, and a narrower column the month.
 - **A free slot offers Hold, not the spec's "Book" as well**: only the advance confirms a booking (decision 690's rule), so there is nothing to book in one step.
 - **The week strip opens on the chosen week through `scroll-initial-target`** (Chrome 133 and later); Safari and Firefox jump to it once after the page loads.
@@ -194,19 +204,6 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **A package's menu isn't folded to "6 dishes" on a phone** (spec 4.22), and Halls and prices rows have no Duplicate (decision 827).
 - **The functions list has no Print all** (decision 826): each function prints its own A4 kitchen copy, and an empty week doesn't name the next function to come.
 - **A Remind on WhatsApp opens the contact picker** (decision 825): money due carries no phone numbers, so the manager chooses the family, and the message is in the dashboard's language while the texted reminders are Nepali.
-
-### Account and Settings (wave 2, stream S, 840-859)
-
-- **The save bar's leave question doesn't catch the browser's Back button** (decision 840): Next gives no way to stop a history pop, so only links inside the dashboard and the breadcrumbs ask; closing or reloading the tab gets the browser's own question.
-- **Settings › Branding has no logo field** (spec 3.3): nothing uploads `organization.logo` yet, so the page holds the brand colour alone.
-- **Settings › Payments is the two cards it was** (Stripe's and the rupee identity check), not spec 3.3's one row per way of getting paid with a status chip each; Khalti and eSewa's "Coming soon", the payout bank account and the box office rows aren't on it.
-- **Signed-in devices say no place and no time of day** (decision 843): the API keeps no city for an address, and "Active" is by the day because Better Auth renews a session at most daily. The door app's sessions are listed with the dashboard's, by browser.
-- **Preferences has no AD or BS date choice, no rupee digit grouping and no default organisation** (spec 3.2, decision 845): dates follow the language, as before. The choice needs `packages/i18n`'s date helpers to read it from the request, which touches every page with a date, the venue pages among them.
-- **Notifications are one set per person, not per organisation** (decision 846), and there is no "New order", "Daily sales summary" or bookings email to switch, because none exists yet; the four switches are the team notices that do.
-- **Nobody can hand an organisation over** (spec 3.3's Danger zone, decision 848): there is no transfer of ownership and no closing an organisation, so its only owner can't leave it, and Account › Organisations says "Only owner" with no Leave. A role can't be changed to owner from Team either.
-- **Leaving an organisation tells nobody by email** (decision 848): Activity records it as "left the team", and there is no "Someone joins or leaves" notice to send.
-- **Security's password row doesn't say when it last changed** (spec 3.2): nothing records the date apart from the account row's own update time, which other changes move too.
-- **Team keeps the page it had**: no "You" chip, "Last active" column, roles popover or Resend for an expired invitation (spec 3.3), and the audit log's table is still named "Audit log" under its new title, Activity.
 
 ## Accepted limits
 
