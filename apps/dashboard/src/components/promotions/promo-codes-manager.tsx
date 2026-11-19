@@ -59,27 +59,33 @@ export function PromoCodesManager({
   );
   const [removing, setRemoving] = useState<PromoCodeView | null>(null);
 
-  const addCode = canEdit && (
-    <ButtonGroup variant="secondary">
-      <Button
-        onPress={() => {
-          setEditing({ isBatch: true });
-        }}
-      >
-        <Shapes3 aria-hidden />
-        <ToolbarLabel>{t('generate')}</ToolbarLabel>
-      </Button>
-      <Button
-        onPress={() => {
-          setEditing({});
-        }}
-      >
-        <ButtonGroup.Separator />
-        <Plus aria-hidden />
-        <ToolbarLabel>{t('add')}</ToolbarLabel>
-      </Button>
-    </ButtonGroup>
-  );
+  /**
+   * The same two buttons in the toolbar and in the empty state. Only the toolbar's words drop to
+   * `ToolbarLabel` on a narrow row: an empty state has no toolbar to measure, so there they would
+   * be icons with no words at every width, as Guest list's were not.
+   */
+  const addCode = (isToolbar: boolean) =>
+    canEdit && (
+      <ButtonGroup variant="secondary">
+        <Button
+          onPress={() => {
+            setEditing({ isBatch: true });
+          }}
+        >
+          <Shapes3 aria-hidden />
+          {isToolbar ? <ToolbarLabel>{t('generate')}</ToolbarLabel> : t('generate')}
+        </Button>
+        <Button
+          onPress={() => {
+            setEditing({});
+          }}
+        >
+          <ButtonGroup.Separator />
+          <Plus aria-hidden />
+          {isToolbar ? <ToolbarLabel>{t('add')}</ToolbarLabel> : t('add')}
+        </Button>
+      </ButtonGroup>
+    );
 
   const stateFilter = {
     param: 'state',
@@ -115,7 +121,7 @@ export function PromoCodesManager({
     <ListTemplate aria-label={t('region')}>
       {header}
       {page.total === 0 && !isFiltered ? (
-        <EmptyState action={addCode} icon={Percent} size="lg" title={t('empty')}>
+        <EmptyState action={addCode(false)} icon={Percent} size="lg" title={t('empty')}>
           {t('emptyHint')}
         </EmptyState>
       ) : (
@@ -125,7 +131,7 @@ export function PromoCodesManager({
             searchLabel={t('search')}
           >
             <ListActions canEdit={canEdit} eventId={eventId} organizationId={organizationId} />
-            {addCode}
+            {addCode(true)}
           </ListToolbar>
           <DataGrid
             columns={columns}

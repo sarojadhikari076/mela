@@ -174,6 +174,13 @@ area. A spec section such as §4.1 is in the owner's design audit, `private/audi
 - **The timezone field draws a placeholder shape until hydrated** (React Aria builds its list only in the browser, which caused React #418 on Settings); a brief swap is visible on a full page load.
 - **Records that belong to no one event ignore the organisation's chosen zone** (decision 763): the sales trend and entertainment tax take it from the currency, and the cross-event Orders list's day filter and its export read London days (`DEFAULT_TIMEZONE` in `orders.service.ts`), which differs only once someone changes the home zone in Settings.
 
+- **The event header still passes `variant="track"` to `NavTabs`** (`components/events/event-tabs.tsx`), which now draws the same tabs as every strip (decision 900); drop the prop once the event's pages move into the sidebar, and the variant with it.
+- **`PageHeader` still stacks its actions under the title below `sm`** (`shared/shell/page-header.tsx`), the one heading decision 905 didn't reach; the shell's stream owns that file.
+- **Plain radio lists keep HeroUI's own spacing** (label, description, then each option 16px down): only radio-card groups (What you run, brand colour) are spaced as fields (decision 902). `FormRadioGroup` in `shared/forms/` has no caller.
+- **Tabs are 40px tall** (decision 900), under doc 04's 44px for a control, as the header buttons are; growing them would push every page's content down 4px more under its title.
+- **The top bar's icons and the sidebar's toggle stay ghost** (decision 904 leaves the shell to its own stream); they sit in a bar that is itself a shape.
+- **Guest list's toolbar takes two rows on a phone**: the search, Filters, Download and the two add buttons don't fit one, against doc 04's one-row rule.
+
 ### Account and Settings
 
 - **Account has no email change or profile photo** (spec 3.2): an email change needs the new address proved, which means reopening the email-code change routes decision 761 closed and telling the old address, test first.

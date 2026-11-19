@@ -587,10 +587,11 @@ Plain, warm, human. Write "Your card was declined. Try another card or contact y
   `SectionHeader`, used by `Panel` and by any page with the same shape. A title and an action are
   short and always fit a row together; the prose is what wants the full width, and a wrapping row
   drops the action below it at the start of a line (decision 399).
-- **Any heading with actions is one wrapping row** (decision 905): the title grows from 10rem,
-  the actions never shrink, and they move under the title only when they and 10rem of it don't
-  fit, never into a column switched on at a breakpoint. `SectionHeader` is the model; a label
-  beside its value (`Fact`'s `beside`) and a QR code beside its key wrap the same way.
+- **Any heading with actions is one wrapping row** (decision 905): the title keeps its own width
+  and grows into what is left, the actions never shrink, and they move under the title only when
+  the two don't fit on one line, never into a column switched on at a breakpoint. A title too long
+  for the row wraps its own words. `SectionHeader` is the model; a label beside its value
+  (`Fact`'s `beside`) and a QR code beside its key wrap the same way, from a 12rem basis.
 - **A toolbar is one row at every width, and it buys that row in a fixed order.** The search
   flexes between 8rem and 18rem and gives first; then an action's word goes, because its icon and
   accessible name still say what it does; a filter's *value* goes last, and only as far as the

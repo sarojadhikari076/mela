@@ -139,7 +139,7 @@ function ScheduleSection({
     <section className="flex flex-col gap-2">
       {/* One wrapping row: the action moves under the title only when they don't fit (905). */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <Heading className="min-w-0 grow basis-40 text-sm font-semibold" level={3}>
+        <Heading className="min-w-0 grow text-sm font-semibold" level={3}>
           {t('panel.schedule')}
         </Heading>
         {canSchedule && terms && !isCompleted && !isCancelled && (

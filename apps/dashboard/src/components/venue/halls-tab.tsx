@@ -50,8 +50,12 @@ export function HallsTab({ organizationId, setup, canEdit }: HallsTabProps) {
       rents.length > 0
         ? rents
             .map(
+              // No-break spaces, so a shift and its rent never part at the end of a line.
               ({ shiftId, amountMinor }) =>
-                `${shiftNames.get(shiftId) ?? ''} ${formatMoney({ amountMinor, currency })}`,
+                `${shiftNames.get(shiftId) ?? ''} ${formatMoney({ amountMinor, currency })}`.replaceAll(
+                  ' ',
+                  '\u00a0',
+                ),
             )
             .join(' · ')
         : t('hall.noRent'),

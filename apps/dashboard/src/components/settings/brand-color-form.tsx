@@ -79,8 +79,9 @@ export function BrandColorForm({ organizationId, brandColor }: BrandColorFormPro
         control={control}
         name="brandColor"
         render={({ field }) => (
+          // Spaced as every field is: label, the swatches, then the description (decision 902).
           <RadioGroup
-            className="gap-3"
+            className="gap-1"
             name={field.name}
             value={field.value}
             onChange={(value) => {
@@ -88,12 +89,11 @@ export function BrandColorForm({ organizationId, brandColor }: BrandColorFormPro
             }}
           >
             <Label>{t('label')}</Label>
-            <Description>{t('description')}</Description>
             <div className="flex flex-wrap gap-2">
               {BRAND_COLOR_IDS.map((id) => (
                 // `Radio` is only the field wrapper. `Radio.Content` is the radio itself, so the
                 // swatch has to live inside it or there is nothing to click (doc 04).
-                <Radio key={id} data-brand={id} value={id}>
+                <Radio key={id} className="mt-0" data-brand={id} value={id}>
                   <Radio.Content className="gap-2 rounded-lg border border-border bg-surface py-1.5 pr-3 pl-2 transition-colors data-focus-visible:ring-2 data-focus-visible:ring-focus data-selected:border-accent">
                     <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
                       {field.value === id && <Check aria-hidden className="size-3" />}
@@ -103,6 +103,7 @@ export function BrandColorForm({ organizationId, brandColor }: BrandColorFormPro
                 </Radio>
               ))}
             </div>
+            <Description>{t('description')}</Description>
           </RadioGroup>
         )}
       />

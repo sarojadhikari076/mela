@@ -97,7 +97,7 @@ export function PayoutsCard({
     // The padding of every other settings card, so their words start on one edge.
     <CardRoot className="p-5" id="payouts">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <CardTitle className="min-w-0 grow basis-40">{t('title')}</CardTitle>
+        <CardTitle className="min-w-0 grow">{t('title')}</CardTitle>
         <StatusChip tone={STATUS_TONES.payments[status]}>{t(`status.${status}.label`)}</StatusChip>
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-4">
