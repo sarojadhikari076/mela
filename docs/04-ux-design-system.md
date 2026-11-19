@@ -534,6 +534,7 @@ Plain, warm, human. Write "Your card was declined. Try another card or contact y
 | No data | No orders yet. Share your event link to start selling. |
 
 - **A hint is eight words or fewer and never restates its label.** Longer goes in a tooltip behind an info button, or in doc 19.
+- **A description is twelve words or fewer, and no message runs past 120 characters**, except a plural or select message and the storefront's legal and marketing prose. `pnpm lint:copy` holds all three rules on every app's English messages (decision 813).
 - **A page title has a lead only when it adds a fact** the title and the page don't show: a period, a scope, a zone.
 - **Buttons are verbs**, plus a noun only where the verb alone is ambiguous. Never Submit, OK or Open.
 - **One network-error vocabulary:** "Couldn't load this page" and "Check your connection, then try again", with a second sentence only where money needs reassurance.

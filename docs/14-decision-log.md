@@ -2700,3 +2700,7 @@ Decision 004's trade-offs are managed deliberately:
 ### 812. An order's resent text is named by the outbox job that sends it, so a retry texts nothing
 
 **Instead of:** Leaving resends unkeyed (a job retried after its text went texted again and used another of the order's three resends, so one click could use all three); a key from the click itself (the outbox payload carries only the order) **Why:** The send scope of decision 810 already names the job the same way on every attempt, so the resend's row takes `send_key = resend:<job>`, and `message_order_once`, a partial unique index on the order and the key, turns the retry's row into "already sent" as `message_booking_once` does for bookings. The email the same handler sends is covered by 810
+
+### 813. Copy length is checked by a script: hints 8 words, descriptions 12, any message 120 characters
+
+**Instead of:** Leaving doc 04's rules to review (a hint of thirty words passed every review that let it through, and 150 messages had grown past the limits); an ESLint rule over JSX strings (the copy is in the message files, not the components) **Why:** `scripts/copy-lint.mjs` reads every app's English messages, which the parity test keeps the Nepali in step with, and names each one over its limit. Plural and select messages hold several sentences on purpose, and the storefront's legal and marketing pages are prose people read on purpose, so those are left out. It joins `pnpm check` once the copy pass brings the count to zero

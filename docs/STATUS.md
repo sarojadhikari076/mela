@@ -11,11 +11,11 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The pre-launch pass** (18-19 Nov, decisions 731-811): three audits, a design research round,
+**The pre-launch pass** (18-19 Nov, decisions 731-813): three audits, a design research round,
 then fixes in slices on `main` (`git log` has each). Money and security: whole rupees, the
 late-refund race, the storefront always signed out, team links that ask first, per-person rate
 limits, SMS approval and caps, code-email caps, a key ring for sealed accounts (809), emails that
-can't repeat on a retry (810) and link no Google font (811). Palaces: quotes agreed in person,
+can't repeat on a retry (810) and link no Google font (811), resent texts keyed by job (812). Palaces: quotes agreed in person,
 readable codes, the quote cap, cancelled bookings, families' privacy rights. Short tables hug their
 rows (808). Doc 20 is now a one-line-an-item register, starting with the owner's launch settings.
 Ops and docs: Next 16.4.5, `pnpm gate`, private material out of git, ten ADRs (`docs/adr/`).
