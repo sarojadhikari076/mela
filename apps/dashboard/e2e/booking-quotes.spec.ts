@@ -81,7 +81,7 @@ test('a manager prices a quote, and the family accepts it with the code texted t
 
 test('a manager sends a confirmed family a new plate count as a quote', async ({ page }) => {
   await atUtsav(page);
-  await page.goto('/venue/bookings?tab=confirmed');
+  await page.goto('/venue/bookings?status=CONFIRMED');
   await page
     .getByRole('link', { name: /Shrestha family/ })
     .first()

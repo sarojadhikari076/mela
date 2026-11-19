@@ -7,14 +7,19 @@ test.use({ storageState: STORAGE_STATE });
 const checklist = (page: Page) => page.getByRole('region', { name: 'Get ready to publish' });
 const publishButton = (page: Page) => page.getByRole('button', { name: 'Publish', exact: true });
 
-async function chooseRefundPolicy(page: Page) {
+/**
+ * A new event starts with a refund policy and no description (decision 764), so describing it is
+ * the required step the checklist still asks for.
+ */
+async function describeEvent(page: Page) {
   const overview = page.url();
 
-  await page.getByRole('link', { name: 'Choose a refund policy' }).click();
-  await expect(page).toHaveURL(/\/settings\?tab=rules$/);
+  await checklist(page)
+    .getByRole('link', { name: /Describe your event/ })
+    .click();
+  await expect(page).toHaveURL(/\/settings\?tab=details$/);
 
-  await page.getByRole('button', { name: /Refund policy/ }).click();
-  await page.getByRole('option', { name: 'Refunds up to 14 days before' }).click();
+  await page.getByLabel('Description').fill('An evening by the river.');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Event saved')).toBeVisible();
   await page.goto(overview);
@@ -35,6 +40,20 @@ async function addTicket(page: Page, eventUrl: string) {
   await page.goto(eventUrl);
 }
 
+/** Publishing asks first, then offers the event's link to share (decision 764). */
+async function publish(page: Page, name: string) {
+  await publishButton(page).click();
+  await page
+    .getByRole('alertdialog', { name: `Publish ${name}?` })
+    .getByRole('button', { name: 'Publish' })
+    .click();
+  await page
+    .getByRole('dialog', { name: `${name} is on sale` })
+    .getByRole('button', { name: 'Done' })
+    .click();
+  await expect(page.getByText('Published', { exact: true }).first()).toBeVisible();
+}
+
 async function chooseFromMenu(page: Page, item: string) {
   await page.getByRole('button', { name: 'More event actions' }).click();
   await page.getByRole('menuitem', { name: item }).click();
@@ -48,7 +67,7 @@ async function readyEvent(page: Page, name: string) {
   await expect(checklist(page)).toContainText('2 of 4 required steps done');
   await expect(publishButton(page)).toBeDisabled();
 
-  await chooseRefundPolicy(page);
+  await describeEvent(page);
   await expect(checklist(page)).toContainText('3 of 4 required steps done');
 
   await addTicket(page, eventUrl);
@@ -90,11 +109,10 @@ test('an event is scheduled, moved and cancelled', async ({ page }) => {
 });
 
 test('an organiser follows the checklist, publishes, and can go back', async ({ page }) => {
-  await readyEvent(page, `E2E Publish ${String(Date.now())}`);
+  const name = `E2E Publish ${String(Date.now())}`;
 
-  await publishButton(page).click();
-  await expect(page.getByText('Your event is live')).toBeVisible();
-  await expect(page.getByText('Published', { exact: true })).toBeVisible();
+  await readyEvent(page, name);
+  await publish(page, name);
   await expect(checklist(page)).toBeHidden();
 
   await chooseFromMenu(page, 'Move back to draft');
@@ -106,8 +124,7 @@ test('cancelling needs the event’s name, and is final', async ({ page }) => {
   const name = `E2E Cancel ${String(Date.now())}`;
 
   await readyEvent(page, name);
-  await publishButton(page).click();
-  await expect(page.getByText('Published', { exact: true })).toBeVisible();
+  await publish(page, name);
 
   await chooseFromMenu(page, 'Cancel event');
 

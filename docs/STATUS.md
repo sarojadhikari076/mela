@@ -44,11 +44,11 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 
 ## Next step
 
-**The owner tests wave 2**: the test guide's "Wave 2" section, after `pnpm install`,
-`pnpm db:deploy`, `pnpm --filter @mela/db generate` and `pnpm db:seed`. `pnpm gate` stamps a
-commit before any release. Then doc 20's "Left by the pre-launch redesign", by area (an email
-change, the event page's extras, Record refund, the door app's leftovers), and the owner's launch
-settings at its top. The spec is `private/audits-2026-11-18/` (git-ignored).
+**Make `pnpm gate` pass on `main`.** Its browser suite failed 8 of 271 on 19 Nov: five specs wave
+1 left stale (740, 761, 764) are fixed in the working tree; open are `booking-quotes` (a bookings
+list link that didn't open), `tickets`' reorder drag and `discovery-dashboard`'s lineup. Then the
+owner tests wave 2 (test guide, "Wave 2", after `pnpm install`, `db:deploy`, `db generate`,
+`db:seed`), then doc 20's "Left by the pre-launch redesign" and the launch settings at its top.
 
 ## The deployment
 

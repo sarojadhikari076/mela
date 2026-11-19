@@ -380,7 +380,8 @@ test('the board fills the window, and only columns scroll', async ({ page }) => 
 
   const column = page.getByRole('region', { name: 'General admission' });
   const add = page.getByRole('button', { name: 'Add ticket to General admission' });
-  const heading = column.getByRole('heading', { level: 3 });
+  // Each card's title is a heading too (decision 740), so the column's own is named.
+  const heading = column.getByRole('heading', { level: 3, name: 'General admission' });
 
   await expect(add).toBeInViewport();
   await expect(heading).toBeInViewport();

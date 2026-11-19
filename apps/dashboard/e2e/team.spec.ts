@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { Browser, Page } from '@playwright/test';
 
+import { emailedCode } from './sign-up';
 import { chooseFromMenu, expect, MAILPIT_API, STORAGE_STATE, test } from './support';
 
 test.use({ storageState: STORAGE_STATE });
@@ -75,6 +76,12 @@ test('a new person joins from the email, and the owner can manage them', async (
   await guest.getByLabel('Email', { exact: true }).fill(to);
   await guest.getByLabel('Password').fill(PASSWORD);
   await guest.getByRole('button', { name: 'Create account' }).click();
+  // The address is confirmed by its emailed code first (decision 761), which leads back here.
+  await expect(guest.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+  await guest
+    .getByRole('textbox')
+    .first()
+    .fill(await emailedCode(guest, to));
 
   await guest.getByRole('button', { name: 'Join Riverside Events' }).click();
   await expect(guest).toHaveURL('/');
