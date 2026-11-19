@@ -24,16 +24,28 @@ async function atUtsav(page: Page) {
   expect(response.ok()).toBe(true);
 }
 
+/**
+ * Opens a family's booking from the list, pressing again until its page shows: the list is a
+ * `DataGrid`, the route's own client component, so a press before it hydrates can be lost.
+ */
+async function openBooking(page: Page, family: string) {
+  const heading = page.getByRole('heading', { level: 1, name: `${family} family` });
+
+  await expect(async () => {
+    await page
+      .getByRole('link', { name: new RegExp(`${family} family`) })
+      .first()
+      .click({ timeout: 2_000 });
+    await expect(heading).toBeVisible({ timeout: 3_000 });
+  }).toPass();
+}
+
 test('a manager prices a quote, and the family accepts it with the code texted to them', async ({
   page,
 }) => {
   await atUtsav(page);
   await page.goto('/venue/bookings');
-  await page
-    .getByRole('link', { name: /Gurung family/ })
-    .first()
-    .click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Gurung family' })).toBeVisible();
+  await openBooking(page, 'Gurung');
 
   // The seeded quote, then a new one from the same choices, which replaces it, link and all.
   await expect(page.getByText('Total, all in')).toBeVisible();
@@ -82,11 +94,7 @@ test('a manager prices a quote, and the family accepts it with the code texted t
 test('a manager sends a confirmed family a new plate count as a quote', async ({ page }) => {
   await atUtsav(page);
   await page.goto('/venue/bookings?status=CONFIRMED');
-  await page
-    .getByRole('link', { name: /Shrestha family/ })
-    .first()
-    .click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Shrestha family' })).toBeVisible();
+  await openBooking(page, 'Shrestha');
 
   await expect(async () => {
     await page.getByRole('button', { name: 'Change plates' }).click();
