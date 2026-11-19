@@ -8,6 +8,7 @@ import { useEffect, useRef } from 'react';
 import { currentHref, type NavIcon } from '../lib/navigation';
 
 import { AppLink } from './app-link';
+import { TAB_SLOTS, TAB_STRIP } from './tab-look';
 
 export type NavTab = {
   href: Route;
@@ -18,35 +19,26 @@ export type NavTab = {
   count?: number;
 };
 
-const VARIANTS = {
-  /** An object's sections under its header, as HeroUI's secondary tabs draw them. */
-  underline: {
-    list: 'flex min-w-max gap-1 border-b border-separator',
-    tab: 'relative flex h-10 items-center gap-1.5 px-3 text-sm whitespace-nowrap text-muted transition-colors hover:text-foreground',
-    current:
-      'font-medium text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent',
-  },
-  /** The pages of one section, as HeroUI's default tabs draw a segmented track. */
-  track: {
-    list: 'inline-flex min-w-max gap-1 rounded-lg bg-default p-1',
-    tab: 'flex h-8 items-center gap-1.5 rounded-md px-3 text-sm whitespace-nowrap text-muted transition-colors hover:text-foreground',
-    current: 'bg-segment font-medium text-segment-foreground shadow-xs',
-  },
-};
-
 export type NavTabsProps = {
   label: string;
   tabs: readonly NavTab[];
-  variant?: keyof typeof VARIANTS;
+  /**
+   * Ignored: every strip of pages has one look (decision 900), so `track` draws the same tabs,
+   * until the event header stops passing it. A choice over one list, such as a range, is
+   * `LinkSegmented`.
+   */
+  variant?: 'underline' | 'track';
   className?: string;
 };
 
 /**
- * Sections that are pages, as a row of links (decision 743). Links rather than HeroUI `Tabs`,
- * because each section has its own address and a tab role would promise panels that aren't there.
- * The current one is the longest address the page is under, scrolled into view on a phone.
+ * Sections that are pages, as links (decision 743) drawn as HeroUI's secondary tabs, stacked over
+ * the page at every width (decision 900). Links rather than HeroUI `Tabs`, because each section
+ * has its own address and a tab role would promise panels that aren't there. The current one is
+ * the longest address the page is under, scrolled into view where the strip is wider than the
+ * screen.
  */
-export function NavTabs({ label, tabs, variant = 'underline', className = '' }: NavTabsProps) {
+export function NavTabs({ label, tabs, className = '' }: NavTabsProps) {
   const pathname = usePathname();
   const isDecided = tabs.some(({ isCurrent }) => isCurrent !== undefined);
   const current = isDecided
@@ -56,7 +48,6 @@ export function NavTabs({ label, tabs, variant = 'underline', className = '' }: 
         pathname,
       );
   const strip = useRef<HTMLDivElement>(null);
-  const styles = VARIANTS[variant];
 
   useEffect(() => {
     strip.current
@@ -65,30 +56,39 @@ export function NavTabs({ label, tabs, variant = 'underline', className = '' }: 
   }, [current]);
 
   return (
-    <nav aria-label={label} className={`min-w-0 ${className}`}>
-      <ScrollShadow ref={strip} hideScrollBar orientation="horizontal">
-        <ul className={styles.list}>
-          {tabs.map(({ href, label: tabLabel, icon: Icon, count }) => {
-            const isCurrent = href === current;
+    <nav
+      aria-label={label}
+      className={`${TAB_SLOTS.root} min-w-0 ${className}`}
+      data-orientation="horizontal"
+    >
+      {/* The hairline is on the container, as HeroUI draws it, so it holds still as the row scrolls. */}
+      <div className={TAB_SLOTS.container}>
+        <ScrollShadow ref={strip} hideScrollBar orientation="horizontal">
+          <ul className={`${TAB_SLOTS.list} ${TAB_STRIP.list}`} data-orientation="horizontal">
+            {tabs.map(({ href, label: tabLabel, icon: Icon, count }) => {
+              const isCurrent = href === current;
 
-            return (
-              <li key={href} className="flex">
-                <AppLink
-                  aria-current={isCurrent ? 'page' : undefined}
-                  className={`${styles.tab} rounded-md outline-none focus-visible:ring-2 focus-visible:ring-focus ${isCurrent ? styles.current : ''}`}
-                  href={href}
-                >
-                  {Icon && <Icon aria-hidden className="size-4 shrink-0" />}
-                  {tabLabel}
-                  {count !== undefined && (
-                    <span className="text-xs font-normal text-muted tabular-nums">{count}</span>
-                  )}
-                </AppLink>
-              </li>
-            );
-          })}
-        </ul>
-      </ScrollShadow>
+              return (
+                <li key={href} className="flex">
+                  <AppLink
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className={`${TAB_SLOTS.tab} ${TAB_STRIP.tab} no-underline`}
+                    data-selected={isCurrent || undefined}
+                    href={href}
+                  >
+                    {Icon && <Icon aria-hidden className="size-4 shrink-0" />}
+                    {tabLabel}
+                    {count !== undefined && (
+                      <span className="text-xs font-normal text-muted tabular-nums">{count}</span>
+                    )}
+                    {isCurrent && <span aria-hidden className={TAB_SLOTS.indicator} />}
+                  </AppLink>
+                </li>
+              );
+            })}
+          </ul>
+        </ScrollShadow>
+      </div>
     </nav>
   );
 }

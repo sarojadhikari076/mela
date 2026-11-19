@@ -1,6 +1,12 @@
 'use client';
 
-import { ToggleButton, ToggleButtonGroup, Tooltip } from '@heroui/react';
+import {
+  ToggleButton,
+  ToggleButtonGroup,
+  toggleButtonGroupVariants,
+  toggleButtonVariants,
+  Tooltip,
+} from '@heroui/react';
 import type { ComponentType, SVGProps } from 'react';
 import { SelectionIndicator } from 'react-aria-components/SelectionIndicator';
 
@@ -14,7 +20,7 @@ export type SegmentedOption = {
 };
 
 /** `md` matches a field or button, for sitting in a toolbar beside them. */
-const SIZES = {
+const SEGMENT_SIZES = {
   sm: { label: 'h-7 px-2.5 text-xs', icon: 'size-7 p-0' },
   md: { label: 'h-8 px-3 text-sm', icon: 'size-8 p-0' },
 } as const;
@@ -27,13 +33,28 @@ const SEGMENT =
 const INDICATOR =
   'absolute inset-0 -z-10 rounded-[inherit] bg-segment shadow-surface transition-[translate,width,height] duration-(--duration-slow) ease-(--ease-out-fluid) motion-reduce:transition-none';
 
+const TRACK = 'gap-0.5 rounded-3xl bg-default p-0.5';
+
+export type SegmentSize = keyof typeof SEGMENT_SIZES;
+
+/**
+ * The same look for a row of links, where each choice is an address, such as a list's range
+ * (decision 900): HeroUI's own toggle-button classes with this file's overrides, and the chosen
+ * one marked with `data-selected` and carrying the indicator.
+ */
+export const segmentedLinkClasses = (size: SegmentSize) => ({
+  track: `${toggleButtonGroupVariants({ isDetached: true }).base()} ${TRACK}`,
+  segment: `${toggleButtonVariants({ size: 'sm' })} ${SEGMENT} ${SEGMENT_SIZES[size].label}`,
+  indicator: INDICATOR,
+});
+
 export type SegmentedProps = {
   label: string;
   options: readonly SegmentedOption[];
   /** Null draws nothing as chosen, for a value the server can't know yet. */
   value: string | null;
   onChange: (id: string) => void;
-  size?: keyof typeof SIZES;
+  size?: SegmentSize;
 };
 
 /** HeroUI's Segment is a Pro component, so this is our own version of it. See doc 04. */
@@ -43,7 +64,7 @@ export function Segmented({ label, options, value, onChange, size = 'sm' }: Segm
       disallowEmptySelection
       isDetached
       aria-label={label}
-      className="gap-0.5 rounded-3xl bg-default p-0.5"
+      className={TRACK}
       selectedKeys={value === null ? [] : [value]}
       selectionMode="single"
       size="sm"
@@ -61,7 +82,7 @@ export function Segmented({ label, options, value, onChange, size = 'sm' }: Segm
             <ToggleButton
               isIconOnly
               aria-label={name}
-              className={`${SEGMENT} ${SIZES[size].icon}`}
+              className={`${SEGMENT} ${SEGMENT_SIZES[size].icon}`}
               id={id}
             >
               <SelectionIndicator className={INDICATOR} />
@@ -70,7 +91,7 @@ export function Segmented({ label, options, value, onChange, size = 'sm' }: Segm
             <Tooltip.Content>{name}</Tooltip.Content>
           </Tooltip>
         ) : (
-          <ToggleButton key={id} className={`${SEGMENT} ${SIZES[size].label}`} id={id}>
+          <ToggleButton key={id} className={`${SEGMENT} ${SEGMENT_SIZES[size].label}`} id={id}>
             <SelectionIndicator className={INDICATOR} />
             <span lang={lang}>{name}</span>
           </ToggleButton>

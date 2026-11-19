@@ -93,8 +93,11 @@ export function BookingsList({
 
   return (
     <ListTemplate aria-label={t('list.title')}>
-      {header}
-      <NavTabs label={t('list.label')} tabs={tabs} />
+      {/* The title is 8px over the tabs, as every title with tabs under it is (decision 901). */}
+      <div className="flex flex-col gap-2">
+        {header}
+        <NavTabs label={t('list.label')} tabs={tabs} />
+      </div>
       <ListScope>
         <ListToolbar filters={filters} searchLabel={t('list.search')} />
         <DataGrid

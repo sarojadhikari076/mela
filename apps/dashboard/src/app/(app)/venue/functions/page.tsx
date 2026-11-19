@@ -10,7 +10,7 @@ import { FunctionList } from '../../../../components/bookings/function-list';
 import { FUNCTION_RANGES, functionDays, readFunctionRange } from '../../../../lib/function-range';
 import { getFunctionSheetDay } from '../../../../lib/server/function-sheets';
 import { getActiveMembership } from '../../../../lib/server/session';
-import { NavTabs } from '../../../../shared/nav-tabs';
+import { LinkSegmented } from '../../../../shared/link-segmented';
 import { PageHeader } from '../../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,14 +47,13 @@ export default async function FunctionsPage({ searchParams }: FunctionsPageProps
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <PageHeader title={t('dayTitle')} />
-      <NavTabs
+      <LinkSegmented
         label={t('rangeLabel')}
-        tabs={FUNCTION_RANGES.map((each) => ({
+        segments={FUNCTION_RANGES.map((each) => ({
           href: each === 'week' ? '/venue/functions' : `/venue/functions?range=${each}`,
           label: t(`range.${each}`),
           isCurrent: each === range,
         }))}
-        variant="track"
       />
       {days.sheets.length === 0 ? (
         <EmptyState icon={FileText} title={t(`empty.${range}`)}>

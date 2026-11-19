@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, FINANCE, followLink, signIn, STORAGE_STATE, test } from './support';
 
-/** Settings' own sub-navigation (decision 841): a list at wide widths, scrolling tabs below. */
+/** Settings' own sub-navigation (decision 841): a strip of tabs over the page at every width (900). */
 const settingsPages = (page: Page) => page.getByRole('navigation', { name: 'Settings pages' });
 const saveBar = (page: Page) => page.getByRole('region', { name: 'Unsaved changes' });
 

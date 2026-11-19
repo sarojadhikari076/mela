@@ -2,7 +2,9 @@
 
 import { Tabs } from '@heroui/react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Suspense, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
+
+import { TAB_PANEL, TAB_STRIP, TABS_ROOT } from './tab-look';
 
 export type UrlTab = { id: string; label: string; icon: ReactNode };
 
@@ -39,21 +41,67 @@ export type TabListProps = { label: string; tabs: readonly UrlTab[] };
  * nearer than the route's `loading.tsx` the whole page would hide, and the collection registering
  * again as it came back would hide it again, until React stopped the loop with error #185. Here
  * only that icon waits, and it appears when its row lands.
+ *
+ * It is the same strip as `NavTabs` (decision 900): the chosen tab is scrolled into view where the
+ * strip is wider than the screen, and HeroUI's scroll arrows stay hidden, as `NavTabs` has none.
  */
 export function TabList({ label, tabs }: TabListProps) {
   return (
-    <Tabs.ListContainer className="w-fit max-w-full">
-      <Tabs.List aria-label={label}>
+    <Tabs.ListContainer className="[&>button]:hidden">
+      <Tabs.List aria-label={label} className={TAB_STRIP.list}>
         {tabs.map(({ id, label: tabLabel, icon }) => (
-          <Tabs.Tab key={id} className="gap-1.5 whitespace-nowrap" id={id}>
-            <Suspense fallback={null}>{icon}</Suspense>
-            {tabLabel}
-            <Tabs.Indicator />
+          <Tabs.Tab key={id} className={TAB_STRIP.tab} id={id}>
+            {({ isSelected }) => (
+              <>
+                <Suspense fallback={null}>{icon}</Suspense>
+                {tabLabel}
+                <Tabs.Indicator />
+                <KeepInView isSelected={isSelected} />
+              </>
+            )}
           </Tabs.Tab>
         ))}
       </Tabs.List>
     </Tabs.ListContainer>
   );
+}
+
+/**
+ * Scrolls its tab to the middle of the strip once it is chosen. Inside the tab rather than on the
+ * list, because React Aria draws the tabs from the collection it built, so a ref handed to
+ * `Tabs.Tab` reaches only the copy it collected from.
+ */
+type KeepInViewProps = { isSelected: boolean };
+
+function KeepInView({ isSelected }: KeepInViewProps) {
+  const marker = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (isSelected) {
+      marker.current?.parentElement?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+  }, [isSelected]);
+
+  return <span ref={marker} aria-hidden className="hidden" />;
+}
+
+export type PageTabsProps = Omit<ComponentProps<typeof Tabs>, 'variant' | 'align'>;
+
+/**
+ * HeroUI's `Tabs` in the dashboard's one look (decision 900): its secondary variant, with what they
+ * switch 24px under the hairline. Every set of panels starts here, so none can be drawn as a pill.
+ */
+export function PageTabs({ className = '', ...props }: PageTabsProps) {
+  return (
+    <Tabs align="start" className={`${TABS_ROOT} ${className}`} variant="secondary" {...props} />
+  );
+}
+
+export type PageTabPanelProps = ComponentProps<typeof Tabs.Panel>;
+
+/** One tab's content, with nothing between it and the gap `PageTabs` sets. */
+export function PageTabPanel({ className = '', ...props }: PageTabPanelProps) {
+  return <Tabs.Panel className={`${TAB_PANEL} ${className}`} {...props} />;
 }
 
 export type UrlTabsProps = {
@@ -67,8 +115,7 @@ export function UrlTabs({ label, tabs, fallback }: UrlTabsProps) {
   const [selected, select] = useUrlTab(tabs, fallback);
 
   return (
-    <Tabs
-      className="w-full"
+    <PageTabs
       selectedKey={selected}
       onSelectionChange={(key) => {
         select(String(key));
@@ -76,10 +123,10 @@ export function UrlTabs({ label, tabs, fallback }: UrlTabsProps) {
     >
       <TabList label={label} tabs={tabs} />
       {tabs.map(({ id, content }) => (
-        <Tabs.Panel key={id} className="px-0 pt-4" id={id}>
+        <PageTabPanel key={id} id={id}>
           {content}
-        </Tabs.Panel>
+        </PageTabPanel>
       ))}
-    </Tabs>
+    </PageTabs>
   );
 }

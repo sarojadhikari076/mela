@@ -15,7 +15,8 @@ export async function FinanceHeader({ currency, actions }: FinanceHeaderProps) {
   const [t, nav] = await Promise.all([getTranslations('finance'), getTranslations('nav')]);
 
   return (
-    <div className="flex flex-col gap-4">
+    // The title is 8px over the tabs, as every title with tabs under it is (decision 901).
+    <div className="flex flex-col gap-2">
       <PageHeader actions={actions} title={t('title')} />
       <NavTabs
         label={nav('financePages')}

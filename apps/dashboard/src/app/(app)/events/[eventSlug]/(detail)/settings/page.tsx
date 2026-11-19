@@ -28,10 +28,11 @@ export default async function EventSettingsPage({ params }: EventRouteProps) {
   const t = await getTranslations('eventForm');
 
   return (
-    <div className="flex flex-col gap-4">
+    // The title is 8px over the tabs, as every title with tabs under it is (decision 901).
+    <div className="flex flex-col gap-2">
       <PageHeader level={2} title={t('settingsMetaTitle')} />
       {!isEditable && (
-        <Alert>
+        <Alert className="my-2">
           <Alert.Indicator />
           <Alert.Content>
             <Alert.Title>{t('lockedTitle')}</Alert.Title>

@@ -9,7 +9,7 @@ import { MoneyDueList, TakingsTable } from '../../../../components/bookings/venu
 import { getMoneyDue, getTakings } from '../../../../lib/server/bookings';
 import { getActiveMembership } from '../../../../lib/server/session';
 import { readTakingsRange, TAKINGS_RANGES, takingsDays } from '../../../../lib/takings-range';
-import { NavTabs } from '../../../../shared/nav-tabs';
+import { LinkSegmented } from '../../../../shared/link-segmented';
 import { PageHeader } from '../../../../shared/shell/page-header';
 import { UrlTabs } from '../../../../shared/url-tabs';
 
@@ -52,14 +52,13 @@ export default async function VenueMoneyPage({ searchParams }: VenueMoneyPagePro
 
   const language = languageOf(locale);
   const ranges = (
-    <NavTabs
+    <LinkSegmented
       label={t('rangeLabel')}
-      tabs={TAKINGS_RANGES.map((each) => ({
+      segments={TAKINGS_RANGES.map((each) => ({
         href: each === 'today' ? '/venue/money' : `/venue/money?range=${each}`,
         label: t(`range.${each}`),
         isCurrent: each === range,
       }))}
-      variant="track"
     />
   );
 

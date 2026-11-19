@@ -33,7 +33,12 @@ export {
   type FormSheetProps,
   type SheetPanelProps,
 } from './sheet.js';
-export { Segmented, type SegmentedOption } from './segmented.js';
+export {
+  Segmented,
+  segmentedLinkClasses,
+  type SegmentedOption,
+  type SegmentSize,
+} from './segmented.js';
 export { SkipLink } from './skip-link.js';
 export { ErrorScreen, type ErrorScreenProps } from './error-screen.js';
 export { StatusScreen } from './status-screen.js';

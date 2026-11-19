@@ -1,7 +1,7 @@
 'use client';
 
 import { Calendar, CircleInfo, FloppyDisk, Picture, Receipt } from '@gravity-ui/icons';
-import { Form, Tabs } from '@heroui/react';
+import { Form } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { homeTimeZoneOf } from '@mela/contracts';
 import type { CurrencyCode, EventView } from '@mela/contracts';
@@ -11,7 +11,7 @@ import { useEffect, useMemo, type ComponentProps, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { useResolver } from '../../lib/browser/use-resolver';
-import { TabList, useUrlTab, type UrlTab } from '../../shared/url-tabs';
+import { PageTabPanel, PageTabs, TabList, useUrlTab, type UrlTab } from '../../shared/url-tabs';
 
 import { EventDetailsFields, EventRulesFields, EventScheduleFields } from './event-form-fields';
 import { TabCard } from './event-form-steps';
@@ -161,36 +161,31 @@ export function EventForm({
 
     return (
       <Form className="flex flex-col gap-4" validationBehavior="aria" onSubmit={submit}>
-        <Tabs
-          className="w-full"
+        <PageTabs
           selectedKey={tab}
           onSelectionChange={(key) => {
             selectTab(String(key));
           }}
         >
           <TabList label={t('settingsLabel')} tabs={tabs} />
-          <Tabs.Panel className="px-0 pt-4" id="details">
+          <PageTabPanel id="details">
             <TabCard footer={cardFooter} title={t('groups.details')}>
               {details}
             </TabCard>
-          </Tabs.Panel>
-          <Tabs.Panel className="px-0 pt-4" id="schedule">
+          </PageTabPanel>
+          <PageTabPanel id="schedule">
             <TabCard footer={cardFooter} title={t('groups.schedule')}>
               {schedule}
             </TabCard>
-          </Tabs.Panel>
-          <Tabs.Panel className="px-0 pt-4" id="rules">
+          </PageTabPanel>
+          <PageTabPanel id="rules">
             <TabCard footer={cardFooter} title={t('groups.rules')}>
               {rules}
             </TabCard>
-          </Tabs.Panel>
+          </PageTabPanel>
           {/* Images save as each one is chosen, so that tab has nothing to submit. */}
-          {images && (
-            <Tabs.Panel className="px-0 pt-4" id={NO_FORM_TAB}>
-              {images}
-            </Tabs.Panel>
-          )}
-        </Tabs>
+          {images && <PageTabPanel id={NO_FORM_TAB}>{images}</PageTabPanel>}
+        </PageTabs>
       </Form>
     );
   }

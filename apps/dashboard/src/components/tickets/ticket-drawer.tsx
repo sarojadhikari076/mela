@@ -9,7 +9,6 @@ import {
   SheetHeader,
   SheetHeading,
   Spinner,
-  Tabs,
   toast,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -38,7 +37,7 @@ import { useStaleProblem } from '../../lib/browser/use-stale-problem';
 import type { BoardTicket } from '../../lib/ticket-timing';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { ImagePicker } from '../../shared/forms/image-picker';
-import { TabList } from '../../shared/url-tabs';
+import { PageTabPanel, PageTabs, TabList } from '../../shared/url-tabs';
 
 import { TicketAdvancedFields } from './ticket-advanced-fields';
 import { ticketFormSchema, toFormValues, toInput, type TicketFormValues } from './ticket-form';
@@ -190,8 +189,7 @@ export function TicketDrawer({
             })(submitEvent);
           }}
         >
-          <Tabs
-            className="w-full"
+          <PageTabs
             selectedKey={tab}
             onSelectionChange={(key) => {
               setTab(key as DrawerTab);
@@ -217,7 +215,7 @@ export function TicketDrawer({
                 },
               ]}
             />
-            <Tabs.Panel className="flex flex-col gap-8 px-0 pt-5" id="ticket">
+            <PageTabPanel className="flex flex-col gap-8" id="ticket">
               <FormTextField control={control} name="name" label={t('name')} />
               <TicketPriceFields
                 control={control}
@@ -226,8 +224,8 @@ export function TicketDrawer({
                 pools={pools}
                 price={price}
               />
-            </Tabs.Panel>
-            <Tabs.Panel className="flex flex-col gap-4 px-0 pt-5" id="details">
+            </PageTabPanel>
+            <PageTabPanel className="flex flex-col gap-4" id="details">
               <FormSelectField
                 control={control}
                 name="itemType"
@@ -266,8 +264,8 @@ export function TicketDrawer({
                   return Promise.resolve();
                 }}
               />
-            </Tabs.Panel>
-            <Tabs.Panel className="flex flex-col gap-8 px-0 pt-5" id="rules">
+            </PageTabPanel>
+            <PageTabPanel className="flex flex-col gap-8" id="rules">
               <TicketSalesRules
                 control={control}
                 event={event}
@@ -281,8 +279,8 @@ export function TicketDrawer({
                 isExpanded={advancedOpen}
                 onExpandedChange={setAdvancedOpen}
               />
-            </Tabs.Panel>
-          </Tabs>
+            </PageTabPanel>
+          </PageTabs>
         </Form>
       </SheetBody>
       <SheetFooter className="flex-col items-stretch">
