@@ -220,7 +220,7 @@
       "removeTitle": "{name} लाई हटाउने?"
     },
     "pending": {
-      "heading": "बाँकी निमन्त्रणाहरू",
+      "heading": "निमन्त्रणाहरू",
       "invitedBy": "{role} · {name} ले निमन्त्रणा गर्नुभएको",
       "invitedByExpires": "{role} · {name} ले निमन्त्रणा गर्नुभएको · {date} मा सकिन्छ",
       "expired": "म्याद सकिएको",

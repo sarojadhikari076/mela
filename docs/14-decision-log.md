@@ -2680,3 +2680,7 @@ Decision 004's trade-offs are managed deliberately:
 ### 807. A page read under a staff view is noted only once it has answered
 
 **Instead of:** Noting it in `PolicyGuard`, before the handler (an address with a made-up id passed the guard, 404ed and was noted, so the record could be filled with junk) **Why:** The guard now only marks the request, and an interceptor notes the page when the handler succeeds; a refused or missing page never reaches the platform log
+
+### 808. A list page's table is as tall as its rows, up to the height left, where it scrolls inside itself
+
+**Instead of:** Always filling the page (four team members sat over a grey block with the pager at the foot of the screen) **Why:** `flex: 0 1 auto` gives both: a short table hugs its rows and a long one shrinks to the space and scrolls, keeping its 24rem floor only once it has more rows than fit under it. An empty list still fills the page, so its message sits in the middle

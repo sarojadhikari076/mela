@@ -168,7 +168,7 @@ export function DataGrid<Row>({
     return <EmptyGrid empty={empty} isPending={isPending} page={page} />;
   }
 
-  const frame = frameClasses(isPending);
+  const frame = frameClasses(isPending, page.items.length);
 
   return (
     // `@container/grid` is what every tier above is measured against, and it is named so that a

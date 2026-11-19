@@ -220,7 +220,7 @@
       "removeTitle": "Remove {name}?"
     },
     "pending": {
-      "heading": "Pending invitations",
+      "heading": "Invitations",
       "invitedBy": "{role} · Invited by {name}",
       "invitedByExpires": "{role} · Invited by {name} · Expires {date}",
       "expired": "Expired",

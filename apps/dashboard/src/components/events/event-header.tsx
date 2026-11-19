@@ -33,44 +33,48 @@ export async function EventHeader({ event, organization }: EventHeaderProps) {
 
   return (
     <header className="flex flex-col gap-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          <EventArtwork
-            className="hidden size-14 shrink-0 rounded-lg p-0 sm:block [&>span]:hidden"
-            id={event.id}
-            imageUrl={event.coverImageUrl}
-            name={event.name}
-          />
-          <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex min-w-0 items-center gap-1">
-              <Heading
-                className="line-clamp-2 font-display text-2xl font-semibold tracking-tight text-balance"
-                level={1}
-              >
-                {event.name}
-              </Heading>
-              <EventSwitcher currentId={event.id} events={choices} />
-            </div>
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
-              {isListing && (
-                <StatusChip tone={STATUS_TONES.listing[event.discovery]}>
-                  {labels(`listing.${event.discovery}`)}
-                </StatusChip>
-              )}
-              <Paragraph size="sm" className="min-w-0 truncate text-muted">
-                <EventDateText date={starts} /> · {event.venueName}, {event.city}
-              </Paragraph>
-            </div>
-          </div>
-        </div>
-        <EventHeaderActions
-          canEdit={canEdit}
-          event={event}
-          organizationId={organization.id}
-          publicUrl={`${process.env.WEB_URL ?? ''}/e/${event.slug}`}
-          readiness={readiness}
+      {/*
+       * A grid, so on a phone the date and place take the whole width under the name and the
+       * actions, rather than the narrow column beside the actions; from `sm` they sit beside the
+       * artwork as before.
+       */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <EventArtwork
+          className="hidden size-14 shrink-0 rounded-lg p-0 sm:row-span-2 sm:block [&>span]:hidden"
+          id={event.id}
+          isEager
+          imageUrl={event.coverImageUrl}
+          name={event.name}
         />
+        <div className="flex min-w-0 items-center gap-1 sm:self-end">
+          <Heading
+            className="line-clamp-2 font-display text-xl font-semibold tracking-tight text-balance sm:text-2xl"
+            level={1}
+          >
+            {event.name}
+          </Heading>
+          <EventSwitcher currentId={event.id} events={choices} />
+        </div>
+        <div className="sm:row-span-2">
+          <EventHeaderActions
+            canEdit={canEdit}
+            event={event}
+            organizationId={organization.id}
+            publicUrl={`${process.env.WEB_URL ?? ''}/e/${event.slug}`}
+            readiness={readiness}
+          />
+        </div>
+        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:col-span-1 sm:col-start-2 sm:self-start">
+          <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
+          {isListing && (
+            <StatusChip tone={STATUS_TONES.listing[event.discovery]}>
+              {labels(`listing.${event.discovery}`)}
+            </StatusChip>
+          )}
+          <Paragraph size="sm" className="min-w-0 truncate text-muted">
+            <EventDateText date={starts} /> · {event.venueName}, {event.city}
+          </Paragraph>
+        </div>
       </div>
       <EventTabs canEdit={canEdit} eventSlug={event.slug} />
     </header>

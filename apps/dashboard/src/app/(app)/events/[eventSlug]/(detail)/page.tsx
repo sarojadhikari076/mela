@@ -141,11 +141,13 @@ export default async function EventPage({ params, searchParams }: EventPageProps
     ({ eventId: id, ticketTypeId }) => id === event.id && ticketTypeId !== null,
   );
   const milestones = comingUp(event, live, now, { t: summary, language });
+  // The start alone is what the countdown figure already says, so the panel waits for more.
+  const hasMilestones = milestones.some(({ id }) => id !== 'event-start');
 
   return (
     <OverviewTemplate
       aside={
-        live.length > 0 && (
+        hasMilestones && (
           <Panel aria-label={t('comingUp')} title={t('comingUp')}>
             <ol className="flex flex-col gap-3">
               {milestones.map(({ id, at, title, detail }) => (

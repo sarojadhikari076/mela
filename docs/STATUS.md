@@ -11,13 +11,15 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The pre-launch pass** (18 Nov, decisions 731-805): three audits, a design research round, then
+**The pre-launch pass** (18 Nov, decisions 731-808): three audits, a design research round, then
 fixes in slices on `main` (`git log` has each). Money and security: whole rupees, the late-refund
 race, the storefront always signed out, team links that ask first, per-person rate limits, SMS
 approval and caps, code-email caps. Palaces: quotes agreed in person, readable codes, the quote cap,
 cancelled bookings, families' privacy rights. Privacy follows the address an order was placed with,
-and a staff view notes only pages that answered (807). Doc 20 lists the owner's launch settings. Ops and docs: Next 16.4.5, `pnpm gate`, private
-material out of git, a readable decision log, ten ADRs (`docs/adr/`).
+and a staff view notes only pages that answered (807). Short tables hug their rows (808), and the
+console's trend no longer names the clock change's day twice. Doc 20 lists the owner's launch
+settings. Ops and docs: Next 16.4.5, `pnpm gate`, private material out of git, a readable decision
+log, ten ADRs (`docs/adr/`).
 **Wave 1 of the redesign is merged:** stream A (740-747) the dashboard's status tones, workspace
 sidebar, event header tabs, page templates and overviews by state; B (760-767) email-code sign-up,
 organiser terms, setup by country, a three-step first event, one readiness source, Settings ›
@@ -46,8 +48,7 @@ the rest of Account (preferences, notifications, sessions, security) and Setting
 checkout and order-page leftovers, then the docs curation of doc 20. Then `pnpm gate`, and the
 owner tests. What wave 1 left is in doc 20's "Left by the pre-launch redesign".
 
-The audit reports for this pass are in `private/audits-2026-11-18/` (git-ignored, on the owner's
-Mac); what is left of them goes into doc 20 as each slice lands.
+The pass's audit reports are in `private/audits-2026-11-18/` (git-ignored); doc 20 has what's left.
 
 ## The deployment
 
@@ -74,6 +75,5 @@ live until Sparrow (doc 20).
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Pre-launch pass** (18 Nov, from 731): above.
 - **Phase P1 streams** (17-18 Nov, lead): P1c to P1i in three parallel streams, on `main` through
   `7580531a`; whole gate green there, e2e 247/249 with two load flakes that pass alone.

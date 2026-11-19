@@ -141,7 +141,10 @@ const eventColumn = (t: OrderWords): DataColumn<OrderRow> => ({
   id: 'event',
   header: t('column.event'),
   card: 'meta',
-  cell: ({ eventName }) => <span className="block max-w-56 truncate">{eventName}</span>,
+  // Inline, so on a card it stays on the muted line after its mark rather than dropping under it.
+  cell: ({ eventName }) => (
+    <span className="inline-block max-w-56 truncate align-bottom">{eventName}</span>
+  ),
 });
 
 export type OrdersTableProps = {

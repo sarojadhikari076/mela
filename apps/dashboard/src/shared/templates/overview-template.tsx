@@ -39,7 +39,11 @@ export function OverviewTemplate({
         {(isShown(main) || isShown(aside)) && (
           <div className="grid items-start gap-6 @expanded/page:grid-cols-3">
             {isShown(main) && (
-              <div className="flex min-w-0 flex-col gap-6 @expanded/page:col-span-2">{main}</div>
+              <div
+                className={`flex min-w-0 flex-col gap-6 ${isShown(aside) ? '@expanded/page:col-span-2' : '@expanded/page:col-span-3'}`}
+              >
+                {main}
+              </div>
             )}
             {isShown(aside) && (
               <div

@@ -6,13 +6,23 @@ import type { ReactNode } from 'react';
 
 import { ListPagination } from './list-pagination';
 
+/** Up to this many rows a table is shorter than the floor below, so it is as tall as its rows. */
+const ROWS_UNDER_FLOOR = 5;
+
 /**
- * A list page's table fills the page and scrolls inside it, so it is never shorter than a few
- * rows. A table set in a panel among other things is as tall as its rows: the same floor there
- * left one row sitting in 384px of nothing.
+ * A list page's table takes the height left and scrolls inside it, never shorter than a few rows.
+ * It grows only as far as its rows, though: four team members filling the window left a grey
+ * block under them with the pager at the bottom of the screen. `rows` is left out by the empty
+ * frame, which does fill the page, so its message sits in the middle of it.
  */
-export const frameClasses = (isPending: boolean) =>
-  `@container/grid flex-1 in-data-page-fill:min-h-96 grid-rows-[minmax(0,1fr)_auto] transition-opacity duration-(--duration-base) ease-move motion-reduce:transition-none ${isPending ? 'opacity-60' : ''}`;
+export const frameClasses = (isPending: boolean, rows?: number) => {
+  const size =
+    rows === undefined
+      ? 'flex-1 in-data-page-fill:min-h-96'
+      : `flex-initial min-h-0 ${rows > ROWS_UNDER_FLOOR ? 'in-data-page-fill:min-h-96' : ''}`;
+
+  return `@container/grid ${size} grid-rows-[minmax(0,1fr)_auto] transition-opacity duration-(--duration-base) ease-move motion-reduce:transition-none ${isPending ? 'opacity-60' : ''}`;
+};
 
 export type EmptyGridProps = {
   empty: ReactNode;

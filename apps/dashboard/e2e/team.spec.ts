@@ -45,7 +45,7 @@ async function inviteFromTeamPage(page: Page, to: string, role: RegExp) {
   await dialog.getByRole('button', { name: /Role/ }).click();
   await page.getByRole('option', { name: role }).click();
   await dialog.getByRole('button', { name: 'Send invitation' }).click();
-  await expect(page.getByRole('region', { name: 'Pending invitations' })).toContainText(to);
+  await expect(page.getByRole('region', { name: 'Invitations' })).toContainText(to);
 }
 
 async function freshPage(browser: Browser) {
@@ -85,9 +85,7 @@ test('a new person joins from the email, and the owner can manage them', async (
 
   await page.reload();
   await expect(page.getByRole('row', { name: new RegExp(name) })).toContainText('Finance');
-  await expect(page.getByRole('region', { name: 'Pending invitations' }).getByText(to)).toHaveCount(
-    0,
-  );
+  await expect(page.getByRole('region', { name: 'Invitations' }).getByText(to)).toHaveCount(0);
 
   await chooseFromMenu(page, `Actions for ${name}`, 'Change role');
 

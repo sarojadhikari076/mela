@@ -16,6 +16,9 @@ import { ListToolbar } from '../../shared/data/list-toolbar';
 import { EventCard, eventHref, type EventRow } from './event-card';
 import { eventColumns } from './event-columns';
 
+/** The widest grid's first row, whose covers are above the fold. */
+const FIRST_ROW = 4;
+
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 export type ViewToggleProps = {
@@ -112,8 +115,14 @@ export function EventsBrowser({
           <div
             className={`-m-1 grid min-h-0 flex-1 auto-rows-max gap-4 overflow-y-auto p-1 transition-opacity @medium/page:grid-cols-2 @expanded/page:grid-cols-3 @large/page:grid-cols-4 ${isPending ? 'opacity-60' : ''}`}
           >
-            {page.items.map((event) => (
-              <EventCard key={event.id} canEdit={canEdit} event={event} showSales={showSales} />
+            {page.items.map((event, index) => (
+              <EventCard
+                key={event.id}
+                canEdit={canEdit}
+                event={event}
+                isEager={index < FIRST_ROW}
+                showSales={showSales}
+              />
             ))}
           </div>
           <ListPagination page={page.page} pageSize={page.pageSize} total={page.total} />

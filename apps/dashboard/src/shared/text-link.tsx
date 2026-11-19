@@ -27,6 +27,9 @@ export function TextLink({
   return (
     <Link
       className={`inline font-[inherit] ${className}`}
+      // React Aria draws a link with no `href` as a span, and warns when the render gives it an
+      // anchor. Its copy only decides that; Next's `Link` below gets the whole address.
+      href={typeof href === 'string' ? href : (href.pathname ?? undefined)}
       render={({ ref, ...domProps }) => (
         <AppLink
           {...domProps}

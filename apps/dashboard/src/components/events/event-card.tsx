@@ -86,9 +86,11 @@ export type EventCardProps = {
   event: EventRow;
   canEdit: boolean;
   showSales: boolean;
+  /** In the first row of the grid, where its cover is what the page paints first. */
+  isEager?: boolean;
 };
 
-export function EventCard({ event, canEdit, showSales }: EventCardProps) {
+export function EventCard({ event, canEdit, showSales, isEager }: EventCardProps) {
   const { id, name, venueName, city, dayLabel, monthLabel, startsLabel, coverImageUrl } = event;
 
   return (
@@ -98,6 +100,7 @@ export function EventCard({ event, canEdit, showSales }: EventCardProps) {
           className="aspect-[2/1] w-full"
           id={id}
           imageUrl={coverImageUrl}
+          isEager={isEager}
           name={name}
         />
         <div className="absolute top-3 left-3 flex w-11 flex-col items-center rounded-md bg-background py-1 leading-tight">
