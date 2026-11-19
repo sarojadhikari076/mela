@@ -1,5 +1,5 @@
-import { PanelsSkeleton } from '../../../../shared/skeletons';
+import { CalendarSkeleton } from '../../../../components/bookings/calendar/calendar-skeleton';
 
 export default function Loading() {
-  return <PanelsSkeleton panels={3} />;
+  return <CalendarSkeleton />;
 }

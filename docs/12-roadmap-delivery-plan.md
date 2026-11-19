@@ -359,6 +359,12 @@ bill book are lawful. One vertical slice each:
   state, so each screen is seen full, partial and empty (decision 730; the pitch is
   `e2e/palace-demo.spec.ts` and the owner's test guide's "The palace demo, in five minutes")
 
+**P1's pages redesigned** (the pre-launch redesign's wave 2, stream V, decisions 820 to 839):
+
+- [x] The calendar: a month grid with a halls timeline from 840 px, a week strip over the day's
+  halls in words on a phone, a Day sheet with one action a slot, and its state in the address
+  (decisions 820 and 821)
+
 **P1's demo standard**, for the visits: on seeded data, a manager answers "is this saait date
 free?" on a phone in under ten seconds, quotes, records an advance and sends the family a Nepali
 receipt link during the meeting.

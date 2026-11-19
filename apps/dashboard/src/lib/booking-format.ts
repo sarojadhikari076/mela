@@ -58,6 +58,33 @@ export function adDay(date: string, language: Language): string {
   return `${WEEKDAYS[language][weekday] ?? ''} ${digits(day, language)} ${AD_MONTHS[language][month - 1] ?? ''}`;
 }
 
+/** "Sun", or "आइत": a calendar's column, 0 for Sunday, which starts Nepal's week. */
+export function weekdayName(index: number, language: Language): string {
+  return WEEKDAYS[language][index] ?? '';
+}
+
+/** "17 Nov", or "१७ नोभेम्बर": the AD day in a calendar cell, where the column names the weekday. */
+export function adDate(date: string, language: Language): string {
+  const [, month = 1, day = 1] = date.split('-').map(Number);
+
+  return `${digits(day, language)} ${AD_MONTHS[language][month - 1] ?? ''}`;
+}
+
+/** "Nov–Dec 2026", or "Dec 2026–Jan 2027": the AD months a BS month runs across, under its title. */
+export function adMonthSpan(first: string, last: string, language: Language): string {
+  const [fromYear = 0, fromMonth = 1] = first.split('-').map(Number);
+  const [toYear = 0, toMonth = 1] = last.split('-').map(Number);
+  const name = (month: number) => AD_MONTHS[language][month - 1] ?? '';
+
+  if (fromYear !== toYear) {
+    return `${name(fromMonth)} ${digits(fromYear, language)}–${name(toMonth)} ${digits(toYear, language)}`;
+  }
+
+  const months = fromMonth === toMonth ? name(fromMonth) : `${name(fromMonth)}–${name(toMonth)}`;
+
+  return `${months} ${digits(toYear, language)}`;
+}
+
 /** "Mangsir 2083", a calendar's heading. */
 export function bsMonthTitle(year: number, month: number, language: Language): string {
   return `${bikramSambatMonth(month, language)} ${digits(year, language)}`;

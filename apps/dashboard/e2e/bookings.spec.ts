@@ -1,12 +1,14 @@
 import { addDays, bikramSambatMonth, bikramSambatOfDate, dateInNepal } from '@mela/i18n';
+import type { Locator } from '@playwright/test';
 
 import { DASHBOARD, expect, FINANCE, signIn, test, type Page } from './support';
 
 /**
- * A palace's calendar and bookings (doc 22, P1d). The demo the December visits rest on: a manager
- * answers whether a date is free from the calendar, holds it for the family on the phone in the
- * same sheet, and the hold can be released from the booking. The database's refusal of a double
- * booking is proved in `apps/api/test/bookings.test.ts`; here, that the screens say what it holds.
+ * A palace's calendar and bookings (doc 22, P1d; the calendar as decision 820 draws it). The demo
+ * the December visits rest on: a manager answers whether a date is free from the month, opens the
+ * day, holds a hall for the family on the phone from the day's sheet, and the hold can be released
+ * from the booking. The database's refusal of a double booking is proved in
+ * `apps/api/test/bookings.test.ts`; here, that the screens say what it holds.
  *
  * Sessions of their own, so switching to Utsav Party Palace never moves the shared admin session.
  */
@@ -28,52 +30,78 @@ async function atUtsav(page: Page, account: typeof MANAGER) {
 
 /**
  * The Shrestha wedding's day: the seed books the Grand Hall evening ten days after it runs
- * (`seed/palace-bookings.ts`), so the month and the cells' names are worked out the same way.
+ * (`seed/palace-bookings.ts`), so the day is worked out the same way, as the address names it.
  */
 function shresthaDay() {
-  const day = bikramSambatOfDate(addDays(dateInNepal(new Date()), 10));
+  const date = addDays(dateInNepal(new Date()), 10);
+  const day = bikramSambatOfDate(date);
 
   if (!day) {
     throw new Error('Today is outside the Bikram Sambat table');
   }
 
-  const { year, month } = day;
-
   return {
-    calendar: `/venue/calendar?year=${String(year)}&month=${String(month)}`,
-    label: `${String(day.day)} ${bikramSambatMonth(month)} ${String(year)}`,
+    calendar: `/venue/calendar?year=${String(day.year)}&month=${String(day.month)}`,
+    label: `${String(day.day)} ${bikramSambatMonth(day.month)} ${String(day.year)}`,
   };
 }
 
-/** A calendar cell, named for its day, hall, shift and state, such as "12 Mangsir 2083, …". */
-const cell = (page: Page, name: RegExp) => page.getByRole('button', { name }).first();
-
 /**
- * Opens a slot's sheet, pressing again until it shows: the calendar is the route's own client
- * component, so a press before it hydrates is lost (see `untilHydrated` in support).
+ * Opens a day's sheet from its cell in the month, pressing again until it shows: the grid is the
+ * route's own client component, so a press before it hydrates is lost.
  */
-async function openSlot(page: Page, name: RegExp) {
+async function openDay(page: Page, label: string): Promise<Locator> {
+  const sheet = page.getByRole('dialog', { name: new RegExp(`^${label} · `) });
+
   await expect(async () => {
-    await cell(page, name).click();
-    await expect(page.getByRole('dialog')).toBeVisible({ timeout: 1_000 });
+    await page
+      .getByRole('grid')
+      .getByRole('button', { name: new RegExp(`^${label} · `) })
+      .click({ timeout: 2_000 });
+    await expect(sheet).toBeInViewport({ ratio: 1, timeout: 1_000 });
   }).toPass();
+
+  return sheet;
 }
+
+/** A hall's shift in a day's sheet: the row says its state, and whose it is. */
+const slotRow = (sheet: Locator, hall: string, shift: string) =>
+  sheet
+    .getByRole('region', { name: hall })
+    .getByRole('listitem')
+    .filter({ has: sheet.page().getByText(shift, { exact: true }) });
 
 test('a combined hall’s booking blocks the halls it stands on', async ({ page }) => {
   const { calendar, label } = shresthaDay();
-  const named = (rest: string) => new RegExp(`^${label}, ${rest}$`);
 
   await atUtsav(page, MANAGER);
   await page.goto(calendar);
 
   // The Shrestha wedding has the Grand Hall that evening, so both its halls are taken too.
-  await expect(cell(page, named('Grand Hall, Evening: Booked'))).toBeVisible();
-  await expect(cell(page, named('Shubha Hall, Evening: Taken'))).toBeVisible();
-  await expect(cell(page, named('Grand Hall, Morning: Free'))).toBeVisible();
+  const day = await openDay(page, label);
 
-  await openSlot(page, named('Grand Hall, Evening: Booked'));
-  await expect(page.getByText('Booked by Shrestha family')).toBeVisible();
-  await expect(page.getByText('1 family waiting')).toBeVisible();
+  await expect(slotRow(day, 'Grand Hall', 'Evening')).toContainText('Booked');
+  await expect(slotRow(day, 'Grand Hall', 'Evening')).toContainText('Shrestha family · 1 waiting');
+  await expect(slotRow(day, 'Shubha Hall', 'Evening')).toContainText('Taken');
+  await expect(slotRow(day, 'Grand Hall', 'Morning')).toContainText('Free');
+});
+
+test('the address keeps the hall, the view and the day', async ({ page }) => {
+  const { calendar, label } = shresthaDay();
+
+  await atUtsav(page, MANAGER);
+  await page.goto(calendar);
+  await openDay(page, label);
+  await page.keyboard.press('Escape');
+
+  await expect(page).toHaveURL(/[?&]day=\d{4}-\d{2}-\d{2}/);
+  await page.getByRole('radio', { name: 'Halls' }).click();
+  await expect(page.getByRole('grid', { name: 'Halls by day' })).toBeVisible();
+  await expect(page).toHaveURL(/[?&]view=halls/);
+
+  // A link with the day in it opens that day's sheet.
+  await page.reload();
+  await expect(page.getByRole('dialog', { name: new RegExp(`^${label} · `) })).toBeVisible();
 });
 
 test('a manager holds a free slot for a family on the phone, then releases it', async ({
@@ -85,15 +113,21 @@ test('a manager holds a free slot for a family on the phone, then releases it', 
   await page.getByRole('link', { name: 'Next month' }).click();
   await expect(page).toHaveURL(/month=/);
 
-  await openSlot(page, /, Shubha Hall, Evening: Free$/);
-  await page.getByLabel('Family name').fill('Pandey family');
-  await page.getByLabel('Mobile').fill('9841234567');
-  await page.getByRole('button', { name: 'Log and hold' }).click();
+  const heading = await page.getByRole('heading', { level: 1 }).textContent();
+  const label = `5 ${heading ?? ''}`;
+  const day = await openDay(page, label);
 
-  await expect(cell(page, /, Shubha Hall, Evening: Held$/)).toBeVisible();
-  await openSlot(page, /, Shubha Hall, Evening: Held$/);
-  await expect(page.getByText(/^Held for Pandey family until/)).toBeVisible();
-  await page.getByRole('link', { name: 'Open Pandey family’s booking' }).click();
+  await day.getByRole('button', { name: 'Hold Shubha Hall, Evening' }).click();
+
+  const hold = page.getByRole('dialog', { name: 'Shubha Hall · Evening' });
+
+  await hold.getByLabel('Family name').fill('Pandey family');
+  await hold.getByLabel('Mobile').fill('9841234567');
+  await hold.getByRole('button', { name: 'Log and hold' }).click();
+  await expect(hold).toBeHidden();
+
+  await expect(slotRow(day, 'Shubha Hall', 'Evening')).toContainText('Held');
+  await slotRow(day, 'Shubha Hall', 'Evening').getByRole('link', { name: 'Pandey family' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Pandey family' })).toBeVisible();
   await expect(page.getByRole('link', { name: '+9779841234567' })).toBeVisible();
@@ -123,9 +157,10 @@ test('finance reads the calendar and bookings but logs nothing', async ({ page }
   await atUtsav(page, FINANCE);
   await page.goto(calendar);
 
-  await openSlot(page, new RegExp(`^${label}, Grand Hall, Morning: Free$`));
-  await expect(page.getByRole('dialog').getByText(new RegExp(`^${label} · `))).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Log and hold' })).toHaveCount(0);
+  const day = await openDay(page, label);
+
+  await expect(slotRow(day, 'Grand Hall', 'Morning')).toContainText('Free');
+  await expect(day.getByRole('button', { name: /^Hold / })).toHaveCount(0);
 
   await page.goto('/venue/bookings');
   await expect(page.getByRole('link', { name: /Shrestha family/ })).toBeVisible();

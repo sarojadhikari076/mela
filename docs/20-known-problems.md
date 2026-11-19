@@ -179,6 +179,13 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **The timezone field draws a placeholder shape until hydrated** (React Aria builds its list only in the browser, which caused React #418 on Settings); a brief swap is visible on a full page load.
 - **Records that belong to no one event ignore the organisation's chosen zone** (decision 763): the sales trend and entertainment tax take it from the currency, and the cross-event Orders list's day filter and its export read London days (`DEFAULT_TIMEZONE` in `orders.service.ts`), which differs only once someone changes the home zone in Settings.
 
+### Venue pages (wave 2, stream V, 820-839)
+
+- **The calendar's Halls view is from 840 px of column only** (decision 820), and its cells' tooltips want a pointer; a phone has the week strip, and a narrower column the month.
+- **A free slot offers Hold, not the spec's "Book" as well**: only the advance confirms a booking (decision 690's rule), so there is nothing to book in one step.
+- **The week strip opens on the chosen week through `scroll-initial-target`** (Chrome 133 and later); Safari and Firefox jump to it once after the page loads.
+- **A month cell with more than four halls counts free halls a shift** ("3 of 5 free"), which no seeded venue reaches, so nobody has seen it with real names.
+
 ### Account and Settings (wave 2, stream S, 840-859)
 
 - **The save bar's leave question doesn't catch the browser's Back button** (decision 840): Next gives no way to stop a history pop, so only links inside the dashboard and the breadcrumbs ask; closing or reloading the tab gets the browser's own question.
@@ -449,7 +456,7 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 - **Only the advance confirms a booking**; the seed's confirmed bookings were written directly.
 - **The dashboard's cancel asks no reason**, though the API stores one, and a hold's length can't be set by hand: holding the slot again renews it for the full hold days, with no cap.
 - **Each tab of the bookings list is its newest 200, with no search or paging.**
-- **Every venue's clock is `Asia/Kathmandu`** (decision 693), released holds are kept as released blocks forever, and the calendar's shift names wrap at 375 px instead of being cut.
+- **Every venue's clock is `Asia/Kathmandu`** (decision 693), and released holds are kept as released blocks forever.
 
 #### Money in (P1f, decisions 720 to 726)
 

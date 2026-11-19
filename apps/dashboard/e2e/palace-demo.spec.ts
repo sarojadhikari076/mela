@@ -1,5 +1,7 @@
 import { randomInt } from 'node:crypto';
 
+import type { Locator } from '@playwright/test';
+
 import {
   clearTexts,
   DASHBOARD,
@@ -55,9 +57,41 @@ async function saaitOnly(page: Page) {
 type Family = { name: string; mobile: string };
 
 /**
+ * Tries to hold one free slot for the family from the day under the strip; true once held. A
+ * slot another test takes between the look and the hold is refused by the database, and the
+ * sheet says so.
+ */
+async function tryHold(page: Page, hold: Locator, family: Family): Promise<boolean> {
+  await hold.click();
+
+  const sheet = page.getByRole('dialog');
+
+  await expect(sheet).toBeVisible();
+  await sheet.getByLabel('Family name').fill(family.name);
+  await sheet.getByLabel('Mobile').fill(family.mobile);
+  await sheet.getByLabel('Guests, roughly').fill('300');
+  await sheet.getByRole('button', { name: 'Log and hold' }).click();
+
+  const taken = sheet.getByText('That hall is already taken for that shift');
+
+  await expect(async () => {
+    expect((await sheet.isHidden()) || (await taken.isVisible())).toBe(true);
+  }).toPass();
+
+  if (await sheet.isHidden()) {
+    return true;
+  }
+
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+
+  return false;
+}
+
+/**
  * Holds the first free slot on a saait day still to come for the family, looking a month further
- * each time the month has none: a past day's sheet offers no hold. A slot another test takes
- * between the look and the hold is refused by the database, and the next free one is tried.
+ * each time the month has none. On a phone the strip lists the month's saait days, and the day
+ * chosen shows its halls under it: a past day offers no Hold (decision 820).
  */
 async function holdFreeSaaitSlot(page: Page, family: Family) {
   const tried = new Set<string>();
@@ -65,44 +99,29 @@ async function holdFreeSaaitSlot(page: Page, family: Family) {
   for (let month = 0; month < MONTHS_AHEAD; month += 1) {
     await saaitOnly(page);
 
-    const free = page.getByRole('button', {
-      name: /, (Shubha|Mangal) Hall, (Morning|Evening): Free$/,
-    });
+    const days = page.getByRole('radiogroup', { name: /^Days of / }).getByRole('radio');
 
-    for (let index = 0; index < (await free.count()); index += 1) {
-      const slot = free.nth(index);
-      const name = (await slot.getAttribute('aria-label')) ?? String(index);
+    for (let index = 0; index < (await days.count()); index += 1) {
+      await days.nth(index).click();
+      await expect(days.nth(index)).toBeChecked();
 
-      if (tried.has(name)) {
-        continue;
-      }
+      const holds = page.getByRole('button', {
+        name: /^Hold (Shubha|Mangal) Hall, (Morning|Evening)$/,
+      });
 
-      tried.add(name);
-      await slot.click();
+      for (let slot = 0; slot < (await holds.count()); slot += 1) {
+        const name = `${String(index)} ${(await holds.nth(slot).getAttribute('aria-label')) ?? ''}`;
 
-      const sheet = page.getByRole('dialog');
+        if (tried.has(name)) {
+          continue;
+        }
 
-      await expect(sheet).toBeVisible();
+        tried.add(name);
 
-      if (await sheet.getByRole('button', { name: 'Log and hold' }).isVisible()) {
-        await sheet.getByLabel('Family name').fill(family.name);
-        await sheet.getByLabel('Mobile').fill(family.mobile);
-        await sheet.getByLabel('Guests, roughly').fill('300');
-        await sheet.getByRole('button', { name: 'Log and hold' }).click();
-
-        const taken = sheet.getByText('That hall is already taken for that shift');
-
-        await expect(async () => {
-          expect((await sheet.isHidden()) || (await taken.isVisible())).toBe(true);
-        }).toPass();
-
-        if (await sheet.isHidden()) {
+        if (await tryHold(page, holds.nth(slot), family)) {
           return;
         }
       }
-
-      await page.keyboard.press('Escape');
-      await expect(sheet).toBeHidden();
     }
 
     await page.getByRole('link', { name: 'Next month' }).click();

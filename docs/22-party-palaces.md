@@ -88,8 +88,9 @@ wedding the pass's value is that arrivals can be counted, not that anyone is tur
 What a palace owner should see in the first five minutes, and what a family tells their friends
 about. Every phase has to make at least one of these real.
 
-1. **"Is Mangsir 25 evening free?"** The manager opens the calendar on a phone: the saait day is
-   marked, the evening shift is free in hall B, and two families are waiting on hall A.
+1. **"Is Mangsir 25 evening free?"** The manager opens the calendar on a phone, switches on saait
+   days only and taps the 25th in the week strip: under it, in words, the evening shift is free in
+   hall B and two families are waiting on hall A (decision 820).
 2. **The family's booking page.** An SMS link, in Nepali, with a BS date, a receipt number and
    the balance due, sent during the meeting. No Nepali palace sends one today.
 3. **The season's forward book.** Advances held, balances due and saait dates still unsold: the
