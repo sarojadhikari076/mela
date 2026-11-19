@@ -161,7 +161,6 @@ area. A spec section such as §4.1 is in the owner's design audit, `private/audi
 
 ### Dashboard
 
-- **An event section's tabs sit above its page title** (Tickets' Board · Options · Capacity · Promo codes, People's and Event day's), while Settings, Account, Finance and Bookings put the title first (decision 901). The section's name should be the `h1` with the tabs under it, and each sub-page's own title an `h2` or moved into its toolbar. An untested start is in `private/wip-event-section-title.patch` (git-ignored), made against `c623b1a5`.
 - **An archived event's pages show "Choose an event" in the sidebar's select** (decision 890): the event list the sidebar reads leaves archived events out, so the select has nothing to show while the event's sections still do; adding the page's own event to the list when it is missing would fix it.
 - **A phone's top bar gives the event's name about 100 px** (decisions 892 and 895), beside the live dot, search, bell and avatar, so a long name shows its first words; the sheet it opens has all of it. Settings' own pages and tabs, the ticket board's toolbar and the panels were left to the other stream of this pass, and the storefront to its own.
 - **The sidebar's event menu needs the event loaded** (decision 891): on Orders or Finance the remembered event's sections show but its `⋯` doesn't, and on the 56px rail the `⋯` sits under the event's thumbnail.

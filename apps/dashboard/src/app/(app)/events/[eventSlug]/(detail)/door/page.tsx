@@ -49,6 +49,7 @@ export default async function EventDoorPage({ params }: EventRouteProps) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        level={2}
         actions={<DoorAppLink href={process.env.DOOR_URL ?? ''}>{t('openScanner')}</DoorAppLink>}
         title={t('title')}
       />

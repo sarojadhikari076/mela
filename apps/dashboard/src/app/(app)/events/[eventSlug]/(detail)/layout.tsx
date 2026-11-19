@@ -3,19 +3,20 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { RegisterEventSubject } from '../../../../../components/events/event-actions';
-import { EventSectionTabs } from '../../../../../components/events/event-tabs';
 import {
   getEventSubject,
   requireEvent,
   type EventRouteProps,
 } from '../../../../../lib/server/event-route';
+import { EventSectionHeader } from '../../../../../shared/shell/event-section-header';
 
 export type EventLayoutProps = EventRouteProps & { children: ReactNode };
 
 /**
  * What every page of an event shares: the event handed to the shell for its menu, the takedown
- * notice when there is one, and the section's pages as tabs. Each page then starts with its own
- * title; only the overview draws the event's header (decision 890).
+ * notice when there is one, and, in a section of several pages, the section's title with its
+ * pages as tabs under it (decision 896). A section of one page starts with its own title; only
+ * the overview draws the event's header (decision 890).
  */
 export default async function EventLayout({ params, children }: EventLayoutProps) {
   const { eventSlug } = await params;
@@ -41,8 +42,7 @@ export default async function EventLayout({ params, children }: EventLayoutProps
           </Alert.Content>
         </Alert>
       )}
-      {/* As close to the page's title as the ticket board's, which fills its own column. */}
-      <EventSectionTabs className="-mb-2" canEdit={subject.canEdit} eventSlug={event.slug} />
+      <EventSectionHeader canEdit={subject.canEdit} eventSlug={event.slug} />
       {children}
     </div>
   );

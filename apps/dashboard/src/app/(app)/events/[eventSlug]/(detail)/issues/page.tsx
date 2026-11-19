@@ -8,7 +8,6 @@ import { readListParams } from '../../../../../../lib/list-params';
 import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import { getIssueCounts, getIssues } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
-import { PageHeader } from '../../../../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('issue');
@@ -36,7 +35,7 @@ export default async function EventIssuesPage({ params, searchParams }: EventLis
 
   return (
     <IssuesManager
-      header={<PageHeader title={t('title')} />}
+      header={null}
       counts={counts}
       eventId={event.id}
       isFiltered={Boolean(query.q ?? query.kind ?? search.status)}

@@ -441,9 +441,11 @@ own pages: the event in the address, else the one last opened, kept while you vi
 Finance. The select's list searches every event, keeps the current page when switching (Capacity
 to Capacity), and ends with New event. Under it are six links: Overview, Tickets, Orders, People,
 Event day and Settings. A section with several pages, Tickets (Board, Options, Capacity, Promo
-codes), People (Attendees, Guest list) and Event day (Door, Box office, Issues), shows them as
-the red-underline strip under the page's title (decision 900), links with `aria-current`, not
-HeroUI `Tabs`, because each is a page.
+codes), People (Attendees, Guest list) and Event day (Door, Box office, Issues), takes the
+section's name as the page's `h1`, its pages as the red-underline strip 8px under it (decisions
+896, 900, 901), links with `aria-current`, not HeroUI `Tabs`, because each is a page. A sub-page
+adds an `h2` only for actions or words of its own (Options, Capacity, Door, Box office); otherwise
+its tab names it.
 Inside an event its section is the current link and Events is not. Finance shows Overview, Payouts
 and, for rupee organisations, Entertainment tax as tabs over their own routes.
 

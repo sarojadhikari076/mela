@@ -46,6 +46,7 @@ export default async function EventBoxOfficePage({ params }: EventRouteProps) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        level={2}
         actions={
           <DoorAppLink href={process.env.DOOR_URL ?? ''} variant="secondary">
             {t('openDoorApp')}

@@ -103,7 +103,8 @@ test('the board explains fees in a tooltip, and its tools stay at the end of eac
   await page.getByRole('button', { name: 'How fees work' }).focus();
   await page.getByRole('button', { name: 'How fees work' }).press('Shift+Tab');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('tooltip')).toContainText('processing fee');
+  // Shift+Tab lands on the breadcrumb's event, whose card is a tooltip too while it closes (892).
+  await expect(page.getByRole('tooltip').filter({ hasText: 'processing fee' })).toBeVisible();
 
   await parking.hover();
 

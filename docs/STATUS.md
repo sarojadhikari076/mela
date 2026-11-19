@@ -44,11 +44,10 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 
 ## Next step
 
-**The owner reviews the UI round** (19 Nov, merged through `c623b1a5`): the test guide's "The
-owner's UI review, fixed". Then: event sections (Tickets, People, Event day) still put their tabs
-above the page title, against decision 901; an untested start is `private/wip-event-section-title.patch`
-(doc 20). Then the full `pnpm test:e2e` and `pnpm gate`, which the owner holds until they say, and
-`git worktree list` cleanup. Then doc 20's redesign leftovers and its launch settings.
+**The owner reviews the UI round** (19 Nov): the test guide's "The owner's UI review, fixed".
+Event sections now lead with their title over their tabs (896). Then the full `pnpm test:e2e` and
+`pnpm gate`, which the owner holds until they say, then doc 20's "Left by the pre-launch
+redesign" and the launch settings at its top.
 
 ## The deployment
 

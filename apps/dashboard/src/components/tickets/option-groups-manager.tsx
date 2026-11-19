@@ -177,6 +177,7 @@ export function OptionGroupsManager({
   return (
     <PageFill aria-label={t('title')} role="region">
       <PageHeader
+        level={2}
         actions={
           canEdit &&
           groups.length > 0 && (

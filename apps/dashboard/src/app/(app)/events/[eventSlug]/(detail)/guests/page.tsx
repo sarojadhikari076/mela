@@ -8,7 +8,6 @@ import { readListParams } from '../../../../../../lib/list-params';
 import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import { getGuests, getTicketTypes } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
-import { PageHeader } from '../../../../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('guest');
@@ -43,7 +42,7 @@ export default async function EventGuestsPage({ params, searchParams }: EventLis
 
   return (
     <GuestsManager
-      header={<PageHeader title={t('title')} />}
+      header={null}
       canEdit={roleCan(organization.role, 'write', 'Guest')}
       canReadHealth={roleCan(organization.role, 'read', 'SensitiveAnswer')}
       canRefund={roleCan(organization.role, 'refund', 'Order')}

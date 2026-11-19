@@ -78,11 +78,12 @@ test('the event select switches event, and stays on the same kind of page', asyn
   await page.getByRole('option', { name: /Riverside Festival 2027/ }).click();
 
   await expect(page).toHaveURL(/riverside-festival-2027\/capacity$/);
-  // The trail names the event, and the page starts with its own title (decision 890).
+  // The trail names the event; the section's title leads, with the page's own under it (896).
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText(
     'Riverside Festival 2027',
   );
-  await expect(page.getByRole('heading', { level: 1, name: 'Shared capacity' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Tickets' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Shared capacity' })).toBeVisible();
   await expect(page.getByRole('main')).toContainText('Site capacity');
 });
 
@@ -117,8 +118,10 @@ test('inside an event, the sidebar and the tabs mark the page and the navbar sho
     'aria-current',
     'page',
   );
-  // Only the overview has the event's header; every other page starts with its own title.
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shared capacity');
+  // Only the overview has the event's header. A section of several pages leads with its own
+  // title, its pages as tabs under it, then the page's heading (decision 896).
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tickets');
+  await expect(page.getByRole('heading', { level: 2, name: 'Shared capacity' })).toBeVisible();
   await expect(trail).toContainText('Moonlight Jazz Night');
   await expect(trail).toContainText('Capacity');
 

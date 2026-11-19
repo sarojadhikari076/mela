@@ -14,7 +14,6 @@ import { getAttendees } from '../../../../../../lib/server/session';
 import { ListScope } from '../../../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
-import { PageHeader } from '../../../../../../shared/shell/page-header';
 import { ListTemplate } from '../../../../../../shared/templates/list-template';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,7 +46,6 @@ export default async function EventAttendeesPage({ params, searchParams }: Event
   if (attendees.total === 0 && !isFiltered) {
     return (
       <ListTemplate>
-        <PageHeader title={t('label')} />
         <EmptyState icon={Persons} size="lg" title={t('noneTitle')}>
           {t('noneHint')}
         </EmptyState>
@@ -57,7 +55,6 @@ export default async function EventAttendeesPage({ params, searchParams }: Event
 
   return (
     <ListTemplate>
-      <PageHeader title={t('label')} />
       <ListScope>
         <ListToolbar searchLabel={t('search')}>
           <AttendeesDownload eventId={event.id} organizationId={organization.id} />

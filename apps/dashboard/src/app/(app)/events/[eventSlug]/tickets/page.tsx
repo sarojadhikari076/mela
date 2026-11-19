@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { RegisterEventSubject } from '../../../../../components/events/event-actions';
-import { EventSectionTabs } from '../../../../../components/events/event-tabs';
 import { TicketBoard } from '../../../../../components/tickets/ticket-board';
 import {
   getEventSubject,
@@ -26,7 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * The ticket board, the height of the window. Outside the event layout because it fills the page,
- * so it hands the event to the shell and draws the Tickets section's tabs itself (decision 890).
+ * so it hands the event to the shell itself, and the board draws the Tickets section's title and
+ * tabs, with Add category beside the title (decision 896).
  */
 export default async function EventTicketsPage({ params }: EventRouteProps) {
   const { eventSlug } = await params;
@@ -47,7 +47,6 @@ export default async function EventTicketsPage({ params }: EventRouteProps) {
   return (
     <PageFill>
       <RegisterEventSubject subject={subject} />
-      <EventSectionTabs canEdit={subject.canEdit} eventSlug={event.slug} />
       <TicketBoard
         organizationId={organization.id}
         event={event}

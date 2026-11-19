@@ -11,7 +11,6 @@ import {
   getTicketTypes,
 } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
-import { PageHeader } from '../../../../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('promotions');
@@ -44,7 +43,7 @@ export default async function EventPromotionsPage({ params, searchParams }: Even
 
   return (
     <PromoCodesManager
-      header={<PageHeader title={t('title')} />}
+      header={null}
       batches={batches}
       canEdit={roleCan(organization.role, 'write', 'Event')}
       eventId={event.id}
