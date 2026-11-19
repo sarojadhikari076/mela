@@ -75,6 +75,35 @@ describe('Find my tickets', () => {
     await expect.element(screen.getByText('That code didn’t work')).toBeVisible();
   });
 
+  it('sends a second code pasted over a refused one', async () => {
+    const codes: string[] = [];
+
+    server.use(
+      http.post(REQUEST, () => new HttpResponse(null, { status: 202 })),
+      http.post(VERIFY, async ({ request }) => {
+        const { code } = (await request.json()) as { code: string };
+
+        codes.push(code);
+
+        return code === 'GOOD12'
+          ? HttpResponse.json({ orders: [ORDER] })
+          : HttpResponse.json(
+              { status: 422, detail: 'That code didn’t work', code: 'LOOKUP_CODE_NOT_VALID' },
+              { status: 422 },
+            );
+      }),
+    );
+
+    const screen = await askForCode();
+
+    await screen.getByLabelText('Code').fill('AAAAAA');
+    await expect.element(screen.getByText('That code didn’t work')).toBeVisible();
+    await screen.getByLabelText('Code').fill('GOOD12');
+
+    await expect.element(screen.getByRole('heading', { name: 'Your orders' })).toBeVisible();
+    expect(codes).toEqual(['AAAAAA', 'GOOD12']);
+  });
+
   it('says plainly when nothing was found, and offers another go', async () => {
     server.use(
       http.post(REQUEST, () => new HttpResponse(null, { status: 202 })),

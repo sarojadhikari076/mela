@@ -50,7 +50,7 @@ const cell = (page: Page, name: RegExp) => page.getByRole('button', { name }).fi
 
 /**
  * Opens a slot's sheet, pressing again until it shows: the calendar is the route's own client
- * component, so a press before it hydrates is lost (`chooseTab` in support has the same note).
+ * component, so a press before it hydrates is lost (see `untilHydrated` in support).
  */
 async function openSlot(page: Page, name: RegExp) {
   await expect(async () => {

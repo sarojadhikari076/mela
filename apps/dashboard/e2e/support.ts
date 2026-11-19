@@ -211,20 +211,6 @@ export async function chooseFromMenu(page: Page, menu: string, item: string) {
 }
 
 /**
- * Chooses a tab, pressing again until it is chosen. Tabs are a route's own client component, so a
- * press can land after the shell has hydrated and before they have (see `untilHydrated`), and is
- * then lost: the first tab stays chosen and nothing retries. Seen on CI's slower runners.
- */
-export async function chooseTab(page: Page, name: string) {
-  const tab = page.getByRole('tab', { name });
-
-  await expect(async () => {
-    await tab.click();
-    await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: 1_000 });
-  }).toPass();
-}
-
-/**
  * Adds one `name` on an event page, pressing again only while its count hasn't moved. The stepper
  * is the route's own client component, so a press can land before it has hydrated (see
  * `untilHydrated`) and is lost: the count stays at nought and Continue never appears. Reading the

@@ -350,6 +350,12 @@ A beautiful ticket view that works offline after first load, with screen brightn
 
 The order page reads top to bottom as the gate needs it (decision 867): the tickets, swiped side by side on a phone when there are several; one row of Add to calendar, Directions, Share and Download PDF; **Your order** as a receipt, with the code to copy, what was bought, the total, how it was paid and who sold it; then **Need help?** with the refund policy and Report a problem.
 
+### Codes, your data and reports
+
+- **A code a buyer is sent is six slots** (`CodeEntry`, HeroUI's `InputOTP`) that send it once the last is filled, with Resend code after thirty seconds and a way back to change the address (decision 868). Find my tickets and Your data share them.
+- **Your data proves the contact first, then offers two cards**, Download a copy and Delete my data; deleting asks for a second code in its sheet, because the code that downloads can never erase (decisions 319, 869).
+- **A problem report is five things**: what it's about as radio cards, what happened in one text, then name, email and phone, under the emergency line that turns into an alert for Safety (decision 870).
+
 ## Page templates
 
 Every dashboard page is one of a few templates in `apps/dashboard/src/shared/templates/`, so a page

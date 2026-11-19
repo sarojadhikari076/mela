@@ -187,6 +187,8 @@ function CodeStep({ contact, onFound, onBack }: CodeStepProps) {
     if (result.ok) {
       onFound(ticketLookupResultSchema.parse(result.data));
     } else {
+      // Emptied, so the next code typed or pasted fills the slots from the first (decision 868).
+      setCode('');
       setError(problemText(result));
     }
   }

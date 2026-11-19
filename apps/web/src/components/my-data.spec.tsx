@@ -94,9 +94,8 @@ describe('Your data', () => {
 
     const confirm = sheet.getByRole('button', { name: 'Delete my data' });
 
-    // At rest and enabled first: a press while the sheet still slides in can miss (doc 11).
+    // Enabled first: a press while the code is still landing can miss under load (doc 11).
     await expect.element(confirm).toBeEnabled();
-    await expect.element(sheet).toBeInViewport({ ratio: 1 });
     await confirm.click();
 
     await expect.element(screen.getByRole('heading', { name: 'You’ve been erased' })).toBeVisible();

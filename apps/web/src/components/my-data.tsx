@@ -178,6 +178,8 @@ function CodeStep({ contact, onOpened, onBack }: CodeStepProps) {
       // Parsed now, so a changed contract fails here rather than in the file.
       onOpened(buyerDataExportSchema.parse(result.data));
     } else {
+      // Emptied, so the next code typed or pasted fills the slots from the first (decision 868).
+      setCode('');
       setError(problemText(result));
     }
   }

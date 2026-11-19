@@ -61,11 +61,16 @@ export function CodeEntry({
         pattern={isTexted ? REGEXP_ONLY_DIGITS : REGEXP_ONLY_DIGITS_AND_CHARS}
         textAlign="center"
         value={value}
-        onChange={(code) => {
-          onChange(code.toUpperCase());
-        }}
-        onComplete={(code: string) => {
-          onComplete(code.toUpperCase());
+        // Completion is judged here, not by `onComplete`: input-otp fires that only as the value
+        // grows to full, so a new code pasted over a refused one would never be sent.
+        onChange={(typed) => {
+          const code = typed.toUpperCase();
+
+          onChange(code);
+
+          if (code.length === LOOKUP_CODE_LENGTH && code !== value) {
+            onComplete(code);
+          }
         }}
       >
         <InputOTP.Group className="font-mono">

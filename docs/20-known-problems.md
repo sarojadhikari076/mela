@@ -152,6 +152,7 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **Find my tickets' rows give no ticket count** (spec 4.3 asks for one): the lookup's answer carries the order, not its tickets, so a row shows the event, its date and place, and the order code.
 - **The resend countdown is the page's own** (decision 868): a reload starts the page over, and the API's caps per address and number (decision 803) are what actually limit codes.
 - **Deleting your data costs two codes** (decision 869): one opens the page, and the sheet asks for an erasure code of its own, which counts against the same five an hour (decision 803); a buyer who opened the page, downloaded and deleted twice in an hour can be refused until it passes.
+- **`sms-tickets.spec.ts`'s "a buyer finds their tickets with the number they proved" fails in the browser suite**, waiting for the Email or Mobile switch: `next build` prerenders `/find-tickets` with no API, so `getClaims()` caches `LAUNCH_CAPABILITIES` (no SMS countries) and the switch stays hidden until the cache revalidates, after the test has given up. It failed the same way before wave 2 (decision 780's capability read); the checkout half of the spec passes.
 - **A report from the public no longer fills `item`, `location` or `when`** (decision 870): they arrive inside the details, so a lost item and its found match (decision 264) are linked by reading the summary and details of new reports; staff logging a report themselves still fill them.
 
 ### Dashboard shell and system (stream A, 740-747)

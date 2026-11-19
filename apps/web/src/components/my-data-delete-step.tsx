@@ -73,6 +73,8 @@ export function DeleteSheet({ contact, requestCode, onErased, onClose }: DeleteS
     if (result.ok) {
       onErased(erasureResultSchema.parse(result.data));
     } else {
+      // Emptied, so the next code typed or pasted fills the slots from the first (decision 868).
+      setCode('');
       setError(problemText(result));
     }
   }
