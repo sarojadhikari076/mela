@@ -35,7 +35,7 @@ export function IssueKindField<Values extends FieldValues>({
       name={name}
       render={({ field, fieldState }) => (
         <RadioGroup
-          className="grid grid-cols-2 gap-2"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
           isInvalid={fieldState.invalid}
           isRequired
           name={field.name}
@@ -47,14 +47,15 @@ export function IssueKindField<Values extends FieldValues>({
             }
           }}
         >
-          <Label className="col-span-2">{t('report.kind')}</Label>
+          <Label className="sm:col-span-2">{t('report.kind')}</Label>
           {ISSUE_KINDS.map((value, index) => (
             <Radio
               key={value}
               // The first card carries the field's ref, so a refused submit focuses the group.
               inputRef={index === 0 ? field.ref : undefined}
-              // Seven don't pair, so the last takes the row and the grid ends square.
-              className={index === ISSUE_KINDS.length - 1 ? 'col-span-2 mt-0' : 'mt-0'}
+              // One to a row on a phone, where two would wrap "Toilets, water or facilities" onto
+              // two lines; two from `sm`, where seven don't pair, so the last takes the row.
+              className={index === ISSUE_KINDS.length - 1 ? 'mt-0 sm:col-span-2' : 'mt-0'}
               value={value}
             >
               <Radio.Content className={RADIO_CARD}>
@@ -66,9 +67,9 @@ export function IssueKindField<Values extends FieldValues>({
             </Radio>
           ))}
           {kind && !fieldState.invalid && (
-            <Description className="col-span-2">{t(`hints.${kind}`)}</Description>
+            <Description className="sm:col-span-2">{t(`hints.${kind}`)}</Description>
           )}
-          <FieldError className="col-span-2">{fieldState.error?.message}</FieldError>
+          <FieldError className="sm:col-span-2">{fieldState.error?.message}</FieldError>
         </RadioGroup>
       )}
     />

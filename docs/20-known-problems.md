@@ -151,6 +151,9 @@ area. A spec section such as §4.1 is in the owner's design audit, `private/audi
 - **Find my tickets' rows give no ticket count** (spec 4.3 asks for one): the lookup's answer carries the order, not its tickets, so a row shows the event, its date and place, and the order code.
 - **The resend countdown is the page's own** (decision 868): a reload starts the page over, and the API's caps per address and number (decision 803) are what actually limit codes.
 - **Deleting your data costs two codes** (decision 869): one opens the page, and the sheet asks for an erasure code of its own, which counts against the same five an hour (decision 803); a buyer who opened the page, downloaded and deleted twice in an hour can be refused until it passes.
+- **The home page names the cities twice** (decision 882): the hero's quick filters and the browse rows under it both list Bhaktapur, Chitwan and the rest; one of them should go, which is a content call for the owner.
+- **A free order's confirmation totals "£0.00"** where the order page and the event's card say "Free" (decision 882); `CheckoutConfirmed` reuses the summary's lines as they are.
+- **/events' search placeholder is cut short on a phone** ("Search events, artists, ve") beside its two buttons; spec 2.3's shorter "Search" is the fix, waiting with the item above.
 - **A report from the public no longer fills `item`, `location` or `when`** (decision 870): they arrive inside the details, so a lost item and its found match (decision 264) are linked by reading the summary and details of new reports; staff logging a report themselves still fill them.
 
 ### Door app

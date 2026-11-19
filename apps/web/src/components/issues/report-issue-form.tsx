@@ -213,8 +213,12 @@ export function ReportIssueForm({
           placeholder={t('happenedPlaceholder')}
         />
 
-        <fieldset className="flex flex-col gap-4 border-t border-separator pt-5">
-          <legend className="pb-2 font-medium">{t('contact')}</legend>
+        {/*
+         * A group heading as checkout sets its own, with no rule: a legend is drawn into a
+         * fieldset's top border, so the line ran from beside the words at their foot.
+         */}
+        <fieldset className="mt-3 flex flex-col gap-4">
+          <legend className="pb-1 text-base font-semibold">{t('contact')}</legend>
           <FormTextField
             isRequired
             autoComplete="name"

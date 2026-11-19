@@ -10,7 +10,7 @@ import { Suspense, type ReactNode } from 'react';
 import { tryEvents } from '../../lib/discovery';
 import { listStructuredData, StructuredData } from '../../lib/discovery-structured-data';
 
-import { DiscoverySection, EventList, EventListSkeleton } from './event-list';
+import { DiscoverySection, EventList, EventListSkeleton, type EventListLayout } from './event-list';
 import { LoadError } from './load-error';
 
 /** A profile shows every listed date still to come, which for one city or artist is a page. */
@@ -84,10 +84,12 @@ export type ProfileEventsProps = {
   empty?: { title: string; body: string; action?: ReactNode };
   /** Draws the events another way than as cards, such as an artist's dated list. */
   render?: (events: PublicEventCard[]) => ReactNode;
+  /** `beside` where the page puts a side column next to the cards. */
+  layout?: EventListLayout;
 };
 
 async function ProfileEventList(props: ProfileEventsProps) {
-  const { title, query, structuredData, empty, render } = props;
+  const { title, query, structuredData, empty, render, layout } = props;
   const [list, t, language] = await Promise.all([
     tryEvents({ ...query, limit: PROFILE_LIMIT }),
     getTranslations('discovery'),
@@ -113,7 +115,9 @@ async function ProfileEventList(props: ProfileEventsProps) {
           {empty?.body ?? t('noUpcomingBody')}
         </EmptyState>
       ) : (
-        (render?.(items) ?? <EventList events={items} label={title} language={language} />)
+        (render?.(items) ?? (
+          <EventList events={items} label={title} language={language} layout={layout} />
+        ))
       )}
     </>
   );
@@ -125,7 +129,9 @@ export function ProfileEvents(props: ProfileEventsProps) {
 
   return (
     <DiscoverySection title={props.title}>
-      <Suspense fallback={<EventListSkeleton count={3} label={t('loading')} />}>
+      <Suspense
+        fallback={<EventListSkeleton count={3} label={t('loading')} layout={props.layout} />}
+      >
         <ProfileEventList {...props} />
       </Suspense>
     </DiscoverySection>

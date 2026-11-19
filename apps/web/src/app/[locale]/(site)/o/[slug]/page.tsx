@@ -61,6 +61,9 @@ export default async function OrganizerPage({ params }: Props) {
 
   const t = await getTranslations('discovery');
   const language = languageOf(locale);
+  // A side column only when there is something to put in it, or the cards are squeezed beside
+  // an empty one (decision 882).
+  const hasAside = Boolean(organizer.about) || organizer.links.length > 0;
 
   return (
     <main className="flex w-full flex-1 flex-col">
@@ -72,9 +75,17 @@ export default async function OrganizerPage({ params }: Props) {
         seed={organizer.slug}
         title={organizer.name}
       />
-      <div className="mx-auto grid w-full max-w-site gap-10 px-4 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1fr_18rem]">
-        <ProfileEvents query={{ organizer: organizer.slug }} title={t('organiserEvents')} />
-        {(organizer.about || organizer.links.length > 0) && (
+      <div
+        className={`mx-auto grid w-full max-w-site gap-10 px-4 py-10 sm:px-8 sm:py-14 ${
+          hasAside ? 'lg:grid-cols-[1fr_18rem]' : ''
+        }`}
+      >
+        <ProfileEvents
+          layout={hasAside ? 'beside' : 'grid'}
+          query={{ organizer: organizer.slug }}
+          title={t('organiserEvents')}
+        />
+        {hasAside && (
           <aside className="flex flex-col gap-6 lg:order-first lg:col-start-2 lg:row-start-1">
             {organizer.about && (
               <section className="flex flex-col gap-2">

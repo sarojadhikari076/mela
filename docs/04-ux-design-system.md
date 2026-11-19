@@ -242,6 +242,13 @@ The storefront's column width is **one token**, `--container-site`, used by the 
 both heroes, the marketing pages, the event page, checkout and the sticky bar. Everything on a page
 lines up, and there is one place to change how wide the site is.
 
+Inside the column everything starts on its edge (decision 882). A row that scrolls sideways on a
+phone (chip links, the home shelf, an order's stubs) bleeds to the screen with `-mx-4 px-4` and
+sets `scroll-px-4`, or its snap pulls the first item off the gutter. A side column is drawn only
+when it has something in it, and a card grid beside one takes a column fewer. Cards that sit in
+one set share one inset: the order page's receipt and help take the stubs' 1.25rem. An icon button
+that ends a row puts its glyph, not its box, on the edge the figures under it end on.
+
 ### The hero field
 
 The storefront's two heroes — `/` and `/organisers` — and the dashboard's sign-in, sign-up and password pages all stand on a field of ticket stubs in three dimensions, filling with the brand colour as an event sells out and settling back for the next on-sale. It is the product's own claim rendered: shared capacity, filling live. Doc 14, decisions 316 and 318 have the reasoning and the rules it keeps; `packages/ui/src/hero-field.tsx` has the code.
@@ -362,7 +369,7 @@ The order page reads top to bottom as the gate needs it (decision 867): the tick
 
 - **A code a buyer is sent is six slots** (`CodeEntry`, HeroUI's `InputOTP`) that send it once the last is filled, with Resend code after thirty seconds and a way back to change the address (decision 868). Find my tickets and Your data share them.
 - **Your data proves the contact first, then offers two cards**, Download a copy and Delete my data; deleting asks for a second code in its sheet, because the code that downloads can never erase (decisions 319, 869).
-- **A problem report is five things**: what it's about as radio cards, what happened in one text, then name, email and phone, under the emergency line that turns into an alert for Safety (decision 870).
+- **A problem report is five things**: what it's about as radio cards, what happened in one text, then name, email and phone, under the emergency line that turns into an alert for Safety (decision 870). The cards are one to a row on a phone and two from `sm`, so no kind wraps, and "How we reach you" is a group heading as checkout's are (decision 882).
 
 ## Page templates
 

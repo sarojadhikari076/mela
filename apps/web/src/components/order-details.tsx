@@ -13,7 +13,8 @@ import { getPathname, Link as NextLink } from '../i18n/navigation';
 import { useCopy } from './event/copy-button';
 import { invoiceRequest, useOrderPdf } from './order-actions';
 
-const SECTION = 'flex flex-col gap-3 rounded-lg border border-border bg-surface p-4';
+// The stubs' own 1.25rem inset, so the receipt and help under them read as the same set of cards.
+const SECTION = 'flex flex-col gap-3 rounded-lg border border-border bg-surface p-5';
 
 const CHANGED_STATUSES = ['PARTIALLY_REFUNDED', 'REFUNDED', 'CANCELLED'] as const;
 
@@ -39,7 +40,9 @@ function OrderCode({ code }: OrderCodeProps) {
   return (
     <span className="inline-flex items-center gap-1">
       <span className="font-mono">{code}</span>
+      {/* Its glyph, not its box, ends the row, as the figures under it do (decision 882). */}
       <IconButton
+        className="-me-3 md:-me-2"
         icon={copied ? Check : Copy}
         label={copied ? t('codeCopied') : t('copyCode')}
         size="sm"

@@ -9,9 +9,13 @@ import { filtersHref } from '../../lib/event-filters';
 
 const CHIP = chipVariants({ size: 'lg', variant: 'secondary' });
 
-/** A row of chip links: one line that scrolls on a phone, so no chip ever wraps (decision 787). */
+/**
+ * A row of chip links: one line that scrolls on a phone, so no chip ever wraps (decision 787).
+ * `scroll-px-4` keeps the first chip on the page's gutter, where a snap would otherwise pull it
+ * to the screen's edge (decision 882).
+ */
 const ROW =
-  '-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0';
+  '-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0';
 
 type ChipLink = { href: string; label: string };
 
