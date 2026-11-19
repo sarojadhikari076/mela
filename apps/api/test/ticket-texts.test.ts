@@ -1,6 +1,8 @@
 import { problemSchema } from '@mela/contracts';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
+import { withSendScope } from '../src/core/email/send-scope.js';
+
 import { DASHBOARD_ORIGIN } from './support/accounts.js';
 import { fakeEmails } from './support/emails.js';
 import { orderPaidHandler } from './support/handlers.js';
@@ -187,5 +189,29 @@ describe('the organiser editing a buyer who gave only a number', () => {
       phoneChannel: null,
       phoneVerifiedAt: null,
     });
+  });
+});
+
+describe('a resend whose job is retried', () => {
+  it('texts a resend once when the job that sent it runs again (decision 812)', async () => {
+    const order = await paidByPhone(nextNumber());
+    const resendIn = (job: string) =>
+      withSendScope(`${job}/0`, () =>
+        orderPaidHandler(phoneSale.app, fakeEmails().sender).resend({ orderId: order.id }),
+      );
+
+    await orderPaidHandler(phoneSale.app, fakeEmails().sender).handle({ orderId: order.id });
+    await resendIn(`resend-${order.id}-1`);
+    await resendIn(`resend-${order.id}-1`);
+    await resendIn(`resend-${order.id}-2`);
+
+    expect(phoneSale.sms.sent.map(({ tag }) => tag)).toEqual([
+      'tickets',
+      'tickets-resent',
+      'tickets-resent',
+    ]);
+    expect(
+      await phoneSale.prisma.message.count({ where: { orderId: order.id, purpose: 'RESEND' } }),
+    ).toBe(2);
   });
 });

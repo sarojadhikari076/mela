@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { languageOf, storefrontPath, toPhoneChannel } from '@mela/contracts';
 import { ticketsSms } from '@mela/emails';
 import { formatEventStart } from '@mela/i18n';
@@ -5,6 +7,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { EnvService } from '#core/config/env.service.js';
+import { sendScopeName } from '#core/email/send-scope.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { EventsService } from '../../events/index.js';
@@ -27,6 +30,11 @@ const MAX_RESENDS = 3;
  * first one at most once, and a resend only when someone asks for it, at most `MAX_RESENDS` times:
  * each is Mela's own cost.
  */
+/** The resend's own name: the job sending it, or a fresh one outside a job, which never retries. */
+function resendKey(): string {
+  return `resend:${sendScopeName() ?? randomUUID()}`;
+}
+
 @Injectable()
 export class OrderTexts {
   private readonly logger = new Logger(OrderTexts.name);
@@ -83,6 +91,9 @@ export class OrderTexts {
         url: this.linkFor(order),
       }),
       tag: purpose === 'TICKETS' ? 'tickets' : 'tickets-resent',
+      // A resend is asked for each time, so it is named by the job sending it: a retry of that job
+      // finds its row and texts nothing, and keeps the three resends for the organiser's clicks.
+      ...(purpose === 'RESEND' && { sendKey: resendKey() }),
     });
 
     if (outcome !== 'ALREADY_SENT') {

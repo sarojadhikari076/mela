@@ -19,6 +19,8 @@ export type MessageSubject =
       purpose: EventMessagePurpose;
       orderId: string | null;
       checkoutId: string | null;
+      /** Names an order's text, such as a resend by the job sending it (`message_order_once`). */
+      sendKey?: string | null;
     }
   | { bookingId: string; purpose: BookingMessagePurpose; sendKey: string };
 
@@ -49,7 +51,8 @@ export class MessagesRepository {
 
   /**
    * Null when this message went before: an order's tickets on this channel
-   * (`message_order_tickets_once`), or a booking's text with this key (`message_booking_once`).
+   * (`message_order_tickets_once`), an order's text with this key (`message_order_once`), or a
+   * booking's text with this key (`message_booking_once`).
    * The partial unique indexes decide it, so two workers can't both send one. `withNew` runs only
    * for a row that is new, in its transaction.
    */

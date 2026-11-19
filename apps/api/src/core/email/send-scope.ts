@@ -16,6 +16,14 @@ export function withSendScope<T>(name: string, work: () => Promise<T>): Promise<
   return scope.run({ name, sent: new Map() }, work);
 }
 
+/**
+ * The job sending, the same on each attempt, for a message that keeps its own once-only record,
+ * such as an order's resent text (decision 812). None outside a job.
+ */
+export function sendScopeName(): string | undefined {
+  return scope.getStore()?.name;
+}
+
 /** This email's key in the job sending it, or none outside a job, where nothing retries it. */
 export function scopedIdempotencyKey(to: string, tag: string | undefined): string | undefined {
   const current = scope.getStore();

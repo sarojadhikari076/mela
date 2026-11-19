@@ -2696,3 +2696,7 @@ Decision 004's trade-offs are managed deliberately:
 ### 811. Emails link no web font; the storefront's faces are named first for a reader who has them
 
 **Instead of:** Keeping the Google Fonts stylesheet and naming Google in `/privacy`; self-hosting the fonts on Mela's domain **Why:** Every client that fetched the stylesheet told Google the reader's IP address when they opened a ticket email, which the privacy notice didn't say. Gmail and Outlook draw the fallback stack anyway, so the link bought the display face only in Apple Mail and a few others. Self-hosting would still need the R2 custom domain and a cache rule, for headings few readers see
+
+### 812. An order's resent text is named by the outbox job that sends it, so a retry texts nothing
+
+**Instead of:** Leaving resends unkeyed (a job retried after its text went texted again and used another of the order's three resends, so one click could use all three); a key from the click itself (the outbox payload carries only the order) **Why:** The send scope of decision 810 already names the job the same way on every attempt, so the resend's row takes `send_key = resend:<job>`, and `message_order_once`, a partial unique index on the order and the key, turns the retry's row into "already sent" as `message_booking_once` does for bookings. The email the same handler sends is covered by 810

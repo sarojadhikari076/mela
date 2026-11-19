@@ -44,7 +44,6 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 ### Messaging
 
 - **A draft event can email its guests.** Adding guests, uploads and `guestEmailsPerDay` are limited, but nothing decides whether an event nobody can buy from should send tickets at all.
-- **One click can use all three of an order's SMS resends.** `RESEND` message rows have no unique key, so a retried job texts again; key them by the outbox event id, and pass it as Resend's idempotency key for the email too (decision 624).
 
 ### Auth, privacy and security
 
@@ -75,7 +74,6 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 - **Search's venue and artist arms seq-scan their tables** (decision 524): 61 to 126 ms a search at 2,000 venues and 5,000 artists, harmless at today's tens of rows. Raise the operator function's cost (check it on Neon), or add an exact-word arm on a `tsvector` of names.
 - **The card price job prices 200 events a minute** (decision 523), so past about 200 listed events a price can lag a few minutes; raise `PRICING_BATCH` or price on catalog changes too.
 - **Twelve tables carry a lone `@@index([organizationId])`** the planner is unlikely to use; settle it with `pg_stat_user_indexes` on a database that has seen real traffic.
-- **The outbox relay holds `FOR UPDATE SKIP LOCKED` across `queue.addBulk`**, pinning a PgBouncer connection for the Redis round trip, the API's only network call inside a transaction. `jobId` already makes moving the `published_at` write out safe; do it before a busy on-sale.
 - **Holds and checkout completion allow a 30-second transaction against a pool of 20**, which turns overload into half-minute waits rather than fast refusals. Measure under k6 on the host first, and collapse `HoldsService.place` to one statement at the same time.
 
 ### Tests and tooling

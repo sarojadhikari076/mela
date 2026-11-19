@@ -19,6 +19,8 @@ export type PaidMessage = {
   text: string;
   /** What kind of message, for filtering in Mailpit. */
   tag: string;
+  /** Names this text, so a retried job sends it once (`message_order_once`). */
+  sendKey?: string;
 };
 
 export type PaidMessageOutcome = MessageOutcome;
@@ -45,6 +47,7 @@ export class PaidMessages {
         purpose,
         orderId: message.orderId ?? null,
         checkoutId: message.checkoutId ?? null,
+        sendKey: message.sendKey ?? null,
       },
       { to, text, tag },
     );

@@ -31,8 +31,8 @@ export type MessageOutcome = 'SENT' | 'REFUSED' | 'ALREADY_SENT';
  *   gateway may have sent it, so a retry finds the row and sends nothing.
  *
  * A retry finds the row only where a unique index names the message: an order's first tickets
- * (`message_order_tickets_once`) and every booking text, by its key (`message_booking_once`).
- * Codes and resends are new messages each time, by design.
+ * (`message_order_tickets_once`), a resend by the job that sent it (`message_order_once`), and
+ * every booking text, by its key (`message_booking_once`). Codes are new each time, by design.
  */
 @Injectable()
 export class RecordedSms {
