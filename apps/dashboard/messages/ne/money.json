@@ -1,8 +1,8 @@
 {
   "money": {
     "panel": {
-      "title": "भुक्तानी",
-      "description": "परिवारले तिरेको र अझै तिर्न बाँकी रकम। कसैले आएको देखेको पैसा मात्र गनिन्छ।",
+      "title": "रकम",
+      "description": "आएको देखेको रकम मात्र गनिन्छ।",
       "total": "जम्मा",
       "paid": "तिरेको",
       "due": "बाँकी",
@@ -18,9 +18,13 @@
       "payments": "भुक्तानीहरू",
       "paymentsEmpty": "अहिलेसम्म कुनै भुक्तानी छैन।",
       "dueOn": "{date} मा तिर्ने",
-      "paidOf": "{amount} मध्ये {paid} तिरियो",
       "overpaid": "बढी तिरेको",
-      "cancelledDescription": "रद्द हुनुअघि तिरिएको। अब केही तिर्न बाँकी छैन।"
+      "cancelledDescription": "रद्द हुनुअघि तिरिएको। अब केही तिर्न बाँकी छैन।",
+      "cancelled": "रद्द",
+      "paidShare": "तिरेको हिस्सा",
+      "instalmentPaid": "तिरिसकेको",
+      "partPaid": "{paid} तिरेको",
+      "notPaid": "अझै तिरेको छैन"
     },
     "stage": {
       "ADVANCE": "अग्रिम",
@@ -45,8 +49,9 @@
       "voidedBecause": "रद्द: {reason}",
       "seen": "पैसा आयो",
       "void": "रद्द गर्नुहोस्",
-      "share": "रसिद पठाउनुहोस्",
-      "shareText": "{venue} को रसिद: {link}"
+      "share": "रसिद सेयर गर्नुहोस्",
+      "shareText": "{venue} को रसिद: {link}",
+      "actions": "भुक्तानीका काम"
     },
     "record": {
       "addTitle": "भुक्तानी लेख्नुहोस्",

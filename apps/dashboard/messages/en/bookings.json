@@ -164,7 +164,7 @@
       "editTitle": "Change the family’s details",
       "save": "Save details",
       "saved": "Details saved",
-      "hold": "Hold a slot",
+      "hold": "Hold a date",
       "move": "Move the hold",
       "holdTitle": "Hold a hall",
       "moveTitle": "Move the hold",
@@ -263,13 +263,18 @@
       "platesSave": "Send the new count",
       "platesSaved": "New count sent as a quote",
       "platesInvalid": "Enter a number of plates",
-      "kept": "Kept by the terms: {kept} ({share}% of the total)",
-      "refund": "Refund to the family: {refund}",
-      "unpaid": "Never paid of the share kept: {unpaid}",
-      "refundIsYours": "A record only: you pay any refund yourself, and Mela moves no money.",
       "release": "Release the hold",
       "releaseTitle": "Release the hold?",
       "releaseBody": "The hall is free for others and the family goes back to an enquiry, keeping the quote they agreed."
+    },
+    "settlement": {
+      "title": "Settlement",
+      "paid": "Paid",
+      "kept": "Kept by your terms",
+      "share": "{share}% of the total",
+      "refund": "Refund owed",
+      "unpaid": "Never paid of the share kept: {unpaid}",
+      "yours": "You pay refunds yourself; Mela moves no money."
     }
   }
 }

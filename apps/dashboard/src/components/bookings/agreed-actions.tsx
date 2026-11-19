@@ -1,15 +1,14 @@
 'use client';
 
 import { Calendar, CircleXmark, Hourglass, Persons } from '@gravity-ui/icons';
-import { Button, Paragraph, toast } from '@heroui/react';
+import { Button, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   bookingsControllerCancel,
   bookingsControllerChangeGuarantee,
   bookingsControllerRelease,
 } from '@mela/api-client';
-import { MAX_PLATES, toCurrencyCode, type BookingView, type VenueSetup } from '@mela/contracts';
-import { formatMoney } from '@mela/i18n';
+import { MAX_PLATES, type BookingView, type VenueSetup } from '@mela/contracts';
 import { FormTextField } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -22,8 +21,6 @@ import { useVenueCall, VenueSheet } from '../../shared/forms/venue-sheet';
 
 import { wordsFrom } from './booking-sheet';
 import { HoldSheet } from './hold-sheet';
-
-const PERCENT = 100;
 
 export type AgreedActionsProps = {
   organizationId: string;
@@ -178,39 +175,5 @@ function PlatesSheet({ organizationId, booking, onClose }: PlatesSheetProps) {
         name="plates"
       />
     </VenueSheet>
-  );
-}
-
-export type SettlementProps = { booking: BookingView; currency: string };
-
-/** What a cancellation by the terms kept and refunded: a record, the venue pays any refund. */
-export function Settlement({ booking, currency: code }: SettlementProps) {
-  const t = useTranslations('bookings.changes');
-  const settled = booking.cancellation;
-
-  if (!settled) {
-    return null;
-  }
-
-  const currency = toCurrencyCode(code);
-  const price = (amountMinor: number) => formatMoney({ amountMinor, currency });
-
-  return (
-    <div className="flex flex-col gap-1 rounded-xl bg-default/50 p-3">
-      <Paragraph size="sm">
-        {t('kept', { kept: price(settled.keptMinor), share: settled.keepBp / PERCENT })}
-      </Paragraph>
-      <Paragraph className="font-medium" size="sm">
-        {t('refund', { refund: price(settled.refundMinor) })}
-      </Paragraph>
-      {settled.unpaidMinor > 0 && (
-        <Paragraph className="text-muted" size="sm">
-          {t('unpaid', { unpaid: price(settled.unpaidMinor) })}
-        </Paragraph>
-      )}
-      <Paragraph className="text-muted" size="xs">
-        {t('refundIsYours')}
-      </Paragraph>
-    </div>
   );
 }

@@ -10,6 +10,7 @@ import {
   type CurrencyCode,
   type Language,
 } from '@mela/contracts';
+import { StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -45,6 +46,10 @@ export type BookingMoneyPanelProps = {
   isCancelled: boolean;
   /** Finance, owners and admins take money (decision 671). */
   canTake: boolean;
+  /** Cancelled by the terms: the settlement beside it says what was paid and is owed (823). */
+  isSettled: boolean;
+  /** Whether taking money starts here, or in the page's header once the family agreed (823). */
+  recordsHere: boolean;
   /** Whoever writes bookings agrees the schedule. */
   canSchedule: boolean;
 };
@@ -55,7 +60,7 @@ export type BookingMoneyPanelProps = {
  * "money seen" issues the receipt (decision 724).
  */
 export function BookingMoneyPanel(props: BookingMoneyPanelProps) {
-  const { money, canTake, isCancelled } = props;
+  const { money, canTake, isCancelled, isSettled, recordsHere } = props;
   const t = useTranslations('money');
   const language = languageOf(useLocale());
   const [open, setOpen] = useState<Open>(null);
@@ -65,9 +70,11 @@ export function BookingMoneyPanel(props: BookingMoneyPanelProps) {
     <Panel
       action={
         canTake &&
+        recordsHere &&
         !isCancelled && (
           <Button
             size="sm"
+            variant="secondary"
             onPress={() => {
               setOpen({ kind: 'record' });
             }}
@@ -77,13 +84,13 @@ export function BookingMoneyPanel(props: BookingMoneyPanelProps) {
           </Button>
         )
       }
-      description={t(isCancelled ? 'panel.cancelledDescription' : 'panel.description')}
-      title={t('panel.title')}
+      description={
+        isSettled ? undefined : t(isCancelled ? 'panel.cancelledDescription' : 'panel.description')
+      }
+      title={t(isSettled ? 'panel.payments' : 'panel.title')}
     >
-      <MoneySummary amount={amount} isCancelled={isCancelled} money={money} />
-      {!isCancelled && (
-        <ScheduleSection {...props} amount={amount} language={language} onOpen={setOpen} />
-      )}
+      {!isSettled && <MoneySummary amount={amount} isCancelled={isCancelled} money={money} />}
+      <ScheduleSection {...props} amount={amount} language={language} onOpen={setOpen} />
       {/* The API refuses money seen and voids once a booking is cancelled (decision 729). */}
       <PaymentsSection
         {...props}
@@ -107,11 +114,16 @@ type SectionProps = BookingMoneyPanelProps & {
   onOpen: (open: Open) => void;
 };
 
+/**
+ * What is due, and when. Once a booking is cancelled nothing more falls due, so what was still
+ * owed is struck through and marked cancelled, and the schedule can't be changed (decision 823).
+ */
 function ScheduleSection({
   money,
   terms,
   canSchedule,
   isCompleted,
+  isCancelled,
   amount,
   language,
   onOpen,
@@ -119,13 +131,17 @@ function ScheduleSection({
   const t = useTranslations('money');
   const day = (date: string) => `${bsDate(date, language)} (${adDay(date, language)})`;
 
+  if (isCancelled && money.instalments.length === 0) {
+    return null;
+  }
+
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <Heading className="text-sm font-semibold" level={3}>
           {t('panel.schedule')}
         </Heading>
-        {canSchedule && terms && !isCompleted && (
+        {canSchedule && terms && !isCompleted && !isCancelled && (
           <Button
             size="sm"
             variant="secondary"
@@ -143,46 +159,81 @@ function ScheduleSection({
         </Paragraph>
       ) : (
         <ul className="flex flex-col divide-y divide-separator">
-          {money.instalments.map((instalment) => (
-            <li
-              key={instalment.id}
-              className="flex items-center justify-between gap-3 py-2 text-sm"
-            >
-              <div className="flex min-w-0 flex-col">
-                <span className="font-medium">
-                  {t(`stage.${instalment.stage}`)} · {instalment.payer}
-                </span>
-                <span className="text-xs text-muted">
-                  {t('panel.dueOn', { date: day(instalment.dueOn) })}
-                </span>
-              </div>
-              <div className="flex flex-col items-end">
-                <span className={instalment.overdue ? 'font-medium text-danger' : 'font-medium'}>
-                  {amount(instalment.dueMinor)}
-                </span>
-                <span className="text-xs text-muted">
-                  {t('panel.paidOf', {
-                    paid: amount(instalment.paidMinor),
-                    amount: amount(instalment.amountMinor),
-                  })}
-                </span>
-              </div>
-            </li>
-          ))}
+          {money.instalments.map((instalment) => {
+            const isStruck = isCancelled && instalment.dueMinor > 0;
+
+            return (
+              <li key={instalment.id} className="flex flex-col gap-0.5 py-2 text-sm">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 truncate font-medium">
+                    {t(`stage.${instalment.stage}`)} · {instalment.payer}
+                  </span>
+                  <span
+                    className={`shrink-0 font-medium tabular-nums ${isStruck ? 'text-muted line-through' : ''}`}
+                  >
+                    {amount(instalment.amountMinor)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-xs text-muted">
+                  <span className="min-w-0 truncate">
+                    {t('panel.dueOn', { date: day(instalment.dueOn) })}
+                  </span>
+                  {isStruck ? (
+                    <StatusChip tone="neutral">{t('panel.cancelled')}</StatusChip>
+                  ) : (
+                    <InstalmentState amount={amount} instalment={instalment} />
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
   );
 }
 
-function PaymentsSection({ money, canTake, venueName, amount, onOpen }: SectionProps) {
+type InstalmentStateProps = {
+  instalment: BookingMoney['instalments'][number];
+  amount: Amount;
+};
+
+/** Paid, part paid, overdue or not yet paid, in a word under the amount. */
+function InstalmentState({ instalment, amount }: InstalmentStateProps) {
+  const t = useTranslations('money.panel');
+
+  if (instalment.dueMinor === 0) {
+    return <span className="shrink-0 text-success">{t('instalmentPaid')}</span>;
+  }
+
+  if (instalment.overdue) {
+    return (
+      <span className="shrink-0 font-medium text-danger tabular-nums">
+        {t('overdue')} {amount(instalment.dueMinor)}
+      </span>
+    );
+  }
+
+  return (
+    <span className="shrink-0 tabular-nums">
+      {instalment.paidMinor > 0
+        ? t('partPaid', { paid: amount(instalment.paidMinor) })
+        : t('notPaid')}
+    </span>
+  );
+}
+
+function PaymentsSection({ money, canTake, venueName, isSettled, amount, onOpen }: SectionProps) {
   const t = useTranslations('money.panel');
 
   return (
     <section className="flex flex-col gap-2">
-      <Heading className="text-sm font-semibold" level={3}>
-        {t('payments')}
-      </Heading>
+      {/* Under the panel's own "Payments" title once settled, it needs no heading of its own. */}
+      {!isSettled && (
+        <Heading className="text-sm font-semibold" level={3}>
+          {t('payments')}
+        </Heading>
+      )}
       {money.payments.length === 0 ? (
         <Paragraph className="text-muted" size="sm">
           {t('paymentsEmpty')}

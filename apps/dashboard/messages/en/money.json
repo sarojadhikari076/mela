@@ -1,8 +1,8 @@
 {
   "money": {
     "panel": {
-      "title": "Payments",
-      "description": "What the family has paid, and what is still due. Only money someone has seen arrive counts.",
+      "title": "Money",
+      "description": "Only money you’ve seen arrive counts.",
       "total": "Total",
       "paid": "Paid",
       "due": "Still due",
@@ -18,9 +18,13 @@
       "payments": "Payments",
       "paymentsEmpty": "No payments yet.",
       "dueOn": "Due {date}",
-      "paidOf": "{paid} of {amount} paid",
       "overpaid": "Paid over",
-      "cancelledDescription": "Paid before it was cancelled. Nothing more is due."
+      "cancelledDescription": "Paid before it was cancelled. Nothing more is due.",
+      "cancelled": "Cancelled",
+      "paidShare": "Share paid",
+      "instalmentPaid": "Paid",
+      "partPaid": "{paid} paid",
+      "notPaid": "Not yet paid"
     },
     "stage": {
       "ADVANCE": "Advance",
@@ -45,8 +49,9 @@
       "voidedBecause": "Voided: {reason}",
       "seen": "Money seen",
       "void": "Void",
-      "share": "Send the receipt",
-      "shareText": "Your receipt from {venue}: {link}"
+      "share": "Share receipt",
+      "shareText": "Your receipt from {venue}: {link}",
+      "actions": "Payment actions"
     },
     "record": {
       "addTitle": "Record a payment",

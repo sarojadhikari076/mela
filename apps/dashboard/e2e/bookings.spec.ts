@@ -134,7 +134,7 @@ test('a manager holds a free slot for a family on the phone, then releases it', 
   await page.getByRole('button', { name: 'Release the hold' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Release the hold' }).click();
   await expect(page.getByText('Enquiry', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Hold a slot' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hold a date' })).toBeVisible();
 });
 
 test('a family is logged from a call with only a name', async ({ page }) => {

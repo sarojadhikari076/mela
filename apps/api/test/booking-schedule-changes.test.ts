@@ -156,4 +156,28 @@ describe('a cancelled booking’s payments', () => {
     );
     expect((await cash.moneyOf(booking.id)).payments[0]?.status).toBe('CONFIRMED');
   });
+
+  it('takes no more money and keeps its schedule once cancelled (decision 823)', async () => {
+    const { booking } = await scheduledBooking();
+    const before = await cash.moneyOf(booking.id);
+
+    await send('post', path(venue.id, `/bookings/${booking.id}/cancel`), {
+      reason: 'The family moved the pasni to their village',
+    }).expect(200);
+
+    const refused = [
+      await cash.record(booking.id, { seen: true }).expect(409),
+      await cash.schedule(booking.id).expect(409),
+    ];
+
+    expect(refused.map(({ body }) => codeOf(body))).toEqual([
+      'BOOKING_STATUS_CONFLICT',
+      'BOOKING_STATUS_CONFLICT',
+    ]);
+
+    const after = await cash.moneyOf(booking.id);
+
+    expect(after.payments).toHaveLength(before.payments.length);
+    expect(after.instalments).toEqual(before.instalments);
+  });
 });

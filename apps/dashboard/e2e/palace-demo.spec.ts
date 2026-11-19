@@ -215,13 +215,19 @@ test('the palace demo: a saait slot held, quoted, accepted, paid and confirmed o
   await expect(payment).toBeHidden();
   await expect(cashier.getByText(/^Receipt \d{4}\/\d{2}-\d{4}$/)).toBeVisible();
 
-  // The family's receipt, in Nepali, from the link the cashier sends.
+  // The family's receipt, in Nepali, from the link the cashier sends from the receipt's menu.
+  await expect(async () => {
+    await cashier.getByRole('button', { name: 'Share receipt' }).first().click();
+    await expect(cashier.getByRole('menuitem', { name: 'WhatsApp' })).toBeVisible({
+      timeout: 1_000,
+    });
+  }).toPass();
+
   const receiptShare = decodeURIComponent(
-    (await cashier
-      .locator('a[href^="https://wa.me"][href*="receipts"]')
-      .first()
-      .getAttribute('href')) ?? '',
+    (await cashier.getByRole('menuitem', { name: 'WhatsApp' }).getAttribute('href')) ?? '',
   );
+
+  await cashier.keyboard.press('Escape');
   const receiptLink = /https?:\/\/\S+\/receipts\/\S+#[\w-]+/.exec(receiptShare)?.[0] ?? '';
 
   await cashier.goto(receiptLink);

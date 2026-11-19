@@ -188,6 +188,8 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **Most seeded confirmed bookings list no total or due** ("—"): they were written confirmed with no accepted quote, so only KC and Dahal, made through the quote, show money in the bookings list.
 - **The bookings search is a plain `ILIKE` on the family's name and a digits match on the number** (decision 822), with no index; fine for a venue's few hundred bookings a season, not for a chain's thousands.
 - **The command palette doesn't search bookings yet** (spec 1.8's "Bookings" group); the list's search is the way in.
+- **A settlement's refund can't be marked as paid** (spec 4.19's "Record refund"): the cancellation stores what is owed, not when the venue paid it, so that needs a field and a step of its own, test first.
+- **A booking's page has no Activity history** (logged, quoted, paid) and no header `⋯` menu (decision 823); moving, the plates, releasing and cancelling stay in the hall-and-date panel, and sending the quote link in the quote panel.
 
 ### Account and Settings (wave 2, stream S, 840-859)
 

@@ -13,7 +13,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { useVenueCall } from '../../shared/forms/venue-sheet';
 import { Panel } from '../../shared/panel';
 
-import { AgreedActions, Settlement } from './agreed-actions';
+import { AgreedActions } from './agreed-actions';
 import { useSlotText, type Names } from './booking-rows';
 import { HoldSheet } from './hold-sheet';
 import { STANDING } from './slot-styles';
@@ -71,7 +71,7 @@ export function BookingSlotPanel({
               ? slotText(booking.slot)
               : t('noSlot')}
         </Paragraph>
-        <SlotLines booking={booking} currency={setup.currency} />
+        <SlotLines booking={booking} />
         {canHold && <SlotActions booking={booking} organizationId={organizationId} setup={setup} />}
         {canChange && (
           <AgreedActions booking={booking} organizationId={organizationId} setup={setup} />
@@ -81,10 +81,10 @@ export function BookingSlotPanel({
   );
 }
 
-type SlotLinesProps = { booking: BookingView; currency: string };
+type SlotLinesProps = { booking: BookingView };
 
-/** How long a hold lasts, when one lapsed, or when and why it was cancelled. */
-function SlotLines({ booking, currency }: SlotLinesProps) {
+/** How long a hold lasts, or when one lapsed. A cancellation leads the page (decision 823). */
+function SlotLines({ booking }: SlotLinesProps) {
   const t = useTranslations('bookings.booking');
   const language = languageOf(useLocale());
   const when = (value: string) => whenInNepal(value, language);
@@ -102,13 +102,6 @@ function SlotLines({ booking, currency }: SlotLinesProps) {
           {t('lapsed', { when: when(lapsed) })}
         </Paragraph>
       )}
-      {booking.cancelledAt && (
-        <Paragraph className="text-muted" size="sm">
-          {t('cancelled', { when: when(booking.cancelledAt) })}
-          {booking.cancelReason && ` ${t('cancelReason', { reason: booking.cancelReason })}`}
-        </Paragraph>
-      )}
-      {booking.cancellation && <Settlement booking={booking} currency={currency} />}
     </>
   );
 }
@@ -137,16 +130,20 @@ function SlotActions({ organizationId, booking, setup }: SlotActionsProps) {
     return failure;
   };
 
+  // An enquiry's hold is the header's step (decision 823); a hold moves or is released here.
   return (
     <div className="flex flex-wrap gap-2">
-      <Button
-        onPress={() => {
-          setDialog('hold');
-        }}
-      >
-        <Calendar aria-hidden />
-        {t(isHeld ? 'move' : 'hold')}
-      </Button>
+      {isHeld && (
+        <Button
+          variant="secondary"
+          onPress={() => {
+            setDialog('hold');
+          }}
+        >
+          <Calendar aria-hidden />
+          {t('move')}
+        </Button>
+      )}
       {isHeld && (
         <Button
           variant="secondary"

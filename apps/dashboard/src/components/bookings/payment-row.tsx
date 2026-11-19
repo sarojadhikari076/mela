@@ -1,10 +1,12 @@
 'use client';
 
 import { CircleXmark, Eye } from '@gravity-ui/icons';
-import { Button } from '@heroui/react';
+import { Button, DropdownItem, Label } from '@heroui/react';
 import type { BookingPaymentView } from '@mela/contracts';
 import { STATUS_TONES, StatusChip } from '@mela/ui';
 import { useTranslations } from 'next-intl';
+
+import { RowMenu } from '../../shared/row-menu';
 
 import type { Amount, Open } from './money-panel-types';
 import { ReceiptShare } from './receipt-share';
@@ -46,24 +48,34 @@ export function PaymentRow({ payment, amount, canTake, venueName, onOpen }: Paym
           {t(`status.${payment.status}`)}
         </StatusChip>
       </div>
-      {canTake && payment.status !== 'VOIDED' && (
-        <PaymentActions payment={payment} onOpen={onOpen} />
-      )}
-      {payment.receipt && !payment.receipt.voided && (
-        <ReceiptShare link={payment.receipt.link} venueName={venueName} />
-      )}
+      <PaymentActions canTake={canTake} payment={payment} venueName={venueName} onOpen={onOpen} />
     </li>
   );
 }
 
-type PaymentActionsProps = { payment: BookingPaymentView; onOpen: (open: Open) => void };
+type PaymentActionsProps = {
+  payment: BookingPaymentView;
+  canTake: boolean;
+  venueName: string;
+  onOpen: (open: Open) => void;
+};
 
-function PaymentActions({ payment, onOpen }: PaymentActionsProps) {
+/**
+ * "Money seen" while a payment waits, the receipt's share menu once it has one, and Void in the
+ * row's menu, where a slip of the thumb can't reach it (decision 823).
+ */
+function PaymentActions({ payment, canTake, venueName, onOpen }: PaymentActionsProps) {
   const t = useTranslations('money.payment');
+  const canAct = canTake && payment.status !== 'VOIDED';
+  const receipt = payment.receipt && !payment.receipt.voided ? payment.receipt : null;
+
+  if (!canAct && !receipt) {
+    return null;
+  }
 
   return (
-    <div className="flex flex-wrap gap-2">
-      {payment.status === 'RECORDED' && (
+    <div className="flex flex-wrap items-center gap-2">
+      {canAct && payment.status === 'RECORDED' && (
         <Button
           size="sm"
           onPress={() => {
@@ -74,16 +86,22 @@ function PaymentActions({ payment, onOpen }: PaymentActionsProps) {
           {t('seen')}
         </Button>
       )}
-      <Button
-        size="sm"
-        variant="ghost"
-        onPress={() => {
-          onOpen({ kind: 'void', paymentId: payment.id });
-        }}
-      >
-        <CircleXmark aria-hidden />
-        {t('void')}
-      </Button>
+      {receipt && <ReceiptShare link={receipt.link} venueName={venueName} />}
+      {canAct && (
+        <span className="ms-auto">
+          <RowMenu
+            label={t('actions')}
+            onAction={() => {
+              onOpen({ kind: 'void', paymentId: payment.id });
+            }}
+          >
+            <DropdownItem id="void" textValue={t('void')} variant="danger">
+              <CircleXmark aria-hidden />
+              <Label>{t('void')}</Label>
+            </DropdownItem>
+          </RowMenu>
+        </span>
+      )}
     </div>
   );
 }

@@ -69,7 +69,13 @@ test('a cashier records cash in hand, and the family’s link opens the receipt 
 
   await expect(page.getByText('Advance paid')).toBeVisible();
 
-  const whatsapp = page.getByRole('link', { name: 'WhatsApp' }).first();
+  // The receipt's link, from its share menu (decision 823).
+  const whatsapp = page.getByRole('menuitem', { name: 'WhatsApp' });
+
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Share receipt' }).first().click();
+    await expect(whatsapp).toBeVisible({ timeout: 1_000 });
+  }).toPass();
   const text = decodeURIComponent(
     new URL((await whatsapp.getAttribute('href')) ?? '').searchParams.get('text') ?? '',
   );
@@ -79,6 +85,21 @@ test('a cashier records cash in hand, and the family’s link opens the receipt 
   await page.goto(link.replace(/^https?:\/\/[^/]+/, STOREFRONT));
   await expect(page.getByRole('heading', { name: /^रसिद/, level: 1 })).toBeVisible();
   await expect(page.getByText('दुई लाख सत्तरी हजार रुपैयाँ मात्र')).toBeVisible();
+});
+
+test('a cancelled booking shows its settlement, and takes no more money', async ({ page }) => {
+  await atUtsav(page);
+  await openBooking(page, 'Sharma family');
+
+  await expect(page.getByText(/^Cancelled on /)).toBeVisible();
+
+  const settlement = page.getByRole('region', { name: 'Settlement' });
+
+  await expect(settlement.getByText('Refund owed')).toBeVisible();
+  await expect(settlement.getByText('Kept by your terms')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Record a payment' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Change schedule' })).toHaveCount(0);
+  await expect(page.getByText('Still due')).toHaveCount(0);
 });
 
 test('the money page adds up today’s takings by cashier and the week’s money due', async ({
