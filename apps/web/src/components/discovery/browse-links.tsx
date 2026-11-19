@@ -83,16 +83,19 @@ export async function NearbyCities({ countryCode, except }: NearbyCitiesProps) {
   );
 }
 
-/** Under the hero's search: this weekend, the four busiest cities, and free events. */
+/**
+ * Under the hero's search: when and how much, never where. The cities are the browse rows' own
+ * (`BrowseLinks`), so the page names each city once.
+ */
 export async function QuickLinks() {
-  const [t, cities] = await Promise.all([getTranslations('discovery'), busyCities()]);
+  const t = await getTranslations('discovery');
 
   return (
     <ChipRow
       label={t('quickLinks')}
       links={[
+        { href: filtersHref({}, { when: 'today' }), label: t('dates.today') },
         { href: filtersHref({}, { when: 'weekend' }), label: t('dates.weekend') },
-        ...cities.slice(0, 4).map(({ slug, name }) => ({ href: `/cities/${slug}`, label: name })),
         { href: filtersHref({}, { price: 'free' }), label: t('free') },
       ]}
     />

@@ -34,7 +34,11 @@ test('the home page searches above the fold and shows each event once', async ({
   await expect(
     page.getByRole('search').getByRole('searchbox', { name: 'Search events, artists and venues' }),
   ).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Quick links' })).toContainText('This weekend');
+  const quickLinks = page.getByRole('list', { name: 'Quick links' });
+
+  await expect(quickLinks).toContainText('This weekend');
+  // Cities are the browse rows' alone, so the page names each once (decision 884).
+  await expect(quickLinks.locator('a[href*="/cities/"]')).toHaveCount(0);
   // The poster is staff's first pick, so it says Featured rather than Next up (decision 787).
   await expect(page.getByRole('link', { name: /Pokhara Lakeside Live/ }).first()).toContainText(
     'Featured',
