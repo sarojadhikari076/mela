@@ -220,8 +220,7 @@ export function VatSettingsForm({
         </>
       )}
       <SaveBar
-        isDirty={formState.isDirty}
-        isPending={formState.isSubmitting}
+        formState={formState}
         problem={problem}
         onDiscard={() => {
           setProblem(null);

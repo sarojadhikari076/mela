@@ -464,7 +464,8 @@
       "VENUE": "Take hall bookings",
       "BOTH": "Halls and tickets"
     },
-    "stillSelling": "An event is still to come, so tickets stay on."
+    "stillSelling": "An event is still to come, so tickets stay on.",
+    "afterLastEvent": "Once your last event ends"
   },
   "termsBanner": {
     "body": "We've updated the Organiser terms.",

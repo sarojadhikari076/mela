@@ -169,6 +169,15 @@
   }
 
   /*
+   * An error takes the description's place under a field, so it starts where the description and
+   * the label start. HeroUI pads it 4px in, which set the red line off the edge every other line
+   * of the field is on (decision 902).
+   */
+  .field-error {
+    @apply px-0;
+  }
+
+  /*
    * **A toast must not swallow a press meant for a sheet.** The preset puts the toast layer at
    * `--z-index-toast`, one above `--z-index-overlay`, so a toast paints over any sheet. That is a
    * fair default where a dialog is centred and a toast is at the bottom, because the two never

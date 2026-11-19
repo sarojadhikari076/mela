@@ -145,8 +145,7 @@ export function OrganizationProfileForm({ organizationId, profile }: Organizatio
       />
       <ProfileLinks control={control} />
       <SaveBar
-        isDirty={formState.isDirty}
-        isPending={formState.isSubmitting}
+        formState={formState}
         problem={problem}
         onDiscard={() => {
           setProblem(null);

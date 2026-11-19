@@ -5,8 +5,9 @@ import { Button, Paragraph } from '@heroui/react';
 import { ConfirmSheet, PendingButton } from '@mela/ui';
 import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import type { FieldValues, FormState } from 'react-hook-form';
 
 import { useProgressRouter } from '../use-progress-router';
 
@@ -30,40 +31,44 @@ export function SaveBarSlot({ className = '' }: SaveBarSlotProps) {
 
 const noSubscription = () => () => undefined;
 
+/** What the bar reads from react-hook-form: changes, a save on its way, and the fields refused. */
+export type SaveBarFormState = Pick<
+  FormState<FieldValues>,
+  'isDirty' | 'isSubmitting' | 'errors' | 'submitCount'
+>;
+
 export type SaveBarProps = {
-  /** The form has changes nobody has saved: react-hook-form's `formState.isDirty`. */
-  isDirty: boolean;
-  /** A save is on its way: `formState.isSubmitting`. */
-  isPending: boolean;
-  /** What went wrong with the last save, said in the bar beside the buttons. */
+  /** The form's `formState`, as `useForm` hands it over. */
+  formState: SaveBarFormState;
+  /** What went wrong with the last save as a whole, such as a dropped connection. */
   problem?: string | null;
   /** Puts the form back as it was saved: usually `reset(savedValues)`. */
   onDiscard: () => void;
 };
 
-/**
- * One Save for a whole form, shown only once something has changed (decision 766), as Shopify's
- * contextual save bar does. It goes inside the `<Form>`; where the page has a `SaveBarSlot`, the
- * bar itself is drawn there, at the foot of the column, and Save submits the form it came from
- * (decision 847). Enter in a field still saves, through a submit button left in the form.
- *
- * **Leaving with changes asks first** (decision 840): closing or reloading the tab gets the
- * browser's own question, and a link inside the dashboard gets "Leave without saving?", through
- * the leave guard `AppLink` and the breadcrumbs consult. Any form can use it: nothing above it has
- * to be set up.
- */
-export function SaveBar({ isDirty, isPending, problem, onDiscard }: SaveBarProps) {
-  const t = useTranslations('form.saveBar');
-  const router = useProgressRouter();
-  const { leavingTo, release } = useLeaveGuard(isDirty);
-  const marker = useRef<HTMLButtonElement>(null);
-  // The element never changes once the layout has rendered, so there is nothing to subscribe to.
-  const slot = useSyncExternalStore(
-    noSubscription,
-    () => document.getElementById(SLOT_ID),
-    () => null,
-  );
+const FOCUSABLE =
+  'input:not([disabled]), textarea, select, button, [tabindex]:not([tabindex="-1"])';
+const INVALID = '[aria-invalid="true"], [data-invalid="true"]';
 
+/**
+ * The first field marked in red, in the order a person reads the form, and what in it takes
+ * focus: the field itself, or inside a group such as radio cards, the chosen one or the first.
+ */
+function firstInvalidControl(form: HTMLFormElement): HTMLElement | null {
+  const field = form.querySelector<HTMLElement>(INVALID);
+
+  if (!field || field.matches(FOCUSABLE)) {
+    return field;
+  }
+
+  return (
+    field.querySelector<HTMLElement>('input:checked:not([disabled])') ??
+    field.querySelector<HTMLElement>(FOCUSABLE)
+  );
+}
+
+/** The browser's own question on closing or reloading the tab while the form has changes. */
+function useWarnOnUnload(isDirty: boolean) {
   useEffect(() => {
     if (!isDirty) {
       return undefined;
@@ -79,13 +84,40 @@ export function SaveBar({ isDirty, isPending, problem, onDiscard }: SaveBarProps
       window.removeEventListener('beforeunload', warn);
     };
   }, [isDirty]);
+}
 
-  if (!isDirty && !problem) {
-    return null;
-  }
+/**
+ * A refusal takes the person to the first field it names, whichever check made it, unless they are
+ * already in one of the fields it names (decision 902).
+ */
+function useFocusRefusal(anchor: RefObject<HTMLElement | null>, isRefused: boolean) {
+  useEffect(() => {
+    const form = anchor.current?.closest('form');
+    const isInRefusedField = (document.activeElement?.closest(INVALID) ?? null) !== null;
 
-  const bar = (
-    <div className={slot ? 'rise-in' : `${STICKY} rise-in`} role="region" aria-label={t('label')}>
+    if (isRefused && form && !isInRefusedField) {
+      firstInvalidControl(form)?.focus();
+    }
+  }, [anchor, isRefused]);
+}
+
+type SaveBarCardProps = {
+  words: string;
+  isPending: boolean;
+  isInSlot: boolean;
+  onDiscard: () => void;
+  onSave: () => void;
+};
+
+function SaveBarCard({ words, isPending, isInSlot, onDiscard, onSave }: SaveBarCardProps) {
+  const t = useTranslations('form.saveBar');
+
+  return (
+    <div
+      className={isInSlot ? 'rise-in' : `${STICKY} rise-in`}
+      role="region"
+      aria-label={t('label')}
+    >
       {/*
         One row once the bar has 22rem, the words then the two buttons; narrower, as in a card on
         a phone, the words sit above two buttons that share the width, rather than the buttons
@@ -94,7 +126,7 @@ export function SaveBar({ isDirty, isPending, problem, onDiscard }: SaveBarProps
       <div className="@container/save-bar rounded-2xl border border-border bg-overlay px-4 py-3 shadow-overlay">
         <div className="flex flex-col gap-3 @min-[22rem]/save-bar:flex-row @min-[22rem]/save-bar:items-center">
           <Paragraph className="min-w-0 grow" size="sm">
-            {problem ?? t('unsaved')}
+            {words}
           </Paragraph>
           <div className="grid shrink-0 grid-cols-2 gap-2 @min-[22rem]/save-bar:flex @min-[22rem]/save-bar:items-center">
             <Button
@@ -109,14 +141,8 @@ export function SaveBar({ isDirty, isPending, problem, onDiscard }: SaveBarProps
               className="w-full @min-[22rem]/save-bar:w-auto"
               icon={FloppyDisk}
               isPending={isPending}
-              type={slot ? 'button' : 'submit'}
-              onPress={
-                slot
-                  ? () => {
-                      marker.current?.form?.requestSubmit();
-                    }
-                  : undefined
-              }
+              type={isInSlot ? 'button' : 'submit'}
+              onPress={isInSlot ? onSave : undefined}
             >
               {t('save')}
             </PendingButton>
@@ -125,12 +151,60 @@ export function SaveBar({ isDirty, isPending, problem, onDiscard }: SaveBarProps
       </div>
     </div>
   );
+}
+
+/**
+ * One Save for a whole form, shown only once something has changed (decision 766), as Shopify's
+ * contextual save bar does. It goes inside the `<Form>`; where the page has a `SaveBarSlot`, the
+ * bar itself is drawn there, at the foot of the column, and Save submits the form it came from
+ * (decision 847). Enter in a field still saves, through a submit button left in the form.
+ *
+ * **A refused save says where to look** (decision 902): once a save is tried and a field is marked
+ * in red, by the form's own check or by the API, the bar reads "Couldn't save. Check the fields
+ * marked in red." and focus goes to the first of them. What is wrong stays under the field.
+ *
+ * **Leaving with changes asks first** (decision 840): closing or reloading the tab gets the
+ * browser's own question, and a link inside the dashboard gets "Leave without saving?", through
+ * the leave guard `AppLink` and the breadcrumbs consult. Any form can use it: nothing above it has
+ * to be set up.
+ */
+export function SaveBar({ formState, problem = null, onDiscard }: SaveBarProps) {
+  const t = useTranslations('form.saveBar');
+  const router = useProgressRouter();
+  const { isDirty, isSubmitting } = formState;
+  const isRefused = formState.submitCount > 0 && Object.keys(formState.errors).length > 0;
+  const { leavingTo, release } = useLeaveGuard(isDirty);
+  const anchor = useRef<HTMLSpanElement>(null);
+  // The element never changes once the layout has rendered, so there is nothing to subscribe to.
+  const slot = useSyncExternalStore(
+    noSubscription,
+    () => document.getElementById(SLOT_ID),
+    () => null,
+  );
+
+  useWarnOnUnload(isDirty);
+  useFocusRefusal(anchor, isRefused);
+
+  const isShown = isDirty || isRefused || problem !== null;
+  const bar = (
+    <SaveBarCard
+      isInSlot={slot !== null}
+      isPending={isSubmitting}
+      words={isRefused ? t('checkFields') : (problem ?? t('unsaved'))}
+      onDiscard={onDiscard}
+      onSave={() => {
+        anchor.current?.closest('form')?.requestSubmit();
+      }}
+    />
+  );
 
   return (
     <>
-      {/* The form's own submit button, unseen, for Enter in a field and for Save to find it. */}
-      {slot && <button ref={marker} aria-hidden className="sr-only" tabIndex={-1} type="submit" />}
-      {slot ? createPortal(bar, slot) : bar}
+      {/* Where the bar finds its form, wherever the bar itself is drawn. */}
+      <span ref={anchor} hidden />
+      {/* The form's own submit button, unseen, for Enter in a field. */}
+      {isShown && slot && <button aria-hidden className="sr-only" tabIndex={-1} type="submit" />}
+      {isShown && (slot ? createPortal(bar, slot) : bar)}
       {leavingTo !== null && (
         <ConfirmSheet
           cancel={t('stay')}

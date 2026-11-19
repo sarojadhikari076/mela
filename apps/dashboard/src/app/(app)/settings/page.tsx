@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { ShowSetupSteps } from '../../../components/onboarding/hide-setup-steps';
 import { GeneralSettingsForm } from '../../../components/settings/general-settings-form';
+import { hasEventsToCome } from '../../../lib/server/event-directory';
 import { getReadiness } from '../../../lib/server/readiness';
 import { getActiveMembership } from '../../../lib/server/session';
 import { Fact } from '../../../shared/fact';
@@ -75,14 +76,18 @@ export default async function GeneralSettingsPage({ searchParams }: SettingsPage
     return null;
   }
 
-  const readiness = await getReadiness(organization.id).catch(() => null);
+  const canWrite = roleCan(organization.role, 'write', 'Organization');
+  const [readiness, isTicketsLocked] = await Promise.all([
+    getReadiness(organization.id).catch(() => null),
+    canWrite && hasEventsToCome(organization.id),
+  ]);
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <Panel title={t('pages.general')}>
         <div className="flex flex-col gap-6">
-          {roleCan(organization.role, 'write', 'Organization') ? (
-            <GeneralSettingsForm organization={organization} />
+          {canWrite ? (
+            <GeneralSettingsForm hasEventsToCome={isTicketsLocked} organization={organization} />
           ) : (
             <GeneralFacts organization={organization} />
           )}

@@ -124,8 +124,7 @@ export function BrandColorForm({ organizationId, brandColor }: BrandColorFormPro
       </div>
 
       <SaveBar
-        isDirty={formState.isDirty}
-        isPending={formState.isSubmitting}
+        formState={formState}
         problem={problem}
         onDiscard={() => {
           setProblem(null);

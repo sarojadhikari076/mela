@@ -87,6 +87,28 @@ test.describe('as the owner', () => {
     await expect(name).toHaveValue(saved);
     await expect(saveBar(page)).toBeHidden();
   });
+
+  test('a venue alone waits for the last event, and a refused save points at the field', async ({
+    page,
+  }) => {
+    await page.goto('/settings');
+
+    // Riverside has events to come, so the card says why before anyone picks it (decision 903).
+    const venue = page.getByRole('radio', { name: /^A venue/ });
+
+    await expect(venue).toBeDisabled();
+    await expect(venue).toHaveAccessibleName(/Once your last event ends/);
+
+    // The bar says where to look and takes the person there (decision 902).
+    const name = page.getByLabel('Organisation name');
+
+    await name.fill('');
+    await saveBar(page).getByRole('button', { name: 'Save' }).click();
+    await expect(saveBar(page)).toContainText("Couldn't save. Check the fields marked in red.");
+    await expect(name).toBeFocused();
+    await saveBar(page).getByRole('button', { name: 'Discard' }).click();
+    await expect(saveBar(page)).toBeHidden();
+  });
 });
 
 test.describe('as finance', () => {

@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerUpdate } from '@mela/api-client';
 import {
   createOrganizationSchema,
+  includesLine,
   organizationCountrySchema,
   organizationOffersSchema,
   SUPPORTED_CURRENCIES,
@@ -41,7 +42,11 @@ const RESOLVER = zodResolver(generalSchema);
 
 type GeneralValues = z.input<typeof generalSchema>;
 
-type GeneralSettingsFormProps = { organization: Membership };
+type GeneralSettingsFormProps = {
+  organization: Membership;
+  /** A published event hasn't ended, so tickets can't be switched off yet (decision 670). */
+  hasEventsToCome: boolean;
+};
 
 const valuesOf = (organization: Membership): GeneralValues => ({
   name: organization.name,
@@ -53,11 +58,15 @@ const valuesOf = (organization: Membership): GeneralValues => ({
   supportPhone: organization.supportPhone,
 });
 
+/** Only the fields that changed. */
+const changedOf = (values: GeneralValues, dirty: object) =>
+  Object.fromEntries(Object.entries(values).filter(([key]) => key in dirty));
+
 /**
  * Settings › General as one form with one save bar (decision 766), in place of a Save button per
  * field. Only what changed is sent, so each change lands in the activity log on its own.
  */
-export function GeneralSettingsForm({ organization }: GeneralSettingsFormProps) {
+export function GeneralSettingsForm({ organization, hasEventsToCome }: GeneralSettingsFormProps) {
   const t = useTranslations('settings.general');
   const offers = useTranslations('offers');
   const currencies = useTranslations('currencies');
@@ -70,27 +79,28 @@ export function GeneralSettingsForm({ organization }: GeneralSettingsFormProps) 
     mode: 'onTouched',
   });
   const country = useWatch({ control, name: 'country' });
+  // Said on the card before anyone picks it, rather than refused after (decision 903).
+  const isVenueLocked = hasEventsToCome && includesLine(organization.offers, 'tickets');
 
   async function save(values: GeneralValues) {
     setProblem(null);
 
-    const changed = Object.fromEntries(
-      Object.entries(values).filter(([key]) => key in formState.dirtyFields),
-    );
     const result = await attempt(() =>
       organizationsControllerUpdate({
         client: browserApi,
         path: { orgId: organization.id },
-        body: changed,
+        body: changedOf(values, formState.dirtyFields),
       }),
     );
 
     if (!result.ok) {
+      // Said once, under the cards, with the bar pointing there (decision 902).
       if (result.code === 'TICKETS_STILL_SELLING') {
         setError('offers', { message: offers('stillSelling') });
+      } else {
+        setProblem(sayProblem(result));
       }
 
-      setProblem(sayProblem(result));
       return;
     }
 
@@ -111,6 +121,7 @@ export function GeneralSettingsForm({ organization }: GeneralSettingsFormProps) 
         description={offers('description')}
         label={offers('label')}
         name="offers"
+        unavailable={isVenueLocked ? { VENUE: offers('afterLastEvent') } : {}}
       />
       <div className="grid gap-5 sm:grid-cols-2">
         <CountryField
@@ -151,8 +162,7 @@ export function GeneralSettingsForm({ organization }: GeneralSettingsFormProps) 
         />
       </div>
       <SaveBar
-        isDirty={formState.isDirty}
-        isPending={formState.isSubmitting}
+        formState={formState}
         problem={problem}
         onDiscard={() => {
           setProblem(null);

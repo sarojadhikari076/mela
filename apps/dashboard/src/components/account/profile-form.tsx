@@ -62,8 +62,7 @@ export function ProfileForm({ name }: ProfileFormProps) {
     >
       <FormTextField autoComplete="name" control={control} label={t('name')} name="name" />
       <SaveBar
-        isDirty={formState.isDirty}
-        isPending={formState.isSubmitting}
+        formState={formState}
         problem={problem}
         onDiscard={() => {
           setProblem(null);

@@ -30,6 +30,19 @@ export const getEventDirectory = cache(async (organizationId: string) => {
   return items;
 });
 
+/**
+ * Whether a published event hasn't ended, the API's reason for keeping tickets on (decision 670),
+ * read ahead from the directory so Settings can say it before anyone asks (decision 903). The API
+ * still decides, under its row lock.
+ */
+export async function hasEventsToCome(organizationId: string): Promise<boolean> {
+  const now = Date.now();
+
+  return (await getEventDirectory(organizationId)).some(
+    ({ status, endsAt }) => status === 'PUBLISHED' && Date.parse(endsAt) > now,
+  );
+}
+
 /** The directory as filter options, by name. */
 export async function getEventOptions(organizationId: string) {
   return (await getEventDirectory(organizationId))
