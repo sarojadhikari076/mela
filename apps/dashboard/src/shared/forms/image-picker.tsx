@@ -119,7 +119,7 @@ export function ImagePicker({
             <Button
               isDisabled={isBusy}
               size="sm"
-              variant="ghost"
+              variant="tertiary"
               onPress={() => {
                 void run(onRemove);
               }}

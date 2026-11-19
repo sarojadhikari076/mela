@@ -43,21 +43,24 @@ export type BoardSummaryProps = {
   onStateFilterChange: (state: string) => void;
 };
 
-/** The count in each state, each a filter. One line that scrolls sideways rather than wraps. */
+/**
+ * The count in each state, each a filter. One line that scrolls sideways rather than wraps. Each
+ * has a surface, as a toolbar's controls do, so the first starts on the board's edge and reads as
+ * something to press (decision 904).
+ */
 export function BoardSummary({ tickets, stateFilter, onStateFilterChange }: BoardSummaryProps) {
   const t = useTranslations('tickets');
 
   return (
     <div aria-label={t('filterStatus')} role="group">
       <ScrollShadow hideScrollBar orientation="horizontal">
-        <div className="flex w-max gap-1">
+        <div className="flex w-max gap-2">
           {countSalesStates(tickets).map(({ state, count }) => (
             <ToggleButton
               key={state}
               className="whitespace-nowrap"
               isSelected={stateFilter === state}
               size="sm"
-              variant="ghost"
               onChange={(isSelected) => {
                 onStateFilterChange(isSelected ? state : SHOWN_BY_DEFAULT);
               }}

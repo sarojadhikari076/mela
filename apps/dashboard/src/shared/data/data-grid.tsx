@@ -204,9 +204,12 @@ export function DataGrid<Row>({
                     <Table.SortableColumnHeader
                       // The preset is `flex justify-between`, which parks the label at the start
                       // and the chevron at the end whatever the column says -- so a figures column
-                      // would have a left heading over right-aligned numbers. A heading belongs
-                      // over its own values.
-                      className={column.align === 'end' ? 'justify-end gap-1' : ''}
+                      // would have a left heading over right-aligned numbers, and a wide last
+                      // column its chevron a row's width from its name, where it read as a
+                      // control of the table (decision 904). The chevron sits beside its heading.
+                      className={
+                        column.align === 'end' ? 'justify-end gap-1' : 'justify-start gap-1'
+                      }
                       sortDirection={sortDirection}
                     >
                       {column.header}

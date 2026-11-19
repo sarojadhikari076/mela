@@ -84,7 +84,7 @@ export function TicketBoard({
                   </Button>
                 ))}
                 <Button
-                  variant="ghost"
+                  variant="tertiary"
                   onPress={() => {
                     setPanel({ kind: 'category' });
                   }}

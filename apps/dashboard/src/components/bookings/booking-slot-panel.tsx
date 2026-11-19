@@ -156,7 +156,7 @@ function SlotActions({ organizationId, booking, setup }: SlotActionsProps) {
         </Button>
       )}
       <Button
-        variant="ghost"
+        variant="tertiary"
         onPress={() => {
           setDialog('cancel');
         }}

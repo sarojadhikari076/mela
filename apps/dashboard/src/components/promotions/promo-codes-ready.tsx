@@ -72,7 +72,7 @@ export function PromoCodesReady({ generated, path, onClose }: PromoCodesReadyPro
           )}
         </Button>
         <SheetClose>
-          <Button fullWidth variant="ghost">
+          <Button fullWidth variant="tertiary">
             {t('done')}
           </Button>
         </SheetClose>

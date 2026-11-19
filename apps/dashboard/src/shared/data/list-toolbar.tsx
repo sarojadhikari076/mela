@@ -220,7 +220,7 @@ export function ListToolbar({ searchLabel, filters = [], children }: ListToolbar
               activeCount > 0 ? t('filtersApplied', { count: activeCount }) : t('filters')
             }
             className={`shrink-0 ${room.funnel}`}
-            variant="secondary"
+            variant="tertiary"
             onPress={() => {
               setIsFiltering(true);
             }}
@@ -238,7 +238,7 @@ export function ListToolbar({ searchLabel, filters = [], children }: ListToolbar
             <FilterControl key={keyOf(filter)} isInline filter={filter} />
           ))}
           {isFiltered && (
-            <Button aria-label={t('clearFilters')} variant="ghost" onPress={clearAll}>
+            <Button aria-label={t('clearFilters')} variant="tertiary" onPress={clearAll}>
               <Xmark aria-hidden />
               <ToolbarLabel>{t('clearFilters')}</ToolbarLabel>
             </Button>
@@ -270,7 +270,7 @@ export function ListToolbar({ searchLabel, filters = [], children }: ListToolbar
             ))}
             {isFiltered && (
               <Button
-                variant="ghost"
+                variant="tertiary"
                 onPress={() => {
                   clearAll();
                   setIsFiltering(false);

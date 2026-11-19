@@ -96,7 +96,7 @@ function ChangePasswordForm({ onDone }: ChangePasswordFormProps) {
         <PendingButton icon={Key} isPending={formState.isSubmitting} type="submit">
           {t('password.submit')}
         </PendingButton>
-        <Button variant="ghost" onPress={onDone}>
+        <Button variant="tertiary" onPress={onDone}>
           {t('cancel')}
         </Button>
       </div>

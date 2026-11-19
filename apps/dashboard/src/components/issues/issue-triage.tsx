@@ -109,7 +109,7 @@ export function Triage({ issue, organizationId, assignees, candidates, onChange 
         <Button
           isPending={pending === 'priority'}
           size="sm"
-          variant="ghost"
+          variant="tertiary"
           onPress={() =>
             void update({ priority: issue.priority === 'URGENT' ? 'NORMAL' : 'URGENT' }, 'priority')
           }

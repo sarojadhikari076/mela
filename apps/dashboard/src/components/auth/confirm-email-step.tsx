@@ -182,13 +182,13 @@ function CodeActions({ isPending, secondsLeft, onResend, onChangeEmail }: CodeAc
       <Button
         isDisabled={secondsLeft > 0 || isPending}
         size="sm"
-        variant="ghost"
+        variant="tertiary"
         onPress={onResend}
       >
         {secondsLeft > 0 ? t('resendIn', { seconds: secondsLeft }) : t('resend')}
       </Button>
       {onChangeEmail && (
-        <Button isDisabled={isPending} size="sm" variant="ghost" onPress={onChangeEmail}>
+        <Button isDisabled={isPending} size="sm" variant="tertiary" onPress={onChangeEmail}>
           {t('changeEmail')}
         </Button>
       )}

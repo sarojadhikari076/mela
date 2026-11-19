@@ -46,7 +46,7 @@ export function CancellationRules({ control, canEdit, error }: CancellationRules
             <IconButton
               icon={TrashBin}
               label={t('removeTier', { number: index + 1 })}
-              variant="ghost"
+              variant="tertiary"
               onPress={() => {
                 tiers.remove(index);
               }}

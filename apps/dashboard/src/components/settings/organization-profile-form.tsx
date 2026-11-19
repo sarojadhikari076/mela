@@ -55,7 +55,7 @@ function ProfileLinks({ control }: ProfileLinksProps) {
             isIconOnly
             aria-label={t('removeLink', { number: index + 1 })}
             className="mb-1"
-            variant="ghost"
+            variant="tertiary"
             onPress={() => {
               remove(index);
             }}

@@ -76,7 +76,7 @@ export function AgreedActions({ organizationId, booking, setup }: AgreedActionsP
         </Button>
       )}
       <Button
-        variant="ghost"
+        variant="tertiary"
         onPress={() => {
           setDialog('cancel');
         }}

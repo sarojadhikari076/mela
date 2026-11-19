@@ -147,7 +147,7 @@ export function OrderBuyerForm({ organizationId, order, onDone, onBack }: OrderB
       </div>
       {problem && <Problem message={problem} />}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onPress={onBack}>
+        <Button variant="tertiary" onPress={onBack}>
           {tCommon('back')}
         </Button>
         <Button isPending={isSubmitting} type="submit">

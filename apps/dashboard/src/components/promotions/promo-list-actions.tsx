@@ -68,7 +68,7 @@ export function ListActions({ organizationId, eventId, canEdit }: ListActionsPro
     <>
       {canEdit && batch && (
         <DropdownRoot>
-          <Button isDisabled={isBusy} variant="ghost">
+          <Button isDisabled={isBusy} variant="tertiary">
             {isBusy ? <Spinner color="current" size="sm" /> : <Ellipsis aria-hidden />}
             <ToolbarLabel>{t('thisBatch')}</ToolbarLabel>
           </Button>

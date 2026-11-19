@@ -169,7 +169,7 @@ function PayerRows({ form }: PayerRowsProps) {
               icon={TrashBin}
               label={t('removePayer', { name: form.getValues(`payers.${index}.name`) })}
               size="sm"
-              variant="ghost"
+              variant="tertiary"
               onPress={() => {
                 payers.remove(index);
               }}

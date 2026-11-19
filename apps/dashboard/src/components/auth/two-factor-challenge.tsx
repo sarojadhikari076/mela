@@ -108,7 +108,7 @@ export function TwoFactorChallenge({ next, adding = false }: TwoFactorChallengeP
           {t('useBackup')}
         </PendingButton>
         <Button
-          variant="ghost"
+          variant="tertiary"
           onPress={() => {
             setMode('app');
           }}
@@ -163,7 +163,7 @@ export function TwoFactorChallenge({ next, adding = false }: TwoFactorChallengeP
             )}
           </Button>
           <Button
-            variant="ghost"
+            variant="tertiary"
             onPress={() => {
               setMode('backup');
             }}

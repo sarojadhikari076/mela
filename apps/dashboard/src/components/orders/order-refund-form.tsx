@@ -215,7 +215,7 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
       {problem && <Problem message={problem} />}
 
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onPress={onBack}>
+        <Button variant="tertiary" onPress={onBack}>
           {tCommon('back')}
         </Button>
         <Button

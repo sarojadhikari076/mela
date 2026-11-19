@@ -234,7 +234,7 @@ function QuoteShare({ organizationId, booking, quote, canShare }: QuoteBodyProps
         </a>
         <Button
           size="sm"
-          variant="ghost"
+          variant="secondary"
           onPress={() =>
             void navigator.clipboard.writeText(quote.link).then(() => toast.success(t('copied')))
           }
@@ -244,7 +244,7 @@ function QuoteShare({ organizationId, booking, quote, canShare }: QuoteBodyProps
         </Button>
         <Button
           size="sm"
-          variant="ghost"
+          variant="tertiary"
           onPress={() => {
             setRecording(true);
           }}

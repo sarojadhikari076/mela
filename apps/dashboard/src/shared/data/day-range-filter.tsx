@@ -169,8 +169,8 @@ export function DayRangeFilter({
       <Button
         aria-label={`${label}: ${shown}`}
         // Neutral like the selects beside it: accent text would read as the page's action.
-        className={`justify-between gap-2 text-foreground ${className}`}
-        variant="secondary"
+        className={`justify-between gap-2 ${className}`}
+        variant="tertiary"
       >
         <Calendar aria-hidden className="text-muted" />
         <span className="truncate">{shown}</span>

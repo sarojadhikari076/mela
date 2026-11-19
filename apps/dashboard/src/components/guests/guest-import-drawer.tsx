@@ -82,7 +82,7 @@ export function GuestImportDrawer({
           <div>
             <Button
               size="sm"
-              variant="ghost"
+              variant="tertiary"
               onPress={() => {
                 void downloadCsv(
                   'guest-list-template',

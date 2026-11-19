@@ -86,7 +86,7 @@ export function ShowSetupSteps({ organizationId }: HideSetupStepsProps) {
       className="self-start"
       isPending={isPending}
       size="sm"
-      variant="ghost"
+      variant="tertiary"
       onPress={() => {
         void setHidden(false);
       }}

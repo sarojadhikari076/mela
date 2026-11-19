@@ -110,7 +110,7 @@ export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps)
                   <Button
                     isPending={busy === provider}
                     size="sm"
-                    variant="ghost"
+                    variant="tertiary"
                     onPress={() => void disconnect(provider, accountId)}
                   >
                     {({ isPending }) => (

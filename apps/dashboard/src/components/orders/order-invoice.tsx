@@ -61,7 +61,7 @@ export function OrderInvoice({ organizationId, orderId, code, invoice }: OrderIn
         icon={ArrowDownToLine}
         isPending={isBusy}
         size="sm"
-        variant="ghost"
+        variant="tertiary"
         onPress={() => void download()}
       >
         {t('downloadInvoice')}

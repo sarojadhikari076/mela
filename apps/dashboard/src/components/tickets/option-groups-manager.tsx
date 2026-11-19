@@ -214,7 +214,7 @@ export function OptionGroupsManager({
                   </Button>
                 ))}
                 <Button
-                  variant="ghost"
+                  variant="tertiary"
                   onPress={() => {
                     setPanel({});
                   }}

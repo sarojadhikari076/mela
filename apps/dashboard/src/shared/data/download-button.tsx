@@ -51,7 +51,7 @@ export function DownloadButton({
     <PendingButton
       icon={ArrowDownToLine}
       isPending={isBusy}
-      variant={isLabelled ? 'secondary' : 'ghost'}
+      variant={isLabelled ? 'secondary' : 'tertiary'}
       onPress={() => void download()}
     >
       {isLabelled ? (
