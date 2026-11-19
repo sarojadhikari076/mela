@@ -68,18 +68,20 @@ export function SaaitBoard({ year, dates, isAdmin }: SaaitBoardProps) {
   const [removing, setRemoving] = useState<SaaitDate | null>(null);
   const counts = SAAIT_KINDS.map(
     (kind) =>
-      `${formatCount(dates.filter((date) => date.kind === kind).length)} ${SAAIT_KIND_LABELS[kind].toLowerCase()}`,
+      // A no-break space, so a count never ends one line and its kind starts the next.
+      `${formatCount(dates.filter((date) => date.kind === kind).length)}\u00a0${SAAIT_KIND_LABELS[kind].toLowerCase()}`,
   ).join(' · ');
 
   return (
     <div className="flex flex-col gap-4">
+      {/* One wrapping row: the button moves under the counts only when they don't fit (905). */}
       <div className="flex flex-wrap items-center gap-3">
-        <Paragraph size="sm" className="text-muted">
+        <Paragraph size="sm" className="min-w-0 grow basis-40 text-muted">
           {counts}
         </Paragraph>
         {isAdmin && (
           <Button
-            className="ml-auto"
+            className="shrink-0"
             onPress={() => {
               setIsAdding(true);
             }}
@@ -99,7 +101,8 @@ export function SaaitBoard({ year, dates, isAdmin }: SaaitBoardProps) {
           return (
             <li
               key={month}
-              className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:gap-4"
+              // The days move under the month only when the two don't fit (decision 905).
+              className="flex flex-wrap items-start gap-x-4 gap-y-2 py-3"
             >
               <span className="w-40 shrink-0 text-sm">
                 <span className="font-medium">{bikramSambatMonth(month)}</span>{' '}
@@ -110,7 +113,7 @@ export function SaaitBoard({ year, dates, isAdmin }: SaaitBoardProps) {
               ) : (
                 <ul
                   aria-label={`${bikramSambatMonth(month)} ${String(year)}`}
-                  className="flex flex-wrap gap-2"
+                  className="flex min-w-0 grow basis-64 flex-wrap gap-2"
                 >
                   {inMonth.map((date) => (
                     <SaaitDay key={date.id} date={date} isAdmin={isAdmin} onRemove={setRemoving} />

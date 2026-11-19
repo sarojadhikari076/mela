@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { SaaitBoard } from '../../../../components/platform/saait-board';
 import { getSaaitYear } from '../../../../lib/server/platform';
 import { getCurrentUser } from '../../../../lib/server/session';
-import { ButtonLink } from '../../../../shared/button-link';
+import { LinkSegmented } from '../../../../shared/link-segmented';
 import { Panel } from '../../../../shared/panel';
 import { PageHeader } from '../../../../shared/shell/page-header';
 
@@ -47,17 +47,15 @@ export default async function PlatformSaaitPage({ searchParams }: PlatformSaaitP
         description="The days the patro names as auspicious, which palaces sell first. Enter each Bikram Sambat year once from the published patro; every venue's calendar reads the same list."
         title="Saait dates"
       />
-      <nav aria-label="Years" className="flex flex-wrap gap-2">
-        {years.map((each) => (
-          <ButtonLink
-            key={each}
-            href={`/platform/saait?year=${String(each)}`}
-            variant={each === year ? 'primary' : 'secondary'}
-          >
-            BS {each}
-          </ButtonLink>
-        ))}
-      </nav>
+      {/* A choice over one list, so a segmented control rather than buttons (decision 900). */}
+      <LinkSegmented
+        label="Years"
+        segments={years.map((each) => ({
+          href: `/platform/saait?year=${String(each)}`,
+          label: `BS ${String(each)}`,
+          isCurrent: each === year,
+        }))}
+      />
       <Panel title={`BS ${String(year)}`}>
         <SaaitBoard dates={list.dates} isAdmin={user?.platformRole === 'ADMIN'} year={year} />
       </Panel>

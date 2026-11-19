@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 
-/** How a fact sits: label above, label beside on wider screens, or label and value at either end. */
+/**
+ * How a fact sits: label above; label beside, with the value moving under it only when the two
+ * don't fit (decision 905); or label and value at either end.
+ */
 const LAYOUTS = {
   stacked: {
     row: 'flex flex-col gap-0.5',
@@ -8,9 +11,9 @@ const LAYOUTS = {
     value: 'text-sm break-words',
   },
   beside: {
-    row: 'flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-6',
-    label: 'text-sm text-muted sm:w-48 sm:shrink-0',
-    value: 'min-w-0 text-sm font-medium break-words',
+    row: 'flex flex-wrap items-baseline gap-x-6 gap-y-0.5',
+    label: 'w-48 shrink-0 text-sm text-muted',
+    value: 'min-w-0 grow basis-48 text-sm font-medium break-words',
   },
   apart: {
     row: 'flex items-baseline justify-between gap-6',

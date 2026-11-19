@@ -117,7 +117,7 @@ export function PasswordStep({ submitLabel, danger, onCancel, onSubmit }: Passwo
             </>
           )}
         </Button>
-        <Button variant="ghost" onPress={onCancel}>
+        <Button variant="tertiary" onPress={onCancel}>
           {t('cancel')}
         </Button>
       </div>
@@ -164,11 +164,12 @@ export function ScanStep({ step, onVerified }: ScanStepProps) {
         <li>{t('step2')}</li>
         <li>{t('step3')}</li>
       </ol>
-      <div className="flex flex-col items-start gap-4 sm:flex-row">
+      {/* The key moves under the code only when the two don't fit beside it (decision 905). */}
+      <div className="flex flex-wrap items-start gap-4">
         {/* A light background, because scanners can't read a QR code on dark. */}
         {/* eslint-disable-next-line @next/next/no-img-element -- a data URL, made in the browser */}
         <img alt={t('qrAlt')} className="size-44 shrink-0 rounded-xl bg-white p-2" src={step.qr} />
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex min-w-0 grow basis-48 flex-col gap-1">
           <span className="text-sm text-muted">{t('key')}</span>
           <code className="font-mono text-sm break-all select-all">{spaced(step.secret)}</code>
         </div>

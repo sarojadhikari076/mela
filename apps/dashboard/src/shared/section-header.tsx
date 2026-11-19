@@ -20,6 +20,10 @@ export type SectionHeaderProps = {
  * row at any width. An action that is several controls, such as a currency switch and a range,
  * does not fit a phone, so the row wraps and those controls take the line under the title.
  *
+ * **One wrapping row, for any heading with actions** (decision 905): the title grows from 10rem,
+ * the actions never shrink, and they move under the title only when they and 10rem of it don't
+ * fit. No breakpoint decides it, so a short title keeps its button beside it on a phone.
+ *
  * One component rather than a shape each place copies, so a card header, a panel and the capacity
  * page cannot drift apart.
  */
@@ -37,13 +41,13 @@ export function SectionHeader({
         <Heading
           ref={headingRef}
           level={level}
-          className="min-w-0 text-base font-semibold outline-none"
+          className="min-w-0 grow basis-40 text-base font-semibold outline-none"
           tabIndex={headingRef ? -1 : undefined}
         >
           {title}
         </Heading>
         {Boolean(action) && (
-          <div className="flex min-w-0 flex-wrap items-center gap-2">{action}</div>
+          <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{action}</div>
         )}
       </div>
       {Boolean(description) && (

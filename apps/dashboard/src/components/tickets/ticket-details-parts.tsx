@@ -34,11 +34,14 @@ export type SectionProps = {
 export function Section({ title, action, children }: SectionProps) {
   return (
     <section aria-label={title} className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <Heading level={3} className="text-sm font-semibold">
+      {/* One wrapping row: the action moves under the title only when they don't fit (905). */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <Heading level={3} className="min-w-0 grow basis-40 text-sm font-semibold">
           {title}
         </Heading>
-        {action}
+        <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2 empty:hidden">
+          {action}
+        </div>
       </div>
       {children}
     </section>
