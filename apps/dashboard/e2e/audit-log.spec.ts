@@ -12,7 +12,16 @@ test.describe('as the owner', () => {
     await page.getByRole('button', { name: 'Archive event', exact: true }).click();
     await expect(page.getByText('This event is archived')).toBeVisible();
 
-    await page.getByRole('link', { name: 'Audit log' }).first().click();
+    // Activity is a page of Settings since decision 841.
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Settings' })
+      .click();
+    await page
+      .getByRole('navigation', { name: 'Settings pages' })
+      .getByRole('link', { name: 'Activity' })
+      .click();
+    await expect(page).toHaveURL('/settings/activity');
 
     const row = page.getByRole('row', { name: new RegExp(`Archived ${name}`) });
 

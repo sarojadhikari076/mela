@@ -1,30 +1,15 @@
-import { ChartBar, CircleInfo, CreditCard, Globe, Percent } from '@gravity-ui/icons';
-import { hasCurrentTerms, includesLine, roleCan, taxRulesFor } from '@mela/contracts';
+import { roleCan, type Membership } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { ShowSetupSteps } from '../../../components/onboarding/hide-setup-steps';
-import { TermsBanner } from '../../../components/organizations/terms-banner';
-import { OrganizerCheckPanel } from '../../../components/payouts/organizer-check-panel';
-import { BrandColorForm } from '../../../components/settings/brand-color-form';
 import { GeneralSettingsForm } from '../../../components/settings/general-settings-form';
-import { OrganizationProfileForm } from '../../../components/settings/organization-profile-form';
-import { PayoutsCard } from '../../../components/settings/payouts-card';
-import { PlanAndLimits } from '../../../components/settings/plan-and-limits';
-import { VatSettingsForm } from '../../../components/settings/vat-settings-form';
-import { getOrganizerCheck } from '../../../lib/server/ledger';
 import { getReadiness } from '../../../lib/server/readiness';
-import {
-  getActiveMembership,
-  getOrganizationPayouts,
-  getOrganizationPublicProfile,
-  getOrganizationVat,
-  getPlan,
-} from '../../../lib/server/session';
+import { getActiveMembership } from '../../../lib/server/session';
 import { Fact } from '../../../shared/fact';
 import { Panel } from '../../../shared/panel';
-import { PageHeader } from '../../../shared/shell/page-header';
-import { UrlTabs } from '../../../shared/url-tabs';
+import { LEGACY_SETTINGS_TABS, SETTINGS_HREFS } from '../../../shared/settings/settings-pages';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('settings');
@@ -32,191 +17,95 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t('title')} · Mela` };
 }
 
-const TAB_ICON = 'size-4';
-
 export type SettingsPageProps = {
-  searchParams: Promise<{ stripe?: string }>;
+  searchParams: Promise<{ tab?: string; stripe?: string }>;
 };
 
-export default async function SettingsPage({ searchParams }: SettingsPageProps) {
-  const { stripe } = await searchParams;
-  const t = await getTranslations('settings');
-  const roles = await getTranslations('roles');
-  const currencies = await getTranslations('currencies');
-  const offers = await getTranslations('offers');
-  const organization = await getActiveMembership();
-  // Mela collects rupees itself and pays organisers out (decision 427), so it checks who they are
-  // first (decision 464). Elsewhere Stripe does that, and the card below is all there is.
-  const collectsRupees = organization?.currency === 'NPR';
-  // A venue is paid by its own families, into its own account (decision 663): no payouts to show.
-  const sellsTickets = organization ? includesLine(organization.offers, 'tickets') : false;
-  const [vat, payouts, check, plan, profile, readiness] = organization
-    ? await Promise.all([
-        getOrganizationVat(organization.id),
-        sellsTickets ? getOrganizationPayouts(organization.id) : null,
-        collectsRupees && sellsTickets ? getOrganizerCheck(organization.id) : null,
-        getPlan(organization.id).catch(() => null),
-        getOrganizationPublicProfile(organization.id),
-        getReadiness(organization.id).catch(() => null),
-      ])
-    : [null, null, null, null, null, null];
-  // A member who hid the home's setup steps can bring them back from here (decision 765).
-  const setupHidden = readiness?.hiddenAt !== null && readiness?.hiddenAt !== undefined;
+/** Stripe's two ways back, which the payments page explains. */
+const STRIPE_RETURNS = new Set(['returned', 'expired']);
 
-  const tabs = [
-    {
-      id: 'general',
-      label: t('tabs.general'),
-      icon: <CircleInfo aria-hidden className={TAB_ICON} />,
-      content: (
-        <Panel className="max-w-3xl" title={t('general.title')}>
-          <div className="flex flex-col gap-6">
-            {organization && roleCan(organization.role, 'write', 'Organization') ? (
-              <GeneralSettingsForm organization={organization} />
-            ) : (
-              <dl className="flex flex-col gap-4">
-                <Fact layout="beside" label={t('general.name')}>
-                  {organization?.name}
-                </Fact>
-                <Fact layout="beside" label={t('general.currency')}>
-                  {organization && currencies(organization.currency)}
-                </Fact>
-                <Fact layout="beside" label={offers('label')}>
-                  {organization && offers(`options.${organization.offers}`)}
-                </Fact>
-              </dl>
-            )}
-            <dl className="flex flex-col gap-4">
-              {/*
-                The slug alone, not melatickets.com/o/<slug>: doc 05 reserves that address for the
-                organiser profile, and until that page exists, showing it hands every organiser a
-                link that can't be opened. It never changes with the name, because links to an
-                address that moves break.
-              */}
-              <Fact layout="beside" label={t('general.webAddress')}>
-                {organization?.slug}
-              </Fact>
-              <Fact layout="beside" label={t('general.yourRole')}>
-                {organization && roles(organization.role)}
-              </Fact>
-            </dl>
-            {organization && setupHidden && <ShowSetupSteps organizationId={organization.id} />}
-            {organization && (
-              <BrandColorForm
-                brandColor={organization.brandColor}
-                canEdit={roleCan(organization.role, 'write', 'Organization')}
-                organizationId={organization.id}
-              />
-            )}
-          </div>
-        </Panel>
-      ),
-    },
-    ...(organization && profile
-      ? [
-          {
-            id: 'profile',
-            label: t('tabs.profile'),
-            icon: <Globe aria-hidden className={TAB_ICON} />,
-            content: (
-              <Panel
-                className="max-w-3xl"
-                description={t('profile.description')}
-                title={t('profile.title')}
-              >
-                <OrganizationProfileForm
-                  canEdit={roleCan(organization.role, 'write', 'Organization')}
-                  organizationId={organization.id}
-                  profile={profile}
-                />
-              </Panel>
-            ),
-          },
-        ]
-      : []),
-    ...(organization && payouts
-      ? [
-          {
-            id: 'payouts',
-            label: t('tabs.payouts'),
-            icon: <CreditCard aria-hidden className={TAB_ICON} />,
-            content: (
-              <div className="flex max-w-3xl flex-col gap-6">
-                {check && (
-                  <OrganizerCheckPanel
-                    canEdit={roleCan(organization.role, 'write', 'PayoutAccount')}
-                    check={check}
-                    organizationId={organization.id}
-                  />
-                )}
-                {/* Stripe's card, where Stripe pays out. A rupee organiser has the check instead. */}
-                {(payouts.isOffered || !check) && (
-                  <PayoutsCard
-                    canEdit={roleCan(organization.role, 'write', 'PayoutAccount')}
-                    currency={organization.currency}
-                    hasExpired={stripe === 'expired'}
-                    hasReturned={stripe === 'returned'}
-                    organizationId={organization.id}
-                    payouts={payouts}
-                  />
-                )}
-              </div>
-            ),
-          },
-        ]
-      : []),
-    // Only where Mela charges VAT: the UK's rules and Nepal's (decisions 467 and 572).
-    ...(organization && vat && taxRulesFor(organization.currency).country !== 'OTHER'
-      ? [
-          {
-            id: 'vat',
-            label: t('tabs.vat'),
-            icon: <Percent aria-hidden className={TAB_ICON} />,
-            content: (
-              <Panel
-                className="max-w-3xl"
-                title={
-                  taxRulesFor(organization.currency).country === 'NEPAL'
-                    ? t('vat.nepal.title')
-                    : t('vat.title')
-                }
-              >
-                <VatSettingsForm
-                  canEdit={roleCan(organization.role, 'write', 'VatSettings')}
-                  currency={organization.currency}
-                  organizationId={organization.id}
-                  settings={vat}
-                />
-              </Panel>
-            ),
-          },
-        ]
-      : []),
-    ...(organization && plan
-      ? [
-          {
-            id: 'plan',
-            label: t('tabs.plan'),
-            icon: <ChartBar aria-hidden className={TAB_ICON} />,
-            content: <PlanAndLimits currency={organization.currency} plan={plan} />,
-          },
-        ]
-      : []),
-  ];
+/**
+ * Addresses from before decision 841, in emails already sent and in Stripe accounts made then,
+ * go to the page each meant.
+ */
+function followOldAddress({ tab, stripe }: Awaited<SettingsPageProps['searchParams']>) {
+  if (stripe !== undefined && STRIPE_RETURNS.has(stripe)) {
+    redirect(`${SETTINGS_HREFS.payments}?stripe=${stripe}`);
+  }
+
+  const page = tab === undefined ? undefined : LEGACY_SETTINGS_TABS[tab];
+
+  if (page !== undefined && page !== 'general') {
+    redirect(SETTINGS_HREFS[page]);
+  }
+}
+
+type GeneralFactsProps = { organization: Membership };
+
+/** What a member who can't change the organisation still needs to know about it. */
+async function GeneralFacts({ organization }: GeneralFactsProps) {
+  const [t, currencies, offers] = await Promise.all([
+    getTranslations('settings.general'),
+    getTranslations('currencies'),
+    getTranslations('offers'),
+  ]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title={t('title')} description={t('description')} />
-      {organization &&
-        roleCan(organization.role, 'write', 'Organization') &&
-        !hasCurrentTerms(organization.termsVersion) && (
-          <TermsBanner
-            organizationId={organization.id}
-            termsUrl={`${process.env.WEB_URL ?? ''}/organiser-terms`}
-          />
-        )}
-      {/* Stripe sends people back here, so that's the tab they should land on. */}
-      <UrlTabs fallback={stripe ? 'payouts' : 'general'} label={t('tabs.label')} tabs={tabs} />
+    <dl className="flex flex-col gap-4">
+      <Fact layout="beside" label={t('name')}>
+        {organization.name}
+      </Fact>
+      <Fact layout="beside" label={t('currency')}>
+        {currencies(organization.currency)}
+      </Fact>
+      <Fact layout="beside" label={offers('label')}>
+        {offers(`options.${organization.offers}`)}
+      </Fact>
+    </dl>
+  );
+}
+
+export default async function GeneralSettingsPage({ searchParams }: SettingsPageProps) {
+  followOldAddress(await searchParams);
+
+  const [t, roles, organization] = await Promise.all([
+    getTranslations('settings'),
+    getTranslations('roles'),
+    getActiveMembership(),
+  ]);
+
+  // The layout has already sent anyone with no organisation to make one.
+  if (!organization) {
+    return null;
+  }
+
+  const readiness = await getReadiness(organization.id).catch(() => null);
+
+  return (
+    <div className="flex max-w-3xl flex-col gap-6">
+      <Panel title={t('pages.general')}>
+        <div className="flex flex-col gap-6">
+          {roleCan(organization.role, 'write', 'Organization') ? (
+            <GeneralSettingsForm organization={organization} />
+          ) : (
+            <GeneralFacts organization={organization} />
+          )}
+          <dl className="flex flex-col gap-4">
+            {/*
+              The slug alone, not melatickets.com/o/<slug>: an address that moves breaks every
+              link to it, so it never changes with the name.
+            */}
+            <Fact layout="beside" label={t('general.webAddress')}>
+              {organization.slug}
+            </Fact>
+            <Fact layout="beside" label={t('general.yourRole')}>
+              {roles(organization.role)}
+            </Fact>
+          </dl>
+        </div>
+      </Panel>
+      {/* A member who hid the home's setup steps can bring them back from here (765). */}
+      {readiness?.hiddenAt != null && <ShowSetupSteps organizationId={organization.id} />}
     </div>
   );
 }

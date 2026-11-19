@@ -123,7 +123,7 @@ export function PublishedSheet({ event, publicUrl, onClose }: PublishedSheetProp
           </Paragraph>
           <NextLink
             className={`${buttonVariants({ variant: 'secondary' })} self-start`}
-            href="/team"
+            href="/settings/team"
           >
             <Persons aria-hidden />
             {t('inviteDoor')}

@@ -56,7 +56,8 @@ export class PayoutAccountsService {
             { organizationId, name, email, replaces: account?.stripeAccountId ?? null },
             currency,
           );
-    const settings = `${this.env.get('DASHBOARD_URL')}/settings`;
+    // Settings › Payments (decision 841); `/settings?stripe=` still lands there for older links.
+    const settings = `${this.env.get('DASHBOARD_URL')}/settings/payments`;
 
     return {
       url: await this.gateway.createOnboardingLink(stripeAccountId, {

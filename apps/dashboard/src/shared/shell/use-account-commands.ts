@@ -4,11 +4,15 @@ import {
   ArrowRightFromSquare,
   ArrowUpRightFromSquare,
   CirclePlus,
+  ChartBar,
+  ClockArrowRotateLeft,
   CreditCard,
   Display,
   Globe,
   Moon,
+  Palette,
   Percent,
+  Person,
   PersonPlus,
   Persons,
   Server,
@@ -20,15 +24,14 @@ import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 
 import type { NavIcon } from '../../lib/navigation';
+import { SETTINGS_HREFS, settingsPagesFor, type SettingsPageId } from '../settings/settings-pages';
 
 import {
   COMMAND,
   commandOf,
   otherLanguages,
   otherOrganizations,
-  settingsTabsFor,
   THEMES,
-  type SettingsTab,
   type Theme,
 } from './command-items';
 import type { CommandItem } from './command-section';
@@ -37,9 +40,15 @@ import { useChooseLanguage, useSignOut, useSwitchOrganization } from './use-acco
 /** Each language named in itself, so someone who reads only one can find it (decision 442). */
 const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', ne: 'नेपाली' };
 
-const SETTINGS_ICONS: Record<SettingsTab, NavIcon> = {
-  payouts: CreditCard,
-  vat: Percent,
+/** Settings' pages past General, which the sidebar's Settings already opens. */
+const SETTINGS_ICONS: Record<Exclude<SettingsPageId, 'general'>, NavIcon> = {
+  branding: Palette,
+  profile: Globe,
+  payments: CreditCard,
+  tax: Percent,
+  plan: ChartBar,
+  team: Person,
+  activity: ClockArrowRotateLeft,
 };
 
 const THEME_ICONS: Record<Theme, NavIcon> = { system: Display, light: Sun, dark: Moon };
@@ -73,12 +82,21 @@ export function useAccountCommands({
   const { language, choose } = useChooseLanguage();
   const { setTheme } = useTheme();
 
-  const settings: CommandItem[] = settingsTabsFor(role).map((tab) => ({
-    id: `/settings?tab=${tab}`,
-    label: t(`settings.${tab}`),
-    keywords: t(`settingsKeywords.${tab}`),
-    icon: SETTINGS_ICONS[tab],
-  }));
+  const active = memberships.find(({ id }) => id === activeId);
+  const settings: CommandItem[] = (
+    active ? settingsPagesFor({ role, offers: active.offers, currency: active.currency }) : []
+  ).flatMap((page) =>
+    page === 'general'
+      ? []
+      : [
+          {
+            id: SETTINGS_HREFS[page],
+            label: t(`settings.${page}`),
+            keywords: t(`settingsKeywords.${page}`),
+            icon: SETTINGS_ICONS[page],
+          },
+        ],
+  );
 
   const accountItems: CommandItem[] = [
     ...otherOrganizations(memberships, activeId).map(({ id, name, role: theirRole }) => ({

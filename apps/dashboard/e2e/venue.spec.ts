@@ -47,7 +47,6 @@ test('a palace signs up as a venue, and its menus show no ticket pages', async (
   const menu = mainMenu(page);
 
   await expect(menu.getByRole('link', { name: 'Settings' })).toBeVisible();
-  await expect(menu.getByRole('link', { name: 'Team' })).toBeVisible();
 
   for (const ticketPage of ['Events', 'Orders', 'Audience', 'Finance', 'Payouts']) {
     await expect(menu.getByRole('link', { name: ticketPage, exact: true })).toHaveCount(0);

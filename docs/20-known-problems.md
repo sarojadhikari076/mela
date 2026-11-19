@@ -167,7 +167,6 @@ What the 18 November redesign streams built only in part, or left out, by stream
 
 ### Onboarding, settings and account (stream B, 760-767)
 
-- **Only Settings › General is one form with a save bar** (decision 766), though doc 04 gives it as the rule for every settings tab: the brand colour, profile and VAT forms keep their own buttons, and there is still the horizontal tab strip, with no vertical sub-navigation at wide widths, no path routes such as `/settings/branding` and no separate Branding, Payments and Danger zone sections.
 - **The page address can't be changed after setup.** Editing the slug needs old slugs kept as redirects on the storefront (stream C's app); Settings shows it read-only.
 - **Account has only account deletion of its new parts** (decision 767): not built are Preferences (AD or BS dates, start page, stored per person), Notifications (a `user_preference` table and `PATCH /v1/me/preferences` the team and order emails honour), Sessions (list, revoke, sign out everywhere else), Organisations (leave, refused for the last owner), `/security` moved into `/account?tab=security`, and an email change, which needs the new address verified.
 - **Deleting the last member of an organisation leaves it with no members** when it had nothing to come (no events, bookings or payouts in flight). Nothing reaches it, but the row stays.
@@ -180,6 +179,13 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **The timezone field draws a placeholder shape until hydrated** (React Aria builds its list only in the browser, which caused React #418 on Settings); a brief swap is visible on a full page load.
 - **Records that belong to no one event ignore the organisation's chosen zone** (decision 763): the sales trend and entertainment tax take it from the currency, and the cross-event Orders list's day filter and its export read London days (`DEFAULT_TIMEZONE` in `orders.service.ts`), which differs only once someone changes the home zone in Settings.
 
+### Account and Settings (wave 2, stream S, 840-859)
+
+- **The save bar's leave question doesn't catch the browser's Back button** (decision 840): Next gives no way to stop a history pop, so only links inside the dashboard and the breadcrumbs ask; closing or reloading the tab gets the browser's own question.
+- **Settings › Branding has no logo field** (spec 3.3): nothing uploads `organization.logo` yet, so the page holds the brand colour alone.
+- **Settings › Payments is the two cards it was** (Stripe's and the rupee identity check), not spec 3.3's one row per way of getting paid with a status chip each; Khalti and eSewa's "Coming soon", the payout bank account and the box office rows aren't on it.
+- **Team keeps the page it had**: no "You" chip, "Last active" column, roles popover or Resend for an expired invitation (spec 3.3), and the audit log's table is still named "Audit log" under its new title, Activity.
+
 ## Accepted limits
 
 What the product doesn't do, with what to know before changing it.
@@ -188,7 +194,6 @@ What the product doesn't do, with what to know before changing it.
 
 - **A storefront popover keeps the house red**: HeroUI portals popovers, drawers and toasts to `document.body`, outside the page's `data-brand`. Point React Aria's `UNSAFE_PortalProvider` inside the branded subtree, or resolve the brand in the storefront's proxy.
 - **The brand colour reaches neither the Stripe Payment Element nor the PDF ticket**, which use hard-coded hex; the palette carries a hex per colour, so each is a small change (doc 16).
-- **Changing the brand colour writes an audit entry per click**, so six tries leave six entries; decide whether to fold runs together.
 - **The favicons and share image use the provisional mark.**
 - **A long email can wrap over two lines between 600 and about 800 px of table width**, at its joints, through `Breakable` in `@mela/ui` (decisions 393 and 394). A new table showing an address or identifier uses `Breakable`, never `break-all`.
 - **Some touch targets are below doc 04's 44 px** (the dashboard's header buttons at 32 to 36, a table's row action at 36, the storefront's theme control at 28 a segment), all above WCAG 2.5.8's 24 px. They sit 8 px apart, so an invisible hit area would overlap its neighbour (decisions 360 and 392).

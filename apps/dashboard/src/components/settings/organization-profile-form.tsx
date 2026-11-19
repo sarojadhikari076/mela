@@ -1,6 +1,6 @@
 'use client';
 
-import { FloppyDisk, Plus, TrashBin } from '@gravity-ui/icons';
+import { Plus, TrashBin } from '@gravity-ui/icons';
 import { Button, Form, Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerSetProfile } from '@mela/api-client';
@@ -9,7 +9,7 @@ import {
   PROFILE_LINKS_MAX,
   type OrganizationProfile,
 } from '@mela/contracts';
-import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { FormTextField } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -19,6 +19,7 @@ import { z } from 'zod';
 import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
 import { useResolver } from '../../lib/browser/use-resolver';
+import { SaveBar } from '../../shared/forms/save-bar';
 
 /** Links as objects, which is what a field array keeps track of; the API takes plain strings. */
 const formSchema = z.strictObject({
@@ -32,10 +33,10 @@ type ProfileValues = z.infer<typeof formSchema>;
 
 const RESOLVER = zodResolver(formSchema);
 
-type ProfileLinksProps = { control: Control<ProfileValues>; canEdit: boolean };
+type ProfileLinksProps = { control: Control<ProfileValues> };
 
 /** Up to five links, each its own field, added and removed one at a time. */
-function ProfileLinks({ control, canEdit }: ProfileLinksProps) {
+function ProfileLinks({ control }: ProfileLinksProps) {
   const t = useTranslations('settings.profile');
   const { fields, append, remove } = useFieldArray({ control, name: 'links' });
 
@@ -46,7 +47,6 @@ function ProfileLinks({ control, canEdit }: ProfileLinksProps) {
         <div key={field.id} className="flex items-end gap-2">
           <FormTextField
             control={control}
-            isDisabled={!canEdit}
             label={t('link', { number: index + 1 })}
             name={`links.${index}.url`}
             type="url"
@@ -55,7 +55,6 @@ function ProfileLinks({ control, canEdit }: ProfileLinksProps) {
             isIconOnly
             aria-label={t('removeLink', { number: index + 1 })}
             className="mb-1"
-            isDisabled={!canEdit}
             variant="ghost"
             onPress={() => {
               remove(index);
@@ -70,7 +69,7 @@ function ProfileLinks({ control, canEdit }: ProfileLinksProps) {
       </Paragraph>
       <Button
         className="self-start"
-        isDisabled={!canEdit || fields.length >= PROFILE_LINKS_MAX}
+        isDisabled={fields.length >= PROFILE_LINKS_MAX}
         variant="secondary"
         onPress={() => {
           append({ url: 'https://' });
@@ -86,30 +85,31 @@ function ProfileLinks({ control, canEdit }: ProfileLinksProps) {
 export type OrganizationProfileFormProps = {
   organizationId: string;
   profile: OrganizationProfile;
-  canEdit: boolean;
 };
+
+const savedValues = ({ about, links }: OrganizationProfile): ProfileValues => ({
+  about,
+  links: links.map((url) => ({ url })),
+});
 
 /**
  * What buyers read on the organiser's own page (decision 527): a few lines about them, and where
- * else to find them. The page appears once something they sell is listed.
+ * else to find them, saved with the page's one save bar (decision 842). The page appears once
+ * something they sell is listed.
  */
-export function OrganizationProfileForm({
-  organizationId,
-  profile,
-  canEdit,
-}: OrganizationProfileFormProps) {
+export function OrganizationProfileForm({ organizationId, profile }: OrganizationProfileFormProps) {
   const t = useTranslations('settings.profile');
   const sayProblem = useProblem();
   const router = useRouter();
-  const [formError, setFormError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, formState, reset } = useForm<ProfileValues>({
     resolver: useResolver(RESOLVER),
-    defaultValues: { about: profile.about, links: profile.links.map((url) => ({ url })) },
+    defaultValues: savedValues(profile),
     mode: 'onTouched',
   });
 
   async function save({ about, links }: ProfileValues) {
-    setFormError(null);
+    setProblem(null);
 
     const result = await attempt(() =>
       organizationsControllerSetProfile({
@@ -120,7 +120,7 @@ export function OrganizationProfileForm({
     );
 
     if (!result.ok) {
-      setFormError(sayProblem(result));
+      setProblem(sayProblem(result));
       return;
     }
 
@@ -135,27 +135,24 @@ export function OrganizationProfileForm({
       validationBehavior="aria"
       onSubmit={(submitEvent) => void handleSubmit(save)(submitEvent)}
     >
-      {formError && <Problem message={formError} />}
       <FormTextField
         multiline
         control={control}
         description={t('aboutHint')}
-        isDisabled={!canEdit}
         isRequired={false}
         label={t('about')}
         name="about"
       />
-      <ProfileLinks canEdit={canEdit} control={control} />
-      {canEdit && (
-        <PendingButton
-          icon={FloppyDisk}
-          className="self-start"
-          isPending={formState.isSubmitting}
-          type="submit"
-        >
-          {t('submit')}
-        </PendingButton>
-      )}
+      <ProfileLinks control={control} />
+      <SaveBar
+        isDirty={formState.isDirty}
+        isPending={formState.isSubmitting}
+        problem={problem}
+        onDiscard={() => {
+          setProblem(null);
+          reset(savedValues(profile));
+        }}
+      />
     </Form>
   );
 }

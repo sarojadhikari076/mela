@@ -21,7 +21,7 @@ const LINKS: Record<EventReadinessCheck, (eventSlug: string) => string> = {
   REFUND_POLICY: settingsTab('rules'),
   COVER_IMAGE: settingsTab('images'),
   SELLABLE_TICKET: (eventSlug) => `/events/${eventSlug}/tickets`,
-  PAYOUTS: () => '/settings?tab=payouts',
+  PAYOUTS: () => '/settings/payments',
 };
 
 export type SetupChecklistProps = {

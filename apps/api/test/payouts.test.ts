@@ -218,8 +218,8 @@ describe('Stripe payouts', () => {
     ]);
     expect(stripe.links).toHaveLength(2);
     expect(stripe.links[0]).toMatchObject({
-      returnUrl: `${DASHBOARD_ORIGIN}/settings?stripe=returned`,
-      refreshUrl: `${DASHBOARD_ORIGIN}/settings?stripe=expired`,
+      returnUrl: `${DASHBOARD_ORIGIN}/settings/payments?stripe=returned`,
+      refreshUrl: `${DASHBOARD_ORIGIN}/settings/payments?stripe=expired`,
     });
     expect(await auditActions()).toHaveLength(1);
 

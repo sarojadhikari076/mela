@@ -1,7 +1,6 @@
 import {
   BookOpen,
   Calendar,
-  ClockArrowRotateLeft,
   CreditCard,
   Eye,
   Flag,
@@ -13,7 +12,6 @@ import {
   LayoutHeaderCellsLarge,
   ListUl,
   Percent,
-  Person,
   PersonPlus,
   Persons,
   QrCode,
@@ -102,14 +100,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/venue', label: 'hallsAndPrices', icon: LayoutCells, line: 'venue', isExact: true },
     ],
   },
-  {
-    label: 'organisation',
-    items: [
-      { href: '/team', label: 'team', icon: Person },
-      { href: '/audit-log', label: 'auditLog', icon: ClockArrowRotateLeft },
-      { href: '/settings', label: 'settings', icon: Gear },
-    ],
-  },
+  // Team and Activity are pages of Settings (decision 841), so the organisation has one link.
+  { label: 'organisation', items: [{ href: '/settings', label: 'settings', icon: Gear }] },
 ];
 
 /**
@@ -164,6 +156,13 @@ export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {
   payouts: 'payouts',
   team: 'team',
   settings: 'settings',
+  // Settings' own pages (decision 841).
+  branding: 'branding',
+  profile: 'publicProfile',
+  payments: 'payments',
+  tax: 'tax',
+  plan: 'plan',
+  activity: 'activity',
   account: 'account',
   security: 'security',
   venue: 'hallsAndPrices',

@@ -491,6 +491,15 @@ is the event page's LCP, which doc 11 and doc 16 carry.
 - [ ] Status page and support email
 - [ ] Case study draft, architecture diagrams, demo video
 
+**Pre-launch redesign, wave 2, stream S: Account and Settings (decisions 840-859)**
+
+- [x] Settings as pages under one layout, with path routes, Team and Activity inside, and one save
+  bar per form that asks before a link leaves it (840-842)
+- [ ] Account › Security at `/account/security`, with signed-in devices
+- [ ] Account › Preferences and Notifications, saved per person
+- [ ] Account › Organisations, with leaving one
+- [ ] Changing the account's email, with the new address proved
+
 **Launch**
 
 - [ ] Open self-serve sign-up, with limits on new organisers

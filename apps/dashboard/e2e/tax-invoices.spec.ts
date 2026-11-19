@@ -32,7 +32,7 @@ test('a rupee organiser’s order offers its invoice, and Settings ask for a PAN
   await drawer.getByRole('button', { name: 'Invoice', exact: true }).click();
   expect((await download).suggestedFilename()).toMatch(/^invoice-ML-[A-Z0-9]+\.pdf$/);
 
-  await page.goto('/settings?tab=vat');
+  await page.goto('/settings/tax');
   await expect(page.getByRole('heading', { name: 'PAN and VAT' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'PAN' })).toHaveValue('301234567');
 });

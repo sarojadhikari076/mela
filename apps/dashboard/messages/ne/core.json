@@ -51,7 +51,13 @@
     "bookings": "बुकिङ",
     "hallsAndPrices": "हल र मूल्य",
     "venueMoney": "संकलन",
-    "functions": "समारोहहरू"
+    "functions": "समारोहहरू",
+    "branding": "ब्रान्डिङ",
+    "publicProfile": "सार्वजनिक प्रोफाइल",
+    "payments": "भुक्तानी",
+    "tax": "कर",
+    "plan": "योजना र सीमा",
+    "activity": "गतिविधि"
   },
   "account": {
     "menu": "खाता मेनु",
@@ -123,12 +129,22 @@
     "close": "बन्द गर्नुहोस्",
     "loadingEvents": "कार्यक्रमहरू खुल्दै",
     "settings": {
-      "payouts": "सेटिङ: रकम प्राप्ति",
-      "vat": "सेटिङ: भ्याट"
+      "branding": "सेटिङ: ब्रान्डिङ",
+      "profile": "सेटिङ: सार्वजनिक प्रोफाइल",
+      "payments": "सेटिङ: भुक्तानी",
+      "tax": "सेटिङ: कर",
+      "plan": "सेटिङ: योजना र सीमा",
+      "team": "सेटिङ: टोली",
+      "activity": "सेटिङ: गतिविधि"
     },
     "settingsKeywords": {
-      "payouts": "stripe khalti esewa bank wallet खल्ती इसेवा बैंक",
-      "vat": "tax कर"
+      "branding": "brand colour color logo रङ",
+      "profile": "about links page प्रोफाइल",
+      "payments": "stripe khalti esewa bank wallet खल्ती इसेवा बैंक",
+      "tax": "vat pan भ्याट प्यान",
+      "plan": "limits fee सीमा",
+      "team": "members invite टोली सदस्य",
+      "activity": "audit log लग इतिहास"
     },
     "switchTo": "{name} मा जानुहोस्",
     "language": "भाषा: {name}",

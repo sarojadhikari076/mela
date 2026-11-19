@@ -32,7 +32,7 @@ test.describe('as the owner', () => {
   test('settings shows the organisation and the role', async ({ page }) => {
     await page.goto('/settings');
 
-    const organisation = page.getByRole('tabpanel', { name: 'General' });
+    const organisation = page.getByRole('main');
 
     // The name is an editable field, so it is the field's value and not the panel's text.
     await expect(organisation.getByLabel('Organisation name')).toHaveValue(
@@ -91,7 +91,11 @@ test.describe('the brand colour', () => {
     const swatch = (name: string) =>
       page.locator('label[data-slot="radio-content"]', { hasText: new RegExp(`^${name}$`) });
 
-    await page.goto('/settings');
+    const save = page.getByRole('region', { name: 'Unsaved changes' }).getByRole('button', {
+      name: 'Save',
+    });
+
+    await page.goto('/settings/branding');
 
     // Every colour is offered as a real radio. In its own group: what the organisation offers is
     // a radio group on the same page.
@@ -112,8 +116,10 @@ test.describe('the brand colour', () => {
     const otherName = BRAND_COLORS[other].label;
 
     await swatch(otherName).click();
+    // The preview follows at once; the dashboard follows once it is saved (decision 842).
+    await expect(root).toHaveAttribute('data-brand', current);
+    await save.click();
 
-    // It saves on the click, so the page it is on repaints without a reload.
     await expect(page.getByText(`Brand colour set to ${otherName}`)).toBeVisible();
     await expect(root).toHaveAttribute('data-brand', other);
 
@@ -125,6 +131,7 @@ test.describe('the brand colour', () => {
     // Put it back, so nothing else in the run, and nobody's own database, sees a colour it did
     // not expect.
     await swatch(BRAND_COLORS[current].label).click();
+    await save.click();
     await expect(root).toHaveAttribute('data-brand', current);
   });
 

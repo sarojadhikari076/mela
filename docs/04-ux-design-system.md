@@ -368,7 +368,7 @@ follow **the column's own width** through `@container/page` on `<main>`, at the 
 | `ListTemplate` | Events, Orders, Audience, Issues, Team, an event's lists, every console list | Title, at most one primary and one secondary action, one `ListToolbar` row, then a `DataGrid` that fills the height left and scrolls inside itself. Nothing else above the list |
 | `DetailTemplate` | A complaint, an organiser check, a person, a booking | The object's header with its status beside the title, panels in the main column, and supporting facts in a 320px rail (`--container-rail`) from expanded; below it the rail follows the main column |
 | `OverviewTemplate` | Home, an event's overview, the console's overview | A sentence as the title, three to five figures, what needs attention (only when there is any, first on a phone), a wide panel beside a narrow one from expanded, then full-width panels |
-| Settings | Organisation, account, event and console settings | One form per tab, one save bar; instant actions (connect Stripe, two-step, invite) are rows with a trailing button |
+| Settings | Organisation and account settings, event and console settings | Organisation and account settings are pages under `SettingsLayout` (`shared/settings/`, decision 841): the area's title, its pages as a 200px list once the layout has 840px, scrolling tabs below that, each page at its own address (`/settings/branding`). A page shows only to someone who can use it. One form per page and one `SaveBar`; a page of switches saves each one as it changes, with a "Saved" toast. Instant actions (connect Stripe, two-step, invite) are rows with a trailing button |
 | Focused | Create organisation, create event, the payout check | A step label and `ProgressBar`, one 40rem column (`--container-reading`), Back left and the one primary right |
 
 **States, per template.** Loading is that template's skeleton from `shared/skeletons.tsx` or
@@ -396,8 +396,8 @@ from a short list, such as switching event.
 
 The sidebar is **the workspace only** (decision 742): Home; Events, Orders, Audience, Finance,
 Issues for ticketing; Calendar, Bookings, Functions, Money, Halls and prices for a venue, each
-group labelled only where an organisation offers both; Team, Audit log and Settings. No label
-names two places. Its foot is the person's own menu: avatar, name and role, opening Account,
+group labelled only where an organisation offers both; then Settings, which holds Team and
+Activity as pages of its own (decision 841). No label names two places. Its foot is the person's own menu: avatar, name and role, opening Account,
 organisation settings, the platform console for staff, the door app, theme, language and sign out.
 It collapses to a 56px rail (Cmd or Ctrl B, remembered in a cookie). The top bar holds the toggle,
 breadcrumbs for every route including `/venue/*`, search, notifications, and on a phone the person's
@@ -428,7 +428,8 @@ in decision 742.
 | Ticket board | Columns by category from 600px of board, each scrolling under its own header; below that, one list grouped by category with a worded Add ticket in each group. The counts by state are toggles that filter, on one line that scrolls. Cards move by mouse, touch, arrow keys or a menu; filtering turns dragging off. Fee notes sit in a tooltip beside the title |
 | Option list | One list, each row showing how it's answered, its choices with price and stock, and which tickets ask it. Tickets pick options with `FormMultiSelectField` |
 | Ticket details | Choosing a ticket opens a drawer: sold, orders, revenue, what's left, 30 days of sales, then its set-up. Door staff see the set-up only |
-| Settings | Tabbed pages with the tab in the address. `UrlTabs` for separate panels, `EventForm`'s `tabs` layout for one form across tabs, which opens the first tab with a problem |
+| Settings | Organisation and account settings are pages, not tabs (decision 841). `UrlTabs` keeps event Settings and Halls and prices on one page with the tab in the address, and `EventForm`'s `tabs` layout is one form across tabs, which opens the first tab with a problem |
+| Save bar | `SaveBar` in `shared/forms/save-bar.tsx`, inside the form: hidden until something changes, then "Unsaved changes" with Discard and Save, sticky at the foot of the column above a phone's bottom bar. A save's problem shows in the bar. Leaving asks first: the browser's own question on close or reload, and "Leave without saving?" (Stay or Leave) when a link inside the dashboard is followed (decision 840) |
 | Overlays | Every overlay is a HeroUI Sheet from `@mela/ui` (decision 410): `SheetPanel` from the right at 600 and above and from the bottom below; `ConfirmSheet` and `FormSheet` in front at every width, a centred 28rem card on a pointer. `useIsCompactWindow()` is the one window query, because a sheet's edge is a prop |
 | Card and table views | Lists that benefit from artwork offer both, remembered in a cookie; a phone always gets cards |
 | Page height | `PageFill` (and `ListTemplate` on it) marks `data-page-fill`, so the event layout is exactly as tall as the window |
@@ -466,7 +467,7 @@ sparklines are HTML or SVG from the server.
 
 - **Promo codes:** a table with discount, tickets, uses and status, edited in a drawer. A used code
   can't be deleted. Door staff can't see codes.
-- **Audit log:** plain sentences, newest first, owners and admins only, filters as links.
+- **Audit log** (Settings › Activity): plain sentences, newest first, owners and admins only, filters as links.
 - **Home:** answers in five seconds how sales are, what needs doing and what's next. A sentence as
   the title; the organisation is named under it only for someone in several.
 

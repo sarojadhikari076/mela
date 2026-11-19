@@ -29,6 +29,16 @@ const nextConfig: NextConfig = {
     Promise.resolve(apiUrl ? [{ source: '/v1/:path*', destination: `${apiUrl}/v1/:path*` }] : []),
   typedRoutes: true,
   /*
+   * Pages that moved under Settings (decision 841), kept for links in emails already sent and in
+   * people's bookmarks. Next passes the query on, so a filtered audit log stays filtered.
+   * Temporary for one release, then permanent.
+   */
+  redirects: () =>
+    Promise.resolve([
+      { source: '/team', destination: '/settings/team', permanent: false },
+      { source: '/audit-log', destination: '/settings/activity', permanent: false },
+    ]),
+  /*
    * On every response, static files and prefetches included. The policy itself is set per page by
    * `proxy.ts`, because it carries that request's nonce.
    */

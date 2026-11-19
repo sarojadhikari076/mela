@@ -378,7 +378,7 @@ function teamFixtures(language: Language): Record<string, () => Promise<Rendered
       renderPayoutsChangedEmail({
         language,
         site: PREVIEW_SITE,
-        url: `${PREVIEW_SITE.dashboardUrl}/settings?tab=payouts`,
+        url: `${PREVIEW_SITE.dashboardUrl}/settings/payments`,
         name: 'Alex',
         organizationName: 'Riverside Events',
         before: 'ACTIVE',
@@ -388,7 +388,7 @@ function teamFixtures(language: Language): Record<string, () => Promise<Rendered
       renderPayoutsChangedEmail({
         language,
         site: PREVIEW_SITE,
-        url: `${PREVIEW_SITE.dashboardUrl}/settings?tab=payouts`,
+        url: `${PREVIEW_SITE.dashboardUrl}/settings/payments`,
         name: 'Alex',
         organizationName: 'Riverside Events',
         before: 'IN_REVIEW',
@@ -409,7 +409,7 @@ function teamFixtures(language: Language): Record<string, () => Promise<Rendered
       renderPayoutsChangedEmail({
         language,
         site: PREVIEW_SITE,
-        url: `${PREVIEW_SITE.dashboardUrl}/settings?tab=payouts`,
+        url: `${PREVIEW_SITE.dashboardUrl}/settings/payments`,
         name: 'Alex',
         organizationName: 'Riverside Events',
         before: 'ACTIVE',

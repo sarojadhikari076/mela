@@ -2,25 +2,40 @@
 
 import { FloppyDisk } from '@gravity-ui/icons';
 import { Button, Paragraph } from '@heroui/react';
-import { PendingButton } from '@mela/ui';
+import { ConfirmSheet, PendingButton } from '@mela/ui';
+import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
-type SaveBarProps = {
+import { useProgressRouter } from '../use-progress-router';
+
+import { settleLeave, stayHere, useLeaveGuard } from './leave-guard';
+
+export type SaveBarProps = {
+  /** The form has changes nobody has saved: react-hook-form's `formState.isDirty`. */
   isDirty: boolean;
+  /** A save is on its way: `formState.isSubmitting`. */
   isPending: boolean;
   /** What went wrong with the last save, said in the bar beside the buttons. */
   problem?: string | null;
+  /** Puts the form back as it was saved: usually `reset(savedValues)`. */
   onDiscard: () => void;
 };
 
 /**
- * One Save for a whole settings form, shown only once something has changed (decision 766), as
- * Shopify's contextual save bar does. It sits at the foot of the form while you scroll, and a
- * page left with changes unsaved asks first. It goes inside the form, so Save submits it.
+ * One Save for a whole form, shown only once something has changed (decision 766), as Shopify's
+ * contextual save bar does. It goes inside the `<Form>`, so Save submits it, and it sits at the
+ * foot of the form while you scroll, above a phone's bottom bar.
+ *
+ * **Leaving with changes asks first** (decision 840): closing or reloading the tab gets the
+ * browser's own question, and a link inside the dashboard gets "Leave without saving?", through
+ * the leave guard `AppLink` and the breadcrumbs consult. Any form can use it: nothing above it has
+ * to be set up.
  */
 export function SaveBar({ isDirty, isPending, problem, onDiscard }: SaveBarProps) {
   const t = useTranslations('form.saveBar');
+  const router = useProgressRouter();
+  const { leavingTo, release } = useLeaveGuard(isDirty);
 
   useEffect(() => {
     if (!isDirty) {
@@ -43,24 +58,46 @@ export function SaveBar({ isDirty, isPending, problem, onDiscard }: SaveBarProps
   }
 
   return (
-    <div
-      className="sticky bottom-[calc(var(--bottom-nav-height,0px)+1rem)] rise-in z-10"
-      role="region"
-      aria-label={t('label')}
-    >
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-overlay px-4 py-3 shadow-overlay">
-        <Paragraph className="min-w-0 grow" size="sm">
-          {problem ?? t('unsaved')}
-        </Paragraph>
-        <div className="flex shrink-0 items-center gap-2">
-          <Button isDisabled={isPending} variant="secondary" onPress={onDiscard}>
-            {t('discard')}
-          </Button>
-          <PendingButton icon={FloppyDisk} isPending={isPending} type="submit">
-            {t('save')}
-          </PendingButton>
+    <>
+      <div
+        className="sticky bottom-[calc(var(--bottom-nav-height,0px)+1rem)] rise-in z-10"
+        role="region"
+        aria-label={t('label')}
+      >
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-overlay px-4 py-3 shadow-overlay">
+          <Paragraph className="min-w-0 grow" size="sm">
+            {problem ?? t('unsaved')}
+          </Paragraph>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button isDisabled={isPending} variant="secondary" onPress={onDiscard}>
+              {t('discard')}
+            </Button>
+            <PendingButton icon={FloppyDisk} isPending={isPending} type="submit">
+              {t('save')}
+            </PendingButton>
+          </div>
         </div>
       </div>
-    </div>
+      {leavingTo !== null && (
+        <ConfirmSheet
+          cancel={t('stay')}
+          confirm={t('leave')}
+          status="danger"
+          title={t('leaveTitle')}
+          onClose={stayHere}
+          onConfirm={() => {
+            const href = settleLeave();
+
+            release();
+
+            if (href) {
+              router.push(href as Route);
+            }
+          }}
+        >
+          <Paragraph size="sm">{t('leaveBody')}</Paragraph>
+        </ConfirmSheet>
+      )}
+    </>
   );
 }

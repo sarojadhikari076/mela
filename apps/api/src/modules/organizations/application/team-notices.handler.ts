@@ -167,7 +167,7 @@ export class TeamNoticesHandler implements OnModuleInit {
             ...to,
             decision: notice.decision,
             note: notice.note,
-            url: this.link(notice, '/settings?tab=payouts'),
+            url: this.link(notice, '/settings/payments'),
           })),
         };
       case 'PAYOUT_UPDATED':
@@ -188,7 +188,7 @@ export class TeamNoticesHandler implements OnModuleInit {
             ...to,
             before: notice.before,
             after: notice.after,
-            url: this.link(notice, '/settings?tab=payouts'),
+            url: this.link(notice, '/settings/payments'),
           })),
         };
     }

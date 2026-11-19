@@ -35,7 +35,11 @@
       "label": "Unsaved changes",
       "unsaved": "Unsaved changes",
       "discard": "Discard",
-      "save": "Save"
+      "save": "Save",
+      "stay": "Stay",
+      "leave": "Leave",
+      "leaveTitle": "Leave without saving?",
+      "leaveBody": "Your changes on this page will be lost."
     }
   },
   "live": {

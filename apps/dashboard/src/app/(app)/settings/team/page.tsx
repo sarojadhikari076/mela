@@ -2,16 +2,16 @@ import { listMembersQuerySchema, ORGANIZATION_ROLES } from '@mela/contracts';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { InviteButton } from '../../../components/team/invite-button';
-import { MembersTable } from '../../../components/team/members-table';
-import { PendingInvitations } from '../../../components/team/pending-invitations';
-import { readListParams, type ListQuery } from '../../../lib/list-params';
-import { getActiveMembership, getInvitations, getMembers } from '../../../lib/server/session';
-import { ListScope } from '../../../shared/data/list-scope';
-import { ListToolbar } from '../../../shared/data/list-toolbar';
-import { ForbiddenSection } from '../../../shared/shell/empty-section';
-import { PageHeader } from '../../../shared/shell/page-header';
-import { ListTemplate } from '../../../shared/templates/list-template';
+import { InviteButton } from '../../../../components/team/invite-button';
+import { MembersTable } from '../../../../components/team/members-table';
+import { PendingInvitations } from '../../../../components/team/pending-invitations';
+import { readListParams, type ListQuery } from '../../../../lib/list-params';
+import { getActiveMembership, getInvitations, getMembers } from '../../../../lib/server/session';
+import { ListScope } from '../../../../shared/data/list-scope';
+import { ListToolbar } from '../../../../shared/data/list-toolbar';
+import { ForbiddenSection } from '../../../../shared/shell/empty-section';
+import { PageHeader } from '../../../../shared/shell/page-header';
+import { ListTemplate } from '../../../../shared/templates/list-template';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('team');
@@ -40,20 +40,15 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
   };
 
   if (!organization || !members) {
-    return (
-      <ForbiddenSection
-        description={t('description')}
-        emptyTitle={t('forbidden')}
-        title={t('title')}
-      />
-    );
+    return <ForbiddenSection emptyTitle={t('forbidden')} level={2} title={t('title')} />;
   }
 
+  // Under Settings since decision 841, so its title is the page's, below the area's.
   return (
     <ListTemplate>
       <PageHeader
         actions={<InviteButton actorRole={organization.role} organizationId={organization.id} />}
-        description={t('description')}
+        level={2}
         title={t('title')}
       />
       {invitations && invitations.length > 0 && (

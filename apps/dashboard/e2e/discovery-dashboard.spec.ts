@@ -70,11 +70,14 @@ test.describe('as the seeded admin', () => {
     page,
     request,
   }) => {
-    await page.goto('/settings?tab=profile');
+    await page.goto('/settings/profile');
     await page.getByLabel('About').fill('Festivals by the river since 2019.');
     await page.getByRole('button', { name: 'Add a link' }).click();
     await page.getByRole('textbox', { name: /^Link 1/ }).fill('https://example.com/riverside');
-    await page.getByRole('button', { name: 'Save profile' }).click();
+    await page
+      .getByRole('region', { name: 'Unsaved changes' })
+      .getByRole('button', { name: 'Save' })
+      .click();
     await expect(page.getByText('Profile saved')).toBeVisible();
     await photograph(page, 'settings-profile-en');
 
@@ -123,7 +126,7 @@ test('a Nepali organiser sees the same fields in Nepali', async ({ page }) => {
   await page.getByRole('radio', { name: 'नेपाली' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ne-NP');
 
-  await page.goto('/settings?tab=profile');
+  await page.goto('/settings/profile');
   await expect(page.getByRole('heading', { name: 'सार्वजनिक प्रोफाइल' })).toBeVisible();
   await photograph(page, 'settings-profile-ne');
 

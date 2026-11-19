@@ -1,6 +1,5 @@
 'use client';
 
-import { FloppyDisk } from '@gravity-ui/icons';
 import { Form, Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerSetVatSettings } from '@mela/api-client';
@@ -13,7 +12,7 @@ import {
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { calculatePrice, money, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
-import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { FormTextField } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -25,6 +24,7 @@ import { useProblem } from '../../lib/browser/use-problem';
 import { useResolver } from '../../lib/browser/use-resolver';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
+import { SaveBar } from '../../shared/forms/save-bar';
 
 /** A ticket's price in the example under the rate: £24, or Rs 1,500. */
 const EXAMPLE_PRICE_MINOR: Record<TaxRules['country'], number> = {
@@ -73,7 +73,6 @@ type Words = {
   number: string;
   rate: string;
   rateLabel: (rate: number) => string;
-  submit: string;
   saved: string;
 };
 
@@ -94,7 +93,6 @@ function useVatWords(rules: TaxRules): Words {
       number: n('number'),
       rate: n('rate'),
       rateLabel: (rate) => (rate > 0 ? n('rates.1300') : n('rates.0')),
-      submit: n('submit'),
       saved: n('saved'),
     };
   }
@@ -109,7 +107,6 @@ function useVatWords(rules: TaxRules): Words {
     rate: t('rate'),
     rateLabel: (rate) =>
       rate === 2000 ? t('rates.2000') : rate === 500 ? t('rates.500') : t('rates.0'),
-    submit: t('submit'),
     saved: t('saved'),
   };
 }
@@ -151,7 +148,7 @@ export function VatSettingsForm({
   const words = useVatWords(rules);
   const sayProblem = useProblem();
   const router = useRouter();
-  const [formError, setFormError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const resolver = useMemo(() => zodResolver(formSchemaFor(rules)), [rules]);
   const { control, handleSubmit, formState, reset } = useForm<VatFormValues>({
     resolver: useResolver(resolver),
@@ -177,7 +174,7 @@ export function VatSettingsForm({
   }
 
   async function save(values: VatFormValues) {
-    setFormError(null);
+    setProblem(null);
 
     const result = await attempt(() =>
       organizationsControllerSetVatSettings({
@@ -188,7 +185,7 @@ export function VatSettingsForm({
     );
 
     if (!result.ok) {
-      setFormError(sayProblem(result));
+      setProblem(sayProblem(result));
       return;
     }
 
@@ -204,7 +201,6 @@ export function VatSettingsForm({
       validationBehavior="aria"
       onSubmit={(submitEvent) => void handleSubmit(save)(submitEvent)}
     >
-      {formError && <Problem message={formError} />}
       <FormSwitch
         control={control}
         name="isRegistered"
@@ -223,14 +219,15 @@ export function VatSettingsForm({
           />
         </>
       )}
-      <PendingButton
-        icon={FloppyDisk}
-        className="self-start"
-        type="submit"
+      <SaveBar
+        isDirty={formState.isDirty}
         isPending={formState.isSubmitting}
-      >
-        {words.submit}
-      </PendingButton>
+        problem={problem}
+        onDiscard={() => {
+          setProblem(null);
+          reset(toFormValues(settings, rules));
+        }}
+      />
     </Form>
   );
 }

@@ -1,10 +1,4 @@
-import {
-  LANGUAGES,
-  roleCan,
-  type Language,
-  type Membership,
-  type OrganizationRole,
-} from '@mela/contracts';
+import { LANGUAGES, type Language, type Membership } from '@mela/contracts';
 
 /** Ids of what the palette does, rather than an address it opens. */
 export const COMMAND = {
@@ -19,17 +13,6 @@ export const COMMAND = {
 export const THEMES = ['system', 'light', 'dark'] as const;
 
 export type Theme = (typeof THEMES)[number];
-
-/** A settings tab past General, which is Settings itself. */
-export type SettingsTab = 'payouts' | 'vat';
-
-/** The settings tabs a role sees, as the settings page shows them. */
-export function settingsTabsFor(role: OrganizationRole): SettingsTab[] {
-  return [
-    ...(roleCan(role, 'read', 'PayoutAccount') ? (['payouts'] as const) : []),
-    ...(roleCan(role, 'read', 'VatSettings') ? (['vat'] as const) : []),
-  ];
-}
 
 /** The person's other organisations, to switch to. */
 export function otherOrganizations(memberships: readonly Membership[], activeId: string) {

@@ -13,7 +13,6 @@ test('the sidebar moves between sections and marks the current one', async ({ pa
     ['Events', 'Events'],
     ['Audience', 'Audience'],
     ['Finance', 'Finance'],
-    ['Team', 'Team'],
     ['Settings', 'Settings'],
   ] as const) {
     // The event section has its own Settings, and the organisation's comes last.

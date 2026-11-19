@@ -4,6 +4,8 @@ import { PendingWork, usePrefetchIntent } from '@mela/ui';
 import NextLink, { useLinkStatus } from 'next/link';
 import type { ComponentProps } from 'react';
 
+import { askToLeave, hrefText } from './forms/leave-guard';
+
 /**
  * The house anchor. Every link in the dashboard is built on this one, so the two things a link
  * owes the page are decided in one place rather than remembered at each site.
@@ -34,9 +36,24 @@ export type AppLinkProps = Omit<ComponentProps<typeof NextLink>, 'prefetch'> & {
   prefetchOnHover?: boolean;
 };
 
-export function AppLink({ prefetchOnHover = false, children, ...props }: AppLinkProps) {
+/**
+ * **It asks before leaving a form with changes** (decision 840). `onNavigate` runs only for a
+ * navigation Next makes itself, so a link opened in a new tab is never stopped.
+ */
+export function AppLink({ prefetchOnHover = false, children, onNavigate, ...props }: AppLinkProps) {
   return (
-    <NextLink {...props} {...usePrefetchIntent<HTMLAnchorElement>(prefetchOnHover, props)}>
+    <NextLink
+      {...props}
+      {...usePrefetchIntent<HTMLAnchorElement>(prefetchOnHover, props)}
+      onNavigate={(event) => {
+        if (askToLeave(hrefText(props.href))) {
+          event.preventDefault();
+          return;
+        }
+
+        onNavigate?.(event);
+      }}
+    >
       {children}
       <Waiting />
     </NextLink>

@@ -5,6 +5,7 @@ import {
   Button,
   Chip,
   Description,
+  Form,
   Label,
   Paragraph,
   Radio,
@@ -12,41 +13,43 @@ import {
   toast,
 } from '@heroui/react';
 import { attempt, organizationsControllerUpdate } from '@mela/api-client';
-import { BRAND_COLOR_IDS, type BrandColorId } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { BRAND_COLOR_IDS, brandColorId, type BrandColorId } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
+import { SaveBar } from '../../shared/forms/save-bar';
 
 export type BrandColorFormProps = {
   organizationId: string;
   brandColor: BrandColorId;
-  canEdit: boolean;
 };
 
+type BrandValues = { brandColor: BrandColorId };
+
 /**
- * One colour, from ten that are known to be readable. It saves as soon as it's picked, because
- * the whole dashboard repaints in it: the choice shows itself, so a Save button would only put a
- * step between the organiser and the answer they're looking for.
+ * One colour, from ten that are known to be readable, saved with the page's one save bar
+ * (decision 842). The preview under the swatches repaints as soon as one is picked, so the choice
+ * still shows itself before it is kept; the rest of the dashboard follows once it is saved.
  *
  * The swatch is drawn from `--accent` inside a `data-brand` scope rather than from a hex here, so
  * there is one definition of each colour and the swatch can't drift from the page it stands for.
  */
-export function BrandColorForm({ organizationId, brandColor, canEdit }: BrandColorFormProps) {
+export function BrandColorForm({ organizationId, brandColor }: BrandColorFormProps) {
   const t = useTranslations('settings.brand');
   const sayProblem = useProblem();
   const router = useRouter();
-  const [chosen, setChosen] = useState<BrandColorId>(brandColor);
-  const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const { control, formState, handleSubmit, reset } = useForm<BrandValues>({
+    defaultValues: { brandColor },
+  });
+  const chosen = useWatch({ control, name: 'brandColor' });
 
-  async function choose(next: BrandColorId) {
-    const previous = chosen;
-
-    setChosen(next);
-    setError(null);
+  async function save({ brandColor: next }: BrandValues) {
+    setProblem(null);
 
     const result = await attempt(() =>
       organizationsControllerUpdate({
@@ -56,41 +59,53 @@ export function BrandColorForm({ organizationId, brandColor, canEdit }: BrandCol
       }),
     );
 
-    if (result.ok) {
-      toast.success(t('saved', { colour: t(`colours.${next}`) }));
-      router.refresh();
-    } else {
-      setChosen(previous);
-      setError(sayProblem(result));
+    if (!result.ok) {
+      setProblem(sayProblem(result));
+      return;
     }
+
+    reset({ brandColor: next });
+    toast.success(t('saved', { colour: t(`colours.${next}`) }));
+    router.refresh();
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {error && <Problem message={error} />}
-      <RadioGroup
-        className="gap-3"
-        isDisabled={!canEdit}
-        value={chosen}
-        onChange={(value) => void choose(value as BrandColorId)}
-      >
-        <Label>{t('label')}</Label>
-        <Description>{t('description')}</Description>
-        <div className="flex flex-wrap gap-2">
-          {BRAND_COLOR_IDS.map((id) => (
-            // `Radio` is only the field wrapper. `Radio.Content` is the radio itself, so the
-            // swatch has to live inside it or there is nothing to click (doc 04).
-            <Radio key={id} data-brand={id} value={id}>
-              <Radio.Content className="gap-2 rounded-lg border border-border bg-surface py-1.5 pr-3 pl-2 transition-colors data-focus-visible:ring-2 data-focus-visible:ring-focus data-selected:border-accent">
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                  {chosen === id && <Check aria-hidden className="size-3" />}
-                </span>
-                {t(`colours.${id}`)}
-              </Radio.Content>
-            </Radio>
-          ))}
-        </div>
-      </RadioGroup>
+    <Form
+      className="flex flex-col gap-5"
+      validationBehavior="aria"
+      onSubmit={(submitEvent) => void handleSubmit(save)(submitEvent)}
+    >
+      <Controller
+        control={control}
+        name="brandColor"
+        render={({ field }) => (
+          <RadioGroup
+            className="gap-3"
+            name={field.name}
+            value={field.value}
+            onChange={(value) => {
+              field.onChange(brandColorId(value));
+            }}
+          >
+            <Label>{t('label')}</Label>
+            <Description>{t('description')}</Description>
+            <div className="flex flex-wrap gap-2">
+              {BRAND_COLOR_IDS.map((id) => (
+                // `Radio` is only the field wrapper. `Radio.Content` is the radio itself, so the
+                // swatch has to live inside it or there is nothing to click (doc 04).
+                <Radio key={id} data-brand={id} value={id}>
+                  <Radio.Content className="gap-2 rounded-lg border border-border bg-surface py-1.5 pr-3 pl-2 transition-colors data-focus-visible:ring-2 data-focus-visible:ring-focus data-selected:border-accent">
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                      {field.value === id && <Check aria-hidden className="size-3" />}
+                    </span>
+                    {t(`colours.${id}`)}
+                  </Radio.Content>
+                </Radio>
+              ))}
+            </div>
+          </RadioGroup>
+        )}
+      />
 
       <div className="flex flex-col gap-2" data-brand={chosen}>
         <Paragraph size="xs" className="font-medium text-muted">
@@ -107,6 +122,16 @@ export function BrandColorForm({ organizationId, brandColor, canEdit }: BrandCol
           <span className="text-sm text-accent-soft-foreground">{t('link')}</span>
         </div>
       </div>
-    </div>
+
+      <SaveBar
+        isDirty={formState.isDirty}
+        isPending={formState.isSubmitting}
+        problem={problem}
+        onDiscard={() => {
+          setProblem(null);
+          reset({ brandColor });
+        }}
+      />
+    </Form>
   );
 }

@@ -3,29 +3,34 @@ import { formatDateTimeIn } from '@mela/i18n';
 import type { Metadata } from 'next';
 import { getLocale, getTimeZone, getTranslations } from 'next-intl/server';
 
-import { AuditLogTable } from '../../../components/audit/audit-log-table';
-import { readListParams, type ListQuery } from '../../../lib/list-params';
-import { getActiveMembership, getAuditLog } from '../../../lib/server/session';
-import { ListScope } from '../../../shared/data/list-scope';
-import { ListToolbar } from '../../../shared/data/list-toolbar';
-import { ForbiddenSection } from '../../../shared/shell/empty-section';
-import { PageHeader } from '../../../shared/shell/page-header';
-import { ListTemplate } from '../../../shared/templates/list-template';
+import { AuditLogTable } from '../../../../components/audit/audit-log-table';
+import { readListParams, type ListQuery } from '../../../../lib/list-params';
+import { getActiveMembership, getAuditLog } from '../../../../lib/server/session';
+import { ListScope } from '../../../../shared/data/list-scope';
+import { ListToolbar } from '../../../../shared/data/list-toolbar';
+import { ForbiddenSection } from '../../../../shared/shell/empty-section';
+import { PageHeader } from '../../../../shared/shell/page-header';
+import { ListTemplate } from '../../../../shared/templates/list-template';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('audit');
+  const t = await getTranslations('settings.pages');
 
-  return { title: `${t('title')} · Mela` };
+  return { title: `${t('activity')} · Mela` };
 }
 
 export type AuditLogPageProps = {
   searchParams: Promise<ListQuery>;
 };
 
-export default async function AuditLogPage({ searchParams }: AuditLogPageProps) {
-  const [t, language] = await Promise.all([getTranslations('audit'), getLocale()]);
+/** The audit log, under Settings as Activity since decision 841. */
+export default async function ActivityPage({ searchParams }: AuditLogPageProps) {
+  const [t, pages, language] = await Promise.all([
+    getTranslations('audit'),
+    getTranslations('settings.pages'),
+    getLocale(),
+  ]);
   const timeZone = await getTimeZone();
-  const title = t('title');
+  const title = pages('activity');
   const description = t('description');
   const categoryFilter = {
     param: 'category',
@@ -38,12 +43,12 @@ export default async function AuditLogPage({ searchParams }: AuditLogPageProps) 
   const log = organization && (await getAuditLog(organization.id, query));
 
   if (!log) {
-    return <ForbiddenSection description={description} emptyTitle={t('forbidden')} title={title} />;
+    return <ForbiddenSection emptyTitle={t('forbidden')} level={2} title={title} />;
   }
 
   return (
     <ListTemplate>
-      <PageHeader title={title} description={description} />
+      <PageHeader description={description} level={2} title={title} />
       <ListScope>
         <ListToolbar filters={[categoryFilter]} searchLabel={t('search')} />
         <AuditLogTable

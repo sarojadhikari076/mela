@@ -554,7 +554,7 @@ describe('team emails', () => {
     const email = await renderPayoutsChangedEmail({
       language: 'en',
       site,
-      url: `${site.dashboardUrl}/settings?tab=payouts`,
+      url: `${site.dashboardUrl}/settings/payments`,
       name: 'Alex',
       organizationName: 'Riverside Events',
       before: 'NOT_CONNECTED',

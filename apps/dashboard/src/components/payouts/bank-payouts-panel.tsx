@@ -64,7 +64,7 @@ export async function BankPayoutsPanel({ organizationId, role, balance }: BankPa
             {isOwner && !isChecked && (
               <NextLink
                 className="font-medium text-accent underline-offset-2 hover:underline"
-                href="/settings?tab=payouts"
+                href="/settings/payments"
               >
                 {t('checkLink')}
               </NextLink>

@@ -70,9 +70,9 @@ function ticketSteps(facts: ReadinessFacts): Candidate[] {
           canTake: canPayOut,
           isShown: true,
         }
-      : step('payments', facts.hasStripe, '/settings?tab=payouts', canPayOut),
+      : step('payments', facts.hasStripe, '/settings/payments', canPayOut),
     {
-      ...step('identity', facts.isIdentityApproved, '/settings?tab=payouts', canPayOut),
+      ...step('identity', facts.isIdentityApproved, '/settings/payments', canPayOut),
       required: false,
       isShown: isRupees,
     },
@@ -109,13 +109,8 @@ function optionalSteps(facts: ReadinessFacts): Candidate[] {
   });
 
   return [
-    step(
-      'profile',
-      facts.hasProfile,
-      '/settings?tab=profile',
-      roleCan(role, 'write', 'Organization'),
-    ),
-    step('team', facts.hasTeam, '/team', roleCan(role, 'write', 'Team')),
+    step('profile', facts.hasProfile, '/settings/profile', roleCan(role, 'write', 'Organization')),
+    step('team', facts.hasTeam, '/settings/team', roleCan(role, 'write', 'Team')),
     // Enforced when a refund or payout is made anyway, so it never blocks the card (UX-5).
     step(
       'twoStep',

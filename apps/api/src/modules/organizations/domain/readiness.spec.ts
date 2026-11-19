@@ -47,7 +47,7 @@ describe('the steps to a first sale', () => {
       id: 'payments',
       status: 'todo',
       required: true,
-      href: '/settings?tab=payouts',
+      href: '/settings/payments',
     });
   });
 

@@ -63,7 +63,7 @@ export function PayoutsCard({
       .catch(() => undefined)
       .finally(() => {
         if (hasReturned) {
-          router.replace('/settings?tab=payouts');
+          router.replace('/settings/payments');
         }
 
         router.refresh();

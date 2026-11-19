@@ -51,7 +51,13 @@
     "bookings": "Bookings",
     "hallsAndPrices": "Halls and prices",
     "venueMoney": "Takings",
-    "functions": "Functions"
+    "functions": "Functions",
+    "branding": "Branding",
+    "publicProfile": "Public profile",
+    "payments": "Payments",
+    "tax": "Tax",
+    "plan": "Plan and limits",
+    "activity": "Activity"
   },
   "account": {
     "menu": "Account menu",
@@ -123,12 +129,22 @@
     "close": "Close",
     "loadingEvents": "Loading events",
     "settings": {
-      "payouts": "Settings: Payouts",
-      "vat": "Settings: VAT"
+      "branding": "Settings: Branding",
+      "profile": "Settings: Public profile",
+      "payments": "Settings: Payments",
+      "tax": "Settings: Tax",
+      "plan": "Settings: Plan and limits",
+      "team": "Settings: Team",
+      "activity": "Settings: Activity"
     },
     "settingsKeywords": {
-      "payouts": "stripe khalti esewa bank wallet connect money",
-      "vat": "tax"
+      "branding": "brand colour color logo",
+      "profile": "about links page organiser",
+      "payments": "stripe khalti esewa bank wallet connect money payouts",
+      "tax": "vat pan",
+      "plan": "limits fee trust",
+      "team": "members invite people roles",
+      "activity": "audit log history"
     },
     "switchTo": "Switch to {name}",
     "language": "Language: {name}",

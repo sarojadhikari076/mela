@@ -1,15 +1,6 @@
 {
   "settings": {
     "title": "Settings",
-    "description": "Your organisation's details.",
-    "tabs": {
-      "label": "Settings",
-      "general": "General",
-      "payouts": "Payouts",
-      "vat": "Tax",
-      "plan": "Plan and limits",
-      "profile": "Public profile"
-    },
     "general": {
       "title": "Organisation",
       "name": "Organisation name",
@@ -26,7 +17,7 @@
     },
     "brand": {
       "label": "Brand colour",
-      "description": "Accents your event pages, your emails and this dashboard. Every colour here is checked for readability, so buyers can always read the button.",
+      "description": "Used on your pages and emails.",
       "saved": "Brand colour set to {colour}",
       "preview": "Preview",
       "getTickets": "Get tickets",
@@ -92,11 +83,10 @@
       "number": "VAT number",
       "rate": "VAT rate",
       "example": "Your prices include VAT, so a {price} ticket contains {vat} of it. Reports show that figure, and each order keeps the rate it was sold at.",
-      "submit": "Save VAT settings",
       "rates": {
-        "2000": "Standard, 20%",
+        "0": "Zero, 0%",
         "500": "Reduced, 5%",
-        "0": "Zero, 0%"
+        "2000": "Standard, 20%"
       },
       "nepal": {
         "title": "PAN and VAT",
@@ -107,13 +97,13 @@
         "registeredDescription": "Buyers then get an invoice under your PAN for each paid order, door sales included.",
         "number": "PAN",
         "rate": "VAT",
-        "submit": "Save PAN and VAT",
         "saved": "PAN and VAT saved",
         "rates": {
-          "1300": "VAT registered, 13%",
-          "0": "PAN only, no VAT"
+          "0": "PAN only, no VAT",
+          "1300": "VAT registered, 13%"
         }
-      }
+      },
+      "entertainmentTax": "Entertainment tax report"
     },
     "plan": {
       "title": "Plan and limits",
@@ -155,10 +145,21 @@
       "link": "Link {number}",
       "addLink": "Add a link",
       "removeLink": "Remove link {number}",
-      "submit": "Save profile",
       "saved": "Profile saved",
       "viewPage": "See your page"
-    }
+    },
+    "pages": {
+      "label": "Settings pages",
+      "general": "General",
+      "branding": "Branding",
+      "profile": "Public profile",
+      "payments": "Payments",
+      "tax": "Tax",
+      "plan": "Plan and limits",
+      "team": "Team",
+      "activity": "Activity"
+    },
+    "forbidden": "Your role can’t open this page"
   },
   "team": {
     "title": "Team",

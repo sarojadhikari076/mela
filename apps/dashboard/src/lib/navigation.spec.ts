@@ -24,8 +24,6 @@ describe('the menus an organisation sees (decisions 670 and 742)', () => {
       '/audience',
       '/finance',
       '/issues',
-      '/team',
-      '/audit-log',
       '/settings',
     ]);
   });
@@ -36,7 +34,7 @@ describe('the menus an organisation sees (decisions 670 and 742)', () => {
     );
 
     expect(hrefs('VENUE').filter((href) => ticketPages.includes(href))).toEqual([]);
-    expect(hrefs('VENUE')).toEqual(expect.arrayContaining(['/', '/venue', '/team', '/settings']));
+    expect(hrefs('VENUE')).toEqual(expect.arrayContaining(['/', '/venue', '/settings']));
   });
 
   it('give an organisation that offers both every page there is, with headings', () => {
