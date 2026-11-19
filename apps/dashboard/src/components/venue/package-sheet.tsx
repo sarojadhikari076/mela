@@ -67,22 +67,44 @@ export type PackageSheetProps = {
   organizationId: string;
   currency: CurrencyCode;
   item: MenuPackageView | undefined;
+  /** The venue's first package, which starts as "Standard" over 250 plates (spec 2.7). */
+  isFirst?: boolean;
   onClose: () => void;
 };
 
+/** A Valley palace's usual guarantee, which a first package starts from (doc 22; decision 827). */
+const USUAL_MINIMUM_PLATES = 250;
+
+const valuesOf = (item: MenuPackageView): PackageValues => ({
+  name: item.name,
+  price: formatAmount(item.pricePerPlateMinor),
+  minimumPlates: String(item.minimumPlates),
+  includesHall: item.includesHall,
+  menu: item.menu.join('\n'),
+});
+
+/** A new package, or the first one named and over the usual guarantee, the hall included. */
+const firstValues = (name: string | null): PackageValues => ({
+  name: name ?? '',
+  price: '',
+  minimumPlates: name === null ? '' : String(USUAL_MINIMUM_PLATES),
+  includesHall: true,
+  menu: '',
+});
+
 /** A per-plate package and its menu, with the minimum it is sold over (doc 22). */
-export function PackageSheet({ organizationId, currency, item, onClose }: PackageSheetProps) {
+export function PackageSheet({
+  organizationId,
+  currency,
+  item,
+  isFirst = false,
+  onClose,
+}: PackageSheetProps) {
   const t = useTranslations('venue.package');
   const call = useVenueCall();
   const form = useForm<PackageValues>({
     resolver: zodResolver(packageFormSchema(t)),
-    defaultValues: {
-      name: item?.name ?? '',
-      price: item ? formatAmount(item.pricePerPlateMinor) : '',
-      minimumPlates: item ? String(item.minimumPlates) : '',
-      includesHall: item?.includesHall ?? true,
-      menu: item?.menu.join('\n') ?? '',
-    },
+    defaultValues: item ? valuesOf(item) : firstValues(isFirst ? t('defaultName') : null),
     mode: 'onTouched',
   });
 

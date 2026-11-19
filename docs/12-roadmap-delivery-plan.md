@@ -374,6 +374,8 @@ bill book are lawful. One vertical slice each:
   WhatsApp reminders on money due (decision 825)
 - [x] Function sheets: this week, the next or the BS month a heading a day, and a sheet led by
   the family, the plates, Print and Share (decision 826)
+- [x] Halls and prices: rows that open their form with a menu for Remove, the usual shifts in one
+  press, a first package's defaults, and copy inside doc 04's limits (decision 827)
 
 **P1's demo standard**, for the visits: on seeded data, a manager answers "is this saait date
 free?" on a phone in under ten seconds, quotes, records an advance and sends the family a Nepali

@@ -17,6 +17,7 @@ import { clockTime, endsNextDay } from '../../lib/venue-format';
 import { useVenueCall } from '../../shared/forms/venue-sheet';
 
 import { HallSheet } from './hall-sheet';
+import { ShiftPresets } from './shift-presets';
 import { ShiftSheet } from './shift-sheet';
 import { VenueItems } from './venue-items';
 
@@ -103,6 +104,7 @@ export function HallsTab({ organizationId, setup, canEdit }: HallsTabProps) {
         canEdit={canEdit}
         description={t('shift.description')}
         detail={shiftDetail}
+        emptyAction={<ShiftPresets organizationId={organizationId} />}
         emptyHint={t('shift.emptyHint')}
         emptyTitle={t('shift.empty')}
         icon={Clock}

@@ -171,7 +171,7 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **Account is missing parts of spec 3.2** (decisions 767 and 844): not built is an email change, which needs the new address verified.
 - **Deleting the last member of an organisation leaves it with no members** when it had nothing to come (no events, bookings or payouts in flight). Nothing reaches it, but the row stays.
 - **Account deletion's money check counts payouts in flight only**, not an unpaid ledger balance with no payout requested yet.
-- **The venue setup path is a strip of three links**; the hall sheet has no shift presets (Morning/Whole day/Evening) and the package sheet no setup defaults (2.7).
+- **The venue setup path is a strip of three links** with no `StepIndicator` and no "Your venue is ready" toast into the calendar (spec 2.7); the usual shifts and a first package's defaults came with decision 827.
 - **Rupee 'coming soon' follows the khalti/esewa platform switches.** Locally they are on, so readiness shows rupee payments as done; production must keep both switched off until the merchant agreements exist (launch scope).
 - **First-ticket sheet:** a paid rupee ticket while wallets are off saves as STAFF_ONLY (sold by door staff and sellers); there is no explicit "door only" flag. "More options" goes to the ticket board, not a pre-filled drawer.
 - **Publish confirm has no "Schedule instead" button** (ConfirmSheet's cancel button can only close); scheduling stays in the ⋯ menu.
@@ -191,6 +191,7 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **A settlement's refund can't be marked as paid** (spec 4.19's "Record refund"): the cancellation stores what is owed, not when the venue paid it, so that needs a field and a step of its own, test first.
 - **A booking's page has no Activity history** (logged, quoted, paid) and no header `⋯` menu (decision 823); moving, the plates, releasing and cancelling stay in the hall-and-date panel, and sending the quote link in the quote panel.
 - **Needs you shows the first five of each list it merges** (decision 824), the forward book's own cut, with a count of the rest linking to the bookings list rather than to each list.
+- **A package's menu isn't folded to "6 dishes" on a phone** (spec 4.22), and Halls and prices rows have no Duplicate (decision 827).
 - **The functions list has no Print all** (decision 826): each function prints its own A4 kitchen copy, and an empty week doesn't name the next function to come.
 - **A Remind on WhatsApp opens the contact picker** (decision 825): money due carries no phone numbers, so the manager chooses the family, and the message is in the dashboard's language while the texted reminders are Nepali.
 

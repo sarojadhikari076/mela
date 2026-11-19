@@ -50,6 +50,7 @@ export function PricesTab({ organizationId, setup, canEdit }: PricesTabProps) {
         sheet={(item, close) => (
           <PackageSheet
             currency={currency}
+            isFirst={setup.packages.length === 0}
             item={item}
             organizationId={organizationId}
             onClose={close}
