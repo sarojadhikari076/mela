@@ -47,12 +47,12 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 **The owner tests the UI round on live and locally** (19 Nov, both freshly seeded): the test guide's
 "The owner's UI review, fixed". Then a clean `pnpm gate` (only the SMS lookup spec's cache window,
 doc 20, is known to fail), doc 20's "Left by the pre-launch redesign" and the launch settings.
-**Unreleased:** console staff with no second step get a set-up page, not live's 500 (907).
+**Live staff need two-step for `/platform`**: with none, the console now says so, not a 500 (907).
 
 ## The deployment
 
-**Deployed through `f856b8f6`** (19 Nov, `pnpm release all --skip-gate` by the owner; the gate's one
-failure that day was the quote spec's lost press, fixed in that commit): Railway (`api`, `worker`, `redis`),
+**Deployed through `f856b8f6`**, the dashboard through `586ab2f3` (19 Nov, `--skip-gate` by the
+owner; the gate's one failure was the quote spec's lost press, fixed): Railway (`api`, `worker`, `redis`),
 Neon on PostgreSQL 18.6, three Vercel frontends each proxying `/v1`, R2. **Mela is on
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
 via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390).
