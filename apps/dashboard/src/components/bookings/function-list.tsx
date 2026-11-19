@@ -39,7 +39,7 @@ export function FunctionList({ sheets }: FunctionListProps) {
                     className="flex items-center gap-4 px-4 py-3 hover:bg-default/40 focus-visible:outline-2 focus-visible:outline-focus"
                     href={`/venue/functions/${sheet.bookingId}` as Route}
                   >
-                    <span className="w-24 shrink-0 text-sm text-muted tabular-nums">
+                    <span className="hidden w-24 shrink-0 text-sm text-muted tabular-nums @medium/page:inline">
                       {digits(timeOf(sheet.startMinute))}–{digits(timeOf(sheet.endMinute))}
                     </span>
                     <span className="flex min-w-0 grow flex-col">
@@ -50,6 +50,11 @@ export function FunctionList({ sheets }: FunctionListProps) {
                         )}
                       </span>
                       <span className="truncate text-sm text-muted">
+                        {/* A phone has no room for a time column, so the time leads this line. */}
+                        <span className="tabular-nums @medium/page:hidden">
+                          {digits(timeOf(sheet.startMinute))}–{digits(timeOf(sheet.endMinute))}{' '}
+                          ·{' '}
+                        </span>
                         {sheet.hallName} · {sheet.shiftName} · {words(`occasion.${sheet.occasion}`)}
                       </span>
                     </span>

@@ -49,7 +49,7 @@ test('a palace’s home shows the week, the holds about to lapse, the saait sold
   await expect(page.getByText(`Saait sold, ${thisMonth().split(' ')[0] ?? ''}`)).toBeVisible();
   // The title is the week in a sentence (decision 824), and the calls are one list.
   await expect(
-    page.getByRole('heading', { level: 1, name: / this week · Rs [\d,]+ due$/ }),
+    page.getByRole('heading', { level: 1, name: / this week · Rs\s[\d,]+ due$/ }),
   ).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Needs you' })).toBeVisible();
   // A month with saait days counts them; one with none, such as Poush, says so.

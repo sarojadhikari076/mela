@@ -85,7 +85,8 @@ async function openUtsav(page: Page, account: typeof ADMIN) {
   await page.getByRole('button', { name: 'Search' }).first().click();
   await page.getByRole('searchbox').fill('Utsav');
   await page.getByRole('option', { name: /^Switch to Utsav Party Palace/ }).click();
-  await expect(page.getByText(/You're running Utsav Party Palace’s halls on Mela/)).toBeVisible();
+  // A venue's home with halls opens on its calls (decision 824), which is how the switch shows.
+  await expect(page.getByRole('heading', { name: 'Needs you' })).toBeVisible();
   await expect(mainMenu(page).getByRole('link', { name: 'Halls and prices' })).toBeVisible();
   await page.goto('/venue');
   await expect(page.getByRole('heading', { level: 1, name: 'Halls and prices' })).toBeVisible();

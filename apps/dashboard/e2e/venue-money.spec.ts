@@ -1,4 +1,13 @@
-import { DASHBOARD, expect, FINANCE, signIn, STOREFRONT, test, type Page } from './support';
+import {
+  DASHBOARD,
+  expect,
+  FINANCE,
+  followLink,
+  signIn,
+  STOREFRONT,
+  test,
+  type Page,
+} from './support';
 
 /**
  * A palace's money (doc 22, P1f): the demo's last step, where a cashier records an advance and the
@@ -25,11 +34,10 @@ async function atUtsav(page: Page) {
 
 /** A seeded family's booking page, from the bookings list. */
 async function openBooking(page: Page, familyName: string) {
-  await page.goto('/venue/bookings');
-  await page
-    .getByRole('link', { name: new RegExp(familyName) })
-    .first()
-    .click();
+  // Searched, so the family is on the first page however many bookings other files add, and
+  // followed by `followLink`, because a grid's link can be pressed before it has hydrated.
+  await page.goto(`/venue/bookings?q=${encodeURIComponent(familyName)}`);
+  await followLink(page, page.getByRole('link', { name: familyName, exact: true }).first());
   await expect(page.getByRole('heading', { name: familyName, level: 1 })).toBeVisible();
 }
 
@@ -121,10 +129,10 @@ test('takings add up by cashier over a day, a week or a month, and money due can
     .click();
   await expect(page).toHaveURL(/range=month/);
   await expect(page.getByRole('heading', { name: 'This month' })).toBeVisible();
-  expect(await total()).toMatch(/Rs [\d,]+/);
+  expect(await total()).toMatch(/Rs\s[\d,]+/);
 
   await page.getByRole('tab', { name: 'Money due' }).click();
-  await expect(page.getByRole('link', { name: 'Shrestha family' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Shrestha family', exact: true })).toBeVisible();
 
   const remind = page.getByRole('link', { name: 'Remind Shrestha family on WhatsApp' });
 
@@ -132,5 +140,7 @@ test('takings add up by cashier over a day, a week or a month, and money due can
     decodeURIComponent(
       new URL((await remind.getAttribute('href')) ?? '').searchParams.get('text') ?? '',
     ),
-  ).toMatch(/^Namaste Shrestha family, Rs [\d,]+ is due for your booking at Utsav Party Palace\.$/);
+  ).toMatch(
+    /^Namaste Shrestha family, Rs\s[\d,]+ is due for your booking at Utsav Party Palace\.$/,
+  );
 });
