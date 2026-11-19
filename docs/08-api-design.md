@@ -151,7 +151,7 @@ Each checkout has a secret token, so only the buyer holding it can access it. A 
 ```
 POST /v1/ticket-lookups                 asks for a code by email, or by a mobile and its country (455)
 POST /v1/ticket-lookups/verify          spends the code, and returns the orders it opens
-GET  /v1/orders/:code                   with a signed x-order-token: the email's, or an SMS's shorter one
+GET  /v1/orders/:code                   with a signed x-order-token: the email's, or an SMS's shorter one; says who sold it (organiserName) and how it was paid (paidWith, 866)
 GET  /v1/orders/:code/tickets.pdf       with the same token
 POST /v1/buyer-data                     asks for a code, with a purpose (decisions 315 and 319)
 POST /v1/buyer-data/export              everything held about an email or a proved mobile

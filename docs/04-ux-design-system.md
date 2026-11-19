@@ -348,6 +348,8 @@ Show every date before payment. If a plan costs more, show exactly how much.
 
 A beautiful ticket view that works offline after first load, with screen brightness guidance, add-to-calendar and clear entry information.
 
+The order page reads top to bottom as the gate needs it (decision 867): the tickets, swiped side by side on a phone when there are several; one row of Add to calendar, Directions, Share and Download PDF; **Your order** as a receipt, with the code to copy, what was bought, the total, how it was paid and who sold it; then **Need help?** with the refund policy and Report a problem.
+
 ## Page templates
 
 Every dashboard page is one of a few templates in `apps/dashboard/src/shared/templates/`, so a page

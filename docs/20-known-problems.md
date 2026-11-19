@@ -132,7 +132,7 @@ What the 18 November redesign streams built only in part, or left out, by stream
 
 ### Storefront and door (stream C, 780-797)
 
-- **The order page (spec 4.2), Find my tickets (4.3), Your data (4.4) and the help form (4.5) aren't restructured.** Still to do: the order page's order-and-actions row, InputOTP code entry with a resend countdown, My data's verify-first then Download and Delete cards, and the help form's fields cut from 7 to 5.
+- **Find my tickets (4.3), Your data (4.4) and the help form (4.5) aren't restructured.** Still to do: InputOTP code entry with a resend countdown, My data's verify-first then Download and Delete cards, and the help form's fields cut from 7 to 5.
 - **Event page leftovers (spec 3.4, 3.6):** the time still shows its UTC offset ('18:00 GMT+5:45') because `eventWhen` in packages/i18n is shared with emails and tickets; the `LocalTime` island ('· 11:15 pm your time') is not built. 'Tickets aren't on sale yet' has no on-sale time or add-to-calendar, and a sold-out event has no 'Sold out' line in the panel footer (rows show chips).
 - **The dashboard's event preview shows 'incl. fees' under every price** while the storefront says it once over the list; passing `ticketsNote` in place of `feesNote` in `event-preview-workspace.tsx` makes them match.
 - **The organiser card has no Contact button**: Settings stores a support email (decision 766), but the public organiser doesn't carry it.
@@ -148,6 +148,8 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **Khalti isn't configured locally or in the browser suite**, so the wallet radio cards (864) are seen with eSewa alone, which shows no choice; two cards are proved in `wallet-choice.spec.tsx`.
 - **"Hold them again" carries only what the buyer saved** (865): details typed but not yet sent when the hold ended are lost, a proved number has to be proved again, and names for other people start empty. A tab that kept no basket (storage blocked, or a checkout from before this change) gets the old "Your hold has ended" page. The sheet has no browser test: a hold runs fifteen real minutes, so it is proved in `hold-ended.spec.tsx`.
 - **Spec 4.1's compact arrangement isn't built:** the summary still opens over the form rather than as a bottom sheet, the submit isn't in a `StickyActionBar`, and the hold timer is wave 1's pill, not a `Chip`.
+- **The order page keeps "You're going!" on the confirmation only** (spec 4.2 puts it above the tickets): a page buyers come back to at the gate opens on the tickets. Its swipe row on a phone has no dots, since each stub says "Ticket 1 of 3"; nothing automated checks that it scrolls rather than widening the page.
+- **"Paid with" says Card for anything Stripe took** (decision 866): the order keeps the provider, not whether a card came through Apple Pay or Google Pay.
 
 ### Dashboard shell and system (stream A, 740-747)
 

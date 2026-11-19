@@ -34628,6 +34628,21 @@
             "format": "uri",
             "nullable": true
           },
+          "organiserName": {
+            "type": "string"
+          },
+          "paidWith": {
+            "type": "string",
+            "enum": [
+              "CARD",
+              "KHALTI",
+              "ESEWA",
+              "CASH",
+              "QR",
+              null
+            ],
+            "nullable": true
+          },
           "refundPolicy": {
             "type": "string"
           },
@@ -34794,6 +34809,8 @@
           "venueAddress",
           "city",
           "coverImageUrl",
+          "organiserName",
+          "paidWith",
           "refundPolicy",
           "minimumAge",
           "total",

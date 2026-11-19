@@ -7,7 +7,7 @@ import { LANGUAGES } from './languages.js';
 import { MAX_ANSWER_LENGTH } from './limits.js';
 import { PHONE_CHANNELS } from './messaging.js';
 import { orNull } from './nullable.js';
-import { PAYMENT_PROVIDERS } from './payments.js';
+import { PAID_WITH, PAYMENT_PROVIDERS } from './payments.js';
 import { phoneSchema, SMS_COUNTRY_CODES } from './phone.js';
 import { PROMO_CODE_MAX_LENGTH } from './promotion.js';
 import { optionalEmailInput, singleLine } from './text.js';
@@ -334,6 +334,10 @@ export const orderTicketsSchema = z.object({
   venueAddress: z.string(),
   city: z.string(),
   coverImageUrl: z.url().nullable(),
+  /** Who sold the tickets, which the buyer's page says under their order (decision 866). */
+  organiserName: z.string(),
+  /** How it was paid, or null for a free order or a guest's (decision 866). */
+  paidWith: orNull(z.enum(PAID_WITH)),
   /** The event's own words, shown with the tickets because that's where buyers look. */
   refundPolicy: z.string(),
   minimumAge: z.number().int().nullable(),

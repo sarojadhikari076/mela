@@ -397,14 +397,11 @@
     "slowTitle": "तपाईंका टिकट तयार हुन सामान्यभन्दा बढी समय लाग्दैछ",
     "slowBody": "तपाईंको अर्डर सुरक्षित छ र भुक्तानी भइसकेको छ। केही बेरमा फेरि प्रयास गर्नुहोस्, वा पुष्टिकरण इमेलको लिङ्कबाट फर्कनुहोस्।",
     "preparing": "तपाईंका टिकट तयार हुँदैछन्।",
-    "alsoInOrder": "तपाईंको अर्डरमा यो पनि छ",
     "line": "{quantity} × {name}",
-    "order": "अर्डर",
     "refunds": "पैसा फिर्ता",
     "ageLimit": "उमेर सीमा",
     "ageAndOver": "{age} वर्ष वा माथि। परिचयपत्र जाँच हुन सक्छ।",
     "aboutEvent": "यस कार्यक्रमका बारेमा",
-    "report": "केही हरायो, वा समस्या भयो? बताउनुहोस्",
     "unreachable": "सर्भरसम्म पुग्न सकिएन। केही बेरमा फेरि प्रयास गर्नुहोस्।",
     "calendarNote": "तपाईंका टिकट अर्डर {code} मा छन्। पुष्टिकरण इमेलबाट खोल्नुहोस्।",
     "downloadFailed": "डाउनलोड भएन। फेरि प्रयास गर्नुहोस्।",
@@ -412,7 +409,6 @@
     "appleOutlook": "Apple वा Outlook",
     "directions": "बाटो",
     "downloadPdf": "PDF डाउनलोड गर्नुहोस्",
-    "print": "प्रिन्ट गर्नुहोस्",
     "qrFor": "{name} को QR कोड",
     "ticketOf": "{total} मध्ये {position} औं टिकट",
     "ticketOfLabel": "{total} मध्ये {position} औं टिकट: {name}",
@@ -455,13 +451,36 @@
     },
     "share": {
       "warning": "यो लिङ्क जसलाई पठाउनुहुन्छ, उहाँले यी टिकट खोल्न सक्नुहुन्छ।",
-      "whatsapp": "WhatsApp मा पठाउनुहोस्",
-      "viber": "Viber मा पठाउनुहोस्",
-      "text": "{event} का मेरा टिकट: {url}"
+      "whatsapp": "WhatsApp",
+      "viber": "Viber",
+      "text": "{event} का मेरा टिकट: {url}",
+      "label": "सेयर गर्नुहोस्",
+      "copyLink": "लिङ्क कपी गर्नुहोस्",
+      "copied": "लिङ्क कपी भयो"
     },
     "invoice": "बीजक",
     "addToCalendar": "क्यालेन्डरमा थप्नुहोस्",
-    "moreActions": "थप"
+    "ticketsLabel": "तपाईंका टिकट",
+    "brightness": "ढोकामा स्क्रिनको उज्यालो बढाउनुहोस्।",
+    "yourOrder": "तपाईंको अर्डर",
+    "orderCode": "अर्डर कोड",
+    "copyCode": "अर्डर कोड कपी गर्नुहोस्",
+    "codeCopied": "कपी भयो",
+    "bought": "तपाईंले किन्नुभएको",
+    "total": "जम्मा",
+    "free": "निःशुल्क",
+    "paidWithLabel": "भुक्तानी",
+    "paidWith": {
+      "CARD": "कार्ड",
+      "KHALTI": "Khalti",
+      "ESEWA": "eSewa",
+      "CASH": "ढोकामा नगद",
+      "QR": "ढोकामा QR"
+    },
+    "statusLabel": "अवस्था",
+    "soldBy": "बिक्रेता",
+    "help": "सहायता चाहियो?",
+    "reportProblem": "समस्या रिपोर्ट गर्नुहोस्"
   },
   "marketing": {
     "common": {

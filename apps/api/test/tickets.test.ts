@@ -160,7 +160,16 @@ describe('tickets', () => {
     const secret = app.get(EnvService, { strict: false }).get('TICKET_SIGNING_SECRET');
     const publicKey = publicKeyFor(secret, event.id, 'k1');
 
-    expect(view).toMatchObject({ code, eventName: 'Riverside Festival', isReady: true });
+    const seller = await prisma.organization.findUniqueOrThrow({ where: { id: organizationId } });
+
+    // Who sold it and how it was paid, which the buyer's page says (decision 866): free is neither.
+    expect(view).toMatchObject({
+      code,
+      eventName: 'Riverside Festival',
+      isReady: true,
+      organiserName: seller.name,
+      paidWith: null,
+    });
     expect(view.tickets).toHaveLength(3);
     expect(new Set(view.tickets.map(({ manualCode }) => manualCode)).size).toBe(3);
 

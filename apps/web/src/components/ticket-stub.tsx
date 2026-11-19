@@ -42,6 +42,8 @@ export type TicketStubProps = {
   ticket: OrderTickets['tickets'][number];
   position: number;
   total: number;
+  /** One of several in a row a phone swipes through, so each takes most of its width. */
+  isInRow?: boolean;
 };
 
 /** The signature motif from doc 04: a stub with notches, on issued tickets only. */
@@ -50,6 +52,7 @@ export function TicketStub({
   ticket: { name, manualCode, credential, holderName },
   position,
   total,
+  isInRow = false,
 }: TicketStubProps) {
   const t = useTranslations('tickets');
   const language = useLocale();
@@ -57,7 +60,10 @@ export function TicketStub({
   return (
     // Doc 04: on success the ticket prints. One at a time, in the order they were bought, which
     // is the one moment in the whole journey worth a long duration.
-    <li className="print-ticket break-inside-avoid" style={arriveAfter((position - 1) * 140)}>
+    <li
+      className={`print-ticket break-inside-avoid ${isInRow ? 'max-sm:w-[85%] max-sm:shrink-0 max-sm:snap-center' : ''}`}
+      style={arriveAfter((position - 1) * 140)}
+    >
       <article
         aria-label={t('ticketOfLabel', { position, total, name })}
         className="ticket-stub flex flex-col rounded-xl border border-border bg-surface [--stub-at:9.5rem]"

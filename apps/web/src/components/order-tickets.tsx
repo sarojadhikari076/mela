@@ -1,20 +1,21 @@
 'use client';
 
 import { CircleExclamation, Clock } from '@gravity-ui/icons';
-import { Button, buttonVariants, Heading, Link, Paragraph, Skeleton, Spinner } from '@heroui/react';
+import { Button, buttonVariants, Heading, Paragraph, Skeleton, Spinner } from '@heroui/react';
 import { attempt, orderTicketsControllerFind } from '@mela/api-client';
 import { orderTicketsSchema } from '@mela/contracts';
 import type { OrderTickets } from '@mela/contracts';
-import { eventStart, formatMoney } from '@mela/i18n';
+import { eventStart } from '@mela/i18n';
 import { EmptyState, EventDateText } from '@mela/ui';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
-import { getPathname, Link as NextLink } from '../i18n/navigation';
+import { Link as NextLink } from '../i18n/navigation';
 import { browserApi } from '../lib/browser-api';
 
 import { OrderActions } from './order-actions';
+import { NeedHelp, YourOrder } from './order-details';
 import { TicketStub } from './ticket-stub';
 
 const REFRESH_MS = 2_000;
@@ -135,42 +136,50 @@ export function OrderTicketsView() {
     );
   }
 
-  const { eventName, eventSlug, startsAt, timezone: timeZone, venueName, city, tickets } = order;
-  // By the line each ticket was issued for, not by name: an add-on named the same as a ticket
-  // type — "Weekend Pass" parking beside a "Weekend Pass" — would be taken for a ticket and
-  // hidden.
-  const others = order.items.filter(
-    ({ id }) => !tickets.some((ticket) => ticket.orderItemId === id),
-  );
+  const { eventName, startsAt, timezone: timeZone, venueName, city, tickets } = order;
+  const isSeveral = tickets.length > 1;
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <Heading level={1} className="text-2xl sm:text-3xl">
-            {eventName}
-          </Heading>
-          <Paragraph>
-            <EventDateText date={eventStart(startsAt, { timeZone, language })} layout="stacked" />
-          </Paragraph>
-          <Paragraph className="text-muted">
-            {[venueName, city].filter(Boolean).join(', ')}
-          </Paragraph>
-        </div>
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-1">
+        <Heading level={1} className="text-2xl sm:text-3xl">
+          {eventName}
+        </Heading>
+        <Paragraph>
+          <EventDateText date={eventStart(startsAt, { timeZone, language })} layout="stacked" />
+        </Paragraph>
+        <Paragraph className="text-muted">{[venueName, city].filter(Boolean).join(', ')}</Paragraph>
       </header>
 
       {order.isReady ? (
-        <ul className="flex flex-col gap-4">
-          {tickets.map((ticket, index) => (
-            <TicketStub
-              key={ticket.id}
-              order={order}
-              position={index + 1}
-              ticket={ticket}
-              total={tickets.length}
-            />
-          ))}
-        </ul>
+        <section aria-label={t('ticketsLabel')} className="flex flex-col gap-3">
+          <Paragraph size="xs" className="text-muted print:hidden">
+            {t('brightness')}
+          </Paragraph>
+          {/*
+            Side by side on a phone, a swipe apart, so the one shown at the gate fills the screen;
+            one under another from 640px, where they fit (spec 4.2). Each stub says which of how
+            many it is, so the row needs no dots.
+          */}
+          <ul
+            className={
+              isSeveral
+                ? 'flex flex-col gap-4 max-sm:-mx-4 max-sm:snap-x max-sm:snap-mandatory max-sm:flex-row max-sm:overflow-x-auto max-sm:scroll-px-4 max-sm:px-4 max-sm:pb-2'
+                : 'flex flex-col gap-4'
+            }
+          >
+            {tickets.map((ticket, index) => (
+              <TicketStub
+                key={ticket.id}
+                isInRow={isSeveral}
+                order={order}
+                position={index + 1}
+                ticket={ticket}
+                total={tickets.length}
+              />
+            ))}
+          </ul>
+        </section>
       ) : hasGivenUp ? (
         <EmptyState
           action={
@@ -202,57 +211,10 @@ export function OrderTicketsView() {
         </div>
       )}
 
-      {/* Under the tickets: at the gate the code is what's wanted, not seven buttons above it. */}
+      {/* Under the tickets: at the gate the code is what's wanted, not four buttons above it. */}
       <OrderActions order={order} />
-
-      {others.length > 0 && (
-        <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
-          <Heading level={2} className="text-sm font-semibold plain-heading">
-            {t('alsoInOrder')}
-          </Heading>
-          <ul className="text-sm">
-            {others.map(({ id, name, quantity, choices }) => (
-              <li key={id}>
-                {t('line', { quantity, name })}
-                {choices.length > 0 && <span className="text-muted"> ({choices.join(', ')})</span>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <footer className="flex flex-col gap-3 border-t border-separator pt-4 text-sm text-muted print:hidden">
-        <dl className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <dt className="text-xs">{t('order')}</dt>
-            <dd className="text-foreground">
-              {order.code} · {formatMoney(order.total)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs">{t('refunds')}</dt>
-            <dd className="text-foreground">{order.refundPolicy}</dd>
-          </div>
-          {order.minimumAge !== null && (
-            <div>
-              <dt className="text-xs">{t('ageLimit')}</dt>
-              <dd className="text-foreground">{t('ageAndOver', { age: order.minimumAge })}</dd>
-            </div>
-          )}
-        </dl>
-        <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <NextLink className="text-link" href={`/e/${eventSlug}`}>
-            {t('aboutEvent')}
-          </NextLink>
-          {/* The order's token rides in the fragment, so the report is linked to this order. */}
-          <Link
-            className="text-link"
-            href={`${getPathname({ href: `/e/${eventSlug}/help`, locale: language })}?order=${order.code}${typeof window === 'undefined' ? '' : window.location.hash}`}
-          >
-            {t('report')}
-          </Link>
-        </div>
-      </footer>
+      <YourOrder order={order} />
+      <NeedHelp order={order} />
     </div>
   );
 }

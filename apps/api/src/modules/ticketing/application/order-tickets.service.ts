@@ -2,6 +2,7 @@ import {
   isUuid,
   languageOf,
   type OrderTickets,
+  paidWithOf,
   SUPPORTED_CURRENCIES,
   type TicketAttendee,
 } from '@mela/contracts';
@@ -218,8 +219,12 @@ export class OrderTicketsService {
     return this.cls.run(async () => {
       this.tenant.enter(order.organizationId);
 
-      const event = await this.events.find(order.eventId);
-      const tickets = await this.tickets.listForOrder(order.id);
+      // Side by side: a buyer at the gate on one bar of signal waits on the slowest, not the sum.
+      const [event, tickets, seller] = await Promise.all([
+        this.events.find(order.eventId),
+        this.tickets.listForOrder(order.id),
+        this.events.organiser(order.eventId),
+      ]);
       const currency = z.enum(SUPPORTED_CURRENCIES).parse(order.currency);
 
       return {
@@ -236,6 +241,8 @@ export class OrderTicketsService {
         venueAddress: event.venueAddress,
         city: event.city,
         coverImageUrl: event.coverImageUrl,
+        organiserName: seller.name,
+        paidWith: paidWithOf(order),
         // In the language the order was bought in, which is the page's for its buyer (440).
         refundPolicy: refundPolicyIn(languageOf(order.language), event),
         minimumAge: event.minimumAge,

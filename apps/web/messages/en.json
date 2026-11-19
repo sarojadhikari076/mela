@@ -397,14 +397,11 @@
     "slowTitle": "Your tickets are taking longer than usual",
     "slowBody": "Your order is safe and paid for. Try again in a moment, or come back from the link in your confirmation email.",
     "preparing": "Your tickets are being prepared.",
-    "alsoInOrder": "Also in your order",
     "line": "{quantity} × {name}",
-    "order": "Order",
     "refunds": "Refunds",
     "ageLimit": "Age limit",
     "ageAndOver": "{age} and over. ID may be checked.",
     "aboutEvent": "About this event",
-    "report": "Lost something, or a problem? Report it",
     "unreachable": "We couldn't reach the server. Try again in a moment.",
     "calendarNote": "Your tickets are order {code}. Open them from your confirmation email.",
     "downloadFailed": "That download didn’t work. Try again.",
@@ -412,7 +409,6 @@
     "appleOutlook": "Apple or Outlook",
     "directions": "Directions",
     "downloadPdf": "Download PDF",
-    "print": "Print",
     "qrFor": "QR code for {name}",
     "ticketOf": "Ticket {position} of {total}",
     "ticketOfLabel": "Ticket {position} of {total}: {name}",
@@ -455,13 +451,36 @@
     },
     "share": {
       "warning": "Anyone you send this link to can open these tickets.",
-      "whatsapp": "Send to WhatsApp",
-      "viber": "Send to Viber",
-      "text": "My tickets for {event}: {url}"
+      "whatsapp": "WhatsApp",
+      "viber": "Viber",
+      "text": "My tickets for {event}: {url}",
+      "label": "Share",
+      "copyLink": "Copy link",
+      "copied": "Link copied"
     },
     "invoice": "Invoice",
     "addToCalendar": "Add to calendar",
-    "moreActions": "More"
+    "ticketsLabel": "Your tickets",
+    "brightness": "Turn your brightness up at the door.",
+    "yourOrder": "Your order",
+    "orderCode": "Order code",
+    "copyCode": "Copy order code",
+    "codeCopied": "Copied",
+    "bought": "What you bought",
+    "total": "Total",
+    "free": "Free",
+    "paidWithLabel": "Paid with",
+    "paidWith": {
+      "CARD": "Card",
+      "KHALTI": "Khalti",
+      "ESEWA": "eSewa",
+      "CASH": "Cash at the door",
+      "QR": "QR at the door"
+    },
+    "statusLabel": "Status",
+    "soldBy": "Sold by",
+    "help": "Need help?",
+    "reportProblem": "Report a problem"
   },
   "marketing": {
     "common": {

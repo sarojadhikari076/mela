@@ -16,6 +16,29 @@ export const PAYMENT_PROVIDER_NAMES: Record<PaymentProviderId, string> = {
   ESEWA: 'eSewa',
 };
 
+/**
+ * How an order was paid, as its buyer's ticket page says it (decision 866): a card through Stripe
+ * (Apple Pay and Google Pay are cards there), a wallet, or at the box office in cash, by QR or by
+ * card. A free order and a guest's have nothing to say.
+ */
+export const PAID_WITH = ['CARD', 'KHALTI', 'ESEWA', 'CASH', 'QR'] as const;
+
+export type PaidWith = (typeof PAID_WITH)[number];
+
+type PaymentColumns = { paymentProvider: string | null; doorPayment: string | null };
+
+const BY_PROVIDER: Record<string, PaidWith> = { STRIPE: 'CARD', KHALTI: 'KHALTI', ESEWA: 'ESEWA' };
+const AT_THE_DOOR: Record<string, PaidWith> = { CASH: 'CASH', QR: 'QR', CARD: 'CARD' };
+
+/** The order's own columns, read once: a box office sale has no provider, an online one no door. */
+export function paidWithOf({ paymentProvider, doorPayment }: PaymentColumns): PaidWith | null {
+  return (
+    (doorPayment === null ? undefined : AT_THE_DOOR[doorPayment]) ??
+    (paymentProvider === null ? undefined : BY_PROVIDER[paymentProvider]) ??
+    null
+  );
+}
+
 /** Which provider took an order's money, and its own id for the payment, for support to look up. */
 export const paymentSummarySchema = z.object({
   provider: z.enum(PAYMENT_PROVIDERS),
