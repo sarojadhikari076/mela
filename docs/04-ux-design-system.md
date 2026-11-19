@@ -421,11 +421,13 @@ from a short list, such as switching event.
 The sidebar holds **the workspace, then one event** (decisions 742 and 890): Home; Events, Orders,
 Audience, Finance, Issues for ticketing; Calendar, Bookings, Functions, Takings, Halls and prices
 for a venue, each group labelled only where an organisation offers both; then Settings, which
-holds Team and Activity as pages of its own (decision 841). Its foot is the person's own menu:
-avatar, name and role, opening Account, organisation settings, the platform console for staff, the
-door app, theme, language and sign out. It collapses to a 56px rail (Cmd or Ctrl B, remembered in
-a cookie). The top bar holds the toggle, breadcrumbs for every route including `/venue/*`, search,
-notifications, and on a phone the person's menu.
+holds Team and Activity as pages of its own (decision 841). Its foot is the person's own menu
+(decision 893): avatar, name and role, opening a menu headed by who is signed in (words, not a
+control), then theme and language, Account settings, **Switch account** (a submenu of the other
+accounts on this browser and Add another account), organisation settings, the platform console for
+staff, the door app, and signing out of this account or all of them. It collapses to a 56px rail
+(Cmd or Ctrl B, remembered in a cookie). The top bar holds the toggle, breadcrumbs for every route
+including `/venue/*`, search, notifications, and on a phone the person's menu.
 
 **An event's sections are under the sidebar's event select** (decision 890), after ticketing's
 own pages: the event in the address, else the one last opened, kept while you visit Orders or

@@ -1,10 +1,22 @@
 'use client';
 
-import { ChevronDown, PersonPlus } from '@gravity-ui/icons';
-import { AvatarFallback, AvatarRoot, Chip } from '@heroui/react';
+import { PersonPlus, Persons } from '@gravity-ui/icons';
+import {
+  AvatarFallback,
+  AvatarRoot,
+  Chip,
+  Description,
+  DropdownItem,
+  DropdownMenu,
+  DropdownPopover,
+  DropdownSection,
+  DropdownSubmenuIndicator,
+  DropdownSubmenuTrigger,
+  Label,
+} from '@heroui/react';
 import type { OrganizationRole } from '@mela/contracts';
+import { useIsCompactWindow } from '@mela/ui';
 import { useTranslations } from 'next-intl';
-import { useId, useState, type ReactNode } from 'react';
 
 import type { DeviceAccount } from './use-account-actions';
 
@@ -16,105 +28,94 @@ export function initials(name: string): string {
     .join('');
 }
 
-const ROW =
-  'flex w-full items-center gap-3 rounded-xl px-2 py-2 text-start outline-none transition-colors hover:bg-default focus-visible:ring-2 focus-visible:ring-focus';
+/** An account in the switch submenu goes by its session, so its id says which to open. */
+export const ACCOUNT = 'account:';
 
-type AccountRowProps = { name: string; email: string; aside?: ReactNode };
+export type SignedInAsProps = { name: string; email: string; role?: OrganizationRole };
 
-function AccountRow({ name, email, aside }: AccountRowProps) {
+/**
+ * Who is signed in, at the head of the menu, as HeroUI's own account menu draws it: words, not a
+ * control. Switching to someone else is the Switch account item below (decision 893).
+ */
+export function SignedInAs({ name, email, role }: SignedInAsProps) {
+  const roles = useTranslations('roles');
+
   return (
-    <>
-      <AvatarRoot size="sm">
+    <div className="flex items-center gap-3 border-b border-separator px-3 pt-3 pb-2.5">
+      <AvatarRoot className="shrink-0" size="sm">
         <AvatarFallback>{initials(name)}</AvatarFallback>
       </AvatarRoot>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex min-w-0 items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="flex min-w-0 items-center gap-2">
           <span className="truncate text-sm font-medium">{name}</span>
-          {aside}
+          {role && (
+            <Chip className="shrink-0" size="sm">
+              {roles(role)}
+            </Chip>
+          )}
         </span>
         <span className="truncate text-xs text-muted">{email}</span>
-      </span>
-    </>
+      </div>
+    </div>
   );
 }
 
-export type AccountSwitcherProps = {
-  name: string;
-  email: string;
-  role?: OrganizationRole;
-  /** The other accounts signed in on this browser (decision 615). */
+export type SwitchAccountItemProps = {
   others: DeviceAccount[];
-  onSwitch: (account: DeviceAccount) => void;
-  onAdd: () => void;
+  /** The menu's own handler: a submenu's items don't reach the menu they open from. */
+  onAction: (key: string | number) => void;
 };
 
 /**
- * Who is signed in, at the top of the account menu, and the way to anyone else: opening it lists
- * every other account on this browser and "Add another account". The list scrolls rather than
- * pushing the menu off the screen, since there can be up to eight.
+ * The other accounts signed in on this browser, as a submenu, and the way to add one (decisions
+ * 615 and 893). Always a submenu, so the menu doesn't change shape when the list arrives.
  */
-export function AccountSwitcher({
-  name,
-  email,
-  role,
-  others,
-  onSwitch,
-  onAdd,
-}: AccountSwitcherProps) {
+export function SwitchAccountItem({ others, onAction }: SwitchAccountItemProps) {
   const t = useTranslations('account');
-  const roles = useTranslations('roles');
-  const [isOpen, setIsOpen] = useState(false);
-  const listId = useId();
+  // A phone's menu fills its width, leaving no side for a submenu, so it opens over the menu.
+  const isCompact = useIsCompactWindow();
 
   return (
-    <div className="border-b border-separator p-1">
-      <button
-        type="button"
-        className={ROW}
-        aria-expanded={isOpen}
-        aria-controls={listId}
-        onClick={() => {
-          setIsOpen(!isOpen);
-        }}
+    <DropdownSubmenuTrigger>
+      <DropdownItem id="switch-account" textValue={t('switchAccount')}>
+        <Persons aria-hidden />
+        <Label>{t('switchAccount')}</Label>
+        <DropdownSubmenuIndicator />
+      </DropdownItem>
+      <DropdownPopover
+        className="w-72 max-w-[calc(100vw-1rem)]"
+        placement={isCompact ? 'bottom end' : 'end top'}
       >
-        <AccountRow
-          name={name}
-          email={email}
-          aside={role ? <Chip size="sm">{roles(role)}</Chip> : undefined}
-        />
-        <ChevronDown
-          aria-hidden
-          className={`shrink-0 text-muted transition-transform duration-(--duration-base) motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`}
-        />
-        <span className="sr-only">{t('switchAccount')}</span>
-      </button>
-      {isOpen ? (
-        <ul
-          id={listId}
+        <DropdownMenu
           aria-label={t('switchAccount')}
-          className="flex max-h-64 flex-col overflow-y-auto"
+          className="max-h-80 overflow-y-auto"
+          onAction={onAction}
         >
-          {others.map((account) => (
-            <li key={account.email}>
-              <button
-                type="button"
-                className={ROW}
-                onClick={() => {
-                  onSwitch(account);
-                }}
+          <DropdownSection>
+            {others.map((account) => (
+              <DropdownItem
+                key={account.sessionToken}
+                id={`${ACCOUNT}${account.sessionToken}`}
+                textValue={account.name}
               >
-                <AccountRow name={account.name} email={account.email} />
-              </button>
-            </li>
-          ))}
-          <li>
-            <button type="button" className={`${ROW} text-sm`} onClick={onAdd}>
-              <PersonPlus aria-hidden className="mx-1.5 shrink-0" />
-              {t('addAccount')}
-            </button>
-          </li>
-        </ul>
-      ) : null}
-    </div>
+                <AvatarRoot className="shrink-0" size="sm">
+                  <AvatarFallback>{initials(account.name)}</AvatarFallback>
+                </AvatarRoot>
+                <span className="flex min-w-0 flex-col">
+                  <Label className="truncate">{account.name}</Label>
+                  <Description className="truncate">{account.email}</Description>
+                </span>
+              </DropdownItem>
+            ))}
+          </DropdownSection>
+          <DropdownSection>
+            <DropdownItem id="add-account" textValue={t('addAccount')}>
+              <PersonPlus aria-hidden />
+              <Label>{t('addAccount')}</Label>
+            </DropdownItem>
+          </DropdownSection>
+        </DropdownMenu>
+      </DropdownPopover>
+    </DropdownSubmenuTrigger>
   );
 }

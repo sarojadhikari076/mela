@@ -3,8 +3,9 @@ import type { Page } from '@playwright/test';
 import { expect, test, ADMIN, FINANCE, signIn } from './support';
 
 /*
- * Several accounts on one browser, switched from the account menu (decision 615). Each test signs
- * in for itself, so signing out here can't reach the session the rest of the suite shares.
+ * Several accounts on one browser, switched from the account menu (decisions 615 and 893). Each
+ * test signs in for itself, so signing out here can't reach the session the rest of the suite
+ * shares.
  */
 
 /** Every switch loads a whole new page, and the menu only opens once it has hydrated. */
@@ -17,19 +18,37 @@ async function openAccountMenu(page: Page) {
   }).toPass();
 }
 
-/** The menu's header names whoever is signed in now. */
+/**
+ * The menu's header names whoever is signed in now. Switching or signing out loads the home page
+ * afresh, so a menu opened just before the load is asked again.
+ */
 async function expectSignedInAs(page: Page, email: string) {
-  await openAccountMenu(page);
-  await expect(page.getByText(email, { exact: true }).first()).toBeVisible();
+  await expect(async () => {
+    await openAccountMenu(page);
+    await expect(page.getByText(email, { exact: true }).first()).toBeVisible({ timeout: 2_000 });
+  }).toPass();
   await page.keyboard.press('Escape');
 }
 
-/** The card at the top of the menu opens the list of accounts, which can grow to eight. */
+/** The other accounts are a submenu of Switch account, which can grow to eight. */
 async function openAccounts(page: Page) {
   await openAccountMenu(page);
-  await page.getByRole('button', { name: /Switch account/ }).click();
+  await page.getByRole('menuitem', { name: 'Switch account' }).click();
 
-  return page.getByRole('list', { name: 'Switch account' });
+  return page.getByRole('menu', { name: 'Switch account' });
+}
+
+/**
+ * Switches to the account with this address. A switch loads the home page afresh, and the page
+ * is often on it already, so the load itself is what to wait for, not the address.
+ */
+async function switchTo(page: Page, email: string) {
+  const accounts = await openAccounts(page);
+  const loaded = page.waitForEvent('load');
+
+  await accounts.getByRole('menuitem').filter({ hasText: email }).click();
+  await loaded;
+  await expect(page).toHaveURL('/');
 }
 
 type AddAccountArgs = { email: string; password: string };
@@ -37,7 +56,7 @@ type AddAccountArgs = { email: string; password: string };
 async function addAccount(page: Page, { email, password }: AddAccountArgs) {
   const accounts = await openAccounts(page);
 
-  await accounts.getByRole('button', { name: 'Add another account' }).click();
+  await accounts.getByRole('menuitem', { name: 'Add another account' }).click();
   await expect(page).toHaveURL('/add-account');
   await expect(page.getByRole('heading', { level: 1, name: 'Add another account' })).toBeVisible();
 
@@ -56,13 +75,16 @@ test('a second account signs in beside the first, and the menu switches between 
 
   const accounts = await openAccounts(page);
 
-  // The list is the others: this account is the card above it, not a row in it.
-  await expect(accounts.getByRole('button', { name: new RegExp(FINANCE.email) })).toHaveCount(0);
-  await accounts.getByRole('button', { name: new RegExp(ADMIN.email) }).click();
-  await expect(page).toHaveURL('/');
+  // The list is the others: this account is the menu's header, not a row in it.
+  await expect(accounts.getByRole('menuitem').filter({ hasText: ADMIN.email })).toBeVisible();
+  await expect(accounts.getByRole('menuitem').filter({ hasText: FINANCE.email })).toHaveCount(0);
+  // Once for the submenu, once for the menu.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await switchTo(page, ADMIN.email);
   await expectSignedInAs(page, ADMIN.email);
 
-  await (await openAccounts(page)).getByRole('button', { name: new RegExp(FINANCE.email) }).click();
+  await switchTo(page, FINANCE.email);
   await expectSignedInAs(page, FINANCE.email);
 });
 
@@ -73,7 +95,10 @@ test('signing out of one account keeps the other, and signing out of all ends bo
   await addAccount(page, FINANCE);
 
   await openAccountMenu(page);
+  const loaded = page.waitForEvent('load');
+
   await page.getByRole('menuitem', { name: 'Sign out of this account' }).click();
+  await loaded;
   await expectSignedInAs(page, ADMIN.email);
 
   await addAccount(page, FINANCE);
