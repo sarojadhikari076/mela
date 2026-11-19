@@ -45,7 +45,8 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 ## Next step
 
 **The owner reviews the UI round** (19 Nov): the test guide's "The owner's UI review, fixed".
-Event sections now lead with their title over their tabs (896). Then the full `pnpm test:e2e` and
+Event sections lead with their title over their tabs (896), the board's one filter carries the
+counts (906), and Next's dev badge is clean on every page checked (885, 897). Then `pnpm test:e2e` and
 `pnpm gate`, which the owner holds until they say, then doc 20's "Left by the pre-launch
 redesign" and the launch settings at its top.
 

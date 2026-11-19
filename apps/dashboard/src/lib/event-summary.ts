@@ -26,14 +26,12 @@ export type CapacityRow = {
   left: number;
 };
 
-type ShownState = Exclude<TicketSalesState, 'ARCHIVED'>;
-
-export type SalesStateCount = { state: ShownState; count: number };
+export type SalesStateCount = { state: TicketSalesState; count: number };
 
 export type Milestone = { id: string; at: string; title: string; detail: string };
 
-/** Selling now first, then what needs a decision, then what comes later. */
-const STATE_ORDER: readonly ShownState[] = [
+/** Selling now first, then what needs a decision, then what comes later, and archived last. */
+const STATE_ORDER: readonly TicketSalesState[] = [
   'ON_SALE',
   'SOLD_OUT',
   'PAUSED',
@@ -42,6 +40,7 @@ const STATE_ORDER: readonly ShownState[] = [
   'READY',
   'ENDED',
   'DRAFT',
+  'ARCHIVED',
 ];
 
 /**
@@ -94,12 +93,17 @@ export function headlineCapacity(
   );
 }
 
-/** How many tickets are in each state, in the order a person reads them, leaving out empty ones. */
-export function countSalesStates(tickets: Pick<TicketTypeView, 'salesState'>[]): SalesStateCount[] {
+/**
+ * The board filter's choices: every state, in the order a person reads them, each with how
+ * many tickets are in it, so an empty one can still be chosen and says so (decision 906).
+ */
+export function salesStateChoices(
+  tickets: Pick<TicketTypeView, 'salesState'>[],
+): SalesStateCount[] {
   return STATE_ORDER.map((state) => ({
     state,
     count: tickets.filter(({ salesState }) => salesState === state).length,
-  })).filter(({ count }) => count > 0);
+  }));
 }
 
 /** Server components render once per request, so one reading of the clock stays consistent. */

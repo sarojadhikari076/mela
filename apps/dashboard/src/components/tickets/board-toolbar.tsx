@@ -1,12 +1,11 @@
 'use client';
 
 import { Heading, ListBox, SearchField, Select } from '@heroui/react';
-import { TICKET_SALES_STATES } from '@mela/contracts';
 import { useTranslations } from 'next-intl';
 
+import { salesStateChoices } from '../../lib/event-summary';
 import type { BoardTicket } from '../../lib/ticket-timing';
 
-import { BoardSummary } from './board-header';
 import { SHOWN_BY_DEFAULT } from './use-board-filter';
 
 export type BoardToolbarProps = {
@@ -18,9 +17,10 @@ export type BoardToolbarProps = {
 };
 
 /**
- * The board's search and status filter, then the counts by state. Its title and Add category are
- * the Tickets section's, above the tabs (decision 896), so the board's own heading is for a
- * screen reader, keeping the columns' third level under a second.
+ * The board's search, then one status filter whose choices say how many tickets are in each
+ * state (decision 906): a row of counts under it said the same as the filter beside it. Its title
+ * and Add category are the Tickets section's, above the tabs (decision 896), so the board's own
+ * heading is for a screen reader, keeping the columns' third level under a second.
  */
 export function BoardToolbar({
   allTickets,
@@ -32,16 +32,17 @@ export function BoardToolbar({
   const t = useTranslations('tickets');
   const nav = useTranslations('nav');
   const labels = useTranslations('ticketLabels');
+  const states = salesStateChoices(allTickets);
 
   return (
-    <div className="@container/board flex shrink-0 flex-col gap-2">
+    <div className="flex shrink-0 flex-col">
       <Heading className="sr-only" level={2}>
         {nav('board')}
       </Heading>
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <SearchField
           aria-label={t('search')}
-          className="min-w-0 flex-1 @5xl/board:max-w-sm"
+          className="min-w-0 flex-[1_1_14rem] sm:max-w-sm"
           value={query}
           onChange={onQueryChange}
         >
@@ -53,7 +54,7 @@ export function BoardToolbar({
         </SearchField>
         <Select
           aria-label={t('filterStatus')}
-          className="w-36 shrink-0 @medium/board:w-44"
+          className="w-44 shrink-0"
           value={stateFilter}
           onChange={(value) => {
             onStateFilterChange(String(value));
@@ -69,9 +70,14 @@ export function BoardToolbar({
                 {t('allTickets')}
                 <ListBox.ItemIndicator />
               </ListBox.Item>
-              {TICKET_SALES_STATES.map((state) => (
+              {states.map(({ state, count }) => (
                 <ListBox.Item key={state} id={state} textValue={labels(`salesState.${state}`)}>
-                  {labels(`salesState.${state}`)}
+                  <span className="flex flex-1 items-center justify-between gap-3">
+                    {labels(`salesState.${state}`)}
+                    <span className={`text-muted tabular-nums ${count === 0 ? 'opacity-60' : ''}`}>
+                      {count}
+                    </span>
+                  </span>
                   <ListBox.ItemIndicator />
                 </ListBox.Item>
               ))}
@@ -79,11 +85,6 @@ export function BoardToolbar({
           </Select.Popover>
         </Select>
       </div>
-      <BoardSummary
-        stateFilter={stateFilter}
-        tickets={allTickets}
-        onStateFilterChange={onStateFilterChange}
-      />
     </div>
   );
 }

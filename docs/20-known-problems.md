@@ -86,7 +86,7 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 - **Seen once, passing since:** `options.spec.ts`'s "the editor explains the rules before anything is saved" and `lookups-by-phone.test.ts`'s "keeps no code it could not text" (both 13 November). Load, until one fails twice.
 - **The Lighthouse budget for the event page's LCP is a warning only**, so it can't fail however far it slips.
 - **If CI comes back:** upload `scripts/e2e.sh`'s log folder with a failed shard's traces, since a 500 in a browser job is otherwise a guess; and bump the SHA-pinned Actions by hand, since nothing proposes updates (decision 570).
-- **`sms-tickets.spec.ts`'s "a buyer finds their tickets with the number they proved" fails in the browser suite**, waiting for the Email or Mobile switch: `next build` prerenders `/find-tickets` with no API, so `getClaims()` caches `LAUNCH_CAPABILITIES` (no SMS countries) and the switch stays hidden until the cache revalidates, after the test has given up. It failed the same way before wave 2 (decision 780's capability read); the checkout half of the spec passes.
+- **`sms-tickets.spec.ts`'s "a buyer finds their tickets with the number they proved" fails in the browser suite**, waiting for the Mobile choice: the build reads the capabilities with no API, caches that fallback (no SMS countries) for up to five minutes (`readCapabilities`, the shortest life a prerendered page may hold), and the suite starts inside that window. Reading the claims inside a boundary (decision 885) didn't change it. A shorter life for the fallback would make every marketing page that reads the claims dynamic; decide that before the fix.
 
 ### Dependencies
 

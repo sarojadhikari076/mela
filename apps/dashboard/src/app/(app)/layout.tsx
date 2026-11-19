@@ -79,7 +79,10 @@ function Navigation({
       <NavLinks
         eventNav={
           events && (
+            // Keyed: `NavLinks` places it inside its mapped groups, and an element made here, on
+            // the server, keeps its owner there, so React asks this side for the key.
             <EventNav
+              key="event-nav"
               actions={<SidebarEventMenu />}
               canEditEvents={canEditEvents}
               defaultEventId={chooseSidebarEvent(events, rememberedEvent, requestTime())}
