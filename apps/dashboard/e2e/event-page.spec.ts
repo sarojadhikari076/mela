@@ -26,11 +26,17 @@ test('on a laptop, the ticket panel stays in view and its footer is the basket',
 
   const tickets = page.getByRole('region', { name: 'Tickets' });
   const basket = page.getByRole('region', { name: 'Your basket' });
+  // The hero runs across the page, and the panel starts under it, beside the details (decision 880).
+  const title = await page.getByRole('heading', { level: 1 }).boundingBox();
+  const panel = await tickets.boundingBox();
 
+  expect(panel?.y ?? 0).toBeGreaterThan((title?.y ?? 0) + (title?.height ?? 0));
   await expect(basket.getByRole('button', { name: 'Choose tickets' })).toBeDisabled();
   await addOne(tickets, 'General entry');
   await expect(basket).toContainText('1 ticket · all fees included');
-  // Reading down the page leaves the panel, and its Continue, where they were.
-  await page.getByRole('heading', { level: 2, name: 'Venue' }).scrollIntoViewIfNeeded();
+  // Reading down the details leaves the panel, and its Continue, in view beside them.
+  await page
+    .getByRole('heading', { level: 2, name: 'Organiser', exact: true })
+    .scrollIntoViewIfNeeded();
   await expect(basket.getByRole('button', { name: 'Continue' })).toBeInViewport();
 });
