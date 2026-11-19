@@ -193,6 +193,11 @@ in doc 20's "Tests and tooling".
 
 ### Local development
 
+- **Next.js's dev badge reading "N · 1 Insight" is a security notice, not a hint.** In
+  development Next checks its own release feed, and the badge appears on every page while the
+  installed version has a security release above it. Open it, then move `next` and
+  `eslint-config-next` in the catalog to that release. `pnpm audit` doesn't catch it, since the
+  feed is Next's own, so look at the badge whenever a page is checked by eye.
 - **`pnpm test:e2e:dev` takes no arguments and writes to the development database.** A spec path
   lands after the script's `&&` and is ignored, so the whole suite runs on the owner's data and
   leaves `e2e-…@example.com` accounts, `Riverside <digits>` organisations and append-only audit

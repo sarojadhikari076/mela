@@ -27,6 +27,15 @@ auditConfig:
     # multer DoS, only reachable through multipart routes, and the API has none. NestJS 11 pins
     # the vulnerable version. Remove when Nest ships multer 2.5+, or before adding an upload route.
     - GHSA-q7qp-rjg7-q26m
+    # js-yaml 4.2.0, quadratic CPU on hostile YAML, inside @hey-api/openapi-ts (already its newest),
+    # which only ever reads the OpenAPI file this repository writes. Remove when hey-api ships 4.3.2+.
+    - GHSA-52cp-r559-cp3m
+    - GHSA-5p4m-2wfm-xmqj
+    - GHSA-2883-xcg3-v3hh
+    # glob 13 and minimatch 10, through Lighthouse CI, Sentry's Node SDK and testcontainers, which
+    # match fixed patterns, never one a request supplies. Remove when they move to glob 14.0.2+.
+    - GHSA-3g3m-2fjr-6pw4
+    - GHSA-g3hv-75wg-m249
 
 # Every version lives here, so the whole set moves together. Packages refer to
 # these with "catalog:". Change a version only as part of a deliberate upgrade.
@@ -36,7 +45,7 @@ catalog:
   '@types/node': 24.19.2
 
   # Web
-  next: 16.4.5
+  next: 16.4.6
   # The storefront in English and Nepali, Nepali under /ne (decision 440). Its message extractor,
   # which needs @swc/core and @parcel/watcher, is not used.
   next-intl: 4.14.10
@@ -84,7 +93,7 @@ catalog:
   '@nestjs/config': 4.0.4
   '@nestjs/core': 11.2.8
   '@nestjs/platform-express': 11.2.8
-  '@nestjs/swagger': 11.4.7
+  '@nestjs/swagger': 11.4.8
   '@nestjs/testing': 11.2.8
   '@nestjs/throttler': 6.7.1
   nestjs-cls: 7.0.2
@@ -144,7 +153,7 @@ catalog:
   eslint: 9.39.5
   '@eslint/js': 9.39.5
   typescript-eslint: 8.72.1
-  eslint-config-next: 16.4.5
+  eslint-config-next: 16.4.6
   eslint-config-prettier: 10.1.8
   # Held at 65: unicorn 70 and above need ESLint 10.4, and decision 034 holds ESLint at 9.
   eslint-plugin-unicorn: 65.0.1
@@ -165,7 +174,7 @@ catalog:
   concurrently: 10.0.6
   knip: 6.44.1
   jscpd: 5.4.2
-  '@lhci/cli': 0.15.1
+  '@lhci/cli': 0.16.1
 
   # Testing
   vitest: 5.0.5

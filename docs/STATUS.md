@@ -18,7 +18,7 @@ limits, SMS approval and caps, code-email caps, a key ring for sealed accounts (
 can't repeat on a retry (810) and link no Google font (811), resent texts keyed by job (812), lookup codes keyed by their code (814). Palaces: quotes agreed in person,
 readable codes, the quote cap, cancelled bookings, families' privacy rights. Short tables hug their
 rows (808). Doc 20 is now a one-line-an-item register, starting with the owner's launch settings.
-Ops and docs: Next 16.4.5, `pnpm gate`, private material out of git, ten ADRs (`docs/adr/`).
+Ops and docs: Next 16.4.6, `pnpm audit` in `pnpm check` (816), `pnpm gate`, private material out of git, ten ADRs (`docs/adr/`).
 **The redesign is merged.** Wave 1 (740-797): the dashboard's status tones, workspace sidebar,
 event header tabs and page templates; email-code sign-up, setup by country, a three-step first
 event, account deletion; launch-scope claims, `DEMO_MODE`, `/palaces`, a focused checkout, a
