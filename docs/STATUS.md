@@ -44,11 +44,11 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 
 ## Next step
 
-**The owner's UI review (19 Nov) is being fixed** by three agents in `.claude/worktrees/`, one
-branch each: the storefront's event page and checkout (880-889), the dashboard's event links back
-in the sidebar with a breadcrumb hover card and the account menu (890-899), one tab style, settings
-layout, form spacing and ghost buttons (900-909). Merge them, then the owner reviews; no full e2e
-or `pnpm gate` until they say. Then doc 20's "Left by the pre-launch redesign" and launch settings.
+**The owner reviews the UI round** (19 Nov, merged through `c623b1a5`): the test guide's "The
+owner's UI review, fixed". Then: event sections (Tickets, People, Event day) still put their tabs
+above the page title, against decision 901; an untested start is `private/wip-event-section-title.patch`
+(doc 20). Then the full `pnpm test:e2e` and `pnpm gate`, which the owner holds until they say, and
+`git worktree list` cleanup. Then doc 20's redesign leftovers and its launch settings.
 
 ## The deployment
 
@@ -75,5 +75,5 @@ live until Sparrow (doc 20).
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Pre-launch pass, wave 2** (19 Nov, lead): the first lead session was deleted mid-814; this one
-  finished 814, ran the three wave 2 streams in worktrees and stacked them onto `main`.
+- **Pre-launch pass, wave 2 and the owner's UI review** (19 Nov, lead): 814, wave 2's three streams,
+  the gate's eight browser fixes (815), Next 16.4.6 with audit in check (816), three review streams.
