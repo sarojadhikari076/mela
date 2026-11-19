@@ -173,7 +173,16 @@ export function CheckoutFlow({ organiser }: CheckoutFlowProps) {
       <div className="flex flex-col gap-6">
         {/* In the header, so the hold stays in view while the form scrolls on a phone. */}
         {linesToHold ? (
-          <HoldEnded checkout={checkout} lines={linesToHold} />
+          <HoldEnded
+            checkout={checkout}
+            lines={linesToHold}
+            onBack={(href) => {
+              router.push(href);
+            }}
+            onHeld={(href) => {
+              router.replace(href);
+            }}
+          />
         ) : (
           <FocusSlot>
             <HoldTimer expiresAt={checkout.expiresAt} onEnd={endHold} />

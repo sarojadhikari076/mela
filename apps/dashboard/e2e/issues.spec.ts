@@ -79,11 +79,11 @@ async function report(page: Page, { summary, email }: ReportArgs) {
   await expect(page.getByText('Choose what this is about')).toBeVisible();
   await expect(page.getByText('Say in a few words what happened')).toBeVisible();
 
-  await page.getByRole('button', { name: /What’s it about/ }).click();
-  await page.getByRole('option', { name: /^Lost something/ }).click();
-  await page.getByLabel('What happened?').fill(summary);
-  await page.getByLabel('What did you lose?').fill('Green metal water bottle');
-  await page.getByLabel('Where?').fill('By the main stage bar');
+  // One text for what, where and when (decision 870): its first line is the summary.
+  await page.getByText('Lost something', { exact: true }).click();
+  await page
+    .getByLabel('What happened?')
+    .fill(`${summary}\nGreen metal water bottle, by the main stage bar`);
   await page.getByLabel('Your name').fill('Ada Byron');
   await page.getByLabel('Email').fill(email);
   await page.getByRole('button', { name: 'Send report' }).click();

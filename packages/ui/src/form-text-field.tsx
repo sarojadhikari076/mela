@@ -30,6 +30,8 @@ export type FormTextFieldProps<Values extends FieldValues> = {
   rows?: number;
   /** Fixed text inside the field before what is typed, such as `mela.com/o/`. */
   prefix?: ReactNode;
+  /** A nudge shown while the field is empty, never in place of a label or hint. */
+  placeholder?: string;
   onValueChange?: (value: string) => void;
   /** Called with what was typed, such as to suggest a fix for an email address. */
   onBlur?: (value: string) => void;
@@ -52,6 +54,7 @@ export function FormTextField<Values extends FieldValues>({
   multiline = false,
   rows = 5,
   prefix,
+  placeholder,
   onValueChange,
   onBlur,
 }: FormTextFieldProps<Values>) {
@@ -80,9 +83,14 @@ export function FormTextField<Values extends FieldValues>({
         >
           <Label>{label}</Label>
           {multiline ? (
-            <TextArea ref={field.ref} rows={rows} />
+            <TextArea ref={field.ref} placeholder={placeholder} rows={rows} />
           ) : prefix === undefined ? (
-            <Input ref={field.ref} autoComplete={autoComplete} inputMode={inputMode} />
+            <Input
+              ref={field.ref}
+              autoComplete={autoComplete}
+              inputMode={inputMode}
+              placeholder={placeholder}
+            />
           ) : (
             <InputGroup fullWidth>
               <InputGroup.Prefix className="text-muted">{prefix}</InputGroup.Prefix>

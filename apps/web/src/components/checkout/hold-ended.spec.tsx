@@ -9,10 +9,11 @@ import { render } from '../../../test/render';
 
 import { HoldEnded, savedLinesFor } from './hold-ended';
 
-const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
+const router = { replace: vi.fn(), push: vi.fn() };
 
-// The sheet moves between pages, and a component test has no app router to move with.
-vi.mock('../../i18n/navigation', () => ({ useRouter: () => router }));
+function sheet() {
+  return <HoldEnded checkout={ended} lines={LINES} onBack={router.push} onHeld={router.replace} />;
+}
 
 const CHECKOUTS = '*/v1/checkouts';
 const NEW_ID = '44444444-4444-4444-8444-444444444444';
@@ -70,7 +71,7 @@ describe('a hold that ended', () => {
       }),
     );
 
-    await render(<HoldEnded checkout={ended} lines={LINES} />);
+    await render(sheet());
     await expect.element(page.getByRole('alertdialog', { name: 'Your hold ended' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Hold them again' }).click();
@@ -105,7 +106,7 @@ describe('a hold that ended', () => {
       ),
     );
 
-    await render(<HoldEnded checkout={ended} lines={LINES} />);
+    await render(sheet());
     await page.getByRole('button', { name: 'Hold them again' }).click();
 
     await expect.element(page.getByRole('alert').getByText(/no longer available/)).toBeVisible();
@@ -113,7 +114,7 @@ describe('a hold that ended', () => {
   });
 
   it('goes back to the event when the buyer would rather', async () => {
-    await render(<HoldEnded checkout={ended} lines={LINES} />);
+    await render(sheet());
     await page.getByRole('button', { name: 'Back to event' }).click();
 
     await vi.waitFor(() => {

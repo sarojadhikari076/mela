@@ -58,6 +58,26 @@ export const ISSUE_TEXT_MAX = 4000;
 export const ISSUE_SHORT_MAX = 200;
 export const ISSUE_NAME_MAX = 100;
 
+/**
+ * A report written as one "What happened?" (decision 870), split as the team's list needs it: the
+ * first line as its summary, cut at a word with an ellipsis past 120 characters, and the whole
+ * text as its details unless the summary already is all of it.
+ */
+export function splitReport(text: string): { summary: string; details: string } {
+  const whole = text.trim();
+  const [firstLine = ''] = whole.split(/\r?\n/);
+  const line = firstLine.trim();
+
+  if (line.length <= ISSUE_SUMMARY_MAX) {
+    return { summary: line, details: line === whole ? '' : whole };
+  }
+
+  const cut = line.slice(0, ISSUE_SUMMARY_MAX - 1);
+  const atWord = cut.slice(0, Math.max(cut.lastIndexOf(' '), 1)).trimEnd();
+
+  return { summary: `${atWord}…`, details: whole };
+}
+
 const REFERENCE_PATTERN = /^IR-[A-HJ-NP-Z2-9]{6}$/;
 
 export const issueReferenceSchema = z

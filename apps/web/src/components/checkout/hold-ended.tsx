@@ -19,7 +19,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { z } from 'zod';
 
-import { useRouter } from '../../i18n/navigation';
 import {
   browserApi,
   deviceKey,
@@ -74,6 +73,10 @@ export type HoldEndedProps = {
   checkout: CheckoutView;
   /** The basket to hold again, from `savedLinesFor`. */
   lines: CheckoutLineInput[];
+  /** Opens the new checkout in place of this one, which is over. */
+  onHeld: (href: string) => void;
+  /** Back to the event, when the buyer would rather choose again. */
+  onBack: (href: string) => void;
 };
 
 /**
@@ -82,10 +85,9 @@ export type HoldEndedProps = {
  * afresh, and refuses it as it would any basket if they have gone. One key per attempt, kept
  * across a retry, so a reply lost on the way back can't hold the tickets twice.
  */
-export function HoldEnded({ checkout, lines }: HoldEndedProps) {
+export function HoldEnded({ checkout, lines, onHeld, onBack }: HoldEndedProps) {
   const t = useTranslations('checkout.holdEnded');
   const language = languageOf(useLocale());
-  const router = useRouter();
   const problemText = useProblemText();
   const [error, setError] = useState<string | null>(null);
   const [isHolding, setIsHolding] = useState(false);
@@ -142,7 +144,7 @@ export function HoldEnded({ checkout, lines }: HoldEndedProps) {
       );
     }
 
-    router.replace(`${event}/checkout/${created.id}`);
+    onHeld(`${event}/checkout/${created.id}`);
   }
 
   return (
@@ -154,7 +156,7 @@ export function HoldEnded({ checkout, lines }: HoldEndedProps) {
       title={t('title')}
       onClose={() => {
         if (!isHolding) {
-          router.push(event);
+          onBack(event);
         }
       }}
       onConfirm={() => void holdAgain()}

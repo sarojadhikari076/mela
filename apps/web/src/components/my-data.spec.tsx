@@ -91,7 +91,13 @@ describe('Your data', () => {
     expect(purposes).toEqual(['access', 'erasure']);
 
     await sheet.getByLabelText('Your code').fill('XYZ789');
-    await sheet.getByRole('button', { name: 'Delete my data' }).click();
+
+    const confirm = sheet.getByRole('button', { name: 'Delete my data' });
+
+    // At rest and enabled first: a press while the sheet still slides in can miss (doc 11).
+    await expect.element(confirm).toBeEnabled();
+    await expect.element(sheet).toBeInViewport({ ratio: 1 });
+    await confirm.click();
 
     await expect.element(screen.getByRole('heading', { name: 'You’ve been erased' })).toBeVisible();
     expect(erased).toEqual([{ email: 'ada@example.com', code: 'XYZ789' }]);

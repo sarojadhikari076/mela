@@ -5,18 +5,19 @@ import { Form, Heading, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, reporterIssuesControllerReport } from '@mela/api-client';
 import {
-  ITEM_KINDS,
+  ISSUE_TEXT_MAX,
   languageOf,
   reportIssueSchema,
   reportedIssueSchema,
+  splitReport,
   URGENT_KINDS,
-  type ReportIssue,
-  type ReportIssueInput,
+  type IssueKind,
 } from '@mela/contracts';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
 
 import { Link } from '../../i18n/navigation';
 import { browserApi } from '../../lib/browser-api';
@@ -26,12 +27,34 @@ import { useProblemText } from '../../lib/use-problem-text';
 import { IssueKindField } from './issue-kind-field';
 import { Sent } from './report-sent';
 
-const RESOLVER = zodResolver(reportIssueSchema);
+/**
+ * Five fields (spec 4.5, decision 870): what it is about, what happened in the reporter's own
+ * words, and how to reach them. The shared schema's own fields, with the one text in place of the
+ * summary, place, time and details it is split into when sent.
+ */
+const reportFormSchema = z.object({
+  kind: reportIssueSchema.shape.kind,
+  happened: z
+    .string()
+    .trim()
+    .min(1, 'Say in a few words what happened')
+    .max(ISSUE_TEXT_MAX, `Use ${String(ISSUE_TEXT_MAX)} characters or fewer`),
+  name: reportIssueSchema.shape.name,
+  email: reportIssueSchema.shape.email,
+  phone: reportIssueSchema.shape.phone,
+  /** Hidden from people. A bot that fills every field fills this too (decision 265). */
+  website: reportIssueSchema.shape.website,
+});
+
+type ReportFormInput = z.input<typeof reportFormSchema>;
+type ReportForm = z.output<typeof reportFormSchema>;
+
+const RESOLVER = zodResolver(reportFormSchema);
 
 /** The fields whose refusals each have one message, by the field's name. */
 const FIELD_ERRORS = {
   kind: 'kind',
-  summary: 'summary',
+  happened: 'summary',
   name: 'name',
   email: 'email',
   phone: 'phone',
@@ -88,7 +111,7 @@ export function ReportIssueForm({
   const [orderToken, setOrderToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
-  const { control, handleSubmit, formState } = useForm<ReportIssueInput, unknown, ReportIssue>({
+  const { control, handleSubmit, formState } = useForm<ReportFormInput, unknown, ReportForm>({
     resolver: inLanguage(RESOLVER, language, ({ field, type }) => {
       if (type === 'too_big') {
         return errors('tooLong');
@@ -96,22 +119,11 @@ export function ReportIssueForm({
 
       return isFieldWithMessage(field) ? errors(FIELD_ERRORS[field]) : undefined;
     }),
-    defaultValues: {
-      summary: '',
-      details: '',
-      item: '',
-      location: '',
-      when: '',
-      name: '',
-      email: '',
-      phone: '',
-      language: languageOf(language),
-      website: '',
-    },
+    defaultValues: { happened: '', name: '', email: '', phone: '', website: '' },
     mode: 'onTouched',
   });
   // Nothing is chosen until someone picks, though the schema's type says otherwise.
-  const kind = useWatch({ control, name: 'kind' }) as ReportIssue['kind'] | undefined;
+  const kind = useWatch({ control, name: 'kind' }) as IssueKind | undefined;
 
   // The tickets page passes the order's token in the fragment, which never reaches a server.
   useEffect(() => {
@@ -122,7 +134,7 @@ export function ReportIssueForm({
     });
   }, []);
 
-  async function send(body: ReportIssue) {
+  async function send({ happened, ...contact }: ReportForm) {
     setError(null);
 
     const isLinked = Boolean(orderCode && orderToken);
@@ -131,7 +143,12 @@ export function ReportIssueForm({
         reporterIssuesControllerReport({
           client: browserApi,
           path: { slug },
-          body: { ...body, ...(isLinked && { orderCode }) },
+          body: {
+            ...contact,
+            ...splitReport(happened),
+            language: languageOf(language),
+            ...(isLinked && { orderCode }),
+          },
           ...(isLinked && { headers: { 'x-order-token': orderToken ?? '' } }),
         }),
       t('unreachable'),
@@ -149,9 +166,6 @@ export function ReportIssueForm({
     return <Sent reference={reference} slug={slug} />;
   }
 
-  const isItem = kind !== undefined && ITEM_KINDS.includes(kind);
-  const isUrgent = kind !== undefined && URGENT_KINDS.includes(kind);
-
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
@@ -164,10 +178,12 @@ export function ReportIssueForm({
         <Heading level={1} className="text-2xl leading-tight sm:text-3xl">
           {t('heading')}
         </Heading>
-        <Paragraph className="text-muted">{t('lead', { organiser: organiserName })}</Paragraph>
       </header>
 
-      <EmergencyNote isProminent={isUrgent} number={emergencyNumber} />
+      <EmergencyNote
+        isProminent={kind !== undefined && URGENT_KINDS.includes(kind)}
+        number={emergencyNumber}
+      />
 
       {orderCode && orderToken && (
         <Paragraph size="sm" className="rounded-lg border border-border bg-surface p-3">
@@ -185,50 +201,16 @@ export function ReportIssueForm({
       >
         {error && <Problem message={error} />}
 
-        <IssueKindField control={control} kind={kind} />
+        <IssueKindField control={control} kind={kind} name="kind" />
 
         <FormTextField
-          autoComplete="off"
           isRequired
-          control={control}
-          description={t('summaryHint')}
-          label={t('summary')}
-          name="summary"
-        />
-        {isItem && (
-          <FormTextField
-            autoComplete="off"
-            isRequired={false}
-            control={control}
-            description={t('itemHint')}
-            label={kind === 'FOUND_ITEM' ? t('itemFound') : t('itemLost')}
-            name="item"
-          />
-        )}
-        <FormTextField
-          autoComplete="off"
-          isRequired={false}
-          control={control}
-          label={t('where')}
-          description={t('whereHint')}
-          name="location"
-        />
-        <FormTextField
-          autoComplete="off"
-          isRequired={false}
-          control={control}
-          label={t('when')}
-          description={t('whenHint')}
-          name="when"
-        />
-        <FormTextField
-          isRequired={false}
           multiline
           rows={4}
           control={control}
-          description={t('detailsHint')}
-          label={t('details')}
-          name="details"
+          label={t('summary')}
+          name="happened"
+          placeholder={t('happenedPlaceholder')}
         />
 
         <fieldset className="flex flex-col gap-4 border-t border-separator pt-5">
@@ -253,7 +235,6 @@ export function ReportIssueForm({
             isRequired={false}
             autoComplete="tel"
             control={control}
-            description={t('phoneHint')}
             label={t('phone')}
             name="phone"
             type="tel"

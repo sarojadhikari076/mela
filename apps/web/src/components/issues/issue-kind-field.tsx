@@ -1,55 +1,75 @@
 'use client';
 
-import { Description, FieldError, Label, ListBox, Select } from '@heroui/react';
-import { ISSUE_KINDS, type ReportIssue, type ReportIssueInput } from '@mela/contracts';
+import { Description, FieldError, Label, Radio, RadioGroup } from '@heroui/react';
+import { ISSUE_KINDS, type IssueKind } from '@mela/contracts';
 import { useTranslations } from 'next-intl';
-import { Controller, type Control } from 'react-hook-form';
+import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
 
-export type IssueKindFieldProps = {
-  control: Control<ReportIssueInput, unknown, ReportIssue>;
-  kind: ReportIssue['kind'] | undefined;
+import { RADIO_CARD } from '../radio-card';
+
+function isIssueKind(value: string): value is IssueKind {
+  return (ISSUE_KINDS as readonly string[]).includes(value);
+}
+
+export type IssueKindFieldProps<Values extends FieldValues> = {
+  control: Control<Values>;
+  name: Path<Values>;
+  kind: IssueKind | undefined;
 };
 
-export function IssueKindField({ control, kind }: IssueKindFieldProps) {
+/**
+ * What the report is about, as cards a tap away rather than a list to open (spec 4.5, decision
+ * 870). All seven kinds stay: Safety alone makes a report urgent (decision 268), and the team's
+ * list filters by the rest. The chosen one's hint says what it covers.
+ */
+export function IssueKindField<Values extends FieldValues>({
+  control,
+  name,
+  kind,
+}: IssueKindFieldProps<Values>) {
   const t = useTranslations('issues');
 
   return (
     <Controller
       control={control}
-      name="kind"
+      name={name}
       render={({ field, fieldState }) => (
-        <Select
-          fullWidth
+        <RadioGroup
+          className="grid grid-cols-2 gap-2"
           isInvalid={fieldState.invalid}
           isRequired
           name={field.name}
-          placeholder={t('report.choose')}
           validationBehavior="aria"
           value={kind ?? null}
-          onBlur={field.onBlur}
-          onChange={field.onChange}
+          onChange={(value) => {
+            if (isIssueKind(value)) {
+              field.onChange(value);
+            }
+          }}
         >
-          <Label>{t('report.kind')}</Label>
-          <Select.Trigger ref={field.ref}>
-            <Select.Value />
-            <Select.Indicator />
-          </Select.Trigger>
-          {kind && !fieldState.invalid && <Description>{t(`hints.${kind}`)}</Description>}
-          <FieldError>{fieldState.error?.message}</FieldError>
-          <Select.Popover>
-            <ListBox>
-              {ISSUE_KINDS.map((value) => (
-                <ListBox.Item key={value} id={value} textValue={t(`kinds.${value}`)}>
-                  <span className="flex flex-col">
-                    <Label>{t(`kinds.${value}`)}</Label>
-                    <Description>{t(`hints.${value}`)}</Description>
-                  </span>
-                  <ListBox.ItemIndicator />
-                </ListBox.Item>
-              ))}
-            </ListBox>
-          </Select.Popover>
-        </Select>
+          <Label className="col-span-2">{t('report.kind')}</Label>
+          {ISSUE_KINDS.map((value, index) => (
+            <Radio
+              key={value}
+              // The first card carries the field's ref, so a refused submit focuses the group.
+              inputRef={index === 0 ? field.ref : undefined}
+              // Seven don't pair, so the last takes the row and the grid ends square.
+              className={index === ISSUE_KINDS.length - 1 ? 'col-span-2 mt-0' : 'mt-0'}
+              value={value}
+            >
+              <Radio.Content className={RADIO_CARD}>
+                <Radio.Control>
+                  <Radio.Indicator />
+                </Radio.Control>
+                <span className="text-sm font-medium">{t(`kinds.${value}`)}</span>
+              </Radio.Content>
+            </Radio>
+          ))}
+          {kind && !fieldState.invalid && (
+            <Description className="col-span-2">{t(`hints.${kind}`)}</Description>
+          )}
+          <FieldError className="col-span-2">{fieldState.error?.message}</FieldError>
+        </RadioGroup>
       )}
     />
   );
