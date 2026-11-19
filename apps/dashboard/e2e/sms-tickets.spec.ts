@@ -77,7 +77,7 @@ test('a buyer finds their tickets with the number they proved', async ({ page })
 
   await clearTexts(page, inbox);
   await page.goto(`${STOREFRONT}/find-tickets`);
-  await page.getByRole('button', { name: 'Mobile' }).click();
+  await page.getByRole('radio', { name: 'Mobile' }).click();
   // Typed with its country code, so the country beside it doesn't matter.
   await page.getByLabel('Mobile number').fill('+977 9812345678');
   await page.getByRole('button', { name: 'Text me a code' }).click();
@@ -85,8 +85,8 @@ test('a buyer finds their tickets with the number they proved', async ({ page })
 
   const code = await readText(page, inbox, /^(\d{6}) is your Mela code to find your tickets/);
 
+  // Sent the moment its last slot fills (decision 868).
   await page.getByLabel('Code').fill(code);
-  await page.getByRole('button', { name: 'Show my tickets' }).click();
   await expect(page.getByRole('heading', { name: 'Your orders' })).toBeVisible();
   await expect(page.getByText('Dhun Nights: Kathmandu')).toBeVisible();
 });

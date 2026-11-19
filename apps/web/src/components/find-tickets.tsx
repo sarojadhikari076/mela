@@ -1,17 +1,7 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Envelope } from '@gravity-ui/icons';
-import {
-  Button,
-  FieldError,
-  Form,
-  Heading,
-  Input,
-  Label,
-  Paragraph,
-  Spinner,
-  TextField,
-} from '@heroui/react';
+import { ArrowLeft, ArrowRight } from '@gravity-ui/icons';
+import { Button, Form, Heading, Paragraph, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   attempt,
@@ -19,7 +9,7 @@ import {
   ticketLookupsControllerVerify,
 } from '@mela/api-client';
 import {
-  LOOKUP_CODE_LENGTH,
+  languageOf,
   lookupCodeSchema,
   type LookupContactInput,
   type TicketLookupResult,
@@ -27,14 +17,14 @@ import {
 } from '@mela/contracts';
 import { Announce, EmptyState, Problem, useFocusOnChange, FieldsetUntilHydrated } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
-import { z } from 'zod';
+import { useRef, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { browserApi } from '../lib/browser-api';
 import { inLanguage } from '../lib/field-messages';
 import { useProblemText } from '../lib/use-problem-text';
 
+import { CodeEntry, ResendCode } from './code-entry';
 import { Orders } from './found-orders';
 import {
   contactShown,
@@ -44,19 +34,9 @@ import {
   toContactInput,
   type LookupContactForm,
 } from './lookup-contact';
+import { useSmsCountries } from './sms-countries';
 
 const CONTACT_RESOLVER = zodResolver(lookupContactFormSchema);
-const codeFormSchema = z.object({ code: lookupCodeSchema });
-
-type CodeForm = z.infer<typeof codeFormSchema>;
-
-/** The schema's messages are English, so a Nepali page says its own (decision 440). */
-function useFieldError(key: 'codeError'): (message: string | undefined) => string | undefined {
-  const t = useTranslations('tickets.find');
-  const locale = useLocale();
-
-  return (message) => (message !== undefined && locale !== 'en' ? t(key) : message);
-}
 
 export type SubmitProps = { isPending: boolean; label: string };
 
@@ -73,13 +53,33 @@ function Submit({ isPending, label }: SubmitProps) {
   );
 }
 
+/** Asks for a code for the contact, and says what went wrong, or null once one is on its way. */
+function useRequestCode() {
+  const t = useTranslations('tickets.find');
+  const language = useLocale();
+  const problemText = useProblemText();
+
+  return async (contact: LookupContactInput): Promise<string | null> => {
+    const result = await attempt(
+      () =>
+        ticketLookupsControllerRequest({
+          client: browserApi,
+          body: { ...contact, language: languageOf(language) },
+        }),
+      t('unreachable'),
+    );
+
+    return result.ok ? null : problemText(result);
+  };
+}
+
 export type ContactStepProps = { onSent: (contact: LookupContactInput) => void };
 
 /** An email or a mobile, which gets the code (decision 455). */
 function ContactStep({ onSent }: ContactStepProps) {
   const t = useTranslations('tickets.find');
   const language = useLocale();
-  const problemText = useProblemText();
+  const requestCode = useRequestCode();
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState, clearErrors } = useForm<LookupContactForm>({
     resolver: inLanguage(CONTACT_RESOLVER, language, ({ field }) =>
@@ -93,19 +93,12 @@ function ContactStep({ onSent }: ContactStepProps) {
     setError(null);
 
     const contact = toContactInput(values);
-    const result = await attempt(
-      () =>
-        ticketLookupsControllerRequest({
-          client: browserApi,
-          body: { ...contact, language: language === 'ne' ? 'ne' : 'en' },
-        }),
-      t('unreachable'),
-    );
+    const problem = await requestCode(contact);
 
-    if (result.ok) {
+    if (problem === null) {
       onSent(contact);
     } else {
-      setError(problemText(result));
+      setError(problem);
     }
   }
 
@@ -148,24 +141,48 @@ export type CodeStepProps = {
   onBack: () => void;
 };
 
+/**
+ * The code, in six slots that send it the moment the last is filled (decision 868), with a
+ * button for a code typed again after a refusal, and another code after thirty seconds.
+ */
 function CodeStep({ contact, onFound, onBack }: CodeStepProps) {
   const t = useTranslations('tickets.find');
   const problemText = useProblemText();
-  const codeError = useFieldError('codeError');
+  const requestCode = useRequestCode();
+  const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [isVerifying, setIsVerifying] = useState(false);
+  // A paste fills the slots and presses Enter in one go, so only the first of the two is sent.
+  const isSending = useRef(false);
   const byPhone = 'phone' in contact;
-  const { control, handleSubmit, formState } = useForm<CodeForm>({
-    resolver: zodResolver(codeFormSchema),
-    defaultValues: { code: '' },
-  });
 
-  async function verify({ code }: CodeForm) {
+  async function verify(typed: string) {
+    const parsed = lookupCodeSchema.safeParse(typed);
+
+    if (!parsed.success) {
+      setError(t('codeError'));
+      return;
+    }
+
+    if (isSending.current) {
+      return;
+    }
+
+    isSending.current = true;
+    setIsVerifying(true);
     setError(null);
 
     const result = await attempt(
-      () => ticketLookupsControllerVerify({ client: browserApi, body: { ...contact, code } }),
+      () =>
+        ticketLookupsControllerVerify({
+          client: browserApi,
+          body: { ...contact, code: parsed.data },
+        }),
       t('unreachable'),
     );
+
+    isSending.current = false;
+    setIsVerifying(false);
 
     if (result.ok) {
       onFound(ticketLookupResultSchema.parse(result.data));
@@ -177,50 +194,60 @@ function CodeStep({ contact, onFound, onBack }: CodeStepProps) {
   return (
     <Form
       className="flex flex-col gap-4"
-      validationBehavior="aria"
-      onSubmit={(event) => void handleSubmit(verify)(event)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void verify(code);
+      }}
     >
-      <FieldsetUntilHydrated>
-        {/* Said out loud by the one live region in `FindTickets`, which outlives this step. */}
-        <Paragraph size="sm" className="text-muted">
-          {byPhone
-            ? t('codeSentSms', { phone: contactShown(contact) })
-            : t('codeSent', { email: contactShown(contact) })}
-        </Paragraph>
-        {error && <Problem message={error} />}
-        <Controller
-          control={control}
-          name="code"
-          render={({ field, fieldState }) => (
-            <TextField
-              fullWidth
-              isInvalid={fieldState.invalid}
-              isRequired
-              name={field.name}
-              validationBehavior="aria"
-              value={field.value}
-              onBlur={field.onBlur}
-              onChange={field.onChange}
-            >
-              <Label>{t('code')}</Label>
-              <Input
-                ref={field.ref}
-                autoCapitalize="characters"
-                autoComplete="one-time-code"
-                className="font-mono tracking-widest"
-                inputMode={byPhone ? 'numeric' : 'text'}
-                maxLength={LOOKUP_CODE_LENGTH}
-              />
-              <FieldError>{codeError(fieldState.error?.message)}</FieldError>
-            </TextField>
-          )}
-        />
-        <Submit isPending={formState.isSubmitting} label={t('showTickets')} />
-        <Button className="self-center" variant="ghost" onPress={onBack}>
-          {t('back')}
+      {/* Said out loud by the one live region in `FindTickets`, which outlives this step. */}
+      <Paragraph size="sm" className="text-muted">
+        {byPhone
+          ? t('codeSentSms', { phone: contactShown(contact) })
+          : t('codeSent', { email: contactShown(contact) })}
+      </Paragraph>
+      <CodeEntry
+        error={error}
+        isDisabled={isVerifying}
+        isTexted={byPhone}
+        label={t('code')}
+        value={code}
+        onChange={(typed) => {
+          setCode(typed);
+          setError(null);
+        }}
+        onComplete={(typed) => void verify(typed)}
+      />
+      <Submit isPending={isVerifying} label={t('showTickets')} />
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <Button size="sm" variant="tertiary" onPress={onBack}>
+          <ArrowLeft aria-hidden />
+          {byPhone ? t('backPhone') : t('backEmail')}
         </Button>
-      </FieldsetUntilHydrated>
+        <ResendCode onResend={() => requestCode(contact)} />
+      </div>
     </Form>
+  );
+}
+
+export type NoneFoundProps = { byPhone: boolean; onAgain: () => void };
+
+/** A code that opened nothing: what to check, and the way back to try another. */
+function NoneFound({ byPhone, onAgain }: NoneFoundProps) {
+  const t = useTranslations('tickets.find');
+
+  return (
+    <EmptyState
+      action={
+        <Button variant="secondary" onPress={onAgain}>
+          <ArrowLeft aria-hidden />
+          {t('tryAnother')}
+        </Button>
+      }
+      size="lg"
+      title={byPhone ? t('noneTitlePhone') : t('noneTitle')}
+    >
+      {byPhone ? t('noneBodyPhone') : t('noneBody')}
+    </EmptyState>
   );
 }
 
@@ -244,6 +271,7 @@ function saidAt(step: Step, t: (key: NonNullable<(typeof SAID)[Step]>) => string
 /** Nothing is kept: a reload starts again, and the links only live on this page. */
 export function FindTickets() {
   const t = useTranslations('tickets.find');
+  const canText = useSmsCountries().length > 0;
   const [contact, setContact] = useState<LookupContactInput | null>(null);
   const [result, setResult] = useState<TicketLookupResult | null>(null);
   const hasOrders = result !== null && result.orders.length > 0;
@@ -256,40 +284,24 @@ export function FindTickets() {
       {/* Outside the steps, so it is already on the page when the words it carries arrive. */}
       <Announce message={saidAt(step, t)} />
       <div className="flex flex-col gap-1">
-        <Heading
-          ref={heading}
-          level={1}
-          className="flex items-center gap-2 text-2xl font-bold"
-          tabIndex={-1}
-        >
-          <Envelope aria-hidden />
+        <Heading ref={heading} level={1} className="text-2xl font-bold" tabIndex={-1}>
           {hasOrders ? t('yourOrders') : t('title')}
         </Heading>
-        {!result && !contact && <Paragraph className="text-muted">{t('intro')}</Paragraph>}
+        {step === 'contact' && (
+          <Paragraph className="text-muted">{canText ? t('introSms') : t('intro')}</Paragraph>
+        )}
       </div>
       {result ? (
         hasOrders ? (
           <Orders orders={result.orders} />
         ) : (
-          <EmptyState
-            action={
-              <Button
-                variant="secondary"
-                onPress={() => {
-                  setResult(null);
-                  setContact(null);
-                }}
-              >
-                <ArrowLeft aria-hidden />
-                {t('tryAnother')}
-              </Button>
-            }
-            icon={Envelope}
-            size="lg"
-            title={t('noneTitle')}
-          >
-            {t('noneBody', { contact: contact ? contactShown(contact) : '' })}
-          </EmptyState>
+          <NoneFound
+            byPhone={contact !== null && 'phone' in contact}
+            onAgain={() => {
+              setResult(null);
+              setContact(null);
+            }}
+          />
         )
       ) : contact ? (
         <CodeStep

@@ -48,6 +48,8 @@ export default defineConfig({
       'react',
       'react-dom/client',
       '@mela/contracts > @casl/ability',
+      // The code slots' own library, found through HeroUI the first time a spec renders one.
+      '@heroui/react > input-otp',
     ],
   },
   test: {

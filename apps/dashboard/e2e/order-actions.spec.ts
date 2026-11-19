@@ -230,12 +230,11 @@ test.describe('order actions', () => {
 
     const found = (await mailTo(email)).find(({ Subject }) => Subject.endsWith('Mela code'));
 
+    // A code is sent the moment its last slot fills (decision 868).
     await finder.getByLabel('Code').fill('AAAAAA');
-    await finder.getByRole('button', { name: 'Show my tickets' }).click();
     await expect(finder.getByText('That code didn’t work')).toBeVisible();
 
     await finder.getByLabel('Code').fill(found?.Subject.slice(0, 6) ?? '');
-    await finder.getByRole('button', { name: 'Show my tickets' }).click();
     await finder.getByRole('link', { name: new RegExp(code) }).click();
     await expect(finder).toHaveURL(new RegExp(`/orders/${code}#`));
     await expect(

@@ -1,7 +1,5 @@
 'use client';
 
-import { Envelope, Smartphone } from '@gravity-ui/icons';
-import { Button } from '@heroui/react';
 import {
   lookupEmailSchema,
   phoneSchema,
@@ -9,7 +7,7 @@ import {
   SMS_DIAL_CODES,
   type LookupContactInput,
 } from '@mela/contracts';
-import { FormTextField } from '@mela/ui';
+import { FormTextField, Segmented } from '@mela/ui';
 import dynamic from 'next/dynamic';
 import { Controller, useWatch, type Control } from 'react-hook-form';
 import { z } from 'zod';
@@ -104,7 +102,8 @@ export type LookupContactFieldsProps = {
 
 /**
  * An email or a mobile, chosen by a switch above one field, with the mobile's country beside it
- * (decision 455). Two plain buttons rather than a toggle group, for the same budget as the select.
+ * (decision 455). The switch shows only where Mela can text (decision 780), as `Segmented`, which
+ * the header's theme control already ships to every page.
  */
 export function LookupContactFields({ control, labels, onKindChange }: LookupContactFieldsProps) {
   const kind = useWatch({ control, name: 'kind' });
@@ -117,22 +116,23 @@ export function LookupContactFields({ control, labels, onKindChange }: LookupCon
           control={control}
           name="kind"
           render={({ field }) => (
-            <div aria-label={labels.switch} className="flex gap-2" role="group">
-              {CONTACT_KINDS.map((option) => (
-                <Button
-                  key={option}
-                  aria-pressed={field.value === option}
-                  size="sm"
-                  variant={field.value === option ? 'secondary' : 'ghost'}
-                  onPress={() => {
-                    field.onChange(option);
-                    onKindChange(option);
-                  }}
-                >
-                  {option === 'email' ? <Envelope aria-hidden /> : <Smartphone aria-hidden />}
-                  {option === 'email' ? labels.byEmail : labels.byPhone}
-                </Button>
-              ))}
+            // The same switch as `/my-data`'s, and the header's theme (spec 4.3, decision 868).
+            <div className="self-start">
+              <Segmented
+                label={labels.switch}
+                options={[
+                  { id: 'email', label: labels.byEmail },
+                  { id: 'phone', label: labels.byPhone },
+                ]}
+                size="md"
+                value={field.value}
+                onChange={(option) => {
+                  const kind = option === 'phone' ? 'phone' : 'email';
+
+                  field.onChange(kind);
+                  onKindChange(kind);
+                }}
+              />
             </div>
           )}
         />
