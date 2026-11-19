@@ -40,8 +40,8 @@ export class FunctionSheetsController {
   @Get('function-sheets')
   @RequireAbility('read', 'FunctionSheet')
   @ZodResponse({ type: FunctionSheetDayDto })
-  day(@Query() { date }: FunctionSheetDayQueryDto): Promise<FunctionSheetDay> {
-    return this.sheets.day(date);
+  day(@Query() { date, to }: FunctionSheetDayQueryDto): Promise<FunctionSheetDay> {
+    return this.sheets.day(date, to);
   }
 
   @Get('bookings/:bookingId/function-sheet')

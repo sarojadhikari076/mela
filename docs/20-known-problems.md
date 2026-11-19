@@ -191,6 +191,7 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **A settlement's refund can't be marked as paid** (spec 4.19's "Record refund"): the cancellation stores what is owed, not when the venue paid it, so that needs a field and a step of its own, test first.
 - **A booking's page has no Activity history** (logged, quoted, paid) and no header `⋯` menu (decision 823); moving, the plates, releasing and cancelling stay in the hall-and-date panel, and sending the quote link in the quote panel.
 - **Needs you shows the first five of each list it merges** (decision 824), the forward book's own cut, with a count of the rest linking to the bookings list rather than to each list.
+- **The functions list has no Print all** (decision 826): each function prints its own A4 kitchen copy, and an empty week doesn't name the next function to come.
 - **A Remind on WhatsApp opens the contact picker** (decision 825): money due carries no phone numbers, so the manager chooses the family, and the message is in the dashboard's language while the texted reminders are Nepali.
 
 ### Account and Settings (wave 2, stream S, 840-859)

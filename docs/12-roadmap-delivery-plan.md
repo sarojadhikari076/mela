@@ -372,6 +372,8 @@ bill book are lawful. One vertical slice each:
   and no empty saait card (decision 824)
 - [x] Takings: today, this week or this BS month, a table by cashier and way of paying, and
   WhatsApp reminders on money due (decision 825)
+- [x] Function sheets: this week, the next or the BS month a heading a day, and a sheet led by
+  the family, the plates, Print and Share (decision 826)
 
 **P1's demo standard**, for the visits: on seeded data, a manager answers "is this saait date
 free?" on a phone in under ten seconds, quotes, records an advance and sends the family a Nepali

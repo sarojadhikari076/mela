@@ -7,9 +7,12 @@ import { functionSheetDaySchema, functionSheetSchema } from '@mela/contracts';
 
 import { getCookie } from './request-cookie';
 
-/** A day's function sheets (decision 680), or null for a role that may not read them. */
-export async function getFunctionSheetDay(organizationId: string, date?: string) {
-  const day = await fetchFunctionSheetDay(getApiClient(), await getCookie(), organizationId, date);
+/** A day, or a run of days from `date` to `to`. */
+type FunctionDaysArgs = { date?: string; to?: string };
+
+/** A day's function sheets, or a run of days' (decisions 680, 826); null for a role that can't. */
+export async function getFunctionSheetDay(organizationId: string, days: FunctionDaysArgs) {
+  const day = await fetchFunctionSheetDay(getApiClient(), await getCookie(), organizationId, days);
 
   return day && functionSheetDaySchema.parse(day);
 }

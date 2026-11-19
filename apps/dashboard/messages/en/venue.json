@@ -239,13 +239,6 @@
     "sheet": {
       "title": "Function sheet",
       "dayTitle": "Functions",
-      "dayIntro": "What the kitchen, the decorators and the floor work from, function by function.",
-      "today": "Today",
-      "previous": "Previous day",
-      "next": "Next day",
-      "none": "No functions on {day}.",
-      "open": "Function sheet",
-      "print": "Print for the kitchen",
       "printHint": "The printed copy has no money on it.",
       "times": "{start} to {end}",
       "held": "On hold, not yet confirmed",
@@ -261,7 +254,23 @@
       "notes": "Notes",
       "contact": "Family’s number",
       "balanceDue": "Still to pay",
-      "booking": "Open the booking"
+      "booking": "Open the booking",
+      "platesShort": "plates",
+      "rangeLabel": "Period",
+      "range": {
+        "week": "This week",
+        "next": "Next week",
+        "month": "This month"
+      },
+      "empty": {
+        "week": "No functions this week.",
+        "next": "No functions next week.",
+        "month": "No functions this month."
+      },
+      "emptyHint": "Held and confirmed bookings show here.",
+      "printShort": "Print",
+      "share": "Share",
+      "shareText": "{title}\n{place}\n{when}\nPlates: {plates}\nMenu: {menu}"
     },
     "setup": {
       "title": "Set up your venue · {done, number, count} of {total, number, count}",

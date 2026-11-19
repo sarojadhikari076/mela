@@ -149,6 +149,7 @@
     "quoteCode": "Enter the 6-digit code we sent",
     "payerName": "Say who pays",
     "payerShares": "The payers’ shares make the whole",
-    "voidReason": "Say why"
+    "voidReason": "Say why",
+    "functionDays": "Choose a run of up to 32 days from the first"
   }
 }

@@ -96,10 +96,13 @@ export class FunctionSheetsRepository {
     return row ? toSheetSource(row, now) : undefined;
   }
 
-  /** Every booking with a function on `date`. */
-  async onDay(date: string, now: Date): Promise<SheetSource[]> {
+  /** Every booking with a function from `from` to `to`, both days included. */
+  async between(from: string, to: string, now: Date): Promise<SheetSource[]> {
     const rows = await this.prisma.client.booking.findMany({
-      where: { date: toDay(date), status: { in: ['HELD', 'CONFIRMED', 'COMPLETED'] } },
+      where: {
+        date: { gte: toDay(from), lte: toDay(to) },
+        status: { in: ['HELD', 'CONFIRMED', 'COMPLETED'] },
+      },
       orderBy: { id: 'asc' },
       select: SELECT,
     });

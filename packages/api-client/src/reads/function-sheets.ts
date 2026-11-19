@@ -5,22 +5,25 @@ import type { FunctionSheetDayDtoOutput, FunctionSheetDtoOutput } from '../gener
 /** What leaves a page with nothing to show rather than an error: no sheet, or none for this role. */
 const NOTHING_TO_SHOW = new Set([403, 404, 409]);
 
+/** A day, or a run of days from `date` to `to` (decision 826). */
+type FunctionDays = { date?: string; to?: string };
+
 /**
- * A day's functions, each as its sheet (doc 22, P1h; decision 680). Null for a role that can't
- * read them, and for an organisation that offers no venue.
+ * A day's functions, or a run of days', each as its sheet (doc 22, P1h; decisions 680 and 826).
+ * Null for a role that can't read them, and for an organisation that offers no venue.
  */
 export async function getFunctionSheetDay(
   client: ApiClient,
   cookie: string,
   orgId: string,
-  date?: string,
+  { date, to }: FunctionDays = {},
 ): Promise<FunctionSheetDayDtoOutput | null> {
   return unlessForbidden(
     'the day’s functions',
     await functionSheetsControllerDay({
       ...signedIn(client, cookie),
       path: { orgId },
-      query: date ? { date } : {},
+      query: { ...(date && { date }), ...(to && { to }) },
     }),
   );
 }

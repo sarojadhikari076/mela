@@ -55,15 +55,28 @@ export class FunctionSheets {
     return kitchenSheetOf(source, places, { phone: this.reader().can('read', 'Booking') });
   }
 
-  /** Every function on `date`, today in Nepal when left out, in the order the floor works them. */
-  async day(date = dateInNepal(this.clock.now())): Promise<FunctionSheetDay> {
+  /**
+   * Every function on `date`, today in Nepal when left out, or on every day to `to`: by day, then
+   * in the order the floor works them. A run of days is a list to plan the week from, so it reads
+   * no money, which would be one read a booking (decision 826).
+   */
+  async day(date = dateInNepal(this.clock.now()), to = date): Promise<FunctionSheetDay> {
+    const isRun = to !== date;
     const [sources, places] = await Promise.all([
-      this.sheets.onDay(date, this.clock.now()),
+      this.sheets.between(date, to, this.clock.now()),
       this.places(),
     ]);
-    const sheets = await Promise.all(sources.map((source) => this.sheetFor(source, places)));
+    const phone = this.reader().can('read', 'Booking');
+    const sheets = isRun
+      ? sources.map((source) => sheetFrom(source, places, { phone, balanceDue: null }))
+      : await Promise.all(sources.map((source) => this.sheetFor(source, places)));
 
-    return { date, sheets: inFloorOrder(sheets, places) };
+    return {
+      date,
+      to,
+      // Stable, so each day keeps the floor's order.
+      sheets: inFloorOrder(sheets, places).toSorted((a, b) => a.date.localeCompare(b.date)),
+    };
   }
 
   private async sourceOf(bookingId: string): Promise<SheetSource> {

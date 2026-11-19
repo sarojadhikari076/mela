@@ -303,7 +303,7 @@ admins, event managers). Every step answers the whole booking. A missing or anot
 is one 404, `BOOKING_NOT_FOUND`.
 
 ```
-/v1/organizations/:orgId/venue/function-sheets?date        GET: every function on the day (today in Nepal when left out), each as its sheet, by shift and hall (decision 680). Door staff too
+/v1/organizations/:orgId/venue/function-sheets?date&to    GET: every function on the day (today in Nepal when left out), or on every day to `to` (up to 32, 422 past that), each as its sheet, by day, shift and hall (decisions 680, 826); a run of days reads no money. Door staff too
 /v1/organizations/:orgId/venue/bookings/:bookingId/function-sheet      GET: one function's sheet: hall, shift and times, family, plates guaranteed, the package's menu, add-ons, notes; `familyPhone` only for `read Booking`, `balanceDue` only for `read Receipt`. 409 NO_FUNCTION_SHEET for an enquiry, a lapsed hold or a cancellation
 /v1/organizations/:orgId/venue/bookings/:bookingId/function-sheet.pdf?language   GET: the kitchen's copy, A4, `ne` by default: never any money
 /v1/organizations/:orgId/venue/forward-book              GET: the venue's home (decision 679): the week's functions, holds lapsing within 48 hours, enquiries holding nothing, the waitlist (5 of each, with counts), this BS month's and next month's saait slots by hall and shift (sold, held, taken, free, passed), and the money: advances seen on bookings to come and what falls due unpaid this week

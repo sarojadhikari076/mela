@@ -183,6 +183,33 @@ describe('a day’s functions', () => {
     expect(day.sheets.map(({ bookingId }) => bookingId)).toEqual([sameDay.id, agreed.id]);
   });
 
+  it('lists the functions of a run of days, by day, without the money (decision 826)', async () => {
+    const first = freshDate();
+    const later = freshDate();
+    // Logged the later day first, so the order can only come from the days.
+    const onLater = await desk.logEnquiry(venue.id, {
+      slot: { hallId: venue.hallA, shiftId: venue.morning, date: later },
+      then: 'HOLD',
+    });
+    const onFirst = await desk.logEnquiry(venue.id, {
+      slot: { hallId: venue.hallA, shiftId: venue.morning, date: first },
+      then: 'HOLD',
+    });
+    const days = functionSheetDaySchema.parse(
+      (await read(path(venue.id, `/function-sheets?date=${first}&to=${later}`)).expect(200)).body,
+    );
+
+    expect(days).toMatchObject({ date: first, to: later });
+    expect(days.sheets.map(({ bookingId }) => bookingId)).toEqual([onFirst.id, onLater.id]);
+    // A list of days reads no money, whoever asks; one function's sheet does.
+    expect(days.sheets.every(({ balanceDue }) => balanceDue === null)).toBe(true);
+  });
+
+  it('refuses a run of days that ends before it starts, or runs past 32 days', async () => {
+    await read(path(venue.id, '/function-sheets?date=2027-03-10&to=2027-03-01')).expect(422);
+    await read(path(venue.id, '/function-sheets?date=2027-01-01&to=2027-03-01')).expect(422);
+  });
+
   it('is read by door staff too, without numbers or money', async () => {
     const door = await member('door_staff');
     const date = agreed.slot?.date ?? '';
