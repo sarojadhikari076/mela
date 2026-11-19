@@ -27,9 +27,15 @@ const FULL_HEIGHT = /\/preview$/;
 const SLOT =
   'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset';
 
+/**
+ * What raises a keyboard. A radio, tick box or switch is an `input` too but raises none, and
+ * hiding the bar for one moved the page's sticky save bar 56px between a press and its release,
+ * so the press missed Save (decision 902).
+ */
 const isEditable = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
-  (target.isContentEditable || target.matches('input, textarea, select'));
+  (target.isContentEditable ||
+    target.matches('input:not([type="radio"], [type="checkbox"]), textarea, select'));
 
 /** Hidden while someone types, so the keyboard doesn't lift it over the field. */
 function useIsTyping(): boolean {
