@@ -20,6 +20,10 @@ const envSchema = z
 
     BETTER_AUTH_SECRET: z.string().min(32),
     TICKET_SIGNING_SECRET: z.string().min(32),
+    // The keys that seal organisers' bank account numbers, `id:base64` pairs, newest first
+    // (decision 809). Unset, numbers are sealed under a key derived from BETTER_AUTH_SECRET, which
+    // then can't be rotated without `pnpm payouts:reseal` first. `AccountSeal` checks the format.
+    PAYOUT_SEAL_KEYS: z.string().optional(),
 
     STORAGE_ENDPOINT: z.url(),
     STORAGE_REGION: z.string().min(1),

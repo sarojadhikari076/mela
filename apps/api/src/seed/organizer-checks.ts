@@ -2,13 +2,12 @@ import { PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
 import type { PrismaClient } from '@mela/db';
 import sharp from 'sharp';
 
+import { accountSealRing } from '../modules/payouts/domain/account-seal-ring.js';
 import { lastFour } from '../modules/payouts/domain/organizer-check.js';
-import { deriveKey, seal } from '../modules/payouts/domain/sealed-text.js';
+import { seal } from '../modules/payouts/domain/sealed-text.js';
 
 const UPLOADS_BUCKET = process.env.STORAGE_UPLOADS_BUCKET ?? '';
 const RUPEE_ORGANISER_SLUG = 'dhun-live';
-/** The purpose `AccountSeal` derives its key for; a seeded number opens as a real one does. */
-const SEAL_PURPOSE = 'payout-account-number';
 /** Invented: a PAN and an account that belong to nobody. */
 const ACCOUNT_NUMBER = '00101234567890';
 
@@ -63,7 +62,12 @@ export async function seedOrganizerChecks(prisma: PrismaClient, storage: S3Clien
       bankName: 'Nabil Bank',
       bankBranch: 'Pulchowk',
       accountName: 'Pemba Lama',
-      accountNumberSealed: seal(deriveKey(secret, SEAL_PURPOSE), ACCOUNT_NUMBER, organization.id),
+      // Sealed as `AccountSeal` seals, so a seeded number opens as a real one does.
+      accountNumberSealed: seal(
+        accountSealRing(secret, process.env.PAYOUT_SEAL_KEYS),
+        ACCOUNT_NUMBER,
+        organization.id,
+      ),
       accountNumberLast4: lastFour(ACCOUNT_NUMBER),
       submittedAt: sentAt,
       // Approved once, before the Pokhara payout (`payouts.ts`); sent again after a change.

@@ -40,6 +40,7 @@
     "emails:preview": "pnpm --filter @mela/emails preview",
     "prepare": "[ -n \"$CI\" ] || husky",
     "platform:grant": "pnpm --filter @mela/api platform:grant",
+    "payouts:reseal": "pnpm --filter @mela/api payouts:reseal",
     "test:e2e:dev": "pnpm --filter @mela/dashboard test:e2e && pnpm --filter @mela/door test:e2e",
     "check:migrations": "bash scripts/check-migrations.sh",
     "knip": "knip",

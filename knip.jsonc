@@ -24,6 +24,7 @@
         "src/seed.ts",
         "src/openapi.ts",
         "src/grant-platform-role.ts",
+        "src/reseal-payout-accounts.ts",
         "test/**/*.test.ts",
         "src/**/*.spec.ts",
       ],

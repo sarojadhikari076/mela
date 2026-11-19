@@ -2684,3 +2684,7 @@ Decision 004's trade-offs are managed deliberately:
 ### 808. A list page's table is as tall as its rows, up to the height left, where it scrolls inside itself
 
 **Instead of:** Always filling the page (four team members sat over a grey block with the pager at the foot of the screen) **Why:** `flex: 0 1 auto` gives both: a short table hugs its rows and a long one shrinks to the space and scrolls, keeping its 24rem floor only once it has more rows than fit under it. An empty list still fills the page, so its message sits in the middle
+
+### 809. Bank account numbers are sealed under a key ring of their own, `PAYOUT_SEAL_KEYS`, newest first
+
+**Instead of:** Keeping the key derived from `BETTER_AUTH_SECRET` (rotating that secret after a leak, as the runbook says to, would have left every sealed number unreadable); or one `PAYOUT_SEAL_KEY` (rotating it would have the same gap) **Why:** Each value names its key (`v2.<id>.…`), so putting a new key first rotates with no gap, and `pnpm payouts:reseal` moves old values onto it, after which the old key or the server secret can go. `v1.` values still open under the derived key, so turning the ring on loses nothing. A malformed ring stops the boot

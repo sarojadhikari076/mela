@@ -35,7 +35,13 @@ export const nest = defineConfig(
     // who ran them what happened is the whole job, and they have no request to log against.
     // `seed/run.ts` is the seed's own body, split out of `seed.ts` so a test can call it; its
     // output is still the command's output.
-    files: ['**/seed.ts', '**/seed/run.ts', '**/grant-platform-role.ts', '**/openapi.ts'],
+    files: [
+      '**/seed.ts',
+      '**/seed/run.ts',
+      '**/grant-platform-role.ts',
+      '**/reseal-payout-accounts.ts',
+      '**/openapi.ts',
+    ],
     rules: { 'no-console': 'off' },
   },
 );

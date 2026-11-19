@@ -9,12 +9,25 @@ somewhere it should not have been.
 |---|---|---|
 | `STRIPE_SECRET_KEY` | Stripe → Developers → API keys. Roll it, then set the new one | Whoever has it can take payments and move money. **Roll it immediately** |
 | `STRIPE_WEBHOOK_SECRET`, `STRIPE_ACCOUNT_WEBHOOK_SECRET` | Each endpoint in Stripe | Whoever has it can forge a payment event: a fake "paid" becomes real tickets |
-| `BETTER_AUTH_SECRET` | Generate with `openssl rand -base64 32` | Signs sessions and encrypts reset tokens. Rotating signs everyone out, which is the right price |
+| `BETTER_AUTH_SECRET` | Generate with `openssl rand -base64 32`, **after the steps below** | Signs sessions and encrypts reset tokens. Rotating signs everyone out, which is the right price. Without `PAYOUT_SEAL_KEYS` it also keys the sealed bank account numbers |
+| `PAYOUT_SEAL_KEYS` | Put a new `id:base64` key first, deploy, run `pnpm payouts:reseal`, then drop the old key | Opens organisers' sealed bank account numbers, given a copy of the database too |
 | `DATABASE_URL` password | Neon → roles | Everything. Rotate, then check Neon's query history for what was read |
 | `RESEND_API_KEY` | Resend → API keys | Whoever has it can send email as you, which is a phishing engine aimed at your buyers |
 | `STORAGE_SECRET_ACCESS_KEY` | Cloudflare R2 → API tokens | Can read the private uploads bucket and write the public one |
 | `TICKET_SIGNING_SECRET` | **Do not rotate** | See below |
 | A person's password | They reset it from Security, which signs out every other device | Their account, and anything their role can reach |
+
+## Before rotating `BETTER_AUTH_SECRET`
+
+Bank account numbers sealed before `PAYOUT_SEAL_KEYS` was set (`v1.` values) open only with the
+key derived from the current `BETTER_AUTH_SECRET` (decision 809). Rotate it straight away and they
+can't be read again: owners would have to type their accounts in once more.
+
+1. If `PAYOUT_SEAL_KEYS` isn't set, set it on `api` and `worker` to `k1:` followed by
+   `openssl rand -base64 32`, and keep a copy in the password manager. Deploy.
+2. In the API image, as for the first admin (`runbooks/first-deployment.md`), run
+   `node dist/reseal-payout-accounts.js`. It reports how many it moved; a second run moves none.
+3. Now rotate `BETTER_AUTH_SECRET`.
 
 ## `TICKET_SIGNING_SECRET` is the hard case
 
