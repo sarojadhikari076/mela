@@ -18,7 +18,15 @@ import { useState } from 'react';
 import { browserApi } from '../../lib/browser-api';
 import { useProblemText } from '../../lib/use-problem-text';
 
+import type { PaymentStartFailure } from './payment-start-alert';
 import { leaveFor } from './wallet-choice';
+
+type FailureArgs = { status: number | null; code: string | null };
+
+/** A failure that says nothing about the checkout itself, so trying again may well work. */
+function isPassing({ status, code }: FailureArgs): boolean {
+  return status === null || status >= 500 || code === 'PAYMENTS_UNAVAILABLE';
+}
 
 type UsePaymentStartArgs = {
   id: string;
@@ -38,7 +46,7 @@ export function usePaymentStart({ id, token, setCheckout, onForm }: UsePaymentSt
   const language = useLocale();
   const problemText = useProblemText();
   const [payment, setPayment] = useState<CheckoutPayment | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<PaymentStartFailure | null>(null);
   const headers = { 'x-checkout-token': token ?? '' };
 
   async function refresh() {
@@ -51,8 +59,6 @@ export function usePaymentStart({ id, token, setCheckout, onForm }: UsePaymentSt
 
   /** True once the buyer is on their way to pay: on our page for Stripe, or off to a wallet's. */
   async function start(saved: CheckoutView, provider?: PaymentProviderId): Promise<boolean> {
-    setError(null);
-
     const result = await attempt(
       () =>
         checkoutsControllerStartPayment({
@@ -65,11 +71,23 @@ export function usePaymentStart({ id, token, setCheckout, onForm }: UsePaymentSt
     );
 
     if (!result.ok) {
-      setError(problemText(result));
+      // No answer, the server failing, or the provider refusing to open a payment can each work
+      // on a second press, and nobody was charged by any of them; a refusal such as sold-out
+      // tickets can't be pressed through. Counted rather than replaced, so a second failure in a
+      // row can say how long the hold lasts (decision 862).
+      const canRetry = isPassing(result);
+
+      setFailure((last) => ({
+        message: canRetry ? t('noPayment') : problemText(result),
+        canRetry,
+        count: (last?.count ?? 0) + 1,
+      }));
       // A refusal can mean another tab changed the basket, so the total shown is read again.
       await refresh();
       return false;
     }
+
+    setFailure(null);
 
     const started = checkoutPaymentSchema.parse(result.data);
     const { confirmation } = started;
@@ -105,5 +123,5 @@ export function usePaymentStart({ id, token, setCheckout, onForm }: UsePaymentSt
   /** Stripe's, once started. A wallet's is never kept: the buyer has left for its page. */
   const form = payment?.confirmation?.provider === 'STRIPE' ? payment.confirmation : null;
 
-  return { payment, form, error, start, refresh };
+  return { payment, form, failure, error: failure?.message ?? null, start, refresh };
 }

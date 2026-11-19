@@ -233,8 +233,9 @@ test.describe('checkout', () => {
 
     await fillBuyer(page, 'not an email');
     await page.getByLabel('Phone').fill('call me');
-    // An address is asked only of a buyer who wants one on their invoice (decision 599).
-    await page.getByRole('button', { name: 'Add a billing address' }).click();
+    // An address is asked only of a buyer who wants one on their invoice (decisions 599, 861).
+    await page.getByRole('button', { name: 'More options' }).click();
+    await page.getByText('Add a billing address').click();
     await page.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
     await page.getByLabel('Town or city').fill('Bristol');
     await page.getByLabel('Postcode').fill('12345');
@@ -252,7 +253,13 @@ test.describe('checkout', () => {
     await page.getByRole('button', { name: 'Continue to payment' }).click();
 
     // Riverside's Stripe account is a stand-in, so payment stops here, with nobody charged.
-    await expect(page.getByText("You haven't been charged")).toBeVisible();
+    const failed = page.getByRole('alert').filter({ hasText: 'We couldn’t start the payment' });
+
+    await expect(failed).toContainText('You haven’t been charged');
+    // A second failure in a row says how long the hold lasts, and keeps it (decision 862).
+    await failed.getByRole('button', { name: 'Try again' }).click();
+    await expect(failed).toContainText(/Your tickets are held until \d{2}:\d{2}\./);
+    await expect(page.getByRole('timer')).toContainText(/Held \d+:\d{2}/);
 
     await page.reload();
     await expect(page.getByLabel('Email', { exact: true })).toHaveValue('ada@gmail.com');

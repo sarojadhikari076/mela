@@ -327,6 +327,10 @@ One page, in three short steps: **Tickets → Details → Pay.**
 - Email typo detection.
 - Inline validation on blur, and errors explain how to fix them.
 - A timer appears only once a hold exists, with a warning before expiry.
+- **The details step asks for names, email and an optional phone, and nothing else by default.** Email and phone take the full row; the phone's country is the field's first part, the browser's own select over the dial code (decision 860). Naming someone else and a billing address wait behind one **More options** disclosure, each a box that opens its fields (decision 861).
+- **A payment that couldn't start** reads "We couldn't start the payment. You haven't been charged." above the button, with Try again where pressing again can work; a second failure in a row adds "Your tickets are held until 19:42." (decision 862).
+- **Express Checkout comes first**, then "or pay by card" once Stripe draws a wallet button, then the Payment Element (decision 863). Nepal's wallets are radio cards with one Pay button that names the one chosen (decision 864).
+- **A hold that ends is a sheet over the page**: "Your hold ended", "They may still be available.", with Hold them again and Back to event (decision 865).
 
 ### Payment plan selector
 

@@ -132,6 +132,7 @@ sequenceDiagram
 | Case | Handling |
 |---|---|
 | Hold expires during payment | Starting payment extends the hold once by 10 minutes. `hold` then has `CONVERTED` as its final state |
+| Hold expires before the buyer pays | The page asks the server when its timer reaches zero, then offers "Hold them again": the lines the tab sent are sent to `POST /checkouts` again under a fresh client key, held and priced afresh or refused like any basket, and the saved details follow by `PATCH` (decision 865) |
 | Event stops selling during checkout | Starting payment checks the event is still `PUBLISHED` and refuses with `TICKETS_UNAVAILABLE` before anything reaches Stripe, for free orders too (decision 417) |
 | Payment succeeds after hold expired | Try to re-acquire capacity. If it fails, refund automatically and tell the buyer |
 | Promo code applied in one tab while another starts payment | `savePromo` refuses once a payment is attached and starts a new `payment_attempt`; a payment is saved only under the attempt it was priced at. The code change loses with `PAYMENT_IN_PROGRESS`, or the payment is cancelled at Stripe and answers `CHECKOUT_CHANGED` (decision 419) |

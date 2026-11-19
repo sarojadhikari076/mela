@@ -1,7 +1,6 @@
 'use client';
 
-import { Person } from '@gravity-ui/icons';
-import { Button, Checkbox, FieldError, Form, Label, Paragraph } from '@heroui/react';
+import { Checkbox, FieldError, Form, Label } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, checkoutsControllerSaveDetails } from '@mela/api-client';
 import {
@@ -12,7 +11,7 @@ import {
 } from '@mela/contracts';
 import { Problem } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
@@ -20,13 +19,16 @@ import { useProblemText } from '../../lib/use-problem-text';
 import { OptionField } from '../option-field';
 
 import { AcceptanceNote } from './acceptance-note';
-import { AttendeeFields } from './attendee-fields';
-import { BillingFields } from './billing-fields';
 import { BuyerContactFields } from './buyer-contact-fields';
 import { contactProblemOf, countryFor, phoneCountryFor } from './details-contact';
 import { inLanguage } from './details-errors';
 import { DetailsSubmit } from './details-submit';
+import { MoreOptions } from './more-options';
+import { PaymentStartAlert, type PaymentStartFailure } from './payment-start-alert';
 import { ticketPlaces } from './ticket-places';
+
+/** The fields behind More options, which a refused submit has to open to show (decision 861). */
+const BEHIND_MORE_OPTIONS = ['attendees', 'addressLine1', 'addressLine2', 'city', 'postcode'];
 
 export type FormSectionProps = { title: string; children: ReactNode };
 
@@ -45,8 +47,11 @@ export type DetailsFormProps = {
   token: string;
   onSaved: (checkout: CheckoutView) => Promise<void>;
   onPromoRemoved: () => Promise<void>;
-  /** What went wrong after saving, such as starting a free order, said by the button too. */
+  /** What went wrong after saving, such as coming back from a bank that refused. */
   problem?: string | null;
+  /** Starting the payment failed after the details saved, with a way to try again (decision 862). */
+  paymentFailure?: PaymentStartFailure | null;
+  onRetryPayment?: () => Promise<unknown>;
 };
 
 export function DetailsForm({
@@ -56,6 +61,8 @@ export function DetailsForm({
   onSaved,
   onPromoRemoved,
   problem,
+  paymentFailure = null,
+  onRetryPayment,
 }: DetailsFormProps) {
   const t = useTranslations('checkout');
   const locale = useLocale();
@@ -66,8 +73,10 @@ export function DetailsForm({
     () => ticketPlaces(checkout, (name, number) => t('form.place', { name, number })),
     [checkout, t],
   );
-  const [showAttendees, setShowAttendees] = useState(
-    places.length > 1 || places.some(({ attendee }) => attendee.name || attendee.email),
+  const form = useRef<HTMLFormElement>(null);
+  const [isMoreOpen, setIsMoreOpen] = useState(
+    checkout.addressLine1 !== '' ||
+      places.some(({ attendee }) => attendee.name !== '' || attendee.email !== ''),
   );
   // The number this buyer has proved, which SMS goes to (decision 453).
   const [provedNumber, setProvedNumber] = useState(
@@ -138,6 +147,19 @@ export function DetailsForm({
     },
     mode: 'onTouched',
   });
+
+  /** A field closed away can't take focus, so its section opens and the first problem is shown. */
+  function showHidden(errors: Partial<Record<string, unknown>>) {
+    if (!BEHIND_MORE_OPTIONS.some((field) => errors[field] !== undefined)) {
+      return;
+    }
+
+    setIsMoreOpen(true);
+    requestAnimationFrame(() => {
+      form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    });
+  }
+
   async function save(body: CheckoutDetails) {
     setError(null);
 
@@ -164,10 +186,11 @@ export function DetailsForm({
 
   return (
     <Form
+      ref={form}
       method="post"
       className="flex flex-col gap-8"
       validationBehavior="aria"
-      onSubmit={(event) => void handleSubmit(save)(event)}
+      onSubmit={(event) => void handleSubmit(save, showHidden)(event)}
     >
       <FormSection title={t('form.whoIsGoing')}>
         <BuyerContactFields
@@ -183,39 +206,13 @@ export function DetailsForm({
         />
       </FormSection>
 
-      {places.length > 0 &&
-        (showAttendees ? (
-          <FormSection title={t('form.whoFor')}>
-            <Paragraph size="sm" className="text-muted">
-              {t('form.whoForHint')}
-            </Paragraph>
-            {places.map(({ label, attendee }, index) => (
-              <AttendeeFields
-                key={`${attendee.checkoutItemId}:${String(attendee.position)}`}
-                control={control}
-                index={index}
-                label={label}
-              />
-            ))}
-          </FormSection>
-        ) : (
-          <Button
-            className="self-start"
-            variant="ghost"
-            onPress={() => {
-              setShowAttendees(true);
-            }}
-          >
-            <Person aria-hidden />
-            {t('form.forSomeoneElse')}
-          </Button>
-        ))}
-
-      <BillingFields
+      <MoreOptions
         control={control}
-        isOpenAtFirst={checkout.addressLine1 !== ''}
+        hasAddress={checkout.addressLine1 !== ''}
+        isExpanded={isMoreOpen}
+        places={places}
         setValue={setValue}
-        title={(title, children) => <FormSection title={title}>{children}</FormSection>}
+        onExpandedChange={setIsMoreOpen}
       />
 
       {questions.length > 0 && (
@@ -267,6 +264,13 @@ export function DetailsForm({
       {isFree && <AcceptanceNote />}
       {/* Beside the button that caused it, where the buyer is looking, not at the top of a long form. */}
       <Problems messages={[error, problem]} />
+      {paymentFailure && error === null && onRetryPayment && (
+        <PaymentStartAlert
+          failure={paymentFailure}
+          heldUntil={checkout.expiresAt}
+          onRetry={onRetryPayment}
+        />
+      )}
       <DetailsSubmit isFree={isFree} isSubmitting={formState.isSubmitting} />
     </Form>
   );

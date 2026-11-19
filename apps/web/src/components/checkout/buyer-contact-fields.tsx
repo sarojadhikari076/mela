@@ -1,14 +1,19 @@
 'use client';
 
 import { Button } from '@heroui/react';
-import { suggestEmail, type CheckoutDetails, type CheckoutView } from '@mela/contracts';
+import {
+  SMS_COUNTRY_CODES,
+  suggestEmail,
+  type CheckoutDetails,
+  type CheckoutView,
+} from '@mela/contracts';
 import { FormTextField } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Controller, useWatch, type Control, type UseFormSetValue } from 'react-hook-form';
+import { useWatch, type Control, type UseFormSetValue } from 'react-hook-form';
 
-import { PhoneCountrySelect } from '../phone-country-select';
-
+import { phoneCountryFor } from './details-contact';
+import { PhoneField } from './phone-field';
 import { SmsTicketsField } from './sms-tickets-field';
 
 export type BuyerContactFieldsProps = {
@@ -23,8 +28,9 @@ export type BuyerContactFieldsProps = {
 
 /**
  * Who is buying and where their tickets go: an email, a number proved by SMS, or both (decision
- * 453). SMS is offered when the order has something to pay, with the number's country beside the
- * number; with SMS the email is optional.
+ * 453). SMS is offered when the order has something to pay and Mela can text the number's
+ * country; with SMS the email is optional. The number's country is part of the phone field
+ * whether or not SMS is offered (decision 860).
  */
 export function BuyerContactFields({
   checkout,
@@ -53,72 +59,58 @@ export function BuyerContactFields({
         label={t('form.lastName')}
         name="lastName"
       />
-      <FormTextField
-        autoComplete="email"
-        control={control}
-        isRequired={!isBySms}
-        description={
-          suggestion ? (
-            <Button
-              className="-ms-2 text-start whitespace-normal"
-              size="sm"
-              variant="ghost"
-              onPress={() => {
-                setValue('email', suggestion, { shouldValidate: true });
-                setSuggestion(null);
-              }}
-            >
-              {t('form.didYouMean', { suggestion })}
-            </Button>
-          ) : (
-            t(isBySms ? 'sms.emailOptional' : 'form.emailHint')
-          )
-        }
-        label={t('form.email')}
-        name="email"
-        type="email"
-        onBlur={(email) => {
-          setSuggestion(suggestEmail(email));
-        }}
-      />
-      <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-start">
-        {sms && (
-          <Controller
-            control={control}
-            name="phoneCountry"
-            render={({ field }) => (
-              <PhoneCountrySelect
-                countries={sms.countries}
-                label={t('form.phoneCountry')}
-                value={field.value ?? sms.homeCountry ?? 'NP'}
-                onChange={field.onChange}
-              />
-            )}
-          />
-        )}
-        <div className="min-w-0 flex-1">
-          <FormTextField
-            autoComplete="tel-national"
-            control={control}
-            description={t(sms ? 'form.phoneHintSms' : 'form.phoneHint')}
-            isRequired={false}
-            label={t('form.phone')}
-            name="phone"
-            type="tel"
-          />
-        </div>
-      </div>
-      {sms && (
-        <SmsTicketsField
-          checkout={checkout}
+      {/* Full width, so an address is never cut short beside an empty half of the row. */}
+      <div className="sm:col-span-2">
+        <FormTextField
+          autoComplete="email"
           control={control}
-          provedNumber={provedNumber}
-          sms={sms}
-          token={token}
-          onProved={(proved) => {
-            onProved(proved.isPhoneVerified ? proved.phone : null);
+          isRequired={!isBySms}
+          description={
+            suggestion ? (
+              <Button
+                className="-ms-2 text-start whitespace-normal"
+                size="sm"
+                variant="ghost"
+                onPress={() => {
+                  setValue('email', suggestion, { shouldValidate: true });
+                  setSuggestion(null);
+                }}
+              >
+                {t('form.didYouMean', { suggestion })}
+              </Button>
+            ) : (
+              t(isBySms ? 'sms.emailOptional' : 'form.emailHint')
+            )
+          }
+          label={t('form.email')}
+          name="email"
+          type="email"
+          onBlur={(email) => {
+            setSuggestion(suggestEmail(email));
           }}
         />
+      </div>
+      <div className="sm:col-span-2">
+        <PhoneField
+          control={control}
+          countries={sms?.countries ?? SMS_COUNTRY_CODES}
+          description={t(sms ? 'form.phoneHintSms' : 'form.phoneHint')}
+          homeCountry={phoneCountryFor(checkout)}
+        />
+      </div>
+      {sms && (
+        <div className="sm:col-span-2">
+          <SmsTicketsField
+            checkout={checkout}
+            control={control}
+            provedNumber={provedNumber}
+            sms={sms}
+            token={token}
+            onProved={(proved) => {
+              onProved(proved.isPhoneVerified ? proved.phone : null);
+            }}
+          />
+        </div>
       )}
     </div>
   );

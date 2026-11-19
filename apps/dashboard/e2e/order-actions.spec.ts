@@ -157,7 +157,9 @@ test.describe('order actions', () => {
     await addOne(tickets, 'Free Pre-show Talk');
     await tickets.getByRole('button', { name: 'Continue' }).click();
     await fillBuyer(buyer, buyerEmail);
-    await buyer.getByRole('button', { name: 'Someone else is going' }).click();
+    // Behind More options, which most buyers never open (decision 861).
+    await buyer.getByRole('button', { name: 'More options' }).click();
+    await buyer.getByText('Someone else is going').click();
 
     const place = buyer.getByRole('group', { name: 'Free Pre-show Talk' });
 

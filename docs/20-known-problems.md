@@ -132,7 +132,6 @@ What the 18 November redesign streams built only in part, or left out, by stream
 
 ### Storefront and door (stream C, 780-797)
 
-- **Checkout's details and payment step (spec 4.1) are only partly redesigned.** Not built: the 'More options' disclosure for 'Someone else is going' and the billing address, first and last name paired, the phone field with an inline country select, the payment-start error ('We couldn't start the payment. You haven't been charged.') with Try again and the held-until line on a second failure, Express Checkout before the Payment Element, NPR wallets as radio cards with one Pay button, and the hold-expired sheet ('Your hold ended' / Hold them again).
 - **The order page (spec 4.2), Find my tickets (4.3), Your data (4.4) and the help form (4.5) aren't restructured.** Still to do: the order page's order-and-actions row, InputOTP code entry with a resend countdown, My data's verify-first then Download and Delete cards, and the help form's fields cut from 7 to 5.
 - **Event page leftovers (spec 3.4, 3.6):** the time still shows its UTC offset ('18:00 GMT+5:45') because `eventWhen` in packages/i18n is shared with emails and tickets; the `LocalTime` island ('· 11:15 pm your time') is not built. 'Tickets aren't on sale yet' has no on-sale time or add-to-calendar, and a sold-out event has no 'Sold out' line in the panel footer (rows show chips).
 - **The dashboard's event preview shows 'incl. fees' under every price** while the storefront says it once over the list; passing `ticketsNote` in place of `feesNote` in `event-preview-workspace.tsx` makes them match.
@@ -142,6 +141,13 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **Door app leftovers (spec 6.2–6.5):** not built are gate codes (and the dashboard's Gate codes sheet), skipping the list when there is one event and one gate, Screen Wake Lock, the torch toggle and 'Type a code' in the scanner, the Stats tab's display number and progress bar, the box office's takings chip opening a sheet, and a danger bar for 'too long offline'.
 - **With reduced motion on, the home page's document is 1265–1583 px wide in a 375 px window** (`documentElement.scrollWidth`), probably the hero field's static frame; the page doesn't scroll sideways, but look before relying on a 'no horizontal scroll' check with reduced motion.
 - **`fromPaidPrice` is empty on a release until the pricing job runs**, about a minute after the migration, so a mixed event's card reads 'Free' alone until then.
+
+### Storefront checkout and order pages (wave 2, stream W, 860-879)
+
+- **The paid Stripe step has never been seen in a browser.** The seed's `acct_seeded_riverside` isn't a Stripe account, so a paid checkout stops at "We couldn't start the payment" (which is how decision 862's alert and Try again are tested end to end); Express Checkout's "or pay by card" (863) and the Payment Element under it are proved by types and Stripe's documented events only, until a Connect test account is attached (doc 17).
+- **Khalti isn't configured locally or in the browser suite**, so the wallet radio cards (864) are seen with eSewa alone, which shows no choice; two cards are proved in `wallet-choice.spec.tsx`.
+- **"Hold them again" carries only what the buyer saved** (865): details typed but not yet sent when the hold ended are lost, a proved number has to be proved again, and names for other people start empty. A tab that kept no basket (storage blocked, or a checkout from before this change) gets the old "Your hold has ended" page. The sheet has no browser test: a hold runs fifteen real minutes, so it is proved in `hold-ended.spec.tsx`.
+- **Spec 4.1's compact arrangement isn't built:** the summary still opens over the form rather than as a bottom sheet, the submit isn't in a `StickyActionBar`, and the hold timer is wave 1's pill, not a `Chip`.
 
 ### Dashboard shell and system (stream A, 740-747)
 

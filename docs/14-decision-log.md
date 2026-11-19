@@ -2708,3 +2708,28 @@ Decision 004's trade-offs are managed deliberately:
 ### 814. A lookup code's email is keyed by its code, and a job's retries count once against the code caps
 
 **Instead of:** The job's key from decision 810 (a retry makes a new code, so Resend would drop its email as already sent while the buyer held a code the retry had replaced); counting each attempt (six failed sends to one address used up its hour, and the seventh, which worked, was refused) **Why:** `lookup-code/<code hash>` names the email by what it carries, so a retry's new code always goes and a repeated send of the same code doesn't. `CodeAllowance` keeps a job's first answer for an hour under its send scope, so the address's or number's caps count the request, not the tries. A complaint now makes its maker known to My data, since decision 805 put it in their export
+
+### 860. Checkout's phone field carries its country as its first part, drawn by the browser's own select, whether or not SMS is offered
+
+**Instead of:** HeroUI's `Select` beside the field (a list box and a popover on a page with a 25 KB budget, and a second control on its own row); showing the country only when SMS is live (a number typed the way people write it at home was then kept without its country) **Why:** An invisible native `<select>` lies over the dial code it shows, so a phone opens its own picker and the page ships no list box; its name is "Country code", and the API already stores a textable number in E.164 when it has the country (`contactOf`), so organisers read every number the same way. The field is labelled "Phone (optional)" with "Only if plans change." as its hint (spec 4.1)
+
+### 861. Naming someone else on a ticket and a billing address wait behind one More options disclosure, closed at every basket size
+
+**Instead of:** Two indented ghost buttons under the form (spec 4.1); opening the attendee fields for any basket of two or more, as before (most buyers never name anyone, and a long form is where they give up) **Why:** One `Disclosure` row aligned to the form's edge holds two boxes, each opening its own fields, and taking one back out empties them, so nothing half-typed is sent from a section the buyer closed. It opens by itself for a buyer who saved either before, and a refused submit with a problem inside it opens it and focuses the first field in trouble, since a field closed away can't take focus
+
+### 862. A payment that couldn't start says so beside the button, with Try again only where pressing again can work, and the held-until time after a second failure in a row
+
+**Instead of:** The API's "You haven't been charged. Try again shortly." in a plain problem box with no way to retry but the form's own submit (spec 4.1); a Try again on every refusal (pressing again on sold-out tickets only repeats the refusal) **Why:** No reply, a 5xx and `PAYMENTS_UNAVAILABLE`, which is what the API answers when the provider refuses to open a payment, each say nothing about the checkout itself, so they read "We couldn't start the payment. You haven't been charged." with a Try again that starts the payment again from the saved details; any other refusal keeps its own words and no button. The failures are counted, and the second in a row adds "Your tickets are held until 19:42." on the buyer's own clock, because that is when they begin to wonder
+
+### 863. Express Checkout stays above the Payment Element, and "or pay by card" appears only once Stripe draws a wallet button
+
+**Instead of:** A separator always (it would sit over nothing on a device with no Apple Pay or Google Pay, which is most desktops) **Why:** `onAvailablePaymentMethodsChange` reports `undefined` when Stripe will draw no button, so the separator waits for it; the methods stay Apple Pay and Google Pay only (`EXPRESS_METHODS`)
+
+### 864. Nepal's wallets are radio cards with one Pay button that names the wallet chosen
+
+**Instead of:** A full-width primary button for the first wallet and a secondary for the second (two actions where there is one, and the second looked lesser rather than different) **Why:** The door app's radio cards (decision 459), names only (decision 583), the first preselected, and one `PayButton` reading "Pay Rs 1,575 with Khalti"; one wallet alone shows no choice at all. Nothing is asked of a wallet until Pay is pressed, as decision 437 requires. Under launch scope no wallet is live, so no paid rupee ticket reaches checkout and buyers never see this or a "Coming soon" (decision 427)
+
+### 865. A hold that ends is asked over the page it ended on, and "Hold them again" sends the same basket again from the tab
+
+**Instead of:** A full page saying the tickets were released and sending the buyer back to choose (spec 4.1); a new `POST /checkouts/:id/renewal` that copies an expired checkout server-side (a new route on the inventory path for what the existing create already does) **Why:** The picker keeps the lines it sent beside the checkout's token in `sessionStorage`, so the sheet, "Your hold ended" / "They may still be available.", sends them to `POST /checkouts` again under a fresh client key kept across retries, exactly as the picker does, and the API prices and holds them afresh or refuses them as any basket. The details the buyer saved come along by a `PATCH` to the new checkout, except a proved number (a code proves it for one checkout) and names for others (the lines are new); if the new checkout refuses them, the form starts empty and the tickets are held anyway. A tab that kept no basket gets the old page. Dismissing the sheet is Back to event
+

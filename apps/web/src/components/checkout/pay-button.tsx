@@ -19,6 +19,8 @@ export type PayButtonProps = {
   isPaying: boolean;
   /** The last attempt was refused, so the button offers another go. */
   hasFailed: boolean;
+  /** The wallet whose own page takes the payment, named on the button (decision 864). */
+  wallet?: string;
 };
 
 /**
@@ -32,7 +34,7 @@ export type PayButtonProps = {
  * It is an ordinary button, with no ticket shape and no field of stubs (decision 355): the press
  * timing and the stacks that hold the width still are all it adds.
  */
-export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProps) {
+export function PayButton({ total, isReady, isPaying, hasFailed, wallet }: PayButtonProps) {
   const t = useTranslations('checkout.pay');
 
   return (
@@ -59,7 +61,7 @@ export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProp
             </span>
             <span className="swap-label">
               <Shown from={LEAVES_UP} is="ready" showing={showing}>
-                {t('pay', { total })}
+                {wallet === undefined ? t('pay', { total }) : t('payWith', { total, wallet })}
               </Shown>
               <Shown is="working" showing={showing}>
                 {t('paying', { total })}

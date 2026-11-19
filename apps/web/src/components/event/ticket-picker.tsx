@@ -16,7 +16,7 @@ import {
   type Answer,
   type Basket,
 } from '../../lib/basket';
-import { browserApi, deviceKey, saveCheckoutToken } from '../../lib/browser-api';
+import { browserApi, deviceKey, saveCheckoutLines, saveCheckoutToken } from '../../lib/browser-api';
 import { BotCheck } from '../bot-check';
 import { StickyActionBar } from '../sticky-action-bar';
 
@@ -130,6 +130,7 @@ export function TicketPicker({
     setIsSending(true);
 
     const key = clientKey.current;
+    const lines = toLines(basket, selected);
     const result = await attempt(
       () =>
         checkoutsControllerCreate({
@@ -138,7 +139,7 @@ export function TicketPicker({
             eventSlug,
             clientKey: key,
             deviceKey: deviceKey(),
-            lines: toLines(basket, selected),
+            lines,
             language,
             ...(botCheckToken && { botCheckToken }),
           },
@@ -150,6 +151,7 @@ export function TicketPicker({
       const href = `/e/${eventSlug}/checkout/${result.data.id}`;
 
       saveCheckoutToken(result.data.id, result.data.token);
+      saveCheckoutLines(result.data.id, lines);
       // A transition ends by itself when the page arrives, so nothing is left spinning behind it.
       leave(() => {
         router.push(href);

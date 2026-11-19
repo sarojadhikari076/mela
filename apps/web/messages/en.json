@@ -263,7 +263,7 @@
       "email": "Email",
       "emailHint": "Your tickets go here.",
       "didYouMean": "Did you mean {suggestion}?",
-      "phone": "Phone",
+      "phone": "Phone (optional)",
       "phoneCountry": "Country code",
       "phoneHint": "Only if plans change.",
       "phoneHintSms": "If plans change, or for SMS tickets.",
@@ -296,7 +296,8 @@
       "place": "{name}, ticket {number}",
       "optional": " (optional)",
       "forContext": " for {context}",
-      "soldOut": " (sold out)"
+      "soldOut": " (sold out)",
+      "moreOptions": "More options"
     },
     "errors": {
       "firstName": "Enter your first name",
@@ -322,7 +323,9 @@
       "walletIntro": "You’ll pay on your wallet’s own page, with your {names} account, then come back here for your tickets.",
       "payWith": "Pay {total} with {wallet}",
       "walletSecure": "Paid securely through {names}. We never see your password or MPIN.",
-      "or": " or "
+      "or": " or ",
+      "payWithLabel": "Pay with",
+      "orCard": "or pay by card"
     },
     "change": "Change",
     "sms": {
@@ -338,6 +341,17 @@
       "notTextable": "We can't text this number. Check its country, or leave SMS off and use your email.",
       "emailOptional": "Optional. Your tickets come by SMS, and an email gets you a copy too.",
       "unreachable": "We couldn’t reach Mela. Check your connection and try again."
+    },
+    "start": {
+      "retry": "Try again",
+      "heldUntil": "Your tickets are held until {time}."
+    },
+    "holdEnded": {
+      "title": "Your hold ended",
+      "body": "They may still be available.",
+      "again": "Hold them again",
+      "back": "Back to event",
+      "unreachable": "We couldn't reach the server. Try again in a moment."
     }
   },
   "problems": {

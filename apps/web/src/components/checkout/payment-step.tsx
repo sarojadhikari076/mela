@@ -1,7 +1,7 @@
 'use client';
 
 import { LockFill } from '@gravity-ui/icons';
-import { Form, Paragraph } from '@heroui/react';
+import { Form, Paragraph, Separator } from '@heroui/react';
 import type { CheckoutView, PaymentConfirmation } from '@mela/contracts';
 import { Problem } from '@mela/ui';
 import {
@@ -76,6 +76,8 @@ function PaymentForm({ buyer, returnUrl, total, onPaid, problem = null }: Paymen
   const elements = useElements();
   const [error, setError] = useState<string | null>(null);
   const [isPaying, setIsPaying] = useState(false);
+  // Stripe draws no button where the device has no wallet, so the "or" waits to be needed.
+  const [hasExpress, setHasExpress] = useState(false);
 
   async function confirm() {
     if (!stripe || !elements) {
@@ -119,10 +121,21 @@ function PaymentForm({ buyer, returnUrl, total, onPaid, problem = null }: Paymen
 
   return (
     <Form className="flex flex-col gap-4" onSubmit={pay}>
+      {/* Apple Pay and Google Pay first, as one tap, then the card form (decision 863). */}
       <ExpressCheckoutElement
         options={{ paymentMethods: EXPRESS_METHODS }}
+        onAvailablePaymentMethodsChange={({ paymentMethods }) => {
+          setHasExpress(paymentMethods !== undefined);
+        }}
         onConfirm={() => void payWithWallet()}
       />
+      {hasExpress && (
+        <div className="flex items-center gap-3 text-sm text-muted">
+          <Separator className="flex-1" />
+          <span className="shrink-0">{t('orCard')}</span>
+          <Separator className="flex-1" />
+        </div>
+      )}
       {/* Only ever in the buyer's browser, so details the buyer has typed aren't asked twice. */}
       <PaymentElement
         options={{

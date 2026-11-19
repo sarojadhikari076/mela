@@ -23,6 +23,7 @@ import {
 } from './checkout-states';
 import { CheckoutSteps } from './checkout-steps';
 import { DetailsForm } from './details-form';
+import { HoldEnded, savedLinesFor } from './hold-ended';
 import { HoldTimer } from './hold-timer';
 import { OrderSummary } from './order-summary';
 import { paymentReturn } from './payment-return';
@@ -97,11 +98,11 @@ export function CheckoutFlow({ organiser }: CheckoutFlowProps) {
   const isAwaitingPayment = returned === 'AWAITING';
   // Derived rather than stored, so reloading the same address says the same thing, and it clears
   // itself once starting a fresh payment has given us a new one to confirm.
-  const problem =
-    payments.error ??
-    ((returned === 'DECLINED' || returned === 'LEFT') && !payment
+  const returnedUnpaid =
+    (returned === 'DECLINED' || returned === 'LEFT') && !payment
       ? t(RETURNED_UNPAID[returned])
-      : null);
+      : null;
+  const problem = payments.error ?? returnedUnpaid;
 
   if (token === null || isMissing) {
     return <CheckoutClosed hint={t('otherTab.hint')} slug={slug} title={t('otherTab.title')} />;
@@ -127,11 +128,15 @@ export function CheckoutFlow({ organiser }: CheckoutFlowProps) {
     return <ConfirmingPayment id={id} token={token} onDone={setCheckout} />;
   }
 
-  if (checkout.status === 'EXPIRED') {
+  // A hold that ended is asked over the page it ended on, so the buyer sees what they had
+  // (decision 865). A tab that kept no basket can only go back and choose again.
+  const linesToHold = checkout.status === 'EXPIRED' ? savedLinesFor(checkout.id) : null;
+
+  if (checkout.status === 'EXPIRED' && linesToHold === null) {
     return <CheckoutClosed hint={t('expired.hint')} slug={slug} title={t('expired.title')} />;
   }
 
-  if (checkout.status !== 'OPEN') {
+  if (checkout.status !== 'OPEN' && checkout.status !== 'EXPIRED') {
     return <CheckoutClosed hint={t('closed.hint')} slug={slug} title={t('closed.title')} />;
   }
 
@@ -167,9 +172,13 @@ export function CheckoutFlow({ organiser }: CheckoutFlowProps) {
     <main className="mx-auto w-full max-w-site flex-1 px-4 pb-6 sm:px-8 lg:py-8">
       <div className="flex flex-col gap-6">
         {/* In the header, so the hold stays in view while the form scrolls on a phone. */}
-        <FocusSlot>
-          <HoldTimer expiresAt={checkout.expiresAt} onEnd={endHold} />
-        </FocusSlot>
+        {linesToHold ? (
+          <HoldEnded checkout={checkout} lines={linesToHold} />
+        ) : (
+          <FocusSlot>
+            <HoldTimer expiresAt={checkout.expiresAt} onEnd={endHold} />
+          </FocusSlot>
+        )}
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="flex min-w-0 flex-col gap-6 max-lg:order-2">
@@ -224,10 +233,12 @@ export function CheckoutFlow({ organiser }: CheckoutFlowProps) {
             ) : (
               <DetailsForm
                 checkout={checkout}
-                problem={problem}
+                problem={returnedUnpaid}
+                paymentFailure={payments.failure}
                 isFree={checkout.total.amountMinor === 0}
                 token={token}
                 onPromoRemoved={refresh}
+                onRetryPayment={() => startPayment(checkout)}
                 onSaved={async (saved) => {
                   setCheckout(saved);
 
