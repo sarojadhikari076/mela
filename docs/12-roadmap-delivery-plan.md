@@ -525,6 +525,7 @@ is the event page's LCP, which doc 11 and doc 16 carry.
 - [x] Checkout's column on one left edge, and quiet buttons that keep their shape (881)
 - [x] Every storefront page swept at 375 and 1440 px in both themes: chip rows, the organiser
   page's side column, the order page's insets, the report form's cards (882)
+- [x] A line with an action beside it wraps only when the two don't fit (883)
 
 **Launch**
 

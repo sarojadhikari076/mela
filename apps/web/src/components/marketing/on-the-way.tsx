@@ -49,16 +49,17 @@ export function PalaceBand() {
   return (
     <section aria-labelledby="palaces-band" className="border-b border-separator">
       <Container className="py-10">
-        <div className="reveal flex flex-col items-start justify-between gap-4 rounded-xl border border-separator p-6 sm:flex-row sm:items-center">
+        {/* One row that wraps only when the two don't fit (decision 883). */}
+        <div className="reveal flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border border-separator p-6">
           <Heading
             level={2}
-            className="text-xl font-semibold text-balance plain-heading"
+            className="min-w-0 grow basis-48 text-xl font-semibold text-balance plain-heading"
             id="palaces-band"
           >
             {t('title')}
           </Heading>
           <Link
-            className="inline-flex min-h-11 items-center gap-2 font-medium whitespace-nowrap text-foreground text-link"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 font-medium whitespace-nowrap text-foreground text-link"
             href="/palaces"
           >
             {t('link')}

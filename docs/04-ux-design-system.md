@@ -249,6 +249,14 @@ when it has something in it, and a card grid beside one takes a column fewer. Ca
 one set share one inset: the order page's receipt and help take the stubs' 1.25rem. An icon button
 that ends a row puts its glyph, not its box, on the edge the figures under it end on.
 
+**A line with an action beside it is one row that wraps, never a column at a breakpoint**
+(decision 883). The words grow from a 12rem basis (`grow basis-48 min-w-0`), the action is
+`shrink-0`, and the row is `flex-wrap` with `justify-between`, so the action drops under the words
+only when the two genuinely don't fit, at whatever width that is. `flex-col sm:flex-row` decides
+by the window instead, and stacks a pair that would have fitted. What is meant to stack keeps its
+column: a form's fields on a phone, a label over the chips it names, an event's two dates, and the
+order page's stubs, which become a swipe row.
+
 ### The hero field
 
 The storefront's two heroes — `/` and `/organisers` — and the dashboard's sign-in, sign-up and password pages all stand on a field of ticket stubs in three dimensions, filling with the brand colour as an event sells out and settling back for the next on-sale. It is the product's own claim rendered: shared capacity, filling live. Doc 14, decisions 316 and 318 have the reasoning and the rules it keeps; `packages/ui/src/hero-field.tsx` has the code.

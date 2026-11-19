@@ -72,14 +72,18 @@ function ForOrganisers() {
       aria-label={t('forOrganisers')}
       className="reveal divide-y divide-separator rounded-xl border border-separator"
     >
+      {/*
+       * One row that wraps: the question gives way down to 12rem, the link never shrinks, and
+       * it moves under the question only when the two don't fit side by side (decision 883).
+       */}
       {rows.map(({ href, question, action }) => (
         <div
           key={href}
-          className="flex flex-col items-start justify-between gap-2 p-5 sm:flex-row sm:items-center sm:p-6"
+          className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 p-5 sm:p-6"
         >
-          <Paragraph className="font-semibold">{question}</Paragraph>
+          <Paragraph className="min-w-0 grow basis-48 font-semibold">{question}</Paragraph>
           <Link
-            className="inline-flex min-h-11 items-center gap-2 font-medium whitespace-nowrap text-foreground text-link"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 font-medium whitespace-nowrap text-foreground text-link"
             href={href}
           >
             {action}
