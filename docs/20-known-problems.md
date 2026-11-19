@@ -34,6 +34,7 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 
 ### Storefront, dashboard and door
 
+- **A shared search field focused before its panel settles opens no suggestions** until it is typed in again or opened with the arrow key: React Aria never heard of the focus, as when an event Settings tab renders again under the field (the venue and artist fields, `search-or-create.tsx`). `discovery-dashboard.spec.ts` types again; a person pausing on the tab never meets it.
 - **Some refusals on the Nepali storefront are in English.** The ticket picker, the My data steps and an order's actions show the API's own words instead of `useProblemText`, and `basket.ts` builds "Choose {option} for {ticket}." in English.
 - **The storefront's headings load Archivo's width axis** (decision 423), so the preloaded file is 90 KB; its effect on the event page's LCP is unmeasured (`pnpm lighthouse` or the deployed page will say).
 - **The dashboard's event ticket table on a phone is unchecked by eye.** It uses the card layout (`data-cards`, `apps/dashboard/src/components/events/event-tickets-table.tsx`), where its category rows, one cell across the row, have no slot and land as a plain muted line; nothing automated looks at it.
@@ -85,7 +86,6 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 - **Seen once, passing since:** `options.spec.ts`'s "the editor explains the rules before anything is saved" and `lookups-by-phone.test.ts`'s "keeps no code it could not text" (both 13 November). Load, until one fails twice.
 - **The Lighthouse budget for the event page's LCP is a warning only**, so it can't fail however far it slips.
 - **If CI comes back:** upload `scripts/e2e.sh`'s log folder with a failed shard's traces, since a 500 in a browser job is otherwise a guess; and bump the SHA-pinned Actions by hand, since nothing proposes updates (decision 570).
-- **`discovery-dashboard.spec.ts`'s "an organiser places an event in a city, at a new venue, with a lineup in order" fails in the browser suite** (18 and 19 November), with artist suggestions never opening for "Asha Gur" though the API answered 200, and with main's API client; the event Settings lineup field is the suspect.
 - **`sms-tickets.spec.ts`'s "a buyer finds their tickets with the number they proved" fails in the browser suite**, waiting for the Email or Mobile switch: `next build` prerenders `/find-tickets` with no API, so `getClaims()` caches `LAUNCH_CAPABILITIES` (no SMS countries) and the switch stays hidden until the cache revalidates, after the test has given up. It failed the same way before wave 2 (decision 780's capability read); the checkout half of the spec passes.
 
 ### Dependencies

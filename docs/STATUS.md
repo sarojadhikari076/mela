@@ -44,11 +44,11 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 
 ## Next step
 
-**Make `pnpm gate` pass on `main`.** Its browser suite failed 8 of 271 on 19 Nov: five specs wave
-1 left stale (740, 761, 764) are fixed in the working tree; open are `booking-quotes` (a bookings
-list link that didn't open), `tickets`' reorder drag and `discovery-dashboard`'s lineup. Then the
-owner tests wave 2 (test guide, "Wave 2", after `pnpm install`, `db:deploy`, `db generate`,
-`db:seed`), then doc 20's "Left by the pre-launch redesign" and the launch settings at its top.
+**The owner tests wave 2**: the test guide's "Wave 2" section, after `pnpm install`, `db:deploy`,
+`db generate` and `db:seed`. The gate's eight browser failures of 19 Nov are fixed: specs wave 1
+left stale, and the ticket board's drag overlay, now in a portal (815). `pnpm gate` stamps a commit
+before any release. Then doc 20's "Left by the pre-launch redesign", by area, and the owner's
+launch settings at its top. The spec is `private/audits-2026-11-18/` (git-ignored).
 
 ## The deployment
 

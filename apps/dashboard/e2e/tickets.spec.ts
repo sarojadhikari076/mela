@@ -203,6 +203,9 @@ test('a card can be dragged between columns and stays there after a reload', asy
 });
 
 test('cards can be reordered within a column', async ({ page }) => {
+  // Cards are taller since decision 746, so three no longer fit a column at 720px and the last
+  // is scrolled out of it, where a press lands under the column and selects text instead.
+  await page.setViewportSize({ width: 1280, height: 1000 });
   await openBoard(page, `E2E Reorder ${String(Date.now())}`);
   await addTicket(page, 'Tickets', 'First');
   await addTicket(page, 'Tickets', 'Second');

@@ -20,7 +20,8 @@ import { boardAnnouncements } from './board-announcements';
 import { focusHandle, toColumns, type Column } from './board-columns';
 import { useBoardSaves } from './use-board-saves';
 
-type Dragged = { type: 'card'; ticket: BoardTicket } | { type: 'column'; column: Column } | null;
+export type Dragged =
+  { type: 'card'; ticket: BoardTicket } | { type: 'column'; column: Column } | null;
 
 type UseBoardMovesArgs = { orgId: string; eventId: string };
 

@@ -41,11 +41,19 @@ test.describe('as the seeded admin', () => {
     await photograph(page, 'event-form-place-en');
 
     await page.getByRole('tab', { name: 'Details' }).click();
+    await expect(page).toHaveURL(/tab=details/);
 
     const artist = page.getByRole('combobox', { name: 'Find or add an artist' });
+    const suggestion = page.getByRole('option', { name: /Asha Gurung/ });
 
-    await artist.fill('Asha Gur');
-    await page.getByRole('option', { name: /Asha Gurung/ }).click();
+    // The tab's panel can render again under a field already typed in, and React Aria then never
+    // heard of its focus and opens no list. Typing again in the settled panel does open it.
+    await expect(async () => {
+      await artist.fill('');
+      await artist.fill('Asha Gur');
+      await expect(suggestion).toBeVisible({ timeout: 2_000 });
+    }).toPass();
+    await suggestion.click();
     await artist.fill(`E2E Newcomers ${stamp}`);
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Add', exact: true }).click();

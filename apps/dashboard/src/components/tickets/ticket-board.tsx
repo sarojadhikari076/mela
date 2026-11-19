@@ -1,9 +1,9 @@
 'use client';
 
-import { DndContext, DragOverlay, MeasuringStrategy } from '@dnd-kit/core';
+import { DndContext, MeasuringStrategy } from '@dnd-kit/core';
 import { horizontalListSortingStrategy, SortableContext } from '@dnd-kit/sortable';
 import { Pencil, Ticket } from '@gravity-ui/icons';
-import { Button, Card, Paragraph } from '@heroui/react';
+import { Button, Paragraph } from '@heroui/react';
 import {
   CATEGORY_STARTERS,
   type CategoryStarter,
@@ -19,12 +19,12 @@ import { useState } from 'react';
 import type { BoardTicket } from '../../lib/ticket-timing';
 
 import { detectCollisions } from './board-columns';
+import { BoardDragOverlay } from './board-drag-overlay';
 import { BoardPanels, type OpenPanel } from './board-panels';
 import { REVEAL_ON_CARD, SortableCard, SortableColumn } from './board-sortable';
 import { BoardToolbar } from './board-toolbar';
 import { CategoryDialog } from './category-dialog';
 import { ColumnMenu } from './column-menu';
-import { TicketCard } from './ticket-card';
 import { TicketMenu } from './ticket-menu';
 import { useBoardActions } from './use-board-actions';
 import { useBoardFilter } from './use-board-filter';
@@ -234,17 +234,7 @@ export function TicketBoard({
           </div>
         </div>
 
-        <DragOverlay>
-          {dragged?.type === 'card' && <TicketCard isOverlay ticket={dragged.ticket} />}
-          {dragged?.type === 'column' && (
-            <Card className="w-72 rotate-1 cursor-grabbing p-3 shadow-xl">
-              <Card.Title className="text-sm">{dragged.column.category.name}</Card.Title>
-              <Paragraph size="sm" className="text-muted">
-                {t('overlayCount', { count: dragged.column.tickets.length })}
-              </Paragraph>
-            </Card>
-          )}
-        </DragOverlay>
+        <BoardDragOverlay dragged={dragged} />
       </DndContext>
 
       <BoardPanels
