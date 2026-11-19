@@ -47,6 +47,7 @@ import {
   WaitlistTextsHandler,
 } from './application/waitlist-notices.js';
 import { BookingAgreementsRepository } from './infrastructure/booking-agreements.repository.js';
+import { BookingListRepository } from './infrastructure/booking-list.repository.js';
 import { BookingNotesRepository } from './infrastructure/booking-notes.repository.js';
 import { BookingQuotesRepository } from './infrastructure/booking-quotes.repository.js';
 import { BookingsRepository } from './infrastructure/bookings.repository.js';
@@ -119,6 +120,7 @@ const MONEY = [
     ...CORE,
     ...MONEY,
     BookingChanges,
+    BookingListRepository,
     BookingQuotes,
     BookingsService,
     CalendarService,

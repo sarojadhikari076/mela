@@ -1,5 +1,5 @@
-import { PanelsSkeleton } from '../../../../shared/skeletons';
+import { ListPageSkeleton } from '../../../../shared/skeletons';
 
 export default function Loading() {
-  return <PanelsSkeleton panels={3} />;
+  return <ListPageSkeleton hasDescription={false} />;
 }

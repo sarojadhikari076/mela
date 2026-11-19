@@ -270,18 +270,6 @@ export class BookingsRepository {
     };
   }
 
-  /** Newest first. Enquiries and holds are a working list, so no paging until a venue needs it. */
-  async list(status: BookingStatus | undefined): Promise<BookingSummary[]> {
-    const rows = await this.prisma.client.booking.findMany({
-      where: status ? { status } : {},
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      take: 200,
-      select: SUMMARY,
-    });
-
-    return rows.map(toSummary);
-  }
-
   /** The bookings that stand in a hall on these days, for the calendar. */
   async occupants(from: string, to: string): Promise<Occupant[]> {
     const rows = await this.prisma.client.booking.findMany({

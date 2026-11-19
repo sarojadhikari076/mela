@@ -7,10 +7,13 @@ import type {
   EnquiryInput,
   Slot,
 } from '@mela/contracts';
+import { toCurrencyCode } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import { toPage } from '#core/http/pagination.js';
 import { toTextableNumber } from '#core/sms/phone-numbers.js';
 import { PhoneNotTextableError } from '#core/sms/sms-errors.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
   type TenantTransaction,
@@ -22,9 +25,11 @@ import {
   BookingNotFoundError,
   SlotIsFreeError,
 } from '../domain/booking-errors.js';
+import { BookingListRepository } from '../infrastructure/booking-list.repository.js';
 import { BookingNotesRepository } from '../infrastructure/booking-notes.repository.js';
 import { BookingQuotesRepository } from '../infrastructure/booking-quotes.repository.js';
 import { BookingsRepository, type LockedBooking } from '../infrastructure/bookings.repository.js';
+import { ReceiptNamesRepository } from '../infrastructure/receipt-names.repository.js';
 
 import { BookingHolds } from './booking-holds.service.js';
 import { BookingSteps } from './booking-steps.js';
@@ -59,11 +64,25 @@ export class BookingsService {
     private readonly quotes: BookingQuotesRepository,
     private readonly holds: BookingHolds,
     private readonly steps: BookingSteps,
+    private readonly listing: BookingListRepository,
+    private readonly names: ReceiptNamesRepository,
+    private readonly tenant: TenantContext,
     private readonly clock: Clock,
   ) {}
 
-  async list({ status }: BookingListQuery): Promise<BookingList> {
-    return { bookings: await this.bookings.list(status) };
+  /**
+   * The bookings list (decision 822). Held and confirmed bookings are worked through by the day
+   * of their function, so that is their order unless another is asked for; the rest, newest first.
+   */
+  async list(query: BookingListQuery): Promise<BookingList> {
+    const sort =
+      query.sort ?? (query.status === 'HELD' || query.status === 'CONFIRMED' ? 'date' : 'newest');
+    const [{ rows, total, counts }, venue] = await Promise.all([
+      this.listing.list({ query, sort }),
+      this.names.venue(this.tenant.organizationId),
+    ]);
+
+    return { ...toPage(rows, total, query), counts, currency: toCurrencyCode(venue.currency) };
   }
 
   get(id: string): Promise<BookingView> {

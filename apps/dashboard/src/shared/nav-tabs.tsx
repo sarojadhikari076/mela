@@ -9,7 +9,14 @@ import { currentHref, type NavIcon } from '../lib/navigation';
 
 import { AppLink } from './app-link';
 
-export type NavTab = { href: Route; label: string; icon?: NavIcon; isCurrent?: boolean };
+export type NavTab = {
+  href: Route;
+  label: string;
+  icon?: NavIcon;
+  isCurrent?: boolean;
+  /** How many the view holds, beside its name, as a list's state tabs show it. */
+  count?: number;
+};
 
 const VARIANTS = {
   /** An object's sections under its header, as HeroUI's secondary tabs draw them. */
@@ -61,7 +68,7 @@ export function NavTabs({ label, tabs, variant = 'underline', className = '' }: 
     <nav aria-label={label} className={`min-w-0 ${className}`}>
       <ScrollShadow ref={strip} hideScrollBar orientation="horizontal">
         <ul className={styles.list}>
-          {tabs.map(({ href, label: tabLabel, icon: Icon }) => {
+          {tabs.map(({ href, label: tabLabel, icon: Icon, count }) => {
             const isCurrent = href === current;
 
             return (
@@ -73,6 +80,9 @@ export function NavTabs({ label, tabs, variant = 'underline', className = '' }: 
                 >
                   {Icon && <Icon aria-hidden className="size-4 shrink-0" />}
                   {tabLabel}
+                  {count !== undefined && (
+                    <span className="text-xs font-normal text-muted tabular-nums">{count}</span>
+                  )}
                 </AppLink>
               </li>
             );

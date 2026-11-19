@@ -14,7 +14,7 @@ import {
   calendarSchema,
   moneyDueSchema,
   takingsSchema,
-  type BookingStatus,
+  type BookingListQuery,
 } from '@mela/contracts';
 import { cache } from 'react';
 
@@ -30,14 +30,14 @@ export async function getVenueCalendar(organizationId: string, year: number, mon
   return calendar && calendarSchema.parse(calendar);
 }
 
-export async function getBookings(organizationId: string, status?: BookingStatus) {
-  const list = await fetchBookings(getApiClient(), await getCookie(), organizationId, status);
+/** A page of the bookings list, or null for a role that may not read bookings (decision 822). */
+export async function getBookings(organizationId: string, query: BookingListQuery) {
+  const list = await fetchBookings(getApiClient(), await getCookie(), organizationId, query);
 
   return list && bookingListSchema.parse(list);
 }
 
-/** Null when it isn't this venue's booking. */
-/** One booking, read once per request: its page and its crumb both ask. */
+/** One booking, read once per request: its page and its crumb both ask. Null when it isn't this venue's. */
 export const getBooking = cache(async (organizationId: string, bookingId: string) => {
   const booking = await fetchBooking(getApiClient(), await getCookie(), organizationId, bookingId);
 

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { orNull } from './nullable.js';
+import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 import { phoneSchema, SMS_COUNTRY_CODES } from './phone.js';
 import { SAAIT_KINDS } from './saait.js';
 import { singleLine } from './text.js';
@@ -260,11 +261,44 @@ export const guaranteeInputSchema = z.strictObject({ plates: z.int().min(1).max(
 
 export type GuaranteeInput = z.infer<typeof guaranteeInputSchema>;
 
-export const bookingListQuerySchema = z.strictObject({
+/** By when the family first got in touch, or by the function's day, soonest first. */
+export const BOOKING_SORTS = ['newest', 'date'] as const;
+
+/**
+ * The bookings list (decision 822): searched by the family's name or any run of their number's
+ * digits, every word matching, cut to one state or one hall, and paged. Left out, the sort is the
+ * function's day for held and confirmed bookings, which are worked through in date order, and the
+ * newest for the rest.
+ */
+export const bookingListQuerySchema = pageQuerySchema.extend({
+  q: searchTextSchema,
   status: z.enum(BOOKING_STATUSES).optional(),
+  hallId: z.uuid().optional(),
+  sort: z.enum(BOOKING_SORTS).optional(),
 });
 
-export const bookingListSchema = z.object({ bookings: z.array(bookingSummarySchema) });
+export const bookingRowSchema = bookingSummarySchema.extend({
+  /** The total the family agreed, or null before they have. */
+  totalMinor: z.int().nullable(),
+  /** The agreed total less the money a cashier has seen; null before agreement or once cancelled. */
+  dueMinor: z.int().nullable(),
+});
+
+/** How many bookings each state holds, with the search and hall applied: the tabs' counts. */
+export const bookingCountsSchema = z.object({
+  ALL: z.int(),
+  ENQUIRY: z.int(),
+  HELD: z.int(),
+  CONFIRMED: z.int(),
+  COMPLETED: z.int(),
+  CANCELLED: z.int(),
+}) satisfies z.ZodType<Record<BookingStatus | 'ALL', number>>;
+
+export const bookingListSchema = pageSchema(bookingRowSchema).extend({
+  counts: bookingCountsSchema,
+  /** The venue's currency, which every amount on the page is in. */
+  currency: z.string(),
+});
 
 // ---- The calendar ---------------------------------------------------------------------------
 
@@ -325,6 +359,9 @@ export type BookingSummary = z.infer<typeof bookingSummarySchema>;
 export type BookingView = z.infer<typeof bookingSchema>;
 export type BookingListQuery = z.infer<typeof bookingListQuerySchema>;
 export type BookingList = z.infer<typeof bookingListSchema>;
+export type BookingRow = z.infer<typeof bookingRowSchema>;
+export type BookingCounts = z.infer<typeof bookingCountsSchema>;
+export type BookingSort = (typeof BOOKING_SORTS)[number];
 export type CalendarQuery = z.infer<typeof calendarQuerySchema>;
 export type CalendarSlot = z.infer<typeof calendarSlotSchema>;
 export type CalendarDay = z.infer<typeof calendarDaySchema>;

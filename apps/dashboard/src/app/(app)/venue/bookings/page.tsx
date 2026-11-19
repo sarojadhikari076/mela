@@ -1,16 +1,21 @@
-import { CircleCheck, CircleXmark, Comment, Hourglass, ListUl, Flag } from '@gravity-ui/icons';
-import { BOOKING_STATUSES, includesLine, roleCan, type BookingStatus } from '@mela/contracts';
-import type { Metadata } from 'next';
+import {
+  BOOKING_STATUSES,
+  bookingListQuerySchema,
+  includesLine,
+  roleCan,
+  type BookingListQuery,
+  type BookingStatus,
+} from '@mela/contracts';
+import type { Metadata, Route } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
-import { BookingRows, type Names } from '../../../../components/bookings/booking-rows';
-import { LogEnquiryButton } from '../../../../components/bookings/log-enquiry-button';
+import type { Names } from '../../../../components/bookings/booking-rows';
+import { BookingsList } from '../../../../components/bookings/bookings-list';
+import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { getBookings } from '../../../../lib/server/bookings';
 import { getActiveMembership } from '../../../../lib/server/session';
 import { getVenueSetup } from '../../../../lib/server/venue';
-import { PageHeader } from '../../../../shared/shell/page-header';
-import { UrlTabs } from '../../../../shared/url-tabs';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('bookings.list');
@@ -18,37 +23,44 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t('title')} · Mela` };
 }
 
-const TAB_ICON = 'size-4';
-
-const ICONS: Record<BookingStatus, typeof ListUl> = {
-  ENQUIRY: Comment,
-  HELD: Hourglass,
-  CONFIRMED: CircleCheck,
-  COMPLETED: Flag,
-  CANCELLED: CircleXmark,
-};
+type BookingsPageProps = { searchParams: Promise<ListQuery> };
 
 /**
- * A venue's enquiries and bookings (doc 22, P1d), one tab a state so a manager sees what needs a
- * call: enquiries to follow up, holds about to lapse, confirmed functions. Logging a family is the
- * page's one action.
+ * A state's tab keeps the search and the hall, and starts at its first page in its own order.
  */
-export default async function BookingsPage() {
+function tabHref({ q, hallId }: BookingListQuery, status?: BookingStatus): Route {
+  const params = new URLSearchParams();
+
+  for (const [key, value] of Object.entries({ q, hallId, status })) {
+    if (value) {
+      params.set(key, value);
+    }
+  }
+
+  const query = params.toString();
+
+  return query ? `/venue/bookings?${query}` : '/venue/bookings';
+}
+
+/**
+ * A venue's enquiries and bookings (doc 22, P1d; decision 822), searched and paged on the server,
+ * a tab a state. Logging a family is the page's one action.
+ */
+export default async function BookingsPage({ searchParams }: BookingsPageProps) {
   const organization = await getActiveMembership();
 
   if (!organization || !includesLine(organization.offers, 'venue')) {
     notFound();
   }
 
-  // Each tab its own read, so an older hold or booking is never pushed out by newer enquiries.
-  const [t, setup, list, ...byStatus] = await Promise.all([
-    getTranslations('bookings'),
+  const query = readListParams(bookingListQuerySchema, await searchParams);
+  const [t, setup, page] = await Promise.all([
+    getTranslations('bookings.list'),
     getVenueSetup(organization.id),
-    getBookings(organization.id),
-    ...BOOKING_STATUSES.map((status) => getBookings(organization.id, status)),
+    getBookings(organization.id, query),
   ]);
 
-  if (!list || !setup) {
+  if (!page || !setup) {
     notFound();
   }
 
@@ -56,34 +68,28 @@ export default async function BookingsPage() {
     halls: Object.fromEntries(setup.halls.map(({ id, name }) => [id, name])),
     shifts: Object.fromEntries(setup.shifts.map(({ id, name }) => [id, name])),
   };
-  const canWrite = roleCan(organization.role, 'write', 'Booking');
+  const status = query.status ?? null;
   const tabs = [
-    {
-      id: 'all',
-      label: t('list.all'),
-      icon: <ListUl aria-hidden className={TAB_ICON} />,
-      content: <BookingRows bookings={list.bookings} names={names} />,
-    },
-    ...BOOKING_STATUSES.map((status, index) => {
-      const Icon = ICONS[status];
-
-      return {
-        id: status.toLowerCase(),
-        label: t(`status.${status}`),
-        icon: <Icon aria-hidden className={TAB_ICON} />,
-        content: <BookingRows bookings={byStatus[index]?.bookings ?? []} names={names} />,
-      };
-    }),
+    { href: tabHref(query), label: t('all'), count: page.counts.ALL, isCurrent: status === null },
+    ...BOOKING_STATUSES.map((each) => ({
+      href: tabHref(query, each),
+      label: t(`tab.${each}`),
+      count: page.counts[each],
+      isCurrent: status === each,
+    })),
   ];
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        actions={canWrite && <LogEnquiryButton organizationId={organization.id} />}
-        description={t('list.description')}
-        title={t('list.title')}
-      />
-      <UrlTabs fallback="all" label={t('list.label')} tabs={tabs} />
-    </div>
+    <BookingsList
+      allHref={tabHref(query)}
+      canWrite={roleCan(organization.role, 'write', 'Booking')}
+      halls={setup.halls.map(({ id, name }) => ({ id, name }))}
+      isSearched={Boolean(query.q ?? query.hallId)}
+      names={names}
+      organizationId={organization.id}
+      page={page}
+      status={status}
+      tabs={tabs}
+    />
   );
 }

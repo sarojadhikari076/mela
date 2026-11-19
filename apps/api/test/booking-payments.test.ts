@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { bookingMoneySchema, type BookingPaymentView } from '@mela/contracts';
+import { bookingListSchema, bookingMoneySchema, type BookingPaymentView } from '@mela/contracts';
 import { nepaliFiscalYear } from '@mela/i18n';
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
@@ -207,6 +207,28 @@ describe('the money seen', () => {
     expect((await desk.bookingOf(booking.id)).status).toBe('HELD');
 
     expect((await accept(booking.id)).status).toBe('CONFIRMED');
+  });
+
+  it('lists what is still due: the agreed total less the money seen, not money only recorded', async () => {
+    const booking = await quotedBooking();
+    const total = booking.totalMinor ?? 0;
+    const rowOf = async () =>
+      bookingListSchema
+        .parse(
+          (
+            await desk
+              .read(desk.path(venue.id, `/bookings?q=${encodeURIComponent(booking.familyName)}`))
+              .expect(200)
+          ).body,
+        )
+        .items.find(({ id }) => id === booking.id);
+
+    expect(await rowOf()).toMatchObject({ totalMinor: total, dueMinor: total });
+
+    await recorded(booking.id, { amountMinor: rupees(50_000), seen: true });
+    await recorded(booking.id, { amountMinor: rupees(20_000) });
+
+    expect(await rowOf()).toMatchObject({ totalMinor: total, dueMinor: total - rupees(50_000) });
   });
 
   it('never writes to Mela’s ledger: the venue holds this money, not Mela', async () => {

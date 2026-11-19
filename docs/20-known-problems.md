@@ -185,6 +185,9 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **A free slot offers Hold, not the spec's "Book" as well**: only the advance confirms a booking (decision 690's rule), so there is nothing to book in one step.
 - **The week strip opens on the chosen week through `scroll-initial-target`** (Chrome 133 and later); Safari and Firefox jump to it once after the page loads.
 - **A month cell with more than four halls counts free halls a shift** ("3 of 5 free"), which no seeded venue reaches, so nobody has seen it with real names.
+- **Most seeded confirmed bookings list no total or due** ("—"): they were written confirmed with no accepted quote, so only KC and Dahal, made through the quote, show money in the bookings list.
+- **The bookings search is a plain `ILIKE` on the family's name and a digits match on the number** (decision 822), with no index; fine for a venue's few hundred bookings a season, not for a chain's thousands.
+- **The command palette doesn't search bookings yet** (spec 1.8's "Bookings" group); the list's search is the way in.
 
 ### Account and Settings (wave 2, stream S, 840-859)
 
@@ -455,7 +458,6 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 
 - **Only the advance confirms a booking**; the seed's confirmed bookings were written directly.
 - **The dashboard's cancel asks no reason**, though the API stores one, and a hold's length can't be set by hand: holding the slot again renews it for the full hold days, with no cap.
-- **Each tab of the bookings list is its newest 200, with no search or paging.**
 - **Every venue's clock is `Asia/Kathmandu`** (decision 693), and released holds are kept as released blocks forever.
 
 #### Money in (P1f, decisions 720 to 726)

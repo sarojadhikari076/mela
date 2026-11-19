@@ -98,7 +98,7 @@ describe('one physical hall, one booking at a time', () => {
       (await read(path(venue.id, '/bookings?status=HELD')).expect(200)).body,
     );
 
-    expect(held.bookings.filter(({ slot: taken }) => taken?.date === slot.date)).toHaveLength(1);
+    expect(held.items.filter(({ slot: taken }) => taken?.date === slot.date)).toHaveLength(1);
   });
 
   it('refuses a shift that overlaps one already held, but not a free hall beside it', async () => {
@@ -185,6 +185,100 @@ describe('a hold against an edit of its venue (decision 678)', () => {
   });
 });
 
+describe('the bookings list (decision 822)', () => {
+  /** A venue of its own, so the counts are this test's alone. */
+  let list: Venue;
+
+  const page = async (query: string) =>
+    bookingListSchema.parse((await read(path(list.id, `/bookings?${query}`)).expect(200)).body);
+
+  beforeAll(async () => {
+    list = await createVenue(owner);
+  });
+
+  it('finds a family by any word of its name or a run of its number, and every word must match', async () => {
+    const basnet = await logEnquiry(list.id, { familyName: 'Basnet family', phone: '9841555123' });
+
+    await logEnquiry(list.id, { familyName: 'Basnet Rai family', phone: '9801000222' });
+
+    expect((await page('q=basnet')).total).toBe(2);
+    expect((await page('q=family%20basnet%20rai')).total).toBe(1);
+    expect((await page('q=555123')).items.map(({ id }) => id)).toEqual([basnet.id]);
+    expect((await page('q=984-155')).items.map(({ id }) => id)).toEqual([basnet.id]);
+    // Two digits are part of a name, not a number: they match no phone on their own.
+    expect((await page('q=98')).total).toBe(0);
+  });
+
+  it('cuts to one state or one hall, and counts every state the search and hall leave', async () => {
+    const date = freshDate();
+
+    await logEnquiry(list.id, {
+      familyName: 'Lama family',
+      slot: { hallId: list.hallA, shiftId: list.evening, date },
+      then: 'HOLD',
+    });
+    await logEnquiry(list.id, {
+      familyName: 'Lama Gurung family',
+      slot: { hallId: list.hallB, shiftId: list.evening, date },
+      then: 'HOLD',
+    });
+    await logEnquiry(list.id, { familyName: 'Lama enquiry' });
+
+    const lamas = await page('q=lama');
+
+    expect(lamas.counts).toEqual({
+      ALL: 3,
+      ENQUIRY: 1,
+      HELD: 2,
+      CONFIRMED: 0,
+      COMPLETED: 0,
+      CANCELLED: 0,
+    });
+    expect((await page('q=lama&status=HELD')).total).toBe(2);
+
+    const inHallA = await page(`q=lama&hallId=${list.hallA}`);
+
+    expect(inHallA.items.map(({ familyName }) => familyName)).toEqual(['Lama family']);
+    expect(inHallA.counts.ALL).toBe(1);
+    expect(lamas.currency).toBe('NPR');
+  });
+
+  it('pages the list, and puts held bookings in the order of their days', async () => {
+    const sooner = freshDate();
+    const later = freshDate();
+    const tag = `Thapa ${String(Date.now()).slice(-5)}`;
+
+    // The sooner function was asked for first, so newest first puts the later one on top.
+    for (const date of [sooner, later]) {
+      await logEnquiry(list.id, {
+        familyName: `${tag} ${date}`,
+        slot: { hallId: list.hallA, shiftId: list.evening, date },
+        then: 'HOLD',
+      });
+    }
+
+    const held = await page(`q=${encodeURIComponent(tag)}&status=HELD`);
+
+    expect(held.items.map(({ slot }) => slot?.date)).toEqual([sooner, later]);
+
+    const newest = await page(`q=${encodeURIComponent(tag)}&status=HELD&sort=newest`);
+
+    expect(newest.items.map(({ slot }) => slot?.date)).toEqual([later, sooner]);
+
+    const first = await page(`q=${encodeURIComponent(tag)}&pageSize=1&sort=date`);
+    const second = await page(`q=${encodeURIComponent(tag)}&pageSize=1&page=2&sort=date`);
+
+    expect(first).toMatchObject({ total: 2, page: 1, pageSize: 1 });
+    expect(first.items[0]?.slot?.date).toBe(sooner);
+    expect(second.items[0]?.slot?.date).toBe(later);
+  });
+
+  it('refuses a filter it doesn’t know, and a hall that isn’t an id', async () => {
+    await read(path(list.id, '/bookings?state=HELD')).expect(422);
+    await read(path(list.id, '/bookings?hallId=grand')).expect(422);
+  });
+});
+
 describe('tenancy and roles', () => {
   it('shows each venue only its own bookings, and lets none reach another’s', async () => {
     const ours = await logEnquiry(venue.id);
@@ -195,7 +289,27 @@ describe('tenancy and roles', () => {
       (await read(path(rival.id, '/bookings'), rivalOwner).expect(200)).body,
     );
 
-    expect(list.bookings).toEqual([]);
+    expect(list.items).toEqual([]);
+    expect(list.counts.ALL).toBe(0);
+
+    // A search is the venue's too: our family's name finds nothing at the rival.
+    const searched = bookingListSchema.parse(
+      (
+        await read(
+          path(rival.id, `/bookings?q=${encodeURIComponent(ours.familyName)}`),
+          rivalOwner,
+        ).expect(200)
+      ).body,
+    );
+
+    expect(searched.total).toBe(0);
+    // Our hall, named in the rival's list, is a hall the rival has no bookings in.
+    expect(
+      bookingListSchema.parse(
+        (await read(path(rival.id, `/bookings?hallId=${venue.hallA}`), rivalOwner).expect(200))
+          .body,
+      ).total,
+    ).toBe(0);
     expect(
       codeOf((await read(path(rival.id, `/bookings/${ours.id}`), rivalOwner).expect(404)).body),
     ).toBe('BOOKING_NOT_FOUND');

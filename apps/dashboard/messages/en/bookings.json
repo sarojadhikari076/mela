@@ -100,15 +100,50 @@
     },
     "list": {
       "title": "Bookings",
-      "description": "Every enquiry, hold and booking, newest first.",
       "label": "Bookings by state",
       "all": "All",
       "empty": "Nothing here yet",
-      "emptyHint": "Log an enquiry when a family calls, or tap a free slot on the calendar.",
+      "emptyHint": "Log a call, or hold a free date.",
       "noSlot": "No date yet",
       "heldUntil": "Held until {until}",
       "lapsed": "Hold lapsed",
-      "askedFor": "Asked for {slot}"
+      "askedFor": "Asked for {slot}",
+      "search": "Family name or phone",
+      "tab": {
+        "ENQUIRY": "Enquiries",
+        "HELD": "Held",
+        "CONFIRMED": "Confirmed",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled"
+      },
+      "column": {
+        "family": "Family",
+        "function": "Function",
+        "occasion": "Occasion",
+        "guests": "Guests",
+        "total": "Total",
+        "due": "Due",
+        "status": "Status"
+      },
+      "hall": "Hall",
+      "allHalls": "All halls",
+      "order": "Order",
+      "newest": "Newest first",
+      "byDate": "By function date",
+      "noneYet": "No bookings yet",
+      "noneYetHint": "Log the next call or visit.",
+      "noMatch": "No bookings match",
+      "noMatchHint": "Try another name or number.",
+      "none": {
+        "ENQUIRY": "No enquiries.",
+        "HELD": "No held dates.",
+        "CONFIRMED": "No confirmed bookings.",
+        "COMPLETED": "No completed functions.",
+        "CANCELLED": "No cancelled bookings."
+      },
+      "showAll": "Show all",
+      "paid": "Paid",
+      "bookings": "Bookings"
     },
     "booking": {
       "title": "{family}",

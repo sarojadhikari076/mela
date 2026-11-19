@@ -145,10 +145,34 @@ test('a family is logged from a call with only a name', async ({ page }) => {
     await page.getByRole('button', { name: 'Log enquiry' }).click();
     await expect(page.getByRole('dialog')).toBeVisible({ timeout: 1_000 });
   }).toPass();
-  await page.getByLabel('Family name').fill('Joshi family');
+  await page.getByRole('dialog').getByLabel('Family name').fill('Joshi family');
   await page.getByRole('dialog').getByRole('button', { name: 'Log enquiry' }).click();
 
   await expect(page.getByRole('link', { name: /Joshi family/ })).toBeVisible();
+});
+
+test('a manager finds a family by name or number, and a state’s tab keeps the search', async ({
+  page,
+}) => {
+  await atUtsav(page, MANAGER);
+  await page.goto('/venue/bookings');
+
+  const rows = page.getByRole('grid', { name: 'Bookings' }).getByRole('row');
+  const search = page.getByRole('searchbox', { name: 'Family name or phone' });
+
+  // The Shrestha wedding's number, as a manager would read it off a missed call.
+  await search.fill('984 100 0001');
+  await expect(rows.filter({ hasText: 'Shrestha family' })).toHaveCount(1);
+  await expect(page).toHaveURL(/[?&]q=984/);
+  await expect(rows.filter({ hasText: 'Karki family' })).toHaveCount(0);
+
+  await page
+    .getByRole('navigation', { name: 'Bookings by state' })
+    .getByRole('link', { name: /^Held/ })
+    .click();
+  await expect(page).toHaveURL(/status=HELD/);
+  await expect(page).toHaveURL(/q=984/);
+  await expect(page.getByText('No bookings match')).toBeVisible();
 });
 
 test('finance reads the calendar and bookings but logs nothing', async ({ page }) => {

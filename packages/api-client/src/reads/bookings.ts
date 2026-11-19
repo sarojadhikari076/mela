@@ -1,5 +1,3 @@
-import type { BookingStatus } from '@mela/contracts';
-
 import { signedIn, unlessForbidden, unlessMissing, type ApiClient } from '../client.js';
 import {
   bookingsControllerGet,
@@ -9,6 +7,7 @@ import {
 import type {
   BookingDtoOutput,
   BookingListDtoOutput,
+  BookingsControllerListData,
   CalendarDtoOutput,
 } from '../generated/types.gen.js';
 
@@ -35,20 +34,16 @@ export async function getVenueCalendar(
   );
 }
 
-/** A venue's enquiries and bookings, newest first, or one state of them. */
+/** A page of a venue's enquiries and bookings, searched and cut by state or hall (decision 822). */
 export async function getBookings(
   client: ApiClient,
   cookie: string,
   orgId: string,
-  status?: BookingStatus,
+  query: BookingsControllerListData['query'],
 ): Promise<BookingListDtoOutput | null> {
   return unlessForbidden(
     'the bookings',
-    await bookingsControllerList({
-      ...signedIn(client, cookie),
-      path: { orgId },
-      query: status ? { status } : {},
-    }),
+    await bookingsControllerList({ ...signedIn(client, cookie), path: { orgId }, query }),
   );
 }
 
