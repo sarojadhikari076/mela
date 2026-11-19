@@ -4,6 +4,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
 import { EmailSender } from '#core/email/email-sender.js';
+import { sendScopeName } from '#core/email/send-scope.js';
 import { SmsNotSentError, SmsSender } from '#core/sms/sms-sender.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -79,16 +80,17 @@ export class LookupCodeIssuer {
     }
 
     const code = newLookupCode(contact);
+    const codeHash = hashLookupCode(contact, code, secret, purpose);
 
     await this.lookups.replace({
       contactHash,
-      codeHash: hashLookupCode(contact, code, secret, purpose),
+      codeHash,
       expiresAt: new Date(now.getTime() + LOOKUP_CODE_MINUTES * MINUTE_MS),
       createdAt: now,
     });
 
     try {
-      if (!(await this.deliver(request, code))) {
+      if (!(await this.deliver(request, code, codeHash))) {
         await this.lookups.remove(contactHash);
       }
     } catch (error) {
@@ -103,10 +105,15 @@ export class LookupCodeIssuer {
     }
   }
 
-  /** Within the address's own limits, or the number's and Mela's daily ones. */
+  /**
+   * Within the address's own limits, or the number's and Mela's daily ones, counted once for the
+   * job asking however often it is retried (decision 814).
+   */
   private async mayText(contact: LookupContact): Promise<boolean> {
+    const job = sendScopeName();
+
     if ('email' in contact) {
-      const answer = await this.allowance.takeAddress(contact.email);
+      const answer = await this.allowance.takeAddress(contact.email, job);
 
       if (answer !== 'ALLOWED') {
         this.logger.warn('A lookup code was not emailed: the address has had enough for now');
@@ -115,7 +122,7 @@ export class LookupCodeIssuer {
       return answer === 'ALLOWED';
     }
 
-    const answer = await this.allowance.take(contact.phone);
+    const answer = await this.allowance.take(contact.phone, job);
 
     if (answer !== 'ALLOWED') {
       this.logger.warn(`A lookup code was not texted: ${answer}`);
@@ -128,6 +135,7 @@ export class LookupCodeIssuer {
   private async deliver(
     { contact, purpose, language, email }: CodeRequest,
     code: string,
+    codeHash: string,
   ): Promise<boolean> {
     const minutes = LOOKUP_CODE_MINUTES;
 
@@ -135,6 +143,9 @@ export class LookupCodeIssuer {
       await this.email.send({
         to: contact.email,
         tag: email.tag,
+        // Named by its code, not by the job: a retry makes a new code, and the job's key would have
+        // Resend drop it as sent while the buyer held a code that no longer works (decision 814).
+        idempotencyKey: `lookup-code/${codeHash}`,
         ...(await email.render({ site: this.email.site, language, code, minutes })),
       });
 

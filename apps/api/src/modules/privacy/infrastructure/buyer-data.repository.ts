@@ -154,7 +154,7 @@ export class BuyerDataRepository {
    */
   async isKnown(contact: LookupContact): Promise<boolean> {
     const keys = buyerKeysOf(contact);
-    const [order, checkout, report, account, booking] = await Promise.all([
+    const [order, checkout, report, account, booking, complaint] = await Promise.all([
       this.prisma.order.findFirst({ where: keys.orders, select: { id: true } }),
       // A checkout nobody finished still holds what they typed, which erasure takes too.
       this.prisma.checkout.findFirst({ where: keys.checkouts, select: { id: true } }),
@@ -163,9 +163,12 @@ export class BuyerDataRepository {
         this.prisma.user.findUnique({ where: { email: keys.accountEmail }, select: { id: true } }),
       keys.bookings &&
         this.prisma.booking.findFirst({ where: keys.bookings, select: { id: true } }),
+      // A complaint is in the export and erasure too (decision 805), so its maker is known.
+      keys.complaints &&
+        this.prisma.complaint.findFirst({ where: keys.complaints, select: { id: true } }),
     ]);
 
-    return Boolean(order ?? checkout ?? report ?? account ?? booking);
+    return Boolean(order ?? checkout ?? report ?? account ?? booking ?? complaint);
   }
 
   /** Most buyers have no account, so this is usually null, and always for a number. */

@@ -8,6 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import { withSendScope } from '#core/email/send-scope.js';
 import { Clock } from '#core/time/clock.js';
 
 import { signOrder } from '../src/modules/orders/index.js';
@@ -248,6 +249,39 @@ describe('find my tickets', () => {
     await handler.handle({ email });
 
     expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  // Decision 814: a retry makes a new code, so its email has a key of its own, and the attempts of
+  // one job are one request to the address's allowance.
+  it("names a code's email by its code, and counts a job's retries once", async () => {
+    const email = address();
+    const job = (to: string) =>
+      withSendScope(`lookup-${to}/0`, () => handler.handle({ email: to }));
+
+    await addOrder(email);
+    send.mockRejectedValueOnce(new Error('Mail is down'));
+    await expect(job(email)).rejects.toThrow('Mail is down');
+    await job(email);
+
+    const [first, second] = send.mock.calls
+      .filter(([sent]) => sent.to === email)
+      .map(([sent]) => sent.idempotencyKey);
+
+    expect(first).toBeDefined();
+    expect(second).toBeDefined();
+    expect(second).not.toBe(first);
+
+    const other = address();
+
+    await addOrder(other);
+
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      send.mockRejectedValueOnce(new Error('Mail is down'));
+      await expect(job(other)).rejects.toThrow('Mail is down');
+    }
+
+    await job(other);
+    expect(send.mock.calls.filter(([sent]) => sent.to === other)).toHaveLength(7);
   });
 
   // Decision 803: a started checkout makes an address known, so codes to it are capped too.

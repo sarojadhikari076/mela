@@ -117,6 +117,27 @@ describe('a buyer asks for their own data', () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  /** Decision 805 put complaints in the export, so someone who only ever complained gets a code. */
+  it('emails a code to someone who has only ever complained to Mela', async () => {
+    const email = address();
+    const createdAt = new Date();
+
+    await prisma.complaint.create({
+      data: {
+        reference: `CMP-${randomUUID().replaceAll('-', '').slice(0, 6).toUpperCase()}`,
+        name: 'Ada Byron',
+        email,
+        category: 'REFUND',
+        message: 'I was charged twice.',
+        createdAt,
+        dueAt: new Date(createdAt.getTime() + 15 * 86_400_000),
+      },
+    });
+    await handler.handle({ email });
+
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
   /**
    * The reason the purpose is in the hash. A code emailed to find someone's tickets must not open
    * their whole record, and the code for their record must not stand in for the other.
