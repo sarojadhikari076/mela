@@ -137,6 +137,116 @@ Write these before or with the feature.
 
 Use a fake clock for all time-based logic. Never use real sleeps in tests.
 
+## Traps
+
+What has caught a session out before, and what to do instead. Anything still open about tests is
+in doc 20's "Tests and tooling".
+
+### Writing tests
+
+- **A retried click inside a sheet swipes the sheet shut.** Every overlay is React Aria's
+  scroll-snap sheet (decision 410), and Playwright's retry scrolls its target into view on both
+  axes, which is a swipe to close ("outside of the viewport", then "detached"). Wait for the sheet
+  at rest (`toBeInViewport({ ratio: 1 })`) and the control enabled before pressing, as
+  `pressInDrawer` in `issues.spec.ts` and `pressInSheet` in `door.spec.ts` do; other dashboard
+  specs that press inside a sheet still don't.
+- **A React Aria `Select` makes text checks pass early.** It keeps every option's words in a
+  hidden native `<select>`, so `toContainText('<an option>')` is true before anything is chosen;
+  wait for something the save itself produces.
+- **A link click can be lost, and `data-hydrated` doesn't prevent it.** The mark reports the shell,
+  so a link in a grid, card or panel can be pressed before its own `next/link` has mounted, and
+  nothing happens at all. Follow links with `followLink` from `apps/dashboard/e2e/support.ts`
+  (about forty bare clicks remain, mostly sidebar and breadcrumb links that hydrate with the
+  shell), and reproduce with `Emulation.setCPUThrottlingRate` at 20 (decision 382).
+- **Reloading after an optimistic change races the save.** The screen moves before the request
+  finishes, so polling it proves nothing was written. Arm `page.waitForResponse` before the action
+  and await it before reloading or reading the database, as `tickets.spec.ts`'s column reorder
+  does.
+- **Announced copy matches twice by text.** `Announce` (decision 379) keeps an `sr-only` copy of
+  the visible words, so `getByText` trips strict mode. Locate it by role; where the visible element
+  only changes its contents, give it `role="status"`, as `list-pagination.tsx` does.
+- **Another file's writes reach the page under test as live updates.** `pnpm test:e2e` runs three
+  files at once, signed in as the same admin of one organisation, so `LiveProvider` refreshes the
+  pages in `live-routes.ts` mid-test (decision 412). Read the trace before calling such a failure
+  flaky (repeated `_rsc` fetches with the root marked `refetch` are `router.refresh()`), and have a
+  test that needs a signal post it on the `mela-live:<organisation id>` `BroadcastChannel`, as
+  `page-rail.spec.ts` does.
+- **Two specs reading email for one seeded address race, and a timestamp can't separate them.**
+  `.env.e2e` gives a run its own database, Redis and buckets but shares Mailpit (port 8025) with
+  `pnpm dev`. Snapshot that address's message ids before asking and wait for one not in the set,
+  as `my-data.spec.ts` does; a second Mailpit for the run is the fuller fix.
+- **`platform-policy.spec.ts` fails under `--repeat-each`.** Each run leaves another **Ended**
+  override on Lantern Rooms, so the second trips strict mode; repeat the other console files, not
+  this one.
+- **`door.spec.ts` can time out in `buyTicket` while `pnpm dev` is starting.** Its setup gives the
+  e2e worker 10 seconds to issue a ticket; start `pnpm test:e2e` once dev is up, not beside it.
+- **`pay-button.spec.tsx` can time out under the commit hook's load.** It runs in a real Chromium
+  while the hook runs every workspace's tests; rerun the file alone before suspecting the change.
+- **A failure on a busy machine is load until it fails twice, and read before it is rerun.** Limits
+  are 10 seconds a step and 60 a test. Read `test-results/<test>/error-context.md` and the trace
+  first, because a new run wipes the folder and more than once it showed a real race. Leave a
+  moment between back-to-back integration runs, or they can fail with "No test files found".
+- **A render loop that only a loaded production build shows needs that build to find it.**
+  Decision 675's loop never showed under `next dev`. Build with `next build --no-mangling` to keep
+  React's and React Aria's names in the stack, and run Chromium with
+  `--js-flags=--stack-trace-limit=200` to keep frames past the first ten.
+
+### Local development
+
+- **`pnpm test:e2e:dev` takes no arguments and writes to the development database.** A spec path
+  lands after the script's `&&` and is ignored, so the whole suite runs on the owner's data and
+  leaves `e2e-…@example.com` accounts, `Riverside <digits>` organisations and append-only audit
+  entries that only `pnpm db:reset` removes. For one file use
+  `pnpm --filter @mela/dashboard exec playwright test e2e/<file>`, and never point either at a
+  production database.
+- **`pnpm check` and `pnpm build` rebuild `apps/api` under a running `pnpm dev`.** Stop dev for
+  those two. `pnpm test:e2e` and `pnpm db:seed` rebuild it too, which restarts dev's API for about
+  two seconds (`build.sh` swaps `dist.next` into place, decision 314); if the API is left without a
+  port, touch `apps/api/dist/main-http.js` or restart dev.
+- **Sessions share this checkout.** Stage and commit only your own paths
+  (`git commit -- <paths>`), and ask the other sessions before restarting `pnpm dev`.
+- **A nested Prisma `create` can pass a tenant column the engine rejects, and `tsc` accepts it.** On
+  a composite relation such as `OrderEvent.order` (`@relation(fields: [orderId, organizationId])`),
+  `organizationId` is relation-managed, but the generated `XOR<A, B> | A[] | B[]` lets the array
+  form type-check with it. Only a seed into an empty database shows it, which is what
+  `apps/api/test/seed.test.ts` runs.
+- **A helper exported from a `'use client'` file is a client reference in a server component.**
+  Calling it on the server throws and the route renders nothing, while types, lint and unit tests
+  stay green. Put helpers a server component calls in a module with no `'use client'`, as
+  `apps/dashboard/src/lib/order-rows.ts` is.
+- **A status or sold figure changed by hand survives a reseed.** `seedEvent` skips an event already
+  laid out and `seedOrders` one that has orders, so `pnpm db:seed` never overwrites a choice made
+  on screen (decision 291). Browser tests read figures rather than expect them; `pnpm db:reset` is
+  the way back.
+- **A `pnpm build` straight after `pnpm test:e2e` misses the cache.** The run bakes the test
+  buckets' `STORAGE_PUBLIC_URL` into the storefront's image settings; `pnpm dev` recompiles and is
+  unaffected.
+- **Renaming a file that `instrumentation.ts` imports breaks every route in that app.** Next loads
+  it once at server start, so all of the app's routes answer 500 while the API is healthy; restart
+  `pnpm dev`.
+- **New routes can 404 under a running `pnpm dev`, and a stale Turbopack cache reloads pages
+  forever** (`HMR hash mismatch`, forms never hydrate). Restart `pnpm dev`, deleting
+  `apps/dashboard/.next` first for the cache; production builds are unaffected.
+- **`pnpm check` in a fresh worktree can fail the lint ratchet on a needed `as Route`.** Turbo
+  replays `lint` from the shared cache, so Next's route types are never generated there; run
+  `pnpm --filter @mela/<app> exec next typegen` for web, dashboard and door first.
+- **A change to `infra/seaweedfs/s3.json` needs the storage container restarted.** It is mounted
+  read-only and read at boot, so `pnpm services:up` won't pick up a new bucket rule; run
+  `docker compose -f infra/compose.yaml restart storage`.
+- **Deleting the `storage-data` volume alone leaves seeded events pointing at missing images.**
+  Reseed with it.
+- **The old `ticketpulse_*` Docker volumes are still on disk,** holding the pre-rename database,
+  Redis data and uploads, mounted by nothing. `docker volume ls | grep ticketpulse` lists them;
+  `docker volume rm` removes them for good.
+- **Rate limits are off locally.** `.env.example` sets `RATE_LIMITS=off` because every test comes
+  from one address; unset it to see a limit, and production refuses to start with it off.
+- **Sortable tables log a hydration warning in development.** React Aria renders
+  `aria-sort="none"` on the server and leaves it off in the browser, so Next's dev badge can show
+  "1 Issue"; it is the library's output, and nothing changes on screen.
+- **If `src/core/**` reads 0% coverage, the suites are running `dist/`.** The `#core/*`
+  `resolve.alias` in `apps/api/vitest.config.ts` has stopped matching; check
+  `src/core/tenancy/tenant-context.ts` in `apps/api/coverage/coverage-summary.json`.
+
 ## Definition of done
 
 - [ ] Acceptance criteria met

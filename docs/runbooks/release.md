@@ -13,8 +13,8 @@ this is the only way code reaches `melatickets.com`.
    For a change you want checked on a clean machine as well, `gh workflow run ci.yml --ref main`
    runs CI by hand, at about 55 of the month's 2,000 private-repository minutes. To keep
    `pnpm dev` up, run the gate in a worktree of the commit instead, with `.env` and `.env.e2e`
-   copied in, `pnpm install --frozen-lockfile`, and `next typegen` for each app first (doc 20,
-   Local development traps).
+   copied in, `pnpm install --frozen-lockfile`, and `next typegen` for each app first (doc 11,
+   "Traps").
 2. **It is pushed, and the tree is clean.** `pnpm release` deploys the commit GitHub has, built by
    Railway and Vercel from GitHub, not the files on this machine. It refuses a dirty tree, another
    branch, or a HEAD that GitHub lacks.

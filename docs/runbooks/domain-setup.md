@@ -236,7 +236,7 @@ Until this step the apps are reachable on the new names and still talking to the
 **Never set `NEXT_PUBLIC_API_URL`.** It is an empty string on purpose. Each app's `next.config.ts`
 reads `API_URL` at build time and proxies `/v1` to it, so the browser only ever calls the app's own
 origin and the session cookie stays first-party. Setting it sends the browser straight to the API
-and breaks sign-in in the exact way doc 20 describes. A shared parent domain would now make a
+and breaks sign-in, because the session cookie becomes cross-site (decision 388). A shared parent domain would now make a
 cross-site cookie workable, but the proxy already works and is proven by `pnpm test:e2e`, so this
 changes nothing in the code.
 

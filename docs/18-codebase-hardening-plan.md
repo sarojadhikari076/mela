@@ -138,7 +138,7 @@ stayed.
 Five audits read the money path, auth and tenancy, inventory and the door, background work and the
 frontends, each checking findings against the code before reporting them. None was critical and no
 cross-tenant read was found; what was worst is decisions 620 to 628, and what is left is doc 20's
-"Found by the pre-launch hardening pass". Guardrails it added:
+"Open problems". Guardrails it added:
 
 | Guardrail | Where | What it holds |
 |---|---|---|
