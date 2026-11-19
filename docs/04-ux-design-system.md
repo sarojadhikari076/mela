@@ -395,9 +395,10 @@ from a short list, such as switching event.
 ### Navigation
 
 The sidebar is **the workspace only** (decision 742): Home; Events, Orders, Audience, Finance,
-Issues for ticketing; Calendar, Bookings, Functions, Money, Halls and prices for a venue, each
+Issues for ticketing; Calendar, Bookings, Functions, Takings, Halls and prices for a venue, each
 group labelled only where an organisation offers both; then Settings, which holds Team and
-Activity as pages of its own (decision 841). No label names two places. Its foot is the person's own menu: avatar, name and role, opening Account,
+Activity as pages of its own (decision 841). No label names two places. Its foot is the person's
+own menu: avatar, name and role, opening Account,
 organisation settings, the platform console for staff, the door app, theme, language and sign out.
 It collapses to a 56px rail (Cmd or Ctrl B, remembered in a cookie). The top bar holds the toggle,
 breadcrumbs for every route including `/venue/*`, search, notifications, and on a phone the person's

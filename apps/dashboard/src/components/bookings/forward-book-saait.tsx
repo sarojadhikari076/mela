@@ -20,13 +20,15 @@ export type SaaitPanelProps = {
   halls: readonly { id: string; name: string }[];
   shifts: readonly { id: string; name: string }[];
   names: Names;
+  /** Months beside it with no saait days, said in a muted line each at its foot (decision 824). */
+  empty?: readonly SaaitMonth[];
 };
 
 /**
  * A month's saait, as an owner pitches it (decision 679): "Mangsir has 72 saait slots and you've
  * sold 5", then each hall and shift's own sold, held and free, so the gaps are plain to see.
  */
-export function SaaitPanel({ month, halls, shifts, names }: SaaitPanelProps) {
+export function SaaitPanel({ month, halls, shifts, names, empty = [] }: SaaitPanelProps) {
   const t = useTranslations('venue.home.saait');
   const language = languageOf(useLocale());
   const title = bsMonthTitle(month.year, month.month, language);
@@ -34,6 +36,30 @@ export function SaaitPanel({ month, halls, shifts, names }: SaaitPanelProps) {
 
   return (
     <Panel title={t('title', { month: title })}>
+      <SaaitBody halls={halls} month={month} names={names} shifts={shifts} total={total} />
+      {empty.map((other) => (
+        <Paragraph
+          key={`${String(other.year)}-${String(other.month)}`}
+          className="text-muted"
+          size="sm"
+        >
+          {t('none', { month: bsMonthTitle(other.year, other.month, language) })}
+        </Paragraph>
+      ))}
+    </Panel>
+  );
+}
+
+type SaaitBodyProps = SaaitPanelProps & { total: number };
+
+/** The month's headline, its tallies and its grid, or why there are none. */
+function SaaitBody({ month, halls, shifts, names, total }: SaaitBodyProps) {
+  const t = useTranslations('venue.home.saait');
+  const language = languageOf(useLocale());
+  const title = bsMonthTitle(month.year, month.month, language);
+
+  return (
+    <>
       {!month.known ? (
         <Paragraph className="text-muted" size="sm">
           {t('unknown', {
@@ -64,7 +90,7 @@ export function SaaitPanel({ month, halls, shifts, names }: SaaitPanelProps) {
           <SaaitGrid halls={halls} month={month} names={names} shifts={shifts} />
         </div>
       )}
-    </Panel>
+    </>
   );
 }
 

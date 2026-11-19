@@ -102,15 +102,35 @@ test('a cancelled booking shows its settlement, and takes no more money', async 
   await expect(page.getByText('Still due')).toHaveCount(0);
 });
 
-test('the money page adds up today’s takings by cashier and the week’s money due', async ({
+test('takings add up by cashier over a day, a week or a month, and money due can be chased', async ({
   page,
 }) => {
   await atUtsav(page);
   await page.goto('/venue/money');
 
-  await expect(page.getByRole('heading', { name: 'Money', level: 1 })).toBeVisible();
-  await expect(page.getByText('Everyone')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Takings', level: 1 })).toBeVisible();
+
+  // The month holds today, so it never takes less than today does (decision 825).
+  const total = async () =>
+    (await page.getByRole('row').filter({ hasText: 'All cashiers' }).textContent()) ?? '';
+
+  await expect(page.getByRole('row').filter({ hasText: 'All cashiers' })).toBeVisible();
+  await page
+    .getByRole('navigation', { name: 'Period' })
+    .getByRole('link', { name: 'This month' })
+    .click();
+  await expect(page).toHaveURL(/range=month/);
+  await expect(page.getByRole('heading', { name: 'This month' })).toBeVisible();
+  expect(await total()).toMatch(/Rs [\d,]+/);
 
   await page.getByRole('tab', { name: 'Money due' }).click();
   await expect(page.getByRole('link', { name: 'Shrestha family' })).toBeVisible();
+
+  const remind = page.getByRole('link', { name: 'Remind Shrestha family on WhatsApp' });
+
+  expect(
+    decodeURIComponent(
+      new URL((await remind.getAttribute('href')) ?? '').searchParams.get('text') ?? '',
+    ),
+  ).toMatch(/^Namaste Shrestha family, Rs [\d,]+ is due for your booking at Utsav Party Palace\.$/);
 });

@@ -193,9 +193,9 @@
     "home": {
       "figures": {
         "functions": "यो हप्ताका समारोह",
-        "saaitSold": "बिक्री भएका साइत स्लट, {month}",
+        "saaitSold": "साइत बिक्री, {month}",
         "saaitSoldValue": "{total, number, count} मध्ये {sold, number, count}",
-        "lapsing": "दुई दिनभित्र सकिने होल्ड",
+        "lapsing": "छिट्टै सकिने होल्ड",
         "advances": "राखिएको बैना",
         "dueThisWeek": "यो हप्ता तिर्नुपर्ने"
       },
@@ -211,27 +211,30 @@
         "grid": "{month} का साइत स्लट, हल र सिफ्टअनुसार",
         "cellSold": "{sold, number, count} बिक्री",
         "cellFree": "{free, number, count} खाली",
-        "cellLabel": "{hall}, {shift}: {sold, number, count} बिक्री, {held, number, count} होल्डमा, {free, number, count} खाली"
+        "cellLabel": "{hall}, {shift}: {sold, number, count} बिक्री, {held, number, count} होल्डमा, {free, number, count} खाली",
+        "heading": "साइत"
       },
       "week": {
         "title": "यो हप्ताका समारोह",
         "empty": "यो हप्ता कुनै समारोह छैन।"
       },
-      "lapsing": {
-        "title": "छिट्टै सकिने होल्ड",
-        "empty": "अर्को दुई दिनमा कुनै होल्ड सकिँदैन।"
-      },
-      "enquiries": {
-        "title": "होल्ड नभएका सोधपुछ",
-        "empty": "कुनै खुला सोधपुछ छैन।"
-      },
-      "waitlist": {
-        "title": "पर्खिरहेका परिवार",
-        "empty": "कुनै स्लटमा कोही पर्खिरहेको छैन।",
-        "freed": "अब खाली छ: फोन गर्नुहोस्",
-        "waitingOn": "{slot} पर्खिरहेका"
-      },
-      "seeAll": "सबै {count, number, count} हेर्नुहोस्"
+      "headline": "{count, plural, =0 {यो हप्ता कार्यक्रम छैन} other {यो हप्ता {count, number, count} कार्यक्रम}} · {due} बाँकी",
+      "holdDate": "मिति होल्ड गर्नुहोस्",
+      "needs": {
+        "title": "तपाईंको काम",
+        "empty": "सकिन लागेको होल्ड, सोधपुछ वा पर्खिरहेका परिवार छैनन्।",
+        "lapsing": "{when} मा होल्ड सकिन्छ",
+        "freed": "{slot} अब खाली छ",
+        "enquiry": "सोधपुछ, होल्ड छैन",
+        "waiting": "{slot} पर्खँदै",
+        "act": {
+          "lapsing": "थप्नुहोस्",
+          "freed": "प्रस्ताव गर्नुहोस्",
+          "enquiry": "होल्ड गर्नुहोस्",
+          "waiting": "फलोअप गर्नुहोस्"
+        },
+        "more": "बुकिङमा अरू {count, number, count}"
+      }
     },
     "sheet": {
       "title": "समारोह पाना",

@@ -190,6 +190,8 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **The command palette doesn't search bookings yet** (spec 1.8's "Bookings" group); the list's search is the way in.
 - **A settlement's refund can't be marked as paid** (spec 4.19's "Record refund"): the cancellation stores what is owed, not when the venue paid it, so that needs a field and a step of its own, test first.
 - **A booking's page has no Activity history** (logged, quoted, paid) and no header `⋯` menu (decision 823); moving, the plates, releasing and cancelling stay in the hall-and-date panel, and sending the quote link in the quote panel.
+- **Needs you shows the first five of each list it merges** (decision 824), the forward book's own cut, with a count of the rest linking to the bookings list rather than to each list.
+- **A Remind on WhatsApp opens the contact picker** (decision 825): money due carries no phone numbers, so the manager chooses the family, and the message is in the dashboard's language while the texted reminders are Nepali.
 
 ### Account and Settings (wave 2, stream S, 840-859)
 
@@ -467,7 +469,7 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 - **Before a quote is accepted, a schedule's total is typed**, its advance the terms' share in whole rupees; once accepted it keeps the quote's.
 - **The dashboard sets the payers, not instalments between** (the API takes `between`), and a payment can't be edited, only voided and recorded again.
 - **The receipt is a link page, with no PDF**, opening in Nepali (`?language=en` gives English); its Nepali, the dashboard's `money.json` and the number words in `receipt-amount-words.ts` want a Nepali speaker's read.
-- **The Money page shows today's takings only**, with no date picker, and money due for the week ahead.
+- **Takings run over today, this week or this BS month only** (decision 825), with no range of your own: a BS date-range picker isn't built, and money due looks a week ahead.
 - **Reminders and the waitlist text are in Nepali only.** A reminder goes once in the three days before an instalment and once after its day if still owed (up to 30 days on), one text a booking a day, with no setting per venue; the waitlist text goes only to an enquiry still waiting.
 - **A venue's texts are counted, not billed or capped by the month** (`BookingMessages.sentSince`; the plan's allowance waits on decision 668). The caps are the organisation's `smsPerDay`, shared with its buyers' phone codes, and ten a number a day (decision 738); a refused text still uses one of the day's.
 - **A venue's money sums are `Int`**, so `heldAdvances` needs a `bigint` sum past about Rs 2 crore held at once; and the table `invoice_sequence` numbers receipts too, despite its name.

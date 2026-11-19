@@ -5,13 +5,12 @@ import { EmptyState } from '@mela/ui';
 import { redirect } from 'next/navigation';
 import { getTimeZone, getTranslations } from 'next-intl/server';
 
-import { ForwardBookView } from '../../components/bookings/forward-book';
+import { VenueHome } from '../../components/bookings/venue-home';
 import { AttentionPanel, LatestOrders, UpcomingEvent } from '../../components/home/home-panels';
 import { GetStarted } from '../../components/onboarding/get-started';
 import { requestTime } from '../../lib/event-summary';
 import { describeRange, rangeLabel, readCurrency, readSalesRange } from '../../lib/sales-range';
 import { getEventDirectory } from '../../lib/server/event-directory';
-import { getForwardBook } from '../../lib/server/forward-book';
 import { getOrganizationTrend } from '../../lib/server/sales';
 import {
   getActiveMembership,
@@ -97,19 +96,14 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const t = await getTranslations('home');
   const firstName = user?.name.split(/\s+/)[0] ?? '';
 
-  // A venue that sells no tickets has no sales to chart: its home is the forward book (679).
+  // A venue that sells no tickets has no sales to chart: its home is the forward book (679, 824).
   if (!includesLine(organization.offers, 'tickets')) {
-    const book = await getForwardBook(organization.id);
-
     return (
-      <div className="flex flex-col gap-6">
-        <PageHeader
-          description={t('venueLead', { organisation: organization.name })}
-          title={t('welcome', { name: firstName })}
-        />
-        <GetStarted organization={organization} />
-        {book && <ForwardBookView book={book} />}
-      </div>
+      <VenueHome
+        firstName={firstName}
+        getStarted={<GetStarted organization={organization} />}
+        organization={organization}
+      />
     );
   }
 

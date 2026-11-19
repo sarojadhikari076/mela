@@ -99,22 +99,35 @@
       "quoted": "The accepted quote’s total, VAT included"
     },
     "page": {
-      "title": "Money",
-      "description": "What each cashier has taken, and what bookings still owe.",
+      "title": "Takings",
       "takings": "Takings",
       "due": "Money due",
-      "takingsToday": "Today, {date}",
       "cashier": "Cashier",
       "received": "Received",
       "waiting": "Waiting",
       "voided": "Voided",
-      "everyone": "Everyone",
-      "takingsEmpty": "No money taken today.",
       "dueBy": "Due by {date}",
       "dueEmpty": "Nothing is due this week.",
       "overdue": "{amount} overdue",
       "next": "Next due {date}",
-      "function": "Function {date}"
+      "function": "Function {date}",
+      "allCashiers": "All cashiers",
+      "ways": "Paid by",
+      "total": "Total",
+      "range": {
+        "today": "Today",
+        "week": "This week",
+        "month": "This month"
+      },
+      "rangeLabel": "Period",
+      "empty": {
+        "today": "No money taken today.",
+        "week": "No money taken this week.",
+        "month": "No money taken this month."
+      },
+      "remind": "Remind",
+      "remindLabel": "Remind {family} on WhatsApp",
+      "remindText": "Namaste {family}, {amount} is due for your booking at {venue}."
     }
   }
 }

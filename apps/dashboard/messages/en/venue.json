@@ -193,9 +193,9 @@
     "home": {
       "figures": {
         "functions": "Functions this week",
-        "saaitSold": "Saait slots sold, {month}",
+        "saaitSold": "Saait sold, {month}",
         "saaitSoldValue": "{sold, number, count} of {total, number, count}",
-        "lapsing": "Holds lapsing in two days",
+        "lapsing": "Holds ending soon",
         "advances": "Advances held",
         "dueThisWeek": "Due this week"
       },
@@ -211,27 +211,30 @@
         "grid": "Saait slots in {month}, by hall and shift",
         "cellSold": "{sold, number, count} sold",
         "cellFree": "{free, number, count} free",
-        "cellLabel": "{hall}, {shift}: {sold, number, count} sold, {held, number, count} held, {free, number, count} free"
+        "cellLabel": "{hall}, {shift}: {sold, number, count} sold, {held, number, count} held, {free, number, count} free",
+        "heading": "Saait"
       },
       "week": {
         "title": "This week’s functions",
         "empty": "No functions this week."
       },
-      "lapsing": {
-        "title": "Holds lapsing soon",
-        "empty": "No hold lapses in the next two days."
-      },
-      "enquiries": {
-        "title": "Enquiries with no hold",
-        "empty": "No open enquiries."
-      },
-      "waitlist": {
-        "title": "Families waiting",
-        "empty": "Nobody is waiting on a slot.",
-        "freed": "Free now: call them",
-        "waitingOn": "Waiting on {slot}"
-      },
-      "seeAll": "See all {count, number, count}"
+      "headline": "{count, plural, =0 {No functions this week} one {# function this week} other {# functions this week}} · {due} due",
+      "holdDate": "Hold a date",
+      "needs": {
+        "title": "Needs you",
+        "empty": "No holds ending, enquiries or families waiting.",
+        "lapsing": "Hold ends {when}",
+        "freed": "{slot} is free now",
+        "enquiry": "Enquiry, no hold yet",
+        "waiting": "Waiting on {slot}",
+        "act": {
+          "lapsing": "Extend",
+          "freed": "Offer",
+          "enquiry": "Hold",
+          "waiting": "Follow up"
+        },
+        "more": "{count, number, count} more in Bookings"
+      }
     },
     "sheet": {
       "title": "Function sheet",

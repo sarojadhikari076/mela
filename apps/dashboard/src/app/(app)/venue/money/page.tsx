@@ -5,9 +5,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import { MoneyDueList, TakingsList } from '../../../../components/bookings/venue-money';
+import { MoneyDueList, TakingsTable } from '../../../../components/bookings/venue-money';
 import { getMoneyDue, getTakings } from '../../../../lib/server/bookings';
 import { getActiveMembership } from '../../../../lib/server/session';
+import { readTakingsRange, TAKINGS_RANGES, takingsDays } from '../../../../lib/takings-range';
+import { NavTabs } from '../../../../shared/nav-tabs';
 import { PageHeader } from '../../../../shared/shell/page-header';
 import { UrlTabs } from '../../../../shared/url-tabs';
 
@@ -20,11 +22,14 @@ export async function generateMetadata(): Promise<Metadata> {
 /** A week ahead, the money due a palace plans its week around. */
 const WEEK = 7;
 
+type VenueMoneyPageProps = { searchParams: Promise<Record<string, string | undefined>> };
+
 /**
- * A venue's money (doc 22, P1f): today's takings by cashier, to count the till against, and what
- * bookings owe in the week ahead, overdue first. Phone first.
+ * A venue's takings (doc 22, P1f; renamed and given a range in decision 825): what each cashier
+ * took today, this week or this month, to count the till and the account against, and what
+ * bookings owe in the week ahead, overdue first, each with a reminder to send. Phone first.
  */
-export default async function VenueMoneyPage() {
+export default async function VenueMoneyPage({ searchParams }: VenueMoneyPageProps) {
   const organization = await getActiveMembership();
 
   if (!organization || !includesLine(organization.offers, 'venue')) {
@@ -32,10 +37,12 @@ export default async function VenueMoneyPage() {
   }
 
   const today = dateInNepal(new Date());
+  const range = readTakingsRange((await searchParams).range);
+  const { from, to } = takingsDays(range, today);
   const [t, locale, takings, due] = await Promise.all([
     getTranslations('money.page'),
     getLocale(),
-    getTakings(organization.id, today, today),
+    getTakings(organization.id, from, to),
     getMoneyDue(organization.id, addDays(today, WEEK)),
   ]);
 
@@ -44,10 +51,21 @@ export default async function VenueMoneyPage() {
   }
 
   const language = languageOf(locale);
+  const ranges = (
+    <NavTabs
+      label={t('rangeLabel')}
+      tabs={TAKINGS_RANGES.map((each) => ({
+        href: each === 'today' ? '/venue/money' : `/venue/money?range=${each}`,
+        label: t(`range.${each}`),
+        isCurrent: each === range,
+      }))}
+      variant="track"
+    />
+  );
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <PageHeader description={t('description')} title={t('title')} />
+    <div className="flex max-w-5xl flex-col gap-6">
+      <PageHeader title={t('title')} />
       <UrlTabs
         fallback="takings"
         label={t('title')}
@@ -56,13 +74,15 @@ export default async function VenueMoneyPage() {
             id: 'takings',
             label: t('takings'),
             icon: <Receipt aria-hidden className="size-4" />,
-            content: <TakingsList language={language} takings={takings} />,
+            content: (
+              <TakingsTable language={language} range={range} ranges={ranges} takings={takings} />
+            ),
           },
           {
             id: 'due',
             label: t('due'),
             icon: <Calendar aria-hidden className="size-4" />,
-            content: <MoneyDueList due={due} language={language} />,
+            content: <MoneyDueList due={due} language={language} venueName={organization.name} />,
           },
         ]}
       />

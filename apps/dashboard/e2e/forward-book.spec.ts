@@ -46,7 +46,12 @@ test('a palace’s home shows the week, the holds about to lapse, the saait sold
   // Basnet is in the week; Lama is in the week and among the holds lapsing soon.
   await expect(page.getByText('Basnet family', { exact: true })).toHaveCount(1);
   await expect(page.getByText('Lama family', { exact: true })).toHaveCount(2);
-  await expect(page.getByText(`Saait slots sold, ${thisMonth()}`)).toBeVisible();
+  await expect(page.getByText(`Saait sold, ${thisMonth().split(' ')[0] ?? ''}`)).toBeVisible();
+  // The title is the week in a sentence (decision 824), and the calls are one list.
+  await expect(
+    page.getByRole('heading', { level: 1, name: / this week · Rs [\d,]+ due$/ }),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Needs you' })).toBeVisible();
   // A month with saait days counts them; one with none, such as Poush, says so.
   await expect(
     page.getByText(
@@ -66,8 +71,6 @@ test('a venue with nothing booked says so in each part of its home', async ({ pa
   await homeOf(page, 'sagun-banquet');
 
   await expect(page.getByText('No functions this week.')).toBeVisible();
-  await expect(page.getByText('No hold lapses in the next two days.')).toBeVisible();
-  await expect(page.getByText('No open enquiries.')).toBeVisible();
-  await expect(page.getByText('Nobody is waiting on a slot.')).toBeVisible();
+  await expect(page.getByText('No holds ending, enquiries or families waiting.')).toBeVisible();
   await expect(page.getByText(/(and you’ve sold 0|has no saait days)\.$/).first()).toBeVisible();
 });
