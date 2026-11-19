@@ -1,4 +1,9 @@
-import { needsTwoFactor, type CurrentUser, type OrganizationRole } from '@mela/contracts';
+import {
+  needsPlatformTwoFactor,
+  needsTwoFactor,
+  type CurrentUser,
+  type OrganizationRole,
+} from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
@@ -48,9 +53,7 @@ export class TwoFactorPolicy {
       return;
     }
 
-    if (
-      needsTwoFactor({ hasPassword: await this.users.hasPassword(user.id), twoFactor }, 'owner')
-    ) {
+    if (needsPlatformTwoFactor({ hasPassword: await this.users.hasPassword(user.id), twoFactor })) {
       throw new TwoFactorRequiredError();
     }
   }

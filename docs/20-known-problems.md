@@ -115,6 +115,7 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 - **The migration check still holds SQL to PostgreSQL 17** (`scripts/check-migrations.sh`, a vocabulary check), while the suites and Neon run 18.6; raise the floor there, with a line in doc 16.
 - **The load target.** k6 proves 100 buyers for 1 ticket gives 1 sale, and a host script ran 1,000 buyers at about 195 holds a second, on a dev build on a laptop, against doc 03's 200 holds a second and 300 ms p95. A proper run is k6 on the host against a production build.
 - **A paid order whose ticket job failed ten times** becomes, after about 43 minutes, a failed job the console can retry for 7 days; nothing sweeps for paid orders with no tickets, or alerts.
+- **The console's two-step page** (decision 907) is proven by hand with `TWO_FACTOR_REQUIRED=on` locally and by a unit test of the rule; the browser suite runs with it off, so no spec covers it.
 - **Sentry has never reported.** With `SENTRY_DSN` set, the API's two processes and the three apps report server-side only (no browser SDK, decision 301), and nothing alerts anyone until an alert rule exists.
 - **R2's rules**: whether a signed `Content-Length` is enforced as SeaweedFS enforces it, and the bucket rules, including the uploads bucket's one-day expiry (doc 10).
 - **The API image's `HEALTHCHECK`** against `/health/live` has never answered in a container. Railway uses its own (`/health/ready`), and the worker runs the same image with no HTTP port, so start it with the check off anywhere a host reads it.

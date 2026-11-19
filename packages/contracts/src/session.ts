@@ -88,3 +88,15 @@ export function needsTwoFactor(
     TWO_FACTOR_ROLES.some((needed) => needed === role)
   );
 }
+
+/**
+ * Whether Mela staff must set up 2FA before the platform console answers them at all. They can
+ * see every organisation, so they need it wherever an owner would, whatever their own roles
+ * (decision 270). The API refuses every console request with `TWO_FACTOR_REQUIRED` until then,
+ * and the console says why instead of failing (decision 907).
+ */
+export function needsPlatformTwoFactor(
+  user: Pick<CurrentUser, 'hasPassword' | 'twoFactor'>,
+): boolean {
+  return needsTwoFactor(user, 'owner');
+}

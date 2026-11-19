@@ -193,6 +193,10 @@ in doc 20's "Tests and tooling".
 
 ### Local development
 
+- **Local machines and the browser suite run with `TWO_FACTOR_REQUIRED=off`; production can't.**
+  A screen that an owner, admin, finance member or Mela staff member without a second step meets
+  is never seen locally, so it can ship as a 500 (decision 907). To see it, set it `on` in `.env`
+  and touch `apps/api/dist/main-http.js`; the dev API restarts with it. Set it back after.
 - **Next.js's dev badge is never noise: open it and fix what it says.** "N · 1 Issue" is a runtime
   error or warning, such as a missing `key` (decision 897). "N · 1 Insight" is either a security
   release above the installed `next` (move `next` and `eslint-config-next` in the catalog to it;

@@ -45,6 +45,8 @@ const WITHOUT_LOADING: Record<string, string> = {
     'One button, naming teams from the account the layout has already read, so nothing is left to wait for.',
   '(app)/events/new': 'The event form, with nothing to read until it is saved.',
   '(app)/bad-request': 'A static screen explaining a bad link.',
+  '(platform)/platform/two-step':
+    'A static screen asking for a second step, from the account the layout has already read.',
   '(app)/events/[eventSlug]/(detail)/preview':
     'An iframe of the storefront. The frame draws immediately and the page inside it has its own ' +
     'loading state, so a skeleton here would cover a working preview.',

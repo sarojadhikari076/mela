@@ -47,6 +47,7 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 **The owner tests the UI round on live and locally** (19 Nov, both freshly seeded): the test guide's
 "The owner's UI review, fixed". Then a clean `pnpm gate` (only the SMS lookup spec's cache window,
 doc 20, is known to fail), doc 20's "Left by the pre-launch redesign" and the launch settings.
+**Unreleased:** console staff with no second step get a set-up page, not live's 500 (907).
 
 ## The deployment
 

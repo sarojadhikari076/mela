@@ -1,5 +1,6 @@
 import {
   getApiClient,
+  problemOf,
   platformControllerAuditLog,
   platformControllerDescribeSystem,
   platformControllerOrders,
@@ -43,7 +44,7 @@ import {
   type CurrencyCode,
 } from '@mela/contracts';
 import { headers } from 'next/headers';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import type { z } from 'zod';
 
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -57,19 +58,28 @@ export async function signedIn() {
   };
 }
 
+/** Where staff who sign in with a password and have no second step are told to set one up. */
+const PLATFORM_TWO_STEP_PATH = '/platform/two-step';
+
 /**
  * Parsed with the shared schema, which also gives nullable strings back their type. A 404 is a
- * missing record, or someone who isn't staff, and both show Not found. Anything else is an error.
+ * missing record, or someone who isn't staff, and both show Not found. A refusal for want of a
+ * second step goes to the page that says so (decision 907): the console's pages render beside its
+ * layout, not inside it, so this is the one place every read meets. Anything else is an error.
  */
 export async function read<Schema extends z.ZodType>(
   schema: Schema,
   what: string,
-  request: Promise<{ data?: unknown; response?: Response }>,
+  request: Promise<{ data?: unknown; error?: unknown; response?: Response }>,
 ): Promise<z.output<Schema>> {
-  const { data, response } = await request;
+  const { data, error, response } = await request;
 
   if (response?.status === 404) {
     notFound();
+  }
+
+  if (response?.status === 403 && problemOf(error).code === 'TWO_FACTOR_REQUIRED') {
+    redirect(PLATFORM_TWO_STEP_PATH);
   }
 
   if (!response?.ok || data === undefined) {

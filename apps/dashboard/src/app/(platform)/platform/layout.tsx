@@ -1,5 +1,5 @@
 import { Chip, ToastProvider, Tooltip } from '@heroui/react';
-import { PLATFORM_ROLE_LABELS } from '@mela/contracts';
+import { needsPlatformTwoFactor, PLATFORM_ROLE_LABELS } from '@mela/contracts';
 import { messageFormats } from '@mela/i18n';
 import { PendingWorkProvider } from '@mela/ui';
 import type { Metadata } from 'next';
@@ -41,14 +41,17 @@ export default async function PlatformLayout({ children }: PlatformLayoutProps) 
 
   const [cookieStore, review] = await Promise.all([
     cookies(),
-    // `listed` matters: an event nobody asked to list is not waiting for anyone (decision 307).
-    getPlatformEvents({
-      page: 1,
-      pageSize: 1,
-      status: 'PUBLISHED',
-      discovery: 'PENDING',
-      listed: 'yes',
-    }).catch(() => null),
+    // Until they set up a second step the API answers nothing here, and the page says so (907).
+    needsPlatformTwoFactor(user)
+      ? null
+      : // `listed` matters: an event nobody asked to list is not waiting for anyone (decision 307).
+        getPlatformEvents({
+          page: 1,
+          pageSize: 1,
+          status: 'PUBLISHED',
+          discovery: 'PENDING',
+          listed: 'yes',
+        }).catch(() => null),
   ]);
   const navigation = <PlatformNav reviewCount={review?.total ?? 0} />;
 
