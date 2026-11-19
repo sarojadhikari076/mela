@@ -21,7 +21,7 @@ export function TwoStepBanner() {
       {/* The banner owns the colour and the size; see `report-issue-form.tsx`. */}
       <Paragraph size="sm" className="text-inherit">
         {t('needed')}{' '}
-        <AppLink className="font-medium underline underline-offset-2" href="/security">
+        <AppLink className="font-medium underline underline-offset-2" href="/account/security">
           {t('setUp')}
         </AppLink>
       </Paragraph>

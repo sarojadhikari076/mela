@@ -50,7 +50,7 @@ const FOOTER_LINKS: Record<EmailAudience, FooterLink[]> = {
   ],
   organiser: [
     { word: 'dashboard', path: '/', isDashboard: true },
-    { word: 'security', path: '/security', isDashboard: true },
+    { word: 'security', path: '/account/security', isDashboard: true },
     { word: 'pricing', path: '/pricing' },
   ],
 };

@@ -64,17 +64,24 @@ export function SaveBar({ isDirty, isPending, problem, onDiscard }: SaveBarProps
         role="region"
         aria-label={t('label')}
       >
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-overlay px-4 py-3 shadow-overlay">
-          <Paragraph className="min-w-0 grow" size="sm">
-            {problem ?? t('unsaved')}
-          </Paragraph>
-          <div className="flex shrink-0 items-center gap-2">
-            <Button isDisabled={isPending} variant="secondary" onPress={onDiscard}>
-              {t('discard')}
-            </Button>
-            <PendingButton icon={FloppyDisk} isPending={isPending} type="submit">
-              {t('save')}
-            </PendingButton>
+        {/*
+          One row once the bar has 22rem, the words then the two buttons; narrower, as in a
+          card on a phone, the words sit above two buttons that share the width, rather than
+          the buttons wrapping under the words and hanging off to one side.
+        */}
+        <div className="@container/save-bar rounded-2xl border border-border bg-overlay px-4 py-3 shadow-overlay">
+          <div className="flex flex-col gap-3 @min-[22rem]/save-bar:flex-row @min-[22rem]/save-bar:items-center">
+            <Paragraph className="min-w-0 grow" size="sm">
+              {problem ?? t('unsaved')}
+            </Paragraph>
+            <div className="grid shrink-0 grid-cols-2 gap-2 @min-[22rem]/save-bar:flex @min-[22rem]/save-bar:items-center">
+              <Button isDisabled={isPending} variant="secondary" onPress={onDiscard}>
+                {t('discard')}
+              </Button>
+              <PendingButton icon={FloppyDisk} isPending={isPending} type="submit">
+                {t('save')}
+              </PendingButton>
+            </div>
           </div>
         </div>
       </div>

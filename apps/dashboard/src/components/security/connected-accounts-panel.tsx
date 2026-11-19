@@ -59,7 +59,7 @@ export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps)
     setError(null);
     setBusy(provider);
 
-    const url = `${window.location.origin}/security`;
+    const url = `${window.location.origin}/account/security`;
     const failure = await runAuthCall(() =>
       authClient.linkSocial({ provider, callbackURL: url, errorCallbackURL: url }),
     );

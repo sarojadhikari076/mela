@@ -21,11 +21,12 @@ test('someone changes their own name, and the dashboard greets them by it', asyn
   const name = page.getByLabel('Your name');
 
   await expect(name).toHaveValue('First Name');
-  // Nothing to save until something changes.
-  await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+  // Nothing to save until something changes: the save bar appears then (decision 844).
+  const saveBar = page.getByRole('region', { name: 'Unsaved changes' });
 
+  await expect(saveBar).toBeHidden();
   await name.fill('Asha Gurung');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await saveBar.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Name saved')).toBeVisible();
 
   await page.reload();

@@ -136,7 +136,12 @@ export function useAccountCommands({
       keywords: 'switch account',
       icon: PersonPlus,
     },
-    { id: '/security', label: account('security'), keywords: t('securityKeywords'), icon: Shield },
+    {
+      id: '/account/security',
+      label: account('security'),
+      keywords: t('securityKeywords'),
+      icon: Shield,
+    },
     { id: COMMAND.signOut, label: account('signOut'), icon: ArrowRightFromSquare },
   ];
 

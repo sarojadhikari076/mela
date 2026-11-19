@@ -5,8 +5,10 @@ import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { RedisService } from '#core/redis/redis.service.js';
 
+import { MySessionsController } from './api/my-sessions.controller.js';
 import { SignInMethodsController } from './api/sign-in-methods.controller.js';
 import { AccountControls } from './application/account-controls.js';
+import { SignedInDevices } from './application/signed-in-devices.service.js';
 import { TwoFactorPolicy } from './application/two-factor-policy.js';
 import { UserDirectory } from './application/user-directory.js';
 import { createAuth } from './infrastructure/create-auth.js';
@@ -27,8 +29,8 @@ import { createAuth } from './infrastructure/create-auth.js';
       }),
     }),
   ],
-  controllers: [SignInMethodsController],
-  providers: [UserDirectory, TwoFactorPolicy, AccountControls],
+  controllers: [SignInMethodsController, MySessionsController],
+  providers: [UserDirectory, TwoFactorPolicy, AccountControls, SignedInDevices],
   exports: [UserDirectory, TwoFactorPolicy, AccountControls],
 })
 export class IdentityModule {}

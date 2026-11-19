@@ -1,5 +1,5 @@
-import { PanelsSkeleton } from '../../../shared/skeletons';
+import { SettingsPageSkeleton } from '../../../shared/settings/settings-page-skeleton';
 
 export default function Loading() {
-  return <PanelsSkeleton panels={4} />;
+  return <SettingsPageSkeleton rows={3} />;
 }

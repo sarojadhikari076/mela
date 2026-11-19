@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
     Promise.resolve([
       { source: '/team', destination: '/settings/team', permanent: false },
       { source: '/audit-log', destination: '/settings/activity', permanent: false },
+      // Account › Security since decision 844; a provider's `?error=` comes along.
+      { source: '/security', destination: '/account/security', permanent: false },
     ]),
   /*
    * On every response, static files and prefetches included. The policy itself is set per page by

@@ -14,12 +14,14 @@ export async function signInReturningHere(): Promise<Route> {
   return `/sign-in${nextQuery(path)}` as Route;
 }
 
-/** A person's own pages, which someone with no organisation yet can still open. */
-const OWN_PAGES = ['/account', '/security'];
+/** A person's own pages, which someone with no organisation yet can still open (decision 844). */
+const OWN_PAGES = ['/account'];
 
 /** Whether the page being asked for is one of the person's own, not an organisation's. */
 export async function isOwnPage(): Promise<boolean> {
   const path = (await headers()).get(RETURN_PATH_HEADER) ?? '';
 
-  return OWN_PAGES.some((page) => path === page || path.startsWith(`${page}?`));
+  return OWN_PAGES.some(
+    (page) => path === page || path.startsWith(`${page}?`) || path.startsWith(`${page}/`),
+  );
 }

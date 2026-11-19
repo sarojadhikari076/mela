@@ -9,7 +9,6 @@ import { getCurrentUser } from '../../../lib/server/session';
 import { ActionLink } from '../../../shared/action-link';
 import { Fact } from '../../../shared/fact';
 import { Panel } from '../../../shared/panel';
-import { PageHeader } from '../../../shared/shell/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('accountPage');
@@ -35,8 +34,6 @@ export default async function AccountPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <PageHeader description={user.email} title={t('title')} />
-
       <Panel title={t('profile.title')}>
         <ProfileForm name={user.name} />
         <dl>
@@ -48,18 +45,6 @@ export default async function AccountPage() {
 
       <Panel title={t('preferences.title')}>
         <Preferences />
-      </Panel>
-
-      <Panel
-        action={<ActionLink href="/security">{t('security.open')}</ActionLink>}
-        description={t('security.description')}
-        title={t('security.title')}
-      >
-        <dl>
-          <Fact label={t('security.twoFactor')} layout="beside">
-            {user.twoFactor.enabled ? t('security.on') : t('security.off')}
-          </Fact>
-        </dl>
       </Panel>
 
       <Panel

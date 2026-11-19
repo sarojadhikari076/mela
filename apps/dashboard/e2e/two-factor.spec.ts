@@ -29,7 +29,7 @@ async function signInWithPassword(page: Page, email: string) {
 test('two-step verification: set up, sign in with a code, then a backup code', async ({ page }) => {
   const email = await signUp(page);
 
-  await page.goto('/security');
+  await page.goto('/account/security');
   await page.getByRole('button', { name: 'Set up' }).click();
   await page.getByLabel('Your password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Continue' }).click();

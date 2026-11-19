@@ -135,7 +135,7 @@ export function renderTwoFactorChangedEmail({
     language,
     t(`security.twoFactor.${state}.subject`),
     <NoticeEmail
-      action={{ label: t('security.review'), url: `${site.dashboardUrl}/security` }}
+      action={{ label: t('security.review'), url: `${site.dashboardUrl}/account/security` }}
       audience="organiser"
       callout={
         isEnabled
@@ -189,7 +189,7 @@ export function renderSignInMethodEmail({
     language,
     t(`security.signIn.${change}.subject`, words),
     <NoticeEmail
-      action={{ label: t('security.review'), url: `${site.dashboardUrl}/security` }}
+      action={{ label: t('security.review'), url: `${site.dashboardUrl}/account/security` }}
       audience="organiser"
       callout={{
         tone: 'danger',

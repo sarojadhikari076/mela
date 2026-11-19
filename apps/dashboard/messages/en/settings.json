@@ -273,8 +273,6 @@
   "security": {
     "metaTitle": "Security",
     "back": "Your account",
-    "heading": "Security",
-    "lead": "How you sign in to Mela, for {email}.",
     "blocked": "Your role at {organisations} needs two-step verification before refunds, payouts or team changes.",
     "and": " and ",
     "cancel": "Cancel",
@@ -339,30 +337,36 @@
       "connect": "Connect",
       "disconnect": "Disconnect",
       "disconnected": "{provider} disconnected"
+    },
+    "devices": {
+      "title": "Signed-in devices",
+      "thisDevice": "This device",
+      "on": "{browser} on {os}",
+      "unknown": "Unknown device",
+      "detail": "{days, plural, =0 {Active today} =1 {Active yesterday} other {Active # days ago}} · Signed in {signedIn}",
+      "signOut": "Sign out",
+      "actions": "Actions for {device}",
+      "signedOut": "Signed out of {device}",
+      "signOutOthers": "Sign out everywhere else",
+      "othersTitle": "Sign out everywhere else?",
+      "othersBody": "{count, plural, one {The other device is signed out straight away.} other {The other # devices are signed out straight away.}}",
+      "keep": "Keep them",
+      "othersDone": "Signed out everywhere else"
     }
   },
   "accountPage": {
-    "title": "Your account",
+    "title": "Account settings",
     "back": "Dashboard",
     "profile": {
       "title": "Profile",
       "name": "Your name",
       "email": "Email",
-      "save": "Save",
       "saved": "Name saved"
     },
     "preferences": {
       "title": "Preferences",
       "languageNote": "Saved to your account.",
       "themeNote": "For this browser."
-    },
-    "security": {
-      "title": "Sign-in and security",
-      "description": "Password, two-step verification and connected accounts.",
-      "open": "Open",
-      "twoFactor": "Two-step verification",
-      "on": "On",
-      "off": "Off"
     },
     "organisations": {
       "title": "Your organisations",
@@ -379,6 +383,11 @@
       "cancel": "Keep account",
       "confirm": "Delete account",
       "blocked": "Transfer or close these first:"
+    },
+    "pages": {
+      "label": "Account pages",
+      "profile": "Profile",
+      "security": "Security"
     }
   },
   "offers": {

@@ -1,0 +1,49 @@
+import type { DeviceKind } from '@mela/contracts';
+
+export type DeviceDescription = { browser: string | null; os: string | null; kind: DeviceKind };
+
+/**
+ * Browsers by the token each puts in its user agent, most specific first: Edge, Opera and Samsung
+ * Internet all say "Chrome" too, and Chrome says "Safari", so the first match wins.
+ */
+const BROWSERS: readonly [RegExp, string][] = [
+  [/\bEdg(?:e|A|iOS)?\//, 'Edge'],
+  [/\bOPR\/|\bOpera\b/, 'Opera'],
+  [/\bSamsungBrowser\//, 'Samsung Internet'],
+  [/\bFirefox\/|\bFxiOS\//, 'Firefox'],
+  [/\bChrome\/|\bCriOS\//, 'Chrome'],
+  [/\bVersion\/[\d.]+.*\bSafari\//, 'Safari'],
+];
+
+const SYSTEMS: readonly [RegExp, string][] = [
+  [/\biPad\b/, 'iPadOS'],
+  [/\biPhone\b|\biPod\b/, 'iOS'],
+  [/\bAndroid\b/, 'Android'],
+  [/\bCrOS\b/, 'ChromeOS'],
+  [/\bWindows\b/, 'Windows'],
+  [/\bMac OS X\b|\bMacintosh\b/, 'macOS'],
+  [/\bLinux\b/, 'Linux'],
+];
+
+function firstMatch(table: readonly [RegExp, string][], text: string): string | null {
+  return table.find(([pattern]) => pattern.test(text))?.[1] ?? null;
+}
+
+/**
+ * Which browser on which system a session was signed in from, for Account › Security (decision
+ * 843). A short table rather than a parsing library: the list needs a name a person recognises,
+ * not a full model of every user agent, and what it can't tell it leaves out.
+ */
+export function describeDevice(userAgent: string | null): DeviceDescription {
+  const text = userAgent ?? '';
+  const os = firstMatch(SYSTEMS, text);
+  // An Android tablet's user agent has no "Mobile"; a phone's does.
+  const isTablet = os === 'iPadOS' || (os === 'Android' && !/\bMobile\b/.test(text));
+  const isPhone = os === 'iOS' || (os === 'Android' && !isTablet);
+
+  return {
+    browser: firstMatch(BROWSERS, text),
+    os,
+    kind: isTablet ? 'tablet' : isPhone ? 'phone' : 'desktop',
+  };
+}

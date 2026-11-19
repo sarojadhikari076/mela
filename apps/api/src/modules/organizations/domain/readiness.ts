@@ -115,7 +115,7 @@ function optionalSteps(facts: ReadinessFacts): Candidate[] {
     step(
       'twoStep',
       facts.hasTwoStep,
-      '/security',
+      '/account/security',
       roleCan(role, 'write', 'PayoutAccount') || roleCan(role, 'refund', 'Order'),
     ),
   ];

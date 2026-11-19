@@ -123,7 +123,7 @@ test('a signed-in person changes their password on Security', async ({ page, bro
   await signIn(otherPage, email, OLD_PASSWORD);
   await expect(otherPage).toHaveURL('/organizations/new');
 
-  await page.goto('/security');
+  await page.goto('/account/security');
 
   const panel = page.getByRole('form', { name: 'Change password' });
 
@@ -145,7 +145,7 @@ test('a signed-in person changes their password on Security', async ({ page, bro
 
   // This browser stays signed in, and the other one is out.
   await page.reload();
-  await expect(page).toHaveURL('/security');
+  await expect(page).toHaveURL('/account/security');
   await otherPage.reload();
   await expect(otherPage).toHaveURL(/\/sign-in/);
   await other.close();
