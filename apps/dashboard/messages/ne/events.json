@@ -81,6 +81,8 @@
   },
   "eventDetail": {
     "metaTitle": "कार्यक्रम",
+    "cardSold": "{capacity, number, count} मध्ये {sold, number, count}",
+    "openOverview": "सारांश खोल्नुहोस्",
     "takedownTitle": "मेलाले यो कार्यक्रम हटाएको छ",
     "takedownBody": "“{reason}” यसको पृष्ठ हटेको छ र कसैले किन्न सक्दैन। पहिले नै बिकेका टिकट ढोकामा स्क्यान हुन्छन्। मिलाउन मेलाको सहायतालाई जवाफ दिनुहोस्।",
     "cancelledTitle": "यो कार्यक्रम रद्द भएको छ",

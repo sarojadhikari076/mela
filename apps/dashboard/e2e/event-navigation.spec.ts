@@ -1,4 +1,4 @@
-import { expect, openEvent, openEventTab, test, STORAGE_STATE } from './support';
+import { expect, openEvent, openEventTab, test, STORAGE_STATE, type Page } from './support';
 
 /*
  * An event's pages: its sections under the sidebar's event select, a section's pages as tabs,
@@ -144,6 +144,61 @@ test('the event’s menu in the sidebar has its actions on every page of it', as
   await expect(page.getByRole('button', { name: /^Community Picnic actions$/ })).toHaveCount(0);
 });
 
+const EVENT_ORDERS = '/events/moonlight-jazz-night/orders';
+const eventCrumb = (page: Page) =>
+  page
+    .getByRole('navigation', { name: 'Breadcrumb' })
+    .getByRole('link', { name: 'Moonlight Jazz Night', exact: true });
+
+test('the event’s crumb shows who it is on hover and on focus (decision 892)', async ({ page }) => {
+  await page.goto(EVENT_ORDERS);
+
+  const card = page.getByRole('tooltip');
+
+  // React Aria needs to have seen the pointer move before it treats a hover as a mouse hover.
+  await page.getByRole('heading', { level: 1, name: 'Orders' }).hover();
+  await eventCrumb(page).hover();
+  await expect(card).toContainText('Published');
+  await expect(card).toContainText(/Sold\s*\d+ of 120/);
+  await expect(card).toContainText('Starts in');
+  await card.getByRole('link', { name: 'Open overview' }).click();
+  await expect(page).toHaveURL(/\/events\/moonlight-jazz-night$/);
+  // The overview has the event's header, so its crumb is the page itself, with no card.
+  await expect(eventCrumb(page)).toHaveAttribute('aria-current', 'page');
+
+  // By keyboard: the crumb before it, then Tab, shows the same card, and Enter follows it. The
+  // trail is its own streamed slot, so a Tab can land before its crumbs have hydrated.
+  await page.goto(EVENT_ORDERS);
+  await expect(async () => {
+    await page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('link', { name: 'Events', exact: true })
+      .focus();
+    await page.keyboard.press('Tab');
+    await expect(eventCrumb(page)).toBeFocused({ timeout: 1_000 });
+  }).toPass();
+  await expect(card).toContainText('Starts in');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/events\/moonlight-jazz-night$/);
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
+
+  test('a tap on the event’s crumb opens its card as a sheet, not the overview', async ({
+    page,
+  }) => {
+    await page.goto(EVENT_ORDERS);
+    await eventCrumb(page).tap();
+
+    const sheet = page.getByRole('dialog', { name: 'Moonlight Jazz Night' });
+
+    await expect(sheet).toContainText('Starts in');
+    await expect(page).toHaveURL(/\/orders$/);
+    await expect(sheet.getByRole('link', { name: 'Open overview' })).toBeVisible();
+  });
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
@@ -172,5 +227,23 @@ test.describe('on a phone', () => {
       .click();
     await expect(page).toHaveURL(/\/door$/);
     await expect(sheet).toBeHidden();
+  });
+
+  test('the top bar names the event, and opens its card as a sheet', async ({ page }) => {
+    await page.goto('/events/moonlight-jazz-night/tickets');
+
+    const sheet = page.getByRole('dialog', { name: 'Moonlight Jazz Night' });
+
+    await page.getByRole('banner').getByRole('button', { name: 'Moonlight Jazz Night' }).click();
+    await expect(sheet).toBeInViewport({ ratio: 1 });
+    await expect(sheet).toContainText('Starts in');
+    await sheet.getByRole('link', { name: 'Open overview' }).click();
+    await expect(page).toHaveURL(/\/events\/moonlight-jazz-night$/);
+    await expect(sheet).toBeHidden();
+
+    // The overview has its header, so the top bar keeps the logo.
+    await expect(
+      page.getByRole('banner').getByRole('button', { name: 'Moonlight Jazz Night' }),
+    ).toHaveCount(0);
   });
 });

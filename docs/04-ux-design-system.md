@@ -440,7 +440,10 @@ and, for rupee organisations, Entertainment tax as tabs over their own routes.
 
 **Only the overview has the event's header**: artwork, name, state, date and place, with at most
 one primary and one secondary action, Publish and Preview on a draft, Share once live, the rest in
-its `⋯` menu. Every other page of the event starts with its own title. **The event's actions are a
+its `⋯` menu. Every other page of the event starts with its own title, and **the event's crumb shows who it
+is** (decision 892): hovering or focusing it shows a card (artwork, name, chips, date and place,
+sold of capacity, when sales end, the countdown, Open overview); touching it opens the same card
+as a sheet. On a phone the top bar's trail is that crumb alone, in the logo's place. **The event's actions are a
 `⋯` beside the select** on every page of it (decision 891): share, preview and view the page,
 publish or schedule (saying why Publish waits), duplicate, move back to draft, archive, cancel.
 The dialogs they open are drawn once in the shell, for both menus.

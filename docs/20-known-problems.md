@@ -232,6 +232,7 @@ What the product doesn't do, with what to know before changing it.
 - **HeroUI presets are corrected in `packages/ui/theme.css`** (decision 391: `.typography--align-start` inherits, `.chip` is `nowrap`), so look there when a HeroUI component behaves unlike its docs.
 - **Nothing automated checks a layout width or which edge a sheet is on.** Only two 375 px viewports exist, neither looking at layout, and `[data-placement]` on `[data-slot="sheet-content"]` has been checked by hand only (decision 410).
 - **A rolling figure briefly shows an intermediate price** (`AnimatedNumber`); it isn't announced, but anything reading the page's text can catch it mid-roll.
+- **The event crumb's card is a tooltip** (decision 892): its Open overview link is for a pointer (Tab moves past the card, and the crumb itself is the keyboard's link), and a screen reader hears the card as the crumb's description. Only touch, by `pointerType`, opens the sheet, so a stylus or a mouse on a tablet gets the card.
 - **Icon-only buttons on touch screens show no tooltip** (React Aria opens one on hover and focus); their names are still read out.
 - **History is left in comments on purpose** (decision 425) in the migration SQL, whose checksums an edit would change, and in `ticket-fall-scene.ts`'s shader string. A few comments still say "we" or "our".
 

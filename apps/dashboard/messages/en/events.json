@@ -81,6 +81,8 @@
   },
   "eventDetail": {
     "metaTitle": "Event",
+    "cardSold": "{sold, number, count} of {capacity, number, count}",
+    "openOverview": "Open overview",
     "takedownTitle": "Mela has taken this event down",
     "takedownBody": "“{reason}” Its page is gone and nobody can buy. Tickets already sold still scan at the door. Reply to Mela support to put it right.",
     "cancelledTitle": "This event is cancelled",

@@ -1,13 +1,20 @@
 'use client';
 
+import { ChevronRight } from '@gravity-ui/icons';
 import { BreadcrumbsItem, BreadcrumbsRoot, RouterProvider } from '@heroui/react';
 import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
 
+import type { EventCard } from '../../lib/event-card';
 import { askToLeave } from '../forms/leave-guard';
 import { useProgressRouter } from '../use-progress-router';
 
-export type PageBreadcrumbsProps = { items: { label: string; href?: Route }[] };
+import { EventCrumb } from './event-crumb';
+
+export type PageBreadcrumbsProps = {
+  /** `event` marks the event's crumb on its pages, which shows who it is (decision 892). */
+  items: { label: string; href?: Route; event?: EventCard }[];
+};
 
 /**
  * HeroUI makes every crumb `shrink-0`, so a long event name doesn't shorten in a narrow navbar:
@@ -25,18 +32,25 @@ const TRUNCATES = 'min-w-0 [&>[data-slot=link]]:truncate [&>svg]:shrink-0';
 /** The page you're on reads as text: `text-link` is underlined in this theme, not just coloured. */
 const CURRENT = '[&>[data-current=true]]:text-foreground [&>[data-current=true]]:no-underline';
 
+/**
+ * A phone has room for one crumb, and every page has its own title, so the trail there is the
+ * event alone, inside one; elsewhere the top bar shows the logo instead (decision 892).
+ */
+const PHONE_HIDDEN = 'max-md:hidden';
+
 function itemClassName(index: number, count: number) {
   if (index === 0) {
-    return CURRENT;
+    return `${CURRENT} ${PHONE_HIDDEN}`;
   }
 
-  return `${TRUNCATES} ${CURRENT} ${index === count - 1 ? 'shrink' : 'shrink-[9999]'}`;
+  return `${TRUNCATES} ${CURRENT} ${index === count - 1 ? 'shrink' : 'shrink-[9999]'} ${PHONE_HIDDEN}`;
 }
 
 /** The last item is the current page, so it has no link. */
 export function PageBreadcrumbs({ items }: PageBreadcrumbsProps) {
   const t = useTranslations('nav');
   const router = useProgressRouter();
+  const hasEvent = items.some(({ event }) => event !== undefined);
 
   return (
     <RouterProvider
@@ -47,13 +61,36 @@ export function PageBreadcrumbs({ items }: PageBreadcrumbsProps) {
         }
       }}
     >
-      <nav aria-label={t('breadcrumb')} className="min-w-0">
+      <nav
+        aria-label={t('breadcrumb')}
+        className={`min-w-0 ${hasEvent ? '' : PHONE_HIDDEN}`}
+        data-event-crumb={hasEvent || undefined}
+      >
         <BreadcrumbsRoot className="min-w-0 flex-nowrap">
-          {items.map(({ label, href }, index) => (
-            <BreadcrumbsItem key={label} className={itemClassName(index, items.length)} href={href}>
-              {label}
-            </BreadcrumbsItem>
-          ))}
+          {items.map(({ label, href, event }, index) =>
+            event ? (
+              <BreadcrumbsItem key={label} className="min-w-0 shrink-[9999]">
+                {() => (
+                  <>
+                    <EventCrumb card={event} />
+                    <ChevronRight
+                      aria-hidden
+                      className={`breadcrumbs__separator shrink-0 ${PHONE_HIDDEN}`}
+                      data-slot="breadcrumbs-separator"
+                    />
+                  </>
+                )}
+              </BreadcrumbsItem>
+            ) : (
+              <BreadcrumbsItem
+                key={label}
+                className={itemClassName(index, items.length)}
+                href={href}
+              >
+                {label}
+              </BreadcrumbsItem>
+            ),
+          )}
         </BreadcrumbsRoot>
       </nav>
     </RouterProvider>

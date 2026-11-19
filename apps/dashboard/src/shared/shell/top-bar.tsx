@@ -14,18 +14,25 @@ export type TopBarProps = {
   children?: ReactNode;
 };
 
-/** The shell's top bar. `relative` positions the page rail on its bottom border. */
+/**
+ * The shell's top bar. `relative` positions the page rail on its bottom border.
+ *
+ * On a phone the trail is only the event, on an event's pages (decision 892), and it takes the
+ * logo's place: the logo is still the menu sheet's heading, and Home is in the bottom bar.
+ */
 export function TopBar({ navigation, crumbs, badge, children }: TopBarProps) {
   return (
-    <header className="relative flex h-14 shrink-0 items-center gap-2 border-b border-separator bg-background px-4">
-      <div className="flex items-center gap-2 lg:hidden">
+    <header className="group/top relative flex h-14 shrink-0 items-center gap-2 border-b border-separator bg-background px-4">
+      <div className="flex shrink-0 items-center gap-2 lg:hidden">
         {navigation !== undefined && <MobileNav>{navigation}</MobileNav>}
-        <Logo />
+        <span className="flex max-md:group-has-data-event-crumb/top:hidden">
+          <Logo />
+        </span>
       </div>
       <SidebarToggle />
       {badge}
-      {crumbs !== undefined && <div className="hidden min-w-0 md:block">{crumbs}</div>}
-      <div className="ml-auto flex items-center gap-2">{children}</div>
+      {crumbs !== undefined && <div className="flex min-w-0">{crumbs}</div>}
+      <div className="ml-auto flex shrink-0 items-center gap-2">{children}</div>
       <PageRail />
     </header>
   );
