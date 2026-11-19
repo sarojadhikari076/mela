@@ -44,21 +44,20 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 
 ## Next step
 
-**The owner reviews the UI round** (19 Nov): the test guide's "The owner's UI review, fixed".
-Event sections lead with their title over their tabs (896), the board's one filter carries the
-counts (906), and Next's dev badge is clean on every page checked (885, 897). Then `pnpm test:e2e` and
-`pnpm gate`, which the owner holds until they say, then doc 20's "Left by the pre-launch
-redesign" and the launch settings at its top.
+**The owner tests the UI round on live and locally** (19 Nov, both freshly seeded): the test guide's
+"The owner's UI review, fixed". Then a clean `pnpm gate` (only the SMS lookup spec's cache window,
+doc 20, is known to fail), doc 20's "Left by the pre-launch redesign" and the launch settings.
 
 ## The deployment
 
-**Deployed through `3742f455`** (18 Nov, `pnpm release all`): Railway (`api`, `worker`, `redis`),
+**Deployed through `f856b8f6`** (19 Nov, `pnpm release all --skip-gate` by the owner; the gate's one
+failure that day was the quote spec's lost press, fixed in that commit): Railway (`api`, `worker`, `redis`),
 Neon on PostgreSQL 18.6, three Vercel frontends each proxying `/v1`, R2. **Mela is on
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
 via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390).
 **`api.melatickets.com` is parked**; don't re-test the DNS. `pnpm ops` runs every service's CLI (613).
-**The live database holds the demo seed** (reset 18 Nov, backup branch
-`before-demo-seed-2026-11-18`): staff are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out
+**The live database holds the demo seed** (wiped and reseeded 19 Nov after that release, no backup
+branch, by the owner's call): staff are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out
 live until Sparrow (doc 20).
 
 ## Local data and test data
