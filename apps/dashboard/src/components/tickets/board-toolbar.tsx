@@ -42,7 +42,11 @@ export function BoardToolbar({
     <div className="@container/board flex shrink-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex min-w-0 items-center gap-1">
-          <Heading level={2} className="text-lg leading-tight">
+          {/* The page's own title, as every event page but the overview starts (decision 890). */}
+          <Heading
+            level={1}
+            className="font-display text-2xl leading-tight font-semibold tracking-tight"
+          >
             {t('heading')}
           </Heading>
           <FeeInfo feeMode={feeMode} />

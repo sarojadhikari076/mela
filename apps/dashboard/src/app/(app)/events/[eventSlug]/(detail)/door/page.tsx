@@ -39,7 +39,6 @@ export default async function EventDoorPage({ params }: EventRouteProps) {
   if (!gates || !stats) {
     return (
       <ForbiddenSection
-        level={2}
         description={t('description')}
         emptyTitle={t('forbidden')}
         title={t('title')}
@@ -51,7 +50,6 @@ export default async function EventDoorPage({ params }: EventRouteProps) {
     <div className="flex flex-col gap-6">
       <PageHeader
         actions={<DoorAppLink href={process.env.DOOR_URL ?? ''}>{t('openScanner')}</DoorAppLink>}
-        level={2}
         title={t('title')}
       />
       <DoorManager

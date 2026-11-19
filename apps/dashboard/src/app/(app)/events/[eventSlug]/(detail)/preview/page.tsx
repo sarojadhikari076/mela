@@ -31,7 +31,7 @@ export default async function EventPreviewPage({ params }: EventRouteProps) {
   return (
     <div className="flex flex-col gap-6">
       {/* The storefront's page below has the event's name as its `h1`, as it does when live. */}
-      <PageHeader level={2} title={t('metaTitle')} />
+      <PageHeader title={t('metaTitle')} />
       <EventPreviewWorkspace
         // A publish or an edit elsewhere changes the version, so the form starts again from it.
         key={event.version}

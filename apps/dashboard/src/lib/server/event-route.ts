@@ -1,9 +1,25 @@
+import { roleCan, type EventView, type Membership } from '@mela/contracts';
 import type { Route } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
+import type { EventSubject } from '../event-subject';
 import type { ListQuery } from '../list-params';
 
-import { getActiveMembership, getEvent } from './session';
+import { getActiveMembership, getEvent, getEventReadiness } from './session';
+
+/** What the event's actions need, for the shell's event menu and the overview header (decision 891). */
+export async function getEventSubject(
+  organization: Membership,
+  event: EventView,
+): Promise<EventSubject> {
+  return {
+    organizationId: organization.id,
+    event,
+    readiness: await getEventReadiness(organization.id, event.id),
+    canEdit: roleCan(organization.role, 'write', 'Event'),
+    publicUrl: `${process.env.WEB_URL ?? ''}/e/${event.slug}`,
+  };
+}
 
 /** Every page and layout under /events/[eventSlug] is handed this. */
 export type EventRouteProps = { params: Promise<{ eventSlug: string }> };

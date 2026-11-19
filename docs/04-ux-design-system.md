@@ -418,29 +418,36 @@ from a short list, such as switching event.
 
 ### Navigation
 
-The sidebar is **the workspace only** (decision 742): Home; Events, Orders, Audience, Finance,
-Issues for ticketing; Calendar, Bookings, Functions, Takings, Halls and prices for a venue, each
-group labelled only where an organisation offers both; then Settings, which holds Team and
-Activity as pages of its own (decision 841). No label names two places. Its foot is the person's
-own menu: avatar, name and role, opening Account,
-organisation settings, the platform console for staff, the door app, theme, language and sign out.
-It collapses to a 56px rail (Cmd or Ctrl B, remembered in a cookie). The top bar holds the toggle,
-breadcrumbs for every route including `/venue/*`, search, notifications, and on a phone the person's
-menu.
+The sidebar holds **the workspace, then one event** (decisions 742 and 890): Home; Events, Orders,
+Audience, Finance, Issues for ticketing; Calendar, Bookings, Functions, Takings, Halls and prices
+for a venue, each group labelled only where an organisation offers both; then Settings, which
+holds Team and Activity as pages of its own (decision 841). Its foot is the person's own menu:
+avatar, name and role, opening Account, organisation settings, the platform console for staff, the
+door app, theme, language and sign out. It collapses to a 56px rail (Cmd or Ctrl B, remembered in
+a cookie). The top bar holds the toggle, breadcrumbs for every route including `/venue/*`, search,
+notifications, and on a phone the person's menu.
 
-**An event's pages are tabs in its header**, on every page of it: Overview, Tickets (Board,
-Options, Capacity, Promo codes), Orders, People (Attendees, Guest list), Event day (Door, Box office,
-Issues) and Settings. A tab with several pages shows them as a second row, drawn as the first is
-(decision 900). Tabs are links with `aria-current`, not HeroUI `Tabs`, because each is a page. The switcher after the event's name keeps
-the current sub-page. The header carries at most one primary and one secondary action: Publish and
-Preview on a draft, Share once live, the rest in the `⋯` menu. Finance shows Overview, Payouts and,
-for rupee organisations, Entertainment tax as tabs over their own routes.
+**An event's sections are under the sidebar's event select** (decision 890), after ticketing's
+own pages: the event in the address, else the one last opened, kept while you visit Orders or
+Finance. The select's list searches every event, keeps the current page when switching (Capacity
+to Capacity), and ends with New event. Under it are six links: Overview, Tickets, Orders, People,
+Event day and Settings. A section with several pages, Tickets (Board, Options, Capacity, Promo
+codes), People (Attendees, Guest list) and Event day (Door, Box office, Issues), shows them as
+the red-underline strip under the page's title (decision 900), links with `aria-current`, not
+HeroUI `Tabs`, because each is a page.
+Inside an event its section is the current link and Events is not. Finance shows Overview, Payouts
+and, for rupee organisations, Entertainment tax as tabs over their own routes.
+
+**Only the overview has the event's header**: artwork, name, state, date and place, with at most
+one primary and one secondary action, Publish and Preview on a draft, Share once live, the rest in
+its `⋯` menu. Every other page of the event starts with its own title. **The event's actions are a
+`⋯` beside the select** on every page of it (decision 891): share, preview and view the page,
+publish or schedule (saying why Publish waits), duplicate, move back to draft, archive, cancel.
+The dialogs they open are drawn once in the shell, for both menus.
 
 **Phones** get a bottom bar of the four places each kind of organisation uses most, plus More,
-which opens the full navigation as a bottom sheet. It hides while typing and on full-height pages.
-
-The previous shape, an event picker in the sidebar with the event's 13 pages under it, is recorded
-in decision 742.
+which opens the full navigation as a bottom sheet, the event's sections and its menu with it. It
+hides while typing and on full-height pages.
 
 ### Key patterns
 
@@ -450,7 +457,7 @@ in decision 742.
 | Status tone | One `StatusChip` and one `STATUS_TONES` registry in `packages/ui` (decision 740). Four tones: live (`success`), attention (`warning`), problem (`danger`), neutral (`default`). **Accent is never a status.** Over imagery, `onMedia` draws a solid pill with a tone dot. `status.spec.ts` measures every tone's contrast in both themes |
 | Command palette | `⌘K` searches events, pages and actions, with the current event's pages first, and does everything the person's menu and the organisation switcher do. **A new page or account action is added here in the same change** |
 | Setup checklist | At the top of a draft's overview, from the API's readiness checks, so it can't disagree with what publishing accepts |
-| Live page preview | The header's Preview action on a draft: side-by-side editing, always dark like the storefront. Phones switch between Edit and Preview |
+| Live page preview | Preview in the overview's header on a draft, and in the event's menu: side-by-side editing, always dark like the storefront. Phones switch between Edit and Preview |
 | Ticket board | Columns by category from 600px of board, each scrolling under its own header; below that, one list grouped by category with a worded Add ticket in each group. The counts by state are toggles that filter, on one line that scrolls. Cards move by mouse, touch, arrow keys or a menu; filtering turns dragging off. Fee notes sit in a tooltip beside the title |
 | Option list | One list, each row showing how it's answered, its choices with price and stock, and which tickets ask it. Tickets pick options with `FormMultiSelectField` |
 | Ticket details | Choosing a ticket opens a drawer: sold, orders, revenue, what's left, 30 days of sales, then its set-up. Door staff see the set-up only |

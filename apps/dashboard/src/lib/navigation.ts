@@ -39,6 +39,9 @@ import type en from '../../messages/en/core.json';
  */
 export const SIDEBAR_COOKIE = 'sidebar_state';
 
+/** The event the sidebar keeps open, so its pages stay in reach from anywhere (decision 890). */
+export const SIDEBAR_EVENT_COOKIE = 'sidebar_event';
+
 export type NavIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 /** A page's name, as a key of the `nav` messages, so the sidebar says it in the account's language. */
@@ -68,9 +71,9 @@ export type NavGroup = {
 };
 
 /**
- * The workspace navigation (decision 742): the organisation's own pages and nothing of one event,
- * whose pages are tabs in its header. Everything a ticket sale makes is marked `tickets`, so a
- * venue that sells none never sees an empty Orders or Finance page.
+ * The workspace navigation: the organisation's own pages. One event's pages follow them under the
+ * event select (decision 890). Everything a ticket sale makes is marked `tickets`, so a venue that
+ * sells none never sees an empty Orders or Finance page.
  */
 export const NAV_GROUPS: NavGroup[] = [
   { label: 'workspace', items: [{ href: '/', label: 'home', icon: House }] },
@@ -176,8 +179,11 @@ export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {
   money: 'venueMoney',
 };
 
-/** One header tab of an event, and the pages under it, shown as a second row when there are two. */
-export type EventNavGroup = { label: NavWord; href: Route; pages: NavItem[] };
+/**
+ * One section of an event in the sidebar, and the pages under it, which its pages show as a row
+ * of tabs when there are two or more (decision 890).
+ */
+export type EventNavGroup = { label: NavWord; href: Route; icon: NavIcon; pages: NavItem[] };
 
 type EventNavArgs = { slug: string; canEdit: boolean; features?: FeatureMap | null };
 
@@ -192,17 +198,22 @@ function isShown(
   );
 }
 
-/** An event's pages as six header tabs (decision 743). Every route is the one it always was. */
+/**
+ * An event's pages as six sections, each the sidebar's link (decision 890). Every route is the
+ * one it always was.
+ */
 export function eventNavGroups({ slug, canEdit, features = null }: EventNavArgs): EventNavGroup[] {
   const base = `/events/${slug}`;
   const page = (path: string) => `${base}${path}` as Route;
-  const groups: { label: NavWord; pages: NavItem[] }[] = [
+  const groups: { label: NavWord; icon: NavIcon; pages: NavItem[] }[] = [
     {
       label: 'overview',
+      icon: LayoutHeaderCellsLarge,
       pages: [{ href: page(''), label: 'overview', icon: LayoutHeaderCellsLarge, isExact: true }],
     },
     {
       label: 'tickets',
+      icon: Ticket,
       pages: [
         { href: page('/tickets'), label: 'board', icon: Ticket },
         { href: page('/options'), label: 'options', icon: Sliders },
@@ -210,9 +221,14 @@ export function eventNavGroups({ slug, canEdit, features = null }: EventNavArgs)
         { href: page('/promotions'), label: 'promotions', icon: Percent },
       ],
     },
-    { label: 'orders', pages: [{ href: page('/orders'), label: 'orders', icon: Receipt }] },
+    {
+      label: 'orders',
+      icon: Receipt,
+      pages: [{ href: page('/orders'), label: 'orders', icon: Receipt }],
+    },
     {
       label: 'people',
+      icon: Persons,
       pages: [
         { href: page('/attendees'), label: 'attendees', icon: Persons },
         { href: page('/guests'), label: 'guestList', icon: PersonPlus, feature: 'guestLists' },
@@ -220,6 +236,7 @@ export function eventNavGroups({ slug, canEdit, features = null }: EventNavArgs)
     },
     {
       label: 'eventDay',
+      icon: QrCode,
       pages: [
         { href: page('/door'), label: 'door', icon: QrCode },
         { href: page('/box-office'), label: 'boxOffice', icon: ShoppingCart, feature: 'boxOffice' },
@@ -228,16 +245,35 @@ export function eventNavGroups({ slug, canEdit, features = null }: EventNavArgs)
     },
     {
       label: 'settings',
+      icon: Gear,
       pages: [{ href: page('/settings'), label: 'settings', icon: Gear, needsEventEditor: true }],
     },
   ];
 
-  return groups.flatMap(({ label, pages }) => {
+  return groups.flatMap(({ label, icon, pages }) => {
     const shown = pages.filter((item) => isShown(item, canEdit, features));
     const [first] = shown;
 
-    return first ? [{ label, href: first.href, pages: shown }] : [];
+    return first ? [{ label, href: first.href, icon, pages: shown }] : [];
   });
+}
+
+/**
+ * The section of an event this address is in, if any. The overview matches only itself, so
+ * Preview, which belongs to no section, marks none.
+ */
+export function currentEventGroup(
+  groups: readonly EventNavGroup[],
+  pathname: string,
+): EventNavGroup | undefined {
+  const page = currentHref(
+    groups.flatMap(({ pages }) =>
+      pages.filter((item) => isItemActive(item, pathname)).map(({ href }) => href),
+    ),
+    pathname,
+  );
+
+  return groups.find(({ pages }) => pages.some(({ href }) => href === page));
 }
 
 /** Every page of an event in one list, for the command palette and the crumbs. */
@@ -288,4 +324,15 @@ export function isActive(href: string, pathname: string, isExact = false): boole
 /** Whether a sidebar link is the page's own, counting the other addresses it stands for. */
 export function isItemActive({ href, isExact, also = [] }: NavItem, pathname: string): boolean {
   return [href, ...also].some((candidate) => isActive(candidate, pathname, isExact));
+}
+
+/**
+ * The same, in the sidebar, where one event's own pages are links of their own: inside an event,
+ * its section is the page's link, and Events is not marked as well (decision 890). The bottom
+ * bar, which has no event's links, keeps Events marked.
+ */
+export function isWorkspaceItemActive(item: NavItem, pathname: string): boolean {
+  return item.href === '/events' && eventFromPath(pathname) !== null
+    ? false
+    : isItemActive(item, pathname);
 }

@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import {
   CRUMB_LABELS,
+  currentEventGroup,
   eventNavGroups,
   eventNavItems,
   isItemActive,
+  isWorkspaceItemActive,
   NAV_GROUPS,
   navGroupsFor,
 } from './navigation';
@@ -65,7 +67,7 @@ describe('the menus an organisation sees (decisions 670 and 742)', () => {
   });
 });
 
-describe('an event’s tabs (decision 743)', () => {
+describe('an event’s sections (decisions 743 and 890)', () => {
   it('are six, with every page of an event under one of them', () => {
     const groups = eventNavGroups({ slug: 'dhun-nights', canEdit: true });
 
@@ -91,6 +93,29 @@ describe('an event’s tabs (decision 743)', () => {
     expect(groups.map(({ label }) => label)).not.toContain('settings');
     expect(pages).not.toContain('guestList');
     expect(pages).not.toContain('boxOffice');
+  });
+});
+
+describe('an event in the sidebar (decision 890)', () => {
+  const groups = eventNavGroups({ slug: 'dhun-nights', canEdit: true });
+  const events = NAV_GROUPS.flatMap(({ items }) => items).find(({ href }) => href === '/events');
+
+  it('marks the section a page is in, whichever of its pages it is', () => {
+    expect(currentEventGroup(groups, '/events/dhun-nights/capacity')?.label).toBe('tickets');
+    expect(currentEventGroup(groups, '/events/dhun-nights/box-office')?.label).toBe('eventDay');
+    expect(currentEventGroup(groups, '/events/dhun-nights')?.label).toBe('overview');
+  });
+
+  it('marks no section on Preview, which belongs to none', () => {
+    expect(currentEventGroup(groups, '/events/dhun-nights/preview')).toBeUndefined();
+  });
+
+  it('leaves Events unmarked inside an event, whose section is marked instead', () => {
+    expect(events && isWorkspaceItemActive(events, '/events/dhun-nights/orders')).toBe(false);
+    expect(events && isWorkspaceItemActive(events, '/events')).toBe(true);
+    expect(events && isWorkspaceItemActive(events, '/events/new')).toBe(true);
+    // The bottom bar has no event's links, so it keeps Events marked.
+    expect(events && isItemActive(events, '/events/dhun-nights/orders')).toBe(true);
   });
 });
 

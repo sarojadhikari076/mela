@@ -12,10 +12,12 @@ test.describe('as the owner', () => {
     await page.getByRole('button', { name: 'Archive event', exact: true }).click();
     await expect(page.getByText('This event is archived')).toBeVisible();
 
-    // Activity is a page of Settings since decision 841.
+    // Activity is a page of Settings since decision 841. The event's own Settings is in the
+    // sidebar too, under its select, and the organisation's comes last (decision 890).
     await page
       .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Settings' })
+      .getByRole('link', { name: 'Settings', exact: true })
+      .last()
       .click();
     await page
       .getByRole('navigation', { name: 'Settings pages' })

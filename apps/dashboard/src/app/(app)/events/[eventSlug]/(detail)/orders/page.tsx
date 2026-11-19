@@ -32,7 +32,7 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
   const orders = await getOrders(organization.id, eventId, query);
 
   if (!orders) {
-    return <ForbiddenSection level={2} emptyTitle={t('forbidden')} title={t('title')} />;
+    return <ForbiddenSection emptyTitle={t('forbidden')} title={t('title')} />;
   }
 
   const isFiltered = Boolean(query.q ?? query.status ?? query.from ?? query.to);
@@ -40,7 +40,7 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
   if (orders.total === 0 && !isFiltered) {
     return (
       <ListTemplate>
-        <PageHeader level={2} title={t('title')} />
+        <PageHeader title={t('title')} />
         <EmptyState icon={Receipt} size="lg" title={t('emptyTitle')}>
           {t('eventEmptyHint')}
         </EmptyState>
@@ -50,7 +50,7 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
 
   return (
     <ListTemplate>
-      <PageHeader level={2} title={t('title')} />
+      <PageHeader title={t('title')} />
       <ListScope>
         <ListToolbar
           filters={[orderStatusFilter(tOrder), orderPaidFilter(tOrder)]}

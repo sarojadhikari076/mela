@@ -36,7 +36,6 @@ export default async function EventBoxOfficePage({ params }: EventRouteProps) {
   if (!report) {
     return (
       <ForbiddenSection
-        level={2}
         description={t('description')}
         emptyTitle={t('forbidden')}
         title={t('title')}
@@ -53,7 +52,6 @@ export default async function EventBoxOfficePage({ params }: EventRouteProps) {
           </DoorAppLink>
         }
         description={t('lead')}
-        level={2}
         title={t('title')}
       />
       <BoxOfficeManager

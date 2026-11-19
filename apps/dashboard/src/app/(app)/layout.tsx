@@ -5,7 +5,10 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { SIDEBAR_COOKIE } from '../../lib/navigation';
+import { EventActionsHost, SidebarEventMenu } from '../../components/events/event-actions';
+import type { EventChoice } from '../../lib/event-choice';
+import { requestTime } from '../../lib/event-summary';
+import { SIDEBAR_COOKIE, SIDEBAR_EVENT_COOKIE } from '../../lib/navigation';
 import { getEventChoices } from '../../lib/server/event-directory';
 import { isOwnPage, signInReturningHere } from '../../lib/server/return-path';
 import {
@@ -16,6 +19,7 @@ import {
   getMemberships,
   getPlan,
 } from '../../lib/server/session';
+import { chooseSidebarEvent } from '../../lib/sidebar-event';
 import { LiveIndicator } from '../../shared/live/live-indicator';
 import { LiveProvider } from '../../shared/live/live-provider';
 import { PlanProvider } from '../../shared/plan/plan-provider';
@@ -23,6 +27,7 @@ import { QueryProvider } from '../../shared/query/query-provider';
 import { BareShell } from '../../shared/shell/bare-shell';
 import { BottomNav } from '../../shared/shell/bottom-nav';
 import { CommandPalette } from '../../shared/shell/command-palette';
+import { EventNav } from '../../shared/shell/event-nav';
 import { NavLinks } from '../../shared/shell/nav-links';
 import { NotificationsMenu } from '../../shared/shell/notifications-menu';
 import { OrganizationSwitcher } from '../../shared/shell/organization-switcher';
@@ -46,6 +51,45 @@ function ticketingFor({ offers, role }: Membership) {
     canEditEvents: sellsTickets && roleCan(role, 'write', 'Event'),
     canReadOrders: sellsTickets && roleCan(role, 'read', 'Order'),
   };
+}
+
+type NavigationProps = {
+  memberships: Membership[];
+  activeId: string;
+  /** Null for a venue that sells no tickets, which has no event section. */
+  events: EventChoice[] | null;
+  rememberedEvent: string | undefined;
+  canEditEvents: boolean;
+};
+
+/**
+ * The sidebar's contents, and the phone sheet's: the organisation, the workspace, and one event's
+ * sections under its select with the event's menu beside it (decision 890).
+ */
+function Navigation({
+  memberships,
+  activeId,
+  events,
+  rememberedEvent,
+  canEditEvents,
+}: NavigationProps) {
+  return (
+    <div className="flex flex-1 flex-col gap-4">
+      <OrganizationSwitcher organizations={memberships} activeId={activeId} />
+      <NavLinks
+        eventNav={
+          events && (
+            <EventNav
+              actions={<SidebarEventMenu />}
+              canEditEvents={canEditEvents}
+              defaultEventId={chooseSidebarEvent(events, rememberedEvent, requestTime())}
+              events={events}
+            />
+          )
+        }
+      />
+    </div>
+  );
 }
 
 export type AppLayoutProps = {
@@ -105,10 +149,13 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
   ]);
   const doorUrl = process.env.DOOR_URL ?? '';
   const navigation = (
-    <div className="flex flex-1 flex-col gap-4">
-      <OrganizationSwitcher organizations={memberships} activeId={active.id} />
-      <NavLinks />
-    </div>
+    <Navigation
+      activeId={active.id}
+      canEditEvents={canEditEvents}
+      events={sellsTickets ? events : null}
+      memberships={memberships}
+      rememberedEvent={cookieStore.get(SIDEBAR_EVENT_COOKIE)?.value}
+    />
   );
   const { email, name, platformRole } = user;
   const menu = { doorUrl, email, name, platformRole, role: active.role };
@@ -160,6 +207,7 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                   <BottomNav />
                 </div>
 
+                <EventActionsHost />
                 <ToastProvider />
               </div>
             </LiveProvider>

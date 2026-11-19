@@ -26,76 +26,6 @@ test('the sidebar moves between sections and marks the current one', async ({ pa
   }
 });
 
-test('the sidebar holds the workspace, and Finance stays marked on its tabs', async ({ page }) => {
-  await openEvent(page, 'Moonlight Jazz Night');
-
-  const nav = page.getByRole('navigation', { name: 'Main' });
-
-  // An event's pages are its header's tabs, not sidebar links (decision 743).
-  await expect(nav.getByRole('link', { name: 'Capacity' })).toHaveCount(0);
-  await expect(nav.getByRole('link', { name: 'Orders' })).toHaveCount(1);
-
-  await nav.getByRole('link', { name: 'Finance', exact: true }).click();
-  await page
-    .getByRole('navigation', { name: 'Finance pages' })
-    .getByRole('link', { name: 'Payouts' })
-    .click();
-  await expect(page).toHaveURL('/payouts');
-  await expect(nav.getByRole('link', { name: 'Finance', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
-});
-
-test('the header switches event, and stays on the same kind of page', async ({ page }) => {
-  await openEvent(page, 'Moonlight Jazz Night');
-
-  const tabs = page.getByRole('navigation', { name: 'Event pages' });
-
-  await tabs.getByRole('link', { name: 'Tickets', exact: true }).click();
-  await page
-    .getByRole('navigation', { name: 'Tickets pages' })
-    .getByRole('link', { name: 'Capacity' })
-    .click();
-  await expect(page).toHaveURL(/\/capacity$/);
-  await page.getByRole('group', { name: 'Switch event' }).click();
-  await page.getByRole('searchbox', { name: 'Search events' }).fill('river');
-  await page.getByRole('option', { name: /Riverside Festival 2027/ }).click();
-
-  await expect(page).toHaveURL(/riverside-festival-2027\/capacity$/);
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Riverside Festival 2027' }),
-  ).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Shared capacity' })).toBeVisible();
-  await expect(page.getByRole('main')).toContainText('Site capacity');
-});
-
-test('inside an event, the tabs mark the page and the navbar shows the trail', async ({ page }) => {
-  await openEvent(page, 'Moonlight Jazz Night');
-
-  const tabs = page.getByRole('navigation', { name: 'Event pages' });
-  const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
-
-  await tabs.getByRole('link', { name: 'Tickets', exact: true }).click();
-  const section = page.getByRole('navigation', { name: 'Tickets pages' });
-
-  await section.getByRole('link', { name: 'Capacity' }).click();
-  await expect(page).toHaveURL(/\/capacity$/);
-  await expect(section.getByRole('link', { name: 'Capacity' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
-  await expect(tabs.getByRole('link', { name: 'Tickets', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
-  await expect(trail).toContainText('Moonlight Jazz Night');
-  await expect(trail).toContainText('Capacity');
-
-  await trail.getByRole('link', { name: 'Events' }).click();
-  await expect(page).toHaveURL('/events');
-});
-
 test('the sidebar collapses to a rail, and remembers across a reload', async ({ page }) => {
   await page.goto('/');
 
@@ -260,27 +190,6 @@ test.describe('on a phone', () => {
     await organizationPicker(page.getByRole('dialog', { name: 'Menu' })).click();
 
     await expect(page.getByRole('option', { name: 'New organisation' })).toBeVisible();
-  });
-
-  test('every page of an event keeps its header, and the bottom bar opens the rest', async ({
-    page,
-  }) => {
-    await openEvent(page, 'Moonlight Jazz Night');
-    await page.goto(`${page.url()}/orders`);
-
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Moonlight Jazz Night' }),
-    ).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: 'Orders' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'More event actions' })).toBeVisible();
-
-    const bar = page.getByRole('navigation', { name: 'Menu' });
-
-    await expect(bar.getByRole('link', { name: 'Events' })).toHaveAttribute('aria-current', 'page');
-    await bar.getByRole('button', { name: 'More' }).click();
-    await expect(
-      page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Audience' }),
-    ).toBeVisible();
   });
 
   test('the page does not scroll sideways', async ({ page }) => {

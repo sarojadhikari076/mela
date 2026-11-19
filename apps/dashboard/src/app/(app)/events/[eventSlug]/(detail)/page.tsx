@@ -7,6 +7,7 @@ import type { Metadata, Route } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { EventAttentionPanel } from '../../../../../components/events/event-attention-panel';
+import { EventHeader } from '../../../../../components/events/event-header';
 import { EventOverviewKpis } from '../../../../../components/events/event-overview-kpis';
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
 import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
@@ -21,7 +22,11 @@ import {
   requestTime,
 } from '../../../../../lib/event-summary';
 import { describeRange, readSalesRange } from '../../../../../lib/sales-range';
-import { requireEvent, type EventRouteProps } from '../../../../../lib/server/event-route';
+import {
+  getEventSubject,
+  requireEvent,
+  type EventRouteProps,
+} from '../../../../../lib/server/event-route';
 import { getReadiness } from '../../../../../lib/server/readiness';
 import { getEventSales, getEventTrend } from '../../../../../lib/server/sales';
 import {
@@ -76,6 +81,8 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   const base = `/events/${event.slug}`;
   const live = tickets.filter(({ status }) => status !== 'ARCHIVED');
   const canEdit = roleCan(organization.role, 'write', 'Event');
+  // Only the overview has the event's header (decision 890).
+  const header = <EventHeader subject={await getEventSubject(organization, event)} />;
   const ticketsHref = `${base}/tickets` as Route;
   const noTickets = (
     <EmptyState
@@ -89,6 +96,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   if (isDraft) {
     return (
       <div className="flex flex-col gap-6">
+        {header}
         {/* Straight after the create step, while the event has nothing to sell (2.4). */}
         {query.new === '1' && canEdit && tickets.length === 0 && (
           <FirstTicketSheet
@@ -164,6 +172,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       }
       header={
         <>
+          {header}
           {event.status === 'CANCELLED' && (
             <Alert status="danger">
               <Alert.Indicator />

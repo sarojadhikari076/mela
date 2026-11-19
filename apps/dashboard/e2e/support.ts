@@ -255,10 +255,9 @@ export async function followLink(page: Page, link: Locator) {
   }).toPass({ timeout: 30_000 });
 }
 
-/** Opens a seeded event from its card, as an organiser would. */
 /**
- * One of an event's pages from its header (decision 743): the tab, then the page under it when the
- * tab holds several, such as Tickets › Capacity.
+ * One of an event's pages from the sidebar (decision 890): its section under the event select,
+ * then the page's tab when the section holds several, such as Tickets › Capacity.
  */
 export async function openEventTab(page: Page, tab: string, subpage?: string) {
   await page
@@ -274,6 +273,7 @@ export async function openEventTab(page: Page, tab: string, subpage?: string) {
   }
 }
 
+/** Opens a seeded event from its card, as an organiser would. */
 export async function openEvent(page: Page, name: string) {
   await page.goto('/events');
   await followLink(page, page.getByRole('link', { name, exact: true }));

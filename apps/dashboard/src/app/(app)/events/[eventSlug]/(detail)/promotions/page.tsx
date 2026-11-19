@@ -35,7 +35,6 @@ export default async function EventPromotionsPage({ params, searchParams }: Even
   if (!codes) {
     return (
       <ForbiddenSection
-        level={2}
         description={t('forbiddenDescription')}
         emptyTitle={t('forbiddenTitle')}
         title={t('title')}
@@ -45,7 +44,7 @@ export default async function EventPromotionsPage({ params, searchParams }: Even
 
   return (
     <PromoCodesManager
-      header={<PageHeader level={2} title={t('title')} />}
+      header={<PageHeader title={t('title')} />}
       batches={batches}
       canEdit={roleCan(organization.role, 'write', 'Event')}
       eventId={event.id}

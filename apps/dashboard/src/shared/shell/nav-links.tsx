@@ -3,8 +3,9 @@
 import { Paragraph } from '@heroui/react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { Fragment, type ReactNode } from 'react';
 
-import { isItemActive, navGroupsFor, type NavGroup } from '../../lib/navigation';
+import { isWorkspaceItemActive, navGroupsFor, type NavGroup } from '../../lib/navigation';
 import { useOffers } from '../plan/plan-provider';
 
 import { SidebarLink } from './sidebar-link';
@@ -27,7 +28,7 @@ function GroupLinks({ label, items, isLabelled = false }: NavGroup) {
           key={item.href}
           href={item.href}
           icon={item.icon}
-          isCurrent={isItemActive(item, pathname)}
+          isCurrent={isWorkspaceItemActive(item, pathname)}
           label={t(item.label)}
         />
       ))}
@@ -35,12 +36,17 @@ function GroupLinks({ label, items, isLabelled = false }: NavGroup) {
   );
 }
 
+export type NavLinksProps = {
+  /** One event's sections under its select (decision 890), for an organisation that sells tickets. */
+  eventNav?: ReactNode;
+};
+
 /**
- * The workspace navigation, shared by the sidebar and the phone sheet (decision 742). What the
- * organisation offers decides its menus (decision 670); the organisation's own pages sit at the
- * foot, above the person's menu.
+ * The navigation, shared by the sidebar and the phone sheet: the workspace, then one event's
+ * sections, then the organisation's own pages at the foot, above the person's menu. What the
+ * organisation offers decides its menus (decision 670).
  */
-export function NavLinks() {
+export function NavLinks({ eventNav }: NavLinksProps) {
   const t = useTranslations('nav');
   const groups = navGroupsFor(useOffers());
   const others = groups.filter(({ label }) => label !== 'organisation');
@@ -53,7 +59,11 @@ export function NavLinks() {
   return (
     <nav aria-label={t('main')} className="flex flex-1 flex-col gap-5">
       {work.map((group) => (
-        <GroupLinks key={group.label} {...group} />
+        <Fragment key={group.label}>
+          <GroupLinks {...group} />
+          {/* Under ticketing's own pages, before a venue's, where it offers both. */}
+          {(group.label === 'events' || work.length === 1) && eventNav}
+        </Fragment>
       ))}
       {organisation && (
         <div className="mt-auto border-t border-separator pt-3">

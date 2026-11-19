@@ -1,12 +1,14 @@
 'use client';
 
 import { ArrowShapeTurnUpRight, Eye } from '@gravity-ui/icons';
-import { Button, buttonVariants, toast } from '@heroui/react';
+import { Button, buttonVariants } from '@heroui/react';
 import type { EventView } from '@mela/contracts';
 import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
 
 import { AppLink } from '../../shared/app-link';
+
+import { useShareEvent } from './event-actions';
 
 export type EventShareActionProps = { event: EventView; publicUrl: string };
 
@@ -16,21 +18,14 @@ export type EventShareActionProps = { event: EventView; publicUrl: string };
  */
 export function EventShareAction({ event, publicUrl }: EventShareActionProps) {
   const t = useTranslations('eventActions');
+  const share = useShareEvent();
 
   if (event.status === 'PUBLISHED') {
     return (
       <Button
         variant="secondary"
         onPress={() => {
-          if (typeof navigator.share === 'function' && navigator.maxTouchPoints > 0) {
-            void navigator.share({ title: event.name, url: publicUrl }).catch(() => undefined);
-            return;
-          }
-
-          void navigator.clipboard.writeText(publicUrl).then(
-            () => toast.success(t('linkCopied')),
-            () => toast.danger(t('copyFailed')),
-          );
+          share({ event, publicUrl });
         }}
       >
         <ArrowShapeTurnUpRight aria-hidden />

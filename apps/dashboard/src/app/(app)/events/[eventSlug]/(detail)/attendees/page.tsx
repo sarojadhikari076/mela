@@ -35,7 +35,6 @@ export default async function EventAttendeesPage({ params, searchParams }: Event
   if (!attendees) {
     return (
       <ForbiddenSection
-        level={2}
         description={t('description')}
         emptyTitle={t('forbidden')}
         title={t('label')}
@@ -48,7 +47,7 @@ export default async function EventAttendeesPage({ params, searchParams }: Event
   if (attendees.total === 0 && !isFiltered) {
     return (
       <ListTemplate>
-        <PageHeader level={2} title={t('label')} />
+        <PageHeader title={t('label')} />
         <EmptyState icon={Persons} size="lg" title={t('noneTitle')}>
           {t('noneHint')}
         </EmptyState>
@@ -58,7 +57,7 @@ export default async function EventAttendeesPage({ params, searchParams }: Event
 
   return (
     <ListTemplate>
-      <PageHeader level={2} title={t('label')} />
+      <PageHeader title={t('label')} />
       <ListScope>
         <ListToolbar searchLabel={t('search')}>
           <AttendeesDownload eventId={event.id} organizationId={organization.id} />

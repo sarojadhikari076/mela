@@ -31,12 +31,12 @@ export default async function EventIssuesPage({ params, searchParams }: EventLis
   ]);
 
   if (!issues || !counts) {
-    return <ForbiddenSection level={2} emptyTitle={t('forbidden')} title={t('title')} />;
+    return <ForbiddenSection emptyTitle={t('forbidden')} title={t('title')} />;
   }
 
   return (
     <IssuesManager
-      header={<PageHeader level={2} title={t('title')} />}
+      header={<PageHeader title={t('title')} />}
       counts={counts}
       eventId={event.id}
       isFiltered={Boolean(query.q ?? query.kind ?? search.status)}

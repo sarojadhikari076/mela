@@ -115,9 +115,9 @@ test('a busy on-sale does not throw away a slow navigation', async ({ page }) =>
   await expect(page).toHaveURL(/page=2/);
   // And the rows with it, rather than the address alone. The count is the list's own, not the
   // header's live badge, so it is scoped to the pager it belongs to.
-  await expect(page.getByRole('navigation', { name: 'Pages' }).getByRole('status')).toContainText(
-    /Showing 26/,
-  );
+  await expect(
+    page.getByRole('navigation', { name: 'Pages', exact: true }).getByRole('status'),
+  ).toContainText(/Showing 26/);
 });
 
 test('a slow link raises the rail', async ({ page }) => {

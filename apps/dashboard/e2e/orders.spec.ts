@@ -22,7 +22,7 @@ test.describe('as the owner', () => {
     const main = page.getByRole('main');
     const header = page.getByRole('columnheader', { name: 'Buyer' });
 
-    await expect(page.getByRole('navigation', { name: 'Pages' })).toBeInViewport();
+    await expect(page.getByRole('navigation', { name: 'Pages', exact: true })).toBeInViewport();
     await expect(page.getByRole('link', { name: /^ML-/ }).last()).not.toBeInViewport();
     expect(
       await main.evaluate(({ scrollHeight, clientHeight }) => scrollHeight - clientHeight),
@@ -34,7 +34,7 @@ test.describe('as the owner', () => {
     await page.mouse.wheel(0, 2_000);
     await expect.poll(() => rows.evaluate(({ scrollTop }) => scrollTop)).toBeGreaterThan(0);
     await expect(header).toBeInViewport();
-    await expect(page.getByRole('navigation', { name: 'Pages' })).toBeInViewport();
+    await expect(page.getByRole('navigation', { name: 'Pages', exact: true })).toBeInViewport();
   });
 
   test('orders can be searched and opened, and the figures agree', async ({ page }) => {

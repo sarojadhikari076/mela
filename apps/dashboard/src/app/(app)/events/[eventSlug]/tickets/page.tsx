@@ -1,10 +1,14 @@
-import { roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import { EventHeader } from '../../../../../components/events/event-header';
+import { RegisterEventSubject } from '../../../../../components/events/event-actions';
+import { EventSectionTabs } from '../../../../../components/events/event-tabs';
 import { TicketBoard } from '../../../../../components/tickets/ticket-board';
-import { requireEvent, type EventRouteProps } from '../../../../../lib/server/event-route';
+import {
+  getEventSubject,
+  requireEvent,
+  type EventRouteProps,
+} from '../../../../../lib/server/event-route';
 import {
   getCategories,
   getOptionGroups,
@@ -20,24 +24,30 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t('metaTitle')} · Mela` };
 }
 
+/**
+ * The ticket board, the height of the window. Outside the event layout because it fills the page,
+ * so it hands the event to the shell and draws the Tickets section's tabs itself (decision 890).
+ */
 export default async function EventTicketsPage({ params }: EventRouteProps) {
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/tickets');
   const eventId = event.id;
 
-  const canEdit = roleCan(organization.role, 'write', 'Event');
-  const [categories, pools, optionGroups, ticketTypes, timing, language] = await Promise.all([
-    getCategories(organization.id, eventId),
-    getPools(organization.id, eventId),
-    getOptionGroups(organization.id, eventId),
-    getTicketTypes(organization.id, eventId),
-    getTranslations('ticketTiming'),
-    getLocale(),
-  ]);
+  const [subject, categories, pools, optionGroups, ticketTypes, timing, language] =
+    await Promise.all([
+      getEventSubject(organization, event),
+      getCategories(organization.id, eventId),
+      getPools(organization.id, eventId),
+      getOptionGroups(organization.id, eventId),
+      getTicketTypes(organization.id, eventId),
+      getTranslations('ticketTiming'),
+      getLocale(),
+    ]);
 
   return (
     <PageFill>
-      <EventHeader event={event} organization={organization} />
+      <RegisterEventSubject subject={subject} />
+      <EventSectionTabs canEdit={subject.canEdit} eventSlug={event.slug} />
       <TicketBoard
         organizationId={organization.id}
         event={event}
@@ -45,7 +55,7 @@ export default async function EventTicketsPage({ params }: EventRouteProps) {
         pools={pools}
         optionGroups={optionGroups}
         ticketTypes={toBoardTickets(ticketTypes, event, timing, language)}
-        canEdit={canEdit}
+        canEdit={subject.canEdit}
       />
     </PageFill>
   );

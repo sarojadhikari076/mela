@@ -6,9 +6,9 @@
     "organisation": "Organisation",
     "event": "Event",
     "eventPages": "Event pages",
+    "eventPage": "{event}: {page}",
     "sectionPages": "{section} pages",
     "financePages": "Finance pages",
-    "switchEvent": "Switch event",
     "home": "Home",
     "events": "Events",
     "orders": "Orders",
@@ -34,6 +34,7 @@
     "boxOffice": "Box office",
     "preview": "Preview",
     "newEvent": "Create event",
+    "firstEvent": "Create your first event",
     "melaHome": "Mela home",
     "openMenu": "Open menu",
     "menu": "Menu",
@@ -158,6 +159,8 @@
   },
   "pickers": {
     "organisation": "Organisation: {name}. Switch organisation",
+    "event": "Event: {name}. Choose an event",
+    "noEvent": "Event: none chosen. Choose an event",
     "organisations": {
       "search": "Search organisations",
       "list": "Organisations",
@@ -169,7 +172,8 @@
       "search": "Search events",
       "list": "Events",
       "noMatch": "No events match that.",
-      "placeholder": "Choose an event"
+      "placeholder": "Choose an event",
+      "new": "New event"
     }
   },
   "auth": {
