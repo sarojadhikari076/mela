@@ -162,6 +162,7 @@ area. A spec section such as §4.1 is in the owner's design audit, `private/audi
 ### Dashboard
 
 - **An archived event's pages show "Choose an event" in the sidebar's select** (decision 890): the event list the sidebar reads leaves archived events out, so the select has nothing to show while the event's sections still do; adding the page's own event to the list when it is missing would fix it.
+- **A phone's top bar gives the event's name about 100 px** (decisions 892 and 895), beside the live dot, search, bell and avatar, so a long name shows its first words; the sheet it opens has all of it. Settings' own pages and tabs, the ticket board's toolbar and the panels were left to the other stream of this pass, and the storefront to its own.
 - **The sidebar's event menu needs the event loaded** (decision 891): on Orders or Finance the remembered event's sections show but its `⋯` doesn't, and on the 56px rail the `⋯` sits under the event's thumbnail.
 - **The dashboard's event preview shows 'incl. fees' under every price** while the storefront says it once over the list; passing `ticketsNote` in place of `feesNote` in `event-preview-workspace.tsx` makes them match.
 - **The ticket board misses parts of spec 4.4**: drag stays on below 600 px, the groups are always open rather than `Disclosure`s, there is no toolbar "Add ticket" (each category group has its own) or Tickets › Table view, and at 375 px the search shares its row with the status select.

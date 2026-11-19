@@ -395,6 +395,11 @@ follow **the column's own width** through `@container/page` on `<main>`, at the 
 | Settings | Organisation and account settings, event and console settings | Organisation and account settings are pages under `SettingsLayout` (`shared/settings/`, decision 841): the area's title, then its pages as the dashboard's one strip of tabs stacked over the page at every width, scrolling sideways on a phone with the current one kept in view (decision 900), each page at its own address (`/settings/branding`). The title is 8px over the strip and its hairline 24px over the page (decision 901); a form keeps to `max-w-3xl` under it. A page shows only to someone who can use it. One form per page and one `SaveBar`; a page of switches saves each one as it changes, with a "Saved" toast. Instant actions (connect Stripe, two-step, invite) are rows with a trailing button |
 | Focused | Create organisation, create event, the payout check | A step label and `ProgressBar`, one 40rem column (`--container-reading`), Back left and the one primary right |
 
+**A page's title and its actions are one row that wraps** (`PageHeader`, decision 894): the
+title flexes from a 10rem basis and wraps its own words, the actions keep their width at the end,
+and they take the next line only when the two don't fit. The title's first line is as tall as a
+button, so a one-line title and its button share a centre.
+
 **States, per template.** Loading is that template's skeleton from `shared/skeletons.tsx` or
 `shared/event-skeletons.tsx` (`ListPageSkeleton`, `DetailSkeleton`, `OverviewSkeleton`,
 `FormPageSkeleton`, `BoardSkeleton`), so a skeleton never promises another page. Empty is
@@ -427,7 +432,9 @@ control), then theme and language, Account settings, **Switch account** (a subme
 accounts on this browser and Add another account), organisation settings, the platform console for
 staff, the door app, and signing out of this account or all of them. It collapses to a 56px rail
 (Cmd or Ctrl B, remembered in a cookie). The top bar holds the toggle, breadcrumbs for every route
-including `/venue/*`, search, notifications, and on a phone the person's menu.
+including `/venue/*`, search, notifications, and on a phone the person's menu. Below `lg` search
+is an icon button like the bell beside it, and from `lg` a field that opens the palette (decision
+895).
 
 **An event's sections are under the sidebar's event select** (decision 890), after ticketing's
 own pages: the event in the address, else the one last opened, kept while you visit Orders or

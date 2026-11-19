@@ -24,7 +24,7 @@ import {
   type OrganizationRole,
   type PlatformRole,
 } from '@mela/contracts';
-import { useBrowserValue } from '@mela/ui';
+import { IconButton, useBrowserValue } from '@mela/ui';
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -190,23 +190,32 @@ export function CommandPalette({
   return (
     <>
       {/*
-        A button dressed as HeroUI's search field, so it reads as a place to type. It opens out at
+        Below `lg`, an icon button like the bell and the menu beside it (decision 895). From `lg`,
+        a button dressed as HeroUI's search field, so it reads as a place to type. It opens out at
         `lg`, not `md`, because the breadcrumbs appear at `md` too and a 256px field would leave
         them nothing, cutting the event's name to a letter on a tablet. A tablet has no ⌘K either.
       */}
+      <IconButton
+        className="lg:hidden"
+        icon={Magnifier}
+        label={t('search')}
+        size="sm"
+        variant="ghost"
+        onPress={() => {
+          setIsOpen(true);
+        }}
+      />
       <AriaButton
         aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
         aria-label={t('search')}
-        className="search-field__group w-10 shrink-0 cursor-(--cursor-interactive) justify-center gap-2 px-3 lg:w-64 lg:justify-start"
+        className="search-field__group w-64 shrink-0 cursor-(--cursor-interactive) justify-start gap-2 px-3 max-lg:hidden"
         onPress={() => {
           setIsOpen(true);
         }}
       >
         <Magnifier aria-hidden="true" className="size-4 shrink-0 text-field-placeholder" />
-        <span className="hidden flex-1 text-left text-field-placeholder lg:inline">
-          {t('search')}
-        </span>
-        <KbdRoot className="hidden lg:inline-flex">
+        <span className="flex-1 text-left text-field-placeholder">{t('search')}</span>
+        <KbdRoot>
           <KbdContent>{isMac ? '⌘K' : 'Ctrl K'}</KbdContent>
         </KbdRoot>
       </AriaButton>

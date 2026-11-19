@@ -75,7 +75,7 @@ function useActionsState(): State {
 }
 
 /** The event whose page this is, or null off an event's pages. */
-export function useEventSubject(): EventSubject | null {
+function useEventSubject(): EventSubject | null {
   return useActionsState().subject;
 }
 

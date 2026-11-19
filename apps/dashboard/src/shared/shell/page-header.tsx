@@ -7,35 +7,48 @@ export type PageHeaderProps = {
   actions?: ReactNode;
   /** A `StatusChip` beside the title, never at the far right. */
   status?: ReactNode;
-  /** 2 under an object's header, such as an event's tab, where the object's name is the `h1`. */
+  /** 2 under an object's header, where the object's name is the `h1`. */
   level?: 1 | 2;
 };
 
 /**
- * Every page's title, with its actions on the right from `sm`, where the title block gives way
- * and its sentence wraps. On a phone the actions take the line under the title.
+ * The height of a button beside the title: 40px on a phone and 36px from `md`, as doc 04's
+ * fields and buttons are. The title's first line and the actions both take it, so a one-line
+ * title and its button share a centre (decision 894).
+ */
+const CONTROL_ROW = 'min-h-10 md:min-h-9';
+
+/**
+ * Every page's title, with its actions at the end of the same line for as long as they fit
+ * (decision 894): the title gives way down to 10rem, wrapping its own words, and only then do
+ * the actions take the next line, at its start. One row that wraps, not a column that turns into
+ * a row at a breakpoint, so "Bookings" keeps "Log enquiry" beside it on a phone.
  */
 export function PageHeader({ title, description, actions, status, level = 1 }: PageHeaderProps) {
   return (
-    <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+      <div className="flex min-w-0 flex-[1_1_10rem] flex-col gap-1">
+        <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${CONTROL_ROW}`}>
           <Heading
             level={level}
             className={
               level === 1
-                ? 'font-display text-2xl font-semibold tracking-tight text-balance'
-                : 'text-lg font-semibold'
+                ? 'min-w-0 font-display text-2xl font-semibold tracking-tight text-balance'
+                : 'min-w-0 text-lg font-semibold'
             }
           >
             {title}
           </Heading>
           {status}
         </div>
-        {description && <Paragraph className="text-muted">{description}</Paragraph>}
+        {description !== undefined && description !== '' && (
+          <Paragraph className="text-muted">{description}</Paragraph>
+        )}
       </div>
       {actions && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">{actions}</div>
+        <div className={`flex max-w-full shrink-0 flex-wrap items-center gap-2 ${CONTROL_ROW}`}>
+          {actions}
+        </div>
       )}
     </header>
   );

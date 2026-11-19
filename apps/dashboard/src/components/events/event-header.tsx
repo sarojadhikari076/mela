@@ -54,7 +54,7 @@ export async function EventHeader({ subject }: EventHeaderProps) {
               {labels(`listing.${event.discovery}`)}
             </StatusChip>
           )}
-          <Paragraph size="sm" className="min-w-0 truncate text-muted">
+          <Paragraph size="sm" className="min-w-0 text-pretty text-muted">
             <EventDateText date={starts} /> · {event.venueName}, {event.city}
           </Paragraph>
         </div>

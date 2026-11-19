@@ -120,16 +120,11 @@ export function EventCrumb({ card }: EventCrumbProps) {
       {/* A phone's trail is this alone: the event, to see it and reach its overview. */}
       <button
         aria-haspopup="dialog"
-        className="flex min-h-9 min-w-0 items-center gap-1.5 rounded-md px-1 text-sm font-medium outline-none hover:bg-default focus-visible:ring-2 focus-visible:ring-focus md:hidden"
+        className="flex min-h-9 min-w-0 items-center gap-1 rounded-md px-1.5 text-sm font-medium outline-none hover:bg-default focus-visible:ring-2 focus-visible:ring-focus md:hidden"
         type="button"
         onClick={open}
       >
-        <EventArtwork
-          className="size-5 shrink-0 rounded-sm p-0 [&>span]:hidden"
-          id={card.id}
-          imageUrl={card.coverImageUrl}
-          name={card.name}
-        />
+        {/* No thumbnail: at 375px every letter of the name is worth more, and the sheet has it. */}
         <span className="min-w-0 truncate">{card.name}</span>
         <ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted" />
       </button>
