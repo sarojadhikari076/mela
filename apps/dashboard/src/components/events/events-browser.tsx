@@ -112,8 +112,11 @@ export function EventsBrowser({
         noResults
       ) : view === 'cards' ? (
         <>
+          {/* One column on a phone scrolls with the page: a box of its own there showed a card and
+              a half above the pager. From medium it is as tall as its cards, up to the height
+              left, where it scrolls inside itself, as a list's table does (decision 808). */}
           <div
-            className={`-m-1 grid min-h-0 flex-1 auto-rows-max gap-4 overflow-y-auto p-1 transition-opacity @medium/page:grid-cols-2 @expanded/page:grid-cols-3 @large/page:grid-cols-4 ${isPending ? 'opacity-60' : ''}`}
+            className={`-m-1 grid auto-rows-max gap-4 p-1 transition-opacity @medium/page:min-h-0 @medium/page:flex-initial @medium/page:grid-cols-2 @medium/page:overflow-y-auto @expanded/page:grid-cols-3 @large/page:grid-cols-4 ${isPending ? 'opacity-60' : ''}`}
           >
             {page.items.map((event, index) => (
               <EventCard
