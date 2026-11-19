@@ -1,4 +1,4 @@
-import { chooseTab, expect, MAILPIT_API, STOREFRONT, test, type Page } from './support';
+import { expect, MAILPIT_API, STOREFRONT, test, type Page } from './support';
 
 /**
  * A buyer in the seed, so the export has orders in it rather than an empty shell. The seed builds
@@ -59,15 +59,15 @@ test('a buyer downloads everything held about them', async ({ page }) => {
   // The same words whatever the address is, so nobody can test who has bought what.
   await expect(page.getByText(BUYER)).toBeVisible();
 
+  // The code opens the page, which then offers both halves (decision 869).
   await page.getByLabel('Your code').fill(await codeFor(page, BUYER, alreadySent));
+  // Fails here, saying the code was refused, rather than timing out on a download that is never
+  // coming.
+  await expect(page.getByRole('heading', { name: 'Download a copy' })).toBeVisible();
 
   const download = page.waitForEvent('download');
 
-  await page.getByRole('button', { name: 'Download my data' }).click();
-
-  // Fails here, saying the code was refused, rather than timing out on a download that is never
-  // coming.
-  await expect(page.getByText('That code didn’t work')).toBeHidden();
+  await page.getByRole('button', { name: 'Download', exact: true }).click();
 
   const file = await download;
 
@@ -146,31 +146,29 @@ test('says what is wrong with an address instead of doing nothing', async ({ pag
  */
 test('a buyer asks to be forgotten, and the money stays', async ({ page }) => {
   await page.goto(`${STOREFRONT}/my-data`);
-  await chooseTab(page, 'Delete it');
-
-  // What they are agreeing to, before they have typed anything.
-  await expect(page.getByText('Your orders stay, with nobody attached to them')).toBeVisible();
-
   await page.getByLabel('Email address').fill(BUYER);
 
-  // Taken before the request, so the code read below cannot be the download test's (see `codeFor`).
-  const alreadySent = await codesAlreadySent(page, BUYER);
+  // Taken before each request, so a code read below cannot be an earlier one (see `codeFor`).
+  const beforeAccess = await codesAlreadySent(page, BUYER);
 
   await page.getByRole('button', { name: 'Email me a code' }).click();
-
   await expect(page.getByText(BUYER)).toBeVisible();
-  await page.getByLabel('Your code').fill(await codeFor(page, BUYER, alreadySent));
+  await page.getByLabel('Your code').fill(await codeFor(page, BUYER, beforeAccess));
 
-  // Not without the box, however good the code is.
-  await page.getByRole('button', { name: 'Delete my data' }).click();
-  await expect(page.getByText('Tick the box to confirm you want this')).toBeVisible();
-  await expect(page.getByText('You’ve been erased')).toBeHidden();
-
-  // The label, not the input: HeroUI draws the box over its own checkbox, which swallows a click.
-  await page.getByText('I understand this can’t be undone.').click();
-  await expect(page.getByRole('checkbox')).toBeChecked();
+  // The code that opened the page can't erase anything (decision 319), so deleting asks for its
+  // own, as the sheet opens (decision 869).
+  const beforeErasure = await codesAlreadySent(page, BUYER);
 
   await page.getByRole('button', { name: 'Delete my data' }).click();
+
+  const sheet = page.getByRole('alertdialog', { name: 'Delete your data?' });
+
+  // What they are agreeing to, before they have typed anything.
+  await expect(sheet.getByText('Orders keep their totals and payments')).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Delete my data' })).toBeDisabled();
+  await expect(sheet).toBeInViewport({ ratio: 1 });
+  await sheet.getByLabel('Your code').fill(await codeFor(page, BUYER, beforeErasure));
+  await sheet.getByRole('button', { name: 'Delete my data' }).click();
 
   await expect(page.getByText('You’ve been erased')).toBeVisible();
   await expect(page.getByText('are gone from')).toContainText('order');

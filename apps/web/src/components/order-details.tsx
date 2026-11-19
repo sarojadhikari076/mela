@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDownToLine, Check, Copy, Flag } from '@gravity-ui/icons';
-import { Button, buttonVariants, Heading, Spinner } from '@heroui/react';
+import { Button, buttonVariants, Heading, Paragraph, Spinner } from '@heroui/react';
 import type { OrderTickets } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { IconButton, Problem } from '@mela/ui';
@@ -129,18 +129,13 @@ export function NeedHelp({ order }: NeedHelpProps) {
       <Heading className="text-base font-semibold plain-heading" id="need-help" level={2}>
         {t('help')}
       </Heading>
-      <dl className="flex flex-col gap-2 text-sm">
-        <div>
-          <dt className="text-muted">{t('refunds')}</dt>
-          <dd>{order.refundPolicy}</dd>
-        </div>
+      {/* Sentences that say what they are ("Refunds up to 7 days before"), so no labels. */}
+      <div className="flex flex-col gap-1">
+        <Paragraph size="sm">{order.refundPolicy}</Paragraph>
         {order.minimumAge !== null && (
-          <div>
-            <dt className="text-muted">{t('ageLimit')}</dt>
-            <dd>{t('ageAndOver', { age: order.minimumAge })}</dd>
-          </div>
+          <Paragraph size="sm">{t('ageAndOver', { age: order.minimumAge })}</Paragraph>
         )}
-      </dl>
+      </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <a className={buttonVariants({ size: 'sm', variant: 'tertiary' })} href={report}>
           <Flag aria-hidden />

@@ -1,18 +1,31 @@
 'use client';
 
-import { ArrowDownToLine, ArrowLeft, Envelope, TrashBin } from '@gravity-ui/icons';
-import { Button, Form, Heading, Paragraph, Tabs } from '@heroui/react';
+import { ArrowLeft, ArrowRight, Envelope } from '@gravity-ui/icons';
+import { Button, Form, Heading, Paragraph, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, buyerDataControllerRequest } from '@mela/api-client';
-import { languageOf, type BuyerDataPurpose, type LookupContactInput } from '@mela/contracts';
-import { Problem, PendingButton, FieldsetUntilHydrated } from '@mela/ui';
+import {
+  attempt,
+  buyerDataControllerExportFor,
+  buyerDataControllerRequest,
+} from '@mela/api-client';
+import {
+  buyerDataExportSchema,
+  languageOf,
+  lookupCodeSchema,
+  type BuyerDataExport,
+  type BuyerDataPurpose,
+  type LookupContactInput,
+} from '@mela/contracts';
+import { FieldsetUntilHydrated, PendingButton, Problem, useFocusOnChange } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { browserApi } from '../lib/browser-api';
 import { inLanguage } from '../lib/field-messages';
+import { useProblemText } from '../lib/use-problem-text';
 
+import { CodeEntry, ResendCode } from './code-entry';
 import {
   LookupContactFields,
   lookupContactFormSchema,
@@ -20,20 +33,38 @@ import {
   toContactInput,
   type LookupContactForm,
 } from './lookup-contact';
-import { DeleteStep } from './my-data-delete-step';
-import { DownloadStep } from './my-data-download-step';
+import { Choices } from './my-data-choices';
+import { CodeSent } from './my-data-code';
 
 const RESOLVER = zodResolver(lookupContactFormSchema);
 
-export type ContactStepProps = {
-  purpose: BuyerDataPurpose;
-  onSent: (contact: LookupContactInput) => void;
-};
-
-/** An email or a mobile, which gets the code for this half (decision 455). */
-function ContactStep({ purpose, onSent }: ContactStepProps) {
+/** Asks for a code for one half, and says what went wrong, or null once one is on its way. */
+function useRequestCode() {
   const t = useTranslations('myData');
   const language = useLocale();
+  const problemText = useProblemText();
+
+  return async (contact: LookupContactInput, purpose: BuyerDataPurpose) => {
+    const result = await attempt(
+      () =>
+        buyerDataControllerRequest({
+          client: browserApi,
+          body: { ...contact, purpose, language: languageOf(language) },
+        }),
+      t('unreachable'),
+    );
+
+    return result.ok ? null : problemText(result);
+  };
+}
+
+export type ContactStepProps = { onSent: (contact: LookupContactInput) => void };
+
+/** An email or a mobile, which gets the code that opens the page (decision 455). */
+function ContactStep({ onSent }: ContactStepProps) {
+  const t = useTranslations('myData');
+  const language = useLocale();
+  const requestCode = useRequestCode();
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState, clearErrors } = useForm<LookupContactForm>({
     resolver: inLanguage(RESOLVER, language, ({ field }) =>
@@ -47,19 +78,12 @@ function ContactStep({ purpose, onSent }: ContactStepProps) {
     setError(null);
 
     const contact = toContactInput(values);
-    const result = await attempt(
-      () =>
-        buyerDataControllerRequest({
-          client: browserApi,
-          body: { ...contact, purpose, language: languageOf(language) },
-        }),
-      t('unreachable'),
-    );
+    const problem = await requestCode(contact, 'access');
 
-    if (result.ok) {
+    if (problem === null) {
       onSent(contact);
     } else {
-      setError(result.message);
+      setError(problem);
     }
   }
 
@@ -102,104 +126,146 @@ function ContactStep({ purpose, onSent }: ContactStepProps) {
   );
 }
 
-export type FlowProps = {
-  purpose: BuyerDataPurpose;
-  children: ReactNode;
+export type CodeStepProps = {
+  contact: LookupContactInput;
+  onOpened: (data: BuyerDataExport) => void;
+  onBack: () => void;
 };
 
-/** Both halves are the same two steps: prove the contact, then spend the code on one thing. */
-function Flow({ purpose, children }: FlowProps) {
+/**
+ * The code, which opens everything held about the contact (decision 869). It is spent on the
+ * copy, which is read now and saved only if the buyer asks, so the page can offer both halves
+ * without asking twice for the half that can be undone.
+ */
+function CodeStep({ contact, onOpened, onBack }: CodeStepProps) {
   const t = useTranslations('myData');
-  const [contact, setContact] = useState<LookupContactInput | null>(null);
+  const problemText = useProblemText();
+  const requestCode = useRequestCode();
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [isOpening, setIsOpening] = useState(false);
+  const isSending = useRef(false);
+
+  async function open(typed: string) {
+    const parsed = lookupCodeSchema.safeParse(typed);
+
+    if (!parsed.success) {
+      setError(t('errors.code'));
+      return;
+    }
+
+    if (isSending.current) {
+      return;
+    }
+
+    isSending.current = true;
+    setIsOpening(true);
+    setError(null);
+
+    const result = await attempt(
+      () =>
+        buyerDataControllerExportFor({
+          client: browserApi,
+          body: { ...contact, code: parsed.data },
+        }),
+      t('unreachable'),
+    );
+
+    isSending.current = false;
+    setIsOpening(false);
+
+    if (result.ok) {
+      // Parsed now, so a changed contract fails here rather than in the file.
+      onOpened(buyerDataExportSchema.parse(result.data));
+    } else {
+      setError(problemText(result));
+    }
+  }
 
   return (
-    <div className="flex flex-col gap-6">
-      {children}
-      {contact === null ? (
-        <ContactStep purpose={purpose} onSent={setContact} />
-      ) : (
-        <>
-          {purpose === 'access' ? (
-            <DownloadStep contact={contact} />
-          ) : (
-            <DeleteStep contact={contact} />
-          )}
-          <Button
-            size="sm"
-            variant="tertiary"
-            onPress={() => {
-              setContact(null);
-            }}
-          >
-            <ArrowLeft aria-hidden />
-            {t('differentAddress')}
-          </Button>
-        </>
-      )}
-    </div>
+    <Form
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void open(code);
+      }}
+    >
+      <CodeSent contact={contact} />
+      <CodeEntry
+        error={error}
+        isDisabled={isOpening}
+        isTexted={'phone' in contact}
+        label={t('code')}
+        value={code}
+        onChange={(typed) => {
+          setCode(typed);
+          setError(null);
+        }}
+        onComplete={(typed) => void open(typed)}
+      />
+      <Button fullWidth isPending={isOpening} size="lg" type="submit">
+        {({ isPending }) => (
+          <>
+            {t('continue')}
+            {isPending ? <Spinner color="current" size="sm" /> : <ArrowRight aria-hidden />}
+          </>
+        )}
+      </Button>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <Button size="sm" variant="tertiary" onPress={onBack}>
+          <ArrowLeft aria-hidden />
+          {t('differentAddress')}
+        </Button>
+        <ResendCode onResend={() => requestCode(contact, 'access')} />
+      </div>
+    </Form>
   );
 }
 
 /**
- * Both buyer rights from doc 09, self-service. A buyer has no account, so the email or the mobile
- * is proved with a code, as finding their tickets is (decision 455) — and the two codes are
- * different codes, so one asked for to download a file can never be spent on the half that cannot
- * be undone.
- *
- * The export file is built in the browser from what the API answers, so nothing is stored
- * anywhere to be forgotten about later.
+ * Both buyer rights from doc 09, self-service: prove the email or mobile once, then choose
+ * (spec 4.4). A buyer has no account, so the contact is proved with a code, as finding their
+ * tickets is (decision 455); deleting asks for a code of its own (decision 319).
  */
 export function MyData() {
   const t = useTranslations('myData');
+  const requestCode = useRequestCode();
+  const [contact, setContact] = useState<LookupContactInput | null>(null);
+  const [data, setData] = useState<BuyerDataExport | null>(null);
+  const step = data ? 'choose' : contact ? 'code' : 'contact';
+  // The page swaps the whole of itself, so a step change starts the reader at the heading.
+  const heading = useFocusOnChange(step);
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <Heading level={1} className="text-2xl font-semibold tracking-tight">
+        <Heading
+          ref={heading}
+          level={1}
+          className="text-2xl font-semibold tracking-tight outline-none"
+          tabIndex={-1}
+        >
           {t('heading')}
         </Heading>
-        <Paragraph size="sm" className="text-muted">
-          {t('intro')}
-        </Paragraph>
+        {step === 'contact' && <Paragraph className="text-muted">{t('intro')}</Paragraph>}
       </div>
-
-      <Tabs className="w-full" defaultSelectedKey="access">
-        <Tabs.ListContainer className="w-fit max-w-full">
-          <Tabs.List aria-label={t('tabsLabel')}>
-            <Tabs.Tab className="gap-1.5 whitespace-nowrap" id="access">
-              <ArrowDownToLine aria-hidden />
-              {t('tabCopy')}
-              <Tabs.Indicator />
-            </Tabs.Tab>
-            <Tabs.Tab className="gap-1.5 whitespace-nowrap" id="erasure">
-              <TrashBin aria-hidden />
-              {t('tabDelete')}
-              <Tabs.Indicator />
-            </Tabs.Tab>
-          </Tabs.List>
-        </Tabs.ListContainer>
-
-        <Tabs.Panel className="px-0 pt-4" id="access">
-          <Flow purpose="access">
-            <Paragraph size="sm" className="text-muted">
-              {t('copyIntro')}
-            </Paragraph>
-          </Flow>
-        </Tabs.Panel>
-
-        <Tabs.Panel className="px-0 pt-4" id="erasure">
-          <Flow purpose="erasure">
-            <div className="flex flex-col gap-2">
-              <Paragraph size="sm" className="text-muted">
-                {t('deleteIntro1')}
-              </Paragraph>
-              <Paragraph size="sm" className="text-muted">
-                {t('deleteIntro2')}
-              </Paragraph>
-            </div>
-          </Flow>
-        </Tabs.Panel>
-      </Tabs>
+      {contact === null ? (
+        <ContactStep onSent={setContact} />
+      ) : data === null ? (
+        <CodeStep
+          contact={contact}
+          onBack={() => {
+            setContact(null);
+          }}
+          onOpened={setData}
+        />
+      ) : (
+        <Choices
+          contact={contact}
+          data={data}
+          requestErasureCode={() => requestCode(contact, 'erasure')}
+        />
+      )}
     </div>
   );
 }

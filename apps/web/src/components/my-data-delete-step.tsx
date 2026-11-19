@@ -1,8 +1,7 @@
 'use client';
 
 import { TrashBin } from '@gravity-ui/icons';
-import { Checkbox, Form, Heading, Label, Paragraph } from '@heroui/react';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { Heading, Paragraph } from '@heroui/react';
 import { attempt, buyerDataControllerErase } from '@mela/api-client';
 import {
   erasureResultSchema,
@@ -10,127 +9,118 @@ import {
   type ErasureResult,
   type LookupContactInput,
 } from '@mela/contracts';
-import { Problem, PendingButton, FieldsetUntilHydrated } from '@mela/ui';
-import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { ConfirmSheet, Problem } from '@mela/ui';
+import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../lib/browser-api';
-import { inLanguage } from '../lib/field-messages';
+import { useProblemText } from '../lib/use-problem-text';
 
-import { CodeField, CodeSent } from './my-data-code';
+import { CodeEntry, ResendCode } from './code-entry';
+import { contactShown } from './lookup-contact';
 
-/** One on the page: the erasure half is the only thing that renders it. */
-const CONFIRM_ERROR_ID = 'erasure-confirm-error';
+export type DeleteSheetProps = {
+  contact: LookupContactInput;
+  /** Asks for a code for the erasure half, and says what went wrong, or null once sent. */
+  requestCode: () => Promise<string | null>;
+  onErased: (result: ErasureResult) => void;
+  onClose: () => void;
+};
 
-/** The box has to be ticked, and the message for not ticking it comes from the same resolver. */
-const confirmErasureSchema = z.object({
-  code: lookupCodeSchema,
-  confirmed: z.literal(true, { error: 'Tick the box to confirm you want this' }),
-});
-
-const RESOLVER = zodResolver(confirmErasureSchema);
-
-type ConfirmErasure = z.infer<typeof confirmErasureSchema>;
-
-export type DeleteStepProps = { contact: LookupContactInput };
-
-export function DeleteStep({ contact }: DeleteStepProps) {
+/**
+ * The irreversible half, asked as a question over the choices (spec 4.4, decision 869). The code
+ * that opened the page was asked for a copy, and decision 319 keeps that code from erasing
+ * anything, so this asks for one of its own as it opens: proving the inbox twice is the confirm.
+ */
+export function DeleteSheet({ contact, requestCode, onErased, onClose }: DeleteSheetProps) {
   const t = useTranslations('myData');
-  const language = useLocale();
+  const problemText = useProblemText();
+  const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<ErasureResult | null>(null);
-  const { control, handleSubmit, formState } = useForm<ConfirmErasure>({
-    resolver: inLanguage(RESOLVER, language, ({ field }) =>
-      field === 'confirmed' ? t('confirmRequired') : t('errors.code'),
-    ),
-    defaultValues: { code: '', confirmed: false as true },
-  });
+  const [sendProblem, setSendProblem] = useState<string | null>(null);
+  const [isErasing, setIsErasing] = useState(false);
+  const asked = useRef(false);
+  const isComplete = lookupCodeSchema.safeParse(code).success;
 
-  async function erase({ code }: ConfirmErasure) {
-    setError(null);
-
-    const result = await attempt(
-      () => buyerDataControllerErase({ client: browserApi, body: { ...contact, code } }),
-      t('unreachable'),
-    );
-
-    if (!result.ok) {
-      setError(result.message);
+  // Once per sheet: a re-render must not send a second code to the buyer's inbox.
+  useEffect(() => {
+    if (asked.current) {
       return;
     }
 
-    setDone(erasureResultSchema.parse(result.data));
+    asked.current = true;
+    void requestCode().then(setSendProblem);
+  }, [requestCode]);
+
+  async function erase() {
+    const parsed = lookupCodeSchema.safeParse(code);
+
+    if (!parsed.success || isErasing) {
+      return;
+    }
+
+    setError(null);
+    setIsErasing(true);
+
+    const result = await attempt(
+      () =>
+        buyerDataControllerErase({ client: browserApi, body: { ...contact, code: parsed.data } }),
+      t('unreachable'),
+    );
+
+    setIsErasing(false);
+
+    if (result.ok) {
+      onErased(erasureResultSchema.parse(result.data));
+    } else {
+      setError(problemText(result));
+    }
   }
 
-  if (done) {
-    return <Erased result={done} />;
-  }
+  const strong = (chunks: React.ReactNode) => (
+    <span className="font-medium text-foreground">{chunks}</span>
+  );
 
   return (
-    <Form
-      className="flex flex-col gap-4"
-      validationBehavior="aria"
-      onSubmit={(event) => void handleSubmit(erase)(event)}
-    >
-      <FieldsetUntilHydrated>
-        <CodeSent contact={contact} />
-        <CodeField control={control} isTexted={'phone' in contact} name="code" />
-        <Controller
-          control={control}
-          name="confirmed"
-          render={({ field, fieldState }) => (
-            <div className="flex flex-col gap-1">
-              {/*
-              This box is the gate on an erasure that can't be undone, so the reason for a refused
-              submit has to reach the box itself: a paragraph beside it leaves a screen reader
-              with a ticked-looking control and no word about why nothing happened.
-            */}
-              <Checkbox
-                aria-describedby={fieldState.error ? CONFIRM_ERROR_ID : undefined}
-                // React Aria's own ref to the input, which is what the resolver's focus needs.
-                inputRef={field.ref}
-                isInvalid={fieldState.invalid}
-                isSelected={field.value}
-                validationBehavior="aria"
-                onBlur={field.onBlur}
-                onChange={field.onChange}
-              >
-                <Checkbox.Content>
-                  <Checkbox.Control>
-                    <Checkbox.Indicator />
-                  </Checkbox.Control>
-                  <Label>{t('understand')}</Label>
-                </Checkbox.Content>
-              </Checkbox>
-              {/* Not FieldError, which only shows inside a form field (see `code-input.tsx`). */}
-              {fieldState.error && (
-                <Paragraph
-                  size="sm"
-                  className="text-danger-soft-foreground"
-                  id={CONFIRM_ERROR_ID}
-                  role="alert"
-                >
-                  {fieldState.error.message}
-                </Paragraph>
-              )}
-            </div>
-          )}
-        />
-        {error && <Problem message={error} />}
-        <PendingButton
-          icon={TrashBin}
-          fullWidth
-          isPending={formState.isSubmitting}
-          size="lg"
-          type="submit"
-          variant="danger"
-        >
+    <ConfirmSheet
+      cancel={t('keep')}
+      confirm={
+        <>
+          <TrashBin aria-hidden />
           {t('delete')}
-        </PendingButton>
-      </FieldsetUntilHydrated>
-    </Form>
+        </>
+      }
+      isConfirmDisabled={!isComplete}
+      isPending={isErasing}
+      status="danger"
+      title={t('deleteQuestion')}
+      onClose={onClose}
+      onConfirm={() => void erase()}
+    >
+      <Paragraph size="sm" className="text-muted">
+        {t('deleteWhat')}
+      </Paragraph>
+      <Paragraph size="sm" className="text-muted">
+        {t('deleteStays')}
+      </Paragraph>
+      <Paragraph size="sm" className="text-muted">
+        {t.rich('secondCode', { contact: contactShown(contact), strong })}
+      </Paragraph>
+      {sendProblem && <Problem message={sendProblem} />}
+      <CodeEntry
+        error={error}
+        isDisabled={isErasing}
+        isTexted={'phone' in contact}
+        label={t('code')}
+        value={code}
+        onChange={(typed) => {
+          setCode(typed);
+          setError(null);
+        }}
+        onComplete={() => undefined}
+      />
+      <ResendCode onResend={requestCode} />
+    </ConfirmSheet>
   );
 }
 
@@ -142,7 +132,8 @@ const ACCOUNT_NOTES = {
 
 export type ErasedProps = { result: ErasureResult };
 
-function Erased({ result }: ErasedProps) {
+/** What went and what stayed, once the erasure is done. Nothing is emailed: the address is gone. */
+export function Erased({ result }: ErasedProps) {
   const t = useTranslations('myData.erased');
   const note = ACCOUNT_NOTES[result.account];
 

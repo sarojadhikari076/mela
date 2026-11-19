@@ -132,7 +132,7 @@ What the 18 November redesign streams built only in part, or left out, by stream
 
 ### Storefront and door (stream C, 780-797)
 
-- **Your data (4.4) and the help form (4.5) aren't restructured.** Still to do: My data's verify-first then Download and Delete cards, and the help form's fields cut from 7 to 5.
+- **The help form (4.5) isn't restructured.** Still to do: its fields cut from 7 to 5.
 - **Event page leftovers (spec 3.4, 3.6):** the time still shows its UTC offset ('18:00 GMT+5:45') because `eventWhen` in packages/i18n is shared with emails and tickets; the `LocalTime` island ('· 11:15 pm your time') is not built. 'Tickets aren't on sale yet' has no on-sale time or add-to-calendar, and a sold-out event has no 'Sold out' line in the panel footer (rows show chips).
 - **The dashboard's event preview shows 'incl. fees' under every price** while the storefront says it once over the list; passing `ticketsNote` in place of `feesNote` in `event-preview-workspace.tsx` makes them match.
 - **The organiser card has no Contact button**: Settings stores a support email (decision 766), but the public organiser doesn't carry it.
@@ -151,7 +151,8 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **The order page keeps "You're going!" on the confirmation only** (spec 4.2 puts it above the tickets): a page buyers come back to at the gate opens on the tickets. Its swipe row on a phone has no dots, since each stub says "Ticket 1 of 3"; nothing automated checks that it scrolls rather than widening the page.
 - **"Paid with" says Card for anything Stripe took** (decision 866): the order keeps the provider, not whether a card came through Apple Pay or Google Pay.
 - **Find my tickets' rows give no ticket count** (spec 4.3 asks for one): the lookup's answer carries the order, not its tickets, so a row shows the event, its date and place, and the order code.
-- **The resend countdown is the page's own** (decision 868): a reload starts it again from thirty seconds, and the API's caps per address and number (decision 803) are what actually limit codes.
+- **The resend countdown is the page's own** (decision 868): a reload starts the page over, and the API's caps per address and number (decision 803) are what actually limit codes.
+- **Deleting your data costs two codes** (decision 869): one opens the page, and the sheet asks for an erasure code of its own, which counts against the same five an hour (decision 803); a buyer who opened the page, downloaded and deleted twice in an hour can be refused until it passes.
 
 ### Dashboard shell and system (stream A, 740-747)
 

@@ -62,7 +62,7 @@ function SmsChoice({ control, fee, onChange }: SmsChoiceProps) {
             </Checkbox.Control>
             <Label>{t('choose', { fee })}</Label>
           </Checkbox.Content>
-          <Description>{t('chooseHint', { fee })}</Description>
+          <Description>{t('chooseHint')}</Description>
           <FieldError>{fieldState.error?.message}</FieldError>
         </Checkbox>
       )}
