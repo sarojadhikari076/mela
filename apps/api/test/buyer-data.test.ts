@@ -19,6 +19,14 @@ import { fakeEmails } from './support/emails.js';
 import { lookupCodeHandlers } from './support/handlers.js';
 import { eventPayload } from './support/payloads.js';
 
+/** A reference the table's check accepts: `CMP-` then six of A to Z and 2 to 9, never 0 or 1. */
+const complaintReference = () =>
+  `CMP-${randomUUID()
+    .replaceAll(/[^A-HJ-NP-Z2-9]/gi, '')
+    .slice(0, 6)
+    .toUpperCase()
+    .padEnd(6, 'X')}`;
+
 describe('a buyer asks for their own data', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
@@ -124,7 +132,7 @@ describe('a buyer asks for their own data', () => {
 
     await prisma.complaint.create({
       data: {
-        reference: `CMP-${randomUUID().replaceAll('-', '').slice(0, 6).toUpperCase()}`,
+        reference: complaintReference(),
         name: 'Ada Byron',
         email,
         category: 'REFUND',
@@ -224,11 +232,7 @@ describe('a buyer asks for their own data', () => {
     const createdAt = new Date();
     const complaint = await prisma.complaint.create({
       data: {
-        reference: `CMP-${randomUUID()
-          .replaceAll(/[^A-HJ-NP-Z2-9]/gi, '')
-          .slice(0, 6)
-          .toUpperCase()
-          .padEnd(6, 'X')}`,
+        reference: complaintReference(),
         name: 'Ada Byron',
         email,
         category: 'REFUND',
