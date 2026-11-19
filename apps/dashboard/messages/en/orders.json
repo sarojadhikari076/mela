@@ -685,6 +685,7 @@
       "MEMBER_ROLE_CHANGED": "Changed {target}'s role from {from} to {to}",
       "MEMBER_REMOVED": "Removed {target} from the team ({role})",
       "ACCOUNT_DELETED": "{target} deleted their account and left the team ({role})",
+      "MEMBER_LEFT": "{target} left the team ({role})",
       "INVITATION_SENT": "Invited {target} as {role}",
       "INVITATION_RESENT": "Sent a new invitation to {target}",
       "INVITATION_WITHDRAWN": "Withdrew the invitation to {target}",

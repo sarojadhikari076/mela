@@ -31,7 +31,7 @@ function subscribe(listener: Listener) {
 }
 
 /** Lets the page go again once a held form is saved, discarded or gone. */
-export function releaseLeave(id: symbol): void {
+function releaseLeave(id: symbol): void {
   const index = holders.indexOf(id);
 
   if (index !== -1) {

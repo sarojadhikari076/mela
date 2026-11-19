@@ -39,7 +39,12 @@ test.describe('as the owner', () => {
       SEEDED_ORGANIZATION.name,
     );
     await expect(organisation).toContainText(SEEDED_ORGANIZATION.slug);
-    await expect(organisation).toContainText('Owner');
+
+    // The role is the person's own, so it is shown in Account › Organisations (decision 848).
+    await page.goto('/account/organisations');
+    await expect(page.getByRole('listitem', { name: SEEDED_ORGANIZATION.name })).toContainText(
+      'Owner',
+    );
   });
 
   test('a taken page address opens its field, with the reason', async ({ page }) => {

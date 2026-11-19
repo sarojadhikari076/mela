@@ -38,15 +38,18 @@ test.describe('as an owner', () => {
 
     const refunds = page.getByRole('switch', { name: 'Refunds owed' });
 
+    // The switch's own track takes the press, as a person's would; the input sits behind it.
+    const press = () => page.getByText('Refunds owed', { exact: true }).click();
+
     await expect(refunds).toBeChecked();
-    await refunds.click();
+    await press();
     await expect(page.getByText('Saved', { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByRole('switch', { name: 'Refunds owed' })).not.toBeChecked();
     await expect(page.getByText('Payout held or failed')).toBeVisible();
     await expect(page.getByText('Always sent')).toHaveCount(3);
 
-    await page.getByRole('switch', { name: 'Refunds owed' }).click();
+    await press();
     await expect(page.getByText('Saved', { exact: true })).toBeVisible();
   });
 });

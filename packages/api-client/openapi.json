@@ -1648,6 +1648,90 @@
         ]
       }
     },
+    "/v1/me/organizations": {
+      "get": {
+        "operationId": "MeController_myOrganizationList",
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyOrganizationListDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Identity"
+        ]
+      }
+    },
+    "/v1/me/organizations/{organizationId}": {
+      "delete": {
+        "operationId": "MeController_leave",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Identity"
+        ]
+      }
+    },
     "/v1/me/preferences": {
       "get": {
         "operationId": "MyPreferencesController_read",
@@ -23538,6 +23622,52 @@
         ],
         "additionalProperties": false
       },
+      "MyOrganizationListDto_Output": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "admin",
+                    "event_manager",
+                    "finance",
+                    "door_staff",
+                    "seller"
+                  ]
+                },
+                "isOnlyOwner": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "role",
+                "isOnlyOwner"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
       "CurrentUserDto_Output": {
         "type": "object",
         "properties": {
@@ -44160,6 +44290,7 @@
                     "MEMBER_ROLE_CHANGED",
                     "MEMBER_REMOVED",
                     "ACCOUNT_DELETED",
+                    "MEMBER_LEFT",
                     "INVITATION_SENT",
                     "INVITATION_RESENT",
                     "INVITATION_WITHDRAWN",

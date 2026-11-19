@@ -104,6 +104,8 @@ const DESCRIBE: Record<AuditAction, Describe> = {
     words.t('action.MEMBER_REMOVED', { target: targetLabel, role: roleName(before?.role, words) }),
   ACCOUNT_DELETED: ({ targetLabel, before }, words) =>
     words.t('action.ACCOUNT_DELETED', { target: targetLabel, role: roleName(before?.role, words) }),
+  MEMBER_LEFT: ({ targetLabel, before }, words) =>
+    words.t('action.MEMBER_LEFT', { target: targetLabel, role: roleName(before?.role, words) }),
   INVITATION_SENT: ({ targetLabel, after }, words) =>
     words.t('action.INVITATION_SENT', { target: targetLabel, role: roleName(after?.role, words) }),
   INVITATION_RESENT: ({ targetLabel }, { t }) =>

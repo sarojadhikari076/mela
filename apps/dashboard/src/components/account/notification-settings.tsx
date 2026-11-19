@@ -1,7 +1,7 @@
 'use client';
 
 import { Lock } from '@gravity-ui/icons';
-import { Description, Label, Switch } from '@heroui/react';
+import { Description, Label, Paragraph, Switch } from '@heroui/react';
 import type { NotificationKind, Preferences } from '@mela/contracts';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -37,12 +37,11 @@ export function NotificationSettings({ email, emails, groups }: NotificationSett
 
   return (
     <div className="flex flex-col gap-6">
-      {groups.map(({ id, kinds, alwaysSent }, index) => (
-        <Panel
-          key={id}
-          description={index === 0 ? t('to', { email }) : undefined}
-          title={t(`groups.${id}`)}
-        >
+      <Paragraph className="text-muted" size="sm">
+        {t('to', { email })}
+      </Paragraph>
+      {groups.map(({ id, kinds, alwaysSent }) => (
+        <Panel key={id} title={t(`groups.${id}`)}>
           <ul className="flex flex-col divide-y divide-separator">
             {kinds.map((kind) => (
               <li key={kind} className="py-3 first:pt-0 last:pb-0">

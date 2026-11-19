@@ -11,6 +11,7 @@ import { PolicyGuard } from './api/policy.guard.js';
 import { ReadinessController } from './api/readiness.controller.js';
 import { AccountDeletionService } from './application/account-deletion.service.js';
 import { InvitationsService } from './application/invitations.service.js';
+import { MyOrganizationsService } from './application/my-organizations.service.js';
 import { OrganizationsService } from './application/organizations.service.js';
 import { ReadinessService } from './application/readiness.service.js';
 import { TeamUsage } from './application/team-usage.js';
@@ -27,6 +28,7 @@ import { ReadinessReadModel } from './infrastructure/readiness.read-model.js';
   providers: [
     AccountDeletionReadModel,
     AccountDeletionService,
+    MyOrganizationsService,
     EventStaffRepository,
     InvitationsRepository,
     InvitationsService,

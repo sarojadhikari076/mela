@@ -31,6 +31,7 @@ test('someone changes their own name, and the dashboard greets them by it', asyn
 
   await page.reload();
   await expect(page.getByLabel('Your name')).toHaveValue('Asha Gurung');
+  await page.goto('/account/organisations');
   await expect(page.getByText('You don’t belong to an organisation yet.')).toBeVisible();
 });
 

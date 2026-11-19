@@ -57,7 +57,10 @@
     "payments": "भुक्तानी",
     "tax": "कर",
     "plan": "योजना र सीमा",
-    "activity": "गतिविधि"
+    "activity": "गतिविधि",
+    "preferences": "रुचि",
+    "notificationSettings": "सूचना",
+    "organisations": "संस्थाहरू"
   },
   "account": {
     "menu": "खाता मेनु",

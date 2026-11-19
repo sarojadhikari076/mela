@@ -165,6 +165,10 @@ export const CRUMB_LABELS: Partial<Record<string, NavWord>> = {
   activity: 'activity',
   account: 'account',
   security: 'security',
+  // The person's own pages under Account (decisions 845, 846 and 848).
+  preferences: 'preferences',
+  notifications: 'notificationSettings',
+  organisations: 'organisations',
   venue: 'hallsAndPrices',
   calendar: 'calendar',
   bookings: 'bookings',

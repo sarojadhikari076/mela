@@ -57,7 +57,10 @@
     "payments": "Payments",
     "tax": "Tax",
     "plan": "Plan and limits",
-    "activity": "Activity"
+    "activity": "Activity",
+    "preferences": "Preferences",
+    "notificationSettings": "Notifications",
+    "organisations": "Organisations"
   },
   "account": {
     "menu": "Account menu",

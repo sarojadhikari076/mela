@@ -1,7 +1,12 @@
-import { currentUserSchema, deleteMeSchema, updateMeSchema } from '@mela/contracts';
-import type { CurrentUser } from '@mela/contracts';
-import { Body, Controller, Delete, Get, HttpCode, Patch } from '@nestjs/common';
-import { ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
+import {
+  currentUserSchema,
+  deleteMeSchema,
+  myOrganizationListSchema,
+  updateMeSchema,
+} from '@mela/contracts';
+import type { CurrentUser, MyOrganizationList } from '@mela/contracts';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch } from '@nestjs/common';
+import { ApiCookieAuth, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
@@ -11,11 +16,13 @@ import { ApiProblems } from '#core/http/problem-responses.js';
 import { TwoFactorPolicy, UserDirectory, type SessionUser } from '../../identity/index.js';
 import { ViewGrants } from '../../platform-settings/index.js';
 import { AccountDeletionService } from '../application/account-deletion.service.js';
+import { MyOrganizationsService } from '../application/my-organizations.service.js';
 import { OrganizationsService } from '../application/organizations.service.js';
 
 class CurrentUserDto extends createZodDto(currentUserSchema) {}
 class UpdateMeDto extends createZodDto(updateMeSchema) {}
 class DeleteMeDto extends createZodDto(deleteMeSchema) {}
+class MyOrganizationListDto extends createZodDto(myOrganizationListSchema) {}
 
 type SessionWithOrganization = UserSession & {
   user: UserSession['user'] & SessionUser;
@@ -36,7 +43,35 @@ export class MeController {
     private readonly users: UserDirectory,
     private readonly views: ViewGrants,
     private readonly deletion: AccountDeletionService,
+    private readonly myOrganizations: MyOrganizationsService,
   ) {}
+
+  /** Each organisation the person is in, and whether they're its only owner (decision 848). */
+  @Get('organizations')
+  @Authenticated()
+  @ZodResponse({ type: MyOrganizationListDto })
+  async myOrganizationList(
+    @Session() { user }: SessionWithOrganization,
+  ): Promise<MyOrganizationList> {
+    return { items: await this.myOrganizations.list(user.id) };
+  }
+
+  /**
+   * Leaves an organisation (decision 848): 404 for one the person isn't in, 409 `LAST_OWNER` for
+   * one they alone own. The session names who is leaving, so nobody can take anyone else off.
+   */
+  @Delete('organizations/:organizationId')
+  @Authenticated()
+  @HttpCode(204)
+  @ApiParam({ name: 'organizationId', type: String })
+  @ApiNoContentResponse()
+  @ApiProblems('unauthorized', 'notFound', 'conflict')
+  leave(
+    @Param('organizationId') organizationId: string,
+    @Session() { user }: SessionWithOrganization,
+  ): Promise<void> {
+    return this.myOrganizations.leave({ userId: user.id, name: user.name, organizationId });
+  }
 
   @Get()
   @Authenticated()

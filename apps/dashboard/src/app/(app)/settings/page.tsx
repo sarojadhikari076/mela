@@ -68,11 +68,7 @@ async function GeneralFacts({ organization }: GeneralFactsProps) {
 export default async function GeneralSettingsPage({ searchParams }: SettingsPageProps) {
   followOldAddress(await searchParams);
 
-  const [t, roles, organization] = await Promise.all([
-    getTranslations('settings'),
-    getTranslations('roles'),
-    getActiveMembership(),
-  ]);
+  const [t, organization] = await Promise.all([getTranslations('settings'), getActiveMembership()]);
 
   // The layout has already sent anyone with no organisation to make one.
   if (!organization) {
@@ -97,9 +93,6 @@ export default async function GeneralSettingsPage({ searchParams }: SettingsPage
             */}
             <Fact layout="beside" label={t('general.webAddress')}>
               {organization.slug}
-            </Fact>
-            <Fact layout="beside" label={t('general.yourRole')}>
-              {roles(organization.role)}
             </Fact>
           </dl>
         </div>

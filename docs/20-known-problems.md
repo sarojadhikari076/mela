@@ -168,7 +168,7 @@ What the 18 November redesign streams built only in part, or left out, by stream
 ### Onboarding, settings and account (stream B, 760-767)
 
 - **The page address can't be changed after setup.** Editing the slug needs old slugs kept as redirects on the storefront (stream C's app); Settings shows it read-only.
-- **Account is missing parts of spec 3.2** (decisions 767 and 844): not built are Organisations (leave, refused for the last owner) and an email change, which needs the new address verified.
+- **Account is missing parts of spec 3.2** (decisions 767 and 844): not built is an email change, which needs the new address verified.
 - **Deleting the last member of an organisation leaves it with no members** when it had nothing to come (no events, bookings or payouts in flight). Nothing reaches it, but the row stays.
 - **Account deletion's money check counts payouts in flight only**, not an unpaid ledger balance with no payout requested yet.
 - **The venue setup path is a strip of three links**; the hall sheet has no shift presets (Morning/Whole day/Evening) and the package sheet no setup defaults (2.7).
@@ -187,6 +187,8 @@ What the 18 November redesign streams built only in part, or left out, by stream
 - **Signed-in devices say no place and no time of day** (decision 843): the API keeps no city for an address, and "Active" is by the day because Better Auth renews a session at most daily. The door app's sessions are listed with the dashboard's, by browser.
 - **Preferences has no AD or BS date choice, no rupee digit grouping and no default organisation** (spec 3.2, decision 845): dates follow the language, as before. The choice needs `packages/i18n`'s date helpers to read it from the request, which touches every page with a date, the venue pages among them.
 - **Notifications are one set per person, not per organisation** (decision 846), and there is no "New order", "Daily sales summary" or bookings email to switch, because none exists yet; the four switches are the team notices that do.
+- **Nobody can hand an organisation over** (spec 3.3's Danger zone, decision 848): there is no transfer of ownership and no closing an organisation, so its only owner can't leave it, and Account › Organisations says "Only owner" with no Leave. A role can't be changed to owner from Team either.
+- **Leaving an organisation tells nobody by email** (decision 848): Activity records it as "left the team", and there is no "Someone joins or leaves" notice to send.
 - **Security's password row doesn't say when it last changed** (spec 3.2): nothing records the date apart from the account row's own update time, which other changes move too.
 - **Team keeps the page it had**: no "You" chip, "Last active" column, roles popover or Resend for an expired invitation (spec 3.3), and the audit log's table is still named "Audit log" under its new title, Activity.
 

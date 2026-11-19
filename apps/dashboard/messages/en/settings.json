@@ -6,7 +6,6 @@
       "name": "Organisation name",
       "currency": "Currency",
       "webAddress": "Web address",
-      "yourRole": "Your role",
       "nameHint": "On tickets, emails and your page.",
       "currencyHint": "New events sell in this.",
       "countryHint": "Sets defaults for new events.",
@@ -377,8 +376,17 @@
     },
     "organisations": {
       "title": "Your organisations",
-      "create": "Create another",
-      "none": "You don’t belong to an organisation yet."
+      "create": "Create organisation",
+      "none": "You don’t belong to an organisation yet.",
+      "current": "Current",
+      "onlyOwner": "{role} · Only owner",
+      "actions": "Actions for {name}",
+      "switch": "Switch to",
+      "leave": "Leave",
+      "stay": "Stay",
+      "leaveTitle": "Leave {name}?",
+      "leaveBody": "You’ll lose access straight away.",
+      "left": "You left {name}"
     },
     "delete": {
       "title": "Delete account",
@@ -396,7 +404,8 @@
       "profile": "Profile",
       "security": "Security",
       "preferences": "Preferences",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "organisations": "Organisations"
     },
     "notifications": {
       "to": "Sent to {email}.",

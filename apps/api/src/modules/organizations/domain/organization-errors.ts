@@ -77,6 +77,13 @@ export class AccountDeletionBlockedError extends DomainError {
   readonly title = 'Transfer or close your organisations first';
 }
 
+/** An organisation is never left without an owner (decision 848). */
+export class LastOwnerError extends DomainError {
+  readonly code = 'LAST_OWNER';
+  readonly status = 409;
+  readonly title = 'An organisation needs an owner, and you’re its only one';
+}
+
 export class ConfirmationMismatchError extends DomainError {
   readonly code = 'CONFIRMATION_MISMATCH';
   readonly status = 422;

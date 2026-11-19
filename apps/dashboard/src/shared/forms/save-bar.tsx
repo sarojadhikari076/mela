@@ -97,10 +97,16 @@ export function SaveBar({ isDirty, isPending, problem, onDiscard }: SaveBarProps
             {problem ?? t('unsaved')}
           </Paragraph>
           <div className="grid shrink-0 grid-cols-2 gap-2 @min-[22rem]/save-bar:flex @min-[22rem]/save-bar:items-center">
-            <Button isDisabled={isPending} variant="secondary" onPress={onDiscard}>
+            <Button
+              className="w-full @min-[22rem]/save-bar:w-auto"
+              isDisabled={isPending}
+              variant="secondary"
+              onPress={onDiscard}
+            >
               {t('discard')}
             </Button>
             <PendingButton
+              className="w-full @min-[22rem]/save-bar:w-auto"
               icon={FloppyDisk}
               isPending={isPending}
               type={slot ? 'button' : 'submit'}

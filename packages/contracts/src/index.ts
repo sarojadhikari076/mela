@@ -39,6 +39,7 @@ export * from './home-time-zone.js';
 export * from './phone.js';
 export * from './media.js';
 export * from './names.js';
+export * from './my-organizations.js';
 export * from './nullable.js';
 export * from './order-status.js';
 export * from './orders.js';

@@ -2,7 +2,7 @@ export * from './generated/index.js';
 
 export { createApiClient, getApiClient, type ApiClient } from './client.js';
 export { retryOnce, RETRY_DELAY_MS } from './retry.js';
-export { getMyPreferences, listSignedInDevices } from './reads/account.js';
+export { getMyPreferences, listMyOrganizations, listSignedInDevices } from './reads/account.js';
 export { attempt, problemMessage, problemOf, type Attempt } from './problems.js';
 export {
   getBoxOfficeReport,
