@@ -42,10 +42,11 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 
 ## Next step
 
-Wave 2 of the redesign: the venue pages (calendar, bookings list with search, booking detail),
-the rest of Account (preferences, notifications, sessions, security) and Settings, the storefront's
-checkout and order-page leftovers, then the docs curation of doc 20. Then `pnpm gate`, and the
-owner tests. What wave 1 left is in doc 20's "Left by the pre-launch redesign".
+Wave 2 of the redesign is being built (19 Nov) by three agents in worktrees under
+`.claude/worktrees/`, each on its own branch: V the venue pages (820-839), S Account and Settings
+(840-859), W the storefront's checkout and order pages (860-879). Once all three finish, rebase
+each onto `main` and fast-forward, curate doc 20, run `pnpm gate`; then the owner tests. A lost
+session loses no work: `git worktree list` finds each stream's branch and commits.
 
 The pass's audit reports are in `private/audits-2026-11-18/` (git-ignored); doc 20 has what's left.
 
