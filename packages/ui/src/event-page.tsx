@@ -100,47 +100,56 @@ type PartProps = EventPageProps & {
   labels: EventPageLabels;
 };
 
-/** The cover, or a typographic poster in its place, then the date, name and who is putting it on. */
+/**
+ * The cover, or a typographic poster in its place, then the date, name and who is putting it on,
+ * across the whole page at every width (decision 880).
+ */
 function EventHero({ content, labels, Image, actions, fromPrice }: PartProps) {
   const { name, summary, coverImageUrl, logoImageUrl, organiserHref, when, links = [] } = content;
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      {/* The page's largest picture, so it is fetched first: the storefront's LCP. */}
+    <div className="flex min-w-0 flex-col gap-6 @expanded:col-span-2">
+      {/*
+       * The page's largest picture, so it is fetched first: the storefront's LCP. A banner across
+       * the page, held under 24rem and under 45% of the window, so on a laptop the tickets still
+       * start near the fold. With no artwork it is a slimmer band, since a gradient has nothing
+       * to show at that size, and the heading under it says the name.
+       */}
       <div
         className={`relative -mx-4 overflow-hidden @medium:mx-0 @medium:rounded-lg ${
-          coverImageUrl === null ? 'aspect-[5/2] @expanded:aspect-video' : 'aspect-video'
+          coverImageUrl === null
+            ? 'aspect-[5/2] @expanded:aspect-[4/1]'
+            : 'aspect-video @medium:aspect-[2/1] @expanded:aspect-[5/2] @expanded:max-h-[min(24rem,45svh)]'
         }`}
       >
         {coverImageUrl === null ? (
-          <PosterFallback
-            id={content.id ?? name}
-            name={name}
-            nameClassName="hidden @expanded:line-clamp-3"
-          />
+          <PosterFallback id={content.id ?? name} name={name} nameClassName="hidden" />
         ) : (
-          <Image
-            isPriority
-            sizes="(min-width: 1200px) 680px, (min-width: 840px) 58vw, 100vw"
-            src={coverImageUrl}
-          />
+          <Image isPriority sizes="(min-width: 1152px) 1088px, 100vw" src={coverImageUrl} />
         )}
       </div>
 
       <header className="flex flex-col gap-3">
-        <Paragraph size="sm" className="flex flex-col font-medium @expanded:flex-row">
+        {/* The gap is the space before the dot: a flex item drops a leading space of its own. */}
+        <Paragraph
+          size="sm"
+          className="flex flex-col font-medium @expanded:flex-row @expanded:gap-x-1"
+        >
           <span>{when.text}</span>
           {when.also !== null && (
             <span className="text-muted">
               <span aria-hidden className="hidden @expanded:inline">
-                {' · '}
+                {'· '}
               </span>
               {when.also}
             </span>
           )}
         </Paragraph>
         {/* Sized by this page's own width: the dashboard's preview is a column beside a form. */}
-        <Heading level={1} className="text-3xl leading-[1.05] break-words @medium:text-5xl">
+        <Heading
+          level={1}
+          className="text-3xl leading-[1.05] text-balance break-words @medium:text-5xl @expanded:text-6xl"
+        >
           {name}
         </Heading>
         {summary !== '' && (
@@ -181,14 +190,15 @@ function EventHero({ content, labels, Image, actions, fromPrice }: PartProps) {
 }
 
 /**
- * The tickets: straight after the title in one column, and a panel that stays in view beside the
- * details in two, scrolling inside itself when the list is long (decision 791).
+ * The tickets: straight after the title in one column, and in two a panel beside the details,
+ * under the hero, that stays in view while they scroll, scrolling inside itself when the list is
+ * long (decisions 791, 880).
  */
 function TicketPanel({ labels, tickets, ticketsNote }: PartProps) {
   return (
     <section
       aria-label={labels.tickets}
-      className="flex scroll-mt-20 flex-col gap-3 @expanded:sticky @expanded:top-20 @expanded:col-start-2 @expanded:row-span-2 @expanded:row-start-1 @expanded:max-h-[calc(100dvh-6.5rem)] @expanded:overflow-hidden @expanded:rounded-xl @expanded:border @expanded:border-separator @expanded:bg-surface"
+      className="flex scroll-mt-20 flex-col gap-3 @expanded:sticky @expanded:top-20 @expanded:col-start-2 @expanded:row-start-2 @expanded:max-h-[calc(100dvh-6.5rem)] @expanded:overflow-hidden @expanded:rounded-xl @expanded:border @expanded:border-separator @expanded:bg-surface"
       id="tickets"
     >
       <header className="flex flex-col gap-0.5 @expanded:px-5 @expanded:pt-5">
@@ -214,7 +224,8 @@ function TicketPanel({ labels, tickets, ticketsNote }: PartProps) {
  * width, not the window's, because the preview is narrower than the page it sits on.
  *
  * The DOM runs hero, tickets, details, which is the one-column order, so a keyboard meets the
- * tickets where a phone shows them; two columns place the panel beside both.
+ * tickets where a phone shows them, before the long read; two columns put the hero across the top
+ * and the panel beside the details under it.
  */
 export function EventPage(props: EventPageProps) {
   const { content, brand } = props;
@@ -248,7 +259,7 @@ export function EventPage(props: EventPageProps) {
         </div>
       )}
 
-      <div className="mx-auto grid w-full max-w-site grid-cols-1 gap-10 px-4 pt-0 pb-6 @medium:px-8 @medium:py-10 @expanded:grid-cols-[minmax(0,7fr)_minmax(20rem,5fr)] @expanded:grid-rows-[auto_1fr] @expanded:items-start">
+      <div className="mx-auto grid w-full max-w-site grid-cols-1 gap-10 px-4 pt-0 pb-6 @medium:px-8 @medium:py-10 @expanded:grid-cols-[minmax(0,7fr)_minmax(20rem,5fr)] @expanded:items-start">
         <EventHero {...parts} />
         <TicketPanel {...parts} />
         <EventDetails

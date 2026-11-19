@@ -518,6 +518,11 @@ is the event page's LCP, which doc 11 and doc 16 carry.
 - [x] Account › Organisations, with leaving one, refused for the only owner (848)
 - [ ] Changing the account's email, with the new address proved
 
+**The owner's review of the storefront, 19 November (decisions 880-889)**
+
+- [x] The event page's hero across the page, with the details and the sticky ticket panel in two
+  columns under it (880)
+
 **Launch**
 
 - [ ] Open self-serve sign-up, with limits on new organisers

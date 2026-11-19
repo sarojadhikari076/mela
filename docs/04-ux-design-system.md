@@ -35,7 +35,7 @@ Mela should feel like a well-made physical ticket: tactile, confident and a litt
 | Numbers | Tabular figures in all prices and tables |
 | Corners | `--radius` and `--field-radius` of `0.125rem`, which makes buttons and cards 6px and fields 2px, as the theme builder shows them |
 | Elevation | Surface steps and thin borders, with shadows reserved for overlays |
-| Imagery | Organiser artwork, beside the title on desktop and below it on phones |
+| Imagery | Organiser artwork, a banner above the title at every width: edge to edge on a phone, and on a laptop the page's width at most 24rem tall (decision 880) |
 | Fields | The preset's own: no border, and a fill. On anything raised (cards, drawers, dialogs, tables) they take `--default`, the fill of HeroUI's secondary variant, through tokens, so no field sets a variant. They're 36px beside a 36px button, and 40px below `md`, where buttons are |
 | Links | `TextLink` inside a sentence or as a row's name, taking its size and weight from what's around it; elsewhere, the same look is the `text-link` utility. `ActionLink` in a panel's header: small, muted, with a chevron, so it never competes with the heading. Breadcrumbs carry the way back; there is no back link |
 | Icons | Gravity UI icons on every button with a verb, every menu item and every tab. An icon-only button is `IconButton`, whose label is its accessible name and its tooltip. A button that waits on the server is `PendingButton`, whose icon becomes the spinner. A row's spare actions are a `RowMenu`. A bin means delete: archiving has its own icon |
@@ -312,7 +312,7 @@ its three.js chunk: the second scene in the storefront costs **2.8 KB** on top o
 
 - Mobile: full-bleed image, title, date, place, all-in "from" price, sticky "Get tickets" bar.
 - An event in Nepal gives its date in Bikram Sambat after the AD one, as "Sat, 20 Mar 2027, 18:00 · 6 Chaitra 2083 BS", wherever a buyer sees it. Months are spelled as Nepali calendars spell them (decision 439).
-- Desktop: from 1024px of page, two columns, the details on the left and the ticket picker with its all-in total in a sticky column on the right; below that, one column with the bar pinned to the bottom.
+- Desktop: from 840px of its own width, the hero (cover, date, title, summary, and the byline, Add to calendar and Share) runs across the whole page, and only under it two columns: the details on the left and the ticket picker with its all-in total in a panel on the right that stays in view while they scroll (decisions 791, 880). The cover is 5:2 there, held under 24rem and under 45% of the window so the tickets still start near a laptop's fold; with no artwork the poster is a 4:1 band, and the heading under it says the name. Below 840px, one column in the order a buyer who came to buy needs it: hero, tickets, then the details, with the bar pinned to the bottom.
 - Sections: tickets, about, lineup or timetable, location, FAQs, organiser, refund policy. Built so far: tickets, about, organiser, age and refund policy, in `EventPage` from `packages/ui`.
 - Its columns follow its own width, not the window's, so the dashboard's preview matches.
 

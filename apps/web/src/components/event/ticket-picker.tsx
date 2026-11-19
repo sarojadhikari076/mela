@@ -238,7 +238,9 @@ export function TicketPicker({
   };
 
   // The basket is the panel's footer where the page has two columns and the bar on a phone
-  // (decision 791). Each is hidden where the other shows, so only one is ever read out.
+  // (decision 791). Each is hidden where the other shows, so only one is ever read out. A sticky
+  // child stops short of its scroll area by that area's padding, so the footer's offset is the
+  // padding's negative, which seats it on the panel's edge with its own 1rem under the button.
   return (
     <>
       <EventTicketList
@@ -255,7 +257,7 @@ export function TicketPicker({
           {isExpanded !== false && (
             <div
               aria-label={t('picker.basket')}
-              className="hidden @expanded:sticky @expanded:bottom-0 @expanded:-mx-5 @expanded:-mb-5 @expanded:mt-2 @expanded:flex @expanded:flex-col @expanded:gap-2 @expanded:border-t @expanded:border-separator @expanded:bg-surface @expanded:px-5 @expanded:py-4"
+              className="hidden @expanded:sticky @expanded:-bottom-5 @expanded:-mx-5 @expanded:-mb-5 @expanded:mt-2 @expanded:flex @expanded:flex-col @expanded:gap-2 @expanded:border-t @expanded:border-separator @expanded:bg-surface @expanded:px-5 @expanded:py-4"
               role="region"
             >
               <BasketSummary place="panel" {...summary} />
