@@ -2,6 +2,7 @@ import { Processor } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
 
+import { withSendScope } from '../email/send-scope.js';
 import { ReportingWorkerHost } from '../queue/reporting-worker-host.js';
 
 import { DomainEventRegistry } from './domain-event-registry.js';
@@ -30,8 +31,16 @@ export class DomainEventsProcessor extends ReportingWorkerHost {
       return;
     }
 
-    // One consumer's failure mustn't stop the others. Its retry repeats them all, and they cope.
-    const results = await Promise.allSettled(handlers.map((handler) => handler(payload)));
+    // One consumer's failure mustn't stop the others. Its retry repeats them all, and they cope:
+    // each runs in a send scope named by the outbox row and its place, so the emails it already
+    // sent go again under the same keys and Resend drops them (decision 810).
+    const results = await Promise.allSettled(
+      handlers.map((handler, index) =>
+        job.id === undefined
+          ? handler(payload)
+          : withSendScope(`${job.id}/${String(index)}`, () => handler(payload)),
+      ),
+    );
     const failure = results.find((result) => result.status === 'rejected');
 
     if (failure) {

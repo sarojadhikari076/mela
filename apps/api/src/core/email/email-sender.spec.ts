@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EnvService } from '../config/env.service.js';
 
 import { EmailSender, type OutgoingEmail } from './email-sender.js';
+import { withSendScope } from './send-scope.js';
 
 const BASE = {
   WEB_URL: 'http://localhost:3000',
@@ -137,5 +138,32 @@ describe("an email's site", () => {
         },
       ],
     });
+  });
+
+  it("names an email sent inside a job, so Resend drops the job's retry (decision 810)", async () => {
+    const fetched = stubFetch(ok());
+    const resend = sender({ RESEND_API_KEY: 're_test' });
+
+    await withSendScope('outbox-1/0', () => resend.send(email));
+    await withSendScope('outbox-1/0', () => resend.send(email));
+
+    const headers = fetched.mock.calls.map(
+      ([, init]) => (init?.headers as Record<string, string>)['idempotency-key'],
+    );
+
+    expect(headers[0]).toMatch(/^[0-9a-f]{64}$/);
+    expect(headers[1]).toBe(headers[0]);
+  });
+
+  it("keeps a caller's own key over the job's", async () => {
+    const fetched = stubFetch(ok());
+
+    await withSendScope('outbox-1/0', () =>
+      sender({ RESEND_API_KEY: 're_test' }).send({ ...email, idempotencyKey: 'refund-by-hand/1' }),
+    );
+
+    const [, init] = fetched.mock.calls[0] ?? [];
+
+    expect((init?.headers as Record<string, string>)['idempotency-key']).toBe('refund-by-hand/1');
   });
 });

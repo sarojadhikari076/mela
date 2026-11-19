@@ -2688,3 +2688,7 @@ Decision 004's trade-offs are managed deliberately:
 ### 809. Bank account numbers are sealed under a key ring of their own, `PAYOUT_SEAL_KEYS`, newest first
 
 **Instead of:** Keeping the key derived from `BETTER_AUTH_SECRET` (rotating that secret after a leak, as the runbook says to, would have left every sealed number unreadable); or one `PAYOUT_SEAL_KEY` (rotating it would have the same gap) **Why:** Each value names its key (`v2.<id>.…`), so putting a new key first rotates with no gap, and `pnpm payouts:reseal` moves old values onto it, after which the old key or the server secret can go. `v1.` values still open under the derived key, so turning the ring on loses nothing. A malformed ring stops the boot
+
+### 810. Every email an outbox job sends carries an idempotency key made from the job and which email it is
+
+**Instead of:** Passing the outbox event id to each handler and keying each send by hand (some sixty handlers, and any forgotten one still repeats); or recording each send in a table before it goes **Why:** A job retried after a later send failed sent the earlier ones again, so a team notice reached its first recipients twice. The processor now runs each handler in an async-local send scope named by the outbox row and the handler's place, and `EmailSender` keys an unnamed email by that scope, its kind, its recipient and how many of those came before it, which a retry repeats exactly. Resend keeps a key 24 hours and answers 409 for one it has seen, which counts as sent. A caller's own key still wins

@@ -4,6 +4,8 @@ import { Injectable } from '@nestjs/common';
 
 import { EnvService } from '../config/env.service.js';
 
+import { scopedIdempotencyKey } from './send-scope.js';
+
 export type EmailAttachment = {
   filename: string;
   /** Base64. */
@@ -60,8 +62,11 @@ export class EmailSender {
 
   async send(email: OutgoingEmail): Promise<void> {
     const key = this.env.get('RESEND_API_KEY');
+    // Inside an outbox job, an email the caller didn't name gets the job's key for it (decision 810).
+    const idempotencyKey = email.idempotencyKey ?? scopedIdempotencyKey(email.to, email.tag);
+    const named = { ...email, ...(idempotencyKey !== undefined && { idempotencyKey }) };
 
-    await (key ? this.sendWithResend(email, key) : this.sendToMailpit(email));
+    await (key ? this.sendWithResend(named, key) : this.sendToMailpit(named));
   }
 
   private async sendWithResend(
