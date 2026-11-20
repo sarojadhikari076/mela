@@ -386,15 +386,26 @@ Mela and retires its paper diary. Two people booking the same hall part and shif
 moment get one booking and one refusal, proved by a test. Every receipt names who took the money
 and matches a bill in the palace's own book.
 
-**P2, the family pack.** Designed in detail once P0 has answered how deposits, plates and the
-sagun book work today:
+**P2, the family pack.** Built ahead of the visits, to demo standard on seeded data (decision
+920, superseding 669's wait); doc 22's "The family pack" has the design. A new module, `hosts`,
+reads a booking only through `bookings`' `FamilyBookings` port (921). One slice each:
 
-- [ ] P2a: the family's page: the booking, payments, receipts and what's due; reached by phone
-  proof; people the host trusts added as delegates
-- [ ] P2b: households and RSVPs, invited by share link or SMS; the expected headcount; the
-  guarantee deadline
-- [ ] P2c: household passes on the function's private event, one pass admitting up to N, scanned
-  offline; arrivals live on the venue's screen
+- [ ] P2a: the family's page, `/ne/f/<booking>`, in Nepali at 375 px: the function, its money,
+  each receipt and what falls due, by BS date. Reached by a code texted to the host's or a
+  delegate's mobile, Find my tickets' way and caps, and a signed seven-day proof re-checked on
+  every request. The host adds delegates by name and mobile with a set of permissions (`MONEY`
+  now) and removes them; a removed delegate is out on their next request. The venue's booking page
+  shares the link as WhatsApp or Viber text. Test first: a number reaches only its own bookings, a
+  removed delegate loses access at once, and codes are capped
+- [ ] P2b: households, each invited by its own signed link, shared free or texted on the venue's
+  plan behind its SMS approval (738); an RSVP is a count up to those invited; the expected
+  headcount is their sum; the guarantee deadline comes from the terms the family agreed (706).
+  The venue reads counts only, proved by a test over every venue response
+- [ ] P2c: household passes on the function's private event (307), issued as guest orders (235):
+  a ticket `admits` N (1 for every other ticket) and a scan records `people`, scanned once with
+  "how many?" and held by the database; `one_admission_per_ticket` unchanged and every check-in
+  test passing as it is, with concurrency and offline-merge tests for passes; manifests name no
+  household; arrivals live on the venue's booking page ("312 of 340 arrived")
 - [ ] P2d: the sagun ledger: gift-table mode in the door app, offline, used by the family's
   delegates; cash and QR side by side; totals and export; never visible to the venue; carried to
   the family's next function (decision 666)

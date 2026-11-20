@@ -5,7 +5,7 @@ gives the families who book it a guest list, a door and a sagun ledger. It sits 
 platform as ticketing, which keeps running. This doc covers the strategy and the product design,
 and answers whether to change existing code or add new code. The research behind it is the
 owner's (`private/research/`, git-ignored). Doc 12's Phase P has the
-build checklist and `STATUS.md` the build state. Decisions 660 to 669.
+build checklist and `STATUS.md` the build state. Decisions 660 to 669; P2's from 920.
 
 ## The idea
 
@@ -176,7 +176,7 @@ as an event with a pool of one would put a wedding's quote through a checkout bu
 | Roles and grants | Six roles over ticketing subjects | Keep the six roles; add venue subjects (Hall, Booking, Receipt) to `GRANTS`. `event_manager` books, `finance` takes payments, `door_staff` runs the gate and reads the function sheet (`FunctionSheet`, decision 680). Labels can read differently for venues. A new role (kitchen) only when a venue asks | P1a, built (671); `FunctionSheet` in P1h (680) |
 | Document numbering | `InvoiceSequence` numbers tax invoices and invoices per organisation and fiscal year | A series per sequence, so receipts number on their own without touching invoices | P1, built (720) |
 | Messages | `Message` belongs to an event; the buyer pays for SMS | A message belongs to an event or a booking; a venue's SMS counts against its plan | P1, built (721) |
-| One pass for a household | One ticket admits one person, once (`one_admission_per_ticket`) | A pass that admits up to N people, scanned once with "how many?" | P2 |
+| One pass for a household | One ticket admits one person, once (`one_admission_per_ticket`) | A pass that admits up to N people, scanned once with "how many?": `ticket.admits` and `scan.people`, the index unchanged ("The family pack" below) | P2c |
 | Payments into the venue's own account | `PaymentToStart` needs a checkout; `PaymentAccount` is Stripe only | A payment can be started for a booking's instalment, and a venue can connect its own Khalti, eSewa or Fonepay merchant | P4 |
 
 ### New
@@ -186,8 +186,8 @@ as an event with a pool of one would put a wedding's quote through a checkout bu
 | `venues` | Halls and the parts they combine from, shifts, the price card (hall rent, per-plate packages and their menus, add-ons, peak-date pricing), booking terms | P1b, built (672-674) |
 | `bookings` | Enquiries, tentative holds and waitlists, the booking and its quote, the payment schedule, payments recorded, receipts, cancellations and date changes, the function sheet | P1; the calendar, enquiries, holds and waitlist built in P1d (690-698), the quote in P1e (699-703), the forward book and the function sheet in P1h (679, 680) |
 | Saait dates | Platform reference data per BS year (marriage, bratabandha, pasni), entered by staff from the published patro, owned by `platform-settings` | P1c, built (676) |
-| `hosts` | The family's access, households, invitations and RSVPs, the link to the function's private event | P2 |
-| `gifts` | The sagun ledger, outside the venue's reach, carried across a family's functions | P2 |
+| `hosts` | The family's access and delegates, households, invitations and RSVPs, the link to the function's private event (decision 921) | P2a to P2c |
+| `gifts` | The sagun ledger, outside the venue's reach, carried across a family's functions | P2d |
 
 ### Don't touch
 
@@ -216,6 +216,11 @@ Instalment      booking, due date, amount
 BookingPayment  booking, amount, method (cash, QR, bank, cheque, wallet), received by,
                 reference, venue's bill number, receipt; voided with a reason, never deleted
 Receipt         organisation, series number per Nepali fiscal year, BS and AD dates
+BookingDelegate organisation, booking, name, mobile, permissions, added, removed (P2a, `hosts`)
+Household       organisation, booking, name, people invited, mobile, invited how and when, the
+                RSVP's count and when (P2b, `hosts`)
+FunctionEvent   a confirmed booking's private event, one a booking (P2c, `hosts`); a ticket's
+                `admits` and a scan's `people` (P2c, `ticketing` and `checkin`)
 ```
 
 ## Phases
@@ -231,9 +236,113 @@ The build order and exit tests are in doc 12's Phase P. In short:
 | P4 | Online money and the back office | Payment links into the venue's own account, the VAT-bill route, kitchen lists, casual staff, vendors, the enquiry assistant | Paying venues ask for each item before it's built |
 
 **P1 is built to demo standard first**, because the owner shows it at every December visit, and
-a calendar that works on the owner's phone is a stronger pitch than a slide. P2 onwards waits for
-what the visits find (decision 669): the deposit practice, how the sagun book is kept, how plates
-are counted, and whether palaces want public nights.
+a calendar that works on the owner's phone is a stronger pitch than a slide. **P2 is built now
+too, ahead of the visits** (the owner's call on 20 November, decision 920, which supersedes 669's
+wait for P2): to demo standard, on seeded data, with each thing the visits may change in one
+place. P3 onwards still waits for what the visits find, above all whether palaces want public
+nights.
+
+## The family pack (P2), as designed
+
+The pack is the family's, not the venue's (rule 4, decision 666). It is free, names Mela, and
+works on a phone in Nepali with no account. Doc 12's Phase P has the slices and their exit tests.
+
+### What the visits may change, and where each lives
+
+| Unknown until the visits | Where it lives, so changing it is one edit |
+|---|---|
+| Deposit practice: what share, when the balance falls due | `booking_terms` and `instalmentSchedule` (P1, decisions 700 and 722), unchanged |
+| When the final plate count is due | `guaranteeDeadline` in `hosts/domain`, from the terms the family agreed (decision 706's rule) |
+| How plates are counted on the night | `settlementCount` in `hosts/domain`: arrivals counted at the gate against RSVPs and the guarantee (P2c) |
+| How the sagun book is kept, and by whom | P2d's ledger and the `GIFTS` permissions it adds to a delegate |
+
+### The `hosts` module
+
+A module of its own beside `bookings` (decision 921). It owns the family's tables:
+`booking_delegate` (P2a), `household` (P2b) and the link to the function's private event (P2c).
+It reads a booking only through `FamilyBookings`, a read port `bookings` exports in a module with
+no routes, as `VenueReads` is for `venues` (decision 690): who the host is, the function's facts,
+and its money, receipts and what's due. It writes nothing of `bookings`'. Its routes are the
+family's, public and under `/v1/family`, authorised by the family's own proof, never by a venue
+member's role. What the venue reads from it (P2b's headcount, P2c's arrivals) are counts.
+
+### Who the family is
+
+- **The host** is whoever holds the mobile on the booking: the number the venue took down, which
+  its receipts and reminders already go to. The venue changes it; the host can't. The host sees
+  everything, and alone adds and removes delegates.
+- **A delegate** is someone the host trusts: a son abroad, the bride's uncle, whoever keeps the
+  sagun book. The host adds them from the family's page by name and mobile, up to ten a booking,
+  and chooses what they may do. Each proves their own number. A delegate can't add delegates, so
+  every way in traces back to the host's choice.
+- **Permissions** are a set on the delegate's row, so a later slice adds one without reshaping
+  anything. Every delegate sees the function itself (where, when, its state, the headcount).
+  `MONEY` adds payments, receipts and what's due (P2a); `GUESTS` invites households and reads
+  RSVPs (P2b); P2d adds its own for the gift table and the ledger.
+- **Removed, not deleted.** A removed delegate keeps their row, with when, as the family's own
+  history, and loses access on their next request.
+
+### How the family gets in (P2a)
+
+1. The venue shares the family's page from the booking, as WhatsApp or Viber text written in
+   Nepali, from the manager's own phone, at no cost (rule 6). The link is
+   `/ne/f/<booking>`, which opens nothing by itself.
+2. The page asks for a mobile and texts a six-digit code, the way Find my tickets does
+   (decisions 455, 803 and 814): one live code a number, a minute between codes, five tries, the
+   number's hourly and daily caps and Mela's daily ceiling, with the same answer whether or not
+   the number is known. A number is known only as the host or a live delegate of a booking that is
+   held, confirmed, completed or cancelled, at a venue staff have approved to text (decision 738),
+   so nobody can use the page to text a stranger.
+3. The code proves the number, and the browser keeps a signed proof of it for seven days. Every
+   request reads afresh which bookings that number reaches and as whom, so a delegate the host
+   removes, or a host number the venue corrects, is out at once. Nothing is stored on the server.
+4. The page shows the function: the venue, hall, shift and BS date, its state, and, with `MONEY`,
+   the all-in total, what is paid with each receipt, and what falls due when. The host also sees
+   the delegates, and adds or removes them.
+
+### Households and RSVPs (P2b)
+
+- A **household** is one invitation: a name, how many it invites, and optionally a mobile. The
+  host, or a delegate with `GUESTS`, adds households one at a time or from a pasted list.
+- **Inviting** sends the household its own link, `/ne/i/<household>#<key>`, signed as a quote's
+  link is (decision 701). By share link from the family's own phone it costs nothing; by SMS it is
+  the venue's text, counted against its plan through `BookingMessages`, behind its SMS approval
+  and limits (decisions 721 and 738), once per household.
+- **An RSVP** is a count, from none up to the number invited, given on the household's link with
+  no code: an invitation is not a secret worth a text. It can change until the guarantee deadline.
+- **The expected headcount** is the sum of the counts. The family's page shows it beside the
+  households yet to answer and how many they invite, and the **guarantee deadline**: the terms'
+  `guaranteeDays` before the function, from the terms the family agreed (decision 706).
+
+### The household pass (P2c)
+
+- A confirmed booking's function gets a **private, unlisted event** (decision 307) in the venue's
+  organisation, made through `events`' port: one occurrence at the hall's shift, one admission
+  ticket, "Household pass". Each household that says yes gets a guest order (decision 235) with
+  one pass, so the door app's signed QR codes, offline vault, manifests and gates work unchanged.
+- **One pass admits up to N people, scanned once with "how many?"** A ticket gains `admits`,
+  1 for every ticket that isn't a pass, and a scan gains `people`, 1 to `admits`, held by the
+  database. `one_admission_per_ticket` is unchanged, so a pass still has one admission an
+  occurrence, two doors racing it get one admission and one refusal, an offline merge flags the
+  loser as it does a ticket's, and every check-in test passes as it is. Late arrivals from a
+  household already in are added to its admission, online, up to N.
+- **The manifest names no household** for a function's pass, only the pass and its N: door staff
+  count, they don't learn the guest list.
+- **Arrivals** are the sum of `people` over live admissions, shown on the venue's booking page and
+  the family's page as "312 of 340 arrived", against the expected headcount.
+
+### What the venue can and can't see (rule 4)
+
+| The venue sees | The venue never sees |
+|---|---|
+| That the family's page exists, and the link to share it | Who the delegates are, or their numbers |
+| Households invited, RSVPs in, the expected headcount (P2b) | A household's name, number or answer |
+| Arrivals counted at the gate (P2c) | The guest list, on any screen or manifest |
+| Its own bookings, money and receipts, as in P1 | Any gift, total or ledger (P2d) |
+
+The family's actions are never in the venue's audit log, which its admins read. No venue role has
+a route into `hosts`' tables but counts, and a test reads every venue response for a booking with
+delegates and households and finds none of their names or numbers.
 
 ## Price
 
