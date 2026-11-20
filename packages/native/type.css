@@ -1,0 +1,16 @@
+/*
+ * Where the phone's type scale differs from the web's (decision 989). iOS clips text at its line
+ * box, which a browser and Android don't, and Tailwind sets 1.2 or tighter from `text-3xl` up, so
+ * Devanagari's marks above the headline lost their tops in a Nepali heading. The web gives Nepali
+ * headings 1.25 through `:lang(ne)` (doc 04). Uniwind has no `:lang`, and the language can change
+ * while a screen is open, so every language takes 1.25 here: two pixels on an English heading.
+ */
+@theme {
+  --text-3xl--line-height: 1.25;
+  --text-4xl--line-height: 1.25;
+  --text-5xl--line-height: 1.25;
+  --text-6xl--line-height: 1.25;
+  --text-7xl--line-height: 1.25;
+  --text-8xl--line-height: 1.25;
+  --text-9xl--line-height: 1.25;
+}

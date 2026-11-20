@@ -11,10 +11,13 @@
   "//exports": "Source, not dist: only Metro and Jest read this package, and both compile TypeScript as they bundle (decision 987).",
   "exports": {
     "./theme.css": "./theme.css",
+    "./type.css": "./type.css",
     "./providers": "./src/providers.tsx",
     "./auth": "./src/auth.ts",
     "./api": "./src/api.ts",
-    "./identity": "./src/identity.ts"
+    "./identity": "./src/identity.ts",
+    "./screen": "./src/screen.tsx",
+    "./device": "./src/device.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -23,27 +26,35 @@
   },
   "peerDependencies": {
     "@better-auth/expo": "catalog:",
+    "@tanstack/react-query": "catalog:",
     "better-auth": "catalog:",
     "expo-constants": "catalog:mobile",
-    "expo-secure-store": "catalog:mobile",
-    "heroui-native": "catalog:mobile",
-    "react": "catalog:mobile",
-    "react-native": "catalog:mobile",
-    "react-native-gesture-handler": "catalog:mobile"
-  },
-  "devDependencies": {
-    "@better-auth/expo": "catalog:",
-    "@mela/config": "workspace:*",
-    "@types/react": "catalog:",
-    "better-auth": "catalog:",
-    "eslint": "catalog:",
-    "expo-constants": "catalog:mobile",
+    "expo-network": "catalog:mobile",
     "expo-secure-store": "catalog:mobile",
     "heroui-native": "catalog:mobile",
     "react": "catalog:mobile",
     "react-native": "catalog:mobile",
     "react-native-gesture-handler": "catalog:mobile",
+    "react-native-safe-area-context": "catalog:mobile",
+    "uniwind": "catalog:mobile"
+  },
+  "devDependencies": {
+    "@better-auth/expo": "catalog:",
+    "@mela/config": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@types/react": "catalog:",
+    "better-auth": "catalog:",
+    "eslint": "catalog:",
+    "expo-constants": "catalog:mobile",
+    "expo-network": "catalog:mobile",
+    "expo-secure-store": "catalog:mobile",
+    "heroui-native": "catalog:mobile",
+    "react": "catalog:mobile",
+    "react-native": "catalog:mobile",
+    "react-native-gesture-handler": "catalog:mobile",
+    "react-native-safe-area-context": "catalog:mobile",
     "typescript": "catalog:",
+    "uniwind": "catalog:mobile",
     "vitest": "catalog:"
   },
   "dependencies": {

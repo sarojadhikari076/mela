@@ -30,6 +30,8 @@
     "noOrganisations": "You aren't on any organisation's team yet.",
     "active": "Active",
     "switchTo": "Switch to {name}",
+    "switch": "Switch",
+    "switchFailed": "That didn't switch. Check your connection and try again.",
     "signOut": "Sign out"
   }
 }

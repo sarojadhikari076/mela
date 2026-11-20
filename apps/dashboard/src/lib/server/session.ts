@@ -44,6 +44,7 @@ import {
   issueCountsSchema,
   issueListSchema,
   vatSettingsSchema,
+  activeMembership,
 } from '@mela/contracts';
 import type {
   ListAttendeesQuery,
@@ -75,13 +76,9 @@ export const getMemberships = cache(async () => (await getCurrentUser())?.member
  * organization if that's unset or no longer valid.
  */
 export const getActiveMembership = cache(async () => {
-  const [user, memberships] = await Promise.all([getCurrentUser(), getMemberships()]);
+  const user = await getCurrentUser();
 
-  if (user?.viewing) {
-    return user.viewing.membership;
-  }
-
-  return memberships.find(({ id }) => id === user?.activeOrganizationId) ?? memberships[0] ?? null;
+  return user ? activeMembership(user) : null;
 });
 
 export async function getMembers(organizationId: string, query: ListMembersQuery) {

@@ -120,7 +120,7 @@ These were the current versions on npm on 20 November 2026. M1 pins the newest s
 | Randomness | expo-crypto | 58 | `getRandomValues` and `randomUUID` on Hermes |
 | Languages | use-intl, `@formatjs/intl-pluralrules`, expo-localization | The repo's 4.14 / 7.1 / 58 | The door app's ICU messages. Hermes has no `Intl.PluralRules`, so the polyfill is forced |
 | Forms | React Hook Form with Zod | The repo's | The same schemas as the API and the web |
-| Network state | `@react-native-community/netinfo` | 12.0 | Online state for TanStack Query and the sync loops |
+| Network state | expo-network | 58 | Online state for TanStack Query, Better Auth's client and the sync loops (decision 989) |
 | Live updates | `expo/fetch` streaming | 58 | The dashboard's server-sent events while the app is open; push while it's closed |
 | Push | expo-notifications with Expo's push service | 58 | One way to send to Apple and Google, from the worker (decision 977) |
 | Device | expo-haptics, expo-audio, expo-print, expo-sharing, expo-clipboard, expo-calendar, expo-image-picker, expo-document-picker, expo-web-browser, expo-local-authentication, expo-screen-capture, expo-background-task | 58 | Scan feedback; printing and sharing; images and CSV imports; Stripe onboarding and wallet pages in an in-app browser; app lock; no screenshots of codes or the ledger; sending queued work in the background |

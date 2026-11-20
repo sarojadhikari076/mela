@@ -1,24 +1,28 @@
-import type { CurrentUser } from '@mela/contracts';
+import { activeMembership, type CurrentUser } from '@mela/contracts';
+import { Screen } from '@mela/native/screen';
 import { Button, Card, Chip } from 'heroui-native';
 import { ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 export type HomeScreenProps = {
   user: CurrentUser;
   onSwitch: (organizationId: string) => void;
   onSignOut: () => void;
+  /** A switch is on its way to the API, so another can't start until it lands. */
+  isSwitching?: boolean;
 };
 
 /**
- * Who is signed in and the organisations they work for, until M2 brings the palace's day. The
- * active one is marked; any other can be switched to, as from the dashboard's account menu.
+ * Who is signed in and the organisations they work for, until M2 brings the palace's day. The one
+ * they work in is marked, by the dashboard's rule; any other can be switched to, as from the
+ * dashboard's account menu. Each button says "Switch" and tells a screen reader where to.
  */
-export function HomeScreen({ user, onSwitch, onSignOut }: HomeScreenProps) {
+export function HomeScreen({ user, onSwitch, onSignOut, isSwitching = false }: HomeScreenProps) {
   const t = useTranslations('home');
+  const activeId = activeMembership(user)?.id;
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
+    <Screen>
       <ScrollView contentContainerClassName="gap-6 p-6">
         <Text accessibilityRole="header" className="text-2xl font-bold text-foreground">
           {t('signedInAs', { name: user.name })}
@@ -29,37 +33,34 @@ export function HomeScreen({ user, onSwitch, onSignOut }: HomeScreenProps) {
           {user.memberships.length === 0 && (
             <Text className="text-muted">{t('noOrganisations')}</Text>
           )}
-          {user.memberships.map(({ id, name }) => {
-            const isActive = id === user.activeOrganizationId;
-
-            return (
-              <Card key={id}>
-                <Card.Body className="flex-row items-center justify-between gap-3">
-                  <Card.Title className="flex-1">{name}</Card.Title>
-                  {isActive ? (
-                    <Chip>{t('active')}</Chip>
-                  ) : (
-                    <Button
-                      accessibilityLabel={t('switchTo', { name })}
-                      onPress={() => {
-                        onSwitch(id);
-                      }}
-                      size="sm"
-                      variant="secondary"
-                    >
-                      {t('switchTo', { name })}
-                    </Button>
-                  )}
-                </Card.Body>
-              </Card>
-            );
-          })}
+          {user.memberships.map(({ id, name }) => (
+            <Card key={id}>
+              <Card.Body className="flex-row items-center justify-between gap-3">
+                <Card.Title className="flex-1">{name}</Card.Title>
+                {id === activeId ? (
+                  <Chip>{t('active')}</Chip>
+                ) : (
+                  <Button
+                    accessibilityLabel={t('switchTo', { name })}
+                    isDisabled={isSwitching}
+                    onPress={() => {
+                      onSwitch(id);
+                    }}
+                    size="sm"
+                    variant="secondary"
+                  >
+                    {t('switch')}
+                  </Button>
+                )}
+              </Card.Body>
+            </Card>
+          ))}
         </View>
 
         <Button onPress={onSignOut} variant="tertiary">
           {t('signOut')}
         </Button>
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }

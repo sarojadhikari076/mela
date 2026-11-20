@@ -21,7 +21,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   // Over-the-air updates come with the first store build (doc 12's R1, decision 978).
   updates: { enabled: false },
-  plugins: ['expo-router'],
+  plugins: [
+    'expo-router',
+    // English and Nepali in the phone's per-app language setting, so staff can read the app in
+    // Nepali on an English phone; neither is written right to left (decision 989).
+    ['expo-localization', { supportedLocales: ['en', 'ne'], supportsRTL: false }],
+  ],
   experiments: {
     typedRoutes: true,
   },

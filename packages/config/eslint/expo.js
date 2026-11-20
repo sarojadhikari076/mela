@@ -54,6 +54,31 @@ export const expo = defineConfig(
     languageOptions: { globals: globals.node },
   },
   {
+    // Uniwind styles React Native's own components; `SafeAreaView` takes a `className` it then
+    // ignores, which typechecks and passes Jest but lays the screen out wrong (decision 989).
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/screen.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react-native-safe-area-context',
+              importNames: ['SafeAreaView'],
+              message: 'Use Screen from @mela/native/screen, which Uniwind can style.',
+            },
+            {
+              name: 'react-native',
+              importNames: ['SafeAreaView'],
+              message: 'Deprecated and iOS-only. Use Screen from @mela/native/screen.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['src/**/*.{ts,tsx}'],
     ignores: TEST_FILES,
     rules: {

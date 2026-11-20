@@ -3,6 +3,8 @@
 @import 'heroui-native/styles';
 /* Mela's colours and shapes, written from the web's theme (decision 987). */
 @import '@mela/native/theme.css';
+/* Line heights that keep Nepali's marks whole on iOS (decision 989). */
+@import '@mela/native/type.css';
 
 /* Tailwind finds class names in the app's own source. */
 @source './';

@@ -476,11 +476,12 @@ phones, against doc 23's budgets. Tick an item in the commit that finishes it.
 
 - [x] `apps/business` on Expo SDK 58 with development builds; the `mobile` catalog; Metro's single
   React and its test; lint, types, boundaries, knip and duplication covering it; `pnpm gate`
-  running its checks and an `expo export` (decisions 982 and 983; no development build has run
-  yet, doc 20)
+  running its checks and an `expo export` (decisions 982 and 983); development builds on the
+  Android emulator and the iOS simulator (decision 989)
 - [ ] `packages/native`: the theme from one token source shared with the web, fonts, HeroUI Native,
   the API client with app headers, TanStack Query persisted to the encrypted database, online
-  state, Sentry
+  state, Sentry (done: the theme, HeroUI Native, the API client, online state and the screen
+  frame, decisions 987 and 989)
 - [ ] Languages: use-intl with the forced `Intl.PluralRules` polyfill, and `@mela/i18n`'s golden
   file proved equal on Hermes on both platforms
 - [x] The API: `better-auth` 1.7.26 with `@better-auth/expo`, the apps' trusted origins, Apple and

@@ -37,15 +37,14 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
 
 **Building Phase M's M1** (doc 12). **Done:** `apps/business` on Expo SDK 58 with HeroUI Native,
 the `mobile` catalog, Jest, and the gate's checks; `pnpm build` bundles both platforms and proves
-one React (982, 983); pnpm 11.28.13 keeps each project's optional peers its own (984). The
-API serves the apps: Better Auth 1.7.26 with its Expo plugin, the origin guard naming the app,
-`GET /v1/app-versions` (985, 986). `packages/native` holds the shared theme (987), auth and API
-clients; Mela Business signs in with a password and two-step code, switches organisation and
-signs out, in English and Nepali, proved by Jest (988). **Now:** the build Mac's toolchain. The
-Android SDK (platform 37.0, NDK 27.1, a Pixel image) is installing into `~/Library/Android/sdk`,
-licences accepted by the owner; watchman is skipped, as it conflicts with Homebrew's `thrift`.
-**Next:** a Pixel emulator, `pnpm --filter @mela/business android`, sign in against `pnpm dev`;
-then iOS once **the owner** installs Xcode and runs doc 20's `sudo` line; then M1's rest (doc 12).
+one React (982-984). The API serves the apps: Better Auth's Expo plugin, the origin guard naming
+the app, `GET /v1/app-versions` (985, 986). `packages/native` holds the theme, auth, the API
+client, online state and the `Screen` frame (987, 989). Mela Business signs in with a password and
+two-step code, switches organisation and signs out, in English and Nepali (988). **It has run** on
+a Pixel emulator and an iPhone 18 Pro simulator against `pnpm dev` (20 Nov, Xcode 27.2 and the
+Android SDK on the build Mac), and what those runs found is fixed (989). **Next:** M1's rest
+(doc 12): `@mela/i18n`'s Hermes golden file, Inter, account switching, the app lock, language and
+theme, forgot password, invitations, delete account, Sentry, the encrypted query cache.
 
 ## The deployment
 
@@ -74,6 +73,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Mobile apps** (20 Nov, lead): research and plan (doc 23, 966-981, ADRs), then M1a: `apps/business` (982, 983).
+- **Mobile apps** (20 Nov, lead): research and plan (doc 23, 966-981, ADRs), M1a-M1d (982-988), the first native runs (989).
 - **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).

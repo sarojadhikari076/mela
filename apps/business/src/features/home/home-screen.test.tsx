@@ -18,6 +18,7 @@ const USER = {
   email: 'admin@mela.com',
   activeOrganizationId: DHUN,
   memberships: [membership(DHUN, 'Dhun Live'), membership(UTSAV, 'Utsav Party Palace')],
+  viewing: null,
 } as CurrentUser;
 
 describe('the home screen', () => {
@@ -29,13 +30,37 @@ describe('the home screen', () => {
     expect(screen.queryByLabelText('Switch to Dhun Live')).toBeNull();
   });
 
+  it('marks the first organisation before the session has chosen one, as the dashboard does', async () => {
+    const firstSignIn = { ...USER, activeOrganizationId: null };
+
+    await renderScreen(
+      <HomeScreen onSignOut={jest.fn()} onSwitch={jest.fn()} user={firstSignIn} />,
+    );
+
+    expect(screen.queryByLabelText('Switch to Dhun Live')).toBeNull();
+    expect(screen.getByLabelText('Switch to Utsav Party Palace')).toBeTruthy();
+  });
+
   it('switches to another organisation', async () => {
     const onSwitch = jest.fn();
 
     await renderScreen(<HomeScreen onSignOut={jest.fn()} onSwitch={onSwitch} user={USER} />);
+    const button = screen.getByLabelText('Switch to Utsav Party Palace');
+
+    expect(button).toHaveTextContent('Switch');
+    await fireEvent.press(button);
+    expect(onSwitch).toHaveBeenCalledWith(UTSAV);
+  });
+
+  it('holds every switch while one is on its way', async () => {
+    const onSwitch = jest.fn();
+
+    await renderScreen(
+      <HomeScreen isSwitching onSignOut={jest.fn()} onSwitch={onSwitch} user={USER} />,
+    );
     await fireEvent.press(screen.getByLabelText('Switch to Utsav Party Palace'));
 
-    expect(onSwitch).toHaveBeenCalledWith(UTSAV);
+    expect(onSwitch).not.toHaveBeenCalled();
   });
 
   it('signs out', async () => {

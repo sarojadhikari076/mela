@@ -1,9 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Screen } from '@mela/native/screen';
 import { Button, Description, FieldError, Input, Label, TextField } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { Controller, useForm, type Control } from 'react-hook-form';
-import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
@@ -140,9 +140,11 @@ export function SignInScreen({ onSignIn }: SignInScreenProps) {
   });
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
+    <Screen>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        // Padding on Android too: an Expo 58 app draws edge to edge, so the window no longer
+        // shrinks for the keyboard and the fields would sit under it (decision 989).
+        behavior="padding"
         className="flex-1 justify-center gap-8 p-6"
       >
         <View className="gap-2">
@@ -170,6 +172,6 @@ export function SignInScreen({ onSignIn }: SignInScreenProps) {
           </Button>
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </Screen>
   );
 }

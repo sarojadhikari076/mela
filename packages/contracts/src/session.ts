@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { AbilityAction, AbilitySubject } from './ability.js';
 import { NAME_MAX_LENGTH, TWO_FACTOR_ROLES } from './auth.js';
 import { LANGUAGES } from './languages.js';
-import { membershipSchema, type OrganizationRole } from './organization.js';
+import { membershipSchema, type Membership, type OrganizationRole } from './organization.js';
 import { emailInput, singleLine } from './text.js';
 
 export const currentUserSchema = z.object({
@@ -32,6 +32,23 @@ export const currentUserSchema = z.object({
 });
 
 export type CurrentUser = z.infer<typeof currentUserSchema>;
+
+/**
+ * The organisation someone is working in, which the dashboard and Mela Business both ask for. It
+ * is the one Mela staff are viewing, else the session's choice. Failing both, it is the first they
+ * belong to: a phone's first sign-in has no choice yet, and a choice can stop being valid.
+ */
+export function activeMembership({
+  viewing,
+  activeOrganizationId,
+  memberships,
+}: Pick<CurrentUser, 'viewing' | 'activeOrganizationId' | 'memberships'>): Membership | null {
+  if (viewing) {
+    return viewing.membership;
+  }
+
+  return memberships.find(({ id }) => id === activeOrganizationId) ?? memberships[0] ?? null;
+}
 
 /**
  * What someone may change about their own account from the dashboard: either or both. The one

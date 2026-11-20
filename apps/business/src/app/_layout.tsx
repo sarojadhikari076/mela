@@ -1,6 +1,7 @@
 import '../lib/intl-polyfills';
 import '../global.css';
 
+import { connectQueriesToDevice } from '@mela/native/device';
 import { Providers } from '@mela/native/providers';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
@@ -11,6 +12,7 @@ import { useCurrentSession } from '../shared/session';
 // Held until the session has been read from the secure store, so no screen flashes past.
 void SplashScreen.preventAutoHideAsync();
 
+connectQueriesToDevice();
 const queryClient = new QueryClient();
 
 /** Signed in, the app; signed out, only sign-in (Expo Router's protected routes). */
