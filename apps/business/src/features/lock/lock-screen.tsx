@@ -12,11 +12,12 @@ export type LockScreenProps = {
 
 /**
  * What a locked app shows, over the screen it was on (decision 990). Signing out is always there,
- * so a phone whose screen lock was removed, or whose owner can't unlock it, isn't stuck.
+ * so a phone whose screen lock was removed, or whose owner can't unlock it, isn't stuck. It signs
+ * out every account on the phone: whoever can't unlock it shouldn't keep any of them (991).
  */
 export function LockScreen({ methodName, onUnlock, onSignOut }: LockScreenProps) {
   const t = useTranslations('lock');
-  const home = useTranslations('home');
+  const account = useTranslations('account');
 
   function lead() {
     if (methodName === null) {
@@ -38,7 +39,7 @@ export function LockScreen({ methodName, onUnlock, onSignOut }: LockScreenProps)
         <View className="gap-3">
           {methodName !== null && <Button onPress={onUnlock}>{t('unlock')}</Button>}
           <Button onPress={onSignOut} variant="tertiary">
-            {home('signOut')}
+            {account('signOut')}
           </Button>
         </View>
       </View>

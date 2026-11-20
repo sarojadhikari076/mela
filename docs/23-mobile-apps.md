@@ -64,7 +64,7 @@ add none of their own except a phone's settings (app lock, notifications).
 
 | Area | Screens | From | Phase |
 |---|---|---|---|
-| Shell | Sign in (email and password, Google, Apple, two-step or backup code), forgot and reset password, accept an invitation, switch organisation, switch account (up to eight, decision 615), language, theme, app lock, delete account, sign out | Dashboard's `(auth)`, `(password)`, `(invite)`, `(add-account)`, `/switch`, `/account` | M1 |
+| Shell | Sign in (email and password, Google, Apple, two-step or backup code), forgot and reset password, accept an invitation, switch organisation, switch account (up to eight, decisions 615 and 991), language, theme, app lock, delete account, sign out | Dashboard's `(auth)`, `(password)`, `(invite)`, `(add-account)`, `/switch`, `/account` | M1 |
 | The palace's day | Today: the forward book with saait months, today's functions, dues. The calendar: BS month, week strip and hall timeline, holding a slot. Enquiries, appointments, holds, the waitlist. A booking: the quote and its sharing by SMS, WhatsApp or Viber, the hold, instalments, changes after agreement. Money: recording and voiding a payment, the receipt shared or printed, takings by cashier, dues and reminders. Functions and the function sheet. Headcount, arrivals and sharing the family's page | `/`, `/venue/calendar`, `/venue/bookings`, `/venue/functions`, `/venue/money` | M2 |
 | The door | Events and functions to scan, gates, the scanner, manual search, letting in a whole order, undo, household passes ("how many?", late arrivals), stats, conflicts, sync state, signing out with unsent scans | `apps/door` | M3 |
 | Box office | Choose an event and tickets, the buyer, how they paid, the sale's QR printed at 80 mm or sent, takings | `apps/door`'s box office | M4 |
@@ -178,7 +178,10 @@ packages/
   - Better Auth with its Expo plugin. The session cookie lives in the secure store.
   - Email and password, or Google and Apple through their native sheets. Then the two-step code or
     a backup code.
-  - Up to eight accounts, and switching organisation, both as on the dashboard.
+  - Up to eight accounts, and switching organisation, both as on the dashboard. The accounts are
+    a sheet from the initials on home: switch, add another, Settings, sign out of one or all. A
+    switch starts every screen afresh as the new account (decision 991); with the encrypted cache,
+    each account's answers live in its own database.
   - App lock with Face ID or a fingerprint, offered at first sign-in and asked again after five
     minutes away. It is the phone's, like the theme, and the language the account's (decision 990).
 - **Mela.** Buyer accounts, described below. Browsing, guest checkout and every link work signed

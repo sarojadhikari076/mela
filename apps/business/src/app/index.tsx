@@ -1,12 +1,15 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Screen } from '@mela/native/screen';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
+import { Spinner, useToast } from 'heroui-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { HomeScreen } from '../features/home/home-screen';
 import { LockOffer } from '../features/lock/lock-offer';
+import { deviceAccountsQuery } from '../shared/accounts';
 import { useAppLock } from '../shared/app-lock';
-import { auth, ME_QUERY, useCurrentSession, useSignOut } from '../shared/session';
+import { auth, ME_QUERY, useCurrentSession } from '../shared/session';
 
 export default function HomeRoute() {
   const t = useTranslations('home');
@@ -15,7 +18,8 @@ export default function HomeRoute() {
   const queryClient = useQueryClient();
   const { user } = useCurrentSession();
   const lock = useAppLock();
-  const signOut = useSignOut();
+  // Read ahead, so the account sheet opens at its full height rather than growing (decision 991).
+  useQuery(deviceAccountsQuery);
 
   const switchTo = useMutation({
     mutationFn: async (organizationId: string) => {
@@ -31,8 +35,15 @@ export default function HomeRoute() {
     },
   });
 
+  // Until the API says who is signed in: as the app opens, and as a switch of account lands.
   if (user === null) {
-    return null;
+    return (
+      <Screen>
+        <View className="flex-1 items-center justify-center">
+          <Spinner />
+        </View>
+      </Screen>
+    );
   }
 
   // Offered once on a phone that can lock, until it's turned on or put off (decision 981).
@@ -50,10 +61,9 @@ export default function HomeRoute() {
     <HomeScreen
       isSwitching={switchTo.isPending}
       notice={lockOffer}
-      onOpenSettings={() => {
-        router.push('/settings');
+      onOpenAccount={() => {
+        router.push('/account');
       }}
-      onSignOut={signOut}
       onSwitch={(organizationId) => {
         switchTo.mutate(organizationId);
       }}

@@ -1,3 +1,4 @@
+import { MAX_SIGNED_IN_ACCOUNTS } from '@mela/contracts';
 import type { BetterAuthPlugin } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
 import { parseCookies } from 'better-auth/cookies';
@@ -9,7 +10,7 @@ import { multiSession } from 'better-auth/plugins';
  * `_multi-` copy of each one's token beside the session cookie, which is how the switcher lists
  * them and `set-active` swaps between them. Signing out ends all of them.
  */
-export const MAX_ACCOUNTS_PER_BROWSER = 8;
+export const MAX_ACCOUNTS_PER_BROWSER = MAX_SIGNED_IN_ACCOUNTS;
 
 /** The suffix Better Auth's plugin gives each account's copy of its session cookie. */
 const MULTI_SESSION_COOKIE = '_multi-';

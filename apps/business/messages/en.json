@@ -10,7 +10,12 @@
     "codeError": "Enter the 6-digit code from your authenticator app, or a backup code.",
     "codeLead": "Open your authenticator app and enter the code for Mela.",
     "verify": "Verify",
-    "submit": "Sign in"
+    "submit": "Sign in",
+    "cancel": "Cancel"
+  },
+  "addAccount": {
+    "heading": "Add another account",
+    "lead": "Sign in to another account. You'll stay signed in to this one, and can switch between them."
   },
   "auth": {
     "byCode": {
@@ -31,9 +36,20 @@
     "active": "Active",
     "switchTo": "Switch to {name}",
     "switch": "Switch",
-    "switchFailed": "That didn't switch. Check your connection and try again.",
+    "switchFailed": "That didn't switch. Check your connection and try again."
+  },
+  "account": {
+    "open": "Accounts and settings",
+    "inUse": "Signed in as {name}, {email}",
+    "switchTo": "Switch to {name}",
+    "add": "Add another account",
+    "full": "This phone holds {count} accounts, the most it can. Sign out of one to add another.",
+    "settings": "Settings",
     "signOut": "Sign out",
-    "settings": "Settings"
+    "signOutOfThis": "Sign out of this account",
+    "signOutOfAll": "Sign out of all accounts",
+    "switchFailed": "That account couldn't be opened. Sign in to it again.",
+    "signOutFailed": "That didn't sign out. Check your connection and try again."
   },
   "lock": {
     "prompt": "Unlock Mela Business",

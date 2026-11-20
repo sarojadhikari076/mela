@@ -17,7 +17,8 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { secretFrom, totpCode } from './support/totp.js';
+import { totpCode } from './support/totp.js';
+import { enrolTwoFactor } from './support/two-factor.js';
 
 // Before the imports, because the environment is read as the app's modules load.
 vi.hoisted(() => {
@@ -25,8 +26,6 @@ vi.hoisted(() => {
 });
 
 const PASSWORD = 'correct-horse-battery-staple';
-
-type Enrolment = { totpURI: string; backupCodes: string[] };
 
 const cookiesOf = (response: request.Response) =>
   (response.headers['set-cookie'] as unknown as string[] | undefined) ?? [];
@@ -43,22 +42,7 @@ describe('two-factor sign-in', () => {
       .set('X-Forwarded-For', anyAddress())
       .set('Cookie', cookie);
 
-  async function enrol(account: Account): Promise<{ secret: string; backupCodes: string[] }> {
-    const response = await post('/two-factor/enable', account.cookie)
-      .send({ password: PASSWORD })
-      .expect(200);
-    const { totpURI, backupCodes } = response.body as Enrolment;
-    const secret = secretFrom(totpURI);
-
-    // The session is replaced when the factor is confirmed, so the account carries the new one.
-    const verified = await post('/two-factor/verify-totp', account.cookie)
-      .send({ code: totpCode(secret) })
-      .expect(200);
-
-    account.cookie = cookiesOf(verified);
-
-    return { secret, backupCodes };
-  }
+  const enrol = (account: Account) => enrolTwoFactor(app, account);
 
   function signIn(email: string) {
     return post('/sign-in/email').send({ email, password: PASSWORD }).expect(200);

@@ -83,4 +83,28 @@ describe('the sign-in screen', () => {
     expect(screen.getByText('मेला बिजनेस')).toBeTruthy();
     expect(screen.getByText('साइन इन')).toBeTruthy();
   });
+
+  it('adds another account under its own heading, with a way back', async () => {
+    const onCancel = jest.fn();
+
+    await renderScreen(
+      <SignInScreen
+        heading="Add another account"
+        lead="You'll stay signed in to this one."
+        onCancel={onCancel}
+        onSignIn={signInAnswering()}
+      />,
+    );
+    await fireEvent.press(screen.getByText('Cancel'));
+
+    expect(screen.getByText('Add another account')).toBeTruthy();
+    expect(screen.getByText("You'll stay signed in to this one.")).toBeTruthy();
+    expect(onCancel).toHaveBeenCalled();
+  });
+
+  it('offers no way back when signing in is the only way in', async () => {
+    await renderScreen(<SignInScreen onSignIn={signInAnswering()} />);
+
+    expect(screen.queryByText('Cancel')).toBeNull();
+  });
 });

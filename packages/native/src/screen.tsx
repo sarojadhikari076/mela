@@ -31,3 +31,18 @@ export function Screen({ children, edges = EVERY_EDGE }: ScreenProps) {
     </StyledSafeAreaView>
   );
 }
+
+type SheetProps = { children: ReactNode; className?: string };
+
+/**
+ * A sheet that sizes itself to what it holds (a form sheet with `fitToContents`), which can't
+ * fill the screen as `Screen` does. It keeps clear of the home bar only where the sheet meets it:
+ * measured natively, as a floating iOS sheet already clears it and an Android one doesn't (991).
+ */
+export function Sheet({ children, className }: SheetProps) {
+  return (
+    <StyledSafeAreaView className={className} edges={['bottom']}>
+      {children}
+    </StyledSafeAreaView>
+  );
+}

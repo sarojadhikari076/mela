@@ -107,10 +107,15 @@ function CodeField({ control }: FieldsProps) {
 
 export type SignInScreenProps = {
   onSignIn: (fields: SignInFields) => Promise<SignInResult>;
+  /** In place of the app's name and promise, as for adding another account (decision 991). */
+  heading?: string;
+  lead?: string;
+  /** A way back, for a sign-in that is not the only way into the app. */
+  onCancel?: () => void;
 };
 
 /** The dashboard's account, with its two-step: someone has to have put you on a team. */
-export function SignInScreen({ onSignIn }: SignInScreenProps) {
+export function SignInScreen({ onSignIn, heading, lead, onCancel }: SignInScreenProps) {
   const t = useTranslations('signIn');
   const schema = useMemo(
     () => fieldsSchemaWith({ email: t('emailError'), password: t('passwordError') }),
@@ -149,9 +154,11 @@ export function SignInScreen({ onSignIn }: SignInScreenProps) {
       >
         <View className="gap-2">
           <Text accessibilityRole="header" className="text-3xl font-bold text-foreground">
-            {t('heading')}
+            {heading ?? t('heading')}
           </Text>
-          <Text className="text-base text-muted">{needsCode ? t('codeLead') : t('lead')}</Text>
+          <Text className="text-base text-muted">
+            {needsCode ? t('codeLead') : (lead ?? t('lead'))}
+          </Text>
         </View>
 
         {problem !== null && (
@@ -170,6 +177,11 @@ export function SignInScreen({ onSignIn }: SignInScreenProps) {
           <Button isDisabled={formState.isSubmitting} onPress={() => void submit()}>
             {needsCode ? t('verify') : t('submit')}
           </Button>
+          {onCancel && (
+            <Button isDisabled={formState.isSubmitting} onPress={onCancel} variant="tertiary">
+              {t('cancel')}
+            </Button>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Screen>

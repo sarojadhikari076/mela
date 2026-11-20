@@ -6,7 +6,11 @@ import {
   nativeAppHeader,
   type NativeAppClient,
 } from '@mela/contracts';
-import { organizationClient, twoFactorClient } from 'better-auth/client/plugins';
+import {
+  multiSessionClient,
+  organizationClient,
+  twoFactorClient,
+} from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 import * as SecureStore from 'expo-secure-store';
 
@@ -28,7 +32,9 @@ type NativeAuthArgs = { baseURL: string; client: NativeAppClient };
 /**
  * Better Auth as an app uses it (decision 985): the same session as a browser's, its cookie kept
  * in the secure store by the Expo plugin and sent as a header, with the app's scheme as its origin
- * and the app named on every call. Two-step and organisations, as the dashboard has them.
+ * and the app named on every call. Two-step, organisations and several accounts on one phone, as
+ * the dashboard has them (decision 991): the plugin keeps each account's signed copy beside the
+ * session cookie, so the Expo plugin stores those too.
  */
 export function createNativeAuth({ baseURL, client }: NativeAuthArgs) {
   return createAuthClient({
@@ -43,6 +49,7 @@ export function createNativeAuth({ baseURL, client }: NativeAuthArgs) {
       }),
       twoFactorClient(),
       organizationClient(),
+      multiSessionClient(),
     ],
   });
 }

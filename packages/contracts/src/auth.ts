@@ -9,6 +9,12 @@ export const NAME_MAX_LENGTH = 100;
 export const PASSWORD_MIN_LENGTH = 12;
 export const PASSWORD_MAX_LENGTH = 128;
 
+/**
+ * The most accounts one browser or phone keeps signed in at once, switched between from the account
+ * menu (decisions 615 and 991). A ninth signs in, but isn't kept to switch back to.
+ */
+export const MAX_SIGNED_IN_ACCOUNTS = 8;
+
 const emailSchema = emailInput();
 
 const newPasswordSchema = z

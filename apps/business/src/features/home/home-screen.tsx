@@ -2,14 +2,16 @@ import { activeMembership, type CurrentUser } from '@mela/contracts';
 import { Screen } from '@mela/native/screen';
 import { Button, Card, Chip } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
+
+import { InitialsAvatar } from '../../shared/initials-avatar';
 
 export type HomeScreenProps = {
   user: CurrentUser;
   onSwitch: (organizationId: string) => void;
-  onSignOut: () => void;
-  onOpenSettings: () => void;
+  /** The account menu: the accounts on this phone, settings and signing out (decision 991). */
+  onOpenAccount: () => void;
   /** A switch is on its way to the API, so another can't start until it lands. */
   isSwitching?: boolean;
   /** Something to say once, under the heading, such as the app lock's offer. */
@@ -24,12 +26,12 @@ export type HomeScreenProps = {
 export function HomeScreen({
   user,
   onSwitch,
-  onSignOut,
-  onOpenSettings,
+  onOpenAccount,
   isSwitching = false,
   notice,
 }: HomeScreenProps) {
   const t = useTranslations('home');
+  const account = useTranslations('account');
   const activeId = activeMembership(user)?.id;
 
   return (
@@ -39,9 +41,14 @@ export function HomeScreen({
           <Text accessibilityRole="header" className="flex-1 text-2xl font-bold text-foreground">
             {t('signedInAs', { name: user.name })}
           </Text>
-          <Button onPress={onOpenSettings} size="sm" variant="tertiary">
-            {t('settings')}
-          </Button>
+          <Pressable
+            accessibilityLabel={account('open')}
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={onOpenAccount}
+          >
+            <InitialsAvatar name={user.name} />
+          </Pressable>
         </View>
 
         {notice}
@@ -74,10 +81,6 @@ export function HomeScreen({
             </Card>
           ))}
         </View>
-
-        <Button onPress={onSignOut} variant="tertiary">
-          {t('signOut')}
-        </Button>
       </ScrollView>
     </Screen>
   );

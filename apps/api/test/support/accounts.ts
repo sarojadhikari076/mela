@@ -19,7 +19,8 @@ export type Account = { id: string; email: string; cookie: string[] };
 /** A made-up address, so Better Auth's per-address limits don't carry from one test to the next. */
 export const anyAddress = () => `198.51.100.${String(randomInt(1, 255))}`;
 
-const TEST_PASSWORD = 'correct-horse-battery-staple';
+/** Every account `createAccount` makes has this password. */
+export const TEST_PASSWORD = 'correct-horse-battery-staple';
 
 /** The code emailed to an address, read from the outbox as the worker would (decision 761). */
 export async function emailedCode(app: INestApplication<App>, email: string): Promise<string> {

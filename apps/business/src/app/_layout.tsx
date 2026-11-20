@@ -7,13 +7,13 @@ import { Providers } from '@mela/native/providers';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
 import { useThemeColor } from 'heroui-native';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 import { useTranslations } from 'use-intl';
 
 import { LockScreen } from '../features/lock/lock-screen';
 import { AppLockProvider, useAppLock } from '../shared/app-lock';
-import { deviceLanguage, LanguageProvider } from '../shared/language';
+import { LanguageProvider, useReadingLanguage } from '../shared/language';
 import { PHONE } from '../shared/phone';
 import { useCurrentSession, useSignOut } from '../shared/session';
 
@@ -28,7 +28,8 @@ const queryClient = new QueryClient();
 type RoutesProps = { isSignedIn: boolean };
 
 /**
- * Signed in, the app; signed out, only sign-in (Expo Router's protected routes). With the app
+ * Signed in, the app; signed out, only sign-in (Expo Router's protected routes); adding another
+ * account, either (decision 991). With the app
  * lock down, its screen lies over whichever was open, which a screen reader no longer reaches,
  * and unlocking goes back to it as it was (decision 990).
  */
@@ -58,6 +59,16 @@ function Routes({ isSignedIn }: RoutesProps) {
           <Stack.Protected guard={isSignedIn}>
             <Stack.Screen name="index" />
             <Stack.Screen
+              name="account"
+              options={{
+                presentation: 'formSheet',
+                sheetAllowedDetents: 'fitToContents',
+                sheetGrabberVisible: true,
+                // iOS draws its own sheet's corners; Android's are square unless asked (991).
+                ...(Platform.OS === 'android' && { sheetCornerRadius: 16 }),
+              }}
+            />
+            <Stack.Screen
               name="settings"
               options={{
                 headerShown: true,
@@ -73,6 +84,9 @@ function Routes({ isSignedIn }: RoutesProps) {
           <Stack.Protected guard={!isSignedIn}>
             <Stack.Screen name="sign-in" />
           </Stack.Protected>
+          {/* Guarded by neither: two-step puts the account in use aside while it asks for the
+              code, and this screen stays open through it (decision 991). */}
+          <Stack.Screen name="add-account" />
         </Stack>
       </View>
       {lock.isLocked && (
@@ -92,6 +106,7 @@ function Routes({ isSignedIn }: RoutesProps) {
 
 function RootNavigator() {
   const { isRestoring, isSignedIn, user } = useCurrentSession();
+  const language = useReadingLanguage(user?.language ?? null);
 
   if (isRestoring) {
     return null;
@@ -100,7 +115,7 @@ function RootNavigator() {
   SplashScreen.hide();
 
   return (
-    <LanguageProvider language={user?.language ?? deviceLanguage()}>
+    <LanguageProvider language={language}>
       <AppLockProvider isSignedIn={isSignedIn} store={PHONE}>
         <Routes isSignedIn={isSignedIn} />
       </AppLockProvider>

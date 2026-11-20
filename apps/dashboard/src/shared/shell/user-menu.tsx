@@ -20,11 +20,12 @@ import {
   Label,
 } from '@heroui/react';
 import type { OrganizationRole, PlatformRole } from '@mela/contracts';
+import { initials } from '@mela/i18n';
 import { ThemeSegment } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { ACCOUNT, initials, SignedInAs, SwitchAccountItem } from './account-switcher';
+import { ACCOUNT, SignedInAs, SwitchAccountItem } from './account-switcher';
 import { LanguageSegment } from './language-segment';
 import { useSidebar } from './sidebar-state';
 import {

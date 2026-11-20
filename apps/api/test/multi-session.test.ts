@@ -9,6 +9,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { MAX_ACCOUNTS_PER_BROWSER } from '../src/modules/identity/infrastructure/multi-session.js';
 
 import { anyAddress, createAccount, DASHBOARD_ORIGIN } from './support/accounts.js';
+import { cookieJar } from './support/cookie-jar.js';
 import { createHttpApp } from './support/create-http-app.js';
 
 /**
@@ -154,33 +155,6 @@ describe('Signing out with several accounts', () => {
     expect(left).toBe(2);
   });
 });
-
-/** The cookies a browser holds, by name, kept by hand so a test controls exactly which. */
-function cookieJar() {
-  const jar = new Map<string, string>();
-
-  return {
-    keep(setCookie: unknown) {
-      for (const cookie of (setCookie as string[] | undefined) ?? []) {
-        const [pair = '', ...attributes] = cookie.split(';');
-        const name = pair.slice(0, pair.indexOf('='));
-
-        if (attributes.some((attribute) => /max-age=0\b/i.test(attribute.trim()))) {
-          jar.delete(name);
-        } else {
-          jar.set(name, pair);
-        }
-      }
-    },
-    forgetAccountCopies() {
-      for (const name of [...jar.keys()].filter((key) => key.includes('_multi-'))) {
-        jar.delete(name);
-      }
-    },
-    hasAccountCopy: () => [...jar.keys()].some((key) => key.includes('_multi-')),
-    header: () => [...jar.values()].join('; '),
-  };
-}
 
 describe('Accounts from before the switcher, and the limit', () => {
   it('keeps a session from before multi-session in the list once the browser is seen', async () => {

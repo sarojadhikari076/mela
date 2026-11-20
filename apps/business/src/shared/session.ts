@@ -3,7 +3,7 @@ import { currentUserSchema, type CurrentUser, type Language } from '@mela/contra
 import { createNativeApi } from '@mela/native/api';
 import { createNativeAuth } from '@mela/native/auth';
 import { clientIdentity } from '@mela/native/identity';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useToast } from 'heroui-native';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
@@ -24,11 +24,20 @@ const api = createNativeApi({
 
 export const ME_QUERY = ['me'] as const;
 
+/**
+ * Queries about the phone rather than the account in use, such as which accounts are signed in on
+ * it, which a change of account leaves alone. Every other query is the account's.
+ */
+export const PHONE_SCOPE = 'phone';
+
 async function readMe(): Promise<CurrentUser> {
   const { data } = await meControllerMe({ client: api, throwOnError: true });
 
   return currentUserSchema.parse(data);
 }
+
+/** The account a session belongs to, as Better Auth hands it back. Its token is never shown. */
+export type SignedInAccount = { sessionToken: string; userId: string; name: string; email: string };
 
 export type CurrentSession = {
   /**
@@ -38,6 +47,8 @@ export type CurrentSession = {
    */
   isRestoring: boolean;
   isSignedIn: boolean;
+  /** The account in use, from the session itself, before the API has been asked anything. */
+  account: SignedInAccount | null;
   /** Who is signed in, with their organisations, once the API has answered. */
   user: CurrentUser | null;
 };
@@ -52,13 +63,34 @@ export function useCurrentSession(): CurrentSession {
   }
 
   const me = useQuery({ queryKey: ME_QUERY, queryFn: readMe, enabled: Boolean(session) });
+  const account = session && {
+    sessionToken: session.session.token,
+    userId: session.user.id,
+    name: session.user.name,
+    email: session.user.email,
+  };
 
-  return { isRestoring: !hasRead, isSignedIn: Boolean(session), user: me.data ?? null };
+  return {
+    isRestoring: !hasRead,
+    isSignedIn: Boolean(session),
+    account: account ?? null,
+    user: me.data ?? null,
+  };
 }
 
 /**
- * Signing out (decision 989). The Expo client forgets the session before it asks the API, so this
- * works with no signal; the cache is emptied either way, so the next person sees none of it.
+ * After the account in use changes, as the dashboard loads its home page afresh (decision 991):
+ * every answer cached so far was the other account's, so each is emptied, and the ones on screen
+ * are asked again as the new account. Done when they have answered.
+ */
+export async function startAfresh(queryClient: QueryClient): Promise<void> {
+  await queryClient.resetQueries({ predicate: ({ queryKey }) => queryKey[0] !== PHONE_SCOPE });
+}
+
+/**
+ * Signing out of every account on this phone (decisions 989 and 991). The Expo client forgets the
+ * sessions before it asks the API, so this works with no signal; the cache is emptied either way,
+ * so the next person sees none of it.
  */
 export function useSignOut(): () => void {
   const queryClient = useQueryClient();

@@ -15,18 +15,11 @@ import {
   Label,
 } from '@heroui/react';
 import type { OrganizationRole } from '@mela/contracts';
+import { initials } from '@mela/i18n';
 import { useIsCompactWindow } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
 import type { DeviceAccount } from './use-account-actions';
-
-export function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('');
-}
 
 /** An account in the switch submenu goes by its session, so its id says which to open. */
 export const ACCOUNT = 'account:';
