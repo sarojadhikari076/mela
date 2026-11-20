@@ -1,0 +1,429 @@
+# 23. Mobile Apps
+
+Mela on phones: two native apps, built with Expo on the platform that already exists. Decisions 966
+to 981 and ADRs 0011 and 0012 record the choices; doc 12's Phase M is the checklist. This doc says
+what each app holds, how it is built and why.
+
+## Summary
+
+| | **Mela** | **Mela Business** |
+|---|---|---|
+| For | Buyers, families, their households and relatives abroad | Organisers, palace staff, door staff, box office sellers, and Mela's own staff |
+| Brings to the phone | The storefront (`apps/web`) | The dashboard (`apps/dashboard`), its console included, and the door app (`apps/door`) |
+| Signs in with | A buyer account: email and password, a code by email or text, Google or Apple. Browsing, guest checkout and every link work without one | The staff account the dashboard uses, two-step included |
+| Works offline | Tickets and their QR codes, the family pages last seen, the gift table | The door (scan, search, passes), and the bookings, functions and orders last seen |
+| Built | Second | First, aimed at the first paying palace (MP) |
+| Bundle id | `com.melatickets.app` | `com.melatickets.business` |
+
+**The web apps stay.** Every page keeps working in a browser, a link opens the web for anyone
+without the app, and the web door stays as a fallback (decision 972). The apps are a second way in,
+not a replacement.
+
+## Why native, and why now
+
+The owner decided on 20 November 2026 that Mela needs proper apps before launch, holding every flow
+the storefront, dashboard and door app have. These are the things the web can't do well on a phone:
+
+- **The door.** The web door decodes camera frames in JavaScript with jsQR every 120 ms. A native
+  scanner decodes inside the camera pipeline. iPhone Safari has no vibration API, so the door's
+  buzz is silent on iPhones today; native haptics and sound work on both platforms.
+- **Printing.** iOS has no Web Bluetooth, and box office tickets and palace receipts in Nepal come
+  off thermal printers.
+- **Telling people things.** Web push on an iPhone only works for a site added to the home screen.
+  A palace manager should hear about a new enquiry, and an organiser about a door problem, without
+  that.
+- **Paying.** Native Apple Pay and Google Pay sheets.
+- **Keeping data.** Offline data lives in an encrypted database with its key in the Keychain or
+  Keystore, which the OS doesn't treat as a website's cache.
+- **Locking.** Staff phones hold attendee lists and money, and native apps can lock with Face ID
+  or a fingerprint.
+- **Being found.** Organisers and palaces look for software in the app stores.
+
+## The owner's decisions, 20 November 2026
+
+| Question | Answer | Decision |
+|---|---|---|
+| One app, two or three? | Two apps sharing code: Mela and Mela Business | 966 |
+| Which side first? | The staff side | 967 |
+| What does the first app aim at? | The first paying palace (MP), built properly, slice by slice | 967 |
+| Who publishes? | The owner's personal Apple and Google accounts for now; the company once it exists | 979 |
+| The staff app's name | Mela Business | 979 |
+| Mela's own console in the app? | All of it | 974 |
+| How does the buyer app keep someone's tickets? | Buyer accounts | 973 |
+| Ways for buyers to sign in | Email and password, a code by email, a code by text, Google, Apple | 973 |
+| Buyer accounts on the web too? | Yes, one account across web and app | 973 |
+| Buying without an account? | Yes, guest checkout stays | 973 |
+| Paying for builds | Expo's free tier, with builds on the owner's Mac when it runs out | 978 |
+
+## What each app holds
+
+Each row is a slice of doc 12's Phase M. The web has every page in this section today; the apps
+add none of their own except a phone's settings (app lock, notifications).
+
+### Mela Business
+
+| Area | Screens | From | Phase |
+|---|---|---|---|
+| Shell | Sign in (email and password, Google, Apple, two-step or backup code), forgot and reset password, accept an invitation, switch organisation, switch account (up to eight, decision 615), language, theme, app lock, delete account, sign out | Dashboard's `(auth)`, `(password)`, `(invite)`, `(add-account)`, `/switch`, `/account` | M1 |
+| The palace's day | Today: the forward book with saait months, today's functions, dues. The calendar: BS month, week strip and hall timeline, holding a slot. Enquiries, appointments, holds, the waitlist. A booking: the quote and its sharing by SMS, WhatsApp or Viber, the hold, instalments, changes after agreement. Money: recording and voiding a payment, the receipt shared or printed, takings by cashier, dues and reminders. Functions and the function sheet. Headcount, arrivals and sharing the family's page | `/`, `/venue/calendar`, `/venue/bookings`, `/venue/functions`, `/venue/money` | M2 |
+| The door | Events and functions to scan, gates, the scanner, manual search, letting in a whole order, undo, household passes ("how many?", late arrivals), stats, conflicts, sync state, signing out with unsent scans | `apps/door` | M3 |
+| Box office | Choose an event and tickets, the buyer, how they paid, the sale's QR printed at 80 mm or sent, takings | `apps/door`'s box office | M4 |
+| The organiser on the go | Home: sales sentence, figures, chart, needs you, coming up, recent orders, live while open. Orders and attendees: search, the order with resend, edits, invoice and refund. Audience. Issues: inbox, replies, logging one. An event's overview, lifecycle actions and refund run, door team and gates, arrivals, guests with CSV import, box office allocations. Finance, payouts and statements, entertainment tax | Dashboard's `/`, `/orders`, `/audience`, `/issues`, `/events/[slug]/*`, `/finance`, `/payouts` | M5 |
+| Setup | Sign up and create an organisation. The new-event wizard. Tickets as reorderable lists in place of the drag board, with releases, sales rules and images. Options, capacity pools, promotions and batches. Event settings and images, preview. Venue setup: halls and parts, shifts, price card, packages, add-ons, peak prices, terms. Organisation settings: general, branding, public profile, payments with Stripe's onboarding in an in-app browser, the rupee check, tax, plan, team and invitations, activity. Account: profile, preferences, notifications, security (password, two-step, linked Google and Apple, devices), organisations | Dashboard's `/sign-up`, `/organizations/new`, `/events/new`, `/events/[slug]/*`, `/venue`, `/settings/*`, `/account/*` | M6 |
+| Mela's console | Every `/platform` page, behind platform roles and two-step, in English as on the web | Dashboard's `/platform/*` | M7 |
+
+### Mela
+
+| Area | Screens | From | Phase |
+|---|---|---|---|
+| Account | Sign up and in five ways, proving another email or mobile, language, theme, delete account, sign out | New (decision 973) | B1, B2 |
+| Tickets | My tickets with QR codes offline; Find my tickets without an account; an order with its PDFs, invoice, calendar, directions and sharing | `/find-tickets`, `/orders/[code]` | B2 |
+| Discover | Home, events with filters, an event page, organiser, artist, venue and city pages, sharing | `/`, `/events`, `/e/[slug]`, `/o`, `/artists`, `/venues`, `/cities` | B3 |
+| Checkout | Tickets, details (email or mobile, tickets by SMS with a phone code, names, billing, promo code, the hold's timer and an ended hold), paying, a free order, confirming, done | `/e/[slug]/checkout/[id]` | B4 |
+| Families | My functions; the family's page (the day in BS and AD, money and receipts, headcount, households, delegates, sharing); accepting a quote; receipts; the gift table, offline; the sagun ledger; setting up the page from abroad | `/f`, `/f/[bookingId]/*`, `/q/[quoteId]`, `/receipts/[receiptId]` | B5 |
+| Guests | A household's invitation and pass; the page from abroad and its blessings | `/i/[householdId]`, `/a/[key]` | B5 |
+| Help and rights | Reporting a problem and following it, complaints to Mela, my data (export and erase), legal pages | `/e/[slug]/help`, `/issues/[reference]`, `/complaints`, `/my-data`, legal pages | B6 |
+
+### What stays on the web only
+
+- **The marketing pages** for organisers and palaces, and pricing. Mela Business links to them.
+- **The hall's screen** (`/a/<key>/screen`), which runs in a TV's browser.
+- **`door.melatickets.com`**, the fallback scanner (decision 972). It gets fixes only once Mela
+  Business's door passes M3's exit test.
+
+## The stack
+
+These were the current versions on npm on 20 November 2026. M1 pins the newest set that fits
+(`npx expo install --check`), as doc 05's policy says, and moves this table into doc 05.
+
+| Layer | Choice | Version | Why |
+|---|---|---|---|
+| Framework | Expo, with development builds | SDK 58 | Native modules without leaving TypeScript, and config plugins in place of hand-edited native projects. A framework is how React Native's own docs say to start. Expo Go isn't used |
+| Native runtime | React Native, New Architecture, Hermes V1 | 0.88.1 | What SDK 58 ships |
+| React | react | 19.3.0, exactly | React Native's renderer is built against one React version and refuses any other. It sits in a `mobile` catalog, and the web keeps its own (decision 968) |
+| Language | TypeScript, strict | The repo's 6.0 | React Native 0.87's strict API forbids deep imports from `react-native/Libraries` |
+| Navigation | Expo Router | 58 | File routes, as in Next.js. Typed routes, native tabs, stacks and sheets, and universal links routed by path |
+| Components | HeroUI Native | 1.1.1 | HeroUI's design language and accessibility on native, at HeroUI's defaults (decision 969) |
+| Styling | Uniwind on Tailwind | 1.14 / the repo's 4.3 | Tailwind 4 classes and CSS variables on native, so Mela's tokens are shared with the web. Pin a version only once the platform-variant leak (uniwind#668, heroui-native#507) is confirmed fixed in it |
+| Motion and gestures | Reanimated, Worklets, Gesture Handler | 4.7.1 / 0.13.0 / 3.3 | HeroUI Native's peers, at Expo's pins |
+| Sheets | `@lodev09/react-native-true-sheet` | 4.1 | HeroUI Native's bottom sheet is built on it |
+| Lists | FlashList | 2.3 | Recycling lists for orders, attendees and the door's search |
+| Images | expo-image | 58 | Disk cache, placeholders, WebP and AVIF |
+| Fonts | expo-font, embedded at build time | 58 | As on the web: Space Grotesk and Archivo in Mela, Inter in Mela Business, Noto Sans Devanagari in both |
+| Server data | `@mela/api-client` (hey-api) and TanStack Query | The repo's 0.99 / 5.106 | The dashboard's generated client and query options. The cache is persisted for offline reads |
+| Local database | expo-sqlite with SQLCipher, and Drizzle ORM | 58 / 0.45 | One encrypted database per signed-in person, a typed schema, migrations shipped in the app, and live queries for the door (decision 970) |
+| Secrets | expo-secure-store | 58 | Keychain and Keystore, this device only, for the session and the database's key |
+| Auth | Better Auth with `@better-auth/expo`; expo-apple-authentication; `@react-native-google-signin/google-signin` | 1.7.27 / 58 / 17 | The API's own auth, with the session in the secure store, and the native Apple and Google sheets signing in by ID token. The repo's `better-auth` moves from 1.7.14 to the plugin's version |
+| Payments | `@stripe/stripe-react-native` | 0.81.0, Expo's pin | PaymentSheet with Apple Pay and Google Pay on the organiser's connected account (decision 976) |
+| Scanning | expo-camera, or VisionCamera with its ML Kit barcode plugin | 58 / 5.2 | Chosen by M3's measured spike (decision 971) |
+| Ticket signatures | `@noble/curves` | 2.4 | Audited, dependency-free Ed25519. Hermes has no WebCrypto |
+| Randomness | expo-crypto | 58 | `getRandomValues` and `randomUUID` on Hermes |
+| Languages | use-intl, `@formatjs/intl-pluralrules`, expo-localization | The repo's 4.14 / 7.1 / 58 | The door app's ICU messages. Hermes has no `Intl.PluralRules`, so the polyfill is forced |
+| Forms | React Hook Form with Zod | The repo's | The same schemas as the API and the web |
+| Network state | `@react-native-community/netinfo` | 12.0 | Online state for TanStack Query and the sync loops |
+| Live updates | `expo/fetch` streaming | 58 | The dashboard's server-sent events while the app is open; push while it's closed |
+| Push | expo-notifications with Expo's push service | 58 | One way to send to Apple and Google, from the worker (decision 977) |
+| Device | expo-haptics, expo-audio, expo-print, expo-sharing, expo-clipboard, expo-calendar, expo-image-picker, expo-document-picker, expo-web-browser, expo-local-authentication, expo-screen-capture, expo-background-task | 58 | Scan feedback; printing and sharing; images and CSV imports; Stripe onboarding and wallet pages in an in-app browser; app lock; no screenshots of codes or the ledger; sending queued work in the background |
+| Errors | `@sentry/react-native` | ~8.28, Expo's pin | The platform's error tool, with release health and source maps |
+| Builds and updates | EAS Build, Submit and Update, on the free tier; local builds on the Mac | n/a | Decision 978 |
+| Tests | Vitest; jest-expo with React Native Testing Library; Maestro | The repo's 5.0 / 58 / 14.1 / current | Decision 980 |
+
+## Architecture
+
+### Repository
+
+```
+apps/
+├── mobile/        # Mela: buyers, families and guests (Expo)
+└── business/      # Mela Business: organisers, palaces, door, box office, console (Expo)
+packages/
+├── native/        # What both apps share: theme, components, auth, API, storage, sync, i18n, push
+└── door-core/     # The door's offline rules, run by apps/door and Mela Business
+```
+
+- **`packages/native`** has one subpath for each concern: `theme`, `ui`, `auth`, `api`, `storage`,
+  `sync`, `i18n`, `notifications` and `device`. It is the only shared package that knows React
+  Native. `contracts`, `pricing`, `i18n` and `api-client` stay platform-free, as they are now.
+- **Inside each app**, the dashboard's four layers apply, enforced by dependency-cruiser:
+  - `src/app`: Expo Router routes. Nothing imports a route.
+  - `src/features/<area>`: an area never reaches into another.
+  - `src/shared`
+  - `src/lib`
+- **One React per app.** Metro resolves `react`, `react-native` and `@tanstack/react-query` from
+  the app, never from a workspace package's own `node_modules`. A test fails if a bundle holds two
+  copies of any of them. Shared packages take React as a peer.
+
+### Talking to the API
+
+- **The origin.** The apps call `https://api.melatickets.com` directly, not through a Vercel
+  proxy (decision 975).
+  - Every request says which app, version and platform sent it (`x-mela-app: business/1.2.0
+    (android)`).
+  - `GET /v1/app-versions` names the oldest version of each app the API still serves. Below it,
+    the app asks to be updated and does nothing else.
+- **The client.** `@mela/api-client`'s SDK, given the base URL and the session cookie that Better
+  Auth's Expo client keeps.
+  - Reads go through TanStack Query, and its cache is persisted to the encrypted database. The
+    Today, bookings, orders and tickets last seen open offline, with the time they were fetched.
+  - Writes need a connection, and each is idempotent by the key the API already takes: payments
+    recorded, box office sales, refunds.
+  - Only two writes queue offline, the two the server already replays safely: door scans and gifts
+    (decision 970).
+- **Live updates.** A screen that's live on the dashboard reads the same server-sent events through
+  `expo/fetch` while it's open. While the app is closed, push does that job.
+
+### Signing in
+
+- **Mela Business**
+  - Better Auth with its Expo plugin. The session cookie lives in the secure store.
+  - Email and password, or Google and Apple through their native sheets. Then the two-step code or
+    a backup code.
+  - Up to eight accounts, and switching organisation, both as on the dashboard.
+  - App lock with Face ID or a fingerprint, offered at first sign-in and asked again after five
+    minutes away.
+- **Mela.** Buyer accounts, described below. Browsing, guest checkout and every link work signed
+  out.
+- **Signing out** deletes that person's database, its key and the cached reads. A session the API
+  refuses does the same on next contact. In both cases the door's unsent scans are sent first, or
+  shown, as the web door's sign-out dialog does.
+
+### Buyer accounts (decision 973, ADR 0012)
+
+- **One user table.** A buyer account is a Better Auth user with no organisation. Someone who also
+  works for an organiser has one account and uses it in both apps.
+- **Five ways in:**
+  - email and password;
+  - a code by email, through Better Auth's email OTP plugin, which the dashboard already uses;
+  - a code by text, through Better Auth's phone-number plugin. It sends through `SmsSender`, within
+    `CodeAllowance`'s limits and only to `SMS_COUNTRIES`;
+  - Google;
+  - Apple.
+- **Which orders an account sees.** Those placed with a contact the account has proved: the email
+  it signed up with or proved, or a mobile proved with a code. This is exactly how Find my tickets
+  works (decision 455).
+  - Nothing is moved or merged, and no order is re-pointed.
+  - A number someone merely typed on an order still reaches nothing.
+- **Family pages.** A proved mobile also opens the family pages that number reaches, without
+  another code: the family's seven-day proof is issued from the session.
+- **Guest checkout stays.** A guest's order appears in the account once its contact is proved.
+- **Deleting and exporting.** Both run through the existing self-service erasure and export, keyed
+  by the account's proved contacts, in the app and on the web. Apple requires deletion inside the
+  app.
+- **The storefront** gets Sign in, My tickets and My functions in its header. The dashboard's
+  sign-in stays for staff.
+- **App sessions** last 60 days and renew with use, so a texted code is rare.
+
+### Offline
+
+One SQLCipher database per signed-in person:
+
+- its key is 256 random bits, kept in the secure store for this device only, readable after the
+  phone's first unlock;
+- Drizzle defines the schema, and migrations run when it opens.
+
+| Holds | App | Rules |
+|---|---|---|
+| The door's manifest, queued scans and conflicts | Business | Doc 07's, unchanged. The server is asked first, with a 2.5 s timeout. Otherwise `@mela/door-core` judges on the phone, within 12 hours of the last contact and before `validUntil`. Sync runs every 15 s, on reconnecting and on returning to the app, 500 scans a batch, and the server's unique index decides a ticket let in twice |
+| Gifts written at the gift table | Mela | Decision 952's, with this database in place of the sealed IndexedDB vault |
+| Tickets and their QR codes | Mela | Refreshed whenever online. The QR is the signed credential the API issued, so a door verifies it the same way either way |
+| Cached reads | Both | Shown offline with their age. Never used to decide anything about money |
+
+A background task sends waiting scans and gifts when the OS allows it. The foreground loop is what
+guarantees they go.
+
+### The door on a phone
+
+- **`@mela/door-core`** holds the door's rules, moved from `apps/door/src/lib` with their tests:
+  `judgeOffline`, manifest paging, sync batches and applying the sync's answer. The web door
+  imports it, so both doors judge alike.
+- **The signature** on `tp1.<ticketId>.<keyId>.<sig>` is checked with `@noble/curves`'s Ed25519
+  against the manifest's public keys, as ADR 0006 describes.
+- **The scanner:**
+  - full-screen camera, reading continuously;
+  - the same code ignored for two seconds after a verdict;
+  - a verdict screen with colour, words, haptics and sound;
+  - torch;
+  - a manual search reachable with one hand.
+- **A spike comes first** (decision 971). It compares expo-camera with VisionCamera on the
+  reference Android and an iPhone, measuring three things: time from a code coming into view to
+  the verdict, reads per minute, and battery over an hour. The target is 300 ms to a verdict,
+  offline.
+
+### Payments in Mela (decision 976)
+
+- **Stripe.**
+  - Starting a payment already returns `publishableKey`, `accountId` and `clientSecret`.
+  - The app starts Stripe on that connected account and shows PaymentSheet, with Apple Pay
+    (merchant id `merchant.com.melatickets`) and Google Pay.
+  - It then calls `/checkouts/:id/payment/confirm`, as the web does.
+- **Khalti and eSewa.** Each provider's page opens in an in-app browser session and comes back by
+  universal link. They read "Coming soon" until decision 427's conditions are met, as on the web.
+- **Never in-app purchase.** Tickets and bookings are used outside the app, so the stores' rules
+  require paying for them outside their billing. The palace plan is invoiced and never sold in
+  either app.
+
+### Links into the apps
+
+The storefront and the dashboard serve `apple-app-site-association` and `assetlinks.json`. A link
+opens the web when the app isn't installed, and email and SMS links stay as they are.
+
+| Link | Opens |
+|---|---|
+| `melatickets.com` `/e/*`, `/orders/*`, `/f/*`, `/i/*`, `/q/*`, `/receipts/*`, `/a/*` (not `/screen`), `/issues/*`, `/find-tickets`, `/my-data` | Mela |
+| `app.melatickets.com/*`, `door.melatickets.com` | Mela Business |
+
+A link's fragment (`#token`, `#key`) reaches the app intact, so a token never moves into a query
+string.
+
+### Push (decision 977)
+
+- **Devices.** The `notifications` module (doc 12's Phase 4 plan) gains a `device` table: the
+  person, the app, the platform, the Expo push token, the language and when it was last seen. A
+  device is registered at sign-in and removed at sign-out.
+- **Sending.** The worker sends from outbox events through Expo's push service, which reaches Apple
+  and Google through one call.
+- **The first notifications:**
+  - Mela Business: a new enquiry, a hold about to lapse, a payment due tomorrow, the morning's
+    functions, a door's sync conflicts, a first sale, sold out, a new issue, a refund run finished.
+  - Mela: tickets ready, the event tomorrow, an event changed or cancelled, a household's answer
+    (to the host), a blessing waiting.
+- **What a notification says.** What happened and where. Never a code, an amount, a mobile number
+  or an email address: the app fetches the rest once it's opened. Each kind can be turned off in
+  Account › Notifications, which the dashboard already has.
+- **Expo becomes a sub-processor** (doc 09).
+
+### Printing
+
+expo-print opens the system print dialog (AirPrint, or Android's print service) and makes PDFs to
+share: receipts, function sheets, and box office tickets at 80 mm. Bluetooth thermal printers
+(ESC/POS) wait until the December visits name the printers palaces and box offices use.
+
+### Look and feel
+
+- **HeroUI Native at its defaults**, in Mela's colours.
+- **One token source.** Mela's colours, radii and type tokens move into one CSS file that the web
+  theme and both apps import. If Uniwind can't import it across packages, a script writes the
+  native copy and a test fails when the two drift.
+- **Native where it counts:** tabs, stacks, sheets, haptics, the share sheet and system pickers.
+  HeroUI Native has no calendar and HeroUI Pro isn't bought, so the Bikram Sambat month grid is
+  Mela's own, as it is on the dashboard.
+- **Nepali throughout:** Noto Sans Devanagari, Nepali digits where the web uses them, and BS dates
+  beside AD.
+- **Dark mode** follows the system, unless the account chooses.
+- **Reduced motion** is respected.
+- **Tablets.** From 768 points wide, the calendar and box office reflow into two columns. The
+  visits ask whether front desks use tablets.
+
+### Performance budgets
+
+Each phase's exit measures these on the reference Android, a phone like those palace staff carry,
+chosen in M0.
+
+| Measure | Budget |
+|---|---|
+| Cold start to the first useful screen | 2.5 s on the reference Android, 1 s on a recent iPhone |
+| Door, offline: code in view to verdict | 300 ms |
+| Lists of 5,000 rows | No visible dropped frames at 60 Hz |
+| Android download | Under 30 MB for each app |
+| An hour of scanning | No growth in memory |
+
+### Security (decision 981)
+
+- **Storage.**
+  - The session and the database key are in the Keychain or Keystore, this device only.
+  - The database is encrypted with SQLCipher.
+  - Android backups leave out both.
+  - Nothing secret is in the app bundle: an `EXPO_PUBLIC_` value is public by name.
+- **No certificate pinning.** A pinned certificate turns a routine renewal into an outage for every
+  installed copy. TLS with HSTS, and the API's own checks, stay the defence.
+- **App lock** in Mela Business, as under Signing in.
+- **Screens that can't be captured.** Codes, backup codes and the sagun ledger block screenshots
+  and recording, and are hidden in the app switcher.
+- **The API decides.** The console needs a platform role and two-step, as on the web. The app only
+  hides what someone can't use.
+- **Store disclosures.** iOS's privacy manifest and Android's data safety form list exactly what
+  each app collects.
+
+### Accessibility
+
+- VoiceOver and TalkBack labels on every control.
+- Dynamic Type up to the largest accessibility size, with nothing clipped.
+- 44-point touch targets.
+- Contrast checked in both themes.
+- Nothing said by colour alone: the door's verdict also says it in words.
+
+### Testing (decision 980)
+
+| What | Tool | When |
+|---|---|---|
+| Pure logic: `door-core`, `pricing`, `contracts`, `i18n` | Vitest | `pnpm check` |
+| `@mela/i18n` on Hermes | A golden file written by Node, read and compared on a simulator and an emulator | M1, and every SDK upgrade |
+| Components and screens | Jest (jest-expo) with React Native Testing Library | `pnpm check`. Jest because React Native's test tooling is built for it, the one exception to Vitest |
+| Flows | Maestro, on an iOS simulator and an Android emulator, against the `mela_e2e` stack | `pnpm test:mobile`, before every release |
+| Devices | A checklist on the two test phones: camera, offline, printing, push, payments | Each phase's exit |
+
+Money, inventory, auth and tenancy stay test-first. The API's new parts (buyer accounts, devices,
+app versions) get integration tests like any other module.
+
+### Builds, releases and updates (decision 978)
+
+- **Profiles:**
+  - `development`: a development build calling the local API over the LAN;
+  - `preview`: the live demo, for testers;
+  - `production`.
+- **Store builds** run on EAS's free tier, or `eas build --local` on the Mac once the month's free
+  builds are spent. EAS Submit uploads them.
+- **JavaScript-only changes** reach phones as EAS updates.
+  - The runtime version is the native fingerprint, so an update never reaches a build it doesn't
+    fit.
+  - An update downloads in the background and applies at the next cold start, never in the middle
+    of a scan or a sale.
+- **ADR 0009 holds: a push deploys nothing.**
+  - `pnpm release business` and `pnpm release mobile` build or update only a commit `pnpm gate` has
+    stamped.
+  - The gate gains each app's types, lint, tests and an `expo export`.
+- **The way to the stores:**
+  1. TestFlight and Play's internal testing.
+  2. While the Play account is personal, a closed test with 12 testers for 14 days.
+  3. Production, with a staged rollout.
+  - Store reviewers sign in with demo accounts on the live demo.
+
+## Changes outside the apps
+
+| Change | Where | Phase |
+|---|---|---|
+| A `mobile` catalog, Metro's single React, React Native lint and TypeScript presets in `packages/config`, dependency-cruiser, knip and jscpd covering the apps, and the gate running them | Repository tooling | M1 |
+| `better-auth` to 1.7.27 with `@better-auth/expo`; the apps' schemes as trusted origins; Apple and Google accepting the apps' ids | API `identity` | M1 |
+| A direct client counted by Railway's forwarded address. The edge secret applies to the web proxies only | API `core/http` | M1 |
+| `@mela/api-client` with no `process.env` or DOM types in what the apps import, and a fallback for `AbortSignal.timeout` | `packages/api-client` | M1 |
+| One token source for the web theme and the apps | `packages/ui`, `packages/native` | M1 |
+| The app headers and `GET /v1/app-versions` | API | M1 |
+| `api.melatickets.com` serving the API | Railway (the owner's) | M0 |
+| `device`, and push from the worker | API `notifications` | M2 |
+| Universal-link files | `apps/dashboard`, `apps/web` | M2, B2 |
+| `@mela/door-core`, with `apps/door` importing it | `packages/door-core`, `apps/door` | M3 |
+| Buyer accounts | API `identity` and `privacy`, `apps/web` | B1 |
+
+## Order
+
+**M0 → M1 → M2 → M3 → M4 → R1 → M5 → B1 → B2 → B3 → B4 → B5 → B6 → R2 → M6 → M7** (decision 967).
+Doc 12's Phase M has each step's checklist and exit test.
+
+- M2 to M4 put in staff's hands what the first paying palace and the first Nepali event need.
+- R1 takes Mela Business to testers and the stores.
+- The organiser's day-to-day comes next, then the buyer app.
+- Setup on the phone and the console come last: organisers set up at a desk (doc 01's principle
+  3), and the console serves Mela's own staff.
+
+B1 touches only the API and the storefront, so it can run as a parallel stream (decision 462) once
+M1 is in.
+
+## For the December visits
+
+- Do front desks use a tablet, a laptop or only phones?
+- Which receipt and ticket printers do palaces and box offices use: Bluetooth, USB or none?
+- Which phones do staff carry, with which Android version and how much free storage? Is one door
+  phone shared between staff?
+- Would a manager want a notification for each enquiry, or a morning summary?
+
+Doc 16 has the risks.

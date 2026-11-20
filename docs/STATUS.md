@@ -11,19 +11,18 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**P2, the family pack, is built and merged** (20 Nov, decisions 914-965; doc 22, doc 12's P2):
+**Phase M, the mobile apps, is planned and comes next** (20 Nov; decisions 966-981, ADRs 0011 and
+0012, doc 23, doc 12's Phase M). Nothing is built yet. Two Expo apps on HeroUI Native share the
+web's `contracts`, `pricing`, `i18n` and API client: **Mela Business** (palace, door, box office,
+organiser, console) first, aimed at the first paying palace; then **Mela** (buyers, families,
+guests), with buyer accounts on the web and in the app. **The owner decided on 20 Nov:** two apps,
+staff first; personal Apple and Google accounts until the company exists; buyer accounts with five
+ways in and guest checkout kept; the whole console in Mela Business, last; Expo's free tier.
 
-- **P2a**, the family's page `/ne/f/<booking>`, opened by a texted code, with delegates (922-925).
-- **P2b**, households invited by their own links, their answers and the headcount (926-929).
-- **P2c**, household passes ("how many?" at the door) and arrivals (930-933). A function follows
-  its booking: confirmed, moved or cancelled (934-936).
-- **P2d**, the sagun ledger, written at an offline gift table, for the family alone (950-957).
-- **P2e**, the page from abroad, with its blessings and the hall's screen (958-965).
-
-Built in three sessions and merged with decisions 914 (`FamilyPages` is access alone) and 915
-(the gate runs beside a `pnpm dev` from another checkout). P2's exit test needs real functions.
-**Before it, 18-20 Nov:** the pre-launch pass (731-816: audits, money, security and palace fixes,
-`pnpm gate`, ten ADRs), the redesign's two waves (740-870) and the polished palace demo (908-913).
+**P2, the family pack, is built, merged and live** (20 Nov, decisions 914-965; doc 22, doc 12's P2):
+the family's page and delegates (P2a), households (P2b), passes and arrivals (P2c), the sagun
+ledger (P2d), the page from abroad (P2e). P2's exit test needs real functions. **Before it, 18-20
+Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the palace demo (908-913).
 
 **What the owner decided on 18 Nov:**
 
@@ -37,13 +36,11 @@ Built in three sessions and merged with decisions 914 (`FamilyPages` is access a
 
 ## Next step
 
-**P2 is live** (released 20 Nov) with its demo data: live was reseeded after the release, so the
-Shresthas, Karkis and Bhattarais have their pages, passes, ledger and page from abroad there too.
-**For the owner:** the test guide's "P2, the family pack" section, locally or on live. Live
-families can't get a code until Sparrow is set up, so their pages open only locally for now.
-**Next to build:** P3, quiet dates (doc 12), unless the 4 Dec visits answer doc 16's P2
-questions first (plates on arrivals, venue door staff, the ledger's legal role).
-**Live staff need two-step for `/platform`**: with none, the console says so, not a 500 (907).
+**Next to build: Phase M's M1**, the foundation and Mela Business's shell (doc 12), on simulators
+and development builds. **For the owner: M0** (doc 20's "Outside the code"): developer accounts,
+app ids, `api.melatickets.com` serving, two test phones; needed before a build reaches a phone.
+**P2 is live** with its demo families; test it from the guide's "P2, the family pack" section.
+Live families can't get a code until Sparrow is set up. P3 and the visits' answers can run beside M.
 
 ## The deployment
 
@@ -52,7 +49,7 @@ storefront's Vercel project for the QR upload): Railway (`api`, `worker`, `redis
 Neon on PostgreSQL 18.6, three Vercel frontends each proxying `/v1`, R2. **Mela is on
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
 via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390).
-**`api.melatickets.com` is parked**; don't re-test the DNS. `pnpm ops` runs every service's CLI (613).
+**`api.melatickets.com` is parked**, but the apps need it (M0, 975). `pnpm ops` runs every service's CLI (613).
 **The live database holds the demo seed** with P2 (wiped and reseeded 20 Nov after the release, by
 the owner's call; Neon branch `before-demo-seed-2026-11-20`, R2 copy in `private/backups/`): staff
 are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow (doc 20).
@@ -72,7 +69,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **Mobile apps planned** (20 Nov, lead): research, the owner's answers, doc 23, 966-981, ADRs 0011-0012, Phase M.
 - **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).
-- **P2a to P2c** (20 Nov, P2 session): design (920, 921), the family's page, households, passes and
-  arrivals (922-933), and a function that follows its booking (934-936).

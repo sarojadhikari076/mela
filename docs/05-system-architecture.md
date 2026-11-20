@@ -39,6 +39,10 @@ Use the newest **stable** versions that work together. When "latest" and "compat
 4. **Each major upgrade is its own task.** It needs a clean install, a build and the full test suite.
 5. **The lockfile is committed.** Everyone installs exactly the same versions.
 
+One exception, for the mobile apps (decision 968): React Native's renderer refuses any React but
+its own, so the apps' React, React Native and native modules are the exact set their Expo SDK pins,
+in a `mobile` catalog of their own, and may trail the web's React by a patch.
+
 The table below is a tested set, and the exact pins live in the `catalog:` in `pnpm-workspace.yaml`. It passes a strict install with no conflicts and a production build of every app. Integration tests against real Postgres, PgBouncer and Redis prove Prisma transactions, Better Auth and BullMQ at runtime. Neon itself is proven once staging exists.
 
 ### Tested versions
@@ -88,7 +92,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Logs | Pino via nestjs-pino | 10 / 5.3 | Structured JSON with a request id |
 | Telemetry (planned) | OpenTelemetry + Grafana Cloud | n/a | Not installed. Sentry and structured logs are what exists |
 | Product analytics (planned) | PostHog | n/a | Not installed |
-| Mobile, later | Expo | Choose when that phase starts | Native scanner, sharing the contract package |
+| Mobile (planned) | Expo, React Native, HeroUI Native | SDK 58 / 0.88 / 1.1 | Two apps, Mela and Mela Business, sharing `contracts`, `pricing`, `i18n` and the API client with the web. Doc 23 has the whole stack; M1 pins it here (decisions 966 to 981) |
 | Lint | ESLint, typescript-eslint | 9.39 / 8.72 | Strict type-checked rules |
 | Tests | Vitest, Testcontainers, Supertest | 5.0 / 12.2 / 7.3 | Unit and integration, with real services |
 | End-to-end | Playwright | 1.64 | Real browser against the running stack |
@@ -123,7 +127,8 @@ mela/
 │   ├── dashboard/        # Organiser dashboard and platform admin
 │   ├── door/             # The door scanner: an installable PWA that works offline
 │   ├── api/              # NestJS: main-http.ts and main-worker.ts
-│   └── scanner/          # Expo app, added after launch
+│   ├── business/         # Mela Business, the staff app (Expo, planned: doc 23)
+│   └── mobile/           # Mela, the buyer app (Expo, planned: doc 23)
 ├── packages/
 │   ├── contracts/        # Zod schemas and endpoint definitions
 │   ├── api-client/       # Typed client generated from OpenAPI
@@ -132,7 +137,9 @@ mela/
 │   ├── ui/               # Theme, tokens, shared components
 │   ├── emails/           # React Email templates
 │   ├── i18n/             # Formatting for money, dates, timezones, and Bikram Sambat
-│   └── config/           # Shared TypeScript, lint and test config
+│   ├── config/           # Shared TypeScript, lint and test config
+│   ├── native/           # What the two apps share (planned: doc 23)
+│   └── door-core/        # The door's offline rules, for both doors (planned: doc 23)
 ├── infra/                # Docker Compose, Dockerfiles, deployment config
 ├── scripts/              # Repository scripts, such as the one behind `pnpm dev`
 ├── load-tests/           # k6 scenarios

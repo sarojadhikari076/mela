@@ -13,7 +13,8 @@ Mela is two products on one platform:
 Nepali-diaspora events through Stripe. Khalti, eSewa and rupee payouts are built behind the
 provider seam and read "Coming soon" until the Nepal company, merchant agreements and a lawyer's
 view exist (decision 427). Payment plans, reserved seating and the AI assistant are later phases
-(doc 12).
+(doc 12). **Native apps come before public launch** (doc 23): Mela Business first, aimed at the
+first paying palace, then Mela for buyers and families.
 
 **The `docs/` folder is the single source of truth for people and AI.** Read the doc for the area
 you change before you change it, and update it in the same commit. `STATUS.md` holds the live state
@@ -40,6 +41,7 @@ in under 80 lines and is loaded into every session.
 | 18 | Codebase Hardening | The guardrails that enforce the standards |
 | 20 | Known Problems | Everything broken or unfinished, and what has to happen outside the code |
 | 22 | Party Palaces | The second product line |
+| 23 | Mobile Apps | Mela and Mela Business: what each holds, the stack, offline, push, releases |
 | adr/ | Architecture decision records | The load-bearing decisions, with context and consequences |
 | runbooks/ | Runbooks | What to do when something is wrong, from a bad deploy to a leaked secret |
 
@@ -60,6 +62,8 @@ git-ignored and exists only on the owner's machine.
 | Delivery | Built with an AI pair, reviewed and tested by the owner. Phases with exit tests, no dates |
 | Source control | One `main` branch. A push deploys nothing; `pnpm gate` then `pnpm release` (ADR 0009) |
 | Repository | Private; the owner's private material is git-ignored in `private/` (decision 737) |
+| Mobile | Two Expo apps on HeroUI Native, Mela for buyers and families and Mela Business for staff, sharing the web's contracts; Mela Business first (ADR 0011, doc 23, planned) |
+| Buyers | Accounts on the web and in the app, reaching orders through the contacts they prove; guest checkout stays (ADR 0012, planned) |
 
 ## Non-negotiable engineering rules
 

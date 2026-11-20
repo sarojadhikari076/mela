@@ -32,6 +32,7 @@ Live project state: @docs/STATUS.md
 | Risks and unanswered questions | `docs/16-risks-open-questions.md` |
 | Anything broken, unfinished or waiting on the owner | `docs/20-known-problems.md` |
 | Party palaces, halls, bookings, the family pack | `docs/22-party-palaces.md` |
+| The mobile apps, Mela and Mela Business | `docs/23-mobile-apps.md` |
 | Testing a built feature as the owner; marketing; research | `private/docs/` (git-ignored, on the owner's Mac only) |
 
 ## How work happens

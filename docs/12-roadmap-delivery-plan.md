@@ -47,6 +47,7 @@ flowchart LR
 | 4 | Door, guest lists, reporting | |
 | N | Nepal and the diaspora | **MN** |
 | P | Party palaces and banquet halls | **MP** |
+| M | Mobile apps: Mela Business, then Mela (doc 23) | |
 | 5 | Payment plans | |
 | 6 | Reserved seating | |
 | 7 | Discovery and AI assistant | |
@@ -55,6 +56,8 @@ flowchart LR
 Phase N comes after Phase 4 and before Phase 5 (decision 428). It has a letter rather than a number
 so that Phases 5 to 8, which other docs cite, keep their numbers. **Phase P comes next, before D4's
 last currencies and Phase 5** (decision 660); ticketing keeps getting fixes meanwhile.
+**Phase M, the mobile apps, comes next** (decision 967), staff side first and aimed at MP; P3 and
+the December visits' answers can run beside it as streams (decision 462).
 
 ---
 
@@ -450,6 +453,198 @@ palace is ticketed on Mela.
 - [ ] The enquiry assistant on Messenger and WhatsApp, drafting answers a manager sends
 - [ ] A photo album guests reach by QR
 
+## Phase M: Mobile apps
+
+Decisions 966 to 981, ADRs 0011 and 0012. Doc 23 has the design: what each app holds, the stack,
+offline, push, releases and budgets. Two Expo apps, Mela Business first and aimed at MP, then Mela
+(decision 967). Every exit is tested on an iOS simulator, an Android emulator and the two test
+phones, against doc 23's budgets. Tick an item in the commit that finishes it.
+
+**M0, ground work** (the owner's; doc 20 lists it)
+
+- [ ] Apple Developer Program and Google Play developer accounts, personal for now (decision 979)
+- [ ] App ids `com.melatickets.business` and `com.melatickets.app` with Sign in with Apple, and the
+  Apple Pay merchant id `merchant.com.melatickets`
+- [ ] Google OAuth client ids for iOS and Android, for each app
+- [ ] An Expo account, and a Firebase project whose service-account key EAS uses for Android push
+- [ ] `api.melatickets.com` serving the API (decision 975, doc 20)
+- [ ] Two test phones: an iPhone, and a low-end Android like those palace staff carry, which becomes
+  the reference for doc 23's budgets
+- [ ] Twelve testers for Google's closed test, while the Play account is personal
+
+**M1, the foundation and Mela Business's shell**
+
+- [ ] `apps/business` on Expo SDK 58 with development builds; the `mobile` catalog; Metro's single
+  React and its test; lint, types, boundaries, knip and duplication covering it; `pnpm gate`
+  running its checks and an `expo export`
+- [ ] `packages/native`: the theme from one token source shared with the web, fonts, HeroUI Native,
+  the API client with app headers, TanStack Query persisted to the encrypted database, online
+  state, Sentry
+- [ ] Languages: use-intl with the forced `Intl.PluralRules` polyfill, and `@mela/i18n`'s golden
+  file proved equal on Hermes on both platforms
+- [ ] The API: `better-auth` 1.7.27 with `@better-auth/expo`, the apps' trusted origins, Apple and
+  Google ID tokens for the apps, direct clients counted by forwarded address, `GET /v1/app-versions`
+- [ ] Sign in with email and password, Google or Apple, then the two-step or a backup code; forgot
+  password; accept an invitation; switch organisation and account; app lock; language and theme;
+  delete account; sign out with the wipe
+
+**M1 exit test:** as `admin@mela.com`, on both platforms, sign in with the two-step code, switch from
+Dhun Live to Utsav Party Palace and back, turn the app to Nepali, lock and unlock it, go offline and
+see it say so, then sign out and find nothing of the account left on the phone. `pnpm gate` passes.
+
+**M2, the palace's day** (what MP needs)
+
+- [ ] Today: the forward book with saait months, today's functions, dues
+- [ ] The calendar: BS month, week strip and hall timeline; holding a slot; enquiries,
+  appointments, holds and the waitlist
+- [ ] A booking: the quote shared by SMS, WhatsApp or Viber; the hold; instalments; changes after
+  agreement
+- [ ] Money: recording and voiding a payment, idempotent by key; the receipt shared or printed;
+  takings by cashier; dues and reminders
+- [ ] Functions and the function sheet, printed or shared; headcount, arrivals and sharing the
+  family's page
+- [ ] Push: the `device` table, the worker's sender, a new enquiry, a payment due tomorrow, the
+  morning's functions
+- [ ] Universal links from `app.melatickets.com`
+
+**M2 exit test:** on the reference Android, as a seeded member of Utsav Party Palace, log a phoned
+enquiry, hold a saait date, send the quote by WhatsApp, record the Shresthas' cash payment and share
+its receipt, and print the next function's sheet. A second phone gets the new-enquiry notification.
+Offline, Today and the booking last opened still show, with when they were fetched.
+
+**M3, the door**
+
+- [ ] `@mela/door-core` from `apps/door`, with its tests, and the web door running on it
+- [ ] The camera spike (decision 971) measured on both test phones, and its choice recorded
+- [ ] Events and functions to scan, gates, the manifest into the encrypted database, the scanner
+  with haptics and sound, manual search, a whole order, undo
+- [ ] Household passes: how many, and late arrivals
+- [ ] Sync, conflicts, stats, background sending, signing out with unsent scans
+
+**M3 exit test:** two phones on one Riverside event, one offline, both let the same ticket in; on
+reconnecting, the conflict shows on both phones. A Shrestha household's pass
+lets in as many as it invites, and no more. Offline on the reference Android, a code in view reaches its verdict in
+300 ms or less.
+
+**M4, box office**
+
+- [ ] Selling: events, tickets, the buyer, how they paid, idempotent by the device's key
+- [ ] A sale's QR printed at 80 mm or sent; the takings
+
+**M4 exit test:** as `seller@mela.com` at Dhun Live, sell two tickets for cash, print one and text
+the other, see both in the takings, and let one in at the door on another phone.
+
+**R1, Mela Business to testers and the stores**
+
+- [ ] The privacy manifest, the data safety form, listings in English and Nepali with screenshots,
+  and review accounts on the live demo
+- [ ] TestFlight and Play's internal testing; the 14-day closed test while the account is personal
+- [ ] `pnpm release business`, a store build or an update, refused without the gate's stamp; Sentry
+  release health
+
+**R1 exit test:** a real palace's staff install Mela Business from a testing track or the store and
+record a real payment on it.
+
+**M5, the organiser on the go**
+
+- [ ] Home: sales sentence, figures, chart, needs you, coming up, recent orders, live while open
+- [ ] Orders and attendees: search, the order with resend, edits, invoice and refund; audience
+- [ ] Issues: inbox, replies, logging one
+- [ ] An event: overview, lifecycle actions and the refund run, door team and gates, arrivals,
+  guests with CSV import from Files, box office allocations
+- [ ] Finance, payouts and statements, entertainment tax; push for a first sale, sold out and a
+  new issue
+
+**M5 exit test:** as `admin@mela.com`, refund one ticket of a Riverside order with the two-step
+code, reply to an issue, import five guests from a CSV in Files, and get the sold-out notification
+when the last ticket of a type sells on the web.
+
+**B1, buyer accounts** (the API and the storefront; can run as a stream once M1 is in)
+
+- [ ] Tests first: an account reaches only orders on contacts it proved; a typed number reaches
+  nothing; staff tenancy is unchanged
+- [ ] Sign up and in: email and password, a code by email, a code by text (through `SmsSender` and
+  `CodeAllowance`), Google, Apple
+- [ ] The storefront: Sign in, My tickets, My functions, proving another email or mobile
+- [ ] Deletion and export through the existing erasure; doc 09 and the legal pages rewritten for
+  accounts
+
+**B1 exit test:** buy as a guest with an email, then sign up on the storefront with that email and
+see the order; prove the Shresthas' host's mobile on the account and open their family page with no
+other code; delete the account and find its orders kept but pseudonymised, as decision 319 says.
+
+**B2, Mela: the foundation and tickets**
+
+- [ ] `apps/mobile` on `packages/native`, with its own tabs, fonts and icon
+- [ ] Sign in five ways, sign out; Find my tickets without an account
+- [ ] My tickets with QR codes offline; an order with its PDFs, invoice, calendar, directions and
+  sharing
+- [ ] Universal links from `melatickets.com`
+
+**B2 exit test:** signed in on a phone, open a ticket, go offline, close the app, open it again, and
+show a QR that Mela Business on another phone lets in.
+
+**B3, discovery**
+
+- [ ] Home, events with filters, an event page, organiser, artist, venue and city pages, sharing
+
+**B3 exit test:** find a Riverside event by search, share it to WhatsApp, and open the link on
+another phone straight into Mela.
+
+**B4, checkout**
+
+- [ ] Tickets, details, the phone code for tickets by SMS, a promo code, the hold's timer and an
+  ended hold
+- [ ] PaymentSheet on the connected account with Apple Pay and Google Pay; free orders; confirming;
+  the tickets in My tickets
+- [ ] Khalti and eSewa through an in-app browser, behind "Coming soon" as on the web
+
+**B4 exit test:** in Stripe's test mode, buy with Apple Pay on an iPhone and Google Pay on Android,
+once as a guest and once signed in, and see the orders on the dashboard and the tickets in the app.
+
+**B5, families and guests**
+
+- [ ] My functions and the family's page, opened by the account's mobile or a code; households,
+  delegates and sharing; accepting a quote; receipts
+- [ ] The gift table offline, the sagun ledger, and setting up the page from abroad
+- [ ] A household's invitation and pass; the page from abroad and its blessings
+
+**B5 exit test:** as the Shresthas' host, accept a quote, invite a household that answers in Mela,
+write five gifts at the gift table offline and see them in the ledger once back online, and let a
+blessing through.
+
+**B6, help and rights**
+
+- [ ] Reporting a problem and following it, complaints to Mela, my data, legal pages
+
+**B6 exit test:** report a problem from an order, and open the organiser's reply from its
+notification.
+
+**R2, Mela to the stores**
+
+- [ ] As R1, for Mela, with `pnpm release mobile`
+
+**R2 exit test:** a real buyer installs Mela from the store, buys a ticket and is let in at the door.
+
+**M6, setup on the phone**
+
+- [ ] Sign up and create an organisation; the new-event wizard
+- [ ] Tickets as reorderable lists, releases, options, pools, promotions; event settings and images
+- [ ] Venue setup: halls and parts, shifts, price card, packages, add-ons, peak prices, terms
+- [ ] Organisation settings, with Stripe's onboarding in an in-app browser; account settings,
+  two-step set-up included
+
+**M6 exit test:** a new organiser, on a phone only and with no help, signs up, connects Stripe in
+test mode, publishes an event with two ticket types and an add-on, and a buyer buys it in Mela.
+
+**M7, Mela's console** (decision 974)
+
+- [ ] Every `/platform` page, behind platform roles and two-step, in English
+
+**M7 exit test:** as `admin@mela.com` with two-step, review a listing, mark a manual refund sent and
+share a payout bank file from the phone; as `support@mela.com`, see the same pages and be refused
+every action.
+
 ## Phase 5: Payment plans
 
 The sharpest differentiator. Keep it as robust as payments themselves.
@@ -562,12 +757,11 @@ is the event page's LCP, which doc 11 and doc 16 carry.
 In priority order:
 
 1. Fix what real users find
-2. Native Expo scanner
-3. Apple and Google Wallet, ticket transfers, waitlists
-4. Public API, webhooks, embeddable widget, custom domains
-5. CSV import tooling and design-partner onboarding for its 2028 sales
-6. Pro plan, Direct Debit plans, EU currencies, free-form seat maps
-7. Doc 01's later layers: invitations, RSVPs and guest entry for private functions; photographer galleries; artist and vendor bookings; livestream tickets for fans abroad
+2. Apple and Google Wallet, ticket transfers, waitlists (the native scanner is Phase M3 now, decision 967)
+3. Public API, webhooks, embeddable widget, custom domains
+4. CSV import tooling and design-partner onboarding for its 2028 sales
+5. Pro plan, Direct Debit plans, EU currencies, free-form seat maps
+6. Doc 01's later layers: invitations, RSVPs and guest entry for private functions; photographer galleries; artist and vendor bookings; livestream tickets for fans abroad
 
 ## If scope needs cutting
 
