@@ -2064,6 +2064,74 @@
         ]
       }
     },
+    "/v1/family/bookings/{bookingId}/passes": {
+      "post": {
+        "operationId": "FamilyGuestsController_issuePasses",
+        "parameters": [
+          {
+            "name": "x-family-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyGuestsDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Family"
+        ]
+      }
+    },
     "/v1/family/codes": {
       "post": {
         "operationId": "FamilyController_requestCode",
@@ -5164,6 +5232,67 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScanResultDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Check-in"
+        ]
+      }
+    },
+    "/v1/organizations/{orgId}/events/{eventId}/checkin/scans/{scanId}/people": {
+      "post": {
+        "operationId": "CheckinController_addPeople",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scanId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPeopleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedPeopleDto_Output"
                 }
               }
             }
@@ -40101,6 +40230,11 @@
                 },
                 "status": {
                   "type": "string"
+                },
+                "admits": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
                 }
               },
               "required": [
@@ -40112,7 +40246,8 @@
                 "manualCode",
                 "orderCode",
                 "choices",
-                "status"
+                "status",
+                "admits"
               ],
               "additionalProperties": false
             }
@@ -40148,6 +40283,11 @@
                 },
                 "isLive": {
                   "type": "boolean"
+                },
+                "people": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
                 }
               },
               "required": [
@@ -40156,7 +40296,8 @@
                 "at",
                 "byName",
                 "gateId",
-                "isLive"
+                "isLive",
+                "people"
               ],
               "additionalProperties": false
             }
@@ -40233,6 +40374,11 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "people": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 30
                 }
               },
               "required": [
@@ -40284,6 +40430,12 @@
                 "firstAdmission": {
                   "type": "object",
                   "properties": {
+                    "scanId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "nullable": true
+                    },
                     "at": {
                       "type": "string",
                       "format": "date-time",
@@ -40295,12 +40447,19 @@
                     "gateName": {
                       "type": "string",
                       "nullable": true
+                    },
+                    "people": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
+                    "scanId",
                     "at",
                     "byName",
-                    "gateName"
+                    "gateName",
+                    "people"
                   ],
                   "additionalProperties": false,
                   "nullable": true
@@ -40328,6 +40487,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 500
+          },
+          "people": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
           },
           "ticketId": {
             "type": "string",
@@ -40390,6 +40554,11 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "admits": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
               }
             },
             "required": [
@@ -40397,7 +40566,8 @@
               "ticketName",
               "holderName",
               "manualCode",
-              "choices"
+              "choices",
+              "admits"
             ],
             "additionalProperties": false,
             "nullable": true
@@ -40405,6 +40575,12 @@
           "firstAdmission": {
             "type": "object",
             "properties": {
+              "scanId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "nullable": true
+              },
               "at": {
                 "type": "string",
                 "format": "date-time",
@@ -40416,12 +40592,19 @@
               "gateName": {
                 "type": "string",
                 "nullable": true
+              },
+              "people": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
               }
             },
             "required": [
+              "scanId",
               "at",
               "byName",
-              "gateName"
+              "gateName",
+              "people"
             ],
             "additionalProperties": false,
             "nullable": true
@@ -40458,6 +40641,28 @@
             ],
             "additionalProperties": false,
             "nullable": true
+          },
+          "admission": {
+            "type": "object",
+            "properties": {
+              "scanId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "nullable": true
+              },
+              "people": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "scanId",
+              "people"
+            ],
+            "additionalProperties": false,
+            "nullable": true
           }
         },
         "required": [
@@ -40466,7 +40671,8 @@
           "firstAdmission",
           "otherEventName",
           "allowedGateNames",
-          "entryWindow"
+          "entryWindow",
+          "admission"
         ],
         "additionalProperties": false
       },
@@ -40498,6 +40704,11 @@
                     "type": "string"
                   }
                 },
+                "admits": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
                 "buyerName": {
                   "type": "string"
                 },
@@ -40510,6 +40721,12 @@
                 "admission": {
                   "type": "object",
                   "properties": {
+                    "scanId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "nullable": true
+                    },
                     "at": {
                       "type": "string",
                       "format": "date-time",
@@ -40521,12 +40738,19 @@
                     "gateName": {
                       "type": "string",
                       "nullable": true
+                    },
+                    "people": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
+                    "scanId",
                     "at",
                     "byName",
-                    "gateName"
+                    "gateName",
+                    "people"
                   ],
                   "additionalProperties": false,
                   "nullable": true
@@ -40538,6 +40762,7 @@
                 "holderName",
                 "manualCode",
                 "choices",
+                "admits",
                 "buyerName",
                 "orderCode",
                 "status",
@@ -40556,6 +40781,11 @@
         "type": "object",
         "properties": {
           "admitted": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "arrived": {
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
@@ -40601,9 +40831,44 @@
         },
         "required": [
           "admitted",
+          "arrived",
           "total",
           "byGate",
           "conflicts"
+        ],
+        "additionalProperties": false
+      },
+      "AddPeopleDto": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "additionalProperties": false
+      },
+      "AddedPeopleDto_Output": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "admits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "people",
+          "admits"
         ],
         "additionalProperties": false
       },
@@ -46098,6 +46363,12 @@
               },
               "isOpen": {
                 "type": "boolean"
+              },
+              "arrived": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
               }
             },
             "required": [
@@ -46108,7 +46379,8 @@
               "awaiting",
               "awaitingInvited",
               "guaranteeBy",
-              "isOpen"
+              "isOpen",
+              "arrived"
             ],
             "additionalProperties": false
           }
@@ -46279,6 +46551,12 @@
               },
               "isOpen": {
                 "type": "boolean"
+              },
+              "arrived": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "nullable": true
               }
             },
             "required": [
@@ -46289,7 +46567,8 @@
               "awaiting",
               "awaitingInvited",
               "guaranteeBy",
-              "isOpen"
+              "isOpen",
+              "arrived"
             ],
             "additionalProperties": false
           },
@@ -46342,6 +46621,9 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                   "nullable": true
                 },
+                "hasPass": {
+                  "type": "boolean"
+                },
                 "link": {
                   "type": "string"
                 }
@@ -46353,6 +46635,7 @@
                 "phone",
                 "rsvp",
                 "textedAt",
+                "hasPass",
                 "link"
               ],
               "additionalProperties": false
@@ -46458,6 +46741,9 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "nullable": true
           },
+          "hasPass": {
+            "type": "boolean"
+          },
           "link": {
             "type": "string"
           }
@@ -46469,6 +46755,7 @@
           "phone",
           "rsvp",
           "textedAt",
+          "hasPass",
           "link"
         ],
         "additionalProperties": false
@@ -46542,6 +46829,29 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
             "nullable": true
+          },
+          "pass": {
+            "type": "object",
+            "properties": {
+              "qrSvg": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "admits": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "qrSvg",
+              "code",
+              "admits"
+            ],
+            "additionalProperties": false,
+            "nullable": true
           }
         },
         "required": [
@@ -46557,7 +46867,8 @@
           "endMinute",
           "rsvp",
           "isOpen",
-          "guaranteeBy"
+          "guaranteeBy",
+          "pass"
         ],
         "additionalProperties": false
       },
@@ -46616,6 +46927,12 @@
           },
           "isOpen": {
             "type": "boolean"
+          },
+          "arrived": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "nullable": true
           }
         },
         "required": [
@@ -46626,7 +46943,8 @@
           "awaiting",
           "awaitingInvited",
           "guaranteeBy",
-          "isOpen"
+          "isOpen",
+          "arrived"
         ],
         "additionalProperties": false
       },

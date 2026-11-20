@@ -29,9 +29,11 @@ import {
   judgeOffline,
   rememberAdmission,
   type DoorState,
+  type ScanInput,
 } from './door-state';
 import { readManifest } from './manifest-pages';
 import { useDoorVault } from './use-door-vault';
+import { usePasses } from './use-passes';
 import { unseal } from './vault';
 import { ticketIdFrom } from './verify';
 
@@ -39,7 +41,7 @@ import { ticketIdFrom } from './verify';
 const SYNC_EVERY_MS = 15_000;
 const SYNC_TIMEOUT_MS = 20_000;
 
-export type ScanInput = { credential: string } | { ticketId: string };
+export type { ScanInput } from './door-state';
 
 export type ScanAnswer =
   { kind: 'result'; result: ScanResult; isOffline: boolean } | { kind: 'problem'; message: string };
@@ -257,8 +259,10 @@ export function useDoorEvent({
                   method: 'credential' in input ? 'QR' : 'MANUAL',
                   scannedAt,
                   byName: actorName,
+                  people: result.admission?.people ?? 1,
                 },
                 false,
+                result.admission?.scanId ?? null,
               ),
             );
           }
@@ -298,6 +302,7 @@ export function useDoorEvent({
           method: 'credential' in input ? 'QR' : 'MANUAL',
           scannedAt,
           byName: actorName,
+          people: input.people,
         });
 
         if (queued) {
@@ -308,6 +313,8 @@ export function useDoorEvent({
       }),
     [actorName, commit, current, exclusive, organizationId, eventId, t],
   );
+
+  const { passFor, addPeople } = usePasses({ organizationId, eventId, current, fold });
 
   /** Only online: undoing on one phone has to reach the others before it means anything. */
   const undo = useCallback(
@@ -359,6 +366,8 @@ export function useDoorEvent({
     lastSyncAt,
     serverStats,
     scan,
+    passFor,
+    addPeople,
     undo,
     sync,
     dismissConflicts,

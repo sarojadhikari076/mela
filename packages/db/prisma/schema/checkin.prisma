@@ -42,6 +42,9 @@ model Scan {
   isOffline      Boolean   @default(false) @map("is_offline")
   // Let in offline when the ticket had already been let in elsewhere. Staff are shown these.
   isConflict     Boolean   @default(false) @map("is_conflict")
+  // How many people this scan let in: 1 for a ticket, up to its `admits` for a household's pass
+  // (decision 930). Late arrivals of a household already in are added to its admission.
+  people         Int       @default(1)
   // Set when door staff undo an entry. The row stays, so the history stays true.
   voidedAt       DateTime? @map("voided_at") @db.Timestamptz
   voidedByName   String?   @map("voided_by_name")

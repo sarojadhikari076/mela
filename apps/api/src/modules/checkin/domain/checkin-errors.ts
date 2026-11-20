@@ -49,3 +49,24 @@ export class ManagerAssignmentRefusedError extends DomainError {
   readonly status = 403;
   readonly title = 'Only an owner or admin can choose who manages an event';
 }
+
+/** More people than a ticket admits: one for a ticket, N for a household's pass (decision 930). */
+export class PeopleAbovePassError extends DomainError {
+  readonly code = 'PEOPLE_ABOVE_PASS';
+  readonly status = 422;
+  readonly title = 'That is more people than this pass lets in';
+}
+
+/** A late arrival for a household whose pass has let in all it admits. */
+export class PassFullError extends DomainError {
+  readonly code = 'PASS_FULL';
+  readonly status = 409;
+  readonly title = 'This pass has let in everyone it admits';
+}
+
+/** An admission that isn't this event's, or was undone. */
+export class AdmissionNotFoundError extends DomainError {
+  readonly code = 'ADMISSION_NOT_FOUND';
+  readonly status = 404;
+  readonly title = 'There’s no such admission at this event';
+}

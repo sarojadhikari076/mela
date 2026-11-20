@@ -73,25 +73,31 @@ export class ManifestService {
       // Always in full, even in a delta: there are a handful at most, and a phone that missed a
       // change to one would let a day pass in on the wrong day.
       entryWindows,
-      tickets: tickets.map(({ id, name, manualCode, status, attendeeName, order, item }) => ({
-        id,
-        ticketTypeId: item.ticketTypeId,
-        ticketName: name,
-        holderName: attendeeName || `${order.firstName} ${order.lastName}`,
-        buyerName: `${order.firstName} ${order.lastName}`,
-        manualCode,
-        orderCode: order.code,
-        choices: item.choiceNames,
-        status,
-      })),
-      admissions: admissions.map(({ id, ticketId, scannedAt, actorName, gateId, voidedAt }) => ({
-        scanId: id,
-        ticketId,
-        at: scannedAt.toISOString(),
-        byName: actorName,
-        gateId,
-        isLive: voidedAt === null,
-      })),
+      tickets: tickets.map(
+        ({ id, name, manualCode, status, attendeeName, order, item, admits }) => ({
+          id,
+          ticketTypeId: item.ticketTypeId,
+          ticketName: name,
+          holderName: attendeeName || `${order.firstName} ${order.lastName}`,
+          buyerName: `${order.firstName} ${order.lastName}`,
+          manualCode,
+          orderCode: order.code,
+          choices: item.choiceNames,
+          status,
+          admits,
+        }),
+      ),
+      admissions: admissions.map(
+        ({ id, ticketId, scannedAt, actorName, gateId, voidedAt, people }) => ({
+          scanId: id,
+          ticketId,
+          at: scannedAt.toISOString(),
+          byName: actorName,
+          gateId,
+          isLive: voidedAt === null,
+          people,
+        }),
+      ),
       ...nextPage(limit, {
         tickets: { count: tickets.length, last: tickets.at(-1)?.id ?? afterTicket },
         scans: { count: admissions.length, last: admissions.at(-1)?.id ?? afterScan },

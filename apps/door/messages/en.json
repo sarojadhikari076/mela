@@ -73,7 +73,8 @@
     "undoNeedsSignal": "Undo needs signal. Try again in a moment.",
     "live": "Live",
     "connecting": "Getting the list…",
-    "updatedAt": "Updated {time}"
+    "updatedAt": "Updated {time}",
+    "addNeedsSignal": "Adding people needs signal. Try again in a moment."
   },
   "result": {
     "outcomes": {
@@ -95,7 +96,10 @@
     "sendTo": "Send them to {gates}",
     "or": " or ",
     "offline": "Checked on this phone. It’ll be confirmed when there’s signal.",
-    "tap": "Tap to scan the next one"
+    "tap": "Tap to scan the next one",
+    "peopleIn": "{people} of {admits} in",
+    "letInMore": "Let more in",
+    "next": "Scan the next one"
   },
   "search": {
     "label": "Find a guest",
@@ -211,5 +215,14 @@
     },
     "chooseTickets": "Choose tickets",
     "takeCash": "Take {total} cash"
+  },
+  "howMany": {
+    "title": "How many are coming in?",
+    "moreTitle": "How many more are coming in?",
+    "admits": "This pass lets in up to {admits}.",
+    "inside": "{inside} of {admits} already in.",
+    "label": "People coming in",
+    "letIn": "Let {count} in",
+    "cancel": "Cancel"
   }
 }

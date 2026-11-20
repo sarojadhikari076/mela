@@ -5,14 +5,21 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { bsDate } from '../../lib/booking-format';
 import { Panel } from '../../shared/panel';
 
-export type BookingGuestsProps = { headcount: Headcount };
+import { BookingArrivals } from './booking-arrivals';
+
+export type BookingGuestsProps = {
+  organizationId: string;
+  bookingId: string;
+  headcount: Headcount;
+};
 
 /**
  * The family's expected headcount, as the venue may read it (doc 22, P2b; rule 4): the people the
- * households said are coming, those yet to answer, and when the final count is due. Counts only:
- * the guest list is the family's, and never reaches the venue.
+ * households said are coming, those yet to answer, and when the final count is due, and on the
+ * night those the door has let in (P2c). Counts only: the guest list is the family's, and never
+ * reaches the venue.
  */
-export async function BookingGuests({ headcount }: BookingGuestsProps) {
+export async function BookingGuests({ organizationId, bookingId, headcount }: BookingGuestsProps) {
   const [t, language] = await Promise.all([
     getTranslations('bookings.booking'),
     getLocale().then(languageOf),
@@ -41,6 +48,11 @@ export async function BookingGuests({ headcount }: BookingGuestsProps) {
               {t(isOpen ? 'guestsDue' : 'guestsClosed', { day: bsDate(guaranteeBy, language) })}
             </Paragraph>
           )}
+          <BookingArrivals
+            bookingId={bookingId}
+            headcount={headcount}
+            organizationId={organizationId}
+          />
         </div>
       )}
     </Panel>

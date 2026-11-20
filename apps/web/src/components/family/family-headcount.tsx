@@ -10,13 +10,14 @@ export type FamilyHeadcountProps = { headcount: Headcount };
 
 /**
  * The expected headcount (P2b): the people the households said are coming, of those invited,
- * who is yet to answer, and the day the venue needs the final count. Every reader of the page
- * sees it, and the venue sees the same figures (rule 4).
+ * who is yet to answer, and the day the venue needs the final count; on the night, those the door
+ * has let in on the households' passes (P2c). Every reader of the page sees it, and the venue sees
+ * the same figures (rule 4).
  */
 export function FamilyHeadcount({ headcount }: FamilyHeadcountProps) {
   const t = useTranslations('family.guests');
   const language = languageOf(useLocale());
-  const { coming, invited, awaiting, awaitingInvited, guaranteeBy, isOpen } = headcount;
+  const { coming, invited, awaiting, awaitingInvited, guaranteeBy, isOpen, arrived } = headcount;
 
   return (
     <div className="flex flex-col gap-1">
@@ -30,6 +31,11 @@ export function FamilyHeadcount({ headcount }: FamilyHeadcountProps) {
       {guaranteeBy && (
         <Paragraph size="sm">
           {t(isOpen ? 'guaranteeBy' : 'closed', { day: bsDay(guaranteeBy, language) })}
+        </Paragraph>
+      )}
+      {arrived !== null && (
+        <Paragraph className="font-medium" size="sm">
+          {t('arrived', { arrived, coming })}
         </Paragraph>
       )}
     </div>

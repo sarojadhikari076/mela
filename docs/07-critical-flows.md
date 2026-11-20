@@ -126,6 +126,34 @@ Doc 22, P2b (decisions 926 to 929), on the family's page:
    invite. The family's page shows it to every reader; the venue reads only it, from
    `GET venue/bookings/:id/headcount`.
 
+### Household passes
+
+Doc 22, P2c (decisions 930 to 933):
+
+1. **The function's event.** The first time a confirmed booking needs a pass, `hosts` makes a
+   private, unlisted event in the venue's organisation through `events` and `catalog`: one
+   occurrence on the booking's day and shift, in Nepal's time, and one free `STAFF_ONLY` ticket,
+   "Household pass", published by its transition alone. `function_event` names it. Two requests
+   making it at once both make one; the first named stands, and the other is unpublished and
+   archived.
+2. **A pass** is a guest order (decision 235) with one ticket named "Household" and a readable
+   code, never the household, and `admits` set to those it invites. It is issued when a household
+   says some are coming to a confirmed booking, and by the family's `POST
+   /family/bookings/:id/passes` for those that answered while it was held. `household.pass_order_id`
+   is set only where empty, so a pass made by a lost race is revoked. Changing who a household
+   invites changes its pass's `admits`. Issuing is best effort: an answer stands without it.
+3. **At the door** the pass is any ticket: its signed QR, the manifest (with `admits`, and no
+   household's name) and the offline vault. The door app knows a pass from its manifest and asks
+   "how many?" before sending, all of them by default; the scan carries `people`. Online, more than
+   `admits` is refused; offline, a sync clamps it. `one_admission_per_ticket` holds as for any
+   ticket, so two doors racing a pass get one admission and an offline merge flags the other.
+4. **Late arrivals.** A pass already in, scanned again, is `ALREADY_ADMITTED` with its admission's
+   scan and people, and the door offers "Let more in": `POST .../checkin/scans/:scanId/people`,
+   one conditional `UPDATE` that can't pass `admits` (409 `PASS_FULL`), online only.
+5. **Arrivals** are `people` summed over the function's live admissions, read by the family's
+   headcount and the venue's as `arrived`, counted across the organisation so a manager not
+   assigned to the function's event sees the same number.
+
 ## Image upload
 
 1. The dashboard asks `POST .../images` for an upload address, stating the kind, type and size.

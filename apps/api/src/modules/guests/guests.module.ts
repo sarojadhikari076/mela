@@ -28,5 +28,7 @@ import { GuestImportsRepository } from './infrastructure/guest-imports.repositor
   ],
   controllers: [GuestsController],
   providers: [GuestImportsRepository, GuestImportsService, GuestsService, GuestWriter],
+  // A palace family's household passes are guests of the function's event (P2c).
+  exports: [GuestsService],
 })
 export class GuestsModule {}

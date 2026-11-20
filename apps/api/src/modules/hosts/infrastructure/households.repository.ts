@@ -18,6 +18,7 @@ const ROW = {
   rsvpCount: true,
   rsvpAt: true,
   textedAt: true,
+  passOrderId: true,
 } as const;
 
 export type HouseholdRow = {
@@ -28,6 +29,7 @@ export type HouseholdRow = {
   rsvpCount: number | null;
   rsvpAt: Date | null;
   textedAt: Date | null;
+  passOrderId: string | null;
 };
 
 export type HouseholdFields = { name: string; invited: number; phone: string | null };
@@ -124,5 +126,15 @@ export class HouseholdsRepository {
       where: { id, ...LIVE, textedAt: null },
       data: { textedAt: now },
     });
+  }
+
+  /** The household's pass, once: a second issue for it finds the first already there. */
+  async setPassOrder(id: string, orderId: string): Promise<boolean> {
+    const { count } = await this.prisma.client.household.updateMany({
+      where: { id, passOrderId: null },
+      data: { passOrderId: orderId },
+    });
+
+    return count > 0;
   }
 }

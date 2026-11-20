@@ -122,15 +122,18 @@ export class EventsRepository {
     return id;
   }
 
-  /** Event managers manage what they create, so they never make an event they can't see. */
+  /**
+   * Event managers manage what they create, so they never make an event they can't see. An event
+   * made with nobody acting, a palace family's function (P2c), has no creator to assign.
+   */
   private async assignCreator(transaction: TenantTransaction, eventId: string): Promise<void> {
-    const { role, userId } = this.tenant.member;
+    const member = this.tenant.memberOrNull;
 
-    if (isEventScoped(role)) {
+    if (member && isEventScoped(member.role)) {
       await assignEventCreator(transaction, {
         organizationId: this.tenant.organizationId,
         eventId,
-        userId,
+        userId: member.userId,
         assignedByName: this.audit.actorName,
       });
     }

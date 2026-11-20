@@ -1,6 +1,7 @@
 import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
+import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 const SEARCH_LIMIT = 20;
@@ -29,7 +30,10 @@ const insensitive = (word: string) => ({ contains: word, mode: 'insensitive' as 
 /** Always through the tenant client, so a ticket from another organisation can't be seen. */
 @Injectable()
 export class ScansRepository {
-  constructor(private readonly prisma: TenantPrismaService) {}
+  constructor(
+    private readonly prisma: TenantPrismaService,
+    private readonly tenant: TenantContext,
+  ) {}
 
   findTicket(id: string) {
     return this.prisma.client.issuedTicket.findFirst({
@@ -65,7 +69,7 @@ export class ScansRepository {
   findByClientIds(clientIds: readonly string[]) {
     return this.prisma.client.scan.findMany({
       where: { clientId: { in: [...clientIds] } },
-      select: { clientId: true, ticketId: true, result: true },
+      select: { id: true, clientId: true, ticketId: true, result: true, people: true },
     });
   }
 
@@ -138,6 +142,7 @@ export class ScansRepository {
         name: true,
         manualCode: true,
         status: true,
+        admits: true,
         attendeeName: true,
         order: { select: { code: true, firstName: true, lastName: true } },
         item: { select: { choiceNames: true, ticketTypeId: true } },
@@ -163,6 +168,7 @@ export class ScansRepository {
         actorName: true,
         gateId: true,
         voidedAt: true,
+        people: true,
       },
       orderBy: { id: 'asc' },
       ...(page.take !== undefined && { take: page.take }),
@@ -183,9 +189,17 @@ export class ScansRepository {
   }
 
   async stats(eventId: string) {
-    const [admitted, total, byGate, conflicts] = await Promise.all([
+    const [admitted, people, total, byGate, conflicts] = await Promise.all([
       this.prisma.client.scan.count({ where: { eventId, ...LIVE_ADMISSION } }),
-      this.prisma.client.issuedTicket.count({ where: { eventId, status: 'VALID' } }),
+      this.prisma.client.scan.aggregate({
+        where: { eventId, ...LIVE_ADMISSION },
+        _sum: { people: true },
+      }),
+      // People, not tickets: a household's pass expects its N (decision 930), a ticket one.
+      this.prisma.client.issuedTicket.aggregate({
+        where: { eventId, status: 'VALID' },
+        _sum: { admits: true },
+      }),
       this.prisma.client.scan.groupBy({
         by: ['gateId'],
         where: { eventId, ...LIVE_ADMISSION },
@@ -194,6 +208,56 @@ export class ScansRepository {
       this.prisma.client.scan.count({ where: { eventId, isConflict: true } }),
     ]);
 
-    return { admitted, total, conflicts, byGate };
+    return {
+      admitted,
+      arrived: people._sum.people ?? 0,
+      total: total._sum.admits ?? 0,
+      conflicts,
+      byGate,
+    };
+  }
+
+  /**
+   * Late arrivals of a household already in, added to its live admission in one conditional
+   * statement, so two doors adding at once can't pass what the pass admits (decision 930). False
+   * when there is no such admission or no room left on it.
+   */
+  async addPeople(eventId: string, scanId: string, people: number): Promise<boolean> {
+    const { organizationId } = this.tenant;
+    const updated = await this.prisma.client.$executeRaw`
+      UPDATE scan SET people = scan.people + ${people}, updated_at = now()
+      FROM ticket
+      WHERE scan.id = ${scanId}::uuid
+        AND scan.organization_id = ${organizationId}::uuid
+        AND scan.event_id = ${eventId}::uuid
+        AND scan.result = 'ADMITTED' AND scan.voided_at IS NULL
+        AND ticket.id = scan.ticket_id
+        AND scan.people + ${people} <= ticket.admits`;
+
+    return updated > 0;
+  }
+
+  /**
+   * People let in at an event, in this organisation alone but past the event scope an event
+   * manager or door staff reads through: a count for the booking an event belongs to (P2c,
+   * decision 933), and only a count.
+   */
+  async arrivedAt(eventId: string): Promise<number> {
+    const { organizationId } = this.tenant;
+    const [row] = await this.prisma.client.$queryRaw<{ arrived: bigint | null }[]>`
+      SELECT sum(people) AS arrived FROM scan
+      WHERE organization_id = ${organizationId}::uuid
+        AND event_id = ${eventId}::uuid
+        AND result = 'ADMITTED' AND voided_at IS NULL`;
+
+    return Number(row?.arrived ?? 0);
+  }
+
+  /** A live admission at this event, for telling a full pass from a missing admission. */
+  liveAdmission(eventId: string, scanId: string) {
+    return this.prisma.client.scan.findFirst({
+      where: { id: scanId, eventId, ...LIVE_ADMISSION },
+      include: { ticket: { select: { admits: true } } },
+    });
   }
 }

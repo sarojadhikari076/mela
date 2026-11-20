@@ -403,11 +403,14 @@ reads a booking only through `bookings`' `FamilyBookings` port (921). One slice 
   headcount is their sum; the guarantee deadline comes from the terms the family agreed (706).
   The venue reads counts only, proved by a test over every venue response (decisions 926 to 929;
   `family-guests.test.ts`, `e2e/family-guests.spec.ts`)
-- [ ] P2c: household passes on the function's private event (307), issued as guest orders (235):
+- [x] P2c: household passes on the function's private event (307), issued as guest orders (235):
   a ticket `admits` N (1 for every other ticket) and a scan records `people`, scanned once with
   "how many?" and held by the database; `one_admission_per_ticket` unchanged and every check-in
   test passing as it is, with concurrency and offline-merge tests for passes; manifests name no
-  household; arrivals live on the venue's booking page ("312 of 340 arrived")
+  household; arrivals live on the venue's booking page ("312 of 340 arrived"). Late arrivals are
+  added online, up to N (decisions 930 to 933; `household-passes.test.ts`,
+  `family-passes.test.ts`, `door-passes.spec.ts`, `e2e/family-passes.spec.ts`, the door's
+  `e2e/function-passes.spec.ts`)
 - [ ] P2d: the sagun ledger: gift-table mode in the door app, offline, used by the family's
   delegates; cash and QR side by side; totals and export; never visible to the venue; carried to
   the family's next function (decision 666)

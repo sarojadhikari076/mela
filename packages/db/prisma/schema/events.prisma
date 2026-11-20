@@ -132,6 +132,8 @@ model Event {
   checkoutCurrencies     Checkout[]     @relation("CheckoutCurrency")
   orderCurrencies        Order[]        @relation("OrderCurrency")
   refundCurrencies       Refund[]       @relation("RefundCurrency")
+  // A palace family's function, whose households' passes it holds (hosts.prisma, P2c).
+  functionOf             FunctionEvent?
 
   // The target of Occurrence's composite foreign key.
   @@unique([id, organizationId])

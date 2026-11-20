@@ -61,7 +61,8 @@ export function StatsPanel({
       : t('conflictFirst', first);
   };
   const local = arrivals(state);
-  const admitted = Math.max(serverStats?.admitted ?? 0, local.admitted);
+  // People, not tickets: a household's pass counts those it let in (decision 930).
+  const admitted = Math.max(serverStats?.arrived ?? 0, local.admitted);
   const total = serverStats?.total ?? local.total;
 
   return (

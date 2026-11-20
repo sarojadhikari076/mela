@@ -18,6 +18,7 @@ import {
   type HouseholdRow,
 } from '../infrastructure/households.repository.js';
 
+import { FunctionPasses } from './function-passes.js';
 import { GuestBook } from './guest-book.js';
 
 type Opened = { facts: FamilyBookingFacts; household: HouseholdRow };
@@ -33,6 +34,7 @@ export class Invitations {
     private readonly households: HouseholdsRepository,
     private readonly bookings: FamilyBookings,
     private readonly book: GuestBook,
+    private readonly passes: FunctionPasses,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly env: EnvService,
@@ -40,7 +42,7 @@ export class Invitations {
   ) {}
 
   view(householdId: string, key: string | undefined): Promise<HouseholdInvitation> {
-    return this.open(householdId, key, (opened) => Promise.resolve(this.invitationOf(opened)));
+    return this.open(householdId, key, (opened) => this.invitationOf(opened));
   }
 
   /** Up to those invited, until the guarantee deadline; then the family is told directly. */
@@ -60,9 +62,14 @@ export class Invitations {
 
       await this.households.answer(household.id, count, this.clock.now());
 
+      const answered = { ...household, rsvpCount: count, rsvpAt: this.clock.now() };
+
+      // A household coming to a confirmed booking gets its pass for the gate now (P2c).
+      await this.passes.issueIfDue(facts, answered);
+
       return this.invitationOf({
         facts,
-        household: { ...household, rsvpCount: count, rsvpAt: this.clock.now() },
+        household: (await this.households.one(facts.id, household.id)) ?? answered,
       });
     });
   }
@@ -96,8 +103,9 @@ export class Invitations {
     });
   }
 
-  private invitationOf({ facts, household }: Opened): HouseholdInvitation {
+  private async invitationOf({ facts, household }: Opened): Promise<HouseholdInvitation> {
     const { guaranteeBy, isOpen } = this.book.windowOf(facts);
+    const pass = (household.rsvpCount ?? 0) > 0 ? await this.passes.passOf(household) : null;
 
     return {
       householdName: household.name,
@@ -113,6 +121,7 @@ export class Invitations {
       rsvp: household.rsvpCount,
       isOpen,
       guaranteeBy,
+      pass,
     };
   }
 }

@@ -187,7 +187,7 @@ includes it in a composite foreign key.
 
 None of these is a `LedgerEntry`: the money is the venue's, paid to the venue (decision 663).
 
-### The family pack (doc 22, P2; decisions 921 to 925)
+### The family pack (doc 22, P2; decisions 921 to 933)
 
 Owned by `hosts`, and never read by the venue beyond counts (rule 4). Every table has
 `organization_id`, the booking's venue, and its key to `booking` includes it.
@@ -196,7 +196,8 @@ Owned by `hosts`, and never read by the venue beyond counts (rule 4). Every tabl
 |---|---|
 | `booking_delegate` | Someone the host trusts with the booking's page (P2a): `name`, `phone` (E.164, `booking_delegate_phone_e164`), `permissions` (`delegate_permission[]`: `MONEY`; P2b and P2d add theirs), `created_at`, `removed_at`. `booking_delegate_one_live_idx` holds one live row a number on a booking; a removed row stays. `booking_delegate_live_phone_idx` finds a number's bookings across venues |
 
-| `household` | One invitation (P2b): `name`, `invited` (1 to 30, `household_invited_range`), `phone` (E.164 or null), the answer `rsvp_count` with `rsvp_at` (whole or absent, `household_rsvp_whole`; never above `invited`, `household_rsvp_range`), `texted_at`, `removed_at`. `household_live_idx` serves a booking's live list; `UNIQUE (id, organization_id)` is for P2c's keys to it |
+| `household` | One invitation (P2b): `name`, `invited` (1 to 30, `household_invited_range`), `phone` (E.164 or null), the answer `rsvp_count` with `rsvp_at` (whole or absent, `household_rsvp_whole`; never above `invited`, `household_rsvp_range`), `texted_at`, `removed_at`. `household_live_idx` serves a booking's live list. `pass_order_id` (P2c) is the guest order holding its pass, unique, keyed to `order (id, organization_id)` |
+| `function_event` | A confirmed booking's function as a private event (P2c, decision 931): `booking_id` (the key), `event_id` (unique) and `ticket_type_id`, the staff-only "Household pass", keyed to `booking` and `event` with the organisation |
 
 `delegate_permission` is `MONEY` and `GUESTS` (P2b). A household's invitation by SMS is a
 `message` of purpose `INVITE` against the booking (decision 928).
@@ -522,6 +523,8 @@ CREATE UNIQUE INDEX one_admission_per_ticket
 ```
 
 Multi-day tickets get one admission per occurrence or day, as the ticket type defines. `result` also records turned-away attempts on real tickets, `method` is `QR` or `MANUAL`, and an undone entry sets `voided_at` and `voided_by_name`. A code that isn't a real ticket leaves no row.
+
+A ticket admits `ticket.admits` people (CHECK 1 to 30, default 1), and a scan records the `people` it let in (CHECK at least 1). The trigger `scan_people_within_admits` holds a scan's `people` within its ticket's `admits`, and `ticket_admits_cover_admissions` keeps a ticket's `admits` above its live admissions' people. Every ticket is 1 except a palace household's pass (P2c, decision 930), which is still one admission an occurrence: late arrivals add to that admission's `people`. Arrivals are `people` summed over live admissions.
 
 ### A person's own choices
 

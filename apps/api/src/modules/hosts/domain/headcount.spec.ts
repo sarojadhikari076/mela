@@ -49,7 +49,7 @@ describe('the expected headcount', () => {
         { invited: 6, rsvpCount: null },
         { invited: 2, rsvpCount: null },
       ],
-      { guaranteeBy: '2026-11-27', isOpen: true },
+      { guaranteeBy: '2026-11-27', isOpen: true, arrived: null },
     );
 
     expect(headcount).toEqual({
@@ -61,11 +61,12 @@ describe('the expected headcount', () => {
       awaitingInvited: 8,
       guaranteeBy: '2026-11-27',
       isOpen: true,
+      arrived: null,
     });
   });
 
   it('is all zeros before anyone is invited', () => {
-    expect(headcountOf([], { guaranteeBy: null, isOpen: true })).toMatchObject({
+    expect(headcountOf([], { guaranteeBy: null, isOpen: true, arrived: null })).toMatchObject({
       households: 0,
       coming: 0,
       awaiting: 0,

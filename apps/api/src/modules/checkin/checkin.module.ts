@@ -7,6 +7,7 @@ import { OrganizationsModule } from '../organizations/index.js';
 
 import { CheckinController } from './api/checkin.controller.js';
 import { DoorController } from './api/door.controller.js';
+import { Arrivals } from './application/arrivals.js';
 import { CheckinService } from './application/checkin.service.js';
 import { DoorEventsService } from './application/door-events.service.js';
 import { GatesService } from './application/gates.service.js';
@@ -20,6 +21,7 @@ import { ScansRepository } from './infrastructure/scans.repository.js';
   imports: [CatalogModule, EventsModule, OrdersModule, OrganizationsModule],
   controllers: [CheckinController, DoorController],
   providers: [
+    Arrivals,
     CheckinService,
     ScanJudge,
     DoorEventsService,
@@ -29,5 +31,7 @@ import { ScansRepository } from './infrastructure/scans.repository.js';
     ScansRepository,
     StaffService,
   ],
+  // How many the door let in, for a palace family's function (P2c).
+  exports: [Arrivals],
 })
 export class CheckinModule {}

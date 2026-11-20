@@ -1,4 +1,7 @@
 import {
+  addPeopleSchema,
+  addedPeopleSchema,
+  type AddedPeople,
   checkinSearchQuerySchema,
   checkinSearchSchema,
   checkinStatsSchema,
@@ -26,6 +29,8 @@ import { CheckinService } from '../application/checkin.service.js';
 import { ManifestService } from '../application/manifest.service.js';
 
 class CreateScanDto extends createZodDto(createScanSchema) {}
+class AddPeopleDto extends createZodDto(addPeopleSchema) {}
+class AddedPeopleDto extends createZodDto(addedPeopleSchema) {}
 class ScanResultDto extends createZodDto(scanResultSchema) {}
 class CheckinSearchQueryDto extends createZodDto(checkinSearchQuerySchema) {}
 class CheckinSearchDto extends createZodDto(checkinSearchSchema) {}
@@ -89,6 +94,19 @@ export class CheckinController {
   @ZodResponse({ type: CheckinStatsDto })
   stats(@Param('eventId') eventId: string): Promise<CheckinStats> {
     return this.checkin.stats(eventId);
+  }
+
+  /** Late arrivals of a household already in, added to its pass's admission (decision 930). */
+  @Post('scans/:scanId/people')
+  @RequireAbility('write', 'Checkin')
+  @HttpCode(200)
+  @ZodResponse({ status: 200, type: AddedPeopleDto })
+  addPeople(
+    @Param('eventId') eventId: string,
+    @Param('scanId') scanId: string,
+    @Body() { people }: AddPeopleDto,
+  ): Promise<AddedPeople> {
+    return this.checkin.addPeople(eventId, scanId, people);
   }
 
   /** For a mistaken tap. The scan stays on record, marked as undone. */

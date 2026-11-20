@@ -216,7 +216,9 @@
       "guestsOf": "of {invited} invited",
       "guestsAwaiting": "{awaiting, plural, =0 {Every household has answered} one {# household yet to answer, up to {people} people} other {# households yet to answer, up to {people} people}}",
       "guestsDue": "Final count due {day}",
-      "guestsClosed": "Answers closed {day}"
+      "guestsClosed": "Answers closed {day}",
+      "guestsArrived": "{arrived} of {coming} arrived",
+      "guestsArrivedLabel": "Guests the door has let in"
     },
     "quote": {
       "title": "Quote",

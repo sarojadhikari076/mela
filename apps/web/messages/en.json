@@ -1739,7 +1739,14 @@
       "textedNow": "{name}’s link is on its way by SMS.",
       "remove": "Remove {name}",
       "removed": "{name} is no longer invited.",
-      "shareText": "{family} invites you. Tell them how many are coming: {link}"
+      "shareText": "{family} invites you. Tell them how many are coming: {link}",
+      "arrived": "{arrived} of {coming} arrived",
+      "hasPass": "Pass ready",
+      "passesTitle": "Passes for the gate",
+      "passesHint": "Each household that’s coming gets one pass on its own link, for everyone it invites. The door scans it once and asks how many.",
+      "passesNeeded": "{count, plural, one {# household is coming without a pass yet.} other {# households are coming without a pass yet.}}",
+      "issuePasses": "Make their passes",
+      "passesIssued": "Their passes are on their links."
     }
   },
   "invitation": {
@@ -1757,6 +1764,10 @@
     "saved": "Thank you. The family knows {count, plural, =0 {you can’t come} one {# of you is coming} other {# of you are coming}}.",
     "change": "You can change it until {day}.",
     "closed": "Answers have closed. Tell the family directly if anything changes.",
-    "yourAnswer": "Your answer: {count, plural, =0 {not coming} one {# coming} other {# coming}}"
+    "yourAnswer": "Your answer: {count, plural, =0 {not coming} one {# coming} other {# coming}}",
+    "passTitle": "Your pass for the gate",
+    "passQr": "The pass for {household}",
+    "passAdmits": "{admits, plural, one {Lets # person in} other {Lets up to # people in}}",
+    "passHint": "Show this at the door. One scan lets your household in; anyone arriving later is added to it."
   }
 }

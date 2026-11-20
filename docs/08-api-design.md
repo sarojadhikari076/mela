@@ -381,7 +381,15 @@ reads counts only.
 /v1/family/bookings/:bookingId/households/:householdId/text          POST: texts the link once a number, on the venue's plan. 409 HOUSEHOLD_NO_PHONE, 422 INVITE_NOT_TEXTED, 503 SMS_UNAVAILABLE
 /v1/household-invitations/:householdId                               GET, public, with x-invite-token: the invitation and its answer. 404 INVITATION_NOT_FOUND
 /v1/household-invitations/:householdId/rsvp                          PUT {count}: 409 RSVP_CLOSED, 422 RSVP_ABOVE_INVITED
-/v1/organizations/:orgId/venue/bookings/:bookingId/headcount         GET, read Booking: households, invited, answered, coming, awaiting, awaitingInvited, guaranteeBy, isOpen
+/v1/organizations/:orgId/venue/bookings/:bookingId/headcount         GET, read Booking: households, invited, answered, coming, awaiting, awaitingInvited, guaranteeBy, isOpen, arrived
+```
+
+Household passes (P2c, decisions 930 to 933): `GET …/guests` gives each household `hasPass`, and
+the headcount `arrived`, the people the door let in, null before the function has an event. A
+household's invitation carries `pass: {qrSvg, code, admits}` once it has one.
+
+```
+/v1/family/bookings/:bookingId/passes                                POST, GUESTS: issues every pass still due on a confirmed booking; the guest list, as GET …/guests
 ```
 
 `GET /v1/family/bookings/:bookingId` also answers `headcount`, for every reader of the page.
@@ -394,12 +402,13 @@ reads counts only.
 /v1/organizations/:orgId/events/:eventId/gates/:gateId                PATCH, DELETE archives
 /v1/organizations/:orgId/events/:eventId/staff                        GET, with door staff to choose from
 /v1/organizations/:orgId/events/:eventId/staff/:userId                PUT gates, DELETE
-/v1/organizations/:orgId/events/:eventId/checkin/scans               POST, a QR credential or a ticket id, a gate once there are gates, and a client id that makes a retry safe
+/v1/organizations/:orgId/events/:eventId/checkin/scans               POST, a QR credential or a ticket id, a gate once there are gates, a client id that makes a retry safe, and `people` (1 unless a household's pass, up to its `admits`; 422 PEOPLE_ABOVE_PASS). The answer's `admission` is `{scanId, people}`
+/v1/organizations/:orgId/events/:eventId/checkin/scans/:scanId/people  POST {people}: late arrivals added to a pass's admission, online only. {people, admits}; 409 PASS_FULL, 404 ADMISSION_NOT_FOUND
 /v1/organizations/:orgId/events/:eventId/checkin/search?q=            GET, no contact details or money
-/v1/organizations/:orgId/events/:eventId/checkin/stats                GET
+/v1/organizations/:orgId/events/:eventId/checkin/stats                GET: `admitted` admissions, `arrived` people, `total` people the valid tickets admit
 /v1/organizations/:orgId/events/:eventId/checkin/tickets/:ticketId/undo     POST
 /v1/organizations/:orgId/events/:eventId/checkin/manifest?since=&limit=&afterTicket=&afterScan=  GET, everything or what changed, never cached; with `limit` (at most 5,000) in pages, following `next` (decision 568)
-/v1/organizations/:orgId/events/:eventId/checkin/sync                 POST, up to 500 offline scans, safe to repeat
+/v1/organizations/:orgId/events/:eventId/checkin/sync                 POST, up to 500 offline scans, safe to repeat; each scan's `people` is held to what its ticket admits
 ```
 
 ### Box office

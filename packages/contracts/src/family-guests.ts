@@ -42,6 +42,8 @@ export const householdSchema = z.object({
   rsvp: orNull(z.object({ count: z.int(), at: z.iso.datetime() })),
   /** When Mela texted the invitation to this number; null if never. */
   textedAt: orNull(z.iso.datetime()),
+  /** Whether the household has its pass for the gate yet (P2c). */
+  hasPass: z.boolean(),
   /** The household's own link, to share from the family's phone. */
   link: z.string(),
 });
@@ -64,6 +66,8 @@ export const headcountSchema = z.object({
   guaranteeBy: orNull(calendarDateSchema),
   /** Whether households may still answer or change their answer. */
   isOpen: z.boolean(),
+  /** People the door has let in on the households' passes (P2c); null before there are any. */
+  arrived: orNull(z.int()),
 });
 
 export const familyGuestsSchema = z.object({
@@ -86,6 +90,11 @@ export const householdInvitationSchema = z.object({
   rsvp: orNull(z.int()),
   isOpen: z.boolean(),
   guaranteeBy: orNull(calendarDateSchema),
+  /**
+   * The household's pass for the gate (P2c): its QR, its code for a damaged screen, and how many
+   * it lets in. Null until they say some are coming and the booking is confirmed.
+   */
+  pass: orNull(z.object({ qrSvg: z.string(), code: z.string(), admits: z.int() })),
 });
 
 export const rsvpInputSchema = z.strictObject({

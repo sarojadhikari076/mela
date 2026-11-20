@@ -14,6 +14,7 @@ const ticket = (n: number) => ({
   orderCode: 'ML-1',
   choices: [],
   status: 'VALID',
+  admits: 1,
 });
 
 const admission = (n: number) => ({
@@ -23,6 +24,7 @@ const admission = (n: number) => ({
   byName: 'Door',
   gateId: null,
   isLive: true,
+  people: 1,
 });
 
 /** A manifest page: the same event, keys and cursor each time, and its own tickets. */

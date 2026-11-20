@@ -3,7 +3,8 @@ import type { PrismaClient } from '@mela/db';
 /**
  * The family pack's guests (doc 22, P2b): the Shresthas' wedding has invited households, most
  * answered, a few not, one that can't come and one texted its link; the Karkis' reception a few;
- * every other booking none, so the family's page and the venue's counts are seen full, partial and
+ * the Bhattarais' bratabandha a few whose passes for the gate are still to be made (P2c); every
+ * other booking none, so the family's page and the venue's counts are seen full, partial and
  * empty. Their son Anish may invite guests. Invented households and numbers.
  */
 type SeedHousehold = {
@@ -35,6 +36,14 @@ const HOUSEHOLDS: Readonly<Record<string, readonly SeedHousehold[]>> = {
   'Karki family': [
     { name: 'Adhikari family, Chabahil', invited: 4, coming: 4 },
     { name: 'Poudel family, Koteshwor', invited: 3 },
+  ],
+  // P2c: the bratabandha's households answered while it was held, so their passes for the gate
+  // wait for the family's "Make their passes" (`e2e/family-passes.spec.ts`, the door's own spec).
+  'Bhattarai family': [
+    { name: 'Pandey family, Baluwatar', invited: 5, coming: 5 },
+    { name: 'Khadka family, Budhanilkantha', invited: 4, coming: 3 },
+    { name: 'Basnet family, Kalanki', invited: 3, coming: 3 },
+    { name: 'Dahal family, Sanepa', invited: 2 },
   ],
 };
 

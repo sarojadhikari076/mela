@@ -33,6 +33,8 @@ export type ScanContext = {
   deviceId?: string;
   isOffline?: boolean;
   scannedAt?: Date;
+  /** How many came in on it: 1 for a ticket, up to N for a household's pass (decision 930). */
+  people?: number;
 };
 
 type Answer = Omit<ScanResult, 'outcome'>;
@@ -81,6 +83,7 @@ export class ScanJudge {
       otherEventName: null,
       allowedGateNames: [],
       entryWindow: null,
+      admission: null,
     };
 
     if (ticket.eventId !== eventId) {
@@ -151,8 +154,14 @@ export class ScanJudge {
     where: ScanContext,
     answer: Answer,
   ): Promise<ScanResult> {
-    if (await this.admit(ticket, where)) {
-      return { ...answer, outcome: 'ADMITTED' };
+    const admitted = await this.admit(ticket, where);
+
+    if (admitted) {
+      return {
+        ...answer,
+        outcome: 'ADMITTED',
+        admission: { scanId: admitted.id, people: admitted.people },
+      };
     }
 
     // Offline, nobody at this door could have known, so staff are shown it after sync.
@@ -165,8 +174,14 @@ export class ScanJudge {
     };
   }
 
-  /** Inserting is the check, so two devices at once can't both let someone in. */
-  private async admit(ticket: DoorTicket, context: ScanContext): Promise<boolean> {
+  /**
+   * Inserting is the check, so two devices at once can't both let someone in, however many each
+   * counted (decision 930). The admission it wrote, or null when another got there first.
+   */
+  private async admit(
+    ticket: DoorTicket,
+    context: ScanContext,
+  ): Promise<{ id: string; people: number } | null> {
     return this.prisma.$transaction(async (transaction) => {
       const [scan] = await this.record(transaction, ticket, context, 'ADMITTED');
 
@@ -182,7 +197,7 @@ export class ScanJudge {
         });
       }
 
-      return scan !== undefined;
+      return scan ? { id: scan.id, people: scan.people } : null;
     });
   }
 
@@ -193,7 +208,8 @@ export class ScanJudge {
     result: ScanOutcome,
     isConflict = false,
   ) {
-    const { occurrenceId, gateId, method, clientId, deviceId, isOffline, scannedAt } = context;
+    const { occurrenceId, gateId, method, clientId, deviceId, isOffline, scannedAt, people } =
+      context;
 
     return transaction.scan.createManyAndReturn({
       data: [
@@ -211,6 +227,7 @@ export class ScanJudge {
           isOffline: isOffline ?? false,
           isConflict,
           scannedAt: scannedAt ?? this.clock.now(),
+          people: people ?? 1,
         },
       ],
       // The unique index decides a race between two doors, and `client_id` a repeat.

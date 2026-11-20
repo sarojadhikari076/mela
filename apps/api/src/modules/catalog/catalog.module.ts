@@ -52,7 +52,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     TicketCategoriesController,
     TicketTypesController,
   ],
-  exports: [BasketService, TicketTypesService],
+  exports: [BasketService, TicketCategoriesService, TicketTypesService],
   providers: [
     AttentionService,
     BasketService,

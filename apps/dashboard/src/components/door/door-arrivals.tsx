@@ -15,9 +15,10 @@ export function Arrivals({ stats, gates }: ArrivalsProps) {
       <ProgressBar
         aria-label={t('letInSoFar')}
         maxValue={Math.max(stats.total, 1)}
-        value={stats.admitted}
+        value={stats.arrived}
       >
-        <Label>{t('inOf', { admitted: stats.admitted, total: stats.total })}</Label>
+        {/* People, not tickets: a household's pass counts those it let in (decision 930). */}
+        <Label>{t('inOf', { admitted: stats.arrived, total: stats.total })}</Label>
         <ProgressBar.Output />
         <ProgressBar.Track>
           <ProgressBar.Fill />

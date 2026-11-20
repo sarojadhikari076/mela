@@ -3,6 +3,10 @@ import { Module } from '@nestjs/common';
 import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
 
 import { FamilyBookingsModule } from '../bookings/index.js';
+import { CatalogModule } from '../catalog/index.js';
+import { CheckinModule } from '../checkin/index.js';
+import { EventsModule } from '../events/index.js';
+import { GuestsModule } from '../guests/index.js';
 import { MessagingModule } from '../messaging/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { TicketingModule, TicketingWorkerModule } from '../ticketing/index.js';
@@ -15,16 +19,23 @@ import { Delegates } from './application/delegates.service.js';
 import { FamilyCodeHandler, FamilyCodes } from './application/family-codes.js';
 import { FamilyPages } from './application/family-pages.js';
 import { FamilyReach } from './application/family-reach.js';
+import { FunctionPasses } from './application/function-passes.js';
 import { GuestBook } from './application/guest-book.js';
 import { GuestTexts } from './application/guest-texts.js';
 import { Households } from './application/households.service.js';
 import { Invitations } from './application/invitations.service.js';
 import { VenueHeadcount } from './application/venue-headcount.service.js';
 import { DelegatesRepository } from './infrastructure/delegates.repository.js';
+import { FunctionEventsRepository } from './infrastructure/function-events.repository.js';
 import { HouseholdsRepository } from './infrastructure/households.repository.js';
 
-/** P2b's guests (decisions 926 to 929): households, their answers and the headcount. */
+/**
+ * P2b's guests (decisions 926 to 929): households, their answers and the headcount; and P2c's
+ * passes (930 to 933), on the function's private event.
+ */
 const GUESTS = [
+  FunctionEventsRepository,
+  FunctionPasses,
   GuestBook,
   GuestTexts,
   Households,
@@ -39,7 +50,16 @@ const GUESTS = [
  * `FamilyBookings`; its routes answer to a family's proof of their number, never to a venue's role.
  */
 @Module({
-  imports: [FamilyBookingsModule, MessagingModule, PlatformSettingsModule, TicketingModule],
+  imports: [
+    CatalogModule,
+    CheckinModule,
+    EventsModule,
+    FamilyBookingsModule,
+    GuestsModule,
+    MessagingModule,
+    PlatformSettingsModule,
+    TicketingModule,
+  ],
   controllers: [
     FamilyController,
     FamilyGuestsController,

@@ -40,7 +40,7 @@ export type HouseholdAnswer = { invited: number; rsvpCount: number | null };
  */
 export function headcountOf(
   households: readonly HouseholdAnswer[],
-  window: Pick<Headcount, 'guaranteeBy' | 'isOpen'>,
+  window: Pick<Headcount, 'guaranteeBy' | 'isOpen' | 'arrived'>,
 ): Headcount {
   const waiting = households.filter(({ rsvpCount }) => rsvpCount === null);
   const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);

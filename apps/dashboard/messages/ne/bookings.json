@@ -216,7 +216,9 @@
       "guestsOf": "{invited} जना निम्तोमध्ये",
       "guestsAwaiting": "{awaiting, plural, =0 {सबै घरले जवाफ दिइसके} other {# घरको जवाफ बाँकी, बढीमा {people} जना}}",
       "guestsDue": "अन्तिम संख्या {day} सम्म",
-      "guestsClosed": "{day} मा जवाफ बन्द भयो"
+      "guestsClosed": "{day} मा जवाफ बन्द भयो",
+      "guestsArrived": "{coming} मध्ये {arrived} जना आइपुगे",
+      "guestsArrivedLabel": "ढोकाले भित्र पठाएका पाहुना"
     },
     "quote": {
       "title": "कोटेसन",

@@ -1,4 +1,5 @@
 import type {
+  AddedPeople,
   CheckinSearch,
   CheckinStats,
   CreateScan,
@@ -20,9 +21,12 @@ import { EventsService } from '../../events/index.js';
 import { OrdersRepository } from '../../orders/index.js';
 import { publicKeyFor, verifyTicket } from '../../ticketing/index.js';
 import {
+  AdmissionNotFoundError,
   GateNotAssignedError,
   GateNotFoundError,
   GateRequiredError,
+  PassFullError,
+  PeopleAbovePassError,
 } from '../domain/checkin-errors.js';
 import { GatesRepository } from '../infrastructure/gates.repository.js';
 import { LIVE_ADMISSION, ScansRepository } from '../infrastructure/scans.repository.js';
@@ -123,9 +127,22 @@ export class CheckinService {
       return notValid;
     }
 
+    // A ticket admits one; a household's pass up to its N (decision 930). The door is told now,
+    // with signal, rather than an admission written that the database would refuse.
+    const people = input.people ?? 1;
+
+    if (people > ticket.admits) {
+      throw new PeopleAbovePassError();
+    }
+
     const result = await this.scanJudge.judge(
       ticket,
-      { method: isManual ? 'MANUAL' : 'QR', clientId: input.clientId, deviceId: input.deviceId },
+      {
+        method: isManual ? 'MANUAL' : 'QR',
+        clientId: input.clientId,
+        deviceId: input.deviceId,
+        people,
+      },
       gate,
       door,
     );
@@ -192,6 +209,9 @@ export class CheckinService {
                     deviceId,
                     isOffline: true,
                     scannedAt,
+                    // They have walked in: a phone that counted more than the pass admits is
+                    // held to what it admits rather than refused (decision 930).
+                    people: Math.min(scan.people ?? 1, ticket.admits),
                   },
                   { open: gates, gate: gates.find(({ id }) => id === scan.gateId) ?? null },
                   door,
@@ -234,13 +254,14 @@ export class CheckinService {
   async stats(eventId: string): Promise<CheckinStats> {
     await this.events.find(eventId);
 
-    const [{ admitted, total, conflicts, byGate }, gates] = await Promise.all([
+    const [{ admitted, arrived, total, conflicts, byGate }, gates] = await Promise.all([
       this.scans.stats(eventId),
       this.gates.list(eventId, true),
     ]);
 
     return {
       admitted,
+      arrived,
       total,
       conflicts,
       byGate: byGate.map(({ gateId, _count }) => ({
@@ -249,6 +270,30 @@ export class CheckinService {
         admitted: _count._all,
       })),
     };
+  }
+
+  /**
+   * Late arrivals of a household already in, added to its admission, online only: another door
+   * has to know before it means anything, as an undo does (decision 930). Up to what the pass
+   * admits, in one conditional statement, so two doors adding at once can't pass it.
+   */
+  async addPeople(eventId: string, scanId: string, people: number): Promise<AddedPeople> {
+    await this.events.find(eventId);
+
+    const added = isUuid(scanId) && (await this.scans.addPeople(eventId, scanId, people));
+    const admission = isUuid(scanId) ? await this.scans.liveAdmission(eventId, scanId) : null;
+
+    if (!admission) {
+      throw new AdmissionNotFoundError();
+    }
+
+    if (!added) {
+      throw new PassFullError();
+    }
+
+    this.published(eventId);
+
+    return { people: admission.people, admits: admission.ticket.admits };
   }
 
   /** Doing it twice changes nothing, because only a live admission can be undone. */

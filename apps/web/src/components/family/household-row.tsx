@@ -63,10 +63,19 @@ export function HouseholdRow({
           {answerText(household)}
           {household.rsvp === null && ` · ${t('invitedOnly', { invited: household.invited })}`}
         </span>
-        {household.textedAt !== null && (
-          <Chip className="self-start" size="sm" variant="soft">
-            {t('texted')}
-          </Chip>
+        {(household.textedAt !== null || household.hasPass) && (
+          <span className="flex flex-wrap gap-1">
+            {household.textedAt !== null && (
+              <Chip size="sm" variant="soft">
+                {t('texted')}
+              </Chip>
+            )}
+            {household.hasPass && (
+              <Chip color="success" size="sm" variant="soft">
+                {t('hasPass')}
+              </Chip>
+            )}
+          </span>
         )}
       </div>
       <DropdownRoot>

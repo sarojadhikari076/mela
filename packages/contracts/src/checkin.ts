@@ -82,10 +82,20 @@ export const doorEventSchema = z.object({
 
 export const doorEventListSchema = z.object({ items: z.array(doorEventSchema) });
 
+/**
+ * The most people one pass admits (doc 22, P2c; decision 930): a household's invitation. A ticket
+ * admits one, as it always has.
+ */
+export const MAX_PASS_PEOPLE = 30;
+
+const people = z.int().min(1).max(MAX_PASS_PEOPLE);
+
 /** `credential` is what a QR code holds, and `ticketId` is someone found by search. */
 export const createScanSchema = z
   .strictObject({
     credential: z.string().min(1).max(500).optional(),
+    /** How many came in on it: 1 unless a household's pass, up to what it admits. */
+    people: people.optional(),
     ticketId: z.uuid().optional(),
     /** Required once an event has gates. */
     gateId: z.uuid().optional(),
@@ -104,9 +114,16 @@ const entryWindowViewSchema = z.object({
 });
 
 const admissionSchema = z.object({
+  /**
+   * The admission's own scan, which late arrivals of a household are added to. Null on a phone
+   * with no signal, which can't add them anyway.
+   */
+  scanId: orNull(z.uuid()),
   at: z.iso.datetime(),
   byName: z.string(),
   gateName: orNull(z.string()),
+  /** How many it let in. */
+  people: z.int(),
 });
 
 const checkinTicketSchema = z.object({
@@ -116,6 +133,8 @@ const checkinTicketSchema = z.object({
   manualCode: z.string(),
   /** Such as a size, or what kind of pass. Never a health-related answer. */
   choices: z.array(z.string()),
+  /** How many it lets in: 1 for a ticket, N for a household's pass. */
+  admits: z.int(),
 });
 
 export const scanResultSchema = z.object({
@@ -130,7 +149,14 @@ export const scanResultSchema = z.object({
   allowedGateNames: z.array(z.string()),
   /** When this ticket does admit, on `OUTSIDE_WINDOW`. */
   entryWindow: entryWindowViewSchema.nullable(),
+  /** The admission this scan made, on `ADMITTED`: its scan and how many it let in. */
+  admission: orNull(z.object({ scanId: orNull(z.uuid()), people: z.int() })),
 });
+
+/** Late arrivals of a household already in, added to its admission (decision 930). */
+export const addPeopleSchema = z.strictObject({ people });
+
+export const addedPeopleSchema = z.object({ people: z.int(), admits: z.int() });
 
 export const checkinSearchQuerySchema = z.strictObject({ q: z.string().trim().min(2).max(100) });
 
@@ -147,8 +173,14 @@ export const checkinSearchSchema = z.object({
 });
 
 export const checkinStatsSchema = z.object({
+  /** Admissions: tickets and passes let in. */
   admitted: z.number().int(),
-  /** Tickets that still work, whether or not they've arrived. */
+  /** People let in: an admission's `people` summed, so a household's pass counts its N. */
+  arrived: z.number().int(),
+  /**
+   * People the tickets that still work admit, whether or not they've arrived: one a ticket, N a
+   * household's pass (decision 930), so it is out of this that `arrived` counts.
+   */
   total: z.number().int(),
   byGate: z.array(
     z.object({ gateId: z.uuid().nullable(), name: z.string(), admitted: z.number().int() }),
@@ -186,6 +218,8 @@ export const manifestTicketSchema = z.object({
   orderCode: z.string(),
   choices: z.array(z.string()),
   status: z.string(),
+  /** How many it lets in, so a phone with no signal asks "how many?" of a pass. */
+  admits: z.int(),
 });
 
 export const manifestAdmissionSchema = z.object({
@@ -196,6 +230,8 @@ export const manifestAdmissionSchema = z.object({
   gateId: z.uuid().nullable(),
   /** False once someone undid it. */
   isLive: z.boolean(),
+  /** How many it let in. */
+  people: z.int(),
 });
 
 /**
@@ -238,6 +274,8 @@ export const syncScansSchema = z.strictObject({
         gateId: z.uuid().nullable(),
         method: z.enum(['QR', 'MANUAL']),
         scannedAt: z.iso.datetime(),
+        /** How many came in on it, as the door counted them; 1 if left out. */
+        people: people.optional(),
       }),
     )
     .min(1)
@@ -271,6 +309,8 @@ export type EventStaffList = z.infer<typeof eventStaffListSchema>;
 export type DoorEvent = z.infer<typeof doorEventSchema>;
 export type DoorEventList = z.infer<typeof doorEventListSchema>;
 export type CreateScan = z.infer<typeof createScanSchema>;
+export type AddPeople = z.infer<typeof addPeopleSchema>;
+export type AddedPeople = z.infer<typeof addedPeopleSchema>;
 export type ScanOutcome = (typeof SCAN_OUTCOMES)[number];
 export type ScanResult = z.infer<typeof scanResultSchema>;
 export type CheckinSearch = z.infer<typeof checkinSearchSchema>;

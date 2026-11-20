@@ -451,7 +451,7 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 - **What an organisation offers changes its menus, not its routes** (decision 670): a venue-only organisation can still open `/events` or `/orders`, on purpose.
 - **The platform console shows neither what an organisation offers nor a venue's setup**; add them when staff need to tell palaces from organisers.
 - **Role names don't change at a venue, only their hints** (decision 671); whether palaces want "Booking manager" and "Cashier" is for the December visits, and means a venue variant of the `roles` messages at about fifteen call sites.
-- **Door staff and sellers have nothing to do at a venue-only organisation** until P2c's household passes and P3's public nights.
+- **Door staff can't open a function's household passes at a venue-only organisation**: they see only events they're assigned to, and a venue has no event pages to assign them on, so an owner or admin scans (doc 16 asks the visits). Sellers have nothing to do there until P3's public nights.
 
 #### The price card (P1b, decisions 672 to 674; P1c, 676)
 
@@ -512,7 +512,6 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 - **A proof can't be withdrawn early** except by Sign out on that phone, and P2d decides whether the sagun ledger asks for a fresh one.
 - **Delegates are added with a Nepali mobile only** on the page (the API takes any country Mela texts); a relative abroad is P2e's.
 - **The family's page shows the receipts, not the quote's lines or the terms' cancellation rules**; the quote link still has them.
-- **The household passes are P2c's**: door staff still have nothing to do at a venue-only organisation.
 
 #### The family's guests (P2b, decisions 926 to 929)
 
@@ -522,6 +521,18 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 - **My data's export and erasure don't reach households**, as they don't reach delegates.
 - **The function sheet doesn't show the expected headcount**; the booking page's Guests panel does.
 - **After the deadline a household can't answer at all**, even to say fewer are coming; the page tells them to tell the family.
+
+#### Household passes (P2c, decisions 930 to 933)
+
+- **Confirming a booking doesn't issue its passes**: households that answered while it was held wait for the family's "Make their passes" (or answer again).
+- **A booking moved or cancelled after its passes exist leaves its event as it was**: the function's event keeps the old day and stays published, and its passes still scan. Nothing yet follows a booking's changes into its event.
+- **A household that changes its answer to none keeps its pass**; only removing the household revokes it, and a pass already used stays, as a guest's does.
+- **"How many?" is asked only for a pass the phone already holds**: one issued since its last refresh (every 15 seconds) is let in as one, and the door then offers "Let more in".
+- **Late arrivals need signal**: offline, a pass already in is "Already used", the same words as a ticket's, with "3 of 5 in" beneath.
+- **The stepper's buttons are named in English for a screen reader** on a Nepali page: React Aria has no Nepali strings.
+- **The venue's booking page reads arrivals every twenty seconds**, not from the live stream; the function's event's own Door page is live.
+- **The seed has no passes**: the Bhattarai bratabandha's households wait for "Make their passes" on the family's page.
+- **A phone holding a list from before this release** counts each ticket as one until its next full refresh, which is right for every ticket made before passes.
 
 ## Outside the code
 

@@ -1,14 +1,5 @@
-import {
-  clearTexts,
-  DASHBOARD,
-  expect,
-  followLink,
-  readText,
-  signIn,
-  STOREFRONT,
-  test,
-  type Page,
-} from './support';
+import { DESKTOP, atUtsav, householdLink, PHONE, signInAsHost } from './family-support';
+import { expect, followLink, test } from './support';
 
 /**
  * A family's guests (doc 22, P2b; decisions 926 to 929): the host invites a household on their
@@ -19,55 +10,10 @@ import {
  * at 375 and 1440 pixels for the owner.
  */
 const SHOTS = 'test-results/screenshots';
-const MANAGER = { email: 'manager@mela.com', password: 'Admin@123' };
-const PHONE = { width: 375, height: 812 };
-const DESKTOP = { width: 1440, height: 900 };
 /** The Karkis' number in the seed (`palace-bookings.ts`), as they would type it. */
 const HOST = '9851000002';
 
 test.use({ storageState: { cookies: [], origins: [] } });
-
-async function atUtsav(page: Page) {
-  await signIn(page, MANAGER);
-
-  const response = await page.request.post(`${DASHBOARD}/v1/auth/organization/set-active`, {
-    headers: { Origin: DASHBOARD },
-    data: { organizationSlug: 'utsav-party-palace' },
-  });
-
-  expect(response.ok()).toBe(true);
-}
-
-/** Opens `/ne/f` and proves the host's number with the code texted to it. */
-async function signInAsHost(page: Page) {
-  const inbox = `977${HOST}@sms.localhost`;
-
-  await clearTexts(page, inbox);
-  await page.goto(`${STOREFRONT}/ne/f`);
-  await page.getByLabel('मोबाइल नम्बर').fill(HOST);
-  await page.getByRole('button', { name: 'मलाई कोड SMS गर्नुहोस्' }).click();
-  await expect(page.getByLabel('SMS को कोड')).toBeVisible();
-  await page.getByLabel('SMS को कोड').fill(await readText(page, inbox, /^(\d{6}) /));
-  await expect(page.getByRole('heading', { level: 1, name: 'तपाईंका बुकिङ' })).toBeVisible();
-}
-
-/** The household's link, as the WhatsApp item of its Send menu writes it. */
-async function householdLink(page: Page, name: string): Promise<string> {
-  const menu = page.getByRole('button', { name: `${name} लाई लिङ्क पठाउनुहोस्` });
-
-  await expect(async () => {
-    await menu.click();
-    await expect(page.getByRole('menuitem', { name: 'WhatsApp' })).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-
-  const text = decodeURIComponent(
-    (await page.getByRole('menuitem', { name: 'WhatsApp' }).getAttribute('href')) ?? '',
-  );
-
-  await page.keyboard.press('Escape');
-
-  return /https?:\/\/\S+\/ne\/i\/[\w-]+#[\w-]+/.exec(text)?.[0] ?? '';
-}
 
 test('a family invites a household, which answers by its link, and the venue sees the count', async ({
   page,
@@ -77,7 +23,7 @@ test('a family invites a household, which answers by its link, and the venue see
 
   // The host, on their phone: the Karkis' reception and its guests.
   await page.setViewportSize(PHONE);
-  await signInAsHost(page);
+  await signInAsHost(page, HOST);
   await page
     .getByRole('link', { name: /Karki family/ })
     .first()

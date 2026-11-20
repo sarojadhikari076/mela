@@ -13,6 +13,7 @@ import { TicketLookupsController } from './api/ticket-lookups.controller.js';
 import { LookupCodeVerifier } from './application/lookup-code-verifier.service.js';
 import { LookupContacts } from './application/lookup-contacts.js';
 import { OrderTicketsService } from './application/order-tickets.service.js';
+import { PassAdmits } from './application/pass-admits.js';
 import { TicketIssuer } from './application/ticket-issuer.service.js';
 import { TicketLookupService } from './application/ticket-lookup.service.js';
 import { TicketPdfService } from './application/ticket-pdf.service.js';
@@ -28,6 +29,7 @@ import { TicketsRepository } from './infrastructure/tickets.repository.js';
     TicketLookupsController,
   ],
   providers: [
+    PassAdmits,
     LookupCodeVerifier,
     LookupContacts,
     OrderTicketsService,
@@ -39,6 +41,13 @@ import { TicketsRepository } from './infrastructure/tickets.repository.js';
     TicketQrs,
     TicketsRepository,
   ],
-  exports: [LookupCodeVerifier, LookupContacts, TicketIssuer, TicketQrs, TicketsRepository],
+  exports: [
+    LookupCodeVerifier,
+    LookupContacts,
+    PassAdmits,
+    TicketIssuer,
+    TicketQrs,
+    TicketsRepository,
+  ],
 })
 export class TicketingModule {}

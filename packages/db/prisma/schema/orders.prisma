@@ -118,6 +118,8 @@ model Order {
   issues        Issue[]
   messages      Message[]
   ledgerEntries LedgerEntry[]
+  // The household this guest order is the pass of (hosts.prisma, P2c).
+  passOf        Household[]
   invoice       Invoice?
 
   // The target of the composite foreign keys on an order's answers, timeline and refunds, so a
@@ -216,6 +218,9 @@ model IssuedTicket {
   // Which of the item's tickets this is, so issuing again finds it already there.
   position               Int
   name                   String
+  // How many people it lets in, once an occurrence: 1 for every ticket, N for a household's pass
+  // (doc 22, P2c; decision 930). A scan's `people` is held within it.
+  admits                 Int                @default(1)
   // For a damaged screen or a printed list. Looked up online, unlike the QR code.
   manualCode             String             @map("manual_code")
   keyId                  String             @map("key_id")

@@ -43,6 +43,14 @@ export class TenantContext {
     return member;
   }
 
+  /**
+   * The member acting, or null where nobody is: a family's page making the passes for their
+   * function (P2c), whose event has no creator to assign.
+   */
+  get memberOrNull(): TenantMember | null {
+    return this.cls.get<TenantMember | undefined>(MEMBER) ?? null;
+  }
+
   /** Event managers and door staff only see the events they're assigned to. See doc 03. */
   enterEventScope(eventIds: readonly string[]): void {
     this.cls.set(EVENT_SCOPE, eventIds);

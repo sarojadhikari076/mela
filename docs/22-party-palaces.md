@@ -253,7 +253,7 @@ works on a phone in Nepali with no account. Doc 12's Phase P has the slices and 
 |---|---|
 | Deposit practice: what share, when the balance falls due | `booking_terms` and `instalmentSchedule` (P1, decisions 700 and 722), unchanged |
 | When the final plate count is due | `guaranteeDeadline` in `hosts/domain`, from the terms the family agreed (decision 706's rule) |
-| How plates are counted on the night | `settlementCount` in `hosts/domain`: arrivals counted at the gate against RSVPs and the guarantee (P2c) |
+| How plates are counted on the night | Arrivals are counted at the gate (P2c, `checkin`'s `Arrivals`); the rule that settles the bill on them and the guarantee waits for the visits, and will be one function in `hosts/domain` (decision 933, doc 16) |
 | How the sagun book is kept, and by whom | P2d's ledger and the `GIFTS` permissions it adds to a delegate |
 
 ### The `hosts` module
@@ -330,6 +330,15 @@ member's role. What the venue reads from it (P2b's headcount, P2c's arrivals) ar
   count, they don't learn the guest list.
 - **Arrivals** are the sum of `people` over live admissions, shown on the venue's booking page and
   the family's page as "312 of 340 arrived", against the expected headcount.
+
+As built (decisions 930 to 933): the function's event is made the first time a pass is due, a
+pass when a household says some are coming to a confirmed booking, and the family's "Make their
+passes" issues those that answered while it was held. The household sees its pass, a QR and a
+door code, on its own link. The door app asks "how many?" from its manifest before sending, and a
+pass already in offers "Let more in" for late arrivals, online. The venue's booking page reads
+arrivals every twenty seconds while open. At a venue-only organisation only owners and admins
+can scan a function's passes today: door staff see only events they're assigned to, and a venue
+has no event pages to assign them on (doc 20).
 
 ### What the venue can and can't see (rule 4)
 

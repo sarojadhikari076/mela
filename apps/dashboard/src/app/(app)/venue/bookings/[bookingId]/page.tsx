@@ -228,7 +228,13 @@ export default async function BookingPage({ params }: BookingPageProps) {
           <CancelledNotice booking={booking} />
           <BookingQuotePanel {...props} setup={setup} />
           <BookingSlotPanel {...props} names={names} setup={setup} />
-          {headcount && FAMILY_SEES.has(booking.status) && <BookingGuests headcount={headcount} />}
+          {headcount && FAMILY_SEES.has(booking.status) && (
+            <BookingGuests
+              bookingId={booking.id}
+              headcount={headcount}
+              organizationId={organization.id}
+            />
+          )}
           <BookingDetails
             {...props}
             familyPage={familyPageOf(booking, organization.name)}

@@ -22,6 +22,8 @@ import { browserApi } from '../lib/browser-api';
 import { adDay, bsDay, shiftClock } from '../lib/palace-dates';
 import { useProblemText } from '../lib/use-problem-text';
 
+import { HouseholdPass } from './household-pass';
+
 /** The link's key, from its fragment, which no server ever sees in a URL. */
 const keyHeader = () => ({ [INVITE_TOKEN_HEADER]: window.location.hash.slice(1) });
 
@@ -207,6 +209,9 @@ export function HouseholdInvitationView() {
         </Chip>
       </div>
       <WhereAndWhen invitation={invitation} />
+      {invitation.pass && (
+        <HouseholdPass householdName={invitation.householdName} pass={invitation.pass} />
+      )}
       {invitation.isOpen ? (
         <Answer
           invitation={invitation}

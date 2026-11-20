@@ -26,6 +26,7 @@ import {
 } from '../infrastructure/households.repository.js';
 
 import { FamilyPages, type OpenedBooking } from './family-pages.js';
+import { FunctionPasses } from './function-passes.js';
 import { GuestBook } from './guest-book.js';
 import { GuestTexts } from './guest-texts.js';
 
@@ -41,6 +42,7 @@ export class Households {
     private readonly book: GuestBook,
     private readonly households: HouseholdsRepository,
     private readonly texts: GuestTexts,
+    private readonly passes: FunctionPasses,
     private readonly contacts: LookupContacts,
     private readonly prisma: TenantPrismaService,
     private readonly tenant: TenantContext,
@@ -96,21 +98,28 @@ export class Households {
         return this.households.change(transaction, householdId, fields);
       });
 
+      // A pass already issued admits who the household now invites (P2c).
+      await this.passes.follow(row);
+
       return this.book.viewOf(row);
     });
   }
 
   remove(token: string | undefined, bookingId: string, householdId: string): Promise<void> {
     return this.withGuests(token, bookingId, async () => {
+      const household = await this.households.one(bookingId, householdId);
       const removed = await this.prisma.client.$transaction(async (transaction) => {
         await this.households.lock(transaction, bookingId);
 
         return this.households.remove(transaction, bookingId, householdId, this.clock.now());
       });
 
-      if (!removed) {
+      if (!removed || !household) {
         throw new HouseholdNotFoundError();
       }
+
+      // A household no longer invited has no pass to the gate (P2c).
+      await this.passes.withdraw(bookingId, household);
     });
   }
 
@@ -140,6 +149,21 @@ export class Households {
       const texted = await this.households.one(bookingId, householdId);
 
       return this.book.viewOf(texted ?? household);
+    });
+  }
+
+  /**
+   * Every pass still due: for a booking confirmed after its households answered, which then get
+   * theirs on their links (P2c).
+   */
+  issuePasses(token: string | undefined, bookingId: string): Promise<FamilyGuests> {
+    return this.withGuests(token, bookingId, async ({ facts }) => {
+      await this.passes.issueDue(facts);
+
+      return {
+        headcount: await this.book.headcount(facts),
+        households: (await this.households.live(facts.id)).map((row) => this.book.viewOf(row)),
+      };
     });
   }
 

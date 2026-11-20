@@ -12,6 +12,7 @@ import type { ScannableEvent } from '../lib/use-session';
 
 import { CameraReader } from './camera-reader';
 import { GuestSearch } from './guest-search';
+import { HowManySheet, roomOn, type Room } from './how-many-sheet';
 import { signalScan } from './scan-feedback';
 import { isAdmitted, ScanResultScreen } from './scan-result';
 import { ScannerHeader } from './scanner-header';
@@ -30,7 +31,16 @@ const TABS = [
   { id: 'stats', icon: ChartColumn },
 ] as const;
 
-type Shown = { result: ScanResult; isOffline: boolean };
+/** `wasCounted` when the door asked "how many?" first, so it doesn't offer to add more. */
+type Shown = { result: ScanResult; isOffline: boolean; wasCounted: boolean };
+
+/** The "how many?" question for a household's pass, and what to do with the answer. */
+type Counting = {
+  name: string;
+  admits: number;
+  inside: number;
+  onCount: (people: number) => Promise<void>;
+};
 
 export type ScannerScreenProps = {
   event: ScannableEvent;
@@ -58,6 +68,7 @@ export function ScannerScreen({
   const [shown, setShown] = useState<Shown | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
+  const [counting, setCounting] = useState<Counting | null>(null);
   const lastCode = useRef({ code: '', at: 0 });
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const gateName = event.gates.find(({ id }) => id === gateId)?.name ?? null;
@@ -68,7 +79,7 @@ export function ScannerScreen({
     setShown(null);
   }, []);
 
-  function answer(reply: ScanAnswer) {
+  function answer(reply: ScanAnswer, wasCounted = false) {
     if (reply.kind === 'problem') {
       setProblem(reply.message);
       signalScan(false);
@@ -77,10 +88,11 @@ export function ScannerScreen({
 
     setProblem(null);
     signalScan(isAdmitted(reply.result));
-    setShown(reply);
+    setShown({ ...reply, wasCounted });
     clearTimeout(timer.current);
 
-    if (isAdmitted(reply.result)) {
+    // A pass let in with room left waits for a tap: the door may have more to add.
+    if (isAdmitted(reply.result) && !roomOn(reply.result, reply.isOffline, wasCounted)) {
       timer.current = setTimeout(() => {
         setShown(null);
       }, ADMITTED_SHOWS_MS);
@@ -93,12 +105,60 @@ export function ScannerScreen({
     // A scan that throws, such as storage refusing a write, must not leave the camera paused and
     // every button disabled with a queue at the gate.
     try {
-      answer(await door.scan(input, gateId));
+      // A household's pass nobody has come in on yet asks "how many?" first (decision 930).
+      const pass = input.people === undefined ? await door.passFor(input) : null;
+
+      if (pass?.inside === 0) {
+        setCounting({
+          name: pass.ticket.holderName,
+          admits: pass.ticket.admits,
+          inside: 0,
+          onCount: (people) => check({ ...input, people }),
+        });
+        return;
+      }
+
+      answer(await door.scan(input, gateId), input.people !== undefined);
     } catch {
       answer({ kind: 'problem', message: t('failed') });
     } finally {
       setIsChecking(false);
     }
+  }
+
+  /** Late arrivals of a household already in, added to its admission, online only. */
+  async function addMore(room: Room, people: number, result: ScanResult) {
+    const failure = await door.addPeople(room.ticketId, room.scanId, people);
+
+    if (failure) {
+      answer({ kind: 'problem', message: failure });
+      return;
+    }
+
+    answer(
+      {
+        kind: 'result',
+        isOffline: false,
+        result: {
+          ...result,
+          outcome: 'ADMITTED',
+          firstAdmission: null,
+          admission: { scanId: room.scanId, people: room.inside + people },
+        },
+      },
+      true,
+    );
+  }
+
+  /** The result screen's "Let more in": it gives way to the question, which brings the answer. */
+  function askForMore({ result }: Shown, room: Room) {
+    dismiss();
+    setCounting({
+      name: room.name,
+      admits: room.admits,
+      inside: room.inside,
+      onCount: (people) => addMore(room, people, result),
+    });
   }
 
   /** A group from one order, one after another, as if each had been scanned. */
@@ -134,6 +194,7 @@ export function ScannerScreen({
   }
 
   const counts = state && arrivals(state);
+  const room = shown && roomOn(shown.result, shown.isOffline, shown.wasCounted);
   const needsSignal =
     status === 'unavailable' && !state ? (
       <Paragraph className="flex flex-1 items-center justify-center p-6 text-center text-lg">
@@ -157,7 +218,7 @@ export function ScannerScreen({
         <ScannerHeader
           counts={
             counts && {
-              admitted: Math.max(door.serverStats?.admitted ?? 0, counts.admitted),
+              admitted: Math.max(door.serverStats?.arrived ?? 0, counts.admitted),
               total: counts.total,
             }
           }
@@ -211,7 +272,12 @@ export function ScannerScreen({
             </Tabs.List>
           </Tabs.ListContainer>
           <Tabs.Panel className="flex min-h-0 flex-1 flex-col" id="scan">
-            {needsSignal ?? <CameraReader isPaused={shown !== null || isChecking} onCode={read} />}
+            {needsSignal ?? (
+              <CameraReader
+                isPaused={shown !== null || isChecking || counting !== null}
+                onCode={read}
+              />
+            )}
           </Tabs.Panel>
           <Tabs.Panel className="flex min-h-0 flex-1 flex-col" id="search">
             {needsSignal ??
@@ -252,8 +318,29 @@ export function ScannerScreen({
         <ScanResultScreen
           isOffline={shown.isOffline}
           result={shown.result}
+          room={room}
           timeZone={event.timezone}
+          onAddPeople={() => {
+            if (room) {
+              askForMore(shown, room);
+            }
+          }}
           onDone={dismiss}
+        />
+      )}
+
+      {counting && (
+        <HowManySheet
+          admits={counting.admits}
+          inside={counting.inside}
+          name={counting.name}
+          onClose={() => {
+            setCounting(null);
+          }}
+          onConfirm={(people) => {
+            setCounting(null);
+            void counting.onCount(people);
+          }}
         />
       )}
     </>

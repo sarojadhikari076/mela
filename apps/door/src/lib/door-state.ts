@@ -10,6 +10,12 @@ import {
   type SyncResult,
 } from '@mela/contracts';
 
+/**
+ * What the door scanned or found: a QR code's credential, or someone found by search. `people` is
+ * how many came in on a household's pass, which the door asks (decision 930).
+ */
+export type ScanInput = ({ credential: string } | { ticketId: string }) & { people?: number };
+
 /** A scan made here and not yet confirmed by the server. */
 export type QueuedScan = {
   clientId: string;
@@ -18,6 +24,8 @@ export type QueuedScan = {
   method: 'QR' | 'MANUAL';
   scannedAt: string;
   byName: string;
+  /** How many came in on it: 1 for a ticket, up to what a household's pass admits. */
+  people: number;
 };
 
 /** Something staff should know about after a sync: two doors let one ticket in, say. */
@@ -40,7 +48,18 @@ export type DoorState = {
    * Admissions this device has made, online or not, that the manifest doesn't show yet. They keep
    * a ticket from going in twice between a scan and the next refresh.
    */
-  recent: Record<string, { at: string; byName: string; gateId: string | null }>;
+  recent: Record<
+    string,
+    {
+      at: string;
+      byName: string;
+      gateId: string | null;
+      /** Missing on a phone that sealed this before passes; one, then. */
+      people?: number;
+      /** The server's admission, which late arrivals are added to; null until it has answered. */
+      scanId?: string | null;
+    }
+  >;
   conflicts: Conflict[];
   /** The last time the server answered, which limits how long this works offline. */
   lastContactAt: string;
@@ -100,6 +119,20 @@ export function liveAdmission(state: DoorState, ticketId: string): ManifestAdmis
   );
 }
 
+/**
+ * How many a ticket admits, or an admission let in: one where a list sealed on this phone before
+ * passes existed has no number (decision 930).
+ */
+const orOne = (count: number | undefined): number => count ?? 1;
+
+/** People in on a ticket, by this phone's count or the server's, whichever has heard of more. */
+function peopleIn(state: DoorState, ticketId: string): number {
+  const local = state.recent[ticketId];
+  const known = liveAdmission(state, ticketId);
+
+  return Math.max(local ? orOne(local.people) : 0, known ? orOne(known.people) : 0);
+}
+
 function gateName(state: DoorState, gateId: string | null): string | null {
   return state.manifest.gates.find(({ id }) => id === gateId)?.name ?? null;
 }
@@ -112,7 +145,13 @@ function firstAdmission(state: DoorState, ticketId: string): ScanResult['firstAd
     .sort((a, b) => a.at.localeCompare(b.at))[0];
 
   return earliest
-    ? { at: earliest.at, byName: earliest.byName, gateName: gateName(state, earliest.gateId) }
+    ? {
+        scanId: known?.scanId ?? local?.scanId ?? null,
+        at: earliest.at,
+        byName: earliest.byName,
+        gateName: gateName(state, earliest.gateId),
+        people: peopleIn(state, ticketId),
+      }
     : null;
 }
 
@@ -122,6 +161,7 @@ const toDoorTicket = (ticket: ManifestTicket) => ({
   holderName: ticket.holderName,
   manualCode: ticket.manualCode,
   choices: ticket.choices,
+  admits: orOne(ticket.admits),
 });
 
 const NOT_VALID: ScanResult = {
@@ -131,16 +171,18 @@ const NOT_VALID: ScanResult = {
   otherEventName: null,
   allowedGateNames: [],
   entryWindow: null,
+  admission: null,
 };
 
 /**
  * Doc 07's offline path, by the same rules as the server: a real ticket, still valid, at a gate that
  * takes it, inside its entry window, and not already in. A yes is queued, and the server has the
- * last word when it syncs.
+ * last word when it syncs. A household's pass lets in as many as the door counted, up to what it
+ * admits; a ticket, one.
  */
 export function judgeOffline(
   state: DoorState,
-  scan: Omit<QueuedScan, 'ticketId'> & { ticketId: string | null },
+  scan: Omit<QueuedScan, 'ticketId' | 'people'> & { ticketId: string | null; people?: number },
 ): { result: ScanResult; queued: QueuedScan | null } {
   const ticket = scan.ticketId
     ? state.manifest.tickets.find(({ id }) => id === scan.ticketId)
@@ -156,6 +198,7 @@ export function judgeOffline(
     otherEventName: null,
     allowedGateNames: [],
     entryWindow: null,
+    admission: null,
   };
   const open = state.manifest.gates.filter(({ isArchived }) => !isArchived);
   const gate = open.find(({ id }) => id === scan.gateId);
@@ -203,26 +246,47 @@ export function judgeOffline(
     };
   }
 
+  const people = Math.min(Math.max(scan.people ?? 1, 1), orOne(ticket.admits));
+
   return {
-    result: { ...base, outcome: 'ADMITTED' },
-    queued: { ...scan, ticketId: ticket.id },
+    result: { ...base, outcome: 'ADMITTED', admission: { scanId: null, people } },
+    queued: { ...scan, ticketId: ticket.id, people },
   };
 }
 
-/** Marks a ticket as in here, whether the server or this device decided it. */
+/**
+ * Marks a ticket as in here, whether the server or this device decided it, with the server's
+ * admission when it answered, so late arrivals can be added to it.
+ */
 export function rememberAdmission(
   state: DoorState,
   scan: QueuedScan,
   isQueued: boolean,
+  scanId: string | null = null,
 ): DoorState {
   return {
     ...state,
     queue: isQueued ? [...state.queue, scan] : state.queue,
     recent: {
       ...state.recent,
-      [scan.ticketId]: { at: scan.scannedAt, byName: scan.byName, gateId: scan.gateId },
+      [scan.ticketId]: {
+        at: scan.scannedAt,
+        byName: scan.byName,
+        gateId: scan.gateId,
+        people: scan.people,
+        scanId,
+      },
     },
   };
+}
+
+/** Late arrivals the server added to a household's admission, before the next refresh shows them. */
+export function rememberPeople(state: DoorState, ticketId: string, people: number): DoorState {
+  const local = state.recent[ticketId];
+
+  return local
+    ? { ...state, recent: { ...state.recent, [ticketId]: { ...local, people } } }
+    : state;
 }
 
 /** Drops what the server has answered, and keeps anything staff should look at. */
@@ -255,14 +319,31 @@ export function applySync(state: DoorState, { results }: SyncResult, now: string
   };
 }
 
-/** Admitted here and by everyone the manifest has heard from, out of tickets that still work. */
+/**
+ * People let in here and by everyone the manifest has heard from, out of those the tickets that
+ * still work admit: one a ticket, N a household's pass (decision 930).
+ */
 export function arrivals(state: DoorState): { admitted: number; total: number } {
   const valid = state.manifest.tickets.filter(({ status }) => status === 'VALID');
-  const admitted = valid.filter(
-    ({ id }) => state.recent[id] !== undefined || liveAdmission(state, id) !== null,
-  ).length;
 
-  return { admitted, total: valid.length };
+  return {
+    admitted: valid.reduce((sum, { id }) => sum + peopleIn(state, id), 0),
+    total: valid.reduce((sum, { admits }) => sum + orOne(admits), 0),
+  };
+}
+
+/**
+ * A household's pass this phone holds, and how many are in on it, so the door asks "how many?"
+ * before it lets the household in, or offers to add late arrivals. Null for a ticket, which
+ * admits one, or one the phone hasn't heard of.
+ */
+export function passOf(
+  state: DoorState,
+  ticketId: string | null,
+): { ticket: ManifestTicket; inside: number } | null {
+  const ticket = state.manifest.tickets.find(({ id }) => id === ticketId);
+
+  return ticket && orOne(ticket.admits) > 1 ? { ticket, inside: peopleIn(state, ticket.id) } : null;
 }
 
 /** Can this device keep scanning with no signal? Only for a while, and only for this event. */

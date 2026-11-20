@@ -1,4 +1,3 @@
-import type { Manifest } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -10,61 +9,8 @@ import {
   OFFLINE_GRACE_MS,
   rememberAdmission,
   searchTickets,
-  type DoorState,
 } from './door-state';
-
-const NOW = '2030-07-02T18:00:00.000Z';
-const ticket = (id: string, change: object = {}) => ({
-  id,
-  ticketTypeId: 'weekend',
-  ticketName: 'Weekend Pass',
-  holderName: 'Ada Byron',
-  buyerName: 'Ada Byron',
-  manualCode: `CODE${id}`,
-  orderCode: 'ML-ABC123',
-  choices: [],
-  status: 'VALID',
-  ...change,
-});
-
-function manifest(change: Partial<Manifest> = {}): Manifest {
-  return {
-    event: {
-      id: 'event',
-      name: 'Riverside',
-      status: 'PUBLISHED',
-      startsAt: '2030-07-02T15:00:00.000Z',
-      endsAt: '2030-07-04T22:00:00.000Z',
-      timezone: 'Europe/London',
-      venueName: 'Park',
-      city: 'Bristol',
-      gates: [],
-    },
-    cursor: NOW,
-    isFull: true,
-    validUntil: '2030-07-05T22:00:00.000Z',
-    keys: [{ keyId: 'k1', publicKey: 'key' }],
-    gates: [
-      { id: 'main', name: 'Main gate', ticketTypeIds: [], isArchived: false },
-      { id: 'vip', name: 'VIP', ticketTypeIds: ['vip'], isArchived: false },
-    ],
-    entryWindows: [],
-    tickets: [ticket('1'), ticket('2'), ticket('3', { status: 'VOID' })],
-    admissions: [],
-    ...change,
-  };
-}
-
-const scanOf = (ticketId: string | null, gateId: string | null = 'main') => ({
-  clientId: `client-${ticketId ?? 'none'}`,
-  ticketId,
-  gateId,
-  method: 'QR' as const,
-  scannedAt: NOW,
-  byName: 'Dee Door',
-});
-
-const fresh = (): DoorState => applyManifest(null, manifest(), NOW);
+import { fresh, manifest, NOW, scanOf, ticket } from './test/door-fixtures';
 
 describe('offline door rules', () => {
   it('lets a valid ticket in once, and remembers who and where', () => {
@@ -102,7 +48,15 @@ describe('offline door rules', () => {
       null,
       manifest({
         admissions: [
-          { scanId: 's1', ticketId: '1', at: NOW, byName: 'Sam', gateId: 'vip', isLive: true },
+          {
+            scanId: 's1',
+            ticketId: '1',
+            at: NOW,
+            byName: 'Sam',
+            gateId: 'vip',
+            isLive: true,
+            people: 1,
+          },
         ],
       }),
       NOW,
@@ -119,7 +73,15 @@ describe('offline door rules', () => {
         isFull: false,
         tickets: [],
         admissions: [
-          { scanId: 's1', ticketId: '1', at: NOW, byName: 'Sam', gateId: 'vip', isLive: false },
+          {
+            scanId: 's1',
+            ticketId: '1',
+            at: NOW,
+            byName: 'Sam',
+            gateId: 'vip',
+            isLive: false,
+            people: 1,
+          },
         ],
       }),
       NOW,
@@ -156,7 +118,7 @@ describe('offline door rules', () => {
             clientId: 'client-1',
             outcome: 'ALREADY_ADMITTED',
             isConflict: true,
-            firstAdmission: { at: NOW, byName: 'Sam', gateName: 'VIP' },
+            firstAdmission: { scanId: 's1', at: NOW, byName: 'Sam', gateName: 'VIP', people: 1 },
           },
         ],
       },
