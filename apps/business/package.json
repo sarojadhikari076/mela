@@ -1,0 +1,60 @@
+{
+  "name": "@mela/business",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "Mela Business: the staff app for organisers, palaces, the door and the box office.",
+  "main": "expo-router/entry",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "scripts": {
+    "start": "expo start --dev-client",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "build": "expo export --platform ios --platform android --source-maps --output-dir dist && node scripts/one-react.mjs",
+    "lint": "eslint .",
+    "typecheck": "expo customize tsconfig.json && tsc",
+    "test": "jest",
+    "boundaries": "depcruise src --config .dependency-cruiser.cjs"
+  },
+  "dependencies": {
+    "expo": "catalog:mobile",
+    "expo-constants": "catalog:mobile",
+    "expo-dev-client": "catalog:mobile",
+    "expo-linking": "catalog:mobile",
+    "expo-router": "catalog:mobile",
+    "expo-system-ui": "catalog:mobile",
+    "heroui-native": "catalog:mobile",
+    "react": "catalog:mobile",
+    "react-dom": "catalog:mobile",
+    "react-native": "catalog:mobile",
+    "react-native-gesture-handler": "catalog:mobile",
+    "react-native-reanimated": "catalog:mobile",
+    "react-native-safe-area-context": "catalog:mobile",
+    "react-native-screens": "catalog:mobile",
+    "react-native-svg": "catalog:mobile",
+    "react-native-worklets": "catalog:mobile",
+    "tailwind-merge": "catalog:mobile",
+    "tailwind-variants": "catalog:mobile",
+    "uniwind": "catalog:mobile"
+  },
+  "devDependencies": {
+    "@expo/metro-config": "catalog:mobile",
+    "@jest/globals": "catalog:mobile",
+    "@mela/config": "workspace:*",
+    "@react-native/jest-preset": "catalog:mobile",
+    "@testing-library/react-native": "catalog:mobile",
+    "@types/react": "catalog:",
+    "dependency-cruiser": "catalog:",
+    "eslint": "catalog:",
+    "jest": "catalog:mobile",
+    "jest-expo": "catalog:mobile",
+    "metro": "catalog:mobile",
+    "metro-cache": "catalog:mobile",
+    "react-native-web": "catalog:mobile",
+    "tailwindcss": "catalog:",
+    "test-renderer": "catalog:mobile",
+    "typescript": "catalog:"
+  }
+}

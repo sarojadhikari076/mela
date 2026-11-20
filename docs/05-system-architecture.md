@@ -50,7 +50,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Layer | Choice | Version | Why |
 |---|---|---|---|
 | Runtime | Node.js LTS | 24 | Current LTS line, satisfies all packages below |
-| Monorepo | pnpm + Turborepo | 11.28 / 2.11 | Fast, cached, simple |
+| Monorepo | pnpm + Turborepo | 11.28.13 / 2.11 | Fast, cached, simple. Each project's optional peers come from its own dependencies, and jsdom's types aren't hoisted (decision 984) |
 | Language | TypeScript strict | 6.0 | One language across the stack |
 | Web | Next.js + React | 16.4 / 19.3 | Partial prerendering suits event pages |
 | UI | HeroUI + Tailwind | 3.2 / 4.3 | Accessible React Aria base, CSS-variable theming |
@@ -92,7 +92,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Logs | Pino via nestjs-pino | 10 / 5.3 | Structured JSON with a request id |
 | Telemetry (planned) | OpenTelemetry + Grafana Cloud | n/a | Not installed. Sentry and structured logs are what exists |
 | Product analytics (planned) | PostHog | n/a | Not installed |
-| Mobile (planned) | Expo, React Native, HeroUI Native | SDK 58 / 0.88 / 1.1 | Two apps, Mela and Mela Business, sharing `contracts`, `pricing`, `i18n` and the API client with the web. Doc 23 has the whole stack; M1 pins it here (decisions 966 to 981) |
+| Mobile | Expo, React Native, HeroUI Native, Uniwind | SDK 58 / 0.88.1 / 1.1.1 / 1.14 | Mela Business is being built (doc 12's M1), Mela comes later. They share `contracts`, `pricing`, `i18n` and the API client with the web. The exact set is the `mobile` catalog in `pnpm-workspace.yaml`; doc 23 has the whole stack (decisions 966 to 983) |
 | Lint | ESLint, typescript-eslint | 9.39 / 8.72 | Strict type-checked rules |
 | Tests | Vitest, Testcontainers, Supertest | 5.0 / 12.2 / 7.3 | Unit and integration, with real services |
 | End-to-end | Playwright | 1.64 | Real browser against the running stack |
@@ -127,7 +127,7 @@ mela/
 │   ├── dashboard/        # Organiser dashboard and platform admin
 │   ├── door/             # The door scanner: an installable PWA that works offline
 │   ├── api/              # NestJS: main-http.ts and main-worker.ts
-│   ├── business/         # Mela Business, the staff app (Expo, planned: doc 23)
+│   ├── business/         # Mela Business, the staff app (Expo: doc 23)
 │   └── mobile/           # Mela, the buyer app (Expo, planned: doc 23)
 ├── packages/
 │   ├── contracts/        # Zod schemas and endpoint definitions

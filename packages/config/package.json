@@ -10,6 +10,7 @@
   },
   "exports": {
     "./eslint/base": "./eslint/base.js",
+    "./eslint/expo": "./eslint/expo.js",
     "./eslint/jsx-typography": "./eslint/jsx-typography.js",
     "./eslint/nest": "./eslint/nest.js",
     "./eslint/next": "./eslint/next.js",

@@ -126,7 +126,7 @@ These were the current versions on npm on 20 November 2026. M1 pins the newest s
 | Device | expo-haptics, expo-audio, expo-print, expo-sharing, expo-clipboard, expo-calendar, expo-image-picker, expo-document-picker, expo-web-browser, expo-local-authentication, expo-screen-capture, expo-background-task | 58 | Scan feedback; printing and sharing; images and CSV imports; Stripe onboarding and wallet pages in an in-app browser; app lock; no screenshots of codes or the ledger; sending queued work in the background |
 | Errors | `@sentry/react-native` | ~8.28, Expo's pin | The platform's error tool, with release health and source maps |
 | Builds and updates | EAS Build, Submit and Update, on the free tier; local builds on the Mac | n/a | Decision 978 |
-| Tests | Vitest; jest-expo with React Native Testing Library; Maestro | The repo's 5.0 / 58 / 14.1 / current | Decision 980 |
+| Tests | Vitest; jest-expo with React Native Testing Library; Maestro | The repo's 5.0 / 58 / 14.1 / current | Decision 980. Jest runs Reanimated's web code, with React Native Web as a test-only dependency (decision 983) |
 
 ## Architecture
 

@@ -1,0 +1,54 @@
+/**
+ * Fails the build if a bundle holds two copies of a package that must be one (decision 968).
+ * React Native refuses any React but its renderer's, and two copies of React or TanStack Query
+ * break hooks and context at runtime, on a phone, long after the bundle was made. Metro's resolver
+ * already sends these to this app's own copy (`metro.config.js`); this reads every bundle's source
+ * map after `expo export` and proves it.
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const SINGLETONS = ['react', 'react-dom', 'react-native', '@tanstack/react-query'];
+const BUNDLES = path.resolve(import.meta.dirname, '../dist/_expo/static/js');
+
+/** The installed copy a source path comes from, such as `.pnpm/react@19.3.0/node_modules/react`. */
+function copyOf(source, name) {
+  const marker = `/node_modules/${name}/`;
+  const at = source.lastIndexOf(marker);
+
+  return at === -1 ? undefined : source.slice(0, at + marker.length);
+}
+
+const problems = [];
+let checked = 0;
+
+for (const platform of readdirSync(BUNDLES)) {
+  const maps = readdirSync(path.join(BUNDLES, platform)).filter((file) => file.endsWith('.map'));
+
+  for (const map of maps) {
+    const { sources } = JSON.parse(readFileSync(path.join(BUNDLES, platform, map), 'utf8'));
+
+    checked += 1;
+
+    for (const name of SINGLETONS) {
+      const copies = new Set(sources.map((source) => copyOf(source, name)).filter(Boolean));
+
+      if (copies.size > 1) {
+        problems.push(
+          `${platform}: ${name} is bundled ${copies.size} times:\n  ${[...copies].join('\n  ')}`,
+        );
+      }
+    }
+  }
+}
+
+if (checked === 0) {
+  problems.push('No source maps to read: export with --source-maps.');
+}
+
+if (problems.length > 0) {
+  console.error(problems.join('\n'));
+  process.exit(1);
+}
+
+console.log(`One copy each of ${SINGLETONS.join(', ')} in ${checked} bundles.`);

@@ -12,7 +12,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **Phase M, the mobile apps, is planned and comes next** (20 Nov; decisions 966-981, ADRs 0011 and
-0012, doc 23, doc 12's Phase M). Nothing is built yet. Two Expo apps on HeroUI Native share the
+0012, doc 23, doc 12's Phase M), and M1 is being built. Two Expo apps on HeroUI Native share the
 web's `contracts`, `pricing`, `i18n` and API client: **Mela Business** (palace, door, box office,
 organiser, console) first, aimed at the first paying palace; then **Mela** (buyers, families,
 guests), with buyer accounts on the web and in the app. **The owner decided on 20 Nov:** two apps,
@@ -36,11 +36,12 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
 
 ## Next step
 
-**Next to build: Phase M's M1**, the foundation and Mela Business's shell (doc 12), on simulators
-and development builds. **For the owner: M0** (doc 20's "Outside the code"): developer accounts,
-app ids, `api.melatickets.com` serving, two test phones; needed before a build reaches a phone.
-**P2 is live** with its demo families; test it from the guide's "P2, the family pack" section.
-Live families can't get a code until Sparrow is set up. P3 and the visits' answers can run beside M.
+**Building Phase M's M1** (doc 12). **Done:** `apps/business` on Expo SDK 58 with HeroUI Native,
+the `mobile` catalog, Jest, and the gate's checks; `pnpm build` bundles both platforms and proves
+one React (982, 983); pnpm 11.28.13 keeps each project's optional peers its own (984). **Next:** M1b, the API for the apps (`better-auth` 1.7.27 with its Expo
+plugin, direct clients, `GET /v1/app-versions`), then `packages/native`, then sign-in.
+**For the owner:** install Xcode and Android Studio (doc 20) so the app can run on a simulator,
+and M0's accounts and phones before a build reaches a phone. P2 is live with its demo families.
 
 ## The deployment
 
@@ -69,6 +70,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Mobile apps planned** (20 Nov, lead): research, the owner's answers, doc 23, 966-981, ADRs 0011-0012, Phase M.
+- **Mobile apps** (20 Nov, lead): research and plan (doc 23, 966-981, ADRs), then M1a: `apps/business` (982, 983).
 - **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).

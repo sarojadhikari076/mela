@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./base.json",
+  "compilerOptions": {
+    // Expo's own base (expo/tsconfig.base.json) on top of the repository's strictness: Metro bundles
+    // the app, so a relative import names the module, not an emitted file, and the "react-native"
+    // condition picks each package's native entry. DOM is in `lib` as Expo has it, for the fetch,
+    // URL and AbortController types React Native provides on the same names.
+    "lib": ["es2024", "dom"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "customConditions": ["react-native"],
+    "jsx": "react-jsx",
+    "types": [],
+    "allowJs": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "noEmit": true
+  }
+}

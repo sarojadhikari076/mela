@@ -474,9 +474,10 @@ phones, against doc 23's budgets. Tick an item in the commit that finishes it.
 
 **M1, the foundation and Mela Business's shell**
 
-- [ ] `apps/business` on Expo SDK 58 with development builds; the `mobile` catalog; Metro's single
+- [x] `apps/business` on Expo SDK 58 with development builds; the `mobile` catalog; Metro's single
   React and its test; lint, types, boundaries, knip and duplication covering it; `pnpm gate`
-  running its checks and an `expo export`
+  running its checks and an `expo export` (decisions 982 and 983; no development build has run
+  yet, doc 20)
 - [ ] `packages/native`: the theme from one token source shared with the web, fonts, HeroUI Native,
   the API client with app headers, TanStack Query persisted to the encrypted database, online
   state, Sentry
