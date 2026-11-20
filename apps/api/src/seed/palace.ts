@@ -2,8 +2,8 @@ import type { PrismaClient } from '@mela/db';
 
 import { seedPalaceBookings } from './palace-bookings.js';
 import { seedPalaceFamily } from './palace-family.js';
-import { seedPalaceGuests } from './palace-guests.js';
 import { seedPalaceGifts } from './palace-gifts.js';
+import { seedPalaceGuests } from './palace-guests.js';
 import { seedPalacePayments } from './palace-payments.js';
 import { seedPalacePriceCard } from './palace-price-card.js';
 import { seedPalaceQuotes } from './palace-quotes.js';

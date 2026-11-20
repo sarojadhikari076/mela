@@ -1,7 +1,6 @@
 import type {
   DelegateView,
   FamilyAccess,
-  FamilyBooking,
   FamilyBookingList,
   FamilyBookingSummary,
 } from '@mela/contracts';
@@ -13,7 +12,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { FamilyBookings, type FamilyBookingFacts } from '../../bookings/index.js';
-import { accessOf, canDo, isShownToFamily } from '../domain/family-access.js';
+import { accessOf, isShownToFamily } from '../domain/family-access.js';
 import { readFamilySession } from '../domain/family-session.js';
 import {
   FamilyBookingNotFoundError,
@@ -23,7 +22,6 @@ import {
 import { asLive, DelegatesRepository } from '../infrastructure/delegates.repository.js';
 
 import { FamilyReach } from './family-reach.js';
-import { GuestBook } from './guest-book.js';
 
 /** A booking a proved number may read, with who the reader is on it. */
 export type OpenedBooking = {
@@ -32,7 +30,7 @@ export type OpenedBooking = {
   delegates: DelegateView[];
 };
 
-const summaryOf = ({ facts, access }: OpenedBooking): FamilyBookingSummary => ({
+export const summaryOf = ({ facts, access }: OpenedBooking): FamilyBookingSummary => ({
   id: facts.id,
   venueName: facts.venueName,
   familyName: facts.familyName,
@@ -53,10 +51,12 @@ const byDay = (a: FamilyBookingSummary, b: FamilyBookingSummary) =>
   (a.date ?? '9999').localeCompare(b.date ?? '9999');
 
 /**
- * The family's page (P2a, decisions 922 to 925). Every call starts from the browser's proof of a
+ * The family's way in (P2a, decisions 922 to 925). Every call starts from the browser's proof of a
  * number and decides afresh, in the booking's venue, who that number is on the booking: so a
  * delegate the host removed, or a host number the venue corrected, is out on the next request.
- * A booking the number doesn't reach is the same 404 as one that doesn't exist.
+ * A booking the number doesn't reach is the same 404 as one that doesn't exist. Access alone, so
+ * `gifts` reaches it through `FamilyAccessModule` without the guests and their passes (decision
+ * 914); the page itself is `FamilyView`.
  */
 @Injectable()
 export class FamilyPages {
@@ -64,7 +64,6 @@ export class FamilyPages {
     private readonly reach: FamilyReach,
     private readonly bookings: FamilyBookings,
     private readonly delegates: DelegatesRepository,
-    private readonly guests: GuestBook,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly env: EnvService,
@@ -117,20 +116,6 @@ export class FamilyPages {
     }
 
     return { bookings: pages.toSorted(byDay) };
-  }
-
-  view(token: string | undefined, bookingId: string): Promise<FamilyBooking> {
-    return this.open(this.phoneOf(token), bookingId, async (opened) => {
-      const { facts, access, delegates } = opened;
-
-      return {
-        ...summaryOf(opened),
-        plates: facts.plates,
-        money: canDo(access, 'MONEY') ? await this.bookings.money(facts) : null,
-        delegates: canDo(access, 'DELEGATES') ? delegates : null,
-        headcount: await this.guests.headcount(facts),
-      };
-    });
   }
 
   /** Enters the booking's venue and runs `work` for a number that reaches it, or throws 404. */

@@ -36,6 +36,7 @@ import { ORDER_LOOKUP_LIMIT, TICKET_LOOKUP_LIMIT } from '#core/rate-limit/rate-l
 import { Delegates } from '../application/delegates.service.js';
 import { FamilyCodes } from '../application/family-codes.js';
 import { FamilyPages } from '../application/family-pages.js';
+import { FamilyView } from '../application/family-view.js';
 
 class FamilyCodeRequestDto extends createZodDto(familyCodeRequestSchema) {}
 class FamilySessionRequestDto extends createZodDto(familySessionRequestSchema) {}
@@ -57,6 +58,7 @@ export class FamilyController {
   constructor(
     private readonly codes: FamilyCodes,
     private readonly pages: FamilyPages,
+    private readonly page: FamilyView,
     private readonly delegates: Delegates,
   ) {}
 
@@ -103,7 +105,7 @@ export class FamilyController {
     @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
     @Param('bookingId') bookingId: string,
   ): Promise<FamilyBooking> {
-    return this.pages.view(token, bookingId);
+    return this.page.read(token, bookingId);
   }
 
   @Post('bookings/:bookingId/delegates')
