@@ -43,7 +43,7 @@ page, Find my tickets, Your data and the help form (860-870).
 ## Next step
 
 **20 Nov: the gate, the palace demo and P2** (the owner tested the UI round on 19 Nov). Done on
-`main`: the SMS spec's cache window (908), so the gate has no known failure; the demo walked at
+`main`: the SMS spec's cache window (908) and an audit exception for Prisma's `effect` (913); the demo walked at
 375px and polished (909-912: headers, saait days only, money on every agreed booking, Nepali family
 texts; `pnpm db:reset` to see the seed). In progress: P2, the family pack, built ahead of the
 visits at the owner's call, on the `p2-family` branch (decisions 920-969); then one `pnpm gate`.

@@ -90,6 +90,7 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 ### Dependencies
 
 - **`multer` 2.4.0 has a high-severity advisory** only an override could fix. No API route reaches it (no multipart routes; uploads go straight to R2); the exception is in `pnpm-workspace.yaml`. Remove it when Nest ships multer 2.5+, and add no upload route through Nest before then.
+- **`effect` 3.20.0 has a high-severity ReDoS advisory** (GHSA-7589-6fvf-x4pw), pinned by `@prisma/config` 7.10.1, Prisma 7's newest; only the Prisma CLI loads it, to read our own `prisma.config.ts`. The exception is in `pnpm-workspace.yaml` (decision 913); remove it when a stable Prisma ships `effect` 3.22.1 or later.
 - **`pnpm audit` reports 3 high js-yaml advisories** through `@hey-api/openapi-ts`, a build-time tool; check for an upgrade.
 - **ESLint is held at 9** (decision 034, doc 16), and **`@lhci/cli` at 0.15.1**, because 0.16.0's `proxy-agent` fails `strictPeerDependencies` (decision 326).
 - **The API image is about 1 GB, about 300 MB of it Next.js**, which the API never loads: `better-auth` and `@sentry/nextjs` declare `next` as an optional peer and `autoInstallPeers` installs it, and the levers are what doc 00's rule 9 forbids. The Prisma CLI, Studio and `pglite` (~140 MB) are deliberate, for `prisma migrate deploy`; revisit with a migrations image if deploys get slow.
