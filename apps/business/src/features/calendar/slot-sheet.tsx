@@ -1,21 +1,11 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  BOOKING_OCCASIONS,
-  BOOKING_SOURCES,
-  enquiryFormSchema,
-  NEW_ENQUIRY,
-  type CalendarSlot,
-  type EnquiryValues,
-} from '@mela/contracts';
+import type { CalendarSlot, EnquiryValues } from '@mela/contracts';
 import { adDay, bsDate, whenInNepal } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { Button } from 'heroui-native';
-import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { ScrollView, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
+import { EnquiryForm } from '../../shared/enquiry-form';
 
 export type SlotSheetProps = {
   date: string;
@@ -41,7 +31,7 @@ export function SlotSheet({ date, slot, canAct, onSend, onOpenBooking }: SlotShe
       keyboardShouldPersistTaps="handled"
     >
       <SlotAbout date={date} onOpenBooking={onOpenBooking} slot={slot} />
-      {canAct && <EnquiryForm isFree={slot.state === 'FREE'} onSend={onSend} />}
+      {canAct && <Form isFree={slot.state === 'FREE'} onSend={onSend} />}
     </ScrollView>
   );
 }
@@ -89,74 +79,17 @@ function SlotAbout({ date, slot, onOpenBooking }: SlotAboutProps) {
   );
 }
 
-type EnquiryFormProps = { isFree: boolean; onSend: SlotSheetProps['onSend'] };
+type FormProps = { isFree: boolean; onSend: SlotSheetProps['onSend'] };
 
 /** The family as taken down from the call, then hold or waitlist, in one request. */
-function EnquiryForm({ isFree, onSend }: EnquiryFormProps) {
+function Form({ isFree, onSend }: FormProps) {
   const t = useTranslations('slot');
-  const words = useTranslations('enquiry');
-  const booking = useTranslations('booking');
-  const schema = useMemo(() => enquiryFormSchema(words), [words]);
-  const [problem, setProblem] = useState<string | null>(null);
-  const { control, handleSubmit, formState, setFocus } = useForm({
-    resolver: zodResolver(schema),
-    defaultValues: NEW_ENQUIRY,
-  });
-  const submit = handleSubmit(async (values) => {
-    setProblem(null);
-    setProblem(await onSend(values));
-  });
 
   return (
-    <View className="gap-4">
-      <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
-        {t(isFree ? 'holdTitle' : 'waitlistTitle')}
-      </Text>
-      {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        control={control}
-        description={words('familyNameHint')}
-        kind="familyName"
-        label={words('familyName')}
-        name="familyName"
-        onReturn={{
-          next: () => {
-            setFocus('phone');
-          },
-        }}
-      />
-      <FormField
-        control={control}
-        description={words('phoneHint')}
-        kind="phone"
-        label={words('phone')}
-        name="phone"
-      />
-      <ChoiceField
-        control={control}
-        label={words('occasion')}
-        name="occasion"
-        options={BOOKING_OCCASIONS.map((value) => ({
-          value,
-          label: booking(`occasion.${value}`),
-        }))}
-      />
-      <FormField control={control} kind="count" label={words('guests')} name="guests" />
-      <ChoiceField
-        control={control}
-        label={words('source')}
-        name="source"
-        options={BOOKING_SOURCES.map((value) => ({ value, label: booking(`source.${value}`) }))}
-      />
-      <FormField control={control} kind="note" label={words('notes')} name="notes" />
-      <Button
-        isDisabled={formState.isSubmitting}
-        onPress={() => {
-          void submit();
-        }}
-      >
-        {formState.isSubmitting ? t('sending') : t(isFree ? 'hold' : 'waitlist')}
-      </Button>
-    </View>
+    <EnquiryForm
+      onSend={onSend}
+      send={t(isFree ? 'hold' : 'waitlist')}
+      title={t(isFree ? 'holdTitle' : 'waitlistTitle')}
+    />
   );
 }

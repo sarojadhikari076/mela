@@ -3,12 +3,10 @@ import { calendarSchema, type Calendar } from '@mela/contracts';
 import { queryOptions } from '@tanstack/react-query';
 
 import { api } from '../../shared/session';
+import { venueKey } from '../../shared/venue-call';
 
 /** A Bikram Sambat month, 1 for Baisakh to 12 for Chaitra. */
 export type Month = { year: number; month: number };
-
-/** Every answer about a venue's bookings, which a hold or a waitlisting makes stale. */
-export const venueKey = (organizationId: string) => ['venue', organizationId] as const;
 
 /**
  * A venue's month of halls by day and shift, one read a month (doc 22, decision 820). An account's

@@ -2,9 +2,9 @@ import { describe, expect, it, jest } from '@jest/globals';
 import type { CalendarSlot, EnquiryValues } from '@mela/contracts';
 import { fireEvent, screen } from '@testing-library/react-native';
 
+import { LAMA_BOOKING, LAMA_HOLD, SAAIT_DAY } from '../../../test/fixtures/calendar';
 import { renderScreen } from '../../../test/render';
 
-import { LAMA_BOOKING, LAMA_HOLD, SAAIT_DAY } from './calendar-fixture';
 import { SlotSheet } from './slot-sheet';
 
 const FREE: CalendarSlot = {

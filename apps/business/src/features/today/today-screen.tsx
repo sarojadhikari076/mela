@@ -3,10 +3,10 @@ import { useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { RefreshControl } from 'react-native';
 
+import { namesOf } from '../../shared/slot-text';
 import { TabScroll } from '../../shared/tab-scroll';
 
 import { Figures } from './figures';
-import { namesOf } from './names';
 import { NeedsYouList } from './needs-you-list';
 import { SaaitMonths } from './saait-months';
 import { WeekFunctions } from './week-functions';

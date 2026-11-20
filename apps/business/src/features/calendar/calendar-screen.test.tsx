@@ -3,9 +3,9 @@ import type { Calendar, CalendarSlot, Language } from '@mela/contracts';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
+import { MANGSIR, MORNING, SAAIT_DAY, SHUBHA } from '../../../test/fixtures/calendar';
 import { renderScreen } from '../../../test/render';
 
-import { MANGSIR, MORNING, SAAIT_DAY, SHUBHA } from './calendar-fixture';
 import { CalendarScreen, type CalendarChoice } from './calendar-screen';
 
 type Setup = {

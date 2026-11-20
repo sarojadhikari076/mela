@@ -13,7 +13,6 @@ import { HomeScreen } from '../../features/home/home-screen';
 import { LockOffer } from '../../features/lock/lock-offer';
 import { forwardBookQuery } from '../../features/today/forward-book';
 import { TodayScreen } from '../../features/today/today-screen';
-import { DASHBOARD_URL } from '../../lib/config';
 import { deviceAccountsQuery } from '../../shared/accounts';
 import { useAppLock } from '../../shared/app-lock';
 import { heldInvitation } from '../../shared/invitation';
@@ -100,6 +99,7 @@ type TodayRouteProps = { organizationId: string; lockOffer: ReactNode };
 /** Today, from the forward book: kept on the phone, so it opens offline with when it was fetched. */
 function TodayRoute({ organizationId, lockOffer }: TodayRouteProps) {
   const t = useTranslations('today');
+  const router = useRouter();
   const language = useLocale();
   const book = useQuery(forwardBookQuery(organizationId));
   // The spinner for a pull alone, not for the refetch as the app comes back.
@@ -144,8 +144,7 @@ function TodayRoute({ organizationId, lockOffer }: TodayRouteProps) {
         void openURL(`tel:${phone}`);
       }}
       onOpenBooking={(bookingId) => {
-        // The booking's own screen comes with M2's bookings; until then, the dashboard's page.
-        void openURL(`${DASHBOARD_URL}/venue/bookings/${bookingId}`);
+        router.push({ pathname: '/booking/[id]', params: { id: bookingId } });
       }}
       onRefresh={() => {
         setIsPulling(true);

@@ -33,6 +33,8 @@ export type CalendarScreenProps = {
   failed: boolean;
   choice: CalendarChoice;
   canWrite: boolean;
+  /** Whether Month and Halls are offered; a picker shows the month alone. */
+  hasViews?: boolean;
   notices?: ReactNode;
   isRefreshing: boolean;
   onRefresh: () => void;
@@ -54,6 +56,7 @@ export function CalendarScreen({
   failed,
   choice,
   canWrite,
+  hasViews = true,
   notices,
   isRefreshing,
   onRefresh,
@@ -69,6 +72,7 @@ export function CalendarScreen({
       <Toolbar
         calendar={calendar}
         choice={choice}
+        hasViews={hasViews}
         onChoose={onChoose}
         onStep={onStep}
         onToday={onToday}
@@ -92,10 +96,10 @@ export function CalendarScreen({
 type ToolbarProps = Pick<
   CalendarScreenProps,
   'calendar' | 'choice' | 'onChoose' | 'onStep' | 'onToday'
->;
+> & { hasViews: boolean };
 
 /** The way about the months, then what to show: the view, saait days only, one hall or all. */
-function Toolbar({ calendar, choice, onChoose, onStep, onToday }: ToolbarProps) {
+function Toolbar({ calendar, choice, hasViews, onChoose, onStep, onToday }: ToolbarProps) {
   const t = useTranslations('calendar');
   const halls = calendar?.halls ?? [];
 
@@ -140,22 +144,24 @@ function Toolbar({ calendar, choice, onChoose, onStep, onToday }: ToolbarProps) 
           />
         </View>
       </View>
-      <Tabs
-        onValueChange={(view) => {
-          onChoose({ view: view === 'halls' ? 'halls' : 'month' });
-        }}
-        value={choice.view}
-      >
-        <Tabs.List>
-          <Tabs.Indicator />
-          <Tabs.Trigger value="month">
-            <Tabs.Label>{t('viewMonth')}</Tabs.Label>
-          </Tabs.Trigger>
-          <Tabs.Trigger value="halls">
-            <Tabs.Label>{t('viewHalls')}</Tabs.Label>
-          </Tabs.Trigger>
-        </Tabs.List>
-      </Tabs>
+      {hasViews && (
+        <Tabs
+          onValueChange={(view) => {
+            onChoose({ view: view === 'halls' ? 'halls' : 'month' });
+          }}
+          value={choice.view}
+        >
+          <Tabs.List>
+            <Tabs.Indicator />
+            <Tabs.Trigger value="month">
+              <Tabs.Label>{t('viewMonth')}</Tabs.Label>
+            </Tabs.Trigger>
+            <Tabs.Trigger value="halls">
+              <Tabs.Label>{t('viewHalls')}</Tabs.Label>
+            </Tabs.Trigger>
+          </Tabs.List>
+        </Tabs>
+      )}
       {halls.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <TagGroup

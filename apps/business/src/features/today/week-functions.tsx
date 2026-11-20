@@ -6,8 +6,8 @@ import { Fragment } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
-import type { Names } from './names';
-import { BookingStatusChip } from './status-chip';
+import type { Names } from '../../shared/slot-text';
+import { BookingStatusChip } from '../../shared/status-chip';
 
 type WeekFunctionsProps = {
   book: ForwardBook;

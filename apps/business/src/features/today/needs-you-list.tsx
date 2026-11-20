@@ -1,5 +1,5 @@
-import { needsYou, type ForwardBook, type NeedsYouRow, type Slot } from '@mela/contracts';
-import { adDay, bsDate, whenInNepal } from '@mela/i18n';
+import { needsYou, type ForwardBook, type NeedsYouRow } from '@mela/contracts';
+import { whenInNepal } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { Button, Card, Separator } from 'heroui-native';
 import { Fragment } from 'react';
@@ -7,17 +7,9 @@ import { Pressable, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Chevron } from '../../shared/chevron';
-
-import type { Names } from './names';
+import { useSlotText, type Names } from '../../shared/slot-text';
 
 /** "Shubha · Evening · 9 Mangsir 2083 (Wed 25 Nov)", as the dashboard writes a slot. */
-export function useSlotText(names: Names) {
-  const language = useLocale();
-
-  return ({ hallId, shiftId, date }: Slot) =>
-    `${names.halls[hallId] ?? '—'} · ${names.shifts[shiftId] ?? '—'} · ${bsDate(date, language)} (${adDay(date, language)})`;
-}
-
 type NeedsYouListProps = {
   book: ForwardBook;
   names: Names;
