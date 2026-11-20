@@ -7,6 +7,7 @@ import {
   DASHBOARD,
   expect,
   FINANCE,
+  followLink,
   readText,
   signIn,
   test,
@@ -155,12 +156,11 @@ test('the palace demo: a saait slot held, quoted, accepted, paid and confirmed o
 
   await holdFreeSaaitSlot(page, { name: family, mobile });
 
-  // The quote, from the card, and the family's Nepali link.
-  await page.goto('/venue/bookings');
-  await page
-    .getByRole('link', { name: new RegExp(family) })
-    .first()
-    .click();
+  // The quote, from the card, and the family's Nepali link. Searched, so the family is on the
+  // first page however many bookings other files add, and followed by `followLink`, because a
+  // grid's link pressed before it has hydrated goes nowhere.
+  await page.goto(`/venue/bookings?q=${encodeURIComponent(family)}`);
+  await followLink(page, page.getByRole('link', { name: family, exact: true }).first());
   await expect(page.getByRole('heading', { level: 1, name: family })).toBeVisible();
 
   const bookingPage = page.url();
