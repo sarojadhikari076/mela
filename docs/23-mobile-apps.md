@@ -324,7 +324,9 @@ share: receipts, function sheets, and box office tickets at 80 mm. Bluetooth the
 - **Icon and splash:** marigold with the ink mark for the icon, as on the web; the splash is the
   mark on the app's own background, ink on light and marigold on dark (doc 04, decision 995).
   HeroUI Native has no calendar and HeroUI Pro isn't bought, so the Bikram Sambat month grid is
-  Mela's own, as it is on the dashboard.
+  Mela's own, as it is on the dashboard. On a phone it is the whole month, a cell a day, rather
+  than the dashboard's week strip, with the chosen day's halls under it; a slot opens as a page
+  sheet, as iOS's Calendar opens a new event (decision 996).
 - **Nepali throughout:** Noto Sans Devanagari, Nepali digits where the web uses them, and BS dates
   beside AD.
 - **Dark mode** follows the system, unless the account chooses.

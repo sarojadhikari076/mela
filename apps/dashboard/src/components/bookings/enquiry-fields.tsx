@@ -3,77 +3,16 @@
 import {
   BOOKING_OCCASIONS,
   BOOKING_SOURCES,
-  FAMILY_NAME_MAX_LENGTH,
-  MAX_PLATES,
-  type BookingDetailsInput,
   type BookingOccasion,
   type BookingSource,
-  type BookingView,
+  type EnquiryValues,
 } from '@mela/contracts';
 import { FormTextField } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
-import { z } from 'zod';
 
 import { FormRadioGroup } from '../../shared/forms/form-radio-group';
 import { FormSelectField } from '../../shared/forms/form-select-field';
-
-type EnquiryWords = ReturnType<typeof useTranslations<'bookings.enquiry'>>;
-
-/**
- * The family as a manager takes it down from a call or chat (doc 22, P1d): a name, the number if
- * they gave one, the occasion and roughly how many guests. Occasion and source start on the
- * commonest answers, so a wedding enquiry by phone is a name and a tap.
- */
-export const enquiryFormSchema = (t: EnquiryWords) =>
-  z.object({
-    familyName: z.string().trim().min(1, t('nameRequired')).max(FAMILY_NAME_MAX_LENGTH),
-    phone: z.string().trim().max(40),
-    occasion: z.enum(BOOKING_OCCASIONS),
-    source: z.enum(BOOKING_SOURCES),
-    guests: z
-      .string()
-      .trim()
-      .refine((value) => value === '' || /^\d{1,4}$/.test(value), t('guestsInvalid'))
-      .refine((value) => value === '' || (Number(value) >= 1 && Number(value) <= MAX_PLATES), {
-        message: t('guestsInvalid'),
-      }),
-    notes: z.string().max(1_000),
-  });
-
-export type EnquiryValues = z.infer<ReturnType<typeof enquiryFormSchema>>;
-
-export const NEW_ENQUIRY: EnquiryValues = {
-  familyName: '',
-  phone: '',
-  occasion: 'WEDDING',
-  source: 'CALL',
-  guests: '',
-  notes: '',
-};
-
-export function enquiryValuesOf(booking: BookingView): EnquiryValues {
-  return {
-    familyName: booking.familyName,
-    phone: booking.phone ?? '',
-    occasion: booking.occasion,
-    source: booking.source,
-    guests: booking.guests === null ? '' : String(booking.guests),
-    notes: booking.notes,
-  };
-}
-
-/** The family's fields as the API takes them. Every venue in P1 is in Nepal (decision 693). */
-export function familyBody(values: EnquiryValues): BookingDetailsInput {
-  return {
-    familyName: values.familyName,
-    phone: values.phone,
-    country: 'NP',
-    occasion: values.occasion,
-    guests: values.guests === '' ? null : Number(values.guests),
-    notes: values.notes,
-  };
-}
 
 export type EnquiryFieldsProps = {
   control: Control<EnquiryValues>;

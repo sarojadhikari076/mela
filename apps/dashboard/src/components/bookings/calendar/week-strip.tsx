@@ -1,11 +1,16 @@
 'use client';
 
 import { ToggleButton, ToggleButtonGroup } from '@heroui/react';
-import type { Calendar, CalendarDay } from '@mela/contracts';
+import {
+  fullnessOf,
+  hasFunction,
+  weekdayOf,
+  weeksOf,
+  type Calendar,
+  type CalendarDay,
+} from '@mela/contracts';
 import { inNepaliDigits, bsMonthTitle, weekdayName } from '@mela/i18n';
 import { useEffect, useRef } from 'react';
-
-import { fullnessOf, hasFunction, weekdayOf, weeksOf } from '../../../lib/venue-calendar';
 
 import { SaaitTag } from './saait-tag';
 import { useCalendarWords } from './use-calendar-words';

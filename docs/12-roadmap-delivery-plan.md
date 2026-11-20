@@ -503,8 +503,9 @@ see it say so, then sign out and find nothing of the account left on the phone. 
 
 - [x] Today: the forward book with saait months, today's functions, dues; the app's shell, its
   tabs, header, organisation sheet, icon and splash (decision 995)
-- [ ] The calendar: BS month, week strip and hall timeline; holding a slot; enquiries,
-  appointments, holds and the waitlist
+- [x] The calendar: BS month, the chosen day's halls and the halls timeline; holding a slot and
+  waitlisting a taken one (decision 996)
+- [ ] Enquiries logged without a slot, appointments, holds and the waitlist, with the bookings
 - [ ] A booking: the quote shared by SMS, WhatsApp or Viber; the hold; instalments; changes after
   agreement
 - [ ] Money: recording and voiding a payment, idempotent by key; the receipt shared or printed;

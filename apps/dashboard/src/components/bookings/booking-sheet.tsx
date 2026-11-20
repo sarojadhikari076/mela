@@ -2,7 +2,13 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { bookingsControllerLogEnquiry } from '@mela/api-client';
-import type { Slot } from '@mela/contracts';
+import {
+  type Slot,
+  enquiryFormSchema,
+  familyBody,
+  NEW_ENQUIRY,
+  type EnquiryValues,
+} from '@mela/contracts';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
@@ -10,13 +16,7 @@ import { useForm } from 'react-hook-form';
 import { browserApi } from '../../lib/browser/browser-api';
 import { useVenueCall, VenueSheet, type SheetWord } from '../../shared/forms/venue-sheet';
 
-import {
-  EnquiryFields,
-  enquiryFormSchema,
-  familyBody,
-  NEW_ENQUIRY,
-  type EnquiryValues,
-} from './enquiry-fields';
+import { EnquiryFields } from './enquiry-fields';
 
 /** The sheet's own words, by the keys `VenueSheet` asks for. */
 export type SheetWords = Partial<Record<SheetWord, string>>;

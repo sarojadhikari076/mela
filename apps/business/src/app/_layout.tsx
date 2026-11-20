@@ -106,6 +106,8 @@ function Routes({ isSignedIn }: RoutesProps) {
                 ...(Platform.OS === 'android' && { sheetCornerRadius: 16 }),
               }}
             />
+            {/* A page sheet with its own bar, as iOS's Calendar opens a new event (996). */}
+            <Stack.Screen name="slot" options={{ ...header, presentation: 'modal' }} />
             <Stack.Screen name="settings" options={{ ...header, title: t('title') }} />
             <Stack.Screen name="delete-account" options={{ ...header, title: '' }} />
           </Stack.Protected>

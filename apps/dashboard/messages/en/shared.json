@@ -263,7 +263,12 @@
     "CONFIRMATION_MISMATCH": "Type your own email address to confirm",
     "SESSION_NOT_FOUND": "That device isn’t signed in",
     "CURRENT_SESSION": "This is the device you’re using. Sign out to end it",
-    "LAST_OWNER": "An organisation needs an owner, and you’re its only one"
+    "LAST_OWNER": "An organisation needs an owner, and you’re its only one",
+    "SLOT_TAKEN": "That hall is already taken for that shift",
+    "SLOT_NOT_FOUND": "Choose a hall and shift this venue has",
+    "SLOT_IN_PAST": "That date has already passed",
+    "SLOT_IS_FREE": "That slot is free, so hold it rather than wait for it",
+    "BOOKING_TERMS_MISSING": "Save the venue’s booking terms first, so a hold knows how long it lasts"
   },
   "limits": {
     "eventsLive": "live events",

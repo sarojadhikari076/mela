@@ -1,6 +1,5 @@
+import { weekdayOf } from '@mela/contracts';
 import { addDays, bikramSambatMonthDays, bikramSambatOfDate } from '@mela/i18n';
-
-import { weekdayOf } from './venue-calendar';
 
 /** The takings a cashier counts against: today's till, this week's, or this BS month's. */
 export const TAKINGS_RANGES = ['today', 'week', 'month'] as const;

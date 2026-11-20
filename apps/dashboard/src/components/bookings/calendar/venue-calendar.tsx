@@ -1,19 +1,11 @@
 'use client';
 
 import { Heading, Paragraph } from '@heroui/react';
-import type { Calendar } from '@mela/contracts';
+import { hallsShown, MAX_HALL_ROWS, openingDay, saaitDayFor, type Calendar } from '@mela/contracts';
 import { useIsCompactWindow } from '@mela/ui';
 import { useState } from 'react';
 
-import {
-  calendarHref,
-  hallsShown,
-  MAX_HALL_ROWS,
-  openingDay,
-  saaitDayFor,
-  type CalendarState,
-  type CalendarView,
-} from '../../../lib/venue-calendar';
+import { calendarHref, type CalendarState, type CalendarView } from '../../../lib/venue-calendar';
 import { useIsHydrated } from '../../../shared/use-is-hydrated';
 import { SlotSheet } from '../slot-sheet';
 

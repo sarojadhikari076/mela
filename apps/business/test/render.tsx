@@ -38,13 +38,17 @@ export function testQueryClient(): QueryClient {
 }
 
 /** Runs a hook inside what the root layout gives it, with the query cache the test holds. */
-export function renderAppHook<Result>(hook: () => Result, queryClient = testQueryClient()) {
+export function renderAppHook<Result>(
+  hook: () => Result,
+  queryClient = testQueryClient(),
+  language: Language = 'en',
+) {
   function Wrapper({ children }: WrapperProps) {
     return (
       <SafeAreaProvider initialMetrics={METRICS}>
         <Providers animations="off">
           <QueryClientProvider client={queryClient}>
-            <LanguageProvider language="en">{children}</LanguageProvider>
+            <LanguageProvider language={language}>{children}</LanguageProvider>
           </QueryClientProvider>
         </Providers>
       </SafeAreaProvider>

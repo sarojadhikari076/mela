@@ -1,10 +1,8 @@
 'use client';
 
 import { Tooltip } from '@heroui/react';
-import type { Calendar } from '@mela/contracts';
+import { slotOf, type Calendar } from '@mela/contracts';
 import { inNepaliDigits, bsDate } from '@mela/i18n';
-
-import { slotOf } from '../../../lib/venue-calendar';
 
 import { SlotMark } from './slot-mark';
 import { useCalendarWords } from './use-calendar-words';

@@ -1,11 +1,16 @@
 'use client';
 
 import { Button, Heading, Paragraph } from '@heroui/react';
-import type { Calendar, CalendarDay, CalendarSlot, SlotState } from '@mela/contracts';
+import {
+  slotOf,
+  type Calendar,
+  type CalendarDay,
+  type CalendarSlot,
+  type SlotState,
+} from '@mela/contracts';
 import { StatusChip, type StatusTone } from '@mela/ui';
 import type { Route } from 'next';
 
-import { slotOf } from '../../../lib/venue-calendar';
 import { TextLink } from '../../../shared/text-link';
 
 import { SaaitTag } from './saait-tag';

@@ -4,7 +4,14 @@ import { Pencil, TrashBin } from '@gravity-ui/icons';
 import { Button, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { bookingsControllerChangeDetails, bookingsControllerLeaveWaitlist } from '@mela/api-client';
-import { languageOf, type BookingView } from '@mela/contracts';
+import {
+  languageOf,
+  type BookingView,
+  enquiryFormSchema,
+  enquiryValuesOf,
+  familyBody,
+  type EnquiryValues,
+} from '@mela/contracts';
 import { whenInNepal } from '@mela/i18n';
 import { IconButton, StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
@@ -17,13 +24,7 @@ import { Panel } from '../../shared/panel';
 
 import { useSlotText, type Names } from './booking-rows';
 import { wordsFrom } from './booking-sheet';
-import {
-  EnquiryFields,
-  enquiryFormSchema,
-  enquiryValuesOf,
-  familyBody,
-  type EnquiryValues,
-} from './enquiry-fields';
+import { EnquiryFields } from './enquiry-fields';
 import { FamilyPageShare } from './family-page-share';
 
 /** The family's own page (P2a), for a booking they can open; null for an enquiry. */

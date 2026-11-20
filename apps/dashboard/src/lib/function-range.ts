@@ -1,6 +1,5 @@
+import { weekdayOf } from '@mela/contracts';
 import { addDays, bikramSambatMonthDays, bikramSambatOfDate } from '@mela/i18n';
-
-import { weekdayOf } from './venue-calendar';
 
 /** The functions a venue plans from: this week, the next, or this BS month (decision 826). */
 export const FUNCTION_RANGES = ['week', 'next', 'month'] as const;

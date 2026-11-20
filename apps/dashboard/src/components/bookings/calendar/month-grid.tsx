@@ -1,8 +1,5 @@
 'use client';
 
-import type { Calendar, CalendarDay } from '@mela/contracts';
-import { inNepaliDigits, adDate, bsMonthTitle, weekdayName } from '@mela/i18n';
-
 import {
   freeHalls,
   MAX_HALL_ROWS,
@@ -10,7 +7,10 @@ import {
   slotOf,
   surnameOf,
   weeksOf,
-} from '../../../lib/venue-calendar';
+  type Calendar,
+  type CalendarDay,
+} from '@mela/contracts';
+import { inNepaliDigits, adDate, bsMonthTitle, weekdayName } from '@mela/i18n';
 
 import { SaaitTag } from './saait-tag';
 import { SlotMark } from './slot-mark';

@@ -1,4 +1,4 @@
-import { Alert, Description, FieldError, Input, Label, TextField } from 'heroui-native';
+import { Alert, Description, FieldError, Input, Label, TagGroup, TextField } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 import type { TextInputProps } from 'react-native';
@@ -31,6 +31,11 @@ const KINDS = {
     spellCheck: false,
     textContentType: 'oneTimeCode',
   },
+  // Someone else's name and number, taken down from a call: nothing for the phone to fill in.
+  familyName: { autoCapitalize: 'words', autoComplete: 'off', autoCorrect: false },
+  phone: { autoComplete: 'off', keyboardType: 'phone-pad', textContentType: 'none' },
+  count: { autoComplete: 'off', keyboardType: 'number-pad' },
+  note: { autoCapitalize: 'sentences', multiline: true, numberOfLines: 3 },
 } satisfies Record<string, TextInputProps>;
 
 type FormFieldProps<Values extends FieldValues, Output> = {
@@ -49,7 +54,7 @@ type FormFieldProps<Values extends FieldValues, Output> = {
 };
 
 /**
- * One field of a sign-in form. The input names itself for VoiceOver and TalkBack, which HeroUI
+ * One field of a form. The input names itself for VoiceOver and TalkBack, which HeroUI
  * Native's `Label` doesn't do for it, and says what the password manager should fill.
  */
 export function FormField<Values extends FieldValues, Output>({
@@ -88,6 +93,52 @@ export function FormField<Values extends FieldValues, Output>({
       {description !== undefined && !fieldState.invalid && <Description>{description}</Description>}
       <FieldError>{fieldState.error?.message}</FieldError>
     </TextField>
+  );
+}
+
+type ChoiceFieldProps<Values extends FieldValues, Output> = {
+  control: Control<Values, unknown, Output>;
+  name: FieldPath<Values>;
+  label: string;
+  options: readonly { value: string; label: string }[];
+};
+
+/**
+ * One of a few answers, as tags a thumb taps once, rather than a menu to open and close: the
+ * occasion, or how the family got in touch.
+ */
+export function ChoiceField<Values extends FieldValues, Output>({
+  control,
+  name,
+  label,
+  options,
+}: ChoiceFieldProps<Values, Output>) {
+  const {
+    field: { value, onChange },
+  } = useController({ control, name });
+
+  return (
+    <TagGroup
+      accessibilityLabel={label}
+      onSelectionChange={(keys) => {
+        const [chosen] = [...keys];
+
+        if (chosen !== undefined) {
+          onChange(String(chosen));
+        }
+      }}
+      selectedKeys={typeof value === 'string' ? [value] : []}
+      selectionMode="single"
+    >
+      <Label>{label}</Label>
+      <TagGroup.List>
+        {options.map((option) => (
+          <TagGroup.Item key={option.value} id={option.value}>
+            {option.label}
+          </TagGroup.Item>
+        ))}
+      </TagGroup.List>
+    </TagGroup>
   );
 }
 
