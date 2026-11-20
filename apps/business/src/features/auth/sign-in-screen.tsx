@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Screen } from '@mela/native/screen';
-import { Button, Description, FieldError, Input, Label, TextField } from 'heroui-native';
+import { Button, LinkButton } from 'heroui-native';
 import { useMemo, useState } from 'react';
-import { Controller, useForm, type Control } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { KeyboardAvoidingView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { FormField, Notice } from './form-parts';
 import type { SignInFields, SignInResult } from './sign-in';
 
 type FieldMessages = { email: string; password: string };
@@ -21,92 +22,11 @@ function fieldsSchemaWith(messages: FieldMessages) {
 }
 
 type FieldsSchema = ReturnType<typeof fieldsSchemaWith>;
-type FieldsControl = Control<z.input<FieldsSchema>, unknown, z.output<FieldsSchema>>;
-
-type FieldsProps = { control: FieldsControl };
-
-/**
- * Each input names itself for VoiceOver and TalkBack, which HeroUI Native's `Label` doesn't do
- * for it, and says what the phone's password manager should fill.
- */
-function PasswordFields({ control }: FieldsProps) {
-  const t = useTranslations('signIn');
-
-  return (
-    <>
-      <Controller
-        control={control}
-        name="email"
-        render={({ field, fieldState }) => (
-          <TextField isInvalid={fieldState.invalid}>
-            <Label>{t('email')}</Label>
-            <Input
-              accessibilityLabel={t('email')}
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              onBlur={field.onBlur}
-              onChangeText={field.onChange}
-              textContentType="username"
-              value={field.value}
-            />
-            <FieldError>{fieldState.error?.message}</FieldError>
-          </TextField>
-        )}
-      />
-      <Controller
-        control={control}
-        name="password"
-        render={({ field, fieldState }) => (
-          <TextField isInvalid={fieldState.invalid}>
-            <Label>{t('password')}</Label>
-            <Input
-              accessibilityLabel={t('password')}
-              autoComplete="current-password"
-              onBlur={field.onBlur}
-              onChangeText={field.onChange}
-              secureTextEntry
-              textContentType="password"
-              value={field.value}
-            />
-            <FieldError>{fieldState.error?.message}</FieldError>
-          </TextField>
-        )}
-      />
-    </>
-  );
-}
-
-/** The authenticator app's code, which the phone can fill from a text or the app itself. */
-function CodeField({ control }: FieldsProps) {
-  const t = useTranslations('signIn');
-
-  return (
-    <Controller
-      control={control}
-      name="code"
-      render={({ field }) => (
-        <TextField>
-          <Label>{t('code')}</Label>
-          <Input
-            accessibilityLabel={t('code')}
-            autoCapitalize="none"
-            autoComplete="one-time-code"
-            autoFocus
-            onBlur={field.onBlur}
-            onChangeText={field.onChange}
-            textContentType="oneTimeCode"
-            value={field.value}
-          />
-          <Description>{t('codeError')}</Description>
-        </TextField>
-      )}
-    />
-  );
-}
 
 export type SignInScreenProps = {
   onSignIn: (fields: SignInFields) => Promise<SignInResult>;
+  /** To choose a new password by email, with whatever address is typed so far (decision 992). */
+  onForgotPassword: (email: string) => void;
   /** In place of the app's name and promise, as for adding another account (decision 991). */
   heading?: string;
   lead?: string;
@@ -115,7 +35,13 @@ export type SignInScreenProps = {
 };
 
 /** The dashboard's account, with its two-step: someone has to have put you on a team. */
-export function SignInScreen({ onSignIn, heading, lead, onCancel }: SignInScreenProps) {
+export function SignInScreen({
+  onSignIn,
+  onForgotPassword,
+  heading,
+  lead,
+  onCancel,
+}: SignInScreenProps) {
   const t = useTranslations('signIn');
   const schema = useMemo(
     () => fieldsSchemaWith({ email: t('emailError'), password: t('passwordError') }),
@@ -123,7 +49,7 @@ export function SignInScreen({ onSignIn, heading, lead, onCancel }: SignInScreen
   );
   const [problem, setProblem] = useState<string | null>(null);
   const [needsCode, setNeedsCode] = useState(false);
-  const { control, handleSubmit, formState } = useForm<
+  const { control, handleSubmit, formState, getValues } = useForm<
     z.input<FieldsSchema>,
     unknown,
     z.output<FieldsSchema>
@@ -161,19 +87,33 @@ export function SignInScreen({ onSignIn, heading, lead, onCancel }: SignInScreen
           </Text>
         </View>
 
-        {problem !== null && (
-          <View
-            accessibilityLiveRegion="polite"
-            accessibilityRole="alert"
-            accessible
-            className="rounded-lg bg-danger/10 p-3"
-          >
-            <Text className="text-danger">{problem}</Text>
-          </View>
-        )}
+        {problem !== null && <Notice status="danger" title={problem} />}
 
         <View className="gap-4">
-          {needsCode ? <CodeField control={control} /> : <PasswordFields control={control} />}
+          {needsCode ? (
+            <FormField
+              autoFocus
+              control={control}
+              description={t('codeError')}
+              kind="code"
+              label={t('code')}
+              name="code"
+            />
+          ) : (
+            <>
+              <FormField control={control} kind="email" label={t('email')} name="email" />
+              <FormField control={control} kind="password" label={t('password')} name="password" />
+              <LinkButton
+                className="self-start"
+                onPress={() => {
+                  onForgotPassword(getValues('email').trim());
+                }}
+                size="sm"
+              >
+                {t('forgot')}
+              </LinkButton>
+            </>
+          )}
           <Button isDisabled={formState.isSubmitting} onPress={() => void submit()}>
             {needsCode ? t('verify') : t('submit')}
           </Button>

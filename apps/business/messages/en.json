@@ -7,6 +7,7 @@
     "code": "Code from your app, or a backup code",
     "emailError": "Enter your email address",
     "passwordError": "Enter your password",
+    "forgot": "Forgot password?",
     "codeError": "Enter the 6-digit code from your authenticator app, or a backup code.",
     "codeLead": "Open your authenticator app and enter the code for Mela.",
     "verify": "Verify",
@@ -17,6 +18,30 @@
     "heading": "Add another account",
     "lead": "Sign in to another account. You'll stay signed in to this one, and can switch between them."
   },
+  "forgot": {
+    "heading": "Forgot your password?",
+    "lead": "Enter your email, and we'll send you a link to choose a new one.",
+    "submit": "Send reset link",
+    "sentTitle": "Check your email",
+    "sentBody": "If {email} has a Mela account, a link to choose a new password is on its way. It works once, for 30 minutes. Nothing there? Check spam, or try again in a minute.",
+    "back": "Back to sign in"
+  },
+  "reset": {
+    "heading": "Choose a new password",
+    "lead": "This signs you out on every device, so anyone else using your account is out too.",
+    "incomplete": "This link isn't complete. Open it from the email again, or ask for a new one.",
+    "newLink": "Send me a new link",
+    "newPassword": "New password",
+    "again": "Type it again",
+    "hint": "At least {count, number, count} characters.",
+    "tooShort": "Use at least {count, number, count} characters.",
+    "tooLong": "Use {count, number, count} characters or fewer.",
+    "differ": "The passwords don't match.",
+    "submit": "Set new password",
+    "doneTitle": "Password changed",
+    "done": "Every device was signed out. Sign in with the new password.",
+    "signIn": "Sign in"
+  },
   "auth": {
     "byCode": {
       "INVALID_EMAIL_OR_PASSWORD": "That email or password isn't right. Check them and try again.",
@@ -24,7 +49,8 @@
       "INVALID_BACKUP_CODE": "That backup code isn't right, or it's been used.",
       "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Wait 15 minutes, then try again.",
       "INVALID_TWO_FACTOR_COOKIE": "That took too long. Sign in again.",
-      "ACCOUNT_DISABLED": "This account is disabled. Contact Mela support."
+      "ACCOUNT_DISABLED": "This account is disabled. Contact Mela support.",
+      "INVALID_TOKEN": "This link has expired or been used. Ask for a new one, and use the newest email."
     },
     "unreachable": "No connection. Find signal and try again.",
     "tooManyAttempts": "Too many attempts. Wait a minute, then try again."
@@ -43,7 +69,7 @@
     "inUse": "Signed in as {name}, {email}",
     "switchTo": "Switch to {name}",
     "add": "Add another account",
-    "full": "This phone holds {count} accounts, the most it can. Sign out of one to add another.",
+    "full": "This phone holds {count, number, count} accounts, the most it can. Sign out of one to add another.",
     "settings": "Settings",
     "signOut": "Sign out",
     "signOutOfThis": "Sign out of this account",

@@ -41,10 +41,11 @@ one React (982-984). The API serves the apps: Better Auth's Expo plugin, the ori
 the app, `GET /v1/app-versions` (985, 986). `packages/native` holds the theme, auth, the API
 client, online state, the `Screen` frame and the device store (987, 989, 990). Mela Business signs
 in with a password and two-step code, switches organisation and signs out (988, 989), has
-Settings: the account's language, the phone's theme, and the app lock (990), and holds up to eight
-accounts in a sheet from the initials on home (991). All of it has run on a Pixel emulator and an
-iPhone simulator against `pnpm dev`. **Next:** M1's rest (doc 12): `@mela/i18n`'s Hermes golden
-file, Inter, forgot password, invitations, delete account, Sentry, the encrypted query cache.
+Settings: the account's language, the phone's theme, and the app lock (990), holds up to eight
+accounts in a sheet from the initials on home (991), and resets a forgotten password (992). All of
+it has run on a Pixel emulator and an iPhone simulator against `pnpm dev`. **Next:** M1's rest
+(doc 12): `@mela/i18n`'s Hermes golden file, Inter, invitations, delete account, Sentry, the
+encrypted query cache.
 
 ## The deployment
 
@@ -73,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Mobile apps** (20 Nov, lead): research and plan (doc 23, 966-981, ADRs), M1a-M1d (982-988), the first native runs (989), settings and the app lock (990), several accounts (991).
+- **Mobile apps** (20 Nov, lead): research and plan (doc 23, 966-981, ADRs), M1a-M1d (982-988), the first native runs (989), settings and the app lock (990), several accounts (991), forgot password (992).
 - **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).

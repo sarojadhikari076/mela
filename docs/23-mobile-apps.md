@@ -276,7 +276,9 @@ opens the web when the app isn't installed, and email and SMS links stay as they
 | `app.melatickets.com/*`, `door.melatickets.com` | Mela Business |
 
 A link's fragment (`#token`, `#key`) reaches the app intact, so a token never moves into a query
-string.
+string. Expo Router drops a native link's fragment, so a screen reads it from the link itself
+(`lib/link.ts`, decision 992). The password reset link, `/reset-password#token`, is the first:
+Mela Business already answers it at that path, through its own scheme until these files exist.
 
 ### Push (decision 977)
 

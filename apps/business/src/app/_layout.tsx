@@ -41,6 +41,15 @@ function Routes({ isSignedIn }: RoutesProps) {
   // Each screen sets the status bar on iOS (`UIViewControllerBasedStatusBarAppearance`), so it
   // follows the theme in use here; left alone, a header kept the phone's scheme (decision 990).
   const { theme } = useUniwind();
+  // A screen pushed onto another, with the system's back button, in the theme's colours.
+  const header = {
+    headerShown: true,
+    headerStyle: { backgroundColor: background },
+    headerTintColor: accent,
+    headerTitleStyle: { color: foreground },
+    headerShadowVisible: false,
+    headerBackButtonDisplayMode: 'minimal',
+  } as const;
 
   return (
     <>
@@ -68,25 +77,17 @@ function Routes({ isSignedIn }: RoutesProps) {
                 ...(Platform.OS === 'android' && { sheetCornerRadius: 16 }),
               }}
             />
-            <Stack.Screen
-              name="settings"
-              options={{
-                headerShown: true,
-                title: t('title'),
-                headerStyle: { backgroundColor: background },
-                headerTintColor: accent,
-                headerTitleStyle: { color: foreground },
-                headerShadowVisible: false,
-                headerBackButtonDisplayMode: 'minimal',
-              }}
-            />
+            <Stack.Screen name="settings" options={{ ...header, title: t('title') }} />
           </Stack.Protected>
           <Stack.Protected guard={!isSignedIn}>
             <Stack.Screen name="sign-in" />
           </Stack.Protected>
           {/* Guarded by neither: two-step puts the account in use aside while it asks for the
-              code, and this screen stays open through it (decision 991). */}
+              code, and this screen stays open through it (decision 991); a forgotten password
+              is asked for from either sign-in, and a reset link may come for any account (992). */}
           <Stack.Screen name="add-account" />
+          <Stack.Screen name="forgot-password" options={{ ...header, title: '' }} />
+          <Stack.Screen name="reset-password" />
         </Stack>
       </View>
       {lock.isLocked && (

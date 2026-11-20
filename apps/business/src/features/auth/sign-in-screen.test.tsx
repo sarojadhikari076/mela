@@ -24,7 +24,7 @@ describe('the sign-in screen', () => {
   it('signs in with the email, tidied, and the password', async () => {
     const onSignIn = signInAnswering();
 
-    await renderScreen(<SignInScreen onSignIn={onSignIn} />);
+    await renderScreen(<SignInScreen onForgotPassword={jest.fn()} onSignIn={onSignIn} />);
     await enterPassword(' Manager@Mela.com ');
 
     await waitFor(() => {
@@ -35,7 +35,7 @@ describe('the sign-in screen', () => {
   it('says what is missing before asking the API', async () => {
     const onSignIn = signInAnswering();
 
-    await renderScreen(<SignInScreen onSignIn={onSignIn} />);
+    await renderScreen(<SignInScreen onForgotPassword={jest.fn()} onSignIn={onSignIn} />);
     await fireEvent.press(screen.getByText('Sign in'));
 
     expect(await screen.findByText('Enter your email address')).toBeTruthy();
@@ -49,7 +49,7 @@ describe('the sign-in screen', () => {
       needsCode: false,
     });
 
-    await renderScreen(<SignInScreen onSignIn={onSignIn} />);
+    await renderScreen(<SignInScreen onForgotPassword={jest.fn()} onSignIn={onSignIn} />);
     await enterPassword();
 
     expect(await screen.findByRole('alert')).toBeTruthy();
@@ -59,7 +59,7 @@ describe('the sign-in screen', () => {
   it('asks for the two-step code next, and sends it with the email and password', async () => {
     const onSignIn = signInAnswering({ problem: null, needsCode: true });
 
-    await renderScreen(<SignInScreen onSignIn={onSignIn} />);
+    await renderScreen(<SignInScreen onForgotPassword={jest.fn()} onSignIn={onSignIn} />);
     await enterPassword();
 
     await fireEvent.changeText(
@@ -78,7 +78,10 @@ describe('the sign-in screen', () => {
   });
 
   it('reads in Nepali', async () => {
-    await renderScreen(<SignInScreen onSignIn={signInAnswering()} />, 'ne');
+    await renderScreen(
+      <SignInScreen onForgotPassword={jest.fn()} onSignIn={signInAnswering()} />,
+      'ne',
+    );
 
     expect(screen.getByText('मेला बिजनेस')).toBeTruthy();
     expect(screen.getByText('साइन इन')).toBeTruthy();
@@ -89,6 +92,7 @@ describe('the sign-in screen', () => {
 
     await renderScreen(
       <SignInScreen
+        onForgotPassword={jest.fn()}
         heading="Add another account"
         lead="You'll stay signed in to this one."
         onCancel={onCancel}
@@ -103,8 +107,20 @@ describe('the sign-in screen', () => {
   });
 
   it('offers no way back when signing in is the only way in', async () => {
-    await renderScreen(<SignInScreen onSignIn={signInAnswering()} />);
+    await renderScreen(<SignInScreen onForgotPassword={jest.fn()} onSignIn={signInAnswering()} />);
 
     expect(screen.queryByText('Cancel')).toBeNull();
+  });
+
+  it('asks for a reset link with the address typed so far', async () => {
+    const onForgotPassword = jest.fn();
+
+    await renderScreen(
+      <SignInScreen onForgotPassword={onForgotPassword} onSignIn={signInAnswering()} />,
+    );
+    await fireEvent.changeText(screen.getByLabelText('Email'), ' manager@mela.com ');
+    await fireEvent.press(screen.getByText('Forgot password?'));
+
+    expect(onForgotPassword).toHaveBeenCalledWith('manager@mela.com');
   });
 });

@@ -15,6 +15,7 @@ export function useAuthMessages(): AuthMessages {
         ACCOUNT_TEMPORARILY_LOCKED: t('byCode.ACCOUNT_TEMPORARILY_LOCKED'),
         INVALID_TWO_FACTOR_COOKIE: t('byCode.INVALID_TWO_FACTOR_COOKIE'),
         ACCOUNT_DISABLED: t('byCode.ACCOUNT_DISABLED'),
+        INVALID_TOKEN: t('byCode.INVALID_TOKEN'),
       },
       unreachable: t('unreachable'),
       tooManyAttempts: t('tooManyAttempts'),

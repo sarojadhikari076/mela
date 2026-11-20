@@ -35,6 +35,9 @@ export default function AddAccountRoute() {
           router.back();
         }
       }}
+      onForgotPassword={(email) => {
+        router.push({ pathname: '/forgot-password', params: { email } });
+      }}
       onSignIn={adding.signIn}
     />
   );

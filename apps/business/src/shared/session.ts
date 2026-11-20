@@ -79,6 +79,14 @@ export function useCurrentSession(): CurrentSession {
 }
 
 /**
+ * Reads the session again, as after a new password ended every session of its account on the
+ * API (decision 992): if it was the one in use, the app signs out, as it would on its next call.
+ */
+export function refreshSession(): void {
+  auth.$store.notify('$sessionSignal');
+}
+
+/**
  * After the account in use changes, as the dashboard loads its home page afresh (decision 991):
  * every answer cached so far was the other account's, so each is emptied, and the ones on screen
  * are asked again as the new account. Done when they have answered.

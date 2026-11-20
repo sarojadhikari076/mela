@@ -490,8 +490,8 @@ phones, against doc 23's budgets. Tick an item in the commit that finishes it.
   (decisions 985 and 986)
 - [ ] Sign in with email and password, Google or Apple, then the two-step or a backup code; forgot
   password; accept an invitation; switch organisation and account; app lock; language and theme;
-  delete account; sign out with the wipe (done: the password and two-step, switching
-  organisation and account, the app lock, language and theme, decisions 988-991)
+  delete account; sign out with the wipe (done: the password and two-step, forgot password,
+  switching organisation and account, the app lock, language and theme, decisions 988-992)
 
 **M1 exit test:** as `admin@mela.com`, on both platforms, sign in with the two-step code, switch from
 Dhun Live to Utsav Party Palace and back, turn the app to Nepali, lock and unlock it, go offline and

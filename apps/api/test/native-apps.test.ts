@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { anyAddress, createAccount, type Account } from './support/accounts.js';
 import { cookieJar } from './support/cookie-jar.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { APP, APP_ORIGIN } from './support/native-app.js';
 import { totpCode } from './support/totp.js';
 import { enrolTwoFactor } from './support/two-factor.js';
 
@@ -15,8 +16,6 @@ import { enrolTwoFactor } from './support/two-factor.js';
  * as Better Auth's Expo client keeps it, with no `Origin`; it names itself in `x-mela-app`, and to
  * Better Auth in `expo-origin`. Nothing here may open a door for a browser on another site.
  */
-const APP = 'business/0.1.0 (ios)';
-const APP_ORIGIN = 'melabusiness://';
 const PASSWORD = 'correct-horse-battery-staple';
 
 let app: INestApplication<App>;

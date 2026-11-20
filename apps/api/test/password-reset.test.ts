@@ -17,6 +17,7 @@ import { anyAddress, createAccount, DASHBOARD_ORIGIN, type Account } from './sup
 import { createHttpApp } from './support/create-http-app.js';
 import { fakeEmails } from './support/emails.js';
 import { NO_REGISTRY } from './support/handlers.js';
+import { fromTheApp } from './support/native-app.js';
 
 const OLD_PASSWORD = 'correct-horse-battery-staple';
 const NEW_PASSWORD = 'a-brand-new-long-password';
@@ -111,6 +112,20 @@ describe('forgotten passwords', () => {
     await signIn(account.email, NEW_PASSWORD).expect(200);
 
     await post('/reset-password', { token, newPassword: 'yet-another-long-password' }).expect(400);
+  });
+
+  it('takes the request and the new password from Mela Business, and emails the same link', async () => {
+    const account = await createAccount(app);
+    const fromApp = (path: string, body: object) =>
+      fromTheApp(http().post(`/v1/auth${path}`).set('X-Forwarded-For', anyAddress())).send(body);
+
+    // No `redirectTo`: the link is always the dashboard's page until the app answers it (992).
+    await fromApp('/request-password-reset', { email: account.email }).expect(200);
+
+    const token = await emailedToken(account);
+
+    await fromApp('/reset-password', { token, newPassword: NEW_PASSWORD }).expect(200);
+    await signIn(account.email, NEW_PASSWORD).expect(200);
   });
 
   it('keeps the token out of the outbox and the database in readable form', async () => {
