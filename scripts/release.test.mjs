@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { isStamped, stampPath, whyNoGate } from './gate.mjs';
+import { isDevHere, isStamped, stampPath, whyNoGate } from './gate.mjs';
 import {
   planRelease,
   readArguments,
@@ -82,6 +82,15 @@ test('the gate refuses a dirty tree and a running dev stack', () => {
   assert.match(whyNoGate({ dirty: true, devRunning: false }), /working tree has changes/);
   assert.match(whyNoGate({ dirty: false, devRunning: true }), /pnpm dev is running/);
   assert.equal(whyNoGate({ dirty: false, devRunning: false }), undefined);
+});
+
+test('the gate stops only for a dev stack this checkout runs, or one it cannot place', () => {
+  const checkout = '/code/mela/.claude/worktrees/p2';
+
+  assert.equal(isDevHere({ listening: false, devCheckout: undefined, checkout }), false);
+  assert.equal(isDevHere({ listening: true, devCheckout: checkout, checkout }), true);
+  assert.equal(isDevHere({ listening: true, devCheckout: undefined, checkout }), true);
+  assert.equal(isDevHere({ listening: true, devCheckout: '/code/mela', checkout }), false);
 });
 
 test('after a release, each released site is asked for a page, and the API through its proxy', () => {

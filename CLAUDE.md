@@ -83,7 +83,7 @@ Run these from the repository root. Node 24 and pnpm 11, as `package.json` pins.
 |---|---|
 | `pnpm install` | Installs everything. A peer conflict fails the install on purpose |
 | `pnpm dev` | Starts services, applies migrations, seeds, and runs every app in watch mode |
-| `pnpm gate` | `check`, `coverage`, `build` and `test:e2e` in one go, then stamps the commit for `pnpm release`. Refuses a dirty tree or a running `pnpm dev` |
+| `pnpm gate` | `check`, `coverage`, `build` and `test:e2e` in one go, then stamps the commit for `pnpm release`. Refuses a dirty tree or a `pnpm dev` running from the same checkout; a worktree gates beside the owner's |
 | `pnpm check` | Formatting, migration SQL, lint, types, module boundaries, unit tests, the warning ratchet, dead code and duplication. **Stop `pnpm dev` first:** it rebuilds `apps/api` under it |
 | `pnpm test` | Unit tests, and the storefront's component tests in Chromium. First run: `pnpm --filter @mela/web exec playwright install chromium` |
 | `pnpm coverage` | The unit and integration suites (real Postgres, PgBouncer and Redis, in Docker), failing if money, inventory, auth or tenancy lose coverage. Use it rather than `pnpm test:integration` |

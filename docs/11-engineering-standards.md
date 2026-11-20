@@ -210,7 +210,8 @@ in doc 20's "Tests and tooling".
   `pnpm --filter @mela/dashboard exec playwright test e2e/<file>`, and never point either at a
   production database.
 - **`pnpm check` and `pnpm build` rebuild `apps/api` under a running `pnpm dev`.** Stop dev for
-  those two. `pnpm test:e2e` and `pnpm db:seed` rebuild it too, which restarts dev's API for about
+  those two in the checkout it runs from; a worktree builds its own `apps/api`, so it checks,
+  builds and gates beside dev in the main checkout (decision 915). `pnpm test:e2e` and `pnpm db:seed` rebuild it too, which restarts dev's API for about
   two seconds (`build.sh` swaps `dist.next` into place, decision 314); if the API is left without a
   port, touch `apps/api/dist/main-http.js` or restart dev.
 - **Sessions share this checkout.** Stage and commit only your own paths

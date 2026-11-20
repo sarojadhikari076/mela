@@ -6,7 +6,9 @@
  * `pnpm release` refuses a commit with no stamp.
  *
  * It refuses a dirty tree, since the stamp names a commit and the gate would have tested more, and
- * a running `pnpm dev`, since `check` and `build` rebuild `apps/api` under it.
+ * a `pnpm dev` running from this checkout, since `check` and `build` rebuild `apps/api` under it.
+ * One running from another checkout, such as the owner's beside a worktree (decision 462), builds
+ * its own `apps/api`, so the gate runs beside it (decision 915).
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
@@ -17,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 /** The gate's steps, in the order they run: the fast, broad ones first. */
 export const GATE_STEPS = ['check', 'coverage', 'build', 'test:e2e'];
 
-/** The dev stack's API port. Anything answering there is a `pnpm dev` the gate would break. */
+/** The dev stack's API port, where a `pnpm dev` the gate would break answers. */
 const DEV_API_PORT = 4000;
 
 /** Where the stamp for a commit lives, under the repository's shared git directory. */
@@ -27,6 +29,14 @@ export function stampPath(gitCommonDir, sha) {
 
 export function isStamped(gitCommonDir, sha) {
   return existsSync(stampPath(gitCommonDir, sha));
+}
+
+/**
+ * Whether a dev stack answering on the API port is this checkout's: one from another checkout
+ * keeps its own `apps/api`, and one the gate can't place counts as this checkout's.
+ */
+export function isDevHere({ listening, devCheckout, checkout }) {
+  return listening && (devCheckout === undefined || devCheckout === checkout);
 }
 
 /** Why the gate can't run here, or undefined when it can. */
@@ -58,19 +68,43 @@ function isListening(port) {
   });
 }
 
+/** The checkout whose process listens on `port`, from its working directory, if `lsof` can say. */
+function checkoutListeningOn(port) {
+  try {
+    const [pid] = execFileSync('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-t'], {
+      encoding: 'utf8',
+    }).split('\n');
+    const cwd = execFileSync('lsof', ['-a', '-p', pid, '-d', 'cwd', '-Fn'], { encoding: 'utf8' })
+      .split('\n')
+      .find((line) => line.startsWith('n'))
+      ?.slice(1);
+
+    return cwd === undefined ? undefined : git('-C', cwd, 'rev-parse', '--show-toplevel');
+  } catch {
+    return undefined;
+  }
+}
+
 const minutes = (ms) => `${(ms / 60_000).toFixed(1)} min`;
 
 async function main() {
   process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
   const sha = git('rev-parse', 'HEAD');
+  const checkout = git('rev-parse', '--show-toplevel');
+  const listening = await isListening(DEV_API_PORT);
+  const devCheckout = listening ? checkoutListeningOn(DEV_API_PORT) : undefined;
   const reason = whyNoGate({
     dirty: git('status', '--porcelain') !== '',
-    devRunning: await isListening(DEV_API_PORT),
+    devRunning: isDevHere({ listening, devCheckout, checkout }),
   });
 
   if (reason) {
     throw new Error(reason);
+  }
+
+  if (listening) {
+    console.log(`pnpm dev is running from ${devCheckout}, not here, so the gate runs beside it.`);
   }
 
   const started = Date.now();
