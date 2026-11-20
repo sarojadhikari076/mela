@@ -1,0 +1,35 @@
+{
+  "signIn": {
+    "heading": "Mela Business",
+    "lead": "Your bookings, the door and your sales, on your phone.",
+    "email": "Email",
+    "password": "Password",
+    "code": "Code from your app, or a backup code",
+    "emailError": "Enter your email address",
+    "passwordError": "Enter your password",
+    "codeError": "Enter the 6-digit code from your authenticator app, or a backup code.",
+    "codeLead": "Open your authenticator app and enter the code for Mela.",
+    "verify": "Verify",
+    "submit": "Sign in"
+  },
+  "auth": {
+    "byCode": {
+      "INVALID_EMAIL_OR_PASSWORD": "That email or password isn't right. Check them and try again.",
+      "INVALID_CODE": "That code isn't right. Try the newest one in your app.",
+      "INVALID_BACKUP_CODE": "That backup code isn't right, or it's been used.",
+      "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Wait 15 minutes, then try again.",
+      "INVALID_TWO_FACTOR_COOKIE": "That took too long. Sign in again.",
+      "ACCOUNT_DISABLED": "This account is disabled. Contact Mela support."
+    },
+    "unreachable": "No connection. Find signal and try again.",
+    "tooManyAttempts": "Too many attempts. Wait a minute, then try again."
+  },
+  "home": {
+    "signedInAs": "Signed in as {name}",
+    "organisations": "Your organisations",
+    "noOrganisations": "You aren't on any organisation's team yet.",
+    "active": "Active",
+    "switchTo": "Switch to {name}",
+    "signOut": "Sign out"
+  }
+}

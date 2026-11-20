@@ -4,7 +4,17 @@ const { transformIgnorePatterns } = require('jest-expo/jest-preset');
  * Packages shipped as ES modules, which Jest must transform as jest-expo does React Native's own.
  * jest-expo's first pattern lists the packages it transforms; these join that list.
  */
-const ESM_PACKAGES = ['heroui-native', 'uniwind', 'tailwind-variants', 'tailwind-merge'];
+const ESM_PACKAGES = [
+  'heroui-native',
+  'uniwind',
+  'tailwind-variants',
+  'tailwind-merge',
+  // ICU messages: use-intl and the FormatJS packages under it, and @mela/i18n's calendar.
+  'use-intl',
+  'intl-messageformat',
+  '@formatjs',
+  'nepali-date-converter',
+];
 
 const [allowList, ...rest] = transformIgnorePatterns;
 

@@ -11,26 +11,43 @@
   "//exports": "Source, not dist: only Metro and Jest read this package, and both compile TypeScript as they bundle (decision 987).",
   "exports": {
     "./theme.css": "./theme.css",
-    "./providers": "./src/providers.tsx"
+    "./providers": "./src/providers.tsx",
+    "./auth": "./src/auth.ts",
+    "./api": "./src/api.ts",
+    "./identity": "./src/identity.ts"
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "peerDependencies": {
+    "@better-auth/expo": "catalog:",
+    "better-auth": "catalog:",
+    "expo-constants": "catalog:mobile",
+    "expo-secure-store": "catalog:mobile",
     "heroui-native": "catalog:mobile",
     "react": "catalog:mobile",
     "react-native": "catalog:mobile",
     "react-native-gesture-handler": "catalog:mobile"
   },
   "devDependencies": {
+    "@better-auth/expo": "catalog:",
     "@mela/config": "workspace:*",
     "@types/react": "catalog:",
+    "better-auth": "catalog:",
     "eslint": "catalog:",
+    "expo-constants": "catalog:mobile",
+    "expo-secure-store": "catalog:mobile",
     "heroui-native": "catalog:mobile",
     "react": "catalog:mobile",
     "react-native": "catalog:mobile",
     "react-native-gesture-handler": "catalog:mobile",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@mela/api-client": "workspace:*",
+    "@mela/contracts": "workspace:*"
   }
 }

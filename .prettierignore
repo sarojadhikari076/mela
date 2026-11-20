@@ -10,6 +10,9 @@ packages/db/src/generated/
 packages/db/prisma/migrations/
 # Written by Uniwind on every bundle, in its own style (decision 982).
 apps/*/src/uniwind.d.ts
+# Written by Expo's type generation (route types and `expo-env.d.ts`), and git-ignored.
+apps/*/.expo/
+apps/*/expo-env.d.ts
 
 # Worktrees other sessions are working in. They are whole checkouts of this repository, so
 # formatting or linting them would reach into someone else's branch.
