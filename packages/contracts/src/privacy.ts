@@ -123,6 +123,29 @@ const exportedBookingSchema = z.object({
       receivedAt: orNull(z.iso.datetime()),
     }),
   ),
+  /**
+   * The sagun ledger kept at this function (decision 957): who gave, how much and how, the
+   * family's own record, which the venue never sees. Struck entries too, marked.
+   */
+  gifts: z.array(
+    z.object({
+      giver: z.string(),
+      method: z.string(),
+      amountMinor: orNull(z.number().int()),
+      note: orNull(z.string()),
+      writtenAt: z.iso.datetime(),
+      struck: z.boolean(),
+    }),
+  ),
+});
+
+/** What a family noted it gave at another household's function, kept by its number (956). */
+const exportedGivenGiftSchema = z.object({
+  household: z.string(),
+  method: z.string(),
+  amountMinor: orNull(z.number().int()),
+  note: orNull(z.string()),
+  givenOn: z.string(),
 });
 
 /**
@@ -146,6 +169,8 @@ export const buyerDataExportSchema = z.object({
   complaints: z.array(exportedComplaintSchema),
   /** A palace family's bookings, by a number they proved (decision 801). */
   bookings: z.array(exportedBookingSchema),
+  /** What the proved number noted its family gave at other households' functions (957). */
+  givenGifts: z.array(exportedGivenGiftSchema),
 });
 
 /**
@@ -163,6 +188,8 @@ export const erasureResultSchema = z.object({
   reports: z.number().int(),
   /** A palace family's bookings: the family goes, the money and receipt numbers stay (801). */
   bookings: z.number().int(),
+  /** The sagun ledger of those bookings and what the number noted it gave, deleted (957). */
+  gifts: z.number().int(),
   /**
    * `removed` when a sign-in account went with it, `none` when the address had none, and `kept`
    * when it belongs to an organisation's team: that account is how an organiser runs their events,

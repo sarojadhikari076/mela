@@ -95,7 +95,7 @@ Run these from the repository root. Node 24 and pnpm 11, as `package.json` pins.
 | `pnpm db:migrate` | Creates and applies a migration after a schema change |
 | `pnpm openapi` | Regenerates `packages/api-client/openapi.json` after an endpoint changes; then `pnpm --filter @mela/api-client generate` |
 | `pnpm platform:grant <email> <ADMIN\|SUPPORT>` | Gives an existing account a platform role, and logs it |
-| `pnpm payouts:reseal` | Moves sealed bank account numbers onto the newest `PAYOUT_SEAL_KEYS` key, before a key or `BETTER_AUTH_SECRET` is rotated (`runbooks/leaked-secret.md`) |
+| `pnpm payouts:reseal` | Moves sealed bank account numbers and families' sagun ledgers onto the newest `PAYOUT_SEAL_KEYS` key, before a key or `BETTER_AUTH_SECRET` is rotated (`runbooks/leaked-secret.md`) |
 | `pnpm release <all\|backend\|frontends\|api\|worker\|web\|dashboard\|door>` | Deploys the pushed `main` commit: the API first, then the worker and the apps, then asks each site for a page. Refuses a dirty tree, an unpushed HEAD, or a commit `pnpm gate` hasn't stamped (`--skip-gate` overrides) |
 | `pnpm ops <cli> <arguments>` | Runs `railway`, `vercel`, `wrangler`, `neonctl`, `stripe`, `resend` or `sentry` against the deployment with only that CLI's keys from `.env.deploy` (doc 10, doc 17) |
 | `pnpm stripe:listen` | Forwards Stripe test webhooks to the local API. Needs `pnpm dev` |

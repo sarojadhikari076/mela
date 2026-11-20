@@ -194,7 +194,7 @@ Owned by `hosts`, and never read by the venue beyond counts (rule 4). Every tabl
 
 | Table | Holds |
 |---|---|
-| `booking_delegate` | Someone the host trusts with the booking's page (P2a): `name`, `phone` (E.164, `booking_delegate_phone_e164`), `permissions` (`delegate_permission[]`: `MONEY`; P2b and P2d add theirs), `created_at`, `removed_at`. `booking_delegate_one_live_idx` holds one live row a number on a booking; a removed row stays. `booking_delegate_live_phone_idx` finds a number's bookings across venues |
+| `booking_delegate` | Someone the host trusts with the booking's page (P2a): `name`, `phone` (E.164, `booking_delegate_phone_e164`), `permissions` (`delegate_permission[]`: `MONEY`, P2d's `GIFT_TABLE` and `GIFTS`; P2b adds its own), `created_at`, `removed_at`. `booking_delegate_one_live_idx` holds one live row a number on a booking; a removed row stays. `booking_delegate_live_phone_idx` finds a number's bookings across venues |
 
 | `household` | One invitation (P2b): `name`, `invited` (1 to 30, `household_invited_range`), `phone` (E.164 or null), the answer `rsvp_count` with `rsvp_at` (whole or absent, `household_rsvp_whole`; never above `invited`, `household_rsvp_range`), `texted_at`, `removed_at`. `household_live_idx` serves a booking's live list. `pass_order_id` (P2c) is the guest order holding its pass, unique, keyed to `order (id, organization_id)` |
 | `function_event` | A confirmed booking's function as a private event (P2c, decision 931): `booking_id` (the key), `event_id` (unique) and `ticket_type_id`, the staff-only "Household pass", keyed to `booking` and `event` with the organisation |
@@ -205,6 +205,19 @@ Owned by `hosts`, and never read by the venue beyond counts (rule 4). Every tabl
 The host is not a row: it is whoever holds `booking.family_phone`, which `booking_family_phone_idx`
 finds across venues. The family's proof of a number is signed, not stored (decision 923), and its
 code lives in `ticket_lookup` under the `family` purpose, like a buyer's (922).
+
+### The sagun ledger (doc 22, P2d; decisions 950 to 957)
+
+Owned by `gifts`, and read by no venue role, route or screen (rule 4). `delegate_permission` gains
+`GIFT_TABLE` and `GIFTS` (decision 951).
+
+| Table | Holds |
+|---|---|
+| `gift` | A gift received at one of the family's functions: `organization_id` and `booking_id` (its key to `booking` includes both), `client_key`, the phone's own key, unique with the booking so a resent write lands once (953); `written_by`, the delegate who wrote it or null for the host; `sealed`, the giver, method (`CASH`, `QR` or `GOODS`), amount in minor units (null in kind), note and writer's name as one value sealed under the gift keys and bound to the booking and key (954, `gift_sealed_format`); `currency`; `written_at`, the phone's clock within the week before arrival; `struck_at`, set once for a mistake, never deleted |
+| `given_gift` | What the family noted it gave at another household's function (956): `owner_phone`, the host's number (E.164, `given_gift_owner_phone_e164`), `sealed` (household, method, amount, note, bound to the number), `currency` and `given_on`. No venue and no booking: it happened at nobody's booking on Mela |
+
+Totals are added up after opening, in the app; nothing sums a gift in SQL. Erasure deletes both
+outright (957), and `pnpm payouts:reseal` moves both onto the newest key with bank accounts.
 
 ### Checkout
 

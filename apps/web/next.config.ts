@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { loadEnvFile } from 'node:process';
@@ -113,6 +114,8 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_API_URL: '',
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.TURNSTILE_SITE_KEY ?? '',
+    // The family's gift table keeps one service-worker cache a build (decision 952).
+    NEXT_PUBLIC_BUILD_NAME: process.env.VERCEL_GIT_COMMIT_SHA ?? randomUUID(),
   },
   partialPrefetching: true,
   poweredByHeader: false,

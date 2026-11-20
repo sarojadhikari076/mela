@@ -2,9 +2,10 @@ import { randomBytes } from 'node:crypto';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { open } from '#core/sealing/sealed-text.js';
+
 import { resealAccounts } from '../src/modules/payouts/application/reseal-accounts.js';
 import { accountSealRing } from '../src/modules/payouts/domain/account-seal-ring.js';
-import { open } from '../src/modules/payouts/domain/sealed-text.js';
 
 import { ACCOUNT_NUMBER, PayoutWorld } from './support/payouts.js';
 

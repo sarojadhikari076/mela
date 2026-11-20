@@ -1,4 +1,4 @@
-import { deriveKey, parseSealKeys, type SealKeyRing } from './sealed-text.js';
+import { deriveKey, parseSealKeys, type SealKeyRing } from '#core/sealing/sealed-text.js';
 
 /** The purpose the legacy key is derived for, so it opens nothing else the server's secret protects. */
 const PURPOSE = 'payout-account-number';

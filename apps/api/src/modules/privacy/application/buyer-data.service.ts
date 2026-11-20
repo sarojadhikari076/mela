@@ -11,6 +11,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { Clock } from '#core/time/clock.js';
 
+import { GiftsPrivacy } from '../../gifts/index.js';
 import { LookupCodeVerifier, LookupContacts } from '../../ticketing/index.js';
 import { BUYER_DATA_REQUESTED_TOPIC } from '../domain/privacy-topics.js';
 import { BuyerDataRepository } from '../infrastructure/buyer-data.repository.js';
@@ -37,6 +38,7 @@ export class BuyerDataService {
     private readonly codes: LookupCodeVerifier,
     private readonly contacts: LookupContacts,
     private readonly buyer: BuyerDataRepository,
+    private readonly gifts: GiftsPrivacy,
     private readonly clock: Clock,
   ) {}
 
@@ -65,6 +67,10 @@ export class BuyerDataService {
       this.buyer.complaintsFor(contact),
       this.buyer.bookingsFor(contact),
     ]);
+    const gifts = await this.gifts.exportFor(
+      bookings.map(({ id }) => id),
+      'phone' in contact ? contact.phone : null,
+    );
 
     return {
       email: 'email' in contact ? contact.email : null,
@@ -137,7 +143,18 @@ export class BuyerDataService {
           method: payment.method,
           receivedAt: payment.confirmedAt?.toISOString() ?? null,
         })),
+        gifts: gifts.received
+          .filter(({ bookingId }) => bookingId === booking.id)
+          .map(({ giver, method, amountMinor, note, writtenAt, struck }) => ({
+            giver,
+            method,
+            amountMinor,
+            note,
+            writtenAt,
+            struck,
+          })),
       })),
+      givenGifts: gifts.given,
     };
   }
 }

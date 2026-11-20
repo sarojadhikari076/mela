@@ -46,7 +46,10 @@
       "entry": ["public/sw.js", "e2e/**/*.{setup,teardown,spec}.ts"],
     },
 
-    "apps/web": {},
+    "apps/web": {
+      // The family pages' service worker (decision 952) is served, not imported, as the door's is.
+      "entry": ["public/family-sw.js"],
+    },
 
     "packages/api-client": {
       // Two entry points on purpose: re-exporting the query options from `.` would put
@@ -62,13 +65,16 @@
     },
 
     "packages/ui": {
-      // Three subpaths beside the barrel. `hero-field` and `ticket-fall` are subpaths rather than
+      // Five subpaths beside the barrel. `hero-field` and `ticket-fall` are subpaths rather than
       // barrel exports so three.js cannot reach an app that never asked for it (decision 318).
       "entry": [
         "src/index.ts",
         "src/hero-field.tsx",
         "src/ticket-fall.tsx",
         "src/content-security-policy.ts",
+        // The door's and the gift table's offline pieces (decision 952), reached by subpath.
+        "src/sealed-vault.ts",
+        "src/reconnect.ts",
         "src/**/*.spec.{ts,tsx}",
       ],
     },

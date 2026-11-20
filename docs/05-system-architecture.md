@@ -144,6 +144,12 @@ mela/
 
 ### How packages are consumed
 
+`packages/ui` also holds the offline pieces the door app and the family's gift table share
+(decision 952): `@mela/ui/sealed-vault`, values sealed in an IndexedDB database of the app's own
+under a non-extractable key made on the device, and `@mela/ui/reconnect`, the retry schedule for
+sending what waited for signal. `core/sealing` holds the server's sealed-at-rest primitives and the
+key ring, which payouts and gifts both use, each under keys derived for its own purpose (954).
+
 Everything is ESM. Each shared package compiles to `dist/`, because NestJS runs compiled JavaScript and can't import TypeScript source at runtime. Next.js uses the same compiled output, so both sides see one build. `packages/ui` alone uses bundler module resolution, because HeroUI's types need it and only Next.js imports that package.
 
 ### Why two Next.js apps
@@ -191,6 +197,7 @@ and have no row yet, and `discovery` is built (decisions 520 to 534).
 | `venues` | A venue's halls and the parts they combine from, shifts, the price card and booking terms (doc 22, decisions 672 to 674), under `/v1/organizations/:orgId/venue`. Its routes carry `@RequireLine('venue')`, and every change is one `PRICE_CARD_CHANGED` audit entry. Sits above `organizations`, for the venue's currency |
 | `bookings` | **(doc 12 Phase P, P1d to P1h built)** Enquiries, holds and waitlists, bookings and quotes, payment schedules, payments recorded, receipts, changes, the forward book, function sheets. `HallBlock`'s exclusion constraint refuses a double booking (decision 662). Exports `FamilyBookings`, the family's read of a booking and its money, to `hosts` (decision 921) |
 | `hosts` | **(doc 12 Phase P2; P2a to P2c built)** The family pack: the family's page under `/v1/family`, opened by a code texted to the host's or a delegate's mobile and a signed seven-day proof, and the people the host trusts (decisions 921 to 925). Reads a booking only through `bookings`' `FamilyBookings` port (`FamilyBookingsModule`, no routes); its routes are public and answer to the family's proof, never a venue role. Households and their answers (P2b, 926-929) are on the same routes, a household's own link at `/v1/household-invitations`, and the venue reads counts at `venue/bookings/:id/headcount`. P2c's household passes (930-933) make the function a private event through the ports `events`, `catalog`, `guests` and `ticketing` export (`EventsService`, `TicketCategoriesService`, `TicketTypesService`, `GuestsService`, `PassAdmits`, `TicketQrs`), and read the door's count through `checkin`'s `Arrivals`; it owns `function_event` |
+| `gifts` | **(doc 12 Phase P2; P2d built)** The sagun ledger (decisions 950 to 957): gifts written at the gift table, struck and corrected, the ledger and its totals, and the family's book across its functions and what it gave, under `/v1/family/bookings/:id/gifts`. Reaches access only through `hosts`' `FamilyAccessModule`; seals giver, amount and note under the gift keys (`core/sealing`, 954); gives the privacy module its export and erasure through `GiftsPrivacyModule`, with no routes. No venue role reaches it |
 | `gifts` | **(planned, doc 12 Phase P2)** The sagun ledger, which belongs to the family and is kept from the venue (decision 666) |
 | `audit` | Audit log |
 | `privacy` | A person's own record, under UK GDPR: the self-service export at `/v1/buyer-data`, proved with an emailed code. Crosses organisations on purpose, because a buyer is not a tenant, and reads through the owning modules' repositories |

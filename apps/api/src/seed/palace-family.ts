@@ -1,4 +1,5 @@
-import type { PrismaClient } from '@mela/db';
+import type { DelegatePermission } from '@mela/contracts';
+import type { Prisma, PrismaClient } from '@mela/db';
 
 /**
  * The family pack's seed (doc 22, P2a): the people Utsav's families trust with their pages, so
@@ -62,6 +63,30 @@ export async function seedPalaceFamily(
               ? null
               : new Date(now - delegate.removedDaysAgo * DAY_MS),
         },
+      });
+    }
+  }
+}
+
+/**
+ * Gives live delegates one more permission, keeping those they have: the guests and gifts seeds
+ * each add one to the Shresthas' son, and a repeated seed must leave him with both.
+ */
+export async function grantDelegates(
+  prisma: PrismaClient,
+  where: Prisma.BookingDelegateWhereInput,
+  permission: DelegatePermission,
+): Promise<void> {
+  const delegates = await prisma.bookingDelegate.findMany({
+    where: { ...where, removedAt: null },
+    select: { id: true, permissions: true },
+  });
+
+  for (const { id, permissions } of delegates) {
+    if (!permissions.includes(permission)) {
+      await prisma.bookingDelegate.update({
+        where: { id },
+        data: { permissions: { push: permission } },
       });
     }
   }

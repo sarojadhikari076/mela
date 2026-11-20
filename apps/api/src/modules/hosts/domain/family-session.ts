@@ -32,6 +32,22 @@ export function signFamilySession(phone: string, now: Date, secret: string): Sig
 
 /** The number a proof was made for, or null for one that is forged, edited or over. */
 export function verifyFamilySession(token: string, secret: string, now: Date): string | null {
+  return readFamilySession(token, secret, now)?.phone ?? null;
+}
+
+/** A proof that holds: its number, and when the code that made it was typed. */
+export type ReadFamilySession = { phone: string; provedAt: Date };
+
+/**
+ * The number a proof was made for and when it was made, which its end says, seven days before
+ * (decision 955: the sagun ledger asks for a proof made in the last day). Null for a proof that is
+ * forged, edited or over.
+ */
+export function readFamilySession(
+  token: string,
+  secret: string,
+  now: Date,
+): ReadFamilySession | null {
   const parts = token.split('.');
 
   if (parts.length !== 3) {
@@ -51,5 +67,9 @@ export function verifyFamilySession(token: string, secret: string, now: Date): s
     return null;
   }
 
-  return Number(ends) * SECOND_MS > now.getTime() ? `+${digits}` : null;
+  const endsAt = Number(ends) * SECOND_MS;
+
+  return endsAt > now.getTime()
+    ? { phone: `+${digits}`, provedAt: new Date(endsAt - FAMILY_SESSION_DAYS * DAY_MS) }
+    : null;
 }

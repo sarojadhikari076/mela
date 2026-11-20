@@ -1,0 +1,47 @@
+// Owned by the gifts module (doc 22, P2d; decisions 950 to 957): the family's sagun ledger, which
+// Mela records and never collects (decision 663). No venue role, route, screen, email or audit
+// entry reads it (rule 4). Who gave, how much, how and the note are sealed at rest (decision 954),
+// so the database holds only which function a gift was given at, when, and by whose hand.
+
+// A gift received at one of the family's functions, written at the gift table or the ledger.
+// A mistake is struck, not deleted, as in a paper book (decision 953).
+model Gift {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  bookingId      String    @map("booking_id") @db.Uuid
+  // The key the phone made for the entry, so a send retried after a lost answer writes it once.
+  clientKey      String    @map("client_key") @db.Uuid
+  // The delegate who wrote it, or null for the host: who may strike it besides the ledger's readers.
+  writtenBy      String?   @map("written_by") @db.Uuid
+  // `{ giver, method, amountMinor, note, writer }`, sealed under the gift key ring (decision 954),
+  // bound to the booking and the key, so a value moved onto another row doesn't open.
+  sealed         String
+  currency       String    @db.Char(3)
+  // The phone's clock when it was written, kept within the last week of its arrival.
+  writtenAt      DateTime  @map("written_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  struckAt       DateTime? @map("struck_at") @db.Timestamptz
+
+  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@unique([bookingId, clientKey])
+  @@index([organizationId])
+  @@map("gift")
+}
+
+// What the family noted it gave at another household's function (decision 956). Kept by the
+// host's number, not a booking or a venue, because it happened at nobody's booking on Mela.
+model GivenGift {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  // E.164: the host whose book it is.
+  ownerPhone String   @map("owner_phone")
+  // `{ household, method, amountMinor, note }`, sealed as a gift is, bound to the number and id.
+  sealed     String
+  currency   String   @db.Char(3)
+  givenOn    DateTime @map("given_on") @db.Date
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([ownerPhone])
+  @@map("given_gift")
+}

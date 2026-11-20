@@ -28,7 +28,6 @@
     "@mela/i18n": "workspace:*",
     "@mela/ui": "workspace:*",
     "better-auth": "catalog:",
-    "idb": "catalog:",
     "jsqr": "catalog:",
     "next": "catalog:",
     "react": "catalog:",

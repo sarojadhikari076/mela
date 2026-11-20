@@ -37,6 +37,7 @@ page, Find my tickets, Your data and the help form (860-870).
 - **New event keeps its steps**, tightened by design judgement; NPR is written whole (731).
 
 **P2, the family pack** (`claude/p2-family-eb2e7f`, 920-933): P2a, the family's page with delegates; P2b, households and RSVPs; P2c, household passes ("how many?" at the door) and arrivals.
+**P2d and P2e** (`claude/exciting-liskov-5761c9`, from P2a): P2d built, the sagun ledger and an offline gift table (950-957); P2e next (958-969).
 **Built and live before:** ticketing end to end, Phase N (426-461), the site (580-587), P1 (660-730).
 
 ## Next step
@@ -74,6 +75,7 @@ live until Sparrow (doc 20).
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **P2d, the sagun ledger** (20 Nov, P2d/P2e session): `gifts`, the gift table offline, sealed, tests (950-957).
 - **P2a to P2c** (20 Nov, P2 session): design (920, 921), the family's page and delegates, households and RSVPs, household passes and arrivals (930-933).
 - **The gate, the palace demo and P2** (20 Nov, lead): 908-913 on `main`, gated; P2 in sessions.
 - **Pre-launch pass, wave 2 and the owner's UI review** (19 Nov, lead): 814, wave 2's three streams,

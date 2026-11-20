@@ -20,6 +20,7 @@ import { CheckoutModule } from './modules/checkout/index.js';
 import { ComplaintsModule } from './modules/complaints/index.js';
 import { DiscoveryModule } from './modules/discovery/index.js';
 import { EventsModule } from './modules/events/index.js';
+import { GiftsModule } from './modules/gifts/index.js';
 import { GuestsModule } from './modules/guests/index.js';
 import { HostsModule } from './modules/hosts/index.js';
 import { IdentityModule } from './modules/identity/index.js';
@@ -67,6 +68,7 @@ import { VenuesModule } from './modules/venues/index.js';
     VenuesModule,
     BookingsModule,
     HostsModule,
+    GiftsModule,
     AuditModule,
     PlatformAdminModule,
     PlatformSettingsHttpModule,

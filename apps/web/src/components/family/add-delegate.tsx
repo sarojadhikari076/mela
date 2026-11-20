@@ -23,7 +23,7 @@ export type AddDelegateProps = {
   onAdded: (name: string) => void;
 };
 
-/** Someone the host trusts: a name, a mobile, and whether they may see the payments. */
+/** Someone the host trusts: a name, a mobile, and what they may do beyond seeing the function. */
 export function AddDelegate({ bookingId, token, onCancel, onAdded }: AddDelegateProps) {
   const t = useTranslations('family.delegates');
   const gate = useTranslations('family.gate');

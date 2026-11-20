@@ -509,7 +509,7 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 - **The family's page can't be opened on live until Sparrow is set up**: it opens only with a texted code, and a deployment with no SMS gateway texts nobody, so the page says to ask the venue for receipts. Locally the code goes to Mailpit.
 - **A mistyped number on a booking gives its holder the page** (decision 922) until the venue corrects it, which shuts them out at once; delegates a wrong holder added stay on the booking for the real host to remove.
 - **My data's export and erasure don't reach delegate rows yet**: a delegate's name and number stay when they erase by that number, and a host's erasure leaves the delegates they added.
-- **A proof can't be withdrawn early** except by Sign out on that phone, and P2d decides whether the sagun ledger asks for a fresh one.
+- **A proof can't be withdrawn early** except by Sign out on that phone; the sagun ledger asks for one from the last day (decision 955).
 - **Delegates are added with a Nepali mobile only** on the page (the API takes any country Mela texts); a relative abroad is P2e's.
 - **The family's page shows the receipts, not the quote's lines or the terms' cancellation rules**; the quote link still has them.
 
@@ -533,6 +533,18 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 - **The venue's booking page reads arrivals every twenty seconds**, not from the live stream; the function's event's own Door page is live.
 - **The seed has no passes**: the Bhattarai bratabandha's households wait for "Make their passes" on the family's page.
 - **A phone holding a list from before this release** counts each ticket as one until its next full refresh, which is right for every ticket made before passes.
+
+#### The sagun ledger (P2d, decisions 950 to 957)
+
+- **Households match across functions by the name as written** (decision 956): "Karki family, Baneshwor" and "Karki family" are two households, and the gift table doesn't suggest names from P2b's guest list yet, which lands on its own branch.
+- **The family's book follows the host's number**: a function booked under another family member's number starts a book of its own, and books can't be merged.
+- **A delegate with `GIFTS` reads this function's ledger only**, never the family's other functions or what it gave, which are the host's (decision 951).
+- **The gift table writes rupees** and its amounts show as NPR whatever the venue's currency, since a writer without `MONEY` isn't told it; every palace so far is in Nepal.
+- **A writer the host shuts out mid-function keeps their unsent gifts listed on their phone** until they sign out, with nowhere to send them; the family reads them off that phone or writes them again.
+- **The gift table works offline only after it has been opened once with signal** on that phone, and only in a production build (the service worker isn't registered by `next dev`).
+- **The given gift's day is picked as an AD date**, shown in BS beside it; there is no BS date picker yet.
+- **The seeded ledger is dated on the Shresthas' function day**, ten days after seeding, so the demo reads as the night itself.
+- **Mela's role for the ledger is unconfirmed** (decision 957): the venue isn't its controller, and the lawyer answers doc 22's question 4 before a real family keeps one.
 
 ## Outside the code
 

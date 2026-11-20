@@ -26,6 +26,22 @@ export function deriveKey(secret: string, purpose: string): Buffer {
 }
 
 /**
+ * The same ring, for another purpose (decision 954): each of its keys, and the server's secret,
+ * passed through HKDF with the purpose, so a value sealed for one purpose never opens for another,
+ * while the key ids, rotation by putting a new key first, and re-sealing all work unchanged. One
+ * `PAYOUT_SEAL_KEYS` ring to keep and rotate, whatever it seals.
+ */
+export function ringFor(secret: string, keys: string | undefined, purpose: string): SealKeyRing {
+  return {
+    keys: parseSealKeys(keys).map(({ id, key }) => ({
+      id,
+      key: Buffer.from(hkdfSync('sha256', key, 'mela', `mela:${purpose}`, KEY_BYTES)),
+    })),
+    legacy: deriveKey(secret, purpose),
+  };
+}
+
+/**
  * The ring's own keys from the environment: `id:base64` pairs, comma-separated, newest first.
  * Throws on anything else, so a typo stops the boot rather than sealing under a key nobody kept.
  */

@@ -154,6 +154,7 @@
     "delegateName": "Enter their name",
     "delegatePermissionOnce": "Choose each once",
     "householdName": "Enter the household’s name",
-    "householdInvited": "Invite at least one person"
+    "householdInvited": "Invite at least one person",
+    "giftGiver": "Enter who gave it"
   }
 }

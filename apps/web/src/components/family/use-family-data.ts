@@ -3,6 +3,8 @@
 import { useBrowserValue } from '@mela/ui';
 import { useEffect, useState } from 'react';
 
+import { wipeGiftTable } from '../gifts/gift-vault';
+
 import { forgetFamilySession, readFamilyToken } from './family-session';
 
 const UNAUTHORISED = 401;
@@ -88,6 +90,8 @@ export function useFamilyData<Data>(load: (token: string) => Promise<FamilyLoade
     },
     signOut: () => {
       forgetFamilySession();
+      // The gift table's unsent gifts and its key go too: signing out leaves nothing (952).
+      void wipeGiftTable();
       setChosen(null);
     },
   };

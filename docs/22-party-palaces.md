@@ -187,7 +187,7 @@ as an event with a pool of one would put a wedding's quote through a checkout bu
 | `bookings` | Enquiries, tentative holds and waitlists, the booking and its quote, the payment schedule, payments recorded, receipts, cancellations and date changes, the function sheet | P1; the calendar, enquiries, holds and waitlist built in P1d (690-698), the quote in P1e (699-703), the forward book and the function sheet in P1h (679, 680) |
 | Saait dates | Platform reference data per BS year (marriage, bratabandha, pasni), entered by staff from the published patro, owned by `platform-settings` | P1c, built (676) |
 | `hosts` | The family's access and delegates, households, invitations and RSVPs, the link to the function's private event (decision 921) | P2a to P2c |
-| `gifts` | The sagun ledger, outside the venue's reach, carried across a family's functions | P2d |
+| `gifts` | The sagun ledger, outside the venue's reach, carried across a family's functions | P2d, built (950-957) |
 
 ### Don't touch
 
@@ -221,6 +221,10 @@ Household       organisation, booking, name, people invited, mobile, invited how
                 RSVP's count and when (P2b, `hosts`)
 FunctionEvent   a confirmed booking's private event, one a booking (P2c, `hosts`); a ticket's
                 `admits` and a scan's `people` (P2c, `ticketing` and `checkin`)
+Gift            organisation, booking, the phone's key, who wrote it, sealed (giver, amount,
+                cash, QR or in kind, note), currency, written at, struck (P2d, `gifts`, built)
+GivenGift       the host's number, sealed (household, amount, how, note), currency, the day
+                (P2d, `gifts`, built: what the family gave at other households' functions)
 ```
 
 ## Phases
@@ -254,7 +258,7 @@ works on a phone in Nepali with no account. Doc 12's Phase P has the slices and 
 | Deposit practice: what share, when the balance falls due | `booking_terms` and `instalmentSchedule` (P1, decisions 700 and 722), unchanged |
 | When the final plate count is due | `guaranteeDeadline` in `hosts/domain`, from the terms the family agreed (decision 706's rule) |
 | How plates are counted on the night | Arrivals are counted at the gate (P2c, `checkin`'s `Arrivals`); the rule that settles the bill on them and the guarantee waits for the visits, and will be one function in `hosts/domain` (decision 933, doc 16) |
-| How the sagun book is kept, and by whom | P2d's ledger and the `GIFTS` permissions it adds to a delegate |
+| How the sagun book is kept, and by whom | P2d's two permissions, `GIFT_TABLE` and `GIFTS` (decision 951), and `ledger.ts`'s rules in `gifts/domain` |
 
 ### The `hosts` module
 
@@ -339,6 +343,34 @@ pass already in offers "Let more in" for late arrivals, online. The venue's book
 arrivals every twenty seconds while open. At a venue-only organisation only owners and admins
 can scan a function's passes today: door staff see only events they're assigned to, and a venue
 has no event pages to assign them on (doc 20).
+
+### The sagun ledger (P2d, built: decisions 950 to 957)
+
+Moment 5: the total at midnight, every household, cash and QR side by side, seen by the family
+alone, with what they gave each household before. Mela records gifts and never collects them
+(decision 663); a gift is the family's, never the venue's (rule 4).
+
+- **Who.** The host gives a delegate `GIFT_TABLE` to write at the table, `GIFTS` to read the
+  ledger, or both (decision 951). A hired writer with the table alone sees only what their own
+  phone wrote, with no total. The host holds both, and alone keeps the family's book.
+- **The gift table** is a mode of the family's page, `/ne/f/<booking>/table`, on the writer's own
+  phone and proof, never the door app (decision 952). Each envelope is a household's name, the
+  amount in whole rupees (typed in either script), cash, QR or in kind, and a note. It is kept
+  sealed on the phone first and sent at once, or when the signal returns; the table opens with no
+  signal for twelve hours from Mela's last answer. Signing out deletes everything written there.
+- **The book.** A gift is written once, under the phone's key; a mistake is struck out, and a
+  correction is a strike and a new entry, so the ledger shows both (decision 953).
+- **The ledger**, `/ne/f/<booking>/gifts`, for the host and `GIFTS`: the total, cash and QR, the
+  households, gifts in kind and what was struck; every entry with who wrote it and when; a search;
+  and a download as a spreadsheet in the page's language. It asks for a code from the last day
+  (decision 955).
+- **Carried to the next function.** The host's book is every function their number hosts, at any
+  venue, plus what the family noted it gave at other households' functions. Beside each household
+  tonight: "gave Rs 5,001 at your bratabandha, 12 Magh 2082" and "you gave Rs 10,001, 2 Falgun
+  2082", matched by the name as written (decision 956).
+- **At rest and on request.** Giver, amount, method and note are sealed under the key ring's own
+  gift keys (decision 954). The host deletes the whole book from the ledger; My data's download and
+  erasure reach it too (decision 957).
 
 ### What the venue can and can't see (rule 4)
 

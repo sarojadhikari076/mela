@@ -17,9 +17,10 @@ import { singleLine } from './text.js';
 /**
  * What a delegate may do beyond seeing the function itself (decision 924). A set, so a later
  * slice adds one without reshaping anything: `GUESTS` invites households and reads their answers
- * (P2b), and P2d adds its gift ones.
+ * (P2b); `GIFT_TABLE` writes at the gift table and `GIFTS` reads the ledger and its totals (P2d,
+ * decision 951).
  */
-export const DELEGATE_PERMISSIONS = ['MONEY', 'GUESTS'] as const;
+export const DELEGATE_PERMISSIONS = ['MONEY', 'GUESTS', 'GIFT_TABLE', 'GIFTS'] as const;
 export type DelegatePermission = (typeof DELEGATE_PERMISSIONS)[number];
 
 /** Who a proved number is on a booking: its host, or someone the host trusts. */

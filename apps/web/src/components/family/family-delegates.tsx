@@ -138,7 +138,7 @@ export type FamilyDelegatesProps = {
 
 /**
  * The people the host trusts with this page (P2a, decision 924): each opens it with a code to
- * their own mobile, sees the function, and sees the money only if the host ticks it. Removing
+ * their own mobile, sees the function, and sees the money or the gifts only if the host ticks it. Removing
  * someone shuts them out on their next tap. The venue never sees this list (rule 4).
  */
 export function FamilyDelegates({ booking, delegates, token, onChanged }: FamilyDelegatesProps) {

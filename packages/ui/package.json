@@ -33,6 +33,14 @@
     "./required-build-env": {
       "types": "./dist/required-build-env.d.ts",
       "default": "./dist/required-build-env.js"
+    },
+    "./reconnect": {
+      "types": "./dist/reconnect.d.ts",
+      "default": "./dist/reconnect.js"
+    },
+    "./sealed-vault": {
+      "types": "./dist/sealed-vault.d.ts",
+      "default": "./dist/sealed-vault.js"
     }
   },
   "scripts": {
@@ -48,6 +56,7 @@
     "@heroui/styles": "catalog:",
     "@mela/contracts": "workspace:*",
     "@mela/i18n": "workspace:*",
+    "idb": "catalog:",
     "next-themes": "catalog:",
     "react-aria-components": "catalog:",
     "react-hook-form": "catalog:",

@@ -10,7 +10,7 @@ somewhere it should not have been.
 | `STRIPE_SECRET_KEY` | Stripe → Developers → API keys. Roll it, then set the new one | Whoever has it can take payments and move money. **Roll it immediately** |
 | `STRIPE_WEBHOOK_SECRET`, `STRIPE_ACCOUNT_WEBHOOK_SECRET` | Each endpoint in Stripe | Whoever has it can forge a payment event: a fake "paid" becomes real tickets |
 | `BETTER_AUTH_SECRET` | Generate with `openssl rand -base64 32`, **after the steps below** | Signs sessions and encrypts reset tokens. Rotating signs everyone out, which is the right price. Without `PAYOUT_SEAL_KEYS` it also keys the sealed bank account numbers |
-| `PAYOUT_SEAL_KEYS` | Put a new `id:base64` key first, deploy, run `pnpm payouts:reseal`, then drop the old key | Opens organisers' sealed bank account numbers, given a copy of the database too |
+| `PAYOUT_SEAL_KEYS` | Put a new `id:base64` key first, deploy, run `pnpm payouts:reseal`, then drop the old key | Opens organisers' sealed bank account numbers and families' sagun ledgers (decision 954), given a copy of the database too |
 | `DATABASE_URL` password | Neon → roles | Everything. Rotate, then check Neon's query history for what was read |
 | `RESEND_API_KEY` | Resend → API keys | Whoever has it can send email as you, which is a phishing engine aimed at your buyers |
 | `STORAGE_SECRET_ACCESS_KEY` | Cloudflare R2 → API tokens | Can read the private uploads bucket and write the public one |

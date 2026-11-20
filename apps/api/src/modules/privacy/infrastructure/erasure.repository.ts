@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { spellingsOf } from '#core/sms/phone-numbers.js';
 
+import { GiftsPrivacy } from '../../gifts/index.js';
 import { ERASED_NAME, scrubText } from '../domain/erasure.js';
 
 import { eraseBookings } from './booking-erasure.js';
@@ -71,7 +72,10 @@ function scrubData(data: Prisma.JsonValue, terms: readonly ScrubTerm[]): Prisma.
  */
 @Injectable()
 export class ErasureRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly gifts: GiftsPrivacy,
+  ) {}
 
   /**
    * Every spelling of this person that free text might hold, read before anything is changed. The
@@ -136,6 +140,16 @@ export class ErasureRepository {
       const reports = await this.eraseReports(transaction, keys, write);
 
       await eraseComplaints(transaction, keys.complaints, write);
+      // The ledger first, while the bookings still carry the number that finds them (decision 957).
+      const gifts = await this.gifts.eraseFor(
+        transaction,
+        keys.bookings === null
+          ? []
+          : (
+              await transaction.booking.findMany({ where: keys.bookings, select: { id: true } })
+            ).map(({ id }) => id),
+        'phone' in contact ? contact.phone : null,
+      );
       const bookings = await eraseBookings(transaction, keys.bookings, write);
       const account = await this.eraseAccount(transaction, keys);
 
@@ -147,6 +161,7 @@ export class ErasureRepository {
         checkouts,
         reports,
         bookings,
+        gifts,
         account,
       };
     }, ERASURE_TRANSACTION);

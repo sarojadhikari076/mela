@@ -7,6 +7,7 @@ import {
   isCurrent,
   open,
   parseSealKeys,
+  ringFor,
   seal,
   type SealKeyRing,
 } from './sealed-text.js';
@@ -126,5 +127,31 @@ describe('reading the keys from the environment', () => {
     expect(() => parseSealKeys(`K 1:${base64()}`)).toThrow();
     expect(() => parseSealKeys(`k1:${base64()},k1:${base64()}`)).toThrow();
     expect(() => parseSealKeys('k1')).toThrow();
+  });
+});
+
+describe('a ring for another purpose (decision 954)', () => {
+  const keys = `k1:${randomBytes(32).toString('base64')}`;
+  const gifts = ringFor(SECRET, keys, 'gift-ledger');
+  const accounts = ringFor(SECRET, keys, 'payout-account-number');
+
+  it('opens what it sealed, under the ring’s key id', () => {
+    const sealed = seal(gifts, 'Rs 5,001 from the Karkis', ORG);
+
+    expect(sealed.startsWith('v2.k1.')).toBe(true);
+    expect(open(gifts, sealed, ORG)).toBe('Rs 5,001 from the Karkis');
+  });
+
+  it('never opens a value sealed for another purpose under the same keys', () => {
+    expect(() => open(accounts, seal(gifts, 'secret', ORG), ORG)).toThrow();
+    expect(() => open(gifts, seal(accounts, 'secret', ORG), ORG)).toThrow();
+  });
+
+  it('derives its own key from the secret while the ring is empty', () => {
+    const derived = ringFor(SECRET, undefined, 'gift-ledger');
+    const sealed = seal(derived, 'secret', ORG);
+
+    expect(sealed.startsWith('v1.')).toBe(true);
+    expect(() => open({ keys: [], legacy }, sealed, ORG)).toThrow();
   });
 });

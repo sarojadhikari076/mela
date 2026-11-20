@@ -29,6 +29,8 @@ export type FamilyBookingFacts = Omit<FamilyBookingSummary, 'access'> & {
    */
   guaranteeDays: number | null;
   cancellation: FamilyMoney['cancellation'];
+  /** The venue's currency, which the booking is paid and the family's ledger kept in (P2d). */
+  currency: string;
 };
 
 export type { BookingAt };
@@ -91,6 +93,7 @@ export class FamilyBookings {
       plates: row.plates,
       guaranteeDays: row.guaranteeDays ?? terms?.guaranteeDays ?? null,
       cancellation: row.cancellation,
+      currency: venue.currency,
     };
   }
 

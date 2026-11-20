@@ -17,6 +17,16 @@ export class FamilySessionNotValidError extends DomainError {
   readonly title = 'Prove your number again to open this page';
 }
 
+/**
+ * A proof older than the sagun ledger accepts (decision 955): the number proves itself again, and
+ * the ledger opens. The function's own page still opens with the older proof.
+ */
+export class FamilyProofNotFreshError extends DomainError {
+  readonly code = 'FAMILY_PROOF_NOT_FRESH';
+  readonly status = 401;
+  readonly title = 'Prove your number again to open the gifts';
+}
+
 /** A delegate asking to change who is trusted, which is the host's alone (decision 924). */
 export class NotTheHostError extends DomainError {
   readonly code = 'NOT_THE_HOST';

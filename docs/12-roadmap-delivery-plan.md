@@ -411,9 +411,11 @@ reads a booking only through `bookings`' `FamilyBookings` port (921). One slice 
   added online, up to N (decisions 930 to 933; `household-passes.test.ts`,
   `family-passes.test.ts`, `door-passes.spec.ts`, `e2e/family-passes.spec.ts`, the door's
   `e2e/function-passes.spec.ts`)
-- [ ] P2d: the sagun ledger: gift-table mode in the door app, offline, used by the family's
-  delegates; cash and QR side by side; totals and export; never visible to the venue; carried to
-  the family's next function (decision 666)
+- [x] P2d: the sagun ledger: a gift table on the family's page (not the door app: decision 952),
+  offline in a sealed vault on the writer's own phone, for delegates with `GIFT_TABLE`; cash and
+  QR side by side; totals, struck mistakes and a spreadsheet download for `GIFTS`; sealed at rest;
+  never visible to the venue; carried to the family's next function with what the family gave
+  (decisions 950 to 957; `gifts.test.ts`, `e2e/sagun-ledger.spec.ts`)
 - [ ] P2e: the page from abroad: the livestream link, blessings on the hall's screen, and how to
   send sagun to the family
 

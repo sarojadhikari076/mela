@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@mela/db';
 
+import { grantDelegates } from './palace-family.js';
+
 /**
  * The family pack's guests (doc 22, P2b): the Shresthas' wedding has invited households, most
  * answered, a few not, one that can't come and one texted its link; the Karkis' reception a few;
@@ -90,8 +92,5 @@ export async function seedPalaceGuests(
     }
   }
 
-  await prisma.bookingDelegate.updateMany({
-    where: { organizationId, name: { in: INVITERS }, removedAt: null },
-    data: { permissions: ['MONEY', 'GUESTS'] },
-  });
+  await grantDelegates(prisma, { organizationId, name: { in: INVITERS } }, 'GUESTS');
 }

@@ -18,6 +18,7 @@ const HELD = {
   reports: [],
   complaints: [],
   bookings: [],
+  givenGifts: [],
 };
 
 /** Every code asked for, by purpose, so a test can prove which half asked for which. */
@@ -75,6 +76,7 @@ describe('Your data', () => {
           checkouts: 2,
           reports: 0,
           bookings: 0,
+          gifts: 0,
           account: 'none',
         });
       }),

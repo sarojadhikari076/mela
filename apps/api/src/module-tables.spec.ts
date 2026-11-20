@@ -67,6 +67,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   discovery: ['Artist', 'City', 'EventArtist', 'EventListing', 'Venue'],
   complaints: ['Complaint', 'ComplaintReply'],
   events: ['Event', 'Occurrence'],
+  gifts: ['Gift', 'GivenGift'],
   guests: ['GuestImport'],
   hosts: ['BookingDelegate', 'FunctionEvent', 'Household'],
   identity: ['Account', 'Session', 'TwoFactor', 'User', 'UserPreference', 'Verification'],

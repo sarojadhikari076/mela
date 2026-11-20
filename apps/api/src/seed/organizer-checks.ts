@@ -2,9 +2,10 @@ import { PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
 import type { PrismaClient } from '@mela/db';
 import sharp from 'sharp';
 
+import { seal } from '#core/sealing/sealed-text.js';
+
 import { accountSealRing } from '../modules/payouts/domain/account-seal-ring.js';
 import { lastFour } from '../modules/payouts/domain/organizer-check.js';
-import { seal } from '../modules/payouts/domain/sealed-text.js';
 
 const UPLOADS_BUCKET = process.env.STORAGE_UPLOADS_BUCKET ?? '';
 const RUPEE_ORGANISER_SLUG = 'dhun-live';

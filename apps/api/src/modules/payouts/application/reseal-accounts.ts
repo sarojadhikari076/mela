@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@mela/db';
 
-import { isCurrent, open, seal, type SealKeyRing } from '../domain/sealed-text.js';
+import { isCurrent, open, seal, type SealKeyRing } from '#core/sealing/sealed-text.js';
 
 const PAGE = 500;
 

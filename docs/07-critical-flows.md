@@ -154,6 +154,30 @@ Doc 22, P2c (decisions 930 to 933):
    headcount and the venue's as `arrived`, counted across the organisation so a manager not
    assigned to the function's event sees the same number.
 
+### The gift table, with no signal
+
+Moment 5's ledger is written at a hall whose signal fails at the busiest hour (doc 22, P2d;
+decisions 952 and 953). On the writer's own phone, at `/ne/f/<booking>/table`:
+
+1. **Opening.** With signal, the page asks Mela for the booking, which decides afresh whether this
+   number may write here (`GIFT_TABLE` or `GIFTS`, on a confirmed or completed function), and
+   keeps the function's name and day in the table's book in the phone's vault. The family pages'
+   service worker, registered by the table for `/<language>/f/` alone, caches the page and its
+   files, never `/v1`. With no signal, the page opens from the vault for twelve hours from Mela's
+   last answer, and only for the number whose proof wrote it.
+2. **Writing.** Each envelope becomes an entry under a key the phone makes, sealed into the vault
+   (`mela-gifts`, a non-extractable AES-GCM key made on the phone) before anything is sent.
+3. **Sending.** What hasn't been acknowledged goes as one ordered send of up to 50 writes and
+   strikes, at once with signal and on the door's retry schedule without (1, 2, 4, 8, then every
+   15 seconds, and at once when the phone comes back online). The API applies them in order under
+   the function's own advisory lock: a write whose key exists is done, a strike of an entry
+   already struck is done, and a strike of someone else's entry by a writer without `GIFTS` is
+   `REFUSED`. The phone marks each from the answer, so a lost answer just sends the same again.
+4. **Stopping.** No signal keeps trying. A proof that has run out keeps the gifts and asks for a
+   code; Mela refusing the table (the host took the permission back, or cancelled) keeps them
+   listed on the phone until the writer signs out. Another number's proof can't send them.
+5. **Signing out** deletes the vault and its key, sent or not, after saying how many weren't sent.
+
 ## Image upload
 
 1. The dashboard asks `POST .../images` for an upload address, stating the kind, type and size.

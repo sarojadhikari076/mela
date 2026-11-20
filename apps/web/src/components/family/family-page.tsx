@@ -16,6 +16,7 @@ import { useCallback } from 'react';
 
 import { Link } from '../../i18n/navigation';
 import { browserApi } from '../../lib/browser-api';
+import { FamilyGiftsCard } from '../gifts/family-gifts-card';
 
 import { FamilyDelegates } from './family-delegates';
 import { FamilyGate } from './family-gate';
@@ -118,6 +119,7 @@ function FamilyBookingView({ booking, token, onChanged, onSignOut }: FamilyBooki
       ) : (
         booking.headcount.households > 0 && <FamilyHeadcount headcount={booking.headcount} />
       )}
+      <FamilyGiftsCard booking={booking} />
       {delegates && (
         <FamilyDelegates
           booking={booking}

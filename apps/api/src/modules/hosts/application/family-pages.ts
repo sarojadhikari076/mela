@@ -14,8 +14,12 @@ import { Clock } from '#core/time/clock.js';
 
 import { FamilyBookings, type FamilyBookingFacts } from '../../bookings/index.js';
 import { accessOf, canDo, isShownToFamily } from '../domain/family-access.js';
-import { verifyFamilySession } from '../domain/family-session.js';
-import { FamilyBookingNotFoundError, FamilySessionNotValidError } from '../domain/host-errors.js';
+import { readFamilySession } from '../domain/family-session.js';
+import {
+  FamilyBookingNotFoundError,
+  FamilyProofNotFreshError,
+  FamilySessionNotValidError,
+} from '../domain/host-errors.js';
 import { asLive, DelegatesRepository } from '../infrastructure/delegates.repository.js';
 
 import { FamilyReach } from './family-reach.js';
@@ -42,6 +46,8 @@ const summaryOf = ({ facts, access }: OpenedBooking): FamilyBookingSummary => ({
   access,
 });
 
+const HOUR_MS = 3_600_000;
+
 /** The soonest function first, and one with no day yet last. */
 const byDay = (a: FamilyBookingSummary, b: FamilyBookingSummary) =>
   (a.date ?? '9999').localeCompare(b.date ?? '9999');
@@ -67,16 +73,34 @@ export class FamilyPages {
 
   /** The number a proof was made for; anything else is told to prove it again. */
   phoneOf(token: string | undefined): string {
-    const phone =
-      token === undefined
-        ? null
-        : verifyFamilySession(token, this.env.get('TICKET_SIGNING_SECRET'), this.clock.now());
+    return this.proofOf(token).phone;
+  }
 
-    if (phone === null) {
-      throw new FamilySessionNotValidError();
+  /**
+   * The number, for a proof made within the last `hours` (decision 955): what opens a family's
+   * gifts asks for a code typed recently, not one a phone has carried all week.
+   */
+  freshPhoneOf(token: string | undefined, hours: number): string {
+    const { phone, provedAt } = this.proofOf(token);
+
+    if (this.clock.now().getTime() - provedAt.getTime() > hours * HOUR_MS) {
+      throw new FamilyProofNotFreshError();
     }
 
     return phone;
+  }
+
+  private proofOf(token: string | undefined) {
+    const proof =
+      token === undefined
+        ? null
+        : readFamilySession(token, this.env.get('TICKET_SIGNING_SECRET'), this.clock.now());
+
+    if (proof === null) {
+      throw new FamilySessionNotValidError();
+    }
+
+    return proof;
   }
 
   async list(token: string | undefined): Promise<FamilyBookingList> {

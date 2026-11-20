@@ -394,6 +394,18 @@ household's invitation carries `pass: {qrSvg, code, admits}` once it has one.
 
 `GET /v1/family/bookings/:bookingId` also answers `headcount`, for every reader of the page.
 
+The sagun ledger (P2d, decisions 950 to 957), owned by `gifts`, on the same proof. Writing takes
+`GIFT_TABLE` or `GIFTS` and any live proof; reading the ledger, the family's book and its erasure
+take a proof made in the last day, else 401 `FAMILY_PROOF_NOT_FRESH` (955). Without the permission
+it is 403 `GIFTS_NOT_ALLOWED`; the family's book is the host's alone.
+
+```
+/v1/family/bookings/:bookingId/gifts/ops                POST {ops: [{op: WRITE, key, giver, method, amountMinor, note, writtenAt} | {op: STRIKE, key}], up to 50}: 200 {results: [{key, outcome: WRITTEN | STRUCK | REFUSED}]}, each write kept once by its key. 409 GIFT_TABLE_CLOSED for a function not confirmed or completed; 422 GIFT_LIMIT past 2,000 entries
+/v1/family/bookings/:bookingId/gifts                    GET: {currency, totals, entries, given}, newest first; for the host each entry's earlier gifts by household and what the family gave (`given`), null for a delegate. DELETE: 204, the host erases the family's whole book
+/v1/family/bookings/:bookingId/gifts/given              POST {household, method, amountMinor, note, givenOn}: 201, the host notes what the family gave. 422 GIVEN_GIFT_LIMIT
+/v1/family/bookings/:bookingId/gifts/given/:givenId     DELETE: 204. 404 GIVEN_GIFT_NOT_FOUND
+```
+
 ### Check-in
 
 ```

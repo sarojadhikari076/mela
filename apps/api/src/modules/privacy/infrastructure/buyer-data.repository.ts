@@ -123,6 +123,7 @@ export class BuyerDataRepository {
     return this.prisma.booking.findMany({
       where,
       select: {
+        id: true,
         familyName: true,
         familyPhone: true,
         occasion: true,

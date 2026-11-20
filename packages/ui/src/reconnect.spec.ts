@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { keepAsking, retryDelay } from './reconnect';
+import { keepAsking, retryDelay } from './reconnect.js';
 
 /** UX-20: one slow answer used to leave "can't reach the server" up while the form worked. */
 describe('reconnecting', () => {

@@ -3,10 +3,13 @@
 // carries `organization_id`, the booking's venue, and every link includes it.
 
 // What a delegate may do beyond seeing the function itself. A set, so a later slice adds one
-// without reshaping anything: P2b adds GUESTS, P2d its gift ones.
+// without reshaping anything: P2b adds GUESTS. P2d's are GIFT_TABLE, writing at the gift table,
+// and GIFTS, the ledger and its totals (decision 951).
 enum DelegatePermission {
   MONEY
   GUESTS
+  GIFT_TABLE
+  GIFTS
 
   @@map("delegate_permission")
 }

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { FAMILY_SESSION_DAYS, signFamilySession, verifyFamilySession } from './family-session.js';
+import {
+  FAMILY_SESSION_DAYS,
+  readFamilySession,
+  signFamilySession,
+  verifyFamilySession,
+} from './family-session.js';
 
 const SECRET = 'a-test-secret-that-is-long-enough-for-hmac';
 const PHONE = '+9779841000001';
@@ -58,5 +63,19 @@ describe('the family’s proof of a number (decision 923)', () => {
     const { token } = signFamilySession(PHONE, NOW, SECRET);
 
     expect(token.split('.')[2]).toHaveLength(43);
+  });
+});
+
+describe('when a proof was made (decision 955)', () => {
+  it('is seven days before it ends, read only from a proof that holds', () => {
+    const now = new Date('2026-12-05T10:00:00.000Z');
+    const { token } = signFamilySession('+9779841000001', now, SECRET);
+    const later = new Date('2026-12-06T09:00:00.000Z');
+
+    expect(readFamilySession(token, SECRET, later)).toEqual({
+      phone: '+9779841000001',
+      provedAt: now,
+    });
+    expect(readFamilySession(token, 'another-secret-that-is-long-enough!!', later)).toBeNull();
   });
 });

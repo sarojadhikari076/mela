@@ -1,0 +1,20 @@
+import { Module } from '@nestjs/common';
+
+import { FamilyBookingsModule } from '../bookings/index.js';
+import { PlatformSettingsModule } from '../platform-settings/index.js';
+
+import { FamilyPages } from './application/family-pages.js';
+import { FamilyReach } from './application/family-reach.js';
+import { DelegatesRepository } from './infrastructure/delegates.repository.js';
+
+/**
+ * The family's way in, for the family pack's other modules (P2d's `gifts`, decision 950): who a
+ * proved number is on a booking, decided afresh on every request in the booking's venue. No
+ * routes, as `FamilyBookingsModule` has none, so importing it adds no door of its own.
+ */
+@Module({
+  imports: [FamilyBookingsModule, PlatformSettingsModule],
+  providers: [FamilyPages, FamilyReach, DelegatesRepository],
+  exports: [FamilyPages],
+})
+export class FamilyAccessModule {}

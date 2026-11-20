@@ -99,6 +99,8 @@ model Booking {
   delegates    BookingDelegate[]
   households   Household[]
   functionEvent FunctionEvent?
+  // The family's sagun ledger for this function (gifts.prisma, P2d), which the venue never reads.
+  gifts        Gift[]
 
   @@unique([id, organizationId])
   @@index([organizationId, status])

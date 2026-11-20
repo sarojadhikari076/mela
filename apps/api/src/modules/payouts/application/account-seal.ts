@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
+import { open, seal, type SealKeyRing } from '#core/sealing/sealed-text.js';
 
 import { accountSealRing } from '../domain/account-seal-ring.js';
-import { open, seal, type SealKeyRing } from '../domain/sealed-text.js';
 
 /**
  * Seals an organiser's bank account number at rest (decision 464). Bound to the organisation, so a
