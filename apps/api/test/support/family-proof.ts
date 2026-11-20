@@ -40,7 +40,11 @@ export class FamilyDoor {
       .app()
       .get(PrismaService)
       .outboxEvent.findFirstOrThrow({
-        where: { topic: FAMILY_CODE_REQUESTED_TOPIC },
+        // This number's own request: files run side by side on one database.
+        where: {
+          topic: FAMILY_CODE_REQUESTED_TOPIC,
+          payload: { path: ['phone'], equals: `+977${mobile}` },
+        },
         orderBy: { id: 'desc' },
       });
 

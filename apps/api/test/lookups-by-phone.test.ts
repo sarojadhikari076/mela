@@ -152,13 +152,16 @@ describe('Find my tickets by phone', () => {
     const phone = nextNumber();
 
     await paidByPhone(phone);
-
-    const before = await phoneSale.prisma.ticketLookup.count();
-
     phoneSale.sms.refused.add(e164(phone));
     await handlers.tickets.handle({ phone: e164(phone) });
+    expect(textedTo(phone)).toEqual([]);
 
-    expect(await phoneSale.prisma.ticketLookup.count()).toBe(before);
+    // A kept code would hold the next ask for a minute. Asked again rather than counting the
+    // table's rows, which other files write to as they run beside this one (family codes too).
+    phoneSale.sms.refused.delete(e164(phone));
+    await handlers.tickets.handle({ phone: e164(phone) });
+
+    expect(codeIn(phone)).toMatch(/^\d{6}$/);
   });
 
   // Decision 804: a text that timed out may have reached the phone, so its retry sends no second.

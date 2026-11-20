@@ -29,7 +29,11 @@ async function codeFor(phone: string, purpose: 'access' | 'erasure') {
   await http().post('/v1/buyer-data').send({ phone, country: 'NP', purpose }).expect(202);
 
   const queued = await phoneSale.prisma.outboxEvent.findFirstOrThrow({
-    where: { topic: BUYER_DATA_REQUESTED_TOPIC },
+    // This number's own request: files run side by side on one database.
+    where: {
+      topic: BUYER_DATA_REQUESTED_TOPIC,
+      payload: { path: ['phone'], equals: `+977${phone}` },
+    },
     orderBy: { id: 'desc' },
   });
 
