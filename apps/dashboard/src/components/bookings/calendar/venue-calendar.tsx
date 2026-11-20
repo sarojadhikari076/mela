@@ -10,6 +10,7 @@ import {
   hallsShown,
   MAX_HALL_ROWS,
   openingDay,
+  saaitDayFor,
   type CalendarState,
   type CalendarView,
 } from '../../../lib/venue-calendar';
@@ -42,7 +43,11 @@ export type VenueCalendarProps = {
  */
 export function VenueCalendar({ organizationId, calendar, initial, canWrite }: VenueCalendarProps) {
   const [state, setState] = useState(initial);
-  const [selected, setSelected] = useState(() => openingDay(calendar, initial.day));
+  const [selected, setSelected] = useState(() => {
+    const opening = openingDay(calendar, initial.day);
+
+    return initial.saaitOnly && initial.day === null ? saaitDayFor(calendar, opening) : opening;
+  });
   const [opened, setOpened] = useState<boolean | null>(null);
   const [action, setAction] = useState<SlotAction | null>(null);
   const isHydrated = useIsHydrated();
@@ -66,6 +71,20 @@ export function VenueCalendar({ organizationId, calendar, initial, canWrite }: V
     change({ day: date });
   }
 
+  /** Saait days only moves the strip's day onto a saait day, so its halls answer at once. */
+  function changeFromToolbar(next: Partial<CalendarState>) {
+    const day = next.saaitOnly === true ? saaitDayFor(calendar, selected) : selected;
+
+    if (day === selected) {
+      change(next);
+
+      return;
+    }
+
+    setSelected(day);
+    change({ ...next, day });
+  }
+
   const shared = { calendar, halls, saaitOnly: state.saaitOnly, focusDay: selected };
   const onOpenDay = (date: string) => {
     choose(date, true);
@@ -85,7 +104,7 @@ export function VenueCalendar({ organizationId, calendar, initial, canWrite }: V
 
   return (
     <div className="flex flex-col gap-4">
-      <CalendarToolbar calendar={calendar} state={state} onChange={change} />
+      <CalendarToolbar calendar={calendar} state={state} onChange={changeFromToolbar} />
       <Notices calendar={calendar} saaitOnly={state.saaitOnly} />
       <Legend calendar={calendar} halls={halls} view={state.view} />
       <div className="flex flex-col gap-4 @medium/page:hidden">

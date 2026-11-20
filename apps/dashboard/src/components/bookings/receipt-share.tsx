@@ -12,6 +12,8 @@ import {
 } from '@heroui/react';
 import { useTranslations } from 'next-intl';
 
+import { familyWords } from '../../lib/family-words';
+
 export type ReceiptShareProps = { link: string; venueName: string };
 
 /**
@@ -23,7 +25,7 @@ export type ReceiptShareProps = { link: string; venueName: string };
 export function ReceiptShare({ link, venueName }: ReceiptShareProps) {
   const t = useTranslations('money.payment');
   const share = useTranslations('share');
-  const message = encodeURIComponent(t('shareText', { venue: venueName, link }));
+  const message = encodeURIComponent(familyWords('receiptText', { venue: venueName, link }));
 
   return (
     <DropdownRoot>

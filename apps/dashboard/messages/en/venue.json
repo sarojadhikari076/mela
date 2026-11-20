@@ -227,7 +227,7 @@
         "title": "This week’s functions",
         "empty": "No functions this week."
       },
-      "headline": "{count, plural, =0 {No functions this week} one {# function this week} other {# functions this week}} · {due} due",
+      "headline": "{count, plural, =0 {No functions this week} one {# function this week} other {# functions this week}}\u00a0· {due} due",
       "holdDate": "Hold a date",
       "needs": {
         "title": "Needs you",

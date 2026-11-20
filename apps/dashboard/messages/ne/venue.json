@@ -227,7 +227,7 @@
         "title": "यो हप्ताका समारोह",
         "empty": "यो हप्ता कुनै समारोह छैन।"
       },
-      "headline": "{count, plural, =0 {यो हप्ता कार्यक्रम छैन} other {यो हप्ता {count, number, count} कार्यक्रम}} · {due} बाँकी",
+      "headline": "{count, plural, =0 {यो हप्ता कार्यक्रम छैन} other {यो हप्ता {count, number, count} कार्यक्रम}}\u00a0· {due} बाँकी",
       "holdDate": "मिति होल्ड गर्नुहोस्",
       "needs": {
         "title": "तपाईंको काम",

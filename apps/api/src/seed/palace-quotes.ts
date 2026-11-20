@@ -12,8 +12,8 @@ import { priceQuote } from '../modules/venues/index.js';
 
 /**
  * Utsav's quotes (doc 22, P1e): the held Gurung wedding has an open quote waiting for the family,
- * and the confirmed Shrestha wedding the one its family accepted, copied onto the booking as the
- * bookings module copies it. Priced by the venues module's own `priceQuote`, so the seed's figures
+ * and every confirmed or completed booking the one its family accepted, copied onto the booking as
+ * the bookings module copies it, since a booking is only agreed through its quote (decision 911). Priced by the venues module's own `priceQuote`, so the seed's figures
  * are the ones a manager would get. Safe to repeat: a palace with quotes keeps them.
  */
 
@@ -41,6 +41,22 @@ const QUOTES: readonly SeedQuote[] = [
     familyName: 'Shrestha family',
     packageName: 'Premium',
     plates: 650,
+    addOns: ['Stage decoration', 'DJ and sound'],
+    accepted: true,
+  },
+  {
+    familyName: 'Karki family',
+    packageName: 'Standard',
+    plates: 280,
+    addOns: ['Stage decoration'],
+    accepted: true,
+  },
+  // 180 guests, quoted at the package's 250-plate minimum, as a small function is.
+  { familyName: 'Bhattarai family', packageName: 'Basic', plates: 180, addOns: [], accepted: true },
+  {
+    familyName: 'Poudel family',
+    packageName: 'Standard',
+    plates: 320,
     addOns: ['Stage decoration', 'DJ and sound'],
     accepted: true,
   },

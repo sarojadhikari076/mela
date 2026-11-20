@@ -50,7 +50,6 @@
       "seen": "पैसा आयो",
       "void": "रद्द गर्नुहोस्",
       "share": "रसिद सेयर गर्नुहोस्",
-      "shareText": "{venue} को रसिद: {link}",
       "actions": "भुक्तानीका काम"
     },
     "record": {
@@ -126,8 +125,7 @@
         "month": "यो महिना कुनै पैसा बुझिएको छैन।"
       },
       "remind": "सम्झाउनुहोस्",
-      "remindLabel": "{family} लाई WhatsApp मा सम्झाउनुहोस्",
-      "remindText": "नमस्ते {family}, {venue} मा तपाईंको बुकिङको {amount} तिर्न बाँकी छ।"
+      "remindLabel": "{family} लाई WhatsApp मा सम्झाउनुहोस्"
     }
   }
 }

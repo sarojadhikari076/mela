@@ -1,12 +1,16 @@
 import type { PrismaClient } from '@mela/db';
 import { addDays, bikramSambatOfDate, dateInNepal } from '@mela/i18n';
 
+import type { SeedMoney } from './palace-money-data.js';
+import { seedMoney } from './palace-payments.js';
+import { quoteBookings, type SeedQuote } from './palace-quotes.js';
 import { USERS } from './shared.js';
 
 /**
  * The forward book's seed (doc 22, P1h; decision 679). Utsav's P1d bookings start ten days on, so
- * this adds the coming week: a confirmed function in two days, a hold that lapses tomorrow
- * evening, and a sale on this month's next free saait day, so its home is seen full. Sagun Banquet
+ * this adds the coming week: a confirmed function in two days with its balance still owed, a hold
+ * that lapses tomorrow evening, and a sale on this month's next free saait day, paid in full, so
+ * its home is seen full. Both sales were agreed through a quote, as every booking is (911). Sagun Banquet
  * is a second venue with halls and shifts and nothing booked, so a home is seen empty. Days count
  * from the day of seeding in Nepal. Invented families and venue.
  */
@@ -102,6 +106,71 @@ async function comingSaaitDays(prisma: PrismaClient, today: string): Promise<str
   return rows.map(({ date }) => date.toISOString().slice(0, 10));
 }
 
+/** What the week's two sales were quoted, from the seeded card's names. */
+const WEEK_QUOTES: readonly SeedQuote[] = [
+  {
+    familyName: 'Basnet family',
+    packageName: 'Standard',
+    plates: 280,
+    addOns: ['Stage decoration'],
+    accepted: true,
+  },
+  {
+    familyName: 'Khadka family',
+    packageName: 'Premium',
+    plates: 500,
+    addOns: ['Stage decoration', 'DJ and sound'],
+    accepted: true,
+  },
+];
+
+/** Basnet paid the advance and owes the balance, now due; Khadka has paid it all. */
+const WEEK_MONEY: readonly SeedMoney[] = [
+  {
+    familyName: 'Basnet family',
+    total: 0,
+    payers: [{ name: 'Prakash Basnet', shareBp: 10_000 }],
+    agreedDaysAgo: 21,
+    payments: [
+      {
+        amount: { advanceBp: 10_000 },
+        method: 'CASH',
+        payer: 'Prakash Basnet',
+        daysAgo: 21,
+        billNumber: '1018',
+      },
+    ],
+  },
+  {
+    familyName: 'Khadka family',
+    total: 0,
+    payers: [
+      { name: 'Dipak Khadka', shareBp: 5_000 },
+      { name: 'Anita Khadka', shareBp: 5_000 },
+    ],
+    agreedDaysAgo: 35,
+    payments: [
+      {
+        amount: 'ADVANCE_LEFT',
+        method: 'BANK',
+        payer: 'Dipak Khadka',
+        by: 'admin',
+        daysAgo: 35,
+        reference: 'GIBL-40917',
+        billNumber: '1009',
+      },
+      {
+        amount: 'REST',
+        method: 'CHEQUE',
+        payer: 'Anita Khadka',
+        daysAgo: 3,
+        reference: 'Cheque 118204',
+        billNumber: '1044',
+      },
+    ],
+  },
+];
+
 /** Safe to repeat: each family is booked once, and only where its hall is free. */
 export async function seedPalaceWeek(prisma: PrismaClient, organizationId: string): Promise<void> {
   if (
@@ -180,6 +249,10 @@ export async function seedPalaceWeek(prisma: PrismaClient, organizationId: strin
       null,
     );
   }
+
+  // A family whose hall wasn't free has no booking, and these pass it by.
+  await quoteBookings(prisma, organizationId, WEEK_QUOTES);
+  await seedMoney(prisma, organizationId, WEEK_MONEY);
 }
 
 const QUIET = {

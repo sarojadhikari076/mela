@@ -192,6 +192,21 @@ export function openingDay(calendar: Calendar, asked: string | null): string {
 }
 
 /**
+ * The day under a strip of saait days only (decision 910): the chosen day if it is one, else the
+ * next saait day from today, else the month's first, so "is the next saait date free?" is answered
+ * the moment the switch is on, not after a tap. A month with no saait day keeps the day it had.
+ */
+export function saaitDayFor(calendar: Calendar, selected: string): string {
+  const saait = calendar.days.filter(({ saait: kinds }) => kinds.length > 0);
+
+  if (saait.length === 0 || saait.some(({ date }) => date === selected)) {
+    return selected;
+  }
+
+  return (saait.find(({ date }) => date >= calendar.today) ?? saait[0])?.date ?? selected;
+}
+
+/**
  * Each hall's shortest distinct word, for a month cell too narrow for its whole name: "Shubha",
  * "Mangal" and "Grand" of three "… Hall"s, "A" and "B" of "Hall A" and "Hall B". Where no one
  * word tells them apart, each keeps its whole name.

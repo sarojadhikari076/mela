@@ -27,7 +27,10 @@ export type SeedPayment = {
 
 export type SeedMoney = {
   familyName: string;
-  /** All in, VAT inside, in rupees, unless an accepted quote on the booking fixed it. */
+  /**
+   * All in, VAT inside, in rupees, for a booking with no accepted quote (Gurung's, still open);
+   * 0 where the accepted quote fixes it, as it does for every agreed booking (decision 911).
+   */
   total: number;
   payers: Payer[];
   /** Days before seeding the schedule was agreed. */
@@ -38,11 +41,17 @@ export type SeedMoney = {
 export const MONEY: readonly SeedMoney[] = [
   {
     familyName: 'Poudel family',
-    total: 9_60_000,
+    total: 0,
     payers: [{ name: 'Ramesh Poudel', shareBp: 10_000 }],
     agreedDaysAgo: 40,
     payments: [
-      { amount: 2_88_000, method: 'CASH', payer: 'Ramesh Poudel', daysAgo: 40, billNumber: '0988' },
+      {
+        amount: { advanceBp: 10_000 },
+        method: 'CASH',
+        payer: 'Ramesh Poudel',
+        daysAgo: 40,
+        billNumber: '0988',
+      },
       {
         amount: 'REST',
         method: 'BANK',
@@ -56,7 +65,7 @@ export const MONEY: readonly SeedMoney[] = [
   },
   {
     familyName: 'Shrestha family',
-    total: 19_50_000,
+    total: 0,
     payers: [
       { name: 'Hari Shrestha', shareBp: 6_000 },
       { name: 'Gopal Shrestha', shareBp: 4_000 },
@@ -89,12 +98,12 @@ export const MONEY: readonly SeedMoney[] = [
   },
   {
     familyName: 'Karki family',
-    total: 8_40_000,
+    total: 0,
     payers: [{ name: 'Sunita Karki', shareBp: 10_000 }],
     agreedDaysAgo: 6,
     payments: [
       {
-        amount: 2_52_000,
+        amount: { advanceBp: 10_000 },
         method: 'BANK',
         payer: 'Sunita Karki',
         by: 'admin',
@@ -113,12 +122,12 @@ export const MONEY: readonly SeedMoney[] = [
   },
   {
     familyName: 'Bhattarai family',
-    total: 5_40_000,
+    total: 0,
     payers: [{ name: 'Ramesh Bhattarai', shareBp: 10_000 }],
     agreedDaysAgo: 9,
     payments: [
       {
-        amount: 1_62_000,
+        amount: { advanceBp: 10_000 },
         method: 'CASH',
         payer: 'Ramesh Bhattarai',
         daysAgo: 0,

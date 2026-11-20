@@ -20,6 +20,7 @@ import { useState } from 'react';
 
 import { whenInNepal } from '../../lib/booking-format';
 import { browserApi } from '../../lib/browser/browser-api';
+import { familyWords } from '../../lib/family-words';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { useVenueCall } from '../../shared/forms/venue-sheet';
 import { Panel } from '../../shared/panel';
@@ -185,7 +186,7 @@ function QuoteShare({ organizationId, booking, quote, canShare }: QuoteBodyProps
   const language = languageOf(useLocale());
   const call = useVenueCall();
   const [isRecording, setRecording] = useState(false);
-  const message = t('shareText', { family: booking.familyName, link: quote.link });
+  const message = familyWords('quoteText', { family: booking.familyName, link: quote.link });
   const path = { orgId: organizationId, bookingId: booking.id };
 
   if (!canShare) {

@@ -16,6 +16,7 @@ import type { ReactNode } from 'react';
 
 import { adDay, bsDate } from '../../lib/booking-format';
 import { moneyIn } from '../../lib/booking-money-format';
+import { familyWords } from '../../lib/family-words';
 import type { TakingsRange } from '../../lib/takings-range';
 import { Panel } from '../../shared/panel';
 
@@ -175,9 +176,10 @@ export function MoneyDueList({ due, language, venueName }: MoneyDueListProps) {
       ) : (
         <ul className="flex flex-col divide-y divide-separator">
           {bookings.map((booking) => {
-            const text = t('remindText', {
+            // In Nepali, as the family reads it, whatever the dashboard's language (decision 912).
+            const text = familyWords('dueText', {
               family: booking.familyName,
-              amount: amount(booking.dueByMinor),
+              amount: moneyIn(booking.dueByMinor, due.currency, 'ne'),
               venue: venueName,
             });
 

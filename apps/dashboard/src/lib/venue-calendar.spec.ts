@@ -9,6 +9,7 @@ import {
   hasFunction,
   openingDay,
   readCalendarState,
+  saaitDayFor,
   shortHallNames,
   surnameOf,
   weekdayOf,
@@ -118,6 +119,41 @@ describe('the day a phone opens on', () => {
     expect(openingDay(calendar('2026-11-19'), null)).toBe('2026-11-19');
     expect(openingDay(calendar('2026-10-01'), null)).toBe(mangsir[9]?.date);
     expect(openingDay(calendar('2027-01-01'), null)).toBe(mangsir[0]?.date);
+  });
+});
+
+describe('the day a saait-only strip shows', () => {
+  /** Saait on the 3rd, 10th and 21st of Mangsir: 19 and 26 November and 7 December. */
+  const saaitOn = (today: string): Calendar => ({
+    ...calendar(today),
+    days: mangsir.map((day, index) => ({
+      ...day,
+      saait: [2, 9, 20].includes(index) ? ['MARRIAGE'] : [],
+    })),
+  });
+  const date = (index: number) => mangsir[index]?.date ?? '';
+
+  it('keeps a saait day already chosen', () => {
+    expect(saaitDayFor(saaitOn('2026-11-20'), date(20))).toBe(date(20));
+    expect(saaitDayFor(saaitOn('2026-11-20'), date(2))).toBe(date(2));
+  });
+
+  it('moves any other day to the next saait day from today, as the pitch asks', () => {
+    expect(saaitDayFor(saaitOn('2026-11-20'), '2026-11-20')).toBe(date(9));
+    expect(saaitDayFor(saaitOn('2026-11-27'), date(0))).toBe(date(20));
+  });
+
+  it('takes the month’s first saait day once they have all passed', () => {
+    expect(saaitDayFor(saaitOn('2026-12-14'), '2026-12-14')).toBe(date(2));
+  });
+
+  it('leaves the day where it is in a month with no saait day', () => {
+    const plain: Calendar = {
+      ...calendar('2026-11-20'),
+      days: mangsir.map((day) => ({ ...day, saait: [] })),
+    };
+
+    expect(saaitDayFor(plain, '2026-11-20')).toBe('2026-11-20');
   });
 });
 

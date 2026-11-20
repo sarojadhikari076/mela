@@ -38,15 +38,15 @@ page, Find my tickets, Your data and the help form (860-870).
   account deletion, Mela as processor for palace families' data (801), and a private repository.
 - **New event keeps its steps**, tightened by design judgement; NPR is written whole (731).
 
-**Built and live before this pass:** core ticketing end to end, Phase N's Nepal groundwork (426-461),
-the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
+**Built and live before:** ticketing end to end, Phase N (426-461), the site (580-587), P1 (660-730).
 
 ## Next step
 
-**20 Nov: the gate, the palace demo and P2** (the owner tested the UI round on 19 Nov). The SMS
-lookup spec's cache window is fixed (908), so `pnpm gate` has no known failure. Next: the palace
-demo polished for the 4 Dec visits (seeded money on every agreed booking), and P2, the family
-pack, built ahead of the visits at the owner's call, on its own branch; then one `pnpm gate`.
+**20 Nov: the gate, the palace demo and P2** (the owner tested the UI round on 19 Nov). Done on
+`main`: the SMS spec's cache window (908), so the gate has no known failure; the demo walked at
+375px and polished (909-912: headers, saait days only, money on every agreed booking, Nepali family
+texts; `pnpm db:reset` to see the seed). In progress: P2, the family pack, built ahead of the
+visits at the owner's call, on the `p2-family` branch (decisions 920-969); then one `pnpm gate`.
 **Live staff need two-step for `/platform`**: with none, the console now says so, not a 500 (907).
 
 ## The deployment
@@ -68,12 +68,12 @@ live until Sparrow (doc 20).
   Riverside events, each full, partial or empty so every screen is seen in each state.
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `seller@` (box office, Dhun Live),
   `support@mela.com`, all `Admin@123`. **`pnpm db:reset` restores the seed, and drops the rest.**
-- The local `admin@` is named "Platform Admin" since 13 Nov, so `account.setup.ts` fails under
-  `test:e2e:dev`; `pnpm test:e2e` uses its own database and is unaffected.
+- The local `admin@` is "Platform Admin", so `account.setup.ts` fails under `test:e2e:dev` only.
 - After pulling a schema change: `pnpm db:deploy`, `pnpm --filter @mela/db generate`, and
   `pnpm openapi` with `pnpm --filter @mela/api-client generate` when an endpoint changed.
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **The gate, the palace demo and P2** (20 Nov, lead): 908-912 on `main`; P2 in its own session.
 - **Pre-launch pass, wave 2 and the owner's UI review** (19 Nov, lead): 814, wave 2's three streams,
   the gate's eight browser fixes (815), Next 16.4.6 with audit in check (816), three review streams.

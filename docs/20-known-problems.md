@@ -178,7 +178,6 @@ area. A spec section such as §4.1 is in the owner's design audit, `private/audi
 - **Records that belong to no one event ignore the organisation's chosen zone** (decision 763): the sales trend and entertainment tax take it from the currency, and the cross-event Orders list's day filter and its export read London days (`DEFAULT_TIMEZONE` in `orders.service.ts`), which differs only once someone changes the home zone in Settings.
 
 - **The event header still passes `variant="track"` to `NavTabs`** (`components/events/event-tabs.tsx`), which now draws the same tabs as every strip (decision 900); drop the prop once the event's pages move into the sidebar, and the variant with it.
-- **`PageHeader` still stacks its actions under the title below `sm`** (`shared/shell/page-header.tsx`), the one heading decision 905 didn't reach; the shell's stream owns that file.
 - **Plain radio lists keep HeroUI's own spacing** (label, description, then each option 16px down): only radio-card groups (What you run, brand colour) are spaced as fields (decision 902). `FormRadioGroup` in `shared/forms/` has no caller.
 - **Tabs are 40px tall** (decision 900), under doc 04's 44px for a control, as the header buttons are; growing them would push every page's content down 4px more under its title.
 - **The top bar's icons and the sidebar's toggle stay ghost** (decision 904 leaves the shell to its own stream); they sit in a bar that is itself a shape.
@@ -207,7 +206,6 @@ area. A spec section such as §4.1 is in the owner's design audit, `private/audi
 - **A free slot offers Hold, not the spec's "Book" as well**: only the advance confirms a booking (decision 690's rule), so there is nothing to book in one step.
 - **The week strip opens on the chosen week through `scroll-initial-target`** (Chrome 133 and later); Safari and Firefox jump to it once after the page loads.
 - **A month cell with more than four halls counts free halls a shift** ("3 of 5 free"), which no seeded venue reaches, so nobody has seen it with real names.
-- **Most seeded confirmed bookings list no total or due** ("—"): they were written confirmed with no accepted quote, so only KC and Dahal, made through the quote, show money in the bookings list.
 - **The bookings search is a plain `ILIKE` on the family's name and a digits match on the number** (decision 822), with no index; fine for a venue's few hundred bookings a season, not for a chain's thousands.
 - **The command palette doesn't search bookings yet** (spec 1.8's "Bookings" group); the list's search is the way in.
 - **A settlement's refund can't be marked as paid** (spec 4.19's "Record refund"): the cancellation stores what is owed, not when the venue paid it, so that needs a field and a step of its own, test first.
@@ -215,7 +213,7 @@ area. A spec section such as §4.1 is in the owner's design audit, `private/audi
 - **Needs you shows the first five of each list it merges** (decision 824), the forward book's own cut, with a count of the rest linking to the bookings list rather than to each list.
 - **A package's menu isn't folded to "6 dishes" on a phone** (spec 4.22), and Halls and prices rows have no Duplicate (decision 827).
 - **The functions list has no Print all** (decision 826): each function prints its own A4 kitchen copy, and an empty week doesn't name the next function to come.
-- **A Remind on WhatsApp opens the contact picker** (decision 825): money due carries no phone numbers, so the manager chooses the family, and the message is in the dashboard's language while the texted reminders are Nepali.
+- **A Remind on WhatsApp opens the contact picker** (decision 825): money due carries no phone numbers, so the manager chooses the family. The message is in Nepali, as the texted reminders are (decision 912).
 
 ## Accepted limits
 

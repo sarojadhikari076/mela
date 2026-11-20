@@ -398,7 +398,12 @@ follow **the column's own width** through `@container/page` on `<main>`, at the 
 **A page's title and its actions are one row that wraps** (`PageHeader`, decision 894): the
 title flexes from a 10rem basis and wraps its own words, the actions keep their width at the end,
 and they take the next line only when the two don't fit. The title's first line is as tall as a
-button, so a one-line title and its button share a centre.
+button, so a one-line title and its button share a centre. A description runs under that row, at
+the page's width up to a reading measure, never squeezed into the title's share of it (decision 909).
+
+**Words a family reads are Nepali** whatever the dashboard's language: the quote's and receipt's
+share texts and a reminder of money due come from `messages/ne/family.json` through `familyWords`
+(decision 912), as the pages they link to and the SMS Mela sends are Nepali.
 
 **States, per template.** Loading is that template's skeleton from `shared/skeletons.tsx` or
 `shared/event-skeletons.tsx` (`ListPageSkeleton`, `DetailSkeleton`, `OverviewSkeleton`,

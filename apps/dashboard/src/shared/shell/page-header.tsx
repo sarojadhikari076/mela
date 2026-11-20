@@ -22,13 +22,17 @@ const CONTROL_ROW = 'min-h-10 md:min-h-9';
  * Every page's title, with its actions at the end of the same line for as long as they fit
  * (decision 894): the title gives way down to 10rem, wrapping its own words, and only then do
  * the actions take the next line, at its start. One row that wraps, not a column that turns into
- * a row at a breakpoint, so "Bookings" keeps "Log enquiry" beside it on a phone.
+ * a row at a breakpoint, so "Bookings" keeps "Log enquiry" beside it on a phone. The description
+ * runs under that row at the page's width, never in the title's share of it (decision 909): beside
+ * a button on a phone, a booking's facts wrapped four lines deep in a column half the screen wide.
  */
 export function PageHeader({ title, description, actions, status, level = 1 }: PageHeaderProps) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-      <div className="flex min-w-0 flex-[1_1_10rem] flex-col gap-1">
-        <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${CONTROL_ROW}`}>
+    <header className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div
+          className={`flex min-w-0 flex-[1_1_10rem] flex-wrap items-center gap-x-3 gap-y-1 ${CONTROL_ROW}`}
+        >
           <Heading
             level={level}
             className={
@@ -41,14 +45,14 @@ export function PageHeader({ title, description, actions, status, level = 1 }: P
           </Heading>
           {status}
         </div>
-        {description !== undefined && description !== '' && (
-          <Paragraph className="text-muted">{description}</Paragraph>
+        {actions && (
+          <div className={`flex max-w-full shrink-0 flex-wrap items-center gap-2 ${CONTROL_ROW}`}>
+            {actions}
+          </div>
         )}
       </div>
-      {actions && (
-        <div className={`flex max-w-full shrink-0 flex-wrap items-center gap-2 ${CONTROL_ROW}`}>
-          {actions}
-        </div>
+      {description !== undefined && description !== '' && (
+        <Paragraph className="max-w-prose text-muted">{description}</Paragraph>
       )}
     </header>
   );

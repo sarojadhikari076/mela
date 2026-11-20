@@ -1,0 +1,7 @@
+{
+  "family": {
+    "quoteText": "{family}, your booking's quote: {link}",
+    "receiptText": "Your receipt from {venue}: {link}",
+    "dueText": "Namaste {family}, {amount} is due for your booking at {venue}."
+  }
+}
