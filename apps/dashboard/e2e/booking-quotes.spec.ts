@@ -1,4 +1,13 @@
-import { clearTexts, DASHBOARD, expect, readText, signIn, test, type Page } from './support';
+import {
+  clearTexts,
+  DASHBOARD,
+  expect,
+  followLink,
+  readText,
+  signIn,
+  test,
+  type Page,
+} from './support';
 
 /**
  * A booking's quote (doc 22, P1e). The demo the visits rest on: the manager prices a held booking
@@ -25,26 +34,23 @@ async function atUtsav(page: Page) {
 }
 
 /**
- * Opens a family's booking from the list, pressing again until its page shows: the list is a
- * `DataGrid`, the route's own client component, so a press before it hydrates can be lost.
+ * Opens a seeded family's booking, searched so it is on the first page however many bookings
+ * other files add, through `followLink`: the list is a `DataGrid`, so a press before it hydrates
+ * can be lost, and pressing again only while the address is unchanged never lands on the booking
+ * page's own breadcrumb, which names the family too and is disabled there.
  */
 async function openBooking(page: Page, family: string) {
-  const heading = page.getByRole('heading', { level: 1, name: `${family} family` });
+  const name = `${family} family`;
 
-  await expect(async () => {
-    await page
-      .getByRole('link', { name: new RegExp(`${family} family`) })
-      .first()
-      .click({ timeout: 2_000 });
-    await expect(heading).toBeVisible({ timeout: 3_000 });
-  }).toPass();
+  await page.goto(`/venue/bookings?q=${encodeURIComponent(name)}`);
+  await followLink(page, page.getByRole('link', { name, exact: true }).first());
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
 test('a manager prices a quote, and the family accepts it with the code texted to them', async ({
   page,
 }) => {
   await atUtsav(page);
-  await page.goto('/venue/bookings');
   await openBooking(page, 'Gurung');
 
   // The seeded quote, then a new one from the same choices, which replaces it, link and all.
@@ -93,7 +99,6 @@ test('a manager prices a quote, and the family accepts it with the code texted t
 
 test('a manager sends a confirmed family a new plate count as a quote', async ({ page }) => {
   await atUtsav(page);
-  await page.goto('/venue/bookings?status=CONFIRMED');
   await openBooking(page, 'Shrestha');
 
   await expect(async () => {

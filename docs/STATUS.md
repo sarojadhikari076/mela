@@ -44,7 +44,7 @@ page, Find my tickets, Your data and the help form (860-870).
 the SMS spec's cache window (908), an audit exception for Prisma's `effect` (913), and the demo
 walked at 375px and polished (909-912; `pnpm db:reset` to see the seed). The gate at `8610f2e8`
 passed all but `venue-money.spec.ts`, which wanted the reminder in English; it now expects the
-Nepali (912); the palace demo spec now follows its row's link (a lost press). **Next: `pnpm gate`.** **P2** is building on `claude/p2-family-eb2e7f` (design `00d08308`, 920-921;
+Nepali (912); the palace demo and quote specs follow a row's link (lost presses). **Next: gate.** **P2** is building on `claude/p2-family-eb2e7f` (design `00d08308`, 920-921;
 P2a next, then P2b and P2c); P2d and P2e start from it once P2a lands (950-969). Merge, then gate.
 **Live staff need two-step for `/platform`**: with none, the console now says so, not a 500 (907).
 
