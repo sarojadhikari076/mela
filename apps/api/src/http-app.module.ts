@@ -11,6 +11,7 @@ import { ProblemDetailsFilter } from '#core/http/problem-details.filter.js';
 import { LiveStreamModule } from '#core/live/live.module.js';
 import { RateLimitModule } from '#core/rate-limit/rate-limit.module.js';
 
+import { AbroadModule } from './modules/abroad/index.js';
 import { AuditModule } from './modules/audit/index.js';
 import { BookingsModule } from './modules/bookings/index.js';
 import { BoxOfficeModule } from './modules/box-office/index.js';
@@ -69,6 +70,7 @@ import { VenuesModule } from './modules/venues/index.js';
     BookingsModule,
     HostsModule,
     GiftsModule,
+    AbroadModule,
     AuditModule,
     PlatformAdminModule,
     PlatformSettingsHttpModule,

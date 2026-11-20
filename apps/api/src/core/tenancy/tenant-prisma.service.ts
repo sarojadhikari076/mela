@@ -14,6 +14,8 @@ const TENANT_MODELS = new Set([
   'Household',
   'FunctionEvent',
   'Gift',
+  'AbroadPage',
+  'Blessing',
   'BookingQuote',
   'BookingInstalment',
   'BookingPayment',

@@ -12,6 +12,7 @@ import {
 import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
+import { BotCheckService } from '#core/bot-check/bot-check.service.js';
 import { EnvService } from '#core/config/env.service.js';
 import { DomainError } from '#core/errors/domain-error.js';
 import { SmsSender } from '#core/sms/sms-sender.js';
@@ -38,7 +39,6 @@ import {
   TooManyCheckoutsError,
 } from '../domain/checkout-errors.js';
 import { repricedBy } from '../domain/checkout-price.js';
-import { BotCheckService } from '../infrastructure/bot-check.service.js';
 import {
   CheckoutsRepository,
   NO_PROMO,

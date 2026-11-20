@@ -65,7 +65,8 @@ const TURNSTILE = process.env.TURNSTILE_SITE_KEY ? ['https://challenges.cloudfla
 
 // No nonce, because event pages are cached for everyone (doc 14, decisions 118 and 280).
 const policy = contentSecurityPolicy({
-  connect: ['https://api.stripe.com'],
+  // A family's QR image goes straight to storage, as the dashboard's uploads do (decision 963).
+  connect: ['https://api.stripe.com', ...originsOf(process.env.STORAGE_ENDPOINT)],
   images: [...originsOf(process.env.STORAGE_PUBLIC_URL), 'https://*.stripe.com'],
   scripts: [...STRIPE_SCRIPTS, ...TURNSTILE],
   frames: [...STRIPE_FRAMES, ...TURNSTILE],

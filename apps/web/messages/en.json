@@ -1900,5 +1900,98 @@
       "writer": "Written by",
       "struck": "Struck out"
     }
+  },
+  "abroad": {
+    "card": {
+      "title": "Page from abroad",
+      "description": "For relatives who can’t come: your stream, how to send sagun, and their blessings on the hall’s screen.",
+      "open": "Set up the page"
+    },
+    "host": {
+      "metaTitle": "Page from abroad · Mela",
+      "title": "{family}’s page from abroad",
+      "intro": "Anyone with its link can open it. It shows the function’s day and venue, never money or guests.",
+      "settings": "The page",
+      "open": "Open the page to anyone with its link",
+      "openHint": "Closed, the link opens nothing.",
+      "stream": "Livestream link (YouTube or Facebook)",
+      "streamHint": "Paste the link to your stream. Mela keeps no video.",
+      "streamError": "Paste a YouTube or Facebook link",
+      "sagunNote": "How to send sagun",
+      "sagunNoteHint": "Your bank or wallet details, in your own words.",
+      "save": "Save",
+      "saved": "Saved.",
+      "shareText": "{family}’s {occasion}: watch, send a blessing, and how to send sagun: {link}",
+      "whatsapp": "WhatsApp",
+      "viber": "Viber",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "view": "See the page",
+      "screen": "Open the hall screen",
+      "screenHint": "Open it on the hall’s TV. It shows only the blessings you let through.",
+      "gateTitle": "Page from abroad",
+      "notHost": "Only the host sets up the page from abroad",
+      "unreachable": "Couldn’t open this page",
+      "back": "Back to your booking",
+      "qr": {
+        "title": "Your QR for sagun",
+        "hint": "Your own QR from your bank or wallet. Mela never collects or forwards money.",
+        "alt": "The family’s QR for sagun",
+        "upload": "Add a QR image",
+        "replace": "Use another image",
+        "remove": "Remove",
+        "failed": "Couldn’t add that image. Use a JPEG, PNG or WebP of 10 MB or less.",
+        "saveFirst": "Save the page once before adding a QR."
+      },
+      "blessings": {
+        "title": "Blessings",
+        "waiting": "{count, plural, =0 {Nothing waiting for you} one {# waiting for you} other {# waiting for you}}",
+        "none": "No blessings yet. Send the link.",
+        "show": "Show",
+        "hide": "Hide",
+        "showFor": "Show {name}’s blessing",
+        "hideFor": "Hide {name}’s blessing",
+        "status": {
+          "PENDING": "Waiting",
+          "SHOWN": "Shown",
+          "HIDDEN": "Hidden"
+        }
+      }
+    },
+    "page": {
+      "metaTitle": "Watch and send a blessing · Mela",
+      "missing": "This page isn’t open",
+      "missingHint": "Ask the family for the link again.",
+      "title": "{family}’s {occasion}",
+      "at": "At {venue}",
+      "startsNepal": "Starts {time} in Nepal",
+      "startsHere": "{time} where you are",
+      "watch": "Watch live",
+      "noStream": "The family hasn’t added a stream yet.",
+      "sagun": {
+        "title": "Sending sagun",
+        "qrAlt": "The family’s QR for sagun",
+        "direct": "Send it to the family directly. Mela doesn’t collect or forward money, and has no part in the payment."
+      },
+      "bless": {
+        "title": "Send a blessing",
+        "hint": "The family sees it first; then it can appear on the hall’s screen.",
+        "name": "Your name",
+        "nameError": "Enter your name",
+        "message": "Your blessing",
+        "messageError": "Write a blessing",
+        "send": "Send blessing",
+        "sent": "Thank you. Your blessing is with the family.",
+        "full": "This page has all the blessings it can take."
+      }
+    },
+    "screen": {
+      "metaTitle": "Hall screen · Mela",
+      "title": "Blessings for {family}’s {occasion}",
+      "empty": "Blessings from abroad appear here.",
+      "closed": "This screen isn’t open any more.",
+      "loading": "Blessings are on their way…",
+      "count": "{at} of {of}"
+    }
   }
 }

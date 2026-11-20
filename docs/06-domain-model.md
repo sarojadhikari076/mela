@@ -219,6 +219,17 @@ Owned by `gifts`, and read by no venue role, route or screen (rule 4). `delegate
 Totals are added up after opening, in the app; nothing sums a gift in SQL. Erasure deletes both
 outright (957), and `pnpm payouts:reseal` moves both onto the newest key with bank accounts.
 
+### The page from abroad (doc 22, P2e; decisions 958 to 965)
+
+Owned by `abroad`. The host manages it; anyone with its link reads it; the venue never does.
+
+| Table | Holds |
+|---|---|
+| `abroad_page` | One a booking (`booking_id`, `organization_id`, the booking's key): `key`, 16 random bytes in base64url (`abroad_page_key_shape`, unique), `is_open`, `stream_url` (https on a YouTube or Facebook host, checked by the API; `abroad_page_stream_https`), `sagun_note` (500 characters), `sagun_qr_key`, where the family's re-encoded QR image is published |
+| `blessing` | A guest's blessing on a page: `name` (60), `message` (300), `status` (`blessing_status`: `PENDING`, `SHOWN`, `HIDDEN`), `created_at`, `decided_at`, set exactly when it isn't waiting (`blessing_decided_when_decided`). Deleted with its page |
+
+Erasure deletes the page, its blessings and its image with the family's bookings (965).
+
 ### Checkout
 
 ```

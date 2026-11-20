@@ -404,6 +404,20 @@ it is 403 `GIFTS_NOT_ALLOWED`; the family's book is the host's alone.
 /v1/family/bookings/:bookingId/gifts/given/:givenId     DELETE: 204. 404 GIVEN_GIFT_NOT_FOUND
 ```
 
+The page from abroad (P2e, decisions 958 to 965), owned by `abroad`. The host's routes are on the
+family's proof and the host's alone (403 `NOT_THE_HOST`); the public ones take the page's key, and
+a wrong key, a closed page and a cancelled function are one 404 `ABROAD_PAGE_NOT_FOUND`.
+
+```
+/v1/family/bookings/:bookingId/abroad                         GET: {isOpen, key, streamUrl, sagunNote, sagunQrUrl, blessings}, waiting blessings first; closed and keyless before the first save. PUT {isOpen, streamUrl, sagunNote}: the first save makes the key. 409 ABROAD_PAGE_CLOSED opening a function not confirmed or completed; 422 for a stream not on YouTube or Facebook over https
+/v1/family/bookings/:bookingId/abroad/blessings/:blessingId   PATCH {status: SHOWN | HIDDEN}. 404 BLESSING_NOT_FOUND
+/v1/family/bookings/:bookingId/abroad/qr                      POST {contentType, sizeBytes}: {uploadId, uploadUrl, uploadHeaders, expiresAt}, to PUT the image straight to storage. DELETE: takes the image down. 409 ABROAD_PAGE_CLOSED before the first save
+/v1/family/bookings/:bookingId/abroad/qr/:uploadId/complete   POST: checks, re-encodes and publishes it. 409 SAGUN_QR_NOT_UPLOADED, 422 INVALID_IMAGE
+/v1/abroad/:key                                               GET, public: the page, the least about the function and the newest 100 shown blessings
+/v1/abroad/:key/screen                                        GET, public: the family, the occasion and the shown blessings, for the hall's screen
+/v1/abroad/:key/blessings                                     POST, public {name, message, botCheckToken}: 202, waiting for the host. 403 BOT_CHECK_FAILED once Turnstile has keys; 422 BLESSING_LIMIT past 500; five per address in ten minutes
+```
+
 ### Check-in
 
 ```

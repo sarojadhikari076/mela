@@ -27,12 +27,6 @@ export class TooManyCheckoutsError extends DomainError {
  * rather than 422, because nothing is wrong with what the buyer asked for — they have not been
  * let in. The storefront resets its widget on this, since a Turnstile token is single-use.
  */
-export class BotCheckFailedError extends DomainError {
-  readonly code = 'BOT_CHECK_FAILED';
-  readonly status = 403;
-  readonly title = 'Finish the check first';
-}
-
 export class CheckoutClosedError extends DomainError {
   readonly code = 'CHECKOUT_CLOSED';
   readonly status = 409;

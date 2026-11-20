@@ -1,0 +1,57 @@
+// Owned by the abroad module (doc 22, P2e; decisions 958 to 965): the family's page from abroad,
+// public to whoever has its link, and the blessings guests leave on it. The host alone manages it;
+// the venue never reads it (rule 4). No money, guests or numbers are on it.
+
+// A blessing waits for the host; shown, it is on the page and the hall's screen; hidden, nowhere.
+enum BlessingStatus {
+  PENDING
+  SHOWN
+  HIDDEN
+
+  @@map("blessing_status")
+}
+
+// One a booking. Its key is the link's, random, so the page is reached by its link alone.
+model AbroadPage {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  bookingId      String   @map("booking_id") @db.Uuid
+  // 16 random bytes, base64url: the link's only secret (decision 959).
+  key            String
+  isOpen         Boolean  @default(false) @map("is_open")
+  // On an allowed YouTube or Facebook host over https (decision 960).
+  streamUrl      String?  @map("stream_url")
+  sagunNote      String?  @map("sagun_note")
+  // Where the family's own QR image is published, re-encoded as an event's images are (963).
+  sagunQrKey     String?  @map("sagun_qr_key")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  booking   Booking    @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  blessings Blessing[]
+
+  // One a booking: a booking's id is unique, so its pair with the venue is too.
+  @@unique([bookingId, organizationId])
+  @@unique([key])
+  @@unique([id, organizationId])
+  @@index([organizationId])
+  @@map("abroad_page")
+}
+
+// A guest's blessing, a name and a few words, held for the host (decision 961).
+model Blessing {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  pageId         String         @map("page_id") @db.Uuid
+  name           String
+  message        String
+  status         BlessingStatus @default(PENDING)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  decidedAt      DateTime?      @map("decided_at") @db.Timestamptz
+
+  page AbroadPage @relation(fields: [pageId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([pageId, status, createdAt])
+  @@index([organizationId])
+  @@map("blessing")
+}

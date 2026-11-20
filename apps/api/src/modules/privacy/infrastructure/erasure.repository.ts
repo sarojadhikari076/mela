@@ -5,13 +5,13 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { spellingsOf } from '#core/sms/phone-numbers.js';
 
-import { GiftsPrivacy } from '../../gifts/index.js';
 import { ERASED_NAME, scrubText } from '../domain/erasure.js';
 
 import { eraseBookings } from './booking-erasure.js';
 import { buyerKeysOf, type BuyerKeys } from './buyer-keys.js';
 import { eraseComplaints } from './complaint-erasure.js';
 import type { ErasureWrite, ScrubTerm } from './erasure-write.js';
+import { FamilyPackErasure } from './family-pack-erasure.js';
 
 export type { ScrubTerm } from './erasure-write.js';
 
@@ -74,7 +74,7 @@ function scrubData(data: Prisma.JsonValue, terms: readonly ScrubTerm[]): Prisma.
 export class ErasureRepository {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly gifts: GiftsPrivacy,
+    private readonly familyPack: FamilyPackErasure,
   ) {}
 
   /**
@@ -131,40 +131,41 @@ export class ErasureRepository {
    * One transaction, because a half-erased person is worse than either end of it: the rows that
    * still name them would have no copy of their data left to explain why.
    */
-  erase(contact: LookupContact, write: ErasureWrite): Promise<ErasureResult> {
+  async erase(contact: LookupContact, write: ErasureWrite): Promise<ErasureResult> {
     const keys = buyerKeysOf(contact);
-
-    return this.prisma.$transaction(async (transaction) => {
+    const { result, images } = await this.prisma.$transaction(async (transaction) => {
       const [orders, tickets, answers] = await this.eraseOrders(transaction, keys, write);
       const checkouts = await this.eraseCheckouts(transaction, keys, write);
       const reports = await this.eraseReports(transaction, keys, write);
 
       await eraseComplaints(transaction, keys.complaints, write);
-      // The ledger first, while the bookings still carry the number that finds them (decision 957).
-      const gifts = await this.gifts.eraseFor(
+      const pack = await this.familyPack.erase(
         transaction,
-        keys.bookings === null
-          ? []
-          : (
-              await transaction.booking.findMany({ where: keys.bookings, select: { id: true } })
-            ).map(({ id }) => id),
+        keys.bookings,
         'phone' in contact ? contact.phone : null,
       );
       const bookings = await eraseBookings(transaction, keys.bookings, write);
       const account = await this.eraseAccount(transaction, keys);
 
       return {
-        erasedAt: write.now.toISOString(),
-        orders,
-        tickets,
-        answers,
-        checkouts,
-        reports,
-        bookings,
-        gifts,
-        account,
+        images: pack.images,
+        result: {
+          erasedAt: write.now.toISOString(),
+          orders,
+          tickets,
+          answers,
+          checkouts,
+          reports,
+          bookings,
+          gifts: pack.gifts,
+          account,
+        },
       };
     }, ERASURE_TRANSACTION);
+
+    await this.familyPack.takeDown(images);
+
+    return result;
   }
 
   /**

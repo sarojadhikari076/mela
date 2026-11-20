@@ -41,6 +41,7 @@ const SCHEMA = join(HERE, '../../../packages/db/prisma/schema');
  * below rather than waved through.
  */
 const MODULE_TABLES: Record<string, readonly string[]> = {
+  abroad: ['AbroadPage', 'Blessing'],
   audit: ['AuditLog'],
   bookings: [
     'Booking',

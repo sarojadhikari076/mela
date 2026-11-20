@@ -1,6 +1,13 @@
 import { readFile } from 'node:fs/promises';
 
-import { clearTexts, expect, followLink, readText, STOREFRONT, test, type Page } from './support';
+import {
+  expect,
+  followLink,
+  proveFamilyNumber as prove,
+  STOREFRONT,
+  test,
+  type Page,
+} from './support';
 
 /**
  * The sagun ledger (doc 22, P2d; decisions 950 to 957), as a family keeps it on the night: the
@@ -19,27 +26,6 @@ const WRITER = '9851000014';
 const ALL_SENT = 'यहाँ लेखिएका सबै सगुन Mela मा पुगे।';
 
 test.use({ storageState: { cookies: [], origins: [] } });
-
-const inbox = (mobile: string) => `977${mobile}@sms.localhost`;
-
-/**
- * Proves `mobile` with the code texted to it. A number gets one code a minute, and the family
- * page's spec may have asked for the host's moments ago, so a code that doesn't come is asked for
- * again once the minute is up.
- */
-async function prove(page: Page, mobile: string) {
-  await expect(async () => {
-    if (await page.getByLabel('SMS को कोड').isVisible()) {
-      await page.getByRole('button', { name: 'अर्को नम्बर प्रयोग गर्नुहोस्' }).click();
-    }
-
-    await clearTexts(page, inbox(mobile));
-    await page.getByLabel('मोबाइल नम्बर').fill(mobile);
-    await page.getByRole('button', { name: 'मलाई कोड SMS गर्नुहोस्' }).click();
-    await expect(page.getByLabel('SMS को कोड')).toBeVisible();
-    await page.getByLabel('SMS को कोड').fill(await readText(page, inbox(mobile), /^(\d{6}) /));
-  }).toPass({ intervals: [65_000], timeout: 150_000 });
-}
 
 async function writeGift(page: Page, giver: string, rupees: string) {
   await page.getByLabel('कसले दिनुभयो').fill(giver);

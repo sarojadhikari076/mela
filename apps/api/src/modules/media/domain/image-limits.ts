@@ -8,3 +8,9 @@ export const IMAGE_LIMITS: Record<ImageKind, ImageLimits> = {
   EVENT_LOGO: { maxWidth: 512, maxHeight: 512 },
   TICKET_IMAGE: { maxWidth: 1200, maxHeight: 1200 },
 };
+
+/**
+ * A family's own payment QR on their page from abroad (decision 963): big enough to scan from a
+ * phone held up to another screen, and re-encoded like any image so nothing but its pixels stays.
+ */
+export const QR_IMAGE_LIMITS: ImageLimits = { maxWidth: 1200, maxHeight: 1200 };

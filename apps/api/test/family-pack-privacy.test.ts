@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 import { buyerDataExportSchema, erasureResultSchema } from '@mela/contracts';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -12,9 +12,10 @@ import { lookupCodeHandlers } from './support/handlers.js';
 import { phoneSaleSteps, startPhoneSale, type PhoneSale } from './support/phone-sale.js';
 
 /**
- * Decision 957: a family's sagun ledger goes with the booking it was kept at, through My data's
- * download and erasure by a number the family proved (decision 801), and the number's own book of
- * what it gave goes with the number. A booking whose number staff only typed keeps its gifts.
+ * The family pack in My data, by a number the family proved (decision 801). The sagun ledger goes
+ * with the booking it was kept at, and the number's own book of what it gave with the number
+ * (decision 957); the page from abroad and its blessings go with the booking (decision 965). A
+ * booking whose number staff only typed keeps its own.
  */
 let phoneSale: PhoneSale;
 let handlers: ReturnType<typeof lookupCodeHandlers>;
@@ -104,7 +105,7 @@ afterAll(async () => {
   await phoneSale.app.close();
 });
 
-describe('My data by phone, and the sagun ledger', () => {
+describe('My data by phone, and the family pack', () => {
   it('downloads the gifts with the booking they were kept at, and what the family gave', async () => {
     const phone = nextNumber();
     const booking = await bookingFor(phone, true);
@@ -159,5 +160,32 @@ describe('My data by phone, and the sagun ledger', () => {
     expect(await prisma.gift.count({ where: { bookingId: proved.id } })).toBe(0);
     expect(await prisma.gift.count({ where: { bookingId: typed.id } })).toBe(1);
     expect(await prisma.givenGift.count({ where: { ownerPhone: e164(phone) } })).toBe(0);
+  });
+
+  it('deletes the page from abroad and its blessings with a proved booking (decision 965)', async () => {
+    const phone = nextNumber();
+    const proved = await bookingFor(phone, true);
+    const typed = await bookingFor(phone, false);
+    const { prisma } = phoneSale;
+
+    for (const booking of [proved, typed]) {
+      await prisma.abroadPage.create({
+        data: {
+          organizationId: booking.organizationId,
+          bookingId: booking.id,
+          key: randomBytes(16).toString('base64url'),
+          isOpen: true,
+          blessings: { create: { name: 'Asha in Tokyo', message: 'Badhai' } },
+        },
+      });
+    }
+
+    const code = await codeFor(phone, 'erasure');
+
+    await http().post('/v1/buyer-data/erasure').send({ phone, country: 'NP', code }).expect(200);
+
+    expect(await prisma.abroadPage.count({ where: { bookingId: proved.id } })).toBe(0);
+    expect(await prisma.blessing.count({ where: { page: { bookingId: proved.id } } })).toBe(0);
+    expect(await prisma.abroadPage.count({ where: { bookingId: typed.id } })).toBe(1);
   });
 });

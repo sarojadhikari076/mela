@@ -101,6 +101,8 @@ model Booking {
   functionEvent FunctionEvent?
   // The family's sagun ledger for this function (gifts.prisma, P2d), which the venue never reads.
   gifts        Gift[]
+  // The family's page from abroad (abroad.prisma, P2e), which the venue never reads.
+  abroadPage   AbroadPage?
 
   @@unique([id, organizationId])
   @@index([organizationId, status])

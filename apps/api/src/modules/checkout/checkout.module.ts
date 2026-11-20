@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { BotCheckService } from '#core/bot-check/bot-check.service.js';
+
 import { CatalogModule } from '../catalog/index.js';
 import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
@@ -21,7 +23,6 @@ import { CheckoutViews } from './application/checkout-views.js';
 import { CheckoutsService } from './application/checkouts.service.js';
 import { PaymentReconciliation } from './application/payment-reconciliation.service.js';
 import { PaymentWithdrawal } from './application/payment-withdrawal.js';
-import { BotCheckService } from './infrastructure/bot-check.service.js';
 import { CheckoutPhoneRepository } from './infrastructure/checkout-phone.repository.js';
 import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
 

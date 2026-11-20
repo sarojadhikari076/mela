@@ -155,6 +155,10 @@
     "delegatePermissionOnce": "Choose each once",
     "householdName": "Enter the household’s name",
     "householdInvited": "Invite at least one person",
-    "giftGiver": "Enter who gave it"
+    "giftGiver": "Enter who gave it",
+    "blessingName": "Enter your name",
+    "blessingMessage": "Write a blessing",
+    "streamUrl": "Paste a YouTube or Facebook link",
+    "plainText": "Use plain text"
   }
 }

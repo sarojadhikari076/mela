@@ -188,6 +188,7 @@ as an event with a pool of one would put a wedding's quote through a checkout bu
 | Saait dates | Platform reference data per BS year (marriage, bratabandha, pasni), entered by staff from the published patro, owned by `platform-settings` | P1c, built (676) |
 | `hosts` | The family's access and delegates, households, invitations and RSVPs, the link to the function's private event (decision 921) | P2a to P2c |
 | `gifts` | The sagun ledger, outside the venue's reach, carried across a family's functions | P2d, built (950-957) |
+| `abroad` | The page from abroad: its link, stream, how to send sagun, blessings and the hall's screen | P2e, built (958-965) |
 
 ### Don't touch
 
@@ -225,6 +226,9 @@ Gift            organisation, booking, the phone's key, who wrote it, sealed (gi
                 cash, QR or in kind, note), currency, written at, struck (P2d, `gifts`, built)
 GivenGift       the host's number, sealed (household, amount, how, note), currency, the day
                 (P2d, `gifts`, built: what the family gave at other households' functions)
+AbroadPage      organisation, booking, a random key, open, stream link, sagun note, QR image
+                (P2e, `abroad`, built)
+Blessing        organisation, page, name, message, waiting, shown or hidden (P2e, `abroad`, built)
 ```
 
 ## Phases
@@ -375,6 +379,27 @@ alone, with what they gave each household before. Mela records gifts and never c
   gift keys (decision 954). The host deletes the whole book from the ledger; My data's download and
   erasure reach it too (decision 957).
 
+### The page from abroad (P2e, built: decisions 958 to 965)
+
+Moment 6: a grandson's message from Tokyo on the hall's screen while the family watches. Relatives
+abroad (2.19 million Nepalis, 2021 census) watch from a phone.
+
+- **The host's** (decision 958), from the family's page: open or close it, paste the stream's link,
+  write how to send sagun and add the family's own QR, share the link into WhatsApp or Viber, open
+  the hall's screen, and show or hide each blessing.
+- **Public to whoever has its link**, `/ne/a/<key>` with a random key (decision 959), showing the
+  least: the family, the occasion, the day in BS and AD, the venue and the start in Nepal's clock
+  and the reader's own (964). Never money, guests, numbers or the hall. Closed or cancelled, it is
+  gone. Nepali by default, with English a tap away.
+- **The stream** is a YouTube or Facebook link over https that opens in its own app (decision 960).
+  Mela hosts and embeds no video.
+- **Sagun** is the family's own words and QR (decision 963), and the page says plainly that Mela
+  doesn't collect or forward money and has no part in the payment (663, 666).
+- **Blessings** are a name and a few lines, held for the host (decision 961), with an address's
+  limit, a page's limit and the storefront's bot check once it has keys.
+- **The hall's screen**, `/ne/a/<key>/screen`, cycles the blessings the host let through, full
+  screen on the TV (decision 962).
+
 ### What the venue can and can't see (rule 4)
 
 | The venue sees | The venue never sees |
@@ -382,6 +407,7 @@ alone, with what they gave each household before. Mela records gifts and never c
 | That the family's page exists, and the link to share it | Who the delegates are, or their numbers |
 | Households invited, RSVPs in, the expected headcount (P2b) | A household's name, number or answer |
 | Arrivals counted at the gate (P2c) | The guest list, on any screen or manifest |
+| | The page from abroad, its link, blessings and the family's bank details (P2e) |
 | Its own bookings, money and receipts, as in P1 | Any gift, total or ledger (P2d) |
 
 The family's actions are never in the venue's audit log, which its admins read. No venue role has

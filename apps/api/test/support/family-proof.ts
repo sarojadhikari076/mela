@@ -19,7 +19,7 @@ type FamilyDoorArgs = {
   handler: () => ReturnType<typeof familyCodeHandler>;
 };
 
-type Method = 'post' | 'patch' | 'delete';
+type Method = 'post' | 'put' | 'patch' | 'delete';
 
 /**
  * The family's way in, for the family pack's tests (P2a's flow, decision 922): ask for a code as

@@ -19,6 +19,7 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 - **Sentry source maps** (`SENTRY_AUTH_TOKEN` at build), and `RELEASE` on `api` and `worker` set to `${{RAILWAY_GIT_COMMIT_SHA}}`. It is a fixed `4129fa51` today, so `/health/ready` and Sentry name the wrong commit; `pnpm ops railway deployment list` has the real one.
 - **One Neon restore drill**, timed, written into `runbooks/database-restore.md`.
 - **`EDGE_PROXY_SECRET` on the API and all three Vercel projects** (decision 589), or every buyer shares one rate limit; then prove it (see Unproven).
+- **`STORAGE_ENDPOINT` on the storefront's Vercel project**, at build, for a family's QR image on its page from abroad (decision 963): without it the storefront's content security policy refuses the upload to storage, and the host's "Add a QR image" fails.
 
 ## Open problems
 
@@ -510,7 +511,7 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 - **A mistyped number on a booking gives its holder the page** (decision 922) until the venue corrects it, which shuts them out at once; delegates a wrong holder added stay on the booking for the real host to remove.
 - **My data's export and erasure don't reach delegate rows yet**: a delegate's name and number stay when they erase by that number, and a host's erasure leaves the delegates they added.
 - **A proof can't be withdrawn early** except by Sign out on that phone; the sagun ledger asks for one from the last day (decision 955).
-- **Delegates are added with a Nepali mobile only** on the page (the API takes any country Mela texts); a relative abroad is P2e's.
+- **Delegates are added with a Nepali mobile only** on the page (the API takes any country Mela texts); P2e's page from abroad needs no number at all, so a relative abroad is a delegate only by a Nepali mobile.
 - **The family's page shows the receipts, not the quote's lines or the terms' cancellation rules**; the quote link still has them.
 
 #### The family's guests (P2b, decisions 926 to 929)
@@ -544,6 +545,16 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 - **The given gift's day is picked as an AD date**, shown in BS beside it; there is no BS date picker yet.
 - **The seeded ledger is dated on the Shresthas' function day**, ten days after seeding, so the demo reads as the night itself.
 - **Mela's role for the ledger is unconfirmed** (decision 957): the venue isn't its controller, and the lawyer answers doc 22's question 4 before a real family keeps one.
+
+#### The page from abroad (P2e, decisions 958 to 965)
+
+- **The page from abroad reads its data in the browser**, so a link shared into WhatsApp shows the site's own preview card, not the family's name, and the page shows a placeholder until the API answers.
+- **A guest can't take back their own blessing**: they gave no number or email to prove it by, so the host hides it on request; My data's download doesn't list a page's blessings.
+- **The page's link can't be changed**: a host who wants a new link closes the page; a "new link" button would be a small change to `AbroadRepository.save`.
+- **The stream link opens YouTube or Facebook in a new tab**, never on the page; a stream the family makes private shows nothing to relatives, which the page doesn't know.
+- **The hall's screen asks every 30 seconds** and shows up to the newest 100 blessings; it names no one beyond what the host let through, and has no QR code of the page for guests in the hall to scan.
+- **The host's settings show the page's link only while the page is open**, and a QR image needs the page saved once.
+- **A delegate can't help with the page**, even with every permission: it is the host's alone (decision 958).
 
 ## Outside the code
 

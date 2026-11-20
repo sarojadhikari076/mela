@@ -127,3 +127,5 @@ export const ISSUE_REPORT_LIMIT = { default: { limit: 5, ttl: minutes(10) } };
 export const ISSUE_LINK_LIMIT = { default: { limit: 30, ttl: minutes(1) } };
 /** Each stream is long-lived, so this only stops a client reconnecting in a loop. */
 export const LIVE_LIMIT = { default: { limit: 30, ttl: minutes(1) } };
+/** A guest's blessing on a family's page from abroad (decision 961): a few, then a pause. */
+export const BLESSING_LIMIT = { default: { limit: 5, ttl: minutes(10) } };

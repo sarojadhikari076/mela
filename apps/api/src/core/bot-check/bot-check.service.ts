@@ -1,13 +1,20 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 
-import { EnvService } from '#core/config/env.service.js';
-import { reportProblem } from '#core/errors/report-problem.js';
+import { EnvService } from '../config/env.service.js';
+import { DomainError } from '../errors/domain-error.js';
+import { reportProblem } from '../errors/report-problem.js';
 
-import { BotCheckFailedError } from '../domain/checkout-errors.js';
+/** No token, or one Cloudflare won't vouch for. */
+export class BotCheckFailedError extends DomainError {
+  readonly code = 'BOT_CHECK_FAILED';
+  readonly status = 403;
+  readonly title = 'Finish the check first';
+}
 
 /**
- * Doc 07's "prove a buyer is a person" before an on-sale. Doc 14, decision 331.
+ * Doc 07's "prove a buyer is a person" before an on-sale (decision 331), and that a blessing on a
+ * family's page from abroad comes from a person (decision 961). In `core` since both use it.
  *
  * Open checkouts are already limited to three per device and ten per address (decision 308), and
  * requests to twenty a minute per address. Neither stops a script with rotating addresses from
@@ -82,14 +89,14 @@ export class BotCheckService {
       reportProblem(
         this.logger,
         { err: error },
-        'Could not reach Turnstile, so the buyer was let through',
+        'Could not reach Turnstile, so the request was let through',
       );
 
       return;
     }
 
     if (!answer.success) {
-      this.logger.warn(`Turnstile refused a checkout: ${(answer['error-codes'] ?? []).join(', ')}`);
+      this.logger.warn(`Turnstile refused a request: ${(answer['error-codes'] ?? []).join(', ')}`);
 
       throw new BotCheckFailedError('That check didn’t pass. Try again.');
     }

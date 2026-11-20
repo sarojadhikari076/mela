@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@mela/db';
 
+import { seedPalaceAbroad } from './palace-abroad.js';
 import { seedPalaceBookings } from './palace-bookings.js';
 import { seedPalaceFamily } from './palace-family.js';
 import { seedPalaceGifts } from './palace-gifts.js';
@@ -75,6 +76,7 @@ export async function seedPalace(prisma: PrismaClient, password: string): Promis
   await seedPalaceFamily(prisma, organization.id);
   await seedPalaceGuests(prisma, organization.id);
   await seedPalaceGifts(prisma, organization.id);
+  await seedPalaceAbroad(prisma, organization.id);
 
   return organization.id;
 }

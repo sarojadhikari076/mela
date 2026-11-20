@@ -155,6 +155,10 @@
     "delegatePermissionOnce": "हरेक एकपटक मात्र छान्नुहोस्",
     "householdName": "घरको नाम लेख्नुहोस्",
     "householdInvited": "कम्तीमा एक जनालाई निम्तो दिनुहोस्",
-    "giftGiver": "कसले दिनुभयो, लेख्नुहोस्"
+    "giftGiver": "कसले दिनुभयो, लेख्नुहोस्",
+    "blessingName": "आफ्नो नाम लेख्नुहोस्",
+    "blessingMessage": "शुभकामना लेख्नुहोस्",
+    "streamUrl": "YouTube वा Facebook को लिङ्क टाँस्नुहोस्",
+    "plainText": "सादा अक्षर मात्र प्रयोग गर्नुहोस्"
   }
 }

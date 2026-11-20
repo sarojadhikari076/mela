@@ -1,3 +1,7 @@
+import { mkdir, rm, stat } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /**
@@ -352,4 +356,66 @@ export async function readText(page: Page, address: string, pattern: RegExp): Pr
 /** Clears what earlier runs texted this address, so a code read next is this run's. */
 export async function clearTexts(page: Page, address: string): Promise<void> {
   await page.request.delete(`${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${address}"`)}`);
+}
+
+/** How long a spec may hold a family number's lock before another treats it as abandoned. */
+const NUMBER_LOCK_STALE_MS = 240_000;
+const NUMBER_LOCK_POLL_MS = 500;
+
+/**
+ * One spec at a time proves a given family number. Specs run side by side in separate workers,
+ * and a seeded number gets one code a minute, so two specs proving the Shresthas' number at once
+ * would spend each other's codes or clear each other's texts. A directory is the lock, because
+ * `mkdir` either makes it or fails, in one step, across processes.
+ */
+async function withNumberLock(mobile: string, work: () => Promise<void>): Promise<void> {
+  const lock = path.join(os.tmpdir(), `mela-e2e-family-${mobile}.lock`);
+
+  for (;;) {
+    try {
+      await mkdir(lock);
+      break;
+    } catch {
+      const held = await stat(lock).catch(() => null);
+
+      if (held && Date.now() - held.mtimeMs > NUMBER_LOCK_STALE_MS) {
+        await rm(lock, { recursive: true, force: true });
+      }
+
+      await new Promise((resolve) => {
+        setTimeout(resolve, NUMBER_LOCK_POLL_MS);
+      });
+    }
+  }
+
+  try {
+    await work();
+  } finally {
+    await rm(lock, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Proves a Nepali mobile on a family page's gate (doc 22, P2), in Nepali, with the code texted to
+ * it, holding the number's lock. A code that doesn't come, because the number had one in the last
+ * minute, is asked for again once the minute is up; a code that was refused is too.
+ */
+export async function proveFamilyNumber(page: Page, mobile: string): Promise<void> {
+  const inbox = `977${mobile}@sms.localhost`;
+  const codeField = page.getByLabel('SMS को कोड');
+
+  await withNumberLock(mobile, async () => {
+    await expect(async () => {
+      if (await codeField.isVisible()) {
+        await page.getByRole('button', { name: 'अर्को नम्बर प्रयोग गर्नुहोस्' }).click();
+      }
+
+      await clearTexts(page, inbox);
+      await page.getByLabel('मोबाइल नम्बर').fill(mobile);
+      await page.getByRole('button', { name: 'मलाई कोड SMS गर्नुहोस्' }).click();
+      await expect(codeField).toBeVisible();
+      await codeField.fill(await readText(page, inbox, /^(\d{6}) /));
+      await expect(codeField).toBeHidden({ timeout: 10_000 });
+    }).toPass({ intervals: [65_000], timeout: 200_000 });
+  });
 }

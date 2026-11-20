@@ -2,9 +2,7 @@ import { beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 
 import type { EnvService } from '#core/config/env.service.js';
 
-import { BotCheckFailedError } from '../domain/checkout-errors.js';
-
-import { BotCheckService } from './bot-check.service.js';
+import { BotCheckFailedError, BotCheckService } from './bot-check.service.js';
 
 /**
  * Decision 331. The property that matters most here is the **off** position: until the owner has

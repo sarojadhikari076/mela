@@ -416,8 +416,11 @@ reads a booking only through `bookings`' `FamilyBookings` port (921). One slice 
   QR side by side; totals, struck mistakes and a spreadsheet download for `GIFTS`; sealed at rest;
   never visible to the venue; carried to the family's next function with what the family gave
   (decisions 950 to 957; `gifts.test.ts`, `e2e/sagun-ledger.spec.ts`)
-- [ ] P2e: the page from abroad: the livestream link, blessings on the hall's screen, and how to
-  send sagun to the family
+- [x] P2e: the page from abroad, `/ne/a/<key>`: public to whoever has its random link and showing
+  the least; the family's YouTube or Facebook stream link; how to send sagun in the family's words
+  and QR, which Mela never collects; blessings held for the host, rate-limited and bot-checked;
+  the hall's screen cycling the ones let through; Nepali first with English (decisions 958 to 965;
+  `abroad.test.ts`, `e2e/page-from-abroad.spec.ts`)
 
 **P2's exit test.** At three real functions, counted arrivals come within 5% of plates served and
 host and palace settle the bill on that number without dispute. Each family exports its ledger,

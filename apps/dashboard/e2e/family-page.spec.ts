@@ -1,11 +1,10 @@
 import { randomInt } from 'node:crypto';
 
 import {
-  clearTexts,
   DASHBOARD,
   expect,
   followLink,
-  readText,
+  proveFamilyNumber,
   signIn,
   test,
   type Page,
@@ -27,8 +26,6 @@ const DESKTOP = { width: 1440, height: 900 };
 const HOST = '9841000001';
 
 test.use({ storageState: { cookies: [], origins: [] } });
-
-const inbox = (mobile: string) => `977${mobile}@sms.localhost`;
 
 async function atUtsav(page: Page) {
   await signIn(page, MANAGER);
@@ -58,13 +55,7 @@ async function sharedLink(page: Page): Promise<string> {
 }
 
 /** Proves `mobile` on the family's page in Nepali, with the code texted to it. */
-async function prove(page: Page, mobile: string) {
-  await clearTexts(page, inbox(mobile));
-  await page.getByLabel('मोबाइल नम्बर').fill(mobile);
-  await page.getByRole('button', { name: 'मलाई कोड SMS गर्नुहोस्' }).click();
-  await expect(page.getByLabel('SMS को कोड')).toBeVisible();
-  await page.getByLabel('SMS को कोड').fill(await readText(page, inbox(mobile), /^(\d{6}) /));
-}
+const prove = proveFamilyNumber;
 
 test('a family opens their page by a code, trusts a relative, and takes it back', async ({
   page,
