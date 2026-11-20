@@ -33,7 +33,6 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
   account deletion, Mela as processor for palace families' data (801), and a private repository.
 
 **Built and live before:** ticketing end to end, Phase N (426-461), the site (580-587), P1 (660-730).
-
 ## Next step
 
 **Building Phase M's M1** (doc 12). **Done:** `apps/business` on Expo SDK 58 with HeroUI Native,
