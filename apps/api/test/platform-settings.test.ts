@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import {
+  appVersionsAnswerSchema,
   platformAuditListSchema,
   platformSettingListSchema,
   problemSchema,
@@ -87,6 +88,42 @@ describe('reading platform settings', () => {
       home: 1_000,
       abroad: 5_000,
     });
+  });
+});
+
+describe('the apps’ minimum versions (decision 975)', () => {
+  const minimum = async (on = app) =>
+    appVersionsAnswerSchema.parse(
+      (await request(on.getHttpServer()).get('/v1/app-versions').expect(200)).body,
+    ).minimum;
+
+  it('turns no app away until staff raise a minimum', async () => {
+    expect(await minimum()).toEqual({ business: '0.0.0', mobile: '0.0.0' });
+  });
+
+  it('answers anyone, signed in or not', async () => {
+    const response = await request(app.getHttpServer()).get('/v1/app-versions').expect(200);
+
+    expect(response.headers['cache-control']).toBe('public, max-age=60');
+  });
+
+  it('serves what an admin sets, in every process, and refuses what isn’t a store version', async () => {
+    await put(admin, 'apps.minimumVersions', {
+      value: { business: '1.2', mobile: '0.0.0' },
+      reason: 'A version with two parts',
+    }).expect(422);
+    await put(admin, 'apps.minimumVersions', {
+      value: { business: '0.2.0', mobile: '0.0.0' },
+      reason: 'The bookings answer changed shape',
+    }).expect(204);
+
+    expect(await minimum()).toEqual({ business: '0.2.0', mobile: '0.0.0' });
+    await expect.poll(async () => (await minimum(other)).business).toBe('0.2.0');
+
+    await put(admin, 'apps.minimumVersions', {
+      value: { business: '0.0.0', mobile: '0.0.0' },
+      reason: 'Back to turning no one away',
+    }).expect(204);
   });
 });
 

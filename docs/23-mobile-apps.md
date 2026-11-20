@@ -113,7 +113,7 @@ These were the current versions on npm on 20 November 2026. M1 pins the newest s
 | Server data | `@mela/api-client` (hey-api) and TanStack Query | The repo's 0.99 / 5.106 | The dashboard's generated client and query options. The cache is persisted for offline reads |
 | Local database | expo-sqlite with SQLCipher, and Drizzle ORM | 58 / 0.45 | One encrypted database per signed-in person, a typed schema, migrations shipped in the app, and live queries for the door (decision 970) |
 | Secrets | expo-secure-store | 58 | Keychain and Keystore, this device only, for the session and the database's key |
-| Auth | Better Auth with `@better-auth/expo`; expo-apple-authentication; `@react-native-google-signin/google-signin` | 1.7.27 / 58 / 17 | The API's own auth, with the session in the secure store, and the native Apple and Google sheets signing in by ID token. The repo's `better-auth` moves from 1.7.14 to the plugin's version |
+| Auth | Better Auth with `@better-auth/expo`; expo-apple-authentication; `@react-native-google-signin/google-signin` | 1.7.26 / 58 / 17 | The API's own auth, with the session in the secure store, and the native Apple and Google sheets signing in by ID token (decision 985) |
 | Payments | `@stripe/stripe-react-native` | 0.81.0, Expo's pin | PaymentSheet with Apple Pay and Google Pay on the organiser's connected account (decision 976) |
 | Scanning | expo-camera, or VisionCamera with its ML Kit barcode plugin | 58 / 5.2 | Chosen by M3's measured spike (decision 971) |
 | Ticket signatures | `@noble/curves` | 2.4 | Audited, dependency-free Ed25519. Hermes has no WebCrypto |

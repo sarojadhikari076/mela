@@ -38,8 +38,9 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
 
 **Building Phase M's M1** (doc 12). **Done:** `apps/business` on Expo SDK 58 with HeroUI Native,
 the `mobile` catalog, Jest, and the gate's checks; `pnpm build` bundles both platforms and proves
-one React (982, 983); pnpm 11.28.13 keeps each project's optional peers its own (984). **Next:** M1b, the API for the apps (`better-auth` 1.7.27 with its Expo
-plugin, direct clients, `GET /v1/app-versions`), then `packages/native`, then sign-in.
+one React (982, 983); pnpm 11.28.13 keeps each project's optional peers its own (984). The
+API serves the apps: Better Auth 1.7.26 with its Expo plugin, the origin guard naming the app,
+`GET /v1/app-versions` (985, 986). **Next:** `packages/native`, then sign-in on the phone.
 **For the owner:** install Xcode and Android Studio (doc 20) so the app can run on a simulator,
 and M0's accounts and phones before a build reaches a phone. P2 is live with its demo families.
 

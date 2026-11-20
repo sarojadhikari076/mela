@@ -264,6 +264,27 @@
         ]
       }
     },
+    "/v1/app-versions": {
+      "get": {
+        "operationId": "AppVersionsController_describe",
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppVersionsAnswerDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    },
     "/v1/booking-quotes/{quoteId}": {
       "get": {
         "operationId": "PublicQuotesController_view",
@@ -51448,6 +51469,7 @@
                     "features",
                     "payouts.holdDaysNew",
                     "payouts.holdDaysStandard",
+                    "apps.minimumVersions",
                     "tax.entertainmentRateBp"
                   ]
                 },
@@ -53131,6 +53153,33 @@
         },
         "required": [
           "items"
+        ],
+        "additionalProperties": false
+      },
+      "AppVersionsAnswerDto_Output": {
+        "type": "object",
+        "properties": {
+          "minimum": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "pattern": "^\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}$"
+              },
+              "mobile": {
+                "type": "string",
+                "pattern": "^\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}$"
+              }
+            },
+            "required": [
+              "business",
+              "mobile"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "minimum"
         ],
         "additionalProperties": false
       }

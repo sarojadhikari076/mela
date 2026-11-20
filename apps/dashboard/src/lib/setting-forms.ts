@@ -5,6 +5,7 @@ import {
   ORGANIZATION_LIMITS,
   ORGANIZATIONS_PER_ACCOUNT,
   PLATFORM_SETTINGS,
+  appVersionSchema,
   SUPPORTED_CURRENCIES,
   type PlatformSettingKey,
 } from '@mela/contracts';
@@ -65,6 +66,42 @@ function single(
       const parsed = parse(value);
 
       return parsed === null ? { field: 'value', error: hint } : { value: parsed };
+    },
+  };
+}
+
+/** The oldest version of each app the API still serves, as the stores number them. */
+function appVersions(): SettingForm {
+  const apps = [
+    { id: 'business', label: 'Mela Business' },
+    { id: 'mobile', label: 'Mela' },
+  ] as const;
+  const hint = 'Three numbers, such as 1.4.0. 0.0.0 turns no one away';
+
+  return {
+    fields: apps.map(({ id, label }) => ({ id, label, hint, isOptional: false })),
+    toText: (value) =>
+      Object.fromEntries(
+        apps.map(({ id }) => {
+          const version = asRecord(value)[id];
+
+          return [id, typeof version === 'string' ? version : ''];
+        }),
+      ),
+    fromText: (text) => {
+      const value: Record<string, string> = {};
+
+      for (const { id } of apps) {
+        const version = (text[id] ?? '').trim();
+
+        if (!appVersionSchema.safeParse(version).success) {
+          return { field: id, error: hint };
+        }
+
+        value[id] = version;
+      }
+
+      return { value };
     },
   };
 }
@@ -213,6 +250,7 @@ export const SETTING_FORMS: Record<PlatformSettingKey, () => SettingForm> = {
   features,
   'payouts.holdDaysNew': () => single('Days after the event ends', '0 to 90', wholeNumber(90)),
   'payouts.holdDaysStandard': () => single('Days after payment', '0 to 90', wholeNumber(90)),
+  'apps.minimumVersions': appVersions,
   'tax.entertainmentRateBp': () =>
     single('Rate in percent', 'A percentage such as 5', parsePercent, showPercent),
 };

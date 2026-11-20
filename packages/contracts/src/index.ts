@@ -38,6 +38,7 @@ export * from './emergency.js';
 export * from './home-time-zone.js';
 export * from './phone.js';
 export * from './media.js';
+export * from './native-apps.js';
 export * from './names.js';
 export * from './my-organizations.js';
 export * from './nullable.js';

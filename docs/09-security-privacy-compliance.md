@@ -34,7 +34,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 
 **Authentication**
 
-- **(Planned, doc 23's mobile apps, decision 981.)** The apps keep the session and their database's key in the Keychain or Keystore for this device only, encrypt their data with SQLCipher, don't pin certificates, block screenshots of codes and the sagun ledger, and wipe a person's data at sign-out or when the API refuses their session. Mela Business offers an app lock.
+- **(Doc 23's mobile apps, decisions 981 and 985.)** The apps sign in through Better Auth's Expo plugin, the same session as a browser's, with the apps' schemes as trusted origins. They keep the session and their database's key in the Keychain or Keystore for this device only, encrypt their data with SQLCipher, don't pin certificates, block screenshots of codes and the sagun ledger, and wipe a person's data at sign-out or when the API refuses their session. Mela Business offers an app lock.
 
 - Sessions in `HttpOnly`, `Secure`, `SameSite=Lax` cookies on the parent domain.
 - Up to 8 accounts can be signed in on one browser, each its own session, switched from the dashboard's account menu (decision 615). Each is a full sign-in, rate limit and two-step code included; switching needs that browser's own signed copy of the session, so a token from anywhere else is refused. Signing out ends every account on the browser, and "Sign out of this account" ends one. The switcher's list hands the page each account's session token, as Better Auth's own session call already does: an XSS bug would expose all of them, not one, which is a reason doc 09's other controls matter more, not less.
@@ -56,7 +56,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 
 - Allow-listed CORS origins, with credentials only for the dashboard and the door app. A call from the storefront, which has no sign-in, has its sign-in cookies dropped before anything reads them, so it is always anonymous even though it shares the dashboard's site (decision 733).
 - Helmet headers and HSTS on the API. Every Next.js app sends a CSP from `@mela/ui/content-security-policy`: nonce-based on the dashboard, and on the storefront and door app, whose pages are cached, inline scripts are allowed while everything else stays locked down. Stripe's required domains are allow-listed on the storefront (doc 14, decision 280), and its `form-action` adds eSewa's two form hosts, test and live, because eSewa takes a payment only as a posted form (decision 437). `connect-src` names no API, because every app proxies `/v1` through its own origin. Every response, static files and prefetches included, also carries `nosniff`, a referrer policy and a `Permissions-Policy` that denies the camera, microphone and location, except the door app's camera (decision 424).
-- CSRF protection for cookie-authenticated mutations, via Origin checks.
+- CSRF protection for cookie-authenticated mutations, via Origin checks. A native app sends no `Origin`, so its change passes only when it names a Mela app in `x-mela-app`, a custom header a browser can't send from another site without a preflight CORS refuses; another site's `Origin` is refused whatever else the request carries (decision 985).
 - Global rate limit per route, by person on signed-in routes and by address on public ones, with tighter limits on auth, lookup, promo, checkout and invitations (doc 14, decisions 189 and 735).
 - Body size limits.
 - API docs are not publicly exposed in production until the public API launches.

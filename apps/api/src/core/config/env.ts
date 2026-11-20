@@ -116,6 +116,9 @@ const envSchema = z
     // Each provider is off until its credentials are set. See docs/17-credentials-setup.md.
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+    // The client ids Google gave the native apps on iOS, comma-separated (decision 985). Their
+    // sign-in tokens name these as their audience; Android's name GOOGLE_CLIENT_ID, the web one.
+    GOOGLE_NATIVE_CLIENT_IDS: z.string().optional(),
     // Apple's Services ID, not the App ID. The key is the .p8 file's contents, with `\n` allowed
     // for line breaks so it fits on one line in an environment variable.
     APPLE_CLIENT_ID: z.string().min(1).optional(),

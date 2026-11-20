@@ -60,6 +60,8 @@ If you'd rather not paste a secret into a chat with Claude, put it in `.env` you
 3. Sign out. Sign up with a password using the same Gmail address: it says the account exists. Sign in with Google instead.
 4. Make a password account with a different address, sign in, and open **Security** from the account menu. **Connected accounts** lists Google. **Connect** only works with a Google account whose email matches.
 
+**For the native apps** (decision 985): in the same Google Cloud project, create an **iOS** client for each app, with the bundle id `com.melatickets.business` or `com.melatickets.app`, and an **Android** client for each, with the package name and the signing certificate's SHA-1 that EAS shows. List the iOS client ids, comma-separated, in `GOOGLE_NATIVE_CLIENT_IDS` on the API; Android's tokens name the web client, `GOOGLE_CLIENT_ID`, which the apps pass as their `webClientId`. Native sign-in is proved on a phone, in Phase M.
+
 **At the release gate:** create a second client, `Mela production`, with `https://app.<domain>` as the origin and `https://api.<domain>/v1/auth/callback/google` as the redirect URI. Then choose **Publish app** under **Audience**, so anyone can sign in. Google asks for a privacy policy and terms link on **Branding** first.
 
 ## Sign in with Apple

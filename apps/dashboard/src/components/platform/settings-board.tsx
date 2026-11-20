@@ -1,6 +1,14 @@
 'use client';
 
-import { Clock, Percent, Receipt, Sliders, Smartphone, ToggleOn } from '@gravity-ui/icons';
+import {
+  ArrowsRotateRight,
+  Clock,
+  Percent,
+  Receipt,
+  Sliders,
+  Smartphone,
+  ToggleOn,
+} from '@gravity-ui/icons';
 import { Button, Heading, Paragraph } from '@heroui/react';
 import type { PlatformSetting, PlatformSettingKey } from '@mela/contracts';
 import { formatDateTime, HOME_TIME_ZONE } from '@mela/i18n';
@@ -63,6 +71,13 @@ const GROUPS: {
     title: 'Tax',
     icon: Receipt,
     keys: [{ key: 'tax.entertainmentRateBp', title: 'Entertainment tax' }],
+  },
+  {
+    id: 'apps',
+    title: 'Apps',
+    icon: ArrowsRotateRight,
+    note: 'An app older than its minimum asks to be updated and does nothing else.',
+    keys: [{ key: 'apps.minimumVersions', title: 'Oldest version still served' }],
   },
 ];
 

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
+import { NATIVE_APP_HEADER, parseNativeAppHeader } from '@mela/contracts';
 import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 
@@ -8,8 +9,20 @@ import { EnvService } from '../config/env.service.js';
 
 const REQUEST_ID_HEADER = 'x-request-id';
 
-/** What the request serializer below is given, and the only three fields it keeps. */
-type LoggedRequest = { id: unknown; method: string; url: string };
+/** What the request serializer below is given, of which it keeps four fields. */
+type LoggedRequest = {
+  id: unknown;
+  method: string;
+  url: string;
+  headers: Record<string, string | string[] | undefined>;
+};
+
+/** The native app that sent a request, as it named itself, and only if it named itself properly. */
+function nativeAppOf({ headers }: LoggedRequest): string | undefined {
+  const header = headers[NATIVE_APP_HEADER];
+
+  return typeof header === 'string' && parseNativeAppHeader(header) ? header : undefined;
+}
 
 const SAFE_REQUEST_ID = /^[\w-]{1,128}$/;
 
@@ -42,10 +55,12 @@ function assignRequestId(req: IncomingMessage, res: ServerResponse): string {
              * buyer's address into every log line for that request. An IP is personal data too,
              * so the rule above rules it out as well; a request is followed by its id instead.
              */
-            req: ({ id, method, url }: LoggedRequest) => ({
-              id,
-              method,
-              url: url.split('?')[0],
+            req: (req: LoggedRequest) => ({
+              id: req.id,
+              method: req.method,
+              url: req.url.split('?')[0],
+              // Which app and version sent it (decision 975), so a fault can be traced to a build.
+              app: nativeAppOf(req),
             }),
           },
           ...(env.get('NODE_ENV') === 'development' && {

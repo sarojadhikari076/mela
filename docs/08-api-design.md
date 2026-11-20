@@ -640,17 +640,19 @@ Stripe refuses to send both kinds to one destination. Each deployed destination 
 
 The handler verifies the signature against the raw body, stores the event and an outbox entry in one transaction, acknowledges with 204, then processes it on a queue. Stripe retries slow or failing endpoints, so heavy work must not happen in the request.
 
-### The mobile apps (planned, doc 23)
+### The mobile apps (doc 23)
 
 Mela and Mela Business call the API at `https://api.melatickets.com` directly, not through a
 frontend's `/v1` proxy (decision 975). Better Auth's Expo client keeps the session cookie in the
-secure store and sends it as a header; every other rule is the web's.
+secure store and sends it as a header, with `expo-origin` naming the app's scheme; every other rule
+is the web's. A change that carries a session and no `Origin` passes the origin guard only when
+`x-mela-app` names a Mela app (decision 985).
 
 ```
-x-mela-app: <business|mobile>/<version> (<ios|android>)    on every request from an app
-GET    /v1/app-versions               public: the oldest version of each app still served
-POST   /v1/me/devices                 {app, platform, pushToken, language}: registers this device for push
-DELETE /v1/me/devices/:deviceId       at sign-out
+x-mela-app: <business|mobile>/<version> (<ios|android>)    on every request from an app; logged
+GET    /v1/app-versions               public, a minute's cache: {minimum: {business, mobile}} (986)
+POST   /v1/me/devices                 (planned) {app, platform, pushToken, language}: registers this device for push
+DELETE /v1/me/devices/:deviceId       (planned) at sign-out
 ```
 
 Buyer accounts (decision 973, doc 12's B1) add Better Auth's phone-number and email-code sign-in

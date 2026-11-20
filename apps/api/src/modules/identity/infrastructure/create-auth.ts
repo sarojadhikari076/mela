@@ -1,5 +1,8 @@
+import { expo } from '@better-auth/expo';
 import {
   AUTH_BASE_PATH,
+  NATIVE_APP_IDS,
+  NATIVE_APP_SCHEMES,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   changePasswordRequestSchema,
@@ -62,6 +65,22 @@ function fallbackName(email: unknown): string {
  * Only providers with credentials are switched on, so a machine without them still runs. Doc 17
  * explains where each value comes from.
  */
+/** The native apps' link schemes, as origins Better Auth trusts (decision 985). */
+const NATIVE_ORIGINS = Object.values(NATIVE_APP_SCHEMES).map((scheme) => `${scheme}://`);
+
+/** A comma-separated list as its entries, without blanks. */
+function listOf(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Google and Apple, each when its credentials are set. Each takes a list of client ids: the first
+ * runs the web's sign-in, and every one is accepted as the audience of an ID token, which is how
+ * the native apps sign in, with the token their platform's own sheet gave them (decision 985).
+ */
 function socialProviders(env: EnvService) {
   const googleId = env.get('GOOGLE_CLIENT_ID');
   const googleSecret = env.get('GOOGLE_CLIENT_SECRET');
@@ -74,7 +93,7 @@ function socialProviders(env: EnvService) {
     ...(googleId &&
       googleSecret && {
         google: {
-          clientId: googleId,
+          clientId: [googleId, ...listOf(env.get('GOOGLE_NATIVE_CLIENT_IDS'))],
           clientSecret: googleSecret,
           // Someone with two Google accounts gets to choose, rather than being signed in silently.
           prompt: 'select_account' as const,
@@ -85,7 +104,7 @@ function socialProviders(env: EnvService) {
       keyId &&
       privateKey && {
         apple: {
-          clientId: appleId,
+          clientId: [appleId, ...Object.values(NATIVE_APP_IDS)],
           // Made at boot and good for 180 days, so the API must restart within that. Doc 16.
           clientSecret: appleClientSecret({ clientId: appleId, teamId, keyId, privateKey }),
           mapProfileToUser: ({ name, email }: AppleProfile) =>
@@ -264,6 +283,7 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
     trustedOrigins: [
       env.get('DASHBOARD_URL'),
       env.get('DOOR_URL'),
+      ...NATIVE_ORIGINS,
       // Apple posts its answer back to the API from its own site.
       ...(env.get('APPLE_CLIENT_ID') ? [APPLE_ORIGIN] : []),
     ],
@@ -322,6 +342,8 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
       }),
       ...switchableAccounts(),
       emailCodes(prisma, env),
+      // Reads the origin the native apps name in `expo-origin`, since an app sends no `Origin`.
+      expo(),
     ],
   });
 }

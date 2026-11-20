@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { SUPPORTED_CURRENCIES } from './currency.js';
 import { featureSwitchesSchema } from './features.js';
 import { MAX_IMAGES_PER_EVENT } from './media.js';
+import { appVersionsSchema } from './native-apps.js';
 import { orNull } from './nullable.js';
 import { platformReasonTextSchema } from './platform.js';
 
@@ -156,6 +157,14 @@ export const PLATFORM_SETTINGS = {
   'payouts.holdDaysNew': { schema: holdDaysSchema, default: 7 },
   /** Days after payment that everyone else's is held (stream A). */
   'payouts.holdDaysStandard': { schema: holdDaysSchema, default: 2 },
+  /**
+   * The oldest version of each native app the API still serves (decision 975). Raised when an
+   * answer an older app would misread changes; until then nothing is turned away.
+   */
+  'apps.minimumVersions': {
+    schema: appVersionsSchema,
+    default: { business: '0.0.0', mobile: '0.0.0' },
+  },
   /** Nepal's entertainment tax, for slice 12's report (stream A). */
   'tax.entertainmentRateBp': {
     schema: z.number().int().min(0).max(BASIS_POINTS),

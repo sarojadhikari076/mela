@@ -142,7 +142,10 @@ catalog:
   sharp: 0.35.5
 
   # Auth, payments, email, errors
-  better-auth: 1.7.14
+  better-auth: 1.7.26
+  # Better Auth's Expo plugin: on the API it reads the apps' origin, in the apps it keeps the
+  # session in the secure store (decision 985). Its version moves with better-auth's.
+  '@better-auth/expo': 1.7.26
   '@node-rs/argon2': 2.2.2
   '@thallesp/nestjs-better-auth': 2.8.0
   '@stripe/react-stripe-js': 7.0.1

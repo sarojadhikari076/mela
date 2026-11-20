@@ -48,6 +48,7 @@
     "@mela/emails": "workspace:*",
     "@mela/i18n": "workspace:*",
     "@mela/pricing": "workspace:*",
+    "@better-auth/expo": "catalog:",
     "better-auth": "catalog:",
     "bullmq": "catalog:",
     "express": "catalog:",

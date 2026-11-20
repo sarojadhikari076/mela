@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 
 import { AnnouncementsController } from './api/announcements.controller.js';
+import { AppVersionsController } from './api/app-versions.controller.js';
 import { OrganizationPlanController, PublicFeesController } from './api/fees.controller.js';
 import { StaffViewPages } from './api/staff-view-pages.interceptor.js';
 import { Announcements } from './application/announcements.js';
@@ -46,7 +47,12 @@ export class PlatformSettingsModule {}
 /** The routes: Mela's public fees, and an organisation's own plan. The API alone loads these. */
 @Module({
   imports: [PlatformSettingsModule],
-  controllers: [PublicFeesController, OrganizationPlanController, AnnouncementsController],
+  controllers: [
+    PublicFeesController,
+    OrganizationPlanController,
+    AnnouncementsController,
+    AppVersionsController,
+  ],
   providers: [
     PublicFeesService,
     Announcements,

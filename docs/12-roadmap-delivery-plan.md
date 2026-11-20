@@ -483,8 +483,10 @@ phones, against doc 23's budgets. Tick an item in the commit that finishes it.
   state, Sentry
 - [ ] Languages: use-intl with the forced `Intl.PluralRules` polyfill, and `@mela/i18n`'s golden
   file proved equal on Hermes on both platforms
-- [ ] The API: `better-auth` 1.7.27 with `@better-auth/expo`, the apps' trusted origins, Apple and
-  Google ID tokens for the apps, direct clients counted by forwarded address, `GET /v1/app-versions`
+- [x] The API: `better-auth` 1.7.26 with `@better-auth/expo`, the apps' trusted origins, Apple and
+  Google ID tokens for the apps, direct clients counted by forwarded address (already so: decision
+  589's guard trusts only the proxies' hop count without the edge secret), `GET /v1/app-versions`
+  (decisions 985 and 986)
 - [ ] Sign in with email and password, Google or Apple, then the two-step or a backup code; forgot
   password; accept an invitation; switch organisation and account; app lock; language and theme;
   delete account; sign out with the wipe
