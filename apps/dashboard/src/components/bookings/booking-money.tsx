@@ -175,15 +175,18 @@ function ScheduleSection({
                     {amount(instalment.amountMinor)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-3 text-xs text-muted">
-                  <span className="min-w-0 truncate">
+                {/* The date wraps whole; the state moves under it, at the right, only if needed. */}
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted">
+                  <span className="min-w-0">
                     {t('panel.dueOn', { date: day(instalment.dueOn) })}
                   </span>
-                  {isStruck ? (
-                    <StatusChip tone="neutral">{t('panel.cancelled')}</StatusChip>
-                  ) : (
-                    <InstalmentState amount={amount} instalment={instalment} />
-                  )}
+                  <span className="ml-auto">
+                    {isStruck ? (
+                      <StatusChip tone="neutral">{t('panel.cancelled')}</StatusChip>
+                    ) : (
+                      <InstalmentState amount={amount} instalment={instalment} />
+                    )}
+                  </span>
                 </div>
               </li>
             );

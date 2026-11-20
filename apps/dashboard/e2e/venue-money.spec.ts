@@ -136,11 +136,12 @@ test('takings add up by cashier over a day, a week or a month, and money due can
 
   const remind = page.getByRole('link', { name: 'Remind Shrestha family on WhatsApp' });
 
+  // In Nepali, as the family reads it, whatever the dashboard's language (decision 912).
   expect(
     decodeURIComponent(
       new URL((await remind.getAttribute('href')) ?? '').searchParams.get('text') ?? '',
     ),
   ).toMatch(
-    /^Namaste Shrestha family, Rs\s[\d,]+ is due for your booking at Utsav Party Palace\.$/,
+    /^नमस्ते Shrestha family, Utsav Party Palace मा तपाईंको बुकिङको Rs\s[\d,]+ तिर्न बाँकी छ।$/,
   );
 });

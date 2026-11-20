@@ -29,11 +29,9 @@ page, Find my tickets, Your data and the help form (860-870).
 
 **What the owner decided on 18 Nov** (recorded as decisions as each slice lands):
 
-- **Launch scope:** palace booking software in Nepal, and ticketing for UK and diaspora events
-  through Stripe. Khalti, eSewa and rupee payouts read "Coming soon" until the Nepal company,
-  merchant agreements and the lawyer's view exist.
-- **Production stays the demo** until the 4 Dec palace visits, behind a demo mode (no indexing,
-  empty sitemap, a banner); it is emptied for the real launch after them.
+- **Launch scope:** palace software in Nepal; UK and diaspora ticketing through Stripe. Khalti,
+  eSewa and rupee payouts read "Coming soon" until the company, merchants and lawyer exist.
+- **Production stays the demo** (`DEMO_MODE`) until the 4 Dec palace visits, then is emptied.
 - **Approved:** quotes agreed in person (736), SMS waiting for staff approval (738), self-serve
   account deletion, Mela as processor for palace families' data (801), and a private repository.
 - **New event keeps its steps**, tightened by design judgement; NPR is written whole (731).
@@ -42,11 +40,12 @@ page, Find my tickets, Your data and the help form (860-870).
 
 ## Next step
 
-**20 Nov: the gate, the palace demo and P2** (the owner tested the UI round on 19 Nov). Done on
-`main`: the SMS spec's cache window (908) and an audit exception for Prisma's `effect` (913); the demo walked at
-375px and polished (909-912: headers, saait days only, money on every agreed booking, Nepali family
-texts; `pnpm db:reset` to see the seed). In progress: P2, the family pack, built ahead of the
-visits at the owner's call, on the `p2-family` branch (decisions 920-969); then one `pnpm gate`.
+**20 Nov: the gate, the palace demo and P2** (the owner tested the UI round on 19 Nov). On `main`:
+the SMS spec's cache window (908), an audit exception for Prisma's `effect` (913), and the demo
+walked at 375px and polished (909-912; `pnpm db:reset` to see the seed). The gate at `8610f2e8`
+passed all but `venue-money.spec.ts`, which wanted the reminder in English; it now expects the
+Nepali (912), and a schedule's due date wraps whole. **Next: `pnpm gate` on this commit.** **P2** is building on `claude/p2-family-eb2e7f` (design `00d08308`, 920-921;
+P2a next, then P2b and P2c); P2d and P2e start from it once P2a lands (950-969). Merge, then gate.
 **Live staff need two-step for `/platform`**: with none, the console now says so, not a 500 (907).
 
 ## The deployment
