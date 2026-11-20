@@ -40,12 +40,12 @@ page, Find my tickets, Your data and the help form (860-870).
 
 ## Next step
 
-**20 Nov: the gate, the palace demo and P2** (the owner tested the UI round on 19 Nov). On `main`:
-the SMS spec's cache window (908), an audit exception for Prisma's `effect` (913), and the demo
-walked at 375px and polished (909-912; `pnpm db:reset` to see the seed). The gate at `8610f2e8`
-passed all but `venue-money.spec.ts`, which wanted the reminder in English; it now expects the
-Nepali (912); the palace demo and quote specs follow a row's link (lost presses). **Next: gate.** **P2** is building on `claude/p2-family-eb2e7f` (design `00d08308`, 920-921;
-P2a next, then P2b and P2c); P2d and P2e start from it once P2a lands (950-969). Merge, then gate.
+**20 Nov: the gate, the palace demo and P2.** On `main`, gated (12 min, every suite green): the SMS
+spec's cache window (908), an audit exception for Prisma's `effect` (913), the demo walked at 375px
+and polished (909-912), and three specs that lost presses to the grid. **Ready for the owner:**
+`pnpm db:reset`, the test guide's "The gate and the palace demo, polished", then `pnpm release`
+and a live reseed. **P2:** P2a done (`cbfa3b23`, 922-925); `p2-family` builds P2b and P2c on
+`claude/p2-family-eb2e7f`, and a card starts P2d and P2e from P2a (950-969). Merge all, then gate.
 **Live staff need two-step for `/platform`**: with none, the console now says so, not a 500 (907).
 
 ## The deployment
@@ -73,6 +73,6 @@ live until Sparrow (doc 20).
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **The gate, the palace demo and P2** (20 Nov, lead): 908-912 on `main`; P2 in its own session.
+- **The gate, the palace demo and P2** (20 Nov, lead): 908-913 on `main`, gated; P2 in sessions.
 - **Pre-launch pass, wave 2 and the owner's UI review** (19 Nov, lead): 814, wave 2's three streams,
   the gate's eight browser fixes (815), Next 16.4.6 with audit in check (816), three review streams.
