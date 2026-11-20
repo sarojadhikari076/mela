@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import 'uniwind';
 @import 'heroui-native/styles';
+/* Mela's colours and shapes, written from the web's theme (decision 987). */
+@import '@mela/native/theme.css';
 
 /* Tailwind finds class names in the app's own source. */
 @source './';

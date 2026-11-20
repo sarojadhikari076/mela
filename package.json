@@ -47,6 +47,7 @@
     "duplicates": "jscpd apps packages",
     "lint:ratchet": "node scripts/lint-ratchet.mjs",
     "lint:copy": "node scripts/copy-lint.mjs",
+    "native:theme": "node scripts/native-theme.mjs",
     "measure:js": "node scripts/measure-page-js.mjs",
     "coverage": "turbo run test:coverage",
     "worktree:setup": "bash scripts/worktree-setup.sh",

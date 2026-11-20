@@ -1,0 +1,36 @@
+{
+  "name": "@mela/native",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "What Mela's native apps share: theme, providers, and the pieces every screen needs.",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "//exports": "Source, not dist: only Metro and Jest read this package, and both compile TypeScript as they bundle (decision 987).",
+  "exports": {
+    "./theme.css": "./theme.css",
+    "./providers": "./src/providers.tsx"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc"
+  },
+  "peerDependencies": {
+    "heroui-native": "catalog:mobile",
+    "react": "catalog:mobile",
+    "react-native": "catalog:mobile",
+    "react-native-gesture-handler": "catalog:mobile"
+  },
+  "devDependencies": {
+    "@mela/config": "workspace:*",
+    "@types/react": "catalog:",
+    "eslint": "catalog:",
+    "heroui-native": "catalog:mobile",
+    "react": "catalog:mobile",
+    "react-native": "catalog:mobile",
+    "react-native-gesture-handler": "catalog:mobile",
+    "typescript": "catalog:"
+  }
+}

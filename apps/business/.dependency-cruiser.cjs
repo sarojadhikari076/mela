@@ -41,10 +41,12 @@ module.exports = {
     },
     {
       name: 'packages-not-bypassed',
-      comment: 'A shared package is reached by its name and built entry, never its source.',
+      comment:
+        'A shared package is reached by its name and built entry, never its source. ' +
+        '@mela/native is the exception: Metro compiles its source, so its exports name it.',
       severity: 'error',
       from: {},
-      to: { path: 'packages/[^/]+/src/' },
+      to: { path: 'packages/[^/]+/src/', pathNot: 'packages/native/src/' },
     },
   ],
   options: {

@@ -19,6 +19,7 @@
     "boundaries": "depcruise src --config .dependency-cruiser.cjs"
   },
   "dependencies": {
+    "@mela/native": "workspace:*",
     "expo": "catalog:mobile",
     "expo-constants": "catalog:mobile",
     "expo-dev-client": "catalog:mobile",

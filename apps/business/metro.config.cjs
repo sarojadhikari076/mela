@@ -5,27 +5,38 @@ const { getDefaultConfig } = require('expo/metro-config');
 const { withUniwindConfig } = require('uniwind/metro');
 
 /**
- * Packages a bundle must hold once (decision 968). A workspace package, such as
- * `@mela/api-client`, resolves its own dependencies from its own folder, where pnpm links the web's
- * React; resolved from there, it would bring a second React into the app, and React Native refuses
- * any React but its renderer's. So these resolve from this app alone, and `scripts/one-react.mjs`
- * fails the build if a bundle holds two copies anyway.
+ * Every package a bundle must hold once (decision 968): React and React Native, whose renderer
+ * refuses a second React, and every library that keeps state in a React context. A workspace
+ * package, such as `@mela/native` or `@mela/api-client`, resolves its own dependencies from its own
+ * folder, where pnpm links copies of its own; resolved from there, it would bring a second copy
+ * into the app. So a bare import from a workspace package resolves from this app first, and only
+ * falls back to the package's own folder for something the app doesn't have.
+ * `scripts/one-react.mjs` fails the build if a bundle holds two copies anyway.
  */
-const SINGLETONS = ['react', 'react-dom', 'react-native', '@tanstack/react-query'];
+const WORKSPACE_PACKAGES = path.resolve(__dirname, '../../packages') + path.sep;
 
 const config = getDefaultConfig(__dirname);
 const fromThisApp = path.join(__dirname, 'package.json');
 const upstream = config.resolver.resolveRequest;
 
+/** @param {string} moduleName */
+const isBare = (moduleName) => !moduleName.startsWith('.') && !path.isAbsolute(moduleName);
+
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const resolve = upstream ?? context.resolveRequest;
-  const singleton = SINGLETONS.some(
-    (name) => moduleName === name || moduleName.startsWith(`${name}/`),
-  );
+  const fromWorkspacePackage =
+    context.originModulePath.startsWith(WORKSPACE_PACKAGES) &&
+    !context.originModulePath.includes(`${path.sep}node_modules${path.sep}`);
 
-  return singleton
-    ? resolve({ ...context, originModulePath: fromThisApp }, moduleName, platform)
-    : resolve(context, moduleName, platform);
+  if (fromWorkspacePackage && isBare(moduleName)) {
+    try {
+      return resolve({ ...context, originModulePath: fromThisApp }, moduleName, platform);
+    } catch {
+      // Not a dependency of the app: the package's own copy is the only one.
+    }
+  }
+
+  return resolve(context, moduleName, platform);
 };
 
 module.exports = withUniwindConfig(config, {

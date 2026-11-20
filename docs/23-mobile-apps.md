@@ -301,9 +301,9 @@ share: receipts, function sheets, and box office tickets at 80 mm. Bluetooth the
 ### Look and feel
 
 - **HeroUI Native at its defaults**, in Mela's colours.
-- **One token source.** Mela's colours, radii and type tokens move into one CSS file that the web
-  theme and both apps import. If Uniwind can't import it across packages, a script writes the
-  native copy and a test fails when the two drift.
+- **One token source.** The web's `packages/ui/theme.css` sets every token. `pnpm native:theme`
+  writes the colours and shapes HeroUI Native reads into `packages/native/theme.css`, and a test
+  fails when the two drift (decision 987).
 - **Native where it counts:** tabs, stacks, sheets, haptics, the share sheet and system pickers.
   HeroUI Native has no calendar and HeroUI Pro isn't bought, so the Bikram Sambat month grid is
   Mela's own, as it is on the dashboard.

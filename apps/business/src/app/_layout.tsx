@@ -1,8 +1,7 @@
 import '../global.css';
 
+import { Providers } from '@mela/native/providers';
 import { Stack } from 'expo-router';
-
-import { Providers } from '../shared/providers';
 
 export default function RootLayout() {
   return (
