@@ -42,10 +42,11 @@ one React (982, 983); pnpm 11.28.13 keeps each project's optional peers its own 
 API serves the apps: Better Auth 1.7.26 with its Expo plugin, the origin guard naming the app,
 `GET /v1/app-versions` (985, 986). `packages/native` holds the shared theme (987), auth and API
 clients; Mela Business signs in with a password and two-step code, switches organisation and
-signs out, in English and Nepali, proved by Jest (988). **Next:** M1's rest (doc 12): account
-switch, app lock, language, delete account, forgot password and invitations.
-**For the owner:** install Xcode and Android Studio (doc 20) so the app can run on a simulator,
-and M0's accounts and phones before a build reaches a phone. P2 is live with its demo families.
+signs out, in English and Nepali, proved by Jest (988). **Now:** the build Mac's toolchain. The
+Android SDK (platform 37.0, NDK 27.1, a Pixel image) is installing into `~/Library/Android/sdk`,
+licences accepted by the owner; watchman is skipped, as it conflicts with Homebrew's `thrift`.
+**Next:** a Pixel emulator, `pnpm --filter @mela/business android`, sign in against `pnpm dev`;
+then iOS once **the owner** installs Xcode and runs doc 20's `sudo` line; then M1's rest (doc 12).
 
 ## The deployment
 
