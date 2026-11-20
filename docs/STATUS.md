@@ -11,13 +11,12 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**Phase M, the mobile apps, is planned and comes next** (20 Nov; decisions 966-981, ADRs 0011 and
-0012, doc 23, doc 12's Phase M), and M1 is being built. Two Expo apps on HeroUI Native share the
-web's `contracts`, `pricing`, `i18n` and API client: **Mela Business** (palace, door, box office,
-organiser, console) first, aimed at the first paying palace; then **Mela** (buyers, families,
-guests), with buyer accounts on the web and in the app. **The owner decided on 20 Nov:** two apps,
-staff first; personal Apple and Google accounts until the company exists; buyer accounts with five
-ways in and guest checkout kept; the whole console in Mela Business, last; Expo's free tier.
+**Phase M, the mobile apps, is being built** (20 Nov; decisions 966-981, ADRs 0011 and 0012,
+doc 23, doc 12's Phase M). Two Expo apps on HeroUI Native share the web's `contracts`, `pricing`,
+`i18n` and API client: **Mela Business** (palace, door, box office, organiser, console) first,
+aimed at the first paying palace; then **Mela** (buyers, families, guests). **Owner, 20 Nov:** two
+apps, staff first; personal store accounts until the company exists; buyer accounts on web and app,
+five ways in, guest checkout kept; the whole console in Mela Business, last; Expo's free tier.
 
 **P2, the family pack, is built, merged and live** (20 Nov, decisions 914-965; doc 22, doc 12's P2):
 the family's page and delegates (P2a), households (P2b), passes and arrivals (P2c), the sagun
@@ -33,6 +32,7 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
   account deletion, Mela as processor for palace families' data (801), and a private repository.
 
 **Built and live before:** ticketing end to end, Phase N (426-461), the site (580-587), P1 (660-730).
+
 ## Next step
 
 **Building Phase M's M1** (doc 12). **Done:** `apps/business` on Expo SDK 58 with HeroUI Native,
