@@ -11,44 +11,40 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The pre-launch pass** (18-19 Nov, decisions 731-813): three audits, a design research round,
-then fixes in slices on `main` (`git log` has each). Money and security: whole rupees, the
-late-refund race, the storefront always signed out, team links that ask first, per-person rate
-limits, SMS approval and caps, code-email caps, a key ring for sealed accounts (809), emails that
-can't repeat on a retry (810) and link no Google font (811), resent texts keyed by job (812), lookup codes keyed by their code (814). Palaces: quotes agreed in person,
-readable codes, the quote cap, cancelled bookings, families' privacy rights. Short tables hug their
-rows (808). Doc 20 is now a one-line-an-item register, starting with the owner's launch settings.
-Ops and docs: Next 16.4.6, `pnpm audit` in `pnpm check` (816), `pnpm gate`, private material out of git, ten ADRs (`docs/adr/`).
-**The redesign is merged.** Wave 1 (740-797): the dashboard's status tones, workspace sidebar,
-event header tabs and page templates; email-code sign-up, setup by country, a three-step first
-event, account deletion; launch-scope claims, `DEMO_MODE`, `/palaces`, a focused checkout, a
-two-column event page. Wave 2 (19 Nov): the venue's calendar, bookings search, booking page,
-forward book, Takings, functions and halls (820-827); Settings as pages with one save bar, and
-Account's Security, Preferences, Notifications and Organisations (840-848); checkout, the order
-page, Find my tickets, Your data and the help form (860-870).
+**P2, the family pack, is built and merged** (20 Nov, decisions 914-965; doc 22, doc 12's P2):
 
-**What the owner decided on 18 Nov** (recorded as decisions as each slice lands):
+- **P2a**, the family's page `/ne/f/<booking>`, opened by a texted code, with delegates (922-925).
+- **P2b**, households invited by their own links, their answers and the headcount (926-929).
+- **P2c**, household passes ("how many?" at the door) and arrivals (930-933). A function follows
+  its booking: confirmed, moved or cancelled (934-936).
+- **P2d**, the sagun ledger, written at an offline gift table, for the family alone (950-957).
+- **P2e**, the page from abroad, with its blessings and the hall's screen (958-965).
+
+Built in three sessions and merged with decisions 914 (`FamilyPages` is access alone) and 915
+(the gate runs beside a `pnpm dev` from another checkout). P2's exit test needs real functions.
+**Before it, 18-20 Nov:** the pre-launch pass (731-816: audits, money, security and palace fixes,
+`pnpm gate`, ten ADRs), the redesign's two waves (740-870) and the polished palace demo (908-913).
+
+**What the owner decided on 18 Nov:**
 
 - **Launch scope:** palace software in Nepal; UK and diaspora ticketing through Stripe. Khalti,
   eSewa and rupee payouts read "Coming soon" until the company, merchants and lawyer exist.
 - **Production stays the demo** (`DEMO_MODE`) until the 4 Dec palace visits, then is emptied.
 - **Approved:** quotes agreed in person (736), SMS waiting for staff approval (738), self-serve
   account deletion, Mela as processor for palace families' data (801), and a private repository.
-- **New event keeps its steps**, tightened by design judgement; NPR is written whole (731).
 
-**P2, the family pack** (`claude/p2-family-eb2e7f`, 920-936): P2a, the family's page with delegates; P2b, households and RSVPs; P2c, household passes ("how many?" at the door), arrivals, and a function that follows its booking.
-**P2d and P2e** (`claude/exciting-liskov-5761c9`, from P2a): built, the sagun ledger with an offline gift table (950-957) and the page from abroad (958-965).
 **Built and live before:** ticketing end to end, Phase N (426-461), the site (580-587), P1 (660-730).
 
 ## Next step
 
-**20 Nov: the gate, the palace demo and P2.** On `main`, gated (12 min, every suite green): the SMS
-spec's cache window (908), an audit exception for Prisma's `effect` (913), the demo walked at 375px
-and polished (909-912), and three specs that lost presses to the grid. **Ready for the owner:**
-`pnpm db:reset`, the test guide's "The gate and the palace demo, polished", then `pnpm release`
-and a live reseed. **P2:** P2a done (`cbfa3b23`, 922-925); `p2-family` builds P2b and P2c on
-`claude/p2-family-eb2e7f`, and a card starts P2d and P2e from P2a (950-969). Merge all, then gate.
-**Live staff need two-step for `/platform`**: with none, the console now says so, not a 500 (907).
+**Ready for the owner.** `main` is gated with P2 in it. Run `pnpm db:reset`: P2 adds seven
+migrations and seeds delegates, households, passes, a ledger and a page from abroad. Then work
+through the test guide's "P2, the family pack" section, then `pnpm release` and a live reseed.
+Before that release, put `STORAGE_ENDPOINT` on the storefront's Vercel project (doc 20's launch
+settings). Live families can't get a code until Sparrow is set up.
+**Next to build:** P3, quiet dates (doc 12), unless the 4 Dec visits answer doc 16's P2
+questions first (plates on arrivals, venue door staff, the ledger's legal role).
+**Live staff need two-step for `/platform`**: with none, the console says so, not a 500 (907).
 
 ## The deployment
 
@@ -67,14 +63,17 @@ live until Sparrow (doc 20).
 - `pnpm db:seed`: 7 organisations (Dhun Live sells in rupees, has an SMS order, box office sales
   and `admin@` as an admin; Saptarangi sells in dollars; Utsav Party Palace is a venue only), 3
   Riverside events, each full, partial or empty so every screen is seen in each state.
+- Utsav's families: the Shresthas (host `9841000001`) have delegates, households, a ledger and a
+  page from abroad; the Karkis (`9851000002`) and Bhattarais (`9801000003`) have households.
+  Codes land in Mailpit as `977<number>@sms.localhost`. Passes come from the worker.
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `seller@` (box office, Dhun Live),
   `support@mela.com`, all `Admin@123`. **`pnpm db:reset` restores the seed, and drops the rest.**
-- The local `admin@` is "Platform Admin", so `account.setup.ts` fails under `test:e2e:dev` only.
 - After pulling a schema change: `pnpm db:deploy`, `pnpm --filter @mela/db generate`, and
   `pnpm openapi` with `pnpm --filter @mela/api-client generate` when an endpoint changed.
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).
-- **P2a to P2c** (20 Nov, P2 session): design (920, 921), the family's page and delegates, households and RSVPs, household passes and arrivals (930-933), the function following its booking (934-936).
-- **The gate, the palace demo and P2** (20 Nov, lead): 908-913 on `main`, gated; P2 in sessions.
+- **P2a to P2c** (20 Nov, P2 session): design (920, 921), the family's page, households, passes and
+  arrivals (922-933), and a function that follows its booking (934-936).

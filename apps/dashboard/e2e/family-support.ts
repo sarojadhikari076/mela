@@ -1,4 +1,4 @@
-import { clearTexts, DASHBOARD, expect, readText, signIn, STOREFRONT, type Page } from './support';
+import { DASHBOARD, expect, proveFamilyNumber, signIn, STOREFRONT, type Page } from './support';
 
 /**
  * The family pack's browser steps (doc 22, P2b and P2c): a host proving their number on `/ne/f`,
@@ -24,14 +24,9 @@ export async function atUtsav(page: Page, account = MANAGER) {
 
 /** Opens `/ne/f` and proves the host's number, as they would type it, with the code texted. */
 export async function signInAsHost(page: Page, host: string) {
-  const inbox = `977${host}@sms.localhost`;
-
-  await clearTexts(page, inbox);
   await page.goto(`${STOREFRONT}/ne/f`);
-  await page.getByLabel('मोबाइल नम्बर').fill(host);
-  await page.getByRole('button', { name: 'मलाई कोड SMS गर्नुहोस्' }).click();
-  await expect(page.getByLabel('SMS को कोड')).toBeVisible();
-  await page.getByLabel('SMS को कोड').fill(await readText(page, inbox, /^(\d{6}) /));
+  // Locked by number: P2c's two specs prove the Bhattarais' at once in a parallel run.
+  await proveFamilyNumber(page, host);
   await expect(page.getByRole('heading', { level: 1, name: 'तपाईंका बुकिङ' })).toBeVisible();
 }
 
