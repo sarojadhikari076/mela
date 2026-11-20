@@ -14,6 +14,8 @@ import {
   DelegatesRepository,
   FamilyCodeHandler,
   FamilyReach,
+  FunctionFollower,
+  FunctionPasses,
 } from '../../src/modules/hosts/index.js';
 import {
   CodeAllowance,
@@ -147,5 +149,19 @@ export function familyCodeHandler(
       app.get(FeatureGate, { strict: false }),
       app.get(OrganizationLimits, { strict: false }),
     ),
+  );
+}
+
+/**
+ * The worker's reaction to a booking's change (decision 934), on the HTTP app's own services: the
+ * function's event and passes made to match the booking as it now stands.
+ */
+export function functionFollower(app: INestApplicationContext) {
+  return new FunctionFollower(
+    NO_REGISTRY,
+    app.get(FamilyBookings, { strict: false }),
+    app.get(FunctionPasses, { strict: false }),
+    app.get(TenantContext, { strict: false }),
+    app.get(ClsService, { strict: false }),
   );
 }

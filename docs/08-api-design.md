@@ -384,13 +384,11 @@ reads counts only.
 /v1/organizations/:orgId/venue/bookings/:bookingId/headcount         GET, read Booking: households, invited, answered, coming, awaiting, awaitingInvited, guaranteeBy, isOpen, arrived
 ```
 
-Household passes (P2c, decisions 930 to 933): `GET …/guests` gives each household `hasPass`, and
+Household passes (P2c, decisions 930 to 936): `GET …/guests` gives each household `hasPass`, and
 the headcount `arrived`, the people the door let in, null before the function has an event. A
-household's invitation carries `pass: {qrSvg, code, admits}` once it has one.
-
-```
-/v1/family/bookings/:bookingId/passes                                POST, GUESTS: issues every pass still due on a confirmed booking; the guest list, as GET …/guests
-```
+household's invitation carries `pass: {qrSvg, code, admits}` while the booking is confirmed and it
+has one; opening it issues a pass still due (decision 935). Passes have no route of their own: the
+worker issues and revokes them as the booking changes (decision 934).
 
 `GET /v1/family/bookings/:bookingId` also answers `headcount`, for every reader of the page.
 

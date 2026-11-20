@@ -1743,12 +1743,7 @@
       "removed": "{name} is no longer invited.",
       "shareText": "{family} invites you. Tell them how many are coming: {link}",
       "arrived": "{arrived} of {coming} arrived",
-      "hasPass": "Pass ready",
-      "passesTitle": "Passes for the gate",
-      "passesHint": "Each household that’s coming gets one pass on its own link, for everyone it invites. The door scans it once and asks how many.",
-      "passesNeeded": "{count, plural, one {# household is coming without a pass yet.} other {# households are coming without a pass yet.}}",
-      "issuePasses": "Make their passes",
-      "passesIssued": "Their passes are on their links."
+      "hasPass": "Pass ready"
     }
   },
   "invitation": {

@@ -1,13 +1,19 @@
 import type { PrismaClient } from '@mela/db';
 
+import { BOOKING_CHANGED_TOPIC } from '../modules/bookings/domain/booking-topics.js';
+
 import { grantDelegates } from './palace-family.js';
 
 /**
  * The family pack's guests (doc 22, P2b): the Shresthas' wedding has invited households, most
  * answered, a few not, one that can't come and one texted its link; the Karkis' reception a few;
- * the Bhattarais' bratabandha a few whose passes for the gate are still to be made (P2c); every
- * other booking none, so the family's page and the venue's counts are seen full, partial and
- * empty. Their son Anish may invite guests. Invented households and numbers.
+ * the Bhattarais' bratabandha a few (P2c); every other booking none, so the family's page and
+ * the venue's counts are seen full, partial and empty. Their son Anish may invite guests.
+ * Invented households and numbers.
+ *
+ * The bookings were confirmed after their households answered, as a family's usually are, so each
+ * records the confirmation's `booking.changed` for the worker, which issues their passes for the
+ * gate exactly as it would on the night (decision 934).
  */
 type SeedHousehold = {
   name: string;
@@ -39,8 +45,8 @@ const HOUSEHOLDS: Readonly<Record<string, readonly SeedHousehold[]>> = {
     { name: 'Adhikari family, Chabahil', invited: 4, coming: 4 },
     { name: 'Poudel family, Koteshwor', invited: 3 },
   ],
-  // P2c: the bratabandha's households answered while it was held, so their passes for the gate
-  // wait for the family's "Make their passes" (`e2e/family-passes.spec.ts`, the door's own spec).
+  // P2c: the bratabandha's households answered while it was held; their passes for the gate come
+  // with the confirmation the worker follows (`e2e/family-passes.spec.ts`, the door's own spec).
   'Bhattarai family': [
     { name: 'Pandey family, Baluwatar', invited: 5, coming: 5 },
     { name: 'Khadka family, Budhanilkantha', invited: 4, coming: 3 },
@@ -90,6 +96,13 @@ export async function seedPalaceGuests(
         },
       });
     }
+
+    await prisma.outboxEvent.create({
+      data: {
+        topic: BOOKING_CHANGED_TOPIC,
+        payload: { organizationId, bookingId: booking.id, change: 'confirmed' },
+      },
+    });
   }
 
   await grantDelegates(prisma, { organizationId, name: { in: INVITERS } }, 'GUESTS');

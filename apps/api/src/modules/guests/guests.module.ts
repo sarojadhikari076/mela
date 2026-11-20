@@ -14,8 +14,9 @@ import { GuestsService } from './application/guests.service.js';
 import { GuestImportsRepository } from './infrastructure/guest-imports.repository.js';
 
 /**
- * Guest lists. Sits above `orders`, `inventory`, `catalog` and `ticketing`, like `refunds`. It has
- * no worker side, because a guest's tickets and email go through the order's own outbox event.
+ * Guest lists. Sits above `orders`, `inventory`, `catalog` and `ticketing`, like `refunds`. A
+ * guest's tickets and email go through the order's own outbox event; its worker side is only for
+ * a palace family's passes (`GuestsWorkerModule`, decision 934).
  */
 @Module({
   imports: [

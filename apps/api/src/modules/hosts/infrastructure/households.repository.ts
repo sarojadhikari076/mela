@@ -70,6 +70,16 @@ export class HouseholdsRepository {
     });
   }
 
+  /** Every pass a booking's households were given, removed households' included (P2c). */
+  async passOrders(bookingId: string): Promise<string[]> {
+    const rows = await this.prisma.client.household.findMany({
+      where: { bookingId, passOrderId: { not: null } },
+      select: { passOrderId: true },
+    });
+
+    return rows.flatMap(({ passOrderId }) => (passOrderId ? [passOrderId] : []));
+  }
+
   async one(bookingId: string, id: string, transaction?: TenantTransaction) {
     if (!isUuid(id)) {
       return null;

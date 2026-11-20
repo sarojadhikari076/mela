@@ -13,7 +13,7 @@ import {
   type HouseholdRow,
 } from '../infrastructure/households.repository.js';
 
-import { FunctionPasses } from './function-passes.js';
+import { FunctionReads } from './function-reads.js';
 
 /** The answering window of a booking: its deadline, and whether answers are still taken. */
 export type GuestWindow = Pick<Headcount, 'guaranteeBy' | 'isOpen'>;
@@ -27,7 +27,7 @@ export type GuestWindow = Pick<Headcount, 'guaranteeBy' | 'isOpen'>;
 export class GuestBook {
   constructor(
     private readonly households: HouseholdsRepository,
-    private readonly passes: FunctionPasses,
+    private readonly reads: FunctionReads,
     private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
@@ -45,7 +45,7 @@ export class GuestBook {
   async headcount(facts: FamilyBookingFacts): Promise<Headcount> {
     const [households, arrived] = await Promise.all([
       this.households.live(facts.id),
-      this.passes.arrived(facts.id),
+      this.reads.arrived(facts.id),
     ]);
 
     return headcountOf(households, { ...this.windowOf(facts), arrived });

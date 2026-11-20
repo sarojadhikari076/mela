@@ -126,7 +126,7 @@ describe('a household’s pass', () => {
     expect(await prisma.issuedTicket.count({ where: { eventId: ticket.eventId } })).toBe(1);
   });
 
-  it('is not issued while the booking is only held, and is when the family asks once confirmed', async () => {
+  it('is not issued while the booking is only held, and is when the household opens its link once confirmed', async () => {
     const host = quotes.newMobile();
     const booking = await heldFor(host);
     const token = await prove(host);
@@ -135,19 +135,21 @@ describe('a household’s pass', () => {
     expect((await answered(rana.link, 2)).pass).toBeNull();
     expect(await prisma.functionEvent.count({ where: { bookingId: booking.id } })).toBe(0);
 
+    // Confirmed by hand here, so with no `booking.changed` for the worker to follow (decision 935).
     await confirm(booking);
 
-    const guests = familyGuestsSchema.parse(
-      (await asFamily(token).send('post', `/bookings/${booking.id}/passes`).expect(200)).body,
-    );
-
-    expect(guests.households[0]?.hasPass).toBe(true);
     expect((await invitation(rana.link).get().expect(200)).body).toMatchObject({
       pass: { admits: 4 },
     });
+
+    const guests = familyGuestsSchema.parse(
+      (await asFamily(token).get(`/bookings/${booking.id}/guests`).expect(200)).body,
+    );
+
+    expect(guests.households[0]?.hasPass).toBe(true);
   });
 
-  it('is one valid pass when two presses issue it at the same moment', async () => {
+  it('is one valid pass when two opens of its link issue it at the same moment', async () => {
     const host = quotes.newMobile();
     const booking = await heldFor(host);
     const token = await prove(host);
@@ -155,11 +157,7 @@ describe('a household’s pass', () => {
 
     await answered(rana.link, 2);
     await confirm(booking);
-    await Promise.all(
-      [1, 2].map(async () =>
-        asFamily(token).send('post', `/bookings/${booking.id}/passes`).expect(200),
-      ),
-    );
+    await Promise.all([1, 2].map(async () => invitation(rana.link).get().expect(200)));
 
     const made = await functionOf(booking);
     const household = await prisma.household.findUniqueOrThrow({ where: { id: rana.id } });

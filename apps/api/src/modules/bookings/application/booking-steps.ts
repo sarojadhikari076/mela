@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { EnvService } from '#core/config/env.service.js';
+import { writeOutboxEventIn } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
@@ -11,6 +12,7 @@ import {
 
 import { BookingNotFoundError, BookingStatusConflictError } from '../domain/booking-errors.js';
 import { mayTake, type BookingStep } from '../domain/booking-status.js';
+import { BOOKING_CHANGED_TOPIC } from '../domain/booking-topics.js';
 import { signQuote } from '../domain/quote-token.js';
 import { BookingAgreementsRepository } from '../infrastructure/booking-agreements.repository.js';
 import {
@@ -38,6 +40,16 @@ export type BookingChange =
   | 'guaranteeChanged'
   | 'cancelledByTerms'
   | 'changed';
+
+/** The steps that can change a family's function, which `hosts` follows (decision 934). */
+const FUNCTION_CHANGES: ReadonlySet<BookingChange> = new Set([
+  'confirmed',
+  'moved',
+  'movedRequoted',
+  'changed',
+  'cancelled',
+  'cancelledByTerms',
+]);
 
 /**
  * How every step on a booking runs (decision 696): the booking locked, its state checked, the
@@ -98,6 +110,15 @@ export class BookingSteps {
       targetLabel: booking.familyName,
       after: { change },
     });
+
+    // In the step's own transaction, so a change that rolls back tells nobody (decision 934).
+    if (FUNCTION_CHANGES.has(change)) {
+      await writeOutboxEventIn(transaction, BOOKING_CHANGED_TOPIC, {
+        organizationId: this.tenant.organizationId,
+        bookingId: booking.id,
+        change,
+      });
+    }
   }
 
   get(id: string): Promise<BookingView> {

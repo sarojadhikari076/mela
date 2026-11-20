@@ -17,6 +17,7 @@ import { LookupCodeIssuer } from './application/lookup-code-issuer.service.js';
 import { OrderEmailService } from './application/order-email.service.js';
 import { OrderPaidHandler } from './application/order-paid.handler.js';
 import { OrderTexts } from './application/order-text.service.js';
+import { PassAdmits } from './application/pass-admits.js';
 import { TicketIssuer } from './application/ticket-issuer.service.js';
 import { TicketLookupCodeHandler } from './application/ticket-lookup-code.handler.js';
 import { TicketPdfService } from './application/ticket-pdf.service.js';
@@ -40,12 +41,14 @@ import { TicketsRepository } from './infrastructure/tickets.repository.js';
     OrderEmailService,
     OrderPaidHandler,
     OrderTexts,
+    PassAdmits,
     TicketIssuer,
     TicketLookupCodeHandler,
     TicketLookupsRepository,
     TicketPdfService,
     TicketsRepository,
   ],
-  exports: [LookupCodeIssuer, TicketIssuer, TicketsRepository],
+  // `PassAdmits` for a palace family's passes, which the worker issues as a booking changes (934).
+  exports: [LookupCodeIssuer, PassAdmits, TicketIssuer, TicketsRepository],
 })
 export class TicketingWorkerModule {}

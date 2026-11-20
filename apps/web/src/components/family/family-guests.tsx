@@ -25,7 +25,6 @@ import { useProblemText } from '../../lib/use-problem-text';
 import { AddHousehold } from './add-household';
 import { FamilyHeadcount } from './family-headcount';
 import { familyHeaders } from './family-session';
-import { GatePasses } from './gate-passes';
 import { HouseholdRow } from './household-row';
 
 const SECTION = 'flex flex-col gap-3 rounded-2xl border border-separator p-4';
@@ -176,17 +175,6 @@ export function FamilyGuests({ booking, token, onChanged }: FamilyGuestsProps) {
         }}
       />
       {guests ? <FamilyHeadcount headcount={guests.headcount} /> : <Skeleton className="h-16" />}
-      {guests && (
-        <GatePasses
-          booking={booking}
-          guests={guests}
-          token={token}
-          onIssued={() => {
-            actions.say(t('passesIssued'));
-            reload();
-          }}
-        />
-      )}
       {isAdding && (
         <AddHousehold
           bookingId={booking.id}

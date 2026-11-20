@@ -128,20 +128,22 @@ Doc 22, P2b (decisions 926 to 929), on the family's page:
 
 ### Household passes
 
-Doc 22, P2c (decisions 930 to 933):
+Doc 22, P2c (decisions 930 to 936):
 
 1. **The function's event.** The first time a confirmed booking needs a pass, `hosts` makes a
    private, unlisted event in the venue's organisation through `events` and `catalog`: one
    occurrence on the booking's day and shift, in Nepal's time, and one free `STAFF_ONLY` ticket,
-   "Household pass", published by its transition alone. `function_event` names it. Two requests
-   making it at once both make one; the first named stands, and the other is unpublished and
-   archived.
+   "Household pass", published by its transition alone. `function_event` names it, and
+   `event.is_function` keeps it out of the plan's live and total events (decision 936). Two
+   requests making it at once both make one; the first named stands, and the other is unpublished
+   and archived.
 2. **A pass** is a guest order (decision 235) with one ticket named "Household" and a readable
    code, never the household, and `admits` set to those it invites. It is issued when a household
-   says some are coming to a confirmed booking, and by the family's `POST
-   /family/bookings/:id/passes` for those that answered while it was held. `household.pass_order_id`
-   is set only where empty, so a pass made by a lost race is revoked. Changing who a household
-   invites changes its pass's `admits`. Issuing is best effort: an answer stands without it.
+   says some are coming to a confirmed booking, when the worker follows the booking's confirmation
+   (step 6), and, if still due, when the household opens its link (decision 935).
+   `household.pass_order_id` is set only where empty, so a pass made by a lost race is revoked.
+   Changing who a household invites changes its pass's `admits`; removing the household revokes
+   its pass unless it was used. Issuing on an answer is best effort: the answer stands without it.
 3. **At the door** the pass is any ticket: its signed QR, the manifest (with `admits`, and no
    household's name) and the offline vault. The door app knows a pass from its manifest and asks
    "how many?" before sending, all of them by default; the scan carries `people`. Online, more than
@@ -153,6 +155,15 @@ Doc 22, P2c (decisions 930 to 933):
 5. **Arrivals** are `people` summed over the function's live admissions, read by the family's
    headcount and the venue's as `arrived`, counted across the organisation so a manager not
    assigned to the function's event sees the same number.
+6. **The function follows its booking** (decision 934). `BookingSteps.record` writes
+   `booking.changed` (`{organizationId, bookingId, change}`) in the transaction of every step
+   that confirms, moves (with or without a new quote), renames or cancels a booking. The worker's
+   `FunctionFollower` reads the booking through `FamilyBookings` and `FunctionPasses.follow`
+   makes the function match it: confirmed, the event's name, hall, start and end set from the
+   booking where they differ (`EventsService.update`), and every pass still due issued;
+   cancelled, every pass not yet used revoked, so it scans as `VOID`, and the event unpublished
+   and archived, so no door lists it. It compares rather than applies the change, so a repeat,
+   late or out-of-order event changes nothing; a failure throws and the outbox's queue retries it.
 
 ### The gift table, with no signal
 

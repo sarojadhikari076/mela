@@ -9,6 +9,7 @@ import { PaymentsWorkerModule } from '../payments/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { RefundsWorkerModule } from '../refunds/index.js';
 
+import { BasketService } from './application/basket.service.js';
 import { CatalogSnapshots } from './application/catalog-snapshots.js';
 import { EventLifecycleService } from './application/event-lifecycle.service.js';
 import { PublicEventPrices } from './application/public-event-prices.js';
@@ -22,6 +23,7 @@ import {
   PublishScheduledEventsProcessor,
 } from './application/publish-scheduled-events.processor.js';
 import { ScheduledPublisher } from './application/scheduled-publisher.js';
+import { TicketCategoriesService } from './application/ticket-categories.service.js';
 import { TicketTypesService } from './application/ticket-types.service.js';
 import { OptionGroupsRepository } from './infrastructure/option-groups.repository.js';
 import { TicketCategoriesRepository } from './infrastructure/ticket-categories.repository.js';
@@ -41,6 +43,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     BullModule.registerQueue({ name: PUBLIC_EVENT_PRICES_QUEUE }),
   ],
   providers: [
+    BasketService,
     CatalogSnapshots,
     EventLifecycleService,
     OptionGroupsRepository,
@@ -50,8 +53,11 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     PublishScheduledEventsProcessor,
     ScheduledPublisher,
     TicketCategoriesRepository,
+    TicketCategoriesService,
     TicketTypesRepository,
     TicketTypesService,
   ],
+  // A palace family's passes, which the worker issues as a booking changes (decision 934).
+  exports: [BasketService, TicketCategoriesService, TicketTypesService],
 })
 export class CatalogWorkerModule {}

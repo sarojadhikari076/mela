@@ -99,7 +99,7 @@ export class Households {
       });
 
       // A pass already issued admits who the household now invites (P2c).
-      await this.passes.follow(row);
+      await this.passes.followInvited(row);
 
       return this.book.viewOf(row);
     });
@@ -149,21 +149,6 @@ export class Households {
       const texted = await this.households.one(bookingId, householdId);
 
       return this.book.viewOf(texted ?? household);
-    });
-  }
-
-  /**
-   * Every pass still due: for a booking confirmed after its households answered, which then get
-   * theirs on their links (P2c).
-   */
-  issuePasses(token: string | undefined, bookingId: string): Promise<FamilyGuests> {
-    return this.withGuests(token, bookingId, async ({ facts }) => {
-      await this.passes.issueDue(facts);
-
-      return {
-        headcount: await this.book.headcount(facts),
-        households: (await this.households.live(facts.id)).map((row) => this.book.viewOf(row)),
-      };
     });
   }
 

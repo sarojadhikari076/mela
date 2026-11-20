@@ -335,10 +335,13 @@ member's role. What the venue reads from it (P2b's headcount, P2c's arrivals) ar
 - **Arrivals** are the sum of `people` over live admissions, shown on the venue's booking page and
   the family's page as "312 of 340 arrived", against the expected headcount.
 
-As built (decisions 930 to 933): the function's event is made the first time a pass is due, a
-pass when a household says some are coming to a confirmed booking, and the family's "Make their
-passes" issues those that answered while it was held. The household sees its pass, a QR and a
-door code, on its own link. The door app asks "how many?" from its manifest before sending, and a
+As built (decisions 930 to 936): the function's event is made the first time a pass is due, and
+takes none of the venue's live or total events. A pass is issued when a household says some are
+coming to a confirmed booking, and those that answered while it was held get theirs when it is
+confirmed. **The function follows its booking**: the worker moves the event with the booking's day,
+hall or shift, and a cancelled booking's passes not yet used are revoked and its event taken off
+the door's list (decision 934). The household sees its pass, a QR and a door code, on its own
+link, and opening it makes one still due. The door app asks "how many?" from its manifest before sending, and a
 pass already in offers "Let more in" for late arrivals, online. The venue's booking page reads
 arrivals every twenty seconds while open. At a venue-only organisation only owners and admins
 can scan a function's passes today: door staff see only events they're assigned to, and a venue

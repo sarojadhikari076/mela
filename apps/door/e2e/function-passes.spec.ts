@@ -12,9 +12,10 @@ import { API, DOOR_APP, expect, test, type Page } from './support';
  * A household's pass at the door (doc 22, P2c; decision 930): the door scans the QR the household
  * opens on its own link, asks "how many?", and lets them in on one scan; a second scan of it is
  * already in and offers to add late arrivals, up to what it admits. The seeded Bhattarai
- * bratabandha at Utsav Party Palace, whose households answered before it was confirmed, so the
- * family makes their passes first, here through the API as their page would. Screenshots at 375
- * and 1440 pixels for the owner.
+ * bratabandha at Utsav Party Palace, whose households answered before it was confirmed; the
+ * worker issues their passes as it follows the confirmation, and opening a household's link makes
+ * one still due (decision 935), so the pass is read here through the API as its link would.
+ * Screenshots at 375 and 1440 pixels for the owner.
  */
 const SHOTS = 'test-results/screenshots';
 const PHONE = { width: 375, height: 812 };
@@ -52,7 +53,7 @@ async function codeFor(page: Page): Promise<string> {
   return code;
 }
 
-/** What the family's page does: proves the number, makes the passes, and opens one household's. */
+/** What the family's page and a household's link do: prove the number, and open its pass. */
 async function householdPass(page: Page) {
   const query = `${MAILPIT_API}/search?query=${encodeURIComponent(`to:"977${HOST.phone}@sms.localhost"`)}`;
 
@@ -76,7 +77,7 @@ async function householdPass(page: Page) {
   const booking = bookings.find(({ familyName }) => familyName === 'Bhattarai family');
   const guests = familyGuestsSchema.parse(
     await (
-      await page.request.post(`${API}/family/bookings/${booking?.id ?? ''}/passes`, {
+      await page.request.get(`${API}/family/bookings/${booking?.id ?? ''}/guests`, {
         headers: family,
       })
     ).json(),

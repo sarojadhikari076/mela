@@ -524,14 +524,13 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 
 #### Household passes (P2c, decisions 930 to 933)
 
-- **Confirming a booking doesn't issue its passes**: households that answered while it was held wait for the family's "Make their passes" (or answer again).
-- **A booking moved or cancelled after its passes exist leaves its event as it was**: the function's event keeps the old day and stays published, and its passes still scan. Nothing yet follows a booking's changes into its event.
 - **A household that changes its answer to none keeps its pass**; only removing the household revokes it, and a pass already used stays, as a guest's does.
 - **"How many?" is asked only for a pass the phone already holds**: one issued since its last refresh (every 15 seconds) is let in as one, and the door then offers "Let more in".
 - **Late arrivals need signal**: offline, a pass already in is "Already used", the same words as a ticket's, with "3 of 5 in" beneath.
 - **The stepper's buttons are named in English for a screen reader** on a Nepali page: React Aria has no Nepali strings.
 - **The venue's booking page reads arrivals every twenty seconds**, not from the live stream; the function's event's own Door page is live.
-- **The seed has no passes**: the Bhattarai bratabandha's households wait for "Make their passes" on the family's page.
+- **The seed's passes come from the worker**: the seed records each confirmation's `booking.changed`, so the Shrestha, Karki and Bhattarai households' passes appear only once the worker runs (`pnpm dev` starts it).
+- **A function follows its booking within the outbox's few seconds**: between a cancellation and the worker's turn, a phone with no signal can still let a pass in, which the sync then records as any offline scan.
 - **A phone holding a list from before this release** counts each ticket as one until its next full refresh, which is right for every ticket made before passes.
 
 #### The sagun ledger (P2d, decisions 950 to 957)

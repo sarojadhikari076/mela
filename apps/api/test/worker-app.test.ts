@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
+import { BOOKING_CHANGED_TOPIC } from '../src/modules/bookings/index.js';
 import {
   ISSUE_REPORTED_TOPIC,
   ISSUE_REPORTER_UPDATE_TOPIC,
@@ -28,12 +29,15 @@ describe('the worker app', () => {
     await worker.close();
   });
 
-  it.each([ISSUE_REPORTED_TOPIC, ISSUE_REPORTER_UPDATE_TOPIC, TEAM_NOTICE_TOPIC])(
-    'starts, with a handler for %s',
-    (topic) => {
-      const registry = worker.get(DomainEventRegistry, { strict: false });
+  it.each([
+    ISSUE_REPORTED_TOPIC,
+    ISSUE_REPORTER_UPDATE_TOPIC,
+    TEAM_NOTICE_TOPIC,
+    // A palace family's function follows its booking (decision 934).
+    BOOKING_CHANGED_TOPIC,
+  ])('starts, with a handler for %s', (topic) => {
+    const registry = worker.get(DomainEventRegistry, { strict: false });
 
-      expect(registry.handlersFor(topic).length).toBeGreaterThan(0);
-    },
-  );
+    expect(registry.handlersFor(topic).length).toBeGreaterThan(0);
+  });
 });

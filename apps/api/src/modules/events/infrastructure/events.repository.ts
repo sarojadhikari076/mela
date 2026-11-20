@@ -62,6 +62,15 @@ function placementColumns({ cityId, venueId }: Placement) {
   };
 }
 
+/** An event to make: its details, address, currency and place, and whether a booking made it. */
+export type NewEvent = {
+  input: EventInput;
+  slug: string;
+  currency: CurrencyCode;
+  placed: Placed;
+  isFunction: boolean;
+};
+
 @Injectable()
 export class EventsRepository {
   constructor(
@@ -72,20 +81,18 @@ export class EventsRepository {
     private readonly limits: OrganizationLimits,
   ) {}
 
-  async create(
-    input: EventInput,
-    slug: string,
-    currency: CurrencyCode,
-    placed: Placed,
-  ): Promise<EventView> {
+  /** A palace family's function (`isFunction`) takes none of the plan's events (decision 936). */
+  async create({ input, slug, currency, placed, isFunction }: NewEvent): Promise<EventView> {
     const id = this.newEventId();
     const organizationId = this.tenant.organizationId;
     const row = await this.prisma.client.$transaction(async (transaction) => {
-      await this.limits.assertRoom(transaction, {
-        organizationId,
-        key: 'eventsTotal',
-        count: () => countEvents(transaction, organizationId),
-      });
+      if (!isFunction) {
+        await this.limits.assertRoom(transaction, {
+          organizationId,
+          key: 'eventsTotal',
+          count: () => countEvents(transaction, organizationId),
+        });
+      }
 
       await transaction.event.create({
         data: {
@@ -95,6 +102,7 @@ export class EventsRepository {
           organizationId: this.tenant.organizationId,
           slug,
           currency,
+          isFunction,
           occurrences: {
             create: { startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt) },
           },

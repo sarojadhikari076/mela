@@ -92,17 +92,6 @@ export class FamilyGuestsController {
     return this.households.remove(token, bookingId, householdId);
   }
 
-  @Post('passes')
-  @Public()
-  @HttpCode(200)
-  @ZodResponse({ status: 200, type: FamilyGuestsDto })
-  issuePasses(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
-    @Param('bookingId') bookingId: string,
-  ): Promise<FamilyGuests> {
-    return this.households.issuePasses(token, bookingId);
-  }
-
   @Post('households/:householdId/text')
   @Public()
   @Throttle(PHONE_CODE_LIMIT)

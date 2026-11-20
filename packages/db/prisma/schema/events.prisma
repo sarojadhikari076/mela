@@ -78,6 +78,9 @@ model Event {
   // The organiser asking to be listed. Opt-in, because a private event published for a direct
   // link must not appear on the home page just because staff approved it (doc 03).
   isListed              Boolean                  @default(false) @map("is_listed")
+  // A palace family's function, made by its booking for its household passes (decision 936): never
+  // sold, so outside the live and total events an organisation's plan counts.
+  isFunction            Boolean                  @default(false) @map("is_function")
   discovery             EventDiscovery           @default(PENDING)
   // Taken down by Mela: its page and sales stop until it's restored.
   takenDownAt           DateTime?                @map("taken_down_at") @db.Timestamptz

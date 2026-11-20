@@ -6,10 +6,11 @@ import { DESKTOP, atUtsav, householdLink, PHONE, signInAsHost } from './family-s
 import { ADMIN, API, DASHBOARD, expect, followLink, test, type Page } from './support';
 
 /**
- * Passes for the gate (doc 22, P2c; decisions 930 to 933): the households of the seeded Bhattarai
- * bratabandha answered while it was held, so the host makes their passes on the family's page;
- * one household opens its own on its link; the door lets three of its five in; and the family's
- * headcount and the venue's booking page both say who arrived, the venue's naming no household.
+ * Passes for the gate (doc 22, P2c; decisions 930 to 936): the households of the seeded Bhattarai
+ * bratabandha answered while it was held, and the worker gave them their passes when it followed
+ * the booking's confirmation; one household opens its own on its link; the door lets three of its
+ * five in; and the family's headcount and the venue's booking page both say who arrived, the
+ * venue's naming no household.
  * The door app's "how many?" is the door suite's `function-passes.spec.ts`. Screenshots at 375 and
  * 1440 pixels for the owner.
  */
@@ -73,12 +74,12 @@ test('a family makes its households’ passes, one opens its own, and arrivals a
 
   const guests = page.getByRole('region', { name: 'पाहुना' });
 
-  await expect(guests.getByText('3 घर पास बिना आउँदै छन्।')).toBeVisible();
-  await page.screenshot({ fullPage: true, path: `${SHOTS}/p2c-family-make-passes-phone.png` });
-  await guests.getByRole('button', { name: 'उनीहरूको पास बनाउनुहोस्' }).click();
-  await expect(guests.getByText('उनीहरूको पास उनीहरूकै लिंकमा छ।').first()).toBeVisible();
-  await expect(guests.getByText('पास तयार', { exact: true })).toHaveCount(3);
-  await expect(guests.getByRole('button', { name: 'उनीहरूको पास बनाउनुहोस्' })).toHaveCount(0);
+  // The seed recorded the confirmation in the outbox; the worker issues the passes in seconds.
+  await expect(async () => {
+    await page.reload();
+    await expect(guests.getByText('पास तयार', { exact: true })).toHaveCount(3, { timeout: 2_000 });
+  }).toPass({ timeout: 45_000 });
+  await page.screenshot({ fullPage: true, path: `${SHOTS}/p2c-family-passes-phone.png` });
 
   const link = await householdLink(page, HOUSEHOLD);
 

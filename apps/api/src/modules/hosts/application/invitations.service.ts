@@ -19,6 +19,7 @@ import {
 } from '../infrastructure/households.repository.js';
 
 import { FunctionPasses } from './function-passes.js';
+import { FunctionReads } from './function-reads.js';
 import { GuestBook } from './guest-book.js';
 
 type Opened = { facts: FamilyBookingFacts; household: HouseholdRow };
@@ -35,14 +36,27 @@ export class Invitations {
     private readonly bookings: FamilyBookings,
     private readonly book: GuestBook,
     private readonly passes: FunctionPasses,
+    private readonly reads: FunctionReads,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
 
+  /**
+   * A pass due but not made yet, because the booking was confirmed before the worker reached it
+   * or issuing failed when they answered, is made when the household opens its link: it is the
+   * one place a pass is shown (decision 935).
+   */
   view(householdId: string, key: string | undefined): Promise<HouseholdInvitation> {
-    return this.open(householdId, key, (opened) => this.invitationOf(opened));
+    return this.open(householdId, key, async ({ facts, household }) => {
+      await this.passes.issueIfDue(facts, household);
+
+      return this.invitationOf({
+        facts,
+        household: (await this.households.one(facts.id, household.id)) ?? household,
+      });
+    });
   }
 
   /** Up to those invited, until the guarantee deadline; then the family is told directly. */
@@ -105,7 +119,11 @@ export class Invitations {
 
   private async invitationOf({ facts, household }: Opened): Promise<HouseholdInvitation> {
     const { guaranteeBy, isOpen } = this.book.windowOf(facts);
-    const pass = (household.rsvpCount ?? 0) > 0 ? await this.passes.passOf(household) : null;
+    // Only for a function still to happen: a cancelled booking's passes are revoked (decision 934).
+    const pass =
+      facts.status === 'CONFIRMED' && (household.rsvpCount ?? 0) > 0
+        ? await this.reads.passOf(household)
+        : null;
 
     return {
       householdName: household.name,

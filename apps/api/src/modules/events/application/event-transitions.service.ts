@@ -101,20 +101,20 @@ export class EventTransitions {
 
     const view = await this.database.$transaction(async (transaction) => {
       const status = nextStatus(action);
+      const before = await transaction.event.findFirst({
+        where: { id, organizationId },
+        select: { status: true, name: true, isFunction: true },
+      });
 
       // Decision 496: publishing takes a live place, checked here so two publishes can't both fit.
-      if (status === 'PUBLISHED') {
+      // A palace family's function takes none (decision 936).
+      if (status === 'PUBLISHED' && before?.isFunction !== true) {
         await this.limits.assertRoom(transaction, {
           organizationId,
           key: 'eventsLive',
           count: () => countLiveEvents(transaction, organizationId, this.clock.now()),
         });
       }
-
-      const before = await transaction.event.findFirst({
-        where: { id, organizationId },
-        select: { status: true, name: true },
-      });
       const { count } = await transaction.event.updateMany({
         where: { id, organizationId, version },
         // Any action settles a pending schedule, so nothing can publish after it.

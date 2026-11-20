@@ -53,11 +53,17 @@ export class EventsService {
 
   /**
    * In `currency` for good: an event keeps the one it is made in (decision 430). Placed where
-   * discovery resolved (decision 532), with its lineup written in the same transaction.
+   * discovery resolved (decision 532), with its lineup written in the same transaction. A palace
+   * family's function is made by its booking and counts against no plan (decision 936).
    */
-  create(input: EventInput, currency: CurrencyCode, placed: Placed): Promise<EventView> {
+  create(
+    input: EventInput,
+    currency: CurrencyCode,
+    placed: Placed,
+    { isFunction = false }: { isFunction?: boolean } = {},
+  ): Promise<EventView> {
     return this.withFreeSlug(input.name, (slug) =>
-      this.events.create(input, slug, currency, placed),
+      this.events.create({ input, slug, currency, placed, isFunction }),
     );
   }
 

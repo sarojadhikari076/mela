@@ -3,10 +3,10 @@ import { Module } from '@nestjs/common';
 import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
 
 import { FamilyBookingsModule } from '../bookings/index.js';
-import { CatalogModule } from '../catalog/index.js';
+import { CatalogModule, CatalogWorkerModule } from '../catalog/index.js';
 import { CheckinModule } from '../checkin/index.js';
-import { EventsModule } from '../events/index.js';
-import { GuestsModule } from '../guests/index.js';
+import { EventsModule, EventsWorkerModule } from '../events/index.js';
+import { GuestsModule, GuestsWorkerModule } from '../guests/index.js';
 import { MessagingModule } from '../messaging/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { TicketingModule, TicketingWorkerModule } from '../ticketing/index.js';
@@ -19,7 +19,9 @@ import { Delegates } from './application/delegates.service.js';
 import { FamilyCodeHandler, FamilyCodes } from './application/family-codes.js';
 import { FamilyReach } from './application/family-reach.js';
 import { FamilyView } from './application/family-view.js';
+import { FunctionFollower } from './application/function-follower.js';
 import { FunctionPasses } from './application/function-passes.js';
+import { FunctionReads } from './application/function-reads.js';
 import { GuestBook } from './application/guest-book.js';
 import { GuestTexts } from './application/guest-texts.js';
 import { Households } from './application/households.service.js';
@@ -37,6 +39,7 @@ import { HouseholdsRepository } from './infrastructure/households.repository.js'
 const GUESTS = [
   FunctionEventsRepository,
   FunctionPasses,
+  FunctionReads,
   GuestBook,
   GuestTexts,
   Households,
@@ -72,14 +75,28 @@ const GUESTS = [
 })
 export class HostsModule {}
 
-/** The worker's side: it texts the code that proves a family's number. */
+/**
+ * The worker's side: it texts the code that proves a family's number, and makes a function's event
+ * and passes follow its booking (decision 934).
+ */
 @Module({
   imports: [
+    CatalogWorkerModule,
+    EventsWorkerModule,
     FamilyBookingsModule,
+    GuestsWorkerModule,
     OutboxWorkerModule,
     PlatformSettingsModule,
     TicketingWorkerModule,
   ],
-  providers: [DelegatesRepository, FamilyCodeHandler, FamilyReach],
+  providers: [
+    DelegatesRepository,
+    FamilyCodeHandler,
+    FamilyReach,
+    FunctionEventsRepository,
+    FunctionFollower,
+    FunctionPasses,
+    HouseholdsRepository,
+  ],
 })
 export class HostsWorkerModule {}

@@ -197,7 +197,7 @@ Owned by `hosts`, and never read by the venue beyond counts (rule 4). Every tabl
 | `booking_delegate` | Someone the host trusts with the booking's page (P2a): `name`, `phone` (E.164, `booking_delegate_phone_e164`), `permissions` (`delegate_permission[]`: `MONEY`, P2d's `GIFT_TABLE` and `GIFTS`; P2b adds its own), `created_at`, `removed_at`. `booking_delegate_one_live_idx` holds one live row a number on a booking; a removed row stays. `booking_delegate_live_phone_idx` finds a number's bookings across venues |
 
 | `household` | One invitation (P2b): `name`, `invited` (1 to 30, `household_invited_range`), `phone` (E.164 or null), the answer `rsvp_count` with `rsvp_at` (whole or absent, `household_rsvp_whole`; never above `invited`, `household_rsvp_range`), `texted_at`, `removed_at`. `household_live_idx` serves a booking's live list. `pass_order_id` (P2c) is the guest order holding its pass, unique, keyed to `order (id, organization_id)` |
-| `function_event` | A confirmed booking's function as a private event (P2c, decision 931): `booking_id` (the key), `event_id` (unique) and `ticket_type_id`, the staff-only "Household pass", keyed to `booking` and `event` with the organisation |
+| `function_event` | A confirmed booking's function as a private event (P2c, decision 931): `booking_id` (the key), `event_id` (unique) and `ticket_type_id`, the staff-only "Household pass", keyed to `booking` and `event` with the organisation. The event carries `is_function`, which keeps it out of the plan's live and total events (decision 936) |
 
 `delegate_permission` is `MONEY` and `GUESTS` (P2b). A household's invitation by SMS is a
 `message` of purpose `INVITE` against the booking (decision 928).
