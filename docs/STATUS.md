@@ -37,19 +37,18 @@ Built in three sessions and merged with decisions 914 (`FamilyPages` is access a
 
 ## Next step
 
-**Ready for the owner.** `main` is gated with P2 in it. Run `pnpm db:reset`: P2 adds seven
-migrations and seeds delegates, households, passes, a ledger and a page from abroad. Then work
-through the test guide's "P2, the family pack" section, then `pnpm release` and a live reseed.
-Before that release, put `STORAGE_ENDPOINT` on the storefront's Vercel project (doc 20's launch
-settings). Live families can't get a code until Sparrow is set up.
+**P2 is live** (released 20 Nov) and in the local seed, which `pnpm dev` adds. **For the owner:**
+the test guide's "P2, the family pack" section, locally. Live still holds the 19 Nov demo seed, so
+P2's demo families need a live reseed (`private/docs/deployed-demo-data.md`, the owner's call: it
+empties the live database and storage). Live families can't get a code until Sparrow is set up.
 **Next to build:** P3, quiet dates (doc 12), unless the 4 Dec visits answer doc 16's P2
 questions first (plates on arrivals, venue door staff, the ledger's legal role).
 **Live staff need two-step for `/platform`**: with none, the console says so, not a 500 (907).
 
 ## The deployment
 
-**Deployed through `f856b8f6`**, the dashboard through `586ab2f3` (19 Nov, `--skip-gate` by the
-owner; the gate's one failure was the quote spec's lost press, fixed): Railway (`api`, `worker`, `redis`),
+**Deployed through `54293cf3`** (20 Nov, gated, every service; `STORAGE_ENDPOINT` added to the
+storefront's Vercel project for the QR upload): Railway (`api`, `worker`, `redis`),
 Neon on PostgreSQL 18.6, three Vercel frontends each proxying `/v1`, R2. **Mela is on
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
 via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390).
@@ -73,7 +72,7 @@ live until Sparrow (doc 20).
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated.
+- **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).
 - **P2a to P2c** (20 Nov, P2 session): design (920, 921), the family's page, households, passes and
   arrivals (922-933), and a function that follows its booking (934-936).

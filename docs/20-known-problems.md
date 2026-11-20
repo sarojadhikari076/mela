@@ -19,7 +19,6 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 - **Sentry source maps** (`SENTRY_AUTH_TOKEN` at build), and `RELEASE` on `api` and `worker` set to `${{RAILWAY_GIT_COMMIT_SHA}}`. It is a fixed `4129fa51` today, so `/health/ready` and Sentry name the wrong commit; `pnpm ops railway deployment list` has the real one.
 - **One Neon restore drill**, timed, written into `runbooks/database-restore.md`.
 - **`EDGE_PROXY_SECRET` on the API and all three Vercel projects** (decision 589), or every buyer shares one rate limit; then prove it (see Unproven).
-- **`STORAGE_ENDPOINT` on the storefront's Vercel project**, at build, for a family's QR image on its page from abroad (decision 963): without it the storefront's content security policy refuses the upload to storage, and the host's "Add a QR image" fails.
 
 ## Open problems
 

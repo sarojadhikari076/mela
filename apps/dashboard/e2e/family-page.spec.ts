@@ -92,6 +92,8 @@ test('a family opens their page by a code, trusts a relative, and takes it back'
   await expect(host.getByRole('heading', { name: 'रसिदहरू' })).toBeVisible();
   await expect(host.getByText('Anish Shrestha')).toBeVisible();
   await expect(host.getByText('Ramesh Shrestha')).toHaveCount(0);
+  // The guests load on their own, so the screenshot waits for the headcount, not their placeholder.
+  await expect(host.getByText(/^\d+ जना आउने$/).first()).toBeVisible();
   await host.screenshot({ fullPage: true, path: `${SHOTS}/p2a-family-page-phone.png` });
   await host.setViewportSize(DESKTOP);
   await host.screenshot({ fullPage: true, path: `${SHOTS}/p2a-family-page-desktop.png` });
