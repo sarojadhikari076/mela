@@ -37,10 +37,10 @@ Built in three sessions and merged with decisions 914 (`FamilyPages` is access a
 
 ## Next step
 
-**P2 is live** (released 20 Nov) and in the local seed, which `pnpm dev` adds. **For the owner:**
-the test guide's "P2, the family pack" section, locally. Live still holds the 19 Nov demo seed, so
-P2's demo families need a live reseed (`private/docs/deployed-demo-data.md`, the owner's call: it
-empties the live database and storage). Live families can't get a code until Sparrow is set up.
+**P2 is live** (released 20 Nov) with its demo data: live was reseeded after the release, so the
+Shresthas, Karkis and Bhattarais have their pages, passes, ledger and page from abroad there too.
+**For the owner:** the test guide's "P2, the family pack" section, locally or on live. Live
+families can't get a code until Sparrow is set up, so their pages open only locally for now.
 **Next to build:** P3, quiet dates (doc 12), unless the 4 Dec visits answer doc 16's P2
 questions first (plates on arrivals, venue door staff, the ledger's legal role).
 **Live staff need two-step for `/platform`**: with none, the console says so, not a 500 (907).
@@ -53,9 +53,9 @@ Neon on PostgreSQL 18.6, three Vercel frontends each proxying `/v1`, R2. **Mela 
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
 via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390).
 **`api.melatickets.com` is parked**; don't re-test the DNS. `pnpm ops` runs every service's CLI (613).
-**The live database holds the demo seed** (wiped and reseeded 19 Nov after that release, no backup
-branch, by the owner's call): staff are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out
-live until Sparrow (doc 20).
+**The live database holds the demo seed** with P2 (wiped and reseeded 20 Nov after the release, by
+the owner's call; Neon branch `before-demo-seed-2026-11-20`, R2 copy in `private/backups/`): staff
+are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow (doc 20).
 
 ## Local data and test data
 
@@ -72,7 +72,7 @@ live until Sparrow (doc 20).
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released.
+- **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).
 - **P2a to P2c** (20 Nov, P2 session): design (920, 921), the family's page, households, passes and
   arrivals (922-933), and a function that follows its booking (934-936).
