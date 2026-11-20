@@ -1,6 +1,7 @@
 /* eslint-disable max-lines -- one flow, the family's way in, proved end to end: access, delegates,
    codes and what the venue can't read belong together, and split they would each rebuild it. */
 import {
+  DELEGATE_PERMISSIONS,
   FAMILY_TOKEN_HEADER,
   bookingMoneySchema,
   familyBookingListSchema,
@@ -69,7 +70,11 @@ async function askCode(mobile: string): Promise<void> {
   await http().post('/v1/family/codes').send({ phone: mobile, country: 'NP' }).expect(202);
 
   const queued = await prisma.outboxEvent.findFirstOrThrow({
-    where: { topic: FAMILY_CODE_REQUESTED_TOPIC },
+    // This number's own request: files run side by side on one database.
+    where: {
+      topic: FAMILY_CODE_REQUESTED_TOPIC,
+      payload: { path: ['phone'], equals: e164(mobile) },
+    },
     orderBy: { id: 'desc' },
   });
 
@@ -170,7 +175,7 @@ describe('a host proves their number', () => {
       status: 'HELD',
       hallName: 'Shubha',
       shiftName: 'Evening',
-      access: { role: 'HOST', name: null, permissions: ['MONEY'] },
+      access: { role: 'HOST', name: null, permissions: [...DELEGATE_PERMISSIONS] },
       delegates: [],
     });
     expect(page.money).not.toBeNull();

@@ -1,10 +1,12 @@
 import {
+  bookingTermsSchema,
   isUuid,
   pricedQuoteSchema,
   type BookingOccasion,
   type BookingStatus,
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
+import type { z } from 'zod';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
@@ -23,10 +25,24 @@ export type FamilyBookingRow = {
   shiftId: string | null;
   date: string | null;
   plates: number | null;
+  /** The final count's days before the function, from the terms the family agreed, if they have. */
+  guaranteeDays: number | null;
   cancellation: { keptMinor: number; refundMinor: number } | null;
 };
 
 const agreedPlates = pricedQuoteSchema.pick({ plates: true });
+const agreedGuarantee = bookingTermsSchema.pick({ guaranteeDays: true });
+
+/** One field of a JSON copy the booking keeps, or null when there is no copy or no such field. */
+function copied<Shape extends z.ZodType<Record<string, unknown>>, Key extends keyof z.infer<Shape>>(
+  schema: Shape,
+  json: unknown,
+  key: Key,
+): z.infer<Shape>[Key] | null {
+  const parsed = json === null ? null : schema.safeParse(json);
+
+  return parsed?.success ? (parsed.data[key] ?? null) : null;
+}
 
 /**
  * What the family's page reads of a booking (decision 921). A family has no venue, so finding
@@ -79,6 +95,10 @@ export class FamilyBookingsRepository {
 
   /** In the venue's context: the booking's facts, or null. */
   async row(id: string): Promise<FamilyBookingRow | null> {
+    if (!isUuid(id)) {
+      return null;
+    }
+
     const row = await this.tenantPrisma.client.booking.findFirst({
       where: { id },
       select: {
@@ -91,6 +111,7 @@ export class FamilyBookingsRepository {
         shiftId: true,
         date: true,
         quote: true,
+        terms: true,
         cancelKeptMinor: true,
         cancelRefundMinor: true,
       },
@@ -100,7 +121,6 @@ export class FamilyBookingsRepository {
       return null;
     }
 
-    const agreed = row.quote === null ? null : agreedPlates.safeParse(row.quote);
     const { cancelKeptMinor: keptMinor, cancelRefundMinor: refundMinor } = row;
 
     return {
@@ -112,7 +132,8 @@ export class FamilyBookingsRepository {
       hallId: row.hallId,
       shiftId: row.shiftId,
       date: row.date?.toISOString().slice(0, 10) ?? null,
-      plates: agreed?.success ? agreed.data.plates : null,
+      plates: copied(agreedPlates, row.quote, 'plates'),
+      guaranteeDays: copied(agreedGuarantee, row.terms, 'guaranteeDays'),
       cancellation: keptMinor === null || refundMinor === null ? null : { keptMinor, refundMinor },
     };
   }

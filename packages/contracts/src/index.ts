@@ -72,6 +72,7 @@ export * from './venues.js';
 export * from './bookings.js';
 export * from './booking-payments.js';
 export * from './family.js';
+export * from './family-guests.js';
 export * from './forward-book.js';
 export * from './function-sheet.js';
 export * from './sms-segments.js';

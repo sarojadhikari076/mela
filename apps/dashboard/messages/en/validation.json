@@ -152,6 +152,8 @@
     "voidReason": "Say why",
     "functionDays": "Choose a run of up to 32 days from the first",
     "delegateName": "Enter their name",
-    "delegatePermissionOnce": "Choose each once"
+    "delegatePermissionOnce": "Choose each once",
+    "householdName": "Enter the household’s name",
+    "householdInvited": "Invite at least one person"
   }
 }

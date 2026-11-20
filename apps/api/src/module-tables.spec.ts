@@ -68,7 +68,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   complaints: ['Complaint', 'ComplaintReply'],
   events: ['Event', 'Occurrence'],
   guests: ['GuestImport'],
-  hosts: ['BookingDelegate'],
+  hosts: ['BookingDelegate', 'Household'],
   identity: ['Account', 'Session', 'TwoFactor', 'User', 'UserPreference', 'Verification'],
   inventory: ['Hold', 'InventoryPool'],
   invoices: ['Invoice', 'InvoiceSequence'],

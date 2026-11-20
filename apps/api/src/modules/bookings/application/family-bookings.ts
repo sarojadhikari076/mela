@@ -12,6 +12,7 @@ import { VenueReads } from '../../venues/index.js';
 import {
   FamilyBookingsRepository,
   type BookingAt,
+  type FamilyBookingRow,
 } from '../infrastructure/family-bookings.repository.js';
 import { ReceiptNamesRepository } from '../infrastructure/receipt-names.repository.js';
 
@@ -22,6 +23,11 @@ export type FamilyBookingFacts = Omit<FamilyBookingSummary, 'access'> & {
   /** Whose number the venue took down: the host's, which `hosts` compares a proved number to. */
   familyPhone: string | null;
   plates: number | null;
+  /**
+   * The final count's days before the function (decision 706): from the terms the family agreed,
+   * or the venue's terms as they stand before any is agreed; null when the venue has none.
+   */
+  guaranteeDays: number | null;
   cancellation: FamilyMoney['cancellation'];
 };
 
@@ -66,12 +72,12 @@ export class FamilyBookings {
       return null;
     }
 
-    const [halls, shifts, venue] = await Promise.all([
+    const [halls, shifts, venue, terms] = await Promise.all([
       this.venue.hallsInUse(),
       this.venue.shiftsInUse(),
       this.names.venue(this.tenant.organizationId),
+      row.guaranteeDays === null ? this.venue.terms() : null,
     ]);
-    const shift = shifts.find(({ id }) => id === row.shiftId);
 
     return {
       id: row.id,
@@ -81,11 +87,9 @@ export class FamilyBookings {
       occasion: row.occasion,
       status: row.status,
       date: row.date,
-      hallName: halls.find(({ id }) => id === row.hallId)?.name ?? null,
-      shiftName: shift?.name ?? null,
-      startMinute: shift?.startMinute ?? null,
-      endMinute: shift?.endMinute ?? null,
+      ...placeOf(row, halls, shifts),
       plates: row.plates,
+      guaranteeDays: row.guaranteeDays ?? terms?.guaranteeDays ?? null,
       cancellation: row.cancellation,
     };
   }
@@ -98,6 +102,25 @@ export class FamilyBookings {
   async money(facts: FamilyBookingFacts): Promise<FamilyMoney> {
     return familyMoneyOf(await this.moneyReads.money(facts.id), facts.cancellation);
   }
+}
+
+type Named = { id: string; name: string };
+type Timed = Named & { startMinute: number; endMinute: number };
+
+/** The hall and shift by name, with the shift's times, or nulls for a slot not yet held. */
+function placeOf(
+  { hallId, shiftId }: Pick<FamilyBookingRow, 'hallId' | 'shiftId'>,
+  halls: readonly Named[],
+  shifts: readonly Timed[],
+) {
+  const shift = shifts.find(({ id }) => id === shiftId);
+
+  return {
+    hallName: halls.find(({ id }) => id === hallId)?.name ?? null,
+    shiftName: shift?.name ?? null,
+    startMinute: shift?.startMinute ?? null,
+    endMinute: shift?.endMinute ?? null,
+  };
 }
 
 /** The venue's view of a booking's money, cut down to the family's. */

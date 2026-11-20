@@ -370,6 +370,22 @@ number reaches, as host or delegate, so a booking it doesn't reach is the same 4
 /v1/family/bookings/:bookingId/delegates/:delegateId    PATCH {permissions}; DELETE: 204, removed and kept as history. 404 DELEGATE_NOT_FOUND
 ```
 
+A family's guests (P2b, decisions 926 to 929): the host or a delegate with `GUESTS` (else 403
+`FAMILY_NOT_ALLOWED`); each household answers on its own link, with `x-invite-token`; the venue
+reads counts only.
+
+```
+/v1/family/bookings/:bookingId/guests                                GET: {headcount, households: [{id, name, invited, phone, rsvp, textedAt, link}]}
+/v1/family/bookings/:bookingId/households                            POST {name, invited, phone, country}: 201. 422 HOUSEHOLD_LIMIT, PHONE_NOT_TEXTABLE
+/v1/family/bookings/:bookingId/households/:householdId               PUT {name, invited, phone, country}: 409 INVITED_BELOW_ANSWER; DELETE: 204. 404 HOUSEHOLD_NOT_FOUND
+/v1/family/bookings/:bookingId/households/:householdId/text          POST: texts the link once a number, on the venue's plan. 409 HOUSEHOLD_NO_PHONE, 422 INVITE_NOT_TEXTED, 503 SMS_UNAVAILABLE
+/v1/household-invitations/:householdId                               GET, public, with x-invite-token: the invitation and its answer. 404 INVITATION_NOT_FOUND
+/v1/household-invitations/:householdId/rsvp                          PUT {count}: 409 RSVP_CLOSED, 422 RSVP_ABOVE_INVITED
+/v1/organizations/:orgId/venue/bookings/:bookingId/headcount         GET, read Booking: households, invited, answered, coming, awaiting, awaitingInvited, guaranteeBy, isOpen
+```
+
+`GET /v1/family/bookings/:bookingId` also answers `headcount`, for every reader of the page.
+
 ### Check-in
 
 ```

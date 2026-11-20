@@ -3,15 +3,35 @@ import { Module } from '@nestjs/common';
 import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
 
 import { FamilyBookingsModule } from '../bookings/index.js';
+import { MessagingModule } from '../messaging/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { TicketingModule, TicketingWorkerModule } from '../ticketing/index.js';
 
+import { FamilyGuestsController } from './api/family-guests.controller.js';
 import { FamilyController } from './api/family.controller.js';
+import { HouseholdInvitationsController } from './api/invitations.controller.js';
+import { VenueHeadcountController } from './api/venue-headcount.controller.js';
 import { Delegates } from './application/delegates.service.js';
 import { FamilyCodeHandler, FamilyCodes } from './application/family-codes.js';
 import { FamilyPages } from './application/family-pages.js';
 import { FamilyReach } from './application/family-reach.js';
+import { GuestBook } from './application/guest-book.js';
+import { GuestTexts } from './application/guest-texts.js';
+import { Households } from './application/households.service.js';
+import { Invitations } from './application/invitations.service.js';
+import { VenueHeadcount } from './application/venue-headcount.service.js';
 import { DelegatesRepository } from './infrastructure/delegates.repository.js';
+import { HouseholdsRepository } from './infrastructure/households.repository.js';
+
+/** P2b's guests (decisions 926 to 929): households, their answers and the headcount. */
+const GUESTS = [
+  GuestBook,
+  GuestTexts,
+  Households,
+  HouseholdsRepository,
+  Invitations,
+  VenueHeadcount,
+];
 
 /**
  * The family pack (doc 22, P2; decision 921): the family's own access to their booking, and the
@@ -19,9 +39,14 @@ import { DelegatesRepository } from './infrastructure/delegates.repository.js';
  * `FamilyBookings`; its routes answer to a family's proof of their number, never to a venue's role.
  */
 @Module({
-  imports: [FamilyBookingsModule, PlatformSettingsModule, TicketingModule],
-  controllers: [FamilyController],
-  providers: [Delegates, DelegatesRepository, FamilyCodes, FamilyPages, FamilyReach],
+  imports: [FamilyBookingsModule, MessagingModule, PlatformSettingsModule, TicketingModule],
+  controllers: [
+    FamilyController,
+    FamilyGuestsController,
+    HouseholdInvitationsController,
+    VenueHeadcountController,
+  ],
+  providers: [Delegates, DelegatesRepository, FamilyCodes, FamilyPages, FamilyReach, ...GUESTS],
 })
 export class HostsModule {}
 

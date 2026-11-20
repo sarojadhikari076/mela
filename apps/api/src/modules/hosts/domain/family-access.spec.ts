@@ -1,3 +1,4 @@
+import { DELEGATE_PERMISSIONS } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -25,7 +26,7 @@ describe('who a proved number is on a booking (decision 924)', () => {
     expect(accessOf({ familyPhone: HOST }, [delegate()], HOST)).toEqual({
       role: 'HOST',
       name: null,
-      permissions: ['MONEY'],
+      permissions: [...DELEGATE_PERMISSIONS],
     });
   });
 

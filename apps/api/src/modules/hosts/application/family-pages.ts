@@ -19,6 +19,7 @@ import { FamilyBookingNotFoundError, FamilySessionNotValidError } from '../domai
 import { asLive, DelegatesRepository } from '../infrastructure/delegates.repository.js';
 
 import { FamilyReach } from './family-reach.js';
+import { GuestBook } from './guest-book.js';
 
 /** A booking a proved number may read, with who the reader is on it. */
 export type OpenedBooking = {
@@ -57,6 +58,7 @@ export class FamilyPages {
     private readonly reach: FamilyReach,
     private readonly bookings: FamilyBookings,
     private readonly delegates: DelegatesRepository,
+    private readonly guests: GuestBook,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly env: EnvService,
@@ -102,6 +104,7 @@ export class FamilyPages {
         plates: facts.plates,
         money: canDo(access, 'MONEY') ? await this.bookings.money(facts) : null,
         delegates: canDo(access, 'DELEGATES') ? delegates : null,
+        headcount: await this.guests.headcount(facts),
       };
     });
   }

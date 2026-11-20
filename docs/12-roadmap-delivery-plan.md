@@ -398,10 +398,11 @@ reads a booking only through `bookings`' `FamilyBookings` port (921). One slice 
   shares the link as WhatsApp or Viber text. Test first: a number reaches only its own bookings, a
   removed delegate loses access at once, and codes are capped (decisions 922 to 925;
   `family-page.test.ts`, `e2e/family-page.spec.ts`)
-- [ ] P2b: households, each invited by its own signed link, shared free or texted on the venue's
+- [x] P2b: households, each invited by its own signed link, shared free or texted on the venue's
   plan behind its SMS approval (738); an RSVP is a count up to those invited; the expected
   headcount is their sum; the guarantee deadline comes from the terms the family agreed (706).
-  The venue reads counts only, proved by a test over every venue response
+  The venue reads counts only, proved by a test over every venue response (decisions 926 to 929;
+  `family-guests.test.ts`, `e2e/family-guests.spec.ts`)
 - [ ] P2c: household passes on the function's private event (307), issued as guest orders (235):
   a ticket `admits` N (1 for every other ticket) and a scan records `people`, scanned once with
   "how many?" and held by the database; `one_admission_per_ticket` unchanged and every check-in

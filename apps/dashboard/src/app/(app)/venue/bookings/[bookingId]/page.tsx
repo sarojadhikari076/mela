@@ -19,6 +19,7 @@ import {
   SettlementPanel,
 } from '../../../../../components/bookings/booking-cancelled';
 import { BookingDetails } from '../../../../../components/bookings/booking-details';
+import { BookingGuests } from '../../../../../components/bookings/booking-guests';
 import { BookingHeaderAction } from '../../../../../components/bookings/booking-header-action';
 import { BookingMoneyPanel } from '../../../../../components/bookings/booking-money';
 import { BookingQuotePanel } from '../../../../../components/bookings/booking-quote-panel';
@@ -26,7 +27,11 @@ import type { Names } from '../../../../../components/bookings/booking-rows';
 import { BookingSlotPanel } from '../../../../../components/bookings/booking-slot-panel';
 import { adDay, bsDate } from '../../../../../lib/booking-format';
 import { hasFunctionSheet, headerStepOf, type HeaderStep } from '../../../../../lib/booking-header';
-import { getBooking, getBookingMoney } from '../../../../../lib/server/bookings';
+import {
+  getBooking,
+  getBookingHeadcount,
+  getBookingMoney,
+} from '../../../../../lib/server/bookings';
 import { getActiveMembership } from '../../../../../lib/server/session';
 import { getVenueSetup } from '../../../../../lib/server/venue';
 import { ButtonLink } from '../../../../../shared/button-link';
@@ -171,11 +176,12 @@ export default async function BookingPage({ params }: BookingPageProps) {
   }
 
   const { bookingId } = await params;
-  const [t, booking, setup, money] = await Promise.all([
+  const [t, booking, setup, money, headcount] = await Promise.all([
     getTranslations('bookings'),
     getBooking(organization.id, bookingId),
     getVenueSetup(organization.id),
     getBookingMoney(organization.id, bookingId),
+    getBookingHeadcount(organization.id, bookingId),
   ]);
 
   if (!booking || !setup) {
@@ -222,6 +228,7 @@ export default async function BookingPage({ params }: BookingPageProps) {
           <CancelledNotice booking={booking} />
           <BookingQuotePanel {...props} setup={setup} />
           <BookingSlotPanel {...props} names={names} setup={setup} />
+          {headcount && FAMILY_SEES.has(booking.status) && <BookingGuests headcount={headcount} />}
           <BookingDetails
             {...props}
             familyPage={familyPageOf(booking, organization.name)}

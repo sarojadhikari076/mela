@@ -6,6 +6,7 @@
 // without reshaping anything: P2b adds GUESTS, P2d its gift ones.
 enum DelegatePermission {
   MONEY
+  GUESTS
 
   @@map("delegate_permission")
 }
@@ -31,3 +32,31 @@ model BookingDelegate {
   @@index([organizationId])
   @@map("booking_delegate")
 }
+
+// One invitation (P2b, decisions 926 to 929): a household's name, how many it invites, and its
+// mobile if the family has one. Its answer is a count, from none up to `invited`, given on its own
+// signed link with no code. Removed, not deleted. The venue reads only the sums (rule 4).
+model Household {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  bookingId      String    @map("booking_id") @db.Uuid
+  name           String
+  invited        Int
+  // E.164, or none: the family sends the link another way.
+  phone          String?
+  rsvpCount      Int?      @map("rsvp_count")
+  rsvpAt         DateTime? @map("rsvp_at") @db.Timestamptz
+  // When Mela texted this household its invitation, on the venue's plan.
+  textedAt       DateTime? @map("texted_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  removedAt      DateTime? @map("removed_at") @db.Timestamptz
+
+  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@unique([id, organizationId])
+  @@index([bookingId])
+  @@index([organizationId])
+  @@map("household")
+}
+

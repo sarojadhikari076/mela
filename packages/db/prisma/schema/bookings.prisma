@@ -97,6 +97,7 @@ model Booking {
   messages     Message[]
   // The family's own: the people the host trusts with the booking (hosts.prisma, P2a).
   delegates    BookingDelegate[]
+  households   Household[]
 
   @@unique([id, organizationId])
   @@index([organizationId, status])

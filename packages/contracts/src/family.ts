@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { INSTALMENT_STAGES, PAYMENT_METHODS } from './booking-payments.js';
 import { BOOKING_OCCASIONS, BOOKING_STATUSES, calendarDateSchema } from './bookings.js';
+import { headcountSchema } from './family-guests.js';
 import { LANGUAGES } from './languages.js';
 import { orNull } from './nullable.js';
 import { smsNumberFields } from './phone.js';
@@ -15,9 +16,10 @@ import { singleLine } from './text.js';
 
 /**
  * What a delegate may do beyond seeing the function itself (decision 924). A set, so a later
- * slice adds one without reshaping anything: P2b adds `GUESTS`, P2d its gift ones.
+ * slice adds one without reshaping anything: `GUESTS` invites households and reads their answers
+ * (P2b), and P2d adds its gift ones.
  */
-export const DELEGATE_PERMISSIONS = ['MONEY'] as const;
+export const DELEGATE_PERMISSIONS = ['MONEY', 'GUESTS'] as const;
 export type DelegatePermission = (typeof DELEGATE_PERMISSIONS)[number];
 
 /** Who a proved number is on a booking: its host, or someone the host trusts. */
@@ -162,6 +164,8 @@ export const familyBookingSchema = familyBookingSummarySchema.extend({
   money: orNull(familyMoneySchema),
   /** The people the host trusts: for the host alone, null for anyone else. */
   delegates: orNull(z.array(delegateSchema)),
+  /** The expected headcount (P2b), which every reader of the page sees. */
+  headcount: headcountSchema,
 });
 
 export const familyBookingListSchema = z.object({

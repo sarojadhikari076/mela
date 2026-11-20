@@ -107,6 +107,25 @@ A palace family reaches their own booking with no account (doc 22, P2a; decision
 5. **Delegates** are the host's to add, change and remove, one change at a time under an advisory
    lock keyed by the booking, so two adds can't pass the limit of ten.
 
+### A family's guests
+
+Doc 22, P2b (decisions 926 to 929), on the family's page:
+
+1. **Households.** The host or a delegate with `GUESTS` adds each: a name, how many it invites, and
+   a mobile if they have one. Each change is one transaction under an advisory lock keyed by the
+   booking, so two adds can't pass 600 together.
+2. **Links.** Each household has `/ne/i/<household>#<key>`, the key a 96-bit HMAC of its id under
+   `household-invite`. The family sends it from their phone (WhatsApp, Viber, Copy), or texts it:
+   `BookingMessages`, purpose `INVITE`, key `invite:<household>:<number>`, on the venue's plan and
+   behind its approval and limits, so a second press sends nothing.
+3. **Answers.** The household's link opens its invitation with no code; `PUT
+   /v1/household-invitations/:id/rsvp` takes a count from 0 to those invited while the booking is
+   held or confirmed and today, in Nepal, is on or before the guarantee deadline
+   (`guaranteeDeadline`: the terms' days before the function, decision 706's rule).
+4. **The headcount** is the sum of the answers, with those yet to answer and how many they
+   invite. The family's page shows it to every reader; the venue reads only it, from
+   `GET venue/bookings/:id/headcount`.
+
 ## Image upload
 
 1. The dashboard asks `POST .../images` for an upload address, stating the kind, type and size.

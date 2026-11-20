@@ -1,17 +1,8 @@
 'use client';
 
-import {
-  Button,
-  Checkbox,
-  FieldError,
-  Form,
-  Heading,
-  Input,
-  Label,
-  TextField,
-} from '@heroui/react';
+import { Button, FieldError, Form, Heading, Input, Label, TextField } from '@heroui/react';
 import { attempt, familyControllerAddDelegate } from '@mela/api-client';
-import { phoneSchema, type SmsCountry } from '@mela/contracts';
+import { phoneSchema, type DelegatePermission, type SmsCountry } from '@mela/contracts';
 import { Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -19,6 +10,7 @@ import { useState } from 'react';
 import { browserApi } from '../../lib/browser-api';
 import { useProblemText } from '../../lib/use-problem-text';
 
+import { DelegatePermissions } from './delegate-permissions';
 import { familyHeaders } from './family-session';
 
 /** Families are in Nepal; a relative abroad is P2e's page from abroad, with its own countries. */
@@ -38,7 +30,7 @@ export function AddDelegate({ bookingId, token, onCancel, onAdded }: AddDelegate
   const problemText = useProblemText();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [seesMoney, setSeesMoney] = useState(false);
+  const [permissions, setPermissions] = useState<DelegatePermission[]>([]);
   const [invalid, setInvalid] = useState({ name: false, phone: false });
   const [problem, setProblem] = useState<string | null>(null);
   const [isPending, setPending] = useState(false);
@@ -64,7 +56,7 @@ export function AddDelegate({ bookingId, token, onCancel, onAdded }: AddDelegate
           name: name.trim(),
           phone,
           country: COUNTRY,
-          permissions: seesMoney ? ['MONEY'] : [],
+          permissions,
         },
       }),
     );
@@ -117,14 +109,7 @@ export function AddDelegate({ bookingId, token, onCancel, onAdded }: AddDelegate
         <Input autoComplete="off" inputMode="tel" type="tel" />
         <FieldError>{gate('phoneError')}</FieldError>
       </TextField>
-      <Checkbox isSelected={seesMoney} onChange={setSeesMoney}>
-        <Checkbox.Content>
-          <Checkbox.Control>
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          <Label>{t('canSeeMoney')}</Label>
-        </Checkbox.Content>
-      </Checkbox>
+      <DelegatePermissions label={t('addTitle')} value={permissions} onChange={setPermissions} />
       {problem && <Problem message={problem} />}
       <div className="flex flex-wrap gap-2">
         <Button isPending={isPending} type="submit">

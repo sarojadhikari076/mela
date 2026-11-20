@@ -157,7 +157,7 @@
       "cancelReason": "Reason: {reason}",
       "phone": "Mobile",
       "noPhone": "No number yet",
-      "guests": "{count, number, count} guests",
+      "guests": "Guests",
       "noGuests": "Guests not known yet",
       "loggedOn": "Logged {when} · {source}",
       "edit": "Change details",
@@ -209,7 +209,14 @@
       "familyPage": "Family’s page",
       "familyPageShare": "Share their page",
       "familyPageHint": "Opens with a code to their mobile",
-      "familyPageNoPhone": "Add their mobile to share it"
+      "familyPageNoPhone": "Add their mobile to share it",
+      "guestsDescription": "The family’s answers, counted. Their guest list stays theirs.",
+      "guestsNone": "The family hasn’t invited anyone on their page yet.",
+      "guestsComing": "{coming, plural, one {# coming} other {# coming}}",
+      "guestsOf": "of {invited} invited",
+      "guestsAwaiting": "{awaiting, plural, =0 {Every household has answered} one {# household yet to answer, up to {people} people} other {# households yet to answer, up to {people} people}}",
+      "guestsDue": "Final count due {day}",
+      "guestsClosed": "Answers closed {day}"
     },
     "quote": {
       "title": "Quote",

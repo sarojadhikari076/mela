@@ -1,13 +1,18 @@
 'use client';
 
 import { Person, Plus, TrashBin } from '@gravity-ui/icons';
-import { Button, Checkbox, Heading, Label, Paragraph } from '@heroui/react';
+import { Button, Heading, Paragraph } from '@heroui/react';
 import {
   attempt,
   familyControllerChangeDelegate,
   familyControllerRemoveDelegate,
 } from '@mela/api-client';
-import { MAX_DELEGATES, type DelegateView, type FamilyBooking } from '@mela/contracts';
+import {
+  MAX_DELEGATES,
+  type DelegatePermission,
+  type DelegateView,
+  type FamilyBooking,
+} from '@mela/contracts';
 import { Announce, IconButton, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -16,6 +21,7 @@ import { browserApi } from '../../lib/browser-api';
 import { useProblemText } from '../../lib/use-problem-text';
 
 import { AddDelegate } from './add-delegate';
+import { DelegatePermissions } from './delegate-permissions';
 import { familyHeaders } from './family-session';
 import { FamilyShare } from './family-share';
 
@@ -28,13 +34,12 @@ const shownPhone = (phone: string) =>
 type DelegateRowProps = {
   delegate: DelegateView;
   isBusy: boolean;
-  onMoney: (seesMoney: boolean) => void;
+  onPermissions: (permissions: DelegatePermission[]) => void;
   onRemove: () => void;
 };
 
-function DelegateRow({ delegate, isBusy, onMoney, onRemove }: DelegateRowProps) {
+function DelegateRow({ delegate, isBusy, onPermissions, onRemove }: DelegateRowProps) {
   const t = useTranslations('family.delegates');
-  const seesMoney = delegate.permissions.includes('MONEY');
 
   return (
     <li className="flex flex-col gap-2 py-3">
@@ -53,14 +58,13 @@ function DelegateRow({ delegate, isBusy, onMoney, onRemove }: DelegateRowProps) 
           onPress={onRemove}
         />
       </div>
-      <Checkbox className="ms-8" isDisabled={isBusy} isSelected={seesMoney} onChange={onMoney}>
-        <Checkbox.Content>
-          <Checkbox.Control>
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          <Label>{t('canSeeMoney')}</Label>
-        </Checkbox.Content>
-      </Checkbox>
+      <DelegatePermissions
+        className="ms-8"
+        isDisabled={isBusy}
+        label={t('may', { name: delegate.name })}
+        value={delegate.permissions}
+        onChange={onPermissions}
+      />
     </li>
   );
 }
@@ -99,7 +103,7 @@ function useDelegateChanges(bookingId: string, token: string, onChanged: () => v
       setSaid(t('added', { name }));
       onChanged();
     },
-    money: (delegate: DelegateView, seesMoney: boolean) =>
+    permissions: (delegate: DelegateView, permissions: DelegatePermission[]) =>
       run(
         delegate,
         () =>
@@ -107,7 +111,7 @@ function useDelegateChanges(bookingId: string, token: string, onChanged: () => v
             client: browserApi,
             path: path(delegate),
             headers: familyHeaders(token),
-            body: { permissions: seesMoney ? ['MONEY'] : [] },
+            body: { permissions },
           }),
         '',
       ),
@@ -180,7 +184,7 @@ export function FamilyDelegates({ booking, delegates, token, onChanged }: Family
               key={delegate.id}
               delegate={delegate}
               isBusy={changes.busy === delegate.id}
-              onMoney={(seesMoney) => void changes.money(delegate, seesMoney)}
+              onPermissions={(permissions) => void changes.permissions(delegate, permissions)}
               onRemove={() => void changes.remove(delegate)}
             />
           ))}

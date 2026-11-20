@@ -196,6 +196,11 @@ Owned by `hosts`, and never read by the venue beyond counts (rule 4). Every tabl
 |---|---|
 | `booking_delegate` | Someone the host trusts with the booking's page (P2a): `name`, `phone` (E.164, `booking_delegate_phone_e164`), `permissions` (`delegate_permission[]`: `MONEY`; P2b and P2d add theirs), `created_at`, `removed_at`. `booking_delegate_one_live_idx` holds one live row a number on a booking; a removed row stays. `booking_delegate_live_phone_idx` finds a number's bookings across venues |
 
+| `household` | One invitation (P2b): `name`, `invited` (1 to 30, `household_invited_range`), `phone` (E.164 or null), the answer `rsvp_count` with `rsvp_at` (whole or absent, `household_rsvp_whole`; never above `invited`, `household_rsvp_range`), `texted_at`, `removed_at`. `household_live_idx` serves a booking's live list; `UNIQUE (id, organization_id)` is for P2c's keys to it |
+
+`delegate_permission` is `MONEY` and `GUESTS` (P2b). A household's invitation by SMS is a
+`message` of purpose `INVITE` against the booking (decision 928).
+
 The host is not a row: it is whoever holds `booking.family_phone`, which `booking_family_phone_idx`
 finds across venues. The family's proof of a number is signed, not stored (decision 923), and its
 code lives in `ticket_lookup` under the `family` purpose, like a buyer's (922).

@@ -300,7 +300,7 @@ member's role. What the venue reads from it (P2b's headcount, P2c's arrivals) ar
    the all-in total, what is paid with each receipt, and what falls due when. The host also sees
    the delegates, and adds or removes them.
 
-### Households and RSVPs (P2b)
+### Households and RSVPs (P2b, built: decisions 926 to 929)
 
 - A **household** is one invitation: a name, how many it invites, and optionally a mobile. The
   host, or a delegate with `GUESTS`, adds households one at a time or from a pasted list.

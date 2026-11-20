@@ -157,7 +157,7 @@
       "cancelReason": "कारण: {reason}",
       "phone": "मोबाइल",
       "noPhone": "अझै नम्बर छैन",
-      "guests": "{count, number, count} पाहुना",
+      "guests": "पाहुना",
       "noGuests": "पाहुनाको सङ्ख्या थाहा छैन",
       "loggedOn": "{when} मा दर्ता · {source}",
       "edit": "विवरण बदल्नुहोस्",
@@ -209,7 +209,14 @@
       "familyPage": "परिवारको पेज",
       "familyPageShare": "पेज पठाउनुहोस्",
       "familyPageHint": "उहाँहरूको मोबाइलको कोडले खुल्छ",
-      "familyPageNoPhone": "पठाउन उहाँहरूको मोबाइल थप्नुहोस्"
+      "familyPageNoPhone": "पठाउन उहाँहरूको मोबाइल थप्नुहोस्",
+      "guestsDescription": "परिवारका जवाफको संख्या। पाहुनाको सूची परिवारकै हो।",
+      "guestsNone": "परिवारले आफ्नो पेजबाट अहिलेसम्म कसैलाई निम्तो दिएको छैन।",
+      "guestsComing": "{coming, plural, other {# जना आउने}}",
+      "guestsOf": "{invited} जना निम्तोमध्ये",
+      "guestsAwaiting": "{awaiting, plural, =0 {सबै घरले जवाफ दिइसके} other {# घरको जवाफ बाँकी, बढीमा {people} जना}}",
+      "guestsDue": "अन्तिम संख्या {day} सम्म",
+      "guestsClosed": "{day} मा जवाफ बन्द भयो"
     },
     "quote": {
       "title": "कोटेसन",

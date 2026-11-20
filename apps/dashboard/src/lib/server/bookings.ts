@@ -1,5 +1,6 @@
 import {
   getApiClient,
+  getBookingHeadcount as fetchBookingHeadcount,
   getBookingMoney as fetchBookingMoney,
   getMoneyDue as fetchMoneyDue,
   getTakings as fetchTakings,
@@ -12,6 +13,7 @@ import {
   bookingMoneySchema,
   bookingSchema,
   calendarSchema,
+  headcountSchema,
   moneyDueSchema,
   takingsSchema,
   type BookingListQuery,
@@ -54,6 +56,18 @@ export async function getBookingMoney(organizationId: string, bookingId: string)
   );
 
   return money && bookingMoneySchema.parse(money);
+}
+
+/** The family's expected headcount, counts only (P2b, rule 4). */
+export async function getBookingHeadcount(organizationId: string, bookingId: string) {
+  const headcount = await fetchBookingHeadcount(
+    getApiClient(),
+    await getCookie(),
+    organizationId,
+    bookingId,
+  );
+
+  return headcount && headcountSchema.parse(headcount);
 }
 
 /** Takings by cashier over Nepal days, `YYYY-MM-DD` (decision 724). */

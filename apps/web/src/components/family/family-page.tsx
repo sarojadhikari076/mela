@@ -19,6 +19,8 @@ import { browserApi } from '../../lib/browser-api';
 
 import { FamilyDelegates } from './family-delegates';
 import { FamilyGate } from './family-gate';
+import { FamilyGuests } from './family-guests';
+import { FamilyHeadcount } from './family-headcount';
 import { BookingHeader } from './family-header';
 import { FamilyMoneyPanel } from './family-money';
 import { familyHeaders } from './family-session';
@@ -110,6 +112,11 @@ function FamilyBookingView({ booking, token, onChanged, onSignOut }: FamilyBooki
         <Paragraph className="text-muted" size="sm">
           {t('money.hidden')}
         </Paragraph>
+      )}
+      {access.permissions.includes('GUESTS') ? (
+        <FamilyGuests booking={booking} token={token} onChanged={onChanged} />
+      ) : (
+        booking.headcount.households > 0 && <FamilyHeadcount headcount={booking.headcount} />
       )}
       {delegates && (
         <FamilyDelegates

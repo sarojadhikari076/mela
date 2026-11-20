@@ -1,0 +1,100 @@
+import { z } from 'zod';
+
+import { BOOKING_OCCASIONS, calendarDateSchema } from './bookings.js';
+import { orNull } from './nullable.js';
+import { phoneSchema, SMS_COUNTRY_CODES } from './phone.js';
+import { singleLine } from './text.js';
+
+/**
+ * A family's guests (doc 22, "The family pack"; P2b, decisions 926 to 929): households, each one
+ * invitation with how many it invites, and each household's answer, a count. The venue reads the
+ * counts and never a name or a number (rule 4).
+ */
+
+/** A big wedding invites a few hundred households; past this it is a list for another tool. */
+export const MAX_HOUSEHOLDS = 600;
+/** People one invitation can bring: a joint family, not a coach party. */
+export const MAX_INVITED = 30;
+export const HOUSEHOLD_NAME_MAX_LENGTH = 80;
+
+/** The header a household's browser sends its invitation's key in, from the link's fragment. */
+export const INVITE_TOKEN_HEADER = 'x-invite-token';
+
+const householdName = singleLine(HOUSEHOLD_NAME_MAX_LENGTH).min(1, 'Enter the household’s name');
+const invited = z.int().min(1, 'Invite at least one person').max(MAX_INVITED);
+
+/** A household as the host or a delegate with `GUESTS` adds or changes it. A mobile is optional. */
+export const householdInputSchema = z.strictObject({
+  name: householdName,
+  invited,
+  /** Blank when the family has no number for them; they are sent the link another way. */
+  phone: z.union([z.literal(''), phoneSchema]),
+  country: z.enum(SMS_COUNTRY_CODES),
+});
+
+export const householdSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  invited: z.int(),
+  /** E.164, or null. */
+  phone: orNull(z.string()),
+  /** How many said they are coming, and when; null until the household answers. */
+  rsvp: orNull(z.object({ count: z.int(), at: z.iso.datetime() })),
+  /** When Mela texted the invitation to this number; null if never. */
+  textedAt: orNull(z.iso.datetime()),
+  /** The household's own link, to share from the family's phone. */
+  link: z.string(),
+});
+
+/**
+ * The expected headcount (P2b): the sum of the households' answers, beside those yet to answer and
+ * how many they invite, and the day the venue needs the final count (decision 706's rule). The
+ * same figures are all the venue reads (rule 4).
+ */
+export const headcountSchema = z.object({
+  households: z.int(),
+  invited: z.int(),
+  answered: z.int(),
+  /** The expected headcount: the people the households said are coming. */
+  coming: z.int(),
+  /** Households that haven't answered, and the people they invite. */
+  awaiting: z.int(),
+  awaitingInvited: z.int(),
+  /** The last day an answer may change; null when the booking's terms don't say. */
+  guaranteeBy: orNull(calendarDateSchema),
+  /** Whether households may still answer or change their answer. */
+  isOpen: z.boolean(),
+});
+
+export const familyGuestsSchema = z.object({
+  headcount: headcountSchema,
+  households: z.array(householdSchema),
+});
+
+/** What a household's link opens: the invitation, and its answer so far. No code, no account. */
+export const householdInvitationSchema = z.object({
+  householdName: z.string(),
+  invited: z.int(),
+  familyName: z.string(),
+  occasion: z.enum(BOOKING_OCCASIONS),
+  venueName: z.string(),
+  date: orNull(calendarDateSchema),
+  hallName: orNull(z.string()),
+  shiftName: orNull(z.string()),
+  startMinute: orNull(z.int()),
+  endMinute: orNull(z.int()),
+  rsvp: orNull(z.int()),
+  isOpen: z.boolean(),
+  guaranteeBy: orNull(calendarDateSchema),
+});
+
+export const rsvpInputSchema = z.strictObject({
+  count: z.int().min(0).max(MAX_INVITED),
+});
+
+export type HouseholdInput = z.infer<typeof householdInputSchema>;
+export type HouseholdView = z.infer<typeof householdSchema>;
+export type Headcount = z.infer<typeof headcountSchema>;
+export type FamilyGuests = z.infer<typeof familyGuestsSchema>;
+export type HouseholdInvitation = z.infer<typeof householdInvitationSchema>;
+export type RsvpInput = z.infer<typeof rsvpInputSchema>;

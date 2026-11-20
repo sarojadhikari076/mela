@@ -152,6 +152,8 @@
     "voidReason": "कारण लेख्नुहोस्",
     "functionDays": "पहिलो दिनदेखि बढीमा ३२ दिन छान्नुहोस्",
     "delegateName": "उहाँको नाम लेख्नुहोस्",
-    "delegatePermissionOnce": "हरेक एकपटक मात्र छान्नुहोस्"
+    "delegatePermissionOnce": "हरेक एकपटक मात्र छान्नुहोस्",
+    "householdName": "घरको नाम लेख्नुहोस्",
+    "householdInvited": "कम्तीमा एक जनालाई निम्तो दिनुहोस्"
   }
 }

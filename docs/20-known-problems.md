@@ -512,7 +512,16 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 - **A proof can't be withdrawn early** except by Sign out on that phone, and P2d decides whether the sagun ledger asks for a fresh one.
 - **Delegates are added with a Nepali mobile only** on the page (the API takes any country Mela texts); a relative abroad is P2e's.
 - **The family's page shows the receipts, not the quote's lines or the terms' cancellation rules**; the quote link still has them.
-- **The household passes and the headcount are P2b and P2c's**: the page names no guests yet, and door staff still have nothing to do at a venue-only organisation.
+- **The household passes are P2c's**: door staff still have nothing to do at a venue-only organisation.
+
+#### The family's guests (P2b, decisions 926 to 929)
+
+- **Households are added one at a time**: the pasted list doc 22's design mentions isn't built.
+- **Households are texted in Nepal only** from the page (the API takes any country Mela texts); one abroad is sent its link by WhatsApp or Viber.
+- **Nobody is reminded to answer**: no text or page nudges a household yet to answer before the deadline.
+- **My data's export and erasure don't reach households**, as they don't reach delegates.
+- **The function sheet doesn't show the expected headcount**; the booking page's Guests panel does.
+- **After the deadline a household can't answer at all**, even to say fewer are coming; the page tells them to tell the family.
 
 ## Outside the code
 

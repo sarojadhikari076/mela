@@ -1,0 +1,118 @@
+import type { HouseholdInvitation } from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
+import { ClsService } from 'nestjs-cls';
+
+import { EnvService } from '#core/config/env.service.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
+import { FamilyBookings, type FamilyBookingFacts } from '../../bookings/index.js';
+import {
+  InvitationNotFoundError,
+  RsvpAboveInvitedError,
+  RsvpClosedError,
+} from '../domain/guest-errors.js';
+import { verifyInvite } from '../domain/invite-token.js';
+import {
+  HouseholdsRepository,
+  type HouseholdRow,
+} from '../infrastructure/households.repository.js';
+
+import { GuestBook } from './guest-book.js';
+
+type Opened = { facts: FamilyBookingFacts; household: HouseholdRow };
+
+/**
+ * A household's side of its invitation (P2b, decision 927): its own link opens the function's
+ * where and when, and its answer, a count, with no code and no account. The key is checked before
+ * the database is asked, and every failure is one 404. Nothing else of the family's is shown.
+ */
+@Injectable()
+export class Invitations {
+  constructor(
+    private readonly households: HouseholdsRepository,
+    private readonly bookings: FamilyBookings,
+    private readonly book: GuestBook,
+    private readonly tenant: TenantContext,
+    private readonly cls: ClsService,
+    private readonly env: EnvService,
+    private readonly clock: Clock,
+  ) {}
+
+  view(householdId: string, key: string | undefined): Promise<HouseholdInvitation> {
+    return this.open(householdId, key, (opened) => Promise.resolve(this.invitationOf(opened)));
+  }
+
+  /** Up to those invited, until the guarantee deadline; then the family is told directly. */
+  answer(
+    householdId: string,
+    key: string | undefined,
+    count: number,
+  ): Promise<HouseholdInvitation> {
+    return this.open(householdId, key, async ({ facts, household }) => {
+      if (!this.book.windowOf(facts).isOpen) {
+        throw new RsvpClosedError();
+      }
+
+      if (count > household.invited) {
+        throw new RsvpAboveInvitedError();
+      }
+
+      await this.households.answer(household.id, count, this.clock.now());
+
+      return this.invitationOf({
+        facts,
+        household: { ...household, rsvpCount: count, rsvpAt: this.clock.now() },
+      });
+    });
+  }
+
+  private async open<Result>(
+    householdId: string,
+    key: string | undefined,
+    work: (opened: Opened) => Promise<Result>,
+  ): Promise<Result> {
+    const isSigned =
+      key !== undefined && verifyInvite(householdId, key, this.env.get('TICKET_SIGNING_SECRET'));
+    const at = isSigned ? await this.households.locate(householdId) : null;
+
+    if (!at) {
+      throw new InvitationNotFoundError();
+    }
+
+    return this.cls.run(async () => {
+      this.tenant.enter(at.organizationId);
+
+      const [facts, household] = await Promise.all([
+        this.bookings.facts(at.bookingId),
+        this.households.one(at.bookingId, householdId),
+      ]);
+
+      if (!facts || !household) {
+        throw new InvitationNotFoundError();
+      }
+
+      return work({ facts, household });
+    });
+  }
+
+  private invitationOf({ facts, household }: Opened): HouseholdInvitation {
+    const { guaranteeBy, isOpen } = this.book.windowOf(facts);
+
+    return {
+      householdName: household.name,
+      invited: household.invited,
+      familyName: facts.familyName,
+      occasion: facts.occasion,
+      venueName: facts.venueName,
+      date: facts.date,
+      hallName: facts.hallName,
+      shiftName: facts.shiftName,
+      startMinute: facts.startMinute,
+      endMinute: facts.endMinute,
+      rsvp: household.rsvpCount,
+      isOpen,
+      guaranteeBy,
+    };
+  }
+}
