@@ -35,8 +35,7 @@ page, Find my tickets, Your data and the help form (860-870).
 - **Production stays the demo** until the 4 Dec palace visits, behind a demo mode (no indexing,
   empty sitemap, a banner); it is emptied for the real launch after them.
 - **Approved:** quotes agreed in person (736), SMS waiting for staff approval (738), self-serve
-  account deletion, and Mela as processor for palace families' data (801).
-- **The repository stays private**; private material moves to a git-ignored `private/` folder.
+  account deletion, Mela as processor for palace families' data (801), and a private repository.
 - **New event keeps its steps**, tightened by design judgement; NPR is written whole (731).
 
 **Built and live before this pass:** core ticketing end to end, Phase N's Nepal groundwork (426-461),
@@ -44,9 +43,10 @@ the marketing site (580-587), and P1, the palace booking book (660-730, doc 22).
 
 ## Next step
 
-**The owner tests the UI round on live and locally** (19 Nov, both freshly seeded): the test guide's
-"The owner's UI review, fixed". Then a clean `pnpm gate` (only the SMS lookup spec's cache window,
-doc 20, is known to fail), doc 20's "Left by the pre-launch redesign" and the launch settings.
+**20 Nov: the gate, the palace demo and P2** (the owner tested the UI round on 19 Nov). The SMS
+lookup spec's cache window is fixed (908), so `pnpm gate` has no known failure. Next: the palace
+demo polished for the 4 Dec visits (seeded money on every agreed booking), and P2, the family
+pack, built ahead of the visits at the owner's call, on its own branch; then one `pnpm gate`.
 **Live staff need two-step for `/platform`**: with none, the console now says so, not a 500 (907).
 
 ## The deployment
