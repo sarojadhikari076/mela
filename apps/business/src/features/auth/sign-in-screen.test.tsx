@@ -32,6 +32,21 @@ describe('the sign-in screen', () => {
     });
   });
 
+  it("signs in from the keyboard's Return on the password", async () => {
+    const onSignIn = signInAnswering();
+
+    await renderScreen(<SignInScreen onForgotPassword={jest.fn()} onSignIn={onSignIn} />);
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'manager@mela.com');
+    await fireEvent(screen.getByLabelText('Email'), 'submitEditing');
+    await fireEvent.changeText(screen.getByLabelText('Password'), 'Admin@123');
+    expect(onSignIn).not.toHaveBeenCalled();
+    await fireEvent(screen.getByLabelText('Password'), 'submitEditing');
+
+    await waitFor(() => {
+      expect(onSignIn).toHaveBeenCalledWith({ email: 'manager@mela.com', password: 'Admin@123' });
+    });
+  });
+
   it('says what is missing before asking the API', async () => {
     const onSignIn = signInAnswering();
 

@@ -1,0 +1,192 @@
+import type { NativeApp } from '@mela/contracts';
+import { getRandomBytes } from 'expo-crypto';
+import { Directory } from 'expo-file-system';
+import * as SecureStore from 'expo-secure-store';
+import {
+  defaultDatabaseDirectory,
+  deleteDatabaseSync,
+  openDatabaseSync,
+  type SQLiteDatabase,
+} from 'expo-sqlite';
+
+/*
+ * One encrypted database per signed-in person (doc 23's Offline, decision 994). SQLite is built
+ * with SQLCipher; each database's key is 256 random bits, kept in the Keychain or Keystore for
+ * this device only and readable after the phone's first unlock, so background work can open it.
+ * In M1 it holds the cached answers to the API; the door's tables join it in M3.
+ */
+
+const KEY_ACCESS = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
+
+/** Each step brings the schema from the version before it; `PRAGMA user_version` counts them. */
+const MIGRATIONS = [
+  'CREATE TABLE kept (name TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)',
+] as const;
+
+const HEX_KEY = /^[0-9a-f]{64}$/;
+
+const open = new Map<string, SQLiteDatabase>();
+
+const fileOf = (app: NativeApp, userId: string) => `mela-${app}-${userId}.db`;
+const keyOf = (app: NativeApp, userId: string) => `mela-${app}_db-key-${userId}`;
+
+/** The account's key, made the first time its database opens. */
+function keyFor(app: NativeApp, userId: string): string {
+  const name = keyOf(app, userId);
+  const kept = SecureStore.getItem(name, KEY_ACCESS);
+
+  if (kept !== null && HEX_KEY.test(kept)) {
+    return kept;
+  }
+
+  const made = Array.from(getRandomBytes(32), (byte) => byte.toString(16).padStart(2, '0')).join(
+    '',
+  );
+
+  SecureStore.setItem(name, made, KEY_ACCESS);
+
+  return made;
+}
+
+function migrate(database: SQLiteDatabase): void {
+  const version = database.getFirstSync<{ user_version: number }>('PRAGMA user_version');
+  const from = version?.user_version ?? 0;
+
+  if (from > MIGRATIONS.length) {
+    throw new Error('This database is from a newer version of the app');
+  }
+
+  database.withTransactionSync(() => {
+    for (const step of MIGRATIONS.slice(from)) {
+      database.execSync(step);
+    }
+
+    database.execSync(`PRAGMA user_version = ${String(MIGRATIONS.length)}`);
+  });
+}
+
+function openKeyed(app: NativeApp, userId: string): SQLiteDatabase {
+  const database = openDatabaseSync(fileOf(app, userId));
+
+  // A raw key, checked to be hex above, so SQLCipher skips its key derivation. PRAGMA takes no
+  // bound parameters, which is why the format is checked rather than escaped.
+  database.execSync(`PRAGMA key = "x'${keyFor(app, userId)}'"`);
+  migrate(database);
+
+  return database;
+}
+
+/**
+ * The signed-in person's database, opened once and kept open. A file its key no longer opens,
+ * as after a lost key, holds nothing that can't be fetched again, so it starts afresh.
+ */
+export function openAccountDatabase(app: NativeApp, userId: string): SQLiteDatabase {
+  const name = fileOf(app, userId);
+  const already = open.get(name);
+
+  if (already) {
+    return already;
+  }
+
+  let database: SQLiteDatabase;
+
+  try {
+    database = openKeyed(app, userId);
+  } catch {
+    deleteAccountDatabase(app, userId);
+    database = openKeyed(app, userId);
+  }
+
+  open.set(name, database);
+
+  return database;
+}
+
+/** Signing out of an account deletes its database and its key (doc 23). */
+export function deleteAccountDatabase(app: NativeApp, userId: string): void {
+  const name = fileOf(app, userId);
+
+  try {
+    open.get(name)?.closeSync();
+  } catch {
+    // Already closed.
+  }
+
+  open.delete(name);
+
+  try {
+    deleteDatabaseSync(name);
+  } catch {
+    // There was none.
+  }
+
+  void SecureStore.deleteItemAsync(keyOf(app, userId), KEY_ACCESS).catch(() => undefined);
+}
+
+/** Every account with a database on this phone, read from the files themselves. */
+export function accountsWithDatabases(app: NativeApp): string[] {
+  const prefix = `mela-${app}-`;
+
+  try {
+    return new Directory(defaultDatabaseDirectory as string)
+      .list()
+      .map(({ name }) => name)
+      .filter((name) => name.startsWith(prefix) && name.endsWith('.db'))
+      .map((name) => name.slice(prefix.length, -'.db'.length));
+  } catch {
+    return [];
+  }
+}
+
+/** Signing out of every account deletes every database, as a phone handed on should hold none. */
+export function deleteEveryAccountDatabase(app: NativeApp): void {
+  for (const userId of accountsWithDatabases(app)) {
+    deleteAccountDatabase(app, userId);
+  }
+}
+
+/** What TanStack Query's persister keeps its cache in: one value by name, in the database. */
+export type KeptValues = {
+  getItem: (name: string) => Promise<string | null>;
+  setItem: (name: string, value: string) => Promise<void>;
+  removeItem: (name: string) => Promise<void>;
+};
+
+/**
+ * Values kept in an account's database. A database closed underneath, as when its account signs
+ * out while a write is on its way, keeps nothing and says nothing: there's nobody left to keep it for.
+ */
+export function keptValues(database: SQLiteDatabase): KeptValues {
+  return {
+    getItem: async (name) => {
+      try {
+        const row = await database.getFirstAsync<{ value: string }>(
+          'SELECT value FROM kept WHERE name = ?',
+          name,
+        );
+
+        return row?.value ?? null;
+      } catch {
+        return null;
+      }
+    },
+    setItem: async (name, value) => {
+      try {
+        await database.runAsync(
+          'INSERT INTO kept (name, value) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET value = excluded.value',
+          name,
+          value,
+        );
+      } catch {
+        // Closed: see above.
+      }
+    },
+    removeItem: async (name) => {
+      try {
+        await database.runAsync('DELETE FROM kept WHERE name = ?', name);
+      } catch {
+        // Closed: see above.
+      }
+    },
+  };
+}

@@ -1,7 +1,8 @@
 import { Screen } from '@mela/native/screen';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { Spinner, useToast } from 'heroui-native';
+import { useCallback } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -9,6 +10,8 @@ import { HomeScreen } from '../features/home/home-screen';
 import { LockOffer } from '../features/lock/lock-offer';
 import { deviceAccountsQuery } from '../shared/accounts';
 import { useAppLock } from '../shared/app-lock';
+import { heldInvitation } from '../shared/invitation';
+import { OfflineNotice } from '../shared/offline-notice';
 import { auth, ME_QUERY, useCurrentSession } from '../shared/session';
 
 export default function HomeRoute() {
@@ -16,10 +19,19 @@ export default function HomeRoute() {
   const { toast } = useToast();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { user } = useCurrentSession();
+  const { user, updatedAt } = useCurrentSession();
   const lock = useAppLock();
   // Read ahead, so the account sheet opens at its full height rather than growing (decision 991).
   useQuery(deviceAccountsQuery);
+
+  // An invitation held while its person signed in or added their account opens again here (994).
+  useFocusEffect(
+    useCallback(() => {
+      if (heldInvitation() !== null) {
+        router.push('/invite');
+      }
+    }, [router]),
+  );
 
   const switchTo = useMutation({
     mutationFn: async (organizationId: string) => {
@@ -60,7 +72,12 @@ export default function HomeRoute() {
   return (
     <HomeScreen
       isSwitching={switchTo.isPending}
-      notice={lockOffer}
+      notice={
+        <>
+          <OfflineNotice updatedAt={updatedAt} />
+          {lockOffer}
+        </>
+      }
       onOpenAccount={() => {
         router.push('/account');
       }}

@@ -2,9 +2,9 @@ import '../lib/intl-polyfills';
 import '../global.css';
 
 import { applySavedTheme } from '@mela/native/appearance';
+import { AccountQueryProvider } from '@mela/native/cache';
 import { connectQueriesToDevice } from '@mela/native/device';
 import { Providers } from '@mela/native/providers';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
 import { useThemeColor } from 'heroui-native';
 import { Platform, View } from 'react-native';
@@ -12,18 +12,32 @@ import { useUniwind } from 'uniwind';
 import { useTranslations } from 'use-intl';
 
 import { LockScreen } from '../features/lock/lock-screen';
+import { APP_VERSION } from '../lib/config';
+import { useLetGoOfRefusedSession } from '../shared/accounts';
 import { AppLockProvider, useAppLock } from '../shared/app-lock';
+import { IS_FIRST_LAUNCH, useClearingTheLastInstall } from '../shared/install';
 import { LanguageProvider, useReadingLanguage } from '../shared/language';
 import { PHONE } from '../shared/phone';
-import { useCurrentSession, useSignOut } from '../shared/session';
+import { queryClient } from '../shared/query-client';
+import {
+  APP,
+  auth,
+  keepsAnswer,
+  ownerOfAnswers,
+  useCurrentSession,
+  useSignOut,
+} from '../shared/session';
 
 // Held until the session has been read from the secure store, so no screen flashes past.
 void SplashScreen.preventAutoHideAsync();
 
-// The phone's chosen theme, before the first frame, so the other one never flashes (990).
-applySavedTheme(PHONE);
+// The phone's chosen theme, before the first frame, so the other one never flashes (990). A first
+// launch skips it: what the Keychain holds is the last install's, about to be cleared (994).
+if (!IS_FIRST_LAUNCH) {
+  applySavedTheme(PHONE);
+}
+
 connectQueriesToDevice();
-const queryClient = new QueryClient();
 
 type RoutesProps = { isSignedIn: boolean };
 
@@ -41,6 +55,9 @@ function Routes({ isSignedIn }: RoutesProps) {
   // Each screen sets the status bar on iOS (`UIViewControllerBasedStatusBarAppearance`), so it
   // follows the theme in use here; left alone, a header kept the phone's scheme (decision 990).
   const { theme } = useUniwind();
+
+  // Here rather than above: once the session is read and a reinstall's leftovers are cleared (994).
+  useLetGoOfRefusedSession();
   // A screen pushed onto another, with the system's back button, in the theme's colours.
   const header = {
     headerShown: true,
@@ -65,7 +82,9 @@ function Routes({ isSignedIn }: RoutesProps) {
             statusBarStyle: theme === 'dark' ? 'light' : 'dark',
           }}
         >
-          <Stack.Protected guard={isSignedIn}>
+          {/* Each guard names where it sends you: left to itself, Expo Router picks the open
+              route with the shortest name, which became `invite` once it existed (994). */}
+          <Stack.Protected guard={isSignedIn} redirectTo="/sign-in">
             <Stack.Screen name="index" />
             <Stack.Screen
               name="account"
@@ -78,8 +97,9 @@ function Routes({ isSignedIn }: RoutesProps) {
               }}
             />
             <Stack.Screen name="settings" options={{ ...header, title: t('title') }} />
+            <Stack.Screen name="delete-account" options={{ ...header, title: '' }} />
           </Stack.Protected>
-          <Stack.Protected guard={!isSignedIn}>
+          <Stack.Protected guard={!isSignedIn} redirectTo="/">
             <Stack.Screen name="sign-in" />
           </Stack.Protected>
           {/* Guarded by neither: two-step puts the account in use aside while it asks for the
@@ -88,6 +108,10 @@ function Routes({ isSignedIn }: RoutesProps) {
           <Stack.Screen name="add-account" />
           <Stack.Screen name="forgot-password" options={{ ...header, title: '' }} />
           <Stack.Screen name="reset-password" />
+          {/* An invitation's link, for whoever is signed in, or nobody (994). */}
+          <Stack.Screen name="invite" />
+          {/* Hermes's formatting against Node's golden file; development builds only (994). */}
+          <Stack.Screen name="golden" />
         </Stack>
       </View>
       {lock.isLocked && (
@@ -105,11 +129,13 @@ function Routes({ isSignedIn }: RoutesProps) {
   );
 }
 
-function RootNavigator() {
+type RootNavigatorProps = { isClearing: boolean };
+
+function RootNavigator({ isClearing }: RootNavigatorProps) {
   const { isRestoring, isSignedIn, user } = useCurrentSession();
   const language = useReadingLanguage(user?.language ?? null);
 
-  if (isRestoring) {
+  if (isRestoring || isClearing) {
     return null;
   }
 
@@ -124,12 +150,30 @@ function RootNavigator() {
   );
 }
 
-export default function RootLayout() {
+/**
+ * The query cache, kept in the account in use's encrypted database (decision 994). Read from the
+ * session itself, which Better Auth restores from the secure store with no signal, so the app opens
+ * offline with what it last knew.
+ */
+function RootLayout() {
+  const { data: session } = auth.useSession();
+  // A reinstall's leftover session names an account until it's cleared; its database stays shut.
+  const isClearing = useClearingTheLastInstall();
+
   return (
     <Providers>
-      <QueryClientProvider client={queryClient}>
-        <RootNavigator />
-      </QueryClientProvider>
+      <AccountQueryProvider
+        app={APP}
+        client={queryClient}
+        keeps={keepsAnswer}
+        ownerOf={ownerOfAnswers}
+        userId={isClearing ? null : (session?.user.id ?? null)}
+        version={APP_VERSION}
+      >
+        <RootNavigator isClearing={isClearing} />
+      </AccountQueryProvider>
     </Providers>
   );
 }
+
+export default RootLayout;

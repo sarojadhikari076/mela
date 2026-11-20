@@ -14,3 +14,24 @@ jest.mock('expo-local-authentication', () => ({
   getEnrolledLevelAsync: jest.fn(() => Promise.resolve(3)),
   supportedAuthenticationTypesAsync: jest.fn(() => Promise.resolve([2])),
 }));
+
+/**
+ * The encrypted databases (decision 994), which need the Keychain and SQLCipher Jest doesn't have:
+ * a phone with none, whose deletions a test can check.
+ */
+jest.mock('@mela/native/vault', () => ({
+  openAccountDatabase: jest.fn(),
+  deleteAccountDatabase: jest.fn(),
+  deleteEveryAccountDatabase: jest.fn(),
+  accountsWithDatabases: jest.fn(() => []),
+  keptValues: jest.fn(),
+}));
+
+/**
+ * The phone's connection, which jest-expo has no stand-in for: connected. A test takes the phone
+ * offline through TanStack Query's `onlineManager`, as the app's own listener would (decision 994).
+ */
+jest.mock('expo-network', () => ({
+  getNetworkStateAsync: jest.fn(() => Promise.resolve({ isConnected: true })),
+  addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
+}));

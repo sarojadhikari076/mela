@@ -35,17 +35,16 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
 
 ## Next step
 
-**Building Phase M's M1** (doc 12). **Done:** `apps/business` on Expo SDK 58 with HeroUI Native,
-the `mobile` catalog, Jest, and the gate's checks; `pnpm build` bundles both platforms and proves
-one React (982-984). The API serves the apps: Better Auth's Expo plugin, the origin guard naming
-the app, `GET /v1/app-versions` (985, 986). `packages/native` holds the theme, auth, the API
-client, online state, the `Screen` frame and the device store (987, 989, 990). Mela Business signs
-in with a password and two-step code, switches organisation and signs out (988, 989), has
-Settings: the account's language, the phone's theme, and the app lock (990), holds up to eight
-accounts in a sheet from the initials on home (991), and resets a forgotten password (992). All of
-it has run on a Pixel emulator and an iPhone simulator against `pnpm dev`. **Next:** M1's rest
-(doc 12): `@mela/i18n`'s Hermes golden file, Inter, invitations, delete account, Sentry, the
-encrypted query cache.
+**Building Phase M's M1** (doc 12). **Done:** `apps/business` on Expo SDK 58 with HeroUI Native
+and the gate's checks (982-984); the API serving the apps (985, 986); `packages/native` (987-990).
+Mela Business signs in with password and two-step, switches organisation and account, has
+Settings and the app lock, resets a password (988-992), and (994) keeps each account's answers in
+its own SQLCipher database, says when it's offline, lets go of sessions the API ends, joins
+invitations, deletes the account, clears a reinstall's Keychain, draws in Inter, and matches
+`@mela/i18n`'s golden file on Hermes. All ran on the iPhone simulator; 988-992 on Android too.
+**Next:** the M1 exit test on Android once the owner asks for its rebuild (SQLCipher and Inter
+are native); then M2, the palace's day. Google and Apple sign-in wait on M0; Sentry on the
+release builds (doc 20).
 
 ## The deployment
 
@@ -74,6 +73,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Mobile apps** (20 Nov, lead): research and plan (doc 23, 966-981, ADRs), M1a-M1d (982-988), the first native runs (989), settings and the app lock (990), several accounts (991), forgot password (992).
+- **Mobile apps** (20 Nov, lead): plan (doc 23, 966-981), M1a-M1d (982-988), native runs (989), settings (990), accounts (991), forgot password (992), M1's rest in one pass (994).
 - **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).

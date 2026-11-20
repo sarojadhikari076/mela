@@ -5,9 +5,12 @@ import type { TextInputProps } from 'react-native';
 
 /** What each kind of field tells the keyboard and the phone's password manager. */
 const KINDS = {
+  // No autocorrect or spelling check: an address or a code is never a word to put right.
   email: {
     autoCapitalize: 'none',
     autoComplete: 'email',
+    autoCorrect: false,
+    spellCheck: false,
     keyboardType: 'email-address',
     textContentType: 'username',
   },
@@ -24,6 +27,8 @@ const KINDS = {
   code: {
     autoCapitalize: 'none',
     autoComplete: 'one-time-code',
+    autoCorrect: false,
+    spellCheck: false,
     textContentType: 'oneTimeCode',
   },
 } satisfies Record<string, TextInputProps>;
@@ -36,6 +41,11 @@ type FormFieldProps<Values extends FieldValues, Output> = {
   /** Under the field, until there's an error to show instead. */
   description?: string;
   autoFocus?: boolean;
+  /**
+   * What the keyboard's Return key does: moves on to the next field, which the form focuses, or
+   * sends the form. Left out, it only puts the keyboard away, as for a step that can't be undone.
+   */
+  onReturn?: { next: () => void } | { send: () => void };
 };
 
 /**
@@ -49,8 +59,14 @@ export function FormField<Values extends FieldValues, Output>({
   kind,
   description,
   autoFocus,
+  onReturn,
 }: FormFieldProps<Values, Output>) {
-  const { field, fieldState } = useController({ control, name });
+  // Taken apart, as the React Compiler's rules read the whole of `field` as a ref once its `ref` is used.
+  const {
+    field: { ref, value, onBlur, onChange },
+    fieldState,
+  } = useController({ control, name });
+  const isNext = onReturn !== undefined && 'next' in onReturn;
 
   return (
     <TextField isInvalid={fieldState.invalid}>
@@ -58,9 +74,15 @@ export function FormField<Values extends FieldValues, Output>({
       <Input
         accessibilityLabel={label}
         autoFocus={autoFocus}
-        onBlur={field.onBlur}
-        onChangeText={field.onChange}
-        value={typeof field.value === 'string' ? field.value : ''}
+        onBlur={onBlur}
+        onChangeText={onChange}
+        onSubmitEditing={onReturn && (isNext ? onReturn.next : onReturn.send)}
+        // So the form can focus the field, as the one before it moves on (`setFocus`).
+        ref={ref}
+        returnKeyType={onReturn && (isNext ? 'next' : 'go')}
+        // Moving on keeps the keyboard up rather than dropping it between the two fields.
+        submitBehavior={isNext ? 'submit' : 'blurAndSubmit'}
+        value={typeof value === 'string' ? value : ''}
         {...KINDS[kind]}
       />
       {description !== undefined && !fieldState.invalid && <Description>{description}</Description>}
@@ -69,7 +91,11 @@ export function FormField<Values extends FieldValues, Output>({
   );
 }
 
-type NoticeProps = { status: 'danger' | 'success'; title: string; children?: ReactNode };
+type NoticeProps = {
+  status: 'danger' | 'success' | 'warning';
+  title: string;
+  children?: ReactNode;
+};
 
 /** A problem, or news such as an email being on its way, read out as it appears. */
 export function Notice({ status, title, children }: NoticeProps) {

@@ -10,14 +10,16 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./golden.json": "./golden.json"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "lint": "eslint .",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "golden": "tsc -p tsconfig.build.json && node scripts/write-golden.mjs"
   },
   "dependencies": {
     "@formatjs/icu-messageformat-parser": "catalog:",

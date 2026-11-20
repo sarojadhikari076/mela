@@ -85,6 +85,10 @@ catalog:
   tailwindcss: 4.3.3
   '@tailwindcss/postcss': 4.3.3
   '@tanstack/react-query': 5.106.1
+  # The query cache kept on the phone, in each person's encrypted database (decision 994), at
+  # React Query's own version so there is one query-core.
+  '@tanstack/react-query-persist-client': 5.106.1
+  '@tanstack/query-async-storage-persister': 5.106.1
   react-hook-form: 7.91.0
   '@hookform/resolvers': 6.0.2
   recharts: 3.10.1
@@ -242,6 +246,13 @@ catalogs:
     expo-network: 58.0.5
     # The app lock: Face ID, a fingerprint or the phone's passcode (decision 990).
     expo-local-authentication: 58.0.3
+    # One encrypted database per signed-in person (doc 23's Offline, decision 994): SQLite built with
+    # SQLCipher, its key 256 random bits, and the app's files to tell a fresh install.
+    expo-sqlite: 58.0.18
+    expo-crypto: 58.0.8
+    expo-file-system: 58.0.14
+    # Inter, embedded at build time by expo-font's config plugin (doc 04, decision 994).
+    expo-font: 58.0.12
     # Hermes has no Intl.PluralRules, which ICU plurals need, so the apps force this polyfill
     # with English and Nepali's rules (decision 988).
     '@formatjs/intl-pluralrules': 7.1.0

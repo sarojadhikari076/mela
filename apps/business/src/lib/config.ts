@@ -1,5 +1,13 @@
+import Constants from 'expo-constants';
+
 /**
  * The API, called directly at its own host (decision 975). A development build points it at the
  * machine running `pnpm dev` through `EXPO_PUBLIC_API_URL` in `apps/business/.env`.
  */
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://api.melatickets.com';
+
+/** The dashboard, where someone new makes the account an invitation is for (decision 994). */
+export const DASHBOARD_URL = process.env.EXPO_PUBLIC_DASHBOARD_URL ?? 'https://app.melatickets.com';
+
+/** This build's version, which retires every kept answer when it changes. */
+export const APP_VERSION = Constants.expoConfig?.version ?? '0';

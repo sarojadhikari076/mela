@@ -23,6 +23,11 @@ function phoneStore(saved: Record<string, string> = {}): DeviceStore & { saved: 
     write: (name, value) => {
       saved[name] = value;
     },
+    forget: (name) => {
+      Reflect.deleteProperty(saved, name);
+
+      return Promise.resolve();
+    },
   };
 }
 

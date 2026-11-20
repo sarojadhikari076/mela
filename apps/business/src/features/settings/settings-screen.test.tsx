@@ -14,6 +14,7 @@ async function openSettings(overrides: Partial<SettingsScreenProps> = {}) {
     lockMethodName: 'Face ID',
     isLockOn: false,
     onLockChange: jest.fn(),
+    onDeleteAccount: jest.fn(),
     ...overrides,
   };
 
@@ -77,6 +78,7 @@ describe('the settings screen', () => {
         isLockOn={false}
         language="ne"
         lockMethodName="Face ID"
+        onDeleteAccount={jest.fn()}
         onLanguageChange={jest.fn()}
         onLockChange={jest.fn()}
         onThemeChange={jest.fn()}
@@ -87,5 +89,13 @@ describe('the settings screen', () => {
 
     expect(screen.getByText('भाषा')).toBeTruthy();
     expect(screen.getByLabelText('अँध्यारो')).toBeTruthy();
+  });
+
+  it('goes to deleting the account, which asks again there', async () => {
+    const { onDeleteAccount } = await openSettings();
+
+    await fireEvent.press(screen.getByText('Delete account'));
+
+    expect(onDeleteAccount).toHaveBeenCalled();
   });
 });

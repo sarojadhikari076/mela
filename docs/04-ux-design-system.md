@@ -45,6 +45,7 @@ Mela should feel like a well-made physical ticket: tactile, confident and a litt
 | Payment form | Stripe's Payment Element on its `night` appearance, matched to these tokens |
 | Dark mode | Public pages start dark, and a control in the header offers System, Light and Dark |
 | Dashboard | The Netflix preset with Inter. It follows the system's light or dark setting until the account menu's System, Light and Dark control says otherwise. Pages use the full width, with no centred column |
+| Mela Business | The dashboard's Inter, embedded in the app in four faces (Regular, Medium, SemiBold, Bold), at HeroUI Native's defaults. Its theme is the phone's, System, Light or Dark, from Settings (decisions 990 and 994) |
 | Sign-in and sign-up | One centred column on the hero field: the logo above a plain form, with the page's own colour pooled under it so the words always have clean ground. The same shape at every width. Mela red, never an organiser's colour, because there is no organiser yet (doc 14, decision 318) |
 
 **Avoid:** purple gradients, glassmorphism, generic hero illustrations, stock dashboard card grids, icons in coloured circles, dashed boxes that nothing can be dropped into, and `rounded-xl` or larger in product UI.

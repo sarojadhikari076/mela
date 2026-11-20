@@ -1,6 +1,7 @@
 import { Screen } from '@mela/native/screen';
+import { Text } from '@mela/native/text';
 import { Button } from 'heroui-native';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 export type LockScreenProps = {

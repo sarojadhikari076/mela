@@ -22,6 +22,9 @@ import { isLockDue, lockMethodOf, type LockMethod } from '../lib/lock';
 const LOCK = 'app-lock';
 const OFFERED = 'app-lock-offered';
 
+/** What the lock keeps on the phone, which a fresh install clears (decision 994). */
+export const LOCK_SETTINGS = [LOCK, OFFERED] as const;
+
 /** Face ID or a fingerprint, falling back to the phone's passcode as the system does. */
 async function confirmOwner(promptMessage: string): Promise<boolean> {
   const { success } = await authenticateAsync({ promptMessage });

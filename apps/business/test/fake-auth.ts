@@ -36,8 +36,15 @@ const sessionOf = (someone: CurrentUser) => ({
 
 const UNAUTHORIZED: Failure = { status: 401, statusText: 'Unauthorized' };
 
-/** The accounts signed in on the phone, and the one in use, which is null between two steps. */
-export const fakePhone = { inUse: null as CurrentUser | null, signedIn: [] as CurrentUser[] };
+/**
+ * The accounts signed in on the phone, the one in use (null between two steps), and those whose
+ * sessions the API has stopped taking, as after a sign-out from the dashboard's devices.
+ */
+export const fakePhone = {
+  inUse: null as CurrentUser | null,
+  signedIn: [] as CurrentUser[],
+  refused: new Set<string>(),
+};
 
 export const fakeAuthClient = {
   useSession: () => ({ data: fakePhone.inUse && sessionOf(fakePhone.inUse), isPending: false }),
@@ -50,19 +57,28 @@ export const fakeAuthClient = {
     setActive: jest.fn<Call>(),
     revoke: jest.fn<Call>(),
   },
+  signOut: jest.fn(() => {
+    fakePhone.inUse = null;
+    fakePhone.signedIn = [];
+
+    return Promise.resolve<Answer>({ data: { success: true }, error: null });
+  }),
 };
 
-/** Who `GET /v1/me` says the phone is signed in as. */
-export function me(): Promise<{ data: CurrentUser }> {
-  return fakePhone.inUse
-    ? Promise.resolve({ data: fakePhone.inUse })
-    : Promise.reject(new Error('401'));
+/** Who `GET /v1/me` says the phone is signed in as, or its refusal with nobody in use. */
+export function me(): Promise<{ data?: CurrentUser; response: { ok: boolean; status: number } }> {
+  return Promise.resolve(
+    fakePhone.inUse && !fakePhone.refused.has(fakePhone.inUse.id)
+      ? { data: fakePhone.inUse, response: { ok: true, status: 200 } }
+      : { response: { ok: false, status: 401 } },
+  );
 }
 
 /** Signs `inUse` and the others in on the phone, and has the calls behave as the API does. */
 export function setUpPhone(inUse: CurrentUser | null, ...others: CurrentUser[]): void {
   fakePhone.inUse = inUse;
   fakePhone.signedIn = [...(inUse ? [inUse] : []), ...others];
+  fakePhone.refused.clear();
 
   fakeAuthClient.signIn.email.mockReset();
   fakeAuthClient.twoFactor.verifyTotp.mockReset();

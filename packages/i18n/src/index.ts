@@ -33,6 +33,7 @@ export {
 export { formatDateIn, formatDateTimeIn, formatLongDateIn, formatTimeIn } from './dates-in.js';
 export { inNepaliDigits } from './nepali-dates.js';
 export { initials } from './names.js';
+export { goldenCases, goldenDifferences, type GoldenDifference } from './golden.js';
 export { translationProblems, type MessageTree } from './translation.js';
 export {
   adDayOf,

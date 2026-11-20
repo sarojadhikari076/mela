@@ -53,7 +53,8 @@ function inMajorUnits({ amountMinor, currency }: Money, locale: string): number 
 
 type CurrencyStyle = {
   locale: string;
-  display: 'narrowSymbol';
+  /** The mark it's written with, named here as Hermes has no `narrowSymbol` (decision 994). */
+  symbol: string;
   trailingZeros: 'auto' | 'stripIfInteger';
 };
 
@@ -63,29 +64,49 @@ type CurrencyStyle = {
  * Rs 1,20,000.50 only when there are paisa. Never NPR 120,000.00.
  */
 const CURRENCY_STYLES: ReadonlyMap<string, CurrencyStyle> = new Map([
-  ['NPR', { locale: 'en-IN', display: 'narrowSymbol', trailingZeros: 'stripIfInteger' }],
+  ['NPR', { locale: 'en-IN', symbol: 'Rs', trailingZeros: 'stripIfInteger' }],
 ]);
 
-function moneyOptions(value: Money, locale: string | undefined) {
-  const style = locale === undefined ? CURRENCY_STYLES.get(value.currency) : undefined;
+function styleFor(value: Money, locale: string | undefined): CurrencyStyle | undefined {
+  return locale === undefined ? CURRENCY_STYLES.get(value.currency) : undefined;
+}
 
-  return {
-    locale: style?.locale ?? locale ?? DEFAULT_LOCALE,
-    options: {
-      style: 'currency',
-      currency: value.currency,
-      ...(style && {
-        currencyDisplay: style.display,
-        trailingZeroDisplay: style.trailingZeros,
-      }),
-    } satisfies Intl.NumberFormatOptions,
-  };
+/** How many minor units a currency has: 2 for pounds and rupees, 0 for yen. */
+function minorDigits(currency: string, locale: string): number {
+  return (
+    numberFormat(locale, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ??
+    0
+  );
+}
+
+/**
+ * A currency with its own style, written by hand: Hermes, the apps' engine, ignores both
+ * `currencyDisplay: 'narrowSymbol'` and `trailingZeroDisplay`, and wrote NPR 12,345.00 (994).
+ */
+function formatStyled(value: Money, style: CurrencyStyle): string {
+  const digits = minorDigits(value.currency, style.locale);
+  const isWhole = value.amountMinor % 10 ** digits === 0;
+  const fraction = style.trailingZeros === 'stripIfInteger' && isWhole ? 0 : digits;
+  const number = numberFormat(style.locale, {
+    minimumFractionDigits: fraction,
+    maximumFractionDigits: fraction,
+  }).format(Math.abs(value.amountMinor) / 10 ** digits);
+
+  return `${value.amountMinor < 0 ? '-' : ''}${style.symbol}\u00a0${number}`;
 }
 
 export function formatMoney(value: Money, locale?: string): string {
-  const { locale: chosen, options } = moneyOptions(value, locale);
+  const style = styleFor(value, locale);
 
-  return numberFormat(chosen, options).format(inMajorUnits(value, chosen));
+  if (style) {
+    return formatStyled(value, style);
+  }
+
+  const chosen = locale ?? DEFAULT_LOCALE;
+
+  return numberFormat(chosen, { style: 'currency', currency: value.currency }).format(
+    inMajorUnits(value, chosen),
+  );
 }
 
 /**
@@ -93,21 +114,111 @@ export function formatMoney(value: Money, locale?: string): string {
  * A$, Rs. For a field's label, so "Price (Rs)" names the same mark the price under it shows.
  */
 export function currencySymbol(currency: string): string {
-  const { locale, options } = moneyOptions({ amountMinor: 0, currency }, undefined);
-  const parts = numberFormat(locale, options).formatToParts(0);
-
-  return parts.find(({ type }) => type === 'currency')?.value ?? currency;
+  return CURRENCY_STYLES.get(currency)?.symbol ?? currencyMark(currency, DEFAULT_LOCALE).trim();
 }
 
-/** For an axis or a tight headline, where £154k reads faster than £154,300.50. */
-export function formatMoneyCompact(value: Money, locale?: string): string {
-  const { locale: chosen, options } = moneyOptions(value, locale);
+/**
+ * What a locale writes before an amount in this currency, the space included: "£", "US$",
+ * "NPR\u00a0". Read off a formatted zero, as Hermes has no `formatToParts` for numbers (994).
+ */
+function currencyMark(currency: string, locale: string): string {
+  const zero = numberFormat(locale, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(0);
 
-  return numberFormat(chosen, {
-    ...options,
-    notation: 'compact',
+  return zero.slice(0, zero.lastIndexOf('0'));
+}
+
+/**
+ * The short words for big numbers, as CLDR's compact notation writes them in English: the UK's
+ * thousand, million, billion and trillion, and India's thousand, lakh and crore, which rupees use.
+ * Hermes has no compact notation, so the apps and the web both work it out here (decision 994).
+ */
+const COMPACT_UNITS: ReadonlyMap<string, readonly (readonly [number, string])[]> = new Map([
+  [
+    'en-GB',
+    [
+      [1e12, 'tn'],
+      [1e9, 'bn'],
+      [1e6, 'm'],
+      [1e3, 'k'],
+    ],
+  ],
+  [
+    'en-IN',
+    [
+      [1e12, 'LCr'],
+      [1e10, 'KCr'],
+      [1e7, 'Cr'],
+      [1e5, 'L'],
+      [1e3, 'K'],
+    ],
+  ],
+]);
+
+/**
+ * Half away from zero, as ICU rounds, where Hermes rounds half to even. Rounded on the number's
+ * decimal digits, as ICU does, not its binary ones: 0.145 is 14.4999… in binary, and 15% to ICU.
+ */
+function roundHalfUp(value: number): number {
+  return Math.sign(value) * Math.round(Number(Math.abs(value).toPrecision(15)));
+}
+
+function roundToTenths(value: number): number {
+  return roundHalfUp(value * 10) / 10;
+}
+
+/**
+ * A scaled number as compact notation writes it: one decimal at most, and grouped only from five
+ * digits, as CLDR's compact patterns do (1000tn, but 12,345tn).
+ */
+function scaledNumber(value: number, locale: string): string {
+  return numberFormat(locale, {
     maximumFractionDigits: 1,
-  }).format(inMajorUnits(value, chosen));
+    ...(value >= 1000 && value < 10_000 && { useGrouping: false }),
+  }).format(value);
+}
+
+/** A positive number as "12.3K": the largest unit it reaches once rounded, as ICU chooses it. */
+function compactNumber(
+  value: number,
+  locale: string,
+  units: readonly (readonly [number, string])[],
+): string {
+  const rounded = roundToTenths(value);
+  const index = units.findIndex(([size]) => rounded >= size);
+  const unit = units[index];
+
+  if (!unit) {
+    return scaledNumber(rounded, locale);
+  }
+
+  // 999.95 thousand rounds to 1,000 thousand, which is 1 million.
+  const larger = units[index - 1];
+  const [size, word] =
+    larger && roundToTenths(value / unit[0]) * unit[0] >= larger[0] ? larger : unit;
+
+  return `${scaledNumber(roundToTenths(value / size), locale)}${word}`;
+}
+
+/** For an axis or a tight headline, where £154.3k reads faster than £154,300.50. */
+export function formatMoneyCompact(value: Money, locale?: string): string {
+  const style = styleFor(value, locale);
+  const chosen = style?.locale ?? locale ?? DEFAULT_LOCALE;
+  const units = COMPACT_UNITS.get(chosen);
+
+  if (!units) {
+    return formatMoney(value, locale);
+  }
+
+  const sign = value.amountMinor < 0 ? '-' : '';
+  const number = compactNumber(Math.abs(inMajorUnits(value, chosen)), chosen, units);
+  const mark = style ? `${style.symbol}\u00a0` : currencyMark(value.currency, chosen);
+
+  return `${sign}${mark}${number}`;
 }
 
 export function formatCount(value: number, locale: string = DEFAULT_LOCALE): string {
@@ -116,7 +227,10 @@ export function formatCount(value: number, locale: string = DEFAULT_LOCALE): str
 
 /** Takes a share from 0 to 1. */
 export function formatPercent(share: number, locale: string = DEFAULT_LOCALE): string {
-  return numberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(share);
+  // Rounded here, half away from zero as ICU does: Hermes rounds half to even, 12.5% to 12% (994).
+  const percent = roundHalfUp(share * 100);
+
+  return numberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(percent / 100);
 }
 
 /** "1 ticket", "1,240 tickets". Pass `plural` where adding an s isn't right. */
@@ -137,15 +251,13 @@ export function formatDateTime(
   value: Date | string,
   { timeZone, locale = DEFAULT_LOCALE }: ZonedOptions,
 ): string {
-  return dateFormat(locale, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone,
-  })
-    .formatToParts(new Date(value))
-    .map((part) => part.value)
-    .join('')
-    .concat(' ', timeZoneName(value, timeZone, locale));
+  const instant = new Date(value);
+  // The date and the time apart, then joined as Node and browsers join them in English: Hermes
+  // joins `dateStyle` and `timeStyle` with "at" (decision 994).
+  const date = dateFormat(locale, { dateStyle: 'medium', timeZone }).format(instant);
+  const time = dateFormat(locale, { timeStyle: 'short', timeZone }).format(instant);
+
+  return `${date}, ${time} ${timeZoneName(value, timeZone, locale)}`;
 }
 
 /** "Fri, 2 Jul 2027", for a ticket or a heading where the weekday helps. */
@@ -199,11 +311,50 @@ export function timeZoneLabel(value: Date | string, timeZone: string): string {
   return timeZoneName(value, timeZone, DEFAULT_LOCALE);
 }
 
-function timeZoneName(value: Date | string, timeZone: string, locale: string): string {
-  const parts = dateFormat(locale, { timeZone, timeZoneName: 'short' }).formatToParts(
-    new Date(value),
+/** How far the zone's clock is from UTC at that moment, in minutes: 345 in Nepal. */
+function offsetMinutes(instant: Date, timeZone: string): number {
+  const parts = dateFormat(DEFAULT_LOCALE, {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+  }).formatToParts(instant);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((each) => each.type === type)?.value ?? 0);
+  const wallClock = Date.UTC(
+    part('year'),
+    part('month') - 1,
+    part('day'),
+    part('hour'),
+    part('minute'),
   );
+
+  return Math.round((wallClock - instant.getTime()) / 60_000);
+}
+
+/** "GMT-5", "GMT+5:45": an offset as English writes one when the zone has no short name. */
+function offsetLabel(minutes: number): string {
+  const sign = minutes < 0 ? '-' : '+';
+  const hours = Math.floor(Math.abs(minutes) / 60);
+  const rest = Math.abs(minutes) % 60;
+
+  return `GMT${sign}${String(hours)}${rest === 0 ? '' : `:${String(rest).padStart(2, '0')}`}`;
+}
+
+function timeZoneName(value: Date | string, timeZone: string, locale: string): string {
+  const instant = new Date(value);
+  const parts = dateFormat(locale, { timeZone, timeZoneName: 'short' }).formatToParts(instant);
   const name = parts.find((part) => part.type === 'timeZoneName')?.value ?? timeZone;
 
-  return ZERO_OFFSET.test(name) ? 'GMT' : name;
+  if (name !== 'GMT' && !ZERO_OFFSET.test(name)) {
+    return name;
+  }
+
+  // Hermes names every zone it has no short name for "GMT", Kathmandu and New York too (994).
+  const offset = offsetMinutes(instant, timeZone);
+
+  return offset === 0 ? 'GMT' : offsetLabel(offset);
 }

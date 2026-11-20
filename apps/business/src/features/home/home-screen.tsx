@@ -1,8 +1,9 @@
 import { activeMembership, type CurrentUser } from '@mela/contracts';
 import { Screen } from '@mela/native/screen';
+import { Text } from '@mela/native/text';
 import { Button, Card, Chip } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { InitialsAvatar } from '../../shared/initials-avatar';

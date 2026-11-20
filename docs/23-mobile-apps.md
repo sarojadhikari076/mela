@@ -109,9 +109,9 @@ These were the current versions on npm on 20 November 2026. M1 pins the newest s
 | Sheets | `@lodev09/react-native-true-sheet` | 4.1 | HeroUI Native's bottom sheet is built on it |
 | Lists | FlashList | 2.3 | Recycling lists for orders, attendees and the door's search |
 | Images | expo-image | 58 | Disk cache, placeholders, WebP and AVIF |
-| Fonts | expo-font, embedded at build time | 58 | As on the web: Space Grotesk and Archivo in Mela, Inter in Mela Business, Noto Sans Devanagari in both |
+| Fonts | expo-font, embedded at build time | 58 | As on the web: Space Grotesk and Archivo in Mela, Inter in Mela Business, Noto Sans Devanagari in both. Embedded by its config plugin and named by PostScript name, so both platforms agree; Uniwind's `--font-*` variables pick a face per weight, and `@mela/native/text`'s `Text` starts in Inter (decision 994) |
 | Server data | `@mela/api-client` (hey-api) and TanStack Query | The repo's 0.99 / 5.106 | The dashboard's generated client and query options. The cache is persisted for offline reads |
-| Local database | expo-sqlite with SQLCipher, and Drizzle ORM | 58 / 0.45 | One encrypted database per signed-in person, a typed schema, migrations shipped in the app, and live queries for the door (decision 970) |
+| Local database | expo-sqlite with SQLCipher, and Drizzle ORM | 58 / 0.45 | One encrypted database per signed-in person, a typed schema, migrations shipped in the app, and live queries for the door (decision 970). M1's holds one table of kept answers through expo-sqlite alone; Drizzle comes with M3's door tables (decision 994) |
 | Secrets | expo-secure-store | 58 | Keychain and Keystore, this device only, for the session and the database's key |
 | Auth | Better Auth with `@better-auth/expo`; expo-apple-authentication; `@react-native-google-signin/google-signin` | 1.7.26 / 58 / 17 | The API's own auth, with the session in the secure store, and the native Apple and Google sheets signing in by ID token (decision 985) |
 | Payments | `@stripe/stripe-react-native` | 0.81.0, Expo's pin | PaymentSheet with Apple Pay and Google Pay on the organiser's connected account (decision 976) |
@@ -124,7 +124,7 @@ These were the current versions on npm on 20 November 2026. M1 pins the newest s
 | Live updates | `expo/fetch` streaming | 58 | The dashboard's server-sent events while the app is open; push while it's closed |
 | Push | expo-notifications with Expo's push service | 58 | One way to send to Apple and Google, from the worker (decision 977) |
 | Device | expo-haptics, expo-audio, expo-print, expo-sharing, expo-clipboard, expo-calendar, expo-image-picker, expo-document-picker, expo-web-browser, expo-local-authentication, expo-screen-capture, expo-background-task | 58 | Scan feedback; printing and sharing; images and CSV imports; Stripe onboarding and wallet pages in an in-app browser; app lock; no screenshots of codes or the ledger; sending queued work in the background |
-| Errors | `@sentry/react-native` | ~8.28, Expo's pin | The platform's error tool, with release health and source maps |
+| Errors | `@sentry/react-native` | ~8.28, Expo's pin | The platform's error tool, with release health and source maps. Not installed yet: 8.28.1 aborts a React Native 0.88 debug build, so it waits for the release builds (decision 994, doc 20) |
 | Builds and updates | EAS Build, Submit and Update, on the free tier; local builds on the Mac | n/a | Decision 978 |
 | Tests | Vitest; jest-expo with React Native Testing Library; Maestro | The repo's 5.0 / 58 / 14.1 / current | Decision 980. Jest runs Reanimated's web code, with React Native Web as a test-only dependency (decision 983) |
 
@@ -165,6 +165,9 @@ packages/
   Auth's Expo client keeps.
   - Reads go through TanStack Query, and its cache is persisted to the encrypted database. The
     Today, bookings, orders and tickets last seen open offline, with the time they were fetched.
+    Each account's answers are kept in its own database and read back as it comes into use, for
+    seven days and never across a release; answers about the phone, which hold session tokens,
+    are never kept (decision 994).
   - Writes need a connection, and each is idempotent by the key the API already takes: payments
     recorded, box office sales, refunds.
   - Only two writes queue offline, the two the server already replays safely: door scans and gifts
@@ -187,8 +190,13 @@ packages/
 - **Mela.** Buyer accounts, described below. Browsing, guest checkout and every link work signed
   out.
 - **Signing out** deletes that person's database, its key and the cached reads. A session the API
-  refuses does the same on next contact. In both cases the door's unsent scans are sent first, or
-  shown, as the web door's sign-out dialog does.
+  refuses does the same on next contact, whether `GET /v1/me` refuses it or Better Auth, reading
+  the session again, finds none; the next account on the phone takes over (decision 994). In both
+  cases the door's unsent scans are sent first, or shown, as the web door's sign-out dialog does.
+- **Reinstalling.** iOS keeps the Keychain after an app is deleted, so the first launch after an
+  install signs the last one's session out and forgets its theme and lock (decision 994).
+- **Invitations** open in the app at the dashboard's path, `/invite#token`: join as the invitee,
+  switching to or adding their account first if another is in use (decision 994).
 
 ### Buyer accounts (decision 973, ADR 0012)
 
@@ -362,7 +370,7 @@ chosen in M0.
 | What | Tool | When |
 |---|---|---|
 | Pure logic: `door-core`, `pricing`, `contracts`, `i18n` | Vitest | `pnpm check` |
-| `@mela/i18n` on Hermes | A golden file written by Node, read and compared on a simulator and an emulator | M1, and every SDK upgrade |
+| `@mela/i18n` on Hermes | A golden file written by Node (`pnpm --filter @mela/i18n golden`), compared on a simulator and an emulator at the development build's `/golden` | M1, and every SDK upgrade |
 | Components and screens | Jest (jest-expo) with React Native Testing Library | `pnpm check`. Jest because React Native's test tooling is built for it, the one exception to Vitest |
 | Flows | Maestro, on an iOS simulator and an Android emulator, against the `mela_e2e` stack | `pnpm test:mobile`, before every release |
 | Devices | A checklist on the two test phones: camera, offline, printing, push, payments | Each phase's exit |

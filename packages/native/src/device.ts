@@ -1,5 +1,6 @@
 import { focusManager, onlineManager } from '@tanstack/react-query';
 import { addNetworkStateListener, getNetworkStateAsync, type NetworkState } from 'expo-network';
+import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 /** An unknown connection counts as online, so a query is never held back on a guess. */
@@ -36,4 +37,15 @@ export function connectQueriesToDevice(): void {
       subscription.remove();
     };
   });
+}
+
+/**
+ * Whether the phone has a connection, as TanStack Query was told above, kept current. For a screen
+ * to say it's showing what the phone last knew (decision 994).
+ */
+export function useIsOnline(): boolean {
+  return useSyncExternalStore(
+    (onChange) => onlineManager.subscribe(onChange),
+    () => onlineManager.isOnline(),
+  );
 }

@@ -13,6 +13,8 @@ export const ON_THIS_DEVICE: SecureStore.SecureStoreOptions = {
 export type DeviceStore = {
   read: (name: string) => string | null;
   write: (name: string, value: string) => void;
+  /** Gone, as on the first launch after an install, which shouldn't find the last one's (994). */
+  forget: (name: string) => Promise<void>;
 };
 
 /**
@@ -27,5 +29,6 @@ export function deviceStore(app: NativeApp): DeviceStore {
     write: (name, value) => {
       SecureStore.setItem(key(name), value, ON_THIS_DEVICE);
     },
+    forget: (name) => SecureStore.deleteItemAsync(key(name), ON_THIS_DEVICE),
   };
 }

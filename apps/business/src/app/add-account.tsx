@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -15,6 +15,8 @@ export default function AddAccountRoute() {
   const t = useTranslations('addAccount');
   const router = useRouter();
   const adding = useAddAccount(useAuthMessages());
+  // The address an invitation is for, when it sent someone here to add it (994).
+  const { email } = useLocalSearchParams<{ email?: string }>();
 
   useEffect(() => {
     if (adding.next === 'home') {
@@ -27,6 +29,7 @@ export default function AddAccountRoute() {
   return (
     <SignInScreen
       heading={t('heading')}
+      initialEmail={email}
       lead={t('lead')}
       onCancel={() => {
         if (adding.isAwaitingCode) {

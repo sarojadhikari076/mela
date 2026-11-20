@@ -1,8 +1,9 @@
 import { MAX_SIGNED_IN_ACCOUNTS } from '@mela/contracts';
 import { Sheet } from '@mela/native/screen';
+import { Text } from '@mela/native/text';
 import { Avatar, Button, ListGroup, Separator, Spinner } from 'heroui-native';
 import { Fragment } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { InitialsAvatar } from '../../shared/initials-avatar';

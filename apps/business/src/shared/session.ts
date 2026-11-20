@@ -3,20 +3,31 @@ import { currentUserSchema, type CurrentUser, type Language } from '@mela/contra
 import { createNativeApi } from '@mela/native/api';
 import { createNativeAuth } from '@mela/native/auth';
 import { clientIdentity } from '@mela/native/identity';
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { deleteEveryAccountDatabase } from '@mela/native/vault';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type DehydratedState,
+  type QueryClient,
+  type QueryKey,
+} from '@tanstack/react-query';
 import { useToast } from 'heroui-native';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { API_URL } from '../lib/config';
 
-const IDENTITY = clientIdentity('business');
+/** This app, as it names itself to the API and in what it keeps on the phone. */
+export const APP = 'business';
+
+const IDENTITY = clientIdentity(APP);
 
 /** Better Auth, its session kept in the secure store (decision 985). */
 export const auth = createNativeAuth({ baseURL: API_URL, client: IDENTITY });
 
 /** The API, with the session and the app's name on every call (decision 975). */
-const api = createNativeApi({
+export const api = createNativeApi({
   baseUrl: API_URL,
   client: IDENTITY,
   cookie: () => auth.getCookie(),
@@ -30,8 +41,36 @@ export const ME_QUERY = ['me'] as const;
  */
 export const PHONE_SCOPE = 'phone';
 
+/** Whether an answer is kept in the account's database: the phone's own, holding tokens, aren't. */
+export function keepsAnswer(queryKey: QueryKey): boolean {
+  return queryKey[0] !== PHONE_SCOPE;
+}
+
+/** Whose answers a cache holds, by who `GET /v1/me` said was signed in; null with none. */
+export function ownerOfAnswers({ queries }: DehydratedState): string | null {
+  const me = queries.find(({ queryKey }) => queryKey[0] === ME_QUERY[0])?.state.data;
+
+  return currentUserSchema.safeParse(me).data?.id ?? null;
+}
+
+/** The API no longer takes the session the phone holds: signed out elsewhere, or deleted (994). */
+export class RefusedSession extends Error {
+  constructor() {
+    super('The API refused this session');
+    this.name = 'RefusedSession';
+  }
+}
+
 async function readMe(): Promise<CurrentUser> {
-  const { data } = await meControllerMe({ client: api, throwOnError: true });
+  const { data, response } = await meControllerMe({ client: api });
+
+  if (response?.status === 401) {
+    throw new RefusedSession();
+  }
+
+  if (!response?.ok) {
+    throw new Error(`GET /v1/me answered ${String(response?.status ?? 'nothing')}`);
+  }
 
   return currentUserSchema.parse(data);
 }
@@ -51,6 +90,10 @@ export type CurrentSession = {
   account: SignedInAccount | null;
   /** Who is signed in, with their organisations, once the API has answered. */
   user: CurrentUser | null;
+  /** The API refused the session in use, so the phone has to let it go (994). */
+  isRefused: boolean;
+  /** When that answer arrived, from the API or as kept on the phone; null before there is one. */
+  updatedAt: number | null;
 };
 
 /** The session this phone holds and, once the API answers, who it belongs to. */
@@ -62,7 +105,13 @@ export function useCurrentSession(): CurrentSession {
     setHasRead(true);
   }
 
-  const me = useQuery({ queryKey: ME_QUERY, queryFn: readMe, enabled: Boolean(session) });
+  const me = useQuery({
+    queryKey: ME_QUERY,
+    queryFn: readMe,
+    enabled: Boolean(session),
+    // A refusal won't change by asking again; anything else might be the signal.
+    retry: (count, error) => !(error instanceof RefusedSession) && count < 3,
+  });
   const account = session && {
     sessionToken: session.session.token,
     userId: session.user.id,
@@ -75,6 +124,8 @@ export function useCurrentSession(): CurrentSession {
     isSignedIn: Boolean(session),
     account: account ?? null,
     user: me.data ?? null,
+    isRefused: me.error instanceof RefusedSession,
+    updatedAt: me.dataUpdatedAt === 0 ? null : me.dataUpdatedAt,
   };
 }
 
@@ -96,23 +147,24 @@ export async function startAfresh(queryClient: QueryClient): Promise<void> {
 }
 
 /**
- * Signing out of every account on this phone (decisions 989 and 991). The Expo client forgets the
- * sessions before it asks the API, so this works with no signal; the cache is emptied either way,
- * so the next person sees none of it.
+ * Signing out of every account on this phone (decisions 989, 991 and 994). The Expo client forgets
+ * the sessions before it asks the API, so this works with no signal; the cache is emptied, and every
+ * account's database and key deleted, either way, so the next person finds none of it.
  */
+export async function signOutOfEverything(queryClient: QueryClient): Promise<void> {
+  try {
+    await auth.signOut();
+  } finally {
+    queryClient.clear();
+    deleteEveryAccountDatabase(APP);
+  }
+}
+
 export function useSignOut(): () => void {
   const queryClient = useQueryClient();
 
-  async function signOut() {
-    try {
-      await auth.signOut();
-    } finally {
-      queryClient.clear();
-    }
-  }
-
   return () => {
-    signOut().catch(() => undefined);
+    signOutOfEverything(queryClient).catch(() => undefined);
   };
 }
 

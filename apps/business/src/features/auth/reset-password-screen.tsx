@@ -1,14 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@mela/contracts';
 import { Screen } from '@mela/native/screen';
+import { Text } from '@mela/native/text';
 import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
-import { FormField, Notice } from './form-parts';
+import { FormField, Notice } from '../../shared/form-parts';
+
 import type { NewPasswordArgs, ResetResult } from './password-reset';
 
 type PasswordMessages = { tooShort: string; tooLong: string; differ: string };
@@ -64,7 +66,7 @@ export function ResetPasswordScreen({
   const [problem, setProblem] = useState<string | null>(null);
   const [isExpired, setIsExpired] = useState(false);
   const [isDone, setIsDone] = useState(false);
-  const { control, handleSubmit, formState } = useForm<
+  const { control, handleSubmit, formState, setFocus } = useForm<
     z.input<PasswordsSchema>,
     unknown,
     z.output<PasswordsSchema>
@@ -107,8 +109,19 @@ export function ResetPasswordScreen({
           kind="newPassword"
           label={t('newPassword')}
           name="password"
+          onReturn={{
+            next: () => {
+              setFocus('confirmPassword');
+            },
+          }}
         />
-        <FormField control={control} kind="newPassword" label={t('again')} name="confirmPassword" />
+        <FormField
+          control={control}
+          kind="newPassword"
+          label={t('again')}
+          name="confirmPassword"
+          onReturn={{ send: () => void reset() }}
+        />
         <Button isDisabled={formState.isSubmitting} onPress={() => void reset()}>
           {t('submit')}
         </Button>

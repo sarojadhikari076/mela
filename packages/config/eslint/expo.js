@@ -55,9 +55,11 @@ export const expo = defineConfig(
   },
   {
     // Uniwind styles React Native's own components; `SafeAreaView` takes a `className` it then
-    // ignores, which typechecks and passes Jest but lays the screen out wrong (decision 989).
+    // ignores, which typechecks and passes Jest but lays the screen out wrong (decision 989). A
+    // bare `Text` draws in the system's font rather than Inter (decision 994). The two wrappers
+    // are where each is used, and a test's probe is no screen.
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/screen.tsx'],
+    ignores: ['src/screen.tsx', 'src/text.tsx', ...TEST_FILES],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -72,6 +74,11 @@ export const expo = defineConfig(
               name: 'react-native',
               importNames: ['SafeAreaView'],
               message: 'Deprecated and iOS-only. Use Screen from @mela/native/screen.',
+            },
+            {
+              name: 'react-native',
+              importNames: ['Text'],
+              message: 'Use Text from @mela/native/text, which draws in Inter (decision 994).',
             },
           ],
         },

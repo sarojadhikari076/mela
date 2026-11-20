@@ -480,18 +480,20 @@ phones, against doc 23's budgets. Tick an item in the commit that finishes it.
   Android emulator and the iOS simulator (decision 989)
 - [ ] `packages/native`: the theme from one token source shared with the web, fonts, HeroUI Native,
   the API client with app headers, TanStack Query persisted to the encrypted database, online
-  state, Sentry (done: the theme, HeroUI Native, the API client, online state and the screen
-  frame, decisions 987 and 989)
+  state, Sentry (done: all but Sentry, which aborts a React Native 0.88 debug build and waits for
+  the release builds, decisions 987, 989 and 994)
 - [ ] Languages: use-intl with the forced `Intl.PluralRules` polyfill, and `@mela/i18n`'s golden
-  file proved equal on Hermes on both platforms
+  file proved equal on Hermes on both platforms (done: the polyfill, and the golden file equal on
+  iOS after `format.ts` stopped leaning on what Hermes lacks; Android with its next build, 994)
 - [x] The API: `better-auth` 1.7.26 with `@better-auth/expo`, the apps' trusted origins, Apple and
   Google ID tokens for the apps, direct clients counted by forwarded address (already so: decision
   589's guard trusts only the proxies' hop count without the edge secret), `GET /v1/app-versions`
   (decisions 985 and 986)
 - [ ] Sign in with email and password, Google or Apple, then the two-step or a backup code; forgot
   password; accept an invitation; switch organisation and account; app lock; language and theme;
-  delete account; sign out with the wipe (done: the password and two-step, forgot password,
-  switching organisation and account, the app lock, language and theme, decisions 988-992)
+  delete account; sign out with the wipe (done: all but Google and Apple, which wait on M0's
+  credentials; invitations, delete account, the wipe, refused sessions and a reinstall's
+  leftovers in 994, the rest in 988-992)
 
 **M1 exit test:** as `admin@mela.com`, on both platforms, sign in with the two-step code, switch from
 Dhun Live to Utsav Party Palace and back, turn the app to Nepali, lock and unlock it, go offline and

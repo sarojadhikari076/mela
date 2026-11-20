@@ -1,9 +1,10 @@
 import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@mela/contracts';
 import { THEME_CHOICES, type ThemeChoice } from '@mela/native/appearance';
 import { BELOW_HEADER, Screen } from '@mela/native/screen';
-import { Label, Radio, RadioGroup, Separator, Surface, Switch } from 'heroui-native';
+import { Text } from '@mela/native/text';
+import { Button, Label, Radio, RadioGroup, Separator, Surface, Switch } from 'heroui-native';
 import { Fragment, type ReactNode } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 type SectionProps = { title: string; note: string; children: ReactNode };
@@ -67,6 +68,8 @@ export type SettingsScreenProps = {
   lockMethodName: string | null | undefined;
   isLockOn: boolean;
   onLockChange: (on: boolean) => void;
+  /** To the account's deletion, which asks again before it does anything (decision 994). */
+  onDeleteAccount: () => void;
 };
 
 /**
@@ -115,6 +118,12 @@ export function SettingsScreen(props: SettingsScreenProps) {
               onSelectedChange={props.onLockChange}
             />
           </Surface>
+        </Section>
+
+        <Section note={t('deleteNote')} title={t('account')}>
+          <Button className="self-start" onPress={props.onDeleteAccount} variant="danger-soft">
+            {t('deleteAccount')}
+          </Button>
         </Section>
       </ScrollView>
     </Screen>

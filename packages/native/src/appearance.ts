@@ -6,7 +6,8 @@ export const THEME_CHOICES = ['system', 'light', 'dark'] as const;
 
 export type ThemeChoice = (typeof THEME_CHOICES)[number];
 
-const THEME = 'theme';
+/** The device store's name for the phone's theme, which a fresh install clears (994). */
+export const THEME = 'theme';
 
 function isThemeChoice(value: string | null): value is ThemeChoice {
   return THEME_CHOICES.some((choice) => choice === value);

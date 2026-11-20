@@ -8,7 +8,7 @@ const uniwind = vi.hoisted(() => ({ setTheme: vi.fn() }));
 vi.mock('uniwind', () => ({ Uniwind: uniwind, useUniwind: vi.fn() }));
 
 function storeHolding(theme: string | null): DeviceStore {
-  return { read: () => theme, write: vi.fn() };
+  return { read: () => theme, write: vi.fn(), forget: vi.fn(() => Promise.resolve()) };
 }
 
 describe('the theme this phone chose', () => {

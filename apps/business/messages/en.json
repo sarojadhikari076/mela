@@ -109,6 +109,55 @@
     "dark": "Dark",
     "lock": "App lock",
     "lockNote": "Asks for {method} when the app opens and after five minutes away. For this phone.",
-    "lockUnavailable": "Set a screen lock on this phone first."
+    "lockUnavailable": "Set a screen lock on this phone first.",
+    "account": "Your account",
+    "deleteNote": "Removes your sign-in and details from Mela. Records stay with each team.",
+    "deleteAccount": "Delete account"
+  },
+  "invite": {
+    "heading": "Your invitation",
+    "loading": "Loading your invitation",
+    "unreachable": "We couldn't reach the server. Check your connection and try again.",
+    "missingTitle": "We can't find that invitation",
+    "missingBody": "The link may be incomplete, or a newer invitation may have replaced it. Ask for a new one.",
+    "closedTitle": "This invitation has closed",
+    "closed": {
+      "EXPIRED": "This invitation has expired. Ask whoever invited you to send a new one.",
+      "REVOKED": "This invitation was withdrawn. Ask your organisation’s owner if you still need access.",
+      "ACCEPTED": "This invitation has already been used."
+    },
+    "join": "Join {organisation}",
+    "invitedYou": "{inviter} invited {email} to join as {role}.",
+    "signedInAsOther": "You're signed in as {email}. This invitation is for {invitee}.",
+    "switchTo": "Switch to {invitee}",
+    "addInvitee": "Add {invitee} to this phone",
+    "signInAs": "Sign in as {invitee}",
+    "noAccount": "No Mela account yet? Make one on the web, where the invitation joins it to the team.",
+    "createOnWeb": "Create an account on the web",
+    "joinFailed": "That didn't work. The invitation may have closed, or be for another address.",
+    "tryAgain": "Try again",
+    "notNow": "Not now"
+  },
+  "deleteAccount": {
+    "question": "Delete your account?",
+    "body": "You’ll be signed out everywhere. This can’t be undone.",
+    "description": "Removes your sign-in and details. Records stay with each team.",
+    "email": "Type your email to confirm",
+    "confirm": "Delete account",
+    "keep": "Keep account",
+    "blocked": "Transfer or close these first:",
+    "failed": "That didn't delete it. Check your connection and try again."
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "event_manager": "Event manager",
+    "finance": "Finance",
+    "door_staff": "Door staff",
+    "seller": "Seller"
+  },
+  "offline": {
+    "title": "You're offline",
+    "since": "Showing what this phone last knew, at {time}."
   }
 }

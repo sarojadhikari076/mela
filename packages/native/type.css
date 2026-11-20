@@ -14,3 +14,16 @@
   --text-8xl--line-height: 1.25;
   --text-9xl--line-height: 1.25;
 }
+
+/*
+ * Inter, as on the dashboard, embedded by expo-font's config plugin under its PostScript names
+ * (decision 994). Defined, these make `font-normal` to `font-bold` choose a face rather than a
+ * weight, which HeroUI Native's components and `@mela/native/text` both use. Nepali text falls back
+ * to the phone's own Devanagari font, as Inter has none.
+ */
+@theme {
+  --font-normal: 'Inter-Regular';
+  --font-medium: 'Inter-Medium';
+  --font-semibold: 'Inter-SemiBold';
+  --font-bold: 'Inter-Bold';
+}

@@ -18,6 +18,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: 'com.melatickets.business',
+    // Nothing of the session, the database or its key goes into Android's backups (doc 23).
+    allowBackup: false,
   },
   // Over-the-air updates come with the first store build (doc 12's R1, decision 978).
   updates: { enabled: false },
@@ -30,6 +32,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-local-authentication',
       { faceIDPermission: 'Mela Business locks with Face ID, so only you can open it.' },
+    ],
+    // Each signed-in person's database is encrypted with SQLCipher (decision 994).
+    ['expo-sqlite', { useSQLCipher: true }],
+    // Inter, as on the dashboard, named by its PostScript names so one name works on iOS and
+    // Android alike (decision 994). Nepali falls back to the phone's own Devanagari font.
+    [
+      'expo-font',
+      {
+        fonts: ['Regular', 'Medium', 'SemiBold', 'Bold'].map(
+          (face) => `../../packages/native/fonts/Inter-${face}.ttf`,
+        ),
+      },
     ],
   ],
   // The same Face ID message in Nepali, for a phone or app set to Nepali.

@@ -1,13 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BELOW_HEADER, Screen } from '@mela/native/screen';
+import { Text } from '@mela/native/text';
 import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
-import { FormField, Notice } from './form-parts';
+import { FormField, Notice } from '../../shared/form-parts';
 
 function emailSchemaWith(message: string) {
   return z.object({ email: z.string().trim().toLowerCase().pipe(z.email(message)) });
@@ -66,7 +67,13 @@ export function ForgotPasswordScreen({
         {sentTo === null ? (
           <View className="gap-4">
             {problem !== null && <Notice status="danger" title={problem} />}
-            <FormField control={control} kind="email" label={signIn('email')} name="email" />
+            <FormField
+              control={control}
+              kind="email"
+              label={signIn('email')}
+              name="email"
+              onReturn={{ send: () => void send() }}
+            />
             <Button isDisabled={formState.isSubmitting} onPress={() => void send()}>
               {t('submit')}
             </Button>
