@@ -290,6 +290,8 @@ export const en = {
         '{code} is your Mela code to download your data. It works for {minutes, number} minutes. Never share it.',
       erasure:
         '{code} is your Mela code to DELETE your data, which cannot be undone. If you did not ask, ignore it.',
+      family:
+        "{code} is your Mela code to open your family's booking. It works for {minutes, number} minutes. Never share it.",
     },
   },
 } as const;

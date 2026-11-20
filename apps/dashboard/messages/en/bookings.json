@@ -205,7 +205,11 @@
       "moveDateTitle": "Move the date",
       "moveDateButton": "Move it",
       "movedToast": "Moved",
-      "sheet": "Function sheet"
+      "sheet": "Function sheet",
+      "familyPage": "Family’s page",
+      "familyPageShare": "Share their page",
+      "familyPageHint": "Opens with a code to their mobile",
+      "familyPageNoPhone": "Add their mobile to share it"
     },
     "quote": {
       "title": "Quote",

@@ -390,13 +390,14 @@ and matches a bill in the palace's own book.
 920, superseding 669's wait); doc 22's "The family pack" has the design. A new module, `hosts`,
 reads a booking only through `bookings`' `FamilyBookings` port (921). One slice each:
 
-- [ ] P2a: the family's page, `/ne/f/<booking>`, in Nepali at 375 px: the function, its money,
+- [x] P2a: the family's page, `/ne/f/<booking>`, in Nepali at 375 px: the function, its money,
   each receipt and what falls due, by BS date. Reached by a code texted to the host's or a
   delegate's mobile, Find my tickets' way and caps, and a signed seven-day proof re-checked on
   every request. The host adds delegates by name and mobile with a set of permissions (`MONEY`
   now) and removes them; a removed delegate is out on their next request. The venue's booking page
   shares the link as WhatsApp or Viber text. Test first: a number reaches only its own bookings, a
-  removed delegate loses access at once, and codes are capped
+  removed delegate loses access at once, and codes are capped (decisions 922 to 925;
+  `family-page.test.ts`, `e2e/family-page.spec.ts`)
 - [ ] P2b: households, each invited by its own signed link, shared free or texted on the venue's
   plan behind its SMS approval (738); an RSVP is a count up to those invited; the expected
   headcount is their sum; the guarantee deadline comes from the terms the family agreed (706).

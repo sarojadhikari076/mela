@@ -24,19 +24,30 @@ import {
   familyBody,
   type EnquiryValues,
 } from './enquiry-fields';
+import { FamilyPageShare } from './family-page-share';
+
+/** The family's own page (P2a), for a booking they can open; null for an enquiry. */
+export type FamilyPageLink = { link: string; venue: string };
 
 export type BookingDetailsProps = {
   organizationId: string;
   booking: BookingView;
   names: Names;
   canWrite: boolean;
+  familyPage: FamilyPageLink | null;
 };
 
 /**
  * The family and what they asked for (doc 22, P1d): name, a number to tap and call, occasion,
  * guests and notes, changed in one sheet; and the slots they wait on, with "free now" once one is.
  */
-export function BookingDetails({ organizationId, booking, names, canWrite }: BookingDetailsProps) {
+export function BookingDetails({
+  organizationId,
+  booking,
+  names,
+  canWrite,
+  familyPage,
+}: BookingDetailsProps) {
   const t = useTranslations('bookings');
   const language = languageOf(useLocale());
   const [isEditing, setEditing] = useState(false);
@@ -86,6 +97,25 @@ export function BookingDetails({ organizationId, booking, names, canWrite }: Boo
           </dd>
           <dt className="text-muted">{t('booking.notes')}</dt>
           <dd className="whitespace-pre-line">{booking.notes || '—'}</dd>
+          {familyPage && (
+            <>
+              <dt className="text-muted">{t('booking.familyPage')}</dt>
+              <dd className="flex flex-col items-start gap-1">
+                {booking.phone ? (
+                  <>
+                    <FamilyPageShare
+                      family={booking.familyName}
+                      link={familyPage.link}
+                      venue={familyPage.venue}
+                    />
+                    <span className="text-xs text-muted">{t('booking.familyPageHint')}</span>
+                  </>
+                ) : (
+                  t('booking.familyPageNoPhone')
+                )}
+              </dd>
+            </>
+          )}
         </dl>
         <Paragraph className="mt-3 text-muted" size="xs">
           {t('booking.loggedOn', {

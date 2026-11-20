@@ -114,7 +114,7 @@ describe('codeSms', () => {
 });
 
 describe('lookupCodeSms', () => {
-  const PURPOSES = ['tickets', 'privacy', 'erasure'] as const;
+  const PURPOSES = ['tickets', 'privacy', 'erasure', 'family'] as const;
 
   it.each(PURPOSES)('fits one plain SMS in English, for %s', (purpose) => {
     const text = lookupCodeSms({ language: 'en', code: '048213', purpose, minutes: 15 });

@@ -1,0 +1,33 @@
+// Owned by the hosts module (doc 22, "The family pack"; decisions 920 to 925): the family's own
+// tables. The venue whose booking it is never reads them, beyond counts (rule 4). Every table
+// carries `organization_id`, the booking's venue, and every link includes it.
+
+// What a delegate may do beyond seeing the function itself. A set, so a later slice adds one
+// without reshaping anything: P2b adds GUESTS, P2d its gift ones.
+enum DelegatePermission {
+  MONEY
+
+  @@map("delegate_permission")
+}
+
+// Someone the host trusts with their booking's page (P2a, decision 924): added by the host, by
+// name and mobile, and proving that mobile with a code of their own. Removed, not deleted, so the
+// family keeps its history; one live row a number on a booking, held by a partial unique index.
+model BookingDelegate {
+  id             String               @id @default(uuid(7)) @db.Uuid
+  organizationId String               @map("organization_id") @db.Uuid
+  bookingId      String               @map("booking_id") @db.Uuid
+  name           String
+  // E.164, a mobile Mela can text, since the delegate proves it with a code.
+  phone          String
+  permissions    DelegatePermission[] @default([])
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+  removedAt      DateTime?            @map("removed_at") @db.Timestamptz
+
+  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([bookingId])
+  @@index([organizationId])
+  @@map("booking_delegate")
+}

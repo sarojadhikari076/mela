@@ -25,6 +25,7 @@ import { BookingQuotes } from './application/booking-quotes.service.js';
 import { BookingSteps } from './application/booking-steps.js';
 import { BookingsService } from './application/bookings.service.js';
 import { CalendarService } from './application/calendar.service.js';
+import { FamilyBookings } from './application/family-bookings.js';
 import { ForwardBookService } from './application/forward-book.service.js';
 import { FunctionSheets } from './application/function-sheets.service.js';
 import { ScheduleFollowsAgreement } from './application/instalment-redraw.service.js';
@@ -51,6 +52,7 @@ import { BookingListRepository } from './infrastructure/booking-list.repository.
 import { BookingNotesRepository } from './infrastructure/booking-notes.repository.js';
 import { BookingQuotesRepository } from './infrastructure/booking-quotes.repository.js';
 import { BookingsRepository } from './infrastructure/bookings.repository.js';
+import { FamilyBookingsRepository } from './infrastructure/family-bookings.repository.js';
 import { ForwardBookRepository } from './infrastructure/forward-book.repository.js';
 import { FunctionSheetsRepository } from './infrastructure/function-sheets.repository.js';
 import { HallBlocksRepository } from './infrastructure/hall-blocks.repository.js';
@@ -159,3 +161,23 @@ export class BookingsModule {}
   ],
 })
 export class BookingsWorkerModule {}
+
+/**
+ * What the family pack reads of a booking (decision 921): `FamilyBookings`, with no routes, so
+ * `hosts` can import it in the HTTP app and the worker alike, as `VenueReadsModule` is for venues.
+ */
+@Module({
+  imports: [MessagingModule, VenueReadsModule],
+  providers: [
+    BookingMoneyReads,
+    BookingsRepository,
+    FamilyBookings,
+    FamilyBookingsRepository,
+    InstalmentsRepository,
+    PaymentsRepository,
+    ReceiptLinks,
+    ReceiptNamesRepository,
+  ],
+  exports: [FamilyBookings],
+})
+export class FamilyBookingsModule {}

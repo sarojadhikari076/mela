@@ -451,7 +451,7 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 - **What an organisation offers changes its menus, not its routes** (decision 670): a venue-only organisation can still open `/events` or `/orders`, on purpose.
 - **The platform console shows neither what an organisation offers nor a venue's setup**; add them when staff need to tell palaces from organisers.
 - **Role names don't change at a venue, only their hints** (decision 671); whether palaces want "Booking manager" and "Cashier" is for the December visits, and means a venue variant of the `roles` messages at about fifteen call sites.
-- **Door staff and sellers have nothing to do at a venue-only organisation** until P2's household passes and P3's public nights.
+- **Door staff and sellers have nothing to do at a venue-only organisation** until P2c's household passes and P3's public nights.
 
 #### The price card (P1b, decisions 672 to 674; P1c, 676)
 
@@ -503,6 +503,16 @@ Erasure is self-service on `/my-data` (decision 319), and `apps/api/test/erasure
 
 - **The demo test books as `manager@` and takes the advance as `finance@`**; the owner's test guide uses `admin@` for both.
 - **Utsav's VAT registration and the new states reach an older database only after `pnpm db:reset`**, since the seed never changes a palace already there.
+
+#### The family's page (P2a, decisions 922 to 925)
+
+- **The family's page can't be opened on live until Sparrow is set up**: it opens only with a texted code, and a deployment with no SMS gateway texts nobody, so the page says to ask the venue for receipts. Locally the code goes to Mailpit.
+- **A mistyped number on a booking gives its holder the page** (decision 922) until the venue corrects it, which shuts them out at once; delegates a wrong holder added stay on the booking for the real host to remove.
+- **My data's export and erasure don't reach delegate rows yet**: a delegate's name and number stay when they erase by that number, and a host's erasure leaves the delegates they added.
+- **A proof can't be withdrawn early** except by Sign out on that phone, and P2d decides whether the sagun ledger asks for a fresh one.
+- **Delegates are added with a Nepali mobile only** on the page (the API takes any country Mela texts); a relative abroad is P2e's.
+- **The family's page shows the receipts, not the quote's lines or the terms' cancellation rules**; the quote link still has them.
+- **The household passes and the headcount are P2b and P2c's**: the page names no guests yet, and door staff still have nothing to do at a venue-only organisation.
 
 ## Outside the code
 

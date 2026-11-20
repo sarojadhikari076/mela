@@ -187,6 +187,19 @@ includes it in a composite foreign key.
 
 None of these is a `LedgerEntry`: the money is the venue's, paid to the venue (decision 663).
 
+### The family pack (doc 22, P2; decisions 921 to 925)
+
+Owned by `hosts`, and never read by the venue beyond counts (rule 4). Every table has
+`organization_id`, the booking's venue, and its key to `booking` includes it.
+
+| Table | Holds |
+|---|---|
+| `booking_delegate` | Someone the host trusts with the booking's page (P2a): `name`, `phone` (E.164, `booking_delegate_phone_e164`), `permissions` (`delegate_permission[]`: `MONEY`; P2b and P2d add theirs), `created_at`, `removed_at`. `booking_delegate_one_live_idx` holds one live row a number on a booking; a removed row stays. `booking_delegate_live_phone_idx` finds a number's bookings across venues |
+
+The host is not a row: it is whoever holds `booking.family_phone`, which `booking_family_phone_idx`
+finds across venues. The family's proof of a number is signed, not stored (decision 923), and its
+code lives in `ticket_lookup` under the `family` purpose, like a buyer's (922).
+
 ### Checkout
 
 ```

@@ -10,6 +10,7 @@ import { CatalogWorkerModule } from './modules/catalog/index.js';
 import { CheckoutWorkerModule } from './modules/checkout/index.js';
 import { ComplaintsWorkerModule } from './modules/complaints/index.js';
 import { DiscoveryWorkerModule } from './modules/discovery/index.js';
+import { HostsWorkerModule } from './modules/hosts/index.js';
 import { IdentityWorkerModule } from './modules/identity/index.js';
 import { InventoryWorkerModule } from './modules/inventory/index.js';
 import { IssuesWorkerModule } from './modules/issues/index.js';
@@ -36,6 +37,7 @@ import { TicketingWorkerModule } from './modules/ticketing/index.js';
     CheckoutWorkerModule,
     InventoryWorkerModule,
     BookingsWorkerModule,
+    HostsWorkerModule,
     MediaWorkerModule,
     OrganizationsWorkerModule,
     PaymentsWorkerModule,

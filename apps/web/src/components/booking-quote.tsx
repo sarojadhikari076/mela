@@ -8,49 +8,23 @@ import {
   publicQuotesControllerRequestCode,
   publicQuotesControllerView,
 } from '@mela/api-client';
-import {
-  languageOf,
-  publicQuoteSchema,
-  toCurrencyCode,
-  type Language,
-  type PublicQuote,
-} from '@mela/contracts';
-import { bikramSambatMonth, bikramSambatOfDate, formatMoney, inNepaliDigits } from '@mela/i18n';
+import { languageOf, publicQuoteSchema, toCurrencyCode, type PublicQuote } from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
 import { EmptyState, Problem } from '@mela/ui';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { browserApi } from '../lib/browser-api';
+import { bsDay, digits, shiftClock as clock } from '../lib/palace-dates';
 import { useProblemText } from '../lib/use-problem-text';
 
 const TOKEN_HEADER = 'x-quote-token';
-const MINUTES_IN_A_DAY = 1_440;
 const CODE_LENGTH = 6;
 const CONFLICT = 409;
 
 /** The link's token, from its fragment, which no server ever sees in a URL. */
 const tokenHeader = () => ({ [TOKEN_HEADER]: window.location.hash.slice(1) });
-
-const digits = (value: number | string, language: Language) =>
-  language === 'ne' ? inNepaliDigits(value) : String(value);
-
-/** "9 Mangsir 2083", written from the calendar day itself, as the family's patro reads it. */
-function bsDay(date: string, language: Language): string {
-  const day = bikramSambatOfDate(date);
-
-  return day
-    ? `${digits(day.day, language)} ${bikramSambatMonth(day.month, language)} ${digits(day.year, language)}`
-    : date;
-}
-
-/** "17:00", a shift's time of day, in the family's digits. */
-function clock(minutes: number, language: Language): string {
-  const inDay = minutes % MINUTES_IN_A_DAY;
-  const hours = String(Math.floor(inDay / 60)).padStart(2, '0');
-
-  return digits(`${hours}:${String(inDay % 60).padStart(2, '0')}`, language);
-}
 
 /**
  * A family's quote from their palace (doc 22, P1e), opened from an SMS, WhatsApp or Viber link in

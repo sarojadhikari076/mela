@@ -2,6 +2,7 @@
   "family": {
     "quoteText": "{family}, तपाईंको बुकिङको कोटेसन: {link}",
     "receiptText": "{venue} को रसिद: {link}",
-    "dueText": "नमस्ते {family}, {venue} मा तपाईंको बुकिङको {amount} तिर्न बाँकी छ।"
+    "dueText": "नमस्ते {family}, {venue} मा तपाईंको बुकिङको {amount} तिर्न बाँकी छ।",
+    "pageText": "{family}, {venue} मा तपाईंको बुकिङ: भुक्तानी, रसिद र बाँकी रकम। आफ्नो मोबाइलमा आउने कोडले खोल्नुहोस्: {link}"
   }
 }

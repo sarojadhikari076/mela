@@ -3,6 +3,7 @@ import {
   includesLine,
   languageOf,
   roleCan,
+  storefrontPath,
   type BookingMoney,
   type BookingView,
   type VenueSetup,
@@ -33,6 +34,18 @@ import { PageHeader } from '../../../../../shared/shell/page-header';
 import { TextLink } from '../../../../../shared/text-link';
 
 type BookingPageProps = { params: Promise<{ bookingId: string }> };
+
+/** What a family can open on their own page (P2a): anything held for them, never an enquiry. */
+const FAMILY_SEES = new Set<BookingView['status']>(['HELD', 'CONFIRMED', 'COMPLETED', 'CANCELLED']);
+
+/** The family's page, always in Nepali (doc 22, rule 5), on the storefront. */
+const familyPageOf = (booking: BookingView, venue: string) =>
+  FAMILY_SEES.has(booking.status)
+    ? {
+        link: `${process.env.WEB_URL ?? ''}${storefrontPath('ne', `/f/${booking.id}`)}`,
+        venue,
+      }
+    : null;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('bookings.list');
@@ -209,7 +222,11 @@ export default async function BookingPage({ params }: BookingPageProps) {
           <CancelledNotice booking={booking} />
           <BookingQuotePanel {...props} setup={setup} />
           <BookingSlotPanel {...props} names={names} setup={setup} />
-          <BookingDetails {...props} names={names} />
+          <BookingDetails
+            {...props}
+            familyPage={familyPageOf(booking, organization.name)}
+            names={names}
+          />
           <BookingAppointments {...props} />
         </div>
       </div>

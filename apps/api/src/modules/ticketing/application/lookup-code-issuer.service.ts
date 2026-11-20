@@ -40,6 +40,15 @@ export type CodeRequest = {
 };
 
 /**
+ * A code that only ever goes by SMS, such as a palace family's (decision 922): a number, and the
+ * tag its text is logged under. It passes every limit an emailed request's number does.
+ */
+export type TextedCodeRequest = Omit<CodeRequest, 'contact' | 'email'> & {
+  phone: string;
+  tag: string;
+};
+
+/**
  * Makes and sends the code that proves a buyer owns an address or a number, for Find my tickets
  * and both halves of My data (decision 455). Here, in the worker, and not in the request, so the
  * answer takes as long whether or not the contact is known, and the code is never in the outbox.
@@ -61,6 +70,11 @@ export class LookupCodeIssuer {
     private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
+
+  /** By SMS alone: there is no address to render an email for, so none is asked for. */
+  text({ phone, tag, ...rest }: TextedCodeRequest): Promise<void> {
+    return this.issue({ ...rest, contact: { phone }, email: { tag, render: notEmailed } });
+  }
 
   async issue(request: CodeRequest): Promise<void> {
     const { contact, purpose } = request;
@@ -166,4 +180,9 @@ export class LookupCodeIssuer {
 
     return true;
   }
+}
+
+/** A texted code's stand-in for an email it never has: `deliver` texts a number and never renders. */
+function notEmailed(): Promise<RenderedEmail> {
+  return Promise.reject(new Error('A texted code has no email to render'));
 }

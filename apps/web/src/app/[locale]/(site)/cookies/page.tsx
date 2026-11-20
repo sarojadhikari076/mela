@@ -28,9 +28,10 @@ const SECTIONS: readonly LegalSection[] = [
   {
     heading: 'What is stored on your device',
     clauses: [
-      text('Two things, both kept in your own browser rather than sent to us as cookies:'),
+      text('These things, all kept in your own browser rather than sent to us as cookies:'),
       bullets([
         'While you are buying, the key to your own checkout, so that reloading the page does not lose it. It is held in session storage and disappears when you close the tab.',
+        'If you open your family’s booking page, proof that you typed the code we texted to your mobile, so the page opens without another code for seven days. Signing out on the page removes it.',
         'Whether you prefer the light or dark theme, so the site looks the same next time. It never leaves your browser.',
       ]),
     ],

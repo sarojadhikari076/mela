@@ -8,13 +8,20 @@ import { SmsSender } from '#core/sms/sms-sender.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
+import { FamilyBookings } from '../../src/modules/bookings/index.js';
 import { EventsService } from '../../src/modules/events/index.js';
+import {
+  DelegatesRepository,
+  FamilyCodeHandler,
+  FamilyReach,
+} from '../../src/modules/hosts/index.js';
 import {
   CodeAllowance,
   MessagesRepository,
   PaidMessages,
 } from '../../src/modules/messaging/index.js';
 import { OrdersRepository, OrderTimeline } from '../../src/modules/orders/index.js';
+import { FeatureGate, OrganizationLimits } from '../../src/modules/platform-settings/index.js';
 import { BuyerDataCodeHandler } from '../../src/modules/privacy/application/buyer-data-code.handler.js';
 import { BuyerDataRepository } from '../../src/modules/privacy/infrastructure/buyer-data.repository.js';
 import { LookupCodeIssuer } from '../../src/modules/ticketing/application/lookup-code-issuer.service.js';
@@ -111,4 +118,34 @@ export function lookupCodeHandlers(
       app.get(BuyerDataRepository, { strict: false }),
     ),
   };
+}
+
+/**
+ * The handler that texts a palace family's code (decision 922), on the issuer Find my tickets uses,
+ * with the senders you give it. A family's code is never emailed, but the issuer is one class.
+ */
+export function familyCodeHandler(
+  app: INestApplicationContext,
+  emails: EmailSender,
+  sms: SmsSender,
+) {
+  const issuer = new LookupCodeIssuer(
+    app.get(TicketLookupsRepository, { strict: false }),
+    emails,
+    sms,
+    app.get(CodeAllowance, { strict: false }),
+    app.get(EnvService, { strict: false }),
+    app.get(Clock, { strict: false }),
+  );
+
+  return new FamilyCodeHandler(
+    NO_REGISTRY,
+    issuer,
+    new FamilyReach(
+      app.get(FamilyBookings, { strict: false }),
+      app.get(DelegatesRepository, { strict: false }),
+      app.get(FeatureGate, { strict: false }),
+      app.get(OrganizationLimits, { strict: false }),
+    ),
+  );
 }

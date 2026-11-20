@@ -282,7 +282,7 @@ member's role. What the venue reads from it (P2b's headcount, P2c's arrivals) ar
 - **Removed, not deleted.** A removed delegate keeps their row, with when, as the family's own
   history, and loses access on their next request.
 
-### How the family gets in (P2a)
+### How the family gets in (P2a, built: decisions 922 to 925)
 
 1. The venue shares the family's page from the booking, as WhatsApp or Viber text written in
    Nepali, from the manager's own phone, at no cost (rule 6). The link is

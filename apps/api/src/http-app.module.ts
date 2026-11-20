@@ -21,6 +21,7 @@ import { ComplaintsModule } from './modules/complaints/index.js';
 import { DiscoveryModule } from './modules/discovery/index.js';
 import { EventsModule } from './modules/events/index.js';
 import { GuestsModule } from './modules/guests/index.js';
+import { HostsModule } from './modules/hosts/index.js';
 import { IdentityModule } from './modules/identity/index.js';
 import { InventoryModule } from './modules/inventory/index.js';
 import { InvoicesModule } from './modules/invoices/index.js';
@@ -65,6 +66,7 @@ import { VenuesModule } from './modules/venues/index.js';
     RefundsModule,
     VenuesModule,
     BookingsModule,
+    HostsModule,
     AuditModule,
     PlatformAdminModule,
     PlatformSettingsHttpModule,

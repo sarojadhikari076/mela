@@ -85,6 +85,28 @@ A palace's booking holds a hall for days, not minutes, and is a different flow f
   CONFIRMED is `BookingConfirmations.confirmIfAdvanceCovered`, which P1f's payment recording calls
   inside the payment's own transaction (decisions 699 to 703).
 
+### The family's page
+
+A palace family reaches their own booking with no account (doc 22, P2a; decisions 922 to 925):
+
+1. **The link.** The venue shares `/ne/f/<booking>` from the booking's details into WhatsApp or
+   Viber, once the hall is held. It opens nothing by itself.
+2. **The code.** The page asks for a mobile. `POST /v1/family/codes` reads it as Find my tickets
+   does (`LookupContacts`) and queues `family_code.requested`, answering 202 either way. The worker
+   texts a code with `LookupCodeIssuer` under the `family` purpose only if the number is the
+   host's (`booking.family_phone`) or a live delegate's on a booking held, confirmed, completed or
+   cancelled, at a venue whose SMS is on and whose daily texts aren't 0 (decision 738), within the
+   number's caps and Mela's ceiling (decisions 803 and 814).
+3. **The proof.** `POST /v1/family/sessions` spends the code with `LookupCodeVerifier` and answers
+   a signed token for the number, `<ends>.<digits>.<tag>`, good for seven days. The browser keeps
+   it in local storage and sends it as `x-family-token`.
+4. **Every request** reads the number back from the token, finds its bookings across venues (as
+   host by the booking's number, as delegate by `booking_delegate`), enters the booking's venue,
+   and decides access with `accessOf`. Not reached is 404, so a delegate the host removed, or a
+   number the venue corrected, is out at once, whatever the token says.
+5. **Delegates** are the host's to add, change and remove, one change at a time under an advisory
+   lock keyed by the booking, so two adds can't pass the limit of ten.
+
 ## Image upload
 
 1. The dashboard asks `POST .../images` for an upload address, stating the kind, type and size.

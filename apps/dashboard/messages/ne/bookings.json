@@ -205,7 +205,11 @@
       "moveDateTitle": "मिति सार्नुहोस्",
       "moveDateButton": "सार्नुहोस्",
       "movedToast": "सारियो",
-      "sheet": "समारोह पाना"
+      "sheet": "समारोह पाना",
+      "familyPage": "परिवारको पेज",
+      "familyPageShare": "पेज पठाउनुहोस्",
+      "familyPageHint": "उहाँहरूको मोबाइलको कोडले खुल्छ",
+      "familyPageNoPhone": "पठाउन उहाँहरूको मोबाइल थप्नुहोस्"
     },
     "quote": {
       "title": "कोटेसन",

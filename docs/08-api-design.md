@@ -352,6 +352,24 @@ admins); the schedule `write Booking`. Money is taken only once the hall is held
 /v1/receipts/:receiptId?language                                                GET, public, with `x-receipt-token`: the receipt as the family's link shows it. 404 RECEIPT_NOT_FOUND for a wrong key
 ```
 
+### The family's page
+
+Doc 22, P2a (decisions 922 to 925), owned by `hosts`. Public: a family has no account. A code
+texted to the mobile proves it, and the answer, `{token, expiresAt}`, is the browser's proof of the
+number for seven days, sent as `x-family-token`. Every call decides afresh which bookings the
+number reaches, as host or delegate, so a booking it doesn't reach is the same 404
+`FAMILY_BOOKING_NOT_FOUND` as one that doesn't exist, and a missing, forged or ended proof is 401
+`FAMILY_SESSION_NOT_VALID`. Only the host changes delegates (403 `NOT_THE_HOST`).
+
+```
+/v1/family/codes                                        POST {phone, country, language}: 202 whether or not the number is known; the worker texts a code to a host's or delegate's number at an approved venue. 422 PHONE_NOT_TEXTABLE, 503 SMS_UNAVAILABLE
+/v1/family/sessions                                     POST {phone, country, code}: {token, expiresAt}. 422 LOOKUP_CODE_NOT_VALID
+/v1/family/bookings                                     GET: every booking the number reaches, held, confirmed, completed or cancelled, the soonest first, each with who the reader is on it
+/v1/family/bookings/:bookingId                          GET: the function, the plates agreed, the money with each receipt's link for the host or a delegate with MONEY, and the delegates for the host
+/v1/family/bookings/:bookingId/delegates                POST {name, phone, country, permissions}: 201. 409 DELEGATE_IS_HOST, DELEGATE_EXISTS; 422 DELEGATE_LIMIT, PHONE_NOT_TEXTABLE
+/v1/family/bookings/:bookingId/delegates/:delegateId    PATCH {permissions}; DELETE: 204, removed and kept as history. 404 DELEGATE_NOT_FOUND
+```
+
 ### Check-in
 
 ```
