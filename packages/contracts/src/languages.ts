@@ -9,6 +9,9 @@ export type Language = (typeof LANGUAGES)[number];
 
 export const DEFAULT_LANGUAGE: Language = 'en';
 
+/** Each language named in itself, so someone who reads only one can find it (decision 442). */
+export const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', ne: 'नेपाली' };
+
 /**
  * Where the dashboard keeps the language chosen before signing in. The API reads it once, when an
  * account is made, so someone who signs up on the Nepali sign-in page starts in Nepali (442).

@@ -17,7 +17,9 @@
     "./api": "./src/api.ts",
     "./identity": "./src/identity.ts",
     "./screen": "./src/screen.tsx",
-    "./device": "./src/device.ts"
+    "./device": "./src/device.ts",
+    "./device-store": "./src/device-store.ts",
+    "./appearance": "./src/appearance.ts"
   },
   "scripts": {
     "lint": "eslint .",

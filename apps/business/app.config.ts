@@ -26,7 +26,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // English and Nepali in the phone's per-app language setting, so staff can read the app in
     // Nepali on an English phone; neither is written right to left (decision 989).
     ['expo-localization', { supportedLocales: ['en', 'ne'], supportsRTL: false }],
+    // The app lock (decision 990). iOS shows this before Face ID is first used.
+    [
+      'expo-local-authentication',
+      { faceIDPermission: 'Mela Business locks with Face ID, so only you can open it.' },
+    ],
   ],
+  // The same Face ID message in Nepali, for a phone or app set to Nepali.
+  locales: { ne: './locales/ne.json' },
   experiments: {
     typedRoutes: true,
   },

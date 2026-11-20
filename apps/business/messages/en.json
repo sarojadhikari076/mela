@@ -32,6 +32,41 @@
     "switchTo": "Switch to {name}",
     "switch": "Switch",
     "switchFailed": "That didn't switch. Check your connection and try again.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "settings": "Settings"
+  },
+  "lock": {
+    "prompt": "Unlock Mela Business",
+    "confirm": "Confirm it's you",
+    "method": {
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "face": "face unlock",
+      "fingerprint": "your fingerprint",
+      "passcode": "the phone's passcode"
+    },
+    "locked": "Mela Business is locked",
+    "lockedLead": "Unlock with {method} to carry on.",
+    "lockedLeadPlain": "Unlock to carry on.",
+    "noScreenLock": "This phone no longer has a screen lock. Sign out, then sign in with your password.",
+    "unlock": "Unlock",
+    "offer": "Lock Mela Business with {method}?",
+    "offerLead": "Then a phone left on a counter won't show your bookings or takings to anyone else.",
+    "turnOn": "Turn on",
+    "notNow": "Not now"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "languageNote": "Saved to your account.",
+    "languageFailed": "Your language couldn't be saved. Try again.",
+    "theme": "Theme",
+    "themeNote": "For this phone.",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "lock": "App lock",
+    "lockNote": "Asks for {method} when the app opens and after five minutes away. For this phone.",
+    "lockUnavailable": "Set a screen lock on this phone first."
   }
 }

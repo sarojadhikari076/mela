@@ -32,6 +32,7 @@
     "expo-constants": "catalog:mobile",
     "expo-dev-client": "catalog:mobile",
     "expo-linking": "catalog:mobile",
+    "expo-local-authentication": "catalog:mobile",
     "expo-localization": "catalog:mobile",
     "expo-network": "catalog:mobile",
     "expo-router": "catalog:mobile",

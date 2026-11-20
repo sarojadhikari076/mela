@@ -180,7 +180,7 @@ packages/
     a backup code.
   - Up to eight accounts, and switching organisation, both as on the dashboard.
   - App lock with Face ID or a fingerprint, offered at first sign-in and asked again after five
-    minutes away.
+    minutes away. It is the phone's, like the theme, and the language the account's (decision 990).
 - **Mela.** Buyer accounts, described below. Browsing, guest checkout and every link work signed
   out.
 - **Signing out** deletes that person's database, its key and the cached reads. A session the API

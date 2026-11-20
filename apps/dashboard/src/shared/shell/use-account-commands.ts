@@ -19,7 +19,12 @@ import {
   Shield,
   Sun,
 } from '@gravity-ui/icons';
-import type { Language, Membership, OrganizationRole, PlatformRole } from '@mela/contracts';
+import {
+  LANGUAGE_NAMES,
+  type Membership,
+  type OrganizationRole,
+  type PlatformRole,
+} from '@mela/contracts';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 
@@ -36,9 +41,6 @@ import {
 } from './command-items';
 import type { CommandItem } from './command-section';
 import { useChooseLanguage, useSignOut, useSwitchOrganization } from './use-account-actions';
-
-/** Each language named in itself, so someone who reads only one can find it (decision 442). */
-const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', ne: 'नेपाली' };
 
 /** Settings' pages past General, which the sidebar's Settings already opens. */
 const SETTINGS_ICONS: Record<Exclude<SettingsPageId, 'general'>, NavIcon> = {
