@@ -1,9 +1,8 @@
 'use client';
 
 import type { Calendar, CalendarDay } from '@mela/contracts';
-import { inNepaliDigits } from '@mela/i18n';
+import { inNepaliDigits, adDate, bsMonthTitle, weekdayName } from '@mela/i18n';
 
-import { adDate, bsMonthTitle, weekdayName } from '../../../lib/booking-format';
 import {
   freeHalls,
   MAX_HALL_ROWS,

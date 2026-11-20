@@ -1,4 +1,5 @@
-import type { ForwardBook, Slot } from '@mela/contracts';
+import type { Slot } from './bookings.js';
+import type { ForwardBook } from './forward-book.js';
 
 /**
  * Why a family needs a call, most urgent first: a hold about to end, a slot they waited on come
@@ -11,6 +12,8 @@ export type NeedsYouReason = (typeof NEEDS_YOU_REASONS)[number];
 export type NeedsYouRow = {
   bookingId: string;
   familyName: string;
+  /** The family's number, E.164, to call from a phone; null if none was taken. */
+  phone: string | null;
   reason: NeedsYouReason;
   /** The hold's end for a lapsing hold; null otherwise. */
   heldUntil: string | null;
@@ -34,9 +37,10 @@ export function needsYou({ lapsing, enquiries, waitlist }: Lists): NeedsYouRow[]
   const waiting = (freed: boolean) =>
     waitlist.items
       .filter(({ freedAt }) => (freedAt !== null) === freed)
-      .map(({ bookingId, familyName, hallId, shiftId, date }) => ({
+      .map(({ bookingId, familyName, phone, hallId, shiftId, date }) => ({
         bookingId,
         familyName,
+        phone,
         reason: freed ? ('freed' as const) : ('waiting' as const),
         heldUntil: null,
         slot: { hallId, shiftId, date },
@@ -46,6 +50,7 @@ export function needsYou({ lapsing, enquiries, waitlist }: Lists): NeedsYouRow[]
     add({
       bookingId: booking.id,
       familyName: booking.familyName,
+      phone: booking.phone,
       reason: 'lapsing',
       heldUntil: booking.heldUntil,
       slot: booking.slot,
@@ -58,6 +63,7 @@ export function needsYou({ lapsing, enquiries, waitlist }: Lists): NeedsYouRow[]
     add({
       bookingId: booking.id,
       familyName: booking.familyName,
+      phone: booking.phone,
       reason: 'enquiry',
       heldUntil: null,
       slot: booking.slot,

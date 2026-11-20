@@ -3,11 +3,11 @@
 import { ArrowRight } from '@gravity-ui/icons';
 import { Paragraph } from '@heroui/react';
 import { languageOf, type Calendar, type CalendarSlot } from '@mela/contracts';
+import { adDay, bsDate, whenInNepal } from '@mela/i18n';
 import { FormSheet } from '@mela/ui';
 import type { Route } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { adDay, bsDate, whenInNepal } from '../../lib/booking-format';
 import { ButtonLink } from '../../shared/button-link';
 
 import { EnquirySheet } from './booking-sheet';

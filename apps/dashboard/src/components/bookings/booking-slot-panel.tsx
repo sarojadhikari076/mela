@@ -4,10 +4,10 @@ import { Calendar, CircleXmark, Hourglass } from '@gravity-ui/icons';
 import { Button, Paragraph, toast } from '@heroui/react';
 import { bookingsControllerCancel, bookingsControllerRelease } from '@mela/api-client';
 import { languageOf, type BookingView, type VenueSetup } from '@mela/contracts';
+import { whenInNepal } from '@mela/i18n';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { whenInNepal } from '../../lib/booking-format';
 import { browserApi } from '../../lib/browser/browser-api';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { useVenueCall } from '../../shared/forms/venue-sheet';

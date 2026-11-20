@@ -2,11 +2,10 @@
 
 import { ListUl } from '@gravity-ui/icons';
 import { languageOf, type BookingSummary, type Slot } from '@mela/contracts';
+import { adDay, bsDate, whenInNepal } from '@mela/i18n';
 import { EmptyState, STATUS_TONES, StatusChip } from '@mela/ui';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-
-import { adDay, bsDate, whenInNepal } from '../../lib/booking-format';
 
 import { STANDING } from './slot-styles';
 

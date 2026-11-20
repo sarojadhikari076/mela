@@ -1,7 +1,8 @@
-import type { BookingSummary, ForwardBook, WaitlistEntryView } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { needsYou } from './needs-you';
+import type { BookingSummary, WaitlistEntryView } from './bookings.js';
+import type { ForwardBook } from './forward-book.js';
+import { needsYou } from './needs-you.js';
 
 const SLOT = {
   hallId: '00000000-0000-4000-8000-000000000001',
@@ -58,6 +59,14 @@ describe('who needs a call (decision 824)', () => {
       ['Rai family', 'enquiry'],
       ['Thapa family', 'waiting'],
     ]);
+  });
+
+  it("carries each family's number, so a phone can call them", () => {
+    const lama = { ...booking('lama', 'Lama family', 'HELD'), phone: '+9779841000004' };
+    const thapa = { ...waiting('thapa', 'Thapa family', false), phone: '+9779851000005' };
+    const book = { lapsing: listOf([lama]), enquiries: listOf([]), waitlist: listOf([thapa]) };
+
+    expect(needsYou(book).map(({ phone }) => phone)).toEqual(['+9779841000004', '+9779851000005']);
   });
 
   it('is empty when nothing needs a call', () => {

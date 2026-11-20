@@ -31,6 +31,16 @@ export {
   bikramSambatMonth,
 } from './bikram-sambat.js';
 export { formatDateIn, formatDateTimeIn, formatLongDateIn, formatTimeIn } from './dates-in.js';
+export {
+  adDate,
+  adDay,
+  adMonthSpan,
+  bsDate,
+  bsMonthTitle,
+  stepMonth,
+  weekdayName,
+  whenInNepal,
+} from './booking-dates.js';
 export { inNepaliDigits } from './nepali-dates.js';
 export { initials } from './names.js';
 export { goldenCases, goldenDifferences, type GoldenDifference } from './golden.js';

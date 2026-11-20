@@ -10,11 +10,11 @@ import {
   type CurrencyCode,
   type Language,
 } from '@mela/contracts';
+import { adDay, bsDate } from '@mela/i18n';
 import { StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { adDay, bsDate } from '../../lib/booking-format';
 import { moneyIn } from '../../lib/booking-money-format';
 import { browserApi } from '../../lib/browser/browser-api';
 import { ConfirmDialog } from '../../shared/confirm-dialog';

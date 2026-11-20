@@ -1,12 +1,12 @@
 import { activeMembership, type CurrentUser } from '@mela/contracts';
-import { Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
 import { Button, Card, Chip } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { InitialsAvatar } from '../../shared/initials-avatar';
+import { TabScroll } from '../../shared/tab-scroll';
 
 export type HomeScreenProps = {
   user: CurrentUser;
@@ -36,53 +36,51 @@ export function HomeScreen({
   const activeId = activeMembership(user)?.id;
 
   return (
-    <Screen>
-      <ScrollView contentContainerClassName="gap-6 p-6">
-        <View className="flex-row items-center justify-between gap-3">
-          <Text accessibilityRole="header" className="flex-1 text-2xl font-bold text-foreground">
-            {t('signedInAs', { name: user.name })}
-          </Text>
-          <Pressable
-            accessibilityLabel={account('open')}
-            accessibilityRole="button"
-            hitSlop={8}
-            onPress={onOpenAccount}
-          >
-            <InitialsAvatar name={user.name} />
-          </Pressable>
-        </View>
+    <TabScroll>
+      <View className="flex-row items-center justify-between gap-3">
+        <Text accessibilityRole="header" className="flex-1 text-2xl font-bold text-foreground">
+          {t('signedInAs', { name: user.name })}
+        </Text>
+        <Pressable
+          accessibilityLabel={account('open')}
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={onOpenAccount}
+        >
+          <InitialsAvatar name={user.name} />
+        </Pressable>
+      </View>
 
-        {notice}
+      {notice}
 
-        <View className="gap-3">
-          <Text className="text-base font-semibold text-foreground">{t('organisations')}</Text>
-          {user.memberships.length === 0 && (
-            <Text className="text-muted">{t('noOrganisations')}</Text>
-          )}
-          {user.memberships.map(({ id, name }) => (
-            <Card key={id}>
-              <Card.Body className="flex-row items-center justify-between gap-3">
-                <Card.Title className="flex-1">{name}</Card.Title>
-                {id === activeId ? (
-                  <Chip>{t('active')}</Chip>
-                ) : (
-                  <Button
-                    accessibilityLabel={t('switchTo', { name })}
-                    isDisabled={isSwitching}
-                    onPress={() => {
-                      onSwitch(id);
-                    }}
-                    size="sm"
-                    variant="secondary"
-                  >
-                    {t('switch')}
-                  </Button>
-                )}
-              </Card.Body>
-            </Card>
-          ))}
-        </View>
-      </ScrollView>
-    </Screen>
+      <View className="gap-3">
+        <Text className="text-base font-semibold text-foreground">{t('organisations')}</Text>
+        {user.memberships.length === 0 && (
+          <Text className="text-muted">{t('noOrganisations')}</Text>
+        )}
+        {user.memberships.map(({ id, name }) => (
+          <Card key={id}>
+            <Card.Body className="flex-row items-center justify-between gap-3">
+              <Card.Title className="flex-1">{name}</Card.Title>
+              {id === activeId ? (
+                <Chip>{t('active')}</Chip>
+              ) : (
+                <Button
+                  accessibilityLabel={t('switchTo', { name })}
+                  isDisabled={isSwitching}
+                  onPress={() => {
+                    onSwitch(id);
+                  }}
+                  size="sm"
+                  variant="secondary"
+                >
+                  {t('switch')}
+                </Button>
+              )}
+            </Card.Body>
+          </Card>
+        ))}
+      </View>
+    </TabScroll>
   );
 }

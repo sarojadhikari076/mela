@@ -77,6 +77,7 @@ export * from './family-guests.js';
 export * from './gifts.js';
 export * from './abroad.js';
 export * from './forward-book.js';
+export * from './needs-you.js';
 export * from './function-sheet.js';
 export * from './sms-segments.js';
 export * from './spreadsheet.js';

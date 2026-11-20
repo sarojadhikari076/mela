@@ -1,12 +1,11 @@
 import { PaperPlane, Printer } from '@gravity-ui/icons';
 import { buttonVariants, Paragraph } from '@heroui/react';
 import { languageOf, type FunctionSheet, type Language } from '@mela/contracts';
-import { formatMoney, inNepaliDigits } from '@mela/i18n';
+import { formatMoney, inNepaliDigits, adDay, bsDate } from '@mela/i18n';
 import { StatusChip } from '@mela/ui';
 import type { Route } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { adDay, bsDate } from '../../lib/booking-format';
 import { timeOf } from '../../lib/venue-format';
 import { Fact } from '../../shared/fact';
 import { Panel } from '../../shared/panel';

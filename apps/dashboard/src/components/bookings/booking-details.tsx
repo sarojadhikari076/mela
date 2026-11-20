@@ -5,12 +5,12 @@ import { Button, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { bookingsControllerChangeDetails, bookingsControllerLeaveWaitlist } from '@mela/api-client';
 import { languageOf, type BookingView } from '@mela/contracts';
+import { whenInNepal } from '@mela/i18n';
 import { IconButton, StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { whenInNepal } from '../../lib/booking-format';
 import { browserApi } from '../../lib/browser/browser-api';
 import { useVenueCall, VenueSheet } from '../../shared/forms/venue-sheet';
 import { Panel } from '../../shared/panel';

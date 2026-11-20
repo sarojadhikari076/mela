@@ -1,12 +1,7 @@
-import type { Language } from '@mela/contracts';
-import {
-  bikramSambatMonth,
-  bikramSambatOfDate,
-  dateInNepal,
-  formatTimeIn,
-  inNepaliDigits,
-  NEPAL_TIME_ZONE,
-} from '@mela/i18n';
+import { bikramSambatOfDate, dateInNepal } from './bikram-sambat-days.js';
+import { bikramSambatMonth, NEPAL_TIME_ZONE, type Language } from './bikram-sambat.js';
+import { formatTimeIn } from './dates-in.js';
+import { inNepaliDigits } from './nepali-dates.js';
 
 /**
  * A booking's day as a palace says it (doc 22): Bikram Sambat first, "9 Mangsir 2083", with the AD

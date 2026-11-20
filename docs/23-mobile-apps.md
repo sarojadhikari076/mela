@@ -318,6 +318,11 @@ share: receipts, function sheets, and box office tickets at 80 mm. Bluetooth the
   writes the colours and shapes HeroUI Native reads into `packages/native/theme.css`, and a test
   fails when the two drift (decision 987).
 - **Native where it counts:** tabs, stacks, sheets, haptics, the share sheet and system pickers.
+  Mela Business's tabs are Expo Router's `NativeTabs`: a venue's are Today, Calendar, Bookings,
+  Functions and Takings; the header names the organisation and opens a sheet to switch it; each
+  page scrolls under iOS's floating bar with UIKit's insets (decision 995).
+- **Icon and splash:** marigold with the ink mark for the icon, as on the web; the splash is the
+  mark on the app's own background, ink on light and marigold on dark (doc 04, decision 995).
   HeroUI Native has no calendar and HeroUI Pro isn't bought, so the Bikram Sambat month grid is
   Mela's own, as it is on the dashboard.
 - **Nepali throughout:** Noto Sans Devanagari, Nepali digits where the web uses them, and BS dates

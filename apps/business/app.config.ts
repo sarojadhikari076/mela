@@ -12,6 +12,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version: '0.1.0',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
+  // Marigold with the ink mark, the web's icon: marigold is the brand on dark ground (doc 04).
+  icon: './assets/icon.png',
   ios: {
     bundleIdentifier: 'com.melatickets.business',
     supportsTablet: true,
@@ -20,11 +22,26 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     package: 'com.melatickets.business',
     // Nothing of the session, the database or its key goes into Android's backups (doc 23).
     allowBackup: false,
+    adaptiveIcon: {
+      foregroundImage: './assets/adaptive-icon.png',
+      monochromeImage: './assets/monochrome-icon.png',
+      backgroundColor: '#f8a300',
+    },
   },
   // Over-the-air updates come with the first store build (doc 12's R1, decision 978).
   updates: { enabled: false },
   plugins: [
     'expo-router',
+    // The mark on the app's own background: ink on light, marigold on dark (doc 04, decision 995).
+    [
+      'expo-splash-screen',
+      {
+        image: './assets/splash.png',
+        imageWidth: 160,
+        backgroundColor: '#f5f5f5',
+        dark: { image: './assets/splash-dark.png', backgroundColor: '#060606' },
+      },
+    ],
     // English and Nepali in the phone's per-app language setting, so staff can read the app in
     // Nepali on an English phone; neither is written right to left (decision 989).
     ['expo-localization', { supportedLocales: ['en', 'ne'], supportsRTL: false }],

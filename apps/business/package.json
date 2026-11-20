@@ -42,6 +42,7 @@
     "expo-network": "catalog:mobile",
     "expo-router": "catalog:mobile",
     "expo-secure-store": "catalog:mobile",
+    "expo-splash-screen": "catalog:mobile",
     "expo-sqlite": "catalog:mobile",
     "expo-system-ui": "catalog:mobile",
     "heroui-native": "catalog:mobile",

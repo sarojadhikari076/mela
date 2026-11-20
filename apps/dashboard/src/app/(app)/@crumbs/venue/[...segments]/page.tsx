@@ -1,8 +1,7 @@
 import { languageOf } from '@mela/contracts';
-import { dateInNepal } from '@mela/i18n';
+import { dateInNepal, bsMonthTitle } from '@mela/i18n';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import { bsMonthTitle } from '../../../../../lib/booking-format';
 import { calendarHref, readCalendarState } from '../../../../../lib/venue-calendar';
 import { PageBreadcrumbs } from '../../../../../shared/shell/page-breadcrumbs';
 import { RouteCrumbs } from '../../../../../shared/shell/route-crumbs';

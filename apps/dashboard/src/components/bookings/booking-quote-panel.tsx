@@ -13,12 +13,11 @@ import {
   type QuoteView,
   type VenueSetup,
 } from '@mela/contracts';
-import { formatMoney } from '@mela/i18n';
+import { formatMoney, whenInNepal } from '@mela/i18n';
 import { StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { whenInNepal } from '../../lib/booking-format';
 import { browserApi } from '../../lib/browser/browser-api';
 import { familyWords } from '../../lib/family-words';
 import { ConfirmDialog } from '../../shared/confirm-dialog';

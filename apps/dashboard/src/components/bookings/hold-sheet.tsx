@@ -3,11 +3,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { bookingsControllerHold, bookingsControllerMove } from '@mela/api-client';
 import { languageOf, type BookingView, type Language, type VenueSetup } from '@mela/contracts';
+import { adDay, bsDate } from '@mela/i18n';
 import { useLocale, useTranslations } from 'next-intl';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
-import { adDay, bsDate } from '../../lib/booking-format';
 import { browserApi } from '../../lib/browser/browser-api';
 import { DateTimeField } from '../../shared/forms/date-time-field';
 import { FormSelectField } from '../../shared/forms/form-select-field';

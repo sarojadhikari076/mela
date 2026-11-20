@@ -1,19 +1,14 @@
 'use client';
 
 import { Chip, Paragraph } from '@heroui/react';
-import { languageOf, type SaaitMonth } from '@mela/contracts';
-import { inNepaliDigits } from '@mela/i18n';
+import { languageOf, slotsIn, type SaaitMonth } from '@mela/contracts';
+import { inNepaliDigits, bsMonthTitle } from '@mela/i18n';
 import { StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { bsMonthTitle } from '../../lib/booking-format';
 import { Panel } from '../../shared/panel';
 
 import type { Names } from './booking-rows';
-
-/** Every slot of the month: those sold, held, taken by a shared hall, free and passed. */
-export const slotsIn = ({ sold, held, taken, free, passed }: SaaitMonth['total']) =>
-  sold + held + taken + free + passed;
 
 export type SaaitPanelProps = {
   month: SaaitMonth;

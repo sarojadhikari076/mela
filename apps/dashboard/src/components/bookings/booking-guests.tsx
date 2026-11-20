@@ -1,8 +1,8 @@
 import { Paragraph } from '@heroui/react';
 import { languageOf, type Headcount } from '@mela/contracts';
+import { bsDate } from '@mela/i18n';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import { bsDate } from '../../lib/booking-format';
 import { Panel } from '../../shared/panel';
 
 import { BookingArrivals } from './booking-arrivals';

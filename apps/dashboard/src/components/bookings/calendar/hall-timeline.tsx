@@ -2,9 +2,8 @@
 
 import { Tooltip } from '@heroui/react';
 import type { Calendar } from '@mela/contracts';
-import { inNepaliDigits } from '@mela/i18n';
+import { inNepaliDigits, bsDate } from '@mela/i18n';
 
-import { bsDate } from '../../../lib/booking-format';
 import { slotOf } from '../../../lib/venue-calendar';
 
 import { SlotMark } from './slot-mark';

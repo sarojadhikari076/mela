@@ -253,6 +253,8 @@ catalogs:
     expo-file-system: 58.0.14
     # Inter, embedded at build time by expo-font's config plugin (doc 04, decision 994).
     expo-font: 58.0.12
+    # The splash screen's config plugin: the mark on the app's light or dark ground (decision 995).
+    expo-splash-screen: 58.0.14
     # Hermes has no Intl.PluralRules, which ICU plurals need, so the apps force this polyfill
     # with English and Nepali's rules (decision 988).
     '@formatjs/intl-pluralrules': 7.1.0

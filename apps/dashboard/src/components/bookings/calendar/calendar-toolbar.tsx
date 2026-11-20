@@ -3,9 +3,9 @@
 import { ChevronLeft, ChevronRight } from '@gravity-ui/icons';
 import { buttonVariants, Heading, Label, ListBox, Select, Switch } from '@heroui/react';
 import type { Calendar } from '@mela/contracts';
+import { adMonthSpan, bsMonthTitle, stepMonth } from '@mela/i18n';
 import { Segmented } from '@mela/ui';
 
-import { adMonthSpan, bsMonthTitle, stepMonth } from '../../../lib/booking-format';
 import { calendarHref, type CalendarState } from '../../../lib/venue-calendar';
 import { AppLink } from '../../../shared/app-link';
 

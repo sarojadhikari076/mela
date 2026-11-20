@@ -2,19 +2,17 @@
 
 import { ChevronRight } from '@gravity-ui/icons';
 import { Paragraph } from '@heroui/react';
-import { languageOf, type ForwardBook } from '@mela/contracts';
-import { bikramSambatMonth, formatMoney, inNepaliDigits } from '@mela/i18n';
+import { languageOf, slotsIn, type ForwardBook, needsYou, type NeedsYouRow } from '@mela/contracts';
+import { bikramSambatMonth, formatMoney, inNepaliDigits, whenInNepal } from '@mela/i18n';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { whenInNepal } from '../../lib/booking-format';
-import { needsYou, type NeedsYouRow } from '../../lib/needs-you';
 import { Kpi, KpiGroup } from '../../shared/charts/kpi';
 import { Panel } from '../../shared/panel';
 
 import { BookingRows, useSlotText, type Names } from './booking-rows';
-import { SaaitPanel, slotsIn } from './forward-book-saait';
+import { SaaitPanel } from './forward-book-saait';
 
 export type ForwardBookViewProps = { book: ForwardBook };
 

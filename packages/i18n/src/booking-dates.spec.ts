@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { adDay, bsDate } from './booking-format';
+import { adDay, bsDate } from './booking-dates.js';
 
 /** A booking's day in BS with the AD day beside it, in the account's language (decision 730). */
 describe('a booking’s day', () => {

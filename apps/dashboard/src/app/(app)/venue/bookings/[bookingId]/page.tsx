@@ -8,6 +8,7 @@ import {
   type BookingView,
   type VenueSetup,
 } from '@mela/contracts';
+import { adDay, bsDate } from '@mela/i18n';
 import { STATUS_TONES, StatusChip } from '@mela/ui';
 import type { Metadata, Route } from 'next';
 import { notFound } from 'next/navigation';
@@ -25,7 +26,6 @@ import { BookingMoneyPanel } from '../../../../../components/bookings/booking-mo
 import { BookingQuotePanel } from '../../../../../components/bookings/booking-quote-panel';
 import type { Names } from '../../../../../components/bookings/booking-rows';
 import { BookingSlotPanel } from '../../../../../components/bookings/booking-slot-panel';
-import { adDay, bsDate } from '../../../../../lib/booking-format';
 import { hasFunctionSheet, headerStepOf, type HeaderStep } from '../../../../../lib/booking-header';
 import {
   getBooking,

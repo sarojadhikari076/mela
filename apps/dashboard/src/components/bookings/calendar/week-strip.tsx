@@ -2,10 +2,9 @@
 
 import { ToggleButton, ToggleButtonGroup } from '@heroui/react';
 import type { Calendar, CalendarDay } from '@mela/contracts';
-import { inNepaliDigits } from '@mela/i18n';
+import { inNepaliDigits, bsMonthTitle, weekdayName } from '@mela/i18n';
 import { useEffect, useRef } from 'react';
 
-import { bsMonthTitle, weekdayName } from '../../../lib/booking-format';
 import { fullnessOf, hasFunction, weekdayOf, weeksOf } from '../../../lib/venue-calendar';
 
 import { SaaitTag } from './saait-tag';

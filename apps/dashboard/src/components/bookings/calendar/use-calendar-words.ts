@@ -1,9 +1,9 @@
 'use client';
 
 import { languageOf, type Calendar, type CalendarDay, type SlotState } from '@mela/contracts';
+import { adDay, bsDate } from '@mela/i18n';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { adDay, bsDate } from '../../../lib/booking-format';
 import { slotOf } from '../../../lib/venue-calendar';
 import { SLOT_WORDS } from '../slot-styles';
 

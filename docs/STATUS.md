@@ -35,16 +35,14 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
 
 ## Next step
 
-**Building Phase M's M1** (doc 12). **Done:** `apps/business` on Expo SDK 58 with HeroUI Native
-and the gate's checks (982-984); the API serving the apps (985, 986); `packages/native` (987-990).
-Mela Business signs in with password and two-step, switches organisation and account, has
-Settings and the app lock, resets a password (988-992), and (994) keeps each account's answers in
-its own SQLCipher database, says when it's offline, lets go of sessions the API ends, joins
-invitations, deletes the account, clears a reinstall's Keychain, draws in Inter, and matches
-`@mela/i18n`'s golden file on Hermes. All ran on the iPhone simulator; 988-992 on Android too.
-**Next:** the M1 exit test on Android once the owner asks for its rebuild (SQLCipher and Inter
-are native); then M2, the palace's day. Google and Apple sign-in wait on M0; Sentry on the
-release builds (doc 20).
+**Building Phase M's M2, the palace's day** (doc 12). **M1 is done on iOS** (982-994): sign-in
+with two-step, accounts and organisations, Settings and the lock, forgot password, invitations,
+deleting the account, each account's answers in its own SQLCipher database, offline notice,
+Inter, and `@mela/i18n`'s golden file on Hermes. **M2 so far** (995): the shell (native tabs
+Today, Calendar, Bookings, Functions, Takings; the organisation sheet; icon and splash) and Today
+from the forward book, calls first with one tap to ring. iOS simulator only. **Next:** the
+calendar (BS month, week strip, hall timeline, holding a slot), then bookings, money, functions.
+Android runs when the owner asks; Google and Apple wait on M0; Sentry on the release builds.
 
 ## The deployment
 
@@ -73,6 +71,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Mobile apps** (20 Nov, lead): plan (doc 23, 966-981), M1a-M1d (982-988), native runs (989), settings (990), accounts (991), forgot password (992), M1's rest in one pass (994).
+- **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's shell and Today (995).
 - **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).

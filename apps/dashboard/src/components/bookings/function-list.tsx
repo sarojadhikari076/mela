@@ -1,12 +1,11 @@
 import { Heading } from '@heroui/react';
 import { languageOf, type FunctionSheet } from '@mela/contracts';
-import { inNepaliDigits } from '@mela/i18n';
+import { inNepaliDigits, adDay, bsDate } from '@mela/i18n';
 import { StatusChip } from '@mela/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { adDay, bsDate } from '../../lib/booking-format';
 import { timeOf } from '../../lib/venue-format';
 
 export type FunctionListProps = { sheets: readonly FunctionSheet[] };

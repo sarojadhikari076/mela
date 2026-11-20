@@ -85,9 +85,19 @@ function Routes({ isSignedIn }: RoutesProps) {
           {/* Each guard names where it sends you: left to itself, Expo Router picks the open
               route with the shortest name, which became `invite` once it existed (994). */}
           <Stack.Protected guard={isSignedIn} redirectTo="/sign-in">
-            <Stack.Screen name="index" />
+            <Stack.Screen name="(tabs)" />
             <Stack.Screen
               name="account"
+              options={{
+                presentation: 'formSheet',
+                sheetAllowedDetents: 'fitToContents',
+                sheetGrabberVisible: true,
+                // iOS draws its own sheet's corners; Android's are square unless asked (991).
+                ...(Platform.OS === 'android' && { sheetCornerRadius: 16 }),
+              }}
+            />
+            <Stack.Screen
+              name="organisations"
               options={{
                 presentation: 'formSheet',
                 sheetAllowedDetents: 'fitToContents',

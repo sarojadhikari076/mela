@@ -501,7 +501,8 @@ see it say so, then sign out and find nothing of the account left on the phone. 
 
 **M2, the palace's day** (what MP needs)
 
-- [ ] Today: the forward book with saait months, today's functions, dues
+- [x] Today: the forward book with saait months, today's functions, dues; the app's shell, its
+  tabs, header, organisation sheet, icon and splash (decision 995)
 - [ ] The calendar: BS month, week strip and hall timeline; holding a slot; enquiries,
   appointments, holds and the waitlist
 - [ ] A booking: the quote shared by SMS, WhatsApp or Viber; the hold; instalments; changes after

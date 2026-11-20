@@ -2,10 +2,9 @@
 
 import { Alert, Paragraph } from '@heroui/react';
 import { languageOf, toCurrencyCode, type BookingView } from '@mela/contracts';
-import { formatMoney } from '@mela/i18n';
+import { formatMoney, whenInNepal } from '@mela/i18n';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { whenInNepal } from '../../lib/booking-format';
 import { Panel } from '../../shared/panel';
 
 const BASIS_POINTS_IN_PERCENT = 100;

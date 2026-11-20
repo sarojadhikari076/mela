@@ -1,8 +1,7 @@
 import type { Calendar, CalendarDay, CalendarSlot } from '@mela/contracts';
-import { bikramSambatMonthDays } from '@mela/i18n';
+import { bikramSambatMonthDays, adMonthSpan } from '@mela/i18n';
 import { describe, expect, it } from 'vitest';
 
-import { adMonthSpan } from './booking-format';
 import {
   calendarHref,
   fullnessOf,

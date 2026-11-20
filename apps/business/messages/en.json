@@ -159,5 +159,91 @@
   "offline": {
     "title": "You're offline",
     "since": "Showing what this phone last knew, at {time}."
+  },
+  "tabs": {
+    "home": "Home",
+    "today": "Today",
+    "calendar": "Calendar",
+    "bookings": "Bookings",
+    "functions": "Functions",
+    "money": "Takings"
+  },
+  "header": {
+    "organisation": "Organisation: {name}. Switch organisation",
+    "switchHint": "Opens your organisations"
+  },
+  "organisations": {
+    "title": "Your organisations",
+    "active": "Active",
+    "switchTo": "Switch to {name}",
+    "switchFailed": "That didn't switch. Check your connection and try again."
+  },
+  "today": {
+    "title": "Today",
+    "failed": "Today didn't load. Check your connection and try again.",
+    "retry": "Try again",
+    "call": "Call",
+    "callFamily": "Call the {name} family",
+    "opensDashboard": "Opens on the dashboard",
+    "figures": {
+      "functions": "Functions this week",
+      "saaitSold": "Saait sold, {month}",
+      "saaitSoldValue": "{sold, number, count} of {total, number, count}",
+      "lapsing": "Holds ending soon",
+      "advances": "Advances held",
+      "dueThisWeek": "Due this week"
+    },
+    "needs": {
+      "title": "Needs you",
+      "empty": "No holds ending, enquiries or families waiting.",
+      "lapsing": "Hold ends {when}",
+      "freed": "{slot} is free now",
+      "enquiry": "Enquiry, no hold yet",
+      "waiting": "Waiting on {slot}",
+      "act": {
+        "lapsing": "Extend",
+        "freed": "Offer",
+        "enquiry": "Hold",
+        "waiting": "Follow up"
+      },
+      "more": "{count, number, count} more in Bookings"
+    },
+    "week": {
+      "title": "This week’s functions",
+      "empty": "No functions this week."
+    },
+    "saait": {
+      "title": "Saait in {month}",
+      "headline": "{month} has {total, plural, one {# saait slot} other {# saait slots}} and you’ve sold {sold, number, count}.",
+      "held": "{count, number, count} held",
+      "free": "{count, number, count} free",
+      "taken": "{count, number, count} taken by a hall they share",
+      "passed": "{count, number, count} passed unsold",
+      "none": "{month} has no saait days.",
+      "unknown": "BS {year}’s saait dates aren’t entered yet.",
+      "heading": "Saait"
+    }
+  },
+  "coming": {
+    "body": "{section} comes to the app next. Until then, it’s on the dashboard.",
+    "open": "Open on the dashboard"
+  },
+  "booking": {
+    "status": {
+      "ENQUIRY": "Enquiry",
+      "HELD": "Held",
+      "CONFIRMED": "Confirmed",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "occasion": {
+      "WEDDING": "Wedding",
+      "RECEPTION": "Reception",
+      "BRATABANDHA": "Bratabandha",
+      "PASNI": "Pasni",
+      "BIRTHDAY": "Birthday",
+      "CORPORATE": "Corporate",
+      "OTHER": "Other"
+    }
   }
 }

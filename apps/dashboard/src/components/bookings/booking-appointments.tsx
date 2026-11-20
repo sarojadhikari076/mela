@@ -14,13 +14,13 @@ import {
   type AppointmentView,
   type BookingView,
 } from '@mela/contracts';
+import { whenInNepal } from '@mela/i18n';
 import { FormTextField, IconButton, StatusChip } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { whenInNepal } from '../../lib/booking-format';
 import { browserApi } from '../../lib/browser/browser-api';
 import { DateTimeField } from '../../shared/forms/date-time-field';
 import { FormRadioGroup } from '../../shared/forms/form-radio-group';

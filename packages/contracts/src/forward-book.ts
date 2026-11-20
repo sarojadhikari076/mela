@@ -74,6 +74,10 @@ export const forwardBookSchema = z.object({
 });
 
 export type SaaitTally = z.infer<typeof saaitTallySchema>;
+
+/** Every slot a tally counts, of any kind. */
+export const slotsIn = ({ sold, held, taken, free, passed }: SaaitTally): number =>
+  sold + held + taken + free + passed;
 export type SaaitMonth = z.infer<typeof saaitMonthSchema>;
 export type ForwardBookMoney = z.infer<typeof forwardBookMoneySchema>;
 export type ForwardBook = z.infer<typeof forwardBookSchema>;
