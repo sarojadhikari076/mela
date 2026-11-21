@@ -1,4 +1,4 @@
-import type { BookingMoney, BookingView } from '@mela/contracts';
+import type { BookingMoney, BookingView, Headcount } from '@mela/contracts';
 import { whenInNepal } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { Button, Card } from 'heroui-native';
@@ -13,6 +13,7 @@ import { TabScroll } from '../../shared/tab-scroll';
 
 import type { BookingActions } from './booking-actions';
 import { Appointments, Details, Section, Waitlist } from './booking-sections';
+import { GuestsSection, hasFamilyPage } from './guests-section';
 import { MoneySection } from './money-section';
 import { QuoteSection } from './quote-section';
 
@@ -26,6 +27,8 @@ export type BookingScreenProps = BookingActions & {
   canTake: boolean;
   /** Whether the venue has saved its booking terms, which a schedule needs. */
   hasTerms: boolean;
+  /** The family's headcount, from the hold on; undefined before or while read. */
+  headcount?: Headcount;
   notices?: ReactNode;
   isRefreshing: boolean;
   onRefresh: () => void;
@@ -37,6 +40,10 @@ export type BookingScreenProps = BookingActions & {
  * moving its date, changing its plates, releasing it or cancelling it by its terms. A hold past
  * its time is free for anyone, so it offers neither until held again.
  */
+/** A booking with a function to work from (decision 680): held, confirmed or completed, on a day. */
+export const hasFunction = ({ status, slot }: BookingView) =>
+  slot !== null && (status === 'HELD' || status === 'CONFIRMED' || status === 'COMPLETED');
+
 /** Whether a booking takes money now: confirmed, or held once the family agreed (decision 823). */
 export function takesMoneyNow(booking: BookingView): boolean {
   const isAgreed = booking.advanceMinor !== null;
@@ -86,6 +93,11 @@ export function BookingScreen(props: BookingScreenProps) {
       {notices}
       {steps.canHold && <Button onPress={onHold}>{t('hold')}</Button>}
       {takesMoney && <Button onPress={props.onRecordPayment}>{money('panelRecord')}</Button>}
+      {hasFunction(booking) && (
+        <Button onPress={props.onOpenSheet} variant="secondary">
+          {t('sheet')}
+        </Button>
+      )}
       <Cancelled booking={booking} />
       <Where {...props} steps={steps} />
       <QuoteSection {...props} />
@@ -95,6 +107,13 @@ export function BookingScreen(props: BookingScreenProps) {
           canSchedule={props.canWrite && props.hasTerms}
           money={props.money}
           recordsHere={!takesMoney}
+        />
+      )}
+      {hasFamilyPage(booking) && (
+        <GuestsSection
+          booking={booking}
+          headcount={props.headcount}
+          onShareFamilyPage={props.onShareFamilyPage}
         />
       )}
       <Details {...props} canChange={steps.canEdit} />

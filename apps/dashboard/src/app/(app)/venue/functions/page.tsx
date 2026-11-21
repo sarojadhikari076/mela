@@ -1,13 +1,12 @@
 import { FileText } from '@gravity-ui/icons';
 import { includesLine } from '@mela/contracts';
-import { dateInNepal } from '@mela/i18n';
+import { dateInNepal, FUNCTION_RANGES, functionDays, readFunctionRange } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { FunctionList } from '../../../../components/bookings/function-list';
-import { FUNCTION_RANGES, functionDays, readFunctionRange } from '../../../../lib/function-range';
 import { getFunctionSheetDay } from '../../../../lib/server/function-sheets';
 import { getActiveMembership } from '../../../../lib/server/session';
 import { LinkSegmented } from '../../../../shared/link-segmented';

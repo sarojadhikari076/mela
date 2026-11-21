@@ -1,21 +1,58 @@
-import { openURL } from 'expo-linking';
+import { dateInNepal, functionDays, type FunctionRange } from '@mela/i18n';
+import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { ComingScreen } from '../../features/coming/coming-screen';
-import { DASHBOARD_URL } from '../../lib/config';
+import { functionsQuery } from '../../features/functions/functions-query';
+import { FunctionsScreen } from '../../features/functions/functions-screen';
+import { OfflineNotice } from '../../shared/offline-notice';
+import { useActiveOrganisation } from '../../shared/organisations';
 import { TabHeader } from '../../shared/tab-header';
 
-/** The venue's functions tab, until its slice of M2 lands: the dashboard's page meanwhile. */
+/** A venue's functions tab (decision 1000). Hidden for any other organisation. */
 export default function FunctionsRoute() {
-  const t = useTranslations('tabs');
+  const { organisation, isVenue } = useActiveOrganisation();
+
+  if (!organisation || !isVenue) {
+    return null;
+  }
+
+  return <VenueFunctions key={organisation.id} organizationId={organisation.id} />;
+}
+
+type VenueFunctionsProps = { organizationId: string };
+
+function VenueFunctions({ organizationId }: VenueFunctionsProps) {
+  const t = useTranslations('functions');
+  const router = useRouter();
+  const [today] = useState(() => dateInNepal(new Date()));
+  const [range, setRange] = useState<FunctionRange>('week');
+  const [isPulling, setIsPulling] = useState(false);
+  const { from, to } = functionDays(range, today);
+  const days = useQuery(functionsQuery(organizationId, from, to));
 
   return (
-    <ComingScreen
-      header={<TabHeader title={t('functions')} />}
-      onOpenDashboard={() => {
-        void openURL(`${DASHBOARD_URL}/venue/functions`);
+    <FunctionsScreen
+      days={days.data}
+      failed={days.isError}
+      header={<TabHeader title={t('dayTitle')} />}
+      isRefreshing={isPulling}
+      notices={<OfflineNotice updatedAt={days.dataUpdatedAt} />}
+      onOpen={(bookingId) => {
+        router.push({ pathname: '/function/[id]', params: { id: bookingId } });
       }}
-      section={t('functions')}
+      onRange={setRange}
+      onRefresh={() => {
+        setIsPulling(true);
+        void days.refetch().finally(() => {
+          setIsPulling(false);
+        });
+      }}
+      onRetry={() => {
+        void days.refetch();
+      }}
+      range={range}
     />
   );
 }

@@ -11,11 +11,13 @@ import { useRouter } from 'expo-router';
 import { Alert } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { WEB_URL } from '../../lib/config';
+import { familyWords } from '../../shared/family-words';
 import { api } from '../../shared/session';
 import { useSlotText, type Names } from '../../shared/slot-text';
 
 import type { BookingActions } from './booking-actions';
-import { usePaymentActions } from './use-payment-actions';
+import { usePaymentActions, useShareMessage } from './use-payment-actions';
 import { useQuoteActions } from './use-quote-actions';
 import { useVenueSteps } from './use-venue-steps';
 
@@ -39,6 +41,7 @@ export function useBookingActions(
   const quoteActions = useQuoteActions(organizationId, booking);
   const sheets = useBookingSheets(bookingId);
   const payments = usePaymentActions(organizationId, bookingId, venueName);
+  const shareMessage = useShareMessage();
   const slotText = useSlotText(names);
   const path = { orgId: organizationId, bookingId };
   const keep = t('keep');
@@ -47,6 +50,17 @@ export function useBookingActions(
     ...quoteActions,
     ...sheets,
     ...payments,
+    onShareFamilyPage: () => {
+      // The family's page, in Nepali (doc 22, rule 5), opened with a code to their mobile.
+      shareMessage(
+        'share',
+        familyWords('pageText', {
+          family: booking?.familyName ?? '',
+          venue: venueName,
+          link: `${WEB_URL}/ne/f/${bookingId}`,
+        }),
+      );
+    },
     onRelease: () => {
       const words = isAgreed ? changes : t;
 
@@ -126,6 +140,7 @@ function useBookingSheets(
   | 'onEditDetails'
   | 'onAddAppointment'
   | 'onRecordPayment'
+  | 'onOpenSheet'
   | 'onMakeQuote'
   | 'onChangePlates'
   | 'onSchedule'
@@ -147,6 +162,9 @@ function useBookingSheets(
     },
     onRecordPayment: () => {
       router.push({ pathname: '/payment', params: { bookingId } });
+    },
+    onOpenSheet: () => {
+      router.push({ pathname: '/function/[id]', params: { id: bookingId } });
     },
     onMakeQuote: () => {
       router.push({ pathname: '/quote', params: { bookingId } });

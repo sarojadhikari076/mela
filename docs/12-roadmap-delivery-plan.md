@@ -511,8 +511,8 @@ see it say so, then sign out and find nothing of the account left on the phone. 
   agreement (decisions 997 and 998)
 - [x] Money: recording and voiding a payment, idempotent by key; the receipt shared; takings by
   cashier; dues and reminders (decision 999)
-- [ ] Functions and the function sheet, printed or shared; headcount, arrivals and sharing the
-  family's page
+- [x] Functions and the function sheet, printed or shared; headcount, arrivals and sharing the
+  family's page (decision 1000)
 - [ ] Push: the `device` table, the worker's sender, a new enquiry, a payment due tomorrow, the
   morning's functions
 - [ ] Universal links from `app.melatickets.com`

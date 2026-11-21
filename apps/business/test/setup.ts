@@ -35,3 +35,7 @@ jest.mock('expo-network', () => ({
   getNetworkStateAsync: jest.fn(() => Promise.resolve({ isConnected: true })),
   addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
+
+/** The phone's printing and sharing, which jest-expo has no stand-in for (decision 1000). */
+jest.mock('expo-print', () => ({ printAsync: jest.fn(() => Promise.resolve()) }));
+jest.mock('expo-sharing', () => ({ shareAsync: jest.fn(() => Promise.resolve()) }));

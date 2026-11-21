@@ -9,5 +9,8 @@ export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://api.melaticke
 /** The dashboard, where someone new makes the account an invitation is for (decision 994). */
 export const DASHBOARD_URL = process.env.EXPO_PUBLIC_DASHBOARD_URL ?? 'https://app.melatickets.com';
 
+/** The storefront, where a family's own page lives (decision 1000). */
+export const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? 'https://melatickets.com';
+
 /** This build's version, which retires every kept answer when it changes. */
 export const APP_VERSION = Constants.expoConfig?.version ?? '0';

@@ -224,10 +224,6 @@
       "heading": "Saait"
     }
   },
-  "coming": {
-    "body": "{section} comes to the app next. Until then, it’s on the dashboard.",
-    "open": "Open on the dashboard"
-  },
   "booking": {
     "status": {
       "ENQUIRY": "Enquiry",
@@ -435,7 +431,22 @@
       "markDone": "Mark done",
       "markNotDone": "Mark not done",
       "moveDateTitle": "Move the date",
-      "movedToast": "Moved"
+      "movedToast": "Moved",
+      "sheet": "Function sheet",
+      "familyPage": "Family’s page",
+      "familyPageShare": "Share their page",
+      "familyPageHint": "Opens with a code to their mobile",
+      "familyPageNoPhone": "Add their mobile to share it",
+      "guestsDescription": "The family’s answers, counted. Their guest list stays theirs.",
+      "guestsNone": "The family hasn’t invited anyone on their page yet.",
+      "guestsComing": "{coming, plural, one {# coming} other {# coming}}",
+      "guestsOf": "of {invited} invited",
+      "guestsAwaiting": "{awaiting, plural, =0 {Every household has answered} one {# household yet to answer, up to {people} people} other {# households yet to answer, up to {people} people}}",
+      "guestsDue": "Final count due {day}",
+      "guestsClosed": "Answers closed {day}",
+      "guestsArrived": "{arrived} of {coming} arrived",
+      "guestsArrivedLabel": "Guests the door has let in",
+      "guestsTitle": "Guests"
     },
     "appointmentKind": {
       "VISIT": "Visit",
@@ -661,5 +672,47 @@
     "copyFailed": "Couldn’t copy the link. Press and hold it to copy instead.",
     "whatsapp": "WhatsApp",
     "viber": "Viber"
+  },
+  "functions": {
+    "title": "Function sheet",
+    "dayTitle": "Functions",
+    "printHint": "The printed copy has no money on it.",
+    "times": "{start} to {end}",
+    "held": "On hold, not yet confirmed",
+    "plates": "Plates guaranteed",
+    "platesUnknown": "Not agreed yet",
+    "menu": "Menu",
+    "hallOnly": "The hall alone, no package",
+    "hallIncluded": "The hall is included",
+    "hallExtra": "The hall is charged on its own",
+    "addOns": "Add-ons",
+    "addOn": "{name} × {quantity, number, count}",
+    "none_": "None",
+    "notes": "Notes",
+    "contact": "Family’s number",
+    "balanceDue": "Still to pay",
+    "booking": "Open the booking",
+    "platesShort": "plates",
+    "rangeLabel": "Period",
+    "range": {
+      "week": "This week",
+      "next": "Next week",
+      "month": "This month"
+    },
+    "empty": {
+      "week": "No functions this week.",
+      "next": "No functions next week.",
+      "month": "No functions this month."
+    },
+    "emptyHint": "Held and confirmed bookings show here.",
+    "printShort": "Print",
+    "share": "Share",
+    "shareText": "{title}\n{place}\n{when}\nPlates: {plates}\nMenu: {menu}",
+    "sharePdf": "Share",
+    "printFailed": "The sheet couldn’t be fetched to print. Try again.",
+    "failed": "The function sheet couldn’t load.",
+    "retry": "Try again",
+    "openSheet": "Function sheet",
+    "callShort": "Call"
   }
 }

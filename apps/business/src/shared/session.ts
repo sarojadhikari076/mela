@@ -21,7 +21,8 @@ import { API_URL } from '../lib/config';
 /** This app, as it names itself to the API and in what it keeps on the phone. */
 export const APP = 'business';
 
-const IDENTITY = clientIdentity(APP);
+/** How this app names itself to the API, on every request (decision 975). */
+export const IDENTITY = clientIdentity(APP);
 
 /** Better Auth, its session kept in the secure store (decision 985). */
 export const auth = createNativeAuth({ baseURL: API_URL, client: IDENTITY });

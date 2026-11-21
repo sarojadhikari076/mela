@@ -38,6 +38,7 @@ export {
   bsDate,
   bsMonthTitle,
   stepMonth,
+  timeOf,
   weekdayName,
   whenInNepal,
 } from './booking-dates.js';
@@ -61,3 +62,9 @@ export {
   takingsDays,
   type TakingsRange,
 } from './takings-range.js';
+export {
+  FUNCTION_RANGES,
+  functionDays,
+  readFunctionRange,
+  type FunctionRange,
+} from './function-range.js';

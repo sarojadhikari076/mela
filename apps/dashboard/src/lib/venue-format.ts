@@ -1,5 +1,5 @@
 import { BASIS_POINTS, MINUTES_IN_A_DAY, type Language } from '@mela/contracts';
-import { inNepaliDigits } from '@mela/i18n';
+import { inNepaliDigits, timeOf } from '@mela/i18n';
 
 const TIME = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 const PERCENT = /^\d{1,3}(?:\.\d{1,2})?$/;
@@ -11,13 +11,8 @@ export function minutesOf(time: string): number | null {
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 }
 
-/** Minutes after midnight, a day or more on included, back to "18:30" for a time field. */
-export function timeOf(minutes: number): string {
-  const inDay = minutes % MINUTES_IN_A_DAY;
-  const hours = String(Math.floor(inDay / 60)).padStart(2, '0');
-
-  return `${hours}:${String(inDay % 60).padStart(2, '0')}`;
-}
+/** Minutes after midnight back to "18:30" for a time field: `@mela/i18n`'s, shared with the app. */
+export { timeOf };
 
 /**
  * A shift's end as it is stored (decision 672): a time at or before the start runs past midnight,

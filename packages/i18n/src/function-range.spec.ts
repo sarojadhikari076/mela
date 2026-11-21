@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { functionDays, readFunctionRange } from './function-range';
+import { functionDays, readFunctionRange } from './function-range.js';
 
 describe('the days a functions list covers (decision 826)', () => {
   // Thursday 19 November 2026 is 3 Mangsir 2083.

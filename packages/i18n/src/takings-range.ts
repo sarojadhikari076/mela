@@ -1,7 +1,7 @@
 import { addDays, bikramSambatMonthDays, bikramSambatOfDate } from './bikram-sambat-days.js';
 
 /** The day of the week of an AD day, 0 for Sunday, which starts Nepal's week. */
-function weekdayOf(date: string): number {
+export function weekdayOf(date: string): number {
   const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
 
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();

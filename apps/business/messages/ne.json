@@ -224,10 +224,6 @@
       "heading": "साइत"
     }
   },
-  "coming": {
-    "body": "{section} छिट्टै एपमा आउँछ। त्यतिन्जेल ड्यासबोर्डमा छ।",
-    "open": "ड्यासबोर्डमा खोल्नुहोस्"
-  },
   "booking": {
     "status": {
       "ENQUIRY": "सोधपुछ",
@@ -435,7 +431,22 @@
       "markDone": "भयो भन्नुहोस्",
       "markNotDone": "भएन भन्नुहोस्",
       "moveDateTitle": "मिति सार्नुहोस्",
-      "movedToast": "सारियो"
+      "movedToast": "सारियो",
+      "sheet": "समारोह पाना",
+      "familyPage": "परिवारको पेज",
+      "familyPageShare": "पेज पठाउनुहोस्",
+      "familyPageHint": "उहाँहरूको मोबाइलको कोडले खुल्छ",
+      "familyPageNoPhone": "पठाउन उहाँहरूको मोबाइल थप्नुहोस्",
+      "guestsDescription": "परिवारका जवाफको संख्या। पाहुनाको सूची परिवारकै हो।",
+      "guestsNone": "परिवारले आफ्नो पेजबाट अहिलेसम्म कसैलाई निम्तो दिएको छैन।",
+      "guestsComing": "{coming, plural, other {# जना आउने}}",
+      "guestsOf": "{invited} जना निम्तोमध्ये",
+      "guestsAwaiting": "{awaiting, plural, =0 {सबै घरले जवाफ दिइसके} other {# घरको जवाफ बाँकी, बढीमा {people} जना}}",
+      "guestsDue": "अन्तिम संख्या {day} सम्म",
+      "guestsClosed": "{day} मा जवाफ बन्द भयो",
+      "guestsArrived": "{coming} मध्ये {arrived} जना आइपुगे",
+      "guestsArrivedLabel": "ढोकाले भित्र पठाएका पाहुना",
+      "guestsTitle": "पाहुना"
     },
     "appointmentKind": {
       "VISIT": "हल हेर्न",
@@ -661,5 +672,47 @@
     "copyFailed": "लिङ्क कपी हुन सकेन। थिचिराखेर कपी गर्नुहोस्।",
     "whatsapp": "WhatsApp",
     "viber": "Viber"
+  },
+  "functions": {
+    "title": "समारोह पाना",
+    "dayTitle": "समारोहहरू",
+    "printHint": "प्रिन्ट गरिएको पानामा रकम हुँदैन।",
+    "times": "{start} देखि {end} सम्म",
+    "held": "होल्डमा, अझै पक्का भएको छैन",
+    "plates": "पक्का प्लेट",
+    "platesUnknown": "अझै तय भएको छैन",
+    "menu": "मेनु",
+    "hallOnly": "हल मात्र, प्याकेज छैन",
+    "hallIncluded": "हल समावेश छ",
+    "hallExtra": "हलको भाडा छुट्टै",
+    "addOns": "थप सेवा",
+    "addOn": "{name} × {quantity, number, count}",
+    "none_": "छैन",
+    "notes": "टिप्पणी",
+    "contact": "परिवारको नम्बर",
+    "balanceDue": "तिर्न बाँकी",
+    "booking": "बुकिङ खोल्नुहोस्",
+    "platesShort": "प्लेट",
+    "rangeLabel": "अवधि",
+    "range": {
+      "week": "यो हप्ता",
+      "next": "अर्को हप्ता",
+      "month": "यो महिना"
+    },
+    "empty": {
+      "week": "यो हप्ता कुनै समारोह छैन।",
+      "next": "अर्को हप्ता कुनै समारोह छैन।",
+      "month": "यो महिना कुनै समारोह छैन।"
+    },
+    "emptyHint": "होल्ड र पक्का बुकिङ यहाँ देखिन्छन्।",
+    "printShort": "प्रिन्ट गर्नुहोस्",
+    "share": "सेयर गर्नुहोस्",
+    "shareText": "{title}\n{place}\n{when}\nप्लेट: {plates}\nमेनु: {menu}",
+    "sharePdf": "सेयर",
+    "printFailed": "छाप्न पाना ल्याउन सकिएन। फेरि प्रयास गर्नुहोस्।",
+    "failed": "समारोह पाना खुल्न सकेन।",
+    "retry": "फेरि प्रयास गर्नुहोस्",
+    "openSheet": "समारोह पाना",
+    "callShort": "फोन"
   }
 }

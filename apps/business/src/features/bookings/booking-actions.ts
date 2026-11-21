@@ -22,6 +22,8 @@ export type BookingActions = {
   onChangePlates: () => void;
   onSchedule: () => void;
   onRecordPayment: () => void;
+  onOpenSheet: () => void;
+  onShareFamilyPage: () => void;
 } & PaymentActions;
 
 /** What a payment's row can ask: money seen, its receipt shared, or voided (decision 724). */

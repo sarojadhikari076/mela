@@ -102,3 +102,16 @@ export function whenInNepal(value: string, language: Language): string {
 
   return `${bsDate(dateInNepal(new Date(value)), language)}, ${time}`;
 }
+
+const MINUTES_IN_A_DAY = 1440;
+
+/**
+ * A shift's minutes after midnight, a day or more on included, as "18:30", the 24-hour clock a
+ * function sheet is read by (decision 826); the dashboard's and Mela Business's alike.
+ */
+export function timeOf(minutes: number): string {
+  const inDay = minutes % MINUTES_IN_A_DAY;
+  const hours = String(Math.floor(inDay / 60)).padStart(2, '0');
+
+  return `${hours}:${String(inDay % 60).padStart(2, '0')}`;
+}

@@ -13,7 +13,9 @@ import {
   bookingQuery,
   venueSetupQuery,
 } from '../../features/bookings/bookings-query';
+import { hasFamilyPage } from '../../features/bookings/guests-section';
 import { useBookingActions } from '../../features/bookings/use-booking-actions';
+import { headcountQuery } from '../../features/functions/functions-query';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { namesOf } from '../../shared/slot-text';
@@ -61,6 +63,10 @@ export default function BookingRoute() {
   const setup = useQuery({ ...venueSetupQuery(organizationId), enabled });
   const names = namesOf(setup.data ?? { halls: [], shifts: [] });
   const money = useQuery({ ...bookingMoneyQuery(organizationId, bookingId), enabled });
+  const headcount = useQuery({
+    ...headcountQuery(organizationId, bookingId),
+    enabled: enabled && booking.data !== undefined && hasFamilyPage(booking.data),
+  });
   const actions = useBookingActions(organizationId, booking.data, names, organisation?.name ?? '');
   const can = rightsOf(organisation?.role);
   const [isPulling, setIsPulling] = useState(false);
@@ -75,6 +81,7 @@ export default function BookingRoute() {
           canTake={can.take}
           canWrite={can.write}
           hasTerms={Boolean(setup.data?.terms)}
+          headcount={headcount.data}
           money={money.data}
           isRefreshing={isPulling}
           names={names}

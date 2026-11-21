@@ -257,6 +257,9 @@ catalogs:
     expo-splash-screen: 58.0.14
     # The phone's own date and time pickers, for a visit or tasting (decision 997).
     '@react-native-community/datetimepicker': 9.2.1
+    # The function sheet's PDF printed, or shared to the kitchen's WhatsApp (decision 1000).
+    expo-print: 58.0.9
+    expo-sharing: 58.0.23
     # Hermes has no Intl.PluralRules, which ICU plurals need, so the apps force this polyfill
     # with English and Nepali's rules (decision 988).
     '@formatjs/intl-pluralrules': 7.1.0

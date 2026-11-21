@@ -93,7 +93,15 @@ function Top({ header, notices, search, filter, pages, onSearch, onStatus }: Boo
       <SearchField onChange={onSearch} value={search}>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input accessibilityLabel={t('search')} placeholder={t('search')} />
+          <SearchField.Input
+            accessibilityLabel={t('search')}
+            // A family's name or number, never the phone's own details or a word to correct.
+            autoComplete="off"
+            autoCorrect={false}
+            placeholder={t('search')}
+            spellCheck={false}
+            textContentType="none"
+          />
           <SearchField.ClearButton />
         </SearchField.Group>
       </SearchField>

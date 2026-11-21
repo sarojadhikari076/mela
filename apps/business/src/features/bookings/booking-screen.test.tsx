@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import type { BookingMoney, BookingView, Language } from '@mela/contracts';
+import type { BookingMoney, BookingView, Headcount, Language } from '@mela/contracts';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import {
@@ -35,6 +35,8 @@ function actions(): { [Key in keyof BookingActions]: jest.Mock<BookingActions[Ke
     onChangePlates: jest.fn(),
     onSchedule: jest.fn(),
     onRecordPayment: jest.fn(),
+    onOpenSheet: jest.fn(),
+    onShareFamilyPage: jest.fn(),
     onMoneySeen: jest.fn(),
     onShareReceipt: jest.fn(),
     onVoidPayment: jest.fn(),
@@ -45,12 +47,13 @@ type Setup = {
   canWrite?: boolean;
   canTake?: boolean;
   money?: BookingMoney | null;
+  headcount?: Headcount;
   language?: Language;
 };
 
 async function renderBooking(
   booking: BookingView,
-  { canWrite = true, canTake = true, money = NO_MONEY, language = 'en' }: Setup = {},
+  { canWrite = true, canTake = true, money = NO_MONEY, headcount, language = 'en' }: Setup = {},
 ) {
   const steps = actions();
 
@@ -61,6 +64,7 @@ async function renderBooking(
       canTake={canTake}
       canWrite={canWrite}
       hasTerms
+      headcount={headcount}
       money={money}
       isRefreshing={false}
       names={namesOf(SETUP_NAMES)}
@@ -276,5 +280,54 @@ describe("a booking's money (decision 999)", () => {
     expect(screen.getByText('Voided: Entered twice')).toBeTruthy();
     expect(screen.queryByText('Share receipt')).toBeNull();
     expect(screen.queryByText('Void')).toBeNull();
+  });
+});
+
+describe("a booking's function and family (decision 1000)", () => {
+  it('opens the function sheet once there is a function, and shares the family their page', async () => {
+    const steps = await renderBooking(MAGAR_AGREED, { money: MAGAR_MONEY });
+
+    await fireEvent.press(screen.getByText('Function sheet'));
+    await fireEvent.press(screen.getByText('Share their page'));
+
+    expect(steps.onOpenSheet).toHaveBeenCalled();
+    expect(steps.onShareFamilyPage).toHaveBeenCalled();
+  });
+
+  it('has neither for an enquiry', async () => {
+    await renderBooking(MAGAR);
+
+    expect(screen.queryByText('Function sheet')).toBeNull();
+    expect(screen.queryByText('Share their page')).toBeNull();
+  });
+
+  it('counts the guests, and those the door has let in, never who they are', async () => {
+    await renderBooking(MAGAR_AGREED, {
+      money: MAGAR_MONEY,
+      headcount: {
+        households: 42,
+        invited: 380,
+        answered: 36,
+        coming: 340,
+        awaiting: 6,
+        awaitingInvited: 40,
+        guaranteeBy: '2026-11-26',
+        isOpen: true,
+        arrived: 312,
+      },
+    });
+
+    expect(screen.getByText('340 coming')).toBeTruthy();
+    expect(screen.getByText('of 380 invited')).toBeTruthy();
+    expect(screen.getByText('6 households yet to answer, up to 40 people')).toBeTruthy();
+    expect(screen.getByText('Final count due 10 Mangsir 2083')).toBeTruthy();
+    expect(screen.getByText('312 of 340 arrived')).toBeTruthy();
+  });
+
+  it('can’t share the page with a family that gave no number', async () => {
+    await renderBooking({ ...MAGAR_AGREED, phone: null }, { money: MAGAR_MONEY });
+
+    expect(screen.getByText('Share their page')).toBeDisabled();
+    expect(screen.getByText('Add their mobile to share it')).toBeTruthy();
   });
 });
