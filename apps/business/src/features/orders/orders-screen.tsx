@@ -1,14 +1,13 @@
 import { ORDER_STATUSES, type AudienceMember, type OrderSummary } from '@mela/contracts';
 import { formatDateIn, formatMoney } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { SearchField } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
 import { OrderLine } from '../../shared/order-line';
-import { PagedList } from '../../shared/paged-list';
+import { ListSearch, PagedList } from '../../shared/paged-list';
 
 import type { OrderStatus } from './orders-query';
 
@@ -86,19 +85,11 @@ function ListTop({ header, view, onView, search, onSearch, status, onStatus }: L
         }))}
         value={view}
       />
-      <SearchField onChange={onSearch} value={search}>
-        <SearchField.Group>
-          <SearchField.SearchIcon />
-          <SearchField.Input
-            accessibilityLabel={view === 'orders' ? t('page.search') : t('audience.search')}
-            autoCapitalize="none"
-            autoComplete="off"
-            autoCorrect={false}
-            placeholder={view === 'orders' ? t('page.search') : t('audience.search')}
-          />
-          <SearchField.ClearButton />
-        </SearchField.Group>
-      </SearchField>
+      <ListSearch
+        label={view === 'orders' ? t('page.search') : t('audience.search')}
+        onChange={onSearch}
+        value={search}
+      />
       {view === 'orders' && (
         <Choice
           label={t('order.filter.status')}

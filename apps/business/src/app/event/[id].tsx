@@ -1,10 +1,10 @@
 import { roleCan, type EventView } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { useQuery } from '@tanstack/react-query';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
-import { EventScreen } from '../../features/events/event-screen';
+import { EventScreen, RUN_PLACES, type RunPlace } from '../../features/events/event-screen';
 import {
   eventQuery,
   eventSalesQuery,
@@ -14,14 +14,25 @@ import {
 import { useEventActions } from '../../features/events/use-event-actions';
 import { useActiveOrganisation } from '../../shared/organisations';
 
+/** What each page that runs an event needs the role to read (doc 08's abilities). */
+const PLACE_SUBJECTS = { door: 'Checkin', guests: 'Guest', boxOffice: 'BoxOffice' } as const;
+
+const PLACE_ROUTES = {
+  door: '/event-door',
+  guests: '/event-guests',
+  boxOffice: '/event-box-office',
+} as const;
+
 type LoadedEventProps = {
   organizationId: string;
   event: EventView;
   canEdit: boolean;
   canRefund: boolean;
+  places: readonly RunPlace[];
 };
 
-function LoadedEvent({ organizationId, event, canEdit, canRefund }: LoadedEventProps) {
+function LoadedEvent({ organizationId, event, canEdit, canRefund, places }: LoadedEventProps) {
+  const router = useRouter();
   const readiness = useQuery({ ...readinessQuery(organizationId, event.id), enabled: canEdit });
   const sales = useQuery(eventSalesQuery(organizationId, event.id));
   const refundRun = useQuery({
@@ -34,6 +45,10 @@ function LoadedEvent({ organizationId, event, canEdit, canRefund }: LoadedEventP
     <EventScreen
       {...actions}
       event={event}
+      onPlace={(place) => {
+        router.push({ pathname: PLACE_ROUTES[place], params: { eventId: event.id } });
+      }}
+      places={places}
       readiness={readiness.data}
       refundRun={refundRun.data}
       sales={sales.data}
@@ -65,6 +80,9 @@ export default function EventRoute() {
           canRefund={roleCan(organisation.role, 'refund', 'Order')}
           event={event.data}
           organizationId={organisation.id}
+          places={RUN_PLACES.filter((place) =>
+            roleCan(organisation.role, 'read', PLACE_SUBJECTS[place]),
+          )}
         />
       ) : (
         event.isError && <Text className="p-6 text-base text-foreground">{t('notFound')}</Text>

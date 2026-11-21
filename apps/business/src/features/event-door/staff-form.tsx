@@ -1,0 +1,138 @@
+import type { EventStaffList, GateView } from '@mela/contracts';
+import { Button, Description } from 'heroui-native';
+import { useState } from 'react';
+import { useForm, useWatch, type Control } from 'react-hook-form';
+import { View } from 'react-native';
+import { useTranslations } from 'use-intl';
+
+import { ChoicesField } from '../../shared/choices-field';
+import { ChoiceField, Notice } from '../../shared/form-parts';
+
+import type { TeamMember } from './door-screen';
+
+type Candidate = EventStaffList['candidates'][number];
+
+type StaffValues = { userId: string; gateIds: string[] };
+
+export type StaffFormProps = {
+  /** The person whose gates change, or null to add someone. */
+  person: TeamMember | null;
+  /** Who could be added: members not on the event yet whose place is the account's to give. */
+  candidates: readonly Candidate[];
+  gates: readonly GateView[];
+  /** Null once saved, else why not. */
+  onSave: (userId: string, gateIds: string[]) => Promise<string | null>;
+  /** Asks first, then takes them off the event; only for someone on it. */
+  onRemove: () => void;
+  isBusy: boolean;
+};
+
+type WhoProps = {
+  control: Control<StaffValues>;
+  candidates: readonly Candidate[];
+  role: Candidate['role'] | undefined;
+};
+
+/** Who to add, by name, with the role they'd have; or that there's nobody left to add. */
+function Who({ control, candidates, role }: WhoProps) {
+  const t = useTranslations('eventDoor.staffForm');
+  const roles = useTranslations('roles');
+
+  if (candidates.length === 0) {
+    return (
+      <Notice status="warning" title={t('nobodyToAdd')}>
+        {t('whoHint')}
+      </Notice>
+    );
+  }
+
+  return (
+    <View className="gap-1">
+      <ChoiceField
+        control={control}
+        label={t('who')}
+        name="userId"
+        options={candidates.map(({ userId, name }) => ({ value: userId, label: name }))}
+      />
+      {role !== undefined && <Description>{roles(role)}</Description>}
+    </View>
+  );
+}
+
+/**
+ * Puts an event manager on the event, or door staff at chosen gates or any, as the dashboard's
+ * drawer; and for someone on it, changes their gates or takes them off.
+ */
+export function StaffForm({ person, candidates, gates, onSave, onRemove, isBusy }: StaffFormProps) {
+  const t = useTranslations('eventDoor.staffForm');
+  const [problem, setProblem] = useState<string | null>(null);
+  const { control, handleSubmit, formState } = useForm<StaffValues>({
+    defaultValues: person
+      ? { userId: person.userId, gateIds: person.gateIds }
+      : { userId: '', gateIds: [] },
+  });
+  const chosen = useWatch({ control, name: 'userId' });
+  const role = person ? person.role : candidates.find(({ userId }) => userId === chosen)?.role;
+  // Gates only limit door staff: managers run the whole event, and sellers never scan.
+  const hasGates = role === 'door_staff' && gates.length > 0;
+  const save = handleSubmit(async ({ userId, gateIds }) => {
+    if (userId === '') {
+      setProblem(t('chooseWho'));
+      return;
+    }
+
+    setProblem(null);
+    setProblem(await onSave(userId, hasGates ? gateIds : []));
+  });
+
+  return (
+    <View className="gap-5">
+      {problem !== null && <Notice status="danger" title={problem} />}
+      {person === null && <Who candidates={candidates} control={control} role={role} />}
+      {hasGates && (
+        <ChoicesField
+          control={control}
+          description={t('gatesHint')}
+          label={t('gates')}
+          name="gateIds"
+          options={gates.map(({ id, name }) => ({ value: id, label: name }))}
+        />
+      )}
+      <StaffButtons
+        canSave={person === null ? candidates.length > 0 : hasGates}
+        isBusy={formState.isSubmitting || isBusy}
+        isNew={person === null}
+        onRemove={onRemove}
+        onSave={() => void save()}
+      />
+    </View>
+  );
+}
+
+type StaffButtonsProps = {
+  canSave: boolean;
+  isNew: boolean;
+  isBusy: boolean;
+  onSave: () => void;
+  onRemove: () => void;
+};
+
+/** Saving, where there's something to save, and taking someone already on it off the event. */
+function StaffButtons({ canSave, isNew, isBusy, onSave, onRemove }: StaffButtonsProps) {
+  const t = useTranslations('eventDoor.staffForm');
+
+  return (
+    <>
+      {canSave && (
+        <Button isDisabled={isBusy} onPress={onSave}>
+          {isNew ? t('add') : t('save')}
+        </Button>
+      )}
+      {!isNew && (
+        <Button isDisabled={isBusy} onPress={onRemove} variant="danger-soft">
+          {t('remove')}
+        </Button>
+      )}
+    </>
+  );
+}

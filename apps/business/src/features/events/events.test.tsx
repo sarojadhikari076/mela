@@ -52,6 +52,8 @@ async function openEvent(change: Partial<EventScreenProps> = {}) {
     onAction: jest.fn(),
     onRefundEveryone: jest.fn(),
     onRetryRefunds: jest.fn(),
+    places: ['door', 'guests', 'boxOffice'],
+    onPlace: jest.fn(),
     ...change,
   };
 
@@ -109,6 +111,16 @@ describe('an event’s page in Mela Business (M5)', () => {
 
     await fireEvent.press(screen.getByText('Cancel event'));
     expect(props.onAction).toHaveBeenCalledWith('CANCEL');
+  });
+
+  it('opens the pages that run it, for the roles that can read each', async () => {
+    const props = await openEvent({ places: ['door', 'guests'] });
+
+    expect(screen.getByText('Run the event')).toBeTruthy();
+    expect(screen.queryByText('Box office')).toBeNull();
+
+    await fireEvent.press(screen.getByText('Guest list'));
+    expect(props.onPlace).toHaveBeenCalledWith('guests');
   });
 
   it('lists what a draft still needs, and keeps publishing off until it’s ready', async () => {

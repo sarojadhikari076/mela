@@ -1,13 +1,13 @@
 import { EVENT_STATUSES, type EventSales, type EventView } from '@mela/contracts';
 import { formatDateTimeIn, formatMoney } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { Chip, SearchField } from 'heroui-native';
+import { Chip } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
-import { PagedList } from '../../shared/paged-list';
+import { ListSearch, PagedList } from '../../shared/paged-list';
 
 import type { EventStatus } from './events-query';
 
@@ -104,18 +104,7 @@ export function EventsScreen(props: EventsScreenProps) {
       top={
         <View className="gap-4 pb-2">
           {props.header}
-          <SearchField onChange={props.onSearch} value={props.search}>
-            <SearchField.Group>
-              <SearchField.SearchIcon />
-              <SearchField.Input
-                accessibilityLabel={t('list.search')}
-                autoComplete="off"
-                autoCorrect={false}
-                placeholder={t('list.search')}
-              />
-              <SearchField.ClearButton />
-            </SearchField.Group>
-          </SearchField>
+          <ListSearch label={t('list.search')} onChange={props.onSearch} value={props.search} />
           <Choice
             label={t('list.filterStatus')}
             onChange={(value) => {

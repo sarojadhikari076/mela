@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { LiveLine } from '../../shared/live-line';
 import { TabScroll } from '../../shared/tab-scroll';
 import type { LiveState } from '../../shared/use-live';
 
@@ -32,28 +33,6 @@ export type OrganiserHomeScreenProps = Omit<SalesPanelProps, 'trend'> & {
   isRefreshing: boolean;
   onRefresh: () => void;
 };
-
-type LiveLineProps = { live: LiveState };
-
-/** "Live", or why not: the Home follows sales as they come while it's open. */
-function LiveLine({ live }: LiveLineProps) {
-  const t = useTranslations('organiserHome.live');
-
-  return (
-    <View accessible className="flex-row items-center gap-2">
-      <View
-        className={
-          live === 'live'
-            ? 'size-2 rounded-full bg-success'
-            : live === 'connecting'
-              ? 'size-2 rounded-full bg-warning'
-              : 'size-2 rounded-full bg-muted'
-        }
-      />
-      <Text className="text-sm text-muted">{t(live)}</Text>
-    </View>
-  );
-}
 
 /**
  * The organiser's Home (doc 23's M5), the dashboard's on a phone: how sales are going in one

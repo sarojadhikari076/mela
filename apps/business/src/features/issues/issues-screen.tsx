@@ -1,13 +1,13 @@
 import { ISSUE_STATUSES, type IssueSummary } from '@mela/contracts';
 import { formatDateTimeIn } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { Chip, SearchField } from 'heroui-native';
+import { Chip } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
-import { PagedList } from '../../shared/paged-list';
+import { ListSearch, PagedList } from '../../shared/paged-list';
 
 import type { IssueFilter } from './issues-query';
 
@@ -109,19 +109,7 @@ export function IssuesScreen(props: IssuesScreenProps) {
       top={
         <View className="gap-4 pb-2">
           {props.header}
-          <SearchField onChange={props.onSearch} value={props.search}>
-            <SearchField.Group>
-              <SearchField.SearchIcon />
-              <SearchField.Input
-                accessibilityLabel={t('search')}
-                autoCapitalize="none"
-                autoComplete="off"
-                autoCorrect={false}
-                placeholder={t('search')}
-              />
-              <SearchField.ClearButton />
-            </SearchField.Group>
-          </SearchField>
+          <ListSearch label={t('search')} onChange={props.onSearch} value={props.search} />
           <Choice
             label={t('filter.status')}
             onChange={props.onStatus}

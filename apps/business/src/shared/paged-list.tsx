@@ -1,6 +1,6 @@
 import { Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
-import { Button, Separator, Spinner, useThemeColor } from 'heroui-native';
+import { Button, SearchField, Separator, Spinner, useThemeColor } from 'heroui-native';
 import type { ReactElement, ReactNode } from 'react';
 import { FlatList, Platform, RefreshControl, View } from 'react-native';
 
@@ -84,5 +84,29 @@ export function PagedList<Row>(props: PagedListProps<Row>) {
         renderItem={({ item }) => props.render(item)}
       />
     </Screen>
+  );
+}
+
+type ListSearchProps = { label: string; value: string; onChange: (value: string) => void };
+
+/**
+ * A list's search box, read as the typing pauses: by name, email, code or note. Never corrected or
+ * capitalised, as a code or an address is written as it is.
+ */
+export function ListSearch({ label, value, onChange }: ListSearchProps) {
+  return (
+    <SearchField onChange={onChange} value={value}>
+      <SearchField.Group>
+        <SearchField.SearchIcon />
+        <SearchField.Input
+          accessibilityLabel={label}
+          autoCapitalize="none"
+          autoComplete="off"
+          autoCorrect={false}
+          placeholder={label}
+        />
+        <SearchField.ClearButton />
+      </SearchField.Group>
+    </SearchField>
   );
 }

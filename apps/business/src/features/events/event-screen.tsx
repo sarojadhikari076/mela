@@ -14,10 +14,16 @@ import { ScrollView, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Notice } from '../../shared/form-parts';
+import { RowList } from '../../shared/row-list';
 
 import { STATUS_COLORS } from './events-screen';
 
 export type EventAction = (typeof EVENT_ACTIONS)[number];
+
+/** The pages that run an event, each shown to the roles that can read it. */
+export const RUN_PLACES = ['door', 'guests', 'boxOffice'] as const;
+
+export type RunPlace = (typeof RUN_PLACES)[number];
 
 export type EventScreenProps = {
   event: EventView;
@@ -30,6 +36,9 @@ export type EventScreenProps = {
   onAction: (action: EventAction) => void;
   onRefundEveryone: () => void;
   onRetryRefunds: () => void;
+  /** The pages that run it which the account's role can read. */
+  places: readonly RunPlace[];
+  onPlace: (place: RunPlace) => void;
 };
 
 type SectionProps = { title: string; children: ReactNode };
@@ -146,6 +155,31 @@ function Refunds({ run, isBusy, onRefundEveryone, onRetryRefunds }: RefundsProps
   );
 }
 
+type RunProps = Pick<EventScreenProps, 'places' | 'onPlace'>;
+
+/** The door, the guest list and the box office: running it, each on its own page. */
+function Run({ places, onPlace }: RunProps) {
+  const t = useTranslations('events.run');
+
+  return (
+    <View className="gap-3">
+      <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
+        {t('title')}
+      </Text>
+      <RowList
+        rows={places.map((place) => ({
+          key: place,
+          title: t(place),
+          description: t(`${place}Hint`),
+          onPress: () => {
+            onPlace(place);
+          },
+        }))}
+      />
+    </View>
+  );
+}
+
 /** Each lifecycle action, in the order the dashboard lists them. */
 const ACTIONS: readonly EventAction[] = ['PUBLISH', 'UNPUBLISH', 'CANCEL', 'ARCHIVE'];
 
@@ -200,6 +234,7 @@ export function EventScreen(props: EventScreenProps) {
             run={refundRun}
           />
         )}
+        {props.places.length > 0 && <Run onPlace={props.onPlace} places={props.places} />}
         {sales && <Sales sales={sales} />}
         {event.status === 'DRAFT' && readiness && <Checklist readiness={readiness} />}
         {actions.length > 0 && (
