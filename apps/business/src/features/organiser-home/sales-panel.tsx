@@ -1,9 +1,11 @@
 import { SALES_RANGES, type CurrencyCode, type SalesTrend } from '@mela/contracts';
 import { describeChange, formatCount, formatMoney, LANGUAGE_LOCALES } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { Card, Label, TagGroup } from 'heroui-native';
+import { Card } from 'heroui-native';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
+
+import { Choice } from '../../shared/choice';
 
 import { SalesBars, Sparkline } from './charts';
 
@@ -91,45 +93,6 @@ function Figure({ label, value, current, previous, series, isWide = false, local
         </View>
       </Card.Body>
     </Card>
-  );
-}
-
-type ChoiceProps<Value extends string | number> = {
-  label: string;
-  value: Value;
-  options: readonly { value: Value; label: string }[];
-  onChange: (value: Value) => void;
-};
-
-/** A few answers as tags a thumb taps once: the range, or the currency. */
-function Choice<Value extends string | number>({
-  label,
-  value,
-  options,
-  onChange,
-}: ChoiceProps<Value>) {
-  return (
-    <TagGroup
-      accessibilityLabel={label}
-      onSelectionChange={(keys) => {
-        const chosen = options.find((option) => keys.has(String(option.value)));
-
-        if (chosen) {
-          onChange(chosen.value);
-        }
-      }}
-      selectedKeys={[String(value)]}
-      selectionMode="single"
-    >
-      <Label className="sr-only">{label}</Label>
-      <TagGroup.List>
-        {options.map((option) => (
-          <TagGroup.Item id={String(option.value)} key={String(option.value)}>
-            {option.label}
-          </TagGroup.Item>
-        ))}
-      </TagGroup.List>
-    </TagGroup>
   );
 }
 

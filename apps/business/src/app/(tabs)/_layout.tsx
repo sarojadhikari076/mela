@@ -1,3 +1,4 @@
+import { includesLine, roleCan } from '@mela/contracts';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useTranslations } from 'use-intl';
 
@@ -14,7 +15,12 @@ const HOUSE_RED = '#e50914';
  */
 export default function TabsLayout() {
   const t = useTranslations('tabs');
-  const { isVenue } = useActiveOrganisation();
+  const { organisation, isVenue } = useActiveOrganisation();
+  // An organisation that sells tickets has its orders, for the roles that read them (M5).
+  const sellsTickets =
+    organisation !== null &&
+    includesLine(organisation.offers, 'tickets') &&
+    roleCan(organisation.role, 'read', 'Order');
 
   return (
     <NativeTabs tintColor={HOUSE_RED}>
@@ -45,6 +51,13 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon
           md="celebration"
           sf={{ default: 'party.popper', selected: 'party.popper.fill' }}
+        />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger hidden={!sellsTickets || isVenue} name="orders">
+        <NativeTabs.Trigger.Label>{t('orders')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          md="receipt_long"
+          sf={{ default: 'list.clipboard', selected: 'list.clipboard.fill' }}
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger hidden={!isVenue} name="money">

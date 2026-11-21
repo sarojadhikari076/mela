@@ -1,20 +1,15 @@
 import type { CurrencyCode } from '@mela/contracts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useIsFocused } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 
+import { homeKey } from '../../shared/home-key';
 import { TabHeader } from '../../shared/tab-header';
 import { useIsAppActive, useLive } from '../../shared/use-live';
 import { usePull } from '../../shared/use-pull';
 
-import {
-  attentionQuery,
-  comingUpQuery,
-  homeKey,
-  recentOrdersQuery,
-  salesTrendQuery,
-} from './home-queries';
+import { attentionQuery, comingUpQuery, recentOrdersQuery, salesTrendQuery } from './home-queries';
 import { OrganiserHomeScreen } from './organiser-home-screen';
 import type { SalesRange } from './sales-panel';
 
@@ -37,6 +32,7 @@ type OrganiserHomeProps = {
 export function OrganiserHome({ organizationId, timeZone, notices, ways }: OrganiserHomeProps) {
   const t = useTranslations('organiserHome');
   const queryClient = useQueryClient();
+  const router = useRouter();
   const isFocused = useIsFocused();
   const isActive = useIsAppActive();
   const [days, setDays] = useState<SalesRange>(DEFAULT_DAYS);
@@ -73,6 +69,9 @@ export function OrganiserHome({ organizationId, timeZone, notices, ways }: Organ
       now={now}
       onCurrency={setCurrency}
       onDays={setDays}
+      onOpenOrder={(orderId) => {
+        router.push({ pathname: '/order/[id]', params: { id: orderId } });
+      }}
       onRefresh={pull.onRefresh}
       onRetry={() => {
         void trend.refetch();

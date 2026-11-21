@@ -84,6 +84,7 @@ async function openHome(change: Partial<OrganiserHomeScreenProps> = {}) {
     days: 30,
     onDays: jest.fn(),
     onCurrency: jest.fn(),
+    onOpenOrder: jest.fn(),
     timeZone: 'Asia/Kathmandu',
     now: NOW,
     live: 'live',

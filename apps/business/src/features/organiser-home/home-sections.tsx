@@ -6,6 +6,8 @@ import { Fragment, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { OrderLine } from '../../shared/order-line';
+
 /** The most "needs you" lines Home shows; the rest wait for the event's own pages (M5). */
 const ATTENTION_SHOWN = 5;
 const DAY_MS = 86_400_000;
@@ -155,12 +157,15 @@ export function ComingUp({ events, now }: ComingUpProps) {
   );
 }
 
-type RecentOrdersProps = { orders: OrderSummary[]; timeZone: string };
+type RecentOrdersProps = {
+  orders: OrderSummary[];
+  timeZone: string;
+  onOpen: (orderId: string) => void;
+};
 
-/** The last few orders: who and how much, then the code, the event and when. */
-export function RecentOrders({ orders, timeZone }: RecentOrdersProps) {
+/** The last few orders, each opening on its own screen. */
+export function RecentOrders({ orders, timeZone, onOpen }: RecentOrdersProps) {
   const t = useTranslations('organiserHome');
-  const language = useLocale();
   const events = new Set(orders.map(({ eventId }) => eventId));
 
   if (orders.length === 0) {
@@ -173,21 +178,12 @@ export function RecentOrders({ orders, timeZone }: RecentOrdersProps) {
         items={orders}
         keyOf={({ id }) => id}
         render={(order) => (
-          <Line
-            aside={
-              <View className="items-end gap-0.5">
-                <Text className="text-base text-foreground tabular-nums">
-                  {formatMoney(order.total)}
-                </Text>
-                <Text className="text-xs text-muted">
-                  {formatDateTimeIn(order.paidAt, { timeZone, language })}
-                </Text>
-              </View>
-            }
+          <OrderLine
+            onOpen={onOpen}
+            order={order}
             // One event says nothing on each line, so its name is left off.
-            detail={events.size > 1 ? `${order.code} · ${order.eventName}` : order.code}
-            // A box office sale needn't take a name (decision 458).
-            title={order.buyerName.trim() || (order.doorPayment ? t('boxOfficeSale') : t('noName'))}
+            showsEvent={events.size > 1}
+            timeZone={timeZone}
           />
         )}
       />

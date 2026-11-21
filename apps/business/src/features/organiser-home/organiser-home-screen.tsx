@@ -26,6 +26,7 @@ export type OrganiserHomeScreenProps = Omit<SalesPanelProps, 'trend'> & {
   timeZone: string;
   now: number;
   live: LiveState;
+  onOpenOrder: (orderId: string) => void;
   failed: boolean;
   onRetry: () => void;
   isRefreshing: boolean;
@@ -104,7 +105,9 @@ export function OrganiserHomeScreen(props: OrganiserHomeScreenProps) {
       {attention && <NeedsYou attention={attention} />}
       {props.ways}
       {comingUp && <ComingUp events={comingUp} now={props.now} />}
-      {recent && <RecentOrders orders={recent} timeZone={props.timeZone} />}
+      {recent && (
+        <RecentOrders onOpen={props.onOpenOrder} orders={recent} timeZone={props.timeZone} />
+      )}
     </TabScroll>
   );
 }

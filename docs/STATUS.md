@@ -43,9 +43,9 @@ only after M0); gated on `c0f3b73f` after one flaky run (doc 20, React #419). **
 late arrivals, whole orders, counts, sound, background sending; gated on `95c8a0d0` and
 `a5742a46`. **M4** (1008): the box office, sell, print or share, takings; gated on `fde0c9a7`
 (third run: two dashboard flakes, doc 20). **M5** (R1 waits on the store accounts, M0): the
-organiser's **Home** is built (1009: sentence, figures, chart, needs you, coming up, orders, live),
-gated on `442cf356`. **Next:** M5's orders and attendees (search, an order, resend, edits,
-invoice, two-step refunds). Real phones for the camera and background task (971, doc 20).
+organiser's **Home** (1009, gated on `442cf356`) and **Orders** (1010: search, the audience, an
+order, resend, refund, cancel, edits, PDFs) are built. **Next:** the gate for 1010, then M5's
+issues. Real phones for the camera and background task (971, doc 20).
 
 ## The deployment
 
@@ -74,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002), door-core (1003, 1004), the door (1005-1007), the box office (1008), the organiser's Home (1009).
+- **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002), door-core (1003, 1004), the door (1005-1007), the box office (1008), the organiser's Home (1009), orders (1010).
 - **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).

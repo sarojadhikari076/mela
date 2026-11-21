@@ -17,10 +17,8 @@ import {
 } from '@mela/contracts';
 import { queryOptions } from '@tanstack/react-query';
 
+import { homeKey } from '../../shared/home-key';
 import { api } from '../../shared/session';
-
-/** Everything the organiser's Home reads, which a live signal makes stale. */
-export const homeKey = (organizationId: string) => ['organiser-home', organizationId] as const;
 
 /** Home's last few orders and soonest events. */
 const RECENT_ORDERS = 5;

@@ -566,7 +566,8 @@ record a real payment on it.
 
 - [x] Home: sales sentence, figures, chart, needs you, coming up, recent orders, live while open
   (decision 1009)
-- [ ] Orders and attendees: search, the order with resend, edits, invoice and refund; audience
+- [x] Orders and attendees: search, the order with resend, edits, invoice and refund; audience
+  (decision 1010)
 - [ ] Issues: inbox, replies, logging one
 - [ ] An event: overview, lifecycle actions and the refund run, door team and gates, arrivals,
   guests with CSV import from Files, box office allocations
