@@ -568,7 +568,7 @@ record a real payment on it.
   (decision 1009)
 - [x] Orders and attendees: search, the order with resend, edits, invoice and refund; audience
   (decision 1010)
-- [ ] Issues: inbox, replies, logging one
+- [x] Issues: inbox, replies, logging one (decision 1011)
 - [ ] An event: overview, lifecycle actions and the refund run, door team and gates, arrivals,
   guests with CSV import from Files, box office allocations
 - [ ] Finance, payouts and statements, entertainment tax; push for a first sale, sold out and a

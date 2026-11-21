@@ -188,7 +188,8 @@
     "bookings": "Bookings",
     "functions": "Functions",
     "money": "Takings",
-    "orders": "Orders"
+    "orders": "Orders",
+    "issues": "Issues"
   },
   "header": {
     "organisation": "Organisation: {name}. Switch organisation",
@@ -1256,5 +1257,134 @@
     "actionsTitle": "Do something with this order",
     "nothingToRefund": "Nothing on this order can be refunded.",
     "chooseWhat": "Choose what to refund"
+  },
+  "issues": {
+    "title": "Issues",
+    "forbidden": "Your role can't see reports",
+    "filterEvent": "Filter by event",
+    "allEvents": "All events",
+    "kind": {
+      "LOST_ITEM": "Lost something",
+      "FOUND_ITEM": "Found something",
+      "SAFETY": "Safety concern",
+      "ACCESSIBILITY": "Accessibility",
+      "TICKETS_ENTRY": "Tickets or entry",
+      "FACILITIES": "Toilets, water or facilities",
+      "OTHER": "Something else"
+    },
+    "status": {
+      "OPEN": "Open",
+      "IN_PROGRESS": "In progress",
+      "RESOLVED": "Resolved",
+      "CLOSED": "Closed"
+    },
+    "source": {
+      "BUYER": "Ticket holder",
+      "PUBLIC": "From the event page",
+      "STAFF": "Logged by the team"
+    },
+    "filter": {
+      "status": "Filter by status",
+      "stillToDo": "Still to do",
+      "everything": "Everything",
+      "kind": "Filter by kind",
+      "allKinds": "All kinds"
+    },
+    "logItem": "Log an item",
+    "urgent": "Urgent",
+    "yourTeam": "Your team",
+    "nobody": "Nobody",
+    "waiting": "Waiting for a reply",
+    "column": {
+      "report": "Report",
+      "event": "Event",
+      "from": "From",
+      "assigned": "Assigned",
+      "status": "Status",
+      "activity": "Last activity"
+    },
+    "noneTitle": "Nothing to deal with",
+    "noneHint": "Lost property and problems that attendees report from the event page appear here, with a private thread for each.",
+    "search": "Search reports",
+    "toDo": "{count, number, count} to do",
+    "waitingCount": ", {count, number, count} waiting for a reply",
+    "noMatch": "No reports match",
+    "noMatchHint": "Try another search, or choose Everything as the status.",
+    "reports": "Reports",
+    "drawer": {
+      "notFound": "This report can’t be found.",
+      "report": "Report",
+      "reportCode": "Report {reference}",
+      "from": "From",
+      "reportedBy": "Reported by",
+      "contact": "Contact",
+      "item": "Item",
+      "where": "Where",
+      "when": "When",
+      "reported": "Reported",
+      "order": "Order",
+      "matchedWith": "Matched with",
+      "details": "Details",
+      "thread": "Thread",
+      "conversation": "Conversation"
+    },
+    "thread": {
+      "nothingYet": "Nothing yet.",
+      "conversation": "Conversation",
+      "teamOnly": " · Team only",
+      "reporter": "Reporter",
+      "teamNote": "Note for the team",
+      "reply": "Reply",
+      "noteAdded": "Note added",
+      "replied": "Reply emailed to {name}",
+      "whoSees": "Who sees it",
+      "replyTo": "Reply to {name}",
+      "note": "Note",
+      "noteHint": "Only your team sees notes.",
+      "replyHint": "{name} is emailed this, and sees it on their report.",
+      "addNote": "Add note",
+      "sendReply": "Send reply"
+    },
+    "triage": {
+      "conflict": "Someone else changed this report. Close this and open it again.",
+      "to": {
+        "OPEN": "Reopen",
+        "IN_PROGRESS": "Start",
+        "RESOLVED": "Resolve",
+        "CLOSED": "Close"
+      },
+      "notUrgent": "Not urgent",
+      "markUrgent": "Mark urgent",
+      "assignedTo": "Assigned to",
+      "nobody": "Nobody",
+      "matchesFound": "Matches a found item",
+      "matchesLost": "Matches a lost report",
+      "notMatched": "Not matched"
+    },
+    "log": {
+      "logged": "Logged as {reference}",
+      "title": "Log an item or problem",
+      "intro": "For something handed in, or a problem the team spotted. Then match it to a lost report from its drawer.",
+      "kind": "What is it?",
+      "summary": "Summary",
+      "summaryHint": "Such as “Blue rucksack handed in at the bar”.",
+      "item": "Item",
+      "where": "Where",
+      "details": "Details",
+      "submit": "Log it"
+    },
+    "tab": "Issues",
+    "failed": "We couldn’t load the issues. Check your connection and try again.",
+    "retry": "Try again",
+    "logAction": "Log",
+    "notFoundApp": "This issue isn’t here any more.",
+    "event": "Event",
+    "assignTo": "Assign to",
+    "composer": "Write a reply or a note",
+    "send": "Send",
+    "changed": "Saved",
+    "failedEvents": "Publish an event to log something at it.",
+    "summaryNeeded": "Say in a few words what happened",
+    "tooLong": "That’s too long"
   }
 }

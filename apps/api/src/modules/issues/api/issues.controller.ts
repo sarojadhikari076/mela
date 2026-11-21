@@ -5,7 +5,7 @@ import {
   issueMessageInputSchema,
   listIssuesQuerySchema,
   logIssueSchema,
-  organizationRoleSchema,
+  issueAssigneesSchema,
   updateIssueSchema,
   type IssueCounts,
   type IssueDetail,
@@ -42,11 +42,7 @@ class IssueCountsQueryDto extends createZodDto(z.strictObject({ eventId: z.uuid(
 class UpdateIssueDto extends createZodDto(updateIssueSchema) {}
 class IssueMessageInputDto extends createZodDto(issueMessageInputSchema) {}
 class LogIssueDto extends createZodDto(logIssueSchema) {}
-class IssueAssigneesDto extends createZodDto(
-  z.object({
-    items: z.array(z.object({ userId: z.uuid(), name: z.string(), role: organizationRoleSchema })),
-  }),
-) {}
+class IssueAssigneesDto extends createZodDto(issueAssigneesSchema) {}
 
 /** The organiser's inbox. Doc 14, decision 267: finance doesn't work reports. */
 @ApiTags('Issues')

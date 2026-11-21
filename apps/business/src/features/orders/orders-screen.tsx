@@ -1,14 +1,14 @@
 import { ORDER_STATUSES, type AudienceMember, type OrderSummary } from '@mela/contracts';
 import { formatDateIn, formatMoney } from '@mela/i18n';
-import { Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
-import { Button, SearchField, Separator, Spinner, useThemeColor } from 'heroui-native';
+import { SearchField } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { FlatList, Platform, RefreshControl, View } from 'react-native';
+import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
 import { OrderLine } from '../../shared/order-line';
+import { PagedList } from '../../shared/paged-list';
 
 import type { OrderStatus } from './orders-query';
 
@@ -123,8 +123,7 @@ function ListTop({ header, view, onView, search, onSearch, status, onStatus }: L
  */
 export function OrdersScreen(props: OrdersScreenProps) {
   const t = useTranslations('orders');
-  const accent = useThemeColor('accent');
-  const { view, orders, audience, failed, hasMore, timeZone, onOpen } = props;
+  const { view, orders, audience, timeZone, onOpen } = props;
   const rows: Row[] | undefined =
     view === 'orders'
       ? orders?.map((order) => ({ kind: 'order', order }))
@@ -132,72 +131,38 @@ export function OrdersScreen(props: OrdersScreenProps) {
   const events = new Set(orders?.map(({ eventId }) => eventId));
 
   return (
-    <Screen edges={Platform.OS === 'ios' ? ['left', 'right'] : ['top', 'left', 'right']}>
-      <FlatList
-        ItemSeparatorComponent={Separator}
-        ListEmptyComponent={
-          rows === undefined ? (
-            failed ? (
-              <View className="gap-3">
-                <Text className="text-base text-foreground">{t('failed')}</Text>
-                <Button className="self-start" onPress={props.onRetry} variant="secondary">
-                  {t('retry')}
-                </Button>
-              </View>
-            ) : (
-              <Spinner />
-            )
-          ) : (
-            <View className="gap-1 py-3">
-              <Text className="text-base font-medium text-foreground">
-                {view === 'orders' ? t('page.emptyTitle') : t('audience.emptyTitle')}
-              </Text>
-              <Text className="text-sm text-muted">
-                {view === 'orders' ? t('page.emptyHint') : t('audience.emptyHint')}
-              </Text>
-            </View>
-          )
-        }
-        ListFooterComponent={
-          hasMore ? <Spinner accessibilityLabel={t('loadingMore')} /> : undefined
-        }
-        ListHeaderComponent={<ListTop {...props} />}
-        contentContainerClassName="p-6"
-        contentInsetAdjustmentBehavior="automatic"
-        data={rows ?? []}
-        keyExtractor={(row) =>
-          row.kind === 'order'
-            ? row.order.id
-            : `${row.buyer.email}|${row.buyer.phone}|${row.buyer.name}`
-        }
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
-        onEndReached={() => {
-          if (hasMore) {
-            props.onMore();
-          }
-        }}
-        refreshControl={
-          <RefreshControl
-            colors={[accent]}
-            onRefresh={props.onRefresh}
-            refreshing={props.isRefreshing}
-            tintColor={accent}
+    <PagedList
+      failed={props.failed}
+      hasMore={props.hasMore}
+      isRefreshing={props.isRefreshing}
+      keyOf={(row) =>
+        row.kind === 'order'
+          ? row.order.id
+          : `${row.buyer.email}|${row.buyer.phone}|${row.buyer.name}`
+      }
+      onMore={props.onMore}
+      onRefresh={props.onRefresh}
+      onRetry={props.onRetry}
+      render={(row) =>
+        row.kind === 'order' ? (
+          <OrderLine
+            onOpen={onOpen}
+            order={row.order}
+            showsEvent={events.size > 1}
+            timeZone={timeZone}
           />
-        }
-        renderItem={({ item }) =>
-          item.kind === 'order' ? (
-            <OrderLine
-              onOpen={onOpen}
-              order={item.order}
-              showsEvent={events.size > 1}
-              timeZone={timeZone}
-            />
-          ) : (
-            <BuyerLine buyer={item.buyer} />
-          )
-        }
-      />
-    </Screen>
+        ) : (
+          <BuyerLine buyer={row.buyer} />
+        )
+      }
+      rows={rows}
+      top={<ListTop {...props} />}
+      words={{
+        emptyTitle: view === 'orders' ? t('page.emptyTitle') : t('audience.emptyTitle'),
+        emptyHint: view === 'orders' ? t('page.emptyHint') : t('audience.emptyHint'),
+        failed: t('failed'),
+        retry: t('retry'),
+      }}
+    />
   );
 }

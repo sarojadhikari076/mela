@@ -12,22 +12,13 @@ import {
 } from '@mela/contracts';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
+import { nextPage, PAGE_SIZE } from '../../shared/paging';
 import { api } from '../../shared/session';
 
 /** Everything read about an organisation's orders, which any change to one makes stale. */
 export const ordersKey = (organizationId: string) => ['orders', organizationId] as const;
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
-
-/** A page at a time as the list is scrolled, as the dashboard's table pages. */
-const PAGE_SIZE = 30;
-
-/** A page of a list, which says how many there are in all. */
-type Counted = { total: number };
-
-/** The page after these, while there are more. */
-const nextPage = (last: Counted, pages: readonly unknown[]) =>
-  pages.length * PAGE_SIZE < last.total ? pages.length + 1 : undefined;
 
 /** Orders across every event, newest first, matching a code, name or email, and a status. */
 export const orderListQuery = (organizationId: string, q: string, status: OrderStatus | null) =>

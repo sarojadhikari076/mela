@@ -21,6 +21,11 @@ export default function TabsLayout() {
     organisation !== null &&
     includesLine(organisation.offers, 'tickets') &&
     roleCan(organisation.role, 'read', 'Order');
+  // And its issues, for the roles that work them, door staff among them (M5).
+  const worksIssues =
+    organisation !== null &&
+    includesLine(organisation.offers, 'tickets') &&
+    roleCan(organisation.role, 'read', 'Issue');
 
   return (
     <NativeTabs tintColor={HOUSE_RED}>
@@ -58,6 +63,13 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon
           md="receipt_long"
           sf={{ default: 'list.clipboard', selected: 'list.clipboard.fill' }}
+        />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger hidden={!worksIssues || isVenue} name="issues">
+        <NativeTabs.Trigger.Label>{t('issues')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          md="support_agent"
+          sf={{ default: 'tray', selected: 'tray.fill' }}
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger hidden={!isVenue} name="money">

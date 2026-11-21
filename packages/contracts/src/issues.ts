@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { LANGUAGES } from './languages.js';
 import { orNull } from './nullable.js';
+import { organizationRoleSchema } from './organization.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 import { phoneSchema } from './phone.js';
 import { emailInput, singleLine } from './text.js';
@@ -209,6 +210,11 @@ export const issueDetailSchema = z.object({
 });
 
 export const issueListSchema = pageSchema(issueSummarySchema);
+
+/** Who an issue can be given to: the roles that work issues, and door staff on its event. */
+export const issueAssigneesSchema = z.object({
+  items: z.array(z.object({ userId: z.uuid(), name: z.string(), role: organizationRoleSchema })),
+});
 
 export const ISSUE_SORTS = ['lastActivityAt', 'createdAt'] as const;
 

@@ -52,9 +52,10 @@ const PAGE_SHEETS = [
   'refund',
   'order-buyer',
   'order-holder',
+  'issue-log',
 ] as const;
 
-/** Pages pushed onto a tab with the app's bar: a booking, a function, the door, the box office, an order. */
+/** Pages pushed onto a tab with the app's bar: a booking, a function, the door, the box office, an order, an issue. */
 const PAGES = [
   'booking/[id]',
   'function/[id]',
@@ -63,6 +64,7 @@ const PAGES = [
   'box-office/index',
   'box-office/[id]',
   'order/[id]',
+  'issue/[id]',
 ] as const;
 
 type RoutesProps = { isSignedIn: boolean };
