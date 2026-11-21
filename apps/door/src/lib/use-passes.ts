@@ -2,13 +2,19 @@
 
 import { checkinControllerAddPeople } from '@mela/api-client';
 import { addedPeopleSchema } from '@mela/contracts';
+import {
+  isUnreachable,
+  passOf,
+  problemOf,
+  rememberPeople,
+  ticketIdFrom,
+  type DoorState,
+  type ScanInput,
+} from '@mela/door-core';
 import { useCallback, type RefObject } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { browserApi, ONLINE_TIMEOUT_MS } from './browser-api';
-import { isUnreachable, problemOf } from './door-reply';
-import { passOf, rememberPeople, type DoorState, type ScanInput } from './door-state';
-import { ticketIdFrom } from './verify';
 
 /** A household's pass the phone knows, before it is sent: what it admits and who is in on it. */
 export type KnownPass = NonNullable<ReturnType<typeof passOf>>;
@@ -31,7 +37,7 @@ export function usePasses({ organizationId, eventId, current, fold }: UsePassesA
 
   /** From what the phone holds. A code it can't check, or a ticket, is null: sent as it is. */
   const passFor = useCallback(
-    async (input: ScanInput): Promise<KnownPass | null> => {
+    (input: ScanInput): KnownPass | null => {
       const held = current.current;
 
       if (!held) {
@@ -39,9 +45,7 @@ export function usePasses({ organizationId, eventId, current, fold }: UsePassesA
       }
 
       const ticketId =
-        'credential' in input
-          ? await ticketIdFrom(input.credential, held.manifest.keys)
-          : input.ticketId;
+        'credential' in input ? ticketIdFrom(input.credential, held.manifest.keys) : input.ticketId;
 
       return passOf(held, ticketId);
     },

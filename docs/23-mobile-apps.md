@@ -244,11 +244,13 @@ guarantees they go.
 
 ### The door on a phone
 
-- **`@mela/door-core`** holds the door's rules, moved from `apps/door/src/lib` with their tests:
-  `judgeOffline`, manifest paging, sync batches and applying the sync's answer. The web door
+- **`@mela/door-core`** holds the door's rules, moved from `apps/door/src/lib` with their tests
+  (decision 1003): `judgeOffline`, manifest paging (`readManifest`), sync batches (`sendQueued`)
+  and applying the sync's answer (`applySync`), search, passes and the API's replies. The web door
   imports it, so both doors judge alike.
 - **The signature** on `tp1.<ticketId>.<keyId>.<sig>` is checked with `@noble/curves`'s Ed25519
-  against the manifest's public keys, as ADR 0006 describes.
+  (2.4.0, RFC 8032's strict rules, as Node's crypto signs) against the manifest's public keys, as
+  ADR 0006 describes; the web door uses the same check since decision 1003.
 - **The scanner:**
   - full-screen camera, reading continuously;
   - the same code ignored for two seconds after a verdict;

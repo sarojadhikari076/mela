@@ -527,7 +527,8 @@ Offline, Today and the booking last opened still show, with when they were fetch
 
 **M3, the door**
 
-- [ ] `@mela/door-core` from `apps/door`, with its tests, and the web door running on it
+- [x] `@mela/door-core` from `apps/door`, with its tests, and the web door running on it
+  (decision 1003: the signature checked with `@noble/curves`, the sync's batches a function)
 - [ ] The camera spike (decision 971) measured on both test phones, and its choice recorded
 - [ ] Events and functions to scan, gates, the manifest into the encrypted database, the scanner
   with haptics and sound, manual search, a whole order, undo

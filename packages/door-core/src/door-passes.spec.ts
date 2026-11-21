@@ -7,8 +7,8 @@ import {
   passOf,
   rememberAdmission,
   rememberPeople,
-} from './door-state';
-import { manifest, NOW, scanOf, ticket } from './test/door-fixtures';
+} from './door-state.js';
+import { manifest, NOW, scanOf, ticket } from './test/door-fixtures.js';
 
 /**
  * A household's pass (doc 22, P2c; decision 930): it admits up to N, the door asks "how many?",

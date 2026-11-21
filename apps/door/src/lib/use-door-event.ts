@@ -10,38 +10,39 @@ import {
 import {
   checkinStatsSchema,
   manifestSchema,
-  MAX_SYNC_SCANS,
   scanResultSchema,
   syncResultSchema,
   type CheckinStats,
   type ScanResult,
 } from '@mela/contracts';
+import {
+  applyManifest,
+  applySync,
+  canScanOffline,
+  isUnreachable,
+  judgeOffline,
+  problemOf,
+  readManifest,
+  rememberAdmission,
+  sendQueued,
+  ticketIdFrom,
+  type DoorState,
+  type ScanInput,
+} from '@mela/door-core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { browserApi, ONLINE_TIMEOUT_MS } from './browser-api';
 import { deviceId } from './device-id';
-import { isUnreachable, problemOf } from './door-reply';
-import {
-  applyManifest,
-  applySync,
-  canScanOffline,
-  judgeOffline,
-  rememberAdmission,
-  type DoorState,
-  type ScanInput,
-} from './door-state';
-import { readManifest } from './manifest-pages';
 import { useDoorVault } from './use-door-vault';
 import { usePasses } from './use-passes';
 import { unseal } from './vault';
-import { ticketIdFrom } from './verify';
 
 /** Often enough that two doors rarely disagree, and rarely enough to spare a weak signal. */
 const SYNC_EVERY_MS = 15_000;
 const SYNC_TIMEOUT_MS = 20_000;
 
-export type { ScanInput } from './door-state';
+export type { ScanInput } from '@mela/door-core';
 
 export type ScanAnswer =
   { kind: 'result'; result: ScanResult; isOffline: boolean } | { kind: 'problem'; message: string };
@@ -93,46 +94,30 @@ export function useDoorEvent({
    * by scan id and by ticket id, so scans made meanwhile are kept.
    */
   /** Sends the queue a batch at a time, until it's empty or the server stops answering. */
-  const sendQueued = useCallback(
-    async (signal: AbortSignal) => {
-      const sent = new Set<string>();
+  const sendQueuedScans = useCallback(
+    (signal: AbortSignal) =>
+      sendQueued({
+        queued: () => current.current?.queue ?? [],
+        send: async (scans) => {
+          const reply = await checkinControllerSync({
+            client: browserApi,
+            path: { orgId: organizationId, eventId },
+            body: { deviceId: deviceId(), scans },
+            signal,
+          }).catch(() => ({ data: undefined }));
 
-      for (;;) {
-        const batch = (current.current?.queue ?? [])
-          .filter(({ clientId }) => !sent.has(clientId))
-          .slice(0, MAX_SYNC_SCANS);
-
-        if (batch.length === 0) {
-          return;
-        }
-
-        const reply = await checkinControllerSync({
-          client: browserApi,
-          path: { orgId: organizationId, eventId },
-          body: {
-            deviceId: deviceId(),
-            scans: batch.map(({ byName: _byName, ...scan }) => scan),
-          },
-          signal,
-        }).catch(() => ({ response: undefined, error: undefined, data: undefined }));
-
-        if (!reply.data) {
-          return;
-        }
-
-        const result = syncResultSchema.parse(reply.data);
-
-        batch.forEach(({ clientId }) => sent.add(clientId));
-        await fold((latest) => latest && applySync(latest, result, new Date().toISOString()));
-      }
-    },
+          return reply.data ? syncResultSchema.parse(reply.data) : null;
+        },
+        apply: (result) =>
+          fold((latest) => latest && applySync(latest, result, new Date().toISOString())),
+      }),
     [current, fold, organizationId, eventId],
   );
 
   const runSync = useCallback(async () => {
     const signal = AbortSignal.timeout(SYNC_TIMEOUT_MS);
 
-    await sendQueued(signal);
+    await sendQueuedScans(signal);
 
     const held = current.current;
     const since = held && canScanOffline(held, new Date()) ? held.manifest.cursor : undefined;
@@ -181,7 +166,7 @@ export function useDoorEvent({
     if (stats.data) {
       setServerStats(checkinStatsSchema.parse(stats.data));
     }
-  }, [current, fold, organizationId, eventId, sendQueued]);
+  }, [current, fold, organizationId, eventId, sendQueuedScans]);
 
   const syncing = useRef<Promise<void> | null>(null);
 
@@ -293,7 +278,7 @@ export function useDoorEvent({
 
         const ticketId =
           'credential' in input
-            ? await ticketIdFrom(input.credential, held.manifest.keys)
+            ? ticketIdFrom(input.credential, held.manifest.keys)
             : input.ticketId;
         const { result, queued } = judgeOffline(held, {
           clientId,

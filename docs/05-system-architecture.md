@@ -139,7 +139,7 @@ mela/
 │   ├── i18n/             # Formatting for money, dates, timezones, and Bikram Sambat
 │   ├── config/           # Shared TypeScript, lint and test config
 │   ├── native/           # What the two apps share, read as source (doc 23, decision 987)
-│   └── door-core/        # The door's offline rules, for both doors (planned: doc 23)
+│   └── door-core/        # The door's offline rules, for both doors (decision 1003)
 ├── infra/                # Docker Compose, Dockerfiles, deployment config
 ├── scripts/              # Repository scripts, such as the one behind `pnpm dev`
 ├── load-tests/           # k6 scenarios

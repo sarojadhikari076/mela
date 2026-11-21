@@ -42,9 +42,10 @@ bookings, quotes and schedules, money, functions, **push** (1001: rows gone with
 Expo or Mailpit, a new enquiry, 07:00 functions and dues, Settings' switches, taps) and **links**
 (1002: the dashboard's venue, reset and invitation links open the app). Real pushes and https
 links wait on M0. **The gate passed on `c0f3b73f`** (21 Nov, 994-1002), after one flaky first
-run (doc 20: React #419 on a missing event page). **Next:** M3, starting by moving
-`@mela/door-core` out of `apps/door` with its tests and the web door running on it (doc 23).
-M2's exit test runs on Android when the owner asks.
+run (doc 20: React #419 on a missing event page). **M3 has begun:** the web door runs on
+`@mela/door-core`, with noble's Ed25519 (1003). **Next:** M3's scanner in Mela Business (events,
+gates, the manifest in the encrypted database, search, undo, sync); the camera library waits on
+the spike on two real phones (971). M2's exit test runs on Android when the owner asks.
 
 ## The deployment
 
@@ -73,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002).
+- **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002), door-core (1003).
 - **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).

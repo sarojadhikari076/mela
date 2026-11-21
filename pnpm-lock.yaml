@@ -90,6 +90,9 @@ catalogs:
     '@nestjs/throttler':
       specifier: 6.7.1
       version: 6.7.1
+    '@noble/curves':
+      specifier: 2.4.0
+      version: 2.4.0
     '@node-rs/argon2':
       specifier: 2.2.2
       version: 2.2.2
@@ -1029,6 +1032,9 @@ importers:
       '@mela/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@mela/door-core':
+        specifier: workspace:*
+        version: link:../../packages/door-core
       '@mela/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -1331,6 +1337,31 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+
+  packages/door-core:
+    dependencies:
+      '@mela/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@noble/curves':
+        specifier: 'catalog:'
+        version: 2.4.0
+    devDependencies:
+      '@mela/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(supports-color@8.1.1)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.5(@types/node@24.19.2)(vite@8.3.5(@types/node@24.19.2))
 
   packages/emails:
     dependencies:
@@ -3704,6 +3735,10 @@ packages:
 
   '@noble/ciphers@2.4.0':
     resolution: {integrity: sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/curves@2.4.0':
+    resolution: {integrity: sha512-P4/62zrgfH33CneE3Dn4WhJVA22YUU0eR51wKIan4NVRvwsA0YnPTwWGpNbpuacSujmSFLvyzpyuR30+fbq2Ew==}
     engines: {node: '>= 20.19.0'}
 
   '@noble/hashes@1.8.0':
@@ -15099,6 +15134,10 @@ snapshots:
   '@noble/ciphers@1.3.0': {}
 
   '@noble/ciphers@2.4.0': {}
+
+  '@noble/curves@2.4.0':
+    dependencies:
+      '@noble/hashes': 2.4.0
 
   '@noble/hashes@1.8.0': {}
 

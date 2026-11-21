@@ -3,10 +3,10 @@
 import { ChartColumn, Magnifier, QrCode } from '@gravity-ui/icons';
 import { Button, Chip, Paragraph, Tabs } from '@heroui/react';
 import type { ScanResult } from '@mela/contracts';
+import { arrivals } from '@mela/door-core';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { arrivals } from '../lib/door-state';
 import { useDoorEvent, type ScanAnswer, type ScanInput } from '../lib/use-door-event';
 import type { ScannableEvent } from '../lib/use-session';
 
@@ -106,7 +106,7 @@ export function ScannerScreen({
     // every button disabled with a queue at the gate.
     try {
       // A household's pass nobody has come in on yet asks "how many?" first (decision 930).
-      const pass = input.people === undefined ? await door.passFor(input) : null;
+      const pass = input.people === undefined ? door.passFor(input) : null;
 
       if (pass?.inside === 0) {
         setCounting({

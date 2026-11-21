@@ -21,11 +21,11 @@ import { SCAN_ADMISSION_ORDER, SCAN_DECISION_ORDER } from './scan-order.js';
  * Reading the source is a blunt instrument and it is the right one here: the thing that goes
  * wrong is a new outcome added to one ladder and not the other, and that is exactly what a
  * reading catches. The regexes are anchored on the outcome names, which the compiler already
- * keeps honest through `Record<ScanOutcome, …>` in the door app.
+ * keeps honest through `Record<ScanOutcome, …>` in the door's rules.
  */
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER = join(HERE, '../../../apps/api/src/modules/checkin/application/scan-judge.ts');
-const DOOR = join(HERE, '../../../apps/door/src/lib/door-state.ts');
+const DOOR = join(HERE, '../../door-core/src/door-state.ts');
 
 /**
  * Every outcome the file decides on, in the order it decides. `NOT_VALID` is dropped: both ends

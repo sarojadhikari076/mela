@@ -25,6 +25,17 @@ function cruise(app) {
   }
 }
 
+/** The repository's own cruise, across every app and package, as `pnpm boundaries` runs it. */
+function cruiseRoot() {
+  try {
+    execFileSync('pnpm', ['boundaries'], { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' });
+
+    return '';
+  } catch (error) {
+    return `${error.stdout ?? ''}${error.stderr ?? ''}`;
+  }
+}
+
 /** Adds `line` to the end of `file` for the length of `run`, then puts the file back. */
 function withAppended(file, line, run) {
   const backup = `${file}.boundary-test-backup`;
@@ -60,14 +71,18 @@ test('the storefront still passes without the planted import', () => {
   assert.equal(cruise('web'), '');
 });
 
-test('the door app refuses the API client in its scan rules', () => {
+test('the door’s rules refuse the API client', () => {
   const output = withAppended(
-    `${ROOT}apps/door/src/lib/door-state.ts`,
+    `${ROOT}packages/door-core/src/door-state.ts`,
     "import { checkinControllerScan } from '@mela/api-client';\nvoid checkinControllerScan;",
-    () => cruise('door'),
+    () => cruiseRoot(),
   );
 
-  assert.match(output, /scan-rules-stay-offline/);
+  assert.match(output, /door-rules-stay-offline/);
+});
+
+test('the door’s rules still pass without the planted import', () => {
+  assert.equal(cruiseRoot(), '');
 });
 
 test('the door app still passes without the planted import', () => {

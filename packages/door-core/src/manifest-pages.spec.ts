@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { MANIFEST_PAGE_SIZE, readManifest, type PageReply } from './manifest-pages';
+import { MANIFEST_PAGE_SIZE, readManifest, type PageReply } from './manifest-pages.js';
 
 const ID = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 

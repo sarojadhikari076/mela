@@ -158,6 +158,9 @@ catalog:
   '@stripe/stripe-js': 10.2.0
   idb: 8.0.4
   jsqr: 1.4.0
+  # The door checks a ticket's Ed25519 signature on the phone, where Hermes has no WebCrypto, and
+  # in the browser alike (decision 971).
+  '@noble/curves': 2.4.0
   qrcode: 1.5.4
   pdfkit: 0.20.2
   # Devanagari for the ticket PDF, whose built-in fonts stop at Latin (decision 440). OFL-1.1.

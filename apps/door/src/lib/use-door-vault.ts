@@ -1,8 +1,8 @@
 'use client';
 
+import type { DoorState } from '@mela/door-core';
 import { useCallback, useRef, useState } from 'react';
 
-import type { DoorState } from './door-state';
 import { forget, seal } from './vault';
 
 /** What this phone holds for one event, sealed in the vault on every change. */

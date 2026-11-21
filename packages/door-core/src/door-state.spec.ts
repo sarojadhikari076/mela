@@ -9,8 +9,8 @@ import {
   OFFLINE_GRACE_MS,
   rememberAdmission,
   searchTickets,
-} from './door-state';
-import { fresh, manifest, NOW, scanOf, ticket } from './test/door-fixtures';
+} from './door-state.js';
+import { fresh, manifest, NOW, scanOf, ticket } from './test/door-fixtures.js';
 
 describe('offline door rules', () => {
   it('lets a valid ticket in once, and remembers who and where', () => {

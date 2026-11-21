@@ -41,18 +41,6 @@ module.exports = {
       from: { pathNot: '^src/lib/vault\\.ts$' },
       to: { path: 'node_modules/idb/' },
     },
-    {
-      name: 'scan-rules-stay-offline',
-      comment:
-        'What a scan decides must not depend on reaching the API, because a gate often cannot. ' +
-        'The rules take what they are given and the screen does the talking to the server.',
-      severity: 'error',
-      from: { path: '^src/lib/(door-state|verify)\\.ts$' },
-      // By package name too: see the storefront's `a-buyer-is-never-quoted-here`.
-      to: {
-        path: ['^@mela/api-client$', 'node_modules/@mela/api-client/', '^packages/api-client/'],
-      },
-    },
   ],
   options: {
     doNotFollow: { path: 'node_modules' },

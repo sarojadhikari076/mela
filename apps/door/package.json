@@ -25,6 +25,7 @@
     "@sentry/nextjs": "catalog:",
     "@mela/api-client": "workspace:*",
     "@mela/contracts": "workspace:*",
+    "@mela/door-core": "workspace:*",
     "@mela/i18n": "workspace:*",
     "@mela/ui": "workspace:*",
     "better-auth": "catalog:",

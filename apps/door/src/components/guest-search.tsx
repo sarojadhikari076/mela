@@ -3,11 +3,10 @@
 import { Button, Chip, Input, Label, Paragraph, TextField } from '@heroui/react';
 import { languageOf } from '@mela/contracts';
 import type { ManifestTicket } from '@mela/contracts';
+import { liveAdmission, searchTickets, type DoorState } from '@mela/door-core';
 import { formatTimeIn } from '@mela/i18n';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
-
-import { liveAdmission, searchTickets, type DoorState } from '../lib/door-state';
 
 const MIN_SEARCH_LENGTH = 2;
 

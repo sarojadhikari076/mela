@@ -3,10 +3,9 @@
 import { Button, Heading, Label, Paragraph, ProgressBar } from '@heroui/react';
 import type { CheckinStats } from '@mela/contracts';
 import { languageOf } from '@mela/contracts';
+import { arrivals, type DoorState } from '@mela/door-core';
 import { formatDateTimeIn, formatTimeIn } from '@mela/i18n';
 import { useLocale, useTranslations } from 'use-intl';
-
-import { arrivals, type DoorState } from '../lib/door-state';
 
 /** The outcomes `notes` has words for. A refusal for any other reason says only that it was one. */
 const NOTED = ['ALREADY_ADMITTED', 'VOID', 'WRONG_GATE', 'NOT_VALID', 'EVENT_CANCELLED'] as const;

@@ -5,6 +5,7 @@
  * The order, bottom to top:
  *   config                      Build and lint presets. Depends on nothing of ours.
  *   contracts, pricing, db      Leaves. Schemas and words, pure money maths, the Prisma client.
+ *   door-core                   The door's offline rules, over contracts' schemas.
  *   i18n                        Formatting, over pricing's Money.
  *   emails, ui, api-client      Rendering and transport.
  *   apps/*                      The four programs. They share through packages, never directly.
@@ -54,6 +55,18 @@ module.exports = {
       from: { path: '^packages/pricing/' },
       to: {
         path: [...ours('(?!pricing|config)[a-z-]+'), 'node_modules/(react|@prisma)/'],
+      },
+    },
+    {
+      name: 'door-rules-stay-offline',
+      comment:
+        'What a scan decides must not depend on reaching the API, because a gate often cannot ' +
+        '(decision 1003). The rules take what they are given, and each door does the talking to ' +
+        'the server; they read the schemas and nothing else of ours, and no React.',
+      severity: 'error',
+      from: { path: '^packages/door-core/' },
+      to: {
+        path: [...ours('(?!door-core|contracts|config)[a-z-]+'), 'node_modules/react/'],
       },
     },
     {

@@ -13,6 +13,7 @@ import {
   membershipListSchema,
   roleCan,
 } from '@mela/contracts';
+import { OFFLINE_GRACE_MS } from '@mela/door-core';
 import { useRetryWhile } from '@mela/ui/reconnect';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -21,7 +22,6 @@ import { useChooseLanguage } from '../i18n/language';
 import { authClient, runAuthCall, signInWithPassword } from './auth-client';
 import { browserApi, ONLINE_TIMEOUT_MS } from './browser-api';
 import { belongsToSomeoneElse, isSignOutPending, markSignOutPending, resume } from './device-owner';
-import { OFFLINE_GRACE_MS } from './door-state';
 import { useAuthMessages } from './use-auth-messages';
 import { forget, seal, sealedNames, unseal, wipe } from './vault';
 

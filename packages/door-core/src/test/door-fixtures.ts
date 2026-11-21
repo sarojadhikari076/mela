@@ -1,6 +1,6 @@
 import type { Manifest } from '@mela/contracts';
 
-import { applyManifest, type DoorState } from '../door-state';
+import { applyManifest, type DoorState } from '../door-state.js';
 
 /* One festival's list as a phone holds it, for the door's offline rules. */
 export const NOW = '2030-07-02T18:00:00.000Z';
