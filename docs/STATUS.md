@@ -35,17 +35,16 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
 
 ## Next step
 
-**Building Phase M's M2, the palace's day** (doc 12). **M1 is done on iOS** (982-994): sign-in
-with two-step, accounts and organisations, Settings and the lock, forgot password, invitations,
-deleting the account, each account's answers in its own SQLCipher database, offline notice,
-Inter, and `@mela/i18n`'s golden file on Hermes. **M2's screens are built** (995-1000): the
-shell, Today, the calendar, bookings, a booking's quote, agreement and schedule, money (payments,
-receipts, takings, dues) and functions (the sheet printed or shared, headcount). **Push is built**
-(1001): the `device` table gone with its session, Expo's sender (Mailpit locally), a new enquiry,
-the 07:00 functions and dues, the offer, Settings' switches, a tap opening its screen. Real pushes
-wait on M0's EAS project. **Links are built** (1002): the dashboard's venue pages, reset and
-invitation links open the app's screens, once M0's team id and certificate are set. iOS simulator
-only. **Next:** `pnpm gate` for 994-1002, then M2's exit test on Android when the owner asks.
+**Phase M's M2, the palace's day, is built** (doc 12), on the iOS simulator only. **M1** (982-994):
+sign-in, two-step, accounts and organisations, Settings and the lock, password reset, invitations,
+account deletion, a SQLCipher database per account. **M2** (995-1002): Today, the calendar,
+bookings, quotes and schedules, money, functions, **push** (1001: rows gone with their session,
+Expo or Mailpit, a new enquiry, 07:00 functions and dues, Settings' switches, taps) and **links**
+(1002: the dashboard's venue, reset and invitation links open the app). Real pushes and https
+links wait on M0. **The gate passed on `c0f3b73f`** (21 Nov, 994-1002), after one flaky first
+run (doc 20: React #419 on a missing event page). **Next:** M3, starting by moving
+`@mela/door-core` out of `apps/door` with its tests and the web door running on it (doc 23).
+M2's exit test runs on Android when the owner asks.
 
 ## The deployment
 
