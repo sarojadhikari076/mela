@@ -55,7 +55,7 @@ const PAGE_SHEETS = [
   'issue-log',
 ] as const;
 
-/** Pages pushed onto a tab with the app's bar: a booking, a function, the door, the box office, an order, an issue. */
+/** Pages pushed onto a tab with the app's bar: a booking, a function, the door, the box office, an order, an issue, an event. */
 const PAGES = [
   'booking/[id]',
   'function/[id]',
@@ -65,6 +65,7 @@ const PAGES = [
   'box-office/[id]',
   'order/[id]',
   'issue/[id]',
+  'event/[id]',
 ] as const;
 
 type RoutesProps = { isSignedIn: boolean };

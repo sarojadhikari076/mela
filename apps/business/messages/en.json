@@ -189,7 +189,8 @@
     "functions": "Functions",
     "money": "Takings",
     "orders": "Orders",
-    "issues": "Issues"
+    "issues": "Issues",
+    "events": "Events"
   },
   "header": {
     "organisation": "Organisation: {name}. Switch organisation",
@@ -1386,5 +1387,113 @@
     "failedEvents": "Publish an event to log something at it.",
     "summaryNeeded": "Say in a few words what happened",
     "tooLong": "That’s too long"
+  },
+  "events": {
+    "list": {
+      "title": "Events",
+      "noEvents": "No events yet",
+      "noEventsViewer": "Events will appear here once someone creates one.",
+      "search": "Search events",
+      "filterStatus": "Filter by status",
+      "allEvents": "All events",
+      "noSales": "No sales yet"
+    },
+    "labels": {
+      "status": {
+        "DRAFT": "Draft",
+        "PUBLISHED": "Published",
+        "CANCELLED": "Cancelled",
+        "ARCHIVED": "Archived"
+      },
+      "readiness": {
+        "DESCRIPTION": "Describe your event",
+        "SELLABLE_TICKET": "Put a ticket on sale",
+        "REFUND_POLICY": "Choose a refund policy",
+        "NOT_ENDED": "Set a date in the future",
+        "PAYOUTS": "Connect Stripe to get paid",
+        "SUMMARY": "Add a one-line summary",
+        "COVER_IMAGE": "Add a cover image"
+      }
+    },
+    "detail": {
+      "cancelledTitle": "This event is cancelled",
+      "cancelledBody": "Sales have stopped, and everyone who bought a ticket is owed a refund.",
+      "cancelledBodyAsk": "Sales have stopped, and everyone who bought a ticket is owed a refund. Ask an owner, admin or finance to send them.",
+      "archivedTitle": "This event is archived",
+      "archivedBody": "It stays here for your records, and can’t be changed.",
+      "kpis": {
+        "revenue": "Revenue",
+        "revenueDetail": "{orders, plural, one {{orders, number, count} order} other {{orders, number, count} orders}}, you receive {receives}",
+        "sold": "Sold",
+        "soldDetail": "of {capacity, number, count} · {name}",
+        "noLimit": "Add tickets to set a limit",
+        "leftToSell": "Left to sell",
+        "leftDetail": "{held, number, count} on hold · {onSale, number, count} of {total, number, count} tickets on sale"
+      }
+    },
+    "refundRun": {
+      "confirm": {
+        "notYet": "Not yet",
+        "refund": "Refund {amount}",
+        "title": "Refund {amount} to everyone?",
+        "body": "{count, plural, one {{count, number, count} order gets} other {{count, number, count} orders get}} all their money back, including booking fees, and every ticket stops working. The money leaves your Stripe balance, so check it covers this. It can’t be undone."
+      },
+      "downloadReport": "Download report",
+      "owed": "{count, plural, one {{count, number, count} order} other {{count, number, count} orders}} still owed {amount}. Nothing has been refunded yet.",
+      "running": "You can leave this page. It carries on, and buyers are emailed as each refund goes through.",
+      "wentBack": "{amount} went back on {count, plural, one {{count, number, count} order} other {{count, number, count} orders}}.",
+      "titleRunning": "Refunding everyone",
+      "title": "Refunds for this event",
+      "progress": "Refund progress",
+      "done": "{finished, number, count} of {total, number, count} done",
+      "failed": "{count, plural, one {{count, number, count} order} other {{count, number, count} orders}} didn’t go through",
+      "manual": "{count, plural, one {{count, number, count} order} other {{count, number, count} orders}} weren’t paid through Stripe, so they need sorting out by hand.",
+      "refundEveryone": "Refund everyone",
+      "retry": "Try the failed ones again"
+    },
+    "confirm": {
+      "UNPUBLISH": {
+        "title": "Move back to draft?",
+        "body": "Buyers can’t see this event or buy tickets until you publish it again.",
+        "confirm": "Move to draft"
+      },
+      "ARCHIVE": {
+        "title": "Archive this event?",
+        "body": "It leaves your events list and can’t be changed or published again. You can still find it with the Archived filter.",
+        "confirm": "Archive event"
+      },
+      "CANCEL": {
+        "title": "Cancel this event?",
+        "body": "Sales stop straight away, and this can’t be undone. No money moves yet. Everyone who has bought a ticket is owed a refund, which you send from the event’s page next.",
+        "confirm": "Cancel event"
+      }
+    },
+    "done": {
+      "PUBLISH": "Your event is live",
+      "UNPUBLISH": "Moved back to draft",
+      "ARCHIVE": "Event archived",
+      "CANCEL": "Event cancelled"
+    },
+    "conflict": "This event has changed. Reload the page and try again.",
+    "keepEvent": "Keep event",
+    "tab": "Events",
+    "failed": "We couldn’t load the events. Check your connection and try again.",
+    "retry": "Try again",
+    "soldLine": "{sold, plural, one {{sold, number, count} sold} other {{sold, number, count} sold}} · {gross}",
+    "ticketLine": "{sold, number, count} · {revenue}",
+    "checklist": "Before it goes on sale",
+    "finishOnDashboard": "Finish these on the dashboard, then publish here.",
+    "notFound": "This event isn’t here any more.",
+    "actions": {
+      "PUBLISH": "Publish",
+      "UNPUBLISH": "Move back to draft",
+      "CANCEL": "Cancel event",
+      "ARCHIVE": "Archive"
+    },
+    "publish": {
+      "title": "Publish this event?",
+      "body": "Buyers can see it and buy tickets straight away.",
+      "confirm": "Publish"
+    }
   }
 }

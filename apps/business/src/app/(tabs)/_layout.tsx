@@ -65,6 +65,10 @@ export default function TabsLayout() {
           sf={{ default: 'list.clipboard', selected: 'list.clipboard.fill' }}
         />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger hidden={!sellsTickets || isVenue} name="events">
+        <NativeTabs.Trigger.Label>{t('events')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon md="event" sf={{ default: 'ticket', selected: 'ticket.fill' }} />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger hidden={!worksIssues || isVenue} name="issues">
         <NativeTabs.Trigger.Label>{t('issues')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

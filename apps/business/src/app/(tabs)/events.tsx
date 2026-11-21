@@ -1,0 +1,59 @@
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useTranslations } from 'use-intl';
+
+import {
+  eventListQuery,
+  salesByEventQuery,
+  type EventStatus,
+} from '../../features/events/events-query';
+import { EventsScreen } from '../../features/events/events-screen';
+import { useActiveOrganisation } from '../../shared/organisations';
+import { TabHeader } from '../../shared/tab-header';
+import { usePull } from '../../shared/use-pull';
+import { useSettled } from '../../shared/use-settled';
+
+const SEARCH_DELAY_MS = 300;
+
+/** The Events tab (doc 23's M5): the organisation's events and what each has sold. */
+export default function EventsRoute() {
+  const t = useTranslations('events');
+  const router = useRouter();
+  const { organisation } = useActiveOrganisation();
+  const organizationId = organisation?.id ?? '';
+  const enabled = organisation !== null;
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<EventStatus | null>(null);
+  const q = useSettled(search.trim(), SEARCH_DELAY_MS);
+  const events = useInfiniteQuery({ ...eventListQuery(organizationId, q, status), enabled });
+  const sales = useQuery({ ...salesByEventQuery(organizationId), enabled });
+  const pull = usePull(() => Promise.all([events.refetch(), sales.refetch()]));
+
+  return (
+    <EventsScreen
+      events={events.data?.pages.flatMap(({ items }) => items)}
+      failed={events.isError}
+      hasMore={events.hasNextPage}
+      header={<TabHeader title={t('tab')} />}
+      isRefreshing={pull.isRefreshing}
+      onMore={() => {
+        if (!events.isFetchingNextPage) {
+          void events.fetchNextPage();
+        }
+      }}
+      onOpen={(eventId) => {
+        router.push({ pathname: '/event/[id]', params: { id: eventId } });
+      }}
+      onRefresh={pull.onRefresh}
+      onRetry={() => {
+        void events.refetch();
+      }}
+      onSearch={setSearch}
+      onStatus={setStatus}
+      sales={sales.data}
+      search={search}
+      status={status}
+    />
+  );
+}

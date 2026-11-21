@@ -570,7 +570,8 @@ record a real payment on it.
   (decision 1010)
 - [x] Issues: inbox, replies, logging one (decision 1011)
 - [ ] An event: overview, lifecycle actions and the refund run, door team and gates, arrivals,
-  guests with CSV import from Files, box office allocations
+  guests with CSV import from Files, box office allocations (decision 1012: the overview, its
+  lifecycle and the refund run)
 - [ ] Finance, payouts and statements, entertainment tax; push for a first sale, sold out and a
   new issue
 
