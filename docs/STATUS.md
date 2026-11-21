@@ -44,7 +44,7 @@ late arrivals, whole orders, counts, sound, background sending; gated on `95c8a0
 `a5742a46`. **M4** (1008): the box office, sell, print or share, takings; gated on `fde0c9a7`
 (third run: two dashboard flakes, doc 20). **M5** (R1 waits on the store accounts, M0): the
 organiser's **Home** (1009, gated on `442cf356`) and **Orders** (1010: search, the audience, an
-order, resend, refund, cancel, edits, PDFs) are built. **Next:** the gate for 1010, then M5's
+order, resend, refund, cancel, edits, PDFs) are built, gated on `7efaaea2`. **Next:** M5's
 issues. Real phones for the camera and background task (971, doc 20).
 
 ## The deployment
