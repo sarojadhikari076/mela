@@ -332,7 +332,11 @@ function offsetMinutes(instant: Date, timeZone: string): number {
     part('minute'),
   );
 
-  return Math.round((wallClock - instant.getTime()) / 60_000);
+  // The wall clock is read to the minute, so the instant is too: 47 seconds past it would
+  // otherwise round Nepal's 345 minutes to 344, and London's 0 to -1 (found on Hermes, M5).
+  const minute = Math.floor(instant.getTime() / 60_000) * 60_000;
+
+  return Math.round((wallClock - minute) / 60_000);
 }
 
 /** "GMT-5", "GMT+5:45": an offset as English writes one when the zone has no short name. */

@@ -1,6 +1,6 @@
 import { Calendar } from '@gravity-ui/icons';
 import { includesLine, roleCan, type SalesTrend } from '@mela/contracts';
-import { formatCount, formatMoney } from '@mela/i18n';
+import { describeChange, formatCount, formatMoney } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import { redirect } from 'next/navigation';
 import { getTimeZone, getTranslations } from 'next-intl/server';
@@ -21,7 +21,6 @@ import {
 } from '../../lib/server/session';
 import { ActionLink } from '../../shared/action-link';
 import { ButtonLink } from '../../shared/button-link';
-import { describeChange } from '../../shared/charts/describe-change';
 import { Kpi, KpiGroup } from '../../shared/charts/kpi';
 import { SalesCurrencyNote } from '../../shared/charts/sales-currency-note';
 import { SalesPanel } from '../../shared/charts/sales-panel';

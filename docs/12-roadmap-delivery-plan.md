@@ -564,7 +564,8 @@ record a real payment on it.
 
 **M5, the organiser on the go**
 
-- [ ] Home: sales sentence, figures, chart, needs you, coming up, recent orders, live while open
+- [x] Home: sales sentence, figures, chart, needs you, coming up, recent orders, live while open
+  (decision 1009)
 - [ ] Orders and attendees: search, the order with resend, edits, invoice and refund; audience
 - [ ] Issues: inbox, replies, logging one
 - [ ] An event: overview, lifecycle actions and the refund run, door team and gates, arrivals,

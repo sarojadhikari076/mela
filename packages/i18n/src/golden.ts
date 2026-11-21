@@ -28,12 +28,16 @@ const LANGUAGES: readonly Language[] = ['en', 'ne'];
 /** The UK, Nepal, and a diaspora organiser's zone, each with its own daylight saving or none. */
 const ZONES = ['Europe/London', 'Asia/Kathmandu', 'America/New_York'] as const;
 
-/** A summer evening, a winter morning, Nepal's new year, and a minute that's tomorrow in Nepal. */
+/**
+ * A summer evening, a winter morning, Nepal's new year, a minute that's tomorrow in Nepal, and a
+ * moment with seconds, as an order is paid at: Hermes once read its zone a minute out (M5).
+ */
 const INSTANTS = [
   '2026-07-04T18:30:00.000Z',
   '2026-01-15T07:05:00.000Z',
   '2026-04-14T06:00:00.000Z',
   '2026-11-20T23:45:00.000Z',
+  '2026-11-21T05:19:47.500Z',
 ] as const;
 
 const AMOUNTS: readonly Money[] = [

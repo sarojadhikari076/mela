@@ -1,4 +1,4 @@
-import { includesLine } from '@mela/contracts';
+import { includesLine, roleCan } from '@mela/contracts';
 import { adDay, bsDate, dateInNepal } from '@mela/i18n';
 import { Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
@@ -13,6 +13,7 @@ import { useLocale, useTranslations } from 'use-intl';
 import { canSell } from '../../features/box-office/can-sell';
 import { HomeScreen } from '../../features/home/home-screen';
 import { LockOffer } from '../../features/lock/lock-offer';
+import { OrganiserHome } from '../../features/organiser-home/organiser-home';
 import { PushOffer } from '../../features/push/push-offer';
 import { forwardBookQuery } from '../../features/today/forward-book';
 import { TodayScreen } from '../../features/today/today-screen';
@@ -86,6 +87,27 @@ export default function HomeRoute() {
           </>
         }
         organizationId={organisation.id}
+      />
+    );
+  }
+
+  // An organisation that sells tickets has the dashboard's Home, for those who read its sales (M5).
+  if (
+    organisation &&
+    includesLine(organisation.offers, 'tickets') &&
+    roleCan(organisation.role, 'read', 'Order')
+  ) {
+    return (
+      <OrganiserHome
+        notices={
+          <>
+            <OfflineNotice updatedAt={updatedAt} />
+            {offers}
+          </>
+        }
+        organizationId={organisation.id}
+        timeZone={organisation.timeZone}
+        ways={<WaysIn />}
       />
     );
   }

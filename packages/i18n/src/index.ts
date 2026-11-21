@@ -30,6 +30,7 @@ export {
   withBikramSambat,
   bikramSambatMonth,
 } from './bikram-sambat.js';
+export { describeChange, type Change } from './change.js';
 export { formatDateIn, formatDateTimeIn, formatLongDateIn, formatTimeIn } from './dates-in.js';
 export {
   adDate,

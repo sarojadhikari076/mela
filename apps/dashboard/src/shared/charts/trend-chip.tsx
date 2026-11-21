@@ -1,9 +1,8 @@
 'use client';
 
 import { ArrowDown, ArrowUp } from '@gravity-ui/icons';
+import { describeChange } from '@mela/i18n';
 import { useTranslations } from 'next-intl';
-
-import { describeChange } from './describe-change';
 
 export type TrendChipProps = {
   current: number;

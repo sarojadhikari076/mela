@@ -920,5 +920,48 @@
       "next": "Next sale",
       "share": "Share the tickets"
     }
+  },
+  "organiserHome": {
+    "title": "Home",
+    "noSalesWeek": "No sales this week yet",
+    "soldThisWeek": "{count, plural, one {{count, number, count} ticket} other {{count, number, count} tickets}} sold this week",
+    "soldThisWeekChange": "{sold}, {direction, select, up {up} other {down}} {percent}",
+    "range": "Range",
+    "days": "{count, number, count} days",
+    "currency": "Currency",
+    "revenue": "Revenue",
+    "orders": "Orders",
+    "itemsSold": "Tickets and items sold",
+    "change": "{direction, select, up {Up} other {Down}} {percent} on the days before",
+    "changeShort": "{direction, select, up {Up} other {Down}} {percent}",
+    "byDay": "Revenue by day",
+    "byDayLabel": "Revenue by day: {total} in the last {count, number, count} days",
+    "noSales": "No sales in the last {count, number, count} days",
+    "failed": "We couldn’t load your sales. Check your connection and try again.",
+    "retry": "Try again",
+    "needsYou": "Needs you",
+    "reports": "{count, plural, one {{count, number, count} report} other {{count, number, count} reports}} waiting on a reply",
+    "reportsDetail": "From buyers, in Issues",
+    "comingUp": "Coming up",
+    "nothingOnSale": "Nothing on sale yet",
+    "publishHint": "Publish an event and it will appear here.",
+    "now": "Now",
+    "inDays": "{count, plural, one {In {count, number, count} day} other {In {count, number, count} days}}",
+    "latestOrders": "Latest orders",
+    "boxOfficeSale": "Box office sale",
+    "noName": "No name given",
+    "live": {
+      "live": "Live",
+      "connecting": "Connecting…",
+      "offline": "Not live: pull down to read again"
+    },
+    "attention": {
+      "REFUNDS_OWED": "Cancelled: {amount} owed on {orders, plural, one {{orders, number, count} order} other {{orders, number, count} orders}}",
+      "PUBLISH_FAILED": "Didn’t publish as scheduled",
+      "LOW_STOCK": "Only {available, number, count} left",
+      "SALES_ENDING": "Sales end within a week",
+      "SOLD_OUT": "Sold out",
+      "PAUSED": "Sales are paused"
+    }
   }
 }

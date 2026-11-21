@@ -920,5 +920,48 @@
       "next": "अर्को बिक्री",
       "share": "टिकट सेयर गर्नुहोस्"
     }
+  },
+  "organiserHome": {
+    "title": "गृहपृष्ठ",
+    "noSalesWeek": "यो हप्ता अहिलेसम्म कुनै बिक्री भएन",
+    "soldThisWeek": "यो हप्ता {count, plural, other {{count, number, count} टिकट}} बिक्यो",
+    "soldThisWeekChange": "{sold}, {percent} {direction, select, up {बढी} other {कम}}",
+    "range": "अवधि",
+    "days": "{count, number, count} दिन",
+    "currency": "मुद्रा",
+    "revenue": "आम्दानी",
+    "orders": "अर्डर",
+    "itemsSold": "बिकेका टिकट र सामान",
+    "change": "अघिल्ला दिनभन्दा {percent} {direction, select, up {बढी} other {कम}}",
+    "changeShort": "{percent} {direction, select, up {बढी} other {कम}}",
+    "byDay": "दिनअनुसार आम्दानी",
+    "byDayLabel": "दिनअनुसार आम्दानी: पछिल्ला {count, number, count} दिनमा {total}",
+    "noSales": "पछिल्ला {count, number, count} दिनमा कुनै बिक्री भएन",
+    "failed": "तपाईंको बिक्री खुलेन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।",
+    "retry": "फेरि प्रयास गर्नुहोस्",
+    "needsYou": "तपाईंको काम",
+    "reports": "{count, plural, other {{count, number, count} गुनासो}} जवाफ पर्खिरहेका",
+    "reportsDetail": "ग्राहकबाट, समस्याहरूमा",
+    "comingUp": "आउँदै गरेका",
+    "nothingOnSale": "अहिलेसम्म केही बिक्रीमा छैन",
+    "publishHint": "कार्यक्रम प्रकाशित गर्नुहोस्, अनि यहाँ देखिनेछ।",
+    "now": "अहिले",
+    "inDays": "{count, plural, other {{count, number, count} दिनमा}}",
+    "latestOrders": "पछिल्ला अर्डर",
+    "boxOfficeSale": "बक्स अफिस बिक्री",
+    "noName": "नाम दिइएको छैन",
+    "live": {
+      "live": "लाइभ",
+      "connecting": "जोड्दै…",
+      "offline": "लाइभ छैन: फेरि पढ्न तल तान्नुहोस्"
+    },
+    "attention": {
+      "REFUNDS_OWED": "रद्द भयो: {orders, plural, other {{orders, number, count} अर्डर}} मा {amount} फिर्ता दिन बाँकी",
+      "PUBLISH_FAILED": "तोकिएको समयमा प्रकाशित भएन",
+      "LOW_STOCK": "केवल {available, number, count} बाँकी",
+      "SALES_ENDING": "एक हप्ताभित्र बिक्री सकिन्छ",
+      "SOLD_OUT": "सबै बिकियो",
+      "PAUSED": "बिक्री रोकिएको छ"
+    }
   }
 }
