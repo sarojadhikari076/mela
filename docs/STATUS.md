@@ -42,8 +42,8 @@ bookings, quotes and schedules, money, functions, **push** (1001) and **links** 
 only after M0. **The gate passed on `c0f3b73f`** (21 Nov, 994-1002), after one flaky first run
 (doc 20: React #419 on a missing event page). **M3:** the web door runs on `@mela/door-core`
 and its shared session (1003, 1004); **Mela Business's door is built** (1005: list, camera,
-verdict, passes, search, undo, offline and sync, sign-out warning). **Next:** `pnpm gate`, then the
-door's rest (late arrivals, a whole order, sound, background sending), then M4's box office. The
+verdict, passes, search, undo, offline and sync, sign-out warning), gated on `95c8a0d0`. **Next:**
+the door's rest (late arrivals, a whole order, sound, background sending), then M4's box office. The
 camera spike needs two real phones (971); M2's exit test runs on Android when the owner asks.
 
 ## The deployment
