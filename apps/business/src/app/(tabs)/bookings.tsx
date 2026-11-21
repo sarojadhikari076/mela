@@ -15,6 +15,7 @@ import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { namesOf } from '../../shared/slot-text';
 import { TabHeader } from '../../shared/tab-header';
+import { usePull } from '../../shared/use-pull';
 
 /** How long typing pauses before the list is searched again. */
 const SEARCH_PAUSE_MS = 300;
@@ -43,7 +44,6 @@ function VenueBookings({ organizationId, canWrite }: VenueBookingsProps) {
   const router = useRouter();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<BookingsFilter>({ q: '', status: null });
-  const [isPulling, setIsPulling] = useState(false);
   const list = useInfiniteQuery({
     ...bookingsQuery(organizationId, filter),
     // A new search keeps the last answer on screen until its own arrives, rather than a spinner.
@@ -61,6 +61,7 @@ function VenueBookings({ organizationId, canWrite }: VenueBookingsProps) {
       clearTimeout(pause);
     };
   }, [q]);
+  const pull = usePull(() => Promise.all([list.refetch(), setup.refetch()]));
 
   return (
     <BookingsScreen
@@ -84,7 +85,7 @@ function VenueBookings({ organizationId, canWrite }: VenueBookingsProps) {
         />
       }
       isLoadingMore={list.isFetchingNextPage}
-      isRefreshing={isPulling}
+      isRefreshing={pull.isRefreshing}
       names={namesOf(setup.data ?? { halls: [], shifts: [] })}
       notices={<OfflineNotice updatedAt={list.dataUpdatedAt} />}
       onLoadMore={() => {
@@ -95,12 +96,7 @@ function VenueBookings({ organizationId, canWrite }: VenueBookingsProps) {
       onOpen={(bookingId) => {
         router.push({ pathname: '/booking/[id]', params: { id: bookingId } });
       }}
-      onRefresh={() => {
-        setIsPulling(true);
-        void Promise.all([list.refetch(), setup.refetch()]).finally(() => {
-          setIsPulling(false);
-        });
-      }}
+      onRefresh={pull.onRefresh}
       onRetry={() => {
         void list.refetch();
       }}

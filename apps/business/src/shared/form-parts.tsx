@@ -31,6 +31,15 @@ const KINDS = {
     spellCheck: false,
     textContentType: 'oneTimeCode',
   },
+  // Someone else's address, such as a buyer's at the box office: not the account's own.
+  theirEmail: {
+    autoCapitalize: 'none',
+    autoComplete: 'off',
+    autoCorrect: false,
+    spellCheck: false,
+    keyboardType: 'email-address',
+    textContentType: 'none',
+  },
   // Someone else's name and number, taken down from a call: nothing for the phone to fill in.
   familyName: { autoCapitalize: 'words', autoComplete: 'off', autoCorrect: false },
   phone: { autoComplete: 'off', keyboardType: 'phone-pad', textContentType: 'none' },

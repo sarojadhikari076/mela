@@ -3,7 +3,6 @@ import { Text } from '@mela/native/text';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Button, Spinner } from 'heroui-native';
-import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -19,6 +18,7 @@ import { headcountQuery } from '../../features/functions/functions-query';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { namesOf } from '../../shared/slot-text';
+import { usePull } from '../../shared/use-pull';
 
 /** Who may change a booking, and who may take money (decision 671). */
 function rightsOf(role: OrganizationRole | undefined) {
@@ -69,7 +69,7 @@ export default function BookingRoute() {
   });
   const actions = useBookingActions(organizationId, booking.data, names, organisation?.name ?? '');
   const can = rightsOf(organisation?.role);
-  const [isPulling, setIsPulling] = useState(false);
+  const pull = usePull(() => Promise.all([booking.refetch(), money.refetch()]));
 
   return (
     <>
@@ -83,15 +83,10 @@ export default function BookingRoute() {
           hasTerms={Boolean(setup.data?.terms)}
           headcount={headcount.data}
           money={money.data}
-          isRefreshing={isPulling}
+          isRefreshing={pull.isRefreshing}
           names={names}
           notices={<OfflineNotice updatedAt={booking.dataUpdatedAt} />}
-          onRefresh={() => {
-            setIsPulling(true);
-            void Promise.all([booking.refetch(), money.refetch()]).finally(() => {
-              setIsPulling(false);
-            });
-          }}
+          onRefresh={pull.onRefresh}
         />
       ) : (
         <Waiting

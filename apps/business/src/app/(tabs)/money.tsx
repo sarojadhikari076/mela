@@ -11,6 +11,7 @@ import { familyWords } from '../../shared/family-words';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { TabHeader } from '../../shared/tab-header';
+import { usePull } from '../../shared/use-pull';
 
 /** The week ahead, the money due a palace plans its week around. */
 const WEEK = 7;
@@ -41,29 +42,24 @@ function VenueTakings({ organizationId, venueName }: VenueTakingsProps) {
   const [today] = useState(() => dateInNepal(new Date()));
   const [tab, setTab] = useState<TakingsTab>('takings');
   const [range, setRange] = useState<TakingsRange>('today');
-  const [isPulling, setIsPulling] = useState(false);
   const { from, to } = takingsDays(range, today);
   const takings = useQuery(takingsQuery(organizationId, from, to));
   const due = useQuery(moneyDueQuery(organizationId, addDays(today, WEEK)));
   const shown = tab === 'takings' ? takings : due;
+  const pull = usePull(() => Promise.all([takings.refetch(), due.refetch()]));
 
   return (
     <TakingsScreen
       due={due.data}
       failed={shown.isError}
       header={<TabHeader title={t('title')} />}
-      isRefreshing={isPulling}
+      isRefreshing={pull.isRefreshing}
       notices={<OfflineNotice updatedAt={shown.dataUpdatedAt} />}
       onOpen={(bookingId) => {
         router.push({ pathname: '/booking/[id]', params: { id: bookingId } });
       }}
       onRange={setRange}
-      onRefresh={() => {
-        setIsPulling(true);
-        void Promise.all([takings.refetch(), due.refetch()]).finally(() => {
-          setIsPulling(false);
-        });
-      }}
+      onRefresh={pull.onRefresh}
       onRemind={(booking) => {
         // In Nepali, as the family reads it, whatever the app's language (decision 912).
         const message = familyWords('dueText', {

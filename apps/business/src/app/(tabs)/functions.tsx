@@ -11,6 +11,7 @@ import { canScan } from '../../shared/door-store';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { TabHeader } from '../../shared/tab-header';
+import { usePull } from '../../shared/use-pull';
 
 /** A venue's functions tab (decision 1000). Hidden for any other organisation. */
 export default function FunctionsRoute() {
@@ -37,9 +38,9 @@ function VenueFunctions({ organizationId, canScan: scans }: VenueFunctionsProps)
   const router = useRouter();
   const [today] = useState(() => dateInNepal(new Date()));
   const [range, setRange] = useState<FunctionRange>('week');
-  const [isPulling, setIsPulling] = useState(false);
   const { from, to } = functionDays(range, today);
   const days = useQuery(functionsQuery(organizationId, from, to));
+  const pull = usePull(() => days.refetch());
 
   return (
     <FunctionsScreen
@@ -63,18 +64,13 @@ function VenueFunctions({ organizationId, canScan: scans }: VenueFunctionsProps)
           title={t('dayTitle')}
         />
       }
-      isRefreshing={isPulling}
+      isRefreshing={pull.isRefreshing}
       notices={<OfflineNotice updatedAt={days.dataUpdatedAt} />}
       onOpen={(bookingId) => {
         router.push({ pathname: '/function/[id]', params: { id: bookingId } });
       }}
       onRange={setRange}
-      onRefresh={() => {
-        setIsPulling(true);
-        void days.refetch().finally(() => {
-          setIsPulling(false);
-        });
-      }}
+      onRefresh={pull.onRefresh}
       onRetry={() => {
         void days.refetch();
       }}

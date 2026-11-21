@@ -37,6 +37,30 @@ if (!IS_FIRST_LAUNCH) {
 connectQueriesToDevice();
 showPushesWhileOpen();
 
+/** Page sheets with their own bar, as iOS's Calendar opens a new event (decisions 996, 997). */
+const PAGE_SHEETS = [
+  'slot',
+  'enquiry',
+  'hold',
+  'booking-details',
+  'appointment',
+  'quote',
+  'plates',
+  'schedule',
+  'payment',
+  'void-payment',
+] as const;
+
+/** Pages pushed onto a tab with the app's bar: a booking, a function, the door, the box office. */
+const PAGES = [
+  'booking/[id]',
+  'function/[id]',
+  'door/index',
+  'door/[id]',
+  'box-office/index',
+  'box-office/[id]',
+] as const;
+
 type RoutesProps = { isSignedIn: boolean };
 
 /**
@@ -105,21 +129,12 @@ function Routes({ isSignedIn }: RoutesProps) {
                 ...(Platform.OS === 'android' && { sheetCornerRadius: 16 }),
               }}
             />
-            {/* Page sheets with their own bar, as iOS's Calendar opens a new event (996, 997). */}
-            <Stack.Screen name="slot" options={{ ...header, presentation: 'modal' }} />
-            <Stack.Screen name="enquiry" options={{ ...header, presentation: 'modal' }} />
-            <Stack.Screen name="hold" options={{ ...header, presentation: 'modal' }} />
-            <Stack.Screen name="booking-details" options={{ ...header, presentation: 'modal' }} />
-            <Stack.Screen name="appointment" options={{ ...header, presentation: 'modal' }} />
-            <Stack.Screen name="quote" options={{ ...header, presentation: 'modal' }} />
-            <Stack.Screen name="plates" options={{ ...header, presentation: 'modal' }} />
-            <Stack.Screen name="schedule" options={{ ...header, presentation: 'modal' }} />
-            <Stack.Screen name="payment" options={{ ...header, presentation: 'modal' }} />
-            <Stack.Screen name="void-payment" options={{ ...header, presentation: 'modal' }} />
-            <Stack.Screen name="booking/[id]" options={header} />
-            <Stack.Screen name="function/[id]" options={header} />
-            <Stack.Screen name="door/index" options={header} />
-            <Stack.Screen name="door/[id]" options={header} />
+            {PAGE_SHEETS.map((name) => (
+              <Stack.Screen key={name} name={name} options={{ ...header, presentation: 'modal' }} />
+            ))}
+            {PAGES.map((name) => (
+              <Stack.Screen key={name} name={name} options={header} />
+            ))}
             <Stack.Screen name="settings" options={{ ...header, title: t('title') }} />
             {/* A team email's link into a venue page, switching organisation first (1002). */}
             <Stack.Screen name="switch" options={{ animation: 'none' }} />

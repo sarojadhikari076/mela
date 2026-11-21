@@ -1,3 +1,4 @@
+import { includesLine } from '@mela/contracts';
 import { adDay, bsDate, dateInNepal } from '@mela/i18n';
 import { Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
@@ -5,11 +6,11 @@ import { useQuery } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Button, Spinner } from 'heroui-native';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { DoorCard } from '../../features/door/door-card';
+import { canSell } from '../../features/box-office/can-sell';
 import { HomeScreen } from '../../features/home/home-screen';
 import { LockOffer } from '../../features/lock/lock-offer';
 import { PushOffer } from '../../features/push/push-offer';
@@ -25,6 +26,8 @@ import { usePushOffer } from '../../shared/push-offer';
 import { useCurrentSession } from '../../shared/session';
 import { TabHeader } from '../../shared/tab-header';
 import { TabScroll } from '../../shared/tab-scroll';
+import { usePull } from '../../shared/use-pull';
+import { WayInCard } from '../../shared/way-in-card';
 
 /**
  * The first tab. A venue's is Today, the palace's day (decision 995); any other organisation's
@@ -74,7 +77,17 @@ export default function HomeRoute() {
   );
 
   if (isVenue && organisation) {
-    return <TodayRoute offers={offers} organizationId={organisation.id} />;
+    return (
+      <TodayRoute
+        offers={
+          <>
+            {offers}
+            <WaysIn />
+          </>
+        }
+        organizationId={organisation.id}
+      />
+    );
   }
 
   return (
@@ -84,13 +97,7 @@ export default function HomeRoute() {
         <>
           <OfflineNotice updatedAt={updatedAt} />
           {offers}
-          {organisation && canScan(organisation.role) && (
-            <DoorCard
-              onOpen={() => {
-                router.push('/door');
-              }}
-            />
-          )}
+          <WaysIn />
         </>
       }
       onOpenAccount={() => {
@@ -101,6 +108,44 @@ export default function HomeRoute() {
       }}
       user={user}
     />
+  );
+}
+
+/**
+ * The ways into work the account's role does here, from home: the door, for anyone who scans
+ * (decision 1005), and the box office, for anyone who sells tickets where it is on (M4), a
+ * palace that sells tickets too included.
+ */
+function WaysIn() {
+  const t = useTranslations();
+  const router = useRouter();
+  const { organisation, isVenue } = useActiveOrganisation();
+  const sellsTickets = organisation !== null && includesLine(organisation.offers, 'tickets');
+
+  return (
+    <>
+      {/* A venue's door is on its Functions tab, with the functions it lets guests into. */}
+      {organisation && !isVenue && canScan(organisation.role) && (
+        <WayInCard
+          action={t('door.card.open')}
+          body={t('door.card.body')}
+          onOpen={() => {
+            router.push('/door');
+          }}
+          title={t('door.card.title')}
+        />
+      )}
+      {sellsTickets && canSell(organisation) && (
+        <WayInCard
+          action={t('boxOffice.card.open')}
+          body={t('boxOffice.card.body')}
+          onOpen={() => {
+            router.push('/box-office');
+          }}
+          title={t('boxOffice.card.title')}
+        />
+      )}
+    </>
   );
 }
 
@@ -123,7 +168,7 @@ function TodayRoute({ organizationId, offers }: TodayRouteProps) {
   const language = useLocale();
   const book = useQuery(forwardBookQuery(organizationId));
   // The spinner for a pull alone, not for the refetch as the app comes back.
-  const [isPulling, setIsPulling] = useState(false);
+  const pull = usePull(() => book.refetch());
   const day = book.data?.today ?? dateInNepal(new Date());
   const header = (
     <TabHeader subtitle={`${bsDate(day, language)} · ${adDay(day, language)}`} title={t('title')} />
@@ -153,7 +198,7 @@ function TodayRoute({ organizationId, offers }: TodayRouteProps) {
     <TodayScreen
       book={book.data}
       header={header}
-      isRefreshing={isPulling}
+      isRefreshing={pull.isRefreshing}
       notices={
         <>
           <OfflineNotice updatedAt={book.dataUpdatedAt} />
@@ -166,12 +211,7 @@ function TodayRoute({ organizationId, offers }: TodayRouteProps) {
       onOpenBooking={(bookingId) => {
         router.push({ pathname: '/booking/[id]', params: { id: bookingId } });
       }}
-      onRefresh={() => {
-        setIsPulling(true);
-        void book.refetch().finally(() => {
-          setIsPulling(false);
-        });
-      }}
+      onRefresh={pull.onRefresh}
     />
   );
 }

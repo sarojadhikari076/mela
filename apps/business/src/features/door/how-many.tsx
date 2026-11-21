@@ -1,8 +1,9 @@
-import { Text } from '@mela/native/text';
 import { Button, Card } from 'heroui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
+
+import { Stepper } from '../../shared/stepper';
 
 export type HowManyProps = {
   /** What the pass lets in, and how many are in on it already. */
@@ -28,33 +29,15 @@ export function HowMany({ admits, inside, onLetIn, onCancel }: HowManyProps) {
         <Card.Description>
           {inside === 0 ? t('admits', { admits }) : t('inside', { inside, admits })}
         </Card.Description>
-        <View className="flex-row items-center justify-center gap-6">
-          <Button
-            accessibilityLabel={t('fewer')}
-            isDisabled={count <= 1}
-            onPress={() => {
-              setCount((now) => Math.max(1, now - 1));
-            }}
-            variant="secondary"
-          >
-            −
-          </Button>
-          <Text
-            accessibilityLiveRegion="polite"
-            className="text-4xl font-semibold text-foreground tabular-nums"
-          >
-            {String(count)}
-          </Text>
-          <Button
-            accessibilityLabel={t('more')}
-            isDisabled={count >= left}
-            onPress={() => {
-              setCount((now) => Math.min(left, now + 1));
-            }}
-            variant="secondary"
-          >
-            +
-          </Button>
+        <View className="items-center">
+          <Stepper
+            fewerLabel={t('fewer')}
+            max={left}
+            min={1}
+            moreLabel={t('more')}
+            onChange={setCount}
+            value={count}
+          />
         </View>
         <View className="flex-row gap-3">
           <Button

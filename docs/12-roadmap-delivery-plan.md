@@ -543,8 +543,10 @@ lets in as many as it invites, and no more. Offline on the reference Android, a 
 
 **M4, box office**
 
-- [ ] Selling: events, tickets, the buyer, how they paid, idempotent by the device's key
-- [ ] A sale's QR printed at 80 mm or sent; the takings
+- [x] Selling: events, tickets, the buyer, how they paid, idempotent by the device's key (decision
+  1008)
+- [x] A sale's QR printed at 80 mm or sent; the takings (decision 1008: through the phone's own
+  printing; Bluetooth printers wait for the December visits)
 
 **M4 exit test:** as `seller@mela.com` at Dhun Live, sell two tickets for cash, print one and text
 the other, see both in the takings, and let one in at the door on another phone.

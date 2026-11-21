@@ -5,6 +5,7 @@ import { Button, Paragraph, Spinner } from '@heroui/react';
 import { attempt, boxOfficeControllerSell } from '@mela/api-client';
 import {
   boxOfficeSaleSchema,
+  boxOfficeTotal,
   languageOf,
   type BoxOfficeSale,
   type DoorPayment,
@@ -87,7 +88,7 @@ export function SaleForm({ event, onSold }: SaleFormProps) {
   const lines = event.tickets
     .map(({ ticketTypeId }) => ({ ticketTypeId, quantity: quantities[ticketTypeId] ?? 0 }))
     .filter(({ quantity }) => quantity > 0);
-  const total = saleTotal(event, quantities, buyer);
+  const total = boxOfficeTotal(event, quantities, buyer);
 
   async function sell() {
     setIsSelling(true);
@@ -172,23 +173,4 @@ export function SaleForm({ event, onSold }: SaleFormProps) {
       </div>
     </>
   );
-}
-
-/**
- * What the seller will ask for, from the all-in prices and the SMS fee for the number's country.
- * The server's figure, on the confirmation, is the one that counts.
- */
-function saleTotal(event: SellableEvent, quantities: Record<string, number>, buyer: DoorBuyer) {
-  const ticketsMinor = event.tickets.reduce(
-    (sum, { ticketTypeId, price }) => sum + price.amountMinor * (quantities[ticketTypeId] ?? 0),
-    0,
-  );
-  const smsFee = buyer.phoneCountry === event.homeCountry ? event.smsFeeAtHome : event.smsFeeAbroad;
-  const isTexting = buyer.phone.trim() !== '' && ticketsMinor > 0;
-
-  return {
-    ticketsMinor,
-    smsFee,
-    total: { ...smsFee, amountMinor: ticketsMinor + (isTexting ? smsFee.amountMinor : 0) },
-  };
 }

@@ -11,6 +11,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useLocale } from 'use-intl';
 
+import { usePull } from '../../shared/use-pull';
+
 import { calendarQuery, type Month } from './calendar-query';
 import type { CalendarChoice, CalendarScreenProps } from './calendar-screen';
 
@@ -61,7 +63,7 @@ export function useMonthCalendar(
     ...initial,
   });
   const calendar = useQuery(calendarQuery(organizationId, month));
-  const [isPulling, setIsPulling] = useState(false);
+  const pull = usePull(() => calendar.refetch());
   const shown = calendar.data && { ...choice, selected: dayIn(calendar.data, choice) };
   const days = bikramSambatMonthDays(month.year, month.month);
   const first = days[0];
@@ -82,18 +84,13 @@ export function useMonthCalendar(
     calendar: calendar.data,
     choice: shown ?? choice,
     failed: calendar.isError,
-    isRefreshing: isPulling,
+    isRefreshing: pull.isRefreshing,
     updatedAt: calendar.dataUpdatedAt,
     onChoose: (next) => {
       // What was shown stays chosen, so turning saait days off keeps the day it moved to.
       setChoice((before) => ({ ...before, ...(shown && { selected: shown.selected }), ...next }));
     },
-    onRefresh: () => {
-      setIsPulling(true);
-      void calendar.refetch().finally(() => {
-        setIsPulling(false);
-      });
-    },
+    onRefresh: pull.onRefresh,
     onRetry: () => {
       void calendar.refetch();
     },

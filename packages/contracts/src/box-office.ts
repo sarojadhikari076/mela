@@ -43,7 +43,10 @@ export const boxOfficeEventSchema = z.object({
 
 export const boxOfficeEventListSchema = z.object({ items: z.array(boxOfficeEventSchema) });
 
-const buyerNameSchema = singleLine(100);
+/** The longest a buyer's first or last name may be. */
+export const BOX_OFFICE_BUYER_NAME_MAX_LENGTH = 100;
+
+const buyerNameSchema = singleLine(BOX_OFFICE_BUYER_NAME_MAX_LENGTH);
 
 /** Who bought it, all optional: a queue at the gate can't wait for a form. */
 export const boxOfficeBuyerSchema = z.strictObject({

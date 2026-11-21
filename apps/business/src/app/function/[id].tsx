@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Spinner } from 'heroui-native';
-import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -13,6 +12,7 @@ import { functionSheetQuery } from '../../features/functions/functions-query';
 import { useSheetPdf } from '../../features/functions/use-sheet-pdf';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
+import { usePull } from '../../shared/use-pull';
 
 /**
  * One function's sheet, from the Functions tab or its booking (decision 1000). Kept on the phone,
@@ -29,7 +29,7 @@ export default function FunctionSheetRoute() {
     enabled: organisation !== null,
   });
   const pdf = useSheetPdf(organizationId, sheet.data);
-  const [isPulling, setIsPulling] = useState(false);
+  const pull = usePull(() => sheet.refetch());
   const canOpenBooking = organisation !== null && roleCan(organisation.role, 'read', 'Booking');
 
   return (
@@ -39,7 +39,7 @@ export default function FunctionSheetRoute() {
         <FunctionSheetScreen
           canOpenBooking={canOpenBooking}
           isPrinting={pdf.isBusy}
-          isRefreshing={isPulling}
+          isRefreshing={pull.isRefreshing}
           notices={<OfflineNotice updatedAt={sheet.dataUpdatedAt} />}
           onCall={(phone) => {
             void openURL(`tel:${phone}`);
@@ -48,12 +48,7 @@ export default function FunctionSheetRoute() {
             router.push({ pathname: '/booking/[id]', params: { id: bookingId } });
           }}
           onPrint={() => void pdf.print()}
-          onRefresh={() => {
-            setIsPulling(true);
-            void sheet.refetch().finally(() => {
-              setIsPulling(false);
-            });
-          }}
+          onRefresh={pull.onRefresh}
           onShare={() => void pdf.share()}
           sheet={sheet.data}
         />

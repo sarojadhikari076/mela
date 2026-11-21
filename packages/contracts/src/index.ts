@@ -6,6 +6,7 @@ export * from './audit.js';
 export * from './auth.js';
 export * from './auth-result.js';
 export * from './box-office.js';
+export * from './box-office-total.js';
 export * from './branding.js';
 export * from './calendar.js';
 export * from './capabilities.js';
