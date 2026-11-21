@@ -9,8 +9,8 @@ import {
 import type { DoorPorts } from '@mela/door-core';
 import { randomUUID } from 'expo-crypto';
 
-import { doorStore, phoneDeviceId } from '../../shared/door-store';
-import { api } from '../../shared/session';
+import { doorStore, phoneDeviceId } from './door-store';
+import { api } from './session';
 
 type NativeDoorArgs = {
   organizationId: string;
@@ -30,7 +30,7 @@ export function nativeDoorPorts({
   actorName,
 }: NativeDoorArgs): DoorPorts {
   const path = { orgId: organizationId, eventId };
-  const store = doorStore(userId, eventId);
+  const store = doorStore(userId, eventId, organizationId);
 
   return {
     scan: (body, signal) => checkinControllerScan({ client: api, path, body, signal }),

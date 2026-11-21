@@ -9,7 +9,8 @@ import { useEffect, useEffectEvent, useMemo, useSyncExternalStore } from 'react'
 import { AppState } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { nativeDoorPorts } from './door-ports';
+import { nativeDoorPorts } from '../../shared/door-ports';
+import { holdDoor } from '../../shared/door-store';
 
 /** Often enough that two doors rarely disagree, and rarely enough to spare a weak signal. */
 const SYNC_EVERY_MS = 15_000;
@@ -68,14 +69,17 @@ export function useDoor({
       }
     });
 
+    const release = holdDoor(eventId);
+
     void session.open();
 
     return () => {
+      release();
       clearInterval(timer);
       app.remove();
       network();
     };
-  }, [session]);
+  }, [session, eventId]);
 
   /** A problem in the door's words; `needsSignal` names the step that needed it. */
   const say = (problem: DoorProblem, needsSignal = t('offlineStale')): string => {

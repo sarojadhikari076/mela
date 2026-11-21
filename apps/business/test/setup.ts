@@ -67,3 +67,16 @@ jest.mock('expo-camera', () => ({
   CameraView: () => null,
   useCameraPermissions: () => [{ granted: false, canAskAgain: true }, jest.fn()],
 }));
+
+/**
+ * The verdict's sound and the door's background sending (decision 1007), which jest-expo has no
+ * stand-ins for: a player that plays nothing, and a phone that registers tasks and runs none.
+ */
+jest.mock('expo-audio', () => ({
+  createAudioPlayer: jest.fn(() => ({ seekTo: jest.fn(() => Promise.resolve()), play: jest.fn() })),
+}));
+jest.mock('expo-background-task', () => ({
+  BackgroundTaskResult: { Success: 1, Failed: 2 },
+  registerTaskAsync: jest.fn(() => Promise.resolve()),
+}));
+jest.mock('expo-task-manager', () => ({ defineTask: jest.fn() }));

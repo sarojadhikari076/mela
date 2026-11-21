@@ -530,12 +530,11 @@ Offline, Today and the booking last opened still show, with when they were fetch
 - [x] `@mela/door-core` from `apps/door`, with its tests, and the web door running on it
   (decision 1003: the signature checked with `@noble/curves`, the sync's batches a function)
 - [ ] The camera spike (decision 971) measured on both test phones, and its choice recorded
-- [ ] Events and functions to scan, gates, the manifest into the encrypted database, the scanner
-  with haptics and sound, manual search, a whole order, undo (decisions 1005 and 1006: built but
-  for sound)
+- [x] Events and functions to scan, gates, the manifest into the encrypted database, the scanner
+  with haptics and sound, manual search, a whole order, undo (decisions 1005-1007)
 - [x] Household passes: how many, and late arrivals (decisions 1005 and 1006)
-- [ ] Sync, conflicts, stats, background sending, signing out with unsent scans (decisions 1005
-  and 1006: all but background sending)
+- [x] Sync, conflicts, stats, background sending, signing out with unsent scans (decisions
+  1005-1007; the background task waits for a real phone, doc 20)
 
 **M3 exit test:** two phones on one Riverside event, one offline, both let the same ticket in; on
 reconnecting, the conflict shows on both phones. A Shrestha household's pass

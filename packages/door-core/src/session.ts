@@ -8,6 +8,7 @@ import {
   type ScanResult,
 } from '@mela/contracts';
 
+import { withDeadline } from './deadline.js';
 import { isUnreachable } from './door-reply.js';
 import {
   applyManifest,
@@ -96,19 +97,6 @@ export type KnownPass = NonNullable<ReturnType<typeof passOf>>;
 /** How long the server has before the phone decides on its own (doc 07). */
 export const ONLINE_TIMEOUT_MS = 2500;
 
-/**
- * A signal that aborts after `ms`. `AbortSignal.timeout` would do, but React Native's
- * AbortController doesn't have it, and this package runs on Hermes too (decision 1005).
- */
-function timeout(ms: number): AbortSignal {
-  const controller = new AbortController();
-
-  setTimeout(() => {
-    controller.abort();
-  }, ms);
-
-  return controller.signal;
-}
 const SYNC_TIMEOUT_MS = 20_000;
 
 function refusal(reply: ApiReply): DoorProblem {
@@ -188,17 +176,17 @@ export class DoorSession {
         method: 'credential' in input ? 'QR' : 'MANUAL',
         gateId,
       };
-      const reply = await this.ports
-        .scan(
+      const reply = await withDeadline(ONLINE_TIMEOUT_MS, (signal) =>
+        this.ports.scan(
           {
             ...input,
             clientId: made.clientId,
             deviceId: this.ports.deviceId,
             ...(gateId !== null && { gateId }),
           },
-          timeout(ONLINE_TIMEOUT_MS),
-        )
-        .catch((): ApiReply => ({}));
+          signal,
+        ),
+      ).catch((): ApiReply => ({}));
 
       if (reply.data !== undefined) {
         return this.scanAnswered(reply.data, made);
@@ -284,9 +272,9 @@ export class DoorSession {
 
   /** Late arrivals on a pass already in. Online only, as an undo is. Null once added. */
   async addPeople(ticketId: string, scanId: string, people: number): Promise<DoorProblem | null> {
-    const reply = await this.ports
-      .addPeople(scanId, people, timeout(ONLINE_TIMEOUT_MS * 2))
-      .catch((): ApiReply => ({}));
+    const reply = await withDeadline(ONLINE_TIMEOUT_MS * 2, (signal) =>
+      this.ports.addPeople(scanId, people, signal),
+    ).catch((): ApiReply => ({}));
 
     if (reply.data === undefined) {
       return isUnreachable(reply) ? { code: 'NEEDS_SIGNAL' } : refusal(reply);
@@ -301,9 +289,9 @@ export class DoorSession {
 
   /** Only online: undoing on one phone has to reach the others before it means anything. */
   async undo(ticketId: string): Promise<DoorProblem | null> {
-    const reply = await this.ports
-      .undo(ticketId, timeout(ONLINE_TIMEOUT_MS * 2))
-      .catch((): ApiReply => ({}));
+    const reply = await withDeadline(ONLINE_TIMEOUT_MS * 2, (signal) =>
+      this.ports.undo(ticketId, signal),
+    ).catch((): ApiReply => ({}));
 
     if (!reply.response?.ok) {
       return isUnreachable(reply) ? { code: 'NEEDS_SIGNAL' } : refusal(reply);
@@ -330,9 +318,11 @@ export class DoorSession {
   }
 
   /** Sends what's queued, then asks for what changed. Either can fail, and the next try picks up. */
-  private async runSync(): Promise<void> {
-    const signal = timeout(SYNC_TIMEOUT_MS);
+  private runSync(): Promise<void> {
+    return withDeadline(SYNC_TIMEOUT_MS, (signal) => this.sendThenRead(signal));
+  }
 
+  private async sendThenRead(signal: AbortSignal): Promise<void> {
     await sendQueued({
       queued: () => this.snapshot.state?.queue ?? [],
       send: async (scans) => {

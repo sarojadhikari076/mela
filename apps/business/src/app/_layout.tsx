@@ -15,6 +15,7 @@ import { LockScreen } from '../features/lock/lock-screen';
 import { APP_VERSION } from '../lib/config';
 import { useLetGoOfRefusedSession } from '../shared/accounts';
 import { AppLockProvider, useAppLock } from '../shared/app-lock';
+import { useDoorInBackground } from '../shared/door-background';
 import { useSignOutAsking } from '../shared/door-sign-out';
 import { IS_FIRST_LAUNCH, useClearingTheLastInstall } from '../shared/install';
 import { LanguageProvider, useReadingLanguage } from '../shared/language';
@@ -158,6 +159,9 @@ type RootNavigatorProps = { isClearing: boolean };
 
 function RootNavigator({ isClearing }: RootNavigatorProps) {
   const { isRestoring, isSignedIn, user } = useCurrentSession();
+
+  // The door's waiting scans, sent while the app is away, for the account in use (1007).
+  useDoorInBackground();
   const language = useReadingLanguage(user?.language ?? null);
 
   if (isRestoring || isClearing) {

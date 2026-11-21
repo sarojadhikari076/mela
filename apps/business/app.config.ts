@@ -75,6 +75,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     // Each signed-in person's database is encrypted with SQLCipher (decision 994).
     ['expo-sqlite', { useSQLCipher: true }],
+    // Scans the door couldn't send are sent while the app is away, when iOS or Android allow (1007).
+    'expo-background-task',
     // The door reads a ticket's QR (decision 1005). No microphone: it never records.
     [
       'expo-camera',

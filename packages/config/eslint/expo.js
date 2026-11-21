@@ -40,7 +40,7 @@ export const expo = defineConfig(
       'import-x/extensions': [
         'error',
         'never',
-        { ignorePackages: true, pattern: { json: 'always', css: 'always' } },
+        { ignorePackages: true, pattern: { json: 'always', css: 'always', wav: 'always' } },
       ],
     },
   },

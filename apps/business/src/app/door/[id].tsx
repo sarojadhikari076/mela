@@ -8,6 +8,7 @@ import { doorEventsQuery } from '../../features/door/door-events-query';
 import { ScannerScreen } from '../../features/door/scanner-screen';
 import { useDoor, type DoorAnswer } from '../../features/door/use-door';
 import { toneOf } from '../../features/door/verdict-card';
+import { playVerdict } from '../../features/door/verdict-sound';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { PHONE } from '../../shared/phone';
 import { refreshSession, useCurrentSession } from '../../shared/session';
@@ -18,9 +19,12 @@ const FEEL = {
   danger: NotificationFeedbackType.Error,
 } as const;
 
-/** A verdict felt as well as seen, for a door looking at the queue rather than the phone. */
+/** A verdict felt and heard as well as seen, for a door looking at the queue, not the phone. */
 function feel(answer: DoorAnswer): void {
-  void notificationAsync(FEEL[toneOf(answer)]).catch(() => undefined);
+  const tone = toneOf(answer);
+
+  void notificationAsync(FEEL[tone]).catch(() => undefined);
+  playVerdict(tone);
 }
 
 /** The door for one event, from the list it was chosen from (decision 1005). */

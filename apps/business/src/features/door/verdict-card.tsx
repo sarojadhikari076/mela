@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import type { DoorAnswer } from './use-door';
 
-type Tone = 'success' | 'warning' | 'danger';
+export type Tone = 'success' | 'warning' | 'danger';
 
 const TONES: Record<Tone, { panel: string; text: string }> = {
   success: { panel: 'bg-success', text: 'text-success-foreground' },

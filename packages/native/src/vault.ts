@@ -24,6 +24,8 @@ const MIGRATIONS = [
   'CREATE TABLE kept (name TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)',
   // One row an event: `@mela/door-core`'s state, its manifest and unsent scans, as JSON (1005).
   'CREATE TABLE door (event_id TEXT PRIMARY KEY NOT NULL, state TEXT NOT NULL, updated_at TEXT NOT NULL)',
+  // Whose event it is, so scans can be sent from the background, where no screen says (1007).
+  "ALTER TABLE door ADD COLUMN organization_id TEXT NOT NULL DEFAULT ''",
 ] as const;
 
 const HEX_KEY = /^[0-9a-f]{64}$/;
