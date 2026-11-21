@@ -258,6 +258,10 @@ guarantees they go.
   - a verdict screen with colour, words, haptics and sound;
   - torch;
   - a manual search reachable with one hand.
+- **In the app** (decision 1005): `/door` lists what an account may scan; an event's door has the
+  camera, the verdict with its haptic, "how many?" for a pass, search, undo and conflicts, on
+  `DoorSession`, its state in the account's `door` table. The Functions tab and Home open it for
+  the roles that do check-in. The camera is Expo's until the spike below decides.
 - **A spike comes first** (decision 971). It compares expo-camera with VisionCamera on the
   reference Android and an iPhone, measuring three things: time from a code coming into view to
   the verdict, reads per minute, and battery over an hour. The target is 300 ms to a verdict,

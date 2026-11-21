@@ -15,20 +15,14 @@ import { LockScreen } from '../features/lock/lock-screen';
 import { APP_VERSION } from '../lib/config';
 import { useLetGoOfRefusedSession } from '../shared/accounts';
 import { AppLockProvider, useAppLock } from '../shared/app-lock';
+import { useSignOutAsking } from '../shared/door-sign-out';
 import { IS_FIRST_LAUNCH, useClearingTheLastInstall } from '../shared/install';
 import { LanguageProvider, useReadingLanguage } from '../shared/language';
 import { PHONE } from '../shared/phone';
 import { showPushesWhileOpen } from '../shared/push';
 import { usePushOnThisPhone } from '../shared/push-taps';
 import { queryClient } from '../shared/query-client';
-import {
-  APP,
-  auth,
-  keepsAnswer,
-  ownerOfAnswers,
-  useCurrentSession,
-  useSignOut,
-} from '../shared/session';
+import { APP, auth, keepsAnswer, ownerOfAnswers, useCurrentSession } from '../shared/session';
 
 // Held until the session has been read from the secure store, so no screen flashes past.
 void SplashScreen.preventAutoHideAsync();
@@ -53,7 +47,7 @@ type RoutesProps = { isSignedIn: boolean };
 function Routes({ isSignedIn }: RoutesProps) {
   const t = useTranslations('settings');
   const lock = useAppLock();
-  const signOut = useSignOut();
+  const signOut = useSignOutAsking();
   const [background, foreground, accent] = useThemeColor(['background', 'foreground', 'accent']);
   // Each screen sets the status bar on iOS (`UIViewControllerBasedStatusBarAppearance`), so it
   // follows the theme in use here; left alone, a header kept the phone's scheme (decision 990).
@@ -123,6 +117,8 @@ function Routes({ isSignedIn }: RoutesProps) {
             <Stack.Screen name="void-payment" options={{ ...header, presentation: 'modal' }} />
             <Stack.Screen name="booking/[id]" options={header} />
             <Stack.Screen name="function/[id]" options={header} />
+            <Stack.Screen name="door/index" options={header} />
+            <Stack.Screen name="door/[id]" options={header} />
             <Stack.Screen name="settings" options={{ ...header, title: t('title') }} />
             {/* A team email's link into a venue page, switching organisation first (1002). */}
             <Stack.Screen name="switch" options={{ animation: 'none' }} />

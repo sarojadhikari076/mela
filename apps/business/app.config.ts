@@ -75,6 +75,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     // Each signed-in person's database is encrypted with SQLCipher (decision 994).
     ['expo-sqlite', { useSQLCipher: true }],
+    // The door reads a ticket's QR (decision 1005). No microphone: it never records.
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'Mela Business uses the camera to read tickets’ QR codes at the door.',
+        recordAudioAndroid: false,
+      },
+    ],
     // Push: a new enquiry, a payment due tomorrow, the morning's functions (decision 1001). The
     // icon Android shows in its status bar is the mark alone, in white.
     ['expo-notifications', { icon: './assets/monochrome-icon.png', color: '#e50914' }],

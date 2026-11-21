@@ -1,5 +1,6 @@
 {
   "ios": {
-    "NSFaceIDUsageDescription": "मेला बिजनेस Face ID ले लक हुन्छ, ताकि यसलाई तपाईं मात्र खोल्न सक्नुहुन्छ।"
+    "NSFaceIDUsageDescription": "मेला बिजनेस Face ID ले लक हुन्छ, ताकि यसलाई तपाईं मात्र खोल्न सक्नुहुन्छ।",
+    "NSCameraUsageDescription": "ढोकामा टिकटको QR पढ्न मेला बिजनेसले क्यामेरा प्रयोग गर्छ।"
   }
 }

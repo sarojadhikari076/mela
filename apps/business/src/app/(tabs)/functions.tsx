@@ -1,11 +1,13 @@
 import { dateInNepal, functionDays, type FunctionRange } from '@mela/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { functionsQuery } from '../../features/functions/functions-query';
 import { FunctionsScreen } from '../../features/functions/functions-screen';
+import { canScan } from '../../shared/door-store';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { TabHeader } from '../../shared/tab-header';
@@ -18,13 +20,20 @@ export default function FunctionsRoute() {
     return null;
   }
 
-  return <VenueFunctions key={organisation.id} organizationId={organisation.id} />;
+  return (
+    <VenueFunctions
+      canScan={canScan(organisation.role)}
+      key={organisation.id}
+      organizationId={organisation.id}
+    />
+  );
 }
 
-type VenueFunctionsProps = { organizationId: string };
+type VenueFunctionsProps = { organizationId: string; canScan: boolean };
 
-function VenueFunctions({ organizationId }: VenueFunctionsProps) {
+function VenueFunctions({ organizationId, canScan: scans }: VenueFunctionsProps) {
   const t = useTranslations('functions');
+  const door = useTranslations('door');
   const router = useRouter();
   const [today] = useState(() => dateInNepal(new Date()));
   const [range, setRange] = useState<FunctionRange>('week');
@@ -36,7 +45,24 @@ function VenueFunctions({ organizationId }: VenueFunctionsProps) {
     <FunctionsScreen
       days={days.data}
       failed={days.isError}
-      header={<TabHeader title={t('dayTitle')} />}
+      header={
+        <TabHeader
+          action={
+            scans && (
+              <Button
+                onPress={() => {
+                  router.push('/door');
+                }}
+                size="sm"
+                variant="secondary"
+              >
+                {door('open')}
+              </Button>
+            )
+          }
+          title={t('dayTitle')}
+        />
+      }
       isRefreshing={isPulling}
       notices={<OfflineNotice updatedAt={days.dataUpdatedAt} />}
       onOpen={(bookingId) => {

@@ -2,41 +2,17 @@
 
 import { Button, Chip, Input, Label, Paragraph, TextField } from '@heroui/react';
 import { languageOf } from '@mela/contracts';
-import type { ManifestTicket } from '@mela/contracts';
-import { liveAdmission, searchTickets, type DoorState } from '@mela/door-core';
+import {
+  admissionOf,
+  MIN_SEARCH_LENGTH,
+  ordersOf,
+  searchTickets,
+  type DoorState,
+  type FoundOrder,
+} from '@mela/door-core';
 import { formatTimeIn } from '@mela/i18n';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
-
-const MIN_SEARCH_LENGTH = 2;
-
-/** When a ticket got in and who let it in: this phone's own scans first, then what the manifest knows. */
-function admissionOf(state: DoorState, ticketId: string) {
-  const local = state.recent[ticketId];
-  const known = liveAdmission(state, ticketId);
-
-  return { admittedAt: local?.at ?? known?.at, byName: local?.byName ?? known?.byName ?? '' };
-}
-
-type Order = { code: string; buyerName: string; tickets: ManifestTicket[] };
-
-/** The tickets found, one group per order, in the order they were found. */
-function byOrder(tickets: ManifestTicket[]): Order[] {
-  const orders = new Map<string, Order>();
-
-  for (const ticket of tickets) {
-    const order = orders.get(ticket.orderCode) ?? {
-      code: ticket.orderCode,
-      buyerName: ticket.buyerName,
-      tickets: [],
-    };
-
-    order.tickets.push(ticket);
-    orders.set(ticket.orderCode, order);
-  }
-
-  return [...orders.values()];
-}
 
 export type GuestSearchProps = {
   state: DoorState;
@@ -47,7 +23,7 @@ export type GuestSearchProps = {
 };
 
 type OrderCardProps = Omit<GuestSearchProps, 'onAdmit'> & {
-  order: Order;
+  order: FoundOrder;
   onAdmit: GuestSearchProps['onAdmit'];
 };
 
@@ -163,7 +139,7 @@ export function GuestSearch(props: GuestSearchProps) {
       ) : found.length === 0 ? (
         <Paragraph className="text-muted">{t('none')}</Paragraph>
       ) : (
-        byOrder(found).map((order) => <OrderCard key={order.code} order={order} {...props} />)
+        ordersOf(found).map((order) => <OrderCard key={order.code} order={order} {...props} />)
       )}
     </div>
   );

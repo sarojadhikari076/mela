@@ -36,5 +36,6 @@ export {
   type ScanBody,
   type SyncBody,
 } from './session.js';
+export { admissionOf, MIN_SEARCH_LENGTH, ordersOf, type FoundOrder } from './search.js';
 export { sendQueued, type OutgoingScan, type SendQueuedArgs } from './sync.js';
 export { ticketIdFrom } from './verify.js';

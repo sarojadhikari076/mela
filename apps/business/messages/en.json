@@ -743,5 +743,90 @@
     "notNow": "Not now",
     "channel": "Bookings and functions",
     "notHere": "That push was for an account that isn’t signed in on this phone."
+  },
+  "door": {
+    "title": "Door",
+    "open": "Door",
+    "heading": "Your events",
+    "empty": "You’re not on any event today.",
+    "emptyBody": "Ask the organiser to add you.",
+    "failed": "The door's events didn't load. Check your connection and try again.",
+    "retry": "Try again",
+    "card": {
+      "title": "The door",
+      "body": "Scan tickets and passes for today’s events, with or without signal.",
+      "open": "Open the door"
+    },
+    "gate": "Gate",
+    "live": "Live",
+    "connecting": "Getting the list…",
+    "offline": "No signal · checking on this phone",
+    "offlineQueued": "No signal · checking on this phone · {count, number, count} to send",
+    "updatedAt": "Updated {time}",
+    "arrivals": "{admitted, number, count} of {total, number, count}",
+    "needsSignal": "This phone needs signal once, to fetch the tickets for {event}. After that it can scan without it.",
+    "removed": "You’ve been taken off {event}, so its tickets have been removed from this phone.",
+    "sessionEnded": "Your session ended. Sign in again.",
+    "serverSaid": "The server said no ({status}).",
+    "offlineStale": "No signal, and this phone hasn’t been online recently enough to check tickets by itself. Find signal, or let them wait.",
+    "undoNeedsSignal": "Undo needs signal. Try again in a moment.",
+    "addNeedsSignal": "Adding people needs signal. Try again in a moment.",
+    "outcomes": {
+      "ADMITTED": "Let them in",
+      "ALREADY_ADMITTED": "Already used",
+      "VOID": "Ticket cancelled",
+      "WRONG_EVENT": "Wrong event",
+      "WRONG_GATE": "Wrong gate",
+      "NOT_VALID": "Not a valid ticket",
+      "EVENT_CANCELLED": "This event is cancelled",
+      "OUTSIDE_WINDOW": "Not for today"
+    },
+    "firstIn": "Let in {time} by {name}",
+    "firstInAt": "Let in {time} by {name} at {gate}",
+    "otherEvent": "This ticket is for {event}",
+    "sendTo": "Send them to {gates}",
+    "or": " or ",
+    "checkedHere": "Checked on this phone. It’ll be confirmed when there’s signal.",
+    "peopleIn": "{people} of {admits} in",
+    "letInMore": "Let more in",
+    "next": "Scan the next one",
+    "undo": "Undo",
+    "search": {
+      "label": "Find a guest",
+      "placeholder": "Name or code",
+      "hint": "Works with no signal.",
+      "none": "No one by that name or code.",
+      "letIn": "Let in",
+      "inAt": "In {time} · {name}",
+      "cancelled": "Cancelled"
+    },
+    "howMany": {
+      "title": "How many are coming in?",
+      "moreTitle": "How many more are coming in?",
+      "admits": "This pass lets in up to {admits}.",
+      "inside": "{inside} of {admits} already in.",
+      "letIn": "Let {count} in",
+      "cancel": "Cancel",
+      "fewer": "One fewer",
+      "more": "One more"
+    },
+    "camera": {
+      "allow": "Allow the camera",
+      "needed": "The door reads QR codes with the camera.",
+      "denied": "The camera is off for Mela Business. Turn it on in Settings, or find guests by name below.",
+      "openSettings": "Open Settings",
+      "torch": "Torch"
+    },
+    "conflicts": {
+      "title": "{count, plural, one {# ticket was} other {# tickets were}} let in twice",
+      "body": "Another door let them in while this phone had no signal. Check them at the gate.",
+      "dismiss": "Got it"
+    },
+    "signOut": {
+      "title": "Scans not sent",
+      "body": "{count, plural, one {# scan} other {# scans}} this phone let in haven’t reached Mela yet. Signing out deletes them.",
+      "keep": "Stay signed in",
+      "anyway": "Sign out anyway"
+    }
   }
 }

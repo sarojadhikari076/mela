@@ -95,6 +95,20 @@ export type KnownPass = NonNullable<ReturnType<typeof passOf>>;
 
 /** How long the server has before the phone decides on its own (doc 07). */
 export const ONLINE_TIMEOUT_MS = 2500;
+
+/**
+ * A signal that aborts after `ms`. `AbortSignal.timeout` would do, but React Native's
+ * AbortController doesn't have it, and this package runs on Hermes too (decision 1005).
+ */
+function timeout(ms: number): AbortSignal {
+  const controller = new AbortController();
+
+  setTimeout(() => {
+    controller.abort();
+  }, ms);
+
+  return controller.signal;
+}
 const SYNC_TIMEOUT_MS = 20_000;
 
 function refusal(reply: ApiReply): DoorProblem {
@@ -182,7 +196,7 @@ export class DoorSession {
             deviceId: this.ports.deviceId,
             ...(gateId !== null && { gateId }),
           },
-          AbortSignal.timeout(ONLINE_TIMEOUT_MS),
+          timeout(ONLINE_TIMEOUT_MS),
         )
         .catch((): ApiReply => ({}));
 
@@ -271,7 +285,7 @@ export class DoorSession {
   /** Late arrivals on a pass already in. Online only, as an undo is. Null once added. */
   async addPeople(ticketId: string, scanId: string, people: number): Promise<DoorProblem | null> {
     const reply = await this.ports
-      .addPeople(scanId, people, AbortSignal.timeout(ONLINE_TIMEOUT_MS * 2))
+      .addPeople(scanId, people, timeout(ONLINE_TIMEOUT_MS * 2))
       .catch((): ApiReply => ({}));
 
     if (reply.data === undefined) {
@@ -288,7 +302,7 @@ export class DoorSession {
   /** Only online: undoing on one phone has to reach the others before it means anything. */
   async undo(ticketId: string): Promise<DoorProblem | null> {
     const reply = await this.ports
-      .undo(ticketId, AbortSignal.timeout(ONLINE_TIMEOUT_MS * 2))
+      .undo(ticketId, timeout(ONLINE_TIMEOUT_MS * 2))
       .catch((): ApiReply => ({}));
 
     if (!reply.response?.ok) {
@@ -317,7 +331,7 @@ export class DoorSession {
 
   /** Sends what's queued, then asks for what changed. Either can fail, and the next try picks up. */
   private async runSync(): Promise<void> {
-    const signal = AbortSignal.timeout(SYNC_TIMEOUT_MS);
+    const signal = timeout(SYNC_TIMEOUT_MS);
 
     await sendQueued({
       queued: () => this.snapshot.state?.queue ?? [],

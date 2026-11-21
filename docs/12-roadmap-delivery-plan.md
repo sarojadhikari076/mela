@@ -531,9 +531,11 @@ Offline, Today and the booking last opened still show, with when they were fetch
   (decision 1003: the signature checked with `@noble/curves`, the sync's batches a function)
 - [ ] The camera spike (decision 971) measured on both test phones, and its choice recorded
 - [ ] Events and functions to scan, gates, the manifest into the encrypted database, the scanner
-  with haptics and sound, manual search, a whole order, undo
-- [ ] Household passes: how many, and late arrivals
-- [ ] Sync, conflicts, stats, background sending, signing out with unsent scans
+  with haptics and sound, manual search, a whole order, undo (decision 1005: built but for sound
+  and a whole order at once)
+- [ ] Household passes: how many, and late arrivals (decision 1005: how many; late arrivals to come)
+- [ ] Sync, conflicts, stats, background sending, signing out with unsent scans (decision 1005:
+  all but the server's stats and background sending)
 
 **M3 exit test:** two phones on one Riverside event, one offline, both let the same ticket in; on
 reconnecting, the conflict shows on both phones. A Shrestha household's pass

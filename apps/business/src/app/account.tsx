@@ -3,7 +3,8 @@ import { useRouter } from 'expo-router';
 
 import { AccountSheet } from '../features/account/account-sheet';
 import { deviceAccountsQuery, useSignOutOfAccount, useSwitchAccount } from '../shared/accounts';
-import { useCurrentSession, useSignOut } from '../shared/session';
+import { useAskBeforeLosingScans, useSignOutAsking } from '../shared/door-sign-out';
+import { useCurrentSession } from '../shared/session';
 
 /** The account menu as a sheet over home (decision 991). Each way out of it goes home first. */
 export default function AccountRoute() {
@@ -12,7 +13,8 @@ export default function AccountRoute() {
   const accounts = useQuery(deviceAccountsQuery);
   const switchAccount = useSwitchAccount();
   const signOutOfAccount = useSignOutOfAccount();
-  const signOut = useSignOut();
+  const signOut = useSignOutAsking();
+  const ask = useAskBeforeLosingScans();
 
   if (account === null) {
     return null;
@@ -34,7 +36,11 @@ export default function AccountRoute() {
       }}
       onSignOutOfAll={signOut}
       onSignOutOfThis={() => {
-        signOutOfAccount.mutate(undefined, { onSuccess: goHome });
+        void ask([account.userId]).then((isSure) => {
+          if (isSure) {
+            signOutOfAccount.mutate(undefined, { onSuccess: goHome });
+          }
+        });
       }}
       onSwitch={(sessionToken) => {
         switchAccount.mutate(sessionToken, { onSuccess: goHome });

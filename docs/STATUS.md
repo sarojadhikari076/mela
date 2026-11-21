@@ -38,14 +38,13 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
 **Phase M's M2, the palace's day, is built** (doc 12), on the iOS simulator only. **M1** (982-994):
 sign-in, two-step, accounts and organisations, Settings and the lock, password reset, invitations,
 account deletion, a SQLCipher database per account. **M2** (995-1002): Today, the calendar,
-bookings, quotes and schedules, money, functions, **push** (1001: rows gone with their session,
-Expo or Mailpit, a new enquiry, 07:00 functions and dues, Settings' switches, taps) and **links**
-(1002: the dashboard's venue, reset and invitation links open the app). Real pushes and https
-links wait on M0. **The gate passed on `c0f3b73f`** (21 Nov, 994-1002), after one flaky first
-run (doc 20: React #419 on a missing event page). **M3 has begun:** the web door runs on
-`@mela/door-core`, with noble's Ed25519 (1003), its session shared (1004). **Next:** M3's scanner in Mela Business (events,
-gates, the manifest in the encrypted database, search, undo, sync); the camera library waits on
-the spike on two real phones (971). M2's exit test runs on Android when the owner asks.
+bookings, quotes and schedules, money, functions, **push** (1001) and **links** (1002), both real
+only after M0. **The gate passed on `c0f3b73f`** (21 Nov, 994-1002), after one flaky first run
+(doc 20: React #419 on a missing event page). **M3:** the web door runs on `@mela/door-core`
+and its shared session (1003, 1004); **Mela Business's door is built** (1005: list, camera,
+verdict, passes, search, undo, offline and sync, sign-out warning). **Next:** `pnpm gate`, then the
+door's rest (late arrivals, a whole order, sound, background sending), then M4's box office. The
+camera spike needs two real phones (971); M2's exit test runs on Android when the owner asks.
 
 ## The deployment
 
@@ -74,6 +73,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002), door-core (1003, 1004).
+- **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002), door-core (1003, 1004), the door (1005).
 - **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).

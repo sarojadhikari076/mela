@@ -14,6 +14,8 @@ const ESM_PACKAGES = [
   'intl-messageformat',
   '@formatjs',
   'nepali-date-converter',
+  // The door checks a ticket's signature with noble, which ships as ES modules only (1005).
+  '@noble',
 ];
 
 const [allowList, ...rest] = transformIgnorePatterns;

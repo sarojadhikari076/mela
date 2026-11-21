@@ -58,3 +58,12 @@ jest.mock('expo-notifications', () => ({
   useLastNotificationResponse: jest.fn(() => null),
   clearLastNotificationResponse: jest.fn(),
 }));
+
+/**
+ * The door's camera (decision 1005), which jest-expo has no stand-in for: a phone not yet asked,
+ * so the reader shows its request. Codes are given to the screen directly in tests.
+ */
+jest.mock('expo-camera', () => ({
+  CameraView: () => null,
+  useCameraPermissions: () => [{ granted: false, canAskAgain: true }, jest.fn()],
+}));

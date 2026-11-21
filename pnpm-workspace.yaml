@@ -265,6 +265,10 @@ catalogs:
     expo-sharing: 58.0.23
     # Push: a new enquiry, a payment due tomorrow, the morning's functions (decisions 977, 1001).
     expo-notifications: 58.1.9
+    # The door: reading a ticket's QR with the phone's camera until the spike decides (971, 1005),
+    # and a verdict felt as well as seen.
+    expo-camera: 58.0.14
+    expo-haptics: 58.0.8
     # Hermes has no Intl.PluralRules, which ICU plurals need, so the apps force this polyfill
     # with English and Nepali's rules (decision 988).
     '@formatjs/intl-pluralrules': 7.1.0

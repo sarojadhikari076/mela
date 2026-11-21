@@ -13,7 +13,8 @@ import {
  * One encrypted database per signed-in person (doc 23's Offline, decision 994). SQLite is built
  * with SQLCipher; each database's key is 256 random bits, kept in the Keychain or Keystore for
  * this device only and readable after the phone's first unlock, so background work can open it.
- * In M1 it holds the cached answers to the API; the door's tables join it in M3.
+ * It holds the cached answers to the API (M1) and, for each event the door has opened, its list
+ * and the scans it hasn't sent (M3, decision 1005).
  */
 
 const KEY_ACCESS = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
@@ -21,6 +22,8 @@ const KEY_ACCESS = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEV
 /** Each step brings the schema from the version before it; `PRAGMA user_version` counts them. */
 const MIGRATIONS = [
   'CREATE TABLE kept (name TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)',
+  // One row an event: `@mela/door-core`'s state, its manifest and unsent scans, as JSON (1005).
+  'CREATE TABLE door (event_id TEXT PRIMARY KEY NOT NULL, state TEXT NOT NULL, updated_at TEXT NOT NULL)',
 ] as const;
 
 const HEX_KEY = /^[0-9a-f]{64}$/;
@@ -77,8 +80,9 @@ function openKeyed(app: NativeApp, userId: string): SQLiteDatabase {
 }
 
 /**
- * The signed-in person's database, opened once and kept open. A file its key no longer opens,
- * as after a lost key, holds nothing that can't be fetched again, so it starts afresh.
+ * The signed-in person's database, opened once and kept open. A file its key no longer opens, as
+ * after a lost key, starts afresh: cached answers come back from the API, but a door's unsent
+ * scans can't, which doc 20 records.
  */
 export function openAccountDatabase(app: NativeApp, userId: string): SQLiteDatabase {
   const name = fileOf(app, userId);

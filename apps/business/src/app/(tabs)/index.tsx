@@ -9,6 +9,7 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { DoorCard } from '../../features/door/door-card';
 import { HomeScreen } from '../../features/home/home-screen';
 import { LockOffer } from '../../features/lock/lock-offer';
 import { PushOffer } from '../../features/push/push-offer';
@@ -16,6 +17,7 @@ import { forwardBookQuery } from '../../features/today/forward-book';
 import { TodayScreen } from '../../features/today/today-screen';
 import { deviceAccountsQuery } from '../../shared/accounts';
 import { useAppLock } from '../../shared/app-lock';
+import { canScan } from '../../shared/door-store';
 import { heldInvitation } from '../../shared/invitation';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation, useSwitchOrganisation } from '../../shared/organisations';
@@ -82,6 +84,13 @@ export default function HomeRoute() {
         <>
           <OfflineNotice updatedAt={updatedAt} />
           {offers}
+          {organisation && canScan(organisation.role) && (
+            <DoorCard
+              onOpen={() => {
+                router.push('/door');
+              }}
+            />
+          )}
         </>
       }
       onOpenAccount={() => {
