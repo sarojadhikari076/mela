@@ -1,4 +1,3 @@
-import type { KnownPass } from '@mela/door-core';
 import { Text } from '@mela/native/text';
 import { Button, Card } from 'heroui-native';
 import { useState } from 'react';
@@ -6,7 +5,9 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 export type HowManyProps = {
-  pass: KnownPass;
+  /** What the pass lets in, and how many are in on it already. */
+  admits: number;
+  inside: number;
   onLetIn: (people: number) => void;
   onCancel: () => void;
 };
@@ -15,19 +16,17 @@ export type HowManyProps = {
  * A household's pass (doc 22, P2c; decision 930): how many are coming in now, up to what it still
  * admits, before it is sent. Late arrivals on a pass already in are asked the same way.
  */
-export function HowMany({ pass, onLetIn, onCancel }: HowManyProps) {
+export function HowMany({ admits, inside, onLetIn, onCancel }: HowManyProps) {
   const t = useTranslations('door.howMany');
-  const left = Math.max(1, pass.ticket.admits - pass.inside);
+  const left = Math.max(1, admits - inside);
   const [count, setCount] = useState(left);
 
   return (
     <Card>
       <Card.Body className="gap-4">
-        <Card.Title>{pass.inside === 0 ? t('title') : t('moreTitle')}</Card.Title>
+        <Card.Title>{inside === 0 ? t('title') : t('moreTitle')}</Card.Title>
         <Card.Description>
-          {pass.inside === 0
-            ? t('admits', { admits: pass.ticket.admits })
-            : t('inside', { inside: pass.inside, admits: pass.ticket.admits })}
+          {inside === 0 ? t('admits', { admits }) : t('inside', { inside, admits })}
         </Card.Description>
         <View className="flex-row items-center justify-center gap-6">
           <Button

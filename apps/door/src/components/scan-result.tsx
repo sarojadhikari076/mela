@@ -7,11 +7,10 @@ import {
   TriangleExclamationFill,
 } from '@gravity-ui/icons';
 import { languageOf, type ScanOutcome, type ScanResult } from '@mela/contracts';
+import type { Room } from '@mela/door-core';
 import { formatDateTimeIn } from '@mela/i18n';
 import { useEffect, useRef } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
-
-import type { Room } from './how-many-sheet';
 
 type Tone = 'good' | 'warn' | 'bad';
 

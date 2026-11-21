@@ -74,13 +74,15 @@ export type VerdictCardProps = {
   timeZone: string;
   onUndo: () => void;
   onNext: () => void;
+  /** A household's pass with room on it, online: its late arrivals (decision 930). */
+  onLetInMore?: (() => void) | undefined;
 };
 
 /**
  * A scan's verdict, filling the reader's place until the next (doc 23's scanner): its colour and
  * word first, who it is, and why; undo for someone just let in with signal.
  */
-export function VerdictCard({ answer, timeZone, onUndo, onNext }: VerdictCardProps) {
+export function VerdictCard({ answer, timeZone, onUndo, onNext, onLetInMore }: VerdictCardProps) {
   const t = useTranslations('door');
   const tone = TONES[toneOf(answer)];
   const result = answer.kind === 'result' ? answer.result : null;
@@ -105,6 +107,22 @@ export function VerdictCard({ answer, timeZone, onUndo, onNext }: VerdictCardPro
         {reason !== null && <Text className={`text-base ${tone.text}`}>{reason}</Text>}
         {isOffline && <Text className={`text-sm ${tone.text}`}>{t('checkedHere')}</Text>}
       </View>
+      <VerdictActions canUndo={canUndo} onLetInMore={onLetInMore} onNext={onNext} onUndo={onUndo} />
+    </View>
+  );
+}
+
+type VerdictActionsProps = Pick<VerdictCardProps, 'onUndo' | 'onNext' | 'onLetInMore'> & {
+  canUndo: boolean;
+};
+
+/** The next scan, undo for someone just let in with signal, and a pass's late arrivals. */
+function VerdictActions({ canUndo, onUndo, onNext, onLetInMore }: VerdictActionsProps) {
+  const t = useTranslations('door');
+
+  return (
+    <View className="gap-3">
+      {onLetInMore && <Button onPress={onLetInMore}>{t('letInMore')}</Button>}
       <View className="flex-row gap-3">
         <Button className="flex-1" onPress={onNext} variant="secondary">
           {t('next')}

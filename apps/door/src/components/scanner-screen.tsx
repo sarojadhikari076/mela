@@ -3,7 +3,7 @@
 import { ChartColumn, Magnifier, QrCode } from '@gravity-ui/icons';
 import { Button, Chip, Paragraph, Tabs } from '@heroui/react';
 import type { ScanResult } from '@mela/contracts';
-import { arrivals } from '@mela/door-core';
+import { arrivals, roomOn, type Room } from '@mela/door-core';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -12,7 +12,7 @@ import type { ScannableEvent } from '../lib/use-session';
 
 import { CameraReader } from './camera-reader';
 import { GuestSearch } from './guest-search';
-import { HowManySheet, roomOn, type Room } from './how-many-sheet';
+import { HowManySheet } from './how-many-sheet';
 import { signalScan } from './scan-feedback';
 import { isAdmitted, ScanResultScreen } from './scan-result';
 import { ScannerHeader } from './scanner-header';

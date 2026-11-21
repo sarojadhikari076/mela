@@ -798,7 +798,10 @@
       "none": "त्यो नाम वा कोडमा कोही भेटिएन।",
       "letIn": "भित्र पठाउनुहोस्",
       "inAt": "{time} मा भित्र · {name}",
-      "cancelled": "रद्द भएको"
+      "cancelled": "रद्द भएको",
+      "order": "{name} को अर्डर",
+      "orderCount": "{count, number} टिकट · {admitted, number} भित्र",
+      "letInAll": "सबै {count, number} जना भित्र पठाउनुहोस्"
     },
     "howMany": {
       "title": "कति जना भित्र आउँदै हुनुहुन्छ?",
@@ -827,6 +830,14 @@
       "body": "यो फोनले भित्र पठाएका {count, plural, other {# स्क्यान}} अझै मेलामा पुगेका छैनन्। साइन आउट गर्दा ती मेटिन्छन्।",
       "keep": "साइन इन नै रहनुहोस्",
       "anyway": "जे भए पनि साइन आउट गर्नुहोस्"
+    },
+    "stats": {
+      "title": "अहिलेसम्म भित्र गएका",
+      "inCount": "{total, number, count} मध्ये {admitted, number, count} भित्र",
+      "everyDoor": "सबै ढोका, {time} सम्मको।",
+      "byGate": "गेटअनुसार",
+      "allSent": "यहाँ स्क्यान गरिएका सबै सर्भरमा पुगिसकेका छन्।",
+      "waiting": "{count, number, count} स्क्यान नेटवर्कको प्रतीक्षामा छन्।"
     }
   }
 }

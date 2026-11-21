@@ -236,3 +236,92 @@ describe('the door in Mela Business (decision 1005)', () => {
     expect(view.dismissConflicts).toHaveBeenCalled();
   });
 });
+
+describe('the door’s rest (decision 1006)', () => {
+  const passInside = (people: number): ScanResult => ({
+    ...result('ALREADY_ADMITTED'),
+    ticket: {
+      id: PASS,
+      holderName: 'Household Karki',
+      ticketName: 'Household pass',
+      manualCode: 'PASS0001',
+      choices: [],
+      admits: 4,
+    },
+    firstAdmission: {
+      scanId: id(8),
+      at: NOW,
+      byName: 'Dee Door',
+      gateName: null,
+      people,
+    },
+    admission: null,
+  });
+
+  it('adds a household’s late arrivals to its pass, online', async () => {
+    const view = door({
+      scan: jest.fn(() =>
+        Promise.resolve<DoorAnswer>({ kind: 'result', result: passInside(2), isOffline: false }),
+      ),
+      passFor: jest.fn(() => null),
+    });
+
+    await openDoor(view);
+    await search('PASS0001');
+    await fireEvent.press(screen.getByText('Let in'));
+    await waitFor(() => {
+      expect(screen.getByText('Let more in')).toBeTruthy();
+    });
+    await fireEvent.press(screen.getByText('Let more in'));
+
+    expect(screen.getByText('How many more are coming in?')).toBeTruthy();
+    expect(screen.getByText('2 of 4 already in.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Let 2 in'));
+
+    await waitFor(() => {
+      expect(screen.getByText('4 of 4 in')).toBeTruthy();
+    });
+    expect(view.addPeople).toHaveBeenCalledWith(PASS, id(8), 2);
+  });
+
+  it('lets a whole order in at once, one ticket after another', async () => {
+    const view = door();
+
+    await openDoor(view);
+    await search('ML-SHRESTHA');
+
+    expect(screen.getByText('Order for Shrestha family')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Let in all 2'));
+
+    await waitFor(() => {
+      expect(view.scan).toHaveBeenCalledTimes(2);
+    });
+    expect(view.scan).toHaveBeenCalledWith({ ticketId: GUEST }, null);
+    expect(view.scan).toHaveBeenCalledWith({ ticketId: PASS }, null);
+  });
+
+  it('shows every door’s count by gate, and whether this phone has sent everything', async () => {
+    await openDoor(
+      door(
+        {},
+        {
+          serverStats: {
+            admitted: 3,
+            arrived: 6,
+            total: 12,
+            conflicts: 0,
+            byGate: [
+              { gateId: id(30), name: 'Main gate', admitted: 2 },
+              { gateId: id(31), name: 'Garden', admitted: 1 },
+            ],
+          },
+        },
+      ),
+    );
+
+    expect(screen.getByText('Let in so far')).toBeTruthy();
+    expect(screen.getByText('6 of 12 in')).toBeTruthy();
+    expect(screen.getByText('Garden')).toBeTruthy();
+    expect(screen.getByText('Everything scanned here has reached the server.')).toBeTruthy();
+  });
+});
