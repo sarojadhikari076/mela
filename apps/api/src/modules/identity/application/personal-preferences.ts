@@ -1,11 +1,11 @@
-import type { NotificationKind, Preferences, UpdatePreferences } from '@mela/contracts';
+import type { NotificationKind, Preferences, PushKind, UpdatePreferences } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
-import { emailsOffAfter, preferencesOf } from '../domain/preferences.js';
+import { emailsOffAfter, preferencesOf, pushesOffAfter } from '../domain/preferences.js';
 
-const STORED = { startPage: true, emailsOff: true } as const;
+const STORED = { startPage: true, emailsOff: true, pushesOff: true } as const;
 
 /**
  * A person's own choices, apart from any organisation's (decisions 845 and 846), and how other
@@ -25,7 +25,10 @@ export class PersonalPreferences {
    * Each switch saves itself, so two can arrive together: the row is locked while one change is
    * worked out from what is stored, and neither undoes the other.
    */
-  async update(userId: string, { startPage, emails }: UpdatePreferences): Promise<Preferences> {
+  async update(
+    userId: string,
+    { startPage, emails, pushes }: UpdatePreferences,
+  ): Promise<Preferences> {
     return this.prisma.$transaction(async (transaction) => {
       await transaction.userPreference.upsert({
         where: { userId },
@@ -44,6 +47,7 @@ export class PersonalPreferences {
         data: {
           ...(startPage !== undefined && { startPage }),
           ...(emails !== undefined && { emailsOff: emailsOffAfter(stored.emailsOff, emails) }),
+          ...(pushes !== undefined && { pushesOff: pushesOffAfter(stored.pushesOff, pushes) }),
         },
         select: STORED,
       });
@@ -56,6 +60,16 @@ export class PersonalPreferences {
   async switchedOff(userIds: readonly string[], kind: NotificationKind): Promise<Set<string>> {
     const rows = await this.prisma.userPreference.findMany({
       where: { userId: { in: [...userIds] }, emailsOff: { has: kind } },
+      select: { userId: true },
+    });
+
+    return new Set(rows.map(({ userId }) => userId));
+  }
+
+  /** Of these people, the ones who switched this push off (decision 1001). */
+  async pushSwitchedOff(userIds: readonly string[], kind: PushKind): Promise<Set<string>> {
+    const rows = await this.prisma.userPreference.findMany({
+      where: { userId: { in: [...userIds] }, pushesOff: { has: kind } },
       select: { userId: true },
     });
 

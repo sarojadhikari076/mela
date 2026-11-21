@@ -110,6 +110,27 @@
     "lock": "App lock",
     "lockNote": "Asks for {method} when the app opens and after five minutes away. For this phone.",
     "lockUnavailable": "Set a screen lock on this phone first.",
+    "notifications": "Notifications",
+    "notificationsNote": "Which pushes you get, on every phone you use Mela Business on. Saved to your account.",
+    "pushes": {
+      "off": "Notifications are off for Mela Business on this phone.",
+      "turnOn": "Turn on",
+      "openSettings": "Open Settings",
+      "unavailable": "This build of the app can’t receive pushes. The App Store and Play Store builds can.",
+      "failed": "That change wasn’t saved. Try again.",
+      "NEW_ENQUIRY": {
+        "label": "New enquiries",
+        "note": "When someone else on the team logs one."
+      },
+      "PAYMENT_DUE": {
+        "label": "Payments due tomorrow",
+        "note": "At 7 in the morning, so you can call ahead."
+      },
+      "MORNING_FUNCTIONS": {
+        "label": "Today’s functions",
+        "note": "At 7 in the morning, on a day with any."
+      }
+    },
     "account": "Your account",
     "deleteNote": "Removes your sign-in and details from Mela. Records stay with each team.",
     "deleteAccount": "Delete account"
@@ -714,5 +735,13 @@
     "retry": "Try again",
     "openSheet": "Function sheet",
     "callShort": "Call"
+  },
+  "push": {
+    "offer": "Get a push when the venue needs you",
+    "offerLead": "A new enquiry, today’s functions, and families owing tomorrow. A lock screen never shows an amount or a number.",
+    "turnOn": "Turn on",
+    "notNow": "Not now",
+    "channel": "Bookings and functions",
+    "notHere": "That push was for an account that isn’t signed in on this phone."
   }
 }

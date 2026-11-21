@@ -13,6 +13,9 @@ apps/*/src/uniwind.d.ts
 # Written by Expo's type generation (route types and `expo-env.d.ts`), and git-ignored.
 apps/*/.expo/
 apps/*/expo-env.d.ts
+# The native projects `expo prebuild` writes from `app.config.ts`, and git-ignored (doc 23).
+apps/*/ios/
+apps/*/android/
 
 # Worktrees other sessions are working in. They are whole checkouts of this repository, so
 # formatting or linting them would reach into someone else's branch.

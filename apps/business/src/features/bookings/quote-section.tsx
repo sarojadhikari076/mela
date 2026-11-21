@@ -16,7 +16,7 @@ const IS_OPEN = new Set(['HELD', 'CONFIRMED']);
  * yet agreed; an open one shared, or recorded agreed in person. A change after agreement is
  * re-quoted by moving the date or the plates (P1g), and shared the same way.
  */
-export function quoteStepsFor(booking: BookingView, canWrite: boolean) {
+function quoteStepsFor(booking: BookingView, canWrite: boolean) {
   const isAgreed = booking.advanceMinor !== null;
 
   return {

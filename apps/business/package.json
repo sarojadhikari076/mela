@@ -43,6 +43,7 @@
     "expo-localization": "catalog:mobile",
     "expo-network": "catalog:mobile",
     "expo-router": "catalog:mobile",
+    "expo-notifications": "catalog:mobile",
     "expo-print": "catalog:mobile",
     "expo-secure-store": "catalog:mobile",
     "expo-sharing": "catalog:mobile",

@@ -18,6 +18,8 @@ import { AppLockProvider, useAppLock } from '../shared/app-lock';
 import { IS_FIRST_LAUNCH, useClearingTheLastInstall } from '../shared/install';
 import { LanguageProvider, useReadingLanguage } from '../shared/language';
 import { PHONE } from '../shared/phone';
+import { showPushesWhileOpen, useAndroidPushChannel, useRegisterThisPhone } from '../shared/push';
+import { useOpenTappedPush } from '../shared/push-taps';
 import { queryClient } from '../shared/query-client';
 import {
   APP,
@@ -38,6 +40,7 @@ if (!IS_FIRST_LAUNCH) {
 }
 
 connectQueriesToDevice();
+showPushesWhileOpen();
 
 type RoutesProps = { isSignedIn: boolean };
 
@@ -49,6 +52,7 @@ type RoutesProps = { isSignedIn: boolean };
  */
 function Routes({ isSignedIn }: RoutesProps) {
   const t = useTranslations('settings');
+  const pushes = useTranslations('push');
   const lock = useAppLock();
   const signOut = useSignOut();
   const [background, foreground, accent] = useThemeColor(['background', 'foreground', 'accent']);
@@ -58,6 +62,10 @@ function Routes({ isSignedIn }: RoutesProps) {
 
   // Here rather than above: once the session is read and a reinstall's leftovers are cleared (994).
   useLetGoOfRefusedSession();
+  // Push (decision 1001): this phone registered for the account in use, and a tap opened.
+  useRegisterThisPhone();
+  useOpenTappedPush();
+  useAndroidPushChannel(pushes('channel'));
   // A screen pushed onto another, with the system's back button, in the theme's colours.
   const header = {
     headerShown: true,

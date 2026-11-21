@@ -34,18 +34,12 @@ export type BookingScreenProps = BookingActions & {
   onRefresh: () => void;
 };
 
-/**
- * Which steps a booking offers (doc 22, P1d and P1g): holding for an enquiry; moving, releasing
- * and cancelling a hold the family hasn't agreed; and once they've agreed, while it still stands,
- * moving its date, changing its plates, releasing it or cancelling it by its terms. A hold past
- * its time is free for anyone, so it offers neither until held again.
- */
 /** A booking with a function to work from (decision 680): held, confirmed or completed, on a day. */
-export const hasFunction = ({ status, slot }: BookingView) =>
+const hasFunction = ({ status, slot }: BookingView) =>
   slot !== null && (status === 'HELD' || status === 'CONFIRMED' || status === 'COMPLETED');
 
 /** Whether a booking takes money now: confirmed, or held once the family agreed (decision 823). */
-export function takesMoneyNow(booking: BookingView): boolean {
+function takesMoneyNow(booking: BookingView): boolean {
   const isAgreed = booking.advanceMinor !== null;
 
   return booking.status === 'CONFIRMED' || (booking.status === 'HELD' && isAgreed);
@@ -59,6 +53,12 @@ function isLive(booking: BookingView, now: Date): boolean {
   );
 }
 
+/**
+ * Which steps a booking offers (doc 22, P1d and P1g): holding for an enquiry; moving, releasing
+ * and cancelling a hold the family hasn't agreed; and once they've agreed, while it still stands,
+ * moving its date, changing its plates, releasing it or cancelling it by its terms. A hold past
+ * its time is free for anyone, so it offers neither until held again.
+ */
 export function stepsFor(booking: BookingView, canWrite: boolean, now = new Date()) {
   const isAgreed = booking.advanceMinor !== null;
   const isHeld = booking.status === 'HELD' && !isAgreed;

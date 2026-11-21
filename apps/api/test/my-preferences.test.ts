@@ -51,13 +51,16 @@ const EVERY_EMAIL_ON = {
   PAYOUT_SENT: true,
 };
 
+const EVERY_PUSH_ON = { NEW_ENQUIRY: true, PAYMENT_DUE: true, MORNING_FUNCTIONS: true };
+
 describe('your preferences', () => {
-  it('start at the defaults: Home, and every email on', async () => {
+  it('start at the defaults: Home, and every email and push on', async () => {
     const person = await createAccount(app);
 
     expect(preferencesSchema.parse((await read(person).expect(200)).body)).toEqual({
       startPage: 'HOME',
       emails: EVERY_EMAIL_ON,
+      pushes: EVERY_PUSH_ON,
     });
   });
 
@@ -65,11 +68,13 @@ describe('your preferences', () => {
     const person = await createAccount(app);
 
     await change(person, { startPage: 'CALENDAR' }).expect(200);
+    await change(person, { pushes: { MORNING_FUNCTIONS: false } }).expect(200);
     const response = await change(person, { emails: { REFUNDS_OWED: false } }).expect(200);
 
     expect(preferencesSchema.parse(response.body)).toEqual({
       startPage: 'CALENDAR',
       emails: { ...EVERY_EMAIL_ON, REFUNDS_OWED: false },
+      pushes: { ...EVERY_PUSH_ON, MORNING_FUNCTIONS: false },
     });
     expect(preferencesSchema.parse((await read(person).expect(200)).body).emails.REFUNDS_OWED).toBe(
       false,
@@ -91,6 +96,7 @@ describe('your preferences', () => {
     expect(preferencesSchema.parse((await read(other).expect(200)).body)).toEqual({
       startPage: 'HOME',
       emails: EVERY_EMAIL_ON,
+      pushes: EVERY_PUSH_ON,
     });
     // No route takes a person's id, so there is no address to ask for someone else's.
     await request(app.getHttpServer())
@@ -107,6 +113,7 @@ describe('your preferences', () => {
       { startPage: 'SETTINGS' },
       { emails: { SIGN_IN_ALERTS: false } },
       { emails: { URGENT_ISSUE: 'no' } },
+      { pushes: { FIRST_SALE: false } },
       { userId: person.id, startPage: 'HOME' },
     ]) {
       const refused = await change(person, body).expect(422);

@@ -290,14 +290,23 @@ Mela Business already answers it at that path, through its own scheme until thes
 
 ### Push (decision 977)
 
-- **Devices.** The `notifications` module (doc 12's Phase 4 plan) gains a `device` table: the
-  person, the app, the platform, the Expo push token, the language and when it was last seen. A
-  device is registered at sign-in and removed at sign-out.
+- **Devices.** The `notifications` module has a `device` table (decision 1001): the session that
+  registered it, the person, the app, the platform, the Expo push token, the language and when it
+  was last seen. The app registers at sign-in, at each switch of account and as the language
+  changes; the row goes with its session, so signing out anywhere stops the pushes. A build with
+  no EAS project (every development build until M0) can't be given a token, and Settings says so.
 - **Sending.** The worker sends from outbox events through Expo's push service, which reaches Apple
-  and Google through one call.
+  and Google through one call, and drops a token Expo says is dead. Locally a push is an email in
+  Mailpit to `<user id>@push.localhost`, as an SMS is.
+- **Asking.** Today offers pushes once, after the app lock's offer, saying what they are before iOS
+  asks. Settings › Notifications shows the phone's answer, sends a refused one to the phone's own
+  Settings, and has a switch for each push the person's roles are sent.
+- **Tapping.** A push carries the account, the organisation and one of the app's own paths; a tap
+  switches to them if need be, closes any open sheet and opens the screen.
 - **The first notifications:**
-  - Mela Business: a new enquiry, a hold about to lapse, a payment due tomorrow, the morning's
-    functions, a door's sync conflicts, a first sale, sold out, a new issue, a refund run finished.
+  - Mela Business: built, a new enquiry (to whoever writes bookings, not whoever logged it), the
+    morning's functions and the families owing tomorrow (at 07:00 in Nepal); to come, a hold about
+    to lapse, a door's sync conflicts, a first sale, sold out, a new issue, a refund run finished.
   - Mela: tickets ready, the event tomorrow, an event changed or cancelled, a household's answer
     (to the host), a blessing waiting.
 - **What a notification says.** What happened and where. Never a code, an amount, a mobile number

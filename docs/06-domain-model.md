@@ -556,9 +556,19 @@ A ticket admits `ticket.admits` people (CHECK 1 to 30, default 1), and a scan re
 apart from any organisation: `start_page` (`HOME`, `EVENTS`, `CALENDAR`, `BOOKINGS`), where
 signing in lands, and `emails_off`, the `notification_kind`s they switched off (`URGENT_ISSUE`,
 `PUBLISH_FAILED`, `REFUNDS_OWED`, `PAYOUT_SENT`). No row is every default, and only what is off is
-stored, so a kind added later starts on for everyone. One row per user, its primary key the user's
-id, deleted with the account's other personal data. The dashboard's language stays on `user`, and
-the theme in the browser.
+stored, so a kind added later starts on for everyone. `pushes_off` does the same for the pushes
+to Mela Business (`push_kind`: `NEW_ENQUIRY`, `PAYMENT_DUE`, `MORNING_FUNCTIONS`, decision 1001).
+One row per user, its primary key the user's id, deleted with the account's other personal data.
+The dashboard's language stays on `user`, and the theme in the browser.
+
+### Phones that take pushes
+
+`device` (notifications, decision 1001) is one app on one phone that can be pushed, for one
+signed-in session: `session_id` (unique, `ON DELETE CASCADE`, so signing out anywhere removes it),
+`user_id`, `app` (`BUSINESS`, `MOBILE`), `platform` (`IOS`, `ANDROID`), `push_token` (CHECK: Expo's
+`ExponentPushToken[...]` shape), `language` (CHECK `en` or `ne`), `created_at`, `last_seen_at`.
+Unique on (`user_id`, `push_token`), so a person signed in twice on a phone is pushed once; several
+accounts on one phone are several rows with one token. A token Expo calls dead goes for every row.
 
 ## State machines
 

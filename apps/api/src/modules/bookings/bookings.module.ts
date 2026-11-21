@@ -30,6 +30,11 @@ import { ForwardBookService } from './application/forward-book.service.js';
 import { FunctionSheets } from './application/function-sheets.service.js';
 import { ScheduleFollowsAgreement } from './application/instalment-redraw.service.js';
 import { LapseHoldsProcessor, LAPSE_HOLDS_QUEUE } from './application/lapse-holds.processor.js';
+import {
+  MORNING_PUSHES_QUEUE,
+  MorningPushesProcessor,
+} from './application/morning-pushes.processor.js';
+import { MorningPushes } from './application/morning-pushes.service.js';
 import { PaidSoFar } from './application/paid-so-far.js';
 import { SeenPaymentsPaidSoFar } from './application/payment-paid-so-far.js';
 import {
@@ -57,6 +62,7 @@ import { ForwardBookRepository } from './infrastructure/forward-book.repository.
 import { FunctionSheetsRepository } from './infrastructure/function-sheets.repository.js';
 import { HallBlocksRepository } from './infrastructure/hall-blocks.repository.js';
 import { InstalmentsRepository } from './infrastructure/instalments.repository.js';
+import { MorningCountsRepository } from './infrastructure/morning-counts.repository.js';
 import { PaymentsRepository } from './infrastructure/payments.repository.js';
 import { ReceiptNamesRepository } from './infrastructure/receipt-names.repository.js';
 import { ReceiptsRepository } from './infrastructure/receipts.repository.js';
@@ -81,10 +87,13 @@ const CORE = [
 
 /**
  * P1f's money (decisions 722 to 727): what both apps share, for receipts, reminders and the
- * waitlist's text. The reminders run in the worker, and are here so a test can run one sweep.
+ * waitlist's text. The reminders and the morning's pushes (1001) run in the worker, and are here
+ * so a test can run one sweep.
  */
 const MONEY = [
   InstalmentsRepository,
+  MorningCountsRepository,
+  MorningPushes,
   ScheduleFollowsAgreement,
   PaymentReminders,
   PaymentsRepository,
@@ -141,8 +150,9 @@ const MONEY = [
 export class BookingsModule {}
 
 /**
- * The sweeps: lapsing holds past their time and completing bookings that are over, and texting
- * families what falls due (decision 726) and when a slot they wait on frees (727).
+ * The sweeps: lapsing holds past their time and completing bookings that are over, texting
+ * families what falls due (decision 726) and when a slot they wait on frees (727), and the
+ * morning's pushes to each venue's team (1001).
  */
 @Module({
   imports: [
@@ -151,11 +161,13 @@ export class BookingsModule {}
     VenueReadsModule,
     BullModule.registerQueue({ name: LAPSE_HOLDS_QUEUE }),
     BullModule.registerQueue({ name: PAYMENT_REMINDERS_QUEUE }),
+    BullModule.registerQueue({ name: MORNING_PUSHES_QUEUE }),
   ],
   providers: [
     ...CORE,
     ...MONEY,
     LapseHoldsProcessor,
+    MorningPushesProcessor,
     PaymentRemindersProcessor,
     WaitlistTextsHandler,
   ],

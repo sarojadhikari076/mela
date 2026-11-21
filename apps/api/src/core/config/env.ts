@@ -113,6 +113,16 @@ const envSchema = z
     TWILIO_URL: z.url().default('https://api.twilio.com'),
     SMS_DAILY_LIMIT: z.coerce.number().int().positive().default(2_000),
 
+    /**
+     * Push to the apps (decision 1001) goes through Expo's push service, which reaches Apple and
+     * Google in one call. Unset, a deployment sends to Expo, and a laptop or a test sends each push
+     * to Mailpit as an email, as an SMS is. `EXPO_ACCESS_TOKEN` is needed only once the Expo
+     * account turns on enhanced push security.
+     */
+    PUSH_DELIVERY: z.enum(['expo', 'mailpit']).optional(),
+    EXPO_PUSH_URL: z.url().default('https://exp.host/--/api/v2/push/send'),
+    EXPO_ACCESS_TOKEN: z.string().min(1).optional(),
+
     // Each provider is off until its credentials are set. See docs/17-credentials-setup.md.
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
@@ -176,6 +186,13 @@ const envSchema = z
     {
       path: ['APPLE_PRIVATE_KEY'],
       message: 'Set all four APPLE_ values, or none',
+    },
+  )
+  .refine(
+    ({ NODE_ENV, PUSH_DELIVERY }) => NODE_ENV !== 'production' || PUSH_DELIVERY !== 'mailpit',
+    {
+      path: ['PUSH_DELIVERY'],
+      message: 'Production must send real pushes: leave PUSH_DELIVERY unset, or set it to expo',
     },
   )
   .refine(({ NODE_ENV, RESEND_API_KEY }) => NODE_ENV !== 'production' || Boolean(RESEND_API_KEY), {

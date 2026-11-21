@@ -218,6 +218,22 @@ nothing.
 `SMS_DAILY_LIMIT` caps the codes Mela sends in a day across both gateways (2,000 unless set).
 Past it, a code is refused with `SMS_UNAVAILABLE` and Sentry hears of it once.
 
+## Push to the apps: Expo
+
+**Cost:** free. **Works on localhost:** the API sends each push to Mailpit unless told otherwise,
+and a development build of an app can't be given a token until its EAS project exists (decision
+1001).
+
+1. Make an Expo account at expo.dev (doc 12's M0) and, from `apps/business`, run
+   `pnpm exec eas init` to create the project. Put its id in the app's environment as
+   `EAS_PROJECT_ID` (it reaches `extra.eas.projectId` in `app.config.ts`) and rebuild the app.
+2. For Android, add a Firebase project's service-account key to the Expo project under
+   **Credentials → Android → FCM V1**; iOS's push key is made by EAS Build when it asks.
+3. To send real pushes from a laptop, set `PUSH_DELIVERY=expo` in `.env`; a deployment sends to
+   Expo without it.
+4. Only if the Expo project turns on **enhanced push security**, make an access token under
+   **Account settings → Access tokens** and set it as `EXPO_ACCESS_TOKEN` on the API and worker.
+
 ## Deploying: what Claude needs from you
 
 `runbooks/first-deployment.md` is the deployment itself, and assumes the accounts below exist.

@@ -7,6 +7,8 @@ import { Fragment, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { PushSettings, type PushSettingsProps } from './push-settings';
+
 type SectionProps = { title: string; note: string; children: ReactNode };
 
 /** A setting's name, where it's kept, and its control, as the dashboard's account page has them. */
@@ -70,11 +72,14 @@ export type SettingsScreenProps = {
   onLockChange: (on: boolean) => void;
   /** To the account's deletion, which asks again before it does anything (decision 994). */
   onDeleteAccount: () => void;
+  /** The phone's permission and the account's switches for each push (decision 1001). */
+  pushes: PushSettingsProps;
 };
 
 /**
- * How the app reads and locks (decision 990). The language is the account's, as on the dashboard,
- * so it follows the person; the theme and the lock are this phone's. Each saves as it changes.
+ * How the app reads, locks and tells you things (decisions 990 and 1001). The language and which
+ * pushes you get are the account's, as on the dashboard, so they follow the person; the theme, the
+ * lock and the permission to push are this phone's. Each saves as it changes.
  */
 export function SettingsScreen(props: SettingsScreenProps) {
   const t = useTranslations('settings');
@@ -118,6 +123,10 @@ export function SettingsScreen(props: SettingsScreenProps) {
               onSelectedChange={props.onLockChange}
             />
           </Surface>
+        </Section>
+
+        <Section note={t('notificationsNote')} title={t('notifications')}>
+          <PushSettings {...props.pushes} />
         </Section>
 
         <Section note={t('deleteNote')} title={t('account')}>

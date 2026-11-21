@@ -57,6 +57,7 @@ export const fakeAuthClient = {
     setActive: jest.fn<Call>(),
     revoke: jest.fn<Call>(),
   },
+  organization: { setActive: jest.fn<Call>() },
   signOut: jest.fn(() => {
     fakePhone.inUse = null;
     fakePhone.signedIn = [];
@@ -90,6 +91,15 @@ export function setUpPhone(inUse: CurrentUser | null, ...others: CurrentUser[]):
 
     return Promise.resolve(found ? { data: {}, error: null } : { error: UNAUTHORIZED });
   });
+  fakeAuthClient.organization.setActive.mockReset().mockImplementation(({ organizationId }) => {
+    const member = fakePhone.inUse?.memberships.some(({ id }) => id === organizationId);
+
+    if (fakePhone.inUse && member && organizationId) {
+      fakePhone.inUse = { ...fakePhone.inUse, activeOrganizationId: organizationId };
+    }
+
+    return Promise.resolve(member ? { data: {}, error: null } : { error: UNAUTHORIZED });
+  });
   fakeAuthClient.multiSession.revoke.mockReset().mockImplementation(({ sessionToken }) => {
     fakePhone.signedIn = fakePhone.signedIn.filter((someone) => tokenOf(someone) !== sessionToken);
     fakePhone.inUse = fakePhone.signedIn[0] ?? null;
@@ -115,4 +125,12 @@ export function asksForACode(): void {
 
     return Promise.resolve({ data: { twoFactorRedirect: true }, error: null });
   });
+}
+
+/** `@mela/native/auth` for a test's `jest.mock`, its client this fake. */
+export const fakeAuthModule = { createNativeAuth: () => fakeAuthClient };
+
+/** `@mela/api-client` for a test's `jest.mock`, its `GET /v1/me` answered by this fake phone. */
+export function fakeApiModule(): object {
+  return { ...jest.requireActual<object>('@mela/api-client'), meControllerMe: me };
 }

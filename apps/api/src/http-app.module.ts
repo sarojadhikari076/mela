@@ -28,6 +28,7 @@ import { IdentityModule } from './modules/identity/index.js';
 import { InventoryModule } from './modules/inventory/index.js';
 import { InvoicesModule } from './modules/invoices/index.js';
 import { IssuesModule } from './modules/issues/index.js';
+import { NotificationsModule } from './modules/notifications/index.js';
 import { OrganizationsModule } from './modules/organizations/index.js';
 import { PaymentsModule } from './modules/payments/index.js';
 import { PayoutsModule } from './modules/payouts/index.js';
@@ -48,6 +49,7 @@ import { VenuesModule } from './modules/venues/index.js';
     HealthModule,
     LiveStreamModule,
     IdentityModule,
+    NotificationsModule,
     OrganizationsModule,
     PaymentsModule,
     InvoicesModule,

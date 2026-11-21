@@ -143,7 +143,7 @@ async function takeUpAnother(queryClient: QueryClient, except: string | null): P
  * Lets go of an account the API no longer takes, refused or deleted (decision 994): its database
  * and key go, and the next account on the phone takes over, or nobody when there's none.
  */
-export function useLeaveAccount(): (userId: string) => Promise<void> {
+function useLeaveAccount(): (userId: string) => Promise<void> {
   const queryClient = useQueryClient();
 
   return async (userId) => {

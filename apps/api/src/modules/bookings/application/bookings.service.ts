@@ -20,6 +20,7 @@ import {
 } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
+import { writeStaffPush } from '../../organizations/index.js';
 import {
   AppointmentNotFoundError,
   BookingNotFoundError,
@@ -121,6 +122,15 @@ export class BookingsService {
         await this.waitlistIn(transaction, booking, input.slot);
         await this.steps.record(transaction, booking, 'waitlisted');
       }
+
+      // The rest of the team hears of it on their phones (decision 1001); whoever logged it doesn't.
+      await writeStaffPush(transaction, {
+        kind: 'NEW_ENQUIRY',
+        organizationId: this.tenant.organizationId,
+        bookingId: id,
+        familyName: input.familyName,
+        exceptUserId: this.tenant.memberOrNull?.userId ?? null,
+      });
 
       return this.steps.viewIn(transaction, id);
     });

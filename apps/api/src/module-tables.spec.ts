@@ -77,6 +77,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   issues: ['Issue', 'IssueMessage'],
   media: ['Media'],
   messaging: ['Message'],
+  notifications: ['Device'],
   orders: ['Order', 'OrderAnswer', 'OrderEvent', 'OrderItem'],
   organizations: ['EventStaff', 'Invitation', 'Member', 'Organization'],
   payments: ['PaymentAccount', 'WebhookEvent'],

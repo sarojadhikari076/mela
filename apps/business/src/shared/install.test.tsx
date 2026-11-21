@@ -37,6 +37,7 @@ describe('the first launch after an install', () => {
     expect(PHONE.forget).toHaveBeenCalledWith('theme');
     expect(PHONE.forget).toHaveBeenCalledWith('app-lock');
     expect(PHONE.forget).toHaveBeenCalledWith('app-lock-offered');
+    expect(PHONE.forget).toHaveBeenCalledWith('push-offered');
     expect(deleteEveryAccountDatabase).toHaveBeenCalledWith('business');
     expect(markLaunched).toHaveBeenCalledWith('business');
   });

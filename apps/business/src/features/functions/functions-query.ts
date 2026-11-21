@@ -53,7 +53,7 @@ export function functionSheetQuery(organizationId: string, bookingId: string) {
 }
 
 /** Often enough to watch a hall fill on the night (decision 933). */
-export const ARRIVALS_POLL_MS = 20_000;
+const ARRIVALS_POLL_MS = 20_000;
 
 /**
  * The family's headcount as the venue may read it (doc 22, P2b; rule 4), counts only, and on the

@@ -513,8 +513,9 @@ see it say so, then sign out and find nothing of the account left on the phone. 
   cashier; dues and reminders (decision 999)
 - [x] Functions and the function sheet, printed or shared; headcount, arrivals and sharing the
   family's page (decision 1000)
-- [ ] Push: the `device` table, the worker's sender, a new enquiry, a payment due tomorrow, the
-  morning's functions
+- [x] Push: the `device` table, the worker's sender, a new enquiry, a payment due tomorrow, the
+  morning's functions; the offer, Settings' switches and a tap opening its screen (decision 1001).
+  Real delivery waits on M0's EAS project
 - [ ] Universal links from `app.melatickets.com`
 
 **M2 exit test:** on the reference Android, as a seeded member of Utsav Party Palace, log a phoned

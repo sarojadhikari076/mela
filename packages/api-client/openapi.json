@@ -3749,6 +3749,62 @@
         ]
       }
     },
+    "/v1/me/devices": {
+      "post": {
+        "operationId": "MyDevicesController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
     "/v1/me/organizations": {
       "get": {
         "operationId": "MeController_myOrganizationList",
@@ -25521,11 +25577,32 @@
               "PAYOUT_SENT"
             ],
             "additionalProperties": false
+          },
+          "pushes": {
+            "type": "object",
+            "properties": {
+              "NEW_ENQUIRY": {
+                "type": "boolean"
+              },
+              "PAYMENT_DUE": {
+                "type": "boolean"
+              },
+              "MORNING_FUNCTIONS": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "NEW_ENQUIRY",
+              "PAYMENT_DUE",
+              "MORNING_FUNCTIONS"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
           "startPage",
-          "emails"
+          "emails",
+          "pushes"
         ],
         "additionalProperties": false
       },
@@ -25558,8 +25635,75 @@
               }
             },
             "additionalProperties": false
+          },
+          "pushes": {
+            "type": "object",
+            "properties": {
+              "NEW_ENQUIRY": {
+                "type": "boolean"
+              },
+              "PAYMENT_DUE": {
+                "type": "boolean"
+              },
+              "MORNING_FUNCTIONS": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
           }
         },
+        "additionalProperties": false
+      },
+      "RegisterDeviceDto": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string",
+            "enum": [
+              "business",
+              "mobile"
+            ]
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ios",
+              "android"
+            ]
+          },
+          "pushToken": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^Expo(?:nent)?PushToken\\[.+\\]$"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ne"
+            ]
+          }
+        },
+        "required": [
+          "app",
+          "platform",
+          "pushToken",
+          "language"
+        ],
+        "additionalProperties": false
+      },
+      "DeviceDto_Output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
         "additionalProperties": false
       },
       "InvitationListDto_Output": {

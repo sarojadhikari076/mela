@@ -651,8 +651,8 @@ is the web's. A change that carries a session and no `Origin` passes the origin 
 ```
 x-mela-app: <business|mobile>/<version> (<ios|android>)    on every request from an app; logged
 GET    /v1/app-versions               public, a minute's cache: {minimum: {business, mobile}} (986)
-POST   /v1/me/devices                 (planned) {app, platform, pushToken, language}: registers this device for push
-DELETE /v1/me/devices/:deviceId       (planned) at sign-out
+POST   /v1/me/devices                 {app, platform, pushToken, language} → {id}: registers this phone for push
+                                      for the session's account, or updates it; it goes with its session (1001)
 ```
 
 Buyer accounts (decision 973, doc 12's B1) add Better Auth's phone-number and email-code sign-in

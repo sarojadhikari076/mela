@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type { ProductLine } from './offers.js';
 import type { OrganizationRole } from './organization.js';
+import { PUSH_KINDS } from './push.js';
 
 /** Where the dashboard opens once someone signs in (decision 845). */
 export const START_PAGES = ['HOME', 'EVENTS', 'CALENDAR', 'BOOKINGS'] as const;
@@ -54,11 +55,21 @@ const emailsSchema = z.object({
   PAYOUT_SENT: z.boolean(),
 });
 
+/** Whether each push that can be switched off is on, the same way (decision 1001). */
+const pushesSchema = z.object(
+  Object.fromEntries(PUSH_KINDS.map((kind) => [kind, z.boolean()])) as Record<
+    (typeof PUSH_KINDS)[number],
+    z.ZodBoolean
+  >,
+);
+
 /** A person's own choices, apart from any organisation's (decision 845). */
 export const preferencesSchema = z.object({
   startPage: z.enum(START_PAGES),
   /** Whether each email that can be switched off is on: true until they turn it off. */
   emails: emailsSchema,
+  /** Whether each push to the apps is on: true until they turn it off (decision 1001). */
+  pushes: pushesSchema,
 });
 
 /** One choice at a time, as each switch saves itself. */
@@ -66,10 +77,13 @@ export const updatePreferencesSchema = z
   .strictObject({
     startPage: z.enum(START_PAGES).optional(),
     emails: emailsSchema.partial().strict().optional(),
+    pushes: pushesSchema.partial().strict().optional(),
   })
-  .refine(({ startPage, emails }) => startPage !== undefined || emails !== undefined, {
-    message: 'Nothing to change',
-  });
+  .refine(
+    ({ startPage, emails, pushes }) =>
+      startPage !== undefined || emails !== undefined || pushes !== undefined,
+    { message: 'Nothing to change' },
+  );
 
 export type Preferences = z.infer<typeof preferencesSchema>;
 export type UpdatePreferences = z.infer<typeof updatePreferencesSchema>;

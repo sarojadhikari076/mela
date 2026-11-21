@@ -1,0 +1,53 @@
+// Owned by the notifications module (doc 23's Push, decisions 977 and 1001). One app on one phone
+// that can be sent a push, for one signed-in account: several accounts on one phone are several
+// rows with one token. Registered as a signed-in app starts, gone with its session at sign-out,
+// and dropped once Expo says the token no longer reaches a phone.
+
+// Which of Mela's apps holds the token.
+enum DeviceApp {
+  BUSINESS
+  MOBILE
+
+  @@map("device_app")
+}
+
+enum DevicePlatform {
+  IOS
+  ANDROID
+
+  @@map("device_platform")
+}
+
+model Device {
+  id         String         @id @default(uuid(7)) @db.Uuid
+  // The signed-in session that registered it. Signing out ends the session, and the row goes
+  // with it, so no push reaches a phone the person has left, even one signed out from elsewhere.
+  sessionId  String         @unique @map("session_id") @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  app        DeviceApp
+  platform   DevicePlatform
+  // Expo's `ExponentPushToken[...]`: the address a push goes to, never shown back to anyone.
+  pushToken  String         @map("push_token")
+  // The app's language when it last registered, `en` or `ne`, which a push is written in.
+  language   String         @default("en")
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  lastSeenAt DateTime       @default(now()) @map("last_seen_at") @db.Timestamptz
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // One row for a person on a phone, so a sign-in that never signed out can't push twice.
+  @@unique([userId, pushToken])
+  // A dead token is dropped for every account that holds it.
+  @@index([pushToken])
+  @@map("device")
+}
+
+// A push to the team that a person can switch off for themselves, as emails are (decision 846).
+enum PushKind {
+  NEW_ENQUIRY
+  PAYMENT_DUE
+  MORNING_FUNCTIONS
+
+  @@map("push_kind")
+}

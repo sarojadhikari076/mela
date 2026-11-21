@@ -55,7 +55,7 @@ export function ownerOfAnswers({ queries }: DehydratedState): string | null {
 }
 
 /** The API no longer takes the session the phone holds: signed out elsewhere, or deleted (994). */
-export class RefusedSession extends Error {
+class RefusedSession extends Error {
   constructor() {
     super('The API refused this session');
     this.name = 'RefusedSession';

@@ -52,6 +52,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     // Each signed-in person's database is encrypted with SQLCipher (decision 994).
     ['expo-sqlite', { useSQLCipher: true }],
+    // Push: a new enquiry, a payment due tomorrow, the morning's functions (decision 1001). The
+    // icon Android shows in its status bar is the mark alone, in white.
+    ['expo-notifications', { icon: './assets/monochrome-icon.png', color: '#e50914' }],
     // Inter, as on the dashboard, named by its PostScript names so one name works on iOS and
     // Android alike (decision 994). Nepali falls back to the phone's own Devanagari font.
     [
@@ -67,5 +70,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   locales: { ne: './locales/ne.json' },
   experiments: {
     typedRoutes: true,
+  },
+  // The EAS project push tokens are issued for (doc 12's M0). Until it exists, the app registers
+  // no device, and says nothing of it (decision 1001).
+  extra: {
+    eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
   },
 });

@@ -78,7 +78,7 @@ export function FunctionsScreen(props: FunctionsScreenProps) {
 type FunctionDaysProps = { sheets: readonly FunctionSheet[]; onOpen: (bookingId: string) => void };
 
 /** The functions under a heading a day, in the order the API gives them. */
-export function FunctionDays({ sheets, onOpen }: FunctionDaysProps) {
+function FunctionDays({ sheets, onOpen }: FunctionDaysProps) {
   const language = useLocale();
   const dates = [...new Set(sheets.map(({ date }) => date))];
 

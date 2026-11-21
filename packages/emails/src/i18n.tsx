@@ -9,14 +9,16 @@ import { en as buyerEn } from './messages/en.js';
 import { moneyNe } from './messages/money-ne.js';
 import { moneyEn } from './messages/money.js';
 import { ne as buyerNe } from './messages/ne.js';
+import { pushNe } from './messages/push-ne.js';
+import { pushEn } from './messages/push.js';
 import { staffNe } from './messages/staff-ne.js';
 import { staffEn } from './messages/staff.js';
 import { teamNe } from './messages/team-ne.js';
 import { teamEn } from './messages/team.js';
 
-/** Every email's words: a buyer's, the team's, about money, staff's and about complaints. */
-const en = { ...buyerEn, ...teamEn, ...moneyEn, ...staffEn, ...complaintsEn };
-const ne = { ...buyerNe, ...teamNe, ...moneyNe, ...staffNe, ...complaintsNe };
+/** Every email's words: a buyer's, the team's, about money, staff's, complaints', and pushes'. */
+const en = { ...buyerEn, ...teamEn, ...moneyEn, ...staffEn, ...complaintsEn, ...pushEn };
+const ne = { ...buyerNe, ...teamNe, ...moneyNe, ...staffNe, ...complaintsNe, ...pushNe };
 
 const MESSAGES = { en, ne } as const;
 

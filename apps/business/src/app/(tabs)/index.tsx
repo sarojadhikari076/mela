@@ -11,6 +11,7 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { HomeScreen } from '../../features/home/home-screen';
 import { LockOffer } from '../../features/lock/lock-offer';
+import { PushOffer } from '../../features/push/push-offer';
 import { forwardBookQuery } from '../../features/today/forward-book';
 import { TodayScreen } from '../../features/today/today-screen';
 import { deviceAccountsQuery } from '../../shared/accounts';
@@ -18,6 +19,7 @@ import { useAppLock } from '../../shared/app-lock';
 import { heldInvitation } from '../../shared/invitation';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation, useSwitchOrganisation } from '../../shared/organisations';
+import { usePushOffer } from '../../shared/push';
 import { useCurrentSession } from '../../shared/session';
 import { TabHeader } from '../../shared/tab-header';
 import { TabScroll } from '../../shared/tab-scroll';
@@ -32,6 +34,10 @@ export default function HomeRoute() {
   const { organisation, isVenue } = useActiveOrganisation();
   const switchTo = useSwitchOrganisation();
   const lock = useAppLock();
+  // Offered once on a phone that can lock, until it's turned on or put off (decision 981).
+  const isLockOffered = !lock.isOn && !lock.isOffered && Boolean(lock.methodName);
+  // Pushes, offered once the lock's offer is answered (decision 1001).
+  const pushOffer = usePushOffer(isLockOffered);
   // Read ahead, so the account sheet opens at its full height rather than growing (decision 991).
   useQuery(deviceAccountsQuery);
 
@@ -49,8 +55,7 @@ export default function HomeRoute() {
     return <Waiting />;
   }
 
-  // Offered once on a phone that can lock, until it's turned on or put off (decision 981).
-  const lockOffer = !lock.isOn && !lock.isOffered && lock.methodName && (
+  const lockOffer = isLockOffered && lock.methodName && (
     <LockOffer
       methodName={lock.methodName}
       onDismiss={lock.dismissOffer}
@@ -59,9 +64,15 @@ export default function HomeRoute() {
       }}
     />
   );
+  const offers = (
+    <>
+      {lockOffer}
+      {pushOffer.isShown && <PushOffer onDismiss={pushOffer.dismiss} onTurnOn={pushOffer.turnOn} />}
+    </>
+  );
 
   if (isVenue && organisation) {
-    return <TodayRoute lockOffer={lockOffer} organizationId={organisation.id} />;
+    return <TodayRoute offers={offers} organizationId={organisation.id} />;
   }
 
   return (
@@ -70,7 +81,7 @@ export default function HomeRoute() {
       notice={
         <>
           <OfflineNotice updatedAt={updatedAt} />
-          {lockOffer}
+          {offers}
         </>
       }
       onOpenAccount={() => {
@@ -94,10 +105,10 @@ function Waiting() {
   );
 }
 
-type TodayRouteProps = { organizationId: string; lockOffer: ReactNode };
+type TodayRouteProps = { organizationId: string; offers: ReactNode };
 
 /** Today, from the forward book: kept on the phone, so it opens offline with when it was fetched. */
-function TodayRoute({ organizationId, lockOffer }: TodayRouteProps) {
+function TodayRoute({ organizationId, offers }: TodayRouteProps) {
   const t = useTranslations('today');
   const router = useRouter();
   const language = useLocale();
@@ -137,7 +148,7 @@ function TodayRoute({ organizationId, lockOffer }: TodayRouteProps) {
       notices={
         <>
           <OfflineNotice updatedAt={book.dataUpdatedAt} />
-          {lockOffer}
+          {offers}
         </>
       }
       onCall={(phone) => {

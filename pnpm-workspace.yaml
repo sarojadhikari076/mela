@@ -260,6 +260,8 @@ catalogs:
     # The function sheet's PDF printed, or shared to the kitchen's WhatsApp (decision 1000).
     expo-print: 58.0.9
     expo-sharing: 58.0.23
+    # Push: a new enquiry, a payment due tomorrow, the morning's functions (decisions 977, 1001).
+    expo-notifications: 58.1.9
     # Hermes has no Intl.PluralRules, which ICU plurals need, so the apps force this polyfill
     # with English and Nepali's rules (decision 988).
     '@formatjs/intl-pluralrules': 7.1.0
