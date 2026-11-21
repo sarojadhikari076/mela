@@ -43,9 +43,10 @@ only after M0); gated on `c0f3b73f` after one flaky run (doc 20, React #419). **
 late arrivals, whole orders, counts, sound, background sending; gated on `95c8a0d0` and
 `a5742a46`. **M4** (1008): the box office, sell, print or share, takings; gated on `fde0c9a7`
 (third run: two dashboard flakes, doc 20). **M5** (R1 waits on the store accounts, M0): the
-organiser's **Home** is built (1009: sentence, figures, chart, needs you, coming up, orders, live).
-**Next:** the gate for 1009, then M5's orders and attendees. The camera spike and the background
-task need real phones (971, doc 20); Android runs when the owner asks.
+organiser's **Home** is built (1009: sentence, figures, chart, needs you, coming up, orders, live),
+gated on `442cf356`. **Next:** M5's orders and attendees (search, an order, resend, edits,
+invoice, refund with the two-step code). The camera spike and the background task need real
+phones (971, doc 20); Android runs when the owner asks.
 
 ## The deployment
 
