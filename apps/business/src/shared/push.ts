@@ -9,10 +9,9 @@ import {
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
-import { PHONE } from './phone';
 import { api, APP, PHONE_SCOPE, useCurrentSession } from './session';
 
 /*
@@ -31,12 +30,6 @@ export const CAN_TAKE_PUSHES = typeof EAS_PROJECT_ID === 'string';
 
 /** Android sends each push through a channel the app made; the API names this one. */
 const CHANNEL = 'default';
-
-/** The push offer, once answered, isn't made again on this phone. */
-const OFFERED = 'push-offered';
-
-/** What the last install chose, cleared on a first launch (decision 994). */
-export const PUSH_SETTINGS = [OFFERED] as const;
 
 /** A push that arrives while the app is open shows as it would were the app closed. */
 export function showPushesWhileOpen(): void {
@@ -76,29 +69,6 @@ export function useAskForPushes(): () => Promise<void> {
   return async () => {
     await Notifications.requestPermissionsAsync();
     await queryClient.invalidateQueries({ queryKey: pushPermissionQuery.queryKey });
-  };
-}
-
-/**
- * Today's offer (decision 1001): made once on a phone not yet asked, and only after the app lock's
- * offer is answered, so a new phone never shows two at once.
- */
-export function usePushOffer(isLockOfferShown: boolean) {
-  const permission = useQuery(pushPermissionQuery).data;
-  const ask = useAskForPushes();
-  const [isAnswered, setIsAnswered] = useState(() => PHONE.read(OFFERED) === 'yes');
-  const answer = () => {
-    PHONE.write(OFFERED, 'yes');
-    setIsAnswered(true);
-  };
-
-  return {
-    isShown: !isLockOfferShown && !isAnswered && permission === 'undetermined',
-    turnOn: () => {
-      answer();
-      void ask();
-    },
-    dismiss: answer,
   };
 }
 

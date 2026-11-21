@@ -281,7 +281,17 @@ opens the web when the app isn't installed, and email and SMS links stay as they
 | Link | Opens |
 |---|---|
 | `melatickets.com` `/e/*`, `/orders/*`, `/f/*`, `/i/*`, `/q/*`, `/receipts/*`, `/a/*` (not `/screen`), `/issues/*`, `/find-tickets`, `/my-data` | Mela |
-| `app.melatickets.com/*`, `door.melatickets.com` | Mela Business |
+| `app.melatickets.com` `/venue/*`, `/reset-password`, `/invite`, and `/switch` into a venue page (iOS only: Android can't match a query); `door.melatickets.com` (M3) | Mela Business |
+
+Mela Business claims only the dashboard pages it has a screen for (decision 1002), so a link to an
+event or a setting stays in the browser rather than opening an app that can't show it. The app
+opens each at its own screen (`/venue/bookings/:id` at a booking, `/venue/functions` at the
+Functions tab; a venue page it lacks at Today), and `/switch?org=&to=` makes the email's
+organisation the one in use first. The paths live in `@mela/contracts` (`native-links.ts`), which
+the dashboard's files, the app's mapping (`+native-intent.tsx`) and a test of `app.config.ts` all
+read. The dashboard serves the files once `APPLE_TEAM_ID` and `ANDROID_CERT_FINGERPRINTS` are set
+on its host, and Not found until then; Apple's file also lets the app's sign-in fill the
+dashboard's saved passwords, and Google's lets Android do the same.
 
 A link's fragment (`#token`, `#key`) reaches the app intact, so a token never moves into a query
 string. Expo Router drops a native link's fragment, so a screen reads it from the link itself

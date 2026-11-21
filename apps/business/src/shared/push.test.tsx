@@ -8,7 +8,8 @@ import type * as FakeAuth from '../../test/fake-auth';
 import { renderAppHook, testQueryClient } from '../../test/render';
 
 import { PHONE } from './phone';
-import { pushKindsFor, usePushOffer, useRegisterThisPhone } from './push';
+import { pushKindsFor, useRegisterThisPhone } from './push';
+import { usePushOffer } from './push-offer';
 import { ME_QUERY } from './session';
 
 jest.mock(

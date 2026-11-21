@@ -19,7 +19,7 @@ import { useAppLock } from '../../shared/app-lock';
 import { heldInvitation } from '../../shared/invitation';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation, useSwitchOrganisation } from '../../shared/organisations';
-import { usePushOffer } from '../../shared/push';
+import { usePushOffer } from '../../shared/push-offer';
 import { useCurrentSession } from '../../shared/session';
 import { TabHeader } from '../../shared/tab-header';
 import { TabScroll } from '../../shared/tab-scroll';

@@ -516,7 +516,9 @@ see it say so, then sign out and find nothing of the account left on the phone. 
 - [x] Push: the `device` table, the worker's sender, a new enquiry, a payment due tomorrow, the
   morning's functions; the offer, Settings' switches and a tap opening its screen (decision 1001).
   Real delivery waits on M0's EAS project
-- [ ] Universal links from `app.melatickets.com`
+- [x] Universal links from `app.melatickets.com`: the venue's pages, the reset and invitation
+  links, a team email's switch, and the dashboard's saved passwords (decision 1002). Verified on a
+  phone once M0 gives the team id and signing certificate
 
 **M2 exit test:** on the reference Android, as a seeded member of Utsav Party Palace, log a phoned
 enquiry, hold a saait date, send the quote by WhatsApp, record the Shresthas' cash payment and share

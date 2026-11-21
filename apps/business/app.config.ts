@@ -1,5 +1,8 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
+/** The dashboard, whose links open the app once its files are served there (decision 1002). */
+const DASHBOARD_HOST = 'app.melatickets.com';
+
 /**
  * Mela Business (doc 23). The native projects are generated from this file by `expo prebuild`
  * and never committed. The bundle id can never change once the app is published (decision 979).
@@ -17,11 +20,31 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: 'com.melatickets.business',
     supportsTablet: true,
+    // The dashboard's venue pages, password resets and invitations open here, and its saved
+    // passwords fill the sign-in (decision 1002; the paths are in `@mela/contracts`). Only a build
+    // signed by Mela's Apple team can claim them, and Xcode won't build the entitlement without
+    // one, so a development build on a Mac with no team leaves them out and uses the scheme.
+    ...(process.env.APPLE_TEAM_ID && {
+      associatedDomains: [`applinks:${DASHBOARD_HOST}`, `webcredentials:${DASHBOARD_HOST}`],
+    }),
   },
   android: {
     package: 'com.melatickets.business',
     // Nothing of the session, the database or its key goes into Android's backups (doc 23).
     allowBackup: false,
+    // The same links as on iOS, less a team email's switch: Android can't match its query.
+    intentFilters: [
+      {
+        action: 'VIEW',
+        autoVerify: true,
+        data: [
+          { scheme: 'https', host: DASHBOARD_HOST, pathPrefix: '/venue' },
+          { scheme: 'https', host: DASHBOARD_HOST, path: '/reset-password' },
+          { scheme: 'https', host: DASHBOARD_HOST, path: '/invite' },
+        ],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+    ],
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       monochromeImage: './assets/monochrome-icon.png',

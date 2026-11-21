@@ -8,6 +8,7 @@ import { useTranslations } from 'use-intl';
 
 import { deviceAccountsQuery, useSwitchAccount } from './accounts';
 import { useSwitchOrganisation } from './organisations';
+import { useAndroidPushChannel, useRegisterThisPhone } from './push';
 import { useCurrentSession } from './session';
 
 /**
@@ -80,4 +81,16 @@ export function useOpenTappedPush(): void {
       onTap(push.data);
     }
   }, [response]);
+}
+
+/**
+ * Push on this phone (decision 1001), for the root layout: registered for the account in use,
+ * Android's channel named in the app's language, and a tapped push opened.
+ */
+export function usePushOnThisPhone(): void {
+  const t = useTranslations('push');
+
+  useRegisterThisPhone();
+  useAndroidPushChannel(t('channel'));
+  useOpenTappedPush();
 }

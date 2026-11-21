@@ -234,6 +234,26 @@ and a development build of an app can't be given a token until its EAS project e
 4. Only if the Expo project turns on **enhanced push security**, make an access token under
    **Account settings → Access tokens** and set it as `EXPO_ACCESS_TOKEN` on the API and worker.
 
+## Links into Mela Business
+
+**Cost:** free, once the developer accounts exist (M0). **Works on localhost:** no: Apple and
+Google fetch the files from `app.melatickets.com` itself (decision 1002).
+
+1. **Apple's Team ID:** developer.apple.com → **Membership details** → Team ID, ten letters and
+   digits. It is the `APPLE_TEAM_ID` Sign in with Apple already uses.
+2. **Android's certificate:** Play Console → the app → **Test and release → App integrity → App
+   signing** → the app signing key's **SHA-256 certificate fingerprint**. Add the upload key's
+   too while testing builds signed by it, comma-separated.
+3. Set `APPLE_TEAM_ID` in the app's EAS build environment too: a build without it doesn't claim
+   the domain, as Xcode can't sign the entitlement without a team.
+4. Set both on the dashboard's Vercel project:
+   `pnpm ops vercel env add APPLE_TEAM_ID production --cwd apps/dashboard` and
+   `pnpm ops vercel env add ANDROID_CERT_FINGERPRINTS production --cwd apps/dashboard`, then
+   `pnpm release dashboard`.
+5. Check `https://app.melatickets.com/.well-known/apple-app-site-association` and
+   `/.well-known/assetlinks.json` answer JSON, and Google's
+   [statement list tester](https://developers.google.com/digital-asset-links/tools/generator).
+
 ## Deploying: what Claude needs from you
 
 `runbooks/first-deployment.md` is the deployment itself, and assumes the accounts below exist.

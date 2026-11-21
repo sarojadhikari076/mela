@@ -56,6 +56,9 @@ export const pushDataSchema = z.object({
     .regex(/^(?:\/[a-z0-9-]+)+$/i),
 });
 
+/** One of the apps' own screens, as a push or a link opens it: a path, never a link out. */
+export const appPathSchema = pushDataSchema.shape.path;
+
 export type RegisterDevice = z.infer<typeof registerDeviceSchema>;
 export type DeviceView = z.infer<typeof deviceSchema>;
 export type PushData = z.infer<typeof pushDataSchema>;

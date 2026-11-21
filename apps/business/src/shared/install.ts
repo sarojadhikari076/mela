@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { LOCK_SETTINGS } from './app-lock';
 import { PHONE } from './phone';
-import { PUSH_SETTINGS } from './push';
+import { PUSH_SETTINGS } from './push-offer';
 import { APP, auth } from './session';
 
 /** Read once as the app starts: whether this is the first launch since it was installed. */

@@ -43,8 +43,9 @@ shell, Today, the calendar, bookings, a booking's quote, agreement and schedule,
 receipts, takings, dues) and functions (the sheet printed or shared, headcount). **Push is built**
 (1001): the `device` table gone with its session, Expo's sender (Mailpit locally), a new enquiry,
 the 07:00 functions and dues, the offer, Settings' switches, a tap opening its screen. Real pushes
-wait on M0's EAS project. iOS simulator only. **Next:** universal links, then `pnpm gate` for
-994-1001. Android runs when the owner asks; Google and Apple wait on M0; Sentry on release builds.
+wait on M0's EAS project. **Links are built** (1002): the dashboard's venue pages, reset and
+invitation links open the app's screens, once M0's team id and certificate are set. iOS simulator
+only. **Next:** `pnpm gate` for 994-1002, then M2's exit test on Android when the owner asks.
 
 ## The deployment
 
@@ -73,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001).
+- **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002).
 - **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).
