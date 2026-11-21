@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { useShareMessage } from '../../features/bookings/use-payment-actions';
+import { OrganiserMoney } from '../../features/finance/organiser-money';
 import { moneyDueQuery, takingsQuery } from '../../features/takings/takings-query';
 import { TakingsScreen, type TakingsTab } from '../../features/takings/takings-screen';
 import { familyWords } from '../../shared/family-words';
@@ -16,19 +17,30 @@ import { usePull } from '../../shared/use-pull';
 /** The week ahead, the money due a palace plans its week around. */
 const WEEK = 7;
 
-/** A venue's takings tab (decision 999). Hidden for any other organisation. */
+/**
+ * The Money tab: a venue's takings (decision 999), or an organiser's sales, payouts, statement and
+ * entertainment tax (decision 1014). Hidden for anyone else.
+ */
 export default function MoneyRoute() {
   const { organisation, isVenue } = useActiveOrganisation();
 
-  if (!organisation || !isVenue) {
+  if (!organisation) {
     return null;
   }
 
-  return (
+  return isVenue ? (
     <VenueTakings
       key={organisation.id}
       organizationId={organisation.id}
       venueName={organisation.name}
+    />
+  ) : (
+    <OrganiserMoney
+      key={organisation.id}
+      organizationId={organisation.id}
+      ownCurrency={organisation.currency}
+      role={organisation.role}
+      timeZone={organisation.timeZone}
     />
   );
 }

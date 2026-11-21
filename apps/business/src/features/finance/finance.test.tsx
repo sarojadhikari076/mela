@@ -1,0 +1,214 @@
+import { describe, expect, it, jest } from '@jest/globals';
+import type {
+  BankPayout,
+  EntertainmentTaxReport,
+  LedgerBalance,
+  SalesSummary,
+} from '@mela/contracts';
+import { addDays, formatMoney } from '@mela/i18n';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+
+import { renderScreen } from '../../../test/render';
+
+import { BankPayouts, type BankPayoutsProps } from './bank-payouts';
+import { FinanceScreen, type FinanceScreenProps } from './finance-screen';
+import { PayoutForm, type PayoutFormProps } from './payout-form';
+import { recentTaxPeriods } from './tax-periods';
+import { TaxScreen, type TaxScreenProps } from './tax-screen';
+
+const id = (n: number) => `019a0000-0000-7000-8000-${String(n).padStart(12, '0')}`;
+const rupees = (amountMinor: number) => ({ amountMinor, currency: 'NPR' as const });
+
+const SALES: SalesSummary = {
+  currency: 'NPR',
+  currencies: ['NPR'],
+  orderCount: 100,
+  itemCount: 246,
+  gross: rupees(61_741_000),
+  organiserReceives: rupees(58_800_000),
+  byTicket: [],
+};
+
+const BALANCE: LedgerBalance = {
+  currency: 'NPR',
+  balance: rupees(5_000_000),
+  available: rupees(3_000_000),
+  held: rupees(2_000_000),
+  nextReleaseAt: '2026-12-01T00:00:00.000Z',
+  collected: rupees(9_000_000),
+  boxOfficeFeesOwed: rupees(60_000),
+};
+
+function finance(change: Partial<FinanceScreenProps> = {}): FinanceScreenProps {
+  return {
+    header: null,
+    sales: SALES,
+    balance: BALANCE,
+    hold: { basis: 'EVENT_END', days: 7 },
+    bank: null,
+    currencies: ['NPR'],
+    currency: 'NPR',
+    onCurrency: jest.fn(),
+    showsTax: true,
+    timeZone: 'Asia/Kathmandu',
+    failed: false,
+    onRetry: jest.fn(),
+    isRefreshing: false,
+    onRefresh: jest.fn(),
+    onStatement: jest.fn(),
+    onTax: jest.fn(),
+    ...change,
+  };
+}
+
+describe('an organiser’s money in Mela Business (M5)', () => {
+  it('shows what buyers paid, what the organisation receives, and Mela’s fees', async () => {
+    await renderScreen(<FinanceScreen {...finance({ balance: undefined })} />);
+
+    expect(screen.getByText(formatMoney(rupees(61_741_000)))).toBeTruthy();
+    expect(screen.getByText(formatMoney(rupees(58_800_000)))).toBeTruthy();
+    expect(screen.getByText(formatMoney(rupees(2_941_000)))).toBeTruthy();
+    expect(screen.queryByText('Statement')).toBeNull();
+  });
+
+  it('shows what’s available and held, and opens the statement and the tax', async () => {
+    const props = finance();
+
+    await renderScreen(<FinanceScreen {...props} />);
+
+    expect(screen.getByText(formatMoney(rupees(3_000_000)))).toBeTruthy();
+    expect(screen.getByText('Held 7 days after the event, for refunds.')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Statement'));
+    await fireEvent.press(screen.getByText('Entertainment tax'));
+
+    expect(props.onStatement).toHaveBeenCalled();
+    expect(props.onTax).toHaveBeenCalled();
+  });
+});
+
+const PAYOUT: BankPayout = {
+  id: id(1),
+  status: 'REQUESTED',
+  amount: rupees(1_000_000),
+  bankName: 'Nabil Bank',
+  accountNumberLast4: '4321',
+  requestedAt: '2026-11-20T06:00:00.000Z',
+  requestedByName: 'Admin',
+  approvedAt: null,
+  sentAt: null,
+  paidAt: null,
+  bankReference: null,
+  failureReason: null,
+};
+
+function bank(change: Partial<BankPayoutsProps> = {}): BankPayoutsProps {
+  return {
+    payouts: [
+      PAYOUT,
+      { ...PAYOUT, id: id(2), status: 'PAID', amount: rupees(2_000_000), bankReference: 'NB-778' },
+    ],
+    blocked: null,
+    canTakeBack: true,
+    timeZone: 'Asia/Kathmandu',
+    onAsk: jest.fn(),
+    onTakeBack: jest.fn(),
+    ...change,
+  };
+}
+
+describe('payouts to the bank', () => {
+  it('lists each payout with where it is, and takes back one still waiting', async () => {
+    const props = bank();
+
+    await renderScreen(<BankPayouts {...props} />);
+
+    expect(screen.getByText('Asked for')).toBeTruthy();
+    expect(screen.getByText('Paid')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText(formatMoney(rupees(1_000_000))));
+    await fireEvent.press(screen.getByText('Ask for a payout'));
+
+    expect(props.onTakeBack).toHaveBeenCalledWith(PAYOUT);
+    expect(props.onAsk).toHaveBeenCalled();
+  });
+
+  it('says why a payout can’t be asked for', async () => {
+    await renderScreen(<BankPayouts {...bank({ blocked: 'needsCheck', canTakeBack: false })} />);
+
+    expect(screen.queryByText('Ask for a payout')).toBeNull();
+    expect(
+      screen.getByText('Mela pays out once it has checked your identity and bank account.'),
+    ).toBeTruthy();
+  });
+
+  it('asks for no more than is available', async () => {
+    const onAsk = jest.fn<PayoutFormProps['onAsk']>(() => Promise.resolve(null));
+
+    await renderScreen(
+      <PayoutForm
+        accountNumberLast4="4321"
+        available={rupees(3_000_000)}
+        bankName="Nabil Bank"
+        onAsk={onAsk}
+      />,
+    );
+
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '40000');
+    expect(screen.getByText(`Ask for ${formatMoney(rupees(0))}`)).toBeDisabled();
+
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '10000');
+    await fireEvent.press(screen.getByText(`Ask for ${formatMoney(rupees(1_000_000))}`));
+
+    await waitFor(() => {
+      expect(onAsk).toHaveBeenCalledWith({ currency: 'NPR', amountMinor: 1_000_000 });
+    });
+  });
+});
+
+const REPORT: EntertainmentTaxReport = {
+  currency: 'NPR',
+  rateBp: 500,
+  lines: [
+    {
+      event: { id: id(5), name: 'Dhun Nights: Kathmandu', startsAt: '2026-11-07T12:15:00.000Z' },
+      tickets: 120,
+      admissions: rupees(30_000_000),
+      tax: rupees(1_500_000),
+    },
+  ],
+  total: { tickets: 120, admissions: rupees(30_000_000), tax: rupees(1_500_000) },
+};
+
+describe('entertainment tax', () => {
+  it('covers Nepali months up to today, the current one ending today', () => {
+    const [current, last] = recentTaxPeriods('2026-11-21', 2);
+
+    expect(current?.to).toBe('2026-11-21');
+    expect(last?.to).toBe(addDays(current?.from ?? '', -1));
+  });
+
+  it('shows the tax due by event, and shares the report', async () => {
+    const props: TaxScreenProps = {
+      periods: recentTaxPeriods('2026-11-21', 4),
+      period: recentTaxPeriods('2026-11-21', 1)[0]?.key ?? '',
+      onPeriod: jest.fn(),
+      rate: '',
+      onRate: jest.fn(),
+      isRateValid: true,
+      report: REPORT,
+      failed: false,
+      onRetry: jest.fn(),
+      isSharing: false,
+      onShare: jest.fn(),
+    };
+
+    await renderScreen(<TaxScreen {...props} />);
+
+    expect(screen.getAllByText(formatMoney(rupees(1_500_000)))).toHaveLength(2);
+    expect(screen.getByText('Dhun Nights: Kathmandu')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Share the report (CSV)'));
+    expect(props.onShare).toHaveBeenCalled();
+  });
+});

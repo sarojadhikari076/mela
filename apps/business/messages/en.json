@@ -190,7 +190,8 @@
     "money": "Takings",
     "orders": "Orders",
     "issues": "Issues",
-    "events": "Events"
+    "events": "Events",
+    "finance": "Money"
   },
   "header": {
     "organisation": "Organisation: {name}. Switch organisation",
@@ -1703,6 +1704,120 @@
       "totalRow": "All sellers",
       "feeOwed": "Mela’s fee on these, owed until a payout settles it",
       "line": "{tickets, plural, one {{tickets, number, count} ticket} other {{tickets, number, count} tickets}} · Cash {cash} · QR {qr} · Card {card}"
+    }
+  },
+  "finance": {
+    "title": "Money",
+    "currency": "Currency",
+    "failed": "Your money didn't open. Check the internet and try again.",
+    "retry": "Try again",
+    "figures": {
+      "allTime": "All time",
+      "buyersPaid": "Buyers paid",
+      "beforeProcessing": "Before card processing fees",
+      "youReceive": "You receive",
+      "melaFees": "Mela fees",
+      "ticketsAndItems": "{count, number, count} tickets and items",
+      "orders": "Orders"
+    },
+    "payouts": {
+      "title": "Payouts",
+      "available": "Available",
+      "availableOwed": "You owe Mela this, taken off your next payout",
+      "availableDetail": "Ready to pay out",
+      "held": "Held",
+      "heldUntil": "The first part is released on {date}",
+      "heldNone": "Nothing waiting",
+      "collected": "Collected for you",
+      "holdNote": "Held {days, plural, one {# day} other {# days}} after the event, for refunds.",
+      "holdNotePayment": "Each sale is held {days, plural, one {# day} other {# days}} for refunds.",
+      "doorFees": "Box office fees",
+      "emptyTitle": "Nothing here yet",
+      "emptyHint": "Money Mela collects for you, and its fee on door sales, shows here."
+    },
+    "statement": {
+      "title": "Statement",
+      "hint": "Every order paid, refund, door fee and payout, with the CSVs.",
+      "kind": {
+        "SALE_PROCEEDS": "Order paid",
+        "BOX_OFFICE_FEE": "Box office fee",
+        "BOX_OFFICE_FEE_REVERSED": "Box office fee returned",
+        "REFUND": "Refund",
+        "PAYOUT": "Payout to your bank",
+        "PAYOUT_RETURNED": "Payout returned",
+        "BOX_OFFICE_FEE_PAID": "Door fees paid to Mela",
+        "ADJUSTMENT": "Adjustment by Mela"
+      },
+      "heldUntil": "Held until {date}",
+      "currency": "Currency",
+      "shareStatement": "Statement (CSV)",
+      "shareDoorFees": "Door fees (CSV)",
+      "empty": {
+        "title": "No entries",
+        "none": "Nothing has been added in this currency yet."
+      },
+      "failed": "The statement didn't open. Check the internet and try again.",
+      "retry": "Try again",
+      "shareFailed": "The file couldn't be made. Try again."
+    },
+    "tax": {
+      "title": "Entertainment tax",
+      "hint": "What a Nepali month’s admissions owe the municipality.",
+      "description": "What your admissions owe the municipality, event by event: the tickets kept, at their price after discounts, without VAT or Mela’s fees.",
+      "period": "Month",
+      "rate": "Rate (%)",
+      "rateHint": "Leave it empty for 5%, or enter your municipality’s rate.",
+      "badRate": "Enter a rate from 0 to 50",
+      "taxDue": "Tax due",
+      "admissions": "Taxable admissions",
+      "tickets": "Admissions kept",
+      "rateNote": "At {rate}%. Kathmandu reportedly charges 5%: check your municipality’s rate with your accountant before you file.",
+      "byEvent": "By event",
+      "line": "{tickets, plural, one {{tickets, number, count} ticket} other {{tickets, number, count} tickets}} · {admissions}",
+      "empty": {
+        "title": "No admissions",
+        "hint": "Nothing was paid for in these days."
+      },
+      "share": "Share the report (CSV)",
+      "failed": "The report didn't open. Check the internet and try again.",
+      "retry": "Try again",
+      "shareFailed": "The file couldn't be made. Try again."
+    },
+    "bank": {
+      "title": "Payouts to your bank",
+      "description": "Mela sends what is available to the bank account it checked. Banks in Nepal usually take one working day.",
+      "ask": "Ask for a payout",
+      "askTitle": "Pay out to your bank?",
+      "askBody": "Mela sends it to {bank}, account ending {last4}, once it has approved it. Until then you can take it back.",
+      "amount": "Amount",
+      "amountHint": "Up to {most}",
+      "confirm": "Ask for {amount}",
+      "keep": "Keep it",
+      "asked": "Asked. Mela emails you as it moves on",
+      "ownerOnly": "Only the owner can ask for a payout.",
+      "needsCheck": "Mela pays out once it has checked your identity and bank account.",
+      "nothingAvailable": "Nothing is available to pay out yet.",
+      "cancelTitle": "Take back the payout of {amount}?",
+      "cancelBody": "The money goes back to what is available, and you can ask again at any time.",
+      "cancelConfirm": "Take it back",
+      "cancelled": "Taken back",
+      "account": "{bank} ···{last4}",
+      "askedBy": "by {name}",
+      "reference": "Reference {reference}",
+      "status": {
+        "REQUESTED": "Asked for",
+        "APPROVED": "Approved",
+        "SENT": "Sent",
+        "PAID": "Paid",
+        "FAILED": "Not paid",
+        "CANCELLED": "Cancelled"
+      },
+      "empty": {
+        "title": "No payouts yet",
+        "hint": "Payouts you ask for show here, with where each one is."
+      },
+      "checkOnDashboard": "Finish it on the dashboard, under Settings, Payments.",
+      "badAmount": "Enter an amount up to {most}"
     }
   }
 }

@@ -571,8 +571,8 @@ record a real payment on it.
 - [x] Issues: inbox, replies, logging one (decision 1011)
 - [x] An event: overview, lifecycle actions and the refund run, door team and gates, arrivals,
   guests with CSV import from Files, box office allocations (decisions 1012 and 1013)
-- [ ] Finance, payouts and statements, entertainment tax; push for a first sale, sold out and a
-  new issue
+- [ ] Finance, payouts and statements, entertainment tax (decision 1014); push for a first sale,
+  sold out and a new issue
 
 **M5 exit test:** as `admin@mela.com`, refund one ticket of a Riverside order with the two-step
 code, reply to an issue, import five guests from a CSV in Files, and get the sold-out notification

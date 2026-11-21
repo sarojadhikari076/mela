@@ -7,6 +7,20 @@ import { useActiveOrganisation } from '../../shared/organisations';
 /** Mela red, what you press (doc 04's house red), for the tab in use. */
 const HOUSE_RED = '#e50914';
 
+type Membership = ReturnType<typeof useActiveOrganisation>['organisation'];
+
+/**
+ * Which of a ticketing organisation's tabs the role reads (M5): its orders; its issues, door staff
+ * among those who work them; and its money, for the roles that see payouts (decision 1014).
+ */
+function ticketingTabs(organisation: Membership) {
+  const sells = organisation !== null && includesLine(organisation.offers, 'tickets');
+  const can = (subject: 'Order' | 'Issue' | 'PayoutAccount') =>
+    sells && roleCan(organisation.role, 'read', subject);
+
+  return { sellsTickets: can('Order'), worksIssues: can('Issue'), seesMoney: can('PayoutAccount') };
+}
+
 /**
  * The app's tabs, native on both platforms (doc 23). A venue has the palace's day, as the
  * dashboard's venue sections (decision 995); any other organisation has its home alone until its
@@ -16,16 +30,7 @@ const HOUSE_RED = '#e50914';
 export default function TabsLayout() {
   const t = useTranslations('tabs');
   const { organisation, isVenue } = useActiveOrganisation();
-  // An organisation that sells tickets has its orders, for the roles that read them (M5).
-  const sellsTickets =
-    organisation !== null &&
-    includesLine(organisation.offers, 'tickets') &&
-    roleCan(organisation.role, 'read', 'Order');
-  // And its issues, for the roles that work them, door staff among them (M5).
-  const worksIssues =
-    organisation !== null &&
-    includesLine(organisation.offers, 'tickets') &&
-    roleCan(organisation.role, 'read', 'Issue');
+  const { sellsTickets, worksIssues, seesMoney } = ticketingTabs(organisation);
 
   return (
     <NativeTabs tintColor={HOUSE_RED}>
@@ -76,8 +81,9 @@ export default function TabsLayout() {
           sf={{ default: 'tray', selected: 'tray.fill' }}
         />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger hidden={!isVenue} name="money">
-        <NativeTabs.Trigger.Label>{t('money')}</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger hidden={!isVenue && !seesMoney} name="money">
+        {/* A palace's takings by cashier, or an organiser's sales and payouts. */}
+        <NativeTabs.Trigger.Label>{isVenue ? t('money') : t('finance')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           md="payments"
           sf={{ default: 'banknote', selected: 'banknote.fill' }}

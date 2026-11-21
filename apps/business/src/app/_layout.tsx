@@ -58,6 +58,7 @@ const PAGE_SHEETS = [
   'event-guest',
   'guest-import',
   'event-allocation',
+  'payout',
 ] as const;
 
 /** Pages pushed onto a tab with the app's bar: a booking, a function, the door, the box office, an order, an issue, an event. */
@@ -74,6 +75,8 @@ const PAGES = [
   'event-door',
   'event-guests',
   'event-box-office',
+  'statement',
+  'entertainment-tax',
 ] as const;
 
 type RoutesProps = { isSignedIn: boolean };

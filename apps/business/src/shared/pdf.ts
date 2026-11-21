@@ -19,7 +19,7 @@ type PdfRequest = {
   headers?: Record<string, string>;
 };
 
-/** A PDF from the API, fetched as the signed-in account into the phone's cache. */
+/** A file from the API, a PDF or a CSV, fetched as the signed-in account into the phone's cache. */
 async function downloadPdf({ path, folder, fileName, headers }: PdfRequest): Promise<File> {
   const directory = new Directory(Paths.cache, folder);
 
@@ -33,16 +33,12 @@ async function downloadPdf({ path, folder, fileName, headers }: PdfRequest): Pro
   });
 }
 
-/**
- * A PDF printed through the phone's own printing (AirPrint, or Android's print service), or shared,
- * such as into WhatsApp (decision 1000). It's fetched as it's asked for; one that can't be says so
- * in `failed`, and closing the printer or the share sheet is no fault.
- */
-export function usePdfActions(failed: string) {
+/** Fetches a file the API makes as it's asked for, saying so in `failed` when it can't be. */
+function useFileFetch(failed: string) {
   const { toast } = useToast();
   const [isBusy, setIsBusy] = useState(false);
 
-  async function withPdf(request: PdfRequest, handOn: (file: File) => Promise<unknown>) {
+  async function withFile(request: PdfRequest, handOn: (file: File) => Promise<unknown>) {
     setIsBusy(true);
 
     const file = await downloadPdf(request).catch(() => null);
@@ -54,15 +50,43 @@ export function usePdfActions(failed: string) {
       return;
     }
 
+    // Closing the printer or the share sheet is no fault.
     await handOn(file).catch(() => undefined);
   }
 
+  return { isBusy, withFile };
+}
+
+/**
+ * A PDF printed through the phone's own printing (AirPrint, or Android's print service), or shared,
+ * such as into WhatsApp (decision 1000). It's fetched as it's asked for; one that can't be says so
+ * in `failed`, and closing the printer or the share sheet is no fault.
+ */
+export function usePdfActions(failed: string) {
+  const { isBusy, withFile } = useFileFetch(failed);
+
   return {
     isBusy,
-    print: (request: PdfRequest) => withPdf(request, (file) => printAsync({ uri: file.uri })),
+    print: (request: PdfRequest) => withFile(request, (file) => printAsync({ uri: file.uri })),
     share: (request: PdfRequest) =>
-      withPdf(request, (file) =>
+      withFile(request, (file) =>
         shareAsync(file.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' }),
+      ),
+  };
+}
+
+/**
+ * A spreadsheet the API makes, such as a statement or a tax report, shared as a CSV into Files,
+ * Numbers or an email to the accountant (decision 1014), as the dashboard downloads it.
+ */
+export function useCsvShare(failed: string) {
+  const { isBusy, withFile } = useFileFetch(failed);
+
+  return {
+    isBusy,
+    share: (request: PdfRequest) =>
+      withFile(request, (file) =>
+        shareAsync(file.uri, { mimeType: 'text/csv', UTI: 'public.comma-separated-values-text' }),
       ),
   };
 }
