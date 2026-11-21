@@ -11,11 +11,11 @@ import { useRouter } from 'expo-router';
 import { Alert } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { DASHBOARD_URL } from '../../lib/config';
 import { api } from '../../shared/session';
 import { useSlotText, type Names } from '../../shared/slot-text';
 
 import type { BookingActions } from './booking-actions';
+import { usePaymentActions } from './use-payment-actions';
 import { useQuoteActions } from './use-quote-actions';
 import { useVenueSteps } from './use-venue-steps';
 
@@ -28,6 +28,7 @@ export function useBookingActions(
   organizationId: string,
   booking: BookingView | undefined,
   names: Names,
+  venueName: string,
 ): BookingActions {
   const t = useTranslations('bookings.booking');
   const changes = useTranslations('bookings.changes');
@@ -37,6 +38,7 @@ export function useBookingActions(
   const { step, stepAfterYes } = useVenueSteps(organizationId);
   const quoteActions = useQuoteActions(organizationId, booking);
   const sheets = useBookingSheets(bookingId);
+  const payments = usePaymentActions(organizationId, bookingId, venueName);
   const slotText = useSlotText(names);
   const path = { orgId: organizationId, bookingId };
   const keep = t('keep');
@@ -44,6 +46,7 @@ export function useBookingActions(
   return {
     ...quoteActions,
     ...sheets,
+    ...payments,
     onRelease: () => {
       const words = isAgreed ? changes : t;
 
@@ -122,7 +125,7 @@ function useBookingSheets(
   | 'onHold'
   | 'onEditDetails'
   | 'onAddAppointment'
-  | 'onRecordOnDashboard'
+  | 'onRecordPayment'
   | 'onMakeQuote'
   | 'onChangePlates'
   | 'onSchedule'
@@ -142,8 +145,8 @@ function useBookingSheets(
     onAddAppointment: () => {
       router.push({ pathname: '/appointment', params: { bookingId } });
     },
-    onRecordOnDashboard: () => {
-      void openURL(`${DASHBOARD_URL}/venue/bookings/${bookingId}`);
+    onRecordPayment: () => {
+      router.push({ pathname: '/payment', params: { bookingId } });
     },
     onMakeQuote: () => {
       router.push({ pathname: '/quote', params: { bookingId } });

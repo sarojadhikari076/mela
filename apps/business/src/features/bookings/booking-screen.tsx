@@ -37,6 +37,13 @@ export type BookingScreenProps = BookingActions & {
  * moving its date, changing its plates, releasing it or cancelling it by its terms. A hold past
  * its time is free for anyone, so it offers neither until held again.
  */
+/** Whether a booking takes money now: confirmed, or held once the family agreed (decision 823). */
+export function takesMoneyNow(booking: BookingView): boolean {
+  const isAgreed = booking.advanceMinor !== null;
+
+  return booking.status === 'CONFIRMED' || (booking.status === 'HELD' && isAgreed);
+}
+
 /** Whether an agreed booking still stands: confirmed, or held with time left on its hold. */
 function isLive(booking: BookingView, now: Date): boolean {
   return (
@@ -61,19 +68,24 @@ export function stepsFor(booking: BookingView, canWrite: boolean, now = new Date
 
 /**
  * One family's booking (decision 823; decision 997): its name and state, the function's facts and
- * the one step it is at, then where it stands, the quote and its sharing, the money (recorded on
- * the dashboard until M2's money), the family's details, the slots they wait on and their visits.
+ * the one step it is at (holding a date, or recording a payment once they've agreed), then where it
+ * stands, the quote and its sharing, the money, the family's details, the slots they wait on and
+ * their visits.
  */
 export function BookingScreen(props: BookingScreenProps) {
   const { booking, names, canWrite, notices, isRefreshing, onRefresh, onHold } = props;
   const t = useTranslations('bookings.booking');
+  const money = useTranslations('money');
   const steps = stepsFor(booking, canWrite);
+  // Once the family agreed, taking their money is the booking's step (decision 823).
+  const takesMoney = props.canTake && takesMoneyNow(booking);
 
   return (
     <TabScroll refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={isRefreshing} />}>
       <Heading booking={booking} names={names} />
       {notices}
       {steps.canHold && <Button onPress={onHold}>{t('hold')}</Button>}
+      {takesMoney && <Button onPress={props.onRecordPayment}>{money('panelRecord')}</Button>}
       <Cancelled booking={booking} />
       <Where {...props} steps={steps} />
       <QuoteSection {...props} />
@@ -82,6 +94,7 @@ export function BookingScreen(props: BookingScreenProps) {
           {...props}
           canSchedule={props.canWrite && props.hasTerms}
           money={props.money}
+          recordsHere={!takesMoney}
         />
       )}
       <Details {...props} canChange={steps.canEdit} />

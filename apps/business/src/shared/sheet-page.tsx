@@ -8,7 +8,8 @@ type SheetPageProps = { title: string; children: ReactNode };
 
 /**
  * A page sheet's frame (decision 996): its title and Cancel in the system's bar, and a page that
- * scrolls clear of the keyboard, keeping a tap on a button while a field has it.
+ * scrolls clear of the keyboard, keeping a tap on a button while a field has it, and putting the
+ * keyboard away as it's dragged.
  */
 export function SheetPage({ title, children }: SheetPageProps) {
   return (
@@ -19,6 +20,8 @@ export function SheetPage({ title, children }: SheetPageProps) {
         automaticallyAdjustKeyboardInsets
         contentContainerClassName="gap-6 p-6"
         contentInsetAdjustmentBehavior="automatic"
+        // A drag puts the keyboard away, as the number pads have no Return key to.
+        keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
       >
         {children}

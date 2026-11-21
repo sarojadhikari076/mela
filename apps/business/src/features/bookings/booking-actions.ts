@@ -1,4 +1,4 @@
-import type { AppointmentView, WaitlistEntryView } from '@mela/contracts';
+import type { AppointmentView, BookingPaymentView, WaitlistEntryView } from '@mela/contracts';
 
 /** How a quote reaches the family: texted from Mela, or shared from the manager's phone. */
 export type QuoteChannel = 'sms' | 'whatsapp' | 'viber' | 'share';
@@ -21,5 +21,12 @@ export type BookingActions = {
   /** The family's final guarantee, after agreement (P1g). */
   onChangePlates: () => void;
   onSchedule: () => void;
-  onRecordOnDashboard: () => void;
+  onRecordPayment: () => void;
+} & PaymentActions;
+
+/** What a payment's row can ask: money seen, its receipt shared, or voided (decision 724). */
+export type PaymentActions = {
+  onMoneySeen: (payment: BookingPaymentView) => void;
+  onShareReceipt: (payment: BookingPaymentView) => void;
+  onVoidPayment: (payment: BookingPaymentView) => void;
 };

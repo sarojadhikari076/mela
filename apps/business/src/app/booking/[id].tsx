@@ -1,4 +1,4 @@
-import { roleCan } from '@mela/contracts';
+import { roleCan, type OrganizationRole } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -18,12 +18,41 @@ import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { namesOf } from '../../shared/slot-text';
 
+/** Who may change a booking, and who may take money (decision 671). */
+function rightsOf(role: OrganizationRole | undefined) {
+  return {
+    write: role !== undefined && roleCan(role, 'write', 'Booking'),
+    take: role !== undefined && roleCan(role, 'write', 'Receipt'),
+  };
+}
+
+type WaitingProps = { failed: boolean; onRetry: () => void };
+
+/** While the booking is read, or once it couldn't be. */
+function Waiting({ failed, onRetry }: WaitingProps) {
+  const t = useTranslations('bookings.booking');
+
+  return (
+    <View className="flex-1 items-center justify-center gap-3 p-6">
+      {failed ? (
+        <>
+          <Text className="text-base text-foreground">{t('failed')}</Text>
+          <Button onPress={onRetry} variant="secondary">
+            {t('retry')}
+          </Button>
+        </>
+      ) : (
+        <Spinner />
+      )}
+    </View>
+  );
+}
+
 /**
  * One family's booking, pushed from the list (decision 997). Kept on the phone, so the booking
  * last opened shows offline with when it was fetched, as M2's exit test asks.
  */
 export default function BookingRoute() {
-  const t = useTranslations('bookings.booking');
   const { id: bookingId } = useLocalSearchParams<{ id: string }>();
   const { organisation } = useActiveOrganisation();
   const organizationId = organisation?.id ?? '';
@@ -32,8 +61,8 @@ export default function BookingRoute() {
   const setup = useQuery({ ...venueSetupQuery(organizationId), enabled });
   const names = namesOf(setup.data ?? { halls: [], shifts: [] });
   const money = useQuery({ ...bookingMoneyQuery(organizationId, bookingId), enabled });
-  const actions = useBookingActions(organizationId, booking.data, names);
-  const role = organisation?.role;
+  const actions = useBookingActions(organizationId, booking.data, names, organisation?.name ?? '');
+  const can = rightsOf(organisation?.role);
   const [isPulling, setIsPulling] = useState(false);
 
   return (
@@ -43,9 +72,9 @@ export default function BookingRoute() {
         <BookingScreen
           {...actions}
           booking={booking.data}
-          canTake={role !== undefined && roleCan(role, 'write', 'Receipt')}
-          canWrite={role !== undefined && roleCan(role, 'write', 'Booking')}
-          hasTerms={setup.data?.terms !== null && setup.data?.terms !== undefined}
+          canTake={can.take}
+          canWrite={can.write}
+          hasTerms={Boolean(setup.data?.terms)}
           money={money.data}
           isRefreshing={isPulling}
           names={names}
@@ -58,18 +87,12 @@ export default function BookingRoute() {
           }}
         />
       ) : (
-        <View className="flex-1 items-center justify-center gap-3 p-6">
-          {booking.isError ? (
-            <>
-              <Text className="text-base text-foreground">{t('failed')}</Text>
-              <Button onPress={() => void booking.refetch()} variant="secondary">
-                {t('retry')}
-              </Button>
-            </>
-          ) : (
-            <Spinner />
-          )}
-        </View>
+        <Waiting
+          failed={booking.isError}
+          onRetry={() => {
+            void booking.refetch();
+          }}
+        />
       )}
     </>
   );

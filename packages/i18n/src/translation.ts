@@ -55,7 +55,7 @@ function collect(elements: readonly MessageFormatElement[], shape: Shape): Shape
   return shape;
 }
 
-const listed = (names: Set<string>) => [...names].toSorted().join(', ');
+const listed = (names: Set<string>) => [...names].sort().join(', ');
 
 /** Why a translated message doesn't fit its source, or null when it does. */
 function mismatch(key: string, source: string, translation: string): string | null {

@@ -7,6 +7,7 @@ import {
   MAGAR_AGREED,
   MAGAR_HELD,
   MAGAR_MONEY,
+  MAGAR_PAYMENT,
   MAGAR_QUOTED,
   NO_MONEY,
   SETUP_NAMES,
@@ -33,7 +34,10 @@ function actions(): { [Key in keyof BookingActions]: jest.Mock<BookingActions[Ke
     onAcceptInPerson: jest.fn(),
     onChangePlates: jest.fn(),
     onSchedule: jest.fn(),
-    onRecordOnDashboard: jest.fn(),
+    onRecordPayment: jest.fn(),
+    onMoneySeen: jest.fn(),
+    onShareReceipt: jest.fn(),
+    onVoidPayment: jest.fn(),
   };
 }
 
@@ -203,7 +207,9 @@ describe("one family's booking (decision 997)", () => {
     expect(steps.onHold).toHaveBeenCalled();
     expect(steps.onCancel).toHaveBeenCalled();
   });
+});
 
+describe("a booking's money (decision 999)", () => {
   it('lays out the money: what is due, each instalment and every payment', async () => {
     const steps = await renderBooking(MAGAR_AGREED, { money: MAGAR_MONEY });
 
@@ -213,17 +219,62 @@ describe("one family's booking (decision 997)", () => {
     expect(screen.getAllByText('Paid')).toHaveLength(2);
     expect(screen.getByText('Cash · Ram Magar')).toBeTruthy();
     expect(screen.getByText('Received')).toBeTruthy();
+    expect(screen.getByText('Receipt 2083/84-0007')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Change schedule'));
-    await fireEvent.press(screen.getByText('Record on the dashboard'));
 
     expect(steps.onSchedule).toHaveBeenCalled();
-    expect(steps.onRecordOnDashboard).toHaveBeenCalled();
   });
 
-  it('leaves taking money to those who may', async () => {
+  it('takes the family’s money from the top once they’ve agreed, and acts on each payment', async () => {
+    const waiting = {
+      ...MAGAR_PAYMENT,
+      id: '019a0000-0000-7000-8000-000000000082',
+      method: 'QR' as const,
+      status: 'RECORDED' as const,
+      receipt: null,
+      confirmedAt: null,
+      confirmedByName: null,
+    };
+    const steps = await renderBooking(MAGAR_AGREED, {
+      money: { ...MAGAR_MONEY, payments: [MAGAR_PAYMENT, waiting] },
+    });
+
+    // Once at the top, where the booking's step is, not again on the money.
+    expect(screen.getAllByText('Record a payment')).toHaveLength(1);
+
+    await fireEvent.press(screen.getByText('Record a payment'));
+    await fireEvent.press(screen.getByText('Money seen'));
+    await fireEvent.press(screen.getByText('Share receipt'));
+    await fireEvent.press(screen.getAllByText('Void')[1] as never);
+
+    expect(steps.onRecordPayment).toHaveBeenCalled();
+    expect(steps.onMoneySeen).toHaveBeenCalledWith(waiting);
+    expect(steps.onShareReceipt).toHaveBeenCalledWith(MAGAR_PAYMENT);
+    expect(steps.onVoidPayment).toHaveBeenCalledWith(waiting);
+  });
+
+  it('leaves taking money to those who may, but still shares a receipt', async () => {
     await renderBooking(MAGAR_AGREED, { money: MAGAR_MONEY, canTake: false });
 
-    expect(screen.queryByText('Record on the dashboard')).toBeNull();
+    expect(screen.queryByText('Record a payment')).toBeNull();
+    expect(screen.queryByText('Void')).toBeNull();
+    expect(screen.getByText('Share receipt')).toBeTruthy();
+  });
+
+  it('strikes a voided payment out, with why', async () => {
+    const voided = {
+      ...MAGAR_PAYMENT,
+      status: 'VOIDED' as const,
+      voidedAt: '2026-11-21T02:00:00.000Z',
+      voidReason: 'Entered twice',
+      receipt: MAGAR_PAYMENT.receipt && { ...MAGAR_PAYMENT.receipt, voided: true },
+    };
+
+    await renderBooking(MAGAR_AGREED, { money: { ...MAGAR_MONEY, payments: [voided] } });
+
+    expect(screen.getByText('Voided: Entered twice')).toBeTruthy();
+    expect(screen.queryByText('Share receipt')).toBeNull();
+    expect(screen.queryByText('Void')).toBeNull();
   });
 });

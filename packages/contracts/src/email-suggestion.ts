@@ -107,7 +107,7 @@ export function suggestEmail(email: string): string | null {
   const closest = COMMON_DOMAINS.map((known) => ({
     known,
     typos: distance(domain, known),
-  })).toSorted((first, second) => first.typos - second.typos)[0];
+  })).sort((first, second) => first.typos - second.typos)[0];
 
   return closest && closest.typos <= MAX_TYPOS ? `${name}@${closest.known}` : null;
 }

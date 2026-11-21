@@ -1,0 +1,94 @@
+import { describe, expect, it, jest } from '@jest/globals';
+import type { RecordPaymentInput } from '@mela/contracts';
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import { renderScreen } from '../../../test/render';
+
+import { RecordPaymentForm } from './record-payment-form';
+
+const KEY = '019a0000-0000-4000-8000-0000000000aa';
+
+async function renderRecord(answers: (string | null)[]) {
+  const onSend = jest.fn<(body: RecordPaymentInput) => Promise<string | null>>(() =>
+    Promise.resolve(answers.shift() ?? null),
+  );
+  const makeKey = jest.fn(() => KEY);
+
+  await renderScreen(<RecordPaymentForm makeKey={makeKey} onSend={onSend} payer="Ram Magar" />);
+
+  return { onSend, makeKey };
+}
+
+describe('recording a payment (decision 724)', () => {
+  it('takes the amount in rupees and paisa without a float, the payer ready, not yet seen', async () => {
+    const { onSend } = await renderRecord([null]);
+
+    expect(screen.getByDisplayValue('Ram Magar')).toBeTruthy();
+
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '137952.50');
+    await fireEvent.press(screen.getByText('Record it'));
+
+    expect(onSend).toHaveBeenCalledWith({
+      key: KEY,
+      amountMinor: 13_795_250,
+      method: 'CASH',
+      payer: 'Ram Magar',
+      reference: null,
+      venueBillNumber: null,
+      seen: false,
+    });
+  });
+
+  it('won’t record nothing, or money from nobody', async () => {
+    const { onSend } = await renderRecord([null]);
+
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '0');
+    await fireEvent.changeText(screen.getByLabelText('Who paid'), ' ');
+    await fireEvent.press(screen.getByText('Record it'));
+
+    expect(await screen.findByText('Enter the amount')).toBeTruthy();
+    expect(screen.getByText('Say who paid')).toBeTruthy();
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it('records a QR payment seen in the account, with its reference and bill number', async () => {
+    const { onSend } = await renderRecord([null]);
+
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '50000');
+    await fireEvent.press(screen.getByText('QR'));
+    await fireEvent.changeText(screen.getByLabelText('Reference'), ' 0Q7XT2 ');
+    await fireEvent.changeText(screen.getByLabelText('Your bill number'), '1043');
+    await fireEvent(screen.getByLabelText('I have seen this money arrive'), 'selectedChange', true);
+    await fireEvent.press(screen.getByText('Record it'));
+
+    expect(onSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amountMinor: 5_000_000,
+        method: 'QR',
+        reference: '0Q7XT2',
+        venueBillNumber: '1043',
+        seen: true,
+      }),
+    );
+  });
+
+  it('sends the same key when a failed attempt is tried again, so it is recorded once', async () => {
+    const { onSend, makeKey } = await renderRecord([
+      'We couldn’t reach the server. Nothing has changed.',
+      null,
+    ]);
+
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '1000');
+    await fireEvent.press(screen.getByText('Record it'));
+
+    expect(
+      await screen.findByText('We couldn’t reach the server. Nothing has changed.'),
+    ).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Record it'));
+
+    expect(onSend).toHaveBeenCalledTimes(2);
+    expect(onSend.mock.calls.map(([body]) => body.key)).toEqual([KEY, KEY]);
+    expect(makeKey).toHaveBeenCalledTimes(1);
+  });
+});

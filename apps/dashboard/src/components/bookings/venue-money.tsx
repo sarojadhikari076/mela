@@ -9,7 +9,7 @@ import {
   type PaymentMethod,
   type TakingsView,
 } from '@mela/contracts';
-import { adDay, bsDate } from '@mela/i18n';
+import { adDay, bsDate, type TakingsRange } from '@mela/i18n';
 import { StatusChip } from '@mela/ui';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -17,7 +17,6 @@ import type { ReactNode } from 'react';
 
 import { moneyIn } from '../../lib/booking-money-format';
 import { familyWords } from '../../lib/family-words';
-import type { TakingsRange } from '../../lib/takings-range';
 import { Panel } from '../../shared/panel';
 
 type Takings = TakingsView['total'];

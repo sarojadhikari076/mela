@@ -115,6 +115,8 @@ function Routes({ isSignedIn }: RoutesProps) {
             <Stack.Screen name="quote" options={{ ...header, presentation: 'modal' }} />
             <Stack.Screen name="plates" options={{ ...header, presentation: 'modal' }} />
             <Stack.Screen name="schedule" options={{ ...header, presentation: 'modal' }} />
+            <Stack.Screen name="payment" options={{ ...header, presentation: 'modal' }} />
+            <Stack.Screen name="void-payment" options={{ ...header, presentation: 'modal' }} />
             <Stack.Screen name="booking/[id]" options={header} />
             <Stack.Screen name="settings" options={{ ...header, title: t('title') }} />
             <Stack.Screen name="delete-account" options={{ ...header, title: '' }} />

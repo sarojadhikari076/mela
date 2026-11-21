@@ -234,7 +234,7 @@ export const bookingTermsInputSchema = z
 
 /** Sorted from the furthest out, the share kept never falls as the date comes closer. */
 export function keepsMoreCloserIn(tiers: readonly { daysBefore: number; keepBp: number }[]) {
-  const ordered = tiers.toSorted((first, second) => second.daysBefore - first.daysBefore);
+  const ordered = [...tiers].sort((first, second) => second.daysBefore - first.daysBefore);
 
   return ordered.every(
     (tier, index) => index === 0 || tier.keepBp >= (ordered[index - 1]?.keepBp ?? 0),

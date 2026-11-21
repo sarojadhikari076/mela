@@ -572,16 +572,94 @@
       "CONFIRMED": "Received",
       "VOIDED": "Voided"
     },
-    "onDashboard": "Recording payments comes to the app next. Until then, record them on the dashboard.",
-    "openDashboard": "Record on the dashboard",
     "record": {
-      "payerRequired": "Say who paid"
-    }
+      "addTitle": "Record a payment",
+      "add": "Record it",
+      "added": "Payment recorded",
+      "amount": "Amount",
+      "amountRequired": "Enter the amount",
+      "method": "How they paid",
+      "payer": "Who paid",
+      "payerRequired": "Say who paid",
+      "reference": "Reference",
+      "referenceDescription": "The wallet’s or bank’s transaction id, or the cheque’s number",
+      "billNumber": "Your bill number",
+      "billDescription": "From your own bill book, if you wrote one",
+      "seen": "I have seen this money arrive",
+      "seenDescription": "In my hand, or in our own account. A screenshot is not enough: leave this off, and mark it seen once it arrives."
+    },
+    "confirm": {
+      "title": "Has the money arrived?",
+      "body": "Say yes only once you have it in hand or can see it in your own account. A numbered receipt goes to the family.",
+      "confirm": "Yes, money seen",
+      "done": "Receipt issued"
+    },
+    "void": {
+      "addTitle": "Void this payment",
+      "add": "Void it",
+      "added": "Payment voided",
+      "reason": "Why",
+      "reasonRequired": "Say why, in a few words",
+      "description": "Nothing is deleted. The payment and its receipt stay, marked voided, with your reason."
+    },
+    "payment": {
+      "takenBy": "Taken by {name}",
+      "receipt": "Receipt {number}",
+      "voidedBecause": "Voided: {reason}",
+      "seen": "Money seen",
+      "void": "Void",
+      "share": "Share receipt",
+      "actions": "Payment actions",
+      "shareVia": "Share the receipt",
+      "shareOther": "Share…",
+      "actionsTitle": "{amount} from {payer}"
+    },
+    "page": {
+      "title": "Takings",
+      "takings": "Takings",
+      "due": "Money due",
+      "cashier": "Cashier",
+      "received": "Received",
+      "waiting": "Waiting",
+      "voided": "Voided",
+      "dueBy": "Due by {date}",
+      "dueEmpty": "Nothing is due this week.",
+      "overdue": "{amount} overdue",
+      "next": "Next due {date}",
+      "function": "Function {date}",
+      "allCashiers": "All cashiers",
+      "ways": "Paid by",
+      "total": "Total",
+      "range": {
+        "today": "Today",
+        "week": "This week",
+        "month": "This month"
+      },
+      "rangeLabel": "Period",
+      "empty": {
+        "today": "No money taken today.",
+        "week": "No money taken this week.",
+        "month": "No money taken this month."
+      },
+      "remind": "Remind",
+      "remindLabel": "Remind {family} on WhatsApp",
+      "remindVia": "Remind {family}",
+      "failed": "The takings couldn’t load.",
+      "retry": "Try again"
+    },
+    "panelRecord": "Record a payment"
   },
   "family": {
     "quoteText": "{family}, your booking's quote: {link}",
     "receiptText": "Your receipt from {venue}: {link}",
     "dueText": "Namaste {family}, {amount} is due for your booking at {venue}.",
     "pageText": "{family}, your booking at {venue}: payments, receipts and what's due. Open it with a code to your mobile: {link}"
+  },
+  "share": {
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Couldn’t copy the link. Press and hold it to copy instead.",
+    "whatsapp": "WhatsApp",
+    "viber": "Viber"
   }
 }

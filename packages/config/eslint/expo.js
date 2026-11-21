@@ -3,6 +3,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 import { base, CHECKED_STANDARDS, TEST_FILES } from './base.js';
+import { hermesSafe } from './hermes.js';
 
 /**
  * The mobile apps (doc 23). The repository's standards, React's hook rules, and the two that
@@ -24,6 +25,7 @@ const BUSINESS_LITERALS = [
 
 export const expo = defineConfig(
   base,
+  hermesSafe,
   reactHooks.configs.flat['recommended-latest'],
   globalIgnores([
     'ios/**',

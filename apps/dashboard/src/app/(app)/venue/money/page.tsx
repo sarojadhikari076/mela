@@ -1,6 +1,6 @@
 import { Calendar, Receipt } from '@gravity-ui/icons';
 import { includesLine, languageOf } from '@mela/contracts';
-import { addDays, dateInNepal } from '@mela/i18n';
+import { addDays, dateInNepal, readTakingsRange, TAKINGS_RANGES, takingsDays } from '@mela/i18n';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -8,7 +8,6 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { MoneyDueList, TakingsTable } from '../../../../components/bookings/venue-money';
 import { getMoneyDue, getTakings } from '../../../../lib/server/bookings';
 import { getActiveMembership } from '../../../../lib/server/session';
-import { readTakingsRange, TAKINGS_RANGES, takingsDays } from '../../../../lib/takings-range';
 import { LinkSegmented } from '../../../../shared/link-segmented';
 import { PageHeader } from '../../../../shared/shell/page-header';
 import { UrlTabs } from '../../../../shared/url-tabs';

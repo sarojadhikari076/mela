@@ -1,5 +1,11 @@
-import { weekdayOf } from '@mela/contracts';
-import { addDays, bikramSambatMonthDays, bikramSambatOfDate } from '@mela/i18n';
+import { addDays, bikramSambatMonthDays, bikramSambatOfDate } from './bikram-sambat-days.js';
+
+/** The day of the week of an AD day, 0 for Sunday, which starts Nepal's week. */
+function weekdayOf(date: string): number {
+  const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
+
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
 
 /** The takings a cashier counts against: today's till, this week's, or this BS month's. */
 export const TAKINGS_RANGES = ['today', 'week', 'month'] as const;
@@ -12,7 +18,7 @@ export const readTakingsRange = (value: string | undefined): TakingsRange =>
 /**
  * The days a range covers, up to today in Nepal (decision 825): the week from its Sunday, which
  * starts Nepal's week, and the month from the first of the Bikram Sambat month a palace keeps its
- * books by.
+ * books by. The dashboard's Takings and Mela Business's read the same days (decision 999).
  */
 export function takingsDays(range: TakingsRange, today: string): { from: string; to: string } {
   if (range === 'week') {

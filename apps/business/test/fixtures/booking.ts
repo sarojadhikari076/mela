@@ -175,6 +175,30 @@ const instalment = (
   ...extra,
 });
 
+/** Ram's advance, paid in cash and seen, with its receipt. */
+export const MAGAR_PAYMENT: BookingMoney['payments'][number] = {
+  id: '019a0000-0000-7000-8000-000000000081',
+  amountMinor: 13_795_200,
+  method: 'CASH',
+  payer: 'Ram Magar',
+  reference: null,
+  venueBillNumber: null,
+  status: 'CONFIRMED',
+  receivedByName: 'Admin',
+  recordedAt: '2026-11-21T01:00:00.000Z',
+  confirmedByName: 'Admin',
+  confirmedAt: '2026-11-21T01:05:00.000Z',
+  voidedAt: null,
+  voidReason: null,
+  receipt: {
+    id: '019a0000-0000-7000-8000-000000000091',
+    number: '2083/84-0007',
+    issuedAt: '2026-11-21T01:05:00.000Z',
+    voided: false,
+    link: 'http://localhost:3000/ne/r/019a0000-0000-7000-8000-000000000091#token',
+  },
+};
+
 /** The agreed booking's money: split 60/40, Ram's advance paid in cash and seen. */
 export const MAGAR_MONEY: BookingMoney = {
   currency: 'NPR',
@@ -191,24 +215,7 @@ export const MAGAR_MONEY: BookingMoney = {
   overpaidMinor: 0,
   waitingMinor: 0,
   advanceCovered: false,
-  payments: [
-    {
-      id: '019a0000-0000-7000-8000-000000000081',
-      amountMinor: 13_795_200,
-      method: 'CASH',
-      payer: 'Ram Magar',
-      reference: null,
-      venueBillNumber: null,
-      status: 'CONFIRMED',
-      receivedByName: 'Admin',
-      recordedAt: '2026-11-21T01:00:00.000Z',
-      confirmedByName: 'Admin',
-      confirmedAt: '2026-11-21T01:05:00.000Z',
-      voidedAt: null,
-      voidReason: null,
-      receipt: null,
-    },
-  ],
+  payments: [MAGAR_PAYMENT],
 };
 
 /** No schedule or payments yet. */

@@ -1,12 +1,14 @@
 import type { BookingMoney, BookingView, InstalmentView } from '@mela/contracts';
-import { adDay, bsDate, formatMoney, whenInNepal } from '@mela/i18n';
+import { adDay, bsDate, formatMoney } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { Button, Card, Chip, Separator } from 'heroui-native';
 import { Fragment, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
+import type { PaymentActions } from './booking-actions';
 import { Section } from './booking-sections';
+import { PaymentList } from './payment-list';
 
 const BASIS_POINTS_IN_PERCENT = 100;
 
@@ -18,18 +20,21 @@ type MoneySectionProps = {
   /** Finance, owners and admins take money (decision 671). */
   canTake: boolean;
   onSchedule: () => void;
-  onRecordOnDashboard: () => void;
-};
+  onRecordPayment: () => void;
+  /** Whether recording starts here, or at the top of the booking once the family agreed. */
+  recordsHere: boolean;
+} & PaymentActions;
 
 type Amount = (amountMinor: number) => string;
 
 /**
  * A booking's money (doc 22, P1f; decision 998): what is due and paid, the schedule the family
  * agreed and every payment. Only money a cashier has seen counts. A booking cancelled by its terms
- * leads with its settlement. Recording a payment comes with M2's money; until then the dashboard.
+ * leads with its settlement. A cashier records a payment here, says when it is seen, shares its
+ * receipt and voids it (decision 999).
  */
 export function MoneySection(props: MoneySectionProps) {
-  const { booking, money, canTake, onRecordOnDashboard } = props;
+  const { booking, money, canTake, recordsHere, onRecordPayment } = props;
   const t = useTranslations('money');
   const isCancelled = booking.status === 'CANCELLED';
   const amount: Amount = (amountMinor) => formatMoney({ amountMinor, currency: money.currency });
@@ -45,25 +50,26 @@ export function MoneySection(props: MoneySectionProps) {
         <Settlement amount={amount} booking={booking} paidMinor={money.paidMinor} />
       )}
       {showsMoney && (
-        <Section title={t('panel.title')}>
+        <Section
+          action={
+            canTake &&
+            recordsHere &&
+            !isCancelled && (
+              <Button onPress={onRecordPayment} size="sm" variant="ghost">
+                {t('panelRecord')}
+              </Button>
+            )
+          }
+          title={t('panel.title')}
+        >
           <Card>
             <Card.Body className="gap-4">
               {!isCancelled && <Summary amount={amount} money={money} />}
               <Schedule {...props} amount={amount} isCancelled={isCancelled} />
-              <Payments amount={amount} money={money} />
-              {canTake && !isCancelled && (
-                <View className="gap-2">
-                  <Text className="text-xs text-muted">{t('onDashboard')}</Text>
-                  <Button
-                    className="self-start"
-                    onPress={onRecordOnDashboard}
-                    size="sm"
-                    variant="secondary"
-                  >
-                    {t('openDashboard')}
-                  </Button>
-                </View>
-              )}
+              <View className="gap-2">
+                <Heading>{t('panel.payments')}</Heading>
+                <PaymentList {...props} amount={amount} canTake={canTake && !isCancelled} />
+              </View>
             </Card.Body>
           </Card>
         </Section>
@@ -189,46 +195,6 @@ function InstalmentState({ instalment, amount, isCancelled }: InstalmentStatePro
         ? t('partPaid', { paid: amount(instalment.paidMinor) })
         : t('notPaid')}
     </Text>
-  );
-}
-
-type PaymentsProps = { money: BookingMoney; amount: Amount };
-
-/** Every payment, with who took it and whether a cashier has seen it arrive. */
-function Payments({ money, amount }: PaymentsProps) {
-  const t = useTranslations('money');
-  const language = useLocale();
-
-  return (
-    <View className="gap-2">
-      <Heading>{t('panel.payments')}</Heading>
-      {money.payments.length === 0 ? (
-        <Text className="text-sm text-muted">{t('panel.paymentsEmpty')}</Text>
-      ) : (
-        money.payments.map((payment, index) => (
-          <Fragment key={payment.id}>
-            {index > 0 && <Separator />}
-            <View className="gap-0.5">
-              <Line
-                label={`${t(`method.${payment.method}`)} · ${payment.payer}`}
-                value={amount(payment.amountMinor)}
-                isStruck={payment.status === 'VOIDED'}
-              />
-              <View className="flex-row flex-wrap justify-between gap-x-3">
-                <Text className="text-xs text-muted">
-                  {`${whenInNepal(payment.recordedAt, language)} · ${payment.receivedByName}`}
-                </Text>
-                <Text
-                  className={`text-xs ${payment.status === 'CONFIRMED' ? 'text-success' : 'text-muted'}`}
-                >
-                  {t(`status.${payment.status}`)}
-                </Text>
-              </View>
-            </View>
-          </Fragment>
-        ))
-      )}
-    </View>
   );
 }
 

@@ -99,7 +99,7 @@ These were the current versions on npm on 20 November 2026. M1 pins the newest s
 | Layer | Choice | Version | Why |
 |---|---|---|---|
 | Framework | Expo, with development builds | SDK 58 | Native modules without leaving TypeScript, and config plugins in place of hand-edited native projects. A framework is how React Native's own docs say to start. Expo Go isn't used |
-| Native runtime | React Native, New Architecture, Hermes V1 | 0.88.1 | What SDK 58 ships |
+| Native runtime | React Native, New Architecture, Hermes V1 | 0.88.1 | What SDK 58 ships. Hermes lacks `toSorted`, `toReversed`, `toSpliced` and `groupBy`, which ESLint refuses in the apps and the packages they bundle (decision 999) |
 | React | react | 19.3.0, exactly | React Native's renderer is built against one React version and refuses any other. It sits in a `mobile` catalog, and the web keeps its own (decision 968) |
 | Language | TypeScript, strict | The repo's 6.0 | React Native 0.87's strict API forbids deep imports from `react-native/Libraries` |
 | Navigation | Expo Router | 58 | File routes, as in Next.js. Typed routes, native tabs, stacks and sheets, and universal links routed by path |

@@ -55,3 +55,9 @@ export {
   isBikramSambatMonthKnown,
   type BikramSambatDay,
 } from './bikram-sambat-days.js';
+export {
+  readTakingsRange,
+  TAKINGS_RANGES,
+  takingsDays,
+  type TakingsRange,
+} from './takings-range.js';

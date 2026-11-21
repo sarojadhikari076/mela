@@ -37,6 +37,13 @@ const KINDS = {
   count: { autoComplete: 'off', keyboardType: 'number-pad' },
   amount: { autoComplete: 'off', keyboardType: 'decimal-pad' },
   share: { autoComplete: 'off', keyboardType: 'decimal-pad' },
+  // A wallet's transaction id or a bill number: letters and digits as written, never corrected.
+  reference: {
+    autoCapitalize: 'characters',
+    autoComplete: 'off',
+    autoCorrect: false,
+    spellCheck: false,
+  },
   note: { autoCapitalize: 'sentences', multiline: true, numberOfLines: 3 },
 } satisfies Record<string, TextInputProps>;
 

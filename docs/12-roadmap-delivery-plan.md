@@ -509,8 +509,8 @@ see it say so, then sign out and find nothing of the account left on the phone. 
   from a booking (decision 997)
 - [x] A booking: the quote shared by SMS, WhatsApp or Viber; the hold; instalments; changes after
   agreement (decisions 997 and 998)
-- [ ] Money: recording and voiding a payment, idempotent by key; the receipt shared or printed;
-  takings by cashier; dues and reminders
+- [x] Money: recording and voiding a payment, idempotent by key; the receipt shared; takings by
+  cashier; dues and reminders (decision 999)
 - [ ] Functions and the function sheet, printed or shared; headcount, arrivals and sharing the
   family's page
 - [ ] Push: the `device` table, the worker's sender, a new enquiry, a payment due tomorrow, the

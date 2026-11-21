@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readTakingsRange, takingsDays } from './takings-range';
+import { readTakingsRange, takingsDays } from './takings-range.js';
 
 describe('the days a takings range covers (decision 825)', () => {
   // Thursday 19 November 2026 is 3 Mangsir 2083.
