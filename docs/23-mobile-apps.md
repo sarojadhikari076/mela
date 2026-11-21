@@ -246,7 +246,8 @@ guarantees they go.
 
 - **`@mela/door-core`** holds the door's rules, moved from `apps/door/src/lib` with their tests
   (decision 1003): `judgeOffline`, manifest paging (`readManifest`), sync batches (`sendQueued`)
-  and applying the sync's answer (`applySync`), search, passes and the API's replies. The web door
+  and applying the sync's answer (`applySync`), search, passes and the API's replies, run for one
+  event by `DoorSession` behind the ports each door gives it (decision 1004). The web door
   imports it, so both doors judge alike.
 - **The signature** on `tp1.<ticketId>.<keyId>.<sig>` is checked with `@noble/curves`'s Ed25519
   (2.4.0, RFC 8032's strict rules, as Node's crypto signs) against the manifest's public keys, as

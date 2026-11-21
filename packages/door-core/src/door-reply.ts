@@ -1,4 +1,5 @@
-type Reply = { response?: Response; error?: unknown };
+/** An API call's answer as either door's client gives it: no `response` means it wasn't reached. */
+type Reply = { response?: { status: number } | undefined; error?: unknown };
 
 /** A missing response means the network failed, which is when scanning carries on offline. */
 export const isUnreachable = ({ response }: Reply) => !response || response.status >= 500;
