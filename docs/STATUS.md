@@ -38,10 +38,10 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
 **Building Phase M's M2, the palace's day** (doc 12). **M1 is done on iOS** (982-994): sign-in
 with two-step, accounts and organisations, Settings and the lock, forgot password, invitations,
 deleting the account, each account's answers in its own SQLCipher database, offline notice,
-Inter, and `@mela/i18n`'s golden file on Hermes. **M2 so far** (995-997): the shell, Today, the
-calendar (BS month, halls timeline, holding and waitlisting a slot) and bookings (the list, logging
-an enquiry, a booking's hold, details, visits and waitlist). iOS simulator only. **Next:** a
-booking's quote shared by SMS, WhatsApp or Viber, its instalments and agreed changes, then money.
+Inter, and `@mela/i18n`'s golden file on Hermes. **M2 so far** (995-998): the shell, Today, the
+calendar, bookings (list, enquiry, hold, details, visits, waitlist) and a booking's quote (shared
+by SMS, WhatsApp, Viber or the share sheet), agreement, schedule and agreed changes. iOS simulator
+only. **Next:** money: recording and voiding a payment, the receipt, takings, dues and reminders.
 Android runs when the owner asks; Google and Apple wait on M0; Sentry on the release builds.
 
 ## The deployment
@@ -71,6 +71,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's shell, Today, calendar, bookings (995-997).
+- **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's shell, Today, calendar, bookings, quote (995-998).
 - **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
 - **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).

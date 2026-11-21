@@ -1,8 +1,17 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import type { BookingView, Language } from '@mela/contracts';
+import type { BookingMoney, BookingView, Language } from '@mela/contracts';
 import { fireEvent, screen } from '@testing-library/react-native';
 
-import { MAGAR, MAGAR_HELD, SETUP_NAMES, VISIT } from '../../../test/fixtures/booking';
+import {
+  MAGAR,
+  MAGAR_AGREED,
+  MAGAR_HELD,
+  MAGAR_MONEY,
+  MAGAR_QUOTED,
+  NO_MONEY,
+  SETUP_NAMES,
+  VISIT,
+} from '../../../test/fixtures/booking';
 import { renderScreen } from '../../../test/render';
 import { namesOf } from '../../shared/slot-text';
 
@@ -19,18 +28,36 @@ function actions(): { [Key in keyof BookingActions]: jest.Mock<BookingActions[Ke
     onAddAppointment: jest.fn(),
     onAppointment: jest.fn(),
     onLeaveWaitlist: jest.fn(),
-    onOpenDashboard: jest.fn(),
+    onMakeQuote: jest.fn(),
+    onShareQuote: jest.fn(),
+    onAcceptInPerson: jest.fn(),
+    onChangePlates: jest.fn(),
+    onSchedule: jest.fn(),
+    onRecordOnDashboard: jest.fn(),
   };
 }
 
-async function renderBooking(booking: BookingView, canWrite = true, language: Language = 'en') {
+type Setup = {
+  canWrite?: boolean;
+  canTake?: boolean;
+  money?: BookingMoney | null;
+  language?: Language;
+};
+
+async function renderBooking(
+  booking: BookingView,
+  { canWrite = true, canTake = true, money = NO_MONEY, language = 'en' }: Setup = {},
+) {
   const steps = actions();
 
   await renderScreen(
     <BookingScreen
       {...steps}
       booking={booking}
+      canTake={canTake}
       canWrite={canWrite}
+      hasTerms
+      money={money}
       isRefreshing={false}
       names={namesOf(SETUP_NAMES)}
       onRefresh={jest.fn()}
@@ -43,29 +70,38 @@ async function renderBooking(booking: BookingView, canWrite = true, language: La
 
 describe("a booking's steps (doc 22, P1d)", () => {
   it('holds an enquiry; moves, releases or cancels a hold not agreed; nothing for a reader', () => {
-    expect(stepsFor(MAGAR, true)).toEqual({
+    const now = new Date('2026-11-21T06:00:00.000Z');
+
+    expect(stepsFor(MAGAR, true, now)).toEqual({
       canHold: true,
       canMove: false,
       canCancel: true,
       canEdit: true,
+      canChangeAgreed: false,
     });
-    expect(stepsFor(MAGAR_HELD, true)).toEqual({
-      canHold: false,
-      canMove: true,
-      canCancel: true,
-      canEdit: true,
-    });
-    // Agreed with an advance: its changes come with the quote.
-    expect(stepsFor({ ...MAGAR_HELD, advanceMinor: 5_000_000 }, true)).toMatchObject({
-      canMove: false,
-      canCancel: false,
-    });
-    expect(stepsFor(MAGAR, false)).toEqual({
+    expect(stepsFor(MAGAR_HELD, true, now)).toMatchObject({ canMove: true, canCancel: true });
+    expect(stepsFor(MAGAR, false, now)).toEqual({
       canHold: false,
       canMove: false,
       canCancel: false,
       canEdit: false,
+      canChangeAgreed: false,
     });
+  });
+
+  it('changes an agreed booking by its terms, until its hold has run out (P1g)', () => {
+    const now = new Date('2026-11-21T06:00:00.000Z');
+    const lapsed = new Date('2026-11-25T00:00:00.000Z');
+
+    expect(stepsFor(MAGAR_AGREED, true, now)).toMatchObject({
+      canMove: false,
+      canCancel: false,
+      canChangeAgreed: true,
+    });
+    expect(stepsFor(MAGAR_AGREED, true, lapsed).canChangeAgreed).toBe(false);
+    expect(stepsFor({ ...MAGAR_AGREED, status: 'CONFIRMED' }, true, lapsed).canChangeAgreed).toBe(
+      true,
+    );
   });
 });
 
@@ -112,7 +148,7 @@ describe("one family's booking (decision 997)", () => {
   });
 
   it('only reads, for someone who may not change bookings', async () => {
-    await renderBooking(MAGAR, false);
+    await renderBooking(MAGAR, { canWrite: false });
 
     expect(screen.queryByText('Hold a date')).toBeNull();
     expect(screen.queryByText('Change details')).toBeNull();
@@ -120,9 +156,74 @@ describe("one family's booking (decision 997)", () => {
   });
 
   it('reads in Nepali', async () => {
-    await renderBooking(MAGAR, true, 'ne');
+    await renderBooking(MAGAR, { language: 'ne' });
 
     expect(screen.getByText('मिति होल्ड गर्नुहोस्')).toBeTruthy();
     expect(screen.getByText('अहिले खाली: फोन गर्नुहोस्')).toBeTruthy();
+  });
+
+  it('shares an open quote, texted or from the phone, or records it agreed in person', async () => {
+    const steps = await renderBooking(MAGAR_QUOTED);
+
+    expect(screen.getByText('Rs 7,66,400')).toBeTruthy();
+    expect(screen.getByText('Advance to confirm: Rs 2,29,920')).toBeTruthy();
+    expect(
+      screen.getByText(/^VAT Rs 88,170 \(13%\) is inside this total\. Priced for Saait dates\./),
+    ).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Text the link'));
+    await fireEvent.press(screen.getByText('WhatsApp'));
+    await fireEvent.press(screen.getByText('Agreed in person'));
+    await fireEvent.press(screen.getByText('New quote'));
+
+    expect(steps.onShareQuote.mock.calls).toEqual([['sms'], ['whatsapp']]);
+    expect(steps.onAcceptInPerson).toHaveBeenCalled();
+    expect(steps.onMakeQuote).toHaveBeenCalled();
+  });
+
+  it('can’t text a family with no number, but can still share by hand', async () => {
+    await renderBooking({ ...MAGAR_QUOTED, phone: null });
+
+    expect(screen.getByText('Text the link')).toBeDisabled();
+    expect(screen.getByText('Viber')).toBeEnabled();
+  });
+
+  it('says an agreed quote was accepted, and offers the agreed changes instead of sharing', async () => {
+    const steps = await renderBooking(MAGAR_AGREED, { money: MAGAR_MONEY });
+
+    expect(screen.getByText('Accepted in person, 5 Mangsir 2083, 05:55')).toBeTruthy();
+    expect(screen.queryByText('Text the link')).toBeNull();
+    expect(screen.queryByText('New quote')).toBeNull();
+
+    await fireEvent.press(screen.getByText('Change plates'));
+    await fireEvent.press(screen.getByText('Move the date'));
+    await fireEvent.press(screen.getByText('Cancel by the terms'));
+
+    expect(steps.onChangePlates).toHaveBeenCalled();
+    expect(steps.onHold).toHaveBeenCalled();
+    expect(steps.onCancel).toHaveBeenCalled();
+  });
+
+  it('lays out the money: what is due, each instalment and every payment', async () => {
+    const steps = await renderBooking(MAGAR_AGREED, { money: MAGAR_MONEY });
+
+    expect(screen.getByText('Advance not yet paid')).toBeTruthy();
+    expect(screen.getByText('Advance · Sita Magar')).toBeTruthy();
+    expect(screen.getByText('Overdue Rs 91,968')).toBeTruthy();
+    expect(screen.getAllByText('Paid')).toHaveLength(2);
+    expect(screen.getByText('Cash · Ram Magar')).toBeTruthy();
+    expect(screen.getByText('Received')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Change schedule'));
+    await fireEvent.press(screen.getByText('Record on the dashboard'));
+
+    expect(steps.onSchedule).toHaveBeenCalled();
+    expect(steps.onRecordOnDashboard).toHaveBeenCalled();
+  });
+
+  it('leaves taking money to those who may', async () => {
+    await renderBooking(MAGAR_AGREED, { money: MAGAR_MONEY, canTake: false });
+
+    expect(screen.queryByText('Record on the dashboard')).toBeNull();
   });
 });

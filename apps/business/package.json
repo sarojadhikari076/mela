@@ -26,6 +26,7 @@
     "@mela/contracts": "workspace:*",
     "@mela/i18n": "workspace:*",
     "@mela/native": "workspace:*",
+    "@mela/pricing": "workspace:*",
     "@react-native-community/datetimepicker": "catalog:mobile",
     "@tanstack/query-async-storage-persister": "catalog:",
     "@tanstack/react-query": "catalog:",

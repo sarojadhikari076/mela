@@ -2,13 +2,20 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { bookingQuotesControllerQuote } from '@mela/api-client';
-import { MAX_PLATES, type BookingView, type QuoteInput, type VenueSetup } from '@mela/contracts';
+import {
+  HALL_ONLY,
+  quoteBody,
+  quoteFormSchema,
+  startingQuote,
+  type BookingView,
+  type QuoteValues,
+  type VenueSetup,
+} from '@mela/contracts';
 import { toCurrencyCode } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { FormTextField } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
@@ -16,64 +23,6 @@ import { FormSelectField } from '../../shared/forms/form-select-field';
 import { useVenueCall, VenueSheet } from '../../shared/forms/venue-sheet';
 
 import { wordsFrom } from './booking-sheet';
-
-/** The select's value for a quote of the hall alone, with no package. */
-const HALL_ONLY = 'hall-only';
-const RUPEES = 100;
-const WHOLE = /^\d{1,7}$/;
-
-type QuoteWords = ReturnType<typeof useTranslations<'bookings.quote'>>;
-
-const quoteFormSchema = (t: QuoteWords) =>
-  z.object({
-    packageId: z.string(),
-    plates: z
-      .string()
-      .trim()
-      .refine((value) => WHOLE.test(value) && Number(value) <= MAX_PLATES, t('platesInvalid')),
-    addOnIds: z.array(z.string()),
-    discount: z
-      .string()
-      .trim()
-      .refine((value) => value === '' || WHOLE.test(value), t('discountInvalid')),
-  });
-
-type QuoteValues = z.infer<ReturnType<typeof quoteFormSchema>>;
-
-/** The package the last quote chose, if it is still on the card; else the card's first. */
-function startingPackage(booking: BookingView, setup: VenueSetup): string {
-  const last = booking.quote?.input;
-
-  if (last && last.packageId === null) {
-    return HALL_ONLY;
-  }
-
-  const kept = setup.packages.find(({ id }) => id === last?.packageId);
-
-  return kept?.id ?? setup.packages[0]?.id ?? HALL_ONLY;
-}
-
-/** Where the next quote starts: the last one's choices, or the guests the family gave. */
-function startingValues(booking: BookingView, setup: VenueSetup): QuoteValues {
-  const last = booking.quote?.input;
-  const discount = last?.discountMinor ?? 0;
-
-  return {
-    packageId: startingPackage(booking, setup),
-    plates: String(last?.plates ?? booking.guests ?? 0),
-    addOnIds: last?.addOns.map(({ id }) => id) ?? [],
-    discount: discount > 0 ? String(discount / RUPEES) : '',
-  };
-}
-
-function toBody(values: QuoteValues): QuoteInput {
-  return {
-    packageId: values.packageId === HALL_ONLY ? null : values.packageId,
-    plates: Number(values.plates),
-    addOns: values.addOnIds.map((id) => ({ id, quantity: 1 })),
-    discountMinor: values.discount === '' ? 0 : Number(values.discount) * RUPEES,
-  };
-}
 
 export type QuoteSheetProps = {
   organizationId: string;
@@ -93,7 +42,7 @@ export function QuoteSheet({ organizationId, booking, setup, onClose }: QuoteShe
   const currency = toCurrencyCode(setup.currency);
   const form = useForm<QuoteValues>({
     resolver: zodResolver(quoteFormSchema(t)),
-    defaultValues: startingValues(booking, setup),
+    defaultValues: startingQuote(booking, setup),
     mode: 'onTouched',
   });
   const price = (amountMinor: number) => formatMoney({ amountMinor, currency });
@@ -107,7 +56,7 @@ export function QuoteSheet({ organizationId, booking, setup, onClose }: QuoteShe
           bookingQuotesControllerQuote({
             client: browserApi,
             path: { orgId: organizationId, bookingId: booking.id },
-            body: toBody(values),
+            body: quoteBody(values),
           }),
         )
       }

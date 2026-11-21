@@ -112,6 +112,9 @@ function Routes({ isSignedIn }: RoutesProps) {
             <Stack.Screen name="hold" options={{ ...header, presentation: 'modal' }} />
             <Stack.Screen name="booking-details" options={{ ...header, presentation: 'modal' }} />
             <Stack.Screen name="appointment" options={{ ...header, presentation: 'modal' }} />
+            <Stack.Screen name="quote" options={{ ...header, presentation: 'modal' }} />
+            <Stack.Screen name="plates" options={{ ...header, presentation: 'modal' }} />
+            <Stack.Screen name="schedule" options={{ ...header, presentation: 'modal' }} />
             <Stack.Screen name="booking/[id]" options={header} />
             <Stack.Screen name="settings" options={{ ...header, title: t('title') }} />
             <Stack.Screen name="delete-account" options={{ ...header, title: '' }} />

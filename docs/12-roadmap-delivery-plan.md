@@ -507,8 +507,8 @@ see it say so, then sign out and find nothing of the account left on the phone. 
   waitlisting a taken one (decision 996)
 - [x] The bookings list; enquiries logged without a slot, appointments, holds and the waitlist
   from a booking (decision 997)
-- [ ] A booking: the quote shared by SMS, WhatsApp or Viber; the hold; instalments; changes after
-  agreement
+- [x] A booking: the quote shared by SMS, WhatsApp or Viber; the hold; instalments; changes after
+  agreement (decisions 997 and 998)
 - [ ] Money: recording and voiding a payment, idempotent by key; the receipt shared or printed;
   takings by cashier; dues and reminders
 - [ ] Functions and the function sheet, printed or shared; headcount, arrivals and sharing the

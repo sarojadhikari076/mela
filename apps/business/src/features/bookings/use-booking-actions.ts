@@ -5,108 +5,66 @@ import {
   bookingsControllerRelease,
   bookingsControllerRemoveAppointment,
 } from '@mela/api-client';
+import type { BookingView } from '@mela/contracts';
 import { openURL } from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { Alert } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { DASHBOARD_URL } from '../../lib/config';
 import { api } from '../../shared/session';
 import { useSlotText, type Names } from '../../shared/slot-text';
-import { useVenueCall } from '../../shared/venue-call';
 
 import type { BookingActions } from './booking-actions';
-
-type Question = { title: string; body?: string; yes: string; isDangerous?: boolean };
-
-/** The system's own yes or no, which a step that can't be undone asks first. */
-function ask({ title, body, yes, isDangerous = false }: Question, keep: string): Promise<boolean> {
-  return new Promise((resolve) => {
-    Alert.alert(title, body, [
-      {
-        text: keep,
-        style: 'cancel',
-        onPress: () => {
-          resolve(false);
-        },
-      },
-      {
-        text: yes,
-        style: isDangerous ? 'destructive' : 'default',
-        onPress: () => {
-          resolve(true);
-        },
-      },
-    ]);
-  });
-}
-
-type Request = Parameters<ReturnType<typeof useVenueCall>>[0];
+import { useQuoteActions } from './use-quote-actions';
+import { useVenueSteps } from './use-venue-steps';
 
 /**
- * What a booking's screen does (decision 997): sheets for holding, the details and visits, the
- * phone's dialler for a call, and the steps that can't be undone after the system's yes, each
- * saying it's done, or why not, as a toast.
+ * What a booking's screen does (decisions 997 and 998): sheets for holding, the quote, the
+ * schedule, the details and visits, the phone's dialler for a call, sharing the quote, and the
+ * steps that can't be undone after the system's yes, each saying it's done, or why not.
  */
 export function useBookingActions(
   organizationId: string,
-  bookingId: string,
+  booking: BookingView | undefined,
   names: Names,
 ): BookingActions {
   const t = useTranslations('bookings.booking');
+  const changes = useTranslations('bookings.changes');
+  const bookingId = booking?.id ?? '';
+  const isAgreed = booking?.advanceMinor !== null && booking?.advanceMinor !== undefined;
   const kinds = useTranslations('bookings.appointmentKind');
-  const router = useRouter();
-  const { toast } = useToast();
-  const call = useVenueCall(organizationId);
+  const { step, stepAfterYes } = useVenueSteps(organizationId);
+  const quoteActions = useQuoteActions(organizationId, booking);
+  const sheets = useBookingSheets(bookingId);
   const slotText = useSlotText(names);
   const path = { orgId: organizationId, bookingId };
   const keep = t('keep');
 
-  async function step(request: Request, done: string) {
-    const problem = await call(request);
-
-    toast.show(
-      problem === null
-        ? { variant: 'success', label: done }
-        : { variant: 'danger', label: problem },
-    );
-  }
-
-  async function stepAfterYes(question: Question, request: Request, done: string) {
-    if (await ask(question, keep)) {
-      await step(request, done);
-    }
-  }
-
   return {
-    onCall: (phone) => {
-      void openURL(`tel:${phone}`);
-    },
-    onHold: () => {
-      router.push({ pathname: '/hold', params: { bookingId } });
-    },
-    onEditDetails: () => {
-      router.push({ pathname: '/booking-details', params: { bookingId } });
-    },
-    onAddAppointment: () => {
-      router.push({ pathname: '/appointment', params: { bookingId } });
-    },
-    onOpenDashboard: () => {
-      void openURL(`${DASHBOARD_URL}/venue/bookings/${bookingId}`);
-    },
+    ...quoteActions,
+    ...sheets,
     onRelease: () => {
+      const words = isAgreed ? changes : t;
+
       void stepAfterYes(
-        { title: t('releaseTitle'), body: t('releaseBody'), yes: t('release') },
+        { title: words('releaseTitle'), body: words('releaseBody'), yes: words('release') },
         () => bookingsControllerRelease({ client: api, path }),
         t('released'),
       );
     },
     onCancel: () => {
       void stepAfterYes(
-        { title: t('cancelTitle'), body: t('cancelBody'), yes: t('cancel'), isDangerous: true },
+        isAgreed
+          ? {
+              title: changes('cancelTitle'),
+              body: changes('cancelBody'),
+              yes: changes('cancel'),
+              isDangerous: true,
+            }
+          : { title: t('cancelTitle'), body: t('cancelBody'), yes: t('cancel'), isDangerous: true },
         () => bookingsControllerCancel({ client: api, path, body: { reason: '' } }),
-        t('cancelledToast'),
+        isAgreed ? changes('cancelled') : t('cancelledToast'),
       );
     },
     onLeaveWaitlist: (entry) => {
@@ -151,6 +109,50 @@ export function useBookingActions(
         },
         { text: keep, style: 'cancel' },
       ]);
+    },
+  };
+}
+
+/** The booking's sheets, the phone's dialler and the dashboard's page for what isn't here yet. */
+function useBookingSheets(
+  bookingId: string,
+): Pick<
+  BookingActions,
+  | 'onCall'
+  | 'onHold'
+  | 'onEditDetails'
+  | 'onAddAppointment'
+  | 'onRecordOnDashboard'
+  | 'onMakeQuote'
+  | 'onChangePlates'
+  | 'onSchedule'
+> {
+  const router = useRouter();
+
+  return {
+    onCall: (phone) => {
+      void openURL(`tel:${phone}`);
+    },
+    onHold: () => {
+      router.push({ pathname: '/hold', params: { bookingId } });
+    },
+    onEditDetails: () => {
+      router.push({ pathname: '/booking-details', params: { bookingId } });
+    },
+    onAddAppointment: () => {
+      router.push({ pathname: '/appointment', params: { bookingId } });
+    },
+    onRecordOnDashboard: () => {
+      void openURL(`${DASHBOARD_URL}/venue/bookings/${bookingId}`);
+    },
+    onMakeQuote: () => {
+      router.push({ pathname: '/quote', params: { bookingId } });
+    },
+    onChangePlates: () => {
+      router.push({ pathname: '/plates', params: { bookingId } });
+    },
+    onSchedule: () => {
+      router.push({ pathname: '/schedule', params: { bookingId } });
     },
   };
 }

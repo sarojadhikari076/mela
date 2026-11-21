@@ -1,13 +1,16 @@
 import {
+  bookingPaymentsControllerMoney,
   bookingsControllerGet,
   bookingsControllerList,
   venueControllerSetup,
 } from '@mela/api-client';
 import {
   bookingListSchema,
+  bookingMoneySchema,
   bookingSchema,
   venueSetupSchema,
   type BookingList,
+  type BookingMoney,
   type BookingStatus,
   type BookingView,
   type VenueSetup,
@@ -82,6 +85,37 @@ export function venueSetupQuery(organizationId: string) {
       });
 
       return venueSetupSchema.parse(data);
+    },
+  });
+}
+
+/** Statuses the API answers for a role that may not read a booking's money, or none of it. */
+const NOT_YOURS = new Set([403, 404]);
+
+/**
+ * A booking's schedule, payments and receipts (doc 22, P1f), or null for a role that may not read
+ * them (decision 671). Kept on the phone with the booking.
+ */
+export function bookingMoneyQuery(organizationId: string, bookingId: string) {
+  return queryOptions({
+    queryKey: [...venueKey(organizationId), 'booking', bookingId, 'money'] as const,
+    queryFn: async (): Promise<BookingMoney | null> => {
+      const { data, response } = await bookingPaymentsControllerMoney({
+        client: api,
+        path: { orgId: organizationId, bookingId },
+      });
+
+      const status = response?.status ?? 0;
+
+      if (NOT_YOURS.has(status)) {
+        return null;
+      }
+
+      if (!response?.ok) {
+        throw new Error(`The booking's money answered ${String(status)}`);
+      }
+
+      return bookingMoneySchema.parse(data);
     },
   });
 }

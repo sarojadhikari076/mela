@@ -35,6 +35,8 @@ const KINDS = {
   familyName: { autoCapitalize: 'words', autoComplete: 'off', autoCorrect: false },
   phone: { autoComplete: 'off', keyboardType: 'phone-pad', textContentType: 'none' },
   count: { autoComplete: 'off', keyboardType: 'number-pad' },
+  amount: { autoComplete: 'off', keyboardType: 'decimal-pad' },
+  share: { autoComplete: 'off', keyboardType: 'decimal-pad' },
   note: { autoCapitalize: 'sentences', multiline: true, numberOfLines: 3 },
 } satisfies Record<string, TextInputProps>;
 
@@ -46,6 +48,7 @@ type FormFieldProps<Values extends FieldValues, Output> = {
   /** Under the field, until there's an error to show instead. */
   description?: string;
   autoFocus?: boolean;
+  isDisabled?: boolean;
   /**
    * What the keyboard's Return key does: moves on to the next field, which the form focuses, or
    * sends the form. Left out, it only puts the keyboard away, as for a step that can't be undone.
@@ -64,6 +67,7 @@ export function FormField<Values extends FieldValues, Output>({
   kind,
   description,
   autoFocus,
+  isDisabled,
   onReturn,
 }: FormFieldProps<Values, Output>) {
   // Taken apart, as the React Compiler's rules read the whole of `field` as a ref once its `ref` is used.
@@ -74,7 +78,7 @@ export function FormField<Values extends FieldValues, Output>({
   const isNext = onReturn !== undefined && 'next' in onReturn;
 
   return (
-    <TextField isInvalid={fieldState.invalid}>
+    <TextField isDisabled={isDisabled} isInvalid={fieldState.invalid}>
       <Label>{label}</Label>
       <Input
         accessibilityLabel={label}

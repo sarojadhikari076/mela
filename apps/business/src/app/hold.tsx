@@ -1,4 +1,8 @@
-import { bookingsControllerHold, bookingsControllerJoinWaitlist } from '@mela/api-client';
+import {
+  bookingsControllerHold,
+  bookingsControllerJoinWaitlist,
+  bookingsControllerMove,
+} from '@mela/api-client';
 import type { CalendarSlot } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { useQuery } from '@tanstack/react-query';
@@ -41,6 +45,9 @@ export default function HoldRoute() {
     booking.data?.slot ? { selected: booking.data.slot.date } : undefined,
   );
   const isMove = booking.data?.status === 'HELD';
+  // A date the family agreed moves by its terms, and is quoted again if its price changes (P1g).
+  const isAgreed = booking.data !== undefined && booking.data.advanceMinor !== null;
+  const takeSlot = isAgreed ? bookingsControllerMove : bookingsControllerHold;
 
   function act(date: string, { hallId, shiftId, state }: CalendarSlot) {
     const slot = { hallId, shiftId, date };
@@ -53,7 +60,7 @@ export default function HoldRoute() {
         text: isFree ? t('holdHere') : t('waitHere'),
         onPress: () => {
           void call(() =>
-            (isFree ? bookingsControllerHold : bookingsControllerJoinWaitlist)({
+            (isFree ? takeSlot : bookingsControllerJoinWaitlist)({
               client: api,
               path: { orgId: organizationId, bookingId },
               body: slot,
@@ -64,7 +71,10 @@ export default function HoldRoute() {
               return;
             }
 
-            toast.show({ variant: 'success', label: isFree ? t('heldToast') : t('waitlisted') });
+            toast.show({
+              variant: 'success',
+              label: isFree ? t(isAgreed ? 'movedToast' : 'heldToast') : t('waitlisted'),
+            });
             router.back();
           });
         },
@@ -74,7 +84,9 @@ export default function HoldRoute() {
 
   return (
     <>
-      <Stack.Screen options={{ title: t(isMove ? 'moveTitle' : 'holdTitle') }} />
+      <Stack.Screen
+        options={{ title: t(isAgreed ? 'moveDateTitle' : isMove ? 'moveTitle' : 'holdTitle') }}
+      />
       <SheetCancel />
       <CalendarScreen
         {...calendar}

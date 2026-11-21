@@ -7,6 +7,8 @@ import { bookingPaymentsControllerSchedule } from '@mela/api-client';
 import {
   MAX_PAYERS,
   PAYER_MAX_LENGTH,
+  shareBpOf,
+  sharesMakeWhole,
   type BookingTerms,
   type CurrencyCode,
 } from '@mela/contracts';
@@ -25,9 +27,6 @@ import type { BookingPath } from './payment-sheets';
 
 type MoneyWords = ReturnType<typeof useTranslations<'money'>>;
 
-/** A share typed as a percentage, such as "60" or "33.33", in basis points. */
-const toBp = (percent: string) => Math.round(Number(percent) * 100);
-
 const scheduleFormSchema = (t: MoneyWords) =>
   z.object({
     total: z.string().refine((value) => (parseAmount(value) ?? 0) > 0, t('schedule.totalRequired')),
@@ -38,13 +37,13 @@ const scheduleFormSchema = (t: MoneyWords) =>
           share: z
             .string()
             .regex(/^\d{1,3}(\.\d{1,2})?$/, t('schedule.sharesMustAdd'))
-            .refine((share) => toBp(share) > 0, t('schedule.sharesMustAdd')),
+            .refine((share) => shareBpOf(share) > 0, t('schedule.sharesMustAdd')),
         }),
       )
       .min(1)
       .max(MAX_PAYERS)
       .refine(
-        (payers) => payers.reduce((total, { share }) => total + toBp(share), 0) === 10_000,
+        (payers) => sharesMakeWhole(payers.map(({ share }) => share)),
         t('schedule.sharesMustAdd'),
       ),
   });
@@ -101,7 +100,7 @@ export function ScheduleSheet({
         body: {
           totalMinor: parseAmount(total) ?? 0,
           between: [],
-          payers: rows.map(({ name, share }) => ({ name, shareBp: toBp(share) })),
+          payers: rows.map(({ name, share }) => ({ name, shareBp: shareBpOf(share) })),
         },
       }),
     );

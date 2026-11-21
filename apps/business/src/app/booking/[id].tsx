@@ -8,7 +8,11 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { BookingScreen } from '../../features/bookings/booking-screen';
-import { bookingQuery, venueSetupQuery } from '../../features/bookings/bookings-query';
+import {
+  bookingMoneyQuery,
+  bookingQuery,
+  venueSetupQuery,
+} from '../../features/bookings/bookings-query';
 import { useBookingActions } from '../../features/bookings/use-booking-actions';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
@@ -27,7 +31,9 @@ export default function BookingRoute() {
   const booking = useQuery({ ...bookingQuery(organizationId, bookingId), enabled });
   const setup = useQuery({ ...venueSetupQuery(organizationId), enabled });
   const names = namesOf(setup.data ?? { halls: [], shifts: [] });
-  const actions = useBookingActions(organizationId, bookingId, names);
+  const money = useQuery({ ...bookingMoneyQuery(organizationId, bookingId), enabled });
+  const actions = useBookingActions(organizationId, booking.data, names);
+  const role = organisation?.role;
   const [isPulling, setIsPulling] = useState(false);
 
   return (
@@ -37,13 +43,16 @@ export default function BookingRoute() {
         <BookingScreen
           {...actions}
           booking={booking.data}
-          canWrite={organisation !== null && roleCan(organisation.role, 'write', 'Booking')}
+          canTake={role !== undefined && roleCan(role, 'write', 'Receipt')}
+          canWrite={role !== undefined && roleCan(role, 'write', 'Booking')}
+          hasTerms={setup.data?.terms !== null && setup.data?.terms !== undefined}
+          money={money.data}
           isRefreshing={isPulling}
           names={names}
           notices={<OfflineNotice updatedAt={booking.dataUpdatedAt} />}
           onRefresh={() => {
             setIsPulling(true);
-            void booking.refetch().finally(() => {
+            void Promise.all([booking.refetch(), money.refetch()]).finally(() => {
               setIsPulling(false);
             });
           }}

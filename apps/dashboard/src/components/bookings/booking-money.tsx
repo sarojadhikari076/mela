@@ -9,6 +9,7 @@ import {
   type BookingTerms,
   type CurrencyCode,
   type Language,
+  payersOf,
 } from '@mela/contracts';
 import { adDay, bsDate } from '@mela/i18n';
 import { StatusChip } from '@mela/ui';
@@ -263,28 +264,6 @@ function PaymentsSection({ money, canTake, venueName, isSettled, amount, onOpen 
 type MoneySheetsProps = BookingMoneyPanelProps & { open: Open; onClose: () => void };
 
 /** Whichever sheet is open: record, schedule, void, or the "money seen" question. */
-/** Each payer's share of the schedule, in basis points, rounded to make the whole on the first. */
-function payersOf(money: BookingMoney): { name: string; shareBp: number }[] {
-  const total = money.instalments.reduce((sum, { amountMinor }) => sum + amountMinor, 0);
-  const byPayer = new Map<string, number>();
-
-  for (const { payer, amountMinor } of money.instalments) {
-    byPayer.set(payer, (byPayer.get(payer) ?? 0) + amountMinor);
-  }
-
-  const payers = [...byPayer].map(([name, amount]) => ({
-    name,
-    shareBp: total === 0 ? 0 : Math.round((amount * 10_000) / total),
-  }));
-  const [first] = payers;
-
-  if (first) {
-    first.shareBp += 10_000 - payers.reduce((sum, { shareBp }) => sum + shareBp, 0);
-  }
-
-  return payers;
-}
-
 function MoneySheets({
   path,
   money,
