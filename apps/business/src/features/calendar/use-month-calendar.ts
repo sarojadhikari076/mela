@@ -13,8 +13,9 @@ import { useLocale } from 'use-intl';
 
 import { usePull } from '../../shared/use-pull';
 
+import type { CalendarChoice } from './calendar-choice';
 import { calendarQuery, type Month } from './calendar-query';
-import type { CalendarChoice, CalendarScreenProps } from './calendar-screen';
+import type { CalendarScreenProps } from './calendar-screen';
 
 /** The month a day falls in; a day past the converter's table opens Baisakh 2083. */
 function monthOf(date: string): Month {
@@ -37,9 +38,6 @@ type MonthCalendar = Omit<CalendarScreenProps, 'header' | 'canWrite' | 'onOpenSl
   month: Month;
   /** When the month on screen was read, for the offline notice. */
   updatedAt: number;
-  /** "Mangsir 2083", and the AD months it spans, "Nov–Dec 2026". */
-  title: string;
-  span: string | undefined;
 };
 
 /**
@@ -79,8 +77,8 @@ export function useMonthCalendar(
 
   return {
     month,
-    title: bsMonthTitle(month.year, month.month, language),
-    span: first && last ? adMonthSpan(first, last, language) : undefined,
+    monthTitle: bsMonthTitle(month.year, month.month, language),
+    monthSpan: first && last ? adMonthSpan(first, last, language) : undefined,
     calendar: calendar.data,
     choice: shown ?? choice,
     failed: calendar.isError,

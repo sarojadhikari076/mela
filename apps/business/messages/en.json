@@ -61,7 +61,6 @@
     "noOrganisations": "You aren't on any organisation's team yet.",
     "active": "Active",
     "switchTo": "Switch to {name}",
-    "switch": "Switch",
     "switchFailed": "That didn't switch. Check your connection and try again."
   },
   "account": {
@@ -199,7 +198,6 @@
   },
   "organisations": {
     "title": "Your organisations",
-    "active": "Active",
     "switchTo": "Switch to {name}",
     "switchFailed": "That didn't switch. Check your connection and try again."
   },
@@ -209,7 +207,7 @@
     "retry": "Try again",
     "call": "Call",
     "callFamily": "Call the {name} family",
-    "opensDashboard": "Opens on the dashboard",
+    "opensBooking": "Opens the booking",
     "figures": {
       "functions": "Functions this week",
       "saaitSold": "Saait sold, {month}",
@@ -923,7 +921,9 @@
       "printProblem": "The tickets couldn’t be printed. Show the QR codes instead, or try again.",
       "next": "Next sale",
       "share": "Share the tickets"
-    }
+    },
+    "total": "Total",
+    "ticketCount": "{count, plural, one {{count, number, count} ticket} other {{count, number, count} tickets}}"
   },
   "organiserHome": {
     "title": "Home",
@@ -937,7 +937,6 @@
     "orders": "Orders",
     "itemsSold": "Tickets and items sold",
     "change": "{direction, select, up {Up} other {Down}} {percent} on the days before",
-    "changeShort": "{direction, select, up {Up} other {Down}} {percent}",
     "byDay": "Revenue by day",
     "byDayLabel": "Revenue by day: {total} in the last {count, number, count} days",
     "noSales": "No sales in the last {count, number, count} days",
@@ -961,7 +960,12 @@
       "SALES_ENDING": "Sales end within a week",
       "SOLD_OUT": "Sold out",
       "PAUSED": "Sales are paused"
-    }
+    },
+    "seeAll": "See all",
+    "seeAllOrders": "See all orders",
+    "seeAllEvents": "See all events",
+    "vsBefore": "vs the {count, number, count} days before",
+    "today": "Today"
   },
   "orders": {
     "page": {
@@ -1419,7 +1423,6 @@
       "archivedBody": "It stays here for your records, and can’t be changed.",
       "kpis": {
         "revenue": "Revenue",
-        "revenueDetail": "{orders, plural, one {{orders, number, count} order} other {{orders, number, count} orders}}, you receive {receives}",
         "sold": "Sold",
         "soldDetail": "of {capacity, number, count} · {name}",
         "noLimit": "Add tickets to set a limit",
@@ -1475,8 +1478,6 @@
     "tab": "Events",
     "failed": "We couldn’t load the events. Check your connection and try again.",
     "retry": "Try again",
-    "soldLine": "{sold, plural, one {{sold, number, count} sold} other {{sold, number, count} sold}} · {gross}",
-    "ticketLine": "{sold, number, count} · {revenue}",
     "checklist": "Before it goes on sale",
     "finishOnDashboard": "Finish these on the dashboard, then publish here.",
     "notFound": "This event isn’t here any more.",
@@ -1499,7 +1500,8 @@
       "guestsHint": "Artists, crew, press and friends, each with a ticket for the door.",
       "boxOffice": "Box office",
       "boxOfficeHint": "Tickets set aside for sellers, and what each has taken."
-    }
+    },
+    "soldCount": "{count, plural, one {{count, number, count} sold} other {{count, number, count} sold}}"
   },
   "live": {
     "live": "Live",

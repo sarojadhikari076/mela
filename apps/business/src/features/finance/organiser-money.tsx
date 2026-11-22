@@ -9,7 +9,7 @@ import {
   type SalesSummary,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useToast } from 'heroui-native';
 import { useState } from 'react';
@@ -141,7 +141,11 @@ export function OrganiserMoney({
   const router = useRouter();
   const [currency, setCurrency] = useState<CurrencyCode | null>(null);
   const seesPayouts = roleCan(role, 'read', 'PayoutAccount');
-  const sales = useQuery(salesQuery(organizationId, currency));
+  // Another currency keeps the last figures on screen until its own arrive (decision 1015).
+  const sales = useQuery({
+    ...salesQuery(organizationId, currency),
+    placeholderData: keepPreviousData,
+  });
   const ledger = useQuery({ ...ledgerQuery(organizationId), enabled: seesPayouts });
   const pull = usePull(() => Promise.all([sales.refetch(), ledger.refetch()]));
   const chosen = currency ?? sales.data?.currency ?? ownCurrency;

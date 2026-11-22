@@ -1,13 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Screen } from '@mela/native/screen';
-import { Text } from '@mela/native/text';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { MelaMark } from '@mela/native/ui/mark';
 import { Button, LinkButton } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useForm, type Control } from 'react-hook-form';
-import { KeyboardAvoidingView, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { AuthFrame } from '../../shared/auth-frame';
 import { FormField, Notice } from '../../shared/form-parts';
 
 import type { SignInFields, SignInResult } from './sign-in';
@@ -65,10 +66,46 @@ function PasswordFields({ control, onMoveOn, onSend, onForgot }: PasswordFieldsP
         name="password"
         onReturn={{ send: onSend }}
       />
-      <LinkButton className="self-start" onPress={onForgot} size="sm">
+      <LinkButton className="-mt-1 self-end" onPress={onForgot} size="sm">
         {t('forgot')}
       </LinkButton>
     </>
+  );
+}
+
+type StepMarkProps = { needsCode: boolean; isAdding: boolean };
+
+/** Mela's mark to sign in; the step's own icon for the code, or for adding another account. */
+function StepMark({ needsCode, isAdding }: StepMarkProps) {
+  if (needsCode) {
+    return <IconTile name="lock" size="lg" />;
+  }
+
+  return isAdding ? <IconTile name="addPerson" size="lg" /> : <MelaMark />;
+}
+
+type ActionsProps = {
+  needsCode: boolean;
+  isSubmitting: boolean;
+  onSubmit: () => void;
+  onCancel: (() => void) | undefined;
+};
+
+/** The one button that signs in or verifies, full width under the thumb, and the way back. */
+function Actions({ needsCode, isSubmitting, onSubmit, onCancel }: ActionsProps) {
+  const t = useTranslations('signIn');
+
+  return (
+    <View className="gap-2">
+      <Button isDisabled={isSubmitting} onPress={onSubmit} size="lg">
+        {needsCode ? t('verify') : t('submit')}
+      </Button>
+      {onCancel && (
+        <Button isDisabled={isSubmitting} onPress={onCancel} size="lg" variant="ghost">
+          {t('cancel')}
+        </Button>
+      )}
+    </View>
   );
 }
 
@@ -110,57 +147,42 @@ export function SignInScreen({
   });
 
   return (
-    <Screen>
-      <KeyboardAvoidingView
-        // Padding on Android too: an Expo 58 app draws edge to edge, so the window no longer
-        // shrinks for the keyboard and the fields would sit under it (decision 989).
-        behavior="padding"
-        className="flex-1 justify-center gap-8 p-6"
-      >
-        <View className="gap-2">
-          <Text accessibilityRole="header" className="text-3xl font-bold text-foreground">
-            {heading ?? t('heading')}
-          </Text>
-          <Text className="text-base text-muted">
-            {needsCode ? t('codeLead') : (lead ?? t('lead'))}
-          </Text>
-        </View>
-
+    <AuthFrame
+      lead={needsCode ? t('codeLead') : (lead ?? t('lead'))}
+      mark={<StepMark isAdding={heading !== undefined} needsCode={needsCode} />}
+      title={heading ?? t('heading')}
+    >
+      <View className="gap-4">
         {problem !== null && <Notice status="danger" title={problem} />}
-
-        <View className="gap-4">
-          {needsCode ? (
-            <FormField
-              autoFocus
-              control={control}
-              description={t('codeError')}
-              kind="code"
-              label={t('code')}
-              name="code"
-              onReturn={{ send: () => void submit() }}
-            />
-          ) : (
-            <PasswordFields
-              control={control}
-              onForgot={() => {
-                onForgotPassword(getValues('email').trim());
-              }}
-              onMoveOn={() => {
-                setFocus('password');
-              }}
-              onSend={() => void submit()}
-            />
-          )}
-          <Button isDisabled={formState.isSubmitting} onPress={() => void submit()}>
-            {needsCode ? t('verify') : t('submit')}
-          </Button>
-          {onCancel && (
-            <Button isDisabled={formState.isSubmitting} onPress={onCancel} variant="tertiary">
-              {t('cancel')}
-            </Button>
-          )}
-        </View>
-      </KeyboardAvoidingView>
-    </Screen>
+        {needsCode ? (
+          <FormField
+            autoFocus
+            control={control}
+            description={t('codeError')}
+            kind="code"
+            label={t('code')}
+            name="code"
+            onReturn={{ send: () => void submit() }}
+          />
+        ) : (
+          <PasswordFields
+            control={control}
+            onForgot={() => {
+              onForgotPassword(getValues('email').trim());
+            }}
+            onMoveOn={() => {
+              setFocus('password');
+            }}
+            onSend={() => void submit()}
+          />
+        )}
+      </View>
+      <Actions
+        isSubmitting={formState.isSubmitting}
+        needsCode={needsCode}
+        onCancel={onCancel}
+        onSubmit={() => void submit()}
+      />
+    </AuthFrame>
   );
 }

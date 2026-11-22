@@ -1,12 +1,14 @@
 import { slotOf, type Calendar, type CalendarDay, type CalendarSlot } from '@mela/contracts';
 import { adDay, bsDate } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { Button, Card, Chip, Separator } from 'heroui-native';
-import { Fragment } from 'react';
-import { Pressable, View } from 'react-native';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { Section } from '@mela/native/ui/section';
+import { Button, Chip } from 'heroui-native';
+import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { SLOT_COLORS, useSlotWord } from './slot-words';
+import { SLOT_LOOKS, useSlotWord } from './slot-words';
 
 export type DayHallsProps = {
   calendar: Calendar;
@@ -18,8 +20,9 @@ export type DayHallsProps = {
 };
 
 /**
- * One day's halls by shift, in words (doc 22's fifth rule; decision 820): free with Hold beside
- * it, or whose it is, with Waitlist beside it. A shift opens its own sheet.
+ * One day's halls by shift, in words (doc 22's fifth rule; decision 820): each hall a card of its
+ * shifts, each led by its state's mark, free with Hold at its end, or whose it is with Waitlist.
+ * Someone who only reads opens a shift to read whose it is.
  */
 export function DayHalls({ calendar, halls, day, canWrite, onOpenSlot }: DayHallsProps) {
   const t = useTranslations('calendar');
@@ -28,52 +31,45 @@ export function DayHalls({ calendar, halls, day, canWrite, onOpenSlot }: DayHall
   const isPast = day.date < calendar.today;
 
   return (
-    <View className="gap-4">
-      <View className="gap-2">
-        <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
-          {`${bsDate(day.date, language)} · ${adDay(day.date, language)}`}
-        </Text>
-        {(day.saait.length > 0 || isPast) && (
-          <View className="flex-row flex-wrap items-center gap-1.5">
-            {day.saait.map((kind) => (
-              <Chip key={kind} color="warning" size="sm" variant="soft">
-                {saait(kind)}
-              </Chip>
-            ))}
-            {isPast && <Text className="text-sm text-muted">{t('past')}</Text>}
-          </View>
-        )}
-      </View>
-      {halls.map((hall) => (
-        <View key={hall.id} className="gap-2">
-          <Text className="text-sm font-semibold text-muted">{hall.name}</Text>
-          <Card className="py-1">
-            <Card.Body>
-              {calendar.shifts.map((shift, index) => {
+    <Section title={`${bsDate(day.date, language)} · ${adDay(day.date, language)}`}>
+      {(day.saait.length > 0 || isPast) && (
+        <View className="flex-row flex-wrap items-center gap-2">
+          {day.saait.map((kind) => (
+            <Chip color="warning" key={kind} size="sm" variant="soft">
+              {saait(kind)}
+            </Chip>
+          ))}
+          {isPast && <Text className="text-sm text-muted">{t('past')}</Text>}
+        </View>
+      )}
+      <View className="gap-5">
+        {halls.map((hall) => (
+          <View className="gap-2" key={hall.id}>
+            <Text className="text-sm font-medium text-muted">{hall.name}</Text>
+            <ListCard inset="leading">
+              {calendar.shifts.map((shift) => {
                 const slot = slotOf(day, hall.id, shift.id);
 
                 return (
                   slot && (
-                    <Fragment key={shift.id}>
-                      {index > 0 && <Separator />}
-                      <SlotLine
-                        canAct={canWrite && !isPast && slot.state !== 'COMPLETED'}
-                        hall={hall.name}
-                        shift={shift.name}
-                        slot={slot}
-                        onOpen={() => {
-                          onOpenSlot(slot);
-                        }}
-                      />
-                    </Fragment>
+                    <SlotLine
+                      canAct={canWrite && !isPast && slot.state !== 'COMPLETED'}
+                      hall={hall.name}
+                      key={shift.id}
+                      onOpen={() => {
+                        onOpenSlot(slot);
+                      }}
+                      shift={shift.name}
+                      slot={slot}
+                    />
                   )
                 );
               })}
-            </Card.Body>
-          </Card>
-        </View>
-      ))}
-    </View>
+            </ListCard>
+          </View>
+        ))}
+      </View>
+    </Section>
   );
 }
 
@@ -85,7 +81,11 @@ type SlotLineProps = {
   onOpen: () => void;
 };
 
-/** A shift: its name, free or whose, and the one thing to do about it. */
+/**
+ * A shift: its name, its state and whose it is, and the one thing to do about it. Where there is
+ * something to do, its button is the way in, a control of its own for VoiceOver and TalkBack;
+ * otherwise the row itself opens the shift.
+ */
 function SlotLine({ hall, shift, slot, canAct, onOpen }: SlotLineProps) {
   const t = useTranslations('calendar');
   const slotWord = useSlotWord();
@@ -94,43 +94,29 @@ function SlotLine({ hall, shift, slot, canAct, onOpen }: SlotLineProps) {
   const who = [slot.familyName, slot.waiting > 0 ? t('waiting', { count: slot.waiting }) : null]
     .filter(Boolean)
     .join(' · ');
+  const look = SLOT_LOOKS[slot.state];
 
   return (
-    <View className="min-h-14 flex-row items-center gap-3 py-2">
-      <Pressable
-        accessibilityLabel={t('openSlot', { hall, shift, state: who ? `${state}, ${who}` : state })}
-        accessibilityRole="button"
-        className="flex-1 flex-row items-center gap-3"
-        onPress={onOpen}
-      >
-        <Text className="w-20 text-sm text-muted" numberOfLines={1}>
-          {shift}
-        </Text>
-        <View className="flex-1 items-start gap-1">
-          {isFree ? (
-            <Text className="text-base text-foreground">{state}</Text>
-          ) : (
-            <Chip color={SLOT_COLORS[slot.state]} size="sm" variant="soft">
-              {state}
-            </Chip>
-          )}
-          {who !== '' && (
-            <Text className="text-sm text-foreground" numberOfLines={1}>
-              {who}
-            </Text>
-          )}
-        </View>
-      </Pressable>
-      {canAct && (
-        <Button
-          accessibilityLabel={t(isFree ? 'holdSlot' : 'waitlistSlot', { hall, shift })}
-          onPress={onOpen}
-          size="sm"
-          variant={isFree ? 'primary' : 'tertiary'}
-        >
-          {t(isFree ? 'hold' : 'waitlist')}
-        </Button>
-      )}
-    </View>
+    <ListRow
+      accessibilityLabel={
+        canAct ? undefined : t('openSlot', { hall, shift, state: who ? `${state}, ${who}` : state })
+      }
+      leading={<IconTile name={look.icon} tone={look.tone} />}
+      onPress={canAct ? undefined : onOpen}
+      subtitle={who ? `${state} · ${who}` : state}
+      title={shift}
+      trailing={
+        canAct ? (
+          <Button
+            accessibilityLabel={t(isFree ? 'holdSlot' : 'waitlistSlot', { hall, shift })}
+            onPress={onOpen}
+            size="sm"
+            variant={isFree ? 'secondary' : 'tertiary'}
+          >
+            {t(isFree ? 'hold' : 'waitlist')}
+          </Button>
+        ) : undefined
+      }
+    />
   );
 }

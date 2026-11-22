@@ -7,17 +7,23 @@ import {
   type BoxOfficeEvent,
   type BoxOfficeSaleInputValues,
   type BoxOfficeTicket,
+  type DoorPayment,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { Text } from '@mela/native/text';
+import { Icon, type IconName } from '@mela/native/ui/icon';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { Section } from '@mela/native/ui/section';
 import { randomUUID } from 'expo-crypto';
-import { Button, Surface } from 'heroui-native';
+import { selectionAsync } from 'expo-haptics';
+import { Button, Card, cn, PressableFeedback } from 'heroui-native';
 import { useMemo, useState, type ReactNode } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useController, useForm, useWatch, type Control } from 'react-hook-form';
 import { ScrollView, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { ChoiceField, Notice } from '../../shared/form-parts';
+import { Notice } from '../../shared/form-parts';
 import { Stepper } from '../../shared/stepper';
 
 import { BuyerFields } from './buyer-fields';
@@ -29,30 +35,144 @@ type TicketLineProps = {
   onChange: (quantity: number) => void;
 };
 
-/** One ticket's line: its all-in price, what is left to sell, and buttons for a busy counter. */
+/**
+ * One ticket's row: its name and what is left to sell, its all-in price at the end, and the
+ * buttons a busy counter can't miss under it.
+ */
 function TicketLine({ ticket, quantity, onChange }: TicketLineProps) {
   const t = useTranslations('boxOffice');
   const count = ticket.available;
 
   return (
-    <Surface className="flex-row items-center gap-3">
-      <View className="flex-1 gap-0.5">
-        <Text className="text-base font-semibold text-foreground">{ticket.name}</Text>
-        <Text className="text-sm text-foreground tabular-nums">{formatMoney(ticket.price)}</Text>
-        <Text className="text-sm text-muted">
-          {ticket.isAllocated ? t('leftForYou', { count }) : t('left', { count })}
-        </Text>
-      </View>
-      <Stepper
-        fewerLabel={t('fewer', { name: ticket.name })}
-        max={Math.min(count, BOX_OFFICE_MAX_QUANTITY)}
-        min={0}
-        moreLabel={t('more', { name: ticket.name })}
-        onChange={onChange}
-        size="line"
-        value={quantity}
-      />
-    </Surface>
+    <ListRow
+      leading={<IconTile name="event" />}
+      subtitle={ticket.isAllocated ? t('leftForYou', { count }) : t('left', { count })}
+      title={ticket.name}
+      titleLines={2}
+      trailing={
+        <Stepper
+          fewerLabel={t('fewer', { name: ticket.name })}
+          max={Math.min(count, BOX_OFFICE_MAX_QUANTITY)}
+          min={0}
+          moreLabel={t('more', { name: ticket.name })}
+          onChange={onChange}
+          size="line"
+          value={quantity}
+        />
+      }
+      value={formatMoney(ticket.price)}
+    />
+  );
+}
+
+/** Each way to pay, by the mark iOS and Android give it. */
+const PAYMENT_ICONS = { CASH: 'cash', QR: 'qr', CARD: 'card' } as const satisfies Record<
+  DoorPayment,
+  IconName
+>;
+
+type PaymentChoiceProps = { control: Control<SaleValues> };
+
+/**
+ * How it was paid, as three cards side by side a thumb taps once, each with its mark: the one
+ * chosen in the accent, a tick of the phone as it moves (decision 1015).
+ */
+function PaymentChoice({ control }: PaymentChoiceProps) {
+  const t = useTranslations('boxOffice');
+  const {
+    field: { value, onChange },
+  } = useController({ control, name: 'payment' });
+
+  return (
+    <View
+      accessibilityLabel={t('paidBy')}
+      accessibilityRole="radiogroup"
+      className="flex-row gap-3"
+    >
+      {DOOR_PAYMENTS.map((method) => {
+        const isChosen = method === value;
+
+        return (
+          <PressableFeedback
+            accessibilityRole="radio"
+            accessibilityState={{ checked: isChosen }}
+            animation={{ scale: { value: 0.96 } }}
+            className={cn(
+              'flex-1 items-center gap-2 rounded-2xl border-2 px-2 py-3.5',
+              isChosen ? 'border-accent bg-accent-soft' : 'border-transparent bg-surface',
+            )}
+            key={method}
+            onPress={() => {
+              if (!isChosen) {
+                void selectionAsync();
+                onChange(method);
+              }
+            }}
+            style={{ borderCurve: 'continuous' }}
+          >
+            <Icon
+              name={PAYMENT_ICONS[method]}
+              size={24}
+              tone={isChosen ? 'accent-soft-foreground' : 'muted'}
+            />
+            <Text
+              className={cn(
+                'text-center text-sm font-medium',
+                isChosen ? 'text-accent-soft-foreground' : 'text-foreground',
+              )}
+            >
+              {t(`payment.${method}`)}
+            </Text>
+          </PressableFeedback>
+        );
+      })}
+    </View>
+  );
+}
+
+type SummaryProps = {
+  amount: string;
+  tickets: number;
+  isOnline: boolean;
+  problem: string | null;
+  children: ReactNode;
+};
+
+/**
+ * Under the thumb, clear of the list: the total large in tabular figures on a card that stays put
+ * as the list scrolls, the button that says what to take, and nothing sold without signal.
+ */
+function Summary({ amount, tickets, isOnline, problem, children }: SummaryProps) {
+  const t = useTranslations();
+
+  return (
+    <View className="gap-3 bg-background px-5 pb-2 pt-3">
+      {!isOnline && <Notice status="warning" title={t('boxOffice.offline')} />}
+      {problem !== null && <Notice status="danger" title={problem} />}
+      <Card className="gap-4 p-4">
+        <View className="flex-row items-end justify-between gap-3">
+          <View className="shrink gap-0.5">
+            <Text className="text-sm font-medium text-muted">{t('boxOffice.total')}</Text>
+            <Text
+              adjustsFontSizeToFit
+              className={cn(
+                'text-4xl font-bold tabular-nums',
+                tickets === 0 ? 'text-muted' : 'text-foreground',
+              )}
+              numberOfLines={1}
+            >
+              {amount}
+            </Text>
+          </View>
+          {tickets > 0 && (
+            <Text className="pb-1.5 text-sm text-muted tabular-nums">
+              {t('boxOffice.ticketCount', { count: tickets })}
+            </Text>
+          )}
+        </View>
+        {children}
+      </Card>
+    </View>
   );
 }
 
@@ -117,27 +237,28 @@ export function SaleForm({
     <View className="flex-1">
       <ScrollView
         automaticallyAdjustKeyboardInsets
-        contentContainerClassName="gap-5 p-6"
+        contentContainerClassName="gap-7 px-5 pb-8 pt-4"
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
       >
-        {event.tickets.map((ticket) => (
-          <TicketLine
-            key={ticket.ticketTypeId}
-            onChange={(quantity) => {
-              setQuantities((now) => ({ ...now, [ticket.ticketTypeId]: quantity }));
-            }}
-            quantity={quantities[ticket.ticketTypeId] ?? 0}
-            ticket={ticket}
-          />
-        ))}
-        <ChoiceField
-          control={control}
-          label={t('paidBy')}
-          name="payment"
-          options={DOOR_PAYMENTS.map((value) => ({ value, label: t(`payment.${value}`) }))}
-        />
+        <Section title={t('heading')}>
+          <ListCard inset="leading" look="inset">
+            {event.tickets.map((ticket) => (
+              <TicketLine
+                key={ticket.ticketTypeId}
+                onChange={(quantity) => {
+                  setQuantities((now) => ({ ...now, [ticket.ticketTypeId]: quantity }));
+                }}
+                quantity={quantities[ticket.ticketTypeId] ?? 0}
+                ticket={ticket}
+              />
+            ))}
+          </ListCard>
+        </Section>
+        <Section title={t('paidBy')}>
+          <PaymentChoice control={control} />
+        </Section>
         <BuyerFields
           control={control}
           smsCountries={event.smsCountries}
@@ -145,10 +266,12 @@ export function SaleForm({
         />
         {children}
       </ScrollView>
-      {/* Under the thumb, clear of the list: what to take, and nothing sold without signal. */}
-      <View className="gap-3 border-t border-separator bg-background px-6 pt-3 pb-2">
-        {!isOnline && <Notice status="warning" title={t('offline')} />}
-        {problem !== null && <Notice status="danger" title={problem} />}
+      <Summary
+        amount={amount}
+        isOnline={isOnline}
+        problem={problem}
+        tickets={lines.reduce((sum, { quantity }) => sum + quantity, 0)}
+      >
         <Button
           isDisabled={lines.length === 0 || !isOnline || formState.isSubmitting}
           onPress={() => {
@@ -162,7 +285,7 @@ export function SaleForm({
               ? t('chooseTickets')
               : t(payment === 'CASH' ? 'takeCash' : 'complete', { total: amount })}
         </Button>
-      </View>
+      </Summary>
     </View>
   );
 }

@@ -1,11 +1,12 @@
 import { ORDER_STATUSES, type AudienceMember, type OrderSummary } from '@mela/contracts';
 import { formatDateIn, formatMoney } from '@mela/i18n';
-import { Text } from '@mela/native/text';
+import { ListRow } from '@mela/native/ui/row';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
+import { InitialsAvatar } from '../../shared/initials-avatar';
 import { OrderLine } from '../../shared/order-line';
 import { ListSearch, PagedList } from '../../shared/paged-list';
 
@@ -40,27 +41,32 @@ const ALL = 'ALL';
 
 type BuyerLineProps = { buyer: AudienceMember };
 
-/** Someone who has bought: their orders, when they last did, and what they spent in each currency. */
+/**
+ * Someone who has bought (decision 1015): their initials, how many orders and when they last
+ * bought under their name, and what they spent at the end, each currency on its own, never added.
+ */
 function BuyerLine({ buyer }: BuyerLineProps) {
   const t = useTranslations('orders.audience');
   const language = useLocale();
+  const name = buyer.name || buyer.email || buyer.phone;
+  const [first, ...others] = buyer.spent.map((amount) => formatMoney(amount));
+  const subtitle = `${t('ordersCount', { count: buyer.orders })} · ${t('lastOn', {
+    when: formatDateIn(buyer.lastOrderAt, { language }),
+  })}`;
 
   return (
-    <View accessible className="flex-row items-center gap-3 py-3">
-      <View className="flex-1 gap-0.5">
-        <Text className="text-base font-medium text-foreground" numberOfLines={1}>
-          {buyer.name || buyer.email || buyer.phone}
-        </Text>
-        <Text className="text-sm text-muted" numberOfLines={1}>
-          {`${t('ordersCount', { count: buyer.orders })} · ${t('lastOn', {
-            when: formatDateIn(buyer.lastOrderAt, { language }),
-          })}`}
-        </Text>
-      </View>
-      <Text className="text-base text-foreground tabular-nums">
-        {buyer.spent.map((amount) => formatMoney(amount)).join(' · ')}
-      </Text>
-    </View>
+    <ListRow
+      accessibilityLabel={[
+        name,
+        subtitle,
+        ...buyer.spent.map((amount) => formatMoney(amount)),
+      ].join(', ')}
+      leading={<InitialsAvatar name={name} size="sm" />}
+      subtitle={subtitle}
+      title={name}
+      value={first}
+      valueDetail={others.length > 0 ? others.join(' · ') : undefined}
+    />
   );
 }
 
@@ -74,7 +80,7 @@ function ListTop({ header, view, onView, search, onSearch, status, onStatus }: L
   const t = useTranslations('orders');
 
   return (
-    <View className="gap-4 pb-2">
+    <View className="gap-4">
       {header}
       <Choice
         label={t('tab')}
@@ -126,6 +132,8 @@ export function OrdersScreen(props: OrdersScreenProps) {
       failed={props.failed}
       hasMore={props.hasMore}
       isRefreshing={props.isRefreshing}
+      emptyIcon={view === 'orders' ? 'orders' : 'guests'}
+      hasLeading
       keyOf={(row) =>
         row.kind === 'order'
           ? row.order.id

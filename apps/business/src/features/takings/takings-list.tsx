@@ -1,90 +1,116 @@
 import { PAYMENT_METHODS, type TakingsView } from '@mela/contracts';
 import { adDay, bsDate, formatMoney, type TakingsRange } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { Card, Chip, Separator } from 'heroui-native';
-import { Fragment } from 'react';
+import { EmptyState } from '@mela/native/ui/empty-state';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { StatCard } from '@mela/native/ui/stat';
+import { Chip } from 'heroui-native';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
+
+import { InitialsAvatar } from '../../shared/initials-avatar';
 
 type Takings = TakingsView['total'];
 
 type TakingsListProps = { takings: TakingsView; range: TakingsRange };
 
+type MoneyWords = ReturnType<typeof useTranslations<'money'>>;
+
+/** "Cash Rs 5,00,706 · QR Rs 2,25,804": each way of paying used, and how much came that way. */
+function waysOf(takings: Takings, currency: string, t: MoneyWords): string {
+  return PAYMENT_METHODS.filter((method) => takings.byMethod[method] > 0)
+    .map(
+      (method) =>
+        `${t(`method.${method}`)} ${formatMoney({ amountMinor: takings.byMethod[method], currency })}`,
+    )
+    .join(' · ');
+}
+
 /**
- * Takings by cashier over a day, a week or a month (decisions 724 and 825; decision 999): what
- * each one saw arrive, by way of paying, and what is still waiting to be seen; every cashier added
- * up at the end, to count against the till and the account.
+ * Takings by cashier over a day, a week or a month (decisions 724, 825, 999 and 1015): every
+ * cashier added up as the headline figure, by way of paying, with what still waits to be seen;
+ * then what each one saw arrive, to count against the till and the account.
  */
 export function TakingsList({ takings, range }: TakingsListProps) {
-  const t = useTranslations('money.page');
+  const t = useTranslations('money');
   const language = useLocale();
   const period =
     takings.from === takings.to
       ? `${bsDate(takings.from, language)} (${adDay(takings.from, language)})`
       : `${bsDate(takings.from, language)} – ${bsDate(takings.to, language)}`;
+  const total = formatMoney({
+    amountMinor: takings.total.confirmedMinor,
+    currency: takings.currency,
+  });
+  const ways = waysOf(takings.total, takings.currency, t);
 
   return (
     <View className="gap-3">
-      <Text className="text-sm text-muted">{period}</Text>
+      <Text className="text-sm font-medium text-muted">{period}</Text>
       {takings.cashiers.length === 0 ? (
-        <Card>
-          <Card.Body>
-            <Text className="text-sm text-muted">{t(`empty.${range}`)}</Text>
-          </Card.Body>
-        </Card>
+        <EmptyState icon="cash" isFramed title={t(`page.empty.${range}`)} />
       ) : (
-        <Card className="py-1">
-          <Card.Body>
+        <>
+          <StatCard
+            accessibilityLabel={`${t('page.allCashiers')}, ${total}`}
+            footnote={ways === '' ? undefined : ways}
+            icon="money"
+            isHero
+            label={t('page.allCashiers')}
+            value={total}
+          >
+            <Waiting currency={takings.currency} takings={takings.total} />
+          </StatCard>
+          <ListCard inset="leading">
             {takings.cashiers.map((cashier) => (
-              <Fragment key={cashier.cashierId}>
-                <CashierLine
-                  currency={takings.currency}
-                  name={cashier.cashierName}
-                  takings={cashier}
-                />
-                <Separator />
-              </Fragment>
+              <CashierLine
+                currency={takings.currency}
+                key={cashier.cashierId}
+                name={cashier.cashierName}
+                takings={cashier}
+              />
             ))}
-            <CashierLine
-              currency={takings.currency}
-              isTotal
-              name={t('allCashiers')}
-              takings={takings.total}
-            />
-          </Card.Body>
-        </Card>
+          </ListCard>
+        </>
       )}
     </View>
   );
 }
 
-type CashierLineProps = { name: string; takings: Takings; currency: string; isTotal?: boolean };
+type WaitingProps = { takings: Takings; currency: string };
 
-/** One cashier: what they saw arrive, each way of paying used, and what waits to be seen. */
-function CashierLine({ name, takings, currency, isTotal = false }: CashierLineProps) {
-  const t = useTranslations('money');
-  const amount = (amountMinor: number) => formatMoney({ amountMinor, currency });
-  const ways = PAYMENT_METHODS.filter((method) => takings.byMethod[method] > 0)
-    .map((method) => `${t(`method.${method}`)} ${amount(takings.byMethod[method])}`)
-    .join(' · ');
-  const weight = isTotal ? 'font-bold' : 'font-semibold';
+/** What a cashier recorded but hasn't yet seen arrive, on an amber chip; nothing if none. */
+function Waiting({ takings, currency }: WaitingProps) {
+  const t = useTranslations('money.page');
+
+  if (takings.waitingCount === 0) {
+    return null;
+  }
 
   return (
-    <View className="gap-1 py-2.5">
-      <View className="flex-row items-baseline justify-between gap-3">
-        <Text className={`flex-1 text-base ${weight} text-foreground`} numberOfLines={1}>
-          {name}
-        </Text>
-        <Text className={`text-base tabular-nums ${weight} text-foreground`}>
-          {amount(takings.confirmedMinor)}
-        </Text>
-      </View>
-      {ways !== '' && <Text className="text-sm text-muted">{ways}</Text>}
-      {takings.waitingCount > 0 && (
-        <Chip className="self-start" color="warning" size="sm" variant="soft">
-          {`${t('page.waiting')} ${amount(takings.waitingMinor)}`}
-        </Chip>
-      )}
+    <View className="flex-row">
+      <Chip color="warning" size="sm" variant="soft">
+        {`${t('waiting')} ${formatMoney({ amountMinor: takings.waitingMinor, currency })}`}
+      </Chip>
     </View>
+  );
+}
+
+type CashierLineProps = { name: string; takings: Takings; currency: string };
+
+/** One cashier: what they saw arrive, each way of paying used, and what waits to be seen. */
+function CashierLine({ name, takings, currency }: CashierLineProps) {
+  const t = useTranslations('money');
+  const ways = waysOf(takings, currency, t);
+
+  return (
+    <ListRow
+      leading={<InitialsAvatar name={name} size="sm" />}
+      subtitle={ways === '' ? undefined : ways}
+      subtitleLines={2}
+      title={name}
+      trailing={<Waiting currency={currency} takings={takings} />}
+      value={formatMoney({ amountMinor: takings.confirmedMinor, currency })}
+    />
   );
 }

@@ -1,10 +1,12 @@
 import type { CurrentUser } from '@mela/contracts';
 import { Sheet } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
-import { Chip, ListGroup, Separator, Spinner } from 'heroui-native';
-import { Fragment } from 'react';
-import { View } from 'react-native';
+import { Icon } from '@mela/native/ui/icon';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { Spinner } from 'heroui-native';
 import { useTranslations } from 'use-intl';
+
+import { OrganisationMark } from '../../shared/organisation-mark';
 
 export type OrganisationsSheetProps = {
   memberships: CurrentUser['memberships'];
@@ -15,8 +17,8 @@ export type OrganisationsSheetProps = {
 };
 
 /**
- * The account's organisations, as the dashboard's switcher lists them: the one in use marked,
- * any other a row to switch to (decision 989).
+ * The account's organisations, as the dashboard's switcher lists them (decision 989): each with
+ * its initials, the one in use ticked as iOS ticks a choice, any other a row to switch to.
  */
 export function OrganisationsSheet({
   memberships,
@@ -27,45 +29,38 @@ export function OrganisationsSheet({
   const t = useTranslations('organisations');
 
   return (
-    <Sheet className="gap-3 p-6">
-      <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
+    <Sheet className="gap-4 px-5 pb-1 pt-7">
+      <Text accessibilityRole="header" className="px-1 text-xl font-semibold text-foreground">
         {t('title')}
       </Text>
-      <ListGroup>
-        {memberships.map(({ id, name }, index) => {
+      <ListCard inset="leading" look="inset">
+        {memberships.map(({ id, name }) => {
           const isActive = id === activeId;
 
           return (
-            <Fragment key={id}>
-              {index > 0 && <Separator className="mx-4" />}
-              <ListGroup.Item
-                accessibilityLabel={isActive ? name : t('switchTo', { name })}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isActive }}
-                disabled={isActive || switchingTo !== null}
-                onPress={() => {
+            <ListRow
+              accessibilityLabel={isActive ? name : t('switchTo', { name })}
+              isDisabled={!isActive && switchingTo !== null}
+              isSelected={isActive}
+              key={id}
+              leading={<OrganisationMark isActive={isActive} name={name} />}
+              onPress={() => {
+                if (!isActive) {
                   onSwitch(id);
-                }}
-              >
-                <ListGroup.ItemContent>
-                  <ListGroup.ItemTitle numberOfLines={1}>{name}</ListGroup.ItemTitle>
-                </ListGroup.ItemContent>
-                <ListGroup.ItemSuffix>
-                  {switchingTo === id ? (
-                    <Spinner size="sm" />
-                  ) : (
-                    isActive && (
-                      <View>
-                        <Chip size="sm">{t('active')}</Chip>
-                      </View>
-                    )
-                  )}
-                </ListGroup.ItemSuffix>
-              </ListGroup.Item>
-            </Fragment>
+                }
+              }}
+              title={name}
+              trailing={
+                switchingTo === id ? (
+                  <Spinner size="sm" />
+                ) : isActive ? (
+                  <Icon name="check" size={17} tone="accent" weight="semibold" />
+                ) : undefined
+              }
+            />
           );
         })}
-      </ListGroup>
+      </ListCard>
     </Sheet>
   );
 }

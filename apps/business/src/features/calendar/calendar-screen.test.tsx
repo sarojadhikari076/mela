@@ -36,6 +36,7 @@ async function renderCalendar({
       failed={failed}
       header={<Text>Header</Text>}
       isRefreshing={false}
+      monthTitle="Mangsir 2083"
       onChoose={onChoose}
       onOpenSlot={onOpenSlot}
       onRefresh={jest.fn()}
@@ -55,7 +56,7 @@ describe("a venue's calendar (decision 996)", () => {
 
     expect(screen.getByText('10 Mangsir 2083 · Thu 26 Nov')).toBeTruthy();
     expect(screen.getByText('Wedding saait')).toBeTruthy();
-    expect(screen.getByText('Lama family · 1 waiting')).toBeTruthy();
+    expect(screen.getByText('Held · Lama family · 1 waiting')).toBeTruthy();
     expect(screen.getByLabelText('Waitlist a family for Shubha Hall, Evening')).toBeTruthy();
 
     await fireEvent.press(screen.getByLabelText('Hold Shubha Hall, Morning'));
@@ -88,7 +89,9 @@ describe("a venue's calendar (decision 996)", () => {
   it('offers nothing to hold to someone who can only read bookings', async () => {
     await renderCalendar({ canWrite: false });
 
-    expect(screen.getByText('Lama family · 1 waiting')).toBeTruthy();
+    expect(
+      screen.getByLabelText('Shubha Hall, Evening: Held, Lama family · 1 waiting'),
+    ).toBeTruthy();
     expect(screen.queryByLabelText('Hold Shubha Hall, Morning')).toBeNull();
   });
 

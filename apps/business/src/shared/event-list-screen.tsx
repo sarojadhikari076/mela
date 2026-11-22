@@ -1,10 +1,16 @@
+import { dateLeafIn, formatTimeIn } from '@mela/i18n';
 import { BELOW_HEADER, Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
+import { DateTile } from '@mela/native/ui/date-tile';
+import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
+import type { IconName } from '@mela/native/ui/icon';
+import { Reveal } from '@mela/native/ui/reveal';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { Button, Card, Spinner, useThemeColor } from 'heroui-native';
-import type { ReactNode } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
-import { useTranslations } from 'use-intl';
+import { useThemeColor } from 'heroui-native';
+import { RefreshControl, ScrollView } from 'react-native';
+import { useLocale, useTranslations } from 'use-intl';
 
 import { usePull } from './use-pull';
 
@@ -17,7 +23,7 @@ export type EventListWords = {
   emptyBody: string;
 };
 
-type Listed = { id: string; name: string };
+type Listed = { id: string; name: string; startsAt: string; timezone: string };
 
 export type EventListScreenProps<Event extends Listed> = {
   /** Undefined until the API has answered. */
@@ -25,8 +31,10 @@ export type EventListScreenProps<Event extends Listed> = {
   failed: boolean;
   isRefreshing: boolean;
   words: EventListWords;
-  /** What a card says under the event's name: where and when, or what is left to sell. */
-  describe: (event: Event) => ReactNode;
+  /** What a row says after the time: where, or what is left to sell. */
+  describe: (event: Event) => string;
+  /** What an empty list's tile shows: the door's scanner, or the box office's counter. */
+  emptyIcon: IconName;
   onRefresh: () => void;
   onRetry: () => void;
   onOpen: (event: Event) => void;
@@ -63,7 +71,8 @@ export function useEventList<Event extends Listed>(
 
 /**
  * The events an account can work at, to choose one: the door's (decision 1005) and the box
- * office's (M4), pulled down to read again.
+ * office's (M4). One card of rows, each led by its day as a calendar leaf, today's in the accent,
+ * with the time and what the feature says of it under its name (decision 1015).
  */
 export function EventListScreen<Event extends Listed>(props: EventListScreenProps<Event>) {
   const { words, isRefreshing, onRefresh } = props;
@@ -72,7 +81,7 @@ export function EventListScreen<Event extends Listed>(props: EventListScreenProp
   return (
     <Screen edges={BELOW_HEADER}>
       <ScrollView
-        contentContainerClassName="gap-4 p-6"
+        contentContainerClassName="px-5 pb-12 pt-4"
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={
           <RefreshControl
@@ -83,59 +92,67 @@ export function EventListScreen<Event extends Listed>(props: EventListScreenProp
           />
         }
       >
-        <Text accessibilityRole="header" className="text-2xl font-semibold text-foreground">
-          {words.heading}
-        </Text>
-        <EventCards {...props} />
+        <Reveal className="gap-4">
+          <Text accessibilityRole="header" className="text-[15px] text-muted">
+            {words.heading}
+          </Text>
+          <EventRows {...props} />
+        </Reveal>
       </ScrollView>
     </Screen>
   );
 }
 
-function EventCards<Event extends Listed>({
+function EventRows<Event extends Listed>({
   events,
   failed,
   words,
   describe,
+  emptyIcon,
   onRetry,
   onOpen,
 }: EventListScreenProps<Event>) {
+  const language = useLocale();
+
   if (events === undefined) {
     return failed ? (
-      <View className="gap-3">
-        <Text className="text-base text-foreground">{words.failed}</Text>
-        <Button className="self-start" onPress={onRetry} variant="secondary">
-          {words.retry}
-        </Button>
-      </View>
+      <ErrorState isFramed onRetry={onRetry} retry={words.retry} title={words.failed} />
     ) : (
-      <Spinner />
+      <RowsSkeleton rows={3} />
     );
   }
 
   if (events.length === 0) {
     return (
-      <View className="gap-1">
-        <Text className="text-base font-medium text-foreground">{words.empty}</Text>
-        <Text className="text-sm text-muted">{words.emptyBody}</Text>
-      </View>
+      <EmptyState description={words.emptyBody} icon={emptyIcon} isFramed title={words.empty} />
     );
   }
 
-  return events.map((event) => (
-    <Pressable
-      accessibilityRole="button"
-      key={event.id}
-      onPress={() => {
-        onOpen(event);
-      }}
-    >
-      <Card>
-        <Card.Body className="gap-1">
-          <Card.Title>{event.name}</Card.Title>
-          {describe(event)}
-        </Card.Body>
-      </Card>
-    </Pressable>
-  ));
+  return (
+    <ListCard inset="leading">
+      {events.map((event) => {
+        const zone = { timeZone: event.timezone, language };
+        const leaf = dateLeafIn(event.startsAt, zone);
+        // Today where the event is, which is the day its door and box office work.
+        const today = dateLeafIn(new Date(), zone);
+        const isToday = leaf.day === today.day && leaf.month === today.month;
+
+        return (
+          <ListRow
+            key={event.id}
+            leading={<DateTile day={leaf.day} isHighlighted={isToday} month={leaf.month} />}
+            onPress={() => {
+              onOpen(event);
+            }}
+            subtitle={[`${leaf.weekday} ${formatTimeIn(event.startsAt, zone)}`, describe(event)]
+              .filter((part) => part !== '')
+              .join(' · ')}
+            subtitleLines={2}
+            title={event.name}
+            titleLines={2}
+          />
+        );
+      })}
+    </ListCard>
+  );
 }

@@ -1,18 +1,20 @@
-import type { BookingMoney, BookingView, InstalmentView } from '@mela/contracts';
-import { adDay, bsDate, formatMoney } from '@mela/i18n';
+import type { BookingMoney, BookingView } from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { Button, Card, Chip, Separator } from 'heroui-native';
-import { Fragment, type ReactNode } from 'react';
+import { ProgressBar } from '@mela/native/ui/progress-bar';
+import { Section } from '@mela/native/ui/section';
+import { Card, Chip, cn, Separator } from 'heroui-native';
 import { View } from 'react-native';
-import { useLocale, useTranslations } from 'use-intl';
+import { useTranslations } from 'use-intl';
 
 import type { PaymentActions } from './booking-actions';
-import { Section } from './booking-sections';
+import { SectionAction } from './booking-sections';
 import { PaymentList } from './payment-list';
+import { ScheduleSection, type Amount } from './schedule-section';
 
 const BASIS_POINTS_IN_PERCENT = 100;
 
-type MoneySectionProps = {
+export type MoneySectionProps = {
   booking: BookingView;
   money: BookingMoney;
   /** Whoever writes bookings agrees the schedule, once the venue has terms. */
@@ -25,16 +27,15 @@ type MoneySectionProps = {
   recordsHere: boolean;
 } & PaymentActions;
 
-type Amount = (amountMinor: number) => string;
-
 /**
- * A booking's money (doc 22, P1f; decision 998): what is due and paid, the schedule the family
- * agreed and every payment. Only money a cashier has seen counts. A booking cancelled by its terms
- * leads with its settlement. A cashier records a payment here, says when it is seen, shares its
- * receipt and voids it (decision 999).
+ * A booking's money (doc 22, P1f; decisions 998 and 1015): what is paid against the total, with
+ * what is still due; the schedule the family agreed; and every payment, each its own section.
+ * Only money a cashier has seen counts. A booking cancelled by its terms leads with its
+ * settlement. A cashier records a payment, says when it is seen, shares its receipt and voids it
+ * (decision 999).
  */
 export function MoneySection(props: MoneySectionProps) {
-  const { booking, money, canTake, recordsHere, onRecordPayment } = props;
+  const { booking, money } = props;
   const t = useTranslations('money');
   const isCancelled = booking.status === 'CANCELLED';
   const amount: Amount = (amountMinor) => formatMoney({ amountMinor, currency: money.currency });
@@ -49,152 +50,94 @@ export function MoneySection(props: MoneySectionProps) {
       {booking.cancellation && (
         <Settlement amount={amount} booking={booking} paidMinor={money.paidMinor} />
       )}
-      {showsMoney && (
-        <Section
-          action={
-            canTake &&
-            recordsHere &&
-            !isCancelled && (
-              <Button onPress={onRecordPayment} size="sm" variant="ghost">
-                {t('panelRecord')}
-              </Button>
-            )
-          }
-          title={t('panel.title')}
-        >
-          <Card>
-            <Card.Body className="gap-4">
-              {!isCancelled && <Summary amount={amount} money={money} />}
-              <Schedule {...props} amount={amount} isCancelled={isCancelled} />
-              <View className="gap-2">
-                <Heading>{t('panel.payments')}</Heading>
-                <PaymentList {...props} amount={amount} canTake={canTake && !isCancelled} />
-              </View>
-            </Card.Body>
-          </Card>
+      {showsMoney && !isCancelled && (
+        <Section title={t('panel.title')}>
+          <Summary amount={amount} money={money} />
         </Section>
       )}
+      {showsMoney && <ScheduleSection {...props} amount={amount} isCancelled={isCancelled} />}
+      {showsMoney && <Payments {...props} amount={amount} isCancelled={isCancelled} />}
     </>
+  );
+}
+
+type PaymentsProps = MoneySectionProps & { amount: Amount; isCancelled: boolean };
+
+/**
+ * Every payment, with recording one beside the title wherever the booking's own step isn't
+ * already doing it at the top.
+ */
+function Payments(props: PaymentsProps) {
+  const { canTake, recordsHere, isCancelled, amount, onRecordPayment } = props;
+  const t = useTranslations('money');
+
+  return (
+    <Section
+      action={
+        canTake &&
+        recordsHere &&
+        !isCancelled && (
+          <SectionAction icon="add" label={t('panelRecord')} onPress={onRecordPayment} />
+        )
+      }
+      title={t('panel.payments')}
+    >
+      <PaymentList {...props} amount={amount} canTake={canTake && !isCancelled} />
+    </Section>
   );
 }
 
 type SummaryProps = { money: BookingMoney; amount: Amount };
 
-/** The sums, each beside its word: total, paid, still due, and what is overdue or waiting. */
+/**
+ * What is paid, large, and how far that is through the total as a bar; whether the advance is in;
+ * then each other sum beside its word: total, still due, and what is overdue, waiting or over.
+ */
 function Summary({ money, amount }: SummaryProps) {
   const t = useTranslations('money.panel');
+  const { totalMinor } = money;
   const lines = [
-    money.totalMinor === null ? null : [t('total'), amount(money.totalMinor)],
-    [t('paid'), amount(money.paidMinor)],
-    [t('due'), amount(money.dueMinor)],
-    money.overdueMinor > 0 ? [t('overdue'), amount(money.overdueMinor)] : null,
-    money.waitingMinor > 0 ? [t('waiting'), amount(money.waitingMinor)] : null,
-    money.overpaidMinor > 0 ? [t('overpaid'), amount(money.overpaidMinor)] : null,
-  ].filter((line): line is [string, string] => line !== null);
+    totalMinor === null ? null : { label: t('total'), value: amount(totalMinor) },
+    { label: t('due'), value: amount(money.dueMinor) },
+    money.overdueMinor > 0
+      ? { label: t('overdue'), value: amount(money.overdueMinor), isDanger: true }
+      : null,
+    money.waitingMinor > 0 ? { label: t('waiting'), value: amount(money.waitingMinor) } : null,
+    money.overpaidMinor > 0 ? { label: t('overpaid'), value: amount(money.overpaidMinor) } : null,
+  ].filter((line) => line !== null);
 
   return (
-    <View className="gap-1.5">
-      {lines.map(([label, value]) => (
-        <Line key={label} label={label} value={value} />
-      ))}
-      {money.instalments.length > 0 && (
-        <Chip
-          className="mt-1 self-start"
-          color={money.advanceCovered ? 'success' : 'warning'}
-          size="sm"
-          variant="soft"
-        >
-          {t(money.advanceCovered ? 'advanceCovered' : 'advanceOpen')}
-        </Chip>
+    <Card className="gap-4 p-4">
+      <View className="flex-row items-start justify-between gap-3">
+        <View className="flex-1 gap-1">
+          <Text className="text-sm font-medium text-muted">{t('paid')}</Text>
+          <Text
+            adjustsFontSizeToFit
+            className="text-2xl font-semibold text-foreground tabular-nums"
+            numberOfLines={1}
+          >
+            {amount(money.paidMinor)}
+          </Text>
+        </View>
+        {money.instalments.length > 0 && (
+          <Chip color={money.advanceCovered ? 'success' : 'warning'} size="sm" variant="soft">
+            {t(money.advanceCovered ? 'advanceCovered' : 'advanceOpen')}
+          </Chip>
+        )}
+      </View>
+      {totalMinor !== null && totalMinor > 0 && (
+        <ProgressBar
+          accessibilityLabel={`${t('paid')} ${amount(money.paidMinor)}, ${t('total')} ${amount(totalMinor)}`}
+          tone="success"
+          value={money.paidMinor / totalMinor}
+        />
       )}
-    </View>
-  );
-}
-
-type ScheduleProps = MoneySectionProps & { amount: Amount; isCancelled: boolean };
-
-/** What is due and when; once cancelled, what was still owed is marked so. */
-function Schedule({ booking, money, canSchedule, isCancelled, amount, onSchedule }: ScheduleProps) {
-  const t = useTranslations('money');
-  const language = useLocale();
-  const canChange = canSchedule && booking.status !== 'COMPLETED' && !isCancelled;
-
-  if (isCancelled && money.instalments.length === 0) {
-    return null;
-  }
-
-  return (
-    <View className="gap-2">
-      <Heading
-        action={
-          canChange && (
-            <Button onPress={onSchedule} size="sm" variant="ghost">
-              {t(money.totalMinor === null ? 'panel.setSchedule' : 'panel.changeSchedule')}
-            </Button>
-          )
-        }
-      >
-        {t('panel.schedule')}
-      </Heading>
-      {money.instalments.length === 0 ? (
-        <Text className="text-sm text-muted">{t('panel.noSchedule')}</Text>
-      ) : (
-        money.instalments.map((instalment, index) => (
-          <Fragment key={instalment.id}>
-            {index > 0 && <Separator />}
-            <View className="gap-0.5">
-              <Line
-                label={`${t(`stage.${instalment.stage}`)} · ${instalment.payer}`}
-                value={amount(instalment.amountMinor)}
-              />
-              <View className="flex-row flex-wrap justify-between gap-x-3">
-                <Text className="text-xs text-muted">
-                  {t('panel.dueOn', {
-                    date: `${bsDate(instalment.dueOn, language)} (${adDay(instalment.dueOn, language)})`,
-                  })}
-                </Text>
-                <InstalmentState
-                  amount={amount}
-                  instalment={instalment}
-                  isCancelled={isCancelled}
-                />
-              </View>
-            </View>
-          </Fragment>
-        ))
-      )}
-    </View>
-  );
-}
-
-type InstalmentStateProps = { instalment: InstalmentView; amount: Amount; isCancelled: boolean };
-
-/** Paid, part paid, overdue, not yet paid, or cancelled, in a word under the amount. */
-function InstalmentState({ instalment, amount, isCancelled }: InstalmentStateProps) {
-  const t = useTranslations('money.panel');
-
-  if (instalment.dueMinor === 0) {
-    return <Text className="text-xs text-success">{t('instalmentPaid')}</Text>;
-  }
-
-  if (isCancelled) {
-    return <Text className="text-xs text-muted">{t('cancelled')}</Text>;
-  }
-
-  if (instalment.overdue) {
-    return (
-      <Text className="text-xs font-medium text-danger tabular-nums">
-        {`${t('overdue')} ${amount(instalment.dueMinor)}`}
-      </Text>
-    );
-  }
-
-  return (
-    <Text className="text-xs text-muted tabular-nums">
-      {instalment.paidMinor > 0
-        ? t('partPaid', { paid: amount(instalment.paidMinor) })
-        : t('notPaid')}
-    </Text>
+      <View className="gap-2">
+        {lines.map((line) => (
+          <Line isDanger={line.isDanger} key={line.label} label={line.label} value={line.value} />
+        ))}
+      </View>
+    </Card>
   );
 }
 
@@ -214,51 +157,48 @@ function Settlement({ booking, paidMinor, amount }: SettlementProps) {
 
   return (
     <Section title={t('title')}>
-      <Card>
-        <Card.Body className="gap-2">
-          <Line label={t('paid')} value={amount(paidMinor)} />
-          <Line
-            label={`${t('kept')} · ${t('share', { share: settled.keepBp / BASIS_POINTS_IN_PERCENT })}`}
-            value={`− ${amount(settled.keptMinor)}`}
-          />
-          <Separator />
-          <Line isStrong label={t('refund')} value={amount(settled.refundMinor)} />
-          {settled.unpaidMinor > 0 && (
-            <Text className="text-sm text-muted">
-              {t('unpaid', { unpaid: amount(settled.unpaidMinor) })}
-            </Text>
-          )}
-          <Text className="text-sm text-muted">{t('yours')}</Text>
-        </Card.Body>
+      <Card className="gap-3 p-4">
+        <Line label={t('paid')} value={amount(paidMinor)} />
+        <Line
+          label={`${t('kept')} · ${t('share', { share: settled.keepBp / BASIS_POINTS_IN_PERCENT })}`}
+          value={`− ${amount(settled.keptMinor)}`}
+        />
+        <Separator />
+        <Line isStrong label={t('refund')} value={amount(settled.refundMinor)} />
+        {settled.unpaidMinor > 0 && (
+          <Text className="text-sm text-muted">
+            {t('unpaid', { unpaid: amount(settled.unpaidMinor) })}
+          </Text>
+        )}
+        <Text className="text-xs text-muted">{t('yours')}</Text>
       </Card>
     </Section>
   );
 }
 
-type LineProps = { label: string; value: string; isStrong?: boolean; isStruck?: boolean };
+type LineProps = { label: string; value: string; isStrong?: boolean; isDanger?: boolean };
 
-function Line({ label, value, isStrong = false, isStruck = false }: LineProps) {
-  const weight = isStrong ? 'text-base font-semibold' : 'text-sm';
-
+/** A sum beside its word, the figure in tabular digits at the end. */
+function Line({ label, value, isStrong = false, isDanger = false }: LineProps) {
   return (
     <View className="flex-row items-baseline justify-between gap-3">
-      <Text className={`flex-1 ${weight} text-foreground`}>{label}</Text>
       <Text
-        className={`${weight} tabular-nums ${isStruck ? 'text-muted line-through' : 'text-foreground'}`}
+        className={cn(
+          'flex-1',
+          isStrong ? 'text-base font-semibold text-foreground' : 'text-sm text-muted',
+        )}
+      >
+        {label}
+      </Text>
+      <Text
+        className={cn(
+          'tabular-nums',
+          isStrong ? 'text-base font-semibold' : 'text-sm font-medium',
+          isDanger ? 'text-danger' : 'text-foreground',
+        )}
       >
         {value}
       </Text>
-    </View>
-  );
-}
-
-type HeadingProps = { children: string; action?: ReactNode };
-
-function Heading({ children, action }: HeadingProps) {
-  return (
-    <View className="min-h-8 flex-row items-center justify-between gap-3">
-      <Text className="text-sm font-semibold text-foreground">{children}</Text>
-      {action}
     </View>
   );
 }

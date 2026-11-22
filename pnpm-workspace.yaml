@@ -273,6 +273,14 @@ catalogs:
     expo-audio: 58.0.12
     expo-background-task: 58.0.13
     expo-task-manager: 58.0.14
+    # The apps' icons: SF Symbols on iOS and Material Symbols on Android, the same sets the native
+    # tabs draw, so an icon in a row matches the one in the tab bar (decision 1015).
+    expo-symbols: 58.0.5
+    # Event artwork, cached on disk with a placeholder colour while it loads (doc 23's stack).
+    expo-image: 58.0.18
+    # Recycling lists for orders, events, issues and bookings (doc 23's stack). JavaScript only in
+    # v2, on the New Architecture, so no native build changes with it.
+    '@shopify/flash-list': 2.3.2
     # Hermes has no Intl.PluralRules, which ICU plurals need, so the apps force this polyfill
     # with English and Nepali's rules (decision 988).
     '@formatjs/intl-pluralrules': 7.1.0

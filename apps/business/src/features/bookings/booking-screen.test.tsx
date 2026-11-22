@@ -66,9 +66,7 @@ async function renderBooking(
       hasTerms
       headcount={headcount}
       money={money}
-      isRefreshing={false}
       names={namesOf(SETUP_NAMES)}
-      onRefresh={jest.fn()}
     />,
     language,
   );

@@ -45,7 +45,7 @@ Mela should feel like a well-made physical ticket: tactile, confident and a litt
 | Payment form | Stripe's Payment Element on its `night` appearance, matched to these tokens |
 | Dark mode | Public pages start dark, and a control in the header offers System, Light and Dark |
 | Dashboard | The Netflix preset with Inter. It follows the system's light or dark setting until the account menu's System, Light and Dark control says otherwise. Pages use the full width, with no centred column |
-| Mela Business | The dashboard's Inter, embedded in the app in four faces (Regular, Medium, SemiBold, Bold), at HeroUI Native's defaults. Its theme is the phone's, System, Light or Dark, from Settings (decisions 990 and 994). Native tabs in house red; the icon is the web's marigold with the ink mark, and the splash the mark on the app's background, ink on light and marigold on dark (decision 995) |
+| Mela Business | The dashboard's Inter, embedded in the app in four faces (Regular, Medium, SemiBold, Bold), at HeroUI Native's defaults. Its theme is the phone's, System, Light or Dark, from Settings (decisions 990 and 994). Native tabs in house red; the icon is the web's marigold with the ink mark, and the splash the mark on the app's background, ink on light and marigold on dark (decision 995). Its shapes, spacing, type and parts are the phone's own: "Mela Business on a phone" below (decision 1015), which overrides this section's corners, avoid list and icon rules there |
 | Sign-in and sign-up | One centred column on the hero field: the logo above a plain form, with the page's own colour pooled under it so the words always have clean ground. The same shape at every width. Mela red, never an organiser's colour, because there is no organiser yet (doc 14, decision 318) |
 
 **Avoid:** purple gradients, glassmorphism, generic hero illustrations, stock dashboard card grids, icons in coloured circles, dashed boxes that nothing can be dropped into, and `rounded-xl` or larger in product UI.
@@ -584,6 +584,88 @@ Buyers keep `/`, which links organisers on.
   in the page's own fonts (`src/app/fonts`), so the Nepali is shaped as the page's is; Nepali is
   set at 1.2 and not letter-spaced, as the pages set it (Nepali, under Visual direction).
 - **Headings:** `h1` and `h2` take Stage's display type; the overview's hero is `7xl` and the other pages' `6xl`. Small headings that are `h2` for structure, such as a footer column or the phone menu's groups, put the body type back with `plain-heading`.
+
+## Mela Business on a phone
+
+The native apps' own design system (decision 1015), on HeroUI Native and the components in
+`packages/native/src/ui`, studied from HeroUI Pro's native kit and its KPI, ItemCard, EmptyState
+and TrendChip patterns, rebuilt on the free parts. The web's colours stay; the phone's shapes,
+spacing and type are its own. **Compose screens from these parts; don't restyle a HeroUI component
+or write a one-off row, card or empty state.**
+
+**Shapes.** HeroUI Native's own radius (`packages/native/shape.css`): cards and buttons 24, chips
+12, fields 14, tiles 12 to 16, all continuous corners. The web's 2px base drew a phone screen as a
+web page in a frame. Nested shapes take a smaller radius than what holds them.
+
+**Plain lists, not boxes.** A list of things (orders, bookings, events, issues, payments, what's
+coming up) is plain: its rows run the screen's width on the page's own ground, 20 in, a hairline
+between each starting under the words, as iOS's Mail lists a mailbox. Only a group of settings or a
+sheet's choices sits on an inset card, as iOS's Settings draws one. **One look per page**: a tab or a
+detail page is plain throughout, a sheet or Settings inset throughout, so every row's icon starts
+at the same edge. A card inside the margin took 16 more points each side from every row, and with a
+40-point tile and a chevron the words had about 250 points, so they wrapped everywhere.
+
+**Words never wrap in a row.** A row's title is one line (two only for a name that needs it) and
+its subtitle one line, two for a reason in a sentence; `ListRow` refuses more. An explanation is a
+footnote under the card or list in 13 muted (`Section`'s `footer`), notes a paragraph under their
+label, never a row's title wrapping six lines.
+
+**Spacing, on a 4-point grid.**
+
+| Where | Points | Class |
+|---|---|---|
+| Screen edges | 20 | `px-5` (from `TabScroll`, `RunningPage`, `SheetPage`, `PagedList`) |
+| Between a page's sections | 28 | `gap-7`, set by the page frame |
+| A section's heading to its content | 12 | `gap-3`, set by `Section` |
+| Inside a card | 16, or 20 for a page's headline card | `p-4`, `p-5` |
+| Between cards in a grid | 12 | `gap-3` |
+| A row | 16 across, 12 down, at least 56 tall | set by `ListRow` |
+
+**Type, in steps that never compete.** A tab's title is 34 bold (iOS's large title), the only
+words that size; a pushed page's (a booking, an order, an event) is 28 bold. A section's heading is 20 semibold. A headline figure is 36 bold and a card's
+figure 24 semibold, both in tabular digits. A row's title is 16 medium; what tells rows apart is
+14 in the muted colour, on one line unless it's a sentence; a figure's date or count under it is
+12 muted. Small labels above a value are 14 medium muted. Never set a size between these.
+
+**Colour.** Red is what you press and the chosen thing: the primary button, "See all", a selected
+bar, today's date leaf, the tick on the organisation in use. States take green, amber and red soft
+chips and tiles only for what they mean; a trend is green up and red down. Everything else is the
+neutrals: a filter chosen is the text colour reversed, not red, and a chart's unchosen days are a
+quiet grey. Never put two solid red elements in one card.
+
+**The parts.**
+
+| Part | Use it for |
+|---|---|
+| `TabHeader` | Every tab: the organisation pill and the account, a muted line of what the page is of (a date) with a status beside it, the large title, one action |
+| `Section` | A titled group: one line of heading, with "See all" or its one action ("Edit", "Add gate", a red "Refund") as a link in the accent on that line, never a button; a footnote under it |
+| `ListCard` + `ListRow` | Every list, `plain` or `inset`: leading tile, avatar or date leaf; title; one muted line; a figure and its detail, or a chip, at the end; a chevron when it opens something, none on an action such as Sign out; a control of its own (Call, Remind) as the row's `accessory`. Separators start under the words. Presses light up as iOS rows do |
+| `PagedList` | A tab's long list, on FlashList, its rows on one rounded card |
+| `StatCard` + `TrendChip` | A figure: label with an icon, the value with its trend beside it, its days as a sparkline along the foot. A card that opens its detail presses in |
+| `BarChart`, `Sparkline` | Days of a figure. A thumb runs along the bars to read each day |
+| `ActionTile` | A way into a mode of work (the door, the box office), two to a row |
+| `Notice` | An offer (the app lock, pushes) or a state (offline), with its icon |
+| `EmptyState`, `ErrorState` | Every empty or unread list: icon tile, what would be here, the way on |
+| `RowsSkeleton`, `StatsSkeleton` | Every first load, in the shape of what's coming. No lone spinners for a page |
+| `Segment` | Two or three answers that change the view (a range); `FilterBar` for more (statuses), scrolling sideways |
+| `IconTile`, `DateTile`, `ProgressBar`, `Icon` | Leading marks, a day as a calendar leaf, how far along, and the icons |
+
+**Icons** are SF Symbols on iOS and Material Symbols on Android, through `Icon` and its registry
+of names by meaning (`ICONS` in `ui/icon.tsx`), so both are type-checked and match the tab bar.
+Icons are decorative: whatever holds them names the action. Every row of a kind of thing leads with
+one; a verb button may carry one; a section heading never does.
+
+**Motion.** A page arrives once, up 10 points and in over 260 ms (`Reveal`); charts and progress
+draw in over 460 ms; the live dot breathes; rows light on press and cards press in to 98%; a
+choice ticks the phone's haptic. Each respects reduced motion, and all of it is off in tests
+(`useMotion`, beside HeroUI Native's switch in `Providers`).
+
+**Fast.** React Compiler memoises every component. A new range, search or filter keeps the last
+answer on screen until its own arrives (`placeholderData: keepPreviousData`), so nothing blanks.
+Long lists recycle with FlashList. A first load shows its skeleton at once.
+
+**Connected.** Every figure, line and "See all" opens where its detail lives: Revenue opens Money,
+Orders the Orders tab, an attention line its event, a report Issues, coming up the event.
 
 ## Scanner experience
 

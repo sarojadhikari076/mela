@@ -1,7 +1,12 @@
 import type { CurrencyCode, LedgerBalance, LedgerSummary, SalesSummary } from '@mela/contracts';
-import { formatCount, formatDateIn, formatMoney } from '@mela/i18n';
+import { formatCount, formatDateIn, formatMoney, LANGUAGE_LOCALES } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { Button, Card, Spinner, useThemeColor } from 'heroui-native';
+import { ErrorState } from '@mela/native/ui/empty-state';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { StatsSkeleton } from '@mela/native/ui/skeletons';
+import { StatCard } from '@mela/native/ui/stat';
+import { Card, cn, useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
@@ -36,49 +41,63 @@ export type FinanceScreenProps = {
   onTax: () => void;
 };
 
-type FigureProps = { label: string; value: string; detail: string };
-
-/** One of the money's headline figures, with what it covers. */
-function Figure({ label, value, detail }: FigureProps) {
-  return (
-    <Card className="flex-1">
-      <Card.Body accessible className="gap-1">
-        <Text className="text-sm text-muted">{label}</Text>
-        <Text className="text-xl font-semibold text-foreground tabular-nums">{value}</Text>
-        <Text className="text-xs text-muted">{detail}</Text>
-      </Card.Body>
-    </Card>
-  );
-}
-
 type FiguresProps = { sales: SalesSummary };
 
-/** What buyers paid, what the organisation receives, Mela's fees and the orders, all time. */
+/**
+ * What buyers paid across the row, then what the organisation receives and Mela's fees, and the
+ * orders, all time, each as a figure with its icon (decision 1015).
+ */
 function Figures({ sales }: FiguresProps) {
   const t = useTranslations('finance.figures');
+  const locale = LANGUAGE_LOCALES[useLocale() === 'ne' ? 'ne' : 'en'];
   const fees = {
     ...sales.gross,
     amountMinor: sales.gross.amountMinor - sales.organiserReceives.amountMinor,
   };
+  const figures = [
+    {
+      key: 'paid',
+      icon: 'money',
+      label: t('buyersPaid'),
+      value: formatMoney(sales.gross),
+      footnote: t('allTime'),
+    },
+    {
+      key: 'receive',
+      icon: 'bank',
+      label: t('youReceive'),
+      value: formatMoney(sales.organiserReceives),
+      footnote: t('beforeProcessing'),
+    },
+    {
+      key: 'fees',
+      icon: 'percent',
+      label: t('melaFees'),
+      value: formatMoney(fees),
+      footnote: t('allTime'),
+    },
+    {
+      key: 'orders',
+      icon: 'order',
+      label: t('orders'),
+      value: formatCount(sales.orderCount, locale),
+      footnote: t('ticketsAndItems', { count: sales.itemCount }),
+    },
+  ] as const;
 
   return (
-    <View className="gap-3">
-      <View className="flex-row gap-3">
-        <Figure detail={t('allTime')} label={t('buyersPaid')} value={formatMoney(sales.gross)} />
-        <Figure
-          detail={t('beforeProcessing')}
-          label={t('youReceive')}
-          value={formatMoney(sales.organiserReceives)}
+    <View className="flex-row flex-wrap gap-3">
+      {figures.map(({ key, icon, label, value, footnote }) => (
+        <StatCard
+          accessibilityLabel={`${label}, ${value}, ${footnote}`}
+          footnote={footnote}
+          icon={icon}
+          isHero={key === 'paid'}
+          key={key}
+          label={label}
+          value={value}
         />
-      </View>
-      <View className="flex-row gap-3">
-        <Figure detail={t('allTime')} label={t('melaFees')} value={formatMoney(fees)} />
-        <Figure
-          detail={t('ticketsAndItems', { count: sales.itemCount })}
-          label={t('orders')}
-          value={formatCount(sales.orderCount)}
-        />
-      </View>
+      ))}
     </View>
   );
 }
@@ -87,7 +106,8 @@ type BalanceProps = Pick<FinanceScreenProps, 'hold' | 'timeZone'> & { balance: L
 
 /**
  * What Mela owes the organisation for money it collected, or is owed for door sales (decision
- * 463): what's available now, what's still held for refunds, and the door fees not yet settled.
+ * 463): what's available now as the section's figure, then what's still held for refunds, what
+ * was collected, and the door fees not yet settled, each a row with its icon.
  */
 function Balance({ balance, hold, timeZone }: BalanceProps) {
   const t = useTranslations('finance.payouts');
@@ -95,51 +115,55 @@ function Balance({ balance, hold, timeZone }: BalanceProps) {
   const isOwed = balance.available.amountMinor < 0;
 
   return (
-    <Card>
-      <Card.Body className="gap-3">
-        <View accessible className="gap-0.5">
-          <Text className="text-sm text-muted">{t('available')}</Text>
-          <Text className="text-3xl font-semibold text-foreground tabular-nums">
-            {formatMoney(balance.available)}
-          </Text>
-          <Text className={isOwed ? 'text-sm text-warning' : 'text-sm text-muted'}>
-            {isOwed ? t('availableOwed') : t('availableDetail')}
-          </Text>
-        </View>
-        <View accessible className="flex-row justify-between gap-3">
-          <Text className="flex-1 text-base text-foreground">{t('held')}</Text>
-          <Text className="text-base text-foreground tabular-nums">
-            {formatMoney(balance.held)}
-          </Text>
-        </View>
-        <Text className="text-sm text-muted">
-          {balance.nextReleaseAt
-            ? t('heldUntil', { date: formatDateIn(balance.nextReleaseAt, { timeZone, language }) })
-            : t('heldNone')}
+    <View className="gap-3">
+      <Card accessible className="gap-1 p-5">
+        <Text className="text-sm font-medium text-muted">{t('available')}</Text>
+        <Text
+          adjustsFontSizeToFit
+          className="text-4xl font-bold text-foreground tabular-nums"
+          numberOfLines={1}
+        >
+          {formatMoney(balance.available)}
         </Text>
-        <View accessible className="flex-row justify-between gap-3">
-          <Text className="flex-1 text-base text-foreground">{t('collected')}</Text>
-          <Text className="text-base text-foreground tabular-nums">
-            {formatMoney(balance.collected)}
-          </Text>
-        </View>
+        <Text className={cn('text-sm', isOwed ? 'text-warning' : 'text-muted')}>
+          {isOwed ? t('availableOwed') : t('availableDetail')}
+        </Text>
+      </Card>
+      <ListCard inset="leading">
+        <ListRow
+          leading={<IconTile name="hold" />}
+          subtitle={
+            balance.nextReleaseAt
+              ? t('heldUntil', {
+                  date: formatDateIn(balance.nextReleaseAt, { timeZone, language }),
+                })
+              : t('heldNone')
+          }
+          subtitleLines={2}
+          title={t('held')}
+          value={formatMoney(balance.held)}
+        />
+        <ListRow
+          leading={<IconTile name="cash" />}
+          title={t('collected')}
+          value={formatMoney(balance.collected)}
+        />
         {balance.boxOfficeFeesOwed.amountMinor > 0 && (
-          <View accessible className="flex-row justify-between gap-3">
-            <Text className="flex-1 text-base text-foreground">{t('doorFees')}</Text>
-            <Text className="text-base text-foreground tabular-nums">
-              {formatMoney(balance.boxOfficeFeesOwed)}
-            </Text>
-          </View>
+          <ListRow
+            leading={<IconTile name="boxOffice" />}
+            title={t('doorFees')}
+            value={formatMoney(balance.boxOfficeFeesOwed)}
+          />
         )}
-        {hold && (
-          <Text className="text-sm text-muted">
-            {hold.basis === 'EVENT_END'
-              ? t('holdNote', { days: hold.days })
-              : t('holdNotePayment', { days: hold.days })}
-          </Text>
-        )}
-      </Card.Body>
-    </Card>
+      </ListCard>
+      {hold && (
+        <Text className="text-sm text-muted">
+          {hold.basis === 'EVENT_END'
+            ? t('holdNote', { days: hold.days })
+            : t('holdNotePayment', { days: hold.days })}
+        </Text>
+      )}
+    </View>
   );
 }
 
@@ -160,6 +184,7 @@ function Payouts(props: PayoutsProps) {
         rows={[
           {
             key: 'statement',
+            icon: 'document',
             title: t('statement.title'),
             description: t('statement.hint'),
             onPress: props.onStatement,
@@ -168,6 +193,7 @@ function Payouts(props: PayoutsProps) {
             ? [
                 {
                   key: 'tax',
+                  icon: 'receipt' as const,
                   title: t('tax.title'),
                   description: t('tax.hint'),
                   onPress: props.onTax,
@@ -203,30 +229,27 @@ export function FinanceScreen(props: FinanceScreenProps) {
       }
     >
       {props.header}
-      {props.currencies.length > 1 && props.currency && (
-        <Choice
-          label={t('currency')}
-          onChange={props.onCurrency}
-          options={props.currencies.map((code) => ({ value: code, label: code }))}
-          value={props.currency}
-        />
-      )}
-      {sales ? (
-        <Figures sales={sales} />
-      ) : props.failed ? (
-        <View className="gap-3">
-          <Text className="text-base text-foreground">{t('failed')}</Text>
-          <Button className="self-start" onPress={props.onRetry} variant="secondary">
-            {t('retry')}
-          </Button>
-        </View>
-      ) : (
-        <Spinner />
-      )}
+      <View className="gap-4">
+        {props.currencies.length > 1 && props.currency && (
+          <Choice
+            label={t('currency')}
+            onChange={props.onCurrency}
+            options={props.currencies.map((code) => ({ value: code, label: code }))}
+            value={props.currency}
+          />
+        )}
+        {sales ? (
+          <Figures sales={sales} />
+        ) : props.failed ? (
+          <ErrorState isFramed onRetry={props.onRetry} retry={t('retry')} title={t('failed')} />
+        ) : (
+          <StatsSkeleton count={3} />
+        )}
+      </View>
       {balance && <Payouts {...props} balance={balance} />}
       {balance === null && (
         <Section title={t('payouts.title')}>
-          <EmptyLine hint={t('payouts.emptyHint')} title={t('payouts.emptyTitle')} />
+          <EmptyLine hint={t('payouts.emptyHint')} icon="payout" title={t('payouts.emptyTitle')} />
         </Section>
       )}
     </TabScroll>

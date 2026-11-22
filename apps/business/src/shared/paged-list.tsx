@@ -1,8 +1,12 @@
 import { Screen } from '@mela/native/screen';
-import { Text } from '@mela/native/text';
-import { Button, SearchField, Separator, Spinner, useThemeColor } from 'heroui-native';
+import { EmptyState, ErrorState, type EmptyAction } from '@mela/native/ui/empty-state';
+import type { IconName } from '@mela/native/ui/icon';
+import { PlainRows } from '@mela/native/ui/row';
+import { RowsSkeleton } from '@mela/native/ui/skeletons';
+import { FlashList } from '@shopify/flash-list';
+import { SearchField, Separator, Spinner, useThemeColor } from 'heroui-native';
 import type { ReactElement, ReactNode } from 'react';
-import { FlatList, Platform, RefreshControl, View } from 'react-native';
+import { Platform, RefreshControl, View } from 'react-native';
 
 /** What a list says when it's empty, or when it couldn't be read. */
 export type PagedListWords = {
@@ -20,6 +24,12 @@ export type PagedListProps<Row> = {
   keyOf: (row: Row) => string;
   render: (row: Row) => ReactNode;
   words: PagedListWords;
+  /** What an empty list's tile shows: what the list would hold. */
+  emptyIcon?: IconName;
+  /** The way on from an empty list, such as showing every state when one has none. */
+  emptyAction?: EmptyAction;
+  /** Rows lead with a tile or a date, so separators start past it. */
+  hasLeading?: boolean;
   failed: boolean;
   onRetry: () => void;
   hasMore: boolean;
@@ -28,41 +38,45 @@ export type PagedListProps<Row> = {
   onRefresh: () => void;
 };
 
+/** Rows run the screen's width; the header, the states and the rows' words keep 20 in. */
+const CONTENT = { paddingTop: 8, paddingBottom: 48 } as const;
+
 /**
- * A tab's long list (doc 23's M5): read a page at a time as it's scrolled, pulled down to read
- * again, with its header and filters scrolling with it, and what it says when it's empty or
- * couldn't be read. The orders and the issues both.
+ * A tab's long list (doc 23's M5): recycled by FlashList, read a page at a time as it's scrolled,
+ * pulled down to read again, with its header and filters scrolling with it (decision 1015). Its
+ * rows run the screen's width in the plain look, as iOS's Mail lists a mailbox, so their words get
+ * the width a card would take. Before the first answer it shows the rows' shape, and when empty or
+ * unread it says so with the way on.
  */
 export function PagedList<Row>(props: PagedListProps<Row>) {
-  const { rows, words, failed, hasMore } = props;
+  const { rows, words, failed, hasMore, hasLeading = false } = props;
   const accent = useThemeColor('accent');
 
   return (
     <Screen edges={Platform.OS === 'ios' ? ['left', 'right'] : ['top', 'left', 'right']}>
-      <FlatList
-        ItemSeparatorComponent={Separator}
+      <FlashList
+        ItemSeparatorComponent={() => <Separator className={hasLeading ? 'ml-[72px]' : 'ml-5'} />}
         ListEmptyComponent={
-          rows === undefined ? (
-            failed ? (
-              <View className="gap-3">
-                <Text className="text-base text-foreground">{words.failed}</Text>
-                <Button className="self-start" onPress={props.onRetry} variant="secondary">
-                  {words.retry}
-                </Button>
-              </View>
+          <View className="px-5">
+            {rows === undefined ? (
+              failed ? (
+                <ErrorState onRetry={props.onRetry} retry={words.retry} title={words.failed} />
+              ) : (
+                <RowsSkeleton hasLeading={hasLeading} isPlain rows={8} />
+              )
             ) : (
-              <Spinner />
-            )
-          ) : (
-            <View className="gap-1 py-3">
-              <Text className="text-base font-medium text-foreground">{words.emptyTitle}</Text>
-              <Text className="text-sm text-muted">{words.emptyHint}</Text>
-            </View>
-          )
+              <EmptyState
+                action={props.emptyAction}
+                description={words.emptyHint}
+                icon={props.emptyIcon ?? 'inbox'}
+                title={words.emptyTitle}
+              />
+            )}
+          </View>
         }
-        ListFooterComponent={hasMore ? <Spinner /> : undefined}
-        ListHeaderComponent={props.top}
-        contentContainerClassName="p-6"
+        ListFooterComponent={hasMore ? <Spinner className="mt-4 self-center" /> : undefined}
+        ListHeaderComponent={<View className="px-5 pb-3">{props.top}</View>}
+        contentContainerStyle={CONTENT}
         contentInsetAdjustmentBehavior="automatic"
         data={rows ?? []}
         keyExtractor={props.keyOf}
@@ -81,7 +95,8 @@ export function PagedList<Row>(props: PagedListProps<Row>) {
             tintColor={accent}
           />
         }
-        renderItem={({ item }) => props.render(item)}
+        renderItem={({ item }) => <PlainRows>{props.render(item)}</PlainRows>}
+        showsVerticalScrollIndicator={false}
       />
     </Screen>
   );

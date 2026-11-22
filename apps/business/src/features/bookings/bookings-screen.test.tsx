@@ -26,8 +26,8 @@ async function renderList({
     <BookingsScreen
       failed={failed}
       filter={filter}
+      hasMore={false}
       header={<Text>Header</Text>}
-      isLoadingMore={false}
       isRefreshing={false}
       names={namesOf(SETUP_NAMES)}
       onLoadMore={jest.fn()}
@@ -51,17 +51,19 @@ describe("a venue's bookings (decision 997)", () => {
     expect(screen.getByText('No date yet')).toBeTruthy();
     expect(screen.getByText('Shubha Hall · Morning · 17 Mangsir 2083 (Thu 3 Dec)')).toBeTruthy();
     expect(screen.getByText('Rs 50,000 due')).toBeTruthy();
-    expect(screen.getByText('Confirmed')).toBeTruthy();
+    // The state's pill, and the confirmed booking's own chip.
+    expect(screen.getAllByText('Confirmed')).toHaveLength(2);
 
     await fireEvent.press(screen.getByText('Magar family'));
 
     expect(onOpen).toHaveBeenCalledWith(MAGAR_ID);
   });
 
-  it('cuts the list to one state, each tag with its count', async () => {
+  it('cuts the list to one state, each pill with its count', async () => {
     const { onStatus } = await renderList();
 
-    await fireEvent.press(screen.getByText('Enquiries 1'));
+    expect(screen.getByLabelText('Bookings')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Enquiries'));
 
     expect(onStatus).toHaveBeenCalledWith('ENQUIRY');
   });
@@ -78,7 +80,8 @@ describe("a venue's bookings (decision 997)", () => {
     const empty = { ...PAGE, items: [], total: 0 };
     const { onStatus } = await renderList({ pages: [empty], filter: { q: '', status: 'HELD' } });
 
-    await fireEvent.press(screen.getByText('Show all'));
+    // The pill for every booking, just above, is the way back.
+    await fireEvent.press(screen.getByText('All'));
 
     expect(screen.getByText('No held dates.')).toBeTruthy();
     expect(onStatus).toHaveBeenCalledWith(null);

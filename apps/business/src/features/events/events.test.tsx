@@ -2,11 +2,24 @@ import { describe, expect, it, jest } from '@jest/globals';
 import type { EventReadiness, EventView, RefundRun, SalesSummary } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { fireEvent, screen } from '@testing-library/react-native';
+import type * as React from 'react';
+import type * as ReactNative from 'react-native';
 
 import { renderScreen } from '../../../test/render';
 
 import { EventScreen, type EventScreenProps } from './event-screen';
 import { EventsScreen, type EventsScreenProps } from './events-screen';
+
+/**
+ * The artwork's native view, which Jest has no stand-in for: a plain view in its place, found by
+ * its id. Required inside, as Jest runs this before the imports above.
+ */
+jest.mock('expo-image', () => {
+  const { createElement } = jest.requireActual<typeof React>('react');
+  const { View } = jest.requireActual<typeof ReactNative>('react-native');
+
+  return { Image: (props: object) => createElement(View, { ...props, testID: 'event-cover' }) };
+});
 
 const id = (n: number) => `019a0000-0000-7000-8000-${String(n).padStart(12, '0')}`;
 const pounds = (amountMinor: number) => ({ amountMinor, currency: 'GBP' as const });
@@ -54,6 +67,8 @@ async function openEvent(change: Partial<EventScreenProps> = {}) {
     onRetryRefunds: jest.fn(),
     places: ['door', 'guests', 'boxOffice'],
     onPlace: jest.fn(),
+    isRefreshing: false,
+    onRefresh: jest.fn(),
     ...change,
   };
 
@@ -91,7 +106,9 @@ describe('the Events tab in Mela Business (M5)', () => {
 
     await renderScreen(<EventsScreen {...props} />);
 
-    expect(screen.getByText(`461 sold · ${formatMoney(pounds(5_511_955))}`)).toBeTruthy();
+    // What an event has taken is the row's figure, with how many it has sold under it.
+    expect(screen.getByText(formatMoney(pounds(5_511_955)))).toBeTruthy();
+    expect(screen.getByText('461 sold')).toBeTruthy();
     expect(screen.getByText('No sales yet')).toBeTruthy();
     await fireEvent.press(screen.getByText('Riverside Festival 2027'));
     await fireEvent.press(screen.getByText('Cancelled'));
@@ -102,11 +119,29 @@ describe('the Events tab in Mela Business (M5)', () => {
 });
 
 describe('an event’s page in Mela Business (M5)', () => {
+  it('shows its artwork across the top, and nothing in its place without any', async () => {
+    // Decorative, so hidden from screen readers, which the query has to be told to look past.
+    const hidden = { includeHiddenElements: true };
+
+    await openEvent({
+      event: { ...EVENT, coverImageUrl: 'https://cdn.example.com/riverside.jpg' },
+    });
+    expect(screen.getByTestId('event-cover', hidden).props.source).toBe(
+      'https://cdn.example.com/riverside.jpg',
+    );
+
+    await openEvent();
+    expect(screen.queryByTestId('event-cover', hidden)).toBeNull();
+  });
+
   it('shows what it sold ticket by ticket, and offers the actions the API allows', async () => {
     const props = await openEvent();
 
     expect(screen.getByText(formatMoney(pounds(5_511_955)))).toBeTruthy();
-    expect(screen.getByText(`300 · ${formatMoney(pounds(4_500_000))}`)).toBeTruthy();
+    expect(screen.getByText(`You receive ${formatMoney(pounds(5_300_000))}`)).toBeTruthy();
+    // Each ticket's takings are its row's figure, with how many it sold under it.
+    expect(screen.getByText(formatMoney(pounds(4_500_000)))).toBeTruthy();
+    expect(screen.getByText('300 sold')).toBeTruthy();
     expect(screen.queryByText('Publish')).toBeNull();
 
     await fireEvent.press(screen.getByText('Cancel event'));
@@ -136,8 +171,9 @@ describe('an event’s page in Mela Business (M5)', () => {
       },
     });
 
-    expect(screen.getByText('✓ Describe your event')).toBeTruthy();
-    expect(screen.getByText('• Connect Stripe to get paid')).toBeTruthy();
+    // Done or still needed, in words a screen reader says as well as by each mark.
+    expect(screen.getByLabelText('✓ Describe your event')).toBeTruthy();
+    expect(screen.getByLabelText('• Connect Stripe to get paid')).toBeTruthy();
     expect(screen.getByText('Publish')).toBeDisabled();
   });
 

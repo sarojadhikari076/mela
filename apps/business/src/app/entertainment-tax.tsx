@@ -10,6 +10,7 @@ import { recentTaxPeriods } from '../features/finance/tax-periods';
 import { TaxScreen } from '../features/finance/tax-screen';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useCsvShare } from '../shared/pdf';
+import { usePull } from '../shared/use-pull';
 import { useSettled } from '../shared/use-settled';
 
 /** The Nepali months offered: this one and the three before, as a return is filed monthly. */
@@ -40,14 +41,17 @@ export default function EntertainmentTaxRoute() {
   const [rate, setRate] = useState('');
   const settled = rateOf(useSettled(rate, RATE_DELAY_MS));
   const period = periods.find(({ key }) => key === periodKey);
+  const isReadable = organisation !== null && period !== undefined && settled !== null;
   const report = useQuery({
     ...entertainmentTaxQuery(organizationId, {
       from: period?.from ?? '',
       to: period?.to ?? '',
       rateBp: settled ?? undefined,
     }),
-    enabled: organisation !== null && period !== undefined && settled !== null,
+    enabled: isReadable,
   });
+  // Pulled down, the report is read again, but never at a rate that doesn't read.
+  const pull = usePull(() => (isReadable ? report.refetch() : Promise.resolve()));
   const csv = useCsvShare(t('shareFailed'));
 
   return (
@@ -56,9 +60,11 @@ export default function EntertainmentTaxRoute() {
       <TaxScreen
         failed={report.isError}
         isRateValid={rateOf(rate) !== null}
+        isRefreshing={pull.isRefreshing}
         isSharing={csv.isBusy}
         onPeriod={setPeriodKey}
         onRate={setRate}
+        onRefresh={pull.onRefresh}
         onRetry={() => {
           void report.refetch();
         }}

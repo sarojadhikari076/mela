@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
@@ -28,13 +28,16 @@ export default function OrdersRoute() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<OrderStatus | null>(null);
   const q = useSettled(search.trim(), SEARCH_DELAY_MS);
+  // A new search or status keeps the last answer on screen until its own arrives (1015).
   const orders = useInfiniteQuery({
     ...orderListQuery(organizationId, q, status),
     enabled: enabled && view === 'orders',
+    placeholderData: keepPreviousData,
   });
   const audience = useInfiniteQuery({
     ...audienceQuery(organizationId, q),
     enabled: enabled && view === 'audience',
+    placeholderData: keepPreviousData,
   });
   const shown = view === 'orders' ? orders : audience;
   const pull = usePull(shown.refetch);

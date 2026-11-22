@@ -28,8 +28,11 @@ describe("the account's organisations (decision 995)", () => {
       />,
     );
 
-    expect(screen.getByText('Active')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Riverside Events' })).toBeDisabled();
+    const inUse = screen.getByRole('button', { name: 'Riverside Events' });
+
+    expect(inUse).toBeSelected();
+    await fireEvent.press(inUse);
+    expect(onSwitch).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Switch to Utsav Party Palace' }));
 

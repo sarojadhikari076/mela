@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { GATE_NAME_MAX_LENGTH, type GateInput, type GateView } from '@mela/contracts';
+import { Icon } from '@mela/native/ui/icon';
 import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -83,7 +84,8 @@ export function GateForm({ gate, tickets, onSave, onClose, isBusy }: GateFormPro
       </Button>
       {gate && (
         <Button isDisabled={isBusy} onPress={onClose} variant="danger-soft">
-          {t('close')}
+          <Icon name="close" size={16} tone="danger-soft-foreground" />
+          <Button.Label>{t('close')}</Button.Label>
         </Button>
       )}
     </View>

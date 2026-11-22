@@ -1,21 +1,25 @@
 import type { BookingMoney, BookingView, Headcount } from '@mela/contracts';
 import { whenInNepal } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { Button, Card } from 'heroui-native';
+import { Icon, type IconName } from '@mela/native/ui/icon';
+import { Button } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { RefreshControl, View } from 'react-native';
+import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Notice } from '../../shared/form-parts';
 import { useSlotText, type Names } from '../../shared/slot-text';
 import { BookingStatusChip } from '../../shared/status-chip';
-import { TabScroll } from '../../shared/tab-scroll';
 
 import type { BookingActions } from './booking-actions';
-import { Appointments, Details, Section, Waitlist } from './booking-sections';
+import { Appointments, Details, Waitlist } from './booking-sections';
+import { stepsFor, type Steps } from './booking-steps';
 import { GuestsSection, hasFamilyPage } from './guests-section';
 import { MoneySection } from './money-section';
 import { QuoteSection } from './quote-section';
+import { Where } from './where-section';
+
+export { stepsFor } from './booking-steps';
 
 export type BookingScreenProps = BookingActions & {
   booking: BookingView;
@@ -30,8 +34,6 @@ export type BookingScreenProps = BookingActions & {
   /** The family's headcount, from the hold on; undefined before or while read. */
   headcount?: Headcount;
   notices?: ReactNode;
-  isRefreshing: boolean;
-  onRefresh: () => void;
 };
 
 /** A booking with a function to work from (decision 680): held, confirmed or completed, on a day. */
@@ -45,59 +47,24 @@ function takesMoneyNow(booking: BookingView): boolean {
   return booking.status === 'CONFIRMED' || (booking.status === 'HELD' && isAgreed);
 }
 
-/** Whether an agreed booking still stands: confirmed, or held with time left on its hold. */
-function isLive(booking: BookingView, now: Date): boolean {
-  return (
-    booking.status === 'CONFIRMED' ||
-    (booking.status === 'HELD' && booking.heldUntil !== null && new Date(booking.heldUntil) > now)
-  );
-}
-
 /**
- * Which steps a booking offers (doc 22, P1d and P1g): holding for an enquiry; moving, releasing
- * and cancelling a hold the family hasn't agreed; and once they've agreed, while it still stands,
- * moving its date, changing its plates, releasing it or cancelling it by its terms. A hold past
- * its time is free for anyone, so it offers neither until held again.
- */
-export function stepsFor(booking: BookingView, canWrite: boolean, now = new Date()) {
-  const isAgreed = booking.advanceMinor !== null;
-  const isHeld = booking.status === 'HELD' && !isAgreed;
-  const isOpen = booking.status !== 'COMPLETED' && booking.status !== 'CANCELLED';
-
-  return {
-    canHold: canWrite && booking.status === 'ENQUIRY',
-    canMove: canWrite && isHeld,
-    canCancel: canWrite && (booking.status === 'ENQUIRY' || isHeld),
-    canEdit: canWrite && isOpen,
-    canChangeAgreed: canWrite && isAgreed && isLive(booking, now),
-  };
-}
-
-/**
- * One family's booking (decision 823; decision 997): its name and state, the function's facts and
- * the one step it is at (holding a date, or recording a payment once they've agreed), then where it
- * stands, the quote and its sharing, the money, the family's details, the slots they wait on and
+ * One family's booking (decisions 823, 997 and 1015), inside its running page: the family's name
+ * large with its state, the function's facts, and the one step it is at (holding a date, or
+ * recording a payment once they've agreed) beside its function sheet; then where it stands, the
+ * quote and its sharing, the money, the family's guests and details, the slots they wait on and
  * their visits.
  */
 export function BookingScreen(props: BookingScreenProps) {
-  const { booking, names, canWrite, notices, isRefreshing, onRefresh, onHold } = props;
-  const t = useTranslations('bookings.booking');
-  const money = useTranslations('money');
+  const { booking, names, canWrite, notices } = props;
   const steps = stepsFor(booking, canWrite);
   // Once the family agreed, taking their money is the booking's step (decision 823).
   const takesMoney = props.canTake && takesMoneyNow(booking);
 
   return (
-    <TabScroll refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={isRefreshing} />}>
+    <>
       <Heading booking={booking} names={names} />
       {notices}
-      {steps.canHold && <Button onPress={onHold}>{t('hold')}</Button>}
-      {takesMoney && <Button onPress={props.onRecordPayment}>{money('panelRecord')}</Button>}
-      {hasFunction(booking) && (
-        <Button onPress={props.onOpenSheet} variant="secondary">
-          {t('sheet')}
-        </Button>
-      )}
+      <MainSteps {...props} steps={steps} takesMoney={takesMoney} />
       <Cancelled booking={booking} />
       <Where {...props} steps={steps} />
       <QuoteSection {...props} />
@@ -119,13 +86,16 @@ export function BookingScreen(props: BookingScreenProps) {
       <Details {...props} canChange={steps.canEdit} />
       {booking.waitlist.length > 0 && <Waitlist {...props} canChange={steps.canEdit} />}
       <Appointments {...props} canChange={steps.canEdit} />
-    </TabScroll>
+    </>
   );
 }
 
 type HeadingProps = { booking: BookingView; names: Names };
 
-/** "Pasni · 120 guests · Mangal Hall · Morning · 18 Poush 2083 (Sat 2 Jan)", under the name. */
+/**
+ * The page's title: its state as a chip over the family's name at the large title's size, and
+ * "Pasni · 120 guests · Mangal Hall · Morning · 18 Poush 2083 (Sat 2 Jan)" under it.
+ */
 function Heading({ booking, names }: HeadingProps) {
   const t = useTranslations('bookings');
   const occasion = useTranslations('booking.occasion');
@@ -142,20 +112,70 @@ function Heading({ booking, names }: HeadingProps) {
 
   return (
     <View className="gap-2">
-      <View className="flex-row flex-wrap items-center gap-2">
-        <Text accessibilityRole="header" className="shrink text-3xl font-bold text-foreground">
-          {booking.familyName}
-        </Text>
+      <View className="flex-row">
         <BookingStatusChip status={booking.status} />
       </View>
+      <Text
+        accessibilityRole="header"
+        className="text-[28px] font-bold leading-[35px] text-foreground"
+      >
+        {booking.familyName}
+      </Text>
       <Text className="text-base text-muted">{facts}</Text>
     </View>
   );
 }
 
-/** "Cancelled on 2 Mangsir 2083", and why, first on a cancelled booking (decision 823). */
+type MainStepsProps = BookingScreenProps & { steps: Steps; takesMoney: boolean };
+
+type Step = { label: string; icon: IconName; onPress: () => void };
+
+/**
+ * The booking's one step, as the page's one primary button: holding a date for an enquiry, or
+ * taking the family's money once they've agreed. Its function sheet beside it, once there is one.
+ */
+function MainSteps({
+  booking,
+  steps,
+  takesMoney,
+  onHold,
+  onRecordPayment,
+  onOpenSheet,
+}: MainStepsProps) {
+  const t = useTranslations('bookings.booking');
+  const money = useTranslations('money');
+  const step: Step | null = steps.canHold
+    ? { label: t('hold'), icon: 'calendar', onPress: onHold }
+    : takesMoney
+      ? { label: money('panelRecord'), icon: 'cash', onPress: onRecordPayment }
+      : null;
+  const hasSheet = hasFunction(booking);
+
+  if (!step && !hasSheet) {
+    return null;
+  }
+
+  return (
+    <View className="flex-row gap-3">
+      {step && (
+        <Button className="flex-1" onPress={step.onPress}>
+          <Icon name={step.icon} size={17} tone="accent-foreground" />
+          <Button.Label>{step.label}</Button.Label>
+        </Button>
+      )}
+      {hasSheet && (
+        <Button className="flex-1" onPress={onOpenSheet} variant="secondary">
+          <Icon name="document" size={17} tone="accent-soft-foreground" />
+          <Button.Label>{t('sheet')}</Button.Label>
+        </Button>
+      )}
+    </View>
+  );
+}
+
 type CancelledProps = { booking: BookingView };
 
+/** "Cancelled on 2 Mangsir 2083", and why, first on a cancelled booking (decision 823). */
 function Cancelled({ booking }: CancelledProps) {
   const t = useTranslations('bookings.booking');
   const language = useLocale();
@@ -171,101 +191,5 @@ function Cancelled({ booking }: CancelledProps) {
     >
       {booking.cancelReason ?? undefined}
     </Notice>
-  );
-}
-
-type Steps = ReturnType<typeof stepsFor>;
-
-type WhereProps = BookingScreenProps & { steps: Steps };
-
-type SlotStepsProps = Pick<
-  BookingActions,
-  'onHold' | 'onRelease' | 'onCancel' | 'onChangePlates'
-> & { steps: Steps; isHeld: boolean };
-
-/** Moving, releasing and cancelling a hold the family hasn't agreed, or one they have. */
-function SlotSteps({ steps, isHeld, onHold, onRelease, onCancel, onChangePlates }: SlotStepsProps) {
-  const t = useTranslations('bookings.booking');
-  const changes = useTranslations('bookings.changes');
-
-  if (steps.canChangeAgreed) {
-    return (
-      <View className="flex-row flex-wrap gap-2">
-        <Button onPress={onHold} size="sm" variant="secondary">
-          {changes('move')}
-        </Button>
-        <Button onPress={onChangePlates} size="sm" variant="secondary">
-          {changes('plates')}
-        </Button>
-        {isHeld && (
-          <Button onPress={onRelease} size="sm" variant="secondary">
-            {changes('release')}
-          </Button>
-        )}
-        <Button onPress={onCancel} size="sm" variant="danger-soft">
-          {changes('cancel')}
-        </Button>
-      </View>
-    );
-  }
-
-  if (!steps.canMove && !steps.canCancel) {
-    return null;
-  }
-
-  return (
-    <View className="flex-row flex-wrap gap-2">
-      {steps.canMove && (
-        <Button onPress={onHold} size="sm" variant="secondary">
-          {t('move')}
-        </Button>
-      )}
-      {steps.canMove && (
-        <Button onPress={onRelease} size="sm" variant="secondary">
-          {t('release')}
-        </Button>
-      )}
-      {steps.canCancel && (
-        <Button onPress={onCancel} size="sm" variant="danger-soft">
-          {t('cancel')}
-        </Button>
-      )}
-    </View>
-  );
-}
-
-/** The hall, shift and day, how long a hold lasts or when it lapsed, and its steps. */
-function Where({ booking, names, steps, ...actions }: WhereProps) {
-  const t = useTranslations('bookings.booking');
-  const language = useLocale();
-  const slotText = useSlotText(names);
-  const isStanding = booking.status !== 'ENQUIRY' && booking.status !== 'CANCELLED';
-  const lapsed = booking.status === 'ENQUIRY' ? booking.lapsedAt : null;
-
-  return (
-    <Section title={t('slot')}>
-      <Card>
-        <Card.Body className="gap-3">
-          <Text className="text-base font-medium text-foreground">
-            {booking.slot && !isStanding
-              ? t('askedFor', { slot: slotText(booking.slot) })
-              : booking.slot
-                ? slotText(booking.slot)
-                : t('noSlot')}
-          </Text>
-          {booking.heldUntil && (
-            <Text className="text-sm text-muted">
-              {t('heldUntil', { until: whenInNepal(booking.heldUntil, language) })}
-            </Text>
-          )}
-          {lapsed && (
-            <Text className="text-sm text-warning">
-              {t('lapsed', { when: whenInNepal(lapsed, language) })}
-            </Text>
-          )}
-          <SlotSteps {...actions} isHeld={booking.status === 'HELD'} steps={steps} />
-        </Card.Body>
-      </Card>
-    </Section>
   );
 }

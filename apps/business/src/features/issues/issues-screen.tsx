@@ -1,9 +1,11 @@
 import { ISSUE_STATUSES, type IssueSummary } from '@mela/contracts';
-import { formatDateTimeIn } from '@mela/i18n';
-import { Text } from '@mela/native/text';
+import { formatDayMonthIn, formatTimeIn } from '@mela/i18n';
+import type { IconName } from '@mela/native/ui/icon';
+import { IconTile, type TileTone } from '@mela/native/ui/icon-tile';
+import { ListRow } from '@mela/native/ui/row';
 import { Chip } from 'heroui-native';
-import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
@@ -29,51 +31,97 @@ export type IssuesScreenProps = {
   onOpen: (issueId: string) => void;
 };
 
-type IssueLineProps = { issue: IssueSummary; timeZone: string; onOpen: (issueId: string) => void };
+const DAY_MS = 86_400_000;
 
-/** One issue: what it's about, its reference, kind and event, and whether it's urgent or waiting. */
-function IssueLine({ issue, timeZone, onOpen }: IssueLineProps) {
+type Look = { icon: IconName; tone: TileTone };
+
+/**
+ * What an issue's tile says at a glance, most pressing first: urgent red, waiting on the team's
+ * reply amber, resolved green, and the rest a quiet speech bubble.
+ */
+export function issueLook({ priority, status, needsReply }: IssueSummary): Look {
+  const isDone = status === 'RESOLVED' || status === 'CLOSED';
+
+  if (priority === 'URGENT' && !isDone) {
+    return { icon: 'alert', tone: 'danger' };
+  }
+
+  if (needsReply) {
+    return { icon: 'message', tone: 'warning' };
+  }
+
+  if (status === 'RESOLVED') {
+    return { icon: 'checkCircle', tone: 'success' };
+  }
+
+  return { icon: status === 'CLOSED' ? 'check' : 'issue', tone: 'neutral' };
+}
+
+type IssueChipsProps = { issue: IssueSummary };
+
+/** Only what isn't how an issue usually stands: urgent, waiting for a reply, and a status past open. */
+function IssueChips({ issue }: IssueChipsProps) {
   const t = useTranslations('issues');
-  const language = useLocale();
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      className="gap-1 py-3"
-      onPress={() => {
-        onOpen(issue.id);
-      }}
-    >
-      <View className="flex-row items-center gap-2">
-        <Text className="flex-1 text-base font-medium text-foreground" numberOfLines={2}>
-          {issue.summary}
-        </Text>
-        {issue.priority === 'URGENT' && (
-          <Chip color="danger" size="sm" variant="soft">
-            {t('urgent')}
-          </Chip>
-        )}
-      </View>
-      <Text className="text-sm text-muted" numberOfLines={2}>
-        {`${issue.reference} · ${t(`kind.${issue.kind}`)} · ${issue.eventName}`}
-      </Text>
-      <View className="flex-row flex-wrap items-center gap-2">
+    <View className="items-end gap-1">
+      {issue.priority === 'URGENT' && (
+        <Chip color="danger" size="sm" variant="soft">
+          {t('urgent')}
+        </Chip>
+      )}
+      {issue.needsReply && (
+        <Chip color="warning" size="sm" variant="soft">
+          {t('waiting')}
+        </Chip>
+      )}
+      {issue.status !== 'OPEN' && (
         <Chip color={issue.status === 'RESOLVED' ? 'success' : 'default'} size="sm" variant="soft">
           {t(`status.${issue.status}`)}
         </Chip>
-        {issue.needsReply && (
-          <Chip color="warning" size="sm" variant="soft">
-            {t('waiting')}
-          </Chip>
-        )}
-        <Text className="text-xs text-muted">
-          {`${issue.assigneeName || t('nobody')} · ${formatDateTimeIn(issue.lastActivityAt, {
-            timeZone,
-            language,
-          })}`}
-        </Text>
-      </View>
-    </Pressable>
+      )}
+    </View>
+  );
+}
+
+type IssueLineProps = {
+  issue: IssueSummary;
+  timeZone: string;
+  /** When the list opened, to tell the last day's issues from older ones: a render reads no clock. */
+  now: number;
+  onOpen: (issueId: string) => void;
+};
+
+/**
+ * One issue (decision 1015): its tile toned by what it needs, what it's about, its reference,
+ * kind, event and who has it under that, and when it last moved, the time alone for the last day.
+ */
+function IssueLine({ issue, timeZone, now, onOpen }: IssueLineProps) {
+  const t = useTranslations('issues');
+  const language = useLocale();
+  const look = issueLook(issue);
+  const zone = { timeZone, language };
+  const isRecent = now - Date.parse(issue.lastActivityAt) < DAY_MS;
+
+  return (
+    <ListRow
+      leading={<IconTile name={look.icon} tone={look.tone} />}
+      onPress={() => {
+        onOpen(issue.id);
+      }}
+      subtitle={[issue.reference, t(`kind.${issue.kind}`), issue.eventName, issue.assigneeName]
+        .filter((part) => part !== '')
+        .join(' · ')}
+      subtitleLines={2}
+      title={issue.summary}
+      titleLines={2}
+      trailing={<IssueChips issue={issue} />}
+      valueDetail={
+        isRecent
+          ? formatTimeIn(issue.lastActivityAt, zone)
+          : formatDayMonthIn(issue.lastActivityAt, zone)
+      }
+    />
   );
 }
 
@@ -88,6 +136,7 @@ const FILTERS: readonly IssueFilter[] = ['ACTIVE', ...ISSUE_STATUSES, 'ALL'];
 export function IssuesScreen(props: IssuesScreenProps) {
   const t = useTranslations('issues');
   const { timeZone, onOpen } = props;
+  const [now] = useState(() => Date.now());
   const label = (status: IssueFilter) =>
     status === 'ACTIVE'
       ? t('filter.stillToDo')
@@ -100,14 +149,16 @@ export function IssuesScreen(props: IssuesScreenProps) {
       failed={props.failed}
       hasMore={props.hasMore}
       isRefreshing={props.isRefreshing}
+      emptyIcon={props.status === 'ACTIVE' && props.search === '' ? 'checkCircle' : 'search'}
+      hasLeading
       keyOf={({ id }) => id}
       onMore={props.onMore}
       onRefresh={props.onRefresh}
       onRetry={props.onRetry}
-      render={(issue) => <IssueLine issue={issue} onOpen={onOpen} timeZone={timeZone} />}
+      render={(issue) => <IssueLine issue={issue} now={now} onOpen={onOpen} timeZone={timeZone} />}
       rows={props.issues}
       top={
-        <View className="gap-4 pb-2">
+        <View className="gap-4">
           {props.header}
           <ListSearch label={t('search')} onChange={props.onSearch} value={props.search} />
           <Choice

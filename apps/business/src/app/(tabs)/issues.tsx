@@ -1,4 +1,5 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { Icon } from '@mela/native/ui/icon';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Button } from 'heroui-native';
 import { useState } from 'react';
@@ -24,6 +25,8 @@ export default function IssuesRoute() {
   const issues = useInfiniteQuery({
     ...issueListQuery(organisation?.id ?? '', q, status),
     enabled: organisation !== null,
+    // A new search or status keeps the last answer on screen until its own arrives (1015).
+    placeholderData: keepPreviousData,
   });
   const pull = usePull(issues.refetch);
 
@@ -35,12 +38,14 @@ export default function IssuesRoute() {
         <TabHeader
           action={
             <Button
+              accessibilityLabel={t('logAction')}
+              isIconOnly
               onPress={() => {
                 router.push('/issue-log');
               }}
               size="sm"
             >
-              {t('logAction')}
+              <Icon name="add" size={18} tone="accent-foreground" weight="semibold" />
             </Button>
           }
           title={t('tab')}

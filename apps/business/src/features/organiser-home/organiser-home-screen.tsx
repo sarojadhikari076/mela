@@ -1,13 +1,13 @@
 import type { AttentionList, EventView, OrderSummary, SalesTrend } from '@mela/contracts';
 import { Text } from '@mela/native/text';
-import { Button, Spinner, useThemeColor } from 'heroui-native';
+import { ErrorState } from '@mela/native/ui/empty-state';
+import { RowsSkeleton, StatsSkeleton } from '@mela/native/ui/skeletons';
+import { useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { LiveLine } from '../../shared/live-line';
 import { TabScroll } from '../../shared/tab-scroll';
-import type { LiveState } from '../../shared/use-live';
 
 import { ComingUp, NeedsYou, RecentOrders } from './home-sections';
 import { SalesPanel, salesSentence, useReaderLocale, type SalesPanelProps } from './sales-panel';
@@ -24,10 +24,11 @@ export type OrganiserHomeScreenProps = Omit<SalesPanelProps, 'trend'> & {
   attention: AttentionList | undefined;
   comingUp: EventView[] | undefined;
   recent: OrderSummary[] | undefined;
-  timeZone: string;
   now: number;
-  live: LiveState;
   onOpenOrder: (orderId: string) => void;
+  onOpenEvent: (eventId: string) => void;
+  onOpenEvents: () => void;
+  onOpenIssues?: () => void;
   failed: boolean;
   onRetry: () => void;
   isRefreshing: boolean;
@@ -35,9 +36,11 @@ export type OrganiserHomeScreenProps = Omit<SalesPanelProps, 'trend'> & {
 };
 
 /**
- * The organiser's Home (doc 23's M5), the dashboard's on a phone: how sales are going in one
- * sentence, the range's figures and chart, what needs them, what's coming up and the latest
- * orders, followed live while it's open and read again on a pull.
+ * The organiser's Home (doc 23's M5, decision 1015), the dashboard's on a phone, in the order a
+ * glance wants it: how sales are going in one sentence, the range's figures and the day-by-day
+ * chart, then what needs them, the ways into the door and the box office, what's coming up and the
+ * latest orders. Every figure and line opens where its detail lives. Followed live while it's open
+ * and read again on a pull; before the first answer, the figures' shapes rather than a spinner.
  */
 export function OrganiserHomeScreen(props: OrganiserHomeScreenProps) {
   const t = useTranslations('organiserHome');
@@ -57,35 +60,57 @@ export function OrganiserHomeScreen(props: OrganiserHomeScreenProps) {
       }
     >
       {header}
-      <LiveLine live={props.live} />
       {notices}
-      {week && (
-        <Text accessibilityRole="header" className="text-xl font-semibold text-foreground">
-          {salesSentence(week, t, locale)}
-        </Text>
-      )}
-      {trend ? (
-        <SalesPanel
-          days={props.days}
-          onCurrency={props.onCurrency}
-          onDays={props.onDays}
-          trend={trend}
+      <View className="gap-4">
+        {week && (
+          <Text
+            accessibilityRole="header"
+            className="text-xl font-semibold leading-snug text-foreground"
+          >
+            {salesSentence(week, t, locale)}
+          </Text>
+        )}
+        {trend ? (
+          <SalesPanel
+            days={props.days}
+            onCurrency={props.onCurrency}
+            onDays={props.onDays}
+            onOpenMoney={props.onOpenMoney}
+            onOpenOrders={props.onOpenOrders}
+            timeZone={props.timeZone}
+            trend={trend}
+          />
+        ) : failed ? (
+          <ErrorState isFramed onRetry={props.onRetry} retry={t('retry')} title={t('failed')} />
+        ) : (
+          <StatsSkeleton />
+        )}
+      </View>
+      {attention && (
+        <NeedsYou
+          attention={attention}
+          onOpenEvent={props.onOpenEvent}
+          onOpenIssues={props.onOpenIssues}
         />
-      ) : failed ? (
-        <View className="gap-3">
-          <Text className="text-base text-foreground">{t('failed')}</Text>
-          <Button className="self-start" onPress={props.onRetry} variant="secondary">
-            {t('retry')}
-          </Button>
-        </View>
-      ) : (
-        <Spinner />
       )}
-      {attention && <NeedsYou attention={attention} />}
       {props.ways}
-      {comingUp && <ComingUp events={comingUp} now={props.now} />}
+      {comingUp ? (
+        <ComingUp
+          events={comingUp}
+          now={props.now}
+          onOpenEvent={props.onOpenEvent}
+          onSeeAll={props.onOpenEvents}
+        />
+      ) : (
+        <RowsSkeleton rows={3} />
+      )}
       {recent && (
-        <RecentOrders onOpen={props.onOpenOrder} orders={recent} timeZone={props.timeZone} />
+        <RecentOrders
+          onOpen={props.onOpenOrder}
+          onSeeAll={props.onOpenOrders ?? (() => undefined)}
+          orders={recent}
+          timeZone={props.timeZone}
+        />
       )}
     </TabScroll>
   );

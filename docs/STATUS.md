@@ -35,17 +35,17 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
 
 ## Next step
 
-**Phase M, M1 to M4, is built** (doc 12), on the iOS simulator only. **M1** (982-994): sign-in,
-two-step, accounts, organisations, Settings, the lock, resets, invitations, deletion, SQLCipher.
-**M2** (995-1002): Today, calendar, bookings, quotes, money, functions, push and links (both real
-only after M0); gated on `c0f3b73f` (doc 20, React #419). **M3** (1003-1007): `@mela/door-core`
-under both doors; the app's door with passes, search, undo, offline, sync, late arrivals, counts,
-sound, background sending; gated on `a5742a46`. **M4** (1008): the box office; gated on
-`fde0c9a7` (doc 20's dashboard flakes). **M5** (R1 waits on the store accounts, M0): **Home**
-(1009, gated `442cf356`), **Orders** (1010, `7efaaea2`), **Issues** (1011, `abb0eff4`) and
-**Events** (1012, gated `ed98ea81`), running one (1013: door, guests with CSV from Files, box
-office) and **Money** (1014: sales, payouts, statement, tax) are built. **Next:** the gate for 1013
-and 1014, then M5's pushes (first sale, sold out, new issue). Real phones for camera and background.
+**Phase M, M1 to M4, is built** (doc 12), on the iOS simulator only: **M1** (982-994) the shell;
+**M2** (995-1002) the palace's day, push and links, gated `c0f3b73f`; **M3** (1003-1007) the door
+on `@mela/door-core`, gated `a5742a46`; **M4** (1008) the box office, gated `fde0c9a7`. **M5** (R1
+waits on M0's store accounts): Home (1009), Orders (1010), Issues (1011), Events (1012, gated
+`ed98ea81`), running one (1013) and Money (1014) are built. **The design system (1015, doc 04's
+"Mela Business on a phone") is built and committed**: the kit in `packages/native/src/ui`, every
+screen rebuilt on it, plain full-width lists, one-line rows, expo-symbols, FlashList, React
+Compiler, the splash no longer waiting on the API; seen on the iOS simulator in light and dark.
+**Next:** `pnpm gate` in a worktree (dev is running here), then the owner's review on the
+simulator; then `git stash pop` M5's pushes (unfinished: Prisma enum not migrated, a missing
+`writeStaffPush` import; doc 20) and finish them. Real phones for camera, Android and Nepali.
 
 ## The deployment
 
@@ -74,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **Mobile design system** (22 Nov, lead): kit, shapes, type, icons, FlashList, React Compiler (1015).
 - **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002), door-core (1003, 1004), the door (1005-1007), the box office (1008), the organiser's Home (1009), orders (1010), issues (1011), events (1012), running one (1013), money (1014).
 - **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.
-- **P2d and P2e** (20 Nov, P2d/P2e session): `gifts` with the offline gift table (950-957); `abroad` (958-965).

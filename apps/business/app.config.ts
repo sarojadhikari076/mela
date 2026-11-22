@@ -103,6 +103,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   locales: { ne: './locales/ne.json' },
   experiments: {
     typedRoutes: true,
+    // React Compiler memoises every component and hook at build time, so a list's rows and a
+    // screen's sections re-render only when what they read changes (decision 1015).
+    reactCompiler: true,
   },
   // The EAS project push tokens are issued for (doc 12's M0). Until it exists, the app registers
   // no device, and says nothing of it (decision 1001).

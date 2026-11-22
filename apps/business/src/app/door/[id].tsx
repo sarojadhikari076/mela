@@ -1,8 +1,13 @@
 import type { DoorEvent } from '@mela/contracts';
+import { BELOW_HEADER, Screen } from '@mela/native/screen';
+import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { useQuery } from '@tanstack/react-query';
 import { NotificationFeedbackType, notificationAsync } from 'expo-haptics';
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { SkeletonGroup } from 'heroui-native';
 import { useState } from 'react';
+import { View } from 'react-native';
+import { useTranslations } from 'use-intl';
 
 import { doorEventsQuery } from '../../features/door/door-events-query';
 import { ScannerScreen } from '../../features/door/scanner-screen';
@@ -35,8 +40,14 @@ export default function DoorEventRoute() {
   const events = useQuery({ ...doorEventsQuery(organisation?.id ?? ''), enabled: !!organisation });
   const event = events.data?.find(({ id }) => id === eventId);
 
-  if (!organisation || !account || !user || !event) {
+  if (!organisation || !account || !user) {
     return null;
+  }
+
+  if (event === undefined) {
+    const state = events.isError ? 'failed' : events.data === undefined ? 'loading' : 'missing';
+
+    return <Opening onRetry={() => void events.refetch()} state={state} />;
   }
 
   return (
@@ -46,6 +57,34 @@ export default function DoorEventRoute() {
       organizationId={organisation.id}
       userId={account.userId}
     />
+  );
+}
+
+type OpeningProps = { state: 'loading' | 'failed' | 'missing'; onRetry: () => void };
+
+/**
+ * Until the door's events arrive: the scanner's own shape, its status pill, its camera and its
+ * bar; or why they couldn't be read, with the way to try again; or that this event isn't one of
+ * today's for this account.
+ */
+function Opening({ state, onRetry }: OpeningProps) {
+  const t = useTranslations('door');
+  const body = {
+    loading: (
+      <SkeletonGroup className="flex-1 gap-3" isLoading>
+        <SkeletonGroup.Item className="h-8 w-40 rounded-full" />
+        <SkeletonGroup.Item className="flex-1 rounded-3xl" />
+        <SkeletonGroup.Item className="h-12 rounded-2xl" />
+      </SkeletonGroup>
+    ),
+    failed: <ErrorState isFramed onRetry={onRetry} retry={t('retry')} title={t('failed')} />,
+    missing: <EmptyState description={t('emptyBody')} icon="scan" isFramed title={t('empty')} />,
+  }[state];
+
+  return (
+    <Screen edges={BELOW_HEADER}>
+      <View className="flex-1 px-5 pb-2 pt-3">{body}</View>
+    </Screen>
   );
 }
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Platform } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { withUniwind } from 'uniwind';
 
@@ -35,13 +36,20 @@ export function Screen({ children, edges = EVERY_EDGE }: ScreenProps) {
 type SheetProps = { children: ReactNode; className?: string };
 
 /**
+ * iOS floats a form sheet clear of the home bar, yet still reports the bar's inset inside it, so
+ * keeping clear of it there added 34 empty points under every sheet and, since the sheet had
+ * already measured its height, cut its last row short (decision 1015). An Android sheet meets the
+ * screen's edge, so it keeps clear of the navigation bar itself (991).
+ */
+const SHEET_EDGES: readonly Edge[] = Platform.OS === 'ios' ? [] : ['bottom'];
+
+/**
  * A sheet that sizes itself to what it holds (a form sheet with `fitToContents`), which can't
- * fill the screen as `Screen` does. It keeps clear of the home bar only where the sheet meets it:
- * measured natively, as a floating iOS sheet already clears it and an Android one doesn't (991).
+ * fill the screen as `Screen` does.
  */
 export function Sheet({ children, className }: SheetProps) {
   return (
-    <StyledSafeAreaView className={className} edges={['bottom']}>
+    <StyledSafeAreaView className={className} edges={SHEET_EDGES}>
       {children}
     </StyledSafeAreaView>
   );

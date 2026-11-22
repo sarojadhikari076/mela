@@ -37,6 +37,35 @@ const ORDER = {
   vat: zero,
   refunds: [],
   invoice: null,
+  paidAt: '2026-11-21T05:19:00.000Z',
+  items: [
+    {
+      id: id(5),
+      name: 'General entry',
+      choices: ['Standing'],
+      answers: [],
+      quantity: 1,
+      unitPrice: rupees(252_000),
+      itemType: 'TICKET',
+      refundedQuantity: 0,
+    },
+  ],
+  timeline: [
+    {
+      id: id(30),
+      type: 'TICKETS_ISSUED',
+      actorName: 'Mela',
+      data: { count: '1' },
+      occurredAt: '2026-11-21T05:20:00.000Z',
+    },
+    {
+      id: id(31),
+      type: 'ORDER_PLACED',
+      actorName: 'Sita Thapa',
+      data: { totalMinor: '253000', promoCode: 'DASHAIN' },
+      occurredAt: '2026-11-21T05:19:00.000Z',
+    },
+  ],
   tickets: [
     {
       id: id(1),
@@ -67,6 +96,8 @@ async function openOrder(change: Partial<OrderScreenProps> = {}) {
     onPrintTickets: jest.fn(),
     onShareTickets: jest.fn(),
     onInvoice: jest.fn(),
+    isRefreshing: false,
+    onRefresh: jest.fn(),
     ...change,
   };
 
@@ -84,7 +115,29 @@ describe('an order in Mela Business (M5)', () => {
     expect(screen.getByText('sita@example.com')).toBeTruthy();
     expect(screen.getByText('General entry · GEN00001')).toBeTruthy();
     expect(screen.getByText('SMS delivery')).toBeTruthy();
-    expect(screen.getByText(formatMoney(rupees(253_000)))).toBeTruthy();
+    // What the buyer paid heads the page, and closes the payment's first sum.
+    expect(screen.getAllByText(formatMoney(rupees(253_000)))).toHaveLength(2);
+  });
+
+  it('lists what was bought, and what has happened to the order, newest first', async () => {
+    await openOrder();
+
+    expect(screen.getByText('1 × General entry')).toBeTruthy();
+    expect(screen.getByText(`${formatMoney(rupees(252_000))} each`)).toBeTruthy();
+    expect(screen.getByText('1 ticket issued')).toBeTruthy();
+    expect(screen.getByText(`Paid ${formatMoney(rupees(253_000))}`)).toBeTruthy();
+    expect(screen.getByText('Promo code DASHAIN')).toBeTruthy();
+  });
+
+  it('prints, shares and sends the tickets', async () => {
+    const props = await openOrder();
+
+    await fireEvent.press(screen.getByText('Tickets PDF'));
+    await fireEvent.press(screen.getByText('Share the tickets'));
+
+    expect(props.onPrintTickets).toHaveBeenCalled();
+    expect(props.onShareTickets).toHaveBeenCalled();
+    expect(screen.queryByText('Invoice PDF')).toBeNull();
   });
 
   it('refunds a sale, resends its tickets and changes who a ticket is for', async () => {

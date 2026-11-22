@@ -83,7 +83,9 @@ export type CurrentSession = {
   /**
    * Better Auth hasn't yet read the session from the secure store, as the app opens. Only then:
    * it marks every later refetch pending while no one is signed in, as when someone signs in,
-   * and waiting on those would unmount every screen (decision 990).
+   * and waiting on those would unmount every screen (decision 990). A session it kept is enough to
+   * open on: the API's check goes on behind the first screen, rather than holding the splash for
+   * a round trip, or a timeout with no signal, and a refusal signs out as it would later (1015).
    */
   isRestoring: boolean;
   isSignedIn: boolean;
@@ -102,7 +104,7 @@ export function useCurrentSession(): CurrentSession {
   const { data: session, isPending } = auth.useSession();
   const [hasRead, setHasRead] = useState(false);
 
-  if (!isPending && !hasRead) {
+  if ((!isPending || session) && !hasRead) {
     setHasRead(true);
   }
 

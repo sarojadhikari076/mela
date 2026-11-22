@@ -1,9 +1,12 @@
-import type { BookingView } from '@mela/contracts';
+import type { AppointmentView, BookingView } from '@mela/contracts';
 import { whenInNepal } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { Button, Card, Chip, Separator } from 'heroui-native';
-import { Fragment, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Icon, type IconName } from '@mela/native/ui/icon';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { SeeAll, Section } from '@mela/native/ui/section';
+import { Button, Chip } from 'heroui-native';
+import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { useSlotText, type Names } from '../../shared/slot-text';
@@ -12,7 +15,7 @@ import type { BookingActions } from './booking-actions';
 
 /*
  * A booking's family, the slots they wait on and their visits and tastings (decision 997), each a
- * titled section of the booking's screen.
+ * titled section of the booking's page, its rows on one card (decision 1015).
  */
 
 /** What each section reads of the booking and may do about it. */
@@ -22,6 +25,36 @@ export type SectionArgs = BookingActions & {
   canChange: boolean;
 };
 
+type SectionActionProps = { label: string; icon: IconName; onPress: () => void };
+
+/** A section's one action beside its title: quiet, with its icon, as a verb. */
+export function SectionAction({ label, icon, onPress }: SectionActionProps) {
+  return <SeeAll icon={icon} label={label} onPress={onPress} />;
+}
+
+type EmptyRowProps = { icon: IconName; title: string };
+
+type NoteProps = { label: string; text: string };
+
+/** Notes in the staff's own words: a paragraph under its label, never cut short in a row. */
+function Note({ label, text }: NoteProps) {
+  return (
+    <View className="gap-1">
+      <Text className="text-[13px] font-medium text-muted">{label}</Text>
+      <Text className="text-base text-foreground">{text}</Text>
+    </View>
+  );
+}
+
+/** What a section holds none of yet, on the card its rows would take, as one quiet row. */
+export function EmptyRow({ icon, title }: EmptyRowProps) {
+  return (
+    <ListCard inset="leading">
+      <ListRow leading={<IconTile name={icon} />} title={title} titleLines={2} />
+    </ListCard>
+  );
+}
+
 /** The family: a number to call, the occasion and guests, notes, and when they got in touch. */
 export function Details({ booking, canChange, onCall, onEditDetails }: SectionArgs) {
   const t = useTranslations('bookings.booking');
@@ -30,59 +63,53 @@ export function Details({ booking, canChange, onCall, onEditDetails }: SectionAr
   const source = useTranslations('booking.source');
   const language = useLocale();
   const { phone } = booking;
+  const guests =
+    booking.guests === null
+      ? t('noGuests')
+      : `${String(booking.guests)} ${t('guests').toLowerCase()}`;
 
   return (
     <Section
-      action={
-        canChange && (
-          <Button onPress={onEditDetails} size="sm" variant="ghost">
-            {t('edit')}
-          </Button>
-        )
-      }
+      action={canChange && <SectionAction icon="edit" label={t('edit')} onPress={onEditDetails} />}
       title={t('details')}
     >
-      <Card>
-        <Card.Body className="gap-3">
-          <Fact label={t('phone')}>
-            <View className="flex-row items-center justify-between gap-3">
-              <Text className="text-base text-foreground">{phone ?? t('noPhone')}</Text>
-              {phone !== null && (
-                <Button
-                  accessibilityLabel={t('callFamily', { family: booking.familyName })}
-                  onPress={() => {
-                    onCall(phone);
-                  }}
-                  size="sm"
-                  variant="secondary"
-                >
-                  {t('call')}
-                </Button>
-              )}
-            </View>
-          </Fact>
-          <Separator />
-          <Fact label={words('occasion')}>
-            <Text className="text-base text-foreground">
-              {`${occasion(booking.occasion)} · ${
-                booking.guests === null
-                  ? t('noGuests')
-                  : `${String(booking.guests)} ${t('guests').toLowerCase()}`
-              }`}
-            </Text>
-          </Fact>
-          <Separator />
-          <Fact label={t('notes')}>
-            <Text className="text-base text-foreground">{booking.notes || '—'}</Text>
-          </Fact>
-          <Text className="text-xs text-muted">
-            {t('loggedOn', {
-              when: whenInNepal(booking.createdAt, language),
-              source: source(booking.source),
-            })}
-          </Text>
-        </Card.Body>
-      </Card>
+      <ListCard inset="leading">
+        <ListRow
+          key="phone"
+          leading={<IconTile name="person" />}
+          subtitle={t('phone')}
+          title={phone ?? t('noPhone')}
+          trailing={
+            phone === null ? undefined : (
+              <Button
+                accessibilityLabel={t('callFamily', { family: booking.familyName })}
+                onPress={() => {
+                  onCall(phone);
+                }}
+                size="sm"
+                variant="secondary"
+              >
+                <Icon name="call" size={15} tone="accent-soft-foreground" />
+                <Button.Label>{t('call')}</Button.Label>
+              </Button>
+            )
+          }
+        />
+        <ListRow
+          key="occasion"
+          leading={<IconTile name="function" />}
+          subtitle={words('occasion')}
+          title={`${occasion(booking.occasion)} · ${guests}`}
+          titleLines={2}
+        />
+      </ListCard>
+      {booking.notes.trim() !== '' && <Note label={t('notes')} text={booking.notes} />}
+      <Text className="text-xs text-muted">
+        {t('loggedOn', {
+          when: whenInNepal(booking.createdAt, language),
+          source: source(booking.source),
+        })}
+      </Text>
     </Section>
   );
 }
@@ -94,31 +121,36 @@ export function Waitlist({ booking, names, canChange, onLeaveWaitlist }: Section
 
   return (
     <Section title={t('waitlist')}>
-      <Card className="py-1">
-        <Card.Body>
-          {booking.waitlist.map((entry, index) => (
-            <Fragment key={entry.id}>
-              {index > 0 && <Separator />}
-              <Pressable
-                accessibilityLabel={t('waitlistRemove', { slot: slotText(entry) })}
-                accessibilityRole="button"
-                className="min-h-12 flex-row items-center gap-3 py-2"
-                disabled={!canChange}
-                onPress={() => {
-                  onLeaveWaitlist(entry);
-                }}
-              >
-                <Text className="flex-1 text-sm text-foreground">{slotText(entry)}</Text>
-                {entry.freedAt && (
-                  <Chip color="success" size="sm" variant="soft">
-                    {t('waitlistFreed')}
-                  </Chip>
-                )}
-              </Pressable>
-            </Fragment>
-          ))}
-        </Card.Body>
-      </Card>
+      <ListCard inset="leading">
+        {booking.waitlist.map((entry) => (
+          <ListRow
+            accessibilityLabel={t('waitlistRemove', { slot: slotText(entry) })}
+            key={entry.id}
+            leading={
+              <IconTile
+                name={entry.freedAt ? 'checkCircle' : 'waitlist'}
+                tone={entry.freedAt ? 'success' : 'neutral'}
+              />
+            }
+            onPress={
+              canChange
+                ? () => {
+                    onLeaveWaitlist(entry);
+                  }
+                : undefined
+            }
+            title={slotText(entry)}
+            titleLines={2}
+            trailing={
+              entry.freedAt ? (
+                <Chip color="success" size="sm" variant="soft">
+                  {t('waitlistFreed')}
+                </Chip>
+              ) : undefined
+            }
+          />
+        ))}
+      </ListCard>
     </Section>
   );
 }
@@ -126,84 +158,64 @@ export function Waitlist({ booking, names, canChange, onLeaveWaitlist }: Section
 /** Visits to see the hall and tastings of the menu, booked with the family. */
 export function Appointments({ booking, canChange, onAddAppointment, onAppointment }: SectionArgs) {
   const t = useTranslations('bookings.booking');
-  const kinds = useTranslations('bookings.appointmentKind');
-  const language = useLocale();
 
   return (
     <Section
       action={
         canChange && (
-          <Button onPress={onAddAppointment} size="sm" variant="ghost">
-            {t('addAppointment')}
-          </Button>
+          <SectionAction icon="add" label={t('addAppointment')} onPress={onAddAppointment} />
         )
       }
       title={t('appointments')}
     >
-      <Card className={booking.appointments.length > 0 ? 'py-1' : undefined}>
-        <Card.Body>
-          {booking.appointments.length === 0 ? (
-            <Text className="text-sm text-muted">{t('appointmentsEmpty')}</Text>
-          ) : (
-            booking.appointments.map((appointment, index) => (
-              <Fragment key={appointment.id}>
-                {index > 0 && <Separator />}
-                <Pressable
-                  accessibilityRole="button"
-                  className="min-h-12 flex-row items-center gap-3 py-2"
-                  disabled={!canChange}
-                  onPress={() => {
-                    onAppointment(appointment);
-                  }}
-                >
-                  <View className="flex-1 gap-0.5">
-                    <Text className="text-base font-medium text-foreground">
-                      {`${kinds(appointment.kind)} · ${whenInNepal(appointment.at, language)}`}
-                    </Text>
-                    {appointment.note !== '' && (
-                      <Text className="text-sm text-muted" numberOfLines={2}>
-                        {appointment.note}
-                      </Text>
-                    )}
-                  </View>
-                  {appointment.doneAt && (
-                    <Chip color="success" size="sm" variant="soft">
-                      {t('appointmentDone')}
-                    </Chip>
-                  )}
-                </Pressable>
-              </Fragment>
-            ))
-          )}
-        </Card.Body>
-      </Card>
+      {booking.appointments.length === 0 ? (
+        <EmptyRow icon="appointment" title={t('appointmentsEmpty')} />
+      ) : (
+        <ListCard inset="leading">
+          {booking.appointments.map((appointment) => (
+            <AppointmentLine
+              appointment={appointment}
+              canChange={canChange}
+              key={appointment.id}
+              onAppointment={onAppointment}
+            />
+          ))}
+        </ListCard>
+      )}
     </Section>
   );
 }
 
-type SectionProps = { title: string; action?: ReactNode; children: ReactNode };
+type AppointmentLineProps = Pick<SectionArgs, 'canChange' | 'onAppointment'> & {
+  appointment: AppointmentView;
+};
 
-export function Section({ title, action, children }: SectionProps) {
+/** A visit or a tasting: what and when, its note under it, done once it has been. */
+function AppointmentLine({ appointment, canChange, onAppointment }: AppointmentLineProps) {
+  const t = useTranslations('bookings.booking');
+  const kinds = useTranslations('bookings.appointmentKind');
+  const language = useLocale();
+
   return (
-    <View className="gap-2">
-      <View className="min-h-8 flex-row items-center justify-between gap-3">
-        <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
-          {title}
-        </Text>
-        {action}
-      </View>
-      {children}
-    </View>
-  );
-}
-
-type FactProps = { label: string; children: ReactNode };
-
-function Fact({ label, children }: FactProps) {
-  return (
-    <View className="gap-0.5">
-      <Text className="text-sm text-muted">{label}</Text>
-      {children}
-    </View>
+    <ListRow
+      leading={<IconTile name={appointment.kind === 'TASTING' ? 'food' : 'appointment'} />}
+      onPress={
+        canChange
+          ? () => {
+              onAppointment(appointment);
+            }
+          : undefined
+      }
+      subtitle={appointment.note === '' ? undefined : appointment.note}
+      subtitleLines={2}
+      title={`${kinds(appointment.kind)} · ${whenInNepal(appointment.at, language)}`}
+      trailing={
+        appointment.doneAt ? (
+          <Chip color="success" size="sm" variant="soft">
+            {t('appointmentDone')}
+          </Chip>
+        ) : undefined
+      }
+    />
   );
 }

@@ -86,6 +86,21 @@ export function formatNepaliDayMonth(value: Date | string, timeZone: string): st
   return `${MONTHS[month - 1] ?? ''} ${inNepaliDigits(day)}`;
 }
 
+/** A day as a calendar leaf shows it in Nepali: "अप्रिल", "१२", "शनि". */
+export function nepaliDateLeaf(
+  value: Date | string,
+  timeZone: string,
+): { month: string; day: string; weekday: string } {
+  const { year, month, day } = partsIn(value, timeZone);
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+
+  return {
+    month: MONTHS[month - 1] ?? '',
+    day: inNepaliDigits(day),
+    weekday: WEEKDAYS[weekday] ?? '',
+  };
+}
+
 /** "१८:००", on the 24-hour clock, as Nepal writes it. */
 export function formatNepaliTime(value: Date | string, timeZone: string): string {
   const { hour, minute } = partsIn(value, timeZone);

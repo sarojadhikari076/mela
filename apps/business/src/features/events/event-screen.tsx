@@ -5,18 +5,18 @@ import type {
   RefundRun,
   SalesSummary,
 } from '@mela/contracts';
-import { formatDateTimeIn, formatMoney } from '@mela/i18n';
-import { BELOW_HEADER, Screen } from '@mela/native/screen';
-import { Text } from '@mela/native/text';
-import { Button, Card, Chip, Separator } from 'heroui-native';
-import { Fragment, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
-import { useLocale, useTranslations } from 'use-intl';
+import { Icon, type IconName } from '@mela/native/ui/icon';
+import { Notice } from '@mela/native/ui/notice';
+import { Section } from '@mela/native/ui/section';
+import { StatsSkeleton } from '@mela/native/ui/skeletons';
+import { Button } from 'heroui-native';
+import { View } from 'react-native';
+import { useTranslations } from 'use-intl';
 
-import { Notice } from '../../shared/form-parts';
 import { RowList } from '../../shared/row-list';
+import { RunningPage } from '../../shared/running-page';
 
-import { STATUS_COLORS } from './events-screen';
+import { Checklist, Cover, Header, Refunds, SalesFigures, TicketSales } from './event-parts';
 
 export type EventAction = (typeof EVENT_ACTIONS)[number];
 
@@ -30,6 +30,8 @@ export type EventScreenProps = {
   /** Undefined until the API has answered, and for a role that can't change it. */
   readiness: EventReadiness | undefined;
   sales: SalesSummary | undefined;
+  /** Whether its sales couldn't be read, so their shape isn't shown for ever. */
+  salesFailed?: boolean;
   /** A cancelled event's refunds, for a role that can send them; else undefined. */
   refundRun: RefundRun | undefined;
   isBusy: boolean;
@@ -39,121 +41,16 @@ export type EventScreenProps = {
   /** The pages that run it which the account's role can read. */
   places: readonly RunPlace[];
   onPlace: (place: RunPlace) => void;
+  isRefreshing: boolean;
+  onRefresh: () => void;
 };
 
-type SectionProps = { title: string; children: ReactNode };
-
-function Section({ title, children }: SectionProps) {
-  return (
-    <View className="gap-3">
-      <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
-        {title}
-      </Text>
-      <Card>
-        <Card.Body className="gap-2">{children}</Card.Body>
-      </Card>
-    </View>
-  );
-}
-
-type SalesProps = { sales: SalesSummary };
-
-/** What it has sold: the money, the orders, and each ticket's share. */
-function Sales({ sales }: SalesProps) {
-  const t = useTranslations('events');
-
-  return (
-    <Section title={t('detail.kpis.revenue')}>
-      <Text className="text-3xl font-semibold text-foreground tabular-nums">
-        {formatMoney(sales.gross)}
-      </Text>
-      <Text className="text-sm text-muted">
-        {t('detail.kpis.revenueDetail', {
-          orders: sales.orderCount,
-          receives: formatMoney(sales.organiserReceives),
-        })}
-      </Text>
-      {sales.byTicket.map((ticket) => (
-        <Fragment key={ticket.ticketTypeId}>
-          <Separator />
-          <View accessible className="flex-row justify-between gap-3">
-            <Text className="flex-1 text-base text-foreground">{ticket.name}</Text>
-            <Text className="text-base text-foreground tabular-nums">
-              {t('ticketLine', { sold: ticket.sold, revenue: formatMoney(ticket.revenue) })}
-            </Text>
-          </View>
-        </Fragment>
-      ))}
-    </Section>
-  );
-}
-
-type ChecklistProps = { readiness: EventReadiness };
-
-/** What a draft still needs before it can go on sale, which is set up on the dashboard. */
-function Checklist({ readiness }: ChecklistProps) {
-  const t = useTranslations('events');
-
-  return (
-    <Section title={t('checklist')}>
-      {readiness.checks.map(({ check, isDone, isRequired }) => (
-        <Text
-          className={isDone ? 'text-base text-success' : 'text-base text-foreground'}
-          key={check}
-        >
-          {`${isDone ? '✓' : isRequired ? '•' : '○'} ${t(`labels.readiness.${check}`)}`}
-        </Text>
-      ))}
-      {!readiness.isReady && <Text className="text-sm text-muted">{t('finishOnDashboard')}</Text>}
-    </Section>
-  );
-}
-
-type RefundsProps = Pick<EventScreenProps, 'isBusy' | 'onRefundEveryone' | 'onRetryRefunds'> & {
-  run: RefundRun;
+/** Each page that runs it, by the icon its tab and its row share. */
+const PLACE_ICONS: Record<RunPlace, IconName> = {
+  door: 'scan',
+  guests: 'guests',
+  boxOffice: 'boxOffice',
 };
-
-/** Refunding everyone after a cancellation: what's owed, what went back, and what didn't. */
-function Refunds({ run, isBusy, onRefundEveryone, onRetryRefunds }: RefundsProps) {
-  const t = useTranslations('events.refundRun');
-  const total = run.refundedOrders + run.remainingOrders + run.inProgressOrders;
-
-  return (
-    <Section title={run.status === 'RUNNING' ? t('titleRunning') : t('title')}>
-      {run.status === 'NOT_STARTED' ? (
-        <Text className="text-base text-foreground">
-          {t('owed', { count: run.remainingOrders, amount: formatMoney(run.remaining) })}
-        </Text>
-      ) : (
-        <>
-          <Text className="text-base text-foreground">
-            {t('done', { finished: run.refundedOrders, total })}
-          </Text>
-          <Text className="text-sm text-muted">
-            {t('wentBack', { count: run.refundedOrders, amount: formatMoney(run.refunded) })}
-          </Text>
-        </>
-      )}
-      {run.status === 'RUNNING' && <Text className="text-sm text-muted">{t('running')}</Text>}
-      {run.failures.length > 0 && (
-        <Text className="text-sm text-danger">{t('failed', { count: run.failures.length })}</Text>
-      )}
-      {run.manualOrders > 0 && (
-        <Text className="text-sm text-muted">{t('manual', { count: run.manualOrders })}</Text>
-      )}
-      {run.status === 'NOT_STARTED' && run.remainingOrders > 0 && (
-        <Button isDisabled={isBusy} onPress={onRefundEveryone} variant="danger">
-          {t('refundEveryone')}
-        </Button>
-      )}
-      {run.failures.length > 0 && run.status !== 'RUNNING' && (
-        <Button isDisabled={isBusy} onPress={onRetryRefunds} variant="secondary">
-          {t('retry')}
-        </Button>
-      )}
-    </Section>
-  );
-}
 
 type RunProps = Pick<EventScreenProps, 'places' | 'onPlace'>;
 
@@ -162,13 +59,11 @@ function Run({ places, onPlace }: RunProps) {
   const t = useTranslations('events.run');
 
   return (
-    <View className="gap-3">
-      <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
-        {t('title')}
-      </Text>
+    <Section title={t('title')}>
       <RowList
         rows={places.map((place) => ({
           key: place,
+          icon: PLACE_ICONS[place],
           title: t(place),
           description: t(`${place}Hint`),
           onPress: () => {
@@ -176,90 +71,132 @@ function Run({ places, onPlace }: RunProps) {
           },
         }))}
       />
+    </Section>
+  );
+}
+
+/** Each lifecycle action, in the order the dashboard lists them, with its look. */
+const ACTIONS = [
+  { action: 'PUBLISH', icon: 'live', variant: 'primary', tone: 'accent-foreground' },
+  { action: 'UNPUBLISH', icon: 'undo', variant: 'secondary', tone: 'accent-soft-foreground' },
+  { action: 'CANCEL', icon: 'close', variant: 'danger-soft', tone: 'danger-soft-foreground' },
+  { action: 'ARCHIVE', icon: 'inbox', variant: 'secondary', tone: 'accent-soft-foreground' },
+] as const satisfies readonly {
+  action: EventAction;
+  icon: IconName;
+  variant: string;
+  tone: string;
+}[];
+
+type ActionsProps = Pick<EventScreenProps, 'readiness' | 'isBusy' | 'onAction'>;
+
+/** The lifecycle actions the API allows now, publishing only once a draft is ready. */
+function Actions({ readiness, isBusy, onAction }: ActionsProps) {
+  const t = useTranslations('events');
+  const allowed = ACTIONS.filter(({ action }) => readiness?.actions.includes(action));
+
+  if (allowed.length === 0) {
+    return null;
+  }
+
+  return (
+    <View className="gap-3">
+      {allowed.map(({ action, icon, variant, tone }) => (
+        <Button
+          isDisabled={isBusy || (action === 'PUBLISH' && readiness?.isReady !== true)}
+          key={action}
+          onPress={() => {
+            onAction(action);
+          }}
+          variant={variant}
+        >
+          <Icon name={icon} size={17} tone={tone} />
+          <Button.Label>{t(`actions.${action}`)}</Button.Label>
+        </Button>
+      ))}
     </View>
   );
 }
 
-/** Each lifecycle action, in the order the dashboard lists them. */
-const ACTIONS: readonly EventAction[] = ['PUBLISH', 'UNPUBLISH', 'CANCEL', 'ARCHIVE'];
+type StandingProps = Pick<EventScreenProps, 'event' | 'refundRun'>;
+
+/** What a cancelled or archived event says first: why it can't sell, and what happens next. */
+function Standing({ event, refundRun }: StandingProps) {
+  const t = useTranslations('events.detail');
+
+  if (event.status === 'CANCELLED') {
+    return (
+      <Notice
+        description={refundRun ? t('cancelledBody') : t('cancelledBodyAsk')}
+        icon="alert"
+        title={t('cancelledTitle')}
+        tone="danger"
+      />
+    );
+  }
+
+  return event.status === 'ARCHIVED' ? (
+    <Notice
+      description={t('archivedBody')}
+      icon="inbox"
+      title={t('archivedTitle')}
+      tone="warning"
+    />
+  ) : null;
+}
+
+type SalesPartProps = Pick<EventScreenProps, 'sales' | 'salesFailed'>;
+
+/** What it has sold, its figures' shape until they arrive, and ticket by ticket. */
+function Sales({ sales, salesFailed = false }: SalesPartProps) {
+  if (!sales) {
+    return salesFailed ? null : <StatsSkeleton />;
+  }
+
+  return (
+    <>
+      <SalesFigures sales={sales} />
+      <TicketSales sales={sales} />
+    </>
+  );
+}
 
 /**
- * An event on its own page (doc 23's M5), the dashboard's overview on a phone: when and where, its
- * status, what it has sold ticket by ticket, what a draft still needs, the lifecycle actions the
- * API allows now, and, once cancelled, refunding everyone.
+ * An event on its own page (doc 23's M5), the dashboard's overview on a phone: its artwork, its
+ * name and how it stands, when and where; then what a cancellation or a draft needs, the pages that
+ * run it, what it has sold and ticket by ticket, and the lifecycle actions the API allows now.
  */
 export function EventScreen(props: EventScreenProps) {
   const t = useTranslations('events');
-  const language = useLocale();
-  const { event, readiness, sales, refundRun, isBusy } = props;
-  const actions = ACTIONS.filter((action) => readiness?.actions.includes(action));
+  const { event, readiness, refundRun, isBusy, isRefreshing, onRefresh } = props;
 
+  // Read already, so the frame's failure never shows: a pull reads it all again.
   return (
-    <Screen edges={BELOW_HEADER}>
-      <ScrollView contentContainerClassName="gap-6 p-6" contentInsetAdjustmentBehavior="automatic">
-        <View className="gap-2">
-          <View className="flex-row items-center gap-2">
-            <Text accessibilityRole="header" className="shrink text-2xl font-bold text-foreground">
-              {event.name}
-            </Text>
-            <Chip color={STATUS_COLORS[event.status]} size="sm" variant="soft">
-              {t(`labels.status.${event.status}`)}
-            </Chip>
-          </View>
-          <Text className="text-base text-muted">
-            {[
-              formatDateTimeIn(event.startsAt, { timeZone: event.timezone, language }),
-              event.venueName,
-              event.city,
-            ]
-              .filter((part) => part !== '')
-              .join(' · ')}
-          </Text>
-        </View>
-        {event.status === 'CANCELLED' && (
-          <Notice status="danger" title={t('detail.cancelledTitle')}>
-            {refundRun ? t('detail.cancelledBody') : t('detail.cancelledBodyAsk')}
-          </Notice>
-        )}
-        {event.status === 'ARCHIVED' && (
-          <Notice status="warning" title={t('detail.archivedTitle')}>
-            {t('detail.archivedBody')}
-          </Notice>
-        )}
-        {refundRun && (
-          <Refunds
-            isBusy={isBusy}
-            onRefundEveryone={props.onRefundEveryone}
-            onRetryRefunds={props.onRetryRefunds}
-            run={refundRun}
-          />
-        )}
-        {props.places.length > 0 && <Run onPlace={props.onPlace} places={props.places} />}
-        {sales && <Sales sales={sales} />}
-        {event.status === 'DRAFT' && readiness && <Checklist readiness={readiness} />}
-        {actions.length > 0 && (
-          <View className="gap-3">
-            {actions.map((action) => (
-              <Button
-                isDisabled={isBusy || (action === 'PUBLISH' && readiness?.isReady !== true)}
-                key={action}
-                onPress={() => {
-                  props.onAction(action);
-                }}
-                variant={
-                  action === 'PUBLISH'
-                    ? 'primary'
-                    : action === 'CANCEL'
-                      ? 'danger-soft'
-                      : 'secondary'
-                }
-              >
-                {t(`actions.${action}`)}
-              </Button>
-            ))}
-          </View>
-        )}
-      </ScrollView>
-    </Screen>
+    <RunningPage
+      failed={false}
+      isLoaded
+      isRefreshing={isRefreshing}
+      onRefresh={onRefresh}
+      onRetry={onRefresh}
+      words={{ failed: t('notFound'), retry: t('retry') }}
+    >
+      <View className="gap-5">
+        {event.coverImageUrl ? <Cover url={event.coverImageUrl} /> : null}
+        <Header event={event} />
+      </View>
+      <Standing event={event} refundRun={refundRun} />
+      {refundRun && (
+        <Refunds
+          isBusy={isBusy}
+          onRefundEveryone={props.onRefundEveryone}
+          onRetryRefunds={props.onRetryRefunds}
+          run={refundRun}
+        />
+      )}
+      {event.status === 'DRAFT' && readiness && <Checklist readiness={readiness} />}
+      {props.places.length > 0 && <Run onPlace={props.onPlace} places={props.places} />}
+      <Sales sales={props.sales} salesFailed={props.salesFailed} />
+      <Actions isBusy={isBusy} onAction={props.onAction} readiness={readiness} />
+    </RunningPage>
   );
 }

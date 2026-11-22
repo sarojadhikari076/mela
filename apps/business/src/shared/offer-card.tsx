@@ -1,7 +1,8 @@
-import { Button, Card } from 'heroui-native';
-import { View } from 'react-native';
+import type { IconName } from '@mela/native/ui/icon';
+import { Notice } from '@mela/native/ui/notice';
 
 export type OfferCardProps = {
+  icon: IconName;
   title: string;
   lead: string;
   turnOn: string;
@@ -11,24 +12,27 @@ export type OfferCardProps = {
 };
 
 /**
- * Something the app offers once, under Today's header, saying what it is before the phone asks:
- * the app lock (decision 981) and pushes (decision 1001).
+ * Something the app offers once, under the header, saying what it is before the phone asks: the
+ * app lock (decision 981) and pushes (decision 1001). Its icon says what it's about at a glance;
+ * "Not now" sits quietly beside the one button that turns it on.
  */
-export function OfferCard({ title, lead, turnOn, notNow, onTurnOn, onDismiss }: OfferCardProps) {
+export function OfferCard({
+  icon,
+  title,
+  lead,
+  turnOn,
+  notNow,
+  onTurnOn,
+  onDismiss,
+}: OfferCardProps) {
   return (
-    <Card>
-      <Card.Body className="gap-3">
-        <Card.Title>{title}</Card.Title>
-        <Card.Description>{lead}</Card.Description>
-        <View className="flex-row gap-3">
-          <Button onPress={onTurnOn} size="sm">
-            {turnOn}
-          </Button>
-          <Button onPress={onDismiss} size="sm" variant="tertiary">
-            {notNow}
-          </Button>
-        </View>
-      </Card.Body>
-    </Card>
+    <Notice
+      action={{ label: turnOn, onPress: onTurnOn }}
+      description={lead}
+      dismiss={{ label: notNow, onPress: onDismiss }}
+      icon={icon}
+      title={title}
+      tone="accent"
+    />
   );
 }

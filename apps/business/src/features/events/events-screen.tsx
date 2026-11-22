@@ -1,9 +1,10 @@
 import { EVENT_STATUSES, type EventSales, type EventView } from '@mela/contracts';
-import { formatDateTimeIn, formatMoney } from '@mela/i18n';
-import { Text } from '@mela/native/text';
+import { dateLeafIn, formatMoney, formatTimeIn } from '@mela/i18n';
+import { DateTile } from '@mela/native/ui/date-tile';
+import { ListRow } from '@mela/native/ui/row';
 import { Chip } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
@@ -45,38 +46,39 @@ type EventLineProps = {
   onOpen: (id: string) => void;
 };
 
-/** One event: its name, when and where, its status, and what it has sold. */
+/**
+ * One event (decision 1015): its day as a calendar leaf, its name, when and where under it, and
+ * what it has taken at the end with how many it has sold. Published is how an event usually
+ * stands, so only the other states carry a chip, and stand out for it.
+ */
 function EventLine({ event, sales, onOpen }: EventLineProps) {
   const t = useTranslations('events');
   const language = useLocale();
+  const zone = { timeZone: event.timezone, language };
+  const leaf = dateLeafIn(event.startsAt, zone);
+  const hasSales = sales !== undefined && sales.items > 0;
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      className="gap-1 py-3"
+    <ListRow
+      leading={<DateTile day={leaf.day} month={leaf.month} />}
       onPress={() => {
         onOpen(event.id);
       }}
-    >
-      <View className="flex-row items-center gap-2">
-        <Text className="flex-1 text-base font-medium text-foreground" numberOfLines={2}>
-          {event.name}
-        </Text>
-        <Chip color={STATUS_COLORS[event.status]} size="sm" variant="soft">
-          {t(`labels.status.${event.status}`)}
-        </Chip>
-      </View>
-      <Text className="text-sm text-muted" numberOfLines={1}>
-        {[formatDateTimeIn(event.startsAt, { timeZone: event.timezone, language }), event.city]
-          .filter((part) => part !== '')
-          .join(' · ')}
-      </Text>
-      <Text className="text-sm text-foreground tabular-nums">
-        {sales && sales.items > 0
-          ? t('soldLine', { sold: sales.items, gross: formatMoney(sales.gross) })
-          : t('list.noSales')}
-      </Text>
-    </Pressable>
+      subtitle={[`${leaf.weekday} ${formatTimeIn(event.startsAt, zone)}`, event.city]
+        .filter((part) => part !== '')
+        .join(' · ')}
+      title={event.name}
+      titleLines={2}
+      trailing={
+        event.status === 'PUBLISHED' ? undefined : (
+          <Chip color={STATUS_COLORS[event.status]} size="sm" variant="soft">
+            {t(`labels.status.${event.status}`)}
+          </Chip>
+        )
+      }
+      value={hasSales ? formatMoney(sales.gross) : undefined}
+      valueDetail={hasSales ? t('soldCount', { count: sales.items }) : t('list.noSales')}
+    />
   );
 }
 
@@ -97,12 +99,14 @@ export function EventsScreen(props: EventsScreenProps) {
       onMore={props.onMore}
       onRefresh={props.onRefresh}
       onRetry={props.onRetry}
+      emptyIcon="event"
+      hasLeading
       render={(event) => (
         <EventLine event={event} onOpen={props.onOpen} sales={byEvent.get(event.id)} />
       )}
       rows={props.events}
       top={
-        <View className="gap-4 pb-2">
+        <View className="gap-4">
           {props.header}
           <ListSearch label={t('list.search')} onChange={props.onSearch} value={props.search} />
           <Choice

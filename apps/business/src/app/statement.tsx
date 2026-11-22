@@ -1,5 +1,5 @@
 import { DEFAULT_CURRENCY, SUPPORTED_CURRENCIES, type CurrencyCode } from '@mela/contracts';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
@@ -24,7 +24,12 @@ export default function StatementRoute() {
     isCurrency(params.currency) ? params.currency : (organisation?.currency ?? DEFAULT_CURRENCY),
   );
   const ledger = useQuery({ ...ledgerQuery(organizationId), enabled });
-  const entries = useInfiniteQuery({ ...statementQuery(organizationId, currency), enabled });
+  // Another currency keeps the last entries on screen until its own arrive (decision 1015).
+  const entries = useInfiniteQuery({
+    ...statementQuery(organizationId, currency),
+    enabled,
+    placeholderData: keepPreviousData,
+  });
   const pull = usePull(() => Promise.all([ledger.refetch(), entries.refetch()]));
   const csv = useCsvShare(t('shareFailed'));
   // When the page opened, for what is still held: a render reads no clock.

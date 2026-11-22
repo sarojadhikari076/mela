@@ -1,10 +1,14 @@
-import type { MoneyDue } from '@mela/contracts';
+import { surnameOf, type MoneyDue } from '@mela/contracts';
 import { adDay, bsDate, formatMoney } from '@mela/i18n';
-import { Text } from '@mela/native/text';
-import { Button, Card, Chip, Separator } from 'heroui-native';
-import { Fragment } from 'react';
-import { Pressable, View } from 'react-native';
+import { EmptyState } from '@mela/native/ui/empty-state';
+import { Icon } from '@mela/native/ui/icon';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { StatCard } from '@mela/native/ui/stat';
+import { Button, Chip } from 'heroui-native';
+import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
+
+import { InitialsAvatar } from '../../shared/initials-avatar';
 
 type DueBooking = MoneyDue['bookings'][number];
 
@@ -29,73 +33,94 @@ export function inCallingOrder(bookings: readonly DueBooking[]): DueBooking[] {
 }
 
 /**
- * What bookings owe on instalments due in the week ahead (decision 726; decision 999), each with a
- * reminder sent from the manager's own phone, which costs nothing (doc 22's sixth rule).
+ * What bookings owe on instalments due in the week ahead (decisions 726, 999 and 1015): the sum
+ * as the headline figure, then each family on one card with a reminder at its end, sent from the
+ * manager's own phone, which costs nothing (doc 22's sixth rule).
  */
 export function MoneyDueList({ due, onOpen, onRemind }: MoneyDueListProps) {
   const t = useTranslations('money.page');
   const language = useLocale();
   const amount = (amountMinor: number) => formatMoney({ amountMinor, currency: due.currency });
-  const day = (date: string) => `${bsDate(date, language)} (${adDay(date, language)})`;
+  const by = t('dueBy', { date: `${bsDate(due.by, language)} (${adDay(due.by, language)})` });
   const bookings = inCallingOrder(due.bookings);
 
   return (
     <View className="gap-3">
-      <View className="flex-row items-baseline justify-between gap-3">
-        <Text className="flex-1 text-sm text-muted">{t('dueBy', { date: day(due.by) })}</Text>
-        <Text className="text-base font-semibold tabular-nums text-foreground">
-          {amount(due.dueByMinor)}
-        </Text>
-      </View>
-      <Card className={bookings.length > 0 ? 'py-1' : undefined}>
-        <Card.Body>
-          {bookings.length === 0 ? (
-            <Text className="text-sm text-muted">{t('dueEmpty')}</Text>
-          ) : (
-            bookings.map((booking, index) => (
-              <Fragment key={booking.bookingId}>
-                {index > 0 && <Separator />}
-                <View className="flex-row items-center gap-3 py-2.5">
-                  <Pressable
-                    accessibilityRole="button"
-                    className="flex-1 gap-0.5"
-                    onPress={() => {
-                      onOpen(booking.bookingId);
-                    }}
-                  >
-                    <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
-                      {booking.familyName}
-                    </Text>
-                    <Text className="text-sm text-muted">
-                      {booking.nextDueOn
-                        ? t('next', { date: day(booking.nextDueOn) })
-                        : t('function', { date: day(booking.date) })}
-                    </Text>
-                    <Text className="text-sm font-medium tabular-nums text-foreground">
-                      {amount(booking.dueByMinor)}
-                    </Text>
-                    {booking.overdueMinor > 0 && (
-                      <Chip className="self-start" color="danger" size="sm" variant="soft">
-                        {t('overdue', { amount: amount(booking.overdueMinor) })}
-                      </Chip>
-                    )}
-                  </Pressable>
-                  <Button
-                    accessibilityLabel={t('remindVia', { family: booking.familyName })}
-                    onPress={() => {
-                      onRemind(booking);
-                    }}
-                    size="sm"
-                    variant="secondary"
-                  >
-                    {t('remind')}
-                  </Button>
-                </View>
-              </Fragment>
-            ))
-          )}
-        </Card.Body>
-      </Card>
+      <StatCard
+        accessibilityLabel={`${by}, ${amount(due.dueByMinor)}`}
+        icon="clock"
+        isHero
+        label={by}
+        value={amount(due.dueByMinor)}
+      />
+      {bookings.length === 0 ? (
+        <EmptyState icon="checkCircle" isFramed title={t('dueEmpty')} tone="success" />
+      ) : (
+        <ListCard inset="leading">
+          {bookings.map((booking) => (
+            <DueLine
+              amount={amount}
+              booking={booking}
+              key={booking.bookingId}
+              onOpen={onOpen}
+              onRemind={onRemind}
+            />
+          ))}
+        </ListCard>
+      )}
     </View>
+  );
+}
+
+type DueLineProps = Omit<MoneyDueListProps, 'due'> & {
+  booking: DueBooking;
+  amount: (amountMinor: number) => string;
+};
+
+/**
+ * A family that owes: when the next instalment falls due, or their function; what they owe at the
+ * end, with what is overdue under it in red; and the reminder beside the row, a button of its own
+ * for VoiceOver and TalkBack.
+ */
+function DueLine({ booking, amount, onOpen, onRemind }: DueLineProps) {
+  const t = useTranslations('money.page');
+  const language = useLocale();
+  const day = (date: string) => `${bsDate(date, language)} (${adDay(date, language)})`;
+
+  return (
+    <ListRow
+      accessory={
+        <Button
+          accessibilityLabel={t('remindVia', { family: booking.familyName })}
+          isIconOnly
+          onPress={() => {
+            onRemind(booking);
+          }}
+          size="sm"
+          variant="secondary"
+        >
+          <Icon name="send" size={16} tone="accent-soft-foreground" />
+        </Button>
+      }
+      leading={<InitialsAvatar name={surnameOf(booking.familyName)} size="sm" />}
+      onPress={() => {
+        onOpen(booking.bookingId);
+      }}
+      subtitle={
+        booking.nextDueOn
+          ? t('next', { date: day(booking.nextDueOn) })
+          : t('function', { date: day(booking.date) })
+      }
+      subtitleLines={2}
+      title={booking.familyName}
+      trailing={
+        booking.overdueMinor > 0 ? (
+          <Chip color="danger" size="sm" variant="soft">
+            {t('overdue', { amount: amount(booking.overdueMinor) })}
+          </Chip>
+        ) : undefined
+      }
+      value={amount(booking.dueByMinor)}
+    />
   );
 }

@@ -6,7 +6,6 @@ import type {
 } from '@mela/contracts';
 import { BELOW_HEADER, Screen } from '@mela/native/screen';
 import { useState } from 'react';
-import { ScrollView } from 'react-native';
 
 import { SaleDone } from './sale-done';
 import { SaleForm } from './sale-form';
@@ -35,18 +34,14 @@ export function SellScreen({ event, isOnline, takings, userId, onSell, makeKey }
   return (
     <Screen edges={BELOW_HEADER}>
       {done ? (
-        <ScrollView
-          contentContainerClassName="gap-5 p-6"
-          contentInsetAdjustmentBehavior="automatic"
+        <SaleDone
+          onNext={() => {
+            setDone(null);
+          }}
+          sale={done}
         >
-          <SaleDone
-            onNext={() => {
-              setDone(null);
-            }}
-            sale={done}
-          />
           {takingsCard}
-        </ScrollView>
+        </SaleDone>
       ) : (
         <SaleForm
           event={event}

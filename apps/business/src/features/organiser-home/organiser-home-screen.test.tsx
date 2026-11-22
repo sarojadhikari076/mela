@@ -4,6 +4,7 @@ import { formatMoney } from '@mela/i18n';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { renderScreen } from '../../../test/render';
+import { LiveLine } from '../../shared/live-line';
 
 import { OrganiserHomeScreen, type OrganiserHomeScreenProps } from './organiser-home-screen';
 
@@ -85,9 +86,11 @@ async function openHome(change: Partial<OrganiserHomeScreenProps> = {}) {
     onDays: jest.fn(),
     onCurrency: jest.fn(),
     onOpenOrder: jest.fn(),
+    onOpenEvent: jest.fn(),
+    onOpenEvents: jest.fn(),
+    onOpenOrders: jest.fn(),
     timeZone: 'Asia/Kathmandu',
     now: NOW,
-    live: 'live',
     failed: false,
     onRetry: jest.fn(),
     isRefreshing: false,
@@ -106,14 +109,26 @@ describe('the organiser’s Home in Mela Business (M5)', () => {
 
     expect(screen.getByText('12 tickets sold this week, up 20%')).toBeTruthy();
     expect(screen.getByText(formatMoney(rupees(6_000_000)))).toBeTruthy();
-    expect(screen.getAllByText('Down 20%')).toHaveLength(3);
+    // Each figure's trend is a chip with an arrow; its card says it in words.
+    expect(screen.getAllByText('20%', { includeHiddenElements: true })).toHaveLength(3);
     expect(screen.getByLabelText(/^Orders, 40, Down 20% on the days before$/)).toBeTruthy();
     expect(
       screen.getByLabelText(
         `Revenue by day: ${formatMoney(rupees(6_000_000))} in the last 30 days`,
       ),
     ).toBeTruthy();
-    expect(screen.getByText('Live')).toBeTruthy();
+  });
+
+  it('opens each figure, event and order where its detail lives', async () => {
+    const { onOpenOrders, onOpenEvent, onOpenOrder } = await openHome();
+
+    await fireEvent.press(screen.getByLabelText(/^Orders, 40/));
+    await fireEvent.press(screen.getByText(EVENT.name));
+    await fireEvent.press(screen.getByText('Sita Thapa'));
+
+    expect(onOpenOrders).toHaveBeenCalled();
+    expect(onOpenEvent).toHaveBeenCalledWith(EVENT.id);
+    expect(onOpenOrder).toHaveBeenCalledWith(ORDER.id);
   });
 
   it('changes the range when one is chosen', async () => {
@@ -140,7 +155,7 @@ describe('the organiser’s Home in Mela Business (M5)', () => {
       week: trend(0, 0),
       trend: undefined,
       failed: true,
-      live: 'offline',
+      header: <LiveLine live="offline" />,
     });
 
     expect(screen.getByText('No sales this week yet')).toBeTruthy();

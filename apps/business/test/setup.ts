@@ -1,4 +1,6 @@
 import { jest } from '@jest/globals';
+import type * as React from 'react';
+import type * as ReactNative from 'react-native';
 import { setUpTests } from 'react-native-reanimated';
 
 // Reanimated's test clock, so animations settle in Jest's time (its Jest guide).
@@ -80,3 +82,29 @@ jest.mock('expo-background-task', () => ({
   registerTaskAsync: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('expo-task-manager', () => ({ defineTask: jest.fn() }));
+
+/**
+ * The apps' icons (decision 1015), native views jest-expo has no stand-in for. Every icon is
+ * decorative, named by what holds it, so drawing nothing changes nothing a test reads.
+ */
+jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
+
+/** Haptics for a choice or a scan's answer, which jest-expo has no stand-in for (decision 1015). */
+jest.mock('expo-haptics', () => ({
+  selectionAsync: jest.fn(() => Promise.resolve()),
+  impactAsync: jest.fn(() => Promise.resolve()),
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
+  NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
+}));
+
+/**
+ * Event artwork (decision 1015), a native view jest-expo has no stand-in for: a plain view that
+ * keeps the props a test reads, such as its test id and whether readers skip it.
+ */
+jest.mock('expo-image', () => {
+  const { createElement } = jest.requireActual<typeof React>('react');
+  const { View } = jest.requireActual<typeof ReactNative>('react-native');
+
+  return { Image: (props: object) => createElement(View, props) };
+});

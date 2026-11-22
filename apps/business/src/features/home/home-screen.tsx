@@ -1,11 +1,15 @@
 import { activeMembership, type CurrentUser } from '@mela/contracts';
 import { Text } from '@mela/native/text';
-import { Button, Card, Chip } from 'heroui-native';
+import { EmptyState } from '@mela/native/ui/empty-state';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { Section } from '@mela/native/ui/section';
+import { Chip, PressableFeedback } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { InitialsAvatar } from '../../shared/initials-avatar';
+import { OrganisationMark } from '../../shared/organisation-mark';
 import { TabScroll } from '../../shared/tab-scroll';
 
 export type HomeScreenProps = {
@@ -19,10 +23,45 @@ export type HomeScreenProps = {
   notice?: ReactNode;
 };
 
+type HeaderProps = { name: string; onOpenAccount: () => void };
+
 /**
- * Who is signed in and the organisations they work for, until M2 brings the palace's day. The one
- * they work in is marked, by the dashboard's rule; any other can be switched to, as from the
- * dashboard's account menu. Each button says "Switch" and tells a screen reader where to.
+ * The top of the page as every tab's is (decision 1015): who is signed in in a small muted line,
+ * the tab's name at iOS's large-title size, and the account's initials at its end, which open the
+ * account sheet, as the App Store sets its own beside its title.
+ */
+function Header({ name, onOpenAccount }: HeaderProps) {
+  const t = useTranslations();
+
+  return (
+    <View className="flex-row items-end justify-between gap-3">
+      <View className="shrink gap-1">
+        <Text className="text-sm font-medium text-muted">{t('home.signedInAs', { name })}</Text>
+        <Text
+          accessibilityRole="header"
+          className="text-[34px] font-bold leading-[42px] text-foreground"
+        >
+          {t('tabs.home')}
+        </Text>
+      </View>
+      <PressableFeedback
+        accessibilityLabel={t('account.open')}
+        accessibilityRole="button"
+        animation={{ scale: { value: 0.94 } }}
+        className="pb-1"
+        hitSlop={8}
+        onPress={onOpenAccount}
+      >
+        <InitialsAvatar name={name} size="sm" />
+      </PressableFeedback>
+    </View>
+  );
+}
+
+/**
+ * Who is signed in and the organisations they work for, for an organisation without a home of
+ * its own yet (doc 12's M5). The one they work in is marked, by the dashboard's rule; any other
+ * is a row to switch to, as on the organisations sheet, which tells a screen reader where to.
  */
 export function HomeScreen({
   user,
@@ -32,55 +71,50 @@ export function HomeScreen({
   notice,
 }: HomeScreenProps) {
   const t = useTranslations('home');
-  const account = useTranslations('account');
   const activeId = activeMembership(user)?.id;
 
   return (
     <TabScroll>
-      <View className="flex-row items-center justify-between gap-3">
-        <Text accessibilityRole="header" className="flex-1 text-2xl font-bold text-foreground">
-          {t('signedInAs', { name: user.name })}
-        </Text>
-        <Pressable
-          accessibilityLabel={account('open')}
-          accessibilityRole="button"
-          hitSlop={8}
-          onPress={onOpenAccount}
-        >
-          <InitialsAvatar name={user.name} />
-        </Pressable>
-      </View>
+      <Header name={user.name} onOpenAccount={onOpenAccount} />
 
       {notice}
 
-      <View className="gap-3">
-        <Text className="text-base font-semibold text-foreground">{t('organisations')}</Text>
-        {user.memberships.length === 0 && (
-          <Text className="text-muted">{t('noOrganisations')}</Text>
+      <Section title={t('organisations')}>
+        {user.memberships.length === 0 ? (
+          <EmptyState icon="team" isFramed title={t('noOrganisations')} />
+        ) : (
+          <ListCard inset="leading">
+            {user.memberships.map(({ id, name }) => {
+              const isActive = id === activeId;
+
+              return (
+                <ListRow
+                  accessibilityLabel={isActive ? undefined : t('switchTo', { name })}
+                  isDisabled={!isActive && isSwitching}
+                  isSelected={isActive}
+                  key={id}
+                  leading={<OrganisationMark isActive={isActive} name={name} />}
+                  onPress={
+                    isActive
+                      ? undefined
+                      : () => {
+                          onSwitch(id);
+                        }
+                  }
+                  title={name}
+                  trailing={
+                    isActive ? (
+                      <Chip color="accent" size="sm" variant="soft">
+                        {t('active')}
+                      </Chip>
+                    ) : undefined
+                  }
+                />
+              );
+            })}
+          </ListCard>
         )}
-        {user.memberships.map(({ id, name }) => (
-          <Card key={id}>
-            <Card.Body className="flex-row items-center justify-between gap-3">
-              <Card.Title className="flex-1">{name}</Card.Title>
-              {id === activeId ? (
-                <Chip>{t('active')}</Chip>
-              ) : (
-                <Button
-                  accessibilityLabel={t('switchTo', { name })}
-                  isDisabled={isSwitching}
-                  onPress={() => {
-                    onSwitch(id);
-                  }}
-                  size="sm"
-                  variant="secondary"
-                >
-                  {t('switch')}
-                </Button>
-              )}
-            </Card.Body>
-          </Card>
-        ))}
-      </View>
+      </Section>
     </TabScroll>
   );
 }

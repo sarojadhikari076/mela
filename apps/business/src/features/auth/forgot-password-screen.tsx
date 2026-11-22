@@ -1,13 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BELOW_HEADER, Screen } from '@mela/native/screen';
-import { Text } from '@mela/native/text';
+import { BELOW_HEADER } from '@mela/native/screen';
+import { Icon } from '@mela/native/ui/icon';
+import { IconTile } from '@mela/native/ui/icon-tile';
 import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { AuthFrame } from '../../shared/auth-frame';
 import { FormField, Notice } from '../../shared/form-parts';
 
 function emailSchemaWith(message: string) {
@@ -54,41 +56,43 @@ export function ForgotPasswordScreen({
     }
   });
 
-  return (
-    <Screen edges={BELOW_HEADER}>
-      <KeyboardAvoidingView behavior="padding" className="flex-1 gap-8 p-6">
-        <View className="gap-2">
-          <Text accessibilityRole="header" className="text-3xl font-bold text-foreground">
-            {t('heading')}
-          </Text>
-          <Text className="text-base text-muted">{t('lead')}</Text>
-        </View>
+  if (sentTo !== null) {
+    return (
+      <AuthFrame
+        edges={BELOW_HEADER}
+        isNews
+        lead={t('sentBody', { email: sentTo })}
+        mark={<IconTile name="send" size="lg" tone="success" />}
+        title={t('sentTitle')}
+      >
+        <Button onPress={onBackToSignIn} size="lg">
+          {t('back')}
+        </Button>
+      </AuthFrame>
+    );
+  }
 
-        {sentTo === null ? (
-          <View className="gap-4">
-            {problem !== null && <Notice status="danger" title={problem} />}
-            <FormField
-              control={control}
-              kind="email"
-              label={signIn('email')}
-              name="email"
-              onReturn={{ send: () => void send() }}
-            />
-            <Button isDisabled={formState.isSubmitting} onPress={() => void send()}>
-              {t('submit')}
-            </Button>
-          </View>
-        ) : (
-          <View className="gap-4">
-            <Notice status="success" title={t('sentTitle')}>
-              {t('sentBody', { email: sentTo })}
-            </Notice>
-            <Button onPress={onBackToSignIn} variant="secondary">
-              {t('back')}
-            </Button>
-          </View>
-        )}
-      </KeyboardAvoidingView>
-    </Screen>
+  return (
+    <AuthFrame
+      edges={BELOW_HEADER}
+      lead={t('lead')}
+      mark={<IconTile name="mail" size="lg" />}
+      title={t('heading')}
+    >
+      <View className="gap-4">
+        {problem !== null && <Notice status="danger" title={problem} />}
+        <FormField
+          control={control}
+          kind="email"
+          label={signIn('email')}
+          name="email"
+          onReturn={{ send: () => void send() }}
+        />
+      </View>
+      <Button isDisabled={formState.isSubmitting} onPress={() => void send()} size="lg">
+        <Icon name="send" size={18} tone="accent-foreground" />
+        <Button.Label>{t('submit')}</Button.Label>
+      </Button>
+    </AuthFrame>
   );
 }

@@ -1,7 +1,8 @@
 import type { BoxOfficeReport } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { Text } from '@mela/native/text';
-import { Card } from 'heroui-native';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { Section } from '@mela/native/ui/section';
 import { useTranslations } from 'use-intl';
 
 export type TakingsCardProps = {
@@ -10,7 +11,10 @@ export type TakingsCardProps = {
   userId: string;
 };
 
-/** What this seller has taken at this event, by how it was paid: what they hand over at the end. */
+/**
+ * What this seller has taken at this event, by how it was paid: what they hand over at the end.
+ * A section of its own under the sale, its one row led by the money's mark.
+ */
 export function TakingsCard({ report, userId }: TakingsCardProps) {
   const t = useTranslations('boxOffice.takings');
   const mine = report?.sellers.find((seller) => seller.userId === userId);
@@ -20,20 +24,20 @@ export function TakingsCard({ report, userId }: TakingsCardProps) {
   }
 
   return (
-    <Card>
-      <Card.Body className="gap-1">
-        <Card.Title>{t('heading')}</Card.Title>
-        <Card.Description>
-          {t('summary', { tickets: mine.tickets, total: formatMoney(mine.total) })}
-        </Card.Description>
-        <Text className="text-sm text-muted tabular-nums">
-          {t('byPayment', {
+    <Section title={t('heading')}>
+      <ListCard inset="leading" look="inset">
+        <ListRow
+          leading={<IconTile name="money" />}
+          subtitle={t('byPayment', {
             cash: formatMoney(mine.cash),
             qr: formatMoney(mine.qr),
             card: formatMoney(mine.card),
           })}
-        </Text>
-      </Card.Body>
-    </Card>
+          subtitleLines={2}
+          title={t('summary', { tickets: mine.tickets, total: formatMoney(mine.total) })}
+          titleLines={2}
+        />
+      </ListCard>
+    </Section>
   );
 }

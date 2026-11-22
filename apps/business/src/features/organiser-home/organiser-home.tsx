@@ -1,10 +1,14 @@
 import type { CurrencyCode } from '@mela/contracts';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { roleCan } from '@mela/contracts';
+import { formatLongDateIn } from '@mela/i18n';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { useTranslations } from 'use-intl';
+import { useLocale, useTranslations } from 'use-intl';
 
 import { homeKey } from '../../shared/home-key';
+import { LiveLine } from '../../shared/live-line';
+import { useActiveOrganisation } from '../../shared/organisations';
 import { TabHeader } from '../../shared/tab-header';
 import { useIsAppActive, useLive } from '../../shared/use-live';
 import { usePull } from '../../shared/use-pull';
@@ -31,6 +35,11 @@ type OrganiserHomeProps = {
  */
 export function OrganiserHome({ organizationId, timeZone, notices, ways }: OrganiserHomeProps) {
   const t = useTranslations('organiserHome');
+  const language = useLocale();
+  const { organisation } = useActiveOrganisation();
+  // The figures open the tabs the role has: Money for those who see payouts (decision 1014).
+  const can = (subject: 'Order' | 'Issue' | 'PayoutAccount') =>
+    organisation !== null && roleCan(organisation.role, 'read', subject);
   const queryClient = useQueryClient();
   const router = useRouter();
   const isFocused = useIsFocused();
@@ -39,7 +48,11 @@ export function OrganiserHome({ organizationId, timeZone, notices, ways }: Organ
   const [currency, setCurrency] = useState<CurrencyCode | undefined>();
   const [now] = useState(Date.now);
   const week = useQuery(salesTrendQuery(organizationId, WEEK, currency));
-  const trend = useQuery(salesTrendQuery(organizationId, days, currency));
+  // A new range keeps the last one's figures on screen until its own arrive, so nothing blanks.
+  const trend = useQuery({
+    ...salesTrendQuery(organizationId, days, currency),
+    placeholderData: keepPreviousData,
+  });
   const recent = useQuery(recentOrdersQuery(organizationId));
   const attention = useQuery(attentionQuery(organizationId));
   const comingUp = useQuery(comingUpQuery(organizationId));
@@ -62,15 +75,43 @@ export function OrganiserHome({ organizationId, timeZone, notices, ways }: Organ
       comingUp={comingUp.data}
       days={days}
       failed={trend.isError}
-      header={<TabHeader title={t('title')} />}
+      header={
+        <TabHeader
+          status={<LiveLine live={live} />}
+          subtitle={formatLongDateIn(new Date(now), { timeZone, language })}
+          title={t('title')}
+        />
+      }
       isRefreshing={pull.isRefreshing}
-      live={live}
       notices={notices}
       now={now}
       onCurrency={setCurrency}
       onDays={setDays}
+      onOpenEvent={(eventId) => {
+        router.push({ pathname: '/event/[id]', params: { id: eventId } });
+      }}
+      onOpenEvents={() => {
+        router.navigate('/events');
+      }}
+      onOpenIssues={
+        can('Issue')
+          ? () => {
+              router.navigate('/issues');
+            }
+          : undefined
+      }
+      onOpenMoney={
+        can('PayoutAccount')
+          ? () => {
+              router.navigate('/money');
+            }
+          : undefined
+      }
       onOpenOrder={(orderId) => {
         router.push({ pathname: '/order/[id]', params: { id: orderId } });
+      }}
+      onOpenOrders={() => {
+        router.navigate('/orders');
       }}
       onRefresh={pull.onRefresh}
       onRetry={() => {

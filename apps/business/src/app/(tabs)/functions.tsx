@@ -1,4 +1,5 @@
 import { dateInNepal, functionDays, type FunctionRange } from '@mela/i18n';
+import { Icon } from '@mela/native/ui/icon';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Button } from 'heroui-native';
@@ -57,7 +58,8 @@ function VenueFunctions({ organizationId, canScan: scans }: VenueFunctionsProps)
                 size="sm"
                 variant="secondary"
               >
-                {door('open')}
+                <Icon name="scan" size={16} tone="accent-soft-foreground" />
+                <Button.Label>{door('open')}</Button.Label>
               </Button>
             )
           }

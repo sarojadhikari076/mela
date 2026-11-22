@@ -1,9 +1,11 @@
 import type { OrderSummary } from '@mela/contracts';
-import { formatDateTimeIn, formatMoney } from '@mela/i18n';
-import { Text } from '@mela/native/text';
+import { formatDayMonthIn, formatMoney, formatTimeIn } from '@mela/i18n';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { ListRow } from '@mela/native/ui/row';
 import { Chip } from 'heroui-native';
-import { Pressable, View } from 'react-native';
-import { useLocale, useTranslations } from 'use-intl';
+import { useLocale, useNow, useTranslations } from 'use-intl';
+
+import { InitialsAvatar } from './initials-avatar';
 
 export type OrderLineProps = {
   order: OrderSummary;
@@ -12,40 +14,54 @@ export type OrderLineProps = {
   /** Left off when every order shown is for one event, where it says nothing. */
   showsEvent: boolean;
   onOpen?: (orderId: string) => void;
+  /** As a finger lands on the row: where it starts reading the order it opens. */
+  onPressIn?: (orderId: string) => void;
 };
 
+const DAY_MS = 86_400_000;
+
 /**
- * One order on a list: who bought and how much, then the code, the event and when, and its status
- * when it isn't simply paid. A box office sale needn't take a name (decision 458).
+ * One order on a list (decision 1015): who bought, as their initials, or the counter for a box
+ * office sale that took no name (decision 458); the code and the event under it; the amount at the
+ * end, with when it was paid under it, the time alone for the last day, or its status when it isn't
+ * simply paid.
  */
-export function OrderLine({ order, timeZone, showsEvent, onOpen }: OrderLineProps) {
+export function OrderLine({ order, timeZone, showsEvent, onOpen, onPressIn }: OrderLineProps) {
   const t = useTranslations('orders');
   const language = useLocale();
+  const now = useNow();
   const name =
     order.buyerName.trim() || (order.doorPayment ? t('order.walkUp') : t('detail.guest'));
+  const isRecent = now.getTime() - Date.parse(order.paidAt) < DAY_MS;
+  const paid = isRecent
+    ? formatTimeIn(order.paidAt, { timeZone, language })
+    : formatDayMonthIn(order.paidAt, { timeZone, language });
 
   return (
-    <Pressable
-      accessibilityRole={onOpen ? 'button' : undefined}
-      className="flex-row items-center gap-3 py-3"
-      disabled={!onOpen}
-      onPress={() => onOpen?.(order.id)}
-    >
-      <View className="flex-1 gap-0.5">
-        <Text className="text-base font-medium text-foreground" numberOfLines={1}>
-          {name}
-        </Text>
-        <Text className="text-sm text-muted" numberOfLines={2}>
-          {showsEvent ? `${order.code} · ${order.eventName}` : order.code}
-        </Text>
-      </View>
-      <View className="items-end gap-1">
-        <Text className="text-base text-foreground tabular-nums">{formatMoney(order.total)}</Text>
-        {order.status === 'PAID' ? (
-          <Text className="text-xs text-muted">
-            {formatDateTimeIn(order.paidAt, { timeZone, language })}
-          </Text>
+    <ListRow
+      leading={
+        order.buyerName.trim() === '' ? (
+          <IconTile name={order.doorPayment ? 'boxOffice' : 'person'} />
         ) : (
+          <InitialsAvatar name={order.buyerName} size="sm" />
+        )
+      }
+      onPress={
+        onOpen &&
+        (() => {
+          onOpen(order.id);
+        })
+      }
+      onPressIn={
+        onPressIn &&
+        (() => {
+          onPressIn(order.id);
+        })
+      }
+      subtitle={showsEvent ? `${order.code} · ${order.eventName}` : order.code}
+      title={name}
+      trailing={
+        order.status === 'PAID' ? undefined : (
           <Chip
             color={order.status === 'CANCELLED' ? 'danger' : 'warning'}
             size="sm"
@@ -53,8 +69,10 @@ export function OrderLine({ order, timeZone, showsEvent, onOpen }: OrderLineProp
           >
             {t(`order.status.${order.status}`)}
           </Chip>
-        )}
-      </View>
-    </Pressable>
+        )
+      }
+      value={formatMoney(order.total)}
+      valueDetail={order.status === 'PAID' ? paid : undefined}
+    />
   );
 }

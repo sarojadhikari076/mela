@@ -16,6 +16,8 @@ const ESM_PACKAGES = [
   'nepali-date-converter',
   // The door checks a ticket's signature with noble, which ships as ES modules only (1005).
   '@noble',
+  // The long lists' recycler, shipped as ES modules (decision 1015).
+  '@shopify/flash-list',
 ];
 
 const [allowList, ...rest] = transformIgnorePatterns;
@@ -34,7 +36,12 @@ module.exports = {
   preset: 'jest-expo',
   roots: ['<rootDir>/src'],
   resolver: '<rootDir>/test/resolver.cjs',
-  setupFiles: ['react-native-gesture-handler/jestSetup.js', '<rootDir>/test/environment.ts'],
+  setupFiles: [
+    'react-native-gesture-handler/jestSetup.js',
+    // FlashList's own stand-in for the screen it measures, which Jest doesn't have (1015).
+    '@shopify/flash-list/jestSetup',
+    '<rootDir>/test/environment.ts',
+  ],
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
   transformIgnorePatterns: [
     allowList.replace('(.pnpm|', `(.pnpm|${ESM_PACKAGES.join('|')}|`),

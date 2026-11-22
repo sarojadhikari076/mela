@@ -1,11 +1,13 @@
 import { BELOW_HEADER, Screen } from '@mela/native/screen';
-import { Text } from '@mela/native/text';
-import { Button, Spinner, useThemeColor } from 'heroui-native';
+import { ErrorState } from '@mela/native/ui/empty-state';
+import { Reveal } from '@mela/native/ui/reveal';
+import { RowsSkeleton } from '@mela/native/ui/skeletons';
+import { useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView } from 'react-native';
 
 type RunningPageProps = {
-  /** Whether what the page needs has come, so it shows; until then a spinner, or why not. */
+  /** Whether what the page needs has come, so it shows; until then its rows' shape, or why not. */
   isLoaded: boolean;
   failed: boolean;
   /** What it says when it couldn't be read, and its button. */
@@ -17,8 +19,9 @@ type RunningPageProps = {
 };
 
 /**
- * A page that runs part of an event, under the bar (doc 23's M5): the door, the box office. It
- * reads again on a pull, and says so when it couldn't be read, with a way to try again.
+ * A page pushed onto a tab, under the bar (doc 23's M5, decision 1015): the page margins and the
+ * gap between sections every tab keeps, its parts arriving as it opens, read again on a pull. It
+ * says so when it couldn't be read, with a way to try again, and shows its rows' shape before.
  */
 export function RunningPage({
   isLoaded,
@@ -34,23 +37,23 @@ export function RunningPage({
   return (
     <Screen edges={BELOW_HEADER}>
       <ScrollView
-        contentContainerClassName="gap-8 p-6"
+        contentContainerClassName="px-5 pb-12 pt-4"
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={
-          <RefreshControl colors={[accent]} onRefresh={onRefresh} refreshing={isRefreshing} />
+          <RefreshControl
+            colors={[accent]}
+            onRefresh={onRefresh}
+            refreshing={isRefreshing}
+            tintColor={accent}
+          />
         }
       >
         {isLoaded ? (
-          children
+          <Reveal className="gap-7">{children}</Reveal>
         ) : failed ? (
-          <View className="gap-3">
-            <Text className="text-base text-foreground">{words.failed}</Text>
-            <Button className="self-start" onPress={onRetry} variant="secondary">
-              {words.retry}
-            </Button>
-          </View>
+          <ErrorState isFramed onRetry={onRetry} retry={words.retry} title={words.failed} />
         ) : (
-          <Spinner />
+          <RowsSkeleton rows={5} />
         )}
       </ScrollView>
     </Screen>

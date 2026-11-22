@@ -1,5 +1,5 @@
 import { roleCan, type EventView, type GuestStatus } from '@mela/contracts';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
@@ -34,6 +34,8 @@ export default function EventGuestsRoute() {
   const guests = useInfiniteQuery({
     ...guestListQuery(organizationId, eventId, q, status),
     enabled,
+    // A new search or status keeps the last answer on screen until its own arrives (1015).
+    placeholderData: keepPreviousData,
   });
   const event = useQuery({ ...eventQuery(organizationId, eventId), enabled });
   const tickets = useQuery({ ...eventTicketsQuery(organizationId, eventId), enabled });

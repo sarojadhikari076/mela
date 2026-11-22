@@ -9,6 +9,7 @@ import {
   type TicketAttendee,
   type UpdateOrderBuyer,
 } from '@mela/contracts';
+import { Icon } from '@mela/native/ui/icon';
 import { Button, Description } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -179,7 +180,8 @@ export function HolderForm({ ticket, onSave }: HolderFormProps) {
         }}
         variant="secondary"
       >
-        {t('saveAndEmail')}
+        <Icon name="send" size={16} tone="accent-soft-foreground" />
+        <Button.Label>{t('saveAndEmail')}</Button.Label>
       </Button>
     </View>
   );

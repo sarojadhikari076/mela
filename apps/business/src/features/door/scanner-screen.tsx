@@ -1,15 +1,19 @@
 import type { DoorEvent, ScanResult } from '@mela/contracts';
 import { roomOn, type Room, type ScanInput } from '@mela/door-core';
 import { BELOW_HEADER, Screen } from '@mela/native/screen';
-import { Button } from 'heroui-native';
+import { SkeletonGroup } from 'heroui-native';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import { useTranslations } from 'use-intl';
+
+import { Choice } from '../../shared/choice';
 
 import { CodeReader } from './code-reader';
-import { DoorStats } from './door-stats';
-import { DoorStatus } from './door-status';
-import { GuestSearch } from './guest-search';
+import { DoorStats, StatsToggle } from './door-stats';
+import { DoorClosed, DoorStatus } from './door-status';
+import { GuestResults, GuestSearchField, isSearching } from './guest-search';
 import { HowMany } from './how-many';
+import { KeyboardFrame } from './keyboard-frame';
 import type { DoorAnswer, DoorView } from './use-door';
 import { VerdictCard } from './verdict-card';
 
@@ -142,119 +146,217 @@ function useScanFlow({ door, gateId, onVerdict }: ScannerScreenProps) {
 
 type Flow = ReturnType<typeof useScanFlow>;
 
-type StageProps = { flow: Flow; timeZone: string; canScan: boolean };
+/** What the door's screen is showing in the camera's place, if anything, in the order it wins. */
+type Cover = 'count' | 'verdict' | 'results' | 'stats' | null;
 
-/** What fills the reader's place: "how many?", a verdict, or the camera. */
-function Stage({ flow, timeZone, canScan }: StageProps) {
-  const { shown, counting, isBusy } = flow;
+type Showing = { query: string; isStatsOpen: boolean };
 
-  if (counting) {
+/** "How many?" and a verdict first, as a scan is under way; then a search typed; then the count. */
+function coverOf(flow: Flow, { query, isStatsOpen }: Showing): Cover {
+  if (flow.counting) {
+    return 'count';
+  }
+
+  if (flow.shown) {
+    return 'verdict';
+  }
+
+  if (isSearching(query)) {
+    return 'results';
+  }
+
+  return isStatsOpen ? 'stats' : null;
+}
+
+type ShownProps = { flow: Flow; timeZone: string };
+
+/** A verdict, with the late arrivals a household's pass still has room for. */
+function Verdict({ flow, timeZone }: ShownProps) {
+  if (!flow.shown) {
+    return null;
+  }
+
+  const { answer, wasCounted } = flow.shown;
+  const room =
+    answer.kind === 'result' ? roomOn(answer.result, answer.isOffline, wasCounted) : null;
+
+  return (
+    <VerdictCard
+      answer={answer}
+      onLetInMore={
+        room && answer.kind === 'result'
+          ? () => {
+              flow.letInMore(room, answer.result);
+            }
+          : undefined
+      }
+      onNext={flow.next}
+      onUndo={() => {
+        void flow.undo();
+      }}
+      timeZone={timeZone}
+    />
+  );
+}
+
+type CoverProps = ShownProps & { cover: Cover; door: DoorView; query: string };
+
+/** What covers the camera: "how many?", a verdict, the guests found, or every door's count. */
+function Covering({ cover, flow, door, query, timeZone }: CoverProps) {
+  if (cover === 'count' && flow.counting) {
     return (
       <HowMany
-        admits={counting.admits}
-        inside={counting.inside}
+        admits={flow.counting.admits}
+        inside={flow.counting.inside}
         onCancel={flow.cancelCount}
-        onLetIn={counting.onCount}
+        onLetIn={flow.counting.onCount}
       />
     );
   }
 
-  if (shown) {
-    const { answer, wasCounted } = shown;
-    const room =
-      answer.kind === 'result' ? roomOn(answer.result, answer.isOffline, wasCounted) : null;
+  if (cover === 'verdict') {
+    return <Verdict flow={flow} timeZone={timeZone} />;
+  }
 
+  if (cover === 'results' && door.state) {
     return (
-      <VerdictCard
-        answer={answer}
-        onLetInMore={
-          room && answer.kind === 'result'
-            ? () => {
-                flow.letInMore(room, answer.result);
-              }
-            : undefined
-        }
-        onNext={flow.next}
-        onUndo={() => {
-          void flow.undo();
+      <GuestResults
+        isBusy={flow.isBusy || flow.shown !== null}
+        onLetIn={(ticketId) => {
+          flow.check({ ticketId });
         }}
+        onLetInAll={(ticketIds) => {
+          void flow.send(ticketIds.map((ticketId) => ({ ticketId })));
+        }}
+        query={query}
+        state={door.state}
         timeZone={timeZone}
       />
     );
   }
 
+  return cover === 'stats' && <DoorStats door={door} timeZone={timeZone} />;
+}
+
+/** The camera's place before the door has its list: the camera's shape, not a spinner. */
+function Waiting() {
   return (
-    canScan && (
-      <CodeReader
-        isPaused={isBusy}
-        onCode={(credential) => {
-          flow.check({ credential });
-        }}
-      />
-    )
+    <SkeletonGroup className="flex-1" isLoading>
+      <SkeletonGroup.Item className="flex-1 rounded-3xl" />
+    </SkeletonGroup>
+  );
+}
+
+type StageProps = CoverProps & { canScan: boolean; eventName: string };
+
+/**
+ * The reader's place, the most of the screen: the camera, kept running under whatever covers it
+ * so the next scan is instant, though paused and hidden from sight and screen readers meanwhile;
+ * or why this phone can't scan the event, or the camera's shape while the list arrives.
+ */
+function Stage(props: StageProps) {
+  const { cover, flow, door, canScan, eventName } = props;
+
+  if (!canScan) {
+    return door.status === 'loading' ? (
+      <Waiting />
+    ) : (
+      <DoorClosed door={door} eventName={eventName} />
+    );
+  }
+
+  return (
+    <View className="flex-1">
+      <View className={cover === null ? 'flex-1' : 'hidden'}>
+        <CodeReader
+          isPaused={flow.isBusy || cover !== null}
+          onCode={(credential) => {
+            flow.check({ credential });
+          }}
+        />
+      </View>
+      {cover !== null && <Covering {...props} />}
+    </View>
+  );
+}
+
+type GatesProps = Pick<ScannerScreenProps, 'event' | 'gateId' | 'onGate'>;
+
+/** Which gate this phone is at, for an event with more than one way in. */
+function Gates({ event, gateId, onGate }: GatesProps) {
+  const t = useTranslations('door');
+
+  if (event.gates.length < 2) {
+    return null;
+  }
+
+  return (
+    <Choice
+      label={t('gate')}
+      onChange={onGate}
+      options={event.gates.map((gate) => ({ value: gate.id, label: gate.name }))}
+      value={gateId ?? ''}
+    />
   );
 }
 
 /**
- * The door for one event (doc 23's scanner; decisions 1005 and 1006): the camera reading
- * continuously, the verdict in its place until the next, a household's pass asked "how many?"
- * first and its late arrivals added after, guests found by name or code below and an order let in
- * together, and every door's count, all with or without signal.
+ * The door for one event (doc 23's scanner; decisions 1005 and 1006), one-handed: where it stands
+ * small at the top, the camera reading continuously in most of the screen, the verdict filling its
+ * place until the next, a household's pass asked "how many?" first and its late arrivals added
+ * after, and a bar under the thumb to find a guest by name or code and to see every door's
+ * count, all with or without signal.
  */
 export function ScannerScreen(props: ScannerScreenProps) {
   const { event, door, gateId, onGate } = props;
   const flow = useScanFlow(props);
+  const [query, setQuery] = useState('');
+  const [isStatsOpen, setIsStatsOpen] = useState(false);
   const { state, status } = door;
   const canScan = state !== null && status !== 'removed';
+  const cover = coverOf(flow, { query, isStatsOpen });
+  // The verdict and "how many?" bring their own buttons, so the bar makes way for them.
+  const hasBar = canScan && cover !== 'verdict' && cover !== 'count';
 
   return (
     <Screen edges={BELOW_HEADER}>
-      <ScrollView
-        contentContainerClassName="gap-5 p-6"
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardDismissMode="interactive"
-        keyboardShouldPersistTaps="handled"
-      >
-        <DoorStatus
-          door={door}
-          eventName={event.name}
-          onDismissConflicts={() => {
-            void door.dismissConflicts();
-          }}
-          timeZone={event.timezone}
-        />
-        {event.gates.length > 1 && (
-          <View className="flex-row flex-wrap gap-2">
-            {event.gates.map((gate) => (
-              <Button
-                key={gate.id}
-                onPress={() => {
-                  onGate(gate.id);
-                }}
-                size="sm"
-                variant={gate.id === gateId ? 'primary' : 'secondary'}
-              >
-                {gate.name}
-              </Button>
-            ))}
-          </View>
-        )}
-        <Stage canScan={canScan} flow={flow} timeZone={event.timezone} />
-        {state && canScan && (
-          <GuestSearch
-            isBusy={flow.isBusy || flow.shown !== null}
-            onLetIn={(ticketId) => {
-              flow.check({ ticketId });
+      <KeyboardFrame>
+        <View className="flex-1 gap-3 px-5 pt-3">
+          <DoorStatus
+            door={door}
+            onDismissConflicts={() => {
+              void door.dismissConflicts();
             }}
-            onLetInAll={(ticketIds) => {
-              void flow.send(ticketIds.map((ticketId) => ({ ticketId })));
-            }}
-            state={state}
             timeZone={event.timezone}
           />
+          <Gates event={event} gateId={gateId} onGate={onGate} />
+          <Stage
+            canScan={canScan}
+            cover={cover}
+            door={door}
+            eventName={event.name}
+            flow={flow}
+            query={query}
+            timeZone={event.timezone}
+          />
+        </View>
+        {hasBar ? (
+          <View className="flex-row items-center gap-3 px-5 pb-2 pt-3">
+            <View className="flex-1">
+              <GuestSearchField onQuery={setQuery} query={query} />
+            </View>
+            <StatsToggle
+              door={door}
+              isOpen={isStatsOpen}
+              onToggle={() => {
+                setIsStatsOpen((open) => !open);
+              }}
+            />
+          </View>
+        ) : (
+          <View className="h-2" />
         )}
-        <DoorStats door={door} timeZone={event.timezone} />
-      </ScrollView>
+      </KeyboardFrame>
     </Screen>
   );
 }

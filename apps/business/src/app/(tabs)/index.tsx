@@ -1,13 +1,11 @@
 import { includesLine, roleCan } from '@mela/contracts';
 import { adDay, bsDate, dateInNepal } from '@mela/i18n';
-import { Screen } from '@mela/native/screen';
-import { Text } from '@mela/native/text';
+import { ErrorState } from '@mela/native/ui/empty-state';
+import { RowsSkeleton, StatsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Button, Spinner } from 'heroui-native';
 import { useCallback, type ReactNode } from 'react';
-import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { canSell } from '../../features/box-office/can-sell';
@@ -28,7 +26,7 @@ import { useCurrentSession } from '../../shared/session';
 import { TabHeader } from '../../shared/tab-header';
 import { TabScroll } from '../../shared/tab-scroll';
 import { usePull } from '../../shared/use-pull';
-import { WayInCard } from '../../shared/way-in-card';
+import { WayInCard, WaysRow } from '../../shared/way-in-card';
 
 /**
  * The first tab. A venue's is Today, the palace's day (decision 995); any other organisation's
@@ -144,40 +142,53 @@ function WaysIn() {
   const { organisation, isVenue } = useActiveOrganisation();
   const sellsTickets = organisation !== null && includesLine(organisation.offers, 'tickets');
 
+  const scans = organisation !== null && !isVenue && canScan(organisation.role);
+  const sells = sellsTickets && canSell(organisation);
+
+  if (!scans && !sells) {
+    return null;
+  }
+
   return (
-    <>
+    <WaysRow>
       {/* A venue's door is on its Functions tab, with the functions it lets guests into. */}
-      {organisation && !isVenue && canScan(organisation.role) && (
+      {scans && (
         <WayInCard
-          action={t('door.card.open')}
           body={t('door.card.body')}
+          icon="scan"
           onOpen={() => {
             router.push('/door');
           }}
           title={t('door.card.title')}
         />
       )}
-      {sellsTickets && canSell(organisation) && (
+      {sells && (
         <WayInCard
-          action={t('boxOffice.card.open')}
           body={t('boxOffice.card.body')}
+          icon="boxOffice"
           onOpen={() => {
             router.push('/box-office');
           }}
           title={t('boxOffice.card.title')}
         />
       )}
-    </>
+    </WaysRow>
   );
 }
 
-function Waiting() {
+type WaitingProps = { header?: ReactNode };
+
+/**
+ * Until the first answer: the page's own shape, its header and the figures and rows to come, so
+ * the first frame already looks like the page rather than a spinner on an empty screen (1015).
+ */
+function Waiting({ header }: WaitingProps) {
   return (
-    <Screen>
-      <View className="flex-1 items-center justify-center">
-        <Spinner />
-      </View>
-    </Screen>
+    <TabScroll>
+      {header}
+      <StatsSkeleton />
+      <RowsSkeleton rows={4} />
+    </TabScroll>
   );
 }
 
@@ -200,19 +211,17 @@ function TodayRoute({ organizationId, offers }: TodayRouteProps) {
     return book.isError ? (
       <TabScroll>
         {header}
-        <Text className="text-base text-foreground">{t('failed')}</Text>
-        <Button
-          className="self-start"
-          onPress={() => {
+        <ErrorState
+          isFramed
+          onRetry={() => {
             void book.refetch();
           }}
-          variant="secondary"
-        >
-          {t('retry')}
-        </Button>
+          retry={t('retry')}
+          title={t('failed')}
+        />
       </TabScroll>
     ) : (
-      <Waiting />
+      <Waiting header={header} />
     );
   }
 

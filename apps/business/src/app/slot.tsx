@@ -1,6 +1,6 @@
 import { roleCan, slotOf, type Calendar } from '@mela/contracts';
 import { useQuery } from '@tanstack/react-query';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
@@ -8,7 +8,7 @@ import { calendarQuery } from '../features/calendar/calendar-query';
 import { useLogEnquiry } from '../features/calendar/log-enquiry';
 import { SlotSheet } from '../features/calendar/slot-sheet';
 import { useActiveOrganisation } from '../shared/organisations';
-import { SheetCancel } from '../shared/sheet-cancel';
+import { SheetPage } from '../shared/sheet-page';
 
 type SlotParams = { date: string; hallId: string; shiftId: string; year: string; month: string };
 
@@ -48,9 +48,7 @@ export default function SlotRoute() {
   const { slot, title, isPast } = slotIn(calendar.data, { date, hallId, shiftId });
 
   return (
-    <>
-      <Stack.Screen options={{ title }} />
-      <SheetCancel />
+    <SheetPage title={title}>
       {organisation && slot && (
         <SlotSheet
           canAct={
@@ -81,6 +79,6 @@ export default function SlotRoute() {
           slot={slot}
         />
       )}
-    </>
+    </SheetPage>
   );
 }

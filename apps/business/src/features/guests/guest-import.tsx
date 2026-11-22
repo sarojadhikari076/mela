@@ -4,18 +4,11 @@ import {
   type GuestImportRow,
 } from '@mela/contracts';
 import { Text } from '@mela/native/text';
-import {
-  Button,
-  Card,
-  Chip,
-  Description,
-  Label,
-  Separator,
-  Spinner,
-  Surface,
-  Switch,
-} from 'heroui-native';
-import { Fragment } from 'react';
+import { Icon, type IconName } from '@mela/native/ui/icon';
+import { IconTile, type TileTone } from '@mela/native/ui/icon-tile';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { Section } from '@mela/native/ui/section';
+import { Button, Card, Chip, Description, Label, Spinner, Surface, Switch } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -28,7 +21,15 @@ import type { useGuestImport } from './use-guest-import';
 /** Ready rows shown before "and more": every row with a problem is always shown. */
 const READY_SHOWN = 20;
 
-const ROW_COLORS = { READY: 'success', DUPLICATE: 'default', ERROR: 'danger' } as const;
+/** Each row's mark: ready green, skipped quiet, a problem red; and the chip for the two that aren't ready. */
+const ROW_LOOKS = {
+  READY: { icon: 'checkCircle', tone: 'success', chip: null },
+  DUPLICATE: { icon: 'copy', tone: 'neutral', chip: 'default' },
+  ERROR: { icon: 'alert', tone: 'danger', chip: 'danger' },
+} as const satisfies Record<
+  GuestImportRow['status'],
+  { icon: IconName; tone: TileTone; chip: 'default' | 'danger' | null }
+>;
 
 type SummaryProps = { preview: GuestImportPreview };
 
@@ -37,34 +38,62 @@ function Summary({ preview }: SummaryProps) {
   const t = useTranslations('guests.import');
 
   return (
-    <Card>
-      <Card.Body className="gap-2">
-        <Text className="text-lg font-semibold text-foreground">
-          {t('ready', { count: preview.ready })}
+    <Card className="gap-2 p-5">
+      <Text className="text-xl font-semibold text-foreground">
+        {t('ready', { count: preview.ready })}
+      </Text>
+      {preview.duplicates > 0 && (
+        <Text className="text-sm text-muted">{t('duplicates', { count: preview.duplicates })}</Text>
+      )}
+      {preview.errors > 0 && (
+        <Text className="text-sm text-danger">{t('errors', { count: preview.errors })}</Text>
+      )}
+      {preview.capacity.map(({ ticketTypeId, ticketName, needed, available }) => (
+        <Text
+          className={needed > available ? 'text-sm text-danger' : 'text-sm text-muted'}
+          key={ticketTypeId}
+        >
+          {t('capacity', { ticket: ticketName, needed, left: available })}
         </Text>
-        {preview.duplicates > 0 && (
-          <Text className="text-sm text-muted">
-            {t('duplicates', { count: preview.duplicates })}
-          </Text>
-        )}
-        {preview.errors > 0 && (
-          <Text className="text-sm text-danger">{t('errors', { count: preview.errors })}</Text>
-        )}
-        {preview.capacity.map(({ ticketTypeId, ticketName, needed, available }) => (
-          <Text
-            className={needed > available ? 'text-sm text-danger' : 'text-sm text-muted'}
-            key={ticketTypeId}
-          >
-            {t('capacity', { ticket: ticketName, needed, left: available })}
-          </Text>
-        ))}
-        <Text className="text-sm text-muted">{preview.fits ? t('onlyReady') : t('noRoom')}</Text>
-      </Card.Body>
+      ))}
+      <Text className="pt-1 text-sm text-muted">{preview.fits ? t('onlyReady') : t('noRoom')}</Text>
     </Card>
   );
 }
 
 type RowsProps = { rows: readonly GuestImportRow[] };
+
+type RowLineProps = { row: GuestImportRow };
+
+/** One row of the file: its line and name, its ticket and email, or what's wrong with it. */
+function RowLine({ row }: RowLineProps) {
+  const t = useTranslations('guests.import');
+  const look = ROW_LOOKS[row.status];
+  const hasProblems = row.problems.length > 0;
+
+  return (
+    <ListRow
+      leading={<IconTile name={look.icon} tone={look.tone} />}
+      subtitle={
+        hasProblems
+          ? row.problems.join(' · ')
+          : [row.ticketName, row.quantity > 1 ? `× ${String(row.quantity)}` : '', row.email]
+              .filter((part) => part !== '')
+              .join(' · ')
+      }
+      subtitleLines={hasProblems ? 2 : 1}
+      subtitleTone={hasProblems ? 'danger' : 'muted'}
+      title={`${String(row.line)}. ${`${row.firstName} ${row.lastName}`.trim() || t('noName')}`}
+      trailing={
+        look.chip ? (
+          <Chip color={look.chip} size="sm" variant="soft">
+            {t(`rowStatus.${row.status}`)}
+          </Chip>
+        ) : undefined
+      }
+    />
+  );
+}
 
 /** The file's rows: each with a problem, and the first that are ready. */
 function Rows({ rows }: RowsProps) {
@@ -74,45 +103,18 @@ function Rows({ rows }: RowsProps) {
   const shown = [...problems, ...ready.slice(0, READY_SHOWN)];
 
   return (
-    <View className="gap-3">
-      <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
-        {t('rows')}
-      </Text>
-      <Card>
-        <Card.Body className="gap-2">
-          {shown.map((row, index) => (
-            <Fragment key={row.line}>
-              {index > 0 && <Separator />}
-              <View accessible className="gap-0.5 py-1">
-                <View className="flex-row items-center gap-2">
-                  <Text className="flex-1 text-base text-foreground" numberOfLines={1}>
-                    {`${String(row.line)}. ${`${row.firstName} ${row.lastName}`.trim() || t('noName')}`}
-                  </Text>
-                  <Chip color={ROW_COLORS[row.status]} size="sm" variant="soft">
-                    {t(`rowStatus.${row.status}`)}
-                  </Chip>
-                </View>
-                <Text className="text-sm text-muted" numberOfLines={1}>
-                  {[row.ticketName, row.quantity > 1 ? `× ${String(row.quantity)}` : '', row.email]
-                    .filter((part) => part !== '')
-                    .join(' · ')}
-                </Text>
-                {row.problems.map((problem) => (
-                  <Text className="text-sm text-danger" key={problem}>
-                    {problem}
-                  </Text>
-                ))}
-              </View>
-            </Fragment>
-          ))}
-          {ready.length > READY_SHOWN && (
-            <Text className="text-sm text-muted">
-              {t('moreReady', { count: ready.length - READY_SHOWN })}
-            </Text>
-          )}
-        </Card.Body>
-      </Card>
-    </View>
+    <Section title={t('rows')}>
+      <ListCard inset="leading" look="inset">
+        {shown.map((row) => (
+          <RowLine key={row.line} row={row} />
+        ))}
+      </ListCard>
+      {ready.length > READY_SHOWN && (
+        <Text className="px-1 text-sm text-muted">
+          {t('moreReady', { count: ready.length - READY_SHOWN })}
+        </Text>
+      )}
+    </Section>
   );
 }
 
@@ -129,9 +131,17 @@ function ImportChoices(props: GuestImportProps) {
     <>
       <Text className="text-base text-muted">{t('intro', { count: GUEST_IMPORT_MAX_ROWS })}</Text>
       <Button onPress={() => void props.choose()} variant="secondary">
-        {upload ? t('chooseAnother') : t('choose')}
+        <Icon name="upload" size={17} tone="accent-soft-foreground" />
+        <Button.Label>{upload ? t('chooseAnother') : t('choose')}</Button.Label>
       </Button>
-      {upload && <Text className="text-sm text-muted">{upload.name}</Text>}
+      {upload && (
+        <View className="flex-row items-center gap-2 px-1">
+          <Icon name="document" size={15} tone="muted" />
+          <Text className="flex-1 text-sm text-muted" numberOfLines={1}>
+            {upload.name}
+          </Text>
+        </View>
+      )}
       {tickets.length > 0 && (
         <Choice
           isLabelShown

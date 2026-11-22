@@ -1,0 +1,312 @@
+import { Card, cn, PressableFeedback, Separator } from 'heroui-native';
+import {
+  Children,
+  createContext,
+  Fragment,
+  isValidElement,
+  useContext,
+  type ReactNode,
+} from 'react';
+import { Platform, View } from 'react-native';
+
+import { Text } from '../text';
+
+import { Icon } from './icon';
+
+/** What a row's second line says by its colour, beside its words. */
+export type RowTone = 'muted' | 'warning' | 'danger' | 'success';
+
+const SUBTITLE_TONES = {
+  muted: 'text-muted',
+  warning: 'text-warning',
+  danger: 'text-danger',
+  success: 'text-success',
+} as const satisfies Record<RowTone, string>;
+
+export type ListRowProps = {
+  title: string;
+  /** Under the title: what tells two rows apart, such as the code and the event. */
+  subtitle?: string;
+  subtitleTone?: RowTone;
+  /** Before the words: an `IconTile`, an avatar or a `DateTile`. */
+  leading?: ReactNode;
+  /** The row's figure at its end, such as an amount, in tabular figures. */
+  value?: string;
+  /** Under the figure: when, or how many. */
+  valueDetail?: string;
+  /** At the end in place of a figure, or under it: a chip, a switch, a button. */
+  trailing?: ReactNode;
+  /**
+   * A control of its own beside the row, outside the row's press, such as Call or Remind: VoiceOver
+   * and TalkBack reach it as a button of its own, and the row drops its chevron for it.
+   */
+  accessory?: ReactNode;
+  /** The figure's colour, for money coming in. */
+  valueTone?: 'foreground' | 'success' | 'danger';
+  /** A row that opens something ends in the chevron iOS draws for one. */
+  onPress?: () => void;
+  /** As a finger lands, before it lifts: where a row starts reading what it opens. */
+  onPressIn?: () => void;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  /** Lines the title may take before it's cut short: one, or two for a name that needs it. */
+  titleLines?: 1 | 2;
+  /**
+   * Lines the subtitle may take: one keeps a list's rhythm, two for a reason in a sentence. Never
+   * more: an explanation belongs in the section's footer, not wrapping inside a row.
+   */
+  subtitleLines?: 1 | 2;
+  /** Not pressable for now, such as while a switch is under way; drawn faded. */
+  isDisabled?: boolean;
+  /** The one chosen among its list, said to VoiceOver and TalkBack. */
+  isSelected?: boolean;
+  /** Its title in the danger colour, for a row that ends something, such as signing out. */
+  isDestructive?: boolean;
+};
+
+type RowWordsProps = Pick<
+  ListRowProps,
+  'title' | 'subtitle' | 'subtitleTone' | 'titleLines' | 'subtitleLines' | 'isDestructive'
+>;
+
+/** A row's words: its title, and the one muted line that tells it apart. */
+function RowWords({
+  title,
+  subtitle,
+  subtitleTone = 'muted',
+  titleLines = 1,
+  subtitleLines = 1,
+  isDestructive = false,
+}: RowWordsProps) {
+  return (
+    <View className="flex-1 gap-0.5">
+      <Text
+        className={cn('text-base font-medium', isDestructive ? 'text-danger' : 'text-foreground')}
+        numberOfLines={titleLines}
+      >
+        {title}
+      </Text>
+      {subtitle !== undefined && subtitle !== '' && (
+        <Text className={cn('text-sm', SUBTITLE_TONES[subtitleTone])} numberOfLines={subtitleLines}>
+          {subtitle}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+type RowEndProps = Pick<ListRowProps, 'value' | 'valueDetail' | 'trailing' | 'valueTone'>;
+
+const VALUE_TONES = {
+  foreground: 'text-foreground',
+  success: 'text-success',
+  danger: 'text-danger',
+} as const;
+
+/** A row's end: its figure, what's under it, and a chip or a control. */
+function RowEnd({ value, valueDetail, trailing, valueTone = 'foreground' }: RowEndProps) {
+  if (value === undefined && valueDetail === undefined && trailing === undefined) {
+    return null;
+  }
+
+  return (
+    <View className="max-w-[40%] shrink-0 items-end gap-1">
+      {value !== undefined && (
+        <Text
+          className={cn('text-base font-semibold tabular-nums', VALUE_TONES[valueTone])}
+          numberOfLines={1}
+        >
+          {value}
+        </Text>
+      )}
+      {valueDetail !== undefined && (
+        <Text className="text-xs text-muted tabular-nums" numberOfLines={1}>
+          {valueDetail}
+        </Text>
+      )}
+      {trailing}
+    </View>
+  );
+}
+
+/**
+ * One line of a list, the shape every list in the app takes (decision 1015): what it is in the
+ * body's weight, what tells it apart under it in the muted colour, its figure at the end, and the
+ * chevron if a tap opens it. Pressed, it lights as iOS's own rows do, or ripples on Android, rather
+ * than shrinking: a row is part of a list, not a button standing alone.
+ */
+export function ListRow({
+  leading,
+  value,
+  valueDetail,
+  valueTone,
+  trailing,
+  accessory,
+  onPress,
+  onPressIn,
+  accessibilityLabel,
+  accessibilityHint,
+  isDisabled = false,
+  isSelected,
+  ...words
+}: ListRowProps) {
+  const look = useListLook();
+  const content = (
+    <View className={cn('min-h-14 flex-row items-center gap-3 py-3', ROW_PADDING[look])}>
+      {leading}
+      <RowWords {...words} />
+      <RowEnd trailing={trailing} value={value} valueDetail={valueDetail} valueTone={valueTone} />
+      {/* An action, such as signing out, ends with no chevron: it opens nothing. */}
+      {onPress && !isSelected && !words.isDestructive && accessory === undefined && (
+        <Icon name="chevronRight" size={13} tone="muted" weight="semibold" />
+      )}
+    </View>
+  );
+
+  if (accessory !== undefined) {
+    return (
+      <View className="flex-row items-center">
+        <View className="flex-1">
+          <PressableRow
+            accessibilityHint={accessibilityHint}
+            accessibilityLabel={accessibilityLabel}
+            isDisabled={isDisabled}
+            isSelected={isSelected}
+            onPress={onPress}
+            onPressIn={onPressIn}
+          >
+            {content}
+          </PressableRow>
+        </View>
+        <View className={look === 'plain' ? 'pr-5' : 'pr-4'}>{accessory}</View>
+      </View>
+    );
+  }
+
+  return (
+    <PressableRow
+      accessibilityHint={accessibilityHint}
+      accessibilityLabel={accessibilityLabel}
+      isDisabled={isDisabled}
+      isSelected={isSelected}
+      onPress={onPress}
+      onPressIn={onPressIn}
+    >
+      {content}
+    </PressableRow>
+  );
+}
+
+type PressableRowProps = Pick<
+  ListRowProps,
+  'onPress' | 'onPressIn' | 'accessibilityLabel' | 'accessibilityHint' | 'isDisabled' | 'isSelected'
+> & { children: ReactNode };
+
+/** A row's press: lit as iOS's rows light, or rippled on Android; plain where it opens nothing. */
+function PressableRow({
+  onPress,
+  onPressIn,
+  accessibilityLabel,
+  accessibilityHint,
+  isDisabled = false,
+  isSelected,
+  children,
+}: PressableRowProps) {
+  if (!onPress) {
+    return (
+      <View accessibilityLabel={accessibilityLabel} accessible={accessibilityLabel !== undefined}>
+        {children}
+      </View>
+    );
+  }
+
+  return (
+    <PressableFeedback
+      accessibilityHint={accessibilityHint}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled, selected: isSelected }}
+      animation={false}
+      className={cn(isDisabled && 'opacity-50')}
+      isDisabled={isDisabled}
+      onPress={onPress}
+      onPressIn={onPressIn}
+    >
+      {Platform.OS === 'ios' ? <PressableFeedback.Highlight /> : <PressableFeedback.Ripple />}
+      {children}
+    </PressableFeedback>
+  );
+}
+
+/**
+ * How a list sits on its page (decision 1015). Plain, for a list of things (orders, bookings,
+ * events, a page's payments): its rows run the screen's width on the page's own ground, 20 points
+ * in, a hairline between each, as iOS's Mail and Messages draw a list, so the words get the width
+ * a card's own padding took. Inset, for a short group of settings or a page's actions: one rounded
+ * card inside the page's margins, as iOS's Settings draws one.
+ */
+export type ListLook = 'plain' | 'inset';
+
+const ListLookContext = createContext<ListLook>('inset');
+
+const useListLook = () => useContext(ListLookContext);
+
+/** A row's own padding across: the page's margin in a plain list, the card's in an inset one. */
+const ROW_PADDING = { plain: 'px-5', inset: 'px-4' } as const satisfies Record<ListLook, string>;
+
+/** Where a separator starts: under the words, past a leading tile, or edge to edge. */
+export type ListInset = 'text' | 'leading' | 'none';
+
+const INSETS = {
+  plain: {
+    text: 'ml-5',
+    // The margin, a 40-point tile and the gap after it, so the line starts under the words.
+    leading: 'ml-[72px]',
+    none: '',
+  },
+  inset: {
+    text: 'ml-4',
+    leading: 'ml-[68px]',
+    none: '',
+  },
+} as const satisfies Record<ListLook, Record<ListInset, string>>;
+
+type ListCardProps = {
+  children: ReactNode;
+  inset?: ListInset;
+  /** Plain for a list of things; inset for settings and actions. */
+  look?: ListLook;
+  className?: string;
+};
+
+/**
+ * A list's rows with a hairline between each that starts where the words do. Plain, the rows run
+ * the screen's width past the page's margins and light edge to edge when pressed; inset, they sit
+ * on one card and light to its rounded edge.
+ */
+export function ListCard({ children, inset = 'text', look = 'plain', className }: ListCardProps) {
+  const rows = Children.toArray(children).filter(isValidElement);
+  const body = rows.map((row, index) => (
+    <Fragment key={row.key ?? index}>
+      {index > 0 && <Separator className={INSETS[look][inset]} />}
+      {row}
+    </Fragment>
+  ));
+
+  return (
+    <ListLookContext.Provider value={look}>
+      {look === 'plain' ? (
+        <View className={cn('-mx-5', className)}>{body}</View>
+      ) : (
+        <Card className={cn('p-0', className)}>{body}</Card>
+      )}
+    </ListLookContext.Provider>
+  );
+}
+
+type PlainRowsProps = { children: ReactNode };
+
+/** Rows drawn one at a time, as a recycled list draws them, in the plain look. */
+export function PlainRows({ children }: PlainRowsProps) {
+  return <ListLookContext.Provider value="plain">{children}</ListLookContext.Provider>;
+}

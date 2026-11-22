@@ -1,7 +1,7 @@
 import { appPathSchema } from '@mela/contracts';
 import { Screen } from '@mela/native/screen';
+import { RowsSkeleton, StatsSkeleton } from '@mela/native/ui/skeletons';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { Spinner } from 'heroui-native';
 import { useEffect, useEffectEvent } from 'react';
 import { View } from 'react-native';
 
@@ -30,10 +30,12 @@ export default function SwitchRoute() {
     void go();
   }, []);
 
+  // The shape of the page it's opening, as a tab's first load shows it, rather than a spinner.
   return (
     <Screen>
-      <View className="flex-1 items-center justify-center">
-        <Spinner />
+      <View className="gap-7 px-5 pt-16">
+        <StatsSkeleton />
+        <RowsSkeleton rows={4} />
       </View>
     </Screen>
   );

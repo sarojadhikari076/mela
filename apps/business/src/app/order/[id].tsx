@@ -1,5 +1,4 @@
 import { roleCan, type OrderDetail } from '@mela/contracts';
-import { Text } from '@mela/native/text';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslations } from 'use-intl';
@@ -8,16 +7,31 @@ import { OrderScreen, type OrderPowers } from '../../features/orders/order-scree
 import { orderQuery } from '../../features/orders/orders-query';
 import { useOrderActions } from '../../features/orders/use-order-actions';
 import { useActiveOrganisation } from '../../shared/organisations';
+import { RunningPage } from '../../shared/running-page';
+import { usePull } from '../../shared/use-pull';
 
-type LoadedOrderProps = { organizationId: string; order: OrderDetail; powers: OrderPowers };
+type LoadedOrderProps = {
+  organizationId: string;
+  order: OrderDetail;
+  powers: OrderPowers;
+  pull: ReturnType<typeof usePull>;
+};
 
-function LoadedOrder({ organizationId, order, powers }: LoadedOrderProps) {
+function LoadedOrder({ organizationId, order, powers, pull }: LoadedOrderProps) {
   const actions = useOrderActions(organizationId, order);
 
-  return <OrderScreen {...actions} order={order} powers={powers} />;
+  return (
+    <OrderScreen
+      {...actions}
+      isRefreshing={pull.isRefreshing}
+      onRefresh={pull.onRefresh}
+      order={order}
+      powers={powers}
+    />
+  );
 }
 
-/** One order, from the Orders tab or Home (doc 23's M5). */
+/** One order, from the Orders tab or Home (doc 23's M5); its rows' shape until it's read. */
 export default function OrderRoute() {
   const t = useTranslations('orders');
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -26,6 +40,7 @@ export default function OrderRoute() {
     ...orderQuery(organisation?.id ?? '', id),
     enabled: organisation !== null,
   });
+  const pull = usePull(order.refetch);
 
   if (!organisation) {
     return null;
@@ -33,7 +48,7 @@ export default function OrderRoute() {
 
   return (
     <>
-      {/* The code heads the screen itself, so the bar says the event. */}
+      {/* The buyer heads the screen itself, so the bar says the event. */}
       <Stack.Screen options={{ title: order.data?.eventName ?? '' }} />
       {order.data ? (
         <LoadedOrder
@@ -43,9 +58,21 @@ export default function OrderRoute() {
             canEdit: roleCan(organisation.role, 'write', 'Order'),
             canRefund: roleCan(organisation.role, 'refund', 'Order'),
           }}
+          pull={pull}
         />
       ) : (
-        order.isError && <Text className="p-6 text-base text-foreground">{t('notFound')}</Text>
+        <RunningPage
+          failed={order.isError}
+          isLoaded={false}
+          isRefreshing={false}
+          onRefresh={pull.onRefresh}
+          onRetry={() => {
+            void order.refetch();
+          }}
+          words={{ failed: t('notFound'), retry: t('retry') }}
+        >
+          {null}
+        </RunningPage>
       )}
     </>
   );

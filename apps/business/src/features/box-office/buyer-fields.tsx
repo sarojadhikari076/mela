@@ -1,5 +1,6 @@
 import { SMS_DIAL_CODES, type SmsCountry } from '@mela/contracts';
 import { Text } from '@mela/native/text';
+import { IconTile } from '@mela/native/ui/icon-tile';
 import { Accordion } from 'heroui-native';
 import type { Control } from 'react-hook-form';
 import { View } from 'react-native';
@@ -18,21 +19,23 @@ export type BuyerFieldsProps = {
 };
 
 /**
- * Who bought, to email or text them their tickets (decision 458): folded away until wanted, as
- * most cash sales at a gate need none of it.
+ * Who bought, to email or text them their tickets (decision 458): folded away on a card of its own
+ * until wanted, as most cash sales at a gate need none of it, its row led by its mark as the
+ * screen's other rows are.
  */
 export function BuyerFields({ control, smsCountries, smsFee }: BuyerFieldsProps) {
   const t = useTranslations('boxOffice.buyer');
 
   return (
-    <Accordion selectionMode="single">
+    <Accordion selectionMode="single" variant="surface">
       <Accordion.Item value="buyer">
-        <Accordion.Trigger>
+        <Accordion.Trigger className="gap-3 px-4 py-3">
+          <IconTile name="send" />
           <Text className="flex-1 text-base font-medium text-foreground">{t('heading')}</Text>
           <Accordion.Indicator />
         </Accordion.Trigger>
-        <Accordion.Content>
-          <View className="gap-4 pb-2">
+        <Accordion.Content className="px-4">
+          <View className="gap-4 pb-2 pt-1">
             <FormField
               control={control}
               kind="familyName"

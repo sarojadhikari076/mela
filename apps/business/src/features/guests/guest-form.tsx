@@ -9,6 +9,7 @@ import {
   type GuestView,
 } from '@mela/contracts';
 import { Text } from '@mela/native/text';
+import { Icon } from '@mela/native/ui/icon';
 import { Button, Label } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
@@ -165,11 +166,13 @@ function GuestActions({ guest, onOpenOrder, onRevoke, isBusy }: GuestActionsProp
   return (
     <>
       <Button isDisabled={isBusy} onPress={onOpenOrder} variant="secondary">
-        {t('openOrder', { code: guest.orderCode })}
+        <Icon name="order" size={16} tone="accent-soft-foreground" />
+        <Button.Label>{t('openOrder', { code: guest.orderCode })}</Button.Label>
       </Button>
       {isLive && (
         <Button isDisabled={isBusy || guest.checkedIn > 0} onPress={onRevoke} variant="danger-soft">
-          {t('revoke')}
+          <Icon name="delete" size={16} tone="danger-soft-foreground" />
+          <Button.Label>{t('revoke')}</Button.Label>
         </Button>
       )}
       {isLive && guest.checkedIn > 0 && (

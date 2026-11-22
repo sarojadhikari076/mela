@@ -300,7 +300,7 @@ describe('the door’s rest (decision 1006)', () => {
     expect(view.scan).toHaveBeenCalledWith({ ticketId: PASS }, null);
   });
 
-  it('shows every door’s count by gate, and whether this phone has sent everything', async () => {
+  it('shows every door’s count by gate from its bar, and whether this phone has sent everything', async () => {
     await openDoor(
       door(
         {},
@@ -318,6 +318,8 @@ describe('the door’s rest (decision 1006)', () => {
         },
       ),
     );
+
+    await fireEvent.press(screen.getByLabelText('Let in so far'));
 
     expect(screen.getByText('Let in so far')).toBeTruthy();
     expect(screen.getByText('6 of 12 in')).toBeTruthy();

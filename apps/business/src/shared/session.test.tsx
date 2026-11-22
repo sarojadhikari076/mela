@@ -32,6 +32,14 @@ describe('the session this phone holds', () => {
     expect(result.current.isRestoring).toBe(false);
   });
 
+  it('opens on the session the phone kept, while the API is still asked about it', async () => {
+    session.current = { data: { user: { id: 'u' }, session: { id: 's' } }, isPending: true };
+    const { result } = await renderHook(useCurrentSession, { wrapper });
+
+    expect(result.current.isRestoring).toBe(false);
+    expect(result.current.isSignedIn).toBe(true);
+  });
+
   it('never restores again, so signing in or coming back to the app keeps every screen mounted', async () => {
     session.current = { data: null, isPending: false };
     const { result, rerender } = await renderHook(useCurrentSession, { wrapper });

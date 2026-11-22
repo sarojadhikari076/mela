@@ -1,18 +1,22 @@
 import type { FunctionSheet, FunctionSheetDay } from '@mela/contracts';
 import {
-  adDay,
-  bsDate,
+  dateInNepal,
   FUNCTION_RANGES,
   inNepaliDigits,
   timeOf,
   type FunctionRange,
 } from '@mela/i18n';
-import { Text } from '@mela/native/text';
-import { Button, Card, Separator, Spinner, Tabs } from 'heroui-native';
-import { Fragment, type ReactNode } from 'react';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { ListRow } from '@mela/native/ui/row';
+import { RowsSkeleton } from '@mela/native/ui/skeletons';
+import { useThemeColor } from 'heroui-native';
+import type { ReactNode } from 'react';
+import { RefreshControl } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { Choice } from '../../shared/choice';
+import { DayGroups } from '../../shared/day-groups';
 import { BookingStatusChip } from '../../shared/status-chip';
 import { TabScroll } from '../../shared/tab-scroll';
 
@@ -31,80 +35,65 @@ type FunctionsScreenProps = {
 };
 
 /**
- * The functions to come (doc 22, P1h; decision 826; decision 1000): this week, the next or this BS
- * month, a heading a day, each function a line the floor plans from, the plates on the right where
- * the kitchen looks. A line opens its sheet. Everyone who works a function reads it.
+ * The functions to come (doc 22, P1h; decisions 826, 1000 and 1015): this week, the next or this
+ * BS month, a heading a day, each function a row the floor plans from, the plates at the end where
+ * the kitchen looks. A row opens its sheet. Everyone who works a function reads it.
  */
 export function FunctionsScreen(props: FunctionsScreenProps) {
   const { header, notices, range, days, isRefreshing, onRange, onRefresh, onOpen } = props;
   const t = useTranslations('functions');
+  const accent = useThemeColor('accent');
 
   return (
-    <TabScroll refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={isRefreshing} />}>
+    <TabScroll
+      refreshControl={
+        <RefreshControl
+          colors={[accent]}
+          onRefresh={onRefresh}
+          refreshing={isRefreshing}
+          tintColor={accent}
+        />
+      }
+    >
       {header}
       {notices}
-      <Tabs
-        onValueChange={(next) => {
-          onRange(FUNCTION_RANGES.find((each) => each === next) ?? 'week');
-        }}
+      <Choice
+        label={t('rangeLabel')}
+        onChange={onRange}
+        options={FUNCTION_RANGES.map((each) => ({ value: each, label: t(`range.${each}`) }))}
         value={range}
-        variant="secondary"
-      >
-        <Tabs.List>
-          <Tabs.Indicator />
-          {FUNCTION_RANGES.map((each) => (
-            <Tabs.Trigger key={each} value={each}>
-              <Tabs.Label>{t(`range.${each}`)}</Tabs.Label>
-            </Tabs.Trigger>
-          ))}
-        </Tabs.List>
-      </Tabs>
+      />
       {days === undefined ? (
-        <Loading {...props} />
+        props.failed ? (
+          <ErrorState isFramed onRetry={props.onRetry} retry={t('retry')} title={t('failed')} />
+        ) : (
+          <RowsSkeleton rows={4} />
+        )
       ) : days.sheets.length === 0 ? (
-        <View className="gap-1 py-8">
-          <Text className="text-center text-base font-semibold text-foreground">
-            {t(`empty.${range}`)}
-          </Text>
-          <Text className="text-center text-sm text-muted">{t('emptyHint')}</Text>
-        </View>
+        <EmptyState
+          description={t('emptyHint')}
+          icon="function"
+          isFramed
+          title={t(`empty.${range}`)}
+        />
       ) : (
-        <FunctionDays onOpen={onOpen} sheets={days.sheets} />
+        <DayGroups
+          dateOf={({ date }) => date}
+          items={days.sheets}
+          render={(sheet) => <FunctionLine key={sheet.bookingId} onOpen={onOpen} sheet={sheet} />}
+          today={dateInNepal(new Date())}
+        />
       )}
     </TabScroll>
   );
 }
 
-type FunctionDaysProps = { sheets: readonly FunctionSheet[]; onOpen: (bookingId: string) => void };
-
-/** The functions under a heading a day, in the order the API gives them. */
-function FunctionDays({ sheets, onOpen }: FunctionDaysProps) {
-  const language = useLocale();
-  const dates = [...new Set(sheets.map(({ date }) => date))];
-
-  return dates.map((date) => (
-    <View key={date} className="gap-2">
-      <Text accessibilityRole="header" className="text-sm font-semibold text-muted">
-        {`${bsDate(date, language)} · ${adDay(date, language)}`}
-      </Text>
-      <Card className="py-1">
-        <Card.Body>
-          {sheets
-            .filter((sheet) => sheet.date === date)
-            .map((sheet, index) => (
-              <Fragment key={sheet.bookingId}>
-                {index > 0 && <Separator />}
-                <FunctionLine onOpen={onOpen} sheet={sheet} />
-              </Fragment>
-            ))}
-        </Card.Body>
-      </Card>
-    </View>
-  ));
-}
-
 type FunctionLineProps = { sheet: FunctionSheet; onOpen: (bookingId: string) => void };
 
+/**
+ * A function: the family, its times, hall, shift and occasion under it, and the plates at the end
+ * in tabular figures, a dash until agreed. A hold carries its chip, as a confirmed one is usual.
+ */
 function FunctionLine({ sheet, onOpen }: FunctionLineProps) {
   const t = useTranslations('functions');
   const occasion = useTranslations('booking.occasion');
@@ -113,45 +102,17 @@ function FunctionLine({ sheet, onOpen }: FunctionLineProps) {
   const times = `${digits(timeOf(sheet.startMinute))}–${digits(timeOf(sheet.endMinute))}`;
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      className="min-h-16 flex-row items-center gap-3 py-2.5 active:opacity-70"
+    <ListRow
+      leading={<IconTile name="function" />}
       onPress={() => {
         onOpen(sheet.bookingId);
       }}
-    >
-      <View className="flex-1 gap-0.5">
-        <View className="flex-row flex-wrap items-center gap-2">
-          <Text className="shrink text-base font-semibold text-foreground" numberOfLines={1}>
-            {sheet.familyName}
-          </Text>
-          {sheet.status === 'HELD' && <BookingStatusChip status="HELD" />}
-        </View>
-        <Text className="text-sm text-muted" numberOfLines={2}>
-          {`${times} · ${sheet.hallName} · ${sheet.shiftName} · ${occasion(sheet.occasion)}`}
-        </Text>
-      </View>
-      <View className="items-end">
-        <Text className="text-lg font-semibold tabular-nums text-foreground">
-          {sheet.plates === null ? '—' : digits(String(sheet.plates))}
-        </Text>
-        <Text className="text-xs text-muted">{t('platesShort')}</Text>
-      </View>
-    </Pressable>
-  );
-}
-
-function Loading({ failed, onRetry }: Pick<FunctionsScreenProps, 'failed' | 'onRetry'>) {
-  const t = useTranslations('functions');
-
-  return failed ? (
-    <View className="items-start gap-3">
-      <Text className="text-base text-foreground">{t('failed')}</Text>
-      <Button onPress={onRetry} variant="secondary">
-        {t('retry')}
-      </Button>
-    </View>
-  ) : (
-    <Spinner className="mt-12 self-center" />
+      subtitle={`${times} · ${sheet.hallName} · ${sheet.shiftName} · ${occasion(sheet.occasion)}`}
+      subtitleLines={2}
+      title={sheet.familyName}
+      trailing={sheet.status === 'HELD' ? <BookingStatusChip status="HELD" /> : undefined}
+      value={sheet.plates === null ? '—' : digits(String(sheet.plates))}
+      valueDetail={t('platesShort')}
+    />
   );
 }

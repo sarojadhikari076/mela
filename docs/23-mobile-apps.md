@@ -107,7 +107,9 @@ These were the current versions on npm on 20 November 2026. M1 pins the newest s
 | Styling | Uniwind on Tailwind | 1.14 / the repo's 4.3 | Tailwind 4 classes and CSS variables on native, so Mela's tokens are shared with the web. Pin a version only once the platform-variant leak (uniwind#668, heroui-native#507) is confirmed fixed in it |
 | Motion and gestures | Reanimated, Worklets, Gesture Handler | 4.7.1 / 0.13.0 / 3.3 | HeroUI Native's peers, at Expo's pins |
 | Sheets | `@lodev09/react-native-true-sheet` | 4.1 | HeroUI Native's bottom sheet is built on it |
-| Lists | FlashList | 2.3 | Recycling lists for orders, attendees and the door's search |
+| Lists | FlashList | 2.3.2 | Recycling lists for orders, events, issues and attendees, in `PagedList` (decision 1015) |
+| Icons | expo-symbols | 58 | SF Symbols on iOS and Material Symbols on Android, the native tabs' own sets, named by meaning in one type-checked registry (decision 1015) |
+| Compiler | React Compiler, through Expo's `experiments.reactCompiler` | Expo's | Every component and hook memoised at build time, so rows and sections re-render only when what they read changes (decision 1015) |
 | Images | expo-image | 58 | Disk cache, placeholders, WebP and AVIF |
 | Fonts | expo-font, embedded at build time | 58 | As on the web: Space Grotesk and Archivo in Mela, Inter in Mela Business, Noto Sans Devanagari in both. Embedded by its config plugin and named by PostScript name, so both platforms agree; Uniwind's `--font-*` variables pick a face per weight, and `@mela/native/text`'s `Text` starts in Inter (decision 994) |
 | Server data | `@mela/api-client` (hey-api) and TanStack Query | The repo's 0.99 / 5.106 | The dashboard's generated client and query options. The cache is persisted for offline reads |
@@ -342,17 +344,20 @@ share: receipts, function sheets, and box office tickets at 80 mm. Bluetooth the
 
 ### Look and feel
 
-- **HeroUI Native at its defaults**, in Mela's colours.
-- **One token source.** The web's `packages/ui/theme.css` sets every token. `pnpm native:theme`
-  writes the colours and shapes HeroUI Native reads into `packages/native/theme.css`, and a test
-  fails when the two drift (decision 987).
+- **HeroUI Native at its defaults**, in Mela's colours, with the phone's own shapes, spacing, type
+  and parts: doc 04's "Mela Business on a phone" (decision 1015).
+- **One colour source.** The web's `packages/ui/theme.css` sets every colour. `pnpm native:theme`
+  writes the tokens HeroUI Native reads into `packages/native/theme.css`, and a test fails when the
+  two drift (decision 987). The phone's radius is HeroUI Native's own, in `packages/native/shape.css`
+  after it (decision 1015).
 - **Native where it counts:** tabs, stacks, sheets, haptics, the share sheet and system pickers.
   Mela Business's tabs are Expo Router's `NativeTabs`: a venue's are Today, Calendar, Bookings,
   Functions and Takings; the header names the organisation and opens a sheet to switch it; each
   page scrolls under iOS's floating bar with UIKit's insets (decision 995).
 - **Icon and splash:** marigold with the ink mark for the icon, as on the web; the splash is the
   mark on the app's own background, ink on light and marigold on dark (doc 04, decision 995).
-  HeroUI Native has no calendar and HeroUI Pro isn't bought, so the Bikram Sambat month grid is
+  HeroUI Native has no calendar and HeroUI Native Pro isn't bought (its parts were studied and
+  rebuilt on the free ones, decision 1015), so the Bikram Sambat month grid is
   Mela's own, as it is on the dashboard. On a phone it is the whole month, a cell a day, rather
   than the dashboard's week strip, with the chosen day's halls under it; a slot opens as a page
   sheet, as iOS's Calendar opens a new event (decision 996).

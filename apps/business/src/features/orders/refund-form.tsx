@@ -3,15 +3,17 @@ import {
   REFUND_REASONS,
   type CreateRefund,
   type OrderDetail,
-  type RefundQuote,
   type RefundSelection,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { Text } from '@mela/native/text';
+import { Icon } from '@mela/native/ui/icon';
+import { ListCard } from '@mela/native/ui/row';
 import { parseAmount } from '@mela/pricing';
 import { randomUUID } from 'expo-crypto';
 import {
   Button,
+  Card,
   Checkbox,
   Description,
   Input,
@@ -20,23 +22,21 @@ import {
   Switch,
   TextField,
 } from 'heroui-native';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
 import { Notice } from '../../shared/form-parts';
 
+import { useRefundQuote, type AskQuote } from './use-refund-quote';
+
 type Kind = (typeof REFUND_KINDS)[number];
 type Reason = (typeof REFUND_REASONS)[number];
 
-/** A pause in typing before the server is asked again, as the dashboard waits (decision 552). */
-const QUOTE_DELAY_MS = 250;
-
 export type RefundFormProps = {
   order: OrderDetail;
-  /** The server's quote for a choice, or why it can't give one, in the account's words. */
-  onQuote: (selection: RefundSelection) => Promise<RefundQuote | string>;
+  onQuote: AskQuote;
   /** Null once it's on its way, else why not. */
   onRefund: (body: CreateRefund) => Promise<string | null>;
   /** Makes this refund's key; a test passes its own. */
@@ -79,57 +79,19 @@ function selectionOf(choices: Choices, order: OrderDetail): RefundSelection | nu
 const refundableTickets = (order: OrderDetail) =>
   order.tickets.filter(({ status, isRefunding }) => status === 'VALID' && !isRefunding);
 
-/** What the server answered, and the choice it answered for. */
-type Answer = { asked: string; quote: RefundQuote | null; problem: string | null };
-
-/**
- * The server's quote for the choices as they settle, and why not when it can't give one. An
- * answer for an earlier choice is never shown for this one.
- */
-function useQuote(selection: RefundSelection | null, onQuote: RefundFormProps['onQuote']) {
-  const [answer, setAnswer] = useState<Answer | null>(null);
-  const ask = useEffectEvent(onQuote);
-  const asked = selection === null ? null : JSON.stringify(selection);
-
-  useEffect(() => {
-    if (asked === null) {
-      return;
-    }
-
-    let isCurrent = true;
-    const timer = setTimeout(() => {
-      void ask(JSON.parse(asked) as RefundSelection).then((reply) => {
-        if (isCurrent) {
-          setAnswer(
-            typeof reply === 'string'
-              ? { asked, quote: null, problem: reply }
-              : { asked, quote: reply, problem: null },
-          );
-        }
-      });
-    }, QUOTE_DELAY_MS);
-
-    return () => {
-      isCurrent = false;
-      clearTimeout(timer);
-    };
-  }, [asked]);
-
-  return answer !== null && answer.asked === asked
-    ? { quote: answer.quote, problem: answer.problem }
-    : { quote: null, problem: null };
-}
-
 type TicketChoiceProps = {
   order: OrderDetail;
   chosen: readonly string[];
   onToggle: (ticketId: string) => void;
 };
 
-/** The tickets left to refund, each ticked on or off with a tap anywhere on its line. */
+/**
+ * The tickets left to refund on one card of rows, each ticked on or off with a tap anywhere on
+ * its line, as iOS's lists tick a choice.
+ */
 function TicketChoice({ order, chosen, onToggle }: TicketChoiceProps) {
   return (
-    <Surface className="gap-1 py-1">
+    <ListCard inset="leading" look="inset">
       {refundableTickets(order).map((ticket) => {
         const isChosen = chosen.includes(ticket.id);
 
@@ -138,21 +100,23 @@ function TicketChoice({ order, chosen, onToggle }: TicketChoiceProps) {
             accessibilityLabel={`${ticket.name}, ${ticket.manualCode}`}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: isChosen }}
-            className="flex-row items-center gap-3 py-3"
+            className="min-h-14 flex-row items-center gap-3 px-4 py-3"
             key={ticket.id}
             onPress={() => {
               onToggle(ticket.id);
             }}
           >
-            <Checkbox isSelected={isChosen} />
+            <View className="w-10 items-center">
+              <Checkbox isSelected={isChosen} />
+            </View>
             <View className="flex-1 gap-0.5">
-              <Text className="text-base text-foreground">{ticket.holderName}</Text>
+              <Text className="text-base font-medium text-foreground">{ticket.holderName}</Text>
               <Text className="text-sm text-muted">{`${ticket.name} · ${ticket.manualCode}`}</Text>
             </View>
           </Pressable>
         );
       })}
-    </Surface>
+    </ListCard>
   );
 }
 
@@ -269,7 +233,7 @@ export function RefundForm({ order, onQuote, onRefund, makeKey = randomUUID }: R
   const [isSending, setIsSending] = useState(false);
   const [sendProblem, setSendProblem] = useState<string | null>(null);
   const selection = selectionOf(choices, order);
-  const { quote, problem } = useQuote(selection, onQuote);
+  const { quote, problem } = useRefundQuote(selection, onQuote);
   const isUsed = takesUsed(order, choices);
   const amount = quote && formatMoney(quote.amount);
   const shownProblem = sendProblem ?? problem;
@@ -332,21 +296,48 @@ export function RefundForm({ order, onQuote, onRefund, makeKey = randomUUID }: R
         value={reason}
       />
       {shownProblem !== null && <Notice status="danger" title={shownProblem} />}
-      {amount && (
-        <Text className="text-base text-foreground">{`${t('buyerGets')}: ${amount}`}</Text>
-      )}
-      <Button
+      <RefundSubmit
+        amount={amount}
+        hasChoice={selection !== null}
         isDisabled={!amount || isSending || (isUsed && !overrideScanned)}
         onPress={confirm}
-        size="lg"
-        variant="danger"
-      >
-        {selection === null
-          ? words('chooseWhat')
-          : amount
-            ? t('refundAmount', { amount })
-            : words('quoting')}
-      </Button>
+      />
     </View>
+  );
+}
+
+type RefundSubmitProps = {
+  /** The server's quote, written as money, once it has answered. */
+  amount: string | null;
+  /** Whether the choices name anything to refund yet. */
+  hasChoice: boolean;
+  isDisabled: boolean;
+  onPress: () => void;
+};
+
+/** What the buyer gets back as the form's figure, and the refund that sends it, saying how much. */
+function RefundSubmit({ amount, hasChoice, isDisabled, onPress }: RefundSubmitProps) {
+  const t = useTranslations('orders.refund');
+  const words = useTranslations('orders');
+
+  return (
+    <>
+      {amount && (
+        <Card accessible className="gap-1 p-5">
+          <Text className="text-sm font-medium text-muted">{t('buyerGets')}</Text>
+          <Text className="text-2xl font-semibold text-foreground tabular-nums">{amount}</Text>
+        </Card>
+      )}
+      <Button isDisabled={isDisabled} onPress={onPress} size="lg" variant="danger">
+        {amount ? <Icon name="refund" size={18} tone="danger-foreground" /> : null}
+        <Button.Label>
+          {hasChoice
+            ? amount
+              ? t('refundAmount', { amount })
+              : words('quoting')
+            : words('chooseWhat')}
+        </Button.Label>
+      </Button>
+    </>
   );
 }

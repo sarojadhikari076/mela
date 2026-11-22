@@ -61,7 +61,6 @@
     "noOrganisations": "तपाईं अहिलेसम्म कुनै संस्थाको टोलीमा हुनुहुन्न।",
     "active": "सक्रिय",
     "switchTo": "{name} मा जानुहोस्",
-    "switch": "जानुहोस्",
     "switchFailed": "संस्था बदल्न सकिएन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।"
   },
   "account": {
@@ -199,7 +198,6 @@
   },
   "organisations": {
     "title": "तपाईंका संस्थाहरू",
-    "active": "सक्रिय",
     "switchTo": "{name} मा जानुहोस्",
     "switchFailed": "बदलिएन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।"
   },
@@ -209,7 +207,7 @@
     "retry": "फेरि प्रयास गर्नुहोस्",
     "call": "फोन गर्नुहोस्",
     "callFamily": "{name} परिवारलाई फोन गर्नुहोस्",
-    "opensDashboard": "ड्यासबोर्डमा खुल्छ",
+    "opensBooking": "बुकिङ खुल्छ",
     "figures": {
       "functions": "यो हप्ताका समारोह",
       "saaitSold": "साइत बिक्री, {month}",
@@ -923,7 +921,9 @@
       "printProblem": "टिकट प्रिन्ट हुन सकेन। बरु QR कोड देखाउनुहोस्, वा फेरि प्रयास गर्नुहोस्।",
       "next": "अर्को बिक्री",
       "share": "टिकट सेयर गर्नुहोस्"
-    }
+    },
+    "total": "जम्मा",
+    "ticketCount": "{count, plural, other {{count, number, count} टिकट}}"
   },
   "organiserHome": {
     "title": "गृहपृष्ठ",
@@ -937,7 +937,6 @@
     "orders": "अर्डर",
     "itemsSold": "बिकेका टिकट र सामान",
     "change": "अघिल्ला दिनभन्दा {percent} {direction, select, up {बढी} other {कम}}",
-    "changeShort": "{percent} {direction, select, up {बढी} other {कम}}",
     "byDay": "दिनअनुसार आम्दानी",
     "byDayLabel": "दिनअनुसार आम्दानी: पछिल्ला {count, number, count} दिनमा {total}",
     "noSales": "पछिल्ला {count, number, count} दिनमा कुनै बिक्री भएन",
@@ -961,7 +960,12 @@
       "SALES_ENDING": "एक हप्ताभित्र बिक्री सकिन्छ",
       "SOLD_OUT": "सबै बिकियो",
       "PAUSED": "बिक्री रोकिएको छ"
-    }
+    },
+    "seeAll": "सबै हेर्नुहोस्",
+    "seeAllOrders": "सबै अर्डर हेर्नुहोस्",
+    "seeAllEvents": "सबै कार्यक्रम हेर्नुहोस्",
+    "vsBefore": "अघिल्ला {count, number, count} दिनको तुलनामा",
+    "today": "आज"
   },
   "orders": {
     "page": {
@@ -1419,7 +1423,6 @@
       "archivedBody": "यो तपाईंको अभिलेखका लागि यहीँ रहन्छ, र परिवर्तन गर्न मिल्दैन।",
       "kpis": {
         "revenue": "आम्दानी",
-        "revenueDetail": "{orders, number, count} अर्डर, तपाईंले {receives} पाउनुहुन्छ",
         "sold": "बिकेको",
         "soldDetail": "{capacity, number, count} मध्ये · {name}",
         "noLimit": "सीमा राख्न टिकट थप्नुहोस्",
@@ -1475,8 +1478,6 @@
     "tab": "कार्यक्रम",
     "failed": "कार्यक्रमहरू खुलेनन्। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।",
     "retry": "फेरि प्रयास गर्नुहोस्",
-    "soldLine": "{sold, plural, other {{sold, number, count} बिक्यो}} · {gross}",
-    "ticketLine": "{sold, number, count} · {revenue}",
     "checklist": "बिक्रीमा राख्नुअघि",
     "finishOnDashboard": "यी ड्यासबोर्डमा पूरा गर्नुहोस्, अनि यहाँ प्रकाशित गर्नुहोस्।",
     "notFound": "यो कार्यक्रम अब यहाँ छैन।",
@@ -1499,7 +1500,8 @@
       "guestsHint": "कलाकार, टोलीका सदस्य, पत्रकार र साथीहरू, सबैसँग ढोकाका लागि टिकट।",
       "boxOffice": "बक्स अफिस",
       "boxOfficeHint": "विक्रेताका लागि छुट्याइएका टिकट, र हरेकले उठाएको रकम।"
-    }
+    },
+    "soldCount": "{count, plural, other {{count, number, count} बिक्यो}}"
   },
   "live": {
     "live": "लाइभ",

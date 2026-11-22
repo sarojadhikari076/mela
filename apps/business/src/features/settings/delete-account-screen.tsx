@@ -1,8 +1,10 @@
 import { BELOW_HEADER, Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
+import { Icon } from '@mela/native/ui/icon';
+import { IconTile } from '@mela/native/ui/icon-tile';
 import { Button, Input, Label, TextField } from 'heroui-native';
 import { useState } from 'react';
-import { KeyboardAvoidingView, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import type { DeletionResult } from '../../shared/accounts';
@@ -15,18 +17,36 @@ export type DeleteAccountScreenProps = {
   onKeep: () => void;
 };
 
+type Refusal = Exclude<DeletionResult, { outcome: 'deleted' }>;
+
+type RefusalNoticeProps = { refusal: Refusal | null };
+
+/** Why it wasn't deleted: the organisations to hand over or close first, or no connection. */
+function RefusalNotice({ refusal }: RefusalNoticeProps) {
+  const t = useTranslations('deleteAccount');
+
+  if (refusal?.outcome === 'blocked') {
+    return (
+      <Notice status="danger" title={t('blocked')}>
+        {refusal.blockedBy.join(' · ')}
+      </Notice>
+    );
+  }
+
+  return refusal?.outcome === 'failed' ? <Notice status="danger" title={t('failed')} /> : null;
+}
+
 /**
  * Deleting the account in use (decisions 767 and 994), as on the dashboard: what goes and what
  * stays, the address typed back before the button works, and the organisations to hand over or
- * close first when the API won't yet. App Store and Play require a way to do this in the app.
+ * close first when the API won't yet. App Store and Play require a way to do this in the app. Its
+ * one button is the danger colour, the way to keep the account quiet under it.
  */
 export function DeleteAccountScreen({ email, onDelete, onKeep }: DeleteAccountScreenProps) {
   const t = useTranslations('deleteAccount');
   const [typed, setTyped] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
-  const [refusal, setRefusal] = useState<Exclude<DeletionResult, { outcome: 'deleted' }> | null>(
-    null,
-  );
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
   const matches = typed.trim().toLowerCase() === email.toLowerCase();
 
   async function remove() {
@@ -44,48 +64,59 @@ export function DeleteAccountScreen({ email, onDelete, onKeep }: DeleteAccountSc
 
   return (
     <Screen edges={BELOW_HEADER}>
-      <KeyboardAvoidingView behavior="padding" className="flex-1 gap-8 p-6">
-        <View className="gap-2">
-          <Text accessibilityRole="header" className="text-3xl font-bold text-foreground">
-            {t('question')}
-          </Text>
-          <Text className="text-base text-muted">{t('body')}</Text>
-          <Text className="text-base text-muted">{t('description')}</Text>
-        </View>
+      <KeyboardAvoidingView behavior="padding" className="flex-1">
+        <ScrollView
+          contentContainerClassName="gap-7 px-5 pb-10 pt-4"
+          keyboardDismissMode="interactive"
+          keyboardShouldPersistTaps="handled"
+        >
+          <View className="gap-4">
+            <IconTile name="delete" size="lg" tone="danger" />
+            <View className="gap-2">
+              <Text
+                accessibilityRole="header"
+                className="text-[28px] font-bold leading-[35px] text-foreground"
+              >
+                {t('question')}
+              </Text>
+              <Text className="text-base text-foreground">{t('body')}</Text>
+              <Text className="text-sm text-muted">{t('description')}</Text>
+            </View>
+          </View>
 
-        {refusal?.outcome === 'blocked' && (
-          <Notice status="danger" title={t('blocked')}>
-            {refusal.blockedBy.join(' · ')}
-          </Notice>
-        )}
-        {refusal?.outcome === 'failed' && <Notice status="danger" title={t('failed')} />}
+          <RefusalNotice refusal={refusal} />
 
-        <View className="gap-4">
-          <TextField>
-            <Label>{t('email')}</Label>
-            <Input
-              accessibilityLabel={t('email')}
-              autoCapitalize="none"
-              autoComplete="off"
-              autoCorrect={false}
-              keyboardType="email-address"
-              onChangeText={setTyped}
-              placeholder={email}
-              spellCheck={false}
-              value={typed}
-            />
-          </TextField>
-          <Button
-            isDisabled={!matches || isDeleting}
-            onPress={() => void remove()}
-            variant="danger"
-          >
-            {t('confirm')}
-          </Button>
-          <Button isDisabled={isDeleting} onPress={onKeep} variant="tertiary">
-            {t('keep')}
-          </Button>
-        </View>
+          <View className="gap-4">
+            <TextField>
+              <Label>{t('email')}</Label>
+              <Input
+                accessibilityLabel={t('email')}
+                autoCapitalize="none"
+                autoComplete="off"
+                autoCorrect={false}
+                keyboardType="email-address"
+                onChangeText={setTyped}
+                placeholder={email}
+                spellCheck={false}
+                value={typed}
+              />
+            </TextField>
+            <View className="gap-2">
+              <Button
+                isDisabled={!matches || isDeleting}
+                onPress={() => void remove()}
+                size="lg"
+                variant="danger"
+              >
+                <Icon name="delete" size={18} tone="danger-foreground" />
+                <Button.Label>{t('confirm')}</Button.Label>
+              </Button>
+              <Button isDisabled={isDeleting} onPress={onKeep} size="lg" variant="ghost">
+                {t('keep')}
+              </Button>
+            </View>
+          </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
   );

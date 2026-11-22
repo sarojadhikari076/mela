@@ -1,12 +1,13 @@
-import { BOOKING_STATUSES, type BookingList, type BookingRow } from '@mela/contracts';
+import { surnameOf, BOOKING_STATUSES, type BookingList, type BookingRow } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { Screen } from '@mela/native/screen';
-import { Text } from '@mela/native/text';
-import { Button, SearchField, Spinner, TagGroup } from 'heroui-native';
+import { ListRow } from '@mela/native/ui/row';
 import type { ReactNode } from 'react';
-import { FlatList, Platform, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { Choice } from '../../shared/choice';
+import { InitialsAvatar } from '../../shared/initials-avatar';
+import { ListSearch, PagedList, type PagedListWords } from '../../shared/paged-list';
 import { useSlotText, type Names } from '../../shared/slot-text';
 import { BookingStatusChip } from '../../shared/status-chip';
 
@@ -25,7 +26,8 @@ export type BookingsScreenProps = {
   names: Names;
   notices?: ReactNode;
   isRefreshing: boolean;
-  isLoadingMore: boolean;
+  /** Whether another page waits past the last row. */
+  hasMore: boolean;
   onSearch: (text: string) => void;
   onStatus: (status: BookingsFilter['status']) => void;
   onRefresh: () => void;
@@ -35,164 +37,112 @@ export type BookingsScreenProps = {
 };
 
 /**
- * A venue's enquiries and bookings (doc 22, decision 822; decision 997): a search by name or
- * number, a tag a state with its count, then the families, 25 at a time as the list scrolls. A row
- * is a ledger line: the family and its state, the function under it, what is due beside it.
+ * A venue's enquiries and bookings (doc 22, decision 822; decisions 997 and 1015): a search by name
+ * or number, the states as pills each with its count, then the families on one card, 25 at a time
+ * as the list scrolls. A row is a ledger line: the family and the function under it, what is due
+ * and its state at the end.
  */
 export function BookingsScreen(props: BookingsScreenProps) {
-  const { pages, names, isRefreshing, isLoadingMore, onRefresh, onLoadMore, onOpen } = props;
-  const rows = pages?.flatMap(({ items }) => items) ?? [];
+  const { pages, names, onOpen } = props;
+  const t = useTranslations('bookings.list');
+  const words = useEmptyWords(props);
+  const rows = pages?.flatMap(({ items }) => items);
   const currency = pages?.[0]?.currency ?? 'NPR';
 
   return (
-    <Screen edges={Platform.OS === 'ios' ? ['left', 'right'] : ['top', 'left', 'right']}>
-      <FlatList
-        ItemSeparatorComponent={Gap}
-        ListEmptyComponent={<Empty {...props} />}
-        ListFooterComponent={isLoadingMore ? <Spinner className="mt-4 self-center" /> : undefined}
-        ListHeaderComponent={<Top {...props} />}
-        contentContainerClassName="p-6"
-        contentInsetAdjustmentBehavior="automatic"
-        data={rows}
-        keyExtractor={({ id }) => id}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
-        onEndReached={onLoadMore}
-        onEndReachedThreshold={0.5}
-        refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={isRefreshing} />}
-        renderItem={({ item }) => (
-          <Row
-            currency={currency}
-            names={names}
-            onOpen={() => {
-              onOpen(item.id);
-            }}
-            row={item}
-          />
-        )}
-      />
-    </Screen>
-  );
-}
-
-function Gap() {
-  return <View className="h-2" />;
-}
-
-/** The header, the search and the state tags, which scroll away with the list. */
-function Top({ header, notices, search, filter, pages, onSearch, onStatus }: BookingsScreenProps) {
-  const t = useTranslations('bookings.list');
-  const counts = pages?.[0]?.counts;
-  const label = (text: string, count: number | undefined) =>
-    count === undefined ? text : `${text} ${String(count)}`;
-
-  return (
-    <View className="mb-4 gap-4">
-      {header}
-      {notices}
-      <SearchField onChange={onSearch} value={search}>
-        <SearchField.Group>
-          <SearchField.SearchIcon />
-          <SearchField.Input
-            accessibilityLabel={t('search')}
-            // A family's name or number, never the phone's own details or a word to correct.
-            autoComplete="off"
-            autoCorrect={false}
-            placeholder={t('search')}
-            spellCheck={false}
-            textContentType="none"
-          />
-          <SearchField.ClearButton />
-        </SearchField.Group>
-      </SearchField>
-      <ScrollView
-        horizontal
-        keyboardShouldPersistTaps="handled"
-        showsHorizontalScrollIndicator={false}
-      >
-        <TagGroup
-          onSelectionChange={(keys) => {
-            const [status] = [...keys];
-
-            onStatus(BOOKING_STATUSES.find((each) => each === status) ?? null);
+    <PagedList
+      // A state with none in it offers the way back to every booking.
+      emptyAction={
+        props.filter.status === null
+          ? undefined
+          : {
+              label: t('showAll'),
+              onPress: () => {
+                props.onStatus(null);
+              },
+            }
+      }
+      emptyIcon="inbox"
+      failed={props.failed}
+      hasLeading
+      hasMore={props.hasMore}
+      isRefreshing={props.isRefreshing}
+      keyOf={({ id }) => id}
+      onMore={props.onLoadMore}
+      onRefresh={props.onRefresh}
+      onRetry={props.onRetry}
+      render={(row) => (
+        <BookingLine
+          currency={currency}
+          names={names}
+          onOpen={() => {
+            onOpen(row.id);
           }}
-          selectedKeys={[filter.status ?? ALL]}
-          selectionMode="single"
-          size="sm"
-        >
-          <TagGroup.List className="flex-nowrap">
-            <TagGroup.Item id={ALL}>{label(t('all'), counts?.ALL)}</TagGroup.Item>
-            {BOOKING_STATUSES.map((status) => (
-              <TagGroup.Item key={status} id={status}>
-                {label(t(`tab.${status}`), counts?.[status])}
-              </TagGroup.Item>
-            ))}
-          </TagGroup.List>
-        </TagGroup>
-      </ScrollView>
-    </View>
+          row={row}
+        />
+      )}
+      rows={rows}
+      top={<Top {...props} />}
+      words={words}
+    />
   );
 }
 
-/** Nothing to list: still reading, couldn't read, none yet, or none that match. */
-function Empty({ pages, failed, filter, onRetry, onStatus }: BookingsScreenProps) {
+/** What an empty list says: none yet, none that match, or none in the state chosen. */
+function useEmptyWords({ pages, filter }: BookingsScreenProps): PagedListWords {
   const t = useTranslations('bookings.list');
-
-  if (pages === undefined) {
-    return failed ? (
-      <View className="items-start gap-3">
-        <Text className="text-base text-foreground">{t('failed')}</Text>
-        <Button onPress={onRetry} variant="secondary">
-          {t('retry')}
-        </Button>
-      </View>
-    ) : (
-      <Spinner className="mt-12 self-center" />
-    );
-  }
-
   const isSearched = filter.q !== '';
-  const nothingAtAll = pages[0]?.counts.ALL === 0 && !isSearched;
+  const nothingAtAll = pages?.[0]?.counts.ALL === 0 && !isSearched;
+  const words = { failed: t('failed'), retry: t('retry') };
 
   if (nothingAtAll) {
-    return <Line title={t('noneYet')} body={t('noneYetHint')} />;
+    return { ...words, emptyTitle: t('noneYet'), emptyHint: t('noneYetHint') };
   }
 
   if (isSearched || filter.status === null) {
-    return <Line title={t('noMatch')} body={t('noMatchHint')} />;
+    return { ...words, emptyTitle: t('noMatch'), emptyHint: t('noMatchHint') };
   }
 
+  // The pill for every booking sits just above, as the way back.
+  return { ...words, emptyTitle: t(`none.${filter.status}`), emptyHint: t('noneYetHint') };
+}
+
+/** The header, the search and the state pills, which scroll away with the list. */
+function Top({ header, notices, search, filter, pages, onSearch, onStatus }: BookingsScreenProps) {
+  const t = useTranslations('bookings.list');
+  const counts = pages?.[0]?.counts;
+
   return (
-    <View className="items-start gap-3">
-      <Text className="text-base text-muted">{t(`none.${filter.status}`)}</Text>
-      <Button
-        onPress={() => {
-          onStatus(null);
+    <View className="gap-4">
+      {header}
+      {notices}
+      <ListSearch label={t('search')} onChange={onSearch} value={search} />
+      <Choice
+        label={t('title')}
+        onChange={(status) => {
+          onStatus(BOOKING_STATUSES.find((each) => each === status) ?? null);
         }}
-        size="sm"
-        variant="secondary"
-      >
-        {t('showAll')}
-      </Button>
+        options={[
+          { value: ALL, label: t('all'), count: counts?.ALL },
+          ...BOOKING_STATUSES.map((status) => ({
+            value: status,
+            label: t(`tab.${status}`),
+            count: counts?.[status],
+          })),
+        ]}
+        value={filter.status ?? ALL}
+      />
     </View>
   );
 }
 
-type LineProps = { title: string; body: string };
+type BookingLineProps = { row: BookingRow; names: Names; currency: string; onOpen: () => void };
 
-function Line({ title, body }: LineProps) {
-  return (
-    <View className="gap-1 py-8">
-      <Text className="text-center text-base font-semibold text-foreground">{title}</Text>
-      <Text className="text-center text-sm text-muted">{body}</Text>
-    </View>
-  );
-}
-
-type RowProps = { row: BookingRow; names: Names; currency: string; onOpen: () => void };
-
-/** The family and its state; the function, or what they asked for; what is still due. */
-function Row({ row, names, currency, onOpen }: RowProps) {
+/**
+ * The family, by the first letter of their name; the function, or what they asked for, under it;
+ * what is still due at the end, with the booking's state under that.
+ */
+function BookingLine({ row, names, currency, onOpen }: BookingLineProps) {
   const t = useTranslations('bookings.list');
   const slotText = useSlotText(names);
   const isStanding =
@@ -202,35 +152,21 @@ function Row({ row, names, currency, onOpen }: RowProps) {
     : isStanding
       ? slotText(row.slot)
       : t('askedFor', { slot: slotText(row.slot) });
-  const due =
-    row.dueMinor === null
-      ? null
-      : row.dueMinor === 0
-        ? t('paid')
-        : t('due', { amount: formatMoney({ amountMinor: row.dueMinor, currency }) });
+  const isDue = row.dueMinor !== null && row.dueMinor > 0;
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      className="gap-1.5 rounded-2xl bg-surface px-4 py-3 active:opacity-70"
+    <ListRow
+      leading={<InitialsAvatar name={surnameOf(row.familyName)} size="sm" />}
       onPress={onOpen}
-    >
-      <View className="flex-row items-center justify-between gap-3">
-        <Text className="shrink text-base font-semibold text-foreground" numberOfLines={1}>
-          {row.familyName}
-        </Text>
-        <BookingStatusChip status={row.status} />
-      </View>
-      <Text className={`text-sm ${row.slot ? 'text-foreground' : 'text-muted'}`} numberOfLines={2}>
-        {where}
-      </Text>
-      {due !== null && (
-        <Text
-          className={`text-sm tabular-nums ${row.dueMinor === 0 ? 'text-muted' : 'text-foreground'}`}
-        >
-          {due}
-        </Text>
-      )}
-    </Pressable>
+      subtitle={where}
+      title={row.familyName}
+      trailing={<BookingStatusChip status={row.status} />}
+      value={
+        isDue
+          ? t('due', { amount: formatMoney({ amountMinor: row.dueMinor ?? 0, currency }) })
+          : undefined
+      }
+      valueDetail={row.dueMinor === 0 ? t('paid') : undefined}
+    />
   );
 }

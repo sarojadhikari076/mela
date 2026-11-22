@@ -12,6 +12,8 @@ export function InitialsAvatar({ name, size = 'md' }: InitialsAvatarProps) {
     <Avatar
       accessibilityElementsHidden
       alt=""
+      // The text colour on a soft grey, not the accent: an initial isn't something to press.
+      color="default"
       importantForAccessibility="no-hide-descendants"
       size={size}
     >

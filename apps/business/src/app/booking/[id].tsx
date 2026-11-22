@@ -1,9 +1,6 @@
 import { roleCan, type OrganizationRole } from '@mela/contracts';
-import { Text } from '@mela/native/text';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Button, Spinner } from 'heroui-native';
-import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { BookingScreen } from '../../features/bookings/booking-screen';
@@ -17,6 +14,7 @@ import { useBookingActions } from '../../features/bookings/use-booking-actions';
 import { headcountQuery } from '../../features/functions/functions-query';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
+import { RunningPage } from '../../shared/running-page';
 import { namesOf } from '../../shared/slot-text';
 import { usePull } from '../../shared/use-pull';
 
@@ -28,33 +26,12 @@ function rightsOf(role: OrganizationRole | undefined) {
   };
 }
 
-type WaitingProps = { failed: boolean; onRetry: () => void };
-
-/** While the booking is read, or once it couldn't be. */
-function Waiting({ failed, onRetry }: WaitingProps) {
-  const t = useTranslations('bookings.booking');
-
-  return (
-    <View className="flex-1 items-center justify-center gap-3 p-6">
-      {failed ? (
-        <>
-          <Text className="text-base text-foreground">{t('failed')}</Text>
-          <Button onPress={onRetry} variant="secondary">
-            {t('retry')}
-          </Button>
-        </>
-      ) : (
-        <Spinner />
-      )}
-    </View>
-  );
-}
-
 /**
  * One family's booking, pushed from the list (decision 997). Kept on the phone, so the booking
  * last opened shows offline with when it was fetched, as M2's exit test asks.
  */
 export default function BookingRoute() {
+  const t = useTranslations('bookings.booking');
   const { id: bookingId } = useLocalSearchParams<{ id: string }>();
   const { organisation } = useActiveOrganisation();
   const organizationId = organisation?.id ?? '';
@@ -74,28 +51,30 @@ export default function BookingRoute() {
   return (
     <>
       <Stack.Screen options={{ title: '' }} />
-      {booking.data ? (
-        <BookingScreen
-          {...actions}
-          booking={booking.data}
-          canTake={can.take}
-          canWrite={can.write}
-          hasTerms={Boolean(setup.data?.terms)}
-          headcount={headcount.data}
-          money={money.data}
-          isRefreshing={pull.isRefreshing}
-          names={names}
-          notices={<OfflineNotice updatedAt={booking.dataUpdatedAt} />}
-          onRefresh={pull.onRefresh}
-        />
-      ) : (
-        <Waiting
-          failed={booking.isError}
-          onRetry={() => {
-            void booking.refetch();
-          }}
-        />
-      )}
+      <RunningPage
+        failed={booking.isError}
+        isLoaded={booking.data !== undefined}
+        isRefreshing={pull.isRefreshing}
+        onRefresh={pull.onRefresh}
+        onRetry={() => {
+          void booking.refetch();
+        }}
+        words={{ failed: t('failed'), retry: t('retry') }}
+      >
+        {booking.data && (
+          <BookingScreen
+            {...actions}
+            booking={booking.data}
+            canTake={can.take}
+            canWrite={can.write}
+            hasTerms={Boolean(setup.data?.terms)}
+            headcount={headcount.data}
+            money={money.data}
+            names={names}
+            notices={<OfflineNotice updatedAt={booking.dataUpdatedAt} />}
+          />
+        )}
+      </RunningPage>
     </>
   );
 }

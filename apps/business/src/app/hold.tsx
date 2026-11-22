@@ -4,11 +4,10 @@ import {
   bookingsControllerMove,
 } from '@mela/api-client';
 import type { CalendarSlot } from '@mela/contracts';
-import { Text } from '@mela/native/text';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useToast } from 'heroui-native';
-import { Alert, View } from 'react-native';
+import { Alert } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { bookingQuery, venueSetupQuery } from '../features/bookings/bookings-query';
@@ -40,7 +39,7 @@ export default function HoldRoute() {
   const slotText = useSlotText(namesOf(setup.data ?? { halls: [], shifts: [] }));
   const call = useVenueCall(organizationId);
   // A hold being moved opens on its own day.
-  const { title, span, ...calendar } = useMonthCalendar(
+  const calendar = useMonthCalendar(
     organizationId,
     booking.data?.slot ? { selected: booking.data.slot.date } : undefined,
   );
@@ -88,18 +87,7 @@ export default function HoldRoute() {
         options={{ title: t(isAgreed ? 'moveDateTitle' : isMove ? 'moveTitle' : 'holdTitle') }}
       />
       <SheetCancel />
-      <CalendarScreen
-        {...calendar}
-        canWrite
-        hasViews={false}
-        header={
-          <View className="gap-0.5">
-            <Text className="text-2xl font-bold text-foreground">{title}</Text>
-            {span !== undefined && <Text className="text-sm text-muted">{span}</Text>}
-          </View>
-        }
-        onOpenSlot={act}
-      />
+      <CalendarScreen {...calendar} canWrite hasViews={false} onOpenSlot={act} />
     </>
   );
 }

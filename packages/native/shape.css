@@ -1,0 +1,12 @@
+/*
+ * Where the phone's shapes differ from the web's (decision 1015). The web keeps the Netflix
+ * preset's 2px base, which suits a dense desk screen, but on a phone it drew 6px cards and 2px
+ * fields beside iOS's own continuous sheets, tabs and grouped lists, and read as a web page in a
+ * frame. The phone takes HeroUI Native's own base and field radius instead, as its DESIGN.md sets
+ * them: cards and buttons at 24px, chips at 12px, fields at 14px. Colours still come from the web
+ * (`theme.css`, decision 987); only the shapes are the phone's.
+ */
+@theme {
+  --radius: 0.5rem;
+  --field-radius: 0.875rem;
+}

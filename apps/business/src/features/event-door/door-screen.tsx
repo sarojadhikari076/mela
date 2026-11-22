@@ -1,11 +1,16 @@
 import type { CheckinStats, EventStaffList, GateView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { Button, Card, Chip } from 'heroui-native';
+import { Notice } from '@mela/native/ui/notice';
+import { ProgressBar } from '@mela/native/ui/progress-bar';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { SeeAll } from '@mela/native/ui/section';
+import { Card, Chip, Separator } from 'heroui-native';
+import { Fragment } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Notice } from '../../shared/form-parts';
+import { InitialsAvatar } from '../../shared/initials-avatar';
 import { LiveLine } from '../../shared/live-line';
 import { EmptyLine, RowList, Section } from '../../shared/row-list';
 import { RunningPage } from '../../shared/running-page';
@@ -47,40 +52,58 @@ export type DoorScreenProps = {
 
 type ArrivalsProps = { arrivals: CheckinStats; gates: readonly GateView[]; live: LiveState };
 
-/** How many are in, of how many the tickets admit, and by which gate, as the scanners sync. */
+/**
+ * How many are in, of how many the tickets admit, as the page's figure with a bar drawing to it,
+ * live as the scanners sync; and under it, how many came in by each gate.
+ */
 function Arrivals({ arrivals, gates, live }: ArrivalsProps) {
   const t = useTranslations('eventDoor');
   const share = arrivals.total === 0 ? 0 : Math.min(arrivals.arrived / arrivals.total, 1);
+  const inOf = t('inOf', { admitted: arrivals.arrived, total: arrivals.total });
 
   return (
-    <Card>
-      <Card.Body className="gap-3">
-        <LiveLine live={live} />
+    <Card className="gap-4 p-5">
+      <LiveLine live={live} />
+      <View className="gap-3">
         {/* People, not tickets: a household's pass counts those it let in (decision 930). */}
         <Text
           accessibilityLiveRegion="polite"
-          className="text-3xl font-semibold text-foreground tabular-nums"
+          adjustsFontSizeToFit
+          className="text-4xl font-bold text-foreground tabular-nums"
+          numberOfLines={1}
         >
-          {t('inOf', { admitted: arrivals.arrived, total: arrivals.total })}
+          {inOf}
         </Text>
-        <View className="h-2 overflow-hidden rounded-full bg-default">
-          <View className="h-full rounded-full bg-accent" style={{ width: `${share * 100}%` }} />
+        <ProgressBar accessibilityLabel={inOf} value={share} />
+      </View>
+      {gates.length > 0 && (
+        <View className="gap-3">
+          {gates.map(({ id, name }, index) => (
+            <Fragment key={id}>
+              {index > 0 && <Separator />}
+              <View accessible className="flex-row items-center justify-between gap-3">
+                <Text className="flex-1 text-base text-foreground">{name}</Text>
+                <Text className="text-base font-medium text-muted tabular-nums">
+                  {t('gateIn', {
+                    count: formatCount(
+                      arrivals.byGate.find(({ gateId }) => gateId === id)?.admitted ?? 0,
+                    ),
+                  })}
+                </Text>
+              </View>
+            </Fragment>
+          ))}
         </View>
-        {gates.map(({ id, name }) => (
-          <View accessible className="flex-row justify-between gap-3" key={id}>
-            <Text className="flex-1 text-base text-foreground">{name}</Text>
-            <Text className="text-base text-muted tabular-nums">
-              {t('gateIn', {
-                count: formatCount(
-                  arrivals.byGate.find(({ gateId }) => gateId === id)?.admitted ?? 0,
-                ),
-              })}
-            </Text>
-          </View>
-        ))}
-      </Card.Body>
+      )}
     </Card>
   );
+}
+
+type AddProps = { label: string; onPress: () => void };
+
+/** A section's way to add one, beside its title. */
+function AddButton({ label, onPress }: AddProps) {
+  return <SeeAll icon="add" label={label} onPress={onPress} />;
 }
 
 type GatesProps = Pick<DoorScreenProps, 'tickets' | 'canManage' | 'onAddGate' | 'onGate'> & {
@@ -93,22 +116,17 @@ function Gates({ gates, tickets, canManage, onAddGate, onGate }: GatesProps) {
 
   return (
     <Section
-      action={
-        canManage && (
-          <Button onPress={onAddGate} size="sm" variant="secondary">
-            {t('add')}
-          </Button>
-        )
-      }
+      action={canManage && <AddButton label={t('add')} onPress={onAddGate} />}
       description={t('description')}
       title={t('title')}
     >
       {gates.length === 0 ? (
-        <EmptyLine hint={t('emptyHint')} title={t('emptyTitle')} />
+        <EmptyLine hint={t('emptyHint')} icon="gate" title={t('emptyTitle')} />
       ) : (
         <RowList
           rows={gates.map((gate) => ({
             key: gate.id,
+            icon: 'gate',
             title: gate.name,
             description: namesOf(gate.ticketTypeIds, tickets, t('everyTicket')),
             accessibilityLabel: t('edit', { name: gate.name }),
@@ -129,44 +147,45 @@ type TeamProps = Pick<DoorScreenProps, 'canChange' | 'onAddPerson' | 'onPerson'>
   gates: readonly GateView[];
 };
 
-/** Who runs the event and who scans at it, with each door staff member's gates. */
+/** Who runs the event and who scans at it, each by their initials, door staff with their gates. */
 function Team({ staff, gates, canChange, onAddPerson, onPerson }: TeamProps) {
   const t = useTranslations('eventDoor.team');
   const roles = useTranslations('roles');
 
   return (
     <Section
-      action={
-        <Button onPress={onAddPerson} size="sm" variant="secondary">
-          {t('add')}
-        </Button>
-      }
+      action={<AddButton label={t('add')} onPress={onAddPerson} />}
       description={t('description')}
       title={t('title')}
     >
       {staff.items.length === 0 ? (
-        <EmptyLine hint={t('emptyHint')} title={t('emptyTitle')} />
+        <EmptyLine hint={t('emptyHint')} icon="team" title={t('emptyTitle')} />
       ) : (
-        <RowList
-          rows={staff.items.map((person) => ({
-            key: person.userId,
-            title: person.name,
-            description: person.email,
-            suffix: (
-              <Chip color="default" size="sm" variant="soft">
-                {person.role === 'door_staff'
-                  ? namesOf(person.gateIds, gates, t('anyGate'))
-                  : roles(person.role)}
-              </Chip>
-            ),
-            accessibilityLabel: t('change', { name: person.name }),
-            onPress: canChange(person)
-              ? () => {
-                  onPerson(person);
-                }
-              : undefined,
-          }))}
-        />
+        <ListCard inset="leading">
+          {staff.items.map((person) => (
+            <ListRow
+              accessibilityLabel={t('change', { name: person.name })}
+              key={person.userId}
+              leading={<InitialsAvatar name={person.name} size="sm" />}
+              onPress={
+                canChange(person)
+                  ? () => {
+                      onPerson(person);
+                    }
+                  : undefined
+              }
+              subtitle={person.email}
+              title={person.name}
+              trailing={
+                <Chip color="default" size="sm" variant="soft">
+                  {person.role === 'door_staff'
+                    ? namesOf(person.gateIds, gates, t('anyGate'))
+                    : roles(person.role)}
+                </Chip>
+              }
+            />
+          ))}
+        </ListCard>
       )}
     </Section>
   );
@@ -194,7 +213,11 @@ export function DoorScreen(props: DoorScreenProps) {
         <>
           <Arrivals arrivals={arrivals} gates={gates} live={props.live} />
           {arrivals.conflicts > 0 && (
-            <Notice status="warning" title={t('conflicts', { count: arrivals.conflicts })} />
+            <Notice
+              icon="alert"
+              title={t('conflicts', { count: arrivals.conflicts })}
+              tone="warning"
+            />
           )}
           <Gates {...props} gates={gates} />
           {staff && <Team {...props} gates={gates} staff={staff} />}

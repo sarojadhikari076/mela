@@ -1,6 +1,8 @@
 import type { CurrencyCode, LedgerEntry } from '@mela/contracts';
-import { formatDateIn, formatDateTimeIn, formatMoney } from '@mela/i18n';
-import { Text } from '@mela/native/text';
+import { formatDayMonthIn, formatMoney, formatTimeIn } from '@mela/i18n';
+import type { IconName } from '@mela/native/ui/icon';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { ListRow } from '@mela/native/ui/row';
 import { Button } from 'heroui-native';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
@@ -31,42 +33,53 @@ export type StatementScreenProps = {
 
 type EntryLineProps = { entry: LedgerEntry; timeZone: string; now: number };
 
-/** One movement: what it was, for which event and order, when, and how much each way. */
+/** Each kind of movement's icon: an order paid, money going back, a fee, a payout. */
+const KIND_ICONS: Record<LedgerEntry['kind'], IconName> = {
+  SALE_PROCEEDS: 'order',
+  BOX_OFFICE_FEE: 'boxOffice',
+  BOX_OFFICE_FEE_REVERSED: 'undo',
+  REFUND: 'refund',
+  PAYOUT: 'payout',
+  PAYOUT_RETURNED: 'undo',
+  BOX_OFFICE_FEE_PAID: 'cash',
+  ADJUSTMENT: 'edit',
+};
+
+/**
+ * One movement as a ledger line (decision 1015): what it was, its tile green when money came in;
+ * when, and for which event and order, under it; the amount at the end, and until when it's held.
+ */
 function EntryLine({ entry, timeZone, now }: EntryLineProps) {
   const t = useTranslations('finance.statement');
   const language = useLocale();
+  const zone = { timeZone, language };
   const isHeld = entry.availableAt !== null && Date.parse(entry.availableAt) > now;
 
   return (
-    <View accessible className="gap-0.5 py-3">
-      <View className="flex-row justify-between gap-3">
-        <Text className="flex-1 text-base text-foreground">{t(`kind.${entry.kind}`)}</Text>
-        <Text
-          className={
-            entry.amount.amountMinor < 0
-              ? 'text-base text-foreground tabular-nums'
-              : 'text-base font-medium text-success tabular-nums'
-          }
-        >
-          {formatMoney(entry.amount)}
-        </Text>
-      </View>
-      <Text className="text-sm text-muted" numberOfLines={2}>
-        {[
-          formatDateTimeIn(entry.occurredAt, { timeZone, language }),
-          entry.event?.name ?? '',
-          entry.order?.code ?? '',
-          entry.memo,
-        ]
-          .filter((part) => part !== '')
-          .join(' · ')}
-      </Text>
-      {isHeld && entry.availableAt && (
-        <Text className="text-sm text-warning">
-          {t('heldUntil', { date: formatDateIn(entry.availableAt, { timeZone, language }) })}
-        </Text>
-      )}
-    </View>
+    <ListRow
+      leading={
+        <IconTile
+          name={KIND_ICONS[entry.kind]}
+          tone={entry.amount.amountMinor < 0 ? 'neutral' : 'success'}
+        />
+      }
+      subtitle={[
+        `${formatDayMonthIn(entry.occurredAt, zone)}, ${formatTimeIn(entry.occurredAt, zone)}`,
+        entry.event?.name ?? '',
+        entry.order?.code ?? '',
+        entry.memo,
+      ]
+        .filter((part) => part !== '')
+        .join(' · ')}
+      subtitleLines={2}
+      title={t(`kind.${entry.kind}`)}
+      value={formatMoney(entry.amount)}
+      valueDetail={
+        isHeld && entry.availableAt
+          ? t('heldUntil', { date: formatDayMonthIn(entry.availableAt, zone) })
+          : undefined
+      }
+    />
   );
 }
 
@@ -83,6 +96,8 @@ export function StatementScreen(props: StatementScreenProps) {
       failed={props.failed}
       hasMore={props.hasMore}
       isRefreshing={props.isRefreshing}
+      emptyIcon="document"
+      hasLeading
       keyOf={({ id }) => id}
       onMore={props.onMore}
       onRefresh={props.onRefresh}
@@ -90,7 +105,7 @@ export function StatementScreen(props: StatementScreenProps) {
       render={(entry) => <EntryLine entry={entry} now={props.now} timeZone={props.timeZone} />}
       rows={props.entries}
       top={
-        <View className="gap-4 pb-2">
+        <View className="gap-4">
           {props.currencies.length > 1 && (
             <Choice
               label={t('currency')}

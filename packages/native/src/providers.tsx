@@ -2,11 +2,14 @@ import { HeroUINativeProvider, type HeroUINativeConfig } from 'heroui-native';
 import { useMemo, type ReactNode } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { MotionProvider } from './ui/motion';
+
 type ProvidersProps = {
   children: ReactNode;
   /**
    * Off in tests: Jest runs Reanimated's web code (decision 983), whose layout animations measure
-   * a DOM that Jest doesn't have, so HeroUI Native's are switched off there as a whole.
+   * a DOM that Jest doesn't have, so HeroUI Native's and Mela's own are switched off there as a
+   * whole (decision 1015).
    */
   animations?: 'on' | 'off';
 };
@@ -24,7 +27,9 @@ export function Providers({ children, animations = 'on' }: ProvidersProps) {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <HeroUINativeProvider config={config}>{children}</HeroUINativeProvider>
+      <HeroUINativeProvider config={config}>
+        <MotionProvider value={animations === 'on'}>{children}</MotionProvider>
+      </HeroUINativeProvider>
     </GestureHandlerRootView>
   );
 }

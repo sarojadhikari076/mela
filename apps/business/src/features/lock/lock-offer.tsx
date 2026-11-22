@@ -14,6 +14,7 @@ export function LockOffer({ methodName, onTurnOn, onDismiss }: LockOfferProps) {
 
   return (
     <OfferCard
+      icon="faceId"
       lead={t('offerLead')}
       notNow={t('notNow')}
       onDismiss={onDismiss}

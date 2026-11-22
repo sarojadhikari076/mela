@@ -1,12 +1,16 @@
 import type { InvitationPreview } from '@mela/contracts';
 import { Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
-import { Button, LinkButton, Spinner } from 'heroui-native';
+import { Icon } from '@mela/native/ui/icon';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { Button, SkeletonGroup, Spinner } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { AuthFrame } from '../../shared/auth-frame';
 import { Notice } from '../../shared/form-parts';
+import { OrganisationMark } from '../../shared/organisation-mark';
 
 /** What the invitation's link came to, as the API answered it. */
 export type InvitationLook =
@@ -32,19 +36,33 @@ export type InviteScreenProps = {
   onLeave: () => void;
 };
 
-type ShapedProps = { title: string; body?: string; children?: ReactNode };
+type ShapedProps = { mark: ReactNode; title: string; body?: string; children?: ReactNode };
 
-function Shaped({ title, body, children }: ShapedProps) {
+/**
+ * An invitation's screen, as the app's own sign-in is laid out: its mark, what it is and why,
+ * centred, then the way on and the way out under it, within a thumb's reach.
+ */
+function Shaped({ mark, title, body, children }: ShapedProps) {
+  return (
+    <AuthFrame lead={body} mark={mark} title={title}>
+      {children}
+    </AuthFrame>
+  );
+}
+
+/** The invitation's shape before it's read: its mark, its words and its button, never a spinner. */
+function Loading() {
+  const t = useTranslations('invite');
+
   return (
     <Screen>
-      <View className="flex-1 justify-center gap-8 p-6">
-        <View className="gap-2">
-          <Text accessibilityRole="header" className="text-3xl font-bold text-foreground">
-            {title}
-          </Text>
-          {body !== undefined && <Text className="text-base text-muted">{body}</Text>}
-        </View>
-        {children}
+      <View accessibilityLabel={t('loading')} accessible className="flex-1 justify-center px-5">
+        <SkeletonGroup className="items-center gap-5" isLoading>
+          <SkeletonGroup.Item className="size-16 rounded-full" />
+          <SkeletonGroup.Item className="h-8 w-56 rounded-lg" />
+          <SkeletonGroup.Item className="h-4 w-72 rounded-full" />
+          <SkeletonGroup.Item className="mt-3 h-12 w-full rounded-full" />
+        </SkeletonGroup>
       </View>
     </Screen>
   );
@@ -69,7 +87,7 @@ function NextStep({ invitation, signedInEmail, isInviteeOnPhone, ...on }: NextSt
 
   if (signedInEmail?.toLowerCase() === invitee) {
     return (
-      <Button isDisabled={on.isJoining} onPress={on.onJoin}>
+      <Button isDisabled={on.isJoining} onPress={on.onJoin} size="lg">
         {on.isJoining ? (
           <Spinner size="sm" />
         ) : (
@@ -81,27 +99,36 @@ function NextStep({ invitation, signedInEmail, isInviteeOnPhone, ...on }: NextSt
 
   if (signedInEmail !== null) {
     return (
-      <View className="gap-3">
-        <Text className="text-base text-muted">
+      <>
+        <Text className="pb-1 text-center text-sm text-muted">
           {t('signedInAsOther', { email: signedInEmail, invitee })}
         </Text>
         {isInviteeOnPhone ? (
-          <Button onPress={on.onSwitchToInvitee}>{t('switchTo', { invitee })}</Button>
+          <Button onPress={on.onSwitchToInvitee} size="lg">
+            <Icon name="switch" size={18} tone="accent-foreground" />
+            <Button.Label>{t('switchTo', { invitee })}</Button.Label>
+          </Button>
         ) : (
-          <Button onPress={on.onAddInvitee}>{t('addInvitee', { invitee })}</Button>
+          <Button onPress={on.onAddInvitee} size="lg">
+            <Icon name="addPerson" size={18} tone="accent-foreground" />
+            <Button.Label>{t('addInvitee', { invitee })}</Button.Label>
+          </Button>
         )}
-      </View>
+      </>
     );
   }
 
   return (
-    <View className="gap-3">
-      <Button onPress={on.onSignInAsInvitee}>{t('signInAs', { invitee })}</Button>
-      <Text className="text-sm text-muted">{t('noAccount')}</Text>
-      <Button onPress={on.onCreateAccount} variant="secondary">
-        {t('createOnWeb')}
+    <>
+      <Button onPress={on.onSignInAsInvitee} size="lg">
+        {t('signInAs', { invitee })}
       </Button>
-    </View>
+      <Text className="pt-2 text-center text-sm text-muted">{t('noAccount')}</Text>
+      <Button onPress={on.onCreateAccount} size="lg" variant="secondary">
+        <Icon name="link" size={18} tone="accent-soft-foreground" />
+        <Button.Label>{t('createOnWeb')}</Button.Label>
+      </Button>
+    </>
   );
 }
 
@@ -113,24 +140,22 @@ export function InviteScreen({ look, problem, onRetry, onLeave, ...rest }: Invit
   const t = useTranslations('invite');
   const roles = useTranslations('roles');
   const leave = (
-    <LinkButton className="self-start" onPress={onLeave} size="sm">
+    <Button onPress={onLeave} size="lg" variant="ghost">
       {t('notNow')}
-    </LinkButton>
+    </Button>
   );
 
   if (look.state === 'loading') {
-    return (
-      <Screen>
-        <View accessibilityLabel={t('loading')} className="flex-1 items-center justify-center">
-          <Spinner />
-        </View>
-      </Screen>
-    );
+    return <Loading />;
   }
 
   if (look.state === 'missing') {
     return (
-      <Shaped body={t('missingBody')} title={t('missingTitle')}>
+      <Shaped
+        body={t('missingBody')}
+        mark={<IconTile name="link" size="lg" tone="warning" />}
+        title={t('missingTitle')}
+      >
         {leave}
       </Shaped>
     );
@@ -138,10 +163,11 @@ export function InviteScreen({ look, problem, onRetry, onLeave, ...rest }: Invit
 
   if (look.state === 'unreachable') {
     return (
-      <Shaped title={t('heading')}>
+      <Shaped mark={<IconTile name="offline" size="lg" tone="warning" />} title={t('heading')}>
         <Notice status="danger" title={t('unreachable')} />
-        <Button onPress={onRetry} variant="secondary">
-          {t('tryAgain')}
+        <Button onPress={onRetry} size="lg">
+          <Icon name="refresh" size={18} tone="accent-foreground" />
+          <Button.Label>{t('tryAgain')}</Button.Label>
         </Button>
         {leave}
       </Shaped>
@@ -152,7 +178,11 @@ export function InviteScreen({ look, problem, onRetry, onLeave, ...rest }: Invit
 
   if (invitation.state !== 'PENDING') {
     return (
-      <Shaped body={t(`closed.${invitation.state}`)} title={t('closedTitle')}>
+      <Shaped
+        body={t(`closed.${invitation.state}`)}
+        mark={<IconTile name="clock" size="lg" />}
+        title={t('closedTitle')}
+      >
         {leave}
       </Shaped>
     );
@@ -165,6 +195,7 @@ export function InviteScreen({ look, problem, onRetry, onLeave, ...rest }: Invit
         email: invitation.email,
         role: roles(invitation.role),
       })}
+      mark={<OrganisationMark name={invitation.organizationName} size="lg" />}
       title={t('join', { organisation: invitation.organizationName })}
     >
       {problem !== null && <Notice status="danger" title={problem} />}

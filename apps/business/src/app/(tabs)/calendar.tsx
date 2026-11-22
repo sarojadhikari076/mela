@@ -1,5 +1,6 @@
 import { roleCan } from '@mela/contracts';
 import { useRouter } from 'expo-router';
+import { useTranslations } from 'use-intl';
 
 import { CalendarScreen } from '../../features/calendar/calendar-screen';
 import { useMonthCalendar } from '../../features/calendar/use-month-calendar';
@@ -28,14 +29,15 @@ export default function CalendarRoute() {
 type VenueCalendarProps = { organizationId: string; canWrite: boolean };
 
 function VenueCalendar({ organizationId, canWrite }: VenueCalendarProps) {
+  const t = useTranslations('calendar');
   const router = useRouter();
-  const { month, title, span, updatedAt, ...calendar } = useMonthCalendar(organizationId);
+  const { month, updatedAt, ...calendar } = useMonthCalendar(organizationId);
 
   return (
     <CalendarScreen
       {...calendar}
       canWrite={canWrite}
-      header={<TabHeader subtitle={span} title={title} />}
+      header={<TabHeader title={t('title')} />}
       notices={<OfflineNotice updatedAt={updatedAt} />}
       onOpenSlot={(date, slot) => {
         router.push({

@@ -1,12 +1,14 @@
 import type { BookingView, QuoteView } from '@mela/contracts';
 import { formatMoney, whenInNepal } from '@mela/i18n';
 import { Text } from '@mela/native/text';
+import { Icon } from '@mela/native/ui/icon';
+import { Section } from '@mela/native/ui/section';
 import { Button, Card, Chip, Separator } from 'heroui-native';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import type { QuoteChannel } from './booking-actions';
-import { Section } from './booking-sections';
+import { EmptyRow, SectionAction } from './booking-sections';
 
 const BASIS_POINTS_IN_PERCENT = 100;
 const IS_OPEN = new Set(['HELD', 'CONFIRMED']);
@@ -50,33 +52,31 @@ export function QuoteSection({ booking, canWrite, onMakeQuote, ...share }: Quote
   return (
     <Section
       action={
-        canQuote && (
-          <Button onPress={onMakeQuote} size="sm" variant={quote ? 'ghost' : 'primary'}>
-            {t(quote ? 'again' : 'make')}
-          </Button>
-        )
+        canQuote &&
+        (quote ? (
+          <SectionAction icon="refresh" label={t('again')} onPress={onMakeQuote} />
+        ) : (
+          <SectionAction icon="add" label={t('make')} onPress={onMakeQuote} />
+        ))
       }
       title={t('title')}
     >
-      <Card>
-        <Card.Body className="gap-3">
-          {quote ? (
-            <>
-              <QuoteLines quote={quote} />
-              {canShare && <QuoteShare booking={booking} quote={quote} {...share} />}
-            </>
-          ) : (
-            <Text className="text-sm text-muted">{t('none')}</Text>
-          )}
-        </Card.Body>
-      </Card>
+      {quote ? (
+        <>
+          <QuoteCard quote={quote} />
+          {canShare && <QuoteShare booking={booking} quote={quote} {...share} />}
+        </>
+      ) : (
+        <EmptyRow icon="quote" title={t('none')} />
+      )}
     </Section>
   );
 }
 
-type QuoteLinesProps = { quote: QuoteView };
+type QuoteCardProps = { quote: QuoteView };
 
-function QuoteLines({ quote }: QuoteLinesProps) {
+/** The quote as the family reads it: each line, the total in large figures, then the advance. */
+function QuoteCard({ quote }: QuoteCardProps) {
   const t = useTranslations('bookings.quote');
   const language = useLocale();
   const price = (amountMinor: number) => formatMoney({ amountMinor, currency: quote.currency });
@@ -94,9 +94,9 @@ function QuoteLines({ quote }: QuoteLinesProps) {
     .join(' ');
 
   return (
-    <>
+    <Card className="gap-3 p-4">
       {quote.lines.map((line, index) => (
-        <View key={index} className="flex-row items-start justify-between gap-3">
+        <View className="flex-row items-start justify-between gap-3" key={index}>
           <Text className="flex-1 text-sm text-foreground">
             {line.name}
             {line.quantity > 1 && (
@@ -105,28 +105,30 @@ function QuoteLines({ quote }: QuoteLinesProps) {
               </Text>
             )}
           </Text>
-          <Text className="text-sm tabular-nums text-foreground">{price(line.amountMinor)}</Text>
+          <Text className="text-sm text-foreground tabular-nums">{price(line.amountMinor)}</Text>
         </View>
       ))}
       <Separator />
-      <View className="flex-row items-baseline justify-between gap-3">
-        <Text className="text-base font-medium text-foreground">{t('total')}</Text>
-        <Text className="text-xl font-semibold tabular-nums text-foreground">
+      <View className="flex-row items-end justify-between gap-3">
+        <Text className="pb-0.5 text-base font-medium text-foreground">{t('total')}</Text>
+        <Text className="text-2xl font-semibold text-foreground tabular-nums">
           {price(quote.totalMinor)}
         </Text>
       </View>
       <Text className="text-xs text-muted">{notes}</Text>
-      <Text className="text-sm text-foreground">
-        {t('advance', { advance: price(quote.advanceMinor) })}
-      </Text>
-      {quote.acceptedAt && (
-        <Chip className="self-start" color="success" size="sm" variant="soft">
-          {t(quote.acceptedInPerson ? 'acceptedInPerson' : 'accepted', {
-            when: whenInNepal(quote.acceptedAt, language),
-          })}
-        </Chip>
-      )}
-    </>
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
+        <Text className="text-sm font-medium text-foreground">
+          {t('advance', { advance: price(quote.advanceMinor) })}
+        </Text>
+        {quote.acceptedAt && (
+          <Chip color="success" size="sm" variant="soft">
+            {t(quote.acceptedInPerson ? 'acceptedInPerson' : 'accepted', {
+              when: whenInNepal(quote.acceptedAt, language),
+            })}
+          </Chip>
+        )}
+      </View>
+    </Card>
   );
 }
 
@@ -134,7 +136,10 @@ type QuoteShareProps = Pick<QuoteSectionProps, 'booking' | 'onShareQuote' | 'onA
   quote: QuoteView;
 };
 
-/** Texted from Mela, or shared from the manager's own phone, which costs nothing. */
+/**
+ * Texted from Mela, the one button that does it for them; or shared from the manager's own phone,
+ * which costs nothing; or recorded as agreed in person.
+ */
 function QuoteShare({ booking, quote, onShareQuote, onAcceptInPerson }: QuoteShareProps) {
   const t = useTranslations('bookings.quote');
   const language = useLocale();
@@ -146,23 +151,24 @@ function QuoteShare({ booking, quote, onShareQuote, onAcceptInPerson }: QuoteSha
 
   return (
     <View className="gap-3">
-      <Text className="text-xs text-muted">
+      <Text className="px-1 text-xs text-muted">
         {quote.textedAt
           ? t('texted', { when: whenInNepal(quote.textedAt, language) })
           : t('notTexted')}
       </Text>
-      <View className="flex-row flex-wrap gap-2">
-        <Button
-          isDisabled={booking.phone === null}
-          onPress={() => {
-            onShareQuote('sms');
-          }}
-          size="sm"
-        >
-          {t('text')}
-        </Button>
+      <Button
+        isDisabled={booking.phone === null}
+        onPress={() => {
+          onShareQuote('sms');
+        }}
+      >
+        <Icon name="message" size={17} tone="accent-foreground" />
+        <Button.Label>{t('text')}</Button.Label>
+      </Button>
+      <View className="flex-row gap-2">
         {channels.map(([channel, label]) => (
           <Button
+            className="flex-1"
             key={channel}
             onPress={() => {
               onShareQuote(channel);
@@ -173,10 +179,11 @@ function QuoteShare({ booking, quote, onShareQuote, onAcceptInPerson }: QuoteSha
             {label}
           </Button>
         ))}
-        <Button onPress={onAcceptInPerson} size="sm" variant="tertiary">
-          {t('inPerson')}
-        </Button>
       </View>
+      <Button className="self-center" onPress={onAcceptInPerson} size="sm" variant="ghost">
+        <Icon name="checkCircle" size={16} tone="default-foreground" />
+        <Button.Label>{t('inPerson')}</Button.Label>
+      </Button>
     </View>
   );
 }

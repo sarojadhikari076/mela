@@ -201,6 +201,8 @@ describe('entertainment tax', () => {
       onRetry: jest.fn(),
       isSharing: false,
       onShare: jest.fn(),
+      isRefreshing: false,
+      onRefresh: jest.fn(),
     };
 
     await renderScreen(<TaxScreen {...props} />);

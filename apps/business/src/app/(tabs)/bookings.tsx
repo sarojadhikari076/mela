@@ -1,4 +1,5 @@
 import { roleCan } from '@mela/contracts';
+import { Icon } from '@mela/native/ui/icon';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Button } from 'heroui-native';
@@ -71,20 +72,24 @@ function VenueBookings({ organizationId, canWrite }: VenueBookingsProps) {
         <TabHeader
           action={
             canWrite && (
+              // A round "+" beside the title, as iOS's own lists add one: the tab's one action,
+              // named for VoiceOver and TalkBack, without a label competing with the title.
               <Button
+                accessibilityLabel={t('logEnquiry')}
+                isIconOnly
                 onPress={() => {
                   router.push('/enquiry');
                 }}
                 size="sm"
               >
-                {t('logEnquiry')}
+                <Icon name="add" size={18} tone="accent-foreground" weight="semibold" />
               </Button>
             )
           }
           title={t('title')}
         />
       }
-      isLoadingMore={list.isFetchingNextPage}
+      hasMore={list.hasNextPage}
       isRefreshing={pull.isRefreshing}
       names={namesOf(setup.data ?? { halls: [], shifts: [] })}
       notices={<OfflineNotice updatedAt={list.dataUpdatedAt} />}

@@ -1,6 +1,5 @@
 import { attempt, issuesControllerAddMessage, issuesControllerUpdate } from '@mela/api-client';
 import { roleCan, type IssueDetail } from '@mela/contracts';
-import { Text } from '@mela/native/text';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useToast } from 'heroui-native';
@@ -12,7 +11,9 @@ import { assigneesQuery, issueQuery, issuesKey } from '../../features/issues/iss
 import { homeKey } from '../../shared/home-key';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { useProblem } from '../../shared/problem';
+import { RunningPage } from '../../shared/running-page';
 import { api } from '../../shared/session';
+import { usePull } from '../../shared/use-pull';
 
 /** The issue changed since it was read: the API answers 412 (doc 08's If-Match). */
 const CHANGED_ELSEWHERE = 412;
@@ -102,7 +103,7 @@ function LoadedIssue({ organizationId, issue, canWrite, timeZone }: LoadedIssueP
   );
 }
 
-/** One issue, from the Issues tab (doc 23's M5). */
+/** One issue, from the Issues tab (doc 23's M5); its rows' shape until it's read, or why not. */
 export default function IssueRoute() {
   const t = useTranslations('issues');
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -111,6 +112,7 @@ export default function IssueRoute() {
     ...issueQuery(organisation?.id ?? '', id),
     enabled: organisation !== null,
   });
+  const pull = usePull(issue.refetch);
 
   if (!organisation) {
     return null;
@@ -127,7 +129,18 @@ export default function IssueRoute() {
           timeZone={organisation.timeZone}
         />
       ) : (
-        issue.isError && <Text className="p-6 text-base text-foreground">{t('notFoundApp')}</Text>
+        <RunningPage
+          failed={issue.isError}
+          isLoaded={false}
+          isRefreshing={pull.isRefreshing}
+          onRefresh={pull.onRefresh}
+          onRetry={() => {
+            void issue.refetch();
+          }}
+          words={{ failed: t('notFoundApp'), retry: t('retry') }}
+        >
+          {null}
+        </RunningPage>
       )}
     </>
   );

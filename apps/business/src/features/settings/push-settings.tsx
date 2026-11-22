@@ -1,7 +1,9 @@
 import type { PushKind } from '@mela/contracts';
-import { Text } from '@mela/native/text';
-import { Button, Description, Label, Separator, Surface, Switch } from 'heroui-native';
-import { Fragment } from 'react';
+import type { IconName } from '@mela/native/ui/icon';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { Notice } from '@mela/native/ui/notice';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { Switch } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -21,6 +23,13 @@ export type PushSettingsProps = {
   onChange: (kind: PushKind, on: boolean) => void;
 };
 
+/** Each push's mark: what it's about, as its row elsewhere in the app leads. */
+const PUSH_ICONS = {
+  NEW_ENQUIRY: 'enquiry',
+  PAYMENT_DUE: 'money',
+  MORNING_FUNCTIONS: 'function',
+} as const satisfies Record<PushKind, IconName>;
+
 /**
  * Settings › Notifications (decision 1001): the phone's permission, and a switch for each push the
  * person is sent. The switches are the account's, as the dashboard's Account › Notifications are,
@@ -33,17 +42,17 @@ export function PushSettings(props: PushSettingsProps) {
   return (
     <View className="gap-3">
       <PhonePermission {...props} />
-      {!canTakePushes && <Text className="text-sm text-muted">{t('unavailable')}</Text>}
+      {!canTakePushes && <Notice icon="info" isQuiet title={t('unavailable')} />}
       {kinds.length > 0 && (
-        <Surface className="py-1">
-          {kinds.map((kind, index) => (
-            <Fragment key={kind}>
-              {index > 0 && <Separator />}
-              <View className="flex-row items-center gap-4 py-3">
-                <View className="flex-1 gap-0.5">
-                  <Label>{t(`${kind}.label`)}</Label>
-                  <Description>{t(`${kind}.note`)}</Description>
-                </View>
+        <ListCard inset="leading" look="inset">
+          {kinds.map((kind) => (
+            <ListRow
+              key={kind}
+              leading={<IconTile name={PUSH_ICONS[kind]} />}
+              subtitle={t(`${kind}.note`)}
+              subtitleLines={2}
+              title={t(`${kind}.label`)}
+              trailing={
                 <Switch
                   accessibilityLabel={t(`${kind}.label`)}
                   isDisabled={pushes === undefined || permission === 'denied'}
@@ -52,10 +61,10 @@ export function PushSettings(props: PushSettingsProps) {
                     onChange(kind, on);
                   }}
                 />
-              </View>
-            </Fragment>
+              }
+            />
           ))}
-        </Surface>
+        </ListCard>
       )}
     </View>
   );
@@ -69,17 +78,17 @@ function PhonePermission({ permission, onAsk, onOpenPhoneSettings }: PushSetting
     return null;
   }
 
+  const isRefused = permission === 'denied';
+
   return (
-    <Surface className="gap-3">
-      <Text className="text-sm text-foreground">{t('off')}</Text>
-      <Button
-        className="self-start"
-        onPress={permission === 'denied' ? onOpenPhoneSettings : onAsk}
-        size="sm"
-        variant="secondary"
-      >
-        {permission === 'denied' ? t('openSettings') : t('turnOn')}
-      </Button>
-    </Surface>
+    <Notice
+      action={{
+        label: isRefused ? t('openSettings') : t('turnOn'),
+        onPress: isRefused ? onOpenPhoneSettings : onAsk,
+      }}
+      icon="bell"
+      title={t('off')}
+      tone="warning"
+    />
   );
 }

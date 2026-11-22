@@ -45,10 +45,10 @@ describe('the home screen', () => {
     const onSwitch = jest.fn();
 
     await renderScreen(<HomeScreen onOpenAccount={jest.fn()} onSwitch={onSwitch} user={USER} />);
-    const button = screen.getByLabelText('Switch to Utsav Party Palace');
+    const row = screen.getByLabelText('Switch to Utsav Party Palace');
 
-    expect(button).toHaveTextContent('Switch');
-    await fireEvent.press(button);
+    expect(row).toHaveTextContent(/Utsav Party Palace/);
+    await fireEvent.press(row);
     expect(onSwitch).toHaveBeenCalledWith(UTSAV);
   });
 

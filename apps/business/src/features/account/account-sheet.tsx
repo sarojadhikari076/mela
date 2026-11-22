@@ -1,8 +1,9 @@
 import { MAX_SIGNED_IN_ACCOUNTS } from '@mela/contracts';
 import { Sheet } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
-import { Avatar, Button, ListGroup, Separator, Spinner } from 'heroui-native';
-import { Fragment } from 'react';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { Spinner } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -26,6 +27,31 @@ export type AccountSheetProps = {
   onSignOutOfAll: () => void;
 };
 
+type CurrentProps = { current: Person };
+
+/** Who is signed in, as the sheet's heading: their initials large, their name, their address. */
+function Current({ current }: CurrentProps) {
+  const t = useTranslations('account');
+
+  return (
+    <View
+      accessibilityLabel={t('inUse', { name: current.name, email: current.email })}
+      accessible
+      className="flex-row items-center gap-4 px-1"
+    >
+      <InitialsAvatar name={current.name} size="lg" />
+      <View className="flex-1 gap-0.5">
+        <Text className="text-xl font-semibold text-foreground" numberOfLines={1}>
+          {current.name}
+        </Text>
+        <Text className="text-sm text-muted" numberOfLines={1}>
+          {current.email}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 type OtherAccountsProps = Pick<AccountSheetProps, 'switchingTo' | 'onSwitch' | 'onAdd'> & {
   others: SignedInAccount[];
   isBusy: boolean;
@@ -38,51 +64,31 @@ function OtherAccounts({ others, switchingTo, isBusy, onSwitch, onAdd }: OtherAc
 
   return (
     <View className="gap-2">
-      <ListGroup>
-        {others.map((account, index) => (
-          <Fragment key={account.sessionToken}>
-            {index > 0 && <Separator className="mx-4" />}
-            <ListGroup.Item
-              accessibilityLabel={t('switchTo', { name: account.name })}
-              accessibilityRole="button"
-              disabled={isBusy}
-              onPress={() => {
-                onSwitch(account.sessionToken);
-              }}
-            >
-              <ListGroup.ItemPrefix>
-                <InitialsAvatar name={account.name} size="sm" />
-              </ListGroup.ItemPrefix>
-              <ListGroup.ItemContent>
-                <ListGroup.ItemTitle numberOfLines={1}>{account.name}</ListGroup.ItemTitle>
-                <ListGroup.ItemDescription numberOfLines={1}>
-                  {account.email}
-                </ListGroup.ItemDescription>
-              </ListGroup.ItemContent>
-              {switchingTo === account.sessionToken && (
-                <ListGroup.ItemSuffix>
-                  <Spinner size="sm" />
-                </ListGroup.ItemSuffix>
-              )}
-            </ListGroup.Item>
-          </Fragment>
+      <ListCard inset="leading" look="inset">
+        {others.map((account) => (
+          <ListRow
+            accessibilityLabel={t('switchTo', { name: account.name })}
+            isDisabled={isBusy}
+            key={account.sessionToken}
+            leading={<InitialsAvatar name={account.name} size="sm" />}
+            onPress={() => {
+              onSwitch(account.sessionToken);
+            }}
+            subtitle={account.email}
+            title={account.name}
+            trailing={switchingTo === account.sessionToken ? <Spinner size="sm" /> : undefined}
+          />
         ))}
         {!isFull && (
-          <>
-            {others.length > 0 && <Separator className="mx-4" />}
-            <ListGroup.Item accessibilityRole="button" disabled={isBusy} onPress={onAdd}>
-              <ListGroup.ItemPrefix>
-                <Avatar alt="" color="default" size="sm" variant="soft">
-                  <Avatar.Fallback>+</Avatar.Fallback>
-                </Avatar>
-              </ListGroup.ItemPrefix>
-              <ListGroup.ItemContent>
-                <ListGroup.ItemTitle>{t('add')}</ListGroup.ItemTitle>
-              </ListGroup.ItemContent>
-            </ListGroup.Item>
-          </>
+          <ListRow
+            isDisabled={isBusy}
+            key="add"
+            leading={<IconTile name="addPerson" />}
+            onPress={onAdd}
+            title={t('add')}
+          />
         )}
-      </ListGroup>
+      </ListCard>
       {isFull && (
         <Text className="px-1 text-sm text-muted">
           {t('full', { count: MAX_SIGNED_IN_ACCOUNTS })}
@@ -92,10 +98,48 @@ function OtherAccounts({ others, switchingTo, isBusy, onSwitch, onAdd }: OtherAc
   );
 }
 
+type SignOutProps = Pick<AccountSheetProps, 'onSignOutOfThis' | 'onSignOutOfAll'> & {
+  hasOthers: boolean;
+  isBusy: boolean;
+};
+
+/**
+ * Signing out, in the danger colour as iOS writes an action that ends something: of this
+ * account or of them all once the phone holds more than one, else simply signing out.
+ */
+function SignOut({ hasOthers, isBusy, onSignOutOfThis, onSignOutOfAll }: SignOutProps) {
+  const t = useTranslations('account');
+  const mark = <IconTile name="signOut" tone="danger" />;
+
+  return (
+    <ListCard inset="leading" look="inset">
+      {hasOthers && (
+        <ListRow
+          isDestructive
+          isDisabled={isBusy}
+          key="this"
+          leading={mark}
+          onPress={onSignOutOfThis}
+          title={t('signOutOfThis')}
+        />
+      )}
+      <ListRow
+        isDestructive
+        isDisabled={isBusy}
+        key="all"
+        leading={mark}
+        onPress={onSignOutOfAll}
+        title={hasOthers ? t('signOutOfAll') : t('signOut')}
+      />
+    </ListCard>
+  );
+}
+
 /**
  * The account menu, as a sheet from the initials on home (decision 991): who is signed in, the
  * other accounts on this phone to switch to, adding another up to eight, settings, and signing
  * out of this account or of them all, as the dashboard's account menu has them (decision 893).
+ * Laid out as the organisations sheet is (decision 1015): rows on cards, each led by its mark.
  */
 export function AccountSheet({
   current,
@@ -112,23 +156,8 @@ export function AccountSheet({
   const isBusy = switchingTo !== null || isSigningOut;
 
   return (
-    <Sheet className="gap-6 px-5 pt-8 pb-4">
-      <View
-        accessibilityLabel={t('inUse', { name: current.name, email: current.email })}
-        accessible
-        className="flex-row items-center gap-3"
-      >
-        <InitialsAvatar name={current.name} size="lg" />
-        <View className="flex-1 gap-0.5">
-          <Text className="text-lg font-semibold text-foreground" numberOfLines={1}>
-            {current.name}
-          </Text>
-          <Text className="text-sm text-muted" numberOfLines={1}>
-            {current.email}
-          </Text>
-        </View>
-      </View>
-
+    <Sheet className="gap-4 px-5 pb-1 pt-7">
+      <Current current={current} />
       <OtherAccounts
         isBusy={isBusy}
         onAdd={onAdd}
@@ -136,32 +165,20 @@ export function AccountSheet({
         others={others}
         switchingTo={switchingTo}
       />
-
-      <ListGroup>
-        <ListGroup.Item accessibilityRole="button" disabled={isBusy} onPress={onOpenSettings}>
-          <ListGroup.ItemContent>
-            <ListGroup.ItemTitle>{t('settings')}</ListGroup.ItemTitle>
-          </ListGroup.ItemContent>
-          <ListGroup.ItemSuffix />
-        </ListGroup.Item>
-      </ListGroup>
-
-      <View className="gap-1">
-        {others.length > 0 ? (
-          <>
-            <Button isDisabled={isBusy} onPress={onSignOutOfThis} variant="tertiary">
-              {t('signOutOfThis')}
-            </Button>
-            <Button isDisabled={isBusy} onPress={onSignOutOfAll} variant="tertiary">
-              {t('signOutOfAll')}
-            </Button>
-          </>
-        ) : (
-          <Button isDisabled={isBusy} onPress={onSignOutOfAll} variant="tertiary">
-            {t('signOut')}
-          </Button>
-        )}
-      </View>
+      <ListCard inset="leading" look="inset">
+        <ListRow
+          isDisabled={isBusy}
+          leading={<IconTile name="settings" />}
+          onPress={onOpenSettings}
+          title={t('settings')}
+        />
+      </ListCard>
+      <SignOut
+        hasOthers={others.length > 0}
+        isBusy={isBusy}
+        onSignOutOfAll={onSignOutOfAll}
+        onSignOutOfThis={onSignOutOfThis}
+      />
     </Sheet>
   );
 }

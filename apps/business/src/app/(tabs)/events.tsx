@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
@@ -26,7 +26,12 @@ export default function EventsRoute() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<EventStatus | null>(null);
   const q = useSettled(search.trim(), SEARCH_DELAY_MS);
-  const events = useInfiniteQuery({ ...eventListQuery(organizationId, q, status), enabled });
+  // A new search or status keeps the last list on screen until its own arrives, so nothing blanks.
+  const events = useInfiniteQuery({
+    ...eventListQuery(organizationId, q, status),
+    enabled,
+    placeholderData: keepPreviousData,
+  });
   const sales = useQuery({ ...salesByEventQuery(organizationId), enabled });
   const pull = usePull(() => Promise.all([events.refetch(), sales.refetch()]));
 

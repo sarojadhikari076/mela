@@ -8,6 +8,7 @@ import {
   type ScheduleInput,
 } from '@mela/contracts';
 import { Text } from '@mela/native/text';
+import { Icon } from '@mela/native/ui/icon';
 import { formatAmount, parseAmount } from '@mela/pricing';
 import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
@@ -105,9 +106,14 @@ export function ScheduleForm({
         label={t('schedule.total')}
         name="total"
       />
-      <Text className="text-sm text-muted">
-        {t('schedule.terms', { advance: terms.advanceBp / 100, days: terms.balanceDueDays })}
-      </Text>
+      <View className="flex-row gap-2 px-1">
+        <View className="h-5 justify-center">
+          <Icon name="info" size={15} tone="muted" />
+        </View>
+        <Text className="flex-1 text-sm text-muted">
+          {t('schedule.terms', { advance: terms.advanceBp / 100, days: terms.balanceDueDays })}
+        </Text>
+      </View>
       <PayerRows control={control} problem={sharesProblem} rows={rows} />
       <Button
         isDisabled={formState.isSubmitting}
@@ -134,7 +140,9 @@ function PayerRows({ control, rows, problem }: PayerRowsProps) {
 
   return (
     <>
-      <Text className="text-base font-semibold text-foreground">{t('schedule.payers')}</Text>
+      <Text accessibilityRole="header" className="text-base font-semibold text-foreground">
+        {t('schedule.payers')}
+      </Text>
       {rows.fields.map((row, index) => (
         <View key={row.id} className="flex-row items-end gap-3">
           <View className="flex-1">
@@ -164,7 +172,7 @@ function PayerRows({ control, rows, problem }: PayerRowsProps) {
               size="sm"
               variant="ghost"
             >
-              ✕
+              <Icon name="close" size={16} tone="default-foreground" />
             </Button>
           )}
         </View>
@@ -179,7 +187,8 @@ function PayerRows({ control, rows, problem }: PayerRowsProps) {
           size="sm"
           variant="secondary"
         >
-          {t('schedule.addPayer')}
+          <Icon name="addPerson" size={16} tone="accent-soft-foreground" />
+          <Button.Label>{t('schedule.addPayer')}</Button.Label>
         </Button>
       )}
     </>

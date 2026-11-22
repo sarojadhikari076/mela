@@ -1,10 +1,7 @@
 import { roleCan } from '@mela/contracts';
-import { Text } from '@mela/native/text';
 import { useQuery } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Spinner } from 'heroui-native';
-import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { FunctionSheetScreen } from '../../features/functions/function-sheet-screen';
@@ -12,6 +9,7 @@ import { functionSheetQuery } from '../../features/functions/functions-query';
 import { useSheetPdf } from '../../features/functions/use-sheet-pdf';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
+import { RunningPage } from '../../shared/running-page';
 import { usePull } from '../../shared/use-pull';
 
 /**
@@ -35,37 +33,31 @@ export default function FunctionSheetRoute() {
   return (
     <>
       <Stack.Screen options={{ title: '' }} />
-      {sheet.data ? (
-        <FunctionSheetScreen
-          canOpenBooking={canOpenBooking}
-          isPrinting={pdf.isBusy}
-          isRefreshing={pull.isRefreshing}
-          notices={<OfflineNotice updatedAt={sheet.dataUpdatedAt} />}
-          onCall={(phone) => {
-            void openURL(`tel:${phone}`);
-          }}
-          onOpenBooking={() => {
-            router.push({ pathname: '/booking/[id]', params: { id: bookingId } });
-          }}
-          onPrint={() => void pdf.print()}
-          onRefresh={pull.onRefresh}
-          onShare={() => void pdf.share()}
-          sheet={sheet.data}
-        />
-      ) : (
-        <View className="flex-1 items-center justify-center gap-3 p-6">
-          {sheet.isError ? (
-            <>
-              <Text className="text-base text-foreground">{t('failed')}</Text>
-              <Button onPress={() => void sheet.refetch()} variant="secondary">
-                {t('retry')}
-              </Button>
-            </>
-          ) : (
-            <Spinner />
-          )}
-        </View>
-      )}
+      <RunningPage
+        failed={sheet.isError}
+        isLoaded={sheet.data !== undefined}
+        isRefreshing={pull.isRefreshing}
+        onRefresh={pull.onRefresh}
+        onRetry={() => void sheet.refetch()}
+        words={{ failed: t('failed'), retry: t('retry') }}
+      >
+        {sheet.data && (
+          <FunctionSheetScreen
+            canOpenBooking={canOpenBooking}
+            isPrinting={pdf.isBusy}
+            notices={<OfflineNotice updatedAt={sheet.dataUpdatedAt} />}
+            onCall={(phone) => {
+              void openURL(`tel:${phone}`);
+            }}
+            onOpenBooking={() => {
+              router.push({ pathname: '/booking/[id]', params: { id: bookingId } });
+            }}
+            onPrint={() => void pdf.print()}
+            onShare={() => void pdf.share()}
+            sheet={sheet.data}
+          />
+        )}
+      </RunningPage>
     </>
   );
 }

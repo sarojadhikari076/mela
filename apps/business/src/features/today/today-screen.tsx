@@ -24,9 +24,9 @@ export type TodayScreenProps = {
 };
 
 /**
- * A palace's day (doc 23's M2, decision 995): who needs a call first, as the dashboard puts it on
- * a phone, then the week in numbers, the week's functions and the saait months. Pulled down, it
- * asks again.
+ * A palace's day (doc 23's M2, decisions 995 and 1015): who needs a call first, as the dashboard
+ * puts it on a phone, then the week in numbers, the week's functions and the saait months. Pulled
+ * down, it asks again.
  */
 export function TodayScreen({
   book,

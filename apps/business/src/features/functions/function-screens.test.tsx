@@ -97,14 +97,7 @@ async function renderSheet(of: FunctionSheet, language: Language = 'en') {
   };
 
   await renderScreen(
-    <FunctionSheetScreen
-      {...actions}
-      canOpenBooking
-      isPrinting={false}
-      isRefreshing={false}
-      onRefresh={jest.fn()}
-      sheet={of}
-    />,
+    <FunctionSheetScreen {...actions} canOpenBooking isPrinting={false} sheet={of} />,
     language,
   );
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import type { BookingSummary, ForwardBook } from '@mela/contracts';
-import { fireEvent, screen, within } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { renderScreen } from '../../../test/render';
@@ -134,7 +134,9 @@ describe("a palace's Today (decision 995)", () => {
 
     expect(screen.getByText('6 Mangsir 2083 · Sun 22 Nov')).toBeTruthy();
     expect(screen.getByText('Reception · Evening · Shubha Hall')).toBeTruthy();
-    expect(screen.getByText('Confirmed')).toBeTruthy();
+    // Confirmed is how a function usually stands; only a hold says so.
+    expect(screen.queryByText('Confirmed')).toBeNull();
+    expect(screen.getByText('Held')).toBeTruthy();
     expect(screen.getByText('8 Mangsir 2083 · Tue 24 Nov')).toBeTruthy();
   });
 
@@ -142,7 +144,9 @@ describe("a palace's Today (decision 995)", () => {
     await renderToday().rendered;
 
     expect(screen.getByText('Mangsir 2083 has 72 saait slots and you’ve sold 2.')).toBeTruthy();
-    expect(screen.getByText('1 held · 56 free · 13 taken by a hall they share')).toBeTruthy();
+    expect(screen.getByText('1 held')).toBeTruthy();
+    expect(screen.getByText('56 free')).toBeTruthy();
+    expect(screen.getByText('13 taken by a hall they share')).toBeTruthy();
     expect(screen.getByText('Poush 2083 has no saait days.')).toBeTruthy();
   });
 
@@ -151,8 +155,6 @@ describe("a palace's Today (decision 995)", () => {
 
     expect(screen.getByText('तपाईंको काम')).toBeTruthy();
     expect(screen.getByText('७२ मध्ये २')).toBeTruthy();
-    const call = screen.getByLabelText('Lama family परिवारलाई फोन गर्नुहोस्');
-
-    expect(within(call).getByText('फोन गर्नुहोस्')).toBeTruthy();
+    expect(screen.getByLabelText('Lama family परिवारलाई फोन गर्नुहोस्')).toBeTruthy();
   });
 });

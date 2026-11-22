@@ -1,11 +1,13 @@
 import type { MoneyDue, TakingsView } from '@mela/contracts';
 import { TAKINGS_RANGES, type TakingsRange } from '@mela/i18n';
-import { Text } from '@mela/native/text';
-import { Button, Spinner, Tabs } from 'heroui-native';
+import { ErrorState } from '@mela/native/ui/empty-state';
+import { RowsSkeleton, StatsSkeleton } from '@mela/native/ui/skeletons';
+import { useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { Choice } from '../../shared/choice';
 import { TabScroll } from '../../shared/tab-scroll';
 
 import { MoneyDueList } from './money-due-list';
@@ -32,78 +34,69 @@ type TakingsScreenProps = {
 };
 
 /**
- * A venue's takings tab (decision 825; decision 999): what each cashier took today, this week or
- * this month, and what bookings owe in the week ahead, overdue first, each with a reminder.
+ * A venue's takings tab (decisions 825, 999 and 1015): what each cashier took today, this week or
+ * this month, and what bookings owe in the week ahead, overdue first, each with a reminder. Before
+ * the first answer, the figure and rows to come.
  */
 export function TakingsScreen(props: TakingsScreenProps) {
   const { header, notices, tab, range, takings, due, isRefreshing, onTab, onRange, onRefresh } =
     props;
   const t = useTranslations('money.page');
+  const accent = useThemeColor('accent');
 
   return (
-    <TabScroll refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={isRefreshing} />}>
+    <TabScroll
+      refreshControl={
+        <RefreshControl
+          colors={[accent]}
+          onRefresh={onRefresh}
+          refreshing={isRefreshing}
+          tintColor={accent}
+        />
+      }
+    >
       {header}
       {notices}
-      <Tabs
-        onValueChange={(next) => {
-          onTab(next === 'due' ? 'due' : 'takings');
-        }}
-        value={tab}
-      >
-        <Tabs.List>
-          <Tabs.Indicator />
-          <Tabs.Trigger value="takings">
-            <Tabs.Label>{t('takings')}</Tabs.Label>
-          </Tabs.Trigger>
-          <Tabs.Trigger value="due">
-            <Tabs.Label>{t('due')}</Tabs.Label>
-          </Tabs.Trigger>
-        </Tabs.List>
-      </Tabs>
-      {tab === 'takings' && (
-        <Tabs
-          onValueChange={(next) => {
-            onRange(TAKINGS_RANGES.find((each) => each === next) ?? 'today');
-          }}
-          value={range}
-          variant="secondary"
-        >
-          <Tabs.List>
-            <Tabs.Indicator />
-            {TAKINGS_RANGES.map((each) => (
-              <Tabs.Trigger key={each} value={each}>
-                <Tabs.Label>{t(`range.${each}`)}</Tabs.Label>
-              </Tabs.Trigger>
-            ))}
-          </Tabs.List>
-        </Tabs>
-      )}
-      {tab === 'takings' ? (
-        takings ? (
-          <TakingsList range={range} takings={takings} />
-        ) : (
-          <Loading {...props} />
-        )
-      ) : due ? (
+      <View className="gap-3">
+        <Choice
+          label={t('title')}
+          onChange={onTab}
+          options={[
+            { value: 'takings', label: t('takings') },
+            { value: 'due', label: t('due') },
+          ]}
+          value={tab}
+        />
+        {tab === 'takings' && (
+          <Choice
+            label={t('rangeLabel')}
+            onChange={onRange}
+            options={TAKINGS_RANGES.map((each) => ({ value: each, label: t(`range.${each}`) }))}
+            value={range}
+          />
+        )}
+      </View>
+      {tab === 'takings' && takings && <TakingsList range={range} takings={takings} />}
+      {tab === 'due' && due && (
         <MoneyDueList due={due} onOpen={props.onOpen} onRemind={props.onRemind} />
-      ) : (
-        <Loading {...props} />
       )}
+      {(tab === 'takings' ? takings : due) === undefined && <Loading {...props} />}
     </TabScroll>
   );
 }
 
+/** Until the tab's answer arrives, its figure and rows in outline; or why it couldn't. */
 function Loading({ failed, onRetry }: Pick<TakingsScreenProps, 'failed' | 'onRetry'>) {
   const t = useTranslations('money.page');
 
-  return failed ? (
-    <View className="items-start gap-3">
-      <Text className="text-base text-foreground">{t('failed')}</Text>
-      <Button onPress={onRetry} variant="secondary">
-        {t('retry')}
-      </Button>
+  if (failed) {
+    return <ErrorState isFramed onRetry={onRetry} retry={t('retry')} title={t('failed')} />;
+  }
+
+  return (
+    <View className="gap-3">
+      <StatsSkeleton count={0} />
+      <RowsSkeleton rows={3} />
     </View>
-  ) : (
-    <Spinner className="mt-12 self-center" />
   );
 }

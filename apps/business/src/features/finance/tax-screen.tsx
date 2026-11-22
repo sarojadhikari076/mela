@@ -1,23 +1,26 @@
 import type { EntertainmentTaxReport } from '@mela/contracts';
-import { bikramSambatMonth, formatCount, formatMoney } from '@mela/i18n';
-import { BELOW_HEADER, Screen } from '@mela/native/screen';
-import { Text } from '@mela/native/text';
 import {
-  Button,
-  Card,
-  Description,
-  Input,
-  Label,
-  Separator,
-  Spinner,
-  TextField,
-} from 'heroui-native';
-import { Fragment } from 'react';
-import { ScrollView, View } from 'react-native';
+  bikramSambatMonth,
+  dateLeafIn,
+  formatCount,
+  formatMoney,
+  LANGUAGE_LOCALES,
+} from '@mela/i18n';
+import { Text } from '@mela/native/text';
+import { DateTile } from '@mela/native/ui/date-tile';
+import { ErrorState } from '@mela/native/ui/empty-state';
+import { Icon } from '@mela/native/ui/icon';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { StatsSkeleton } from '@mela/native/ui/skeletons';
+import { StatCard } from '@mela/native/ui/stat';
+import { Button, Description, Input, Label, TextField } from 'heroui-native';
+import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
 import { EmptyLine, Section } from '../../shared/row-list';
+import { RunningPage } from '../../shared/running-page';
 
 import type { TaxPeriod } from './tax-periods';
 
@@ -35,75 +38,113 @@ export type TaxScreenProps = {
   onRetry: () => void;
   isSharing: boolean;
   onShare: () => void;
+  isRefreshing: boolean;
+  onRefresh: () => void;
 };
 
-type TotalsProps = { report: EntertainmentTaxReport };
+type TotalsProps = Pick<TaxScreenProps, 'isSharing' | 'onShare'> & {
+  report: EntertainmentTaxReport;
+};
 
-/** The period's admissions kept, what they were taxable at, and the tax due, at the rate used. */
-function Totals({ report }: TotalsProps) {
+/**
+ * The tax due as the page's figure, at the rate used; the admissions kept and what they were
+ * taxable at under it; and the report to share as a CSV.
+ */
+function Totals({ report, isSharing, onShare }: TotalsProps) {
   const t = useTranslations('finance.tax');
-  const rate = String(report.rateBp / 100);
+  const locale = LANGUAGE_LOCALES[useLocale() === 'ne' ? 'ne' : 'en'];
+  const tax = formatMoney(report.total.tax);
+  const note = t('rateNote', { rate: String(report.rateBp / 100) });
 
   return (
-    <Card>
-      <Card.Body className="gap-2">
-        <View accessible className="gap-0.5">
-          <Text className="text-sm text-muted">{t('taxDue')}</Text>
-          <Text className="text-3xl font-semibold text-foreground tabular-nums">
-            {formatMoney(report.total.tax)}
-          </Text>
-        </View>
-        <View accessible className="flex-row justify-between gap-3">
-          <Text className="flex-1 text-base text-foreground">{t('admissions')}</Text>
-          <Text className="text-base text-foreground tabular-nums">
-            {formatMoney(report.total.admissions)}
-          </Text>
-        </View>
-        <View accessible className="flex-row justify-between gap-3">
-          <Text className="flex-1 text-base text-foreground">{t('tickets')}</Text>
-          <Text className="text-base text-foreground tabular-nums">
-            {formatCount(report.total.tickets)}
-          </Text>
-        </View>
-        <Text className="text-sm text-muted">{t('rateNote', { rate })}</Text>
-      </Card.Body>
-    </Card>
+    <View className="gap-3">
+      <StatCard
+        accessibilityLabel={`${t('taxDue')}, ${tax}, ${note}`}
+        footnote={note}
+        icon="percent"
+        isHero
+        label={t('taxDue')}
+        value={tax}
+      />
+      <ListCard inset="leading">
+        <ListRow
+          leading={<IconTile name="cash" />}
+          title={t('admissions')}
+          value={formatMoney(report.total.admissions)}
+        />
+        <ListRow
+          leading={<IconTile name="event" />}
+          title={t('tickets')}
+          value={formatCount(report.total.tickets, locale)}
+        />
+      </ListCard>
+      <Button isDisabled={isSharing} onPress={onShare} variant="secondary">
+        <Icon name="share" size={16} tone="accent-soft-foreground" />
+        <Button.Label>{t('share')}</Button.Label>
+      </Button>
+    </View>
   );
 }
 
 type LinesProps = { report: EntertainmentTaxReport };
 
-/** Each event's admissions in the period, and the tax on them. */
+/** Each event's admissions in the period, its day as a calendar leaf, and the tax on them. */
 function Lines({ report }: LinesProps) {
   const t = useTranslations('finance.tax');
+  const language = useLocale();
 
   return (
     <Section title={t('byEvent')}>
       {report.lines.length === 0 ? (
-        <EmptyLine hint={t('empty.hint')} title={t('empty.title')} />
+        <EmptyLine hint={t('empty.hint')} icon="event" title={t('empty.title')} />
       ) : (
-        <Card>
-          <Card.Body className="gap-2">
-            {report.lines.map((line, index) => (
-              <Fragment key={line.event.id}>
-                {index > 0 && <Separator />}
-                <View accessible className="gap-0.5 py-1">
-                  <View className="flex-row justify-between gap-3">
-                    <Text className="flex-1 text-base text-foreground">{line.event.name}</Text>
-                    <Text className="text-base font-medium text-foreground tabular-nums">
-                      {formatMoney(line.tax)}
-                    </Text>
-                  </View>
-                  <Text className="text-sm text-muted tabular-nums">
-                    {t('line', { tickets: line.tickets, admissions: formatMoney(line.admissions) })}
-                  </Text>
-                </View>
-              </Fragment>
-            ))}
-          </Card.Body>
-        </Card>
+        <ListCard inset="leading">
+          {report.lines.map((line) => {
+            // A Nepali return, so each day is read in Nepal's time, the default zone.
+            const leaf = dateLeafIn(line.event.startsAt, { language });
+
+            return (
+              <ListRow
+                key={line.event.id}
+                leading={<DateTile day={leaf.day} month={leaf.month} />}
+                subtitle={t('line', {
+                  tickets: line.tickets,
+                  admissions: formatMoney(line.admissions),
+                })}
+                title={line.event.name}
+                titleLines={2}
+                value={formatMoney(line.tax)}
+              />
+            );
+          })}
+        </ListCard>
       )}
     </Section>
+  );
+}
+
+type ReportPartProps = Pick<
+  TaxScreenProps,
+  'report' | 'failed' | 'onRetry' | 'isSharing' | 'onShare'
+>;
+
+/** The report for the month and rate chosen, its shape until it's read, or why not. */
+function Report({ report, failed, onRetry, isSharing, onShare }: ReportPartProps) {
+  const t = useTranslations('finance.tax');
+
+  if (!report) {
+    return failed ? (
+      <ErrorState isFramed onRetry={onRetry} retry={t('retry')} title={t('failed')} />
+    ) : (
+      <StatsSkeleton count={0} />
+    );
+  }
+
+  return (
+    <>
+      <Totals isSharing={isSharing} onShare={onShare} report={report} />
+      <Lines report={report} />
+    </>
   );
 }
 
@@ -116,17 +157,17 @@ function Lines({ report }: LinesProps) {
 export function TaxScreen(props: TaxScreenProps) {
   const t = useTranslations('finance.tax');
   const language = useLocale() === 'ne' ? 'ne' : 'en';
-  const { report } = props;
 
   return (
-    <Screen edges={BELOW_HEADER}>
-      <ScrollView
-        automaticallyAdjustKeyboardInsets
-        contentContainerClassName="gap-6 p-6"
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardDismissMode="interactive"
-        keyboardShouldPersistTaps="handled"
-      >
+    <RunningPage
+      failed={false}
+      isLoaded
+      isRefreshing={props.isRefreshing}
+      onRefresh={props.onRefresh}
+      onRetry={props.onRetry}
+      words={{ failed: t('failed'), retry: t('retry') }}
+    >
+      <View className="gap-5">
         <Text className="text-base text-muted">{t('description')}</Text>
         <Choice
           isLabelShown
@@ -150,25 +191,14 @@ export function TaxScreen(props: TaxScreenProps) {
           />
           <Description>{props.isRateValid ? t('rateHint') : t('badRate')}</Description>
         </TextField>
-        {report ? (
-          <>
-            <Totals report={report} />
-            <Button isDisabled={props.isSharing} onPress={props.onShare} variant="secondary">
-              {t('share')}
-            </Button>
-            <Lines report={report} />
-          </>
-        ) : props.failed ? (
-          <View className="gap-3">
-            <Text className="text-base text-foreground">{t('failed')}</Text>
-            <Button className="self-start" onPress={props.onRetry} variant="secondary">
-              {t('retry')}
-            </Button>
-          </View>
-        ) : (
-          <Spinner />
-        )}
-      </ScrollView>
-    </Screen>
+      </View>
+      <Report
+        failed={props.failed}
+        isSharing={props.isSharing}
+        onRetry={props.onRetry}
+        onShare={props.onShare}
+        report={props.report}
+      />
+    </RunningPage>
   );
 }

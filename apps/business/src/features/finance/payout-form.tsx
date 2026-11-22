@@ -1,6 +1,7 @@
 import { minorToDecimal, type LedgerBalance, type RequestPayout } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { Text } from '@mela/native/text';
+import { Icon } from '@mela/native/ui/icon';
 import { parseAmount } from '@mela/pricing';
 import { Button, Description, Input, Label, TextField } from 'heroui-native';
 import { useState } from 'react';
@@ -68,12 +69,15 @@ export function PayoutForm({ available, bankName, accountNumberLast4, onAsk }: P
           void ask();
         }}
       >
-        {t('confirm', {
-          amount: formatMoney({
-            currency: available.currency,
-            amountMinor: isValid ? amountMinor : 0,
-          }),
-        })}
+        <Icon name="payout" size={17} tone="accent-foreground" />
+        <Button.Label>
+          {t('confirm', {
+            amount: formatMoney({
+              currency: available.currency,
+              amountMinor: isValid ? amountMinor : 0,
+            }),
+          })}
+        </Button.Label>
       </Button>
     </View>
   );

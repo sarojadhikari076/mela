@@ -18,7 +18,7 @@ export function SheetPage({ title, children }: SheetPageProps) {
       <SheetCancel />
       <ScrollView
         automaticallyAdjustKeyboardInsets
-        contentContainerClassName="gap-6 p-6"
+        contentContainerClassName="gap-6 px-5 pb-10 pt-4"
         contentInsetAdjustmentBehavior="automatic"
         // A drag puts the keyboard away, as the number pads have no Return key to.
         keyboardDismissMode="interactive"

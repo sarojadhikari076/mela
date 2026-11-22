@@ -8,7 +8,7 @@ import {
 } from '@mela/contracts';
 import { parseAmount } from '@mela/pricing';
 import { randomUUID } from 'expo-crypto';
-import { Button, Description, Label, Surface, Switch } from 'heroui-native';
+import { Button, Card, Description, Label, Switch } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { View } from 'react-native';
@@ -127,12 +127,12 @@ function SeenSwitch({ control }: SeenSwitchProps) {
   } = useController({ control, name: 'seen' });
 
   return (
-    <Surface className="flex-row items-center gap-4">
+    <Card className="flex-row items-center gap-4 p-4">
       <View className="flex-1 gap-1">
         <Label>{t('seen')}</Label>
         <Description>{t('seenDescription')}</Description>
       </View>
       <Switch accessibilityLabel={t('seen')} isSelected={value} onSelectedChange={onChange} />
-    </Surface>
+    </Card>
   );
 }

@@ -1,36 +1,75 @@
 import type { FunctionSheet } from '@mela/contracts';
 import { adDay, bsDate, formatMoney, inNepaliDigits, timeOf } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { Button, Card, Chip, Separator } from 'heroui-native';
+import { Icon } from '@mela/native/ui/icon';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { Section } from '@mela/native/ui/section';
+import { StatCard } from '@mela/native/ui/stat';
+import { Button, Card, Chip } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { RefreshControl, View } from 'react-native';
+import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
-
-import { TabScroll } from '../../shared/tab-scroll';
 
 type FunctionSheetScreenProps = {
   sheet: FunctionSheet;
   notices?: ReactNode;
   isPrinting: boolean;
-  isRefreshing: boolean;
   /** For those who may open the booking. */
   canOpenBooking: boolean;
   onPrint: () => void;
   onShare: () => void;
   onCall: (phone: string) => void;
   onOpenBooking: () => void;
-  onRefresh: () => void;
 };
 
 /**
- * One function as the kitchen, the decorators and the floor read it (doc 22, P1h; decision 680;
- * decision 1000): the family and the occasion, where and when, Print and Share of the A4 kitchen
- * copy (which never carries money), then the plates, large, the menu, the add-ons and the notes.
- * The family's number and what they still owe show only when the API sends them, which it does by
- * role.
+ * One function as the kitchen, the decorators and the floor read it (doc 22, P1h; decisions 680,
+ * 1000 and 1015), inside its running page: the family and the occasion, where and when, Print and
+ * Share of the A4 kitchen copy (which never carries money), then the plates, large, the notes and
+ * the family, the menu and the add-ons. The family's number and what they still owe show only
+ * when the API sends them, which it does by role.
  */
 export function FunctionSheetScreen(props: FunctionSheetScreenProps) {
-  const { sheet, notices, isPrinting, isRefreshing, onPrint, onShare, onRefresh } = props;
+  const { sheet, notices, isPrinting, onPrint, onShare } = props;
+  const t = useTranslations('functions');
+  const language = useLocale();
+  const digits = (value: string) => (language === 'ne' ? inNepaliDigits(value) : value);
+
+  return (
+    <>
+      <Heading sheet={sheet} />
+      {notices}
+      <View className="gap-2">
+        <View className="flex-row gap-3">
+          <Button className="flex-1" isDisabled={isPrinting} onPress={onPrint}>
+            <Icon name="print" size={17} tone="accent-foreground" />
+            <Button.Label>{t('printShort')}</Button.Label>
+          </Button>
+          <Button className="flex-1" isDisabled={isPrinting} onPress={onShare} variant="secondary">
+            <Icon name="share" size={17} tone="accent-soft-foreground" />
+            <Button.Label>{t('sharePdf')}</Button.Label>
+          </Button>
+        </View>
+        <Text className="text-center text-xs text-muted">{t('printHint')}</Text>
+      </View>
+      <StatCard
+        accessibilityLabel={`${t('plates')}, ${sheet.plates === null ? t('platesUnknown') : String(sheet.plates)}`}
+        icon="food"
+        isHero
+        label={t('plates')}
+        value={sheet.plates === null ? t('platesUnknown') : digits(String(sheet.plates))}
+      />
+      <Facts {...props} />
+      <Menu sheet={sheet} />
+    </>
+  );
+}
+
+type HeadingProps = { sheet: FunctionSheet };
+
+/** The page's title: the family and the occasion large, then where and when, and a hold's chip. */
+function Heading({ sheet }: HeadingProps) {
   const t = useTranslations('functions');
   const occasion = useTranslations('booking.occasion');
   const language = useLocale();
@@ -41,84 +80,76 @@ export function FunctionSheetScreen(props: FunctionSheetScreenProps) {
   });
 
   return (
-    <TabScroll refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={isRefreshing} />}>
-      <View className="gap-2">
-        <Text accessibilityRole="header" className="text-3xl font-bold text-foreground">
-          {`${sheet.familyName} · ${occasion(sheet.occasion)}`}
-        </Text>
-        <Text className="text-base text-muted">
-          {`${sheet.hallName} · ${sheet.shiftName} · ${bsDate(sheet.date, language)} (${adDay(sheet.date, language)}) · ${times}`}
-        </Text>
-        {sheet.status === 'HELD' && (
-          <Chip className="self-start" color="warning" size="sm" variant="soft">
+    <View className="gap-2">
+      {sheet.status === 'HELD' && (
+        <View className="flex-row">
+          <Chip color="warning" size="sm" variant="soft">
             {t('held')}
           </Chip>
-        )}
-      </View>
-      {notices}
-      <View className="flex-row gap-2">
-        <Button className="flex-1" isDisabled={isPrinting} onPress={onPrint}>
-          {t('printShort')}
-        </Button>
-        <Button className="flex-1" isDisabled={isPrinting} onPress={onShare} variant="secondary">
-          {t('sharePdf')}
-        </Button>
-      </View>
-      <Text className="-mt-3 text-xs text-muted">{t('printHint')}</Text>
-      <Facts {...props} digits={digits} />
-      <Menu sheet={sheet} />
-    </TabScroll>
+        </View>
+      )}
+      <Text
+        accessibilityRole="header"
+        className="text-[28px] font-bold leading-[35px] text-foreground"
+      >
+        {`${sheet.familyName} · ${occasion(sheet.occasion)}`}
+      </Text>
+      <Text className="text-base text-muted">
+        {`${sheet.hallName} · ${sheet.shiftName} · ${bsDate(sheet.date, language)} (${adDay(sheet.date, language)}) · ${times}`}
+      </Text>
+    </View>
   );
 }
 
-type FactsProps = FunctionSheetScreenProps & { digits: (value: string) => string };
-
-/** The plates, large, then the notes and what the reader may see of the family. */
-function Facts({ sheet, canOpenBooking, digits, onCall, onOpenBooking }: FactsProps) {
+/** The notes, then what the reader may see of the family, and the way to their booking. */
+function Facts({ sheet, canOpenBooking, onCall, onOpenBooking }: FunctionSheetScreenProps) {
   const t = useTranslations('functions');
   const phone = sheet.familyPhone;
 
   return (
-    <Card>
-      <Card.Body className="gap-3">
-        <Text className="text-sm text-muted">{t('plates')}</Text>
-        <Text className="text-4xl font-bold tabular-nums text-foreground">
-          {sheet.plates === null ? t('platesUnknown') : digits(String(sheet.plates))}
-        </Text>
-        <Separator />
-        <Fact label={t('notes')}>{sheet.notes.trim() || t('none_')}</Fact>
+    <View className="gap-5">
+      <View className="gap-1">
+        <Text className="text-[13px] font-medium text-muted">{t('notes')}</Text>
+        <Text className="text-base text-foreground">{sheet.notes.trim() || t('none_')}</Text>
+      </View>
+      <ListCard inset="leading">
         {phone !== null && (
-          <View className="flex-row items-center justify-between gap-3">
-            <Fact label={t('contact')}>{phone}</Fact>
-            <Button
-              onPress={() => {
-                onCall(phone);
-              }}
-              size="sm"
-              variant="secondary"
-            >
-              {t('callShort')}
-            </Button>
-          </View>
+          <ListRow
+            key="contact"
+            leading={<IconTile name="person" />}
+            subtitle={t('contact')}
+            title={phone}
+            trailing={
+              <Button
+                onPress={() => {
+                  onCall(phone);
+                }}
+                size="sm"
+                variant="secondary"
+              >
+                <Icon name="call" size={15} tone="accent-soft-foreground" />
+                <Button.Label>{t('callShort')}</Button.Label>
+              </Button>
+            }
+          />
         )}
-        {sheet.balanceDue && <Fact label={t('balanceDue')}>{formatMoney(sheet.balanceDue)}</Fact>}
+        {sheet.balanceDue && (
+          <ListRow
+            key="balance"
+            leading={<IconTile name="money" />}
+            title={t('balanceDue')}
+            value={formatMoney(sheet.balanceDue)}
+          />
+        )}
         {canOpenBooking && (
-          <Button className="self-start" onPress={onOpenBooking} size="sm" variant="ghost">
-            {t('booking')}
-          </Button>
+          <ListRow
+            key="booking"
+            leading={<IconTile name="orders" />}
+            onPress={onOpenBooking}
+            title={t('booking')}
+          />
         )}
-      </Card.Body>
-    </Card>
-  );
-}
-
-type FactProps = { label: string; children: string };
-
-function Fact({ label, children }: FactProps) {
-  return (
-    <View className="flex-1 gap-0.5">
-      <Text className="text-sm text-muted">{label}</Text>
-      <Text className="text-base text-foreground">{children}</Text>
+      </ListCard>
     </View>
   );
 }
@@ -131,46 +162,36 @@ function Menu({ sheet }: MenuProps) {
 
   return (
     <>
-      <View className="gap-2">
-        <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
-          {t('menu')}
-        </Text>
-        <Card>
-          <Card.Body className="gap-2">
-            {sheet.package ? (
-              <>
-                <Text className="text-base font-medium text-foreground">{sheet.package.name}</Text>
-                {sheet.package.menu.map((dish) => (
-                  <Text key={dish} className="text-base text-foreground">{`• ${dish}`}</Text>
-                ))}
-              </>
-            ) : (
-              <Text className="text-sm text-muted">{t('hallOnly')}</Text>
-            )}
-            <Text className="text-xs text-muted">
-              {sheet.hallIncluded ? t('hallIncluded') : t('hallExtra')}
-            </Text>
-          </Card.Body>
+      <Section title={t('menu')}>
+        <Card className="gap-2 p-4">
+          {sheet.package ? (
+            <>
+              <Text className="text-base font-semibold text-foreground">{sheet.package.name}</Text>
+              {sheet.package.menu.map((dish) => (
+                <Text className="text-base text-foreground" key={dish}>{`• ${dish}`}</Text>
+              ))}
+            </>
+          ) : (
+            <Text className="text-base text-foreground">{t('hallOnly')}</Text>
+          )}
+          <Text className="pt-1 text-xs text-muted">
+            {sheet.hallIncluded ? t('hallIncluded') : t('hallExtra')}
+          </Text>
         </Card>
-      </View>
-      <View className="gap-2">
-        <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
-          {t('addOns')}
-        </Text>
-        <Card>
-          <Card.Body className="gap-2">
-            {sheet.addOns.length === 0 ? (
-              <Text className="text-sm text-muted">{t('none_')}</Text>
-            ) : (
-              sheet.addOns.map(({ name, quantity }) => (
-                <Text key={name} className="text-base text-foreground">
-                  {`• ${t('addOn', { name, quantity })}`}
-                </Text>
-              ))
-            )}
-          </Card.Body>
+      </Section>
+      <Section title={t('addOns')}>
+        <Card className="gap-2 p-4">
+          {sheet.addOns.length === 0 ? (
+            <Text className="text-base text-muted">{t('none_')}</Text>
+          ) : (
+            sheet.addOns.map(({ name, quantity }) => (
+              <Text className="text-base text-foreground" key={name}>
+                {`• ${t('addOn', { name, quantity })}`}
+              </Text>
+            ))
+          )}
         </Card>
-      </View>
+      </Section>
     </>
   );
 }

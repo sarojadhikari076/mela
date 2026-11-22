@@ -1,14 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@mela/contracts';
-import { Screen } from '@mela/native/screen';
-import { Text } from '@mela/native/text';
+import { IconTile } from '@mela/native/ui/icon-tile';
 import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { AuthFrame } from '../../shared/auth-frame';
 import { FormField, Notice } from '../../shared/form-parts';
 
 import type { NewPasswordArgs, ResetResult } from './password-reset';
@@ -84,23 +84,38 @@ export function ResetPasswordScreen({
     setIsDone(result.problem === null);
   });
 
-  function body() {
-    if (isDone) {
-      return <Button onPress={onDone}>{t('signIn')}</Button>;
-    }
-
-    if (token === null || isExpired) {
-      return (
-        <View className="gap-4">
-          <Notice status="danger" title={problem ?? t('incomplete')} />
-          <Button onPress={onNewLink} variant="secondary">
-            {t('newLink')}
-          </Button>
-        </View>
-      );
-    }
-
+  if (isDone) {
     return (
+      <AuthFrame
+        isNews
+        lead={t('done')}
+        mark={<IconTile name="checkCircle" size="lg" tone="success" />}
+        title={t('doneTitle')}
+      >
+        <Button onPress={onDone} size="lg">
+          {t('signIn')}
+        </Button>
+      </AuthFrame>
+    );
+  }
+
+  if (token === null || isExpired) {
+    return (
+      <AuthFrame
+        lead={t('lead')}
+        mark={<IconTile name="link" size="lg" tone="warning" />}
+        title={t('heading')}
+      >
+        <Notice status="danger" title={problem ?? t('incomplete')} />
+        <Button onPress={onNewLink} size="lg">
+          {t('newLink')}
+        </Button>
+      </AuthFrame>
+    );
+  }
+
+  return (
+    <AuthFrame lead={t('lead')} mark={<IconTile name="lock" size="lg" />} title={t('heading')}>
       <View className="gap-4">
         {problem !== null && <Notice status="danger" title={problem} />}
         <FormField
@@ -122,24 +137,10 @@ export function ResetPasswordScreen({
           name="confirmPassword"
           onReturn={{ send: () => void reset() }}
         />
-        <Button isDisabled={formState.isSubmitting} onPress={() => void reset()}>
-          {t('submit')}
-        </Button>
       </View>
-    );
-  }
-
-  return (
-    <Screen>
-      <KeyboardAvoidingView behavior="padding" className="flex-1 justify-center gap-8 p-6">
-        <View className="gap-2">
-          <Text accessibilityRole="header" className="text-3xl font-bold text-foreground">
-            {isDone ? t('doneTitle') : t('heading')}
-          </Text>
-          <Text className="text-base text-muted">{isDone ? t('done') : t('lead')}</Text>
-        </View>
-        {body()}
-      </KeyboardAvoidingView>
-    </Screen>
+      <Button isDisabled={formState.isSubmitting} onPress={() => void reset()} size="lg">
+        {t('submit')}
+      </Button>
+    </AuthFrame>
   );
 }

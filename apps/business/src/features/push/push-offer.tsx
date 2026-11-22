@@ -16,6 +16,7 @@ export function PushOffer({ onTurnOn, onDismiss }: PushOfferProps) {
 
   return (
     <OfferCard
+      icon="bell"
       lead={t('offerLead')}
       notNow={t('notNow')}
       onDismiss={onDismiss}

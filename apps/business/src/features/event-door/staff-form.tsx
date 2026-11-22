@@ -1,4 +1,5 @@
 import type { EventStaffList, GateView } from '@mela/contracts';
+import { Icon } from '@mela/native/ui/icon';
 import { Button, Description } from 'heroui-native';
 import { useState } from 'react';
 import { useForm, useWatch, type Control } from 'react-hook-form';
@@ -130,7 +131,8 @@ function StaffButtons({ canSave, isNew, isBusy, onSave, onRemove }: StaffButtons
       )}
       {!isNew && (
         <Button isDisabled={isBusy} onPress={onRemove} variant="danger-soft">
-          {t('remove')}
+          <Icon name="signOut" size={16} tone="danger-soft-foreground" />
+          <Button.Label>{t('remove')}</Button.Label>
         </Button>
       )}
     </>

@@ -2,62 +2,54 @@ import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@mela/contracts';
 import { THEME_CHOICES, type ThemeChoice } from '@mela/native/appearance';
 import { BELOW_HEADER, Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
-import { Button, Label, Radio, RadioGroup, Separator, Surface, Switch } from 'heroui-native';
-import { Fragment, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import type { IconName } from '@mela/native/ui/icon';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { Reveal } from '@mela/native/ui/reveal';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { Section } from '@mela/native/ui/section';
+import { Segment } from '@mela/native/ui/segment';
+import { Switch } from 'heroui-native';
+import { ScrollView, useColorScheme, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { PushSettings, type PushSettingsProps } from './push-settings';
 
-type SectionProps = { title: string; note: string; children: ReactNode };
-
-/** A setting's name, where it's kept, and its control, as the dashboard's account page has them. */
-function Section({ title, note, children }: SectionProps) {
-  return (
-    <View className="gap-3">
-      <View className="gap-1">
-        <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
-          {title}
-        </Text>
-        <Text className="text-sm text-muted">{note}</Text>
-      </View>
-      {children}
-    </View>
-  );
-}
-
-type ChoicesProps<T extends string> = {
+type ChoiceRowProps<T extends string> = {
+  icon: IconName;
+  title: string;
+  note: string;
   choices: readonly T[];
   value: T;
   label: (choice: T) => string;
   onChange: (choice: T) => void;
 };
 
-/** One of a few choices, each a row that says what it is. */
-function Choices<T extends string>({ choices, value, label, onChange }: ChoicesProps<T>) {
+/**
+ * A setting with a few answers (decision 1015): its row, led by its icon, saying where it's kept,
+ * and its answers as a segmented control under it on the same card, a thumb's tap each. The one
+ * in use is chosen already, so tapping it again saves nothing.
+ */
+function ChoiceRow<T extends string>({
+  icon,
+  title,
+  note,
+  choices,
+  value,
+  label,
+  onChange,
+}: ChoiceRowProps<T>) {
   return (
-    <Surface className="py-1">
-      <RadioGroup
-        onValueChange={(picked) => {
-          const next = choices.find((choice) => choice === picked);
-
-          if (next !== undefined && next !== value) {
-            onChange(next);
-          }
-        }}
-        value={value}
-      >
-        {choices.map((choice, index) => (
-          <Fragment key={choice}>
-            {index > 0 && <Separator />}
-            <RadioGroup.Item accessibilityLabel={label(choice)} className="py-3" value={choice}>
-              <Label>{label(choice)}</Label>
-              <Radio />
-            </RadioGroup.Item>
-          </Fragment>
-        ))}
-      </RadioGroup>
-    </Surface>
+    <View>
+      <ListRow leading={<IconTile name={icon} />} subtitle={note} title={title} />
+      <View className="px-4 pb-4">
+        <Segment
+          label={title}
+          onChange={onChange}
+          options={choices.map((choice) => ({ value: choice, label: label(choice) }))}
+          value={value}
+        />
+      </View>
+    </View>
   );
 }
 
@@ -76,64 +68,95 @@ export type SettingsScreenProps = {
   pushes: PushSettingsProps;
 };
 
+type LockRowProps = Pick<SettingsScreenProps, 'lockMethodName' | 'isLockOn' | 'onLockChange'>;
+
+/** The app lock: a switch at the row's end, held off on a phone with no screen lock, saying why. */
+function LockRow({ lockMethodName, isLockOn, onLockChange }: LockRowProps) {
+  const t = useTranslations('settings');
+
+  return (
+    <ListRow
+      leading={<IconTile name="faceId" />}
+      title={t('lock')}
+      trailing={
+        <Switch
+          accessibilityLabel={t('lock')}
+          isDisabled={!lockMethodName}
+          isSelected={isLockOn}
+          onSelectedChange={onLockChange}
+        />
+      }
+    />
+  );
+}
+
 /**
  * How the app reads, locks and tells you things (decisions 990 and 1001). The language and which
  * pushes you get are the account's, as on the dashboard, so they follow the person; the theme, the
- * lock and the permission to push are this phone's. Each saves as it changes.
+ * lock and the permission to push are this phone's. Each saves as it changes. Grouped as iOS's own
+ * Settings are (decision 1015): rows on cards, each led by its icon, its control at its end.
  */
 export function SettingsScreen(props: SettingsScreenProps) {
   const t = useTranslations('settings');
-  const { lockMethodName } = props;
+  const scheme = useColorScheme();
 
   return (
     <Screen edges={BELOW_HEADER}>
-      <ScrollView contentContainerClassName="gap-8 p-6" contentInsetAdjustmentBehavior="automatic">
-        <Section note={t('languageNote')} title={t('language')}>
-          <Choices
-            choices={LANGUAGES}
-            label={(language) => LANGUAGE_NAMES[language]}
-            onChange={props.onLanguageChange}
-            value={props.language}
-          />
-        </Section>
+      <ScrollView
+        contentContainerClassName="px-5 pb-12 pt-4"
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        <Reveal className="gap-7">
+          <View className="gap-2">
+            <ListCard inset="leading" look="inset">
+              <ChoiceRow
+                choices={LANGUAGES}
+                icon="language"
+                label={(language) => LANGUAGE_NAMES[language]}
+                note={t('languageNote')}
+                onChange={props.onLanguageChange}
+                title={t('language')}
+                value={props.language}
+              />
+              <ChoiceRow
+                choices={THEME_CHOICES}
+                // The theme the phone is drawn in now, whichever way it was chosen.
+                icon={scheme === 'dark' ? 'moon' : 'sun'}
+                label={(theme) => t(theme)}
+                note={t('themeNote')}
+                onChange={props.onThemeChange}
+                title={t('theme')}
+                value={props.theme}
+              />
+              <LockRow
+                isLockOn={props.isLockOn}
+                lockMethodName={props.lockMethodName}
+                onLockChange={props.onLockChange}
+              />
+            </ListCard>
+            {/* What the lock does, as iOS's Settings explains a switch: under its card. */}
+            <Text className="px-4 text-[13px] text-muted">
+              {props.lockMethodName === null
+                ? t('lockUnavailable')
+                : t('lockNote', { method: props.lockMethodName ?? '…' })}
+            </Text>
+          </View>
 
-        <Section note={t('themeNote')} title={t('theme')}>
-          <Choices
-            choices={THEME_CHOICES}
-            label={(theme) => t(theme)}
-            onChange={props.onThemeChange}
-            value={props.theme}
-          />
-        </Section>
+          <Section description={t('notificationsNote')} title={t('notifications')}>
+            <PushSettings {...props.pushes} />
+          </Section>
 
-        <Section
-          note={
-            lockMethodName === null
-              ? t('lockUnavailable')
-              : t('lockNote', { method: lockMethodName ?? '…' })
-          }
-          title={t('lock')}
-        >
-          <Surface className="flex-row items-center justify-between gap-4">
-            <Label className="flex-1">{t('lock')}</Label>
-            <Switch
-              accessibilityLabel={t('lock')}
-              isDisabled={!lockMethodName}
-              isSelected={props.isLockOn}
-              onSelectedChange={props.onLockChange}
-            />
-          </Surface>
-        </Section>
-
-        <Section note={t('notificationsNote')} title={t('notifications')}>
-          <PushSettings {...props.pushes} />
-        </Section>
-
-        <Section note={t('deleteNote')} title={t('account')}>
-          <Button className="self-start" onPress={props.onDeleteAccount} variant="danger-soft">
-            {t('deleteAccount')}
-          </Button>
-        </Section>
+          <Section description={t('deleteNote')} title={t('account')}>
+            <ListCard inset="leading" look="inset">
+              <ListRow
+                isDestructive
+                leading={<IconTile name="delete" tone="danger" />}
+                onPress={props.onDeleteAccount}
+                title={t('deleteAccount')}
+              />
+            </ListCard>
+          </Section>
+        </Reveal>
       </ScrollView>
     </Screen>
   );

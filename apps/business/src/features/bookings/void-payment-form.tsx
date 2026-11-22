@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { VOID_REASON_MAX_LENGTH } from '@mela/contracts';
-import { Text } from '@mela/native/text';
+import { Notice as StateNotice } from '@mela/native/ui/notice';
 import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -40,8 +40,7 @@ export function VoidPaymentForm({ title, onSend }: VoidPaymentFormProps) {
 
   return (
     <View className="gap-5">
-      <Text className="text-lg font-semibold text-foreground">{title}</Text>
-      <Text className="text-sm text-muted">{t('description')}</Text>
+      <StateNotice description={t('description')} icon="refund" title={title} tone="danger" />
       {problem !== null && <Notice status="danger" title={problem} />}
       <FormField
         control={control}
