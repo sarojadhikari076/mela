@@ -2,6 +2,7 @@
 
 import { ClockArrowRotateLeft } from '@gravity-ui/icons';
 import type { Page, PlatformAuditEntry } from '@mela/contracts';
+import { describePlatformDetails } from '@mela/i18n';
 import { Breakable } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
@@ -63,7 +64,7 @@ export function AuditSentence({ entry }: AuditSentenceProps) {
         : entry.targetType === 'COMPLAINT'
           ? `/platform/complaints/${entry.targetId}`
           : null;
-  const details = Object.entries(entry.details ?? {}).filter(([key]) => key !== 'organizationId');
+  const details = describePlatformDetails(entry.details);
 
   return (
     <span className="cell-stack whitespace-normal">
@@ -78,17 +79,7 @@ export function AuditSentence({ entry }: AuditSentenceProps) {
         )}
       </span>
       {entry.reason && <span className="text-sm text-muted">“{entry.reason}”</span>}
-      {details.length > 0 && (
-        <span className="on-card-hidden text-xs text-muted">
-          {details.map(([key, value]) => `${humanize(key)}: ${value}`).join(' · ')}
-        </span>
-      )}
+      {details !== '' && <span className="on-card-hidden text-xs text-muted">{details}</span>}
     </span>
   );
-}
-
-function humanize(key: string): string {
-  const words = key.replace(/([A-Z])/g, ' $1').toLowerCase();
-
-  return words.charAt(0).toUpperCase() + words.slice(1);
 }

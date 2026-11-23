@@ -8,6 +8,7 @@ import {
   type FeatureSwitches,
   type PlatformOrganizationPolicy,
 } from '@mela/contracts';
+import { FEATURE_LABELS } from '@mela/i18n';
 import { StatusChip } from '@mela/ui';
 import { useState } from 'react';
 
@@ -17,17 +18,6 @@ import { ReasonDialog } from './reason-dialog';
 import { run, useDone } from './use-staff-action';
 
 /** How the console names each switch. */
-const FEATURE_LABELS: Record<Feature, string> = {
-  sms: 'Tickets by SMS',
-  boxOffice: 'Box office',
-  stripe: 'Stripe payments',
-  khalti: 'Khalti payments',
-  esewa: 'eSewa payments',
-  discovery: 'Listing on Mela',
-  guestLists: 'Guest lists',
-  attendeeReports: 'Attendee reports',
-};
-
 const CHOICES = { follow: 'As the platform', on: 'On for it', off: 'Off for it' } as const;
 
 type Choice = keyof typeof CHOICES;

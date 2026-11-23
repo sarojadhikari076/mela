@@ -90,3 +90,24 @@ export function useCsvShare(failed: string) {
       ),
   };
 }
+
+type TextFile = { folder: string; fileName: string };
+
+/**
+ * A CSV already in hand, such as the bank's payout file the API makes as it's asked for (decision
+ * 1029), written to the phone's cache and handed to the share sheet; closing it is no fault.
+ */
+export async function shareCsvText(text: string, { folder, fileName }: TextFile): Promise<void> {
+  const directory = new Directory(Paths.cache, folder);
+
+  directory.create({ idempotent: true, intermediates: true });
+
+  const file = new File(directory, fileName);
+
+  file.create({ overwrite: true });
+  await file.write(text);
+  await shareAsync(file.uri, {
+    mimeType: 'text/csv',
+    UTI: 'public.comma-separated-values-text',
+  }).catch(() => undefined);
+}

@@ -89,6 +89,11 @@ export const ICONS = {
   print: { ios: 'printer', android: 'print' },
   qr: { ios: 'qrcode', android: 'qr_code_2' },
   quote: { ios: 'doc.plaintext', android: 'request_quote' },
+  // Mela's console (decision 1029): its notices, its log, the servers and what's featured.
+  megaphone: { ios: 'megaphone', android: 'campaign' },
+  history: { ios: 'clock.arrow.circlepath', android: 'history' },
+  server: { ios: 'server.rack', android: 'dns' },
+  star: { ios: 'star', android: 'star' },
   receipt: { ios: 'scroll', android: 'receipt' },
   refresh: { ios: 'arrow.clockwise', android: 'refresh' },
   refund: { ios: 'arrow.uturn.backward', android: 'undo' },

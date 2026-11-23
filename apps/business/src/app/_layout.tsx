@@ -74,6 +74,8 @@ const PAGE_SHEETS = [
  * that grows with the event is a page sheet that scrolls instead.
  */
 const FITTED_SHEETS = [
+  // The console's reason or reference for an action (decision 1029).
+  'console-reason',
   'venue-shift',
   'venue-add-on',
   'appointment',
@@ -99,6 +101,11 @@ const FITTED_SHEET = {
 
 /** Pages pushed onto a tab with the app's bar: a booking, a function, the door, the box office, an order, an issue, an event. */
 const PAGES = [
+  // Mela's console, for its own staff (decision 1029).
+  'console',
+  'console-events',
+  'console-payouts',
+  'console-refunds',
   'venue-setup',
   'organisation-general',
   'organisation-branding',

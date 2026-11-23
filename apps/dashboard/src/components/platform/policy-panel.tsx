@@ -9,12 +9,17 @@ import type {
   FeeOverride,
   PlatformOrganizationPolicy,
 } from '@mela/contracts';
-import { formatDateTime, HOME_TIME_ZONE } from '@mela/i18n';
+import {
+  formatDateTime,
+  HOME_TIME_ZONE,
+  describeFee,
+  FEE_OVERRIDE_STATE_LABELS,
+  FEE_SOURCE_LABELS,
+} from '@mela/i18n';
 import { onOffTone, StatusChip } from '@mela/ui';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { describeFee, FEE_OVERRIDE_STATE_LABELS, FEE_SOURCE_LABELS } from '../../lib/fee-terms';
 
 import { FeeOverrideDialog } from './fee-override-dialog';
 import { PolicyControls } from './policy-controls';

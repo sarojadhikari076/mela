@@ -1,6 +1,7 @@
 import type { CurrencyCode, FeeSource, FeeOverrideState, TrustLevel } from '@mela/contracts';
-import { formatMoney } from '@mela/i18n';
 import { money, type FeeSchedule } from '@mela/pricing';
+
+import { formatMoney } from './format.js';
 
 /** "1.5% + £0.35, at most £5.00 a ticket", as staff and organisers read a fee. */
 export function describeFee(

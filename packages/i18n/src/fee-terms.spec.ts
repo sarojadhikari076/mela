@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeFee, parsePercent } from './fee-terms';
+import { describeFee, parsePercent } from './fee-terms.js';
 
 describe('describeFee', () => {
   it('reads a fee as staff and organisers would say it', () => {

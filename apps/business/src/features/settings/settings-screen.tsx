@@ -84,6 +84,8 @@ export type SettingsScreenProps = {
   /** How many organisations the account is on, beside the row that lists them. */
   organisationCount: number;
   onOpenOrganisations: () => void;
+  /** Mela's console, for a platform admin or support; undefined for everyone else (1029). */
+  onOpenConsole?: () => void;
   /** To the account's deletion, which asks again before it does anything (decision 994). */
   onDeleteAccount: () => void;
 };
@@ -266,6 +268,18 @@ export function SettingsScreen(props: SettingsScreenProps) {
           onOpen={props.onOpenOrganisationPage}
           pages={props.organisation.pages}
         />
+      )}
+
+      {props.onOpenConsole !== undefined && (
+        // Mela's own back office reads in English, as on the web (decision 442).
+        <ListCard inset="leading" look="inset">
+          <ListRow
+            leading={<IconTile name="server" />}
+            onPress={props.onOpenConsole}
+            subtitle="For Mela’s own staff"
+            title="Mela console"
+          />
+        </ListCard>
       )}
 
       <Section footer={t('deleteNote')} title={t('account')}>

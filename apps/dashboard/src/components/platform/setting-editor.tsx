@@ -13,11 +13,11 @@ import {
 } from '@heroui/react';
 import { platformSettingsControllerUpdate } from '@mela/api-client';
 import type { PlatformSettingKey } from '@mela/contracts';
+import { SETTING_FORMS, type SettingField } from '@mela/i18n';
 import { FormSheet, Problem } from '@mela/ui';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { SETTING_FORMS, type SettingField } from '../../lib/setting-forms';
 
 import { run, useDone } from './use-staff-action';
 

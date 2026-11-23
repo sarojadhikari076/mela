@@ -10,12 +10,11 @@ import {
   type TrustLevel,
   type UpdateOrganizationPolicy,
 } from '@mela/contracts';
-import { formatMoney } from '@mela/i18n';
+import { formatMoney, TRUST_LEVEL_HINTS, TRUST_LEVEL_LABELS } from '@mela/i18n';
 import { formatAmount, money, parseAmount } from '@mela/pricing';
 import { useState, type ReactNode } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { TRUST_LEVEL_HINTS, TRUST_LEVEL_LABELS } from '../../lib/fee-terms';
 
 import { PolicyValueDialog } from './policy-value-dialog';
 import { ReasonDialog } from './reason-dialog';

@@ -53,6 +53,13 @@ export default function SettingsRoute() {
       onDeleteAccount={() => {
         router.push('/delete-account');
       }}
+      onOpenConsole={
+        user.platformRole === null
+          ? undefined
+          : () => {
+              router.push('/console');
+            }
+      }
       onLanguageChange={chooseLanguage}
       onStartPageChange={(page) => {
         changeStartPage.mutate(page);

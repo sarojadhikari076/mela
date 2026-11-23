@@ -11,7 +11,7 @@ import {
 } from '@mela/contracts';
 import { formatAmount, parseAmount } from '@mela/pricing';
 
-import { parsePercent } from './fee-terms';
+import { parsePercent } from './fee-terms.js';
 
 /** One input in a setting's editor. Every value is typed as text and parsed on the way out. */
 export type SettingField = { id: string; label: string; hint: string; isOptional: boolean };
@@ -41,7 +41,8 @@ const asRecord = (value: unknown): Record<string, unknown> =>
 
 const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-const FEATURE_NAMES: Record<(typeof FEATURES)[number], string> = {
+/** Each feature as staff switch it, on the console's settings and an organisation's terms. */
+export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   sms: 'Tickets by SMS',
   boxOffice: 'Box office',
   stripe: 'Stripe payments',
@@ -146,7 +147,7 @@ function features(): SettingForm {
   return {
     fields: FEATURES.map((feature) => ({
       id: feature,
-      label: FEATURE_NAMES[feature],
+      label: FEATURE_LABELS[feature],
       hint: 'on or off',
       isOptional: false,
     })),

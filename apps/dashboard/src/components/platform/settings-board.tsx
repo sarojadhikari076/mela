@@ -11,10 +11,9 @@ import {
 } from '@gravity-ui/icons';
 import { Button, Heading, Paragraph } from '@heroui/react';
 import type { PlatformSetting, PlatformSettingKey } from '@mela/contracts';
-import { formatDateTime, HOME_TIME_ZONE } from '@mela/i18n';
+import { formatDateTime, HOME_TIME_ZONE, isDefault, SETTING_FORMS } from '@mela/i18n';
 import { useState } from 'react';
 
-import { isDefault, SETTING_FORMS } from '../../lib/setting-forms';
 import { Panel } from '../../shared/panel';
 import { UrlTabs } from '../../shared/url-tabs';
 

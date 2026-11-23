@@ -10,7 +10,7 @@ import {
   SUPPORTED_CURRENCIES,
   type CurrencyCode,
 } from '@mela/contracts';
-import { HOME_TIME_ZONE } from '@mela/i18n';
+import { HOME_TIME_ZONE, parsePercent } from '@mela/i18n';
 import { parseAmount } from '@mela/pricing';
 import { FormSheet, FormTextField, Problem } from '@mela/ui';
 import { useState } from 'react';
@@ -20,7 +20,6 @@ import { z } from 'zod';
 import { browserApi } from '../../lib/browser/browser-api';
 import { useResolver } from '../../lib/browser/use-resolver';
 import { wallClockToInstant } from '../../lib/event-times';
-import { parsePercent } from '../../lib/fee-terms';
 import { DateTimeField } from '../../shared/forms/date-time-field';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 

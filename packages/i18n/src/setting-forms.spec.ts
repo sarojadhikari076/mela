@@ -1,7 +1,7 @@
 import { PLATFORM_SETTINGS } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { SETTING_FORMS } from './setting-forms';
+import { SETTING_FORMS } from './setting-forms.js';
 
 describe('SETTING_FORMS', () => {
   it('round-trips every setting’s default through its fields unchanged', () => {
