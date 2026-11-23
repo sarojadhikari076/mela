@@ -39,7 +39,7 @@ function Header({ name, onOpenAccount }: HeaderProps) {
         <Text className="text-sm font-medium text-muted">{t('home.signedInAs', { name })}</Text>
         <Text
           accessibilityRole="header"
-          className="text-[34px] font-bold leading-[42px] text-foreground"
+          className="text-[28px] font-bold leading-[34px] text-foreground"
         >
           {t('tabs.home')}
         </Text>
@@ -81,7 +81,7 @@ export function HomeScreen({
 
       <Section title={t('organisations')}>
         {user.memberships.length === 0 ? (
-          <EmptyState icon="team" isFramed title={t('noOrganisations')} />
+          <EmptyState icon="team" title={t('noOrganisations')} />
         ) : (
           <ListCard inset="leading">
             {user.memberships.map(({ id, name }) => {

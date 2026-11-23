@@ -129,6 +129,7 @@ export function AllocationForm({
         <View className="gap-1">
           <Choice
             isLabelShown
+            isOpenEnded
             label={t('who')}
             onChange={(chosen) => {
               setUserId(chosen);

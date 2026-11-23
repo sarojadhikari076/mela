@@ -292,6 +292,7 @@ function Gates({ event, gateId, onGate }: GatesProps) {
 
   return (
     <Choice
+      isOpenEnded
       label={t('gate')}
       onChange={onGate}
       options={event.gates.map((gate) => ({ value: gate.id, label: gate.name }))}

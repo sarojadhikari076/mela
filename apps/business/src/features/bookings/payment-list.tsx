@@ -1,30 +1,15 @@
-import type { BookingMoney, BookingPaymentView, PaymentMethod } from '@mela/contracts';
-import { whenInNepal } from '@mela/i18n';
+import type { BookingMoney, BookingPaymentView } from '@mela/contracts';
 import { Text } from '@mela/native/text';
-import { Icon, type IconName } from '@mela/native/ui/icon';
-import { IconTile } from '@mela/native/ui/icon-tile';
+import { Icon } from '@mela/native/ui/icon';
 import { ListCard, ListRow } from '@mela/native/ui/row';
-import { Button, Chip } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { View } from 'react-native';
-import { useLocale, useTranslations } from 'use-intl';
+import { useTranslations } from 'use-intl';
+
+import { useShortWhen } from '../../shared/short-dates';
 
 import type { PaymentActions } from './booking-actions';
 import { EmptyRow } from './booking-sections';
-
-const STATUS_COLORS = {
-  RECORDED: 'warning',
-  CONFIRMED: 'success',
-  VOIDED: 'default',
-} as const satisfies Record<BookingPaymentView['status'], string>;
-
-/** How each way of paying leads its row. */
-const METHOD_ICONS = {
-  CASH: 'cash',
-  QR: 'qr',
-  BANK: 'bank',
-  CHEQUE: 'document',
-  WALLET: 'card',
-} as const satisfies Record<PaymentMethod, IconName>;
 
 type PaymentListProps = PaymentActions & {
   money: BookingMoney;
@@ -34,7 +19,7 @@ type PaymentListProps = PaymentActions & {
 };
 
 /**
- * Every payment on a booking (decision 724; decision 999), on one card: how much, how and from
+ * Every payment on a booking (decision 724; decision 999), as a plain list: how much, how and from
  * whom, who took it and whether a cashier has seen it arrive; its receipt's number once it has
  * one; and what can be done: Money seen while it waits, Share receipt once it has one, and Void.
  */
@@ -46,7 +31,7 @@ export function PaymentList({ money, canTake, amount, ...actions }: PaymentListP
   }
 
   return (
-    <ListCard inset="leading">
+    <ListCard>
       {money.payments.map((payment) => (
         <PaymentRow
           {...actions}
@@ -67,51 +52,55 @@ type PaymentRowProps = PaymentActions & {
 };
 
 /**
- * A payment as a ledger line, led by how it was paid, its state under its amount; then its
- * receipt, why it was voided, and its buttons, under the words.
+ * A payment as a ledger line (decision 1015): how it was paid and by whom, then when, after its
+ * state where it isn't received (waiting to be seen in amber, voided), and its amount at the end,
+ * struck through once voided. Under the line, its receipt and who took it on one quiet line, why
+ * it was voided, and its buttons.
  */
 function PaymentRow({ payment, canTake, amount, ...actions }: PaymentRowProps) {
   const t = useTranslations('money');
-  const language = useLocale();
+  const when = useShortWhen();
   const isVoided = payment.status === 'VOIDED';
   const canAct = canTake && !isVoided;
   const hasReceipt = payment.receipt !== null && !payment.receipt.voided;
-  const notes = [
+  const note = [
     payment.receipt ? t('payment.receipt', { number: payment.receipt.number }) : null,
-    payment.voidReason ? t('payment.voidedBecause', { reason: payment.voidReason }) : null,
-  ].filter((note) => note !== null);
+    t('payment.takenBy', { name: payment.receivedByName }),
+  ]
+    .filter((part) => part !== null)
+    .join(' · ');
 
   return (
     <View>
       <ListRow
-        leading={<IconTile name={METHOD_ICONS[payment.method]} />}
-        subtitle={`${whenInNepal(payment.recordedAt, language)} · ${t('payment.takenBy', { name: payment.receivedByName })}`}
-        subtitleLines={2}
+        subtitle={[
+          payment.status === 'CONFIRMED' ? '' : t(`status.${payment.status}`),
+          when(payment.recordedAt),
+        ]
+          .filter((part) => part !== '')
+          .join(' · ')}
+        subtitleTone={payment.status === 'RECORDED' ? 'warning' : 'muted'}
         title={`${t(`method.${payment.method}`)} · ${payment.payer}`}
         trailing={
-          <>
-            {isVoided && (
-              <Text className="text-base font-semibold text-muted line-through tabular-nums">
-                {amount(payment.amountMinor)}
-              </Text>
-            )}
-            <Chip color={STATUS_COLORS[payment.status]} size="sm" variant="soft">
-              {t(`status.${payment.status}`)}
-            </Chip>
-          </>
+          isVoided ? (
+            <Text className="text-base font-semibold text-muted line-through tabular-nums">
+              {amount(payment.amountMinor)}
+            </Text>
+          ) : undefined
         }
         value={isVoided ? undefined : amount(payment.amountMinor)}
       />
-      {(notes.length > 0 || canAct || hasReceipt) && (
-        <View className="-mt-1 gap-2 pb-3 pl-[68px] pr-4">
-          {notes.map((note) => (
-            <Text className="text-xs text-muted" key={note}>
-              {note}
-            </Text>
-          ))}
-          <PaymentButtons {...actions} canAct={canAct} hasReceipt={hasReceipt} payment={payment} />
-        </View>
-      )}
+      <View className="-mt-1.5 gap-2 px-5 pb-3">
+        <Text className="text-sm text-muted" numberOfLines={1}>
+          {note}
+        </Text>
+        {payment.voidReason && (
+          <Text className="text-sm text-muted">
+            {t('payment.voidedBecause', { reason: payment.voidReason })}
+          </Text>
+        )}
+        <PaymentButtons {...actions} canAct={canAct} hasReceipt={hasReceipt} payment={payment} />
+      </View>
     </View>
   );
 }

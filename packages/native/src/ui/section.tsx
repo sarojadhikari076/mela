@@ -51,12 +51,12 @@ export function Section({ title, description, link, action, footer, children }: 
   const end: SectionAction | ReactNode = link ?? action;
 
   return (
-    <View className="gap-3">
-      <View className="gap-1">
-        <View className="min-h-8 flex-row items-center justify-between gap-3">
+    <View className="gap-2.5">
+      <View className="gap-0.5">
+        <View className="min-h-7 flex-row items-center justify-between gap-3">
           <Text
             accessibilityRole="header"
-            className="flex-1 text-xl font-semibold text-foreground"
+            className="flex-1 text-lg font-semibold text-foreground"
             numberOfLines={1}
           >
             {title}
@@ -66,7 +66,7 @@ export function Section({ title, description, link, action, footer, children }: 
         {description !== undefined && <Text className="text-sm text-muted">{description}</Text>}
       </View>
       {children}
-      {footer !== undefined && <Text className="-mt-1 px-4 text-[13px] text-muted">{footer}</Text>}
+      {footer !== undefined && <Text className="text-sm text-muted">{footer}</Text>}
     </View>
   );
 }
@@ -93,9 +93,9 @@ export function SeeAll({
       isDisabled={isDisabled}
       onPress={onPress}
     >
-      {icon && <Icon name={icon} size={15} tone={tone} weight="semibold" />}
+      {icon && <Icon name={icon} size={14} tone={tone} weight="semibold" />}
       <Text
-        className={cn('text-[15px] font-medium', tone === 'danger' ? 'text-danger' : 'text-accent')}
+        className={cn('text-base font-medium', tone === 'danger' ? 'text-danger' : 'text-accent')}
       >
         {label}
       </Text>

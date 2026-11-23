@@ -63,6 +63,7 @@ export const ICONS = {
   message: { ios: 'message', android: 'sms' },
   money: { ios: 'banknote', android: 'payments' },
   moon: { ios: 'moon', android: 'dark_mode' },
+  minus: { ios: 'minus', android: 'remove' },
   more: { ios: 'ellipsis', android: 'more_horiz' },
   offline: { ios: 'wifi.slash', android: 'wifi_off' },
   order: { ios: 'bag', android: 'shopping_bag' },

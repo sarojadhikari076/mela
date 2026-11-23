@@ -29,8 +29,8 @@ export function OrganisationsSheet({
   const t = useTranslations('organisations');
 
   return (
-    <Sheet className="gap-4 px-5 pb-1 pt-7">
-      <Text accessibilityRole="header" className="px-1 text-xl font-semibold text-foreground">
+    <Sheet className="gap-4 px-5 pb-5 pt-7">
+      <Text accessibilityRole="header" className="px-1 text-lg font-semibold text-foreground">
         {t('title')}
       </Text>
       <ListCard inset="leading" look="inset">

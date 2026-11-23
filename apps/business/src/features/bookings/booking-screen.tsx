@@ -1,5 +1,5 @@
 import type { BookingMoney, BookingView, Headcount } from '@mela/contracts';
-import { whenInNepal } from '@mela/i18n';
+import { bsDate, whenInNepal } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { Icon, type IconName } from '@mela/native/ui/icon';
 import { Button } from 'heroui-native';
@@ -8,7 +8,7 @@ import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Notice } from '../../shared/form-parts';
-import { useSlotText, type Names } from '../../shared/slot-text';
+import type { Names } from '../../shared/slot-text';
 import { BookingStatusChip } from '../../shared/status-chip';
 
 import type { BookingActions } from './booking-actions';
@@ -55,14 +55,14 @@ function takesMoneyNow(booking: BookingView): boolean {
  * their visits.
  */
 export function BookingScreen(props: BookingScreenProps) {
-  const { booking, names, canWrite, notices } = props;
+  const { booking, canWrite, notices } = props;
   const steps = stepsFor(booking, canWrite);
   // Once the family agreed, taking their money is the booking's step (decision 823).
   const takesMoney = props.canTake && takesMoneyNow(booking);
 
   return (
     <>
-      <Heading booking={booking} names={names} />
+      <Heading booking={booking} />
       {notices}
       <MainSteps {...props} steps={steps} takesMoney={takesMoney} />
       <Cancelled booking={booking} />
@@ -90,22 +90,22 @@ export function BookingScreen(props: BookingScreenProps) {
   );
 }
 
-type HeadingProps = { booking: BookingView; names: Names };
+type HeadingProps = { booking: BookingView };
 
 /**
- * The page's title: its state as a chip over the family's name at the large title's size, and
- * "Pasni · 120 guests · Mangal Hall · Morning · 18 Poush 2083 (Sat 2 Jan)" under it.
+ * The page's title: its state as a chip over the family's name at a page title's size, and
+ * "Pasni · 120 guests · 18 Poush 2083" under it; the hall and shift are in their own section.
  */
-function Heading({ booking, names }: HeadingProps) {
+function Heading({ booking }: HeadingProps) {
   const t = useTranslations('bookings');
   const occasion = useTranslations('booking.occasion');
-  const slotText = useSlotText(names);
+  const language = useLocale() === 'ne' ? 'ne' : 'en';
   const facts = [
     occasion(booking.occasion),
     booking.guests === null
       ? null
       : `${String(booking.guests)} ${t('booking.guests').toLowerCase()}`,
-    booking.slot ? slotText(booking.slot) : t('list.noSlot'),
+    booking.slot ? bsDate(booking.slot.date, language) : t('list.noSlot'),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -115,13 +115,10 @@ function Heading({ booking, names }: HeadingProps) {
       <View className="flex-row">
         <BookingStatusChip status={booking.status} />
       </View>
-      <Text
-        accessibilityRole="header"
-        className="text-[28px] font-bold leading-[35px] text-foreground"
-      >
+      <Text accessibilityRole="header" className="text-2xl font-bold text-foreground">
         {booking.familyName}
       </Text>
-      <Text className="text-base text-muted">{facts}</Text>
+      <Text className="text-sm text-muted">{facts}</Text>
     </View>
   );
 }

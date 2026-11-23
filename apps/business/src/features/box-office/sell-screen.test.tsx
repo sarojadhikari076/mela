@@ -153,7 +153,7 @@ describe('the box office in Mela Business (M4)', () => {
   it('caps a ticket at what is left to sell, and says how it was paid by card', async () => {
     await openSale();
 
-    expect(screen.getByText('1 of yours left')).toBeTruthy();
+    expect(screen.getByText(/· 1 of yours left$/)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('One more VIP'));
 
     expect(screen.getByLabelText('One more VIP')).toBeDisabled();

@@ -41,7 +41,7 @@ export function LockScreen({ methodName, onUnlock, onSignOut }: LockScreenProps)
           <View className="items-center gap-2">
             <Text
               accessibilityRole="header"
-              className="text-center text-[34px] font-bold leading-[42px] text-foreground"
+              className="text-center text-[28px] font-bold leading-[34px] text-foreground"
             >
               {t('locked')}
             </Text>

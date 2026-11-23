@@ -9,7 +9,7 @@ import { PayoutForm } from '../features/finance/payout-form';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useProblem } from '../shared/problem';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { FormSheet } from '../shared/sheet-page';
 
 /** The owner asks for a payout to the checked bank account, in a page sheet over Money. */
 export default function PayoutRoute() {
@@ -27,7 +27,7 @@ export default function PayoutRoute() {
   const balance = ledger.data?.currencies.find((position) => position.currency === currency);
 
   return (
-    <SheetPage title={t('askTitle')}>
+    <FormSheet title={t('askTitle')}>
       {balance && check.data && (
         <PayoutForm
           accountNumberLast4={check.data.accountNumberLast4}
@@ -50,6 +50,6 @@ export default function PayoutRoute() {
           }}
         />
       )}
-    </SheetPage>
+    </FormSheet>
   );
 }

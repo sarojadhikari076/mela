@@ -102,8 +102,9 @@ const BAR_GAP = 0.28;
 /**
  * Days as bars with rounded tops, the one under a finger in the accent and the rest a quiet grey,
  * so a reader can run a thumb along the range and read each day above it (decision 1015). Quiet
- * days keep a sliver on the floor, so the range's length still reads. A vertical drag still
- * scrolls the page: the chart lets go when the list asks.
+ * days keep a sliver on the floor, so the range's length still reads. Only a touch that starts on
+ * the bars scrubs them, and a drag up or down still scrolls the page: the chart lets go when the
+ * page asks, and never takes a scroll that passes over it.
  */
 export function BarChart({
   values,
@@ -142,7 +143,6 @@ export function BarChart({
       accessibilityRole="image"
       accessible
       onLayout={onLayout}
-      onMoveShouldSetResponder={() => true}
       onResponderGrant={pick}
       onResponderMove={pick}
       onResponderTerminationRequest={() => true}

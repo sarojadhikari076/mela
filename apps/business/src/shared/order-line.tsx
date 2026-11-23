@@ -2,7 +2,6 @@ import type { OrderSummary } from '@mela/contracts';
 import { formatDayMonthIn, formatMoney, formatTimeIn } from '@mela/i18n';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListRow } from '@mela/native/ui/row';
-import { Chip } from 'heroui-native';
 import { useLocale, useNow, useTranslations } from 'use-intl';
 
 import { InitialsAvatar } from './initials-avatar';
@@ -22,9 +21,9 @@ const DAY_MS = 86_400_000;
 
 /**
  * One order on a list (decision 1015): who bought, as their initials, or the counter for a box
- * office sale that took no name (decision 458); the code and the event under it; the amount at the
- * end, with when it was paid under it, the time alone for the last day, or its status when it isn't
- * simply paid.
+ * office sale that took no name (decision 458); its status first where it isn't simply paid, in
+ * amber or red, then the code and the event under it; the amount at the end, with when it was paid
+ * under it, the time alone for the last day.
  */
 export function OrderLine({ order, timeZone, showsEvent, onOpen, onPressIn }: OrderLineProps) {
   const t = useTranslations('orders');
@@ -58,21 +57,19 @@ export function OrderLine({ order, timeZone, showsEvent, onOpen, onPressIn }: Or
           onPressIn(order.id);
         })
       }
-      subtitle={showsEvent ? `${order.code} · ${order.eventName}` : order.code}
-      title={name}
-      trailing={
-        order.status === 'PAID' ? undefined : (
-          <Chip
-            color={order.status === 'CANCELLED' ? 'danger' : 'warning'}
-            size="sm"
-            variant="soft"
-          >
-            {t(`order.status.${order.status}`)}
-          </Chip>
-        )
+      subtitle={[
+        order.status === 'PAID' ? '' : t(`order.status.${order.status}`),
+        order.code,
+        showsEvent ? order.eventName : '',
+      ]
+        .filter((part) => part !== '')
+        .join(' · ')}
+      subtitleTone={
+        order.status === 'PAID' ? 'muted' : order.status === 'CANCELLED' ? 'danger' : 'warning'
       }
+      title={name}
       value={formatMoney(order.total)}
-      valueDetail={order.status === 'PAID' ? paid : undefined}
+      valueDetail={paid}
     />
   );
 }

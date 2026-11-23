@@ -1,4 +1,4 @@
-import { BELOW_HEADER, Screen } from '@mela/native/screen';
+import { SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
@@ -63,20 +63,17 @@ export function DeleteAccountScreen({ email, onDelete, onKeep }: DeleteAccountSc
   }
 
   return (
-    <Screen edges={BELOW_HEADER}>
+    <Screen edges={SCROLLS_BELOW_HEADER}>
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView
-          contentContainerClassName="gap-7 px-5 pb-10 pt-4"
+          contentContainerClassName="gap-6 px-5 pb-3 pt-4"
           keyboardDismissMode="interactive"
           keyboardShouldPersistTaps="handled"
         >
           <View className="gap-4">
             <IconTile name="delete" size="lg" tone="danger" />
             <View className="gap-2">
-              <Text
-                accessibilityRole="header"
-                className="text-[28px] font-bold leading-[35px] text-foreground"
-              >
+              <Text accessibilityRole="header" className="text-2xl font-bold text-foreground">
                 {t('question')}
               </Text>
               <Text className="text-base text-foreground">{t('body')}</Text>

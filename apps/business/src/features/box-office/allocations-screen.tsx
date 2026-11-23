@@ -59,7 +59,6 @@ function Holdings({ holdings, onAdd, onSeller }: HoldingsProps) {
                   t('counts', { ticket: ticketName, sold, quantity, left }),
                 )
                 .join(' · ')}
-              subtitleLines={2}
               title={seller.name}
             />
           ))}
@@ -101,7 +100,6 @@ function Takings({ report }: TakingsProps) {
                   qr: formatMoney(seller.qr),
                   card: formatMoney(seller.card),
                 })}
-                subtitleLines={2}
                 title={seller.name || t('formerMember')}
                 value={formatMoney(seller.total)}
               />
@@ -116,7 +114,6 @@ function Takings({ report }: TakingsProps) {
             <ListRow
               leading={<IconTile name="percent" />}
               title={t('feeOwed')}
-              titleLines={2}
               value={formatMoney(report.feeOwed)}
             />
           </ListCard>

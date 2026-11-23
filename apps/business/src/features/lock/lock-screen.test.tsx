@@ -52,7 +52,7 @@ describe('the offer of the app lock', () => {
     );
     await fireEvent.press(screen.getByText('Turn on'));
 
-    expect(screen.getByText('Lock Mela Business with your fingerprint?')).toBeTruthy();
+    expect(screen.getByText('Lock the app with your fingerprint?')).toBeTruthy();
     expect(onTurnOn).toHaveBeenCalled();
   });
 
@@ -62,7 +62,7 @@ describe('the offer of the app lock', () => {
     await renderScreen(
       <LockOffer methodName="Face ID" onDismiss={onDismiss} onTurnOn={jest.fn()} />,
     );
-    await fireEvent.press(screen.getByText('Not now'));
+    await fireEvent.press(screen.getByLabelText('Not now'));
 
     expect(onDismiss).toHaveBeenCalled();
   });

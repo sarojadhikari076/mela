@@ -1,15 +1,15 @@
 import type { OrderDetail } from '@mela/contracts';
-import { formatDateIn, formatMoney, formatTimeIn } from '@mela/i18n';
+import { formatDayMonthIn, formatMoney, formatTimeIn } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { SeeAll, Section } from '@mela/native/ui/section';
-import { Button, Card, Chip } from 'heroui-native';
+import { HeadlineFigure } from '@mela/native/ui/stat';
+import { Button, Chip } from 'heroui-native';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { InitialsAvatar } from '../../shared/initials-avatar';
 import { RunningPage } from '../../shared/running-page';
 
 import { Buyer, Items, Money, Tickets } from './order-parts';
@@ -49,66 +49,51 @@ const STATUS_COLORS = {
 type OrderPartProps = { order: OrderDetail };
 
 /**
- * What the order is at a glance, as the dashboard's drawer opens (decision 405): who bought and
- * its code with its state, then what the buyer paid as the page's figure, what the organiser
- * receives of it, and when it was paid, in the event's own time.
+ * What the order is at a glance, as the dashboard's drawer opens (decisions 405 and 1015), laid out
+ * as a booking's page is: its state over who bought, its code under them, then what the buyer paid
+ * as the page's figure with what the organiser receives and when it was paid under it, in the
+ * event's own time.
  */
 function Summary({ order }: OrderPartProps) {
   const t = useTranslations('orders');
   const language = useLocale();
   const zone = { timeZone: order.timezone, language };
-  const hasName = order.buyerName.trim() !== '';
-  const name = hasName
-    ? order.buyerName.trim()
-    : order.doorPayment
-      ? t('order.walkUp')
-      : t('detail.guest');
+  const name =
+    order.buyerName.trim() || (order.doorPayment ? t('order.walkUp') : t('detail.guest'));
+  const paid = formatMoney(order.total);
+  const footnote = [
+    `${t('detail.youReceiveAmount', { amount: formatMoney(order.organiserReceives) })}${
+      order.refunded.amountMinor > 0
+        ? t('detail.refundedSuffix', { amount: formatMoney(order.refunded) })
+        : ''
+    }`,
+    `${formatDayMonthIn(order.paidAt, zone)}, ${formatTimeIn(order.paidAt, zone)}`,
+  ].join(' · ');
 
   return (
-    <Card className="gap-5 p-5">
-      <View className="flex-row items-center gap-3">
-        {hasName ? (
-          <InitialsAvatar name={name} />
-        ) : (
-          <IconTile name={order.doorPayment ? 'boxOffice' : 'person'} />
-        )}
-        <View className="flex-1 gap-0.5">
-          <Text
-            accessibilityRole="header"
-            className="text-xl font-semibold text-foreground"
-            numberOfLines={2}
-          >
-            {name}
-          </Text>
-          <Text className="text-sm text-muted">{order.code}</Text>
-        </View>
-        <Chip color={STATUS_COLORS[order.status]} size="sm" variant="soft">
-          {t(`order.status.${order.status}`)}
-        </Chip>
-      </View>
-      <View accessible className="gap-1">
-        <View className="flex-row items-baseline justify-between gap-3">
-          <Text className="text-sm font-medium text-muted">{t('detail.buyerPaid')}</Text>
-          <Text className="text-xs text-muted tabular-nums">
-            {`${formatDateIn(order.paidAt, zone)}, ${formatTimeIn(order.paidAt, zone)}`}
-          </Text>
+    <>
+      <View className="gap-1.5">
+        <View className="flex-row pb-0.5">
+          <Chip color={STATUS_COLORS[order.status]} size="sm" variant="soft">
+            {t(`order.status.${order.status}`)}
+          </Chip>
         </View>
         <Text
-          adjustsFontSizeToFit
-          className="text-4xl font-bold text-foreground tabular-nums"
-          numberOfLines={1}
+          accessibilityRole="header"
+          className="text-2xl font-bold text-foreground"
+          numberOfLines={2}
         >
-          {formatMoney(order.total)}
+          {name}
         </Text>
-        <Text className="text-sm text-muted tabular-nums">
-          {`${t('detail.youReceiveAmount', { amount: formatMoney(order.organiserReceives) })}${
-            order.refunded.amountMinor > 0
-              ? t('detail.refundedSuffix', { amount: formatMoney(order.refunded) })
-              : ''
-          }`}
-        </Text>
+        <Text className="text-sm text-muted">{order.code}</Text>
       </View>
-    </Card>
+      <HeadlineFigure
+        accessibilityLabel={`${t('detail.buyerPaid')}, ${paid}, ${footnote}`}
+        footnote={footnote}
+        label={t('detail.buyerPaid')}
+        value={paid}
+      />
+    </>
   );
 }
 
@@ -130,17 +115,20 @@ function Actions(props: OrderScreenProps) {
           <Button.Label>{t('actions.resendTickets')}</Button.Label>
         </Button>
       )}
-      <ListCard inset="leading">
+      {/* Each opens the phone's print or share sheet, not a page: no chevrons (1015). */}
+      <ListCard inset="leading" look="inset">
         <ListRow
           isDisabled={isBusy}
           leading={<IconTile name="print" />}
           onPress={props.onPrintTickets}
+          pressOpens="action"
           title={t('tickets')}
         />
         <ListRow
           isDisabled={isBusy}
           leading={<IconTile name="share" />}
           onPress={props.onShareTickets}
+          pressOpens="action"
           title={t('share')}
         />
         {order.invoice && (
@@ -148,6 +136,7 @@ function Actions(props: OrderScreenProps) {
             isDisabled={isBusy}
             leading={<IconTile name="document" />}
             onPress={props.onInvoice}
+            pressOpens="action"
             title={t('invoice')}
           />
         )}

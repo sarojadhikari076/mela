@@ -77,8 +77,8 @@ function Opening({ state, onRetry }: OpeningProps) {
         <SkeletonGroup.Item className="h-12 rounded-2xl" />
       </SkeletonGroup>
     ),
-    failed: <ErrorState isFramed onRetry={onRetry} retry={t('retry')} title={t('failed')} />,
-    missing: <EmptyState description={t('emptyBody')} icon="scan" isFramed title={t('empty')} />,
+    failed: <ErrorState onRetry={onRetry} retry={t('retry')} title={t('failed')} />,
+    missing: <EmptyState description={t('emptyBody')} icon="scan" title={t('empty')} />,
   }[state];
 
   return (

@@ -64,6 +64,9 @@ function EntryLine({ entry, timeZone, now }: EntryLineProps) {
         />
       }
       subtitle={[
+        isHeld && entry.availableAt
+          ? t('heldUntil', { date: formatDayMonthIn(entry.availableAt, zone) })
+          : '',
         `${formatDayMonthIn(entry.occurredAt, zone)}, ${formatTimeIn(entry.occurredAt, zone)}`,
         entry.event?.name ?? '',
         entry.order?.code ?? '',
@@ -71,14 +74,9 @@ function EntryLine({ entry, timeZone, now }: EntryLineProps) {
       ]
         .filter((part) => part !== '')
         .join(' · ')}
-      subtitleLines={2}
+      subtitleTone={isHeld ? 'warning' : 'muted'}
       title={t(`kind.${entry.kind}`)}
       value={formatMoney(entry.amount)}
-      valueDetail={
-        isHeld && entry.availableAt
-          ? t('heldUntil', { date: formatDayMonthIn(entry.availableAt, zone) })
-          : undefined
-      }
     />
   );
 }

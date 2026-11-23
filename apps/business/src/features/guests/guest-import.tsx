@@ -39,7 +39,7 @@ function Summary({ preview }: SummaryProps) {
 
   return (
     <Card className="gap-2 p-5">
-      <Text className="text-xl font-semibold text-foreground">
+      <Text className="text-lg font-semibold text-foreground">
         {t('ready', { count: preview.ready })}
       </Text>
       {preview.duplicates > 0 && (

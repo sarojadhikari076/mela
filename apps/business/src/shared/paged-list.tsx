@@ -8,6 +8,8 @@ import { SearchField, Separator, Spinner, useThemeColor } from 'heroui-native';
 import type { ReactElement, ReactNode } from 'react';
 import { Platform, RefreshControl, View } from 'react-native';
 
+import { CompactTitleProvider, useCompactBar } from './compact-bar';
+
 /** What a list says when it's empty, or when it couldn't be read. */
 export type PagedListWords = {
   emptyTitle: string;
@@ -39,7 +41,7 @@ export type PagedListProps<Row> = {
 };
 
 /** Rows run the screen's width; the header, the states and the rows' words keep 20 in. */
-const CONTENT = { paddingTop: 8, paddingBottom: 48 } as const;
+const CONTENT = { paddingTop: 8, paddingBottom: 24 } as const;
 
 /**
  * A tab's long list (doc 23's M5): recycled by FlashList, read a page at a time as it's scrolled,
@@ -51,53 +53,61 @@ const CONTENT = { paddingTop: 8, paddingBottom: 48 } as const;
 export function PagedList<Row>(props: PagedListProps<Row>) {
   const { rows, words, failed, hasMore, hasLeading = false } = props;
   const accent = useThemeColor('accent');
+  const compact = useCompactBar();
 
   return (
     <Screen edges={Platform.OS === 'ios' ? ['left', 'right'] : ['top', 'left', 'right']}>
-      <FlashList
-        ItemSeparatorComponent={() => <Separator className={hasLeading ? 'ml-[72px]' : 'ml-5'} />}
-        ListEmptyComponent={
-          <View className="px-5">
-            {rows === undefined ? (
-              failed ? (
-                <ErrorState onRetry={props.onRetry} retry={words.retry} title={words.failed} />
+      <CompactTitleProvider value={compact.setTitle}>
+        <FlashList
+          ItemSeparatorComponent={() => <Separator className={hasLeading ? 'ml-[68px]' : 'ml-5'} />}
+          ListEmptyComponent={
+            <View className="px-5">
+              {rows === undefined ? (
+                failed ? (
+                  <ErrorState onRetry={props.onRetry} retry={words.retry} title={words.failed} />
+                ) : (
+                  <RowsSkeleton hasLeading={hasLeading} isPlain rows={8} />
+                )
               ) : (
-                <RowsSkeleton hasLeading={hasLeading} isPlain rows={8} />
-              )
-            ) : (
-              <EmptyState
-                action={props.emptyAction}
-                description={words.emptyHint}
-                icon={props.emptyIcon ?? 'inbox'}
-                title={words.emptyTitle}
-              />
-            )}
-          </View>
-        }
-        ListFooterComponent={hasMore ? <Spinner className="mt-4 self-center" /> : undefined}
-        ListHeaderComponent={<View className="px-5 pb-3">{props.top}</View>}
-        contentContainerStyle={CONTENT}
-        contentInsetAdjustmentBehavior="automatic"
-        data={rows ?? []}
-        keyExtractor={props.keyOf}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
-        onEndReached={() => {
-          if (hasMore) {
-            props.onMore();
+                <EmptyState
+                  action={props.emptyAction}
+                  description={words.emptyHint}
+                  icon={props.emptyIcon ?? 'inbox'}
+                  title={words.emptyTitle}
+                />
+              )}
+            </View>
           }
-        }}
-        refreshControl={
-          <RefreshControl
-            colors={[accent]}
-            onRefresh={props.onRefresh}
-            refreshing={props.isRefreshing}
-            tintColor={accent}
-          />
-        }
-        renderItem={({ item }) => <PlainRows>{props.render(item)}</PlainRows>}
-        showsVerticalScrollIndicator={false}
-      />
+          ListFooterComponent={hasMore ? <Spinner className="mt-4 self-center" /> : undefined}
+          ListHeaderComponent={<View className="px-5 pb-2">{props.top}</View>}
+          contentContainerStyle={CONTENT}
+          contentInsetAdjustmentBehavior="automatic"
+          data={rows ?? []}
+          keyExtractor={props.keyOf}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+          onScroll={(event) => {
+            compact.onOffset(event.nativeEvent.contentOffset.y);
+          }}
+          onEndReached={() => {
+            if (hasMore) {
+              props.onMore();
+            }
+          }}
+          refreshControl={
+            <RefreshControl
+              colors={[accent]}
+              onRefresh={props.onRefresh}
+              refreshing={props.isRefreshing}
+              tintColor={accent}
+            />
+          }
+          renderItem={({ item }) => <PlainRows>{props.render(item)}</PlainRows>}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+        />
+      </CompactTitleProvider>
+      {compact.bar}
     </Screen>
   );
 }
@@ -116,6 +126,8 @@ export function ListSearch({ label, value, onChange }: ListSearchProps) {
         <SearchField.Input
           accessibilityLabel={label}
           autoCapitalize="none"
+          // 40 points, as iOS's own search bars sit over a list, not a form's 48-point field.
+          className="min-h-10"
           autoComplete="off"
           autoCorrect={false}
           placeholder={label}

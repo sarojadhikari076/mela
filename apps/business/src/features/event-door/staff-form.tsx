@@ -51,6 +51,7 @@ function Who({ control, candidates, role }: WhoProps) {
     <View className="gap-1">
       <ChoiceField
         control={control}
+        isOpenEnded
         label={t('who')}
         name="userId"
         options={candidates.map(({ userId, name }) => ({ value: userId, label: name }))}

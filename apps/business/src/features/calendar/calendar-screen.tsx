@@ -38,6 +38,8 @@ export type CalendarScreenProps = {
   onToday: () => void;
   onChoose: (next: Partial<CalendarChoice>) => void;
   onOpenSlot: (date: string, slot: CalendarSlot) => void;
+  /** The booking whose date is being held or moved, whose own slots it can't take or wait on. */
+  ownBookingId?: string;
 };
 
 /**
@@ -63,6 +65,7 @@ export function CalendarScreen({
   onToday,
   onChoose,
   onOpenSlot,
+  ownBookingId,
 }: CalendarScreenProps) {
   const accent = useThemeColor('accent');
 
@@ -96,6 +99,7 @@ export function CalendarScreen({
           choice={choice}
           onChoose={onChoose}
           onOpenSlot={onOpenSlot}
+          ownBookingId={ownBookingId}
         />
       ) : (
         <Loading failed={failed} onRetry={onRetry} />
@@ -104,19 +108,22 @@ export function CalendarScreen({
   );
 }
 
-type MonthProps = Pick<CalendarScreenProps, 'choice' | 'canWrite' | 'onChoose' | 'onOpenSlot'> & {
+type MonthProps = Pick<
+  CalendarScreenProps,
+  'choice' | 'canWrite' | 'onChoose' | 'onOpenSlot' | 'ownBookingId'
+> & {
   calendar: Calendar;
 };
 
 /** The month as chosen: the grid and the day's halls, or the halls' timeline. */
-function Month({ calendar, choice, canWrite, onChoose, onOpenSlot }: MonthProps) {
+function Month({ calendar, choice, canWrite, onChoose, onOpenSlot, ownBookingId }: MonthProps) {
   const t = useTranslations('calendar');
   const halls = hallsShown(calendar, choice.hall);
   const day = calendar.days.find(({ date }) => date === choice.selected);
   const hasSaait = calendar.days.some(({ saait }) => saait.length > 0);
 
   if (calendar.halls.length === 0 || calendar.shifts.length === 0) {
-    return <EmptyState description={t('noHallsHint')} icon="hall" isFramed title={t('noHalls')} />;
+    return <EmptyState description={t('noHallsHint')} icon="hall" title={t('noHalls')} />;
   }
 
   return (
@@ -154,6 +161,7 @@ function Month({ calendar, choice, canWrite, onChoose, onOpenSlot }: MonthProps)
               onOpenSlot={(slot) => {
                 onOpenSlot(day.date, slot);
               }}
+              ownBookingId={ownBookingId}
             />
           )}
         </>
@@ -169,7 +177,7 @@ function Loading({ failed, onRetry }: LoadingProps) {
   const t = useTranslations('calendar');
 
   if (failed) {
-    return <ErrorState isFramed onRetry={onRetry} retry={t('retry')} title={t('failed')} />;
+    return <ErrorState onRetry={onRetry} retry={t('retry')} title={t('failed')} />;
   }
 
   return (

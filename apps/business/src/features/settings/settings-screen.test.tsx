@@ -142,7 +142,7 @@ describe('the notifications in settings', () => {
 
     await fireEvent.press(screen.getByText('Turn on'));
 
-    expect(screen.getByText('Notifications are off for Mela Business on this phone.')).toBeTruthy();
+    expect(screen.getByText('Notifications are off on this phone')).toBeTruthy();
     expect(pushes.onAsk).toHaveBeenCalled();
   });
 

@@ -32,10 +32,7 @@ function Sold({ sale }: SoldProps) {
     <View accessibilityLiveRegion="polite" className="items-center gap-4 pt-2">
       <IconTile name="checkCircle" size="lg" tone="success" />
       <View className="items-center gap-1.5">
-        <Text
-          accessibilityRole="header"
-          className="text-center text-[28px] font-bold leading-[35px] text-foreground"
-        >
+        <Text accessibilityRole="header" className="text-center text-2xl font-bold text-foreground">
           {t('heading', { code: sale.orderCode })}
         </Text>
         <Text className="text-center text-xl font-semibold text-foreground tabular-nums">
@@ -75,10 +72,10 @@ export function SaleDone({ sale, onNext, children }: SaleDoneProps) {
   return (
     <View className="flex-1">
       <ScrollView
-        contentContainerClassName="px-5 pb-8 pt-4"
+        contentContainerClassName="px-5 pb-3 pt-4"
         contentInsetAdjustmentBehavior="automatic"
       >
-        <Reveal className="gap-7">
+        <Reveal className="gap-6">
           <Sold sale={sale} />
           <View className="gap-3">
             {sale.tickets.map((ticket) => (

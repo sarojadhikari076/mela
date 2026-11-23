@@ -15,6 +15,8 @@ export function InitialsAvatar({ name, size = 'md' }: InitialsAvatarProps) {
       // The text colour on a soft grey, not the accent: an initial isn't something to press.
       color="default"
       importantForAccessibility="no-hide-descendants"
+      // 36 points in a row, as its tiles are; HeroUI's own small is 40.
+      className={size === 'sm' ? 'size-9' : undefined}
       size={size}
     >
       <Avatar.Fallback>{initials(name)}</Avatar.Fallback>

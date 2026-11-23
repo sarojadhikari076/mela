@@ -63,6 +63,8 @@ export function EnquiryForm({
       )}
       {problem !== null && <Notice status="danger" title={problem} />}
       <FormField
+        // A new family starts on their name; changing a booking's details leaves the keyboard down.
+        autoFocus={initial === NEW_ENQUIRY}
         control={control}
         description={words('familyNameHint')}
         kind="familyName"
@@ -80,6 +82,7 @@ export function EnquiryForm({
         kind="phone"
         label={words('phone')}
         name="phone"
+        placeholder="98XXXXXXXX"
       />
       <ChoiceField
         control={control}
@@ -90,7 +93,13 @@ export function EnquiryForm({
           label: booking(`occasion.${value}`),
         }))}
       />
-      <FormField control={control} kind="count" label={words('guests')} name="guests" />
+      <FormField
+        control={control}
+        kind="count"
+        label={words('guests')}
+        name="guests"
+        placeholder="300"
+      />
       {withSource && (
         <ChoiceField
           control={control}

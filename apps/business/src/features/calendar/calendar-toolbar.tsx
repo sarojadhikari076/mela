@@ -1,8 +1,8 @@
 import type { Calendar } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
-import { FilterBar } from '@mela/native/ui/segment';
-import { Button, Switch } from 'heroui-native';
+import { FilterBar, TogglePill } from '@mela/native/ui/segment';
+import { Button, PressableFeedback } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -26,8 +26,8 @@ export type CalendarToolbarProps = {
 
 /**
  * The way about the months, as iOS's Calendar heads one: the month's name with the AD months under
- * it, Today, and the arrows either side. Then what to show: the view, one hall or all, and saait
- * days only.
+ * it, Today, and the arrows either side. Then what to show: the view, and saait days only beside
+ * one hall or all, in one row.
  */
 export function CalendarToolbar({
   monthTitle,
@@ -58,19 +58,6 @@ export function CalendarToolbar({
         />
       )}
       <HallFilter calendar={calendar} choice={choice} onChoose={onChoose} />
-      <View className="flex-row items-center gap-3 px-1">
-        <Icon name="sparkles" size={17} tone="warning" />
-        <Text className="flex-1 text-base text-foreground" numberOfLines={1}>
-          {t('saaitOnly')}
-        </Text>
-        <Switch
-          accessibilityLabel={t('saaitOnly')}
-          isSelected={choice.saaitOnly}
-          onSelectedChange={(saaitOnly) => {
-            onChoose({ saaitOnly });
-          }}
-        />
-      </View>
     </View>
   );
 }
@@ -83,14 +70,20 @@ function MonthNav({ monthTitle, monthSpan, onStep, onToday }: MonthNavProps) {
   return (
     <View className="flex-row items-center gap-1">
       <View className="flex-1 gap-0.5">
-        <Text accessibilityRole="header" className="text-xl font-semibold text-foreground">
+        <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
           {monthTitle}
         </Text>
         {monthSpan !== undefined && <Text className="text-sm text-muted">{monthSpan}</Text>}
       </View>
-      <Button className="mr-1" onPress={onToday} size="sm" variant="secondary">
-        {t('today')}
-      </Button>
+      <PressableFeedback
+        accessibilityRole="button"
+        animation={{ scale: { value: 0.96 } }}
+        className="mr-1 h-8 justify-center rounded-full bg-default px-3.5"
+        hitSlop={6}
+        onPress={onToday}
+      >
+        <Text className="text-sm font-semibold text-accent">{t('today')}</Text>
+      </PressableFeedback>
       <Button
         accessibilityLabel={t('previous')}
         isIconOnly
@@ -119,19 +112,33 @@ function MonthNav({ monthTitle, monthSpan, onStep, onToday }: MonthNavProps) {
 
 type HallFilterProps = Pick<CalendarToolbarProps, 'calendar' | 'choice' | 'onChoose'>;
 
-/** One hall or every one, as pills that scroll sideways, where the venue has more than one. */
+/**
+ * Saait days only, as a pill that turns amber, then one hall or every one, as pills in the same
+ * row that scrolls sideways where the venue has more than one (decision 1015).
+ */
 function HallFilter({ calendar, choice, onChoose }: HallFilterProps) {
   const t = useTranslations('calendar');
   const booking = useTranslations('bookings.booking');
   const halls = calendar?.halls ?? [];
+  const saait = (
+    <TogglePill
+      icon="sparkles"
+      isOn={choice.saaitOnly}
+      label={t('saaitOnly')}
+      onToggle={(saaitOnly) => {
+        onChoose({ saaitOnly });
+      }}
+    />
+  );
 
   if (halls.length < 2) {
-    return null;
+    return <View className="flex-row">{saait}</View>;
   }
 
   return (
     <FilterBar
       label={booking('hall')}
+      leading={saait}
       onChange={(hall) => {
         onChoose({ hall: hall === ALL_HALLS ? null : hall });
       }}

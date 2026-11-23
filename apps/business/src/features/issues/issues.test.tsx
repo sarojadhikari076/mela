@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import type { EventView, IssueDetail, IssueSummary } from '@mela/contracts';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { pick } from '../../../test/picker';
 import { renderScreen } from '../../../test/render';
 
 import { IssueScreen, type IssueScreenProps } from './issue-screen';
@@ -101,9 +102,10 @@ describe('the Issues tab in Mela Business (M5)', () => {
     const { onOpen, onStatus } = await openInbox();
 
     expect(screen.getByText('Lost a blue rucksack by the main stage')).toBeTruthy();
-    expect(screen.getByText('IR-7KQ2M9 · Lost something · Riverside Festival 2027')).toBeTruthy();
-    expect(screen.getByText('Urgent')).toBeTruthy();
-    expect(screen.getByText('Waiting for a reply')).toBeTruthy();
+    // How each stands leads its second line, in words as well as its tile's colour.
+    expect(screen.getByText(/IR-7KQ2M9 · Lost something$/)).toBeTruthy();
+    expect(screen.getByText(/^Urgent · /)).toBeTruthy();
+    expect(screen.getByText(/Waiting for a reply · /)).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Lost a blue rucksack by the main stage'));
     await fireEvent.press(screen.getByText('Everything'));
@@ -127,8 +129,8 @@ describe('an issue in Mela Business (M5)', () => {
     expect(screen.getByText('It has my keys in it.')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Resolve'));
-    await fireEvent.press(screen.getByText('Not urgent'));
-    await fireEvent.press(screen.getByText('Dee Door'));
+    await fireEvent(screen.getByLabelText('Not urgent'), 'selectedChange', false);
+    await pick('Assigned to', 'Dee Door');
 
     expect(props.onStatus).toHaveBeenCalledWith('RESOLVED');
     expect(props.onUrgent).toHaveBeenCalledWith(false);
@@ -177,7 +179,7 @@ describe('logging something in Mela Business (M5)', () => {
       expect(screen.getByText('Say in a few words what happened')).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByText('Riverside Lates'));
+    await pick('Event', 'Riverside Lates');
     await fireEvent.changeText(screen.getByLabelText('Summary'), 'Blue rucksack handed in');
     await fireEvent.changeText(screen.getByLabelText('Where'), 'Main bar');
     await fireEvent.press(screen.getByText('Log it'));

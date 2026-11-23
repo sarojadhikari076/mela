@@ -3,6 +3,7 @@ import type { AllocationView, BoxOfficeReport } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { pick } from '../../../test/picker';
 import { renderScreen } from '../../../test/render';
 
 import { AllocationForm, type AllocationFormProps } from './allocation-form';
@@ -162,7 +163,7 @@ describe('a seller’s sheet', () => {
 
     expect(screen.queryByLabelText('General')).toBeNull();
 
-    await fireEvent.press(screen.getByText('Thamel Outlet'));
+    await pick('Seller', 'Thamel Outlet');
     expect(screen.getByLabelText('General').props.value).toBe('20');
   });
 });

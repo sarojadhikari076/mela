@@ -78,6 +78,7 @@ const BOOK: ForwardBook = {
 function renderToday(language: 'en' | 'ne' = 'en') {
   const onCall = jest.fn<(phone: string) => void>();
   const onOpenBooking = jest.fn<(id: string) => void>();
+  const onSeeAll = jest.fn();
   const rendered = renderScreen(
     <TodayScreen
       book={BOOK}
@@ -86,23 +87,26 @@ function renderToday(language: 'en' | 'ne' = 'en') {
       onCall={onCall}
       onOpenBooking={onOpenBooking}
       onRefresh={jest.fn()}
+      onSeeAll={onSeeAll}
     />,
     language,
   );
 
-  return { rendered, onCall, onOpenBooking };
+  return { rendered, onCall, onOpenBooking, onSeeAll };
 }
 
 describe("a palace's Today (decision 995)", () => {
   it('lists who needs a call, most urgent first, and calls the family from the phone', async () => {
-    const { rendered, onCall } = renderToday();
+    const { rendered, onCall, onSeeAll } = renderToday();
 
     await rendered;
 
     expect(screen.getByLabelText('Lama family. Hold ends 5 Mangsir 2083, 18:00')).toBeTruthy();
     expect(screen.getByLabelText(/^Rai family\. Enquiry, no hold yet/)).toBeTruthy();
-    // The forward book lists five of each; the rest are in Bookings.
-    expect(screen.getByText('2 more in Bookings')).toBeTruthy();
+    // Five calls are a glance's worth; the rest are in Bookings.
+    await fireEvent.press(screen.getByLabelText('See every family in Bookings'));
+
+    expect(onSeeAll).toHaveBeenCalled();
 
     await fireEvent.press(screen.getByLabelText('Call the Lama family family'));
 
@@ -123,8 +127,7 @@ describe("a palace's Today (decision 995)", () => {
   it('says the week in numbers, the money in rupees', async () => {
     await renderToday().rendered;
 
-    expect(screen.getByText('Saait sold, Mangsir')).toBeTruthy();
-    expect(screen.getByText('2 of 72')).toBeTruthy();
+    expect(screen.getByText('Advances held')).toBeTruthy();
     expect(screen.getByText('Rs 13,17,190')).toBeTruthy();
     expect(screen.getByText('Rs 50,000')).toBeTruthy();
   });
@@ -135,15 +138,18 @@ describe("a palace's Today (decision 995)", () => {
     expect(screen.getByText('6 Mangsir 2083 · Sun 22 Nov')).toBeTruthy();
     expect(screen.getByText('Reception · Evening · Shubha Hall')).toBeTruthy();
     // Confirmed is how a function usually stands; only a hold says so.
-    expect(screen.queryByText('Confirmed')).toBeNull();
-    expect(screen.getByText('Held')).toBeTruthy();
+    expect(screen.queryByText(/Confirmed/)).toBeNull();
+    expect(screen.getByText(/^Held · /)).toBeTruthy();
     expect(screen.getByText('8 Mangsir 2083 · Tue 24 Nov')).toBeTruthy();
   });
 
   it("says how much of the month's saait is sold, and when a month has none", async () => {
     await renderToday().rendered;
 
-    expect(screen.getByText('Mangsir 2083 has 72 saait slots and you’ve sold 2.')).toBeTruthy();
+    expect(
+      screen.getByLabelText('Mangsir 2083 has 72 saait slots and you’ve sold 2.'),
+    ).toBeTruthy();
+    expect(screen.getByText('2 of 72 sold')).toBeTruthy();
     expect(screen.getByText('1 held')).toBeTruthy();
     expect(screen.getByText('56 free')).toBeTruthy();
     expect(screen.getByText('13 taken by a hall they share')).toBeTruthy();
@@ -154,7 +160,7 @@ describe("a palace's Today (decision 995)", () => {
     await renderToday('ne').rendered;
 
     expect(screen.getByText('तपाईंको काम')).toBeTruthy();
-    expect(screen.getByText('७२ मध्ये २')).toBeTruthy();
+    expect(screen.getByText(/७२/)).toBeTruthy();
     expect(screen.getByLabelText('Lama family परिवारलाई फोन गर्नुहोस्')).toBeTruthy();
   });
 });

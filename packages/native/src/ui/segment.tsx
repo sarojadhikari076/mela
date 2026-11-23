@@ -1,8 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { cn, PressableFeedback, Tabs } from 'heroui-native';
+import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { Text } from '../text';
+
+import { Icon, type IconName } from './icon';
 
 export type Option<Value extends string | number> = {
   value: Value;
@@ -46,8 +49,12 @@ export function Segment<Value extends string | number>({
       <Tabs.List accessibilityLabel={label} className="w-full">
         <Tabs.Indicator />
         {options.map((option) => (
-          <Tabs.Trigger className="flex-1" key={String(option.value)} value={String(option.value)}>
-            <Tabs.Label>{option.label}</Tabs.Label>
+          <Tabs.Trigger
+            className="flex-1 py-1"
+            key={String(option.value)}
+            value={String(option.value)}
+          >
+            <Tabs.Label className="text-sm font-medium">{option.label}</Tabs.Label>
           </Tabs.Trigger>
         ))}
       </Tabs.List>
@@ -65,7 +72,11 @@ export function FilterBar<Value extends string | number>({
   value,
   options,
   onChange,
-}: SegmentProps<Value>) {
+  leading,
+}: SegmentProps<Value> & {
+  /** Before the pills, in the same row: a filter of another kind, such as `TogglePill`. */
+  leading?: ReactNode;
+}) {
   return (
     <ScrollView
       accessibilityLabel={label}
@@ -75,6 +86,7 @@ export function FilterBar<Value extends string | number>({
       horizontal
       showsHorizontalScrollIndicator={false}
     >
+      {leading}
       {options.map((option) => {
         const isChosen = option.value === value;
 
@@ -84,7 +96,7 @@ export function FilterBar<Value extends string | number>({
             accessibilityState={{ selected: isChosen }}
             animation={{ scale: { value: 0.96 } }}
             className={cn(
-              'h-9 flex-row items-center gap-1.5 rounded-full px-4',
+              'h-8 flex-row items-center gap-1.5 rounded-full px-3.5',
               isChosen ? 'bg-foreground' : 'bg-default',
             )}
             key={String(option.value)}
@@ -124,5 +136,45 @@ export function FilterBar<Value extends string | number>({
         );
       })}
     </ScrollView>
+  );
+}
+
+type TogglePillProps = {
+  label: string;
+  icon: IconName;
+  isOn: boolean;
+  onToggle: (isOn: boolean) => void;
+};
+
+/**
+ * A filter that is on or off, as a pill beside the others rather than a switch on a row of its
+ * own (decision 1015): its mark in the warning colour, and the pill filled amber, while it's on.
+ */
+export function TogglePill({ label, icon, isOn, onToggle }: TogglePillProps) {
+  return (
+    <PressableFeedback
+      accessibilityLabel={label}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: isOn }}
+      animation={{ scale: { value: 0.96 } }}
+      className={cn(
+        'h-8 flex-row items-center gap-1.5 rounded-full px-3.5',
+        isOn ? 'bg-warning-soft' : 'bg-default',
+      )}
+      onPress={() => {
+        void Haptics.selectionAsync();
+        onToggle(!isOn);
+      }}
+    >
+      <Icon name={icon} size={13} tone={isOn ? 'warning' : 'muted'} weight="semibold" />
+      <Text
+        className={cn(
+          'text-sm font-medium',
+          isOn ? 'text-warning-soft-foreground' : 'text-default-foreground',
+        )}
+      >
+        {label}
+      </Text>
+    </PressableFeedback>
   );
 }

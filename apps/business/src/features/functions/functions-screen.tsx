@@ -7,9 +7,9 @@ import {
   type FunctionRange,
 } from '@mela/i18n';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
-import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListRow } from '@mela/native/ui/row';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
+import { TimeTile } from '@mela/native/ui/time-tile';
 import { useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { RefreshControl } from 'react-native';
@@ -17,7 +17,6 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
 import { DayGroups } from '../../shared/day-groups';
-import { BookingStatusChip } from '../../shared/status-chip';
 import { TabScroll } from '../../shared/tab-scroll';
 
 type FunctionsScreenProps = {
@@ -65,17 +64,12 @@ export function FunctionsScreen(props: FunctionsScreenProps) {
       />
       {days === undefined ? (
         props.failed ? (
-          <ErrorState isFramed onRetry={props.onRetry} retry={t('retry')} title={t('failed')} />
+          <ErrorState onRetry={props.onRetry} retry={t('retry')} title={t('failed')} />
         ) : (
           <RowsSkeleton rows={4} />
         )
       ) : days.sheets.length === 0 ? (
-        <EmptyState
-          description={t('emptyHint')}
-          icon="function"
-          isFramed
-          title={t(`empty.${range}`)}
-        />
+        <EmptyState description={t('emptyHint')} icon="function" title={t(`empty.${range}`)} />
       ) : (
         <DayGroups
           dateOf={({ date }) => date}
@@ -91,26 +85,31 @@ export function FunctionsScreen(props: FunctionsScreenProps) {
 type FunctionLineProps = { sheet: FunctionSheet; onOpen: (bookingId: string) => void };
 
 /**
- * A function: the family, its times, hall, shift and occasion under it, and the plates at the end
- * in tabular figures, a dash until agreed. A hold carries its chip, as a confirmed one is usual.
+ * A function as a calendar's agenda lists it (decision 1015): its hours leading, the family, then
+ * the hall and occasion under it, a hold saying so first in amber, and the plates at the end in
+ * tabular figures where the kitchen looks, a dash until agreed. The shift is in the hours.
  */
 function FunctionLine({ sheet, onOpen }: FunctionLineProps) {
   const t = useTranslations('functions');
+  const status = useTranslations('booking.status');
   const occasion = useTranslations('booking.occasion');
   const language = useLocale();
   const digits = (value: string) => (language === 'ne' ? inNepaliDigits(value) : value);
-  const times = `${digits(timeOf(sheet.startMinute))}–${digits(timeOf(sheet.endMinute))}`;
+  const isHeld = sheet.status === 'HELD';
 
   return (
     <ListRow
-      leading={<IconTile name="function" />}
+      leading={
+        <TimeTile end={digits(timeOf(sheet.endMinute))} start={digits(timeOf(sheet.startMinute))} />
+      }
       onPress={() => {
         onOpen(sheet.bookingId);
       }}
-      subtitle={`${times} · ${sheet.hallName} · ${sheet.shiftName} · ${occasion(sheet.occasion)}`}
-      subtitleLines={2}
+      subtitle={[isHeld ? status('HELD') : '', sheet.hallName, occasion(sheet.occasion)]
+        .filter((part) => part !== '')
+        .join(' · ')}
+      subtitleTone={isHeld ? 'warning' : 'muted'}
       title={sheet.familyName}
-      trailing={sheet.status === 'HELD' ? <BookingStatusChip status="HELD" /> : undefined}
       value={sheet.plates === null ? '—' : digits(String(sheet.plates))}
       valueDetail={t('platesShort')}
     />

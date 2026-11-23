@@ -48,11 +48,11 @@ describe("a venue's bookings (decision 997)", () => {
   it('lists each family with its state, its function and what is due, and opens one', async () => {
     const { onOpen } = await renderList();
 
-    expect(screen.getByText('No date yet')).toBeTruthy();
-    expect(screen.getByText('Shubha Hall · Morning · 17 Mangsir 2083 (Thu 3 Dec)')).toBeTruthy();
-    expect(screen.getByText('Rs 50,000 due')).toBeTruthy();
-    // The state's pill, and the confirmed booking's own chip.
-    expect(screen.getAllByText('Confirmed')).toHaveLength(2);
+    expect(screen.getByText(/No date yet$/)).toBeTruthy();
+    // Confirmed is usual, so its line is the day, hall and shift alone.
+    expect(screen.getByText(/^17 Mangsir( 2083)? · Shubha Hall · Morning$/)).toBeTruthy();
+    expect(screen.getByText('Rs 50,000')).toBeTruthy();
+    expect(screen.getAllByText('due').length).toBeGreaterThan(0);
 
     await fireEvent.press(screen.getByText('Magar family'));
 

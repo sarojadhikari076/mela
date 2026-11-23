@@ -8,8 +8,7 @@ import {
 } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { BarChart } from '@mela/native/ui/charts';
-import { StatCard } from '@mela/native/ui/stat';
-import { Card } from 'heroui-native';
+import { HeadlineFigure, StatGroup, type Change } from '@mela/native/ui/stat';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
@@ -47,102 +46,101 @@ export function salesSentence(
     : sold;
 }
 
-type FigureProps = {
-  label: string;
-  value: string;
-  current: number;
-  previous: number | null;
-  series: readonly number[];
-  icon: 'money' | 'order' | 'event';
-  days: number;
-  isHero?: boolean;
-  onPress?: () => void;
+type FigureWords = { label: string; value: string; change: Change | null };
+
+/** A figure in words, as a screen reader takes in its card: label, value and change. */
+function useFigureLabel() {
+  const t = useTranslations('organiserHome');
+
+  return ({ label, value, change }: FigureWords) =>
+    [
+      label,
+      value,
+      change && t('change', { direction: change.isUp ? 'up' : 'down', percent: change.percent }),
+    ]
+      .filter(Boolean)
+      .join(', ');
+}
+
+type RevenueProps = {
+  trend: SalesTrend;
+  days: SalesRange;
+  timeZone: string;
+  onOpenMoney?: () => void;
 };
 
-/** One of the range's figures, as a KPI card: its value, how far it moved, and its days. */
-function Figure({
-  label,
-  value,
-  current,
-  previous,
-  series,
-  icon,
-  days,
-  isHero,
-  onPress,
-}: FigureProps) {
+/**
+ * The range's revenue as the page's headline, on the page's own ground rather than a card
+ * (decision 1015): the figure large with its trend, what it's measured against, and the days as
+ * bars under it that a thumb runs along, the day under it named with its takings. One picture of
+ * revenue, not a sparkline and a chart of the same days.
+ */
+function Revenue({ trend, days, timeZone, onOpenMoney }: RevenueProps) {
   const t = useTranslations('organiserHome');
   const locale = useReaderLocale();
-  const change = previous === null ? null : describeChange(current, previous, locale);
-  const direction = change?.isUp ? 'up' : 'down';
+  const describe = useFigureLabel();
+  const { totals, previous } = trend;
+  const change = previous
+    ? describeChange(totals.gross.amountMinor, previous.gross.amountMinor, locale)
+    : null;
+  const value = formatMoney(totals.gross);
 
   return (
-    <StatCard
-      accessibilityLabel={[
-        label,
-        value,
-        change && t('change', { direction, percent: change.percent }),
-      ]
-        .filter(Boolean)
-        .join(', ')}
-      change={change}
-      footnote={isHero && change ? t('vsBefore', { count: days }) : undefined}
-      icon={icon}
-      isHero={isHero}
-      label={label}
-      onPress={onPress}
-      series={series}
-      value={value}
-    />
+    <View className="gap-4">
+      <HeadlineFigure
+        accessibilityLabel={describe({ label: t('revenue'), value, change })}
+        change={change}
+        footnote={change ? t('vsBefore', { count: days }) : undefined}
+        label={t('revenue')}
+        onPress={onOpenMoney}
+        value={value}
+      />
+      <DayBars days={days} timeZone={timeZone} total={value} trend={trend} />
+    </View>
   );
 }
 
-type DayChartProps = { trend: SalesTrend; days: SalesRange; timeZone: string };
+type DayBarsProps = { trend: SalesTrend; days: SalesRange; timeZone: string; total: string };
 
-/**
- * Revenue by day, as bars a thumb runs along: the day under it, or the latest day with sales
- * before anyone touches it, is named with its takings above the chart (decision 1015).
- */
-function DayChart({ trend, days, timeZone }: DayChartProps) {
+/** The range's days as bars a thumb runs along, the day under it named with its takings. */
+function DayBars({ trend, days, timeZone, total }: DayBarsProps) {
   const t = useTranslations('organiserHome');
   const language = useLocale();
   const { points, totals } = trend;
   const latestBusy = points.findLastIndex(({ gross }) => gross.amountMinor > 0);
   const [chosen, setChosen] = useState<number | null>(null);
   const selected = chosen ?? (latestBusy === -1 ? points.length - 1 : latestBusy);
-  const point = points[selected];
+  const point = totals.orders > 0 ? points[selected] : undefined;
   const first = points[0];
   const last = points.at(-1);
   const dayOf = (date: string) => formatDayMonthIn(`${date}T12:00:00Z`, { timeZone, language });
 
   return (
-    <Card className="gap-4 p-5">
-      <View className="flex-row items-end justify-between gap-3">
-        <View className="flex-1 gap-1">
-          <Text className="text-sm font-medium text-muted">
-            {totals.orders === 0 ? t('noSales', { count: days }) : t('byDay')}
+    <View className="gap-2">
+      <View className="flex-row items-baseline justify-between gap-3">
+        <Text className="text-sm text-muted">
+          {point ? dayOf(point.date) : t('noSales', { count: days })}
+        </Text>
+        {point && (
+          <Text className="text-sm font-semibold text-foreground tabular-nums">
+            {formatMoney(point.gross)}
           </Text>
-          {point && (
-            <Text className="text-xl font-semibold text-foreground tabular-nums">
-              {formatMoney(point.gross)}
-            </Text>
-          )}
-        </View>
-        {point && <Text className="pb-0.5 text-sm text-muted">{dayOf(point.date)}</Text>}
+        )}
       </View>
       <BarChart
-        accessibilityLabel={t('byDayLabel', { total: formatMoney(totals.gross), count: days })}
+        accessibilityLabel={t('byDayLabel', { total, count: days })}
+        height={120}
         onSelect={setChosen}
         selected={selected}
         values={points.map(({ gross }) => gross.amountMinor)}
       />
       {first && last && (
-        <View className="-mt-2 flex-row justify-between">
+        <View className="flex-row justify-between">
           <Text className="text-xs text-muted">{dayOf(first.date)}</Text>
           <Text className="text-xs text-muted">{dayOf(last.date)}</Text>
         </View>
       )}
-    </Card>
+    </View>
   );
 }
 
@@ -158,9 +156,9 @@ export type SalesPanelProps = {
 };
 
 /**
- * Sales over the range chosen, as the dashboard's panel: revenue across the row, orders and
- * tickets sold under it, each against the days before, and revenue by day. One currency at a time,
- * never converted (431). The figures open where their detail lives.
+ * Sales over the range chosen, as the dashboard's panel: the range, revenue as the headline with
+ * its days, then orders and tickets sold on one card, each against the days before. One currency
+ * at a time, never converted (431). The figures open where their detail lives.
  */
 export function SalesPanel({
   trend,
@@ -173,10 +171,15 @@ export function SalesPanel({
 }: SalesPanelProps) {
   const t = useTranslations('organiserHome');
   const locale = useReaderLocale();
+  const describe = useFigureLabel();
   const { totals, previous, points } = trend;
+  const orders = formatCount(totals.orders, locale);
+  const items = formatCount(totals.items, locale);
+  const ordersChange = previous ? describeChange(totals.orders, previous.orders, locale) : null;
+  const itemsChange = previous ? describeChange(totals.items, previous.items, locale) : null;
 
   return (
-    <View className="gap-3">
+    <View className="gap-5">
       <Choice
         label={t('range')}
         onChange={onDays}
@@ -191,39 +194,36 @@ export function SalesPanel({
           value={trend.currency}
         />
       )}
-      <View className="flex-row flex-wrap gap-3">
-        <Figure
-          current={totals.gross.amountMinor}
-          days={days}
-          icon="money"
-          isHero
-          label={t('revenue')}
-          onPress={onOpenMoney}
-          previous={previous?.gross.amountMinor ?? null}
-          series={points.map(({ gross }) => gross.amountMinor)}
-          value={formatMoney(totals.gross)}
-        />
-        <Figure
-          current={totals.orders}
-          days={days}
-          icon="order"
-          label={t('orders')}
-          onPress={onOpenOrders}
-          previous={previous?.orders ?? null}
-          series={points.map(({ orders }) => orders)}
-          value={formatCount(totals.orders, locale)}
-        />
-        <Figure
-          current={totals.items}
-          days={days}
-          icon="event"
-          label={t('itemsSold')}
-          previous={previous?.items ?? null}
-          series={points.map(({ items }) => items)}
-          value={formatCount(totals.items, locale)}
-        />
-      </View>
-      <DayChart days={days} timeZone={timeZone} trend={trend} />
+      <Revenue days={days} onOpenMoney={onOpenMoney} timeZone={timeZone} trend={trend} />
+      <StatGroup
+        items={[
+          {
+            accessibilityLabel: describe({
+              label: t('orders'),
+              value: orders,
+              change: ordersChange,
+            }),
+            change: ordersChange,
+            icon: 'order',
+            label: t('orders'),
+            onPress: onOpenOrders,
+            series: points.map(({ orders: count }) => count),
+            value: orders,
+          },
+          {
+            accessibilityLabel: describe({
+              label: t('itemsSold'),
+              value: items,
+              change: itemsChange,
+            }),
+            change: itemsChange,
+            icon: 'event',
+            label: t('itemsSold'),
+            series: points.map(({ items: count }) => count),
+            value: items,
+          },
+        ]}
+      />
     </View>
   );
 }

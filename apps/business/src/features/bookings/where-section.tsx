@@ -1,6 +1,8 @@
 import { weekdayOf, type BookingView } from '@mela/contracts';
 import {
+  adDay,
   bikramSambatOfDate,
+  bsDate,
   dateInNepal,
   inNepaliDigits,
   weekdayName,
@@ -13,7 +15,7 @@ import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { useSlotText, type Names } from '../../shared/slot-text';
+import { slotPlace, type Names } from '../../shared/slot-text';
 
 import type { BookingActions } from './booking-actions';
 import type { Steps } from './booking-steps';
@@ -25,43 +27,45 @@ type WhereProps = Pick<BookingActions, 'onHold' | 'onRelease' | 'onCancel' | 'on
 };
 
 /**
- * The hall, shift and day, led by the day as a calendar leaf (its weekday over its Bikram Sambat
- * date, today's in the accent); how long a hold lasts or when it lapsed; then the steps it offers,
- * as rows of the same card, cancelling last in the danger colour.
+ * The hall and shift, the day under them, led by the day as a calendar leaf (its weekday over its
+ * Bikram Sambat date, today's in the accent); then the steps it offers, as rows of the same list,
+ * cancelling last in the danger colour; and how long a hold lasts, or when it lapsed, as the
+ * section's footnote (decision 1015).
  */
 export function Where({ booking, names, steps, ...actions }: WhereProps) {
   const t = useTranslations('bookings.booking');
   const changes = useTranslations('bookings.changes');
-  const language = useLocale();
-  const slotText = useSlotText(names);
+  const language = useLocale() === 'ne' ? 'ne' : 'en';
   const rows = stepRows({ steps, isHeld: booking.status === 'HELD', ...actions }, t, changes);
   const isStanding = booking.status !== 'ENQUIRY' && booking.status !== 'CANCELLED';
   const lapsed = booking.status === 'ENQUIRY' ? booking.lapsedAt : null;
   const { slot } = booking;
 
   return (
-    <Section title={t('slot')}>
+    <Section
+      footer={
+        booking.heldUntil
+          ? t('heldUntil', { until: whenInNepal(booking.heldUntil, language) })
+          : lapsed
+            ? t('lapsed', { when: whenInNepal(lapsed, language) })
+            : undefined
+      }
+      title={t('slot')}
+    >
       <ListCard inset="leading">
         <ListRow
           key="slot"
           leading={slot ? <DayLeaf date={slot.date} /> : <IconTile name="calendar" />}
           subtitle={
-            booking.heldUntil
-              ? t('heldUntil', { until: whenInNepal(booking.heldUntil, language) })
-              : lapsed
-                ? t('lapsed', { when: whenInNepal(lapsed, language) })
-                : undefined
+            slot ? `${bsDate(slot.date, language)} · ${adDay(slot.date, language)}` : undefined
           }
-          subtitleLines={2}
-          subtitleTone={lapsed && !booking.heldUntil ? 'warning' : 'muted'}
           title={
             slot && !isStanding
-              ? t('askedFor', { slot: slotText(slot) })
+              ? t('askedFor', { slot: slotPlace(names, slot) })
               : slot
-                ? slotText(slot)
+                ? slotPlace(names, slot)
                 : t('noSlot')
           }
-          titleLines={2}
         />
         {rows.map((step) => (
           <ListRow
@@ -69,6 +73,7 @@ export function Where({ booking, names, steps, ...actions }: WhereProps) {
             key={step.label}
             leading={<IconTile name={step.icon} tone={step.isDestructive ? 'danger' : 'neutral'} />}
             onPress={step.onPress}
+            pressOpens={step.isAction ? 'action' : 'page'}
             title={step.label}
           />
         ))}
@@ -93,7 +98,14 @@ function DayLeaf({ date }: DayLeafProps) {
   );
 }
 
-type StepRow = { label: string; icon: IconName; onPress: () => void; isDestructive?: boolean };
+/** A step: a page it opens, or, where `isAction`, what it does after a yes, as releasing. */
+type StepRow = {
+  label: string;
+  icon: IconName;
+  onPress: () => void;
+  isDestructive?: boolean;
+  isAction?: boolean;
+};
 
 type StepArgs = Omit<WhereProps, 'booking' | 'names'> & { isHeld: boolean };
 
@@ -110,7 +122,9 @@ function stepRows(
     return [
       { label: changes('move'), icon: 'calendar', onPress: onHold },
       { label: changes('plates'), icon: 'food', onPress: onChangePlates },
-      ...(isHeld ? [{ label: changes('release'), icon: 'undo', onPress: onRelease } as const] : []),
+      ...(isHeld
+        ? [{ label: changes('release'), icon: 'undo', onPress: onRelease, isAction: true } as const]
+        : []),
       { label: changes('cancel'), icon: 'close', onPress: onCancel, isDestructive: true },
     ];
   }
@@ -119,7 +133,7 @@ function stepRows(
     ...(steps.canMove
       ? ([
           { label: t('move'), icon: 'calendar', onPress: onHold },
-          { label: t('release'), icon: 'undo', onPress: onRelease },
+          { label: t('release'), icon: 'undo', onPress: onRelease, isAction: true },
         ] as const)
       : []),
     ...(steps.canCancel

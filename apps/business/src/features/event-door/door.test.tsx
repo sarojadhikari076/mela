@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import type { CheckinStats, EventStaffList, GateView } from '@mela/contracts';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { pick } from '../../../test/picker';
 import { renderScreen } from '../../../test/render';
 
 import { DoorScreen, type DoorScreenProps, type TeamMember } from './door-screen';
@@ -116,9 +117,10 @@ describe('an event’s door in Mela Business (M5)', () => {
     const props = await openDoor();
 
     expect(screen.getByText('Asha Door')).toBeTruthy();
-    // Its arrivals, its row among the gates, and Asha's chip.
-    expect(screen.getAllByText('VIP gate')).toHaveLength(3);
-    expect(screen.getByText('Event manager')).toBeTruthy();
+    // Its arrivals and its row among the gates, and Asha's gate leading her line.
+    expect(screen.getAllByText('VIP gate')).toHaveLength(2);
+    expect(screen.getByText(/^VIP gate · /)).toBeTruthy();
+    expect(screen.getByText(/^Event manager · /)).toBeTruthy();
 
     await fireEvent.press(screen.getByLabelText('Change Asha Door'));
     await fireEvent.press(screen.getByLabelText('Change Mohan Manager'));
@@ -188,7 +190,8 @@ describe('the team’s sheet', () => {
       />,
     );
 
-    await fireEvent.press(screen.getByText('Nima Door'));
+    // The team is a list that grows, so it's a picker: opened, then chosen from.
+    await pick('Who', 'Nima Door');
     await fireEvent.press(screen.getByText('Main gate'));
     await fireEvent.press(screen.getByText('Add to this event'));
 
@@ -196,7 +199,7 @@ describe('the team’s sheet', () => {
       expect(onSave).toHaveBeenCalledWith('new-door', [id(21)]);
     });
 
-    await fireEvent.press(screen.getByText('Sita Manager'));
+    await pick('Who', 'Sita Manager');
     expect(screen.queryByText('Main gate')).toBeNull();
   });
 });

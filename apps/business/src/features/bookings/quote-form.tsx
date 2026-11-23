@@ -48,6 +48,7 @@ export function QuoteForm({ booking, setup, onSend }: QuoteFormProps) {
       {problem !== null && <Notice status="danger" title={problem} />}
       <ChoiceField
         control={control}
+        isOpenEnded
         label={t('package')}
         name="packageId"
         options={[

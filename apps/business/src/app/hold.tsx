@@ -87,7 +87,13 @@ export default function HoldRoute() {
         options={{ title: t(isAgreed ? 'moveDateTitle' : isMove ? 'moveTitle' : 'holdTitle') }}
       />
       <SheetCancel />
-      <CalendarScreen {...calendar} canWrite hasViews={false} onOpenSlot={act} />
+      <CalendarScreen
+        {...calendar}
+        canWrite
+        hasViews={false}
+        onOpenSlot={act}
+        ownBookingId={bookingId}
+      />
     </>
   );
 }

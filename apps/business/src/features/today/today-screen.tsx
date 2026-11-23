@@ -21,6 +21,8 @@ export type TodayScreenProps = {
   onRefresh: () => void;
   onCall: (phone: string) => void;
   onOpenBooking: (bookingId: string) => void;
+  /** Bookings, for the families Needs you has no room for. */
+  onSeeAll: () => void;
 };
 
 /**
@@ -36,6 +38,7 @@ export function TodayScreen({
   onRefresh,
   onCall,
   onOpenBooking,
+  onSeeAll,
 }: TodayScreenProps) {
   const accent = useThemeColor('accent');
   const names = namesOf(book);
@@ -53,7 +56,13 @@ export function TodayScreen({
     >
       {header}
       {notices}
-      <NeedsYouList book={book} names={names} onCall={onCall} onOpenBooking={onOpenBooking} />
+      <NeedsYouList
+        book={book}
+        names={names}
+        onCall={onCall}
+        onOpenBooking={onOpenBooking}
+        onSeeAll={onSeeAll}
+      />
       <Figures book={book} />
       <WeekFunctions book={book} names={names} onOpenBooking={onOpenBooking} />
       <SaaitMonths saait={book.saait} />

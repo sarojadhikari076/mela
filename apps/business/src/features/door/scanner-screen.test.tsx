@@ -230,7 +230,7 @@ describe('the door in Mela Business (decision 1005)', () => {
     );
 
     await openDoor(view);
-    await fireEvent.press(screen.getByText('Got it'));
+    await fireEvent.press(screen.getByLabelText('Got it'));
 
     expect(screen.getByText('1 ticket was let in twice')).toBeTruthy();
     expect(view.dismissConflicts).toHaveBeenCalled();

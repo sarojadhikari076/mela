@@ -1,8 +1,9 @@
 import type { OrderDetail } from '@mela/contracts';
-import { formatDateTimeIn, formatDayMonthIn, formatMoney } from '@mela/i18n';
+import { formatDayMonthIn, formatMoney, formatTimeIn } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { IconTile, type TileTone } from '@mela/native/ui/icon-tile';
-import { ListCard, ListRow } from '@mela/native/ui/row';
+import { EmptyState } from '@mela/native/ui/empty-state';
+import { IconTile } from '@mela/native/ui/icon-tile';
+import { ListCard, ListRow, type RowTone } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { Card, cn, Separator } from 'heroui-native';
 import type { ReactNode } from 'react';
@@ -41,6 +42,14 @@ export function Buyer({ order, onEditBuyer, canEdit }: BuyerProps) {
           ? { icon: 'edit', label: t('actions.editBuyer'), onPress: onEditBuyer }
           : undefined
       }
+      footer={
+        order.kind === 'BOX_OFFICE' && order.doorPayment
+          ? t('detail.boxOfficeNote', {
+              seller: order.soldByName ?? t('detail.formerMember'),
+              payment: t(`detail.doorPayment.${order.doorPayment}`),
+            })
+          : undefined
+      }
       title={order.kind === 'GUEST' ? t('detail.guest') : t('detail.buyer')}
     >
       {rows.length > 0 && (
@@ -55,14 +64,6 @@ export function Buyer({ order, onEditBuyer, canEdit }: BuyerProps) {
           ))}
         </ListCard>
       )}
-      {order.kind === 'BOX_OFFICE' && order.doorPayment && (
-        <Text className="text-sm text-muted">
-          {t('detail.boxOfficeNote', {
-            seller: order.soldByName ?? t('detail.formerMember'),
-            payment: t(`detail.doorPayment.${order.doorPayment}`),
-          })}
-        </Text>
-      )}
     </Section>
   );
 }
@@ -71,18 +72,21 @@ type TicketsProps = OrderPartProps & { onEditHolder: (ticketId: string) => void;
 
 type Ticket = OrderDetail['tickets'][number];
 
-/** Under a ticket's name: its kind, its door code (or that it's void), and whether it was sent and used. */
-function ticketLine(
-  ticket: Ticket,
-  t: ReturnType<typeof useTranslations<'orders.detail'>>,
-  when: string,
-) {
-  return `${ticket.holderName.trim() ? `${ticket.name} · ` : ''}${
-    ticket.status === 'VALID' ? ticket.manualCode : t('void', { code: ticket.manualCode })
-  }${ticket.attendeeEmailedAt ? t('emailed') : ''}${ticket.admittedAt ? t('letIn', { when }) : ''}`;
+/**
+ * Who a ticket is for, where that isn't the buyer: a ticket bought for the buyer, or a walk-up's
+ * for nobody named, is its kind alone.
+ */
+function holderOf(ticket: Ticket, buyerName: string): string | null {
+  const holder = ticket.holderName.trim();
+
+  return holder === '' || holder === buyerName.trim() ? null : holder;
 }
 
-/** Each ticket: who it's for, its door code, whether it was let in; a valid one opens to change who. */
+/**
+ * Each ticket as a line (decision 1015): who it's for where that isn't the buyer, else its kind;
+ * then its kind and door code under it, or that it's void in red, and once in, when it was let in
+ * in green. A valid one opens to change who it's for.
+ */
 export function Tickets({ order, onEditHolder, canEdit }: TicketsProps) {
   const t = useTranslations('orders.detail');
   const language = useLocale();
@@ -91,13 +95,18 @@ export function Tickets({ order, onEditHolder, canEdit }: TicketsProps) {
   return (
     <Section title={t('tickets')}>
       {order.tickets.length === 0 ? (
-        <Card className="p-4">
-          <Text className="text-sm text-muted">{t('noTickets')}</Text>
-        </Card>
+        <EmptyState icon="qr" isInline title={t('noTickets')} />
       ) : (
-        <ListCard inset="leading">
+        <ListCard>
           {order.tickets.map((ticket) => {
             const isEditable = canEdit && ticket.status === 'VALID';
+            const holder = holderOf(ticket, order.buyerName);
+            const isVoid = ticket.status !== 'VALID';
+            const letIn = ticket.admittedAt
+              ? t('letIn', {
+                  when: `${formatDayMonthIn(ticket.admittedAt, zone)} ${formatTimeIn(ticket.admittedAt, zone)}`,
+                })
+              : '';
 
             return (
               <ListRow
@@ -105,12 +114,6 @@ export function Tickets({ order, onEditHolder, canEdit }: TicketsProps) {
                   isEditable ? t('editHolder', { code: ticket.manualCode }) : undefined
                 }
                 key={ticket.id}
-                leading={
-                  <IconTile
-                    name={ticket.admittedAt ? 'checkCircle' : 'qr'}
-                    tone={ticket.admittedAt ? 'success' : 'neutral'}
-                  />
-                }
                 onPress={
                   isEditable
                     ? () => {
@@ -118,14 +121,11 @@ export function Tickets({ order, onEditHolder, canEdit }: TicketsProps) {
                       }
                     : undefined
                 }
-                subtitle={ticketLine(
-                  ticket,
-                  t,
-                  ticket.admittedAt ? formatDateTimeIn(ticket.admittedAt, zone) : '',
-                )}
-                subtitleLines={2}
-                // A walk-up's ticket is for nobody named: its own name is enough.
-                title={ticket.holderName.trim() || ticket.name}
+                subtitle={`${holder === null ? '' : `${ticket.name} · `}${
+                  isVoid ? t('void', { code: ticket.manualCode }) : ticket.manualCode
+                }${ticket.attendeeEmailedAt ? t('emailed') : ''}${letIn}`}
+                subtitleTone={isVoid ? 'danger' : ticket.admittedAt ? 'success' : 'muted'}
+                title={holder ?? ticket.name}
               />
             );
           })}
@@ -145,14 +145,12 @@ export function Items({ order }: OrderPartProps) {
 
   return (
     <Section title={t('items')}>
-      <ListCard inset="leading">
+      <ListCard>
         {order.items.map((item) => (
           <ListRow
             key={item.id}
-            leading={<IconTile name="event" />}
             subtitle={item.choices.join(' · ')}
             title={`${String(item.quantity)} × ${item.name}`}
-            titleLines={2}
             value={t('each', { price: formatMoney(item.unitPrice) })}
           />
         ))}
@@ -214,9 +212,17 @@ function Breakdown({ order }: OrderPartProps) {
   );
 }
 
-const REFUND_TONES = { PENDING: 'warning', SUCCEEDED: 'neutral', FAILED: 'danger' } as const;
+/** What a refund's line says by its colour: on its way amber, failed red, done quiet. */
+const REFUND_TONES: Record<string, RowTone> = {
+  PENDING: 'warning',
+  SUCCEEDED: 'muted',
+  FAILED: 'danger',
+};
 
-/** Each refund made on the order: how much and where it is, why and by whom, and when. */
+/**
+ * Each refund made on the order, as a ledger line: how much and where it is, why and by whom in the
+ * colour its state means, and when.
+ */
 function Refunds({ order }: OrderPartProps) {
   const t = useTranslations('orders.detail');
   const reasons = useTranslations('orders.order.refundReason');
@@ -227,17 +233,12 @@ function Refunds({ order }: OrderPartProps) {
   }
 
   return (
-    <ListCard inset="leading">
+    <ListCard>
       {order.refunds.map((refund) => (
         <ListRow
           key={refund.id}
-          leading={
-            <IconTile
-              name="refund"
-              tone={(REFUND_TONES as Record<string, TileTone>)[refund.status] ?? 'neutral'}
-            />
-          }
           subtitle={t('refundBy', { reason: reasons(refund.reason), name: refund.actorName })}
+          subtitleTone={REFUND_TONES[refund.status] ?? 'muted'}
           title={t('refundLine', { amount: formatMoney(refund.amount), status: refund.status })}
           valueDetail={formatDayMonthIn(refund.createdAt, { timeZone: order.timezone, language })}
         />

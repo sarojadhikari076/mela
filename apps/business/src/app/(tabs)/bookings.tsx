@@ -1,8 +1,6 @@
 import { roleCan } from '@mela/contracts';
-import { Icon } from '@mela/native/ui/icon';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { Button } from 'heroui-native';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -15,7 +13,7 @@ import { BookingsScreen } from '../../features/bookings/bookings-screen';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { namesOf } from '../../shared/slot-text';
-import { TabHeader } from '../../shared/tab-header';
+import { HeaderAction, TabHeader } from '../../shared/tab-header';
 import { usePull } from '../../shared/use-pull';
 
 /** How long typing pauses before the list is searched again. */
@@ -72,18 +70,13 @@ function VenueBookings({ organizationId, canWrite }: VenueBookingsProps) {
         <TabHeader
           action={
             canWrite && (
-              // A round "+" beside the title, as iOS's own lists add one: the tab's one action,
-              // named for VoiceOver and TalkBack, without a label competing with the title.
-              <Button
-                accessibilityLabel={t('logEnquiry')}
-                isIconOnly
+              <HeaderAction
+                icon="add"
+                label={t('logEnquiry')}
                 onPress={() => {
                   router.push('/enquiry');
                 }}
-                size="sm"
-              >
-                <Icon name="add" size={18} tone="accent-foreground" weight="semibold" />
-              </Button>
+              />
             )
           }
           title={t('title')}

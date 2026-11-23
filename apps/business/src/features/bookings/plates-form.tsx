@@ -49,6 +49,7 @@ export function PlatesForm({ initial, onSend }: PlatesFormProps) {
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
       <FormField
+        autoFocus
         control={control}
         description={t('platesHint')}
         kind="count"

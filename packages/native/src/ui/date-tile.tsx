@@ -22,7 +22,7 @@ export function DateTile({ month, day, isHighlighted = false }: DateTileProps) {
     <View
       accessibilityElementsHidden
       className={cn(
-        'h-12 w-10 items-center justify-center rounded-xl',
+        'h-11 w-9 items-center justify-center rounded-[10px]',
         isHighlighted ? 'bg-accent' : 'bg-default',
       )}
       importantForAccessibility="no-hide-descendants"
@@ -30,7 +30,7 @@ export function DateTile({ month, day, isHighlighted = false }: DateTileProps) {
     >
       <Text
         className={cn(
-          'text-[11px] font-semibold leading-tight',
+          'text-[10px] font-semibold leading-tight',
           isHighlighted ? 'text-accent-foreground' : 'text-accent',
         )}
         numberOfLines={1}
@@ -39,7 +39,7 @@ export function DateTile({ month, day, isHighlighted = false }: DateTileProps) {
       </Text>
       <Text
         className={cn(
-          'text-lg font-bold leading-tight tabular-nums',
+          'text-base font-bold leading-tight tabular-nums',
           isHighlighted ? 'text-accent-foreground' : 'text-foreground',
         )}
       >

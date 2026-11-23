@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Platform } from 'react-native';
-import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { Platform, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 import { withUniwind } from 'uniwind';
 
 /**
@@ -17,6 +17,15 @@ const EVERY_EDGE: readonly Edge[] = ['top', 'right', 'bottom', 'left'];
  * too, so guarding the top there would leave its height empty twice (decision 990).
  */
 export const BELOW_HEADER: readonly Edge[] = ['right', 'bottom', 'left'];
+
+/**
+ * A page that scrolls, below a navigation header. On iOS the scroll view's automatic insets keep
+ * its end clear of the home indicator while its content still scrolls under it, so guarding the
+ * bottom as well would leave that strip empty twice, a band the page never fills (decision 1015).
+ * Android has no automatic insets, so there the bottom is guarded.
+ */
+export const SCROLLS_BELOW_HEADER: readonly Edge[] =
+  Platform.OS === 'ios' ? ['right', 'left'] : ['right', 'bottom', 'left'];
 
 type ScreenProps = {
   children: ReactNode;
@@ -45,12 +54,18 @@ const SHEET_EDGES: readonly Edge[] = Platform.OS === 'ios' ? [] : ['bottom'];
 
 /**
  * A sheet that sizes itself to what it holds (a form sheet with `fitToContents`), which can't
- * fill the screen as `Screen` does.
+ * fill the screen as `Screen` does. On iOS the sheet adds the home bar's inset under what it
+ * measured, so its content reaches that far into the inset, and a sheet's padding then reads the
+ * same at its foot as at its sides (decision 1015).
  */
 export function Sheet({ children, className }: SheetProps) {
+  const { bottom } = useSafeAreaInsets();
+
   return (
-    <StyledSafeAreaView className={className} edges={SHEET_EDGES}>
-      {children}
+    <StyledSafeAreaView edges={SHEET_EDGES}>
+      <View className={className} style={{ marginBottom: Platform.OS === 'ios' ? -bottom : 0 }}>
+        {children}
+      </View>
     </StyledSafeAreaView>
   );
 }

@@ -2,7 +2,6 @@ import { arrivals, type DoorSnapshot } from '@mela/door-core';
 import { formatTimeIn } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
-import { IconTile } from '@mela/native/ui/icon-tile';
 import { Notice } from '@mela/native/ui/notice';
 import { ProgressBar } from '@mela/native/ui/progress-bar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
@@ -45,7 +44,7 @@ export function DoorStats({ door, timeZone }: DoorStatsProps) {
   const inCount = t('inCount', count);
 
   return (
-    <ScrollView contentContainerClassName="gap-7 pb-4" showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerClassName="gap-6 pb-4" showsVerticalScrollIndicator={false}>
       <StatCard
         accessibilityLabel={`${t('title')}: ${inCount}`}
         footnote={asOf}
@@ -62,11 +61,10 @@ export function DoorStats({ door, timeZone }: DoorStatsProps) {
       </StatCard>
       {serverStats && serverStats.byGate.length > 1 && (
         <Section title={t('byGate')}>
-          <ListCard inset="leading" look="inset">
+          <ListCard look="inset">
             {serverStats.byGate.map((gate) => (
               <ListRow
                 key={gate.gateId ?? gate.name}
-                leading={<IconTile name="gate" />}
                 title={gate.name}
                 value={String(gate.admitted)}
               />

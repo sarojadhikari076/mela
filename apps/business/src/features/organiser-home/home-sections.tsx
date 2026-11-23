@@ -120,7 +120,7 @@ export function ComingUp({ events, now, onOpenEvent, onSeeAll }: ComingUpProps) 
         <EmptyState
           description={t('publishHint')}
           icon="event"
-          isFramed
+          isInline
           title={t('nothingOnSale')}
         />
       </Section>
@@ -150,7 +150,6 @@ export function ComingUp({ events, now, onOpenEvent, onSeeAll }: ComingUpProps) 
                 .filter((part) => part !== '')
                 .join(' · ')}
               title={event.name}
-              titleLines={2}
               trailing={
                 isOn ? (
                   <Chip color="accent" size="sm" variant="soft">

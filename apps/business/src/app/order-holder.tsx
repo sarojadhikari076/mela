@@ -13,7 +13,7 @@ import { orderQuery, ordersKey } from '../features/orders/orders-query';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useProblem } from '../shared/problem';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { FormSheet } from '../shared/sheet-page';
 
 /** The order changed since it was read: the API answers 412 (doc 08's If-Match). */
 const CHANGED_ELSEWHERE = 412;
@@ -36,7 +36,7 @@ export default function OrderHolderRoute() {
   const path = { orgId: organizationId, orderId, ticketId };
 
   return (
-    <SheetPage title={ticket ? t('holderTitle', { code: ticket.manualCode }) : ''}>
+    <FormSheet title={ticket ? t('holderTitle', { code: ticket.manualCode }) : ''}>
       {order.data && ticket && (
         <HolderForm
           onSave={async (body, send) => {
@@ -76,6 +76,6 @@ export default function OrderHolderRoute() {
           ticket={ticket}
         />
       )}
-    </SheetPage>
+    </FormSheet>
   );
 }

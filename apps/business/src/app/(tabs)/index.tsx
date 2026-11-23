@@ -212,7 +212,6 @@ function TodayRoute({ organizationId, offers }: TodayRouteProps) {
       <TabScroll>
         {header}
         <ErrorState
-          isFramed
           onRetry={() => {
             void book.refetch();
           }}
@@ -243,6 +242,9 @@ function TodayRoute({ organizationId, offers }: TodayRouteProps) {
         router.push({ pathname: '/booking/[id]', params: { id: bookingId } });
       }}
       onRefresh={pull.onRefresh}
+      onSeeAll={() => {
+        router.navigate('/bookings');
+      }}
     />
   );
 }

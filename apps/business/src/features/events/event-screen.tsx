@@ -61,6 +61,7 @@ function Run({ places, onPlace }: RunProps) {
   return (
     <Section title={t('title')}>
       <RowList
+        look="inset"
         rows={places.map((place) => ({
           key: place,
           icon: PLACE_ICONS[place],
@@ -147,10 +148,17 @@ function Standing({ event, refundRun }: StandingProps) {
 
 type SalesPartProps = Pick<EventScreenProps, 'sales' | 'salesFailed'>;
 
-/** What it has sold, its figures' shape until they arrive, and ticket by ticket. */
+/**
+ * What it has sold, its figures' shape until they arrive, and ticket by ticket. An event with no
+ * orders yet, such as a draft, shows nothing rather than a block of noughts (decision 1015).
+ */
 function Sales({ sales, salesFailed = false }: SalesPartProps) {
   if (!sales) {
     return salesFailed ? null : <StatsSkeleton />;
+  }
+
+  if (sales.orderCount === 0) {
+    return null;
   }
 
   return (

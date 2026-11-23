@@ -17,8 +17,8 @@ type DayGroupsProps<Item> = {
 
 /**
  * Functions a day at a time, as a palace plans its week (decision 826): each day's Bikram Sambat
- * date with the AD day beside it, as a small heading over that day's rows on one card, in the
- * order they come. Today's and the Functions tab's lists both read this way.
+ * date with the AD day beside it, as a small heading over that day's plain rows, in the order they
+ * come. Today's and the Functions tab's lists both read this way.
  */
 export function DayGroups<Item>({ items, dateOf, today, render }: DayGroupsProps<Item>) {
   const language = useLocale();
@@ -33,19 +33,16 @@ export function DayGroups<Item>({ items, dateOf, today, render }: DayGroupsProps
   }
 
   return (
-    <View className="gap-5">
+    <View className="gap-4">
       {[...days].map(([date, onDay]) => (
-        <View className="gap-2" key={date}>
+        <View className="gap-1" key={date}>
           <Text
             accessibilityRole="header"
-            className={cn(
-              'px-1 text-sm font-medium',
-              date === today ? 'text-accent' : 'text-muted',
-            )}
+            className={cn('text-sm font-medium', date === today ? 'text-accent' : 'text-muted')}
           >
             {`${bsDate(date, language)} · ${adDay(date, language)}`}
           </Text>
-          <ListCard inset="leading">{onDay.map(render)}</ListCard>
+          <ListCard>{onDay.map(render)}</ListCard>
         </View>
       ))}
     </View>

@@ -2,7 +2,7 @@ import { fullName, GUEST_STATUSES, type GuestStatus, type GuestView } from '@mel
 import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
 import { ListRow } from '@mela/native/ui/row';
-import { Button, Chip } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -38,7 +38,7 @@ type GuestLineProps = { guest: GuestView; onOpen: (guest: GuestView) => void };
 
 /**
  * One guest (decision 1015): their initials, their tickets and the team's note under their name,
- * and how many of them are in at the end, or that they're off the list.
+ * and how many of them are in at the end; one off the list says so first, in red.
  */
 function GuestLine({ guest, onOpen }: GuestLineProps) {
   const t = useTranslations('guests');
@@ -50,18 +50,15 @@ function GuestLine({ guest, onOpen }: GuestLineProps) {
       onPress={() => {
         onOpen(guest);
       }}
-      subtitle={[t('ticketLine', { count: guest.quantity, ticket: guest.ticketName }), guest.note]
+      subtitle={[
+        isOff ? t('status.REVOKED') : '',
+        t('ticketLine', { count: guest.quantity, ticket: guest.ticketName }),
+        guest.note,
+      ]
         .filter((part) => part !== '')
         .join(' · ')}
-      subtitleLines={2}
+      subtitleTone={isOff ? 'danger' : 'muted'}
       title={fullName(guest)}
-      trailing={
-        isOff ? (
-          <Chip color="danger" size="sm" variant="soft">
-            {t('status.REVOKED')}
-          </Chip>
-        ) : undefined
-      }
       value={
         isOff ? undefined : t('arrived', { checkedIn: guest.checkedIn, quantity: guest.quantity })
       }

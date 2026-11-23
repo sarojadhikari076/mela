@@ -45,6 +45,13 @@ export type ListRowProps = {
   valueTone?: 'foreground' | 'success' | 'danger';
   /** A row that opens something ends in the chevron iOS draws for one. */
   onPress?: () => void;
+  /**
+   * What a press does, which the row's end says: opens a page (a chevron, the default), opens a
+   * menu of what to do with it (an ellipsis), or does what its title says after a yes, such as
+   * releasing a hold (nothing at its end: the house's accent is red, so its title stays in the
+   * body's colour rather than read as a danger).
+   */
+  pressOpens?: 'page' | 'menu' | 'action';
   /** As a finger lands, before it lifts: where a row starts reading what it opens. */
   onPressIn?: () => void;
   accessibilityLabel?: string;
@@ -58,7 +65,10 @@ export type ListRowProps = {
   subtitleLines?: 1 | 2;
   /** Not pressable for now, such as while a switch is under way; drawn faded. */
   isDisabled?: boolean;
-  /** The one chosen among its list, said to VoiceOver and TalkBack. */
+  /**
+   * One of a choice, as iOS's pickers list them: true for the one chosen, false for the others, and
+   * said to VoiceOver and TalkBack. A choice opens nothing, so it ends in no chevron.
+   */
   isSelected?: boolean;
   /** Its title in the danger colour, for a row that ends something, such as signing out. */
   isDestructive?: boolean;
@@ -130,6 +140,27 @@ function RowEnd({ value, valueDetail, trailing, valueTone = 'foreground' }: RowE
 }
 
 /**
+ * What a row's end shows of where a press goes: a chevron for a page, an ellipsis for a menu.
+ * A choice, or an action such as signing out, ends with neither: it opens nothing.
+ */
+function rowEnd({
+  onPress,
+  isSelected,
+  isDestructive,
+  accessory,
+  pressOpens,
+}: Pick<ListRowProps, 'onPress' | 'isSelected' | 'isDestructive' | 'accessory' | 'pressOpens'>) {
+  const opensNothing =
+    !onPress ||
+    isSelected !== undefined ||
+    isDestructive === true ||
+    accessory !== undefined ||
+    pressOpens === 'action';
+
+  return opensNothing ? null : (pressOpens ?? 'page');
+}
+
+/**
  * One line of a list, the shape every list in the app takes (decision 1015): what it is in the
  * body's weight, what tells it apart under it in the muted colour, its figure at the end, and the
  * chevron if a tap opens it. Pressed, it lights as iOS's own rows do, or ripples on Android, rather
@@ -148,17 +179,23 @@ export function ListRow({
   accessibilityHint,
   isDisabled = false,
   isSelected,
+  pressOpens = 'page',
   ...words
 }: ListRowProps) {
   const look = useListLook();
+  const end = rowEnd({ onPress, isSelected, accessory, pressOpens, ...words });
   const content = (
-    <View className={cn('min-h-14 flex-row items-center gap-3 py-3', ROW_PADDING[look])}>
+    <View className={cn('min-h-[52px] flex-row items-center gap-3 py-2.5', ROW_PADDING[look])}>
       {leading}
       <RowWords {...words} />
       <RowEnd trailing={trailing} value={value} valueDetail={valueDetail} valueTone={valueTone} />
-      {/* An action, such as signing out, ends with no chevron: it opens nothing. */}
-      {onPress && !isSelected && !words.isDestructive && accessory === undefined && (
-        <Icon name="chevronRight" size={13} tone="muted" weight="semibold" />
+      {end !== null && (
+        <Icon
+          name={end === 'menu' ? 'more' : 'chevronRight'}
+          size={end === 'menu' ? 15 : 13}
+          tone="muted"
+          weight="semibold"
+        />
       )}
     </View>
   );
@@ -197,13 +234,13 @@ export function ListRow({
   );
 }
 
-type PressableRowProps = Pick<
+export type PressableRowProps = Pick<
   ListRowProps,
   'onPress' | 'onPressIn' | 'accessibilityLabel' | 'accessibilityHint' | 'isDisabled' | 'isSelected'
 > & { children: ReactNode };
 
 /** A row's press: lit as iOS's rows light, or rippled on Android; plain where it opens nothing. */
-function PressableRow({
+export function PressableRow({
   onPress,
   onPressIn,
   accessibilityLabel,
@@ -260,13 +297,13 @@ export type ListInset = 'text' | 'leading' | 'none';
 const INSETS = {
   plain: {
     text: 'ml-5',
-    // The margin, a 40-point tile and the gap after it, so the line starts under the words.
-    leading: 'ml-[72px]',
+    // The margin, a 36-point tile and the gap after it, so the line starts under the words.
+    leading: 'ml-[68px]',
     none: '',
   },
   inset: {
     text: 'ml-4',
-    leading: 'ml-[68px]',
+    leading: 'ml-[64px]',
     none: '',
   },
 } as const satisfies Record<ListLook, Record<ListInset, string>>;

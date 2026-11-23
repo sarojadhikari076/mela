@@ -40,12 +40,12 @@ describe('takings by cashier (decision 999)', () => {
   it('says what each cashier saw arrive, how, and what waits, then every cashier added up', async () => {
     await renderScreen(<TakingsList range="month" takings={TAKINGS} />);
 
-    expect(screen.getByText('1 Mangsir 2083 – 5 Mangsir 2083')).toBeTruthy();
+    expect(screen.getByText('1–5 Mangsir 2083')).toBeTruthy();
     expect(screen.getByText('Finn Finance')).toBeTruthy();
     expect(screen.getAllByText('Rs 7,26,510')).toHaveLength(2);
-    expect(screen.getAllByText('Cash Rs 5,00,706 · QR Rs 2,25,804')).toHaveLength(2);
-    expect(screen.getAllByText('Waiting Rs 1,00,000')).toHaveLength(2);
-    expect(screen.getByText('All cashiers')).toBeTruthy();
+    expect(screen.getAllByText(/Cash Rs 5,00,706 · QR Rs 2,25,804$/)).toHaveLength(2);
+    expect(screen.getAllByText(/^Waiting Rs 1,00,000/)).toHaveLength(2);
+    expect(screen.getByText('By cashier')).toBeTruthy();
   });
 
   it('says when nothing was taken', async () => {

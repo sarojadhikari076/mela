@@ -1,15 +1,18 @@
-import { surnameOf, BOOKING_STATUSES, type BookingList, type BookingRow } from '@mela/contracts';
+import {
+  BOOKING_STATUSES,
+  type BookingList,
+  type BookingRow,
+  type BookingStatus,
+} from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { ListRow } from '@mela/native/ui/row';
+import { ListRow, type RowTone } from '@mela/native/ui/row';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
-import { InitialsAvatar } from '../../shared/initials-avatar';
 import { ListSearch, PagedList, type PagedListWords } from '../../shared/paged-list';
-import { useSlotText, type Names } from '../../shared/slot-text';
-import { BookingStatusChip } from '../../shared/status-chip';
+import { useShortSlotText, type Names } from '../../shared/slot-text';
 
 import type { BookingsFilter } from './bookings-query';
 
@@ -38,9 +41,8 @@ export type BookingsScreenProps = {
 
 /**
  * A venue's enquiries and bookings (doc 22, decision 822; decisions 997 and 1015): a search by name
- * or number, the states as pills each with its count, then the families on one card, 25 at a time
- * as the list scrolls. A row is a ledger line: the family and the function under it, what is due
- * and its state at the end.
+ * or number, the states as pills each with its count, then the families as a plain list, 25 at a
+ * time as the list scrolls.
  */
 export function BookingsScreen(props: BookingsScreenProps) {
   const { pages, names, onOpen } = props;
@@ -64,7 +66,6 @@ export function BookingsScreen(props: BookingsScreenProps) {
       }
       emptyIcon="inbox"
       failed={props.failed}
-      hasLeading
       hasMore={props.hasMore}
       isRefreshing={props.isRefreshing}
       keyOf={({ id }) => id}
@@ -138,35 +139,48 @@ function Top({ header, notices, search, filter, pages, onSearch, onStatus }: Boo
 
 type BookingLineProps = { row: BookingRow; names: Names; currency: string; onOpen: () => void };
 
+/** What a state's line says by its colour: a hold amber, the rest quiet, a cancellation by its word. */
+const STATUS_TONES = {
+  ENQUIRY: 'muted',
+  HELD: 'warning',
+  CONFIRMED: 'muted',
+  COMPLETED: 'muted',
+  CANCELLED: 'muted',
+} as const satisfies Record<BookingStatus, RowTone>;
+
 /**
- * The family, by the first letter of their name; the function, or what they asked for, under it;
- * what is still due at the end, with the booking's state under that.
+ * A family as a mailbox lists a message (decision 1015): their name, then under it how the
+ * booking stands in words and its colour, and the day, hall and shift it has or asked for; what is
+ * still due at the end, or paid in green. Confirmed is how a booking usually stands, so only the
+ * other states say so.
  */
 function BookingLine({ row, names, currency, onOpen }: BookingLineProps) {
   const t = useTranslations('bookings.list');
-  const slotText = useSlotText(names);
-  const isStanding =
-    row.status === 'HELD' || row.status === 'CONFIRMED' || row.status === 'COMPLETED';
-  const where = !row.slot
-    ? t('noSlot')
-    : isStanding
-      ? slotText(row.slot)
-      : t('askedFor', { slot: slotText(row.slot) });
+  const status = useTranslations('booking.status');
+  const slotText = useShortSlotText(names);
   const isDue = row.dueMinor !== null && row.dueMinor > 0;
+  const isPaid = row.dueMinor === 0;
 
   return (
     <ListRow
-      leading={<InitialsAvatar name={surnameOf(row.familyName)} size="sm" />}
       onPress={onOpen}
-      subtitle={where}
+      subtitle={[
+        row.status === 'CONFIRMED' ? '' : status(row.status),
+        row.slot ? slotText(row.slot) : t('noSlot'),
+      ]
+        .filter((part) => part !== '')
+        .join(' · ')}
+      subtitleTone={STATUS_TONES[row.status]}
       title={row.familyName}
-      trailing={<BookingStatusChip status={row.status} />}
       value={
         isDue
-          ? t('due', { amount: formatMoney({ amountMinor: row.dueMinor ?? 0, currency }) })
-          : undefined
+          ? formatMoney({ amountMinor: row.dueMinor ?? 0, currency })
+          : isPaid
+            ? t('paid')
+            : undefined
       }
-      valueDetail={row.dueMinor === 0 ? t('paid') : undefined}
+      valueDetail={isDue ? t('dueShort') : undefined}
+      valueTone={isPaid ? 'success' : undefined}
     />
   );
 }

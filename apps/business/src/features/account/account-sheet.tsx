@@ -37,11 +37,11 @@ function Current({ current }: CurrentProps) {
     <View
       accessibilityLabel={t('inUse', { name: current.name, email: current.email })}
       accessible
-      className="flex-row items-center gap-4 px-1"
+      className="flex-row items-center gap-3 px-1 pb-1"
     >
-      <InitialsAvatar name={current.name} size="lg" />
+      <InitialsAvatar name={current.name} size="md" />
       <View className="flex-1 gap-0.5">
-        <Text className="text-xl font-semibold text-foreground" numberOfLines={1}>
+        <Text className="text-lg font-semibold text-foreground" numberOfLines={1}>
           {current.name}
         </Text>
         <Text className="text-sm text-muted" numberOfLines={1}>
@@ -74,6 +74,7 @@ function OtherAccounts({ others, switchingTo, isBusy, onSwitch, onAdd }: OtherAc
             onPress={() => {
               onSwitch(account.sessionToken);
             }}
+            pressOpens="action"
             subtitle={account.email}
             title={account.name}
             trailing={switchingTo === account.sessionToken ? <Spinner size="sm" /> : undefined}
@@ -109,10 +110,10 @@ type SignOutProps = Pick<AccountSheetProps, 'onSignOutOfThis' | 'onSignOutOfAll'
  */
 function SignOut({ hasOthers, isBusy, onSignOutOfThis, onSignOutOfAll }: SignOutProps) {
   const t = useTranslations('account');
-  const mark = <IconTile name="signOut" tone="danger" />;
+  const mark = hasOthers ? undefined : <IconTile name="signOut" tone="danger" />;
 
   return (
-    <ListCard inset="leading" look="inset">
+    <ListCard inset={hasOthers ? 'text' : 'leading'} look="inset">
       {hasOthers && (
         <ListRow
           isDestructive
@@ -156,7 +157,7 @@ export function AccountSheet({
   const isBusy = switchingTo !== null || isSigningOut;
 
   return (
-    <Sheet className="gap-4 px-5 pb-1 pt-7">
+    <Sheet className="gap-3 px-5 pb-5 pt-7">
       <Current current={current} />
       <OtherAccounts
         isBusy={isBusy}

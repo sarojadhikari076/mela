@@ -63,10 +63,7 @@ export function OrganiserHomeScreen(props: OrganiserHomeScreenProps) {
       {notices}
       <View className="gap-4">
         {week && (
-          <Text
-            accessibilityRole="header"
-            className="text-xl font-semibold leading-snug text-foreground"
-          >
+          <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
             {salesSentence(week, t, locale)}
           </Text>
         )}
@@ -81,7 +78,7 @@ export function OrganiserHomeScreen(props: OrganiserHomeScreenProps) {
             trend={trend}
           />
         ) : failed ? (
-          <ErrorState isFramed onRetry={props.onRetry} retry={t('retry')} title={t('failed')} />
+          <ErrorState isInline onRetry={props.onRetry} retry={t('retry')} title={t('failed')} />
         ) : (
           <StatsSkeleton />
         )}

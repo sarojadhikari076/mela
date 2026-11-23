@@ -27,3 +27,22 @@
   --font-semibold: 'Inter-SemiBold';
   --font-bold: 'Inter-Bold';
 }
+
+/*
+ * The phone's sizes, a step under Tailwind's (decision 1015). Inter's tall x-height draws it a size
+ * larger than iOS's own San Francisco at the same point size, so Tailwind's web sizes read as big
+ * on a phone, in HeroUI Native's fields, buttons, chips and tabs as much as in Mela's own words.
+ * Set here, once, every `text-*` on the phone takes the step: body 15, as iOS's subheadline and
+ * Inter's optical match for its 17-point body; secondary 13, as its footnote; titles from 17.
+ * Each keeps Tailwind's own line-height ratio, and 3xl up the 1.25 above.
+ */
+@theme {
+  --text-xs: 0.6875rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.1875rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.625rem;
+  --text-4xl: 2rem;
+}

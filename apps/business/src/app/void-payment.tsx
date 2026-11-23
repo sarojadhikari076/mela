@@ -9,7 +9,7 @@ import { bookingMoneyQuery } from '../features/bookings/bookings-query';
 import { VoidPaymentForm } from '../features/bookings/void-payment-form';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { FormSheet } from '../shared/sheet-page';
 import { useVenueCall } from '../shared/venue-call';
 
 /** A payment voided with a reason, from its booking (decision 999): a page sheet. */
@@ -28,7 +28,7 @@ export default function VoidPaymentRoute() {
   const payment = money.data?.payments.find(({ id }) => id === paymentId);
 
   return (
-    <SheetPage title={t('void.addTitle')}>
+    <FormSheet title={t('void.addTitle')}>
       {money.data && payment && (
         <VoidPaymentForm
           onSend={async (reason) => {
@@ -56,6 +56,6 @@ export default function VoidPaymentRoute() {
           })}
         />
       )}
-    </SheetPage>
+    </FormSheet>
   );
 }

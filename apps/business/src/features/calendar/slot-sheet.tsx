@@ -1,10 +1,11 @@
 import type { CalendarSlot, EnquiryValues } from '@mela/contracts';
-import { adDay, bsDate, whenInNepal } from '@mela/i18n';
+import { adDay, bsDate } from '@mela/i18n';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { EnquiryForm } from '../../shared/enquiry-form';
+import { useShortWhen } from '../../shared/short-dates';
 
 import { SLOT_LOOKS } from './slot-words';
 
@@ -41,12 +42,13 @@ type SlotAboutProps = Pick<SlotSheetProps, 'date' | 'slot' | 'onOpenBooking'>;
 function SlotAbout({ date, slot, onOpenBooking }: SlotAboutProps) {
   const t = useTranslations('slot');
   const language = useLocale();
+  const when = useShortWhen();
   const family = slot.familyName ?? '';
   const says = {
     FREE: t('free'),
     HELD: t('heldBy', {
       family,
-      until: slot.heldUntil ? whenInNepal(slot.heldUntil, language) : '',
+      until: slot.heldUntil ? when(slot.heldUntil) : '',
     }),
     CONFIRMED: t('bookedBy', { family }),
     COMPLETED: t('bookedBy', { family }),
@@ -61,7 +63,9 @@ function SlotAbout({ date, slot, onOpenBooking }: SlotAboutProps) {
         key="state"
         leading={<IconTile name={look.icon} tone={look.tone} />}
         subtitle={says[slot.state]}
-        subtitleLines={2}
+        subtitleTone={
+          slot.state === 'HELD' ? 'warning' : slot.state === 'FREE' ? 'success' : 'muted'
+        }
         title={`${bsDate(date, language)} · ${adDay(date, language)}`}
       />
       {slot.state !== 'FREE' && (

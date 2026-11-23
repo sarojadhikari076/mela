@@ -43,9 +43,9 @@ waits on M0's store accounts): Home (1009), Orders (1010), Issues (1011), Events
 "Mela Business on a phone") is built and committed**: the kit in `packages/native/src/ui`, every
 screen rebuilt on it, plain full-width lists, one-line rows, expo-symbols, FlashList, React
 Compiler, the splash no longer waiting on the API; seen on the iOS simulator in light and dark.
-**Next:** `pnpm gate` in a worktree (dev is running here), then the owner's review on the
-simulator; then `git stash pop` M5's pushes (unfinished: Prisma enum not migrated, a missing
-`writeStaffPush` import; doc 20) and finish them. Real phones for camera, Android and Nepali.
+**Its second pass is committed** (22-23 Nov): every deep screen and sheet, pickers for lists
+read from data, fitted sheets, headline figures, short dates. **Next:** Mela Business's missing
+flows against the dashboard, door and web (doc 23); `git stash pop` M5's pushes (doc 20).
 
 ## The deployment
 

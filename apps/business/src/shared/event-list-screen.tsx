@@ -1,5 +1,5 @@
 import { dateLeafIn, formatTimeIn } from '@mela/i18n';
-import { BELOW_HEADER, Screen } from '@mela/native/screen';
+import { SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
 import { DateTile } from '@mela/native/ui/date-tile';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
@@ -79,9 +79,9 @@ export function EventListScreen<Event extends Listed>(props: EventListScreenProp
   const accent = useThemeColor('accent');
 
   return (
-    <Screen edges={BELOW_HEADER}>
+    <Screen edges={SCROLLS_BELOW_HEADER}>
       <ScrollView
-        contentContainerClassName="px-5 pb-12 pt-4"
+        contentContainerClassName="px-5 pb-3 pt-4"
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={
           <RefreshControl
@@ -93,7 +93,7 @@ export function EventListScreen<Event extends Listed>(props: EventListScreenProp
         }
       >
         <Reveal className="gap-4">
-          <Text accessibilityRole="header" className="text-[15px] text-muted">
+          <Text accessibilityRole="header" className="text-base text-muted">
             {words.heading}
           </Text>
           <EventRows {...props} />
@@ -116,16 +116,14 @@ function EventRows<Event extends Listed>({
 
   if (events === undefined) {
     return failed ? (
-      <ErrorState isFramed onRetry={onRetry} retry={words.retry} title={words.failed} />
+      <ErrorState onRetry={onRetry} retry={words.retry} title={words.failed} />
     ) : (
       <RowsSkeleton rows={3} />
     );
   }
 
   if (events.length === 0) {
-    return (
-      <EmptyState description={words.emptyBody} icon={emptyIcon} isFramed title={words.empty} />
-    );
+    return <EmptyState description={words.emptyBody} icon={emptyIcon} title={words.empty} />;
   }
 
   return (
@@ -147,9 +145,7 @@ function EventRows<Event extends Listed>({
             subtitle={[`${leaf.weekday} ${formatTimeIn(event.startsAt, zone)}`, describe(event)]
               .filter((part) => part !== '')
               .join(' · ')}
-            subtitleLines={2}
             title={event.name}
-            titleLines={2}
           />
         );
       })}

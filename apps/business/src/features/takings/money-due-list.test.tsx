@@ -50,7 +50,8 @@ describe('money due in the week ahead (decision 999)', () => {
     await renderScreen(<MoneyDueList due={DUE} onOpen={onOpen} onRemind={onRemind} />);
 
     expect(screen.getByText('Rs 11,01,400')).toBeTruthy();
-    expect(screen.getByText('Rs 2,70,000 overdue')).toBeTruthy();
+    // The overdue sum under the headline, and the family's own under their name.
+    expect(screen.getAllByText('Rs 2,70,000 overdue').length).toBeGreaterThan(0);
 
     await fireEvent.press(screen.getByText('Magar family'));
     await fireEvent.press(screen.getByLabelText('Remind Gurung family'));

@@ -40,7 +40,7 @@ function MessageBubble({ message, timeZone }: MessageProps) {
   if (message.authorType === 'SYSTEM') {
     return (
       <View accessible className="items-center gap-0.5 px-6">
-        <Text className="text-center text-xs text-muted">{`${message.authorName} · ${when}`}</Text>
+        <Text className="text-center text-sm text-muted">{`${message.authorName} · ${when}`}</Text>
         <Text className="text-center text-sm text-muted">{message.body}</Text>
       </View>
     );
@@ -79,7 +79,7 @@ export function Thread({ issue, timeZone }: ThreadProps) {
   const t = useTranslations('issues.thread');
 
   if (issue.messages.length === 0) {
-    return <EmptyState icon="message" isFramed title={t('nothingYet')} />;
+    return <EmptyState icon="message" isInline title={t('nothingYet')} />;
   }
 
   return (

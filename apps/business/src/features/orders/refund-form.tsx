@@ -5,25 +5,16 @@ import {
   type OrderDetail,
   type RefundSelection,
 } from '@mela/contracts';
-import { formatMoney } from '@mela/i18n';
+import { currencySymbol, formatMoney } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
-import { ListCard } from '@mela/native/ui/row';
+import { ListCard, ListRow } from '@mela/native/ui/row';
+import { HeadlineFigure } from '@mela/native/ui/stat';
 import { parseAmount } from '@mela/pricing';
 import { randomUUID } from 'expo-crypto';
-import {
-  Button,
-  Card,
-  Checkbox,
-  Description,
-  Input,
-  Label,
-  Surface,
-  Switch,
-  TextField,
-} from 'heroui-native';
+import { Button, Description, InputGroup, Label, Surface, Switch, TextField } from 'heroui-native';
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
@@ -86,34 +77,29 @@ type TicketChoiceProps = {
 };
 
 /**
- * The tickets left to refund on one card of rows, each ticked on or off with a tap anywhere on
- * its line, as iOS's lists tick a choice.
+ * The tickets left to refund, as a list of choices iOS ticks (decision 1015): each a row with a
+ * tick at its end once chosen, a tap anywhere on its line to change it.
  */
 function TicketChoice({ order, chosen, onToggle }: TicketChoiceProps) {
   return (
-    <ListCard inset="leading" look="inset">
+    <ListCard look="inset">
       {refundableTickets(order).map((ticket) => {
         const isChosen = chosen.includes(ticket.id);
 
         return (
-          <Pressable
+          <ListRow
             accessibilityLabel={`${ticket.name}, ${ticket.manualCode}`}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: isChosen }}
-            className="min-h-14 flex-row items-center gap-3 px-4 py-3"
+            isSelected={isChosen}
             key={ticket.id}
             onPress={() => {
               onToggle(ticket.id);
             }}
-          >
-            <View className="w-10 items-center">
-              <Checkbox isSelected={isChosen} />
-            </View>
-            <View className="flex-1 gap-0.5">
-              <Text className="text-base font-medium text-foreground">{ticket.holderName}</Text>
-              <Text className="text-sm text-muted">{`${ticket.name} · ${ticket.manualCode}`}</Text>
-            </View>
-          </Pressable>
+            subtitle={`${ticket.name} · ${ticket.manualCode}`}
+            title={ticket.holderName.trim() || ticket.name}
+            trailing={
+              isChosen ? <Icon name="check" size={17} tone="accent" weight="semibold" /> : undefined
+            }
+          />
         );
       })}
     </ListCard>
@@ -154,14 +140,24 @@ function KindFields({ order, choices, onChange }: FieldsProps) {
     return (
       <TextField>
         <Label>{t('amount')}</Label>
-        <Input
-          accessibilityLabel={t('amount')}
-          keyboardType="decimal-pad"
-          onChangeText={(amountText) => {
-            onChange({ amountText });
-          }}
-          value={choices.amountText}
-        />
+        {/* The currency in the field before the figure, the keyboard up as it opens (1015). */}
+        <InputGroup>
+          <InputGroup.Prefix isDecorative>
+            <Text className="text-base text-muted">
+              {currencySymbol(order.refundable.currency)}
+            </Text>
+          </InputGroup.Prefix>
+          <InputGroup.Input
+            accessibilityLabel={t('amount')}
+            autoFocus
+            keyboardType="decimal-pad"
+            onChangeText={(amountText) => {
+              onChange({ amountText });
+            }}
+            placeholder="0"
+            value={choices.amountText}
+          />
+        </InputGroup>
         <Description>{t('amountHint', { most: formatMoney(order.refundable) })}</Description>
       </TextField>
     );
@@ -323,10 +319,11 @@ function RefundSubmit({ amount, hasChoice, isDisabled, onPress }: RefundSubmitPr
   return (
     <>
       {amount && (
-        <Card accessible className="gap-1 p-5">
-          <Text className="text-sm font-medium text-muted">{t('buyerGets')}</Text>
-          <Text className="text-2xl font-semibold text-foreground tabular-nums">{amount}</Text>
-        </Card>
+        <HeadlineFigure
+          accessibilityLabel={`${t('buyerGets')}, ${amount}`}
+          label={t('buyerGets')}
+          value={amount}
+        />
       )}
       <Button isDisabled={isDisabled} onPress={onPress} size="lg" variant="danger">
         {amount ? <Icon name="refund" size={18} tone="danger-foreground" /> : null}

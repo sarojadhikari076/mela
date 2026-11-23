@@ -36,7 +36,7 @@ export function ActionTile({
       className="min-w-[44%] flex-1"
       onPress={onPress}
     >
-      <Card className="flex-1 gap-3 p-4">
+      <Card className="flex-1 gap-2.5 p-4">
         <View className="flex-row items-start justify-between">
           <IconTile name={icon} tone={tone} />
           <Icon name="chevronRight" size={13} tone="muted" weight="semibold" />
@@ -45,7 +45,7 @@ export function ActionTile({
           <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
             {title}
           </Text>
-          <Text className="text-sm text-muted" numberOfLines={4}>
+          <Text className="text-sm text-muted" numberOfLines={3}>
             {description}
           </Text>
         </View>

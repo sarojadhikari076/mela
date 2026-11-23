@@ -2,8 +2,7 @@ import type { ForwardBook, SaaitMonth } from '@mela/contracts';
 import { slotsIn } from '@mela/contracts';
 import { bsMonthTitle, inNepaliDigits } from '@mela/i18n';
 import { Text } from '@mela/native/text';
-import { IconTile } from '@mela/native/ui/icon-tile';
-import { ListCard, ListRow } from '@mela/native/ui/row';
+import { Notice } from '@mela/native/ui/notice';
 import { Section } from '@mela/native/ui/section';
 import { Card, cn } from 'heroui-native';
 import { View } from 'react-native';
@@ -31,15 +30,14 @@ export function SaaitMonths({ saait }: SaaitMonthsProps) {
         }
 
         return (
-          <ListCard inset="leading" look="inset" key={title}>
-            <ListRow
-              leading={<IconTile name="calendar" />}
-              title={
-                month.known ? t('none', { month: title }) : t('unknown', { year: year(month.year) })
-              }
-              titleLines={2}
-            />
-          </ListCard>
+          <Notice
+            icon="calendar"
+            isQuiet
+            key={title}
+            title={
+              month.known ? t('none', { month: title }) : t('unknown', { year: year(month.year) })
+            }
+          />
         );
       })}
     </Section>
@@ -65,7 +63,10 @@ type Part = (typeof PARTS)[number];
 /** The parts the key names: every one but sold. */
 const KEYED = PARTS.filter((part): part is Exclude<Part, { key: 'sold' }> => part.key !== 'sold');
 
-/** A month's saait as a sentence, a bar of its slots by state, and a key of what is left. */
+/**
+ * A month's saait: its name and how many of its slots are sold at the end of the line, a bar of
+ * its slots by state, and a key of what is left. The sentence a screen reader says is the label.
+ */
 function SaaitMonthCard({ month, title }: SaaitMonthCardProps) {
   const t = useTranslations('today.saait');
   const { total } = month;
@@ -73,22 +74,23 @@ function SaaitMonthCard({ month, title }: SaaitMonthCardProps) {
   const rest = KEYED.filter(({ key }) => total[key] > 0);
 
   return (
-    <Card className="gap-4 p-4">
-      <View className="flex-row items-start gap-3">
-        <IconTile name="sparkles" tone="warning" />
-        <View className="flex-1 gap-0.5">
-          <Text className="text-base font-semibold text-foreground">
-            {t('title', { month: title })}
-          </Text>
-          <Text className="text-sm text-muted">
-            {t('headline', { month: title, total: all, sold: total.sold })}
-          </Text>
-        </View>
+    <Card
+      accessibilityLabel={t('headline', { month: title, total: all, sold: total.sold })}
+      accessible
+      className="gap-3 p-4"
+    >
+      <View className="flex-row items-baseline justify-between gap-3">
+        <Text className="shrink text-base font-semibold text-foreground" numberOfLines={1}>
+          {title}
+        </Text>
+        <Text className="text-sm text-muted tabular-nums">
+          {t('soldOf', { sold: total.sold, total: all })}
+        </Text>
       </View>
       {all > 0 && (
         <View
           accessibilityElementsHidden
-          className="h-2.5 flex-row gap-0.5 overflow-hidden rounded-full"
+          className="h-2 flex-row gap-0.5 overflow-hidden rounded-full"
           importantForAccessibility="no-hide-descendants"
         >
           {PARTS.map(({ key, fill }) =>

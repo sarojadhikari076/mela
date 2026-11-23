@@ -3,6 +3,7 @@ import type { GuestImportPreview, GuestView } from '@mela/contracts';
 import type { InfiniteData } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { pick } from '../../../test/picker';
 import { renderScreen } from '../../../test/render';
 
 import { findGuest } from './find-guest';
@@ -60,7 +61,9 @@ describe('an event’s guest list in Mela Business (M5)', () => {
 
     expect(screen.getByText('1 of 2 in')).toBeTruthy();
     expect(screen.getByText('2 places given')).toBeTruthy();
-    expect(screen.getAllByText('Revoked')).toHaveLength(2);
+    // The filter's pill, and the guest's own line, which says so first.
+    expect(screen.getByText('Revoked')).toBeTruthy();
+    expect(screen.getByText(/^Revoked · /)).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Ani Gurung'));
     await fireEvent.press(screen.getByText('Add from CSV'));
@@ -99,7 +102,8 @@ describe('a guest’s sheet', () => {
     await renderScreen(<GuestForm {...props} />);
 
     await fireEvent.changeText(screen.getByLabelText('First name'), 'Pema');
-    await fireEvent.press(screen.getByText('Day Ticket'));
+    // An event's tickets are a list that grows, so they're a picker: opened, then chosen from.
+    await pick('Ticket', 'Day Ticket');
     await fireEvent.press(screen.getByLabelText('One ticket more'));
     await fireEvent(
       screen.getByLabelText('Email the tickets to the guest'),

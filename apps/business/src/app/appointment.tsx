@@ -6,7 +6,7 @@ import { useTranslations } from 'use-intl';
 import { AppointmentForm } from '../features/bookings/appointment-form';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { FormSheet } from '../shared/sheet-page';
 import { useVenueCall } from '../shared/venue-call';
 
 /** A visit or tasting booked with the family, from their booking: a page sheet (decision 997). */
@@ -20,7 +20,7 @@ export default function AppointmentRoute() {
   const call = useVenueCall(organizationId);
 
   return (
-    <SheetPage title={t('appointmentTitle')}>
+    <FormSheet title={t('appointmentTitle')}>
       <AppointmentForm
         onSend={async ({ kind, at, note }) => {
           const problem = await call(() =>
@@ -39,6 +39,6 @@ export default function AppointmentRoute() {
           return problem;
         }}
       />
-    </SheetPage>
+    </FormSheet>
   );
 }

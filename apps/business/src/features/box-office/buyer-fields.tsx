@@ -6,7 +6,8 @@ import type { Control } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { ChoiceField, FormField } from '../../shared/form-parts';
+import { FormField } from '../../shared/form-parts';
+import { PhoneField } from '../../shared/phone-field';
 
 import type { SaleValues } from './sale-values';
 
@@ -36,29 +37,43 @@ export function BuyerFields({ control, smsCountries, smsFee }: BuyerFieldsProps)
         </Accordion.Trigger>
         <Accordion.Content className="px-4">
           <View className="gap-4 pb-2 pt-1">
+            <View className="flex-row gap-3">
+              <View className="flex-1">
+                <FormField
+                  control={control}
+                  isOnCard
+                  kind="familyName"
+                  label={t('firstName')}
+                  name="firstName"
+                />
+              </View>
+              <View className="flex-1">
+                <FormField
+                  control={control}
+                  isOnCard
+                  kind="familyName"
+                  label={t('lastName')}
+                  name="lastName"
+                />
+              </View>
+            </View>
             <FormField
               control={control}
-              kind="familyName"
-              label={t('firstName')}
-              name="firstName"
+              isOnCard
+              kind="theirEmail"
+              label={t('email')}
+              name="email"
             />
-            <FormField control={control} kind="familyName" label={t('lastName')} name="lastName" />
-            <FormField control={control} kind="theirEmail" label={t('email')} name="email" />
-            {smsCountries.length > 1 && (
-              <ChoiceField
-                control={control}
-                label={t('country')}
-                name="phoneCountry"
-                options={smsCountries.map((value) => ({
-                  value,
-                  label: `${t(`countries.${value}`)} +${SMS_DIAL_CODES[value]}`,
-                }))}
-              />
-            )}
             {smsCountries.length > 0 && (
-              <FormField
+              <PhoneField
                 control={control}
-                kind="phone"
+                countries={smsCountries.map((value) => ({
+                  value,
+                  label: t(`countries.${value}`),
+                  dial: SMS_DIAL_CODES[value],
+                }))}
+                countryName="phoneCountry"
+                isOnCard
                 label={smsFee === null ? t('phone') : t('phoneWithFee', { fee: smsFee })}
                 name="phone"
               />

@@ -1,12 +1,9 @@
 import type { BookingMoney, BookingView, InstalmentView } from '@mela/contracts';
-import { adDay, bsDate } from '@mela/i18n';
-import { Text } from '@mela/native/text';
-import type { IconName } from '@mela/native/ui/icon';
-import { IconTile, type TileTone } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
-import { cn } from 'heroui-native';
-import { useLocale, useTranslations } from 'use-intl';
+import { useTranslations } from 'use-intl';
+
+import { useShortDay } from '../../shared/short-dates';
 
 import { EmptyRow, SectionAction } from './booking-sections';
 
@@ -57,7 +54,7 @@ export function ScheduleSection({
       {money.instalments.length === 0 ? (
         <EmptyRow icon="calendar" title={t('panel.noSchedule')} />
       ) : (
-        <ListCard inset="leading">
+        <ListCard>
           {money.instalments.map((instalment) => (
             <InstalmentLine
               amount={amount}
@@ -74,65 +71,37 @@ export function ScheduleSection({
 
 type InstalmentLineProps = { instalment: InstalmentView; amount: Amount; isCancelled: boolean };
 
-/** How an instalment stands: its mark, and its word in the colour it means. */
-function standingOf({ dueMinor, overdue }: InstalmentView, isCancelled: boolean) {
-  if (dueMinor === 0) {
-    return { icon: 'checkCircle', tone: 'success', ink: 'text-success' } as const;
-  }
-
-  if (isCancelled) {
-    return { icon: 'close', tone: 'neutral', ink: 'text-muted' } as const;
-  }
-
-  return overdue
-    ? ({ icon: 'alert', tone: 'danger', ink: 'font-medium text-danger' } as const)
-    : ({ icon: 'clock', tone: 'neutral', ink: 'text-muted' } as const);
-}
-
-/** An instalment: its stage and payer, when it falls due, its amount and how it stands. */
+/**
+ * An instalment as a ledger line (decision 1015): its stage and payer, then how it stands and
+ * when, in the colour it means (paid green, overdue red), its amount at the end, and what is left
+ * of it under that once part is paid.
+ */
 function InstalmentLine({ instalment, amount, isCancelled }: InstalmentLineProps) {
   const t = useTranslations('money');
   const panel = useTranslations('money.panel');
-  const language = useLocale();
-  const standing: { icon: IconName; tone: TileTone; ink: string } = standingOf(
-    instalment,
-    isCancelled,
-  );
+  const day = useShortDay();
+  const date = day(instalment.dueOn);
+  const isPaid = instalment.dueMinor === 0;
+  const isOverdue = !isPaid && !isCancelled && instalment.overdue;
+  const standing = isPaid
+    ? `${panel('instalmentPaid')} · ${date}`
+    : isCancelled
+      ? `${panel('cancelled')} · ${date}`
+      : isOverdue
+        ? panel('overdueSince', { date })
+        : panel('dueOn', { date });
 
   return (
     <ListRow
-      leading={<IconTile name={standing.icon} tone={standing.tone} />}
-      subtitle={t('panel.dueOn', {
-        date: `${bsDate(instalment.dueOn, language)} (${adDay(instalment.dueOn, language)})`,
-      })}
+      subtitle={standing}
+      subtitleTone={isPaid ? 'success' : isOverdue ? 'danger' : 'muted'}
       title={`${t(`stage.${instalment.stage}`)} · ${instalment.payer}`}
-      trailing={
-        <Text className={cn('text-xs tabular-nums', standing.ink)} numberOfLines={1}>
-          {stateWord({ instalment, amount, isCancelled }, panel)}
-        </Text>
-      }
       value={amount(instalment.amountMinor)}
+      valueDetail={
+        !isPaid && !isCancelled && instalment.paidMinor > 0
+          ? panel('leftToPay', { amount: amount(instalment.dueMinor) })
+          : undefined
+      }
     />
   );
-}
-
-type PanelWords = ReturnType<typeof useTranslations<'money.panel'>>;
-
-/** Paid, part paid, overdue, not yet paid, or cancelled, in a word under the amount. */
-function stateWord({ instalment, amount, isCancelled }: InstalmentLineProps, t: PanelWords) {
-  if (instalment.dueMinor === 0) {
-    return t('instalmentPaid');
-  }
-
-  if (isCancelled) {
-    return t('cancelled');
-  }
-
-  if (instalment.overdue) {
-    return `${t('overdue')} ${amount(instalment.dueMinor)}`;
-  }
-
-  return instalment.paidMinor > 0
-    ? t('partPaid', { paid: amount(instalment.paidMinor) })
-    : t('notPaid');
 }

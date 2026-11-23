@@ -5,8 +5,7 @@ import { Notice } from '@mela/native/ui/notice';
 import { ProgressBar } from '@mela/native/ui/progress-bar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { SeeAll } from '@mela/native/ui/section';
-import { Card, Chip, Separator } from 'heroui-native';
-import { Fragment } from 'react';
+import { cn } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -54,48 +53,52 @@ type ArrivalsProps = { arrivals: CheckinStats; gates: readonly GateView[]; live:
 
 /**
  * How many are in, of how many the tickets admit, as the page's figure with a bar drawing to it,
- * live as the scanners sync; and under it, how many came in by each gate.
+ * live as the scanners sync (decision 1015); and under it, how many came in by each gate, a row
+ * each.
  */
 function Arrivals({ arrivals, gates, live }: ArrivalsProps) {
   const t = useTranslations('eventDoor');
   const share = arrivals.total === 0 ? 0 : Math.min(arrivals.arrived / arrivals.total, 1);
-  const inOf = t('inOf', { admitted: arrivals.arrived, total: arrivals.total });
+  // Before a ticket is sold there is nobody to let in, rather than "0 of 0".
+  const isEmpty = arrivals.total === 0 && arrivals.arrived === 0;
+  const inOf = isEmpty
+    ? t('noneToAdmit')
+    : t('inOf', { admitted: arrivals.arrived, total: arrivals.total });
 
   return (
-    <Card className="gap-4 p-5">
-      <LiveLine live={live} />
-      <View className="gap-3">
+    <View className="gap-4">
+      <View className="gap-2">
+        <LiveLine live={live} />
         {/* People, not tickets: a household's pass counts those it let in (decision 930). */}
         <Text
           accessibilityLiveRegion="polite"
           adjustsFontSizeToFit
-          className="text-4xl font-bold text-foreground tabular-nums"
+          className={cn(
+            'font-bold tabular-nums',
+            isEmpty ? 'text-xl text-muted' : 'text-4xl text-foreground',
+          )}
           numberOfLines={1}
         >
           {inOf}
         </Text>
-        <ProgressBar accessibilityLabel={inOf} value={share} />
+        {!isEmpty && <ProgressBar accessibilityLabel={inOf} value={share} />}
       </View>
       {gates.length > 0 && (
-        <View className="gap-3">
-          {gates.map(({ id, name }, index) => (
-            <Fragment key={id}>
-              {index > 0 && <Separator />}
-              <View accessible className="flex-row items-center justify-between gap-3">
-                <Text className="flex-1 text-base text-foreground">{name}</Text>
-                <Text className="text-base font-medium text-muted tabular-nums">
-                  {t('gateIn', {
-                    count: formatCount(
-                      arrivals.byGate.find(({ gateId }) => gateId === id)?.admitted ?? 0,
-                    ),
-                  })}
-                </Text>
-              </View>
-            </Fragment>
+        <ListCard>
+          {gates.map(({ id, name }) => (
+            <ListRow
+              key={id}
+              title={name}
+              value={t('gateIn', {
+                count: formatCount(
+                  arrivals.byGate.find(({ gateId }) => gateId === id)?.admitted ?? 0,
+                ),
+              })}
+            />
           ))}
-        </View>
+        </ListCard>
       )}
-    </Card>
+    </View>
   );
 }
 
@@ -117,7 +120,8 @@ function Gates({ gates, tickets, canManage, onAddGate, onGate }: GatesProps) {
   return (
     <Section
       action={canManage && <AddButton label={t('add')} onPress={onAddGate} />}
-      description={t('description')}
+      // With none, the empty line says it already.
+      footer={gates.length === 0 ? undefined : t('description')}
       title={t('title')}
     >
       {gates.length === 0 ? (
@@ -126,7 +130,6 @@ function Gates({ gates, tickets, canManage, onAddGate, onGate }: GatesProps) {
         <RowList
           rows={gates.map((gate) => ({
             key: gate.id,
-            icon: 'gate',
             title: gate.name,
             description: namesOf(gate.ticketTypeIds, tickets, t('everyTicket')),
             accessibilityLabel: t('edit', { name: gate.name }),
@@ -147,7 +150,7 @@ type TeamProps = Pick<DoorScreenProps, 'canChange' | 'onAddPerson' | 'onPerson'>
   gates: readonly GateView[];
 };
 
-/** Who runs the event and who scans at it, each by their initials, door staff with their gates. */
+/** Who runs the event and who scans at it, each by their initials, door staff by their gates. */
 function Team({ staff, gates, canChange, onAddPerson, onPerson }: TeamProps) {
   const t = useTranslations('eventDoor.team');
   const roles = useTranslations('roles');
@@ -155,7 +158,7 @@ function Team({ staff, gates, canChange, onAddPerson, onPerson }: TeamProps) {
   return (
     <Section
       action={<AddButton label={t('add')} onPress={onAddPerson} />}
-      description={t('description')}
+      footer={t('description')}
       title={t('title')}
     >
       {staff.items.length === 0 ? (
@@ -174,15 +177,13 @@ function Team({ staff, gates, canChange, onAddPerson, onPerson }: TeamProps) {
                     }
                   : undefined
               }
-              subtitle={person.email}
+              // What they do here first, then how to reach them: one line, no chip (1015).
+              subtitle={`${
+                person.role === 'door_staff'
+                  ? namesOf(person.gateIds, gates, t('anyGate'))
+                  : roles(person.role)
+              } · ${person.email}`}
               title={person.name}
-              trailing={
-                <Chip color="default" size="sm" variant="soft">
-                  {person.role === 'door_staff'
-                    ? namesOf(person.gateIds, gates, t('anyGate'))
-                    : roles(person.role)}
-                </Chip>
-              }
             />
           ))}
         </ListCard>

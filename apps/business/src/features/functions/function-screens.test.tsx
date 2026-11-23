@@ -58,10 +58,11 @@ describe('the functions to come (decision 1000)', () => {
     );
 
     expect(screen.getByText('6 Mangsir 2083 · Sun 22 Nov')).toBeTruthy();
-    expect(screen.getByText('17:00–22:00 · Shubha Hall · Evening · Reception')).toBeTruthy();
+    expect(screen.getAllByText('17:00').length).toBeGreaterThan(0);
+    expect(screen.getByText('Shubha Hall · Reception')).toBeTruthy();
     expect(screen.getByText('280')).toBeTruthy();
     // A held booking says so, and has no plates agreed yet.
-    expect(screen.getByText('Held')).toBeTruthy();
+    expect(screen.getByText(/^Held · /)).toBeTruthy();
     expect(screen.getByText('—')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Lama family'));
@@ -117,7 +118,7 @@ describe('a function sheet (decision 680)', () => {
 
     await fireEvent.press(screen.getByText('Print'));
     await fireEvent.press(screen.getByText('Share'));
-    await fireEvent.press(screen.getByText('Call'));
+    await fireEvent.press(screen.getByLabelText('Call'));
 
     expect(actions.onPrint).toHaveBeenCalled();
     expect(actions.onShare).toHaveBeenCalled();
@@ -127,7 +128,7 @@ describe('a function sheet (decision 680)', () => {
   it('shows door staff no number and no money, as the API leaves them out', async () => {
     await renderSheet({ ...BASNET, familyPhone: null, balanceDue: null });
 
-    expect(screen.queryByText('Call')).toBeNull();
+    expect(screen.queryByLabelText('Call')).toBeNull();
     expect(screen.queryByText('Still to pay')).toBeNull();
   });
 

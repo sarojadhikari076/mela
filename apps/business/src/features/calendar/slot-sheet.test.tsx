@@ -82,7 +82,7 @@ describe('holding a slot from the calendar (decision 996)', () => {
   it('says whose a held slot is, opens their booking, and waitlists another family', async () => {
     const { onOpenBooking } = await renderSlot({ slot: LAMA_HOLD });
 
-    expect(screen.getByText('Held for Lama family until 12 Mangsir 2083, 18:00')).toBeTruthy();
+    expect(screen.getByText(/^Held for Lama family until 12 Mangsir( 2083)?, 18:00$/)).toBeTruthy();
     expect(screen.getByText('1 family waiting')).toBeTruthy();
     expect(screen.getByText('Put a family on the waitlist')).toBeTruthy();
     expect(screen.getByText('Add to waitlist')).toBeTruthy();

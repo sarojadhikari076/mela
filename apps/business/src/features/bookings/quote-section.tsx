@@ -111,11 +111,11 @@ function QuoteCard({ quote }: QuoteCardProps) {
       <Separator />
       <View className="flex-row items-end justify-between gap-3">
         <Text className="pb-0.5 text-base font-medium text-foreground">{t('total')}</Text>
-        <Text className="text-2xl font-semibold text-foreground tabular-nums">
+        <Text className="text-lg font-semibold text-foreground tabular-nums">
           {price(quote.totalMinor)}
         </Text>
       </View>
-      <Text className="text-xs text-muted">{notes}</Text>
+      <Text className="text-sm text-muted">{notes}</Text>
       <View className="flex-row flex-wrap items-center justify-between gap-2">
         <Text className="text-sm font-medium text-foreground">
           {t('advance', { advance: price(quote.advanceMinor) })}
@@ -151,7 +151,7 @@ function QuoteShare({ booking, quote, onShareQuote, onAcceptInPerson }: QuoteSha
 
   return (
     <View className="gap-3">
-      <Text className="px-1 text-xs text-muted">
+      <Text className="text-sm text-muted">
         {quote.textedAt
           ? t('texted', { when: whenInNepal(quote.textedAt, language) })
           : t('notTexted')}

@@ -111,9 +111,14 @@ describe('an order in Mela Business (M5)', () => {
     await openOrder();
 
     expect(screen.getByText('ML-7JKFHA')).toBeTruthy();
-    expect(screen.getByText(`You receive ${formatMoney(rupees(240_000))}`)).toBeTruthy();
+    // Under the headline, with when it was paid: any space, as money is written with a hard one.
+    const receives = formatMoney(rupees(240_000)).replace(/\s/gu, '\\s');
+
+    expect(screen.getByText(new RegExp(`^You\\sreceive\\s${receives}`, 'u'))).toBeTruthy();
     expect(screen.getByText('sita@example.com')).toBeTruthy();
-    expect(screen.getByText('General entry · GEN00001')).toBeTruthy();
+    // A ticket for the buyer is its kind alone, its door code under it.
+    expect(screen.getByText('General entry')).toBeTruthy();
+    expect(screen.getByText('GEN00001')).toBeTruthy();
     expect(screen.getByText('SMS delivery')).toBeTruthy();
     // What the buyer paid heads the page, and closes the payment's first sum.
     expect(screen.getAllByText(formatMoney(rupees(253_000)))).toHaveLength(2);

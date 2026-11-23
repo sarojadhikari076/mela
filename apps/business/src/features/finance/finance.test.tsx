@@ -123,8 +123,9 @@ describe('payouts to the bank', () => {
 
     await renderScreen(<BankPayouts {...props} />);
 
-    expect(screen.getByText('Asked for')).toBeTruthy();
-    expect(screen.getByText('Paid')).toBeTruthy();
+    // Where each payout is leads its second line, in its colour.
+    expect(screen.getByText(/^Asked for · /)).toBeTruthy();
+    expect(screen.getByText(/^Paid · /)).toBeTruthy();
 
     await fireEvent.press(screen.getByText(formatMoney(rupees(1_000_000))));
     await fireEvent.press(screen.getByText('Ask for a payout'));

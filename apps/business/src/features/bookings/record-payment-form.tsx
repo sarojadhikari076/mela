@@ -6,11 +6,12 @@ import {
   VENUE_BILL_NUMBER_MAX_LENGTH,
   type RecordPaymentInput,
 } from '@mela/contracts';
-import { parseAmount } from '@mela/pricing';
+import { currencySymbol } from '@mela/i18n';
+import { formatAmount, parseAmount } from '@mela/pricing';
 import { randomUUID } from 'expo-crypto';
 import { Button, Card, Description, Label, Switch } from 'heroui-native';
 import { useMemo, useState } from 'react';
-import { useController, useForm, type Control } from 'react-hook-form';
+import { useController, useForm, useWatch, type Control } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
@@ -32,9 +33,16 @@ const recordFormSchema = (t: MoneyWords) =>
 
 type RecordValues = z.infer<ReturnType<typeof recordFormSchema>>;
 
+/** An amount a tap fills in, such as the next instalment, with who pays it where that's known. */
+export type QuickAmount = { key: string; label: string; amountMinor: number; payer?: string };
+
 type RecordPaymentFormProps = {
   /** Who usually pays, from the schedule, or the family's name. */
   payer: string;
+  /** The booking's currency, written before the amount. */
+  currency: string;
+  /** What is most likely being paid: the next instalment, and everything still due. */
+  quickAmounts?: readonly QuickAmount[];
   /** Null once it's recorded, else why not. */
   onSend: (body: RecordPaymentInput) => Promise<string | null>;
   /** Makes this payment's key; a test passes its own. */
@@ -47,13 +55,19 @@ type RecordPaymentFormProps = {
  * the account. The key is made once, as the form opens, so a retried tap, or a request that
  * reached the API before the phone lost its signal, records one payment.
  */
-export function RecordPaymentForm({ payer, onSend, makeKey = randomUUID }: RecordPaymentFormProps) {
+export function RecordPaymentForm({
+  payer,
+  currency,
+  quickAmounts = [],
+  onSend,
+  makeKey = randomUUID,
+}: RecordPaymentFormProps) {
   const t = useTranslations('money');
   const slot = useTranslations('slot');
   const schema = useMemo(() => recordFormSchema(t), [t]);
   const [key] = useState(makeKey);
   const [problem, setProblem] = useState<string | null>(null);
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, formState, setValue } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       amount: '',
@@ -64,6 +78,8 @@ export function RecordPaymentForm({ payer, onSend, makeKey = randomUUID }: Recor
       seen: false,
     } satisfies RecordValues,
   });
+  // Cash has no transaction id: the field is for a wallet, a bank or a cheque.
+  const isCash = useWatch({ control, name: 'method' }) === 'CASH';
   const submit = handleSubmit(async (values) => {
     setProblem(null);
     setProblem(
@@ -72,7 +88,7 @@ export function RecordPaymentForm({ payer, onSend, makeKey = randomUUID }: Recor
         amountMinor: parseAmount(values.amount) ?? 0,
         method: values.method,
         payer: values.payer,
-        reference: values.reference === '' ? null : values.reference,
+        reference: values.method === 'CASH' || values.reference === '' ? null : values.reference,
         venueBillNumber: values.venueBillNumber === '' ? null : values.venueBillNumber,
         seen: values.seen,
       }),
@@ -82,7 +98,31 @@ export function RecordPaymentForm({ payer, onSend, makeKey = randomUUID }: Recor
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField control={control} kind="amount" label={t('record.amount')} name="amount" />
+      <View className="gap-2.5">
+        <FormField
+          autoFocus
+          control={control}
+          kind="amount"
+          label={t('record.amount')}
+          name="amount"
+          placeholder="0"
+          prefix={currencySymbol(currency)}
+        />
+        {quickAmounts.length > 0 && (
+          <QuickAmounts
+            amounts={quickAmounts}
+            onPick={(quick) => {
+              setValue('amount', formatAmount(quick.amountMinor).replace(/\.00$/, ''), {
+                shouldValidate: true,
+              });
+
+              if (quick.payer !== undefined) {
+                setValue('payer', quick.payer, { shouldValidate: true });
+              }
+            }}
+          />
+        )}
+      </View>
       <ChoiceField
         control={control}
         label={t('record.method')}
@@ -90,13 +130,15 @@ export function RecordPaymentForm({ payer, onSend, makeKey = randomUUID }: Recor
         options={PAYMENT_METHODS.map((value) => ({ value, label: t(`method.${value}`) }))}
       />
       <FormField control={control} kind="familyName" label={t('record.payer')} name="payer" />
-      <FormField
-        control={control}
-        description={t('record.referenceDescription')}
-        kind="reference"
-        label={t('record.reference')}
-        name="reference"
-      />
+      {!isCash && (
+        <FormField
+          control={control}
+          description={t('record.referenceDescription')}
+          kind="reference"
+          label={t('record.reference')}
+          name="reference"
+        />
+      )}
       <FormField
         control={control}
         description={t('record.billDescription')}
@@ -113,6 +155,37 @@ export function RecordPaymentForm({ payer, onSend, makeKey = randomUUID }: Recor
       >
         {formState.isSubmitting ? slot('sending') : t('record.add')}
       </Button>
+    </View>
+  );
+}
+
+type QuickAmountsProps = {
+  amounts: readonly QuickAmount[];
+  onPick: (quick: QuickAmount) => void;
+};
+
+/**
+ * The amounts a family most often brings, a tap each (decision 1015): the next instalment, with
+ * who pays it, and everything still due, so the cashier types only what's unusual.
+ */
+function QuickAmounts({ amounts, onPick }: QuickAmountsProps) {
+  const t = useTranslations('money.record');
+
+  return (
+    <View className="flex-row flex-wrap gap-2">
+      {amounts.map((quick) => (
+        <Button
+          accessibilityLabel={t('quickLabel', { amount: quick.label })}
+          key={quick.key}
+          onPress={() => {
+            onPick(quick);
+          }}
+          size="sm"
+          variant="secondary"
+        >
+          <Button.Label>{quick.label}</Button.Label>
+        </Button>
+      ))}
     </View>
   );
 }

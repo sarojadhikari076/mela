@@ -1,13 +1,12 @@
 import { needsYou, type ForwardBook, type NeedsYouReason, type NeedsYouRow } from '@mela/contracts';
-import { whenInNepal } from '@mela/i18n';
-import { Text } from '@mela/native/text';
+import { addDays, dateInNepal, formatTimeIn, NEPAL_TIME_ZONE, whenInNepal } from '@mela/i18n';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { Icon, type IconName } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { Button } from 'heroui-native';
-import { useLocale, useTranslations } from 'use-intl';
+import { useLocale, useNow, useTranslations } from 'use-intl';
 
 import { useSlotText, type Names } from '../../shared/slot-text';
 
@@ -16,7 +15,12 @@ type NeedsYouListProps = {
   names: Names;
   onCall: (phone: string) => void;
   onOpenBooking: (bookingId: string) => void;
+  /** Bookings, which holds every family the list has no room for. */
+  onSeeAll: () => void;
 };
+
+/** The calls a glance takes in; the rest wait in Bookings. */
+const SHOWN = 5;
 
 /**
  * Each reason's mark: a hold about to end and a slot come free are the calls to make first, so
@@ -32,21 +36,32 @@ const LOOKS = {
 /**
  * Holds ending soon, slots come free, enquiries with no hold and families waiting, as one list of
  * calls, a family once by its most urgent reason (decision 824). On a phone the call is the thing
- * to do, so each family with a number has a call button at the end of its row.
+ * to do, so each family with a number has a call button at the end of its row. The first five are
+ * a glance's worth; "See all" opens Bookings for the rest (decision 1015).
  */
-export function NeedsYouList({ book, names, onCall, onOpenBooking }: NeedsYouListProps) {
+export function NeedsYouList({ book, names, onCall, onOpenBooking, onSeeAll }: NeedsYouListProps) {
   const t = useTranslations('today.needs');
-  const rows = needsYou(book);
+  const all = needsYou(book);
+  const rows = all.slice(0, SHOWN);
   const more =
+    all.length -
+    rows.length +
     book.lapsing.count -
     book.lapsing.items.length +
     (book.enquiries.count - book.enquiries.items.length) +
     (book.waitlist.count - book.waitlist.items.length);
 
   return (
-    <Section title={t('title')}>
+    <Section
+      link={
+        more > 0
+          ? { label: t('seeAll'), onPress: onSeeAll, accessibilityLabel: t('seeAllLabel') }
+          : undefined
+      }
+      title={t('title')}
+    >
       {rows.length === 0 ? (
-        <EmptyState icon="checkCircle" isFramed title={t('empty')} tone="success" />
+        <EmptyState icon="checkCircle" isInline title={t('empty')} tone="success" />
       ) : (
         <ListCard inset="leading">
           {rows.map((row) => (
@@ -60,12 +75,31 @@ export function NeedsYouList({ book, names, onCall, onOpenBooking }: NeedsYouLis
           ))}
         </ListCard>
       )}
-      {more > 0 && <Text className="text-sm text-muted">{t('more', { count: more })}</Text>}
     </Section>
   );
 }
 
-type NeedsYouLineProps = Omit<NeedsYouListProps, 'book'> & { row: NeedsYouRow };
+type NeedsWords = ReturnType<typeof useTranslations<'today.needs'>>;
+
+/**
+ * When a hold ends, as the desk says it: "today, 18:00" or "tomorrow, 05:04" for the next two days,
+ * the Nepali date only beyond them.
+ */
+function holdEnds(heldUntil: string, now: Date, language: 'en' | 'ne', t: NeedsWords): string {
+  const today = dateInNepal(now);
+  const day = dateInNepal(new Date(heldUntil));
+  const time = formatTimeIn(heldUntil, { timeZone: NEPAL_TIME_ZONE, language });
+
+  if (day === today) {
+    return t('lapsingToday', { time });
+  }
+
+  return day === addDays(today, 1)
+    ? t('lapsingTomorrow', { time })
+    : t('lapsing', { when: whenInNepal(heldUntil, language) });
+}
+
+type NeedsYouLineProps = Omit<NeedsYouListProps, 'book' | 'onSeeAll'> & { row: NeedsYouRow };
 
 /**
  * A family and why they need a call, opening their booking, with the call beside it. The call
@@ -74,11 +108,12 @@ type NeedsYouLineProps = Omit<NeedsYouListProps, 'book'> & { row: NeedsYouRow };
 function NeedsYouLine({ row, names, onCall, onOpenBooking }: NeedsYouLineProps) {
   const t = useTranslations('today.needs');
   const today = useTranslations('today');
-  const language = useLocale();
+  const language = useLocale() === 'ne' ? 'ne' : 'en';
+  const now = useNow();
   const slotText = useSlotText(names);
   const look = LOOKS[row.reason];
   const why = {
-    lapsing: t('lapsing', { when: row.heldUntil ? whenInNepal(row.heldUntil, language) : '' }),
+    lapsing: row.heldUntil ? holdEnds(row.heldUntil, now, language, t) : t('lapsing', { when: '' }),
     freed: t('freed', { slot: row.slot ? slotText(row.slot) : '' }),
     enquiry: t('enquiry'),
     waiting: t('waiting', { slot: row.slot ? slotText(row.slot) : '' }),
@@ -93,6 +128,7 @@ function NeedsYouLine({ row, names, onCall, onOpenBooking }: NeedsYouLineProps) 
         phone === null ? undefined : (
           <Button
             accessibilityLabel={today('callFamily', { name: row.familyName })}
+            className="size-9"
             isIconOnly
             onPress={() => {
               onCall(phone);
@@ -100,7 +136,7 @@ function NeedsYouLine({ row, names, onCall, onOpenBooking }: NeedsYouLineProps) 
             size="sm"
             variant="secondary"
           >
-            <Icon name="call" size={16} tone="accent-soft-foreground" />
+            <Icon name="call" size={15} tone="accent-soft-foreground" />
           </Button>
         )
       }
@@ -109,7 +145,6 @@ function NeedsYouLine({ row, names, onCall, onOpenBooking }: NeedsYouLineProps) 
         onOpenBooking(row.bookingId);
       }}
       subtitle={why}
-      subtitleLines={2}
       subtitleTone={look.isUrgent ? 'warning' : 'muted'}
       title={row.familyName}
     />

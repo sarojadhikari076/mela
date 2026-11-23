@@ -58,5 +58,5 @@ type EmptyLineProps = { title: string; hint: string; icon?: IconName };
 
 /** What an empty section says, on the card its rows would take: what it would hold, and how to add the first. */
 export function EmptyLine({ title, hint, icon = 'inbox' }: EmptyLineProps) {
-  return <EmptyState description={hint} icon={icon} isFramed title={title} />;
+  return <EmptyState description={hint} icon={icon} isInline title={title} />;
 }

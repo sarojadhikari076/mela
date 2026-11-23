@@ -1,14 +1,13 @@
-import { surnameOf, type MoneyDue } from '@mela/contracts';
+import type { MoneyDue } from '@mela/contracts';
 import { adDay, bsDate, formatMoney } from '@mela/i18n';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { Icon } from '@mela/native/ui/icon';
 import { ListCard, ListRow } from '@mela/native/ui/row';
-import { StatCard } from '@mela/native/ui/stat';
-import { Button, Chip } from 'heroui-native';
-import { View } from 'react-native';
+import { HeadlineFigure } from '@mela/native/ui/stat';
+import { Button } from 'heroui-native';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { InitialsAvatar } from '../../shared/initials-avatar';
+import { useShortDay } from '../../shared/short-dates';
 
 type DueBooking = MoneyDue['bookings'][number];
 
@@ -34,8 +33,8 @@ export function inCallingOrder(bookings: readonly DueBooking[]): DueBooking[] {
 
 /**
  * What bookings owe on instalments due in the week ahead (decisions 726, 999 and 1015): the sum
- * as the headline figure, then each family on one card with a reminder at its end, sent from the
- * manager's own phone, which costs nothing (doc 22's sixth rule).
+ * as the page's headline figure, then each family as a plain row with a reminder at its end, sent
+ * from the manager's own phone, which costs nothing (doc 22's sixth rule).
  */
 export function MoneyDueList({ due, onOpen, onRemind }: MoneyDueListProps) {
   const t = useTranslations('money.page');
@@ -45,18 +44,20 @@ export function MoneyDueList({ due, onOpen, onRemind }: MoneyDueListProps) {
   const bookings = inCallingOrder(due.bookings);
 
   return (
-    <View className="gap-3">
-      <StatCard
+    <>
+      <HeadlineFigure
         accessibilityLabel={`${by}, ${amount(due.dueByMinor)}`}
-        icon="clock"
-        isHero
+        footnote={
+          due.overdueMinor > 0 ? t('overdue', { amount: amount(due.overdueMinor) }) : undefined
+        }
+        footnoteTone="danger"
         label={by}
         value={amount(due.dueByMinor)}
       />
       {bookings.length === 0 ? (
-        <EmptyState icon="checkCircle" isFramed title={t('dueEmpty')} tone="success" />
+        <EmptyState icon="checkCircle" isInline title={t('dueEmpty')} tone="success" />
       ) : (
-        <ListCard inset="leading">
+        <ListCard>
           {bookings.map((booking) => (
             <DueLine
               amount={amount}
@@ -68,7 +69,7 @@ export function MoneyDueList({ due, onOpen, onRemind }: MoneyDueListProps) {
           ))}
         </ListCard>
       )}
-    </View>
+    </>
   );
 }
 
@@ -78,20 +79,21 @@ type DueLineProps = Omit<MoneyDueListProps, 'due'> & {
 };
 
 /**
- * A family that owes: when the next instalment falls due, or their function; what they owe at the
- * end, with what is overdue under it in red; and the reminder beside the row, a button of its own
- * for VoiceOver and TalkBack.
+ * A family that owes, as a ledger line (decision 1015): what is overdue under their name in red,
+ * or when the next instalment, or their function, falls due; what they owe at the end; and the
+ * reminder beside the row, a button of its own for VoiceOver and TalkBack.
  */
 function DueLine({ booking, amount, onOpen, onRemind }: DueLineProps) {
   const t = useTranslations('money.page');
-  const language = useLocale();
-  const day = (date: string) => `${bsDate(date, language)} (${adDay(date, language)})`;
+  const day = useShortDay();
+  const isOverdue = booking.overdueMinor > 0;
 
   return (
     <ListRow
       accessory={
         <Button
           accessibilityLabel={t('remindVia', { family: booking.familyName })}
+          className="size-9"
           isIconOnly
           onPress={() => {
             onRemind(booking);
@@ -99,27 +101,21 @@ function DueLine({ booking, amount, onOpen, onRemind }: DueLineProps) {
           size="sm"
           variant="secondary"
         >
-          <Icon name="send" size={16} tone="accent-soft-foreground" />
+          <Icon name="send" size={15} tone="accent-soft-foreground" />
         </Button>
       }
-      leading={<InitialsAvatar name={surnameOf(booking.familyName)} size="sm" />}
       onPress={() => {
         onOpen(booking.bookingId);
       }}
       subtitle={
-        booking.nextDueOn
-          ? t('next', { date: day(booking.nextDueOn) })
-          : t('function', { date: day(booking.date) })
+        isOverdue
+          ? t('overdue', { amount: amount(booking.overdueMinor) })
+          : booking.nextDueOn
+            ? t('next', { date: day(booking.nextDueOn) })
+            : t('function', { date: day(booking.date) })
       }
-      subtitleLines={2}
+      subtitleTone={isOverdue ? 'danger' : 'muted'}
       title={booking.familyName}
-      trailing={
-        booking.overdueMinor > 0 ? (
-          <Chip color="danger" size="sm" variant="soft">
-            {t('overdue', { amount: amount(booking.overdueMinor) })}
-          </Chip>
-        ) : undefined
-      }
       value={amount(booking.dueByMinor)}
     />
   );

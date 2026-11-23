@@ -108,3 +108,113 @@ jest.mock('expo-image', () => {
 
   return { Image: (props: object) => createElement(View, props) };
 });
+
+/**
+ * HeroUI's Select, which places its menu by measuring the field and itself on screen, which Jest
+ * never lays out: a stand-in with the same parts that opens on a press and chooses on a press, so a
+ * test picks from a picker as a thumb does (decision 1015).
+ */
+type MockOption = { value: string; label: string } | undefined;
+type MockPicker = {
+  isOpen: boolean;
+  setOpen: (isOpen: boolean) => void;
+  value: MockOption;
+  onValueChange?: (option: MockOption) => void;
+};
+type MockProps = { children?: React.ReactNode; [prop: string]: unknown };
+
+jest.mock('heroui-native', () => {
+  const actual = jest.requireActual<Record<string, unknown>>('heroui-native');
+  const react = jest.requireActual<typeof React>('react');
+  const native = jest.requireActual<typeof ReactNative>('react-native');
+  const h = react.createElement;
+
+  const mockPickerContext = react.createContext<MockPicker | null>(null);
+  const mockItemContext = react.createContext<MockOption>(undefined);
+
+  function Select({ children, value, onValueChange }: MockProps) {
+    const [isOpen, setOpen] = react.useState(false);
+
+    return h(
+      mockPickerContext.Provider,
+      {
+        value: {
+          isOpen,
+          setOpen,
+          value: value as MockOption,
+          onValueChange: onValueChange as MockPicker['onValueChange'],
+        },
+      },
+      children,
+    );
+  }
+
+  function Trigger({ children, accessibilityLabel }: MockProps) {
+    const picker = react.useContext(mockPickerContext);
+
+    return h(
+      native.Pressable,
+      {
+        accessibilityLabel: accessibilityLabel as string,
+        accessibilityRole: 'button',
+        onPress: () => picker?.setOpen(!picker.isOpen),
+      },
+      children,
+    );
+  }
+
+  function Value({ placeholder }: MockProps) {
+    const picker = react.useContext(mockPickerContext);
+
+    return h(native.Text, null, picker?.value?.label ?? (placeholder as string));
+  }
+
+  function Portal({ children }: MockProps) {
+    return react.useContext(mockPickerContext)?.isOpen ? h(native.View, null, children) : null;
+  }
+
+  function Item({ children, value, label }: MockProps) {
+    const picker = react.useContext(mockPickerContext);
+    const option = { value: value as string, label: label as string };
+
+    return h(
+      mockItemContext.Provider,
+      { value: option },
+      h(
+        native.Pressable,
+        {
+          accessibilityRole: 'button',
+          onPress: () => {
+            picker?.onValueChange?.(option);
+            picker?.setOpen(false);
+          },
+        },
+        children ?? h(native.Text, null, option.label),
+      ),
+    );
+  }
+
+  function ItemLabel() {
+    return h(native.Text, null, react.useContext(mockItemContext)?.label);
+  }
+
+  const passThrough = ({ children }: MockProps) => h(native.View, null, children);
+  const nothing = () => null;
+
+  return {
+    ...actual,
+    Select: Object.assign(Select, {
+      Trigger,
+      Value,
+      TriggerIndicator: nothing,
+      Portal,
+      Overlay: nothing,
+      Content: passThrough,
+      ListLabel: ({ children }: MockProps) => h(native.Text, null, children),
+      Item,
+      ItemLabel,
+      ItemDescription: ({ children }: MockProps) => h(native.Text, null, children),
+      ItemIndicator: nothing,
+    }),
+  };
+});

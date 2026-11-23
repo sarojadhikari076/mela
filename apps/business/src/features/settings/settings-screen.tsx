@@ -1,6 +1,6 @@
 import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@mela/contracts';
 import { THEME_CHOICES, type ThemeChoice } from '@mela/native/appearance';
-import { BELOW_HEADER, Screen } from '@mela/native/screen';
+import { SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
 import type { IconName } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
@@ -101,12 +101,12 @@ export function SettingsScreen(props: SettingsScreenProps) {
   const scheme = useColorScheme();
 
   return (
-    <Screen edges={BELOW_HEADER}>
+    <Screen edges={SCROLLS_BELOW_HEADER}>
       <ScrollView
-        contentContainerClassName="px-5 pb-12 pt-4"
+        contentContainerClassName="px-5 pb-3 pt-4"
         contentInsetAdjustmentBehavior="automatic"
       >
-        <Reveal className="gap-7">
+        <Reveal className="gap-6">
           <View className="gap-2">
             <ListCard inset="leading" look="inset">
               <ChoiceRow
@@ -135,18 +135,18 @@ export function SettingsScreen(props: SettingsScreenProps) {
               />
             </ListCard>
             {/* What the lock does, as iOS's Settings explains a switch: under its card. */}
-            <Text className="px-4 text-[13px] text-muted">
+            <Text className="px-4 text-sm text-muted">
               {props.lockMethodName === null
                 ? t('lockUnavailable')
                 : t('lockNote', { method: props.lockMethodName ?? '…' })}
             </Text>
           </View>
 
-          <Section description={t('notificationsNote')} title={t('notifications')}>
+          <Section footer={t('notificationsNote')} title={t('notifications')}>
             <PushSettings {...props.pushes} />
           </Section>
 
-          <Section description={t('deleteNote')} title={t('account')}>
+          <Section footer={t('deleteNote')} title={t('account')}>
             <ListCard inset="leading" look="inset">
               <ListRow
                 isDestructive

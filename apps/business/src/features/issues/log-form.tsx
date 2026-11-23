@@ -71,6 +71,7 @@ export function LogForm({ events, onLog }: LogFormProps) {
       {events.length > 1 && (
         <Choice
           isLabelShown
+          isOpenEnded
           label={t('event')}
           onChange={setEventId}
           options={events.map(({ id, name }) => ({ value: id, label: name }))}

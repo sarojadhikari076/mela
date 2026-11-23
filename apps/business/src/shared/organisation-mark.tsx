@@ -4,7 +4,7 @@ import { cn } from 'heroui-native';
 import { View } from 'react-native';
 
 const SIZES = {
-  md: { circle: 'size-10', letters: 'text-sm' },
+  md: { circle: 'size-9', letters: 'text-xs' },
   lg: { circle: 'size-16', letters: 'text-xl' },
 } as const;
 

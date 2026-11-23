@@ -35,9 +35,9 @@ export default function TabsLayout() {
   const { sellsTickets, worksIssues, seesMoney } = ticketingTabs(organisation);
 
   return (
-    // On iOS 26 the bar shrinks to its chosen tab as a page scrolls down and comes back as it
-    // scrolls up, as Music and News do, so a long list gets the screen (decision 1015).
-    <NativeTabs minimizeBehavior="onScrollDown" tintColor={HOUSE_RED}>
+    // The bar stays whole as a page scrolls: staff move between tabs all day, and a bar that
+    // shrank away, as Music's does, would have them scroll back up first (decision 1015).
+    <NativeTabs tintColor={HOUSE_RED}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{isVenue ? t('today') : t('home')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

@@ -66,12 +66,12 @@ function Opening({ state, onRetry }: OpeningProps) {
 
   return (
     <Screen edges={BELOW_HEADER}>
-      <View className="gap-7 px-5 pt-4">
+      <View className="gap-6 px-5 pt-4">
         {state === 'failed' && (
-          <ErrorState isFramed onRetry={onRetry} retry={t('retry')} title={t('failed')} />
+          <ErrorState onRetry={onRetry} retry={t('retry')} title={t('failed')} />
         )}
         {state === 'missing' && (
-          <EmptyState description={t('emptyBody')} icon="boxOffice" isFramed title={t('empty')} />
+          <EmptyState description={t('emptyBody')} icon="boxOffice" title={t('empty')} />
         )}
         {state === 'loading' && (
           <>

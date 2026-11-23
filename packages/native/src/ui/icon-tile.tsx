@@ -19,8 +19,8 @@ const TONES = {
 
 const SIZES = {
   sm: { tile: 'size-8 rounded-lg', icon: 16 },
-  md: { tile: 'size-10 rounded-xl', icon: 20 },
-  lg: { tile: 'size-14 rounded-2xl', icon: 26 },
+  md: { tile: 'size-9 rounded-[10px]', icon: 18 },
+  lg: { tile: 'size-12 rounded-2xl', icon: 24 },
 } as const;
 
 export type IconTileProps = {

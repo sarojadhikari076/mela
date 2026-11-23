@@ -164,7 +164,6 @@ export function GuestResults({ state, query, ...rest }: GuestResultsProps) {
         <EmptyState
           description={found === null ? t('hint') : undefined}
           icon="search"
-          isFramed
           title={found === null ? t('label') : t('none')}
         />
       </View>

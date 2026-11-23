@@ -15,7 +15,7 @@ import { IconTile } from '@mela/native/ui/icon-tile';
 import { ProgressBar } from '@mela/native/ui/progress-bar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
-import { StatCard } from '@mela/native/ui/stat';
+import { HeadlineFigure, StatGroup } from '@mela/native/ui/stat';
 import { Image } from 'expo-image';
 import { Button, Card, Chip } from 'heroui-native';
 import { View } from 'react-native';
@@ -83,10 +83,7 @@ export function Header({ event }: EventPartProps) {
         <Chip color={STATUS_COLORS[event.status]} size="sm" variant="soft">
           {t(`labels.status.${event.status}`)}
         </Chip>
-        <Text
-          accessibilityRole="header"
-          className="text-[28px] font-bold leading-[35px] text-foreground"
-        >
+        <Text accessibilityRole="header" className="text-2xl font-bold text-foreground">
           {event.name}
         </Text>
       </View>
@@ -100,9 +97,7 @@ export function Header({ event }: EventPartProps) {
           <ListRow
             leading={<IconTile name="location" />}
             subtitle={event.venueAddress || (place === event.city ? '' : event.city)}
-            subtitleLines={2}
             title={place}
-            titleLines={2}
           />
         )}
       </ListCard>
@@ -112,7 +107,10 @@ export function Header({ event }: EventPartProps) {
 
 type SalesProps = { sales: SalesSummary };
 
-/** What it has sold: the money across the row with what the organiser receives, the tickets and the orders. */
+/**
+ * What it has sold: the money as the page's figure with what the organiser receives under it, then
+ * the tickets and the orders side by side on one card (decision 1015).
+ */
 export function SalesFigures({ sales }: SalesProps) {
   const t = useTranslations('events.detail.kpis');
   const orders = useTranslations('orders');
@@ -126,26 +124,28 @@ export function SalesFigures({ sales }: SalesProps) {
   const count = formatCount(sales.orderCount, locale);
 
   return (
-    <View className="flex-row flex-wrap gap-3">
-      <StatCard
+    <View className="gap-4">
+      <HeadlineFigure
         accessibilityLabel={`${t('revenue')}, ${revenue}, ${receives}`}
         footnote={receives}
-        icon="money"
-        isHero
         label={t('revenue')}
         value={revenue}
       />
-      <StatCard
-        accessibilityLabel={`${t('sold')}, ${sold}`}
-        icon="event"
-        label={t('sold')}
-        value={sold}
-      />
-      <StatCard
-        accessibilityLabel={`${figures('orders')}, ${count}`}
-        icon="order"
-        label={figures('orders')}
-        value={count}
+      <StatGroup
+        items={[
+          {
+            accessibilityLabel: `${t('sold')}, ${sold}`,
+            icon: 'event',
+            label: t('sold'),
+            value: sold,
+          },
+          {
+            accessibilityLabel: `${figures('orders')}, ${count}`,
+            icon: 'order',
+            label: figures('orders'),
+            value: count,
+          },
+        ]}
       />
     </View>
   );
@@ -162,13 +162,12 @@ export function TicketSales({ sales }: SalesProps) {
 
   return (
     <Section title={words('tickets')}>
-      <ListCard inset="leading">
+      {/* One kind of thing, so no icon on each: the names and figures carry it. */}
+      <ListCard>
         {sales.byTicket.map((ticket) => (
           <ListRow
             key={ticket.ticketTypeId}
-            leading={<IconTile name="event" />}
             title={ticket.name}
-            titleLines={2}
             value={formatMoney(ticket.revenue)}
             valueDetail={t('soldCount', { count: ticket.sold })}
           />
@@ -192,7 +191,7 @@ export function Checklist({ readiness }: ChecklistProps) {
   const t = useTranslations('events');
 
   return (
-    <Section title={t('checklist')}>
+    <Section footer={readiness.isReady ? undefined : t('finishOnDashboard')} title={t('checklist')}>
       <ListCard inset="leading">
         {readiness.checks.map(({ check, isDone, isRequired }) => {
           const look = CHECK_LOOKS[isDone ? 'done' : isRequired ? 'needed' : 'optional'];
@@ -204,12 +203,10 @@ export function Checklist({ readiness }: ChecklistProps) {
               key={check}
               leading={<IconTile name={look.icon} tone={look.tone} />}
               title={label}
-              titleLines={2}
             />
           );
         })}
       </ListCard>
-      {!readiness.isReady && <Text className="text-sm text-muted">{t('finishOnDashboard')}</Text>}
     </Section>
   );
 }

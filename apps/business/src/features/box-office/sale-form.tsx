@@ -12,7 +12,6 @@ import {
 import { formatMoney } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { Icon, type IconName } from '@mela/native/ui/icon';
-import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { randomUUID } from 'expo-crypto';
@@ -36,8 +35,8 @@ type TicketLineProps = {
 };
 
 /**
- * One ticket's row: its name and what is left to sell, its all-in price at the end, and the
- * buttons a busy counter can't miss under it.
+ * One ticket's row (decision 1015): its name, its all-in price and what is left to sell under it,
+ * and at its end the buttons a busy counter can't miss.
  */
 function TicketLine({ ticket, quantity, onChange }: TicketLineProps) {
   const t = useTranslations('boxOffice');
@@ -45,10 +44,11 @@ function TicketLine({ ticket, quantity, onChange }: TicketLineProps) {
 
   return (
     <ListRow
-      leading={<IconTile name="event" />}
-      subtitle={ticket.isAllocated ? t('leftForYou', { count }) : t('left', { count })}
+      subtitle={`${ticket.price.amountMinor === 0 ? t('free') : formatMoney(ticket.price)} · ${
+        ticket.isAllocated ? t('leftForYou', { count }) : t('left', { count })
+      }`}
+      subtitleTone={count === 0 ? 'danger' : count <= 10 ? 'warning' : 'muted'}
       title={ticket.name}
-      titleLines={2}
       trailing={
         <Stepper
           fewerLabel={t('fewer', { name: ticket.name })}
@@ -60,7 +60,6 @@ function TicketLine({ ticket, quantity, onChange }: TicketLineProps) {
           value={quantity}
         />
       }
-      value={formatMoney(ticket.price)}
     />
   );
 }
@@ -237,13 +236,13 @@ export function SaleForm({
     <View className="flex-1">
       <ScrollView
         automaticallyAdjustKeyboardInsets
-        contentContainerClassName="gap-7 px-5 pb-8 pt-4"
+        contentContainerClassName="gap-6 px-5 pb-8 pt-4"
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
       >
         <Section title={t('heading')}>
-          <ListCard inset="leading" look="inset">
+          <ListCard>
             {event.tickets.map((ticket) => (
               <TicketLine
                 key={ticket.ticketTypeId}

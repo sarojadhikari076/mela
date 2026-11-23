@@ -3,7 +3,6 @@ import { formatDayMonthIn, formatTimeIn } from '@mela/i18n';
 import type { IconName } from '@mela/native/ui/icon';
 import { IconTile, type TileTone } from '@mela/native/ui/icon-tile';
 import { ListRow } from '@mela/native/ui/row';
-import { Chip } from 'heroui-native';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
@@ -39,7 +38,7 @@ type Look = { icon: IconName; tone: TileTone };
  * What an issue's tile says at a glance, most pressing first: urgent red, waiting on the team's
  * reply amber, resolved green, and the rest a quiet speech bubble.
  */
-export function issueLook({ priority, status, needsReply }: IssueSummary): Look {
+function issueLook({ priority, status, needsReply }: IssueSummary): Look {
   const isDone = status === 'RESOLVED' || status === 'CLOSED';
 
   if (priority === 'URGENT' && !isDone) {
@@ -57,31 +56,18 @@ export function issueLook({ priority, status, needsReply }: IssueSummary): Look 
   return { icon: status === 'CLOSED' ? 'check' : 'issue', tone: 'neutral' };
 }
 
-type IssueChipsProps = { issue: IssueSummary };
+type IssueWords = ReturnType<typeof useTranslations<'issues'>>;
 
-/** Only what isn't how an issue usually stands: urgent, waiting for a reply, and a status past open. */
-function IssueChips({ issue }: IssueChipsProps) {
-  const t = useTranslations('issues');
-
-  return (
-    <View className="items-end gap-1">
-      {issue.priority === 'URGENT' && (
-        <Chip color="danger" size="sm" variant="soft">
-          {t('urgent')}
-        </Chip>
-      )}
-      {issue.needsReply && (
-        <Chip color="warning" size="sm" variant="soft">
-          {t('waiting')}
-        </Chip>
-      )}
-      {issue.status !== 'OPEN' && (
-        <Chip color={issue.status === 'RESOLVED' ? 'success' : 'default'} size="sm" variant="soft">
-          {t(`status.${issue.status}`)}
-        </Chip>
-      )}
-    </View>
-  );
+/**
+ * What isn't how an issue usually stands, in words for its second line: urgent, waiting for a
+ * reply, a status past open. The tile says the same by its colour; the words say it plainly.
+ */
+function issueState(issue: IssueSummary, t: IssueWords): string[] {
+  return [
+    issue.priority === 'URGENT' ? t('urgent') : '',
+    issue.needsReply ? t('waiting') : '',
+    issue.status === 'OPEN' ? '' : t(`status.${issue.status}`),
+  ].filter((part) => part !== '');
 }
 
 type IssueLineProps = {
@@ -93,8 +79,9 @@ type IssueLineProps = {
 };
 
 /**
- * One issue (decision 1015): its tile toned by what it needs, what it's about, its reference,
- * kind, event and who has it under that, and when it last moved, the time alone for the last day.
+ * One issue (decision 1015), as a mailbox lists a message: its tile toned by what it needs, what
+ * it's about on one line, how it stands with its reference and kind under it in the state's colour,
+ * and when it last moved at the end, the time alone for the last day.
  */
 function IssueLine({ issue, timeZone, now, onOpen }: IssueLineProps) {
   const t = useTranslations('issues');
@@ -109,13 +96,12 @@ function IssueLine({ issue, timeZone, now, onOpen }: IssueLineProps) {
       onPress={() => {
         onOpen(issue.id);
       }}
-      subtitle={[issue.reference, t(`kind.${issue.kind}`), issue.eventName, issue.assigneeName]
-        .filter((part) => part !== '')
-        .join(' · ')}
-      subtitleLines={2}
+      // How it stands, then its reference and kind; the event and who has it are on its page.
+      subtitle={[...issueState(issue, t), issue.reference, t(`kind.${issue.kind}`)].join(' · ')}
+      subtitleTone={
+        look.tone === 'danger' ? 'danger' : look.tone === 'warning' ? 'warning' : 'muted'
+      }
       title={issue.summary}
-      titleLines={2}
-      trailing={<IssueChips issue={issue} />}
       valueDetail={
         isRecent
           ? formatTimeIn(issue.lastActivityAt, zone)

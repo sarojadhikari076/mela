@@ -8,7 +8,7 @@ import { bookingQuery } from '../features/bookings/bookings-query';
 import { PlatesForm } from '../features/bookings/plates-form';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { FormSheet } from '../shared/sheet-page';
 import { useVenueCall } from '../shared/venue-call';
 
 /** An agreed booking's plate count, the family's final guarantee (P1g; decision 998). */
@@ -26,7 +26,7 @@ export default function PlatesRoute() {
   const call = useVenueCall(organizationId);
 
   return (
-    <SheetPage title={t('platesTitle')}>
+    <FormSheet title={t('platesTitle')}>
       {booking.data && (
         <PlatesForm
           initial={booking.data.quote?.plates ?? booking.data.guests}
@@ -48,6 +48,6 @@ export default function PlatesRoute() {
           }}
         />
       )}
-    </SheetPage>
+    </FormSheet>
   );
 }

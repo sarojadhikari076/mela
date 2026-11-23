@@ -10,10 +10,9 @@ import { Text } from '@mela/native/text';
 import { DateTile } from '@mela/native/ui/date-tile';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { Icon } from '@mela/native/ui/icon';
-import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { StatsSkeleton } from '@mela/native/ui/skeletons';
-import { StatCard } from '@mela/native/ui/stat';
+import { HeadlineFigure, StatGroup } from '@mela/native/ui/stat';
 import { Button, Description, Input, Label, TextField } from 'heroui-native';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
@@ -57,27 +56,27 @@ function Totals({ report, isSharing, onShare }: TotalsProps) {
   const note = t('rateNote', { rate: String(report.rateBp / 100) });
 
   return (
-    <View className="gap-3">
-      <StatCard
+    <View className="gap-4">
+      <HeadlineFigure
         accessibilityLabel={`${t('taxDue')}, ${tax}, ${note}`}
         footnote={note}
-        icon="percent"
-        isHero
         label={t('taxDue')}
         value={tax}
       />
-      <ListCard inset="leading">
-        <ListRow
-          leading={<IconTile name="cash" />}
-          title={t('admissions')}
-          value={formatMoney(report.total.admissions)}
-        />
-        <ListRow
-          leading={<IconTile name="event" />}
-          title={t('tickets')}
-          value={formatCount(report.total.tickets, locale)}
-        />
-      </ListCard>
+      <StatGroup
+        items={[
+          {
+            accessibilityLabel: `${t('admissions')}, ${formatMoney(report.total.admissions)}`,
+            label: t('admissions'),
+            value: formatMoney(report.total.admissions),
+          },
+          {
+            accessibilityLabel: `${t('tickets')}, ${formatCount(report.total.tickets, locale)}`,
+            label: t('tickets'),
+            value: formatCount(report.total.tickets, locale),
+          },
+        ]}
+      />
       <Button isDisabled={isSharing} onPress={onShare} variant="secondary">
         <Icon name="share" size={16} tone="accent-soft-foreground" />
         <Button.Label>{t('share')}</Button.Label>
@@ -112,7 +111,6 @@ function Lines({ report }: LinesProps) {
                   admissions: formatMoney(line.admissions),
                 })}
                 title={line.event.name}
-                titleLines={2}
                 value={formatMoney(line.tax)}
               />
             );
@@ -134,9 +132,9 @@ function Report({ report, failed, onRetry, isSharing, onShare }: ReportPartProps
 
   if (!report) {
     return failed ? (
-      <ErrorState isFramed onRetry={onRetry} retry={t('retry')} title={t('failed')} />
+      <ErrorState isInline onRetry={onRetry} retry={t('retry')} title={t('failed')} />
     ) : (
-      <StatsSkeleton count={0} />
+      <StatsSkeleton />
     );
   }
 
@@ -168,9 +166,10 @@ export function TaxScreen(props: TaxScreenProps) {
       words={{ failed: t('failed'), retry: t('retry') }}
     >
       <View className="gap-5">
-        <Text className="text-base text-muted">{t('description')}</Text>
+        <Text className="text-sm text-muted">{t('description')}</Text>
         <Choice
           isLabelShown
+          isOpenEnded
           label={t('period')}
           onChange={props.onPeriod}
           options={props.periods.map((period) => ({

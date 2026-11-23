@@ -33,9 +33,7 @@ export function TakingsCard({ report, userId }: TakingsCardProps) {
             qr: formatMoney(mine.qr),
             card: formatMoney(mine.card),
           })}
-          subtitleLines={2}
           title={t('summary', { tickets: mine.tickets, total: formatMoney(mine.total) })}
-          titleLines={2}
         />
       </ListCard>
     </Section>

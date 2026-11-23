@@ -167,13 +167,17 @@ function Moment({ event, currency, timeZone, isLast }: MomentProps) {
   return (
     <View accessible className="flex-row gap-3">
       <View className="w-2.5 items-center">
-        <View className={cn('mt-1.5 size-2.5 rounded-full', DOTS[event.type] ?? 'bg-muted')} />
+        <View className={cn('mt-[7px] size-2.5 rounded-full', DOTS[event.type] ?? 'bg-muted')} />
         {!isLast && <View className="mt-1 w-px flex-1 bg-separator" />}
       </View>
       <View className={cn('flex-1 gap-0.5', !isLast && 'pb-4')}>
-        <Text className="text-sm font-medium text-foreground">{title}</Text>
-        {detail !== null && <Text className="text-xs text-muted">{detail}</Text>}
-        <Text className="text-xs text-muted">{`${event.actorName} · ${when}`}</Text>
+        <Text className="text-base font-medium text-foreground">{title}</Text>
+        {detail !== null && (
+          <Text className="text-sm text-muted" numberOfLines={1}>
+            {detail}
+          </Text>
+        )}
+        <Text className="text-sm text-muted">{`${event.actorName} · ${when}`}</Text>
       </View>
     </View>
   );

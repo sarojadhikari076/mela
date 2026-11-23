@@ -1,13 +1,11 @@
 import type { BookingSummary, ForwardBook } from '@mela/contracts';
 import { EmptyState } from '@mela/native/ui/empty-state';
-import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { useTranslations } from 'use-intl';
 
 import { DayGroups } from '../../shared/day-groups';
 import type { Names } from '../../shared/slot-text';
-import { BookingStatusChip } from '../../shared/status-chip';
 
 type WeekFunctionsProps = {
   book: ForwardBook;
@@ -22,7 +20,7 @@ export function WeekFunctions({ book, names, onOpenBooking }: WeekFunctionsProps
   return (
     <Section title={t('week.title')}>
       {book.functions.every(({ slot }) => slot === null) ? (
-        <EmptyState icon="function" isFramed title={t('week.empty')} />
+        <EmptyState icon="function" isInline title={t('week.empty')} />
       ) : (
         <DayGroups
           dateOf={({ slot }) => slot?.date}
@@ -45,10 +43,11 @@ type FunctionLineProps = {
 
 /**
  * A family's function: the occasion, shift and hall under its name. Confirmed is how a function
- * in the week usually stands, so only a hold or a finished one carries a chip.
+ * in the week usually stands, so only a hold or a finished one says so first, a hold in amber.
  */
 function FunctionLine({ booking, names, onOpen }: FunctionLineProps) {
   const t = useTranslations('today');
+  const status = useTranslations('booking.status');
   const occasion = useTranslations('booking.occasion');
   const where = booking.slot
     ? `${names.shifts[booking.slot.shiftId] ?? '—'} · ${names.halls[booking.slot.hallId] ?? '—'}`
@@ -57,15 +56,18 @@ function FunctionLine({ booking, names, onOpen }: FunctionLineProps) {
   return (
     <ListRow
       accessibilityHint={t('opensBooking')}
-      leading={<IconTile name="function" />}
       onPress={() => {
         onOpen(booking.id);
       }}
-      subtitle={`${occasion(booking.occasion)} · ${where}`}
+      subtitle={[
+        booking.status === 'CONFIRMED' ? '' : status(booking.status),
+        occasion(booking.occasion),
+        where,
+      ]
+        .filter((part) => part !== '')
+        .join(' · ')}
+      subtitleTone={booking.status === 'HELD' ? 'warning' : 'muted'}
       title={booking.familyName}
-      trailing={
-        booking.status === 'CONFIRMED' ? undefined : <BookingStatusChip status={booking.status} />
-      }
     />
   );
 }

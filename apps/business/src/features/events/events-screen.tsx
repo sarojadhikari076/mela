@@ -1,8 +1,7 @@
 import { EVENT_STATUSES, type EventSales, type EventView } from '@mela/contracts';
 import { dateLeafIn, formatMoney, formatTimeIn } from '@mela/i18n';
 import { DateTile } from '@mela/native/ui/date-tile';
-import { ListRow } from '@mela/native/ui/row';
-import { Chip } from 'heroui-native';
+import { ListRow, type RowTone } from '@mela/native/ui/row';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
@@ -40,6 +39,14 @@ export const STATUS_COLORS = {
   ARCHIVED: 'default',
 } as const;
 
+/** What a status says by its line's colour: a draft amber, a cancellation red, the rest quiet. */
+const STATUS_TONES = {
+  DRAFT: 'warning',
+  PUBLISHED: 'muted',
+  CANCELLED: 'danger',
+  ARCHIVED: 'muted',
+} as const satisfies Record<EventView['status'], RowTone>;
+
 type EventLineProps = {
   event: EventView;
   sales: EventSales | undefined;
@@ -49,7 +56,7 @@ type EventLineProps = {
 /**
  * One event (decision 1015): its day as a calendar leaf, its name, when and where under it, and
  * what it has taken at the end with how many it has sold. Published is how an event usually
- * stands, so only the other states carry a chip, and stand out for it.
+ * stands, so only the other states say so first, in their colour.
  */
 function EventLine({ event, sales, onOpen }: EventLineProps) {
   const t = useTranslations('events');
@@ -64,18 +71,15 @@ function EventLine({ event, sales, onOpen }: EventLineProps) {
       onPress={() => {
         onOpen(event.id);
       }}
-      subtitle={[`${leaf.weekday} ${formatTimeIn(event.startsAt, zone)}`, event.city]
+      subtitle={[
+        event.status === 'PUBLISHED' ? '' : t(`labels.status.${event.status}`),
+        `${leaf.weekday} ${formatTimeIn(event.startsAt, zone)}`,
+        event.city,
+      ]
         .filter((part) => part !== '')
         .join(' · ')}
+      subtitleTone={STATUS_TONES[event.status]}
       title={event.name}
-      titleLines={2}
-      trailing={
-        event.status === 'PUBLISHED' ? undefined : (
-          <Chip color={STATUS_COLORS[event.status]} size="sm" variant="soft">
-            {t(`labels.status.${event.status}`)}
-          </Chip>
-        )
-      }
       value={hasSales ? formatMoney(sales.gross) : undefined}
       valueDetail={hasSales ? t('soldCount', { count: sales.items }) : t('list.noSales')}
     />

@@ -38,7 +38,8 @@ export function WhenField({ label, description, value, onChange }: WhenFieldProp
           onValueChange={(_, chosen) => {
             onChange(chosen);
           }}
-          style={{ alignSelf: 'flex-start' }}
+          // UIKit insets its compact pills 9 points inside the picker: back to the label's edge.
+          style={{ alignSelf: 'flex-start', marginLeft: -9 }}
           timeZoneName={NEPAL}
           value={value}
         />

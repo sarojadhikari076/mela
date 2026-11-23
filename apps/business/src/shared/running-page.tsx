@@ -1,4 +1,4 @@
-import { BELOW_HEADER, Screen } from '@mela/native/screen';
+import { SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { Reveal } from '@mela/native/ui/reveal';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
@@ -35,9 +35,9 @@ export function RunningPage({
   const accent = useThemeColor('accent');
 
   return (
-    <Screen edges={BELOW_HEADER}>
+    <Screen edges={SCROLLS_BELOW_HEADER}>
       <ScrollView
-        contentContainerClassName="px-5 pb-12 pt-4"
+        contentContainerClassName="px-5 pb-3 pt-4"
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={
           <RefreshControl
@@ -49,9 +49,9 @@ export function RunningPage({
         }
       >
         {isLoaded ? (
-          <Reveal className="gap-7">{children}</Reveal>
+          <Reveal className="gap-6">{children}</Reveal>
         ) : failed ? (
-          <ErrorState isFramed onRetry={onRetry} retry={words.retry} title={words.failed} />
+          <ErrorState onRetry={onRetry} retry={words.retry} title={words.failed} />
         ) : (
           <RowsSkeleton rows={5} />
         )}

@@ -4,17 +4,25 @@ import { fireEvent, screen } from '@testing-library/react-native';
 
 import { renderScreen } from '../../../test/render';
 
-import { RecordPaymentForm } from './record-payment-form';
+import { RecordPaymentForm, type QuickAmount } from './record-payment-form';
 
 const KEY = '019a0000-0000-4000-8000-0000000000aa';
 
-async function renderRecord(answers: (string | null)[]) {
+async function renderRecord(answers: (string | null)[], quickAmounts: QuickAmount[] = []) {
   const onSend = jest.fn<(body: RecordPaymentInput) => Promise<string | null>>(() =>
     Promise.resolve(answers.shift() ?? null),
   );
   const makeKey = jest.fn(() => KEY);
 
-  await renderScreen(<RecordPaymentForm makeKey={makeKey} onSend={onSend} payer="Ram Magar" />);
+  await renderScreen(
+    <RecordPaymentForm
+      currency="NPR"
+      makeKey={makeKey}
+      onSend={onSend}
+      payer="Ram Magar"
+      quickAmounts={quickAmounts}
+    />,
+  );
 
   return { onSend, makeKey };
 }
@@ -37,6 +45,28 @@ describe('recording a payment (decision 724)', () => {
       venueBillNumber: null,
       seen: false,
     });
+  });
+
+  it('fills in the next instalment and its payer, or everything due, in one tap', async () => {
+    const { onSend } = await renderRecord(
+      [null],
+      [
+        { key: 'next', label: 'Advance · Rs 93,768', amountMinor: 9_376_800, payer: 'Sita Magar' },
+        { key: 'all', label: 'All due · Rs 7,81,400', amountMinor: 78_140_000 },
+      ],
+    );
+
+    await fireEvent.press(screen.getByText('Advance · Rs 93,768'));
+
+    expect(screen.getByDisplayValue('93768')).toBeTruthy();
+    expect(screen.getByDisplayValue('Sita Magar')).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('Fill in All due · Rs 7,81,400'));
+    await fireEvent.press(screen.getByText('Record it'));
+
+    expect(onSend).toHaveBeenCalledWith(
+      expect.objectContaining({ amountMinor: 78_140_000, payer: 'Sita Magar' }),
+    );
   });
 
   it('won’t record nothing, or money from nobody', async () => {

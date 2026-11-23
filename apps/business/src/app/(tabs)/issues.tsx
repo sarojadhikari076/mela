@@ -1,14 +1,12 @@
-import { Icon } from '@mela/native/ui/icon';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { issueListQuery, type IssueFilter } from '../../features/issues/issues-query';
 import { IssuesScreen } from '../../features/issues/issues-screen';
 import { useActiveOrganisation } from '../../shared/organisations';
-import { TabHeader } from '../../shared/tab-header';
+import { HeaderAction, TabHeader } from '../../shared/tab-header';
 import { usePull } from '../../shared/use-pull';
 import { useSettled } from '../../shared/use-settled';
 
@@ -37,16 +35,13 @@ export default function IssuesRoute() {
       header={
         <TabHeader
           action={
-            <Button
-              accessibilityLabel={t('logAction')}
-              isIconOnly
+            <HeaderAction
+              icon="add"
+              label={t('logAction')}
               onPress={() => {
                 router.push('/issue-log');
               }}
-              size="sm"
-            >
-              <Icon name="add" size={18} tone="accent-foreground" weight="semibold" />
-            </Button>
+            />
           }
           title={t('tab')}
         />

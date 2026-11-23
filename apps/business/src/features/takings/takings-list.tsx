@@ -1,10 +1,17 @@
 import { PAYMENT_METHODS, type TakingsView } from '@mela/contracts';
-import { adDay, bsDate, formatMoney, type TakingsRange } from '@mela/i18n';
+import {
+  adDay,
+  bikramSambatOfDate,
+  bsDate,
+  formatMoney,
+  inNepaliDigits,
+  type TakingsRange,
+} from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { ListCard, ListRow } from '@mela/native/ui/row';
-import { StatCard } from '@mela/native/ui/stat';
-import { Chip } from 'heroui-native';
+import { Section } from '@mela/native/ui/section';
+import { HeadlineFigure } from '@mela/native/ui/stat';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -28,39 +35,36 @@ function waysOf(takings: Takings, currency: string, t: MoneyWords): string {
 
 /**
  * Takings by cashier over a day, a week or a month (decisions 724, 825, 999 and 1015): every
- * cashier added up as the headline figure, by way of paying, with what still waits to be seen;
- * then what each one saw arrive, to count against the till and the account.
+ * cashier added up as the page's headline figure, Rs 0 on a quiet day too, with the period over
+ * it and the ways of paying under it, and what still waits to be seen in amber; then what each
+ * one saw arrive, to count against the till and the account.
  */
 export function TakingsList({ takings, range }: TakingsListProps) {
   const t = useTranslations('money');
   const language = useLocale();
-  const period =
-    takings.from === takings.to
-      ? `${bsDate(takings.from, language)} (${adDay(takings.from, language)})`
-      : `${bsDate(takings.from, language)} – ${bsDate(takings.to, language)}`;
+  const period = periodWords(takings.from, takings.to, language === 'ne' ? 'ne' : 'en');
   const total = formatMoney({
     amountMinor: takings.total.confirmedMinor,
     currency: takings.currency,
   });
   const ways = waysOf(takings.total, takings.currency, t);
+  const waiting = waitingWords(takings.total, takings.currency, t);
 
   return (
-    <View className="gap-3">
-      <Text className="text-sm font-medium text-muted">{period}</Text>
-      {takings.cashiers.length === 0 ? (
-        <EmptyState icon="cash" isFramed title={t(`page.empty.${range}`)} />
-      ) : (
-        <>
-          <StatCard
-            accessibilityLabel={`${t('page.allCashiers')}, ${total}`}
-            footnote={ways === '' ? undefined : ways}
-            icon="money"
-            isHero
-            label={t('page.allCashiers')}
-            value={total}
-          >
-            <Waiting currency={takings.currency} takings={takings.total} />
-          </StatCard>
+    <>
+      <View className="gap-1">
+        <HeadlineFigure
+          accessibilityLabel={`${t('page.allCashiers')}, ${period}, ${total}`}
+          footnote={ways === '' ? undefined : ways}
+          label={period}
+          value={total}
+        />
+        {waiting !== null && <Text className="text-sm text-warning">{waiting}</Text>}
+      </View>
+      <Section title={t('page.byCashier')}>
+        {takings.cashiers.length === 0 ? (
+          <EmptyState icon="cash" isInline title={t(`page.empty.${range}`)} />
+        ) : (
           <ListCard inset="leading">
             {takings.cashiers.map((cashier) => (
               <CashierLine
@@ -71,45 +75,57 @@ export function TakingsList({ takings, range }: TakingsListProps) {
               />
             ))}
           </ListCard>
-        </>
-      )}
-    </View>
+        )}
+      </Section>
+    </>
   );
 }
 
-type WaitingProps = { takings: Takings; currency: string };
+/** "Waiting Rs 1,00,000": what was recorded but not yet seen to arrive, or null if none. */
+function waitingWords({ waitingCount, waitingMinor }: Takings, currency: string, t: MoneyWords) {
+  return waitingCount === 0
+    ? null
+    : `${t('page.waiting')} ${formatMoney({ amountMinor: waitingMinor, currency })}`;
+}
 
-/** What a cashier recorded but hasn't yet seen arrive, on an amber chip; nothing if none. */
-function Waiting({ takings, currency }: WaitingProps) {
-  const t = useTranslations('money.page');
-
-  if (takings.waitingCount === 0) {
-    return null;
+/**
+ * The days counted: "7 Mangsir 2083 (Mon 23 Nov)" for one, "1–7 Mangsir 2083" within a month,
+ * and both dates in full across two.
+ */
+function periodWords(from: string, to: string, language: 'en' | 'ne'): string {
+  if (from === to) {
+    return `${bsDate(from, language)} (${adDay(from, language)})`;
   }
 
-  return (
-    <View className="flex-row">
-      <Chip color="warning" size="sm" variant="soft">
-        {`${t('waiting')} ${formatMoney({ amountMinor: takings.waitingMinor, currency })}`}
-      </Chip>
-    </View>
-  );
+  const start = bikramSambatOfDate(from);
+  const end = bikramSambatOfDate(to);
+
+  if (start && end && start.year === end.year && start.month === end.month) {
+    const digits = (value: number) => (language === 'ne' ? inNepaliDigits(value) : String(value));
+
+    return `${digits(start.day)}–${bsDate(to, language)}`;
+  }
+
+  return `${bsDate(from, language)} – ${bsDate(to, language)}`;
 }
 
 type CashierLineProps = { name: string; takings: Takings; currency: string };
 
-/** One cashier: what they saw arrive, each way of paying used, and what waits to be seen. */
+/**
+ * One cashier: what they saw arrive at the end, and under their name what still waits to be seen,
+ * in amber, then each way of paying used.
+ */
 function CashierLine({ name, takings, currency }: CashierLineProps) {
   const t = useTranslations('money');
+  const waiting = waitingWords(takings, currency, t);
   const ways = waysOf(takings, currency, t);
 
   return (
     <ListRow
       leading={<InitialsAvatar name={name} size="sm" />}
-      subtitle={ways === '' ? undefined : ways}
-      subtitleLines={2}
+      subtitle={[waiting, ways].filter((part) => part !== null && part !== '').join(' · ')}
+      subtitleTone={waiting === null ? 'muted' : 'warning'}
       title={name}
-      trailing={<Waiting currency={currency} takings={takings} />}
       value={formatMoney({ amountMinor: takings.confirmedMinor, currency })}
     />
   );

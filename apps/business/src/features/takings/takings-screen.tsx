@@ -1,6 +1,7 @@
 import type { MoneyDue, TakingsView } from '@mela/contracts';
 import { TAKINGS_RANGES, type TakingsRange } from '@mela/i18n';
 import { ErrorState } from '@mela/native/ui/empty-state';
+import { FilterBar } from '@mela/native/ui/segment';
 import { RowsSkeleton, StatsSkeleton } from '@mela/native/ui/skeletons';
 import { useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
@@ -67,8 +68,9 @@ export function TakingsScreen(props: TakingsScreenProps) {
           ]}
           value={tab}
         />
+        {/* The period as pills under the tab's own choice, a step quieter than it (1015). */}
         {tab === 'takings' && (
-          <Choice
+          <FilterBar
             label={t('rangeLabel')}
             onChange={onRange}
             options={TAKINGS_RANGES.map((each) => ({ value: each, label: t(`range.${each}`) }))}
@@ -90,12 +92,12 @@ function Loading({ failed, onRetry }: Pick<TakingsScreenProps, 'failed' | 'onRet
   const t = useTranslations('money.page');
 
   if (failed) {
-    return <ErrorState isFramed onRetry={onRetry} retry={t('retry')} title={t('failed')} />;
+    return <ErrorState onRetry={onRetry} retry={t('retry')} title={t('failed')} />;
   }
 
   return (
     <View className="gap-3">
-      <StatsSkeleton count={0} />
+      <StatsSkeleton />
       <RowsSkeleton rows={3} />
     </View>
   );

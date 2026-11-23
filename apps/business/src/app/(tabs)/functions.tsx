@@ -1,8 +1,6 @@
 import { dateInNepal, functionDays, type FunctionRange } from '@mela/i18n';
-import { Icon } from '@mela/native/ui/icon';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -11,7 +9,7 @@ import { FunctionsScreen } from '../../features/functions/functions-screen';
 import { canScan } from '../../shared/door-store';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
-import { TabHeader } from '../../shared/tab-header';
+import { HeaderAction, TabHeader } from '../../shared/tab-header';
 import { usePull } from '../../shared/use-pull';
 
 /** A venue's functions tab (decision 1000). Hidden for any other organisation. */
@@ -51,16 +49,14 @@ function VenueFunctions({ organizationId, canScan: scans }: VenueFunctionsProps)
         <TabHeader
           action={
             scans && (
-              <Button
+              <HeaderAction
+                icon="scan"
+                isLabelShown
+                label={door('open')}
                 onPress={() => {
                   router.push('/door');
                 }}
-                size="sm"
-                variant="secondary"
-              >
-                <Icon name="scan" size={16} tone="accent-soft-foreground" />
-                <Button.Label>{door('open')}</Button.Label>
-              </Button>
+              />
             )
           }
           title={t('dayTitle')}

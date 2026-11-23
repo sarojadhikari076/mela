@@ -33,7 +33,7 @@ export default function SwitchRoute() {
   // The shape of the page it's opening, as a tab's first load shows it, rather than a spinner.
   return (
     <Screen>
-      <View className="gap-7 px-5 pt-16">
+      <View className="gap-6 px-5 pt-16">
         <StatsSkeleton />
         <RowsSkeleton rows={4} />
       </View>

@@ -41,8 +41,12 @@ export function PushSettings(props: PushSettingsProps) {
 
   return (
     <View className="gap-3">
-      <PhonePermission {...props} />
-      {!canTakePushes && <Notice icon="info" isQuiet title={t('unavailable')} />}
+      {/* A build that can't take pushes says so alone: turning them on there would do nothing. */}
+      {canTakePushes ? (
+        <PhonePermission {...props} />
+      ) : (
+        <Notice icon="info" isQuiet title={t('unavailable')} />
+      )}
       {kinds.length > 0 && (
         <ListCard inset="leading" look="inset">
           {kinds.map((kind) => (

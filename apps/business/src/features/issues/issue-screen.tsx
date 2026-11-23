@@ -1,20 +1,19 @@
 import type { IssueDetail } from '@mela/contracts';
-import { formatDateTimeIn } from '@mela/i18n';
-import { BELOW_HEADER, Screen } from '@mela/native/screen';
+import { formatDayMonthIn, formatTimeIn } from '@mela/i18n';
+import { SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
 import { Icon, type IconName } from '@mela/native/ui/icon';
-import { IconTile } from '@mela/native/ui/icon-tile';
 import { Reveal } from '@mela/native/ui/reveal';
+import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
-import { Button, Card, Chip, Separator } from 'heroui-native';
-import { Fragment, type ReactNode } from 'react';
+import { Button, Chip, Switch } from 'heroui-native';
+import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
 
 import { Composer, Thread } from './issue-thread';
-import { issueLook } from './issues-screen';
 
 type Status = IssueDetail['status'];
 
@@ -57,27 +56,15 @@ const NOBODY = 'nobody';
 type IssuePartProps = { issue: IssueDetail };
 
 /**
- * What the issue is at a glance: its tile toned by what it needs, what it's about, its reference,
- * kind and event, and how it stands.
+ * What the issue is at a glance, laid out as a booking's page is (decision 1015): how it stands as
+ * chips, what it's about as the page's title, and its reference, kind and event under it.
  */
 function Headline({ issue }: IssuePartProps) {
   const t = useTranslations('issues');
-  const look = issueLook(issue);
 
   return (
-    <Card className="gap-4 p-5">
-      <View className="flex-row items-start gap-3">
-        <IconTile name={look.icon} tone={look.tone} />
-        <View className="flex-1 gap-1">
-          <Text accessibilityRole="header" className="text-xl font-semibold text-foreground">
-            {issue.summary}
-          </Text>
-          <Text className="text-sm text-muted">
-            {`${issue.reference} · ${t(`kind.${issue.kind}`)} · ${issue.eventName}`}
-          </Text>
-        </View>
-      </View>
-      <View className="flex-row flex-wrap gap-2">
+    <View className="gap-1.5">
+      <View className="flex-row flex-wrap gap-2 pb-0.5">
         <Chip color={issue.status === 'RESOLVED' ? 'success' : 'default'} size="sm" variant="soft">
           {t(`status.${issue.status}`)}
         </Chip>
@@ -92,7 +79,13 @@ function Headline({ issue }: IssuePartProps) {
           </Chip>
         )}
       </View>
-    </Card>
+      <Text accessibilityRole="header" className="text-2xl font-bold text-foreground">
+        {issue.summary}
+      </Text>
+      <Text className="text-sm text-muted">
+        {`${issue.reference} · ${t(`kind.${issue.kind}`)} · ${issue.eventName}`}
+      </Text>
+    </View>
   );
 }
 
@@ -101,19 +94,24 @@ type TriageProps = Pick<
   'issue' | 'assignees' | 'isBusy' | 'onStatus' | 'onUrgent' | 'onAssign'
 >;
 
-/** Moving it on, resolving first; marking it urgent or not; and giving it to someone. */
+/**
+ * Moving it on, resolving first, as buttons sharing one row; whether it's urgent, as a switch;
+ * and giving it to someone (decision 1015).
+ */
 function Triage({ issue, assignees, isBusy, onStatus, onUrgent, onAssign }: TriageProps) {
   const t = useTranslations('issues.triage');
+  const words = useTranslations('issues');
   const isUrgent = issue.priority === 'URGENT';
 
   return (
     <View className="gap-4">
-      <View className="flex-row flex-wrap gap-2">
+      <View className="flex-row gap-2">
         {NEXT[issue.status].map((status) => {
           const isMain = status === 'RESOLVED';
 
           return (
             <Button
+              className="flex-1"
               isDisabled={isBusy}
               key={status}
               onPress={() => {
@@ -131,25 +129,24 @@ function Triage({ issue, assignees, isBusy, onStatus, onUrgent, onAssign }: Tria
             </Button>
           );
         })}
-        <Button
-          isDisabled={isBusy}
-          onPress={() => {
-            onUrgent(!isUrgent);
-          }}
-          size="sm"
-          variant={isUrgent ? 'tertiary' : 'danger-soft'}
-        >
-          <Icon
-            name={isUrgent ? 'check' : 'alert'}
-            size={15}
-            tone={isUrgent ? 'default-foreground' : 'danger-soft-foreground'}
-          />
-          <Button.Label>{isUrgent ? t('notUrgent') : t('markUrgent')}</Button.Label>
-        </Button>
       </View>
+      <ListCard look="inset">
+        <ListRow
+          title={words('urgent')}
+          trailing={
+            <Switch
+              accessibilityLabel={isUrgent ? t('notUrgent') : t('markUrgent')}
+              isDisabled={isBusy}
+              isSelected={isUrgent}
+              onSelectedChange={onUrgent}
+            />
+          }
+        />
+      </ListCard>
       {assignees && (
         <Choice
           isLabelShown
+          isOpenEnded
           label={t('assignedTo')}
           onChange={(value) => {
             onAssign(value === NOBODY ? null : value);
@@ -167,10 +164,14 @@ function Triage({ issue, assignees, isBusy, onStatus, onUrgent, onAssign }: Tria
 
 type ReportProps = IssuePartProps & { timeZone: string };
 
-/** What the reporter said, label over value as a record reads (decision 405), the empty ones left out. */
+/**
+ * What the reporter said (decision 405), as a contact card reads (decision 1015): each fact a row,
+ * its value over its label, the empty ones left out; then their own words in full under them.
+ */
 function Report({ issue, timeZone }: ReportProps) {
   const t = useTranslations('issues.drawer');
   const language = useLocale();
+  const zone = { timeZone, language };
   const contact = [issue.reporterEmail, issue.reporterPhone].filter((part) => part !== '');
   const facts = [
     { label: t('reportedBy'), value: issue.reporterName },
@@ -179,23 +180,25 @@ function Report({ issue, timeZone }: ReportProps) {
     { label: t('where'), value: issue.location },
     { label: t('when'), value: issue.when },
     { label: t('order'), value: issue.orderCode ?? '' },
-    { label: t('reported'), value: formatDateTimeIn(issue.createdAt, { timeZone, language }) },
-    { label: t('details'), value: issue.details },
+    {
+      label: t('reported'),
+      value: `${formatDayMonthIn(issue.createdAt, zone)}, ${formatTimeIn(issue.createdAt, zone)}`,
+    },
   ].filter(({ value }) => value !== '');
 
   return (
     <Section title={t('report')}>
-      <Card className="gap-3 p-4">
-        {facts.map(({ label, value }, index) => (
-          <Fragment key={label}>
-            {index > 0 && <Separator />}
-            <View accessible className="gap-0.5">
-              <Text className="text-sm font-medium text-muted">{label}</Text>
-              <Text className="text-base text-foreground">{value}</Text>
-            </View>
-          </Fragment>
+      <ListCard>
+        {facts.map(({ label, value }) => (
+          <ListRow key={label} subtitle={label} title={value} titleLines={2} />
         ))}
-      </Card>
+      </ListCard>
+      {issue.details !== '' && (
+        <View accessible className="gap-1 pt-1">
+          <Text className="text-sm text-muted">{t('details')}</Text>
+          <Text className="text-base text-foreground">{issue.details}</Text>
+        </View>
+      )}
     </Section>
   );
 }
@@ -208,15 +211,15 @@ type FrameProps = { children: ReactNode };
  */
 function Frame({ children }: FrameProps) {
   return (
-    <Screen edges={BELOW_HEADER}>
+    <Screen edges={SCROLLS_BELOW_HEADER}>
       <ScrollView
         automaticallyAdjustKeyboardInsets
-        contentContainerClassName="px-5 pb-12 pt-4"
+        contentContainerClassName="px-5 pb-3 pt-4"
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
       >
-        <Reveal className="gap-7">{children}</Reveal>
+        <Reveal className="gap-6">{children}</Reveal>
       </ScrollView>
     </Screen>
   );

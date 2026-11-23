@@ -93,6 +93,7 @@ function NewTickets({ control, tickets }: TicketsProps) {
     <>
       <ChoiceField
         control={control}
+        isOpenEnded
         label={t('ticket')}
         name="ticketTypeId"
         options={tickets.map(({ id, name }) => ({ value: id, label: name }))}
@@ -102,13 +103,19 @@ function NewTickets({ control, tickets }: TicketsProps) {
   );
 }
 
-/** Who the guest is, which every guest has and an edit changes. */
-function Details({ control }: FieldsProps) {
+/** Who the guest is, which every guest has and an edit changes; a new one starts on the name. */
+function Details({ control, isNew }: FieldsProps & { isNew: boolean }) {
   const t = useTranslations('guests.form');
 
   return (
     <>
-      <FormField control={control} kind="familyName" label={t('firstName')} name="firstName" />
+      <FormField
+        autoFocus={isNew}
+        control={control}
+        kind="familyName"
+        label={t('firstName')}
+        name="firstName"
+      />
       <FormField
         control={control}
         description={t('lastNameHint')}
@@ -262,7 +269,7 @@ export function GuestForm(props: GuestFormProps) {
       ) : (
         problem !== null && <Notice status="danger" title={problem} />
       )}
-      <Details control={control} />
+      <Details control={control} isNew={guest === null} />
       {!guest && <NewTickets control={control} tickets={tickets} />}
       <NoteAndSend control={control} isNew={guest === null} />
       {canSave && (

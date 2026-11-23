@@ -606,49 +606,73 @@ at the same edge. A card inside the margin took 16 more points each side from ev
 40-point tile and a chevron the words had about 250 points, so they wrapped everywhere.
 
 **Words never wrap in a row.** A row's title is one line (two only for a name that needs it) and
-its subtitle one line, two for a reason in a sentence; `ListRow` refuses more. An explanation is a
-footnote under the card or list in 13 muted (`Section`'s `footer`), notes a paragraph under their
-label, never a row's title wrapping six lines.
+its subtitle one line; `ListRow` refuses more. **A state is a word, not a chip**: Held, Overdue,
+Draft, Revoked or Paid leads the subtitle in its colour (`subtitleTone`: amber, red, green), and the
+usual state (Confirmed, Paid, Published) says nothing. A row never stacks a figure and a chip at its
+end. Leading tiles only where rows are of different kinds; a list of one kind leads with nothing, a
+date leaf or the hours (`TimeTile`). An explanation is the section's footnote (`Section` `footer`).
 
 **Spacing, on a 4-point grid.**
 
 | Where | Points | Class |
 |---|---|---|
 | Screen edges | 20 | `px-5` (from `TabScroll`, `RunningPage`, `SheetPage`, `PagedList`) |
-| Between a page's sections | 28 | `gap-7`, set by the page frame |
-| A section's heading to its content | 12 | `gap-3`, set by `Section` |
-| Inside a card | 16, or 20 for a page's headline card | `p-4`, `p-5` |
-| Between cards in a grid | 12 | `gap-3` |
-| A row | 16 across, 12 down, at least 56 tall | set by `ListRow` |
+| Between a page's sections | 24 | `gap-6`, set by the page frame |
+| A section's heading to its content | 10 | `gap-2.5`, set by `Section` |
+| Inside a card | 16 | `p-4` |
+| A row | 20 across on a plain list, 16 on a card, 10 down, at least 52 tall | set by `ListRow` |
+| A page's end | 12 past the home bar or tab bar | iOS's automatic insets do the rest (`SCROLLS_BELOW_HEADER`) |
+| A fitted sheet | 20 on every side, its foot too | `Sheet` reaches into the inset iOS adds |
 
-**Type, in steps that never compete.** A tab's title is 34 bold (iOS's large title), the only
-words that size; a pushed page's (a booking, an order, an event) is 28 bold. A section's heading is 20 semibold. A headline figure is 36 bold and a card's
-figure 24 semibold, both in tabular digits. A row's title is 16 medium; what tells rows apart is
-14 in the muted colour, on one line unless it's a sentence; a figure's date or count under it is
-12 muted. Small labels above a value are 14 medium muted. Never set a size between these.
+**Type, a step under iOS's for Inter** (`packages/native/type.css`). A tab's title is 28 bold, the
+only words that size; a pushed page's (a booking, an order, an issue) 22 bold over its state chip,
+its facts 13 muted under it. A section's heading is 17 semibold. A headline figure is 32 bold
+(`HeadlineFigure`, no card); grouped figures 2 to 4 on one card (`StatGroup`). A row's title is 15
+medium, its subtitle 13. Nothing under 13 is meant to be read, and dates in rows are short ("17
+Mangsir", "today, 18:00": `useShortDay`, `useShortWhen`).
 
 **Colour.** Red is what you press and the chosen thing: the primary button, "See all", a selected
-bar, today's date leaf, the tick on the organisation in use. States take green, amber and red soft
-chips and tiles only for what they mean; a trend is green up and red down. Everything else is the
-neutrals: a filter chosen is the text colour reversed, not red, and a chart's unchosen days are a
-quiet grey. Never put two solid red elements in one card.
+bar, today's date leaf, the tick on the organisation in use. States take green, amber and red words
+and tiles only for what they mean; a trend is green up and red down. Everything else is the
+neutrals: a filter chosen is the text colour reversed, not red. An action row (Release the hold)
+stays in the body colour, as the house's accent is red and would read as a danger.
+
+**Lists that grow (decision 1015).** No control may grow with data. Two or three fixed answers are
+a `Segment`; up to eight short ones pills in one row that scrolls sideways (`FilterBar`,
+`ChoiceField`); anything read from data (the team, a venue's packages, an event's tickets, the
+months a report covers, the gates) is a picker field (`SelectField`, through `Choice` or
+`ChoiceField` with `isOpenEnded`), a menu by the field, or past eight a sheet with a search. Several
+answers from such a list are a tick list (`ChoicesField`). A list section on a page shows five and a
+"See all"; a long list pages (`PagedList`). A phone number carries its country code inside the
+field (`PhoneField`), however many countries there are.
+
+**Sheets.** A form of a field or two is a fitted sheet, as tall as what it holds, with its title and
+a close mark (`FormSheet`, `FITTED_SHEETS`); anything that scrolls or holds a list is a page sheet
+with Cancel in the bar (`SheetPage`). The sheet's one job takes focus as it opens: the keyboard is
+already up on the field.
+
+**Fields.** Every field shows its edge against what it sits on: on a card, the contrasting fill
+(`isOnCard`). An amount carries its currency before the figure (`prefix`) and, where the likely
+answer is known, taps that fill it (the next instalment, everything due). A count steps with round
+buttons (`Stepper`). A value that is usually empty shows an example (`placeholder`).
 
 **The parts.**
 
 | Part | Use it for |
 |---|---|
-| `TabHeader` | Every tab: the organisation pill and the account, a muted line of what the page is of (a date) with a status beside it, the large title, one action |
-| `Section` | A titled group: one line of heading, with "See all" or its one action ("Edit", "Add gate", a red "Refund") as a link in the accent on that line, never a button; a footnote under it |
-| `ListCard` + `ListRow` | Every list, `plain` or `inset`: leading tile, avatar or date leaf; title; one muted line; a figure and its detail, or a chip, at the end; a chevron when it opens something, none on an action such as Sign out; a control of its own (Call, Remind) as the row's `accessory`. Separators start under the words. Presses light up as iOS rows do |
-| `PagedList` | A tab's long list, on FlashList, its rows on one rounded card |
-| `StatCard` + `TrendChip` | A figure: label with an icon, the value with its trend beside it, its days as a sparkline along the foot. A card that opens its detail presses in |
+| `TabHeader`, `HeaderAction` | Every tab: the organisation pill and the account, a muted line of what the page is of, the large title, one action as a round "+" or a pill with its words |
+| `Section` | A titled group: its heading, "See all" or its one action as a link on that line, a footnote under it |
+| `ListCard` + `ListRow` | Every list, `plain` or `inset`; `pressOpens` says what a press does: a page (chevron), a menu (ellipsis) or an action after a yes (nothing); `isSelected` makes a choice list with no chevrons; `accessory` a control of its own (Call, Remind) |
+| `PagedList` | A tab's long list, on FlashList |
+| `HeadlineFigure`, `StatGroup`, `StatCard`, `TrendChip` | A page's figure with its footnote; two to four figures on one card; a figure with its days |
 | `BarChart`, `Sparkline` | Days of a figure. A thumb runs along the bars to read each day |
 | `ActionTile` | A way into a mode of work (the door, the box office), two to a row |
-| `Notice` | An offer (the app lock, pushes) or a state (offline), with its icon |
-| `EmptyState`, `ErrorState` | Every empty or unread list: icon tile, what would be here, the way on |
-| `RowsSkeleton`, `StatsSkeleton` | Every first load, in the shape of what's coming. No lone spinners for a page |
-| `Segment` | Two or three answers that change the view (a range); `FilterBar` for more (statuses), scrolling sideways |
-| `IconTile`, `DateTile`, `ProgressBar`, `Icon` | Leading marks, a day as a calendar leaf, how far along, and the icons |
+| `Notice` | An offer, as iOS's TipKit draws a tip: its symbol, a short title, a close mark, the action as a link; or a quiet state line (offline) |
+| `EmptyState`, `ErrorState` | Bare and centred where it fills a page; `isInline`, a row's size, where it stands in for one section |
+| `RowsSkeleton`, `StatsSkeleton` | Every first load, in the shape of what's coming |
+| `Segment`, `FilterBar`, `TogglePill` | View choices; filters scrolling sideways; an on-or-off filter beside them |
+| `SelectField`, `ChoicesField`, `PhoneField`, `Stepper` | The form parts above |
+| `IconTile`, `DateTile`, `TimeTile`, `ProgressBar`, `Icon` | Leading marks, a day as a leaf, a function's hours, how far along, the icons |
 
 **Icons** are SF Symbols on iOS and Material Symbols on Android, through `Icon` and its registry
 of names by meaning (`ICONS` in `ui/icon.tsx`), so both are type-checked and match the tab bar.

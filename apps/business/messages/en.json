@@ -91,8 +91,8 @@
     "lockedLeadPlain": "Unlock to carry on.",
     "noScreenLock": "This phone no longer has a screen lock. Sign out, then sign in with your password.",
     "unlock": "Unlock",
-    "offer": "Lock Mela Business with {method}?",
-    "offerLead": "Then a phone left on a counter won't show your bookings or takings to anyone else.",
+    "offer": "Lock the app with {method}?",
+    "offerLead": "A phone left on the counter then shows no bookings or takings.",
     "turnOn": "Turn on",
     "notNow": "Not now"
   },
@@ -112,7 +112,7 @@
     "notifications": "Notifications",
     "notificationsNote": "Which pushes you get, on every phone you use Mela Business on. Saved to your account.",
     "pushes": {
-      "off": "Notifications are off for Mela Business on this phone.",
+      "off": "Notifications are off on this phone",
       "turnOn": "Turn on",
       "openSettings": "Open Settings",
       "unavailable": "This build of the app can’t receive pushes. The App Store and Play Store builds can.",
@@ -209,10 +209,8 @@
     "callFamily": "Call the {name} family",
     "opensBooking": "Opens the booking",
     "figures": {
-      "functions": "Functions this week",
-      "saaitSold": "Saait sold, {month}",
-      "saaitSoldValue": "{sold, number, count} of {total, number, count}",
-      "lapsing": "Holds ending soon",
+      "functions": "Functions",
+      "lapsing": "Holds ending",
       "advances": "Advances held",
       "dueThisWeek": "Due this week"
     },
@@ -229,14 +227,16 @@
         "enquiry": "Hold",
         "waiting": "Follow up"
       },
-      "more": "{count, number, count} more in Bookings"
+      "lapsingToday": "Hold ends today, {time}",
+      "lapsingTomorrow": "Hold ends tomorrow, {time}",
+      "seeAll": "See all",
+      "seeAllLabel": "See every family in Bookings"
     },
     "week": {
       "title": "This week’s functions",
       "empty": "No functions this week."
     },
     "saait": {
-      "title": "Saait in {month}",
       "headline": "{month} has {total, plural, one {# saait slot} other {# saait slots}} and you’ve sold {sold, number, count}.",
       "held": "{count, number, count} held",
       "free": "{count, number, count} free",
@@ -244,7 +244,8 @@
       "passed": "{count, number, count} passed unsold",
       "none": "{month} has no saait days.",
       "unknown": "BS {year}’s saait dates aren’t entered yet.",
-      "heading": "Saait"
+      "heading": "Saait",
+      "soldOf": "{sold, number, count} of {total, number, count} sold"
     }
   },
   "booking": {
@@ -281,7 +282,7 @@
     "previous": "Previous month",
     "next": "Next month",
     "today": "Today",
-    "saaitOnly": "Saait days only",
+    "saaitOnly": "Saait only",
     "saaitUnknown": "Saait dates for {year} aren’t entered yet, so none are marked.",
     "noSaait": "No saait days this month.",
     "noHalls": "No halls yet",
@@ -309,7 +310,9 @@
     "legendFunction": "A family’s function",
     "legendFull": "How full",
     "day": "{day}{saait}, {fullness}",
-    "openSlot": "{hall}, {shift}: {state}"
+    "openSlot": "{hall}, {shift}: {state}",
+    "ownSlot": "Their date now",
+    "ownBlocked": "Shares a hall with their date"
   },
   "slot": {
     "free": "Free. Log the family to hold it for them.",
@@ -382,7 +385,7 @@
       "more": "Loading more…",
       "failed": "The bookings couldn’t load.",
       "retry": "Try again",
-      "due": "{amount} due"
+      "dueShort": "due"
     },
     "booking": {
       "details": "Details",
@@ -461,7 +464,7 @@
       "familyPageHint": "Opens with a code to their mobile",
       "familyPageNoPhone": "Add their mobile to share it",
       "guestsDescription": "The family’s answers, counted. Their guest list stays theirs.",
-      "guestsNone": "The family hasn’t invited anyone on their page yet.",
+      "guestsNone": "No one invited on their page yet",
       "guestsComing": "{coming, plural, one {# coming} other {# coming}}",
       "guestsOf": "of {invited} invited",
       "guestsAwaiting": "{awaiting, plural, =0 {Every household has answered} one {# household yet to answer, up to {people} people} other {# households yet to answer, up to {people} people}}",
@@ -554,7 +557,6 @@
       "total": "Total",
       "paid": "Paid",
       "due": "Still due",
-      "overdue": "Overdue",
       "waiting": "Waiting to be seen",
       "advanceCovered": "Advance paid",
       "advanceOpen": "Advance not yet paid",
@@ -571,8 +573,9 @@
       "cancelled": "Cancelled",
       "paidShare": "Share paid",
       "instalmentPaid": "Paid",
-      "partPaid": "{paid} paid",
-      "notPaid": "Not yet paid"
+      "overdueSince": "Overdue since {date}",
+      "leftToPay": "{amount} left",
+      "overdue": "Overdue"
     },
     "schedule": {
       "addTitle": "Payment schedule",
@@ -620,7 +623,10 @@
       "billNumber": "Your bill number",
       "billDescription": "From your own bill book, if you wrote one",
       "seen": "I have seen this money arrive",
-      "seenDescription": "In my hand, or in our own account. A screenshot is not enough: leave this off, and mark it seen once it arrives."
+      "seenDescription": "In your hand or your own account. A screenshot isn’t enough: leave this off until it arrives.",
+      "quickNext": "{stage} · {amount}",
+      "quickAll": "All due · {amount}",
+      "quickLabel": "Fill in {amount}"
     },
     "confirm": {
       "title": "Has the money arrived?",
@@ -679,7 +685,8 @@
       "remindLabel": "Remind {family} on WhatsApp",
       "remindVia": "Remind {family}",
       "failed": "The takings couldn’t load.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "byCashier": "By cashier"
     },
     "panelRecord": "Record a payment"
   },
@@ -710,7 +717,6 @@
     "hallExtra": "The hall is charged on its own",
     "addOns": "Add-ons",
     "addOn": "{name} × {quantity, number, count}",
-    "none_": "None",
     "notes": "Notes",
     "contact": "Family’s number",
     "balanceDue": "Still to pay",
@@ -736,11 +742,12 @@
     "failed": "The function sheet couldn’t load.",
     "retry": "Try again",
     "openSheet": "Function sheet",
-    "callShort": "Call"
+    "callShort": "Call",
+    "noAddOns": "No add-ons"
   },
   "push": {
     "offer": "Get a push when the venue needs you",
-    "offerLead": "A new enquiry, today’s functions, and families owing tomorrow. A lock screen never shows an amount or a number.",
+    "offerLead": "New enquiries, today’s functions and who owes tomorrow. Never an amount on the lock screen.",
     "turnOn": "Turn on",
     "notNow": "Not now",
     "channel": "Bookings and functions",
@@ -756,8 +763,7 @@
     "retry": "Try again",
     "card": {
       "title": "The door",
-      "body": "Scan tickets and passes for today’s events, with or without signal.",
-      "open": "Open the door"
+      "body": "Scan tickets and passes, even offline."
     },
     "gate": "Gate",
     "live": "Live",
@@ -881,8 +887,7 @@
     "selling": "Selling…",
     "card": {
       "title": "Box office",
-      "body": "Sell tickets at the gate or a counter, for cash, QR or card, and print or send them.",
-      "open": "Open the box office"
+      "body": "Sell at the gate for cash, QR or card."
     },
     "buyer": {
       "heading": "Send tickets to the buyer",
@@ -923,7 +928,8 @@
       "share": "Share the tickets"
     },
     "total": "Total",
-    "ticketCount": "{count, plural, one {{count, number, count} ticket} other {{count, number, count} tickets}}"
+    "ticketCount": "{count, plural, one {{count, number, count} ticket} other {{count, number, count} tickets}}",
+    "free": "Free"
   },
   "organiserHome": {
     "title": "Home",
@@ -1495,11 +1501,11 @@
     "run": {
       "title": "Run the event",
       "door": "Door",
-      "doorHint": "Gates, door staff and who has arrived.",
+      "doorHint": "Gates, staff and arrivals",
       "guests": "Guest list",
-      "guestsHint": "Artists, crew, press and friends, each with a ticket for the door.",
+      "guestsHint": "Artists, crew, press and friends",
       "boxOffice": "Box office",
-      "boxOfficeHint": "Tickets set aside for sellers, and what each has taken."
+      "boxOfficeHint": "Sellers and their takings"
     },
     "soldCount": "{count, plural, one {{count, number, count} sold} other {{count, number, count} sold}}"
   },
@@ -1521,7 +1527,7 @@
       "description": "No gates means one way in.",
       "title": "Gates",
       "emptyTitle": "One way in",
-      "emptyHint": "Add gates to send tickets to different entrances, and staff to different doors.",
+      "emptyHint": "Add gates to send tickets and staff to different entrances.",
       "everyTicket": "Every ticket",
       "edit": "Edit {name}"
     },
@@ -1575,7 +1581,8 @@
       "managerBody": "They stop seeing this event, its orders and its sales on their next page load.",
       "confirm": "Take off this event",
       "title": "Take {name} off this event?"
-    }
+    },
+    "noneToAdmit": "No tickets sold yet"
   },
   "guests": {
     "title": "Guest list",
@@ -1821,5 +1828,9 @@
       "checkOnDashboard": "Finish it on the dashboard, under Settings, Payments.",
       "badAmount": "Enter an amount up to {most}"
     }
+  },
+  "picker": {
+    "search": "Search",
+    "none": "Nothing matches."
   }
 }

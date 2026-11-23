@@ -1,6 +1,6 @@
-import { Card, Chip, cn, PressableFeedback } from 'heroui-native';
+import { Card, Chip, cn, PressableFeedback, Separator } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '../text';
 
@@ -92,7 +92,7 @@ function StatValue({ value, footnote, isHero, change }: StatValueProps) {
           {value}
         </Text>
         {change && (
-          <View className={isHero ? 'pb-2' : 'pb-1'}>
+          <View className={isHero ? 'pb-1.5' : 'pb-0.5'}>
             <TrendChip change={change} />
           </View>
         )}
@@ -139,14 +139,14 @@ export function StatCard({
   children,
 }: StatCardProps) {
   const body = (
-    <Card className={cn('flex-1 gap-3', isHero ? 'p-5' : 'p-4')}>
+    <Card className="flex-1 gap-2.5 p-4">
       <StatHeader icon={icon} label={label} />
       <StatValue change={change} footnote={footnote} isHero={isHero} value={value} />
       {children}
       {series && series.length > 1 && (
         // Along the card's foot, so two cards side by side end level whatever their labels.
         <View className="mt-auto">
-          <Sparkline height={isHero ? 56 : 32} series={series} tone={trendTone(change)} />
+          <Sparkline height={isHero ? 48 : 28} series={series} tone={trendTone(change)} />
         </View>
       )}
     </Card>
@@ -171,6 +171,158 @@ export function StatCard({
       onPress={onPress}
     >
       {body}
+    </PressableFeedback>
+  );
+}
+
+export type StatGroupItem = Omit<StatCardProps, 'isHero' | 'children' | 'footnote'>;
+
+type StatGroupProps = { items: readonly StatGroupItem[] };
+
+/**
+ * Two to four figures that belong together on one card, split by hairlines, as HeroUI Pro's
+ * KPIGroup sets them (decision 1015): one surface instead of a card each, so the figures get the
+ * width the cards' own margins took. Two or three sit side by side; four, two by two. Each cell
+ * opens its detail where it has one.
+ */
+export function StatGroup({ items }: StatGroupProps) {
+  const perRow = items.length === 4 ? 2 : items.length;
+  const rows = Array.from({ length: Math.ceil(items.length / perRow) }, (_, index) =>
+    items.slice(index * perRow, (index + 1) * perRow),
+  );
+
+  return (
+    <Card className="p-0">
+      {rows.map((row, rowIndex) => (
+        <View key={row.map(({ label }) => label).join()}>
+          {rowIndex > 0 && <Separator className="mx-4" />}
+          <View className="flex-row">
+            {row.map((item, index) => (
+              <View className="flex-1 flex-row" key={item.label}>
+                {index > 0 && (
+                  <View className="my-4 bg-separator" style={{ width: StyleSheet.hairlineWidth }} />
+                )}
+                <StatCell {...item} />
+              </View>
+            ))}
+          </View>
+        </View>
+      ))}
+    </Card>
+  );
+}
+
+/** One cell of a group: its label, its value with its trend, and its days along the foot. */
+function StatCell({
+  label,
+  value,
+  icon,
+  change,
+  series,
+  onPress,
+  accessibilityLabel,
+}: StatGroupItem) {
+  const body = (
+    <View className="flex-1 gap-2 p-4">
+      <StatHeader icon={icon} label={label} />
+      <StatValue change={change} isHero={false} value={value} />
+      {series && series.length > 1 && (
+        <View className="mt-auto">
+          <Sparkline height={24} series={series} tone={trendTone(change)} />
+        </View>
+      )}
+    </View>
+  );
+
+  if (!onPress) {
+    return (
+      <View accessibilityLabel={accessibilityLabel} accessible className="flex-1">
+        {body}
+      </View>
+    );
+  }
+
+  return (
+    <PressableFeedback
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="button"
+      animation={false}
+      className="flex-1"
+      onPress={onPress}
+    >
+      <PressableFeedback.Highlight />
+      {body}
+    </PressableFeedback>
+  );
+}
+
+type HeadlineFigureProps = {
+  label: string;
+  value: string;
+  change?: Change | null;
+  /** Under the value: what it's measured against, or for how long. */
+  footnote?: string;
+  /** The footnote's colour, where it warns, such as money owed. */
+  footnoteTone?: 'muted' | 'warning' | 'danger';
+  /** Where the figure's detail lives, such as Money for revenue. */
+  onPress?: () => void;
+  /** The figure in words: label, value and change. */
+  accessibilityLabel: string;
+};
+
+/**
+ * A page's headline figure on the page's own ground, not in a card (decision 1015): the label
+ * small, the value large in tabular figures with its trend beside it, and its footnote, as a
+ * banking app shows a balance. One a page, at its top.
+ */
+export function HeadlineFigure({
+  label,
+  value,
+  change,
+  footnote,
+  footnoteTone = 'muted',
+  onPress,
+  accessibilityLabel,
+}: HeadlineFigureProps) {
+  return (
+    <PressableFeedback
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessible
+      animation={onPress ? { scale: { value: 0.98 } } : false}
+      className="gap-1 self-start"
+      isDisabled={!onPress}
+      onPress={onPress}
+    >
+      <Text className="text-sm font-medium text-muted">{label}</Text>
+      <View className="flex-row items-end gap-2">
+        <Text
+          adjustsFontSizeToFit
+          className="shrink text-4xl font-bold text-foreground tabular-nums"
+          numberOfLines={1}
+        >
+          {value}
+        </Text>
+        {change && (
+          <View className="pb-1.5">
+            <TrendChip change={change} />
+          </View>
+        )}
+      </View>
+      {footnote !== undefined && (
+        <Text
+          className={cn(
+            'text-sm',
+            footnoteTone === 'warning'
+              ? 'text-warning'
+              : footnoteTone === 'danger'
+                ? 'text-danger'
+                : 'text-muted',
+          )}
+        >
+          {footnote}
+        </Text>
+      )}
     </PressableFeedback>
   );
 }

@@ -43,6 +43,7 @@ export function VoidPaymentForm({ title, onSend }: VoidPaymentFormProps) {
       <StateNotice description={t('description')} icon="refund" title={title} tone="danger" />
       {problem !== null && <Notice status="danger" title={problem} />}
       <FormField
+        autoFocus
         control={control}
         kind="note"
         label={t('reason')}
