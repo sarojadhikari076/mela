@@ -2,7 +2,7 @@ import type { PrismaClient } from '@mela/db';
 import { feeScheduleFor, PRICING_VERSION, quoteTicket } from '@mela/pricing';
 
 import { DAY_MS } from './orders.js';
-import { recordedSchedule } from './shared.js';
+import { recordedSchedule, type Transaction } from './shared.js';
 import { seedUser } from './users.js';
 
 /**
@@ -96,6 +96,11 @@ export async function seedDiaspora(prisma: PrismaClient, password: string) {
       },
     });
 
+    const ticket = await seedTicket(transaction, {
+      organizationId: organization.id,
+      eventId: event.id,
+    });
+
     for (const [index, buyer] of BUYERS.entries()) {
       const subtotalMinor = TICKET.priceMinor * buyer.quantity;
       const feeMinor = feePerTicket * buyer.quantity;
@@ -126,7 +131,7 @@ export async function seedDiaspora(prisma: PrismaClient, password: string) {
           paidAt: new Date(Date.now() - buyer.daysAgo * DAY_MS),
           items: {
             create: {
-              ticketTypeId: crypto.randomUUID(),
+              ticketTypeId: ticket.id,
               nameSnapshot: TICKET.name,
               unitPriceMinor: TICKET.priceMinor,
               quantity: buyer.quantity,
@@ -139,4 +144,43 @@ export async function seedDiaspora(prisma: PrismaClient, password: string) {
       });
     }
   });
+}
+
+/**
+ * A real ticket for the orders to name, with its sold places: the order item's key refuses one
+ * that isn't there (decision 1061), which these orders once were.
+ */
+type EventScopeArgs = { organizationId: string; eventId: string };
+
+async function seedTicket(transaction: Transaction, scope: EventScopeArgs) {
+  const category = await transaction.ticketCategory.create({
+    data: { name: 'Tickets', description: '', position: 0, ...scope },
+  });
+  const ticket = await transaction.ticketType.create({
+    data: {
+      name: TICKET.name,
+      description: '',
+      kind: 'PAID',
+      priceMinor: TICKET.priceMinor,
+      currency: EVENT.currency,
+      categoryId: category.id,
+      position: 0,
+      ...scope,
+    },
+  });
+  const pool = await transaction.inventoryPool.create({
+    data: {
+      name: TICKET.name,
+      capacity: 200,
+      sold: BUYERS.reduce((sum, { quantity }) => sum + quantity, 0),
+      isDedicated: true,
+      ...scope,
+    },
+  });
+
+  await transaction.ticketTypePool.create({
+    data: { ticketTypeId: ticket.id, poolId: pool.id, ...scope },
+  });
+
+  return ticket;
 }

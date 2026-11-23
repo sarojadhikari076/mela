@@ -137,6 +137,9 @@ model TicketType {
   optionGroups TicketTypeOptionGroup[]
   promoCodes   PromoCodeTicket[]
   allocations  Allocation[]
+  // Sold, and a palace family's function's one ticket: kept while either names it (decision 1061).
+  orderItems   OrderItem[]
+  functions    FunctionEvent[]
 
   // The target of TicketTypePool's composite foreign key.
   eventCurrency Event @relation("TicketTypeCurrency", fields: [eventId, currency], references: [id, currency], onDelete: NoAction, onUpdate: NoAction)

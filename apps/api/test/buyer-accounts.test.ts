@@ -1,6 +1,8 @@
 import { accountContactListSchema, accountOrdersSchema } from '@mela/contracts';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PrismaService } from '#core/database/prisma.service.js';
+
 import { ACCOUNT_CONTACT_REQUESTED_TOPIC } from '../src/modules/buyers/index.js';
 
 import { createAccount, DASHBOARD_ORIGIN, type Account } from './support/accounts.js';
@@ -121,6 +123,33 @@ describe('a buyer account', () => {
 
     expect(codes).toContain(proved.code);
     expect(codes).not.toContain(typed.code);
+  });
+
+  it('reaches through a proof for a year, then only once the mobile is proved again (decision 1059)', async () => {
+    const account = await createAccount(phoneSale.app);
+    const phone = nextNumber();
+    const proved = await paidByPhone(phone);
+    const prisma = phoneSale.app.get(PrismaService);
+    const provedMonthsAgo = (months: number) =>
+      prisma.buyerContact.updateMany({
+        where: { userId: account.id },
+        data: { provedAt: new Date(Date.now() - months * 30 * 86_400_000) },
+      });
+
+    await proveMobile(account, phone);
+    await provedMonthsAgo(11);
+    expect(await orderCodes(account)).toContain(proved.code);
+
+    await provedMonthsAgo(13);
+    expect(await orderCodes(account)).not.toContain(proved.code);
+    expect(
+      accountContactListSchema
+        .parse((await as(account).get('/contacts').expect(200)).body)
+        .items.map(({ value }) => value),
+    ).toEqual([account.email]);
+
+    await proveMobile(account, phone);
+    expect(await orderCodes(account)).toContain(proved.code);
   });
 
   it('texts nothing to a mobile with nothing to open', async () => {

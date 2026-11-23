@@ -25,7 +25,7 @@ import { EventsService } from '../src/modules/events/index.js';
 import { OrdersRepository, OrderTimeline } from '../src/modules/orders/index.js';
 import { OrderEmailService } from '../src/modules/ticketing/application/order-email.service.js';
 import { TicketPdfService } from '../src/modules/ticketing/application/ticket-pdf.service.js';
-import { TicketIssuer, TicketsRepository } from '../src/modules/ticketing/index.js';
+import { TicketIssuer, TicketKeys, TicketsRepository } from '../src/modules/ticketing/index.js';
 
 import { createHttpApp } from './support/create-http-app.js';
 import { fakeEmails } from './support/emails.js';
@@ -74,6 +74,7 @@ const orderEmails = (sender: EmailSender) =>
     app.get(TenantContext, { strict: false }),
     app.get(ClsService, { strict: false }),
     app.get(EnvService, { strict: false }),
+    app.get(TicketKeys, { strict: false }),
     app.get(Clock, { strict: false }),
   );
 

@@ -4,6 +4,7 @@ import { CatalogModule } from '../catalog/index.js';
 import { EventsModule } from '../events/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
+import { TicketKeys } from '../ticketing/index.js';
 
 import { CheckinController } from './api/checkin.controller.js';
 import { DoorController } from './api/door.controller.js';
@@ -30,6 +31,8 @@ import { ScansRepository } from './infrastructure/scans.repository.js';
     ManifestService,
     ScansRepository,
     StaffService,
+    // The ticket keys, worked out from the environment here as in ticketing (decision 1060).
+    TicketKeys,
   ],
   // How many the door let in, for a palace family's function (P2c).
   exports: [Arrivals],

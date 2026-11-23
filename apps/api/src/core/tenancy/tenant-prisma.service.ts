@@ -40,6 +40,7 @@ const TENANT_MODELS = new Set([
   'LedgerEntry',
   'Order',
   'OrderAnswer',
+  'OrderItem',
   'OrderEvent',
   'AuditLog',
   'Event',

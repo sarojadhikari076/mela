@@ -28,6 +28,7 @@ import {
   DASHBOARD_ORIGIN,
   type Account,
 } from './support/accounts.js';
+import { createTicketType } from './support/buyer-records.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { eventPayload } from './support/payloads.js';
 
@@ -73,7 +74,36 @@ describe('orders in the dashboard', () => {
     return body.id;
   };
 
+  const ticketsByEvent = new Map<string, { pass: string; shirt: string }>();
+
+  /** The event's two ticket types, made once; the main event's keep the ids the tests name. */
+  async function ticketsOf(event: string, org: string) {
+    const known = ticketsByEvent.get(event);
+
+    if (known) {
+      return known;
+    }
+
+    const keys = { organizationId: org, eventId: event };
+    const isMain = event === eventId;
+    const made = {
+      pass: await createTicketType(prisma, keys, isMain ? { id: ticketTypeId } : {}),
+      shirt: await createTicketType(prisma, keys, {
+        ...(isMain ? { id: shirtId } : {}),
+        name: 'T-shirt',
+      }),
+    };
+
+    ticketsByEvent.set(event, made);
+
+    return made;
+  }
+
   async function addOrder(change: SeededOrder = {}) {
+    const tickets = await ticketsOf(
+      change.eventId ?? eventId,
+      change.organizationId ?? organizationId,
+    );
     const code = `ML-${randomUUID().slice(0, 6).toUpperCase()}`;
     const checkoutId = randomUUID();
     const order = await prisma.order.create({
@@ -102,7 +132,7 @@ describe('orders in the dashboard', () => {
         items: {
           create: [
             {
-              ticketTypeId,
+              ticketTypeId: tickets.pass,
               nameSnapshot: 'Weekend Pass',
               unitPriceMinor: 1500,
               quantity: 2,
@@ -111,7 +141,7 @@ describe('orders in the dashboard', () => {
               vatRateBp: 2000,
             },
             {
-              ticketTypeId: shirtId,
+              ticketTypeId: tickets.shirt,
               nameSnapshot: 'T-shirt',
               itemType: 'MERCHANDISE',
               unitPriceMinor: 1000,
@@ -378,6 +408,7 @@ describe('orders in the dashboard', () => {
     await addOrder({ eventId: event });
 
     const body = salesSummarySchema.parse((await get(`/events/${event}/sales`).expect(200)).body);
+    const tickets = await ticketsOf(event, organizationId);
 
     expect(body).toMatchObject({
       orderCount: 2,
@@ -388,11 +419,11 @@ describe('orders in the dashboard', () => {
     expect(body.byTicket).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          ticketTypeId,
+          ticketTypeId: tickets.pass,
           sold: 4,
           revenue: expect.objectContaining({ amountMinor: 6000 }) as unknown,
         }),
-        expect.objectContaining({ ticketTypeId: shirtId, sold: 2 }),
+        expect.objectContaining({ ticketTypeId: tickets.shirt, sold: 2 }),
       ]),
     );
   });
@@ -547,9 +578,14 @@ describe('orders in the dashboard', () => {
   });
 
   describe("one ticket's sales", () => {
-    const salesOf = async (event: string, ticket = ticketTypeId) =>
+    /** One ticket's sales on `event`: its pass, unless a ticket is named. */
+    const salesOf = async (event: string, ticket?: string) =>
       ticketSalesSchema.parse(
-        (await get(`/events/${event}/ticket-types/${ticket}/sales`).expect(200)).body,
+        (
+          await get(
+            `/events/${event}/ticket-types/${ticket ?? (await ticketsOf(event, organizationId)).pass}/sales`,
+          ).expect(200)
+        ).body,
       );
 
     it('counts the orders holding this ticket, and no other figures', async () => {
@@ -564,7 +600,7 @@ describe('orders in the dashboard', () => {
       const body = await salesOf(event);
 
       expect(body).toMatchObject({
-        ticketTypeId,
+        ticketTypeId: (await ticketsOf(event, organizationId)).pass,
         orderCount: 2,
         sold: 4,
         revenue: { amountMinor: 6000 },

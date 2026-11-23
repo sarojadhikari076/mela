@@ -41,3 +41,13 @@ export class UnknownPlaceError extends DomainError {
   readonly status = 422;
   readonly title = 'That city, venue or artist no longer exists';
 }
+
+/**
+ * More searches than the platform answers in a second (decision 1062). Search sheds load rather
+ * than slowing every page: lists, cached searches and event pages carry on as before.
+ */
+export class SearchBusyError extends DomainError {
+  readonly code = 'SEARCH_BUSY';
+  readonly status = 429;
+  readonly title = 'Search is busy. Try again in a moment';
+}

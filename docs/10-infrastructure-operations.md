@@ -112,6 +112,8 @@ that local development does not.
 | `SENTRY_TRACES_SAMPLE_RATE` | the same | Defaults to 0.1 |
 | `RELEASE` | all | The commit the image or deployment was built from, so a report names a version |
 | `TRUSTED_PROXIES` | API | Railway's edge is usually `1`. Unset, every client shares one rate limit |
+| `TICKET_SIGNING_KEYS`, `TICKET_SIGNING_KEY_ID` | API and worker | Optional. Ticket keys by id, `k2=<secret>,k1=<secret>`, and the one new tickets take; unset, the one key is `k1`, `TICKET_SIGNING_SECRET` (decision 1060, `runbooks/leaked-secret.md`) |
+| `DISCOVERY_CACHE_SECONDS` | API | Optional, 30. How long public listings and searches are kept for everyone; 0 keeps nothing (decision 1062) |
 | `EDGE_PROXY_SECRET` | API and all three apps | The same 32+ characters on each. Without it every browser shares the Next host's rate limit (decision 589) |
 | `DATABASE_POOL_MAX` | API, worker | Connections each process holds to the pooler. Defaults to 10 |
 | `RATE_LIMITS`, `TWO_FACTOR_REQUIRED` | API | On by default. Never set either to `off` in a deployed environment |

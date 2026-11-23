@@ -11,7 +11,6 @@ import { chooseGate, isUuid } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
-import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -19,7 +18,7 @@ import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
 import { OrdersRepository } from '../../orders/index.js';
-import { publicKeyFor, verifyTicket } from '../../ticketing/index.js';
+import { TicketKeys, verifyTicket } from '../../ticketing/index.js';
 import {
   AdmissionNotFoundError,
   GateNotAssignedError,
@@ -51,7 +50,7 @@ export class CheckinService {
     private readonly events: EventsService,
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
-    private readonly env: EnvService,
+    private readonly keys: TicketKeys,
     private readonly clock: Clock,
     private readonly live: LivePublisher,
   ) {}
@@ -74,9 +73,10 @@ export class CheckinService {
       return null;
     }
 
-    const publicKey = publicKeyFor(this.env.get('TICKET_SIGNING_SECRET'), ticket.eventId, keyId);
+    // A key that is retired, or never was, verifies nothing (decision 1060).
+    const publicKey = this.keys.publicKey(ticket.eventId, keyId);
 
-    return verifyTicket(credential, publicKey) === ticket.id ? ticket : null;
+    return publicKey !== null && verifyTicket(credential, publicKey) === ticket.id ? ticket : null;
   }
 
   /** Throws for a scan that can't be judged at all: no gate, a closed gate, or someone else's. */

@@ -22,6 +22,14 @@ export const upcomingCount = (now: Date, where: Prisma.Sql) => Prisma.sql`(
   SELECT count(*)::int FROM event e JOIN organization org ON org.id = e.organization_id
   WHERE ${LISTED} AND ${upcoming(now)} AND ${where})`;
 
+/**
+ * Whether any listed event still to come matches `where`: the first one found answers, where
+ * `upcomingCount` counts every one (CAT-01, decision 1062).
+ */
+export const hasUpcoming = (now: Date, where: Prisma.Sql) => Prisma.sql`EXISTS (
+  SELECT 1 FROM event e JOIN organization org ON org.id = e.organization_id
+  WHERE ${LISTED} AND ${upcoming(now)} AND ${where})`;
+
 /** Whether anything listed, past or future, matches `where`: a page exists only once it has. */
 export const everListed = (where: Prisma.Sql) => Prisma.sql`EXISTS (
   SELECT 1 FROM event e JOIN organization org ON org.id = e.organization_id

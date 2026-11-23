@@ -11,6 +11,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import type { BuyerDataCodeHandler } from '../src/modules/privacy/application/buyer-data-code.handler.js';
 
 import { connectPayouts, createAccount, createOrganization } from './support/accounts.js';
+import { ticketTypeFor } from './support/buyer-records.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { fakeEmails } from './support/emails.js';
 import { lookupCodeHandlers } from './support/handlers.js';
@@ -80,8 +81,10 @@ describe('a buyer asks to be forgotten', () => {
 
     const item = await prisma.orderItem.create({
       data: {
+        organizationId,
+        eventId,
         orderId: order.id,
-        ticketTypeId: randomUUID(),
+        ticketTypeId: await ticketTypeFor(prisma, { organizationId, eventId }),
         nameSnapshot: 'Weekend Pass',
         itemType: 'ADMISSION',
         unitPriceMinor: 2500,

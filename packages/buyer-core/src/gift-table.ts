@@ -49,7 +49,7 @@ export type TableBook = {
   entries: TableEntry[];
 };
 
-/** The number a proof was made for, digits only, read from `<ends>.<digits>.<tag>`. */
+/** The number a proof was made for, digits only: second in `<ends>.<digits>[.<proved>].<tag>`. */
 export const proofNumber = (token: string) => token.split('.')[1] ?? '';
 
 export function writeEntry(book: TableBook, fields: GiftFields, key: string, now: Date): TableBook {

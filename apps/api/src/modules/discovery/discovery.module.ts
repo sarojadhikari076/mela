@@ -12,6 +12,7 @@ import { DiscoveryPagesRepository } from './infrastructure/discovery-pages.repos
 import { ListingPricesRepository } from './infrastructure/listing-prices.repository.js';
 import { ListingSearchRepository } from './infrastructure/listing-search.repository.js';
 import { PlacesRepository } from './infrastructure/places.repository.js';
+import { SearchBudget } from './infrastructure/search-budget.js';
 
 /**
  * Cities, venues and artists shared across the platform, and the public listing that browses them
@@ -30,6 +31,7 @@ import { PlacesRepository } from './infrastructure/places.repository.js';
     ListingPricesService,
     ListingSearchRepository,
     PlacesRepository,
+    SearchBudget,
   ],
   exports: [CurationRepository, DiscoveryService, EventPlacement, ListingPricesService],
 })

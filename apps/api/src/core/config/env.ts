@@ -20,6 +20,13 @@ const envSchema = z
 
     BETTER_AUTH_SECRET: z.string().min(32),
     TICKET_SIGNING_SECRET: z.string().min(32),
+    // Ticket keys by id, `k2=<secret>,k1=<secret>`, and the one new tickets are signed with
+    // (decision 1060). Unset, the one key is k1, `TICKET_SIGNING_SECRET`.
+    TICKET_SIGNING_KEYS: z.string().optional(),
+    TICKET_SIGNING_KEY_ID: z.string().default('k1'),
+    // How long public listings and searches are kept for everyone (decision 1062). 0 keeps
+    // nothing, which the integration suite runs with and an outage of stale results could use.
+    DISCOVERY_CACHE_SECONDS: z.coerce.number().int().min(0).max(600).default(30),
     // The keys that seal organisers' bank account numbers, `id:base64` pairs, newest first
     // (decision 809). Unset, numbers are sealed under a key derived from BETTER_AUTH_SECRET, which
     // then can't be rotated without `pnpm payouts:reseal` first. `AccountSeal` checks the format.

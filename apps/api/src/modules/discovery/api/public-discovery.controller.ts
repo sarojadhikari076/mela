@@ -42,7 +42,11 @@ class PublicSitemapDto extends createZodDto(publicSitemapSchema) {}
  * these for a minute, and a CDN copy would stretch how long a taken-down event stays listed.
  */
 @ApiTags('Public')
-/** Read by the Next server for everyone at once, so counting by address would stop them all. */
+/**
+ * Read by the Next server for everyone at once, and by Mela's buyers behind their carrier's shared
+ * addresses, so counting by address would stop them all. A short cache and a platform-wide budget
+ * for text searches protect the database instead (decision 1062).
+ */
 @SkipThrottle()
 @Controller('public')
 export class PublicDiscoveryController {
@@ -50,7 +54,7 @@ export class PublicDiscoveryController {
 
   @Get('events')
   @Public()
-  @ApiProblems('unprocessable')
+  @ApiProblems('unprocessable', 'tooManyRequests')
   @ZodResponse({ type: PublicEventListDto })
   list(@Query() query: PublicEventSearchDto): Promise<PublicEventList> {
     return this.discovery.list(query);

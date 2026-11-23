@@ -20,6 +20,7 @@ import { OrderPaidHandler } from './application/order-paid.handler.js';
 import { OrderTexts } from './application/order-text.service.js';
 import { PassAdmits } from './application/pass-admits.js';
 import { TicketIssuer } from './application/ticket-issuer.service.js';
+import { TicketKeys } from './application/ticket-keys.js';
 import { TicketLookupCodeHandler } from './application/ticket-lookup-code.handler.js';
 import { TicketPdfService } from './application/ticket-pdf.service.js';
 import { TicketLookupsRepository } from './infrastructure/ticket-lookups.repository.js';
@@ -45,6 +46,7 @@ import { TicketsRepository } from './infrastructure/tickets.repository.js';
     OrderTexts,
     PassAdmits,
     TicketIssuer,
+    TicketKeys,
     TicketLookupCodeHandler,
     TicketLookupsRepository,
     TicketPdfService,

@@ -5,12 +5,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import sharp from 'sharp';
 
-import { EnvService } from '#core/config/env.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { EventsService } from '../../events/index.js';
 import type { OrderRecord } from '../../orders/index.js';
-import { signTicket } from '../domain/ticket-credential.js';
 import { renderTicketPdf } from '../infrastructure/ticket-pdf.js';
 import { renderTicketQr } from '../infrastructure/ticket-qr.js';
 import { renderTicketReceiptPdf } from '../infrastructure/ticket-receipt-pdf.js';
@@ -23,6 +21,8 @@ export type TicketPdfFormat = 'a4' | 'receipt';
 const COVER_TIMEOUT_MS = 3_000;
 
 /** A printed ticket holds its QR codes, so everyone who reaches this must already own them. */
+import { TicketKeys } from './ticket-keys.js';
+
 @Injectable()
 export class TicketPdfService {
   private readonly logger = new Logger(TicketPdfService.name);
@@ -32,7 +32,7 @@ export class TicketPdfService {
     private readonly events: EventsService,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
-    private readonly env: EnvService,
+    private readonly keys: TicketKeys,
   ) {}
 
   /** A ticket is worth more than its artwork, so a cover that won't load is left out. */
@@ -66,7 +66,6 @@ export class TicketPdfService {
     ticketIds?: readonly string[],
     format: TicketPdfFormat = 'a4',
   ): Promise<Buffer | null> {
-    const secret = this.env.get('TICKET_SIGNING_SECRET');
     const issued = (await this.tickets.listForOrder(order.id)).filter(
       ({ id, status }) => status === 'VALID' && (!ticketIds || ticketIds.includes(id)),
     );
@@ -103,7 +102,7 @@ export class TicketPdfService {
           holderName: attendeeName || `${order.firstName} ${order.lastName}`,
           code: manualCode,
           choices: order.items.find((item) => item.id === orderItemId)?.choiceNames ?? [],
-          qr: await renderTicketQr(signTicket(secret, { eventId, ticketId: id, keyId })),
+          qr: await renderTicketQr(this.keys.credential({ eventId, ticketId: id, keyId })),
         })),
       ),
     });

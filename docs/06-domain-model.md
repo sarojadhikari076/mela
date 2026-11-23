@@ -124,7 +124,7 @@ order: subtotal_minor, discount_minor, buyer_fee_minor, vat_minor,
        total_minor, platform_fee_minor, currency, fee_mode, pricing_version,
        fee_percent_bp, fee_fixed_minor, fee_cap_minor,
        payment_provider, payment_reference, payment_account_id
-order_item: ticket_type_id, name_snapshot, unit_price_minor, quantity,
+order_item: organization_id, event_id, ticket_type_id, name_snapshot, unit_price_minor, quantity,
             discount_minor, buyer_fee_minor, vat_rate_bp
 ```
 
@@ -350,7 +350,7 @@ ticket  organization_id, event_id, order_id, order_item_id, position, name, manu
         UNIQUE(order_item_id, position), UNIQUE(event_id, manual_code)
 ```
 
-Only `ADMISSION` items issue a ticket. The model is `IssuedTicket`, because the catalogue already has `TicketType` and `TicketStatus`. A ticket's credential isn't stored: it's signed again from `TICKET_SIGNING_SECRET`, the event and `key_id`, so a database backup can't forge one.
+Only `ADMISSION` items issue a ticket. The model is `IssuedTicket`, because the catalogue already has `TicketType` and `TicketStatus`. A ticket's credential isn't stored: it's signed again from the ticket key its `key_id` names (decision 1060), the event and `key_id`, so a database backup can't forge one.
 
 ### Refunds
 

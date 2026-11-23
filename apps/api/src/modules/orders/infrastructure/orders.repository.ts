@@ -18,7 +18,10 @@ export type OrderRecord = Prisma.OrderGetPayload<{ include: typeof WITH_ITEMS }>
 type NewAnswer = { question: string; answer: string; isSensitive: boolean };
 
 export type NewOrder = Prisma.OrderUncheckedCreateInput & {
-  items: (Omit<Prisma.OrderItemCreateManyInput, 'orderId'> & { answers: NewAnswer[] })[];
+  /** Each takes the order's id, organisation and event as it is written. */
+  items: (Omit<Prisma.OrderItemCreateManyInput, 'orderId' | 'organizationId' | 'eventId'> & {
+    answers: NewAnswer[];
+  })[];
   /** Whole-order questions. */
   answers: NewAnswer[];
 };
@@ -92,7 +95,7 @@ export class OrdersRepository {
     // One at a time, because each answer needs the id of the item it belongs to.
     for (const { answers: itemAnswers, ...item } of items) {
       const { id: orderItemId } = await transaction.orderItem.create({
-        data: { ...item, orderId: id },
+        data: { ...item, orderId: id, organizationId, eventId },
       });
 
       rows.push(

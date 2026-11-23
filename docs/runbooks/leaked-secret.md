@@ -14,7 +14,7 @@ somewhere it should not have been.
 | `DATABASE_URL` password | Neon → roles | Everything. Rotate, then check Neon's query history for what was read |
 | `RESEND_API_KEY` | Resend → API keys | Whoever has it can send email as you, which is a phishing engine aimed at your buyers |
 | `STORAGE_SECRET_ACCESS_KEY` | Cloudflare R2 → API tokens | Can read the private uploads bucket and write the public one |
-| `TICKET_SIGNING_SECRET` | **Do not rotate** | See below |
+| `TICKET_SIGNING_SECRET` | **Not during an event** | See below |
 | A person's password | They reset it from Security, which signs out every other device | Their account, and anything their role can reach |
 
 ## Before rotating `BETTER_AUTH_SECRET`
@@ -31,7 +31,17 @@ can't be read again: owners would have to type their accounts in once more.
 
 ## `TICKET_SIGNING_SECRET` is the hard case
 
-It signs every ticket's QR code and every order link. Rotating it voids every ticket ever issued.
+It signs every order link and code, and, until `TICKET_SIGNING_KEYS` is set, every ticket's QR code
+as key `k1`. Since decision 1060 ticket keys have ids and can be rotated without touching the links:
+
+- **To move new tickets to a new key:** set `TICKET_SIGNING_KEYS` to `k2=<new 32+ characters>,
+  k1=<the current TICKET_SIGNING_SECRET>` and `TICKET_SIGNING_KEY_ID=k2` on the API and the worker,
+  then release. New tickets are signed under `k2`; tickets already out still verify under `k1`.
+- **To retire a key that leaked:** its live tickets must be reissued under the new key first (there
+  is no bulk reissue command yet: doc 20), then remove it from the list. A retired key verifies
+  nothing, at the API or on a door phone's next manifest.
+- **`TICKET_SIGNING_SECRET` itself**, once no ticket key uses it, signs only links and codes:
+  rotating it then breaks every emailed order link and pending code, not tickets.
 
 If it has leaked, someone can mint a valid-looking ticket for any event. That is serious, and it
 still does not mean you rotate it during an event.

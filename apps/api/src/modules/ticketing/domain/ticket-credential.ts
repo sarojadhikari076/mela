@@ -5,8 +5,6 @@ const SEED_BYTES = 32;
 /** The fixed start of a PKCS#8 Ed25519 key. The last 32 bytes are the seed. */
 const PKCS8_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
 
-export const CURRENT_KEY_ID = 'k1';
-
 /** Worked out rather than stored, so a database backup can't forge a ticket. */
 function privateKeyFor(secret: string, eventId: string, keyId: string) {
   const seed = hkdfSync('sha256', secret, eventId, `ticket-signing:${keyId}`, SEED_BYTES);

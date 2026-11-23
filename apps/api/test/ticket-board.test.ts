@@ -59,6 +59,8 @@ async function sellOne(prisma: PrismaService, eventId: string, ticketTypeId: str
 
   await prisma.orderItem.create({
     data: {
+      organizationId: order.organizationId,
+      eventId: order.eventId,
       orderId: order.id,
       ticketTypeId,
       nameSnapshot: 'Weekend Pass',

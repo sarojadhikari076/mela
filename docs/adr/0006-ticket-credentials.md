@@ -17,5 +17,7 @@ let in at two doors while offline is flagged on sync.
 
 ## Consequences
 
-- The signing secret is the system's most sensitive value (`runbooks/leaked-secret.md`).
+- The signing secret is the system's most sensitive value (`runbooks/leaked-secret.md`). Since
+  decision 1060 ticket keys come from `TICKET_SIGNING_KEYS` by id, so a key can be rotated and
+  retired; with no list the one key is `k1`, `TICKET_SIGNING_SECRET`.
 - Door staff keep working through a lost connection, and the organiser sees conflicts afterwards.

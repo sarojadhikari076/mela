@@ -1,8 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { EnvService } from '#core/config/env.service.js';
-
-import { signTicket } from '../domain/ticket-credential.js';
 import { renderTicketQrSvg } from '../infrastructure/ticket-qr.js';
 import { TicketsRepository } from '../infrastructure/tickets.repository.js';
 
@@ -13,15 +10,16 @@ export type TicketQr = { id: string; name: string; doorCode: string; qrSvg: stri
  * 458). The same signed credential the email, the PDF and the tickets page carry, so the door
  * can't tell where a ticket was bought.
  */
+import { TicketKeys } from './ticket-keys.js';
+
 @Injectable()
 export class TicketQrs {
   constructor(
     private readonly tickets: TicketsRepository,
-    private readonly env: EnvService,
+    private readonly keys: TicketKeys,
   ) {}
 
   async forOrder(orderId: string): Promise<TicketQr[]> {
-    const secret = this.env.get('TICKET_SIGNING_SECRET');
     const valid = (await this.tickets.listForOrder(orderId)).filter(
       ({ status }) => status === 'VALID',
     );
@@ -31,7 +29,7 @@ export class TicketQrs {
         id,
         name,
         doorCode: manualCode,
-        qrSvg: await renderTicketQrSvg(signTicket(secret, { eventId, ticketId: id, keyId })),
+        qrSvg: await renderTicketQrSvg(this.keys.credential({ eventId, ticketId: id, keyId })),
       })),
     );
   }

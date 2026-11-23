@@ -4,7 +4,10 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
-import { everListed, upcomingCount } from './listed-sql.js';
+import { everListed, hasUpcoming, upcomingCount } from './listed-sql.js';
+
+/** One sitemap file's most, by the sitemap protocol; past that, an index of files. */
+const SITEMAP_PAGES = 50_000;
 
 export type CityRow = {
   slug: string;
@@ -118,16 +121,16 @@ export class DiscoveryPagesRepository {
     const [artists, venues] = await Promise.all([
       this.prisma.$queryRaw<SitemapRow[]>`
         SELECT a.slug, a.updated_at AS "updatedAt" FROM artist a
-        WHERE a.merged_into_id IS NULL AND ${upcomingCount(
+        WHERE a.merged_into_id IS NULL AND ${hasUpcoming(
           now,
           Prisma.sql`EXISTS (
             SELECT 1 FROM event_artist ea WHERE ea.event_id = e.id AND ea.artist_id = a.id)`,
-        )} > 0
-        ORDER BY a.slug`,
+        )}
+        ORDER BY a.slug LIMIT ${SITEMAP_PAGES}`,
       this.prisma.$queryRaw<SitemapRow[]>`
         SELECT v.slug, v.updated_at AS "updatedAt" FROM venue v
-        WHERE v.merged_into_id IS NULL AND ${upcomingCount(now, Prisma.sql`e.venue_id = v.id`)} > 0
-        ORDER BY v.slug`,
+        WHERE v.merged_into_id IS NULL AND ${hasUpcoming(now, Prisma.sql`e.venue_id = v.id`)}
+        ORDER BY v.slug LIMIT ${SITEMAP_PAGES}`,
     ]);
 
     return { artists, venues };

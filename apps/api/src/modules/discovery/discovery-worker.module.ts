@@ -9,6 +9,7 @@ import { DiscoveryPagesRepository } from './infrastructure/discovery-pages.repos
 import { ListingPricesRepository } from './infrastructure/listing-prices.repository.js';
 import { ListingSearchRepository } from './infrastructure/listing-search.repository.js';
 import { PlacesRepository } from './infrastructure/places.repository.js';
+import { SearchBudget } from './infrastructure/search-budget.js';
 
 /**
  * The worker's side: the card prices the catalog records, and what the catalog's public event
@@ -24,6 +25,7 @@ import { PlacesRepository } from './infrastructure/places.repository.js';
     ListingPricesService,
     ListingSearchRepository,
     PlacesRepository,
+    SearchBudget,
   ],
   exports: [DiscoveryService, EventPlacement, ListingPricesService],
 })

@@ -26,7 +26,6 @@ import { Clock } from '#core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { OrderTimeline, signOrder, type OrderRecord } from '../../orders/index.js';
 import { startsIn } from '../domain/starts-in.js';
-import { signTicket } from '../domain/ticket-credential.js';
 import { renderTicketQr } from '../infrastructure/ticket-qr.js';
 import { TicketsRepository } from '../infrastructure/tickets.repository.js';
 
@@ -37,6 +36,7 @@ import {
   type IssuedTicket,
 } from './order-email-details.js';
 import { TicketIssuer } from './ticket-issuer.service.js';
+import { TicketKeys } from './ticket-keys.js';
 import { TicketPdfService } from './ticket-pdf.service.js';
 
 const CALENDAR_FILE = 'event.ics';
@@ -59,6 +59,7 @@ export class OrderEmailService {
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly env: EnvService,
+    private readonly keys: TicketKeys,
     private readonly clock: Clock,
   ) {}
 
@@ -75,11 +76,9 @@ export class OrderEmailService {
   }
 
   private async ticketImages(tickets: readonly IssuedTicket[]): Promise<EmailAttachment[]> {
-    const secret = this.env.get('TICKET_SIGNING_SECRET');
-
     return Promise.all(
       tickets.map(async ({ id, eventId, keyId, manualCode }) => {
-        const credential = signTicket(secret, { eventId, ticketId: id, keyId });
+        const credential = this.keys.credential({ eventId, ticketId: id, keyId });
 
         return {
           filename: `ticket-${manualCode}.png`,

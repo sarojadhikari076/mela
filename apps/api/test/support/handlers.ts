@@ -39,6 +39,7 @@ import { TicketLookupCodeHandler } from '../../src/modules/ticketing/application
 import { TicketPdfService } from '../../src/modules/ticketing/application/ticket-pdf.service.js';
 import {
   TicketIssuer,
+  TicketKeys,
   TicketLookupsRepository,
   TicketsRepository,
 } from '../../src/modules/ticketing/index.js';
@@ -96,6 +97,7 @@ export function orderPaidHandler(
       app.get(TenantContext, { strict: false }),
       app.get(ClsService, { strict: false }),
       app.get(EnvService, { strict: false }),
+      app.get(TicketKeys, { strict: false }),
       app.get(Clock, { strict: false }),
     ),
     new OrderTexts(

@@ -79,8 +79,9 @@ model FunctionEvent {
   ticketTypeId   String   @map("ticket_type_id") @db.Uuid
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict)
-  event   Event   @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  booking    Booking    @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  event      Event      @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  ticketType TicketType @relation(fields: [ticketTypeId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict)
 
   @@unique([bookingId, organizationId])
   @@unique([eventId, organizationId])

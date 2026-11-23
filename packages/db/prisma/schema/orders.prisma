@@ -127,6 +127,7 @@ model Order {
   eventCurrency Event @relation("OrderCurrency", fields: [eventId, currency], references: [id, currency], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([id, organizationId])
+  @@unique([id, eventId, organizationId])
   @@unique([paymentProvider, paymentReference])
   @@index([organizationId, createdAt])
   @@index([eventId, paidAt(sort: Desc), id(sort: Desc)])
@@ -148,6 +149,10 @@ model Order {
 
 model OrderItem {
   id               String   @id @default(uuid(7)) @db.Uuid
+  // The order's own organisation and event, held here so the keys below can name both (decision
+  // 1061): an item can't belong to one organisation's order and another's ticket type.
+  organizationId   String   @map("organization_id") @db.Uuid
+  eventId          String   @map("event_id") @db.Uuid
   orderId          String   @map("order_id") @db.Uuid
   ticketTypeId     String   @map("ticket_type_id") @db.Uuid
   nameSnapshot     String   @map("name_snapshot")
@@ -166,11 +171,13 @@ model OrderItem {
   // Who the buyer said each ticket is for. Tickets copy this when they're issued.
   attendees        Json     @default("[]")
 
-  order   Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  tickets IssuedTicket[]
-  answers OrderAnswer[]
+  order      Order          @relation(fields: [orderId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict)
+  ticketType TicketType     @relation(fields: [ticketTypeId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict)
+  tickets    IssuedTicket[]
+  answers    OrderAnswer[]
 
   @@index([orderId])
+  @@index([ticketTypeId, eventId, organizationId])
   @@map("order_item")
 }
 

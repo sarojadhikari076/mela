@@ -30,6 +30,8 @@ Object.assign(process.env, {
   DATABASE_URL: databaseUrl,
   REDIS_URL: inject('redisUrl'),
   BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
+  // Discovery's tests change a listing and read it at once; `discovery-load.test.ts` keeps it.
+  DISCOVERY_CACHE_SECONDS: '0',
   TICKET_SIGNING_SECRET: randomBytes(32).toString('hex'),
   STRIPE_SECRET_KEY: 'sk_test_not_a_real_key',
   STRIPE_WEBHOOK_SECRET: 'whsec_integration_test',

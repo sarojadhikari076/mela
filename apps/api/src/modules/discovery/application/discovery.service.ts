@@ -1,4 +1,4 @@
-import { FEATURED_LIMIT } from '@mela/contracts';
+import { FEATURED_LIMIT, publicEventListSchema, publicSitemapSchema } from '@mela/contracts';
 import type {
   PublicArtist,
   PublicCity,
@@ -12,6 +12,8 @@ import type {
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import { EnvService } from '#core/config/env.service.js';
+import { JsonCache } from '#core/redis/json-cache.js';
 import { Clock } from '#core/time/clock.js';
 
 import { MediaService } from '../../media/index.js';
@@ -19,6 +21,7 @@ import {
   ArtistNotFoundError,
   CityNotFoundError,
   OrganizerNotFoundError,
+  SearchBusyError,
   VenueNotFoundError,
 } from '../domain/discovery-errors.js';
 import { decodeCursor, encodeCursor } from '../domain/listing-cursor.js';
@@ -31,6 +34,13 @@ import {
   ListingSearchRepository,
   type CardRow,
 } from '../infrastructure/listing-search.repository.js';
+import { SearchBudget } from '../infrastructure/search-budget.js';
+
+/**
+ * The sitemap's artists and venues change slowly, and a crawler visits it often, so it is kept
+ * longer than a listing, whose time is `DISCOVERY_CACHE_SECONDS` (decision 1062).
+ */
+const SITEMAP_SECONDS = 600;
 
 /** An organiser's logo is shown only from an address a browser will load without a warning. */
 function safeLogo(logo: string | null): string | null {
@@ -44,6 +54,9 @@ export class DiscoveryService {
     private readonly search: ListingSearchRepository,
     private readonly pages: DiscoveryPagesRepository,
     private readonly media: MediaService,
+    private readonly cache: JsonCache,
+    private readonly budget: SearchBudget,
+    private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
 
@@ -82,7 +95,34 @@ export class DiscoveryService {
    * A page of the listing. One more row than asked for says whether there is a next page, so no
    * count runs. The featured shelf falls back to the soonest events while staff have chosen none.
    */
-  async list({ cursor, limit, featured, ...filters }: PublicEventSearch): Promise<PublicEventList> {
+  /**
+   * The listing or a search, kept for everyone who asks the same, half a minute unless
+   * `DISCOVERY_CACHE_SECONDS` says otherwise, short beside the storefront's own minute so a
+   * taken-down event leaves search about as fast as before (decision 1062). A text search the cache doesn't hold takes from the platform's budget for the second,
+   * and says search is busy once that is spent.
+   */
+  list(search: PublicEventSearch): Promise<PublicEventList> {
+    return this.cache.remember({
+      name: 'discovery:list',
+      of: search,
+      seconds: this.env.get('DISCOVERY_CACHE_SECONDS'),
+      schema: publicEventListSchema,
+      compute: async () => {
+        if (search.q !== undefined && search.q !== '' && !(await this.budget.take())) {
+          throw new SearchBusyError();
+        }
+
+        return this.listNow(search);
+      },
+    });
+  }
+
+  private async listNow({
+    cursor,
+    limit,
+    featured,
+    ...filters
+  }: PublicEventSearch): Promise<PublicEventList> {
     const now = this.clock.now();
 
     if (featured) {
@@ -153,14 +193,23 @@ export class DiscoveryService {
     return { ...organizer, logoUrl: safeLogo(logo) };
   }
 
-  async sitemap(): Promise<PublicSitemap> {
-    const { artists, venues } = await this.pages.sitemap(this.clock.now());
-    const toPage = ({ slug, updatedAt }: SitemapRow) => ({
-      slug,
-      updatedAt: updatedAt.toISOString(),
-    });
+  /** Kept for ten minutes for every caller, as a crawler asks for it often (decision 1062). */
+  sitemap(): Promise<PublicSitemap> {
+    return this.cache.remember({
+      name: 'discovery:sitemap',
+      of: null,
+      seconds: this.env.get('DISCOVERY_CACHE_SECONDS') === 0 ? 0 : SITEMAP_SECONDS,
+      schema: publicSitemapSchema,
+      compute: async () => {
+        const { artists, venues } = await this.pages.sitemap(this.clock.now());
+        const toPage = ({ slug, updatedAt }: SitemapRow) => ({
+          slug,
+          updatedAt: updatedAt.toISOString(),
+        });
 
-    return { artists: artists.map(toPage), venues: venues.map(toPage) };
+        return { artists: artists.map(toPage), venues: venues.map(toPage) };
+      },
+    });
   }
 
   /** The event page's links to its city, venue, lineup and organiser. */

@@ -31,7 +31,7 @@ import { PayoutAccountWriter } from '../src/modules/payments/application/payout-
 import { EventReminders } from '../src/modules/ticketing/application/event-reminders.service.js';
 import { OrderEmailService } from '../src/modules/ticketing/application/order-email.service.js';
 import { TicketPdfService } from '../src/modules/ticketing/application/ticket-pdf.service.js';
-import { TicketIssuer, TicketsRepository } from '../src/modules/ticketing/index.js';
+import { TicketIssuer, TicketKeys, TicketsRepository } from '../src/modules/ticketing/index.js';
 
 import {
   addMember,
@@ -456,6 +456,7 @@ describe('notification emails', () => {
           app.get(TenantContext, { strict: false }),
           app.get(ClsService, { strict: false }),
           app.get(EnvService, { strict: false }),
+          app.get(TicketKeys, { strict: false }),
           app.get(Clock, { strict: false }),
         ),
         app.get(TenantContext, { strict: false }),

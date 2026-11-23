@@ -2,12 +2,11 @@ import type { Manifest, ManifestQuery } from '@mela/contracts';
 import { usableGates } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
-import { EnvService } from '#core/config/env.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { TicketTypesService } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
-import { publicKeyFor } from '../../ticketing/index.js';
+import { TicketKeys } from '../../ticketing/index.js';
 import { GatesRepository } from '../infrastructure/gates.repository.js';
 import { ScansRepository } from '../infrastructure/scans.repository.js';
 
@@ -31,7 +30,7 @@ export class ManifestService {
     private readonly events: EventsService,
     private readonly ticketTypes: TicketTypesService,
     private readonly doorEvents: DoorEventsService,
-    private readonly env: EnvService,
+    private readonly keys: TicketKeys,
     private readonly clock: Clock,
   ) {}
 
@@ -42,7 +41,6 @@ export class ManifestService {
     const event = await this.events.find(eventId);
     const now = this.clock.now();
     const from = since === undefined ? undefined : new Date(since);
-    const secret = this.env.get('TICKET_SIGNING_SECRET');
     const [allGates, assigned, tickets, admissions, keyIds, entryWindows] = await Promise.all([
       this.gates.list(eventId, true),
       this.doorEvents.assignedGates(eventId),
@@ -68,7 +66,12 @@ export class ManifestService {
       cursor: new Date(now.getTime() - CURSOR_OVERLAP_MS).toISOString(),
       isFull: from === undefined,
       validUntil: new Date(Date.parse(event.endsAt) + VALID_AFTER_END_MS).toISOString(),
-      keys: keyIds.map((keyId) => ({ keyId, publicKey: publicKeyFor(secret, eventId, keyId) })),
+      // A retired key is left out, so the phone admits none of its tickets (decision 1060).
+      keys: keyIds.flatMap((keyId) => {
+        const publicKey = this.keys.publicKey(eventId, keyId);
+
+        return publicKey === null ? [] : [{ keyId, publicKey }];
+      }),
       gates: allGates.map(toGateView),
       // Always in full, even in a delta: there are a handful at most, and a phone that missed a
       // change to one would let a day pass in on the wrong day.

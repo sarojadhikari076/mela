@@ -4,13 +4,16 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '#core/database/prisma.service.js';
 
 import type { OrderRecord } from '../../orders/index.js';
+import { TicketKeys } from '../application/ticket-keys.js';
 import { attendeeFields, newManualCode, type TicketPlace } from '../domain/order-tickets.js';
-import { CURRENT_KEY_ID } from '../domain/ticket-credential.js';
 
 /** Data access only. `TicketIssuer` owns the transactions and the order timeline entries. */
 @Injectable()
 export class TicketsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly keys: TicketKeys,
+  ) {}
 
   listForOrder(orderId: string) {
     return this.prisma.issuedTicket.findMany({
@@ -79,7 +82,7 @@ export class TicketsRepository {
         position,
         name: item.nameSnapshot,
         manualCode: newManualCode(),
-        keyId: CURRENT_KEY_ID,
+        keyId: this.keys.currentKeyId,
         ...attendeeFields(order, item.attendees, position),
       })),
       skipDuplicates: true,

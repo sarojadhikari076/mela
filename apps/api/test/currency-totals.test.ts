@@ -21,6 +21,7 @@ import {
   DASHBOARD_ORIGIN,
   type Account,
 } from './support/accounts.js';
+import { ticketTypeFor } from './support/buyer-records.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { assertOwnDatabase, useOwnDatabase } from './support/database.js';
 import { eventPayload } from './support/payloads.js';
@@ -65,6 +66,7 @@ async function newEvent(currency: string) {
 
 async function addOrder(eventId: string, currency: string, totalMinor: number, email: string) {
   const checkoutId = randomUUID();
+  const ticketTypeId = await ticketTypeFor(prisma, { organizationId, eventId });
 
   await prisma.order.create({
     data: {
@@ -90,7 +92,7 @@ async function addOrder(eventId: string, currency: string, totalMinor: number, e
       paidAt: new Date(),
       items: {
         create: {
-          ticketTypeId: randomUUID(),
+          ticketTypeId,
           nameSnapshot: 'Entry',
           unitPriceMinor: totalMinor - FEE,
           quantity: 1,

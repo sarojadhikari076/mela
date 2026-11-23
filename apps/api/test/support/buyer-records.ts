@@ -4,6 +4,53 @@ import type { PrismaService } from '#core/database/prisma.service.js';
 
 type EventKeys = { organizationId: string; eventId: string };
 
+type NewTicketType = { id?: string; name?: string };
+
+/**
+ * A ticket type on the event, made for a test's own orders: an order item's key refuses one that
+ * isn't there (decision 1061). `id` lets a test keep a ticket's id it asserts on.
+ */
+export async function createTicketType(
+  prisma: PrismaService,
+  { organizationId, eventId }: EventKeys,
+  { id, name = 'Weekend Pass' }: NewTicketType = {},
+) {
+  const scope = { organizationId, eventId };
+  const { currency } = await prisma.event.findUniqueOrThrow({
+    where: { id: eventId },
+    select: { currency: true },
+  });
+  const category =
+    (await prisma.ticketCategory.findFirst({ where: scope, select: { id: true } })) ??
+    (await prisma.ticketCategory.create({
+      data: { name: 'Tickets', description: '', position: 0, ...scope },
+      select: { id: true },
+    }));
+  const created = await prisma.ticketType.create({
+    data: {
+      ...(id === undefined ? {} : { id }),
+      name,
+      description: '',
+      kind: 'PAID',
+      priceMinor: 2500,
+      currency,
+      categoryId: category.id,
+      position: 0,
+      ...scope,
+    },
+    select: { id: true },
+  });
+
+  return created.id;
+}
+
+/** The event's first ticket type, or one made for the purpose. */
+export async function ticketTypeFor(prisma: PrismaService, keys: EventKeys) {
+  const existing = await prisma.ticketType.findFirst({ where: keys, select: { id: true } });
+
+  return existing?.id ?? createTicketType(prisma, keys);
+}
+
 /**
  * Built with separate top-level writes rather than nested ones, because `organization_id` on an
  * answer and a ticket is managed by their composite relations (doc 20).
@@ -40,8 +87,10 @@ export async function addBuyerOrder(
 
   const item = await prisma.orderItem.create({
     data: {
+      organizationId,
+      eventId,
       orderId: order.id,
-      ticketTypeId: randomUUID(),
+      ticketTypeId: await ticketTypeFor(prisma, { organizationId, eventId }),
       nameSnapshot: 'Weekend Pass',
       itemType: 'ADMISSION',
       unitPriceMinor: 2500,

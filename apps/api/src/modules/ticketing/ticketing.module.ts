@@ -15,6 +15,7 @@ import { LookupContacts } from './application/lookup-contacts.js';
 import { OrderTicketsService } from './application/order-tickets.service.js';
 import { PassAdmits } from './application/pass-admits.js';
 import { TicketIssuer } from './application/ticket-issuer.service.js';
+import { TicketKeys } from './application/ticket-keys.js';
 import { TicketLookupService } from './application/ticket-lookup.service.js';
 import { TicketPdfService } from './application/ticket-pdf.service.js';
 import { TicketQrs } from './application/ticket-qrs.service.js';
@@ -37,6 +38,7 @@ import { TicketsRepository } from './infrastructure/tickets.repository.js';
     TicketLookupService,
     TicketLookupsRepository,
     TicketIssuer,
+    TicketKeys,
     TicketPdfService,
     TicketQrs,
     TicketsRepository,

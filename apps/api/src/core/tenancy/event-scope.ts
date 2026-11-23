@@ -33,6 +33,7 @@ export const EVENT_SCOPED_FIELDS: Partial<Record<string, string>> = {
   OptionGroup: 'eventId',
   Order: 'eventId',
   OrderAnswer: 'eventId',
+  OrderItem: 'eventId',
   PromoCode: 'eventId',
   PromoCodeTicket: 'eventId',
   Scan: 'eventId',

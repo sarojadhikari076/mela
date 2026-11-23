@@ -55,24 +55,29 @@ export class AccountReach {
     };
   }
 
-  /** A session for each proved mobile with a booking, as its texted code would have given. */
+  /**
+   * A session for each proved mobile with a booking, as its texted code would have given, carrying
+   * when the mobile was really proved (decision 1059): the sagun ledger asks for a proof from the
+   * last day, which a session made today from a code typed months ago is not. The mobile it signs
+   * in with has no proof date here, so its session never counts as fresh for the ledger.
+   */
   async familySessions(holder: AccountHolder): Promise<AccountFamilySessions> {
     const secret = this.env.get('TICKET_SIGNING_SECRET');
     const now = this.clock.now();
-    const phones = (await this.contacts.reachable(holder)).flatMap((contact) =>
-      'phone' in contact ? [contact.phone] : [],
+    const phones = (await this.contacts.reaching(holder)).flatMap(({ contact, provedAt }) =>
+      'phone' in contact ? [{ phone: contact.phone, provedAt }] : [],
     );
     const reached = await Promise.all(
-      phones.map(async (phone) =>
-        (await this.families.bookingsOf(phone)).length > 0 ? phone : null,
+      phones.map(async (reach) =>
+        (await this.families.bookingsOf(reach.phone)).length > 0 ? reach : null,
       ),
     );
 
     return {
       items: reached
-        .filter((phone) => phone !== null)
-        .map((phone) => {
-          const { token, expiresAt } = signFamilySession(phone, now, secret);
+        .filter((reach) => reach !== null)
+        .map(({ phone, provedAt }) => {
+          const { token, expiresAt } = signFamilySession(phone, now, secret, provedAt);
 
           return { phone, token, expiresAt: expiresAt.toISOString() };
         }),

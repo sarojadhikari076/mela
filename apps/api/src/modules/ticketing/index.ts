@@ -5,6 +5,7 @@ export { LookupCodeVerifier } from './application/lookup-code-verifier.service.j
 export { LookupContacts } from './application/lookup-contacts.js';
 export { TicketIssuer } from './application/ticket-issuer.service.js';
 export { PassAdmits } from './application/pass-admits.js';
+export { TicketKeys } from './application/ticket-keys.js';
 export { TicketQrs } from './application/ticket-qrs.service.js';
 export { TicketLookupsRepository } from './infrastructure/ticket-lookups.repository.js';
 export { TicketsRepository } from './infrastructure/tickets.repository.js';

@@ -27,10 +27,10 @@ import {
   verifyOrder,
 } from '../../orders/index.js';
 import { ticketCount } from '../domain/order-tickets.js';
-import { signTicket } from '../domain/ticket-credential.js';
 import { OrderNotFoundError, TicketNotSendableError } from '../domain/ticket-errors.js';
 import { TicketsRepository } from '../infrastructure/tickets.repository.js';
 
+import { TicketKeys } from './ticket-keys.js';
 import { TicketPdfService, type TicketPdfFormat } from './ticket-pdf.service.js';
 
 @Injectable()
@@ -42,6 +42,7 @@ export class OrderTicketsService {
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly env: EnvService,
+    private readonly keys: TicketKeys,
     private readonly pdfs: TicketPdfService,
     private readonly audit: AuditLog,
     private readonly prisma: PrismaService,
@@ -213,7 +214,6 @@ export class OrderTicketsService {
   }
 
   async find(code: string, token: string | undefined): Promise<OrderTickets> {
-    const secret = this.env.get('TICKET_SIGNING_SECRET');
     const order = await this.proven(code, token);
 
     return this.cls.run(async () => {
@@ -267,7 +267,7 @@ export class OrderTicketsService {
             status,
             holderName: attendeeName || `${order.firstName} ${order.lastName}`,
             credential:
-              status === 'VALID' ? signTicket(secret, { eventId, ticketId: id, keyId }) : null,
+              status === 'VALID' ? this.keys.credential({ eventId, ticketId: id, keyId }) : null,
           }),
         ),
       };

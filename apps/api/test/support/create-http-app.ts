@@ -41,17 +41,25 @@ class EnvAtBuild extends EnvService {
  * plain client inside a transaction then waits for a connection that can't come, and fails. A
  * whole run can be held to it with `TEST_DATABASE_POOL_MAX=1`.
  */
-type Options = { khalti?: KhaltiApi; esewa?: EsewaApi; sms?: SmsSender; poolMax?: number };
+type Options = {
+  khalti?: KhaltiApi;
+  esewa?: EsewaApi;
+  sms?: SmsSender;
+  poolMax?: number;
+  /** Settings this app reads differently from the rest of the run. */
+  env?: Partial<Env>;
+};
 
 export async function createHttpApp(
   gateway?: StripeApi,
   queries?: QueryLog,
-  { khalti, esewa, sms, poolMax = poolMaxOfRun() }: Options = {},
+  { khalti, esewa, sms, poolMax = poolMaxOfRun(), env = {} }: Options = {},
 ): Promise<INestApplication<App>> {
   const builder = Test.createTestingModule({ imports: [HttpAppModule] });
   const overrides: Partial<Env> = {
     DATABASE_URL: process.env.DATABASE_URL ?? '',
     ...(poolMax === undefined ? {} : { DATABASE_POOL_MAX: poolMax }),
+    ...env,
   };
 
   builder.overrideProvider(EnvService).useFactory({
