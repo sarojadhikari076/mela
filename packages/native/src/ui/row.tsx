@@ -121,7 +121,8 @@ function RowEnd({ value, valueDetail, trailing, valueTone = 'foreground' }: RowE
   }
 
   return (
-    <View className="max-w-[40%] shrink-0 items-end gap-1">
+    // Room for a phone number or a reference beside a short label; the title gives way first.
+    <View className="max-w-[55%] shrink-0 items-end gap-1">
       {value !== undefined && (
         <Text
           className={cn('text-base font-semibold tabular-nums', VALUE_TONES[valueTone])}

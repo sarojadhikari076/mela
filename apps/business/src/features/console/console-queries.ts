@@ -1,17 +1,32 @@
 import {
+  platformComplaintsControllerFind,
+  platformComplaintsControllerList,
+  platformControllerOrders,
   platformControllerOverview,
+  platformDoorFeesControllerOwed,
+  platformOrganizerChecksControllerDetail,
+  platformOrganizerChecksControllerList,
   platformEventsControllerList,
   platformPayoutsControllerList,
   platformRefundsControllerList,
 } from '@mela/api-client';
 import {
+  doorFeesOwedListSchema,
+  organizerCheckListSchema,
+  platformComplaintDetailSchema,
+  platformComplaintListSchema,
   platformEventListSchema,
+  platformOrderListSchema,
   platformOverviewSchema,
   platformPayoutListSchema,
   refundByHandListSchema,
+  staffOrganizerCheckSchema,
+  type COMPLAINT_FILTERS,
   type BankPayoutStatus,
   type CurrencyCode,
   type EventDiscovery,
+  type OrderStatus,
+  type OrganizerCheckStatus,
 } from '@mela/contracts';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
@@ -101,6 +116,113 @@ export const payoutsQuery = (status: BankPayoutStatus) =>
       });
 
       return platformPayoutListSchema.parse(reply.data);
+    },
+    getNextPageParam: nextPage,
+  });
+
+/** Organisers' identity and bank checks (decision 464), waiting first, oldest first. */
+export const checksQuery = (status: OrganizerCheckStatus | null) =>
+  infiniteQueryOptions({
+    queryKey: [...CONSOLE_KEY, 'checks', status] as const,
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const reply = await platformOrganizerChecksControllerList({
+        client: api,
+        query: { status: status ?? undefined, page: pageParam, pageSize: PAGE_SIZE },
+        throwOnError: true,
+      });
+
+      return organizerCheckListSchema.parse(reply.data);
+    },
+    getNextPageParam: nextPage,
+  });
+
+/** One organisation's check, with links to its documents that work for five minutes. */
+export const checkQuery = (organizationId: string) =>
+  queryOptions({
+    queryKey: [...CONSOLE_KEY, 'check', organizationId] as const,
+    queryFn: async () => {
+      const reply = await platformOrganizerChecksControllerDetail({
+        client: api,
+        path: { id: organizationId },
+        throwOnError: true,
+      });
+
+      return staffOrganizerCheckSchema.parse(reply.data);
+    },
+    // The links in it expire, so a check opened again is read again.
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+/** Complaints sent to Mela (decision 501): open, overdue, one's own, or resolved. */
+export type ComplaintFilter = (typeof COMPLAINT_FILTERS)[number];
+
+export const complaintsQuery = (filter: ComplaintFilter) =>
+  infiniteQueryOptions({
+    queryKey: [...CONSOLE_KEY, 'complaints', filter] as const,
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const reply = await platformComplaintsControllerList({
+        client: api,
+        query: { filter, page: pageParam, pageSize: PAGE_SIZE },
+        throwOnError: true,
+      });
+
+      return platformComplaintListSchema.parse(reply.data);
+    },
+    getNextPageParam: nextPage,
+  });
+
+/** One complaint, its message and every reply. */
+export const complaintQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...CONSOLE_KEY, 'complaint', id] as const,
+    queryFn: async () => {
+      const reply = await platformComplaintsControllerFind({
+        client: api,
+        path: { id },
+        throwOnError: true,
+      });
+
+      return platformComplaintDetailSchema.parse(reply.data);
+    },
+  });
+
+/** Mela's fees on door sales no payout has netted (decision 470), longest owed first. */
+export const doorFeesQuery = infiniteQueryOptions({
+  queryKey: [...CONSOLE_KEY, 'door-fees'] as const,
+  initialPageParam: 1,
+  queryFn: async ({ pageParam }) => {
+    const reply = await platformDoorFeesControllerOwed({
+      client: api,
+      query: { page: pageParam, pageSize: PAGE_SIZE },
+      throwOnError: true,
+    });
+
+    return doorFeesOwedListSchema.parse(reply.data);
+  },
+  getNextPageParam: nextPage,
+});
+
+/** Any order on Mela, by its code, the buyer or its payment, for a buyer who writes to Mela. */
+export const ordersQuery = (status: OrderStatus | null, q: string) =>
+  infiniteQueryOptions({
+    queryKey: [...CONSOLE_KEY, 'orders', status, q] as const,
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const reply = await platformControllerOrders({
+        client: api,
+        query: {
+          status: status ?? undefined,
+          q: q === '' ? undefined : q,
+          page: pageParam,
+          pageSize: PAGE_SIZE,
+        },
+        throwOnError: true,
+      });
+
+      return platformOrderListSchema.parse(reply.data);
     },
     getNextPageParam: nextPage,
   });

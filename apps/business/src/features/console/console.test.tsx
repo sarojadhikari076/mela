@@ -1,9 +1,15 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import type { PlatformOverview } from '@mela/contracts';
+import type {
+  PlatformComplaintDetail,
+  PlatformOverview,
+  StaffOrganizerCheck,
+} from '@mela/contracts';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { renderScreen } from '../../../test/render';
 
+import { CheckPage } from './check-page';
+import { ComplaintPage } from './complaint-page';
 import { ACTIONS } from './console-actions';
 import { ConsoleHome } from './console-home';
 import { attentionHref, consoleGroups } from './console-pages';
@@ -40,6 +46,63 @@ const OVERVIEW = {
   topOrganizations: [],
 } satisfies PlatformOverview;
 
+const ORGANISATION = {
+  id: '0f5c8a2e-6c4b-4f1e-9a3d-2b7c1e4d5f60',
+  name: 'Dhun Live',
+  slug: 'dhun-live',
+};
+
+const CHECK = {
+  organization: ORGANISATION,
+  status: 'SUBMITTED',
+  kind: 'INDIVIDUAL',
+  legalName: 'Pemba Lama',
+  panNumber: '301234567',
+  registrationNumber: '',
+  address: 'Jhamsikhel Road, Lalitpur 3',
+  phone: '+9779812345678',
+  bankName: 'Nabil Bank',
+  bankBranch: 'Pulchowk',
+  accountName: 'Pemba Lama',
+  accountNumberLast4: '7890',
+  documents: [],
+  missing: [],
+  reviewNote: '',
+  submittedAt: '2026-11-18T09:00:00.000Z',
+  reviewedAt: null,
+  approvedAt: null,
+  canBePaid: false,
+  version: 2,
+} satisfies StaffOrganizerCheck;
+
+const COMPLAINT = {
+  id: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+  reference: 'CMP-R3WD8H',
+  name: 'Daniel Price',
+  email: 'daniel.price@example.com',
+  phone: '',
+  category: 'PAYMENT',
+  status: 'OPEN',
+  orderCode: null,
+  organizationName: null,
+  assigneeName: null,
+  assigneeId: null,
+  dueAt: '2026-11-16T09:00:00.000Z',
+  isOverdue: true,
+  createdAt: '2026-11-01T09:00:00.000Z',
+  resolvedAt: null,
+  message: 'My card shows two payments.',
+  language: 'en',
+  replies: [
+    {
+      id: '2a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+      authorName: 'Sam Support',
+      body: 'We have asked Stripe to confirm.',
+      createdAt: '2026-11-04T09:00:00.000Z',
+    },
+  ],
+} satisfies PlatformComplaintDetail;
+
 describe('Mela’s console in Mela Business (decision 1029)', () => {
   it('leads with the last 30 days, then what needs someone, then its pages', async () => {
     const onOpen = jest.fn();
@@ -74,7 +137,13 @@ describe('Mela’s console in Mela Business (decision 1029)', () => {
     const groups = consoleGroups();
 
     expect(groups.map(({ title }) => title)).toEqual(['Review', 'Money']);
-    expect(groups[1]?.pages.map(({ id }) => id)).toEqual(['payouts', 'refunds']);
+    expect(groups[0]?.pages.map(({ id }) => id)).toEqual(['events', 'checks', 'complaints']);
+    expect(groups[1]?.pages.map(({ id }) => id)).toEqual([
+      'payouts',
+      'refunds',
+      'doorFees',
+      'orders',
+    ]);
   });
 
   it('asks a reason by the API’s rule before a listing is declined', async () => {
@@ -104,5 +173,50 @@ describe('Mela’s console in Mela Business (decision 1029)', () => {
     expect(ACTIONS.payoutPaid.reason?.rule.safeParse('NBL-2026-0042').success).toBe(true);
     expect(ACTIONS.payoutApprove.reason).toBeUndefined();
     expect(ACTIONS.takeDown.isDestructive).toBe(true);
+  });
+
+  it('decides a waiting check only for an admin, and opens the number after a yes', async () => {
+    const onDecide = jest.fn();
+    const onReveal = jest.fn();
+    const page = {
+      check: CHECK,
+      accountNumber: null,
+      onReveal,
+      onDocument: jest.fn(),
+      onDecide,
+    };
+
+    await renderScreen(<CheckPage {...page} isAdmin={false} />);
+    expect(screen.queryByText('Approve')).toBeNull();
+    expect(screen.getByText('••••7890')).toBeTruthy();
+
+    await renderScreen(<CheckPage {...page} isAdmin />);
+    await fireEvent.press(screen.getByText('Ask for changes'));
+    expect(onDecide).toHaveBeenCalledWith('checkChanges');
+    await fireEvent.press(screen.getByText('Account number'));
+    expect(onReveal).toHaveBeenCalled();
+    expect(screen.getByText('+977 981-2345678')).toBeTruthy();
+  });
+
+  it('shows the whole conversation, and won’t send an empty reply', async () => {
+    const onReply = jest.fn((_body: string) => Promise.resolve(null));
+
+    await renderScreen(
+      <ComplaintPage
+        complaint={COMPLAINT}
+        isMine={false}
+        onAssign={jest.fn()}
+        onReply={onReply}
+        onResolve={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText('My card shows two payments.')).toBeTruthy();
+    expect(screen.getByText('We have asked Stripe to confirm.')).toBeTruthy();
+    expect(screen.getByText('Take it')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Send reply'));
+    expect(await screen.findByText('Write the reply')).toBeTruthy();
+    expect(onReply).not.toHaveBeenCalled();
   });
 });

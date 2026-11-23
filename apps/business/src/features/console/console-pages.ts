@@ -7,6 +7,10 @@ const PAGES = {
   events: { title: 'Events', icon: 'event', href: '/console-events' },
   payouts: { title: 'Payouts', icon: 'payout', href: '/console-payouts' },
   refunds: { title: 'Refunds to send', icon: 'refund', href: '/console-refunds' },
+  checks: { title: 'Organiser checks', icon: 'shield', href: '/console-checks' },
+  complaints: { title: 'Complaints', icon: 'message', href: '/console-complaints' },
+  doorFees: { title: 'Door fees', icon: 'card', href: '/console-door-fees' },
+  orders: { title: 'Orders', icon: 'orders', href: '/console-orders' },
 } as const satisfies Record<string, { title: string; icon: IconName; href: Href }>;
 
 export type ConsolePageId = keyof typeof PAGES;

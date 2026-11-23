@@ -4,8 +4,9 @@ import {
   markRefundFailedSchema,
   markRefundSentSchema,
   platformReasonTextSchema,
+  recordDoorFeePaymentSchema,
 } from '@mela/contracts';
-import type { z } from 'zod';
+import { z as zod } from 'zod';
 
 /** Everything the console's staff do to a listing, a refund or a payout (decision 1029). */
 export const CONSOLE_ACTIONS = [
@@ -19,6 +20,11 @@ export const CONSOLE_ACTIONS = [
   'payoutPaid',
   'payoutFailed',
   'payoutCancel',
+  'checkApprove',
+  'checkChanges',
+  'checkReject',
+  'complaintResolve',
+  'doorFeePaid',
 ] as const;
 
 export type ConsoleAction = (typeof CONSOLE_ACTIONS)[number];
@@ -41,13 +47,20 @@ export type ActionCopy = {
   reason?: {
     label: string;
     hint?: string;
-    rule: z.ZodType<string>;
+    rule: zod.ZodType<string>;
     /** A bank's or a wallet's reference, typed as given, rather than a sentence. */
     isReference?: boolean;
   };
 };
 
 const reasonRule = platformReasonTextSchema;
+
+/** What the organiser is told to change, which the API needs at least ten characters of. */
+const noteRule = zod
+  .string()
+  .trim()
+  .min(10, 'Say what the organiser needs to do, in at least 10 characters')
+  .max(1000, 'Use 1000 characters or fewer');
 
 export const ACTIONS: Record<ConsoleAction, ActionCopy> = {
   list: {
@@ -152,6 +165,54 @@ export const ACTIONS: Record<ConsoleAction, ActionCopy> = {
     done: () => 'Cancelled. The money is back in their balance',
     isDestructive: true,
     reason: { label: 'Why', rule: reasonRule },
+  },
+  checkApprove: {
+    label: 'Approve',
+    title: () => 'Approve this check?',
+    body: 'Mela can then pay this organiser out to the account named here. The owner is emailed.',
+    confirm: 'Approve',
+    done: (name) => `${name}’s check is approved`,
+    isDestructive: false,
+  },
+  checkChanges: {
+    label: 'Ask for changes',
+    title: () => 'Ask for changes?',
+    body: 'The owner is emailed what you write, and can fix it and send the check again.',
+    confirm: 'Ask for changes',
+    done: () => 'Changes asked for',
+    isDestructive: false,
+    reason: { label: 'What they need to do', rule: noteRule },
+  },
+  checkReject: {
+    label: 'Refuse',
+    title: () => 'Refuse this check?',
+    body: 'A refused check is final: the owner can no longer change it, and nothing is paid out. Use Ask for changes for anything they can fix.',
+    confirm: 'Refuse',
+    done: () => 'Refused',
+    isDestructive: true,
+    reason: { label: 'Why', rule: noteRule },
+  },
+  complaintResolve: {
+    label: 'Resolve',
+    title: (reference) => `Resolve ${reference}?`,
+    body: 'It leaves the open queue. The buyer isn’t emailed, so reply first if they should hear from us.',
+    confirm: 'Resolve',
+    done: (reference) => `${reference} is resolved`,
+    isDestructive: false,
+    reason: { label: 'How it was resolved', hint: 'For the log.', rule: reasonRule },
+  },
+  doorFeePaid: {
+    label: 'Record payment',
+    title: (subject) => `${subject}?`,
+    body: 'Record it only once the money has reached Mela’s account. Every door fee the organiser still owes in that currency is settled.',
+    confirm: 'Record payment',
+    done: () => 'Payment recorded',
+    isDestructive: false,
+    reason: {
+      label: 'The bank’s reference',
+      rule: recordDoorFeePaymentSchema.shape.reference,
+      isReference: true,
+    },
   },
 };
 

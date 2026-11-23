@@ -1,5 +1,22 @@
-import type { PlatformEvent, PlatformPayout, RefundByHand } from '@mela/contracts';
-import { formatDate, formatMoney, PAYMENT_PROVIDER_LABELS } from '@mela/i18n';
+import {
+  ORDER_STATUS_LABELS,
+  type DoorFeesOwed,
+  type OrganizerCheckRow,
+  type OrganizerCheckStatus,
+  type PlatformComplaint,
+  type PlatformEvent,
+  type PlatformOrder,
+  type PlatformPayout,
+  type RefundByHand,
+} from '@mela/contracts';
+import {
+  CHECK_STATUS_LABELS,
+  COMPLAINT_CATEGORY_LABELS,
+  COMPLAINT_STATUS_LABELS,
+  formatDate,
+  formatMoney,
+  PAYMENT_PROVIDER_LABELS,
+} from '@mela/i18n';
 import { ListRow } from '@mela/native/ui/row';
 import { Chip } from 'heroui-native';
 
@@ -101,6 +118,123 @@ export function PayoutLine({ payout, onOpen }: PayoutLineProps) {
       subtitle={`${payout.bankName} ••${payout.accountNumberLast4} · ${formatDate(payout.requestedAt)}`}
       title={payout.organization.name}
       value={formatMoney(payout.amount)}
+    />
+  );
+}
+
+const CHECK_COLORS = {
+  DRAFT: 'default',
+  SUBMITTED: 'warning',
+  CHANGES_REQUESTED: 'warning',
+  APPROVED: 'success',
+  REJECTED: 'danger',
+} as const satisfies Record<OrganizerCheckStatus, 'success' | 'warning' | 'danger' | 'default'>;
+
+type CheckLineProps = {
+  check: OrganizerCheckRow;
+  /** Its state at the end, where the list isn't already one state. */
+  isStateShown: boolean;
+  onOpen: (check: OrganizerCheckRow) => void;
+};
+
+/** One organiser's check: who they say they are, their organisation, and where it stands. */
+export function CheckLine({ check, isStateShown, onOpen }: CheckLineProps) {
+  return (
+    <ListRow
+      onPress={() => {
+        onOpen(check);
+      }}
+      subtitle={[
+        check.organization.name,
+        check.kind === 'COMPANY' ? 'Company' : 'Person',
+        check.submittedAt === null ? null : formatDate(check.submittedAt),
+      ]
+        .filter((part) => part !== null)
+        .join(' · ')}
+      title={check.legalName === '' ? check.organization.name : check.legalName}
+      trailing={
+        isStateShown ? (
+          <Chip color={CHECK_COLORS[check.status]} size="sm" variant="soft">
+            {CHECK_STATUS_LABELS[check.status]}
+          </Chip>
+        ) : undefined
+      }
+    />
+  );
+}
+
+type ComplaintLineProps = {
+  complaint: PlatformComplaint;
+  onOpen: (complaint: PlatformComplaint) => void;
+};
+
+/** One complaint: its reference and who wrote, what about, who has it, and if it's overdue. */
+export function ComplaintLine({ complaint, onOpen }: ComplaintLineProps) {
+  return (
+    <ListRow
+      onPress={() => {
+        onOpen(complaint);
+      }}
+      subtitle={[
+        COMPLAINT_CATEGORY_LABELS[complaint.category],
+        complaint.organizationName,
+        complaint.assigneeName ?? 'Nobody has it',
+      ]
+        .filter((part) => part !== null)
+        .join(' · ')}
+      title={`${complaint.reference} · ${complaint.name}`}
+      trailing={
+        complaint.isOverdue && complaint.status !== 'RESOLVED' ? (
+          <Chip color="danger" size="sm" variant="soft">
+            Overdue
+          </Chip>
+        ) : (
+          <Chip
+            color={complaint.status === 'RESOLVED' ? 'success' : 'default'}
+            size="sm"
+            variant="soft"
+          >
+            {COMPLAINT_STATUS_LABELS[complaint.status]}
+          </Chip>
+        )
+      }
+    />
+  );
+}
+
+type DoorFeeLineProps = { owed: DoorFeesOwed; onOpen: (owed: DoorFeesOwed) => void };
+
+/** What one organisation owes Mela for its door sales in one currency, and since when. */
+export function DoorFeeLine({ owed, onOpen }: DoorFeeLineProps) {
+  return (
+    <ListRow
+      onPress={() => {
+        onOpen(owed);
+      }}
+      pressOpens="menu"
+      subtitle={`${String(owed.sales)} ${owed.sales === 1 ? 'sale' : 'sales'} · since ${formatDate(owed.oldestSaleAt)}`}
+      title={owed.organization.name}
+      value={formatMoney(owed.amount)}
+    />
+  );
+}
+
+type ConsoleOrderLineProps = { order: PlatformOrder; onOpen: (order: PlatformOrder) => void };
+
+/** One order anywhere on Mela: its code and buyer, its event and organiser, what was paid. */
+export function ConsoleOrderLine({ order, onOpen }: ConsoleOrderLineProps) {
+  return (
+    <ListRow
+      onPress={() => {
+        onOpen(order);
+      }}
+      pressOpens="menu"
+      subtitle={`${order.eventName} · ${order.organizationName}`}
+      title={`${order.code} · ${order.buyerName}`}
+      value={formatMoney(order.total)}
+      valueDetail={
+        order.status === 'PAID' ? formatDate(order.paidAt) : ORDER_STATUS_LABELS[order.status]
+      }
     />
   );
 }
