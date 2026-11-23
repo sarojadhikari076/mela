@@ -14,14 +14,7 @@ export { HydrationMarker } from './hydration-marker.js';
 export { FieldsetUntilHydrated } from './until-hydrated.js';
 export { IconButton, type IconButtonProps } from './icon-button.js';
 export { PendingButton, type PendingButtonProps } from './pending-button.js';
-export {
-  CanopyMark,
-  LOCKUP,
-  Logo,
-  SMALL_MASTER_BELOW,
-  type CanopyMarkProps,
-  type LogoProps,
-} from './logo.js';
+export { CanopyMark, LOCKUP, Logo, type CanopyMarkProps, type LogoProps } from './logo.js';
 export { PosterFallback, type PosterFallbackProps } from './poster-fallback.js';
 export { Problem, type ProblemProps } from './problem.js';
 export { saveBlob } from './save-blob.js';

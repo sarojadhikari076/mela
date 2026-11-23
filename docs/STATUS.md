@@ -46,7 +46,7 @@ storefront (`/sign-in`, `/account`). **Mela** (1035-1051, `apps/mobile`, Metro o
 Search, events, checkout to Stripe's sheet, Tickets offline, links, Account; B5 (1042-1045) the
 family pack; B6 (1048-1051) problems, complaints, your data and deletion, legal pages and six
 pushes. B5's and B6's exit tests passed on the simulator. The storefront's account downloads and
-deletes too (1052). Both apps run on the Android emulator (1053). **Next:** the gate. Not gated.
+deletes too (1052). Android (1053). One mark, no-cover posters (1054). Not gated; **next:** the gate.
 
 ## The deployment
 

@@ -34,8 +34,9 @@ describe('CanopyMark', () => {
     expect(markup).toMatch(/<svg[^>]* width="47"/);
   });
 
-  it('draws the small master below 24 pixels, with no bites in the valance', () => {
-    expect(renderToStaticMarkup(<CanopyMark size={20} />)).toContain('M1 36H63V44H1Z');
+  // Decision 1054: one master, so a favicon's mark is the app icon's and the header's.
+  it("keeps the valance's ticket bites at every size", () => {
+    expect(renderToStaticMarkup(<CanopyMark size={16} />)).toContain('a3.75 3.75');
     expect(renderToStaticMarkup(<CanopyMark size={47} />)).toContain('a3.75 3.75');
   });
 });

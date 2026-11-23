@@ -1,15 +1,14 @@
-const HUE_RANGE = 220;
+import { artworkStops, type ArtworkStop } from '@mela/contracts';
+
+const oklch = ({ lightness, chroma, hue }: ArtworkStop) =>
+  `oklch(${String(lightness)} ${String(chroma)} ${String(hue)})`;
 
 /**
- * Stable for an event, so it keeps its look until the organiser adds real artwork. The range stops
- * short of purple, which doc 04 rules out.
+ * An event's stand-in artwork as a CSS gradient, from `artworkStops` in `@mela/contracts`, which
+ * Mela draws from too (decision 1054): stable for an event until the organiser adds real artwork.
  */
 export function artworkGradient(id: string): string {
-  let hue = 0;
+  const [from, to] = artworkStops(id);
 
-  for (const character of id) {
-    hue = (hue * 31 + character.charCodeAt(0)) % HUE_RANGE;
-  }
-
-  return `linear-gradient(135deg, oklch(0.5 0.1 ${String(hue)}), oklch(0.3 0.08 ${String(hue + 50)}))`;
+  return `linear-gradient(135deg, ${oklch(from)}, ${oklch(to)})`;
 }

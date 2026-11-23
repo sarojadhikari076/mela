@@ -5,6 +5,7 @@ import { Text } from '@mela/native/text';
 import { Notice } from '@mela/native/ui/form-field';
 import { Icon } from '@mela/native/ui/icon';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import { useQuery } from '@tanstack/react-query';
 import { Button, cn, Input, LinkButton, TextField } from 'heroui-native';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
@@ -13,6 +14,7 @@ import { useTranslations } from 'use-intl';
 
 import { EventImage } from '../../shared/event-image';
 import { useCardDate } from '../../shared/event-words';
+import { eventQuery } from '../../shared/public-events';
 
 type HoldPillProps = { expiresAt: string; onUp: () => void };
 
@@ -81,10 +83,17 @@ type EventLineProps = { checkout: CheckoutView };
 /** What's being bought for: the event's artwork, when and where. */
 export function EventLine({ checkout }: EventLineProps) {
   const cardDate = useCardDate();
+  // The event page is behind the checkout, so its answer is already kept: the poster's colours are
+  // the ones the buyer just saw (seeded by the event's id, as everywhere).
+  const event = useQuery(eventQuery(checkout.eventSlug));
 
   return (
     <View className="flex-row items-center gap-3">
-      <EventImage className="h-14 w-20 rounded-xl" url={checkout.event.coverImageUrl} />
+      <EventImage
+        className="h-14 w-20 rounded-xl"
+        poster={{ seed: event.data?.id ?? checkout.eventSlug }}
+        url={checkout.event.coverImageUrl}
+      />
       <View className="flex-1 gap-0.5">
         <Text className="text-base font-semibold text-foreground" numberOfLines={2}>
           {checkout.eventName}

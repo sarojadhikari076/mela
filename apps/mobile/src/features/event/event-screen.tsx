@@ -66,8 +66,10 @@ export function EventScreen({
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}
       >
+        {/* The name is the page's heading just below, so the poster is its colours alone. */}
         <EventImage
           isPriority
+          poster={{ seed: event.id }}
           style={{ width, height: Math.round((width * 4) / 5) }}
           url={event.coverImageUrl}
         />

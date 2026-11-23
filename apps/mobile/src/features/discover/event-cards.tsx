@@ -8,6 +8,7 @@ import { useCardDate, usePriceLine } from '../../shared/event-words';
 
 type CardEvent = Pick<
   PublicEventCard,
+  | 'id'
   | 'slug'
   | 'name'
   | 'startsAt'
@@ -55,7 +56,11 @@ export function EventPoster({
       style={{ width }}
     >
       <View className="gap-3">
-        <EventImage className="aspect-[4/3] rounded-3xl" url={event.coverImageUrl} />
+        <EventImage
+          className="aspect-[4/3] rounded-3xl"
+          poster={{ seed: event.id, name: event.name }}
+          url={event.coverImageUrl}
+        />
         <View className="gap-1 px-0.5">
           <Text className="text-sm font-semibold text-accent">{cardDate(event)}</Text>
           <Text className="text-xl font-bold leading-[26px] text-foreground" numberOfLines={2}>
@@ -90,7 +95,11 @@ export function EventRow({ event, onOpen, onPressIn }: EventCardProps) {
       onPressIn={() => onPressIn?.(event.slug)}
     >
       <View className="flex-row items-center gap-4 py-2.5">
-        <EventImage className="h-[76px] w-[104px] rounded-2xl" url={event.coverImageUrl} />
+        <EventImage
+          className="h-[76px] w-[104px] rounded-2xl"
+          poster={{ seed: event.id }}
+          url={event.coverImageUrl}
+        />
         <View className="flex-1 gap-0.5">
           <Text className="text-[13px] font-semibold text-accent">{cardDate(event)}</Text>
           <Text

@@ -56,8 +56,10 @@ Mela should feel like a well-made physical ticket: tactile, confident and a litt
 
 **The canopy** (doc 14, decision 348): two bays of a market stall, on two poles, with a scalloped
 valance. A mela is a market and a market is a row of stalls, so the mark is a picture of the
-product rather than of a festival. It lives in `packages/ui/src/logo.tsx` and is drawn in
-`currentColor`, which is what makes it correct in both themes, in monochrome, and on top of an
+product rather than of a festival. Its geometry lives once, in `CANOPY_PATHS`
+(`packages/contracts/src/canopy-mark.ts`): the web's `CanopyMark`, the apps' `MelaMark`, and every
+app icon, favicon, install icon and splash, which `scripts/brand-icons.mjs` writes, all draw it
+(decision 1054). On the web it is drawn in `currentColor`, which is what makes it correct in both themes, in monochrome, and on top of an
 organiser's own brand colour without anything having to know which.
 
 Geometry, in a 64-unit box: ridge 16, valley 29, eave 36, valance 36–43, poles 43–59.
@@ -66,7 +68,7 @@ Geometry, in a 64-unit box: ridge 16, valley 29, eave 36, valance 36–43, poles
 |---|---|
 | **The valance overhangs the roof by 4 units each side** (roof `x 6–58`, valance `x 2–62`) | Drawn flush, the shape reads as two mountains. Five proportion studies showed this is the fix, not the pitch: an awning overhangs its frame and a mountain does not. Remove the overhang and the mark becomes generic |
 | **The valance's 8 bites are the ticket notch** | `STUB_SDF` in `packages/ui/src/stub-sdf.ts` takes a semicircle out of each stub edge at half that edge's depth. The valance takes eight out of a 7-deep band at `r=3.75`, also half. Same gesture, two scales |
-| **Two masters, switched at 24px** (`SMALL_MASTER_BELOW`) | A bite is 3.75 units deep in a 64-unit box, which at 16px is **0.94px** — under one device pixel, so it renders as a grey smear. Below the threshold the bites go, the valance deepens 7→8 and the poles thicken 6.5→8 |
+| **One master at every size** (decision 1054, replacing the small master below 24px) | The scalloped valance is what people recognise, so a plain one in a tab or on a home screen read as a different mark. At 16px a bite is 0.94px deep and softens into the edge rather than vanishing; at 32px, a high-density tab's size, it reads. The owner chose the same mark everywhere over a crisper plain one at the smallest sizes |
 | **Lockup: the ridge sits on the cap line, the pole feet on the baseline** | Measured, not eyeballed: the wordmark is set in Space Grotesk, whose cap height is 0.700em (its OS/2 table), and the mark spans ridge-to-feet across 43 of its 64 units, so the mark is sized `0.700/0.672` (1.042em) of the font size. Its feet sit 5/64 above its own bottom edge, and a replaced element's baseline is synthesised from its **border** box — a negative margin is ignored — so a `translateY` of 0.081em drops the feet onto the baseline. `LOCKUP` in `packages/ui/src/logo.tsx` holds the three numbers (mark, drop, the 0.38em gap); `Logo` spells them as classes and the share cards draw with them (decision 619) |
 | **Devanagari is set 1.07× (0.687/0.642)** | Mukta 800's shirorekha is 0.642em. At 1.07× it lands on the same line as the Latin cap, so one rule covers both scripts instead of two. This matters for Nepal |
 
