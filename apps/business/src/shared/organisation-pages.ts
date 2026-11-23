@@ -17,6 +17,8 @@ const BUILT = {
   general: { icon: 'settings', href: '/organisation-general' },
   branding: { icon: 'palette', href: '/organisation-branding' },
   profile: { icon: 'profileCard', href: '/organisation-profile' },
+  payments: { icon: 'card', href: '/organisation-payments' },
+  tax: { icon: 'percent', href: '/organisation-tax' },
   plan: { icon: 'chart', href: '/organisation-plan' },
   team: { icon: 'team', href: '/team' },
   activity: { icon: 'clock', href: '/organisation-activity' },

@@ -263,6 +263,10 @@ catalogs:
     # The function sheet's PDF printed, or shared to the kitchen's WhatsApp (decision 1000).
     expo-print: 58.0.9
     expo-sharing: 58.0.23
+    # Stripe's onboarding in the phone's own in-app browser, and the rupee check's documents
+    # picked from Files (decisions 1025, 1027): Expo's pins for SDK 58.
+    expo-web-browser: 58.1.0
+    expo-document-picker: 58.0.5
     # Push: a new enquiry, a payment due tomorrow, the morning's functions (decisions 977, 1001).
     expo-notifications: 58.1.9
     # The door: reading a ticket's QR with the phone's camera until the spike decides (971, 1005),

@@ -43,8 +43,8 @@ events, money and pushes; the design system (1015, doc 04's "Mela Business on a 
 with two-step on the phone, connected accounts, devices, organisations, creating one) and the team
 (1018: invite, resend, withdraw, change a role, remove), general and the plan (1019), venue setup
 (1020: halls, shifts, price card, terms), branding, public profile and activity (1021), sign-up
-(1022). **Next:** payments with Stripe, the rupee check and tax; the new-event wizard and tickets;
-then M7. Not yet gated: run `pnpm gate` in a worktree.
+(1022), payments with Stripe, tax and the rupee check (1025-1027). **Event setup** (1023, 1024) is
+being built on a worktree branch, to merge. **Next:** merge it; then M7. Not yet gated.
 
 ## The deployment
 

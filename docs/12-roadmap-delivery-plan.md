@@ -660,8 +660,8 @@ notification.
 - [x] Organisation settings: the team and invitations (decision 1018)
 - [x] Organisation settings: general, plan and limits (decision 1019)
 - [x] Organisation settings: branding, public profile, activity (decision 1021)
-- [ ] Organisation settings: payments with Stripe's onboarding in an in-app browser, the rupee
-  check, tax
+- [x] Organisation settings: payments with Stripe's onboarding in an in-app browser (1025), tax
+  (1026), the rupee check (1027)
 
 **M6 exit test:** a new organiser, on a phone only and with no help, signs up, connects Stripe in
 test mode, publishes an event with two ticket types and an add-on, and a buyer buys it in Mela.
