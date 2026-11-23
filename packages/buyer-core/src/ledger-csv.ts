@@ -20,6 +20,51 @@ export type LedgerCsvWords = {
   time: (iso: string) => string;
 };
 
+/** The messages a ledger's file is written with, by their keys under `gifts` in both apps. */
+export type LedgerWordKey =
+  | 'csv.giver'
+  | 'csv.amount'
+  | 'csv.method'
+  | 'csv.note'
+  | 'csv.day'
+  | 'csv.time'
+  | 'csv.writer'
+  | 'csv.struck'
+  | 'ledger.host'
+  | 'table.struck'
+  | 'form.methods.CASH'
+  | 'form.methods.QR'
+  | 'form.methods.GOODS';
+
+type LedgerWhen = Pick<LedgerCsvWords, 'day' | 'time'>;
+
+/** A ledger file's words from the app's own messages, and its day and time as the page writes them. */
+export function ledgerCsvWords(
+  say: (key: LedgerWordKey) => string,
+  when: LedgerWhen,
+): LedgerCsvWords {
+  return {
+    headers: [
+      say('csv.giver'),
+      say('csv.amount'),
+      say('csv.method'),
+      say('csv.note'),
+      say('csv.day'),
+      say('csv.time'),
+      say('csv.writer'),
+      say('csv.struck'),
+    ],
+    method: {
+      CASH: say('form.methods.CASH'),
+      QR: say('form.methods.QR'),
+      GOODS: say('form.methods.GOODS'),
+    },
+    host: say('ledger.host'),
+    struck: say('table.struck'),
+    ...when,
+  };
+}
+
 /** Excel reads a file as UTF-8 only with this mark first, and Devanagari is nothing without it. */
 const BYTE_ORDER_MARK = '\uFEFF';
 
@@ -33,14 +78,15 @@ function cell(value: string | number): string {
 
 /**
  * The function's ledger as a spreadsheet (decision 957), the family's own copy: every entry, struck
- * ones marked, amounts as whole rupees a spreadsheet can add. Built in the browser from the ledger
- * already on the page, so the file goes nowhere but the family's phone.
+ * ones marked, amounts as whole rupees a spreadsheet can add. Built on the phone from the ledger
+ * already on screen, in the browser or in Mela, so the file goes nowhere but the family's phone.
  */
 export function ledgerCsv(entries: readonly GiftEntry[], words: LedgerCsvWords): string {
   const rows = [
     words.headers,
-    ...entries
-      .toReversed()
+    // The ledger reads newest first; the file reads as the book was written.
+    ...[...entries]
+      .reverse()
       .map((entry) => [
         entry.giver,
         entry.amountMinor === null ? '' : entry.amountMinor / 100,

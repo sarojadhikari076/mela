@@ -112,10 +112,11 @@ export const BUSINESS_ANDROID_PATHS = {
 } as const;
 
 /*
- * Links into Mela from the storefront's own addresses (doc 23's links, decision 1040). The
- * storefront serves Apple's and Google's files from these, the app claims the same paths, and
+ * Links into Mela from the storefront's own addresses (doc 23's links, decisions 1040 and 1042).
+ * The storefront serves Apple's and Google's files from these, the app claims the same paths, and
  * opens each at its own screen. Only pages Mela has a screen for are claimed: an event's checkout
- * and help stay on the web, so a payment the web started comes back to the web.
+ * and help stay on the web, so a payment the web started comes back to the web, and the hall's
+ * screen of a page from abroad stays in a TV's browser.
  */
 
 /** The storefront's Nepali pages, under `/ne`, open the same screens. */
@@ -133,6 +134,21 @@ const MELA_PAGES: Record<string, string> = {
 /** Pages Mela answers at the same path, with what the address asks kept. */
 const MELA_AS_IS = ['/events', '/find-tickets'] as const;
 
+/** A family's page (doc 22's family pack, B5): My functions, and each function's own pages. */
+const FAMILY = 'f';
+const FAMILY_PAGES = ['table', 'gifts', 'abroad'] as const;
+
+/**
+ * Pages opened by a key in the link's fragment, as the venue or the family sent them: a quote, a
+ * receipt and a household's invitation. The key goes to the screen inside the app, as an order's
+ * token does, and never into an address a server reads (decision 253).
+ */
+const KEYED_PAGES: Record<string, string> = { q: '/quote', receipts: '/receipt', i: '/invitation' };
+
+/** The page from abroad, by its key in the path (decision 959); its hall's screen stays on the TV. */
+const ABROAD = 'a';
+const ABROAD_KEY = /^[\w-]{22}$/;
+
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ORDER_CODE = /^[A-Z0-9-]{4,40}$/;
 
@@ -142,24 +158,51 @@ const withoutLanguage = (pathname: string) =>
     ? pathname.slice(NEPALI.length) || '/'
     : pathname;
 
-/** An order's screen, its token from the link's fragment as its parameter. */
-function orderPath(code: string, hash: string): string {
+/** A screen opened by a token, the token from the link's fragment as its parameter. */
+function withToken(screen: string, hash: string): string {
   const token = hash.replace(/^#/, '');
 
-  return token === ''
-    ? `/order/${code}`
-    : `/order/${code}?${new URLSearchParams({ token }).toString()}`;
+  return token === '' ? screen : `${screen}?${new URLSearchParams({ token }).toString()}`;
 }
 
 /** A page of one id, such as `/e/<slug>`: its screen, or null when it isn't one of Mela's. */
 function onePagePath(section: string, id: string, hash: string): string | null {
   if (section === 'orders') {
-    return ORDER_CODE.test(id) ? orderPath(id, hash) : null;
+    return ORDER_CODE.test(id) ? withToken(`/order/${id}`, hash) : null;
+  }
+
+  const keyed = KEYED_PAGES[section];
+
+  if (keyed !== undefined) {
+    return UUID.test(id) ? withToken(`${keyed}/${id}`, hash) : null;
+  }
+
+  if (section === ABROAD) {
+    return ABROAD_KEY.test(id) ? `/abroad/${id}` : null;
   }
 
   const screen = MELA_PAGES[section];
 
   return screen !== undefined && SLUG.test(id) ? `${screen}/${id}` : null;
+}
+
+/** `/f`, `/f/<booking>` and its own pages: My functions, the family's page, and each of them. */
+function familyPath(parts: readonly string[]): string | null {
+  const [id, page, ...rest] = parts;
+
+  if (id === undefined || id === '') {
+    return '/functions';
+  }
+
+  if (!UUID.test(id) || rest.length > 0) {
+    return null;
+  }
+
+  if (page === undefined) {
+    return `/function/${id}`;
+  }
+
+  return FAMILY_PAGES.some((each) => each === page) ? `/function/${id}/${page}` : null;
 }
 
 /**
@@ -176,6 +219,10 @@ export function melaAppPath(pathname: string, search = '', hash = ''): string | 
 
   const [, section = '', id = '', ...rest] = path.split('/');
 
+  if (section === FAMILY) {
+    return familyPath([id, ...rest]);
+  }
+
   return rest.length > 0 || id === '' ? null : onePagePath(section, id, hash);
 }
 
@@ -185,8 +232,8 @@ const bothLanguages = (path: string, exclude = false) =>
 
 /**
  * The storefront's `apple-app-site-association`: the pages Mela opens, an event's own pages under
- * it excluded first (its checkout and help stay on the web), and the storefront's passwords for
- * the app's sign-in.
+ * it and the hall's screen of a page from abroad excluded first (they stay on the web), and the
+ * storefront's passwords for the app's sign-in.
  */
 export function melaAppleAppSiteAssociation(teamId: string) {
   const appId = `${teamId}.${NATIVE_APP_IDS.mobile}`;
@@ -198,9 +245,14 @@ export function melaAppleAppSiteAssociation(teamId: string) {
           appIDs: [appId],
           components: [
             ...bothLanguages('/e/*/*', true),
+            ...bothLanguages(`/${ABROAD}/*/screen`, true),
             ...Object.keys(MELA_PAGES).flatMap((section) => bothLanguages(`/${section}/*`)),
             ...bothLanguages('/orders/*'),
             ...MELA_AS_IS.flatMap((path) => bothLanguages(path)),
+            ...bothLanguages(`/${FAMILY}`),
+            ...[FAMILY, ...Object.keys(KEYED_PAGES), ABROAD].flatMap((section) =>
+              bothLanguages(`/${section}/*`),
+            ),
           ],
         },
       ],
@@ -227,15 +279,21 @@ export function melaAndroidAssetLinks(fingerprints: readonly string[]) {
 }
 
 /**
- * What Mela's intent filters claim. Android can't exclude a path, so an event is claimed by an
- * advanced pattern of exactly one slug (Android 12 and later), which leaves its checkout and help
- * to the web; older Android opens events in the browser.
+ * What Mela's intent filters claim. Android can't exclude a path, so an event and a page from
+ * abroad are claimed by an advanced pattern of exactly one slug or key (Android 12 and later),
+ * which leaves an event's checkout and help, and the hall's screen, to the web; older Android
+ * opens them in the browser.
  */
 export const MELA_ANDROID_PATHS = {
-  patterns: ['/e/[^/]+', `${NEPALI}/e/[^/]+`],
-  prefixes: ['o', 'artists', 'venues', 'cities', 'orders'].flatMap((section) => [
-    `/${section}/`,
-    `${NEPALI}/${section}/`,
-  ]),
-  paths: MELA_AS_IS.flatMap((path) => [path, `${NEPALI}${path}`]),
+  patterns: ['e', ABROAD].flatMap((section) => [`/${section}/[^/]+`, `${NEPALI}/${section}/[^/]+`]),
+  prefixes: [
+    'o',
+    'artists',
+    'venues',
+    'cities',
+    'orders',
+    FAMILY,
+    ...Object.keys(KEYED_PAGES),
+  ].flatMap((section) => [`/${section}/`, `${NEPALI}/${section}/`]),
+  paths: [...MELA_AS_IS, `/${FAMILY}`].flatMap((path) => [path, `${NEPALI}${path}`]),
 } as const;

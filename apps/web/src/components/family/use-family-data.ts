@@ -7,9 +7,6 @@ import { wipeGiftTable } from '../gifts/gift-vault';
 
 import { forgetFamilySession, readFamilyToken } from './family-session';
 
-const UNAUTHORISED = 401;
-const SERVER_ERROR = 500;
-
 /** What a page shows: the gate, nothing there, no answer, or what it loaded. */
 export type FamilyLoaded<Data> =
   | { state: 'loading' }
@@ -19,15 +16,6 @@ export type FamilyLoaded<Data> =
   | { state: 'ready'; data: Data };
 
 type Answered<Data> = FamilyLoaded<Data> & { token: string };
-
-/** What a failed call means here: prove the number again, nothing there, or no answer at all. */
-export function failureOf(status: number | null): 'gate' | 'missing' | 'unreachable' {
-  if (status === UNAUTHORISED) {
-    return 'gate';
-  }
-
-  return status !== null && status < SERVER_ERROR ? 'missing' : 'unreachable';
-}
 
 /** Not yet known on the server and the first render; then the kept proof, or null. */
 const NOT_READ = undefined;

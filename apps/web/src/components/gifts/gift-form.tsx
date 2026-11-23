@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, FieldError, Form, Input, Label, TextField } from '@heroui/react';
+import { isComplete, rupeesTyped, type GiftFields } from '@mela/buyer-core';
 import {
   GIFT_METHODS,
   GIFT_NOTE_MAX_LENGTH,
@@ -10,8 +11,6 @@ import {
 import { Segmented } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, type ReactNode, type RefObject } from 'react';
-
-import { isComplete, rupeesTyped, type GiftFields } from '../../lib/gift-table';
 
 export type GiftFormProps = {
   /** An entry being corrected; empty for a new one. */

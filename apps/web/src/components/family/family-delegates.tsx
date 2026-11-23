@@ -7,6 +7,7 @@ import {
   familyControllerChangeDelegate,
   familyControllerRemoveDelegate,
 } from '@mela/api-client';
+import { shortPhone } from '@mela/buyer-core';
 import {
   MAX_DELEGATES,
   type DelegatePermission,
@@ -27,10 +28,6 @@ import { FamilyShare } from './family-share';
 
 const SECTION = 'flex flex-col gap-3 rounded-2xl border border-separator p-4';
 
-/** "+977 98…4567": enough of a number for the host to know whose it is. */
-const shownPhone = (phone: string) =>
-  `${phone.slice(0, 4)} ${phone.slice(4, 6)}…${phone.slice(-4)}`;
-
 type DelegateRowProps = {
   delegate: DelegateView;
   isBusy: boolean;
@@ -47,7 +44,7 @@ function DelegateRow({ delegate, isBusy, onPermissions, onRemove }: DelegateRowP
         <Person aria-hidden className="mt-1 shrink-0 text-muted" />
         <div className="flex min-w-0 grow flex-col">
           <span className="font-medium">{delegate.name}</span>
-          <span className="text-sm text-muted tabular-nums">{shownPhone(delegate.phone)}</span>
+          <span className="text-sm text-muted tabular-nums">{shortPhone(delegate.phone)}</span>
         </div>
         <IconButton
           icon={TrashBin}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { abroadLink, clockIn, startInstant } from './abroad';
+import { abroadLink, clockIn, startInstant } from './abroad-time.js';
 
 describe('when a function starts, for a relative abroad', () => {
   it('reads a Nepali evening start as the moment it is', () => {

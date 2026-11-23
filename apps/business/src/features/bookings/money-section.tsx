@@ -3,7 +3,8 @@ import { formatMoney } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { ProgressBar } from '@mela/native/ui/progress-bar';
 import { Section } from '@mela/native/ui/section';
-import { Card, Chip, cn, Separator } from 'heroui-native';
+import { SumLine } from '@mela/native/ui/sum-line';
+import { Card, Chip, Separator } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -134,7 +135,12 @@ function Summary({ money, amount }: SummaryProps) {
       )}
       <View className="gap-2">
         {lines.map((line) => (
-          <Line isDanger={line.isDanger} key={line.label} label={line.label} value={line.value} />
+          <SumLine
+            isDanger={line.isDanger}
+            key={line.label}
+            label={line.label}
+            value={line.value}
+          />
         ))}
       </View>
     </Card>
@@ -158,13 +164,13 @@ function Settlement({ booking, paidMinor, amount }: SettlementProps) {
   return (
     <Section title={t('title')}>
       <Card className="gap-3 p-4">
-        <Line label={t('paid')} value={amount(paidMinor)} />
-        <Line
+        <SumLine label={t('paid')} value={amount(paidMinor)} />
+        <SumLine
           label={`${t('kept')} · ${t('share', { share: settled.keepBp / BASIS_POINTS_IN_PERCENT })}`}
           value={`− ${amount(settled.keptMinor)}`}
         />
         <Separator />
-        <Line isStrong label={t('refund')} value={amount(settled.refundMinor)} />
+        <SumLine isStrong label={t('refund')} value={amount(settled.refundMinor)} />
         {settled.unpaidMinor > 0 && (
           <Text className="text-sm text-muted">
             {t('unpaid', { unpaid: amount(settled.unpaidMinor) })}
@@ -173,32 +179,5 @@ function Settlement({ booking, paidMinor, amount }: SettlementProps) {
         <Text className="text-xs text-muted">{t('yours')}</Text>
       </Card>
     </Section>
-  );
-}
-
-type LineProps = { label: string; value: string; isStrong?: boolean; isDanger?: boolean };
-
-/** A sum beside its word, the figure in tabular digits at the end. */
-function Line({ label, value, isStrong = false, isDanger = false }: LineProps) {
-  return (
-    <View className="flex-row items-baseline justify-between gap-3">
-      <Text
-        className={cn(
-          'flex-1',
-          isStrong ? 'text-base font-semibold text-foreground' : 'text-sm text-muted',
-        )}
-      >
-        {label}
-      </Text>
-      <Text
-        className={cn(
-          'tabular-nums',
-          isStrong ? 'text-base font-semibold' : 'text-sm font-medium',
-          isDanger ? 'text-danger' : 'text-foreground',
-        )}
-      >
-        {value}
-      </Text>
-    </View>
   );
 }

@@ -8,6 +8,7 @@ import {
   isAppleTeamId,
   melaAndroidAssetLinks,
   melaAppleAppSiteAssociation,
+  MELA_ANDROID_PATHS,
   melaAppPath,
 } from './native-links.js';
 
@@ -99,7 +100,6 @@ describe('links into Mela (decision 1040)', () => {
   it('leaves an event’s checkout and help, and every page it has no screen for, to the web', () => {
     expect(melaAppPath('/e/riverside/checkout/019a0000')).toBeNull();
     expect(melaAppPath('/e/riverside/help')).toBeNull();
-    expect(melaAppPath('/f/019a0000')).toBeNull();
     expect(melaAppPath('/e/Not A Slug')).toBeNull();
     expect(melaAppPath('/')).toBeNull();
   });
@@ -108,15 +108,79 @@ describe('links into Mela (decision 1040)', () => {
     const [details] = melaAppleAppSiteAssociation(TEAM).applinks.details;
 
     expect(details?.appIDs).toEqual(['ABCDE12345.com.melatickets.app']);
-    expect(details?.components.slice(0, 4)).toEqual([
+    expect(details?.components.slice(0, 6)).toEqual([
       { '/': '/e/*/*', exclude: true },
       { '/': '/ne/e/*/*', exclude: true },
+      { '/': '/a/*/screen', exclude: true },
+      { '/': '/ne/a/*/screen', exclude: true },
       { '/': '/e/*' },
       { '/': '/ne/e/*' },
     ]);
     expect(details?.components).toContainEqual({ '/': '/orders/*' });
+
+    const abroad = details?.components.findIndex(({ '/': path }) => path === '/a/*') ?? -1;
+    const screen = details?.components.findIndex(({ '/': path }) => path === '/a/*/screen') ?? -1;
+
+    expect(details?.components[screen]).toEqual({ '/': '/a/*/screen', exclude: true });
+    expect(screen).toBeLessThan(abroad);
+    expect(details?.components).toEqual(
+      expect.arrayContaining(
+        ['/f', '/f/*', '/q/*', '/receipts/*', '/i/*', '/ne/f/*', '/ne/i/*'].map((path) => ({
+          '/': path,
+        })),
+      ),
+    );
     expect(melaAndroidAssetLinks([FINGERPRINT])[0]?.target.package_name).toBe(
       'com.melatickets.app',
     );
+  });
+});
+
+describe('a family’s and its guests’ links into Mela (B5)', () => {
+  const BOOKING = '019a0000-0000-7000-8000-000000000001';
+  const ABROAD_KEY = 'AbCdEfGhIjKlMnOpQrStUv';
+
+  it('opens My functions, a family’s page and each of its own pages, in either language', () => {
+    expect(melaAppPath('/f')).toBe('/functions');
+    expect(melaAppPath('/ne/f')).toBe('/functions');
+    expect(melaAppPath(`/ne/f/${BOOKING}`)).toBe(`/function/${BOOKING}`);
+    expect(melaAppPath(`/f/${BOOKING}/table`)).toBe(`/function/${BOOKING}/table`);
+    expect(melaAppPath(`/ne/f/${BOOKING}/gifts`)).toBe(`/function/${BOOKING}/gifts`);
+    expect(melaAppPath(`/f/${BOOKING}/abroad`)).toBe(`/function/${BOOKING}/abroad`);
+  });
+
+  it('takes a quote’s, a receipt’s and an invitation’s key from the fragment into the app alone', () => {
+    expect(melaAppPath(`/ne/q/${BOOKING}`, '', '#q.key')).toBe(`/quote/${BOOKING}?token=q.key`);
+    expect(melaAppPath(`/receipts/${BOOKING}`, '', '#r.key')).toBe(
+      `/receipt/${BOOKING}?token=r.key`,
+    );
+    expect(melaAppPath(`/ne/i/${BOOKING}`, '?utm=x', '#i.key')).toBe(
+      `/invitation/${BOOKING}?token=i.key`,
+    );
+    expect(melaAppPath(`/i/${BOOKING}`)).toBe(`/invitation/${BOOKING}`);
+  });
+
+  it('opens the page from abroad by its key, and leaves the hall’s screen to the TV’s browser', () => {
+    expect(melaAppPath(`/ne/a/${ABROAD_KEY}`)).toBe(`/abroad/${ABROAD_KEY}`);
+    expect(melaAppPath(`/a/${ABROAD_KEY}/screen`)).toBeNull();
+    expect(melaAppPath('/a/too-short')).toBeNull();
+  });
+
+  it('leaves anything that isn’t one of these pages to the web', () => {
+    expect(melaAppPath('/f/not-a-booking')).toBeNull();
+    expect(melaAppPath(`/f/${BOOKING}/elsewhere`)).toBeNull();
+    expect(melaAppPath(`/f/${BOOKING}/table/more`)).toBeNull();
+    expect(melaAppPath('/q/not-a-quote', '', '#t')).toBeNull();
+    expect(melaAppPath(`/i/${BOOKING}/more`, '', '#k')).toBeNull();
+  });
+
+  it('tells Android the same: a page from abroad by exactly one key, so never its screen', () => {
+    expect(MELA_ANDROID_PATHS.patterns).toEqual(
+      expect.arrayContaining(['/a/[^/]+', '/ne/a/[^/]+']),
+    );
+    expect(MELA_ANDROID_PATHS.prefixes).toEqual(
+      expect.arrayContaining(['/f/', '/q/', '/receipts/', '/i/', '/ne/f/', '/ne/i/']),
+    );
+    expect(MELA_ANDROID_PATHS.paths).toEqual(expect.arrayContaining(['/f', '/ne/f']));
   });
 });

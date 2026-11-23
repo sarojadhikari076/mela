@@ -1,5 +1,6 @@
 {
   "ios": {
-    "CFBundleDisplayName": "मेला"
+    "CFBundleDisplayName": "मेला",
+    "NSPhotoLibraryUsageDescription": "सगुनका लागि परिवारको QR थप्न मेलाले तपाईंका फोटो खोल्छ।"
   }
 }

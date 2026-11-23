@@ -9,10 +9,18 @@ import { useThemeColor } from 'heroui-native';
 import { Platform } from 'react-native';
 import { useUniwind } from 'uniwind';
 
+import { useGiftsInBackground } from '../shared/gift-background';
 import { IS_FIRST_LAUNCH, useClearingTheLastInstall } from '../shared/install';
 import { LanguageProvider, useReadingLanguage } from '../shared/language';
 import { PHONE } from '../shared/phone';
 import { ROOT, useCurrentSession, useLetGoOfRefusedSession } from '../shared/session';
+
+/**
+ * A link straight to a screen, such as a quote from the venue's WhatsApp, opens with the tabs
+ * beneath it, so its back button leads into the app rather than nowhere (decision 1042).
+ */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- the name Expo Router reads.
+export const unstable_settings = { anchor: '(tabs)' };
 
 // Held until the session has been read from the secure store, so no screen flashes past.
 void SplashScreen.preventAutoHideAsync();
@@ -36,6 +44,31 @@ const FITTED_SHEET = {
 /** An organiser's, artist's, venue's or city's page, each pushed with the bar's way back. */
 const PROFILES = ['organiser/[slug]', 'artist/[slug]', 'venue/[slug]', 'city/[slug]'] as const;
 
+/** A family's pages and their guests' (doc 23's B5), each pushed with the bar's way back. */
+const FAMILY_PAGES = [
+  'function-gate',
+  'function/[id]/index',
+  'function/[id]/money',
+  'function/[id]/guests',
+  'function/[id]/people',
+  'function/[id]/table',
+  'function/[id]/gifts',
+  'function/[id]/given',
+  'function/[id]/abroad',
+  'quote/[id]',
+  'receipt/[id]',
+  'invitation/[id]',
+  'abroad/[key]',
+] as const;
+
+/** What a family's page adds, each a fitted sheet over it. */
+const FAMILY_FORMS = [
+  'function/[id]/household',
+  'function/[id]/person',
+  'function/[id]/correct',
+  'function/[id]/give',
+] as const;
+
 /**
  * Mela works signed out: tickets found by a code, and every link, open without an account (ADR
  * 0012). Signing in is a sheet over whatever was open, as iOS's own sign-in sheets are.
@@ -45,6 +78,7 @@ function Routes() {
   const { theme } = useUniwind();
 
   useLetGoOfRefusedSession();
+  useGiftsInBackground();
 
   // A screen pushed onto a tab, with the system's back button, in the theme's colours.
   const header = {
@@ -91,6 +125,14 @@ function Routes() {
         }}
       />
       <Stack.Screen name="find-tickets" options={{ ...header, title: '' }} />
+      {/* A family's function and its own pages, each pushed with the bar's way back (B5). */}
+      {FAMILY_PAGES.map((name) => (
+        <Stack.Screen key={name} name={name} options={{ ...header, title: '' }} />
+      ))}
+      {/* Inviting a household, or adding someone the host trusts: a short form's fitted sheet. */}
+      {FAMILY_FORMS.map((name) => (
+        <Stack.Screen key={name} name={name} options={FITTED_SHEET} />
+      ))}
       <Stack.Screen name="add-contact" options={{ ...header, title: '' }} />
       <Stack.Screen name="name" options={FITTED_SHEET} />
     </Stack>

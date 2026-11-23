@@ -1,4 +1,4 @@
-import { BELOW_HEADER, Screen } from '@mela/native/screen';
+import { BELOW_HEADER, SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { Button } from 'heroui-native';
 import { ScrollView, View } from 'react-native';
@@ -56,9 +56,9 @@ export function FindTicketsScreen({
   }
 
   return (
-    <Screen edges={BELOW_HEADER}>
+    <Screen edges={SCROLLS_BELOW_HEADER}>
       <ScrollView
-        contentContainerClassName="gap-6 px-5 pb-10 pt-4"
+        contentContainerClassName="gap-6 px-5 pb-3 pt-4"
         contentInsetAdjustmentBehavior="automatic"
       >
         {found.length === 0 ? (

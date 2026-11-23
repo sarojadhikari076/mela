@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { appPathForLink } from './link';
+import { appPathForLink, screenForMelaLink } from './link';
 
 describe('a link into Mela', () => {
   it('opens a storefront page at the app’s screen for it', () => {
@@ -34,5 +34,23 @@ describe('a link into Mela', () => {
     expect(appPathForLink('https://example.com/e/riverside')).toBe(
       'https://example.com/e/riverside',
     );
+  });
+});
+
+describe('a link Mela’s own API hands over', () => {
+  const RECEIPT = '019a0000-0000-7000-8000-000000000001';
+
+  it('opens at the app’s screen for it whatever host the API was given, its key kept inside', () => {
+    expect(screenForMelaLink(`http://localhost:3000/ne/receipts/${RECEIPT}#r.key`)).toBe(
+      `/receipt/${RECEIPT}?token=r.key`,
+    );
+    expect(screenForMelaLink(`https://melatickets.com/ne/i/${RECEIPT}#i.key`)).toBe(
+      `/invitation/${RECEIPT}?token=i.key`,
+    );
+  });
+
+  it('opens nothing for a page Mela has no screen for, or for what isn’t a link', () => {
+    expect(screenForMelaLink('https://melatickets.com/e/riverside/help')).toBeNull();
+    expect(screenForMelaLink('not a link')).toBeNull();
   });
 });

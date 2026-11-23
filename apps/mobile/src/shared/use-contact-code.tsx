@@ -28,12 +28,13 @@ const EMAIL = z.email();
 
 /**
  * What every "email or mobile, then a code" screen holds (sign-in, Find my tickets, adding a
- * contact): which one, the form, the call in flight and its refusal, and where the code went, kept
- * as typed when it was sent, since the field itself is gone on the code step.
+ * contact, a family's page): which one, the form, the call in flight and its refusal, and where the
+ * code went, kept as typed when it was sent, since the field itself is gone on the code step. A
+ * screen that takes `only` one of them, as a family's page takes a mobile, never offers the other.
  */
-export function useContactCode() {
+export function useContactCode(only?: CodeMode) {
   const t = useTranslations('code');
-  const [mode, setMode] = useState<CodeMode>('email');
+  const [mode, setMode] = useState<CodeMode>(only ?? 'email');
   const [problem, setProblem] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [sentTo, setSentTo] = useState('');
@@ -108,6 +109,8 @@ export function useContactCode() {
 type ContactFieldsProps = {
   mode: CodeMode;
   onModeChange: (mode: CodeMode) => void;
+  /** The one way the screen takes, with no choice shown. */
+  only?: CodeMode;
   control: Control<ContactFieldValues>;
   onSend: () => void;
   /** Under the mobile: which number counts, where that matters. */
@@ -118,6 +121,7 @@ type ContactFieldsProps = {
 export function ContactFields({
   mode,
   onModeChange,
+  only,
   control,
   onSend,
   phoneHint,
@@ -127,15 +131,17 @@ export function ContactFields({
 
   return (
     <>
-      <Segment
-        label={t('how')}
-        onChange={onModeChange}
-        options={[
-          { value: 'email', label: t('byEmail') },
-          { value: 'phone', label: t('byPhone') },
-        ]}
-        value={mode}
-      />
+      {only === undefined && (
+        <Segment
+          label={t('how')}
+          onChange={onModeChange}
+          options={[
+            { value: 'email', label: t('byEmail') },
+            { value: 'phone', label: t('byPhone') },
+          ]}
+          value={mode}
+        />
+      )}
       {mode === 'email' ? (
         <FormField
           control={control}

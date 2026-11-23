@@ -2,6 +2,7 @@
 
 import { BookOpen, Pencil } from '@gravity-ui/icons';
 import { buttonVariants, Heading, Paragraph } from '@heroui/react';
+import { giftsAccess } from '@mela/buyer-core';
 import type { FamilyBooking } from '@mela/contracts';
 import { useTranslations } from 'next-intl';
 
@@ -15,10 +16,7 @@ export type FamilyGiftsCardProps = { booking: FamilyBooking };
  */
 export function FamilyGiftsCard({ booking }: FamilyGiftsCardProps) {
   const t = useTranslations('gifts.card');
-  const { permissions } = booking.access;
-  const readsLedger = permissions.includes('GIFTS');
-  const writes = readsLedger || permissions.includes('GIFT_TABLE');
-  const isOpen = booking.status === 'CONFIRMED' || booking.status === 'COMPLETED';
+  const { writes, readsLedger, isOpen } = giftsAccess(booking.access.permissions, booking.status);
 
   if (!writes) {
     return null;

@@ -6,11 +6,11 @@ import {
 import { ticketLookupResultSchema } from '@mela/contracts';
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { useLocale, useTranslations } from 'use-intl';
+import { useLocale } from 'use-intl';
 
 import { FindTicketsScreen } from '../features/tickets/find-tickets-screen';
 import type { AccountOrder } from '../features/tickets/ticket-groups';
-import { codeProblem } from '../shared/code-problem';
+import { codeProblem, useCodeWords } from '../shared/code-problem';
 import { keepOrders } from '../shared/kept-orders';
 import { api, useCurrentSession } from '../shared/session';
 
@@ -18,16 +18,9 @@ import { api, useCurrentSession } from '../shared/session';
 export default function FindTicketsRoute() {
   const router = useRouter();
   const language = useLocale();
-  const t = useTranslations('code');
-  const signIn = useTranslations('signIn');
   const { isSignedIn } = useCurrentSession();
   const [found, setFound] = useState<readonly AccountOrder[] | null>(null);
-  const words = {
-    wrongCode: t('wrongCode'),
-    tooFast: t('tooFast'),
-    unreachable: t('unreachable'),
-    notTextable: signIn('notTextable'),
-  };
+  const words = useCodeWords();
 
   return (
     <>

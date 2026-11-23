@@ -30,6 +30,10 @@ export type ContactCodeFormProps = {
   /** Under the buttons on the first step, such as a way out. */
   footer?: ReactNode;
   edges?: readonly Edge[];
+  /** The one way the screen takes, such as a family's page taking only a mobile. */
+  only?: CodeMode;
+  /** Under the mobile: which number counts, where the screen says it differently. */
+  phoneHint?: string;
 };
 
 /**
@@ -46,9 +50,11 @@ export function ContactCodeForm({
   onVerify,
   footer,
   edges,
+  only,
+  phoneHint,
 }: ContactCodeFormProps) {
   const t = useTranslations('code');
-  const flow = useContactCode();
+  const flow = useContactCode(only);
   const [isSent, setIsSent] = useState(false);
 
   async function send() {
@@ -95,7 +101,8 @@ export function ContactCodeForm({
             mode={flow.mode}
             onModeChange={flow.changeMode}
             onSend={() => void send()}
-            phoneHint={t('phoneHint')}
+            only={only}
+            phoneHint={phoneHint ?? t('phoneHint')}
           />
         )}
       </View>

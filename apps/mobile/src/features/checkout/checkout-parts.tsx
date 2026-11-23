@@ -19,7 +19,9 @@ type HoldPillProps = { expiresAt: string; onUp: () => void };
 /**
  * The hold's clock (doc 07): only a display, since the server lets the tickets go whatever it
  * says. It turns amber under two minutes and says so once to a screen reader (WCAG 2.2.1), and at
- * zero asks the server, once a hold, whether it has really ended.
+ * zero asks the server, once a hold, whether it has really ended. It sits in the header with no
+ * fill of its own: iOS gives a header item its own glass capsule, and a second one inside it reads
+ * as a pill in a pill; Android's header items have none.
  */
 export function HoldPill({ expiresAt, onUp }: HoldPillProps) {
   const t = useTranslations('checkout');
@@ -54,21 +56,18 @@ export function HoldPill({ expiresAt, onUp }: HoldPillProps) {
     <View
       accessibilityLabel={t('heldFor', { clock })}
       accessibilityRole="timer"
-      className={cn(
-        'flex-row items-center gap-1.5 rounded-full px-3 py-1.5',
-        isEnding ? 'bg-warning' : 'bg-default',
-      )}
+      className="flex-row items-center gap-1.5 px-1.5"
     >
       <Icon
         name="hold"
         size={13}
-        tone={isEnding ? 'warning-foreground' : 'muted'}
+        tone={isEnding ? 'warning-soft-foreground' : 'muted'}
         weight="semibold"
       />
       <Text
         className={cn(
-          'text-sm font-semibold tabular-nums',
-          isEnding ? 'text-warning-foreground' : 'text-foreground',
+          'text-[15px] font-semibold tabular-nums',
+          isEnding ? 'text-warning-soft-foreground' : 'text-foreground',
         )}
       >
         {clock}

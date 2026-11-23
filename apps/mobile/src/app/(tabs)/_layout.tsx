@@ -5,9 +5,9 @@ import { useTranslations } from 'use-intl';
 const HOUSE_RED = '#e50914';
 
 /**
- * Mela's tabs, native on both platforms (doc 23, decision 1038): Discover first, where the app
- * opens, with the buyer's own ticket on top of it on the night; Tickets; the account; and Search,
- * which iOS 26 sets apart at the bar's end. Functions joins them in B5.
+ * Mela's tabs, native on both platforms (doc 23, decisions 1038 and 1043): Discover first, where
+ * the app opens, with the buyer's own ticket on top of it on the night; Tickets; a family's
+ * Functions; the account; and Search, which iOS 26 sets apart at the bar's end.
  */
 export default function TabsLayout() {
   const t = useTranslations('tabs');
@@ -23,6 +23,13 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon
           md="confirmation_number"
           sf={{ default: 'ticket', selected: 'ticket.fill' }}
+        />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="functions">
+        <NativeTabs.Trigger.Label>{t('functions')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          md="celebration"
+          sf={{ default: 'party.popper', selected: 'party.popper.fill' }}
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="account">

@@ -10,8 +10,9 @@ import {
 } from '@mela/contracts';
 
 /**
- * The gift table's book on this phone (P2d, decisions 952 and 953): every gift written here, kept
- * sealed in the phone's vault until Mela has it, and after, so the writer can see what they wrote
+ * The gift table's book on a phone (P2d, decisions 952 and 953), the storefront's and Mela's
+ * alike: every gift written there, kept sealed on the phone until Mela has it, and after, so the
+ * writer can see what they wrote
  * and strike a mistake. What still has to be sent is read from the entries themselves, never kept
  * beside them, so the two can't disagree: an entry Mela hasn't acknowledged is a write, and a
  * strike asked for on one it has is a strike.
@@ -47,9 +48,6 @@ export type TableBook = {
   /** Newest first. */
   entries: TableEntry[];
 };
-
-/** The vault's name for a function's table. */
-export const tableName = (bookingId: string) => `table:${bookingId}`;
 
 /** The number a proof was made for, digits only, read from `<ends>.<digits>.<tag>`. */
 export const proofNumber = (token: string) => token.split('.')[1] ?? '';
@@ -95,11 +93,33 @@ export function strikeSent(book: TableBook, key: string): TableBook {
   };
 }
 
+/** What a writer does to the book on their phone, before anything is sent. */
+export type TableChange =
+  | { kind: 'write'; fields: GiftFields; key: string; at: Date }
+  | { kind: 'change'; key: string; fields: GiftFields }
+  | { kind: 'drop'; key: string }
+  | { kind: 'strike'; key: string };
+
+/** The book after one change, by the rules above: the storefront's table and Mela's alike. */
+export function applyTableChange(book: TableBook, change: TableChange): TableBook {
+  switch (change.kind) {
+    case 'write':
+      return writeEntry(book, change.fields, change.key, change.at);
+    case 'change':
+      return changeWaiting(book, change.key, change.fields);
+    case 'drop':
+      return dropWaiting(book, change.key);
+    case 'strike':
+      return strikeSent(book, change.key);
+  }
+}
+
 /** What is still to send, the oldest first, as much as one send carries. */
 export function waitingOps(book: TableBook): GiftOp[] {
-  const writes = book.entries
+  // Newest first on the phone, so a copy turned round sends the oldest first.
+  const writes = [...book.entries]
+    .reverse()
     .filter(({ isSent }) => !isSent)
-    .toReversed()
     .map(({ key, giver, method, amountMinor, note, writtenAt }): GiftOp => ({
       op: 'WRITE',
       key,

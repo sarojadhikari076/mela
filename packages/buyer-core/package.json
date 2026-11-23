@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "AGPL-3.0-only",
-  "description": "The buyer's rules the storefront and Mela share: the basket, card prices, a checkout's contact and ticket places, and the hold's clock.",
+  "description": "The buyer's rules the storefront and Mela share: the basket, card prices, a checkout's contact and ticket places, the hold's clock, and a family's gift table, ledger file and page from abroad.",
   "type": "module",
   "exports": {
     ".": {

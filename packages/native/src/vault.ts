@@ -13,8 +13,9 @@ import {
  * One encrypted database per signed-in person (doc 23's Offline, decision 994). SQLite is built
  * with SQLCipher; each database's key is 256 random bits, kept in the Keychain or Keystore for
  * this device only and readable after the phone's first unlock, so background work can open it.
- * It holds the cached answers to the API (M1) and, for each event the door has opened, its list
- * and the scans it hasn't sent (M3, decision 1005).
+ * It holds the cached answers to the API (M1); for each event the door has opened, its list
+ * and the scans it hasn't sent (M3, decision 1005); and in Mela, each function's gift table, the
+ * gifts written on the phone and whether Mela has them yet (B5, decision 1045).
  */
 
 const KEY_ACCESS = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
@@ -26,6 +27,8 @@ const MIGRATIONS = [
   'CREATE TABLE door (event_id TEXT PRIMARY KEY NOT NULL, state TEXT NOT NULL, updated_at TEXT NOT NULL)',
   // Whose event it is, so scans can be sent from the background, where no screen says (1007).
   "ALTER TABLE door ADD COLUMN organization_id TEXT NOT NULL DEFAULT ''",
+  // Mela's gift table: one row a function, its book of gifts written on this phone, as JSON (1045).
+  'CREATE TABLE gift_table (booking_id TEXT PRIMARY KEY NOT NULL, book TEXT NOT NULL, updated_at TEXT NOT NULL)',
 ] as const;
 
 const HEX_KEY = /^[0-9a-f]{64}$/;

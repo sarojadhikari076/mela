@@ -2,10 +2,9 @@
 
 import { Pencil, TrashBin } from '@gravity-ui/icons';
 import { Button, Chip, Paragraph } from '@heroui/react';
+import type { TableEntry } from '@mela/buyer-core';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-
-import type { TableEntry } from '../../lib/gift-table';
 
 import { useRupees, useWrittenAt } from './gift-words';
 

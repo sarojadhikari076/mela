@@ -2,13 +2,13 @@
 
 import { Copy, Display, Eye, PaperPlane } from '@gravity-ui/icons';
 import { Button, Paragraph, buttonVariants } from '@heroui/react';
+import { abroadLink } from '@mela/buyer-core';
 import type { FamilyBooking } from '@mela/contracts';
 import { useBrowserValue } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Link } from '../../../i18n/navigation';
-import { abroadLink } from '../../../lib/abroad';
 
 const origin = () => window.location.origin;
 

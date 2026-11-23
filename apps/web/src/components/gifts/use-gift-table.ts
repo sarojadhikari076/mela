@@ -1,28 +1,26 @@
 'use client';
 
 import { attempt, giftsControllerApply } from '@mela/api-client';
+import {
+  acknowledge,
+  applyTableChange,
+  waitingCount,
+  waitingOps,
+  type GiftFields,
+  type TableBook,
+  type TableChange,
+  type TableOpening,
+} from '@mela/buyer-core';
 import { giftOpsResultSchema } from '@mela/contracts';
 import { useBrowserValue } from '@mela/ui';
 import { useRetryWhile } from '@mela/ui/reconnect';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
-import {
-  acknowledge,
-  changeWaiting,
-  dropWaiting,
-  strikeSent,
-  tableName,
-  waitingCount,
-  waitingOps,
-  writeEntry,
-  type GiftFields,
-  type TableBook,
-} from '../../lib/gift-table';
 import { familyHeaders, forgetFamilySession, readFamilyToken } from '../family/family-session';
 
-import { giftVault, wipeGiftTable } from './gift-vault';
-import { openTable, type TableOpening } from './open-table';
+import { giftVault, tableName, wipeGiftTable } from './gift-vault';
+import { openTable } from './open-table';
 
 const UNAUTHORISED = 401;
 
@@ -161,9 +159,9 @@ export function useGiftTable(bookingId: string) {
   useRetryWhile(opening.state === 'ready' && waiting > 0 && mayKeepSending, flush);
 
   /** A change is kept on the phone first, then sent at once if there is signal. */
-  const keep = async (change: (current: TableBook) => TableBook) => {
+  const keep = async (change: TableChange) => {
     if (bookRef.current) {
-      await save(change(bookRef.current));
+      await save(applyTableChange(bookRef.current, change));
       void flush();
     }
   };
@@ -180,11 +178,10 @@ export function useGiftTable(bookingId: string) {
       setChosen(proof);
     },
     write: (fields: GiftFields) =>
-      keep((current) => writeEntry(current, fields, crypto.randomUUID(), new Date())),
-    change: (key: string, fields: GiftFields) =>
-      keep((current) => changeWaiting(current, key, fields)),
-    drop: (key: string) => keep((current) => dropWaiting(current, key)),
-    strike: (key: string) => keep((current) => strikeSent(current, key)),
+      keep({ kind: 'write', fields, key: crypto.randomUUID(), at: new Date() }),
+    change: (key: string, fields: GiftFields) => keep({ kind: 'change', key, fields }),
+    drop: (key: string) => keep({ kind: 'drop', key }),
+    strike: (key: string) => keep({ kind: 'strike', key }),
     /** Sign out on this phone: the proof goes, and every gift written here with it. */
     signOut: async () => {
       await save(null);

@@ -12,6 +12,8 @@ import { useEffect } from 'react';
 
 import { API_URL, APP_VERSION } from '../lib/config';
 
+import { letGoOfFamilyProofs } from './family/kept-proofs';
+import { letGoOfKeptInvitations } from './kept-invitations';
 import { letGoOfKeptOrders, THIS_PHONE } from './kept-orders';
 import { queryClient } from './query-client';
 
@@ -78,7 +80,11 @@ export function useSignOut(): () => void {
   const queryClient = useQueryClient();
 
   return () => {
+    // Signing out of every account deletes the phone's own database with theirs (decision 1041),
+    // so what Mela showed from it goes too: found tickets, family proofs and invitations.
     letGoOfKeptOrders();
+    letGoOfFamilyProofs();
+    letGoOfKeptInvitations();
     signOutOfEverything(APP, auth, queryClient).catch(() => undefined);
   };
 }

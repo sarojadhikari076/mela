@@ -2,7 +2,6 @@ import { dateLeafIn } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { DateTile } from '@mela/native/ui/date-tile';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
-import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
@@ -13,6 +12,7 @@ import { View, type RefreshControlProps } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { PageTitle } from '../../shared/page-title';
+import { Welcome } from '../../shared/welcome';
 
 import { groupOrders, type AccountOrder } from './ticket-groups';
 
@@ -23,23 +23,13 @@ function SignedOut({ onSignIn, onFind }: SignedOutProps) {
   const t = useTranslations('tickets');
 
   return (
-    <View className="items-center gap-6 pt-10">
-      <IconTile name="ticket" size="lg" />
-      <View className="items-center gap-2">
-        <Text className="text-center text-xl font-semibold text-foreground">
-          {t('welcomeTitle')}
-        </Text>
-        <Text className="text-center text-base text-muted">{t('welcomeLead')}</Text>
-      </View>
-      <View className="w-full gap-2">
-        <Button onPress={onSignIn} size="lg">
-          {t('signIn')}
-        </Button>
-        <Button onPress={onFind} size="lg" variant="ghost">
-          {t('findWithout')}
-        </Button>
-      </View>
-    </View>
+    <Welcome
+      icon="ticket"
+      lead={t('welcomeLead')}
+      primary={{ label: t('signIn'), onPress: onSignIn }}
+      secondary={{ label: t('findWithout'), onPress: onFind }}
+      title={t('welcomeTitle')}
+    />
   );
 }
 

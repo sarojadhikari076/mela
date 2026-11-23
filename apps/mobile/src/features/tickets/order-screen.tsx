@@ -1,6 +1,6 @@
 import type { OrderTickets } from '@mela/contracts';
 import { eventStart, formatMoney } from '@mela/i18n';
-import { BELOW_HEADER, Screen } from '@mela/native/screen';
+import { BELOW_HEADER, SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { Notice } from '@mela/native/ui/form-field';
@@ -192,9 +192,9 @@ export function OrderScreen({
   }
 
   return (
-    <Screen edges={BELOW_HEADER}>
+    <Screen edges={SCROLLS_BELOW_HEADER}>
       <ScrollView
-        contentContainerClassName="gap-6 px-5 pb-10 pt-2"
+        contentContainerClassName="gap-6 px-5 pb-3 pt-2"
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
       >

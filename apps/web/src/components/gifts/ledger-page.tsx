@@ -13,6 +13,7 @@ import {
   SearchFieldSearchIcon,
 } from '@heroui/react';
 import { attempt, familyControllerView, giftsControllerRead } from '@mela/api-client';
+import { isGiftTableOpen } from '@mela/buyer-core';
 import {
   familyBookingSchema,
   giftLedgerSchema,
@@ -107,7 +108,7 @@ function LedgerView({ loaded, token, onChanged }: LedgerViewProps) {
   const { language } = useWrittenAt();
   const actions = useLedgerActions({ booking, ledger, token, onChanged });
   const isHost = booking.access.role === 'HOST';
-  const isOpen = booking.status === 'CONFIRMED' || booking.status === 'COMPLETED';
+  const isOpen = isGiftTableOpen(booking.status);
 
   return (
     <div className="flex flex-col gap-5">

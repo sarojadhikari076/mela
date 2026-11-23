@@ -78,7 +78,7 @@ export function Browse({ recent, onRecent, onClearRecent, onCategory, onFree }: 
 
   return (
     <ScrollView
-      contentContainerClassName="gap-7 px-5 pb-10 pt-2"
+      contentContainerClassName="gap-7 px-5 pb-3 pt-2"
       contentInsetAdjustmentBehavior="automatic"
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
@@ -134,7 +134,7 @@ export function Results({ query, events, isError, onRetry, onOpen, onPressIn }: 
 
   return (
     <ScrollView
-      contentContainerClassName="px-5 pb-10 pt-2"
+      contentContainerClassName="px-5 pb-3 pt-2"
       contentInsetAdjustmentBehavior="automatic"
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"

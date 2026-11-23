@@ -37,3 +37,18 @@ export function appPathForLink(link: string): string {
 
   return path ?? (isWeb ? '/' : link);
 }
+
+/**
+ * The app's screen for a link Mela's own API handed over, such as a family's receipt or a
+ * household's invitation, whatever host the API was given (`WEB_URL` is the machine running
+ * `pnpm dev` in development); null for a page Mela has no screen for, which stays on the web.
+ */
+export function screenForMelaLink(link: string): string | null {
+  try {
+    const url = new URL(link);
+
+    return melaAppPath(url.pathname, url.search, url.hash);
+  } catch {
+    return null;
+  }
+}

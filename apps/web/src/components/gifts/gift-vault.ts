@@ -6,6 +6,9 @@ import { sealedVault } from '@mela/ui/sealed-vault';
  */
 export const giftVault = sealedVault('mela-gifts');
 
+/** The vault's name for a function's table. */
+export const tableName = (bookingId: string) => `table:${bookingId}`;
+
 /** Signing out leaves nothing of the gift table behind: no gifts and no key. */
 export function wipeGiftTable(): Promise<void> {
   return giftVault.wipe().catch(() => undefined);

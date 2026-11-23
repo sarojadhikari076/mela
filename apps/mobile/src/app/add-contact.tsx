@@ -9,7 +9,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useToast } from 'heroui-native';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { codeProblem } from '../shared/code-problem';
+import { codeProblem, useCodeWords } from '../shared/code-problem';
 import { ContactCodeForm } from '../shared/contact-code-form';
 import { api } from '../shared/session';
 
@@ -23,14 +23,7 @@ export default function AddContactRoute() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const t = useTranslations('addContact');
-  const code = useTranslations('code');
-  const signIn = useTranslations('signIn');
-  const words = {
-    wrongCode: code('wrongCode'),
-    tooFast: code('tooFast'),
-    unreachable: code('unreachable'),
-    notTextable: signIn('notTextable'),
-  };
+  const words = useCodeWords();
 
   return (
     <>

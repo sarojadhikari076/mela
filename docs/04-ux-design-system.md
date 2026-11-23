@@ -656,6 +656,12 @@ already up on the field.
 answer is known, taps that fill it (the next instalment, everything due). A count steps with round
 buttons (`Stepper`). A value that is usually empty shows an example (`placeholder`).
 
+**The bar and chips.** On iOS 26 a header item sits in the bar's own glass capsule, so it draws no
+fill of its own: a pill inside it reads as two (Mela's hold clock is its icon and figure on the
+glass, amber in both under two minutes). A chip that opens something, such as an artist in a
+line-up, is 44 points high, Apple's least to tap, with its avatar the same 4 points in on every
+side, so it sits in the chip's round end.
+
 **The parts.**
 
 | Part | Use it for |

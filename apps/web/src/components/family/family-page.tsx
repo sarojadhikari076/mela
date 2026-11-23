@@ -3,6 +3,7 @@
 import { ArrowLeft, CircleExclamation } from '@gravity-ui/icons';
 import { Button, Heading, Paragraph, Skeleton } from '@heroui/react';
 import { attempt, familyControllerList, familyControllerView } from '@mela/api-client';
+import { familyFailure } from '@mela/buyer-core';
 import {
   familyBookingListSchema,
   familyBookingSchema,
@@ -26,7 +27,7 @@ import { FamilyHeadcount } from './family-headcount';
 import { BookingHeader } from './family-header';
 import { FamilyMoneyPanel } from './family-money';
 import { familyHeaders } from './family-session';
-import { failureOf, useFamilyData, type FamilyLoaded } from './use-family-data';
+import { useFamilyData, type FamilyLoaded } from './use-family-data';
 
 type GateProps = { title: string; onProved: (token: string) => void };
 
@@ -160,7 +161,7 @@ export function FamilyBookingPage() {
 
       return result.ok
         ? { state: 'ready', data: familyBookingSchema.parse(result.data) }
-        : { state: failureOf(result.status) };
+        : { state: familyFailure(result.status) };
     },
     [bookingId],
   );
@@ -243,7 +244,7 @@ export function FamilyBookingsPage() {
 
     return result.ok
       ? { state: 'ready', data: familyBookingListSchema.parse(result.data).bookings }
-      : { state: failureOf(result.status) };
+      : { state: familyFailure(result.status) };
   }, []);
   const { loaded, proved, reload, signOut } = useFamilyData(load);
 

@@ -96,7 +96,8 @@ export function Lineup({ event, onArtist }: LineupProps) {
               onArtist(artist.slug);
             }}
           >
-            <View className="h-10 flex-row items-center gap-2 rounded-full bg-surface pl-1.5 pr-4">
+            {/* 44 points to tap; the 36-point avatar sits 4 points in on every side of its end. */}
+            <View className="h-11 flex-row items-center gap-2.5 rounded-full bg-surface pl-1 pr-4">
               <InitialsAvatar name={artist.name} size="sm" />
               <Text className="text-[15px] font-medium text-foreground">{artist.name}</Text>
             </View>

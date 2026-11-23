@@ -634,14 +634,17 @@ once as a guest and once signed in, and see the orders on the dashboard and the 
 
 **B5, families and guests**
 
-- [ ] My functions and the family's page, opened by the account's mobile or a code; households,
-  delegates and sharing; accepting a quote; receipts
-- [ ] The gift table offline, the sagun ledger, and setting up the page from abroad
-- [ ] A household's invitation and pass; the page from abroad and its blessings
+- [x] My functions and the family's page, opened by the account's mobile or a code; households,
+  delegates and sharing; accepting a quote; receipts (decisions 1042, 1043)
+- [x] The gift table offline, the sagun ledger, and setting up the page from abroad (decisions
+  1044, 1045; the background task not yet seen to run, doc 20)
+- [x] A household's invitation and pass; the page from abroad and its blessings (decisions 1043,
+  1045)
 
 **B5 exit test:** as the Shresthas' host, accept a quote, invite a household that answers in Mela,
 write five gifts at the gift table offline and see them in the ledger once back online, and let a
-blessing through.
+blessing through. (Passed on the iOS simulator, 23 Nov, with the API cut off by a proxy; its test
+data was removed again, doc 20.)
 
 **B6, help and rights**
 

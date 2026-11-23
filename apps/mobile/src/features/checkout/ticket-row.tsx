@@ -2,10 +2,9 @@ import type { PublicTicket } from '@mela/contracts';
 import { formatDateTimeIn, formatMoney } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { ClampedText } from '@mela/native/ui/clamped-text';
+import { Stepper } from '@mela/native/ui/stepper';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
-
-import { QuantityStepper } from './quantity-stepper';
 
 type TicketRowProps = {
   ticket: PublicTicket;
@@ -53,6 +52,7 @@ function useNotes(timeZone: string): (ticket: PublicTicket) => string {
 export function TicketRow({ ticket, quantity, limit, timeZone, onChange }: TicketRowProps) {
   const state = useTranslations('event');
   const words = useTranslations('event');
+  const picker = useTranslations('picker');
   const price = usePriceText()(ticket);
   const notes = useNotes(timeZone)(ticket);
   const isOnSale = ticket.state === 'ON_SALE';
@@ -68,11 +68,14 @@ export function TicketRow({ ticket, quantity, limit, timeZone, onChange }: Ticke
           <Text className={`text-base font-semibold ${tone}`}>{price}</Text>
         </View>
         {isOnSale ? (
-          <QuantityStepper
-            canAdd={quantity < limit}
-            name={ticket.name}
+          <Stepper
+            canDecrease={quantity > 0}
+            canIncrease={quantity < limit}
+            decreaseLabel={picker('remove', { name: ticket.name })}
+            increaseLabel={picker('add', { name: ticket.name })}
+            label={ticket.name}
             onChange={onChange}
-            quantity={quantity}
+            value={quantity}
           />
         ) : (
           <View className="rounded-full bg-default px-3 py-1.5">

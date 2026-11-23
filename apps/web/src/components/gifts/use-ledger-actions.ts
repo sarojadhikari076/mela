@@ -1,14 +1,13 @@
 'use client';
 
 import { attempt, giftsControllerApply } from '@mela/api-client';
+import { ledgerCsv, ledgerCsvWords, type GiftFields } from '@mela/buyer-core';
 import type { FamilyBooking, GiftEntry, GiftLedger, GiftOp } from '@mela/contracts';
 import { saveBlob } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
-import type { GiftFields } from '../../lib/gift-table';
-import { ledgerCsv } from '../../lib/ledger-csv';
 import { useProblemText } from '../../lib/use-problem-text';
 import { familyHeaders } from '../family/family-session';
 
@@ -28,7 +27,6 @@ type LedgerActionsArgs = {
  */
 export function useLedgerActions({ booking, ledger, token, onChanged }: LedgerActionsArgs) {
   const t = useTranslations('gifts');
-  const methods = useTranslations('gifts.form.methods');
   const problemText = useProblemText();
   const { time, day } = useWrittenAt();
   const [problem, setProblem] = useState<string | null>(null);
@@ -61,23 +59,10 @@ export function useLedgerActions({ booking, ledger, token, onChanged }: LedgerAc
         { op: 'WRITE', key: crypto.randomUUID(), ...fields, writtenAt: new Date().toISOString() },
       ]),
     download: () => {
-      const csv = ledgerCsv(ledger.entries, {
-        headers: [
-          t('csv.giver'),
-          t('csv.amount'),
-          t('csv.method'),
-          t('csv.note'),
-          t('csv.day'),
-          t('csv.time'),
-          t('csv.writer'),
-          t('csv.struck'),
-        ],
-        method: { CASH: methods('CASH'), QR: methods('QR'), GOODS: methods('GOODS') },
-        host: t('ledger.host'),
-        struck: t('table.struck'),
-        day,
-        time,
-      });
+      const csv = ledgerCsv(
+        ledger.entries,
+        ledgerCsvWords((key) => t(key), { day, time }),
+      );
 
       saveBlob(
         `${t('csv.file')}-${booking.date ?? booking.id}.csv`,

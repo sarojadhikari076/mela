@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   acknowledge,
+  applyTableChange,
   changeWaiting,
   dropWaiting,
   isComplete,
@@ -14,7 +15,7 @@ import {
   waitingOps,
   writeEntry,
   type TableBook,
-} from './gift-table';
+} from './gift-table.js';
 
 const NOW = new Date('2026-12-05T13:00:00.000Z');
 
@@ -162,5 +163,32 @@ describe('what the writer types', () => {
       false,
     );
     expect(isComplete({ ...cash(' '), amountMinor: 100 })).toBe(false);
+  });
+});
+
+describe('a change to the book, as either app makes it', () => {
+  it('writes, changes, takes back and strikes by the same rules as each step alone', () => {
+    let book = applyTableChange(empty, {
+      kind: 'write',
+      fields: cash('Karki'),
+      key: 'k1',
+      at: NOW,
+    });
+
+    book = applyTableChange(book, { kind: 'change', key: 'k1', fields: cash('Karki', 10_001) });
+    expect(book.entries[0]?.amountMinor).toBe(1_000_100);
+
+    book = applyTableChange(book, { kind: 'drop', key: 'k1' });
+    expect(book.entries).toEqual([]);
+
+    const sent = acknowledge(
+      written('Thapa'),
+      { results: [{ key: 'k0', outcome: 'WRITTEN' }] },
+      NOW,
+    );
+
+    expect(applyTableChange(sent, { kind: 'strike', key: 'k0' }).entries[0]?.strike).toBe(
+      'WAITING',
+    );
   });
 });

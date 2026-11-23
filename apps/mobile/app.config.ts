@@ -96,6 +96,19 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       '@stripe/stripe-react-native',
       { merchantIdentifier: APPLE_PAY_MERCHANT_ID, enableGooglePay: true, disableSPM: true },
     ],
+    // Gifts written at the gift table with no signal are sent while the app is away, when iOS or
+    // Android allow (decision 952's rules on a phone).
+    'expo-background-task',
+    // The family's own sagun QR for the page from abroad, from the phone's photos (decision 963).
+    // Never the camera.
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'Mela opens your photos so you can add your family’s QR for sagun.',
+        cameraPermission: false,
+        microphonePermission: false,
+      },
+    ],
   ],
   // The app's name under its icon on a phone set to Nepali.
   locales: { ne: './locales/ne.json' },

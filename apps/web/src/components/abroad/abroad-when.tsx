@@ -2,12 +2,12 @@
 
 import { Clock, MapPin } from '@gravity-ui/icons';
 import { Paragraph } from '@heroui/react';
+import { clockIn, startInstant } from '@mela/buyer-core';
 import { languageOf, type AbroadPage } from '@mela/contracts';
 import { LANGUAGE_LOCALES } from '@mela/i18n';
 import { useBrowserValue } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { clockIn, startInstant } from '../../lib/abroad';
 import { adDay, bsDay } from '../../lib/palace-dates';
 
 const NEPAL = 'Asia/Kathmandu';

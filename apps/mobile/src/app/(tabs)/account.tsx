@@ -1,5 +1,5 @@
 import { accountControllerRemoveContact, attempt } from '@mela/api-client';
-import { showMenu } from '@mela/native/action-menu';
+import { confirm, showMenu } from '@mela/native/action-menu';
 import { useThemeChoice } from '@mela/native/appearance';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { contactsQuery, useChooseLanguage } from '../../features/account/account-query';
 import { AccountScreen, contactText } from '../../features/account/account-screen';
+import { unsentGifts } from '../../shared/gift-store';
 import { PHONE } from '../../shared/phone';
 import { api, useCurrentSession, useSignOut } from '../../shared/session';
 
@@ -67,7 +68,24 @@ export default function AccountRoute() {
       onSignIn={() => {
         router.push('/sign-in');
       }}
-      onSignOut={signOut}
+      onSignOut={() => {
+        // Signing out deletes the phone's own database, and any gifts the table hasn't sent with
+        // it, so it asks first, as the door does with unsent scans (decision 1045).
+        void unsentGifts().then((count) => {
+          if (count === 0) {
+            signOut();
+            return;
+          }
+
+          confirm({
+            title: words('signOutGiftsTitle', { count }),
+            message: words('signOutGiftsBody'),
+            yes: words('signOutGiftsYes'),
+            no: common('cancel'),
+            onYes: signOut,
+          });
+        });
+      }}
       onThemeChange={setTheme}
       person={isSignedIn ? { name: user?.name ?? '' } : null}
       theme={theme}

@@ -3,6 +3,7 @@
 import { CircleExclamation } from '@gravity-ui/icons';
 import { Heading, Paragraph } from '@heroui/react';
 import { attempt, familyAbroadControllerRead, familyControllerView } from '@mela/api-client';
+import { familyFailure } from '@mela/buyer-core';
 import {
   abroadSettingsSchema,
   familyBookingSchema,
@@ -20,7 +21,7 @@ import { bsDay } from '../../../lib/palace-dates';
 import { FamilyGate } from '../../family/family-gate';
 import { FamilyLoading } from '../../family/family-page';
 import { familyHeaders } from '../../family/family-session';
-import { failureOf, useFamilyData, type FamilyLoaded } from '../../family/use-family-data';
+import { useFamilyData, type FamilyLoaded } from '../../family/use-family-data';
 import { useWrittenAt } from '../../gifts/gift-words';
 
 import { AbroadSettingsForm } from './abroad-settings-form';
@@ -121,13 +122,13 @@ export function AbroadHostPage() {
       ]);
 
       if (!booking.ok) {
-        return { state: failureOf(booking.status) };
+        return { state: familyFailure(booking.status) };
       }
 
       if (!settings.ok) {
         setNotHost(settings.code === 'NOT_THE_HOST');
 
-        return { state: failureOf(settings.status) };
+        return { state: familyFailure(settings.status) };
       }
 
       return {

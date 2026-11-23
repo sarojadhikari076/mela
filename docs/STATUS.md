@@ -18,10 +18,9 @@ aimed at the first paying palace; then **Mela** (buyers, families, guests). **Ow
 apps, staff first; personal store accounts until the company exists; buyer accounts on web and app,
 five ways in, guest checkout kept; the whole console in Mela Business, last; Expo's free tier.
 
-**P2, the family pack, is built, merged and live** (20 Nov, decisions 914-965; doc 22, doc 12's P2):
-the family's page and delegates (P2a), households (P2b), passes and arrivals (P2c), the sagun
-ledger (P2d), the page from abroad (P2e). P2's exit test needs real functions. **Before it, 18-20
-Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the palace demo (908-913).
+**P2, the family pack, is built and live** (20 Nov, 914-965; doc 22): the family's page and
+delegates, households, passes and arrivals, the sagun ledger, the page from abroad; its exit test
+needs real functions. **Before it:** the pre-launch pass (731-816), redesign (740-870), demo (908-913).
 
 **What the owner decided on 18 Nov:**
 
@@ -43,10 +42,11 @@ setup (1020), branding, profile and activity (1021), sign-up (1022), payments, t
 check (1025-1027), the start page (1028), event setup (1023) with attendees and issues (1024).
 **M7, the console, is built** (1029-1032): every `/platform` page but "View as organiser".
 **B1's API is built** (1033, 1034): accounts reach orders through proved contacts; buyers sign in
-by code. **Mela** (1035-1041, `apps/mobile`, Metro on 8082): Discover, Search, event and profile pages,
-the ticket picker and checkout to Stripe's sheet, Tickets with QR codes offline and kept on the
-phone without an account, links from the storefront, Account. **Next:** Stripe's sheet proved on a
-test account, then B5. The storefront's pages need decision 733 reworked. Not gated.
+by code. **Mela** (1035-1045, `apps/mobile`, Metro on 8082): Discover, Search, event pages, checkout
+to Stripe's sheet, Tickets with QR codes offline, links from the storefront, Account; **B5**
+(1042-1045): Functions, the family's page, quotes, receipts, invitations and passes, the gift table
+offline, the ledger, the page from abroad (exit test passed on the simulator). **Next:** Stripe's
+sheet proved on a test account, then B6. The storefront needs decision 733 reworked. Not gated.
 
 ## The deployment
 
@@ -54,8 +54,8 @@ test account, then B5. The storefront's pages need decision 733 reworked. Not ga
 storefront's Vercel project for the QR upload): Railway (`api`, `worker`, `redis`),
 Neon on PostgreSQL 18.6, three Vercel frontends each proxying `/v1`, R2. **Mela is on
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
-via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390).
-**`api.melatickets.com` is parked**, but the apps need it (M0, 975). `pnpm ops` runs every service's CLI (613).
+via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390). **`api.` is
+parked**, but the apps need it (M0, 975). `pnpm ops` runs every service's CLI (613).
 **The live database holds the demo seed** with P2 (wiped and reseeded 20 Nov after the release, by
 the owner's call; Neon branch `before-demo-seed-2026-11-20`, R2 copy in `private/backups/`): staff
 are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow (doc 20).
@@ -74,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **B5, families and guests in Mela** (23 Nov, a side session): the family pack on the phone (1042-1045), the web's family rules moved to `@mela/buyer-core`, `Stepper` and `SumLine` to `@mela/native`; Mela's page ends, line-up chip and hold clock fixed to doc 04.
 - **B1 and Mela** (23 Nov, lead): buyer accounts' API (1033), sign-in by code (1034), Mela's start and the apps' shared `@mela/native` and `@mela/config/expo` (1035), an order's actions and offline proved (1036), discovery (1038), checkout (1039), `@mela/buyer-core` (1037), links (1040), kept tickets (1041).
 - **M6, account and settings** (23 Nov, lead): pushes (1016), account (1017), team (1018), general and plan (1019), venue (1020, a fork), branding, profile, activity (1021), sign-up (1022), payments, tax, rupee check (1025-1027), start page (1028), event setup (1023, 1024, a fork reviewed on the simulator), the console (1029-1032); venue helpers shared.
-- **Mobile design system** (22 Nov, lead): kit, shapes, type, icons, FlashList, React Compiler (1015).

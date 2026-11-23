@@ -2,13 +2,13 @@
 
 import { ArrowLeft, CircleExclamation } from '@gravity-ui/icons';
 import { Button, Heading, Paragraph } from '@heroui/react';
+import type { TableBook } from '@mela/buyer-core';
 import { EmptyState } from '@mela/ui';
 import { useParams, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { Link } from '../../i18n/navigation';
-import type { TableBook } from '../../lib/gift-table';
 import { bsDay } from '../../lib/palace-dates';
 import { FamilyGate } from '../family/family-gate';
 import { FamilyLoading } from '../family/family-page';

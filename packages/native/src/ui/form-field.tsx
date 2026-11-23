@@ -87,6 +87,14 @@ const KINDS = {
     keyboardType: 'url',
     spellCheck: false,
   },
+  // A web address, such as a family's livestream: typed as it is, with the keyboard's ".com".
+  url: {
+    autoCapitalize: 'none',
+    autoComplete: 'url',
+    autoCorrect: false,
+    keyboardType: 'url',
+    textContentType: 'URL',
+  },
   note: { autoCapitalize: 'sentences', multiline: true, numberOfLines: 3 },
   // A paragraph, such as an organisation's About or a venue's terms: tall enough to read back.
   paragraph: {

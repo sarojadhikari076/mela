@@ -10,12 +10,12 @@ import {
   Label,
   Paragraph,
 } from '@heroui/react';
+import type { GiftFields } from '@mela/buyer-core';
 import type { EarlierGift, GiftEntry } from '@mela/contracts';
 import { IconButton } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 
-import type { GiftFields } from '../../lib/gift-table';
 import { bsDay } from '../../lib/palace-dates';
 
 import { GiftForm } from './gift-form';

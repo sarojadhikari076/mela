@@ -74,11 +74,12 @@ add none of their own except a phone's settings (app lock, notifications).
 
 ### Mela
 
-Built so far (decisions 1035 to 1039): Discover, Tickets, Account and Search; an event's page,
-listings, organiser, artist, venue and city pages; choosing tickets and checkout to Stripe's
-sheet; an order's QR codes (offline too), its calendar entry, sharing, PDF and invoice; signing
-in by code or password, Find my tickets, and an account's contacts; links from the storefront
-(1040); and tickets kept on the phone without an account (1041). The rest below is to come.
+Built so far (decisions 1035 to 1039): Discover, Tickets, Functions, Account and Search; an
+event's page, listings, organiser, artist, venue and city pages; choosing tickets and checkout to
+Stripe's sheet; an order's QR codes (offline too), its calendar entry, sharing, PDF and invoice;
+signing in by code or password, Find my tickets, and an account's contacts; links from the
+storefront (1040); tickets kept on the phone without an account (1041); and the families and
+guests rows below (1042 to 1045). Help and rights are to come.
 
 | Area | Screens | From | Phase |
 |---|---|---|---|
@@ -243,7 +244,7 @@ One SQLCipher database per signed-in person:
 | Holds | App | Rules |
 |---|---|---|
 | The door's manifest, queued scans and conflicts | Business | Doc 07's, unchanged. The server is asked first, with a 2.5 s timeout. Otherwise `@mela/door-core` judges on the phone, within 12 hours of the last contact and before `validUntil`. Sync runs every 15 s, on reconnecting and on returning to the app, 500 scans a batch, and the server's unique index decides a ticket let in twice |
-| Gifts written at the gift table | Mela | Decision 952's, with this database in place of the sealed IndexedDB vault |
+| Gifts written at the gift table | Mela | Decision 952's, with the phone's own database (decision 1041) in place of the sealed IndexedDB vault: a `gift_table` row per function, sent every 15 s while open, on returning and on reconnecting (decision 1044) |
 | Tickets and their QR codes | Mela | Refreshed whenever online. The QR is the signed credential the API issued, so a door verifies it the same way either way |
 | Cached reads | Both | Shown offline with their age. Never used to decide anything about money |
 
@@ -298,7 +299,7 @@ opens the web when the app isn't installed, and email and SMS links stay as they
 
 | Link | Opens |
 |---|---|
-| `melatickets.com` `/e/<slug>` (not its checkout or help), `/orders/*`, `/o/*`, `/artists/*`, `/venues/*`, `/cities/*`, `/events`, `/find-tickets`, each under `/ne` too (built, decision 1040); `/f/*`, `/i/*`, `/q/*`, `/receipts/*`, `/a/*` (not `/screen`), `/issues/*`, `/my-data` with B5 and B6 | Mela |
+| `melatickets.com` `/e/<slug>` (not its checkout or help), `/orders/*`, `/o/*`, `/artists/*`, `/venues/*`, `/cities/*`, `/events`, `/find-tickets`, each under `/ne` too (built, decision 1040); `/f`, `/f/<booking>` and its `/table`, `/gifts` and `/abroad`, `/i/*`, `/q/*`, `/receipts/*`, `/a/<key>` (not `/screen`), the same way (built, decision 1042); `/issues/*`, `/my-data` with B6 | Mela |
 | `app.melatickets.com` `/venue/*`, `/reset-password`, `/invite`, and `/switch` into a venue page (iOS only: Android can't match a query); `door.melatickets.com` (M3) | Mela Business |
 
 Mela Business claims only the dashboard pages it has a screen for (decision 1002), so a link to an

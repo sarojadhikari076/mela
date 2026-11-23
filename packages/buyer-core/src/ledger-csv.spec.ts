@@ -1,7 +1,7 @@
 import type { GiftEntry } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { ledgerCsv, type LedgerCsvWords } from './ledger-csv';
+import { ledgerCsv, type LedgerCsvWords } from './ledger-csv.js';
 
 const words: LedgerCsvWords = {
   headers: ['Household', 'Amount', 'How', 'Note', 'Day', 'Time', 'Written by', 'Struck'],

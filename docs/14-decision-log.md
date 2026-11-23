@@ -3552,3 +3552,58 @@ An event's own pages under it, its checkout and help, are excluded first. A paym
 - Keeping the list in the secure store: Apple's and Android's stores warn past about 2 KB, which a handful of orders with their tokens passes.
 
 **Why:** B2's "found tickets kept for signed-out users", and B4's guest purchase, which needs its tickets in Tickets afterwards.
+
+### 1042. Families open their functions in Mela, through the account's proved mobile or a family code kept on the phone
+
+**Decided:** Mela gets a Functions tab, between Tickets and Account, with My functions: coming up first, the soonest first, then past ones, by Nepal's calendar day.
+- **Signed in,** `GET /v1/account/family-sessions` (decision 1033) opens every function on a mobile the account proved, with no code. Each read mints fresh tokens, so the app keys a function's data by the proved number, not the token.
+- **Signed out, or for a number the account hasn't proved,** the family's texted code opens it, as on the web (decision 923). The proof is kept in the phone's own encrypted database (decision 1041) until it expires. Signing out of every account deletes it, and so does signing out of the gift table.
+- **The family's page** shows the day in Bikram Sambat with its AD day, the hall and shift, and a section for each thing the proved number may see. Money (the total, what's paid and due, overdue lines, the schedule and receipts), guests (headcount, households, their answers and invitation links) and people (who the host trusts, with what) each open their own screen. So do the gift table, the ledger, what the family gave, and the page from abroad. Adding or changing a household or a person is a fitted sheet.
+- **Links:** `/f`, `/f/<booking>`, `/f/<booking>/table`, `/gifts` and `/abroad`, `/q/<quote>`, `/receipts/<receipt>`, `/i/<household>` and `/a/<key>` open in Mela, in English and under `/ne`. A key in a link's fragment goes to its screen inside the app, as an order's token does (decision 1040). The hall's screen, `/a/<key>/screen`, stays in a TV's browser. Mela's root stack is anchored on its tabs, so a page opened from a link has Back.
+- **One set of rules:** the web's pure family rules move to `@mela/buyer-core`, and the web imports them from there. These are the gift table's book, the ledger's CSV, the page from abroad's clock, who may open the table, and what a refusal means. The ticket picker's `Stepper` and a money line, `SumLine`, move to `@mela/native/ui`, which Mela Business's booking money uses too.
+
+**Rejected:**
+- Opening functions through an account only: a relative the host trusts may never make one, and the web's code already works for them.
+- Keying a function's data by its token: every read through the account mints a new one, so each read would start the cache again.
+- Copying the web's rules into the app: the duplication gate, and two places to fix a rule about money.
+
+**Why:** B5, the family pack on a phone, built on the API and rules the storefront already proves.
+
+### 1043. A quote, a receipt and a household's invitation open from their links in Mela, and an invitation stays on the phone with its pass
+
+**Decided:**
+- **A quote** shows the venue, the day, the hall and shift, every line, one all-in total with the VAT inside it, the advance and the terms. Accepting it texts a code to the number the venue has for the family and takes the six digits back, as on the web (P1e); the link alone accepts nothing.
+- **A receipt** opens by its key and shares as text.
+- **A household's invitation** shows whose function it is, when and where, and the pass for the gate once it's due. The household answers how many are coming. The invitation is kept in the phone's own database with its key, listed under Functions as an invitation, so its pass opens at the gate with no signal once it has been read once.
+
+**Rejected:** a web view of the storefront's pages: no pass offline, and the code step would leave the app.
+
+**Why:** B5's quote, receipt, invitation and pass, so a family and their guests do on the phone what they do on the web.
+
+### 1044. The gift table writes offline on the phone's encrypted database and sends on its own when signal returns
+
+**Decided:** decision 952's rules, with the phone's database in place of the web's sealed IndexedDB vault.
+- **The book:** each function's table is one row of a new `gift_table` table in the phone's own SQLCipher database (vault migration 4). It holds who writes, what was written, what is still to send, and Mela's last answer.
+- **Written first, then sent:** a gift, a change, a removal or a strike is kept before it is sent. Each is keyed by its own id, so sending it twice changes nothing (rule 4). The book's changes go through one reducer, `applyTableChange`, which the web uses too.
+- **Offline:** with no signal the table opens only for the number that wrote the book, within twelve hours of Mela's last answer.
+- **Sending:** at once, every 15 seconds while the table is open, on returning to the app, and on reconnecting. A background task, `mela-gift-send`, sends tables that aren't on screen when the OS allows it, with the account's or the kept code's proof for that book's number. The foreground loop is what guarantees it.
+- **Signing out:** of the table, it deletes the book and the code's proof. Of every account, with gifts still unsent, it asks first and names how many.
+- **The ledger** has the totals by cash, QR and in kind, search, correcting and striking out, what the family gave, the CSV through the share sheet, and deleting the ledger.
+
+**Rejected:**
+- The secure store: it warns past about 2 KB, which a busy table passes in minutes.
+- Unencrypted AsyncStorage: names and amounts at a family's function are private.
+- Sending only in the background: iOS and Android decide when that runs, so it can't be what's relied on.
+
+**Why:** B5's gift table, for a cousin at a table in a hall with poor signal.
+
+### 1045. The page from abroad in Mela: relatives read it and send blessings, and the host sets it up and lets them through
+
+**Decided:**
+- **The page,** `/a/<key>`, is public to whoever has the link (decision 959). It shows the day in Bikram Sambat and AD, the venue, the start in Nepal and where the relative is, how to send sagun with the family's QR, and the blessings the host let through. Watch live opens the stream in its own app, YouTube's or Facebook's, as Mela hosts no video (decision 960).
+- **A blessing** is a name and up to 300 characters, held until the host lets it through (decision 961).
+- **The host's page** opens and closes the link, and sets the stream's address and how to send sagun, in words and as a QR image picked from the phone. It shares the link, and shows or hides each blessing.
+
+**Rejected:** the hall's screen in the app: it is for a TV's browser, so its link stays on the web.
+
+**Why:** B5's page from abroad and its blessings. Mela sends no Turnstile token, as with checkout (decision 1039); doc 16 has the risk.

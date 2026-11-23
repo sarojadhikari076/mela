@@ -1,9 +1,10 @@
-import { Text } from '@mela/native/text';
-import { Icon } from '@mela/native/ui/icon';
 import * as Haptics from 'expo-haptics';
 import { cn, PressableFeedback } from 'heroui-native';
 import { View } from 'react-native';
-import { useTranslations } from 'use-intl';
+
+import { Text } from '../text';
+
+import { Icon } from './icon';
 
 type StepButtonProps = {
   icon: 'minus' | 'add';
@@ -41,55 +42,67 @@ function StepButton({ icon, label, isDisabled, onPress }: StepButtonProps) {
   );
 }
 
-type QuantityStepperProps = {
-  name: string;
-  quantity: number;
-  canAdd: boolean;
+type StepperProps = {
+  /** What is counted, read out with the count, such as the ticket's name. */
+  label: string;
+  value: number;
+  /** "Add one Weekend Pass", "One fewer person": what each button does, in the reader's words. */
+  increaseLabel: string;
+  decreaseLabel: string;
+  canIncrease: boolean;
+  canDecrease: boolean;
   onChange: (direction: 1 | -1) => void;
 };
 
 /**
- * How many of a ticket (decision 1039): minus, the count, plus, each 40 points and a little more
- * to a thumb, the plus in the accent while there's room for another. Read out as one adjustable
- * control, so VoiceOver's swipe up and down changes it as a native stepper's does.
+ * A count on a thumb (decision 1039): minus, the count, plus, each 40 points and a little more,
+ * the plus in the accent while there's room for another. Read out as one adjustable control, so
+ * VoiceOver's swipe up and down changes it as a native stepper's does. How many of a ticket in
+ * Mela's picker, the people a household's invitation is for, and how many of them are coming.
  */
-export function QuantityStepper({ name, quantity, canAdd, onChange }: QuantityStepperProps) {
-  const t = useTranslations('picker');
-
+export function Stepper({
+  label,
+  value,
+  increaseLabel,
+  decreaseLabel,
+  canIncrease,
+  canDecrease,
+  onChange,
+}: StepperProps) {
   return (
     <View
       accessibilityActions={[
-        { name: 'increment', label: t('add', { name }) },
-        { name: 'decrement', label: t('remove', { name }) },
+        { name: 'increment', label: increaseLabel },
+        { name: 'decrement', label: decreaseLabel },
       ]}
-      accessibilityLabel={name}
+      accessibilityLabel={label}
       accessibilityRole="adjustable"
-      accessibilityValue={{ text: String(quantity) }}
+      accessibilityValue={{ text: String(value) }}
       accessible
       className="flex-row items-center gap-3"
       onAccessibilityAction={({ nativeEvent }) => {
-        if (nativeEvent.actionName === 'increment' && canAdd) {
+        if (nativeEvent.actionName === 'increment' && canIncrease) {
           onChange(1);
-        } else if (nativeEvent.actionName === 'decrement' && quantity > 0) {
+        } else if (nativeEvent.actionName === 'decrement' && canDecrease) {
           onChange(-1);
         }
       }}
     >
       <StepButton
         icon="minus"
-        isDisabled={quantity === 0}
-        label={t('remove', { name })}
+        isDisabled={!canDecrease}
+        label={decreaseLabel}
         onPress={() => {
           onChange(-1);
         }}
       />
-      <Text className="w-6 text-center text-lg font-semibold tabular-nums text-foreground">
-        {quantity}
+      <Text className="min-w-6 text-center text-lg font-semibold tabular-nums text-foreground">
+        {value}
       </Text>
       <StepButton
         icon="add"
-        isDisabled={!canAdd}
-        label={t('add', { name })}
+        isDisabled={!canIncrease}
+        label={increaseLabel}
         onPress={() => {
           onChange(1);
         }}
