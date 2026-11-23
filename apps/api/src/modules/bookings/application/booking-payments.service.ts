@@ -23,6 +23,7 @@ import {
   BookingNotFoundError,
   BookingStatusConflictError,
   BookingTermsMissingError,
+  HoldLapsedError,
 } from '../domain/booking-errors.js';
 import { instalmentDues } from '../domain/instalment-dues.js';
 import { instalmentSchedule } from '../domain/instalment-schedule.js';
@@ -31,6 +32,7 @@ import {
   PaymentNotFoundError,
   PaymentStatusConflictError,
 } from '../domain/payment-errors.js';
+import { stillStands } from '../domain/slots.js';
 import { BookingsRepository, type LockedBooking } from '../infrastructure/bookings.repository.js';
 import { InstalmentsRepository } from '../infrastructure/instalments.repository.js';
 import {
@@ -314,6 +316,11 @@ export class BookingPayments {
 
     if (!TAKES_MONEY.has(booking.status) || !booking.slot) {
       throw new BookingStatusConflictError();
+    }
+
+    // Money doesn't revive a lapsed hold: the hall may be another family's by now (decision 1056).
+    if (!stillStands(booking, this.clock.now())) {
+      throw new HoldLapsedError();
     }
 
     return booking;

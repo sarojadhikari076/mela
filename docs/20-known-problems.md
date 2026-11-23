@@ -13,7 +13,6 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 
 - **Move the API, worker and Redis next to the database.** Railway runs them in `iad` (Virginia) while Neon is in London, and a cold dashboard sign-in measured 2.56 s; Amsterdam for Railway and `lhr1` for the Vercel functions puts it all within about 10 ms, or Singapore for all three as the Nepal-first choice, after a latency test from Kathmandu.
 - **External uptime checks** on the storefront, the dashboard's sign-in and `/health/ready`, with a keyword check on the worker, paging the owner. Nothing alerts anyone today when the worker dies, which freezes held capacity and ticket email.
-- **Statement, lock and idle-in-transaction timeouts on the production role.** Nothing ends a slow statement today, and a pooler in transaction mode refuses these as connection parameters, so set them on Neon by hand: `ALTER ROLE … SET statement_timeout = '10s', lock_timeout = '3s', idle_in_transaction_session_timeout = '15s'`.
 - **A custom domain for the R2 public bucket** (`cdn.melatickets.com`, with long cache rules) in place of the rate-limited `r2.dev` URL, then `STORAGE_PUBLIC_URL` on the API, worker and storefront.
 - **Vercel Pro and a paid Railway plan.** The Vercel team is on Hobby, which Vercel doesn't allow for commercial use, and Railway's workspace is on the entry tier, not the one doc 10 budgets; an API stopped for an unpaid allowance looks like an outage. Keep `DEMO_MODE=on` on the storefront until the demo data goes (decision 781).
 - **Sentry source maps** (`SENTRY_AUTH_TOKEN` at build), and `RELEASE` on `api` and `worker` set to `${{RAILWAY_GIT_COMMIT_SHA}}`. It is a fixed `4129fa51` today, so `/health/ready` and Sentry name the wrong commit; `pnpm ops railway deployment list` has the real one.
@@ -31,12 +30,12 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
   first). A proved phone reaches orders forever, though Nepal reissues numbers (PPL-02; the owner
   chose 12 months). One secret derives every ticket key and HMAC, so a leak voids every ticket
   (CAT-10).
-- **Database.** No statement, lock or idle-in-transaction timeout is set (CORE-01). `order_item`
-  has no tenant columns and no ticket-type foreign key (CORE-02), cheapest before the 4 Dec wipe.
+- **Database.** `order_item` has no tenant columns and no ticket-type foreign key (CORE-02),
+  cheapest before the 4 Dec wipe.
 - **Money.** A late wallet payment that can't become an order leaves no lasting owed-back record
   (MONEY-01, before eSewa goes live). Payout requests carry no idempotency key (MONEY-02, BA-03);
   Mela Business's payment and box-office forms keep one key per form, not per amount (BA-02,
-  BB-06). Money recorded on a lapsed hold confirms it (PAL-03; the owner chose refusing it).
+  BB-06).
 - **Public API.** The sitemap counts every artist's and venue's events unbounded and uncached
   (CAT-01); nine public routes skip throttling and search misses every cache (CAT-02).
 - **Storefront and door.** A ticket page needs signal (WEB-01; the owner chose sealing it in the

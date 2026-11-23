@@ -140,6 +140,19 @@ describe('recording a payment', () => {
       'BOOKING_STATUS_CONFLICT',
     );
   });
+
+  it('is refused on a hold past its time, before the sweep has reached it (decision 1056)', async () => {
+    const booking = await heldBooking();
+
+    await schedule(booking.id).expect(200);
+    await app.get(PrismaService).booking.update({
+      where: { id: booking.id },
+      data: { heldUntil: new Date(Date.now() - 60_000) },
+    });
+
+    expect(desk.codeOf((await record(booking.id).expect(409)).body)).toBe('HOLD_LAPSED');
+    expect((await moneyOf(booking.id)).payments).toEqual([]);
+  });
 });
 
 describe('the money seen', () => {

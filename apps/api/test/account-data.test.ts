@@ -27,7 +27,7 @@ const as = (account: Account) => accountCalls(http, account);
 
 /** A paid order placed with this address, by a buyer with a name worth looking for. */
 const paidWithEmail = (email: string) =>
-  steps.paidWithEmail(email, { firstName: 'Zephyrine', lastName: 'Quillfeather' });
+  steps.paidWithEmail(email, { firstName: 'Isembard', lastName: 'Marchbanks' });
 
 async function latest(topic: string) {
   return (
@@ -131,7 +131,7 @@ describe('closing an account', () => {
     });
 
     for (const order of orders) {
-      expect(order.firstName).not.toBe('Zephyrine');
+      expect(order.firstName).not.toBe('Isembard');
       expect(order.email).not.toBe(account.email);
       expect(order.phone).toBe('');
       // What the money needs stays: the code, the total and the payment.
@@ -194,7 +194,7 @@ describe('closing an account', () => {
     expect((refused.body as { code: string }).code).toBe('ACCOUNT_ON_A_TEAM');
     expect(
       (await phoneSale.prisma.order.findUniqueOrThrow({ where: { id: order.id } })).firstName,
-    ).toBe('Zephyrine');
+    ).toBe('Isembard');
   });
 
   it('leaves alone another account that signs in with an address this one proved', async () => {

@@ -28,6 +28,7 @@ import {
   QUOTE_CODE_TTL_MS,
 } from '../domain/quote-code.js';
 import { verifyQuote } from '../domain/quote-token.js';
+import { stillStands } from '../domain/slots.js';
 import {
   BookingQuotesRepository,
   type QuoteRecord,
@@ -41,6 +42,9 @@ import { VenueTexts } from './venue-texts.js';
 
 /** How many of the number's last digits the page shows, so the family knows which phone to check. */
 const PHONE_ENDING = 3;
+
+/** A held booking takes a quote while its hold stands; a confirmed one takes one for a change. */
+const OPEN: ReadonlySet<string> = new Set(['HELD', 'CONFIRMED']);
 
 /**
  * The family's side of a quote (doc 22, P1e; decisions 701 to 703): the link opens it, in Nepali,
@@ -165,9 +169,7 @@ export class QuoteAcceptance {
         const booking = await this.bookings.lock(transaction, quote.bookingId);
         // A hold past its time is free for anyone, even before the sweep reaches it. A confirmed
         // booking takes a quote for a change to it, a new date or plate count (decision 708).
-        const isOpen =
-          booking?.status === 'CONFIRMED' ||
-          (booking?.status === 'HELD' && booking.heldUntil !== null && booking.heldUntil > now);
+        const isOpen = booking !== null && OPEN.has(booking.status) && stillStands(booking, now);
 
         if (!booking || !isOpen || !(await this.quotes.accept(transaction, quote.id, now))) {
           throw new QuoteNotOpenError();
@@ -202,9 +204,7 @@ export class QuoteAcceptance {
     return this.steps.step(bookingId, 'change', async (transaction, booking) => {
       const now = this.clock.now();
       const quote = await this.quotes.current(booking.id, transaction);
-      const isHeld =
-        booking.status === 'HELD' && booking.heldUntil !== null && booking.heldUntil > now;
-      const isOpen = isHeld || booking.status === 'CONFIRMED';
+      const isOpen = OPEN.has(booking.status) && stillStands(booking, now);
 
       if (
         !quote ||

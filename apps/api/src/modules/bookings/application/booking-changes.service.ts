@@ -11,6 +11,7 @@ import {
   PaymentsWaitingError,
   QuoteNotAgreedError,
 } from '../domain/booking-errors.js';
+import { stillStands } from '../domain/slots.js';
 import { BookingAgreementsRepository } from '../infrastructure/booking-agreements.repository.js';
 import { BookingQuotesRepository } from '../infrastructure/booking-quotes.repository.js';
 import { BookingsRepository, type LockedBooking } from '../infrastructure/bookings.repository.js';
@@ -140,10 +141,7 @@ export class BookingChanges {
 
   /** A hold past its time is free for anyone, even before the sweep reaches it. */
   private assertStands(booking: LockedBooking): void {
-    if (
-      booking.status === 'HELD' &&
-      (booking.heldUntil === null || booking.heldUntil <= this.clock.now())
-    ) {
+    if (!stillStands(booking, this.clock.now())) {
       throw new HoldLapsedError();
     }
   }

@@ -55,9 +55,16 @@ function slotMinutes(date: string, shift: ShiftTimes): [number, number] {
 
 const overlaps = ([a, b]: [number, number], [c, d]: [number, number]) => a < d && c < b;
 
-/** A hold whose time has passed no longer stands, even before the sweeper releases it. */
-function stillStands(occupant: Occupant, now: Date): boolean {
-  return occupant.status !== 'HELD' || (occupant.heldUntil !== null && occupant.heldUntil > now);
+/** What `stillStands` reads of a booking or an occupant. */
+type HoldArgs = { status: string; heldUntil: Date | null };
+
+/**
+ * A hold whose time has passed no longer stands, even before the sweeper releases it: the hall is
+ * free for anyone, and nothing on the booking, a quote, a change or money, revives it. The one
+ * rule every step asks (decision 1056).
+ */
+export function stillStands(booking: HoldArgs, now: Date): boolean {
+  return booking.status !== 'HELD' || (booking.heldUntil !== null && booking.heldUntil > now);
 }
 
 type Placed = Occupant & { parts: ReadonlySet<string>; minutes: [number, number] };

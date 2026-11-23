@@ -77,6 +77,8 @@ A palace's booking holds a hall for days, not minutes, and is a different flow f
 - A hold lasts the venue's `hold_days` from when it was taken. A worker job, `lapse-booking-holds`,
   lapses holds past `held_until` every minute, each in its own transaction under the booking's
   lock; a read treats such a hold as free at once, and a new hold releases a lapsed one in its way.
+  Nothing revives a lapsed hold, not a quote, a change or money: every step asks `stillStands` and
+  refuses with `HOLD_LAPSED`, and the cashier holds the hall again first (decision 1056).
 - Moving a hold releases the old blocks and writes the new ones in one transaction.
 - A step that frees a slot marks every waiting entry whose slot is now wholly free, in the same
   transaction, and calls `WaitlistNotices`.

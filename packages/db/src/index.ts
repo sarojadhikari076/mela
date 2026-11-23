@@ -14,9 +14,9 @@ const DEFAULT_POOL_SIZE = 10;
  * it talks to Neon's pooled endpoint the same way it talks to the local PgBouncer.
  *
  * The pool is set out in full, not left to `pg`'s defaults: a query that can't get a connection
- * fails after ten seconds, where the default is to wait without limit. Statement and lock
- * timeouts are set on the database role, because a pooler in transaction mode refuses them as
- * connection parameters (doc 10).
+ * fails after ten seconds, where the default is to wait without limit. Statement, lock and
+ * idle-in-transaction timeouts are set on the database by a migration (decision 1056), because a
+ * pooler in transaction mode refuses them as connection parameters.
  */
 export function createDatabaseAdapter(
   connectionString: string,
