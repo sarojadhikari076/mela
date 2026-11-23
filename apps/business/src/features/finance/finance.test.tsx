@@ -117,6 +117,8 @@ function bank(change: Partial<BankPayoutsProps> = {}): BankPayoutsProps {
   };
 }
 
+const PAYOUT_KEY = '019a0000-0000-4000-8000-0000000000bb';
+
 describe('payouts to the bank', () => {
   it('lists each payout with where it is, and takes back one still waiting', async () => {
     const props = bank();
@@ -151,6 +153,7 @@ describe('payouts to the bank', () => {
         accountNumberLast4="4321"
         available={rupees(3_000_000)}
         bankName="Nabil Bank"
+        makeKey={() => PAYOUT_KEY}
         onAsk={onAsk}
       />,
     );
@@ -162,8 +165,59 @@ describe('payouts to the bank', () => {
     await fireEvent.press(screen.getByText(`Ask for ${formatMoney(rupees(1_000_000))}`));
 
     await waitFor(() => {
-      expect(onAsk).toHaveBeenCalledWith({ currency: 'NPR', amountMinor: 1_000_000 });
+      expect(onAsk).toHaveBeenCalledWith({
+        clientKey: PAYOUT_KEY,
+        currency: 'NPR',
+        amountMinor: 1_000_000,
+      });
     });
+  });
+});
+
+describe('asking for a payout twice (decision 1057)', () => {
+  it('sends the same key for the same amount and a new one for an edited amount', async () => {
+    let made = 0;
+    const onAsk = jest
+      .fn<PayoutFormProps['onAsk']>()
+      .mockResolvedValueOnce('We couldn’t reach the server. Nothing has changed.')
+      .mockResolvedValueOnce('We couldn’t reach the server. Nothing has changed.')
+      .mockResolvedValueOnce(null);
+
+    await renderScreen(
+      <PayoutForm
+        accountNumberLast4="4321"
+        available={rupees(3_000_000)}
+        bankName="Nabil Bank"
+        makeKey={() => {
+          made += 1;
+
+          return `payout-key-${String(made)}`;
+        }}
+        onAsk={onAsk}
+      />,
+    );
+
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '10000');
+    await fireEvent.press(screen.getByText(`Ask for ${formatMoney(rupees(1_000_000))}`));
+    await waitFor(() => {
+      expect(onAsk).toHaveBeenCalledTimes(1);
+    });
+    // A retry after a lost answer asks the same.
+    await fireEvent.press(screen.getByText(`Ask for ${formatMoney(rupees(1_000_000))}`));
+    await waitFor(() => {
+      expect(onAsk).toHaveBeenCalledTimes(2);
+    });
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '12000');
+    await fireEvent.press(screen.getByText(`Ask for ${formatMoney(rupees(1_200_000))}`));
+    await waitFor(() => {
+      expect(onAsk).toHaveBeenCalledTimes(3);
+    });
+
+    expect(onAsk.mock.calls.map(([request]) => [request.clientKey, request.amountMinor])).toEqual([
+      ['payout-key-1', 1_000_000],
+      ['payout-key-1', 1_000_000],
+      ['payout-key-2', 1_200_000],
+    ]);
   });
 });
 

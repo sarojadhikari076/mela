@@ -27,13 +27,6 @@ export class AllocationSoldOutError extends DomainError {
   readonly title = "You've sold all of this ticket that was set aside for you";
 }
 
-/** A device's key names one sale, so it can't be spent on another event. */
-export class SaleKeyReusedError extends DomainError {
-  readonly code = 'SALE_KEY_REUSED';
-  readonly status = 409;
-  readonly title = 'That sale was already made for another event';
-}
-
 /** Only a member assigned to events sells from an allocation (decision 457). */
 export class NotASellerError extends DomainError {
   readonly code = 'NOT_A_SELLER';

@@ -150,6 +150,48 @@ describe('the box office in Mela Business (M4)', () => {
     expect(onSell.mock.calls.map(([sale]) => sale.key)).toEqual(['sale-key-1', 'sale-key-1']);
   });
 
+  it('sends a new key for an edited cart, so it is never answered with the first receipt (decision 1057)', async () => {
+    const onSell = jest
+      .fn<SellScreenProps['onSell']>()
+      .mockResolvedValueOnce('We couldn’t reach Mela. Nothing was sold; try again.')
+      .mockResolvedValueOnce('We couldn’t reach Mela. Nothing was sold; try again.')
+      .mockResolvedValueOnce(SALE);
+    let made = 0;
+
+    await openSale({
+      onSell,
+      makeKey: () => {
+        made += 1;
+
+        return `sale-key-${String(made)}`;
+      },
+    });
+    await fireEvent.press(screen.getByLabelText('One more General'));
+    await fireEvent.press(screen.getByText(`Take ${money(150_000)} cash`));
+    await waitFor(() => {
+      expect(onSell).toHaveBeenCalledTimes(1);
+    });
+
+    // The cart is edited after the send the phone lost the answer to.
+    await fireEvent.press(screen.getByLabelText('One more General'));
+    await fireEvent.press(screen.getByText(`Take ${money(300_000)} cash`));
+    await waitFor(() => {
+      expect(onSell).toHaveBeenCalledTimes(2);
+    });
+
+    // Back to the first cart: its first key, which the API may already hold.
+    await fireEvent.press(screen.getByLabelText('One fewer General'));
+    await fireEvent.press(screen.getByText(`Take ${money(150_000)} cash`));
+    await waitFor(() => {
+      expect(onSell).toHaveBeenCalledTimes(3);
+    });
+    expect(onSell.mock.calls.map(([sale]) => sale.key)).toEqual([
+      'sale-key-1',
+      'sale-key-2',
+      'sale-key-1',
+    ]);
+  });
+
   it('caps a ticket at what is left to sell, and says how it was paid by card', async () => {
     await openSale();
 

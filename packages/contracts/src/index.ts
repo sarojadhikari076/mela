@@ -65,6 +65,7 @@ export * from './payments.js';
 export * from './problem.js';
 export * from './promotion.js';
 export * from './refunds-by-hand.js';
+export * from './request-keys.js';
 export * from './scan-order.js';
 export * from './session.js';
 export * from './settings-pages.js';

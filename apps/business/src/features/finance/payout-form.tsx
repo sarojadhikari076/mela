@@ -1,14 +1,23 @@
-import { minorToDecimal, type LedgerBalance, type RequestPayout } from '@mela/contracts';
-import { formatMoney } from '@mela/i18n';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  createRequestKeys,
+  minorToDecimal,
+  type LedgerBalance,
+  type RequestPayout,
+} from '@mela/contracts';
+import { currencySymbol, formatMoney } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
 import { parseAmount } from '@mela/pricing';
-import { Button, Description, Input, Label, TextField } from 'heroui-native';
-import { useState } from 'react';
+import { randomUUID } from 'expo-crypto';
+import { Button } from 'heroui-native';
+import { useMemo, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
+import { z } from 'zod';
 
-import { Notice } from '../../shared/form-parts';
+import { FormField, Notice } from '../../shared/form-parts';
 
 export type PayoutFormProps = {
   /** What a payout could send today. */
@@ -18,33 +27,55 @@ export type PayoutFormProps = {
   accountNumberLast4: string;
   /** Null once asked for, else why not. */
   onAsk: (request: RequestPayout) => Promise<string | null>;
+  /** Makes a request's key; a test passes its own. */
+  makeKey?: () => string;
 };
 
 /**
  * The owner asks for what is available, or part of it, to be paid to the checked bank account
  * (decision 466), as the dashboard asks. The server decides what is available and refuses more;
- * this only asks, and says where the money goes first.
+ * this only asks, and says where the money goes first. The key follows the amount (decision 1057):
+ * a second tap, or a retry after a lost answer, asks again with the same key and gets the one
+ * payout, and an edited amount is a new request.
  */
-export function PayoutForm({ available, bankName, accountNumberLast4, onAsk }: PayoutFormProps) {
+export function PayoutForm({
+  available,
+  bankName,
+  accountNumberLast4,
+  onAsk,
+  makeKey = randomUUID,
+}: PayoutFormProps) {
   const t = useTranslations('finance.bank');
-  const [typed, setTyped] = useState(() => minorToDecimal(available.amountMinor));
-  const [problem, setProblem] = useState<string | null>(null);
-  const [isAsking, setIsAsking] = useState(false);
-  const amountMinor = parseAmount(typed);
-  const isValid = amountMinor !== null && amountMinor > 0 && amountMinor <= available.amountMinor;
   const most = formatMoney(available);
+  const schema = useMemo(
+    () =>
+      z.object({
+        amount: z.string().refine(
+          (value) => {
+            const minor = parseAmount(value);
 
-  const ask = async () => {
-    if (amountMinor === null || !isValid) {
-      setProblem(t('badAmount', { most }));
-      return;
-    }
+            return minor !== null && minor > 0 && minor <= available.amountMinor;
+          },
+          t('badAmount', { most }),
+        ),
+      }),
+    [available.amountMinor, most, t],
+  );
+  const [keyFor] = useState(() => createRequestKeys(makeKey));
+  const [problem, setProblem] = useState<string | null>(null);
+  const { control, handleSubmit, formState } = useForm({
+    resolver: zodResolver(schema),
+    mode: 'onChange',
+    defaultValues: { amount: minorToDecimal(available.amountMinor) },
+  });
+  const amountMinor = parseAmount(useWatch({ control, name: 'amount' }));
+  const isValid = amountMinor !== null && amountMinor > 0 && amountMinor <= available.amountMinor;
+  const ask = handleSubmit(async (values) => {
+    const body = { currency: available.currency, amountMinor: parseAmount(values.amount) ?? 0 };
 
     setProblem(null);
-    setIsAsking(true);
-    setProblem(await onAsk({ currency: available.currency, amountMinor }));
-    setIsAsking(false);
-  };
+    setProblem(await onAsk({ clientKey: keyFor(body), ...body }));
+  });
 
   return (
     <View className="gap-5">
@@ -52,19 +83,16 @@ export function PayoutForm({ available, bankName, accountNumberLast4, onAsk }: P
       <Text className="text-base text-foreground">
         {t('askBody', { bank: bankName, last4: accountNumberLast4 })}
       </Text>
-      <TextField isInvalid={!isValid && typed.trim() !== ''}>
-        <Label>{t('amount')}</Label>
-        <Input
-          accessibilityLabel={t('amount')}
-          autoComplete="off"
-          keyboardType="decimal-pad"
-          onChangeText={setTyped}
-          value={typed}
-        />
-        <Description>{t('amountHint', { most })}</Description>
-      </TextField>
+      <FormField
+        control={control}
+        description={t('amountHint', { most })}
+        kind="amount"
+        label={t('amount')}
+        name="amount"
+        prefix={currencySymbol(available.currency)}
+      />
       <Button
-        isDisabled={isAsking || !isValid}
+        isDisabled={formState.isSubmitting || !isValid}
         onPress={() => {
           void ask();
         }}

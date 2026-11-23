@@ -29,11 +29,19 @@ type TakingsArgs = {
 export class BoxOfficeOrdersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** The sale a device's key already made, if any, so a retry gets it back. */
+  /**
+   * The sale a device's key already made, if any, so a retry gets it back, with what it sold and
+   * how it was paid, so a key spent on another request is told apart (decision 1057).
+   */
   findByKey(organizationId: string, key: string) {
     return this.prisma.order.findFirst({
       where: { organizationId, boxOfficeKey: key },
-      select: { id: true, eventId: true },
+      select: {
+        id: true,
+        eventId: true,
+        doorPayment: true,
+        items: { select: { ticketTypeId: true, quantity: true } },
+      },
     });
   }
 

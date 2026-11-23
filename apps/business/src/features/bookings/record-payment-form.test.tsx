@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import type { RecordPaymentInput } from '@mela/contracts';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { renderScreen } from '../../../test/render';
 
@@ -8,23 +8,27 @@ import { RecordPaymentForm, type QuickAmount } from './record-payment-form';
 
 const KEY = '019a0000-0000-4000-8000-0000000000aa';
 
-async function renderRecord(answers: (string | null)[], quickAmounts: QuickAmount[] = []) {
+async function renderRecord(
+  answers: (string | null)[],
+  quickAmounts: QuickAmount[] = [],
+  makeKey: () => string = () => KEY,
+) {
   const onSend = jest.fn<(body: RecordPaymentInput) => Promise<string | null>>(() =>
     Promise.resolve(answers.shift() ?? null),
   );
-  const makeKey = jest.fn(() => KEY);
+  const makeKeyMock = jest.fn(makeKey);
 
   await renderScreen(
     <RecordPaymentForm
       currency="NPR"
-      makeKey={makeKey}
+      makeKey={makeKeyMock}
       onSend={onSend}
       payer="Ram Magar"
       quickAmounts={quickAmounts}
     />,
   );
 
-  return { onSend, makeKey };
+  return { onSend, makeKey: makeKeyMock };
 }
 
 describe('recording a payment (decision 724)', () => {
@@ -120,5 +124,47 @@ describe('recording a payment (decision 724)', () => {
     expect(onSend).toHaveBeenCalledTimes(2);
     expect(onSend.mock.calls.map(([body]) => body.key)).toEqual([KEY, KEY]);
     expect(makeKey).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends a new key for an edited amount, so the API can’t answer it with the first payment (decision 1057)', async () => {
+    let made = 0;
+    const { onSend } = await renderRecord(
+      [
+        'We couldn’t reach the server. Nothing has changed.',
+        'We couldn’t reach the server. Nothing has changed.',
+        null,
+      ],
+      [],
+      () => {
+        made += 1;
+
+        return `payment-key-${String(made)}`;
+      },
+    );
+
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '1000');
+    await fireEvent.press(screen.getByText('Record it'));
+    await waitFor(() => {
+      expect(onSend).toHaveBeenCalledTimes(1);
+    });
+
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '1200');
+    await fireEvent.press(screen.getByText('Record it'));
+    await waitFor(() => {
+      expect(onSend).toHaveBeenCalledTimes(2);
+    });
+
+    // Only a reference changes: still the payment already sent, so still its key.
+    await fireEvent.changeText(screen.getByLabelText('Your bill number'), '1043');
+    await fireEvent.press(screen.getByText('Record it'));
+    await waitFor(() => {
+      expect(onSend).toHaveBeenCalledTimes(3);
+    });
+
+    expect(onSend.mock.calls.map(([body]) => [body.key, body.amountMinor])).toEqual([
+      ['payment-key-1', 100_000],
+      ['payment-key-2', 120_000],
+      ['payment-key-2', 120_000],
+    ]);
   });
 });

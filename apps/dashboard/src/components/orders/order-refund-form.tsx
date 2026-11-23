@@ -13,7 +13,13 @@ import {
   toast,
 } from '@heroui/react';
 import { attempt, refundsControllerCreate } from '@mela/api-client';
-import { refundSchema, REFUND_REASONS, type OrderDetail, type RefundReason } from '@mela/contracts';
+import {
+  createRequestKeys,
+  refundSchema,
+  REFUND_REASONS,
+  type OrderDetail,
+  type RefundReason,
+} from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { ConfirmSheet, Problem, Segmented } from '@mela/ui';
 import { useTranslations } from 'next-intl';
@@ -71,8 +77,8 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
   const [isConfirming, setIsConfirming] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  // One per form, so a double click, or a retry after a lost answer, refunds once.
-  const [clientKey] = useState(() => crypto.randomUUID());
+  // One per choice, so a double click, or a retry after a lost answer, refunds once (decision 1057).
+  const [keyFor] = useState(() => createRequestKeys(() => crypto.randomUUID()));
 
   const { selection, shownQuote, shownProblem, canRefund } = useRefundQuote({
     organizationId,
@@ -98,7 +104,7 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
       refundsControllerCreate({
         client: browserApi,
         path: { orgId: organizationId, orderId: order.id },
-        body: { ...selection, clientKey, reason, overrideScanned },
+        body: { ...selection, clientKey: keyFor(selection), reason, overrideScanned },
       }),
     );
 

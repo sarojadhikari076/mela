@@ -176,7 +176,9 @@ export class PayoutWorld {
   }
 
   async ask(who: Organiser, amountMinor?: number): Promise<BankPayout> {
-    const response = await this.payouts(who).send({ currency: 'NPR', amountMinor }).expect(201);
+    const response = await this.payouts(who)
+      .send({ clientKey: randomUUID(), currency: 'NPR', amountMinor })
+      .expect(201);
 
     return bankPayoutSchema.parse(response.body);
   }

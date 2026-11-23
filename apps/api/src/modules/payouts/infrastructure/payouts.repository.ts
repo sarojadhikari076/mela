@@ -41,6 +41,14 @@ export class PayoutsRepository {
     `;
   }
 
+  /** The payout a request key already made, if any. Call it with the balance locked. */
+  byKey(transaction: Prisma.TransactionClient, organizationId: string, clientKey: string) {
+    return transaction.payout.findUnique({
+      where: { organizationId_clientKey: { organizationId, clientKey } },
+      include: WITH_ORGANIZATION,
+    });
+  }
+
   create(transaction: Prisma.TransactionClient, data: Prisma.PayoutUncheckedCreateInput) {
     return transaction.payout.create({ data, include: WITH_ORGANIZATION });
   }

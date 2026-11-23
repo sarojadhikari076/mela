@@ -38,6 +38,35 @@ export type DoorLine = {
 
 type WantedLine = { ticketTypeId: string; quantity: number };
 
+type MadeSale = { items: readonly WantedLine[]; doorPayment: string | null };
+type AskedSale = { lines: readonly WantedLine[]; payment: string };
+
+const mergedQuantities = (lines: readonly WantedLine[]): Map<string, number> => {
+  const merged = new Map<string, number>();
+
+  for (const { ticketTypeId, quantity } of lines) {
+    merged.set(ticketTypeId, (merged.get(ticketTypeId) ?? 0) + quantity);
+  }
+
+  return merged;
+};
+
+/**
+ * Whether a request is the sale that was already made (decision 1057): the same tickets in the
+ * same numbers, however the lines were split, paid the same way. Who the buyer is isn't part of
+ * it: a retry sends the same body, and the buyer doesn't change what was sold or for how much.
+ */
+export function isSameSale(made: MadeSale, asked: AskedSale): boolean {
+  const before = mergedQuantities(made.items);
+  const now = mergedQuantities(asked.lines);
+
+  return (
+    made.doorPayment === asked.payment &&
+    before.size === now.size &&
+    [...now].every(([ticketTypeId, quantity]) => before.get(ticketTypeId) === quantity)
+  );
+}
+
 /**
  * Where each line's places come from (decision 457): what was set aside for this seller first,
  * and open stock otherwise, which a Seller may not touch. The database decides again in the
@@ -51,11 +80,7 @@ export function planDoorSale(
 ): DoorLine[] {
   const byTicket = new Map(tickets.map((ticket) => [ticket.id, ticket]));
   const allocated = new Map(allocations.map((allocation) => [allocation.ticketTypeId, allocation]));
-  const merged = new Map<string, number>();
-
-  for (const { ticketTypeId, quantity } of wanted) {
-    merged.set(ticketTypeId, (merged.get(ticketTypeId) ?? 0) + quantity);
-  }
+  const merged = mergedQuantities(wanted);
 
   return [...merged].map(([ticketTypeId, quantity]) => {
     const ticket = byTicket.get(ticketTypeId);

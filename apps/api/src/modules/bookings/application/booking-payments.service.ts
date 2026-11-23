@@ -130,7 +130,7 @@ export class BookingPayments {
     const issued = await this.prisma.client.$transaction(async (transaction) => {
       const booking = await this.lockTaking(transaction, bookingId);
 
-      if (await this.payments.byKey(transaction, booking.id, input.key)) {
+      if (await this.payments.isRecorded(transaction, booking.id, input)) {
         return null;
       }
 

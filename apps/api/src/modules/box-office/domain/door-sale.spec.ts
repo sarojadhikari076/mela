@@ -5,7 +5,7 @@ import {
   BoxOfficeTicketUnavailableError,
   NotAllocatedError,
 } from './box-office-errors.js';
-import { planDoorSale, priceDoorSale } from './door-sale.js';
+import { isSameSale, planDoorSale, priceDoorSale } from './door-sale.js';
 
 const GENERAL = {
   id: 'general',
@@ -116,5 +116,47 @@ describe('priceDoorSale', () => {
         terms: { ...terms, sms: null },
       }),
     ).toThrow(/No SMS fee/);
+  });
+});
+
+describe('isSameSale', () => {
+  const made = {
+    items: [
+      { ticketTypeId: 'general', quantity: 2 },
+      { ticketTypeId: 'vip', quantity: 1 },
+    ],
+    doorPayment: 'CASH',
+  };
+
+  it('is the same sale for the same tickets, however the lines are split or ordered', () => {
+    expect(
+      isSameSale(made, {
+        lines: [
+          { ticketTypeId: 'vip', quantity: 1 },
+          { ticketTypeId: 'general', quantity: 1 },
+          { ticketTypeId: 'general', quantity: 1 },
+        ],
+        payment: 'CASH',
+      }),
+    ).toBe(true);
+  });
+
+  it('is another sale for another number, ticket or way of paying (decision 1057)', () => {
+    const lines = [
+      { ticketTypeId: 'general', quantity: 2 },
+      { ticketTypeId: 'vip', quantity: 1 },
+    ];
+
+    expect(
+      isSameSale(made, { lines: [{ ticketTypeId: 'general', quantity: 3 }], payment: 'CASH' }),
+    ).toBe(false);
+    expect(isSameSale(made, { lines: lines.slice(0, 1), payment: 'CASH' })).toBe(false);
+    expect(isSameSale(made, { lines, payment: 'QR' })).toBe(false);
+    expect(
+      isSameSale(made, {
+        lines: [...lines.slice(0, 1), { ticketTypeId: 'door', quantity: 1 }],
+        payment: 'CASH',
+      }),
+    ).toBe(false);
   });
 });

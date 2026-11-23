@@ -180,12 +180,16 @@ model Payout {
   failureReason       String?          @map("failure_reason")
   cancelledAt         DateTime?        @map("cancelled_at") @db.Timestamptz
   version             Int              @default(1)
+  // The device's key for the request (decision 1057): the same key is the same request. Null on
+  // payouts asked for before keys, which Postgres's unique index treats as all different.
+  clientKey           String?          @map("client_key") @db.Uuid
 
   organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   ledgerEntries LedgerEntry[]
 
   // The target of a ledger row's composite key, so a row can't name another tenant's payout.
   @@unique([id, organizationId])
+  @@unique([organizationId, clientKey])
   @@index([organizationId, requestedAt(sort: Desc)])
   @@index([status, requestedAt])
   @@map("payout")

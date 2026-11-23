@@ -484,7 +484,10 @@ Decision 466.
    organiser whose check isn't approved (`PAYOUT_NOT_ALLOWED`, 409) or more than is available plus
    any advance their policy allows (`PAYOUT_TOO_LARGE`, 422, with `meta.maximumMinor`), then writes
    the payout and its `PAYOUT` ledger row together. A second request waits for the lock, then
-   reads what the first left.
+   reads what the first left. The request carries a `clientKey`, looked up first under that lock
+   (decision 1057): the same request again returns the payout it made, a key used with another
+   currency or amount is refused `REQUEST_KEY_REUSED` (409), and `payout(organization_id,
+   client_key)` is unique as the last guard.
 2. **Approving.** An admin approves only while the check is approved: a bank account changed since
    is waiting for staff, and approval is refused until they approve it. The payout takes the
    account on the check, and nothing changes it after.
@@ -663,6 +666,10 @@ through the same order and ticket code as every other, so the door can't tell it
   takes it or an invoice (slice 12) does. The Box office report shows what is owed.
 - **Idempotent:** the door app makes a key per sale, and `order.box_office_key` is unique per
   organisation, so a retry on a flaky connection gets the first sale back rather than a second.
+  The key follows the cart and how it was paid (decision 1057): the app keys each cart apart, and
+  the API compares the stored sale's tickets and payment with the request, answering a key used on
+  other tickets, another way of paying or another event `REQUEST_KEY_REUSED` (409) instead of the
+  first receipt.
 - **Online only:** capacity is decided on the server, so a phone with no signal says sales need a
   connection while scanning carries on offline.
 - **Who and how** stay on the order: `sold_by_id`, `door_payment` and `allocation_id`, so the

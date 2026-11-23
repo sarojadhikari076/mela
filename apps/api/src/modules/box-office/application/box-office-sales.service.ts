@@ -15,6 +15,7 @@ import { AuditLog } from '#core/audit/audit-log.js';
 import { EnvService } from '#core/config/env.service.js';
 import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import { RequestKeyReusedError } from '#core/errors/request-key-reused-error.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -33,12 +34,8 @@ import {
   OrganizationPolicies,
 } from '../../platform-settings/index.js';
 import { TicketIssuer, TicketQrs } from '../../ticketing/index.js';
-import {
-  AllocationSoldOutError,
-  BoxOfficeClosedError,
-  SaleKeyReusedError,
-} from '../domain/box-office-errors.js';
-import { planDoorSale, priceDoorSale, type DoorLine } from '../domain/door-sale.js';
+import { AllocationSoldOutError, BoxOfficeClosedError } from '../domain/box-office-errors.js';
+import { isSameSale, planDoorSale, priceDoorSale, type DoorLine } from '../domain/door-sale.js';
 import { AllocationsRepository } from '../infrastructure/allocations.repository.js';
 import { BoxOfficeOrdersRepository } from '../infrastructure/box-office-orders.repository.js';
 
@@ -81,7 +78,7 @@ export class BoxOfficeSales {
   ) {}
 
   async sell(eventId: string, input: BoxOfficeSaleInput): Promise<BoxOfficeSale> {
-    const earlier = await this.earlierSale(eventId, input.key);
+    const earlier = await this.earlierSale(eventId, input);
 
     if (earlier) {
       return earlier;
@@ -137,7 +134,7 @@ export class BoxOfficeSales {
         }
 
         // Another request with the same key got there first: that sale is this one.
-        const raced = await this.earlierSale(eventId, input.key);
+        const raced = await this.earlierSale(eventId, input);
 
         if (raced) {
           return raced;
@@ -150,16 +147,23 @@ export class BoxOfficeSales {
     }
   }
 
-  /** The sale a key already made, or null. A key spent on another event is refused. */
-  private async earlierSale(eventId: string, key: string): Promise<BoxOfficeSale | null> {
+  /**
+   * The sale a key already made, or null. A key names one sale (decision 1057): the same event,
+   * tickets and way of paying give the sale back, and anything else is refused, so an edited cart
+   * is never answered with the first one's receipt.
+   */
+  private async earlierSale(
+    eventId: string,
+    { key, lines, payment }: BoxOfficeSaleInput,
+  ): Promise<BoxOfficeSale | null> {
     const earlier = await this.saleOrders.findByKey(this.tenant.organizationId, key);
 
     if (!earlier) {
       return null;
     }
 
-    if (earlier.eventId !== eventId) {
-      throw new SaleKeyReusedError();
+    if (earlier.eventId !== eventId || !isSameSale(earlier, { lines, payment })) {
+      throw new RequestKeyReusedError();
     }
 
     return this.saleOf(earlier.id);

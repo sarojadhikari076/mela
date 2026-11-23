@@ -55,7 +55,7 @@ describe('asking for a payout', () => {
     const who = await w.organiser({ orders: 1 });
     const response = await w
       .payouts(who)
-      .send({ currency: 'NPR', amountMinor: PROCEEDS_MINOR + 1 })
+      .send({ clientKey: randomUUID(), currency: 'NPR', amountMinor: PROCEEDS_MINOR + 1 })
       .expect(422);
 
     expect(problemSchema.parse(response.body)).toMatchObject({
@@ -70,7 +70,10 @@ describe('asking for a payout', () => {
     await w.paidThroughEsewa(sale);
     await w.approveCheck(sale.organizationId);
 
-    const response = await sale.asOwner('post', '/payouts').send({ currency: 'NPR' }).expect(422);
+    const response = await sale
+      .asOwner('post', '/payouts')
+      .send({ clientKey: randomUUID(), currency: 'NPR' })
+      .expect(422);
 
     expect(problemSchema.parse(response.body).code).toBe('PAYOUT_TOO_LARGE');
   });
@@ -93,7 +96,7 @@ describe('asking for a payout', () => {
     expect(await w.available(who)).toBe(2 * PROCEEDS_MINOR - order.totalMinor);
     await w
       .payouts(who)
-      .send({ currency: 'NPR', amountMinor: 2 * PROCEEDS_MINOR })
+      .send({ clientKey: randomUUID(), currency: 'NPR', amountMinor: 2 * PROCEEDS_MINOR })
       .expect(422);
   });
 
@@ -103,12 +106,15 @@ describe('asking for a payout', () => {
     await w.prisma.event.update({ where: { id: who.event.id }, data: { status: 'CANCELLED' } });
 
     expect(await w.available(who)).toBe(0);
-    await w.payouts(who).send({ currency: 'NPR' }).expect(422);
+    await w.payouts(who).send({ clientKey: randomUUID(), currency: 'NPR' }).expect(422);
   });
 
   it("refuses an organiser whose check isn't approved", async () => {
     const who = await w.organiser({ checked: false });
-    const response = await w.payouts(who).send({ currency: 'NPR' }).expect(409);
+    const response = await w
+      .payouts(who)
+      .send({ clientKey: randomUUID(), currency: 'NPR' })
+      .expect(409);
 
     expect(problemSchema.parse(response.body).code).toBe('PAYOUT_NOT_ALLOWED');
   });
@@ -118,18 +124,23 @@ describe('asking for a payout', () => {
     const amountMinor = PROCEEDS_MINOR + 50_000;
 
     const results = await Promise.all([
-      w.payouts(who).send({ currency: 'NPR', amountMinor }),
-      w.payouts(who).send({ currency: 'NPR', amountMinor }),
+      w.payouts(who).send({ clientKey: randomUUID(), currency: 'NPR', amountMinor }),
+      w.payouts(who).send({ clientKey: randomUUID(), currency: 'NPR', amountMinor }),
     ]);
 
     expect(results.map(({ status }) => status).sort((a, b) => a - b)).toEqual([201, 422]);
     expect(await w.available(who)).toBe(2 * PROCEEDS_MINOR - amountMinor);
   });
+});
 
+describe('who may ask, and who sees', () => {
   it('is the owner’s alone to ask for, and finance only reads', async () => {
     const who = await w.organiser({ orders: 1 });
 
-    await w.payouts(who, who.finance).send({ currency: 'NPR' }).expect(403);
+    await w
+      .payouts(who, who.finance)
+      .send({ clientKey: randomUUID(), currency: 'NPR' })
+      .expect(403);
     await w.payouts(who, who.door, 'get').expect(403);
     await w.payouts(who, who.finance, 'get').expect(200);
   });
@@ -141,6 +152,69 @@ describe('asking for a payout', () => {
 
     await w.payouts(other, other.owner, 'post', `/${payout.id}/cancel`).expect(404);
     await w.as(other.owner, 'get', `/organizations/${who.organizationId}/payouts`).expect(404);
+  });
+});
+
+describe('a payout request’s key (decision 1057)', () => {
+  it('asks for one payout however many times the same request is sent (decision 1057)', async () => {
+    const who = await w.organiser();
+    const body = { clientKey: randomUUID(), currency: 'NPR', amountMinor: PROCEEDS_MINOR };
+    const first = bankPayoutSchema.parse((await w.payouts(who).send(body).expect(201)).body);
+    // A retry after a lost answer, a double tap, and two taps at once: the one payout each time.
+    const again = bankPayoutSchema.parse((await w.payouts(who).send(body).expect(201)).body);
+    const together = await Promise.all([w.payouts(who).send(body), w.payouts(who).send(body)]);
+
+    expect(again.id).toBe(first.id);
+    expect(together.map(({ body: payout }) => bankPayoutSchema.parse(payout).id)).toEqual([
+      first.id,
+      first.id,
+    ]);
+    expect(await w.prisma.payout.count({ where: { organizationId: who.organizationId } })).toBe(1);
+    expect(await w.available(who)).toBe(PROCEEDS_MINOR);
+    expect(await w.ledgerKinds(first.id)).toEqual([['PAYOUT', -BigInt(PROCEEDS_MINOR)]]);
+  });
+
+  it('answers a request that left the amount out with the payout its key made', async () => {
+    const who = await w.organiser();
+    const clientKey = randomUUID();
+    const first = bankPayoutSchema.parse(
+      (await w.payouts(who).send({ clientKey, currency: 'NPR' }).expect(201)).body,
+    );
+    const again = bankPayoutSchema.parse(
+      (await w.payouts(who).send({ clientKey, currency: 'NPR' }).expect(201)).body,
+    );
+
+    expect(again.id).toBe(first.id);
+    expect(await w.available(who)).toBe(0);
+  });
+
+  it('refuses a key spent on another amount or currency, and pays nothing more', async () => {
+    const who = await w.organiser();
+    const clientKey = randomUUID();
+
+    await w
+      .payouts(who)
+      .send({ clientKey, currency: 'NPR', amountMinor: PROCEEDS_MINOR })
+      .expect(201);
+
+    const response = await w
+      .payouts(who)
+      .send({ clientKey, currency: 'NPR', amountMinor: PROCEEDS_MINOR + 1_000 })
+      .expect(409);
+
+    expect(problemSchema.parse(response.body).code).toBe('REQUEST_KEY_REUSED');
+    await w
+      .payouts(who)
+      .send({ clientKey, currency: 'GBP', amountMinor: PROCEEDS_MINOR })
+      .expect(409);
+    expect(await w.prisma.payout.count({ where: { organizationId: who.organizationId } })).toBe(1);
+    expect(await w.available(who)).toBe(PROCEEDS_MINOR);
+  });
+
+  it('needs a key', async () => {
+    const who = await w.organiser({ orders: 1 });
+
+    await w.payouts(who).send({ currency: 'NPR' }).expect(422);
   });
 });
 
@@ -216,7 +290,10 @@ describe('an organiser Mela knows', () => {
     // Two days after payment by default (decision 491); the event itself is years away.
     await setPolicy(sale.organizationId, { payoutHoldDays: 0 });
 
-    const response = await sale.asOwner('post', '/payouts').send({ currency: 'NPR' }).expect(201);
+    const response = await sale
+      .asOwner('post', '/payouts')
+      .send({ clientKey: randomUUID(), currency: 'NPR' })
+      .expect(201);
 
     expect(response.body).toMatchObject({ amount: { amountMinor: PROCEEDS_MINOR } });
   });
@@ -232,11 +309,11 @@ describe('an organiser Mela knows', () => {
     });
     await w
       .payouts(who)
-      .send({ currency: 'NPR', amountMinor: PROCEEDS_MINOR + 50_001 })
+      .send({ clientKey: randomUUID(), currency: 'NPR', amountMinor: PROCEEDS_MINOR + 50_001 })
       .expect(422);
     await w
       .payouts(who)
-      .send({ currency: 'NPR', amountMinor: PROCEEDS_MINOR + 50_000 })
+      .send({ clientKey: randomUUID(), currency: 'NPR', amountMinor: PROCEEDS_MINOR + 50_000 })
       .expect(201);
     expect(await w.available(who)).toBe(-50_000);
   });

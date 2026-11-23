@@ -1,4 +1,5 @@
 import {
+  createRequestKeys,
   REFUND_KINDS,
   REFUND_REASONS,
   type CreateRefund,
@@ -210,13 +211,14 @@ const takesUsed = (order: OrderDetail, choices: Choices) =>
  * A refund of an order (doc 07; decisions 552 and 621), as the dashboard's: everything left, chosen
  * tickets, or an amount with every ticket left valid; the booking fee, and the places put back on
  * sale, if wanted; a used ticket only on purpose. The server quotes what the buyer gets back as the
- * choices settle, and the refund is sent once the amount is confirmed. The key is made once, as the
- * form opens, so a retry after a dropped connection refunds once.
+ * choices settle, and the refund is sent once the amount is confirmed. The key follows the choice
+ * (decision 1057): the same refund sent again, after a dropped connection, keeps its key and
+ * refunds once, and a changed choice gets a new one, so it isn't answered with the first refund.
  */
 export function RefundForm({ order, onQuote, onRefund, makeKey = randomUUID }: RefundFormProps) {
   const t = useTranslations('orders.refund');
   const words = useTranslations('orders');
-  const [key] = useState(makeKey);
+  const [keyFor] = useState(() => createRequestKeys(makeKey));
   const [choices, setChoices] = useState<Choices>({
     kind: 'FULL',
     ticketIds: [],
@@ -246,7 +248,12 @@ export function RefundForm({ order, onQuote, onRefund, makeKey = randomUUID }: R
         style: 'destructive',
         onPress: () => {
           setIsSending(true);
-          void onRefund({ ...selection, clientKey: key, reason, overrideScanned }).then((said) => {
+          void onRefund({
+            ...selection,
+            clientKey: keyFor(selection),
+            reason,
+            overrideScanned,
+          }).then((said) => {
             setSendProblem(said);
             setIsSending(false);
           });

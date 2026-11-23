@@ -133,6 +133,29 @@ describe('recording a payment', () => {
     expect((await moneyOf(booking.id)).payments).toHaveLength(1);
   });
 
+  it('refuses a key spent on another amount, method or payer, and keeps the first payment (decision 1057)', async () => {
+    const booking = await heldBooking();
+    const key = randomUUID();
+
+    await record(booking.id, { key, amountMinor: rupees(5_000) }).expect(201);
+
+    // The amount was edited after a send the phone lost the answer to: not the first payment.
+    for (const other of [
+      { amountMinor: rupees(6_000) },
+      { amountMinor: rupees(5_000), method: 'QR' as const },
+      { amountMinor: rupees(5_000), payer: 'Hari Thapa' },
+    ]) {
+      expect(desk.codeOf((await record(booking.id, { key, ...other }).expect(409)).body)).toBe(
+        'REQUEST_KEY_REUSED',
+      );
+    }
+
+    const { payments } = await moneyOf(booking.id);
+
+    expect(payments).toHaveLength(1);
+    expect(payments[0]).toMatchObject({ amountMinor: rupees(5_000), method: 'CASH' });
+  });
+
   it('is refused for an enquiry with no hall held', async () => {
     const enquiry = await desk.logEnquiry(venue.id);
 

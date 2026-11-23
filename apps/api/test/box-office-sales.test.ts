@@ -84,6 +84,44 @@ describe('a sale at the door', () => {
     });
   });
 
+  it('refuses a key spent on a different cart or way of paying, and sells nothing more', async () => {
+    const key = randomUUID();
+    const before = await pool();
+    const first = saleOf((await sell(office.door, 1, { key }).expect(201)).body);
+
+    // The cart was edited after a send the phone lost the answer to: not the first receipt.
+    const edited = await sell(office.door, 2, { key }).expect(409);
+
+    expect(problemSchema.parse(edited.body).code).toBe('REQUEST_KEY_REUSED');
+    await sell(office.door, 1, { key, payment: 'QR' }).expect(409);
+    expect((await pool()).sold).toBe(before.sold + 1);
+
+    // The same cart is the same sale, however its lines were split or who is named as buyer.
+    const { ticketId } = office.sale;
+    const resent = await sell(office.door, 1, {
+      key,
+      lines: [{ ticketTypeId: ticketId, quantity: 1 }],
+      buyer: { firstName: 'Sita' },
+    }).expect(201);
+
+    expect(saleOf(resent.body).orderCode).toBe(first.orderCode);
+  });
+
+  it('knows the same tickets sent as two lines for the sale they were sold as', async () => {
+    const key = randomUUID();
+    const { ticketId } = office.sale;
+    const first = saleOf((await sell(office.door, 2, { key }).expect(201)).body);
+    const split = await sell(office.door, 2, {
+      key,
+      lines: [
+        { ticketTypeId: ticketId, quantity: 1 },
+        { ticketTypeId: ticketId, quantity: 1 },
+      ],
+    }).expect(201);
+
+    expect(saleOf(split.body).orderCode).toBe(first.orderCode);
+  });
+
   it('texts the tickets for the SMS fee, and emails them, to whoever the buyer names', async () => {
     const emails = fakeEmails();
     const sale = saleOf(

@@ -3,7 +3,7 @@
 import { ArrowUpFromLine } from '@gravity-ui/icons';
 import { Button, Description, Input, Label, Paragraph, TextField, toast } from '@heroui/react';
 import { attempt, payoutsControllerRequest } from '@mela/api-client';
-import { minorToDecimal, type LedgerBalance } from '@mela/contracts';
+import { createRequestKeys, minorToDecimal, type LedgerBalance } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { parseAmount } from '@mela/pricing';
 import { ConfirmSheet, Problem } from '@mela/ui';
@@ -13,6 +13,8 @@ import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { useProblem } from '../../lib/browser/use-problem';
+
+const newKeys = () => createRequestKeys(() => crypto.randomUUID());
 
 export type RequestPayoutProps = {
   organizationId: string;
@@ -24,7 +26,9 @@ export type RequestPayoutProps = {
 
 /**
  * The owner asks for what is available, or part of it, to be paid to the checked bank account
- * (decision 466). The server decides what is available and refuses more; this only asks.
+ * (decision 466). The server decides what is available and refuses more; this only asks. The key
+ * follows the amount (decision 1057), so a double tap, or a retry after a lost answer, asks for one
+ * payout, and an edited amount is a new request.
  */
 export function RequestPayout({
   organizationId,
@@ -36,6 +40,7 @@ export function RequestPayout({
   const router = useRouter();
   const sayProblem = useProblem();
   const [isOpen, setIsOpen] = useState(false);
+  const [keyFor, setKeyFor] = useState(newKeys);
   const [typed, setTyped] = useState(minorToDecimal(available.amountMinor));
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -57,7 +62,11 @@ export function RequestPayout({
       payoutsControllerRequest({
         client: browserApi,
         path: { orgId: organizationId },
-        body: { currency: available.currency, amountMinor },
+        body: {
+          clientKey: keyFor({ currency: available.currency, amountMinor }),
+          currency: available.currency,
+          amountMinor,
+        },
       }),
     );
 
@@ -79,6 +88,8 @@ export function RequestPayout({
       <Button
         onPress={() => {
           setTyped(minorToDecimal(available.amountMinor));
+          // Each time the sheet opens is a new request: the last one's amount may be asked again.
+          setKeyFor(newKeys);
           setProblem(null);
           setIsOpen(true);
         }}

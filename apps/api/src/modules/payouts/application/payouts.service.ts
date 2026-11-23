@@ -3,7 +3,9 @@ import { isUuid, minorToDecimal } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
+import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import { RequestKeyReusedError } from '#core/errors/request-key-reused-error.js';
 import { toPage } from '#core/http/pagination.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
@@ -53,55 +55,78 @@ export class PayoutsService {
 
   /**
    * The amount, or everything available. Paid only to the account on the approved check, copied
-   * now, so changing the check later can't redirect a payout Mela has already agreed to.
+   * now, so changing the check later can't redirect a payout Mela has already agreed to. The
+   * request's key is looked up first, under the balance lock (decision 1057): the same request
+   * again gives back the payout it made, whatever has become of it since, and the same key with
+   * another currency or amount is refused. An amount left out means "everything available", which
+   * the stored payout can't be told from afterwards, so it matches the payout the key made.
    */
-  async request({ currency, amountMinor }: RequestPayout): Promise<BankPayout> {
+  async request({ clientKey, currency, amountMinor }: RequestPayout): Promise<BankPayout> {
     const { organizationId } = this.tenant;
     const policy = await this.policies.policyFor(organizationId);
 
-    const payout = await this.prisma.$transaction(async (transaction) => {
-      await this.payouts.lockBalance(transaction, organizationId, currency);
+    const payout = await this.prisma
+      .$transaction(async (transaction) => {
+        await this.payouts.lockBalance(transaction, organizationId, currency);
 
-      const check = await this.checks.find(organizationId, transaction);
-      const balance = await this.ledger.balanceIn(organizationId, currency, transaction);
-      const availableMinor = balance?.availableMinor ?? 0n;
-      const amount = amountMinor === undefined ? availableMinor : BigInt(amountMinor);
+        const earlier = await this.payouts.byKey(transaction, organizationId, clientKey);
 
-      checkAsk({
-        amountMinor: amount,
-        availableMinor,
-        advanceLimitMinor: policy.advanceLimitMinor(currency),
-        canBePaid: canBePaid(check?.status ?? null),
+        if (earlier) {
+          if (
+            earlier.currency.trim() !== currency ||
+            (amountMinor !== undefined && earlier.amountMinor !== BigInt(amountMinor))
+          ) {
+            throw new RequestKeyReusedError();
+          }
+
+          return earlier;
+        }
+
+        const check = await this.checks.find(organizationId, transaction);
+        const balance = await this.ledger.balanceIn(organizationId, currency, transaction);
+        const availableMinor = balance?.availableMinor ?? 0n;
+        const amount = amountMinor === undefined ? availableMinor : BigInt(amountMinor);
+
+        checkAsk({
+          amountMinor: amount,
+          availableMinor,
+          advanceLimitMinor: policy.advanceLimitMinor(currency),
+          canBePaid: canBePaid(check?.status ?? null),
+        });
+
+        if (!check?.accountNumberSealed) {
+          throw new PayoutNotAllowedError();
+        }
+
+        const created = await this.payouts.create(transaction, {
+          organizationId,
+          currency,
+          amountMinor: amount,
+          bankName: check.bankName,
+          bankBranch: check.bankBranch,
+          accountName: check.accountName,
+          accountNumberSealed: check.accountNumberSealed,
+          accountNumberLast4: check.accountNumberLast4,
+          clientKey,
+          requestedByName: this.audit.actorName,
+          requestedAt: this.clock.now(),
+        });
+
+        await this.ledger.recordPayout(transaction, created, created.requestedAt);
+        await this.audit.record(transaction, {
+          organizationId,
+          action: 'PAYOUT_REQUESTED',
+          targetId: created.id,
+          targetLabel: `${currency} ${minorToDecimal(amount)}`,
+          after: { amountMinor: String(amount), currency },
+        });
+
+        return created;
+      }, TRANSACTION_OPTIONS)
+      .catch((error: unknown) => {
+        // The index on the key is the last guard: the same key in two currencies takes two locks.
+        throw isUniqueViolation(error) ? new RequestKeyReusedError() : error;
       });
-
-      if (!check?.accountNumberSealed) {
-        throw new PayoutNotAllowedError();
-      }
-
-      const created = await this.payouts.create(transaction, {
-        organizationId,
-        currency,
-        amountMinor: amount,
-        bankName: check.bankName,
-        bankBranch: check.bankBranch,
-        accountName: check.accountName,
-        accountNumberSealed: check.accountNumberSealed,
-        accountNumberLast4: check.accountNumberLast4,
-        requestedByName: this.audit.actorName,
-        requestedAt: this.clock.now(),
-      });
-
-      await this.ledger.recordPayout(transaction, created, created.requestedAt);
-      await this.audit.record(transaction, {
-        organizationId,
-        action: 'PAYOUT_REQUESTED',
-        targetId: created.id,
-        targetLabel: `${currency} ${minorToDecimal(amount)}`,
-        after: { amountMinor: String(amount), currency },
-      });
-
-      return created;
-    }, TRANSACTION_OPTIONS);
 
     return toPayoutView(payout);
   }

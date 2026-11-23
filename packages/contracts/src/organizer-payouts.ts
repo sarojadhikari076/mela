@@ -21,6 +21,11 @@ export const BANK_PAYOUT_STATUSES = [
 export type BankPayoutStatus = (typeof BANK_PAYOUT_STATUSES)[number];
 
 export const requestPayoutSchema = z.strictObject({
+  /**
+   * Made by the device for each body it sends (decision 1057), so a retry after a lost answer is
+   * the same request, and a changed amount is a new one.
+   */
+  clientKey: z.uuid(),
   currency: z.enum(SUPPORTED_CURRENCIES),
   /** Minor units. Left out, everything available. */
   amountMinor: z.number().int().positive().optional(),

@@ -3,6 +3,7 @@ import {
   type BookingPaymentView,
   type PaymentMethod,
   type PaymentStatus,
+  type RecordPaymentInput,
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
@@ -12,6 +13,7 @@ import {
   type TenantTransaction,
 } from '#core/tenancy/tenant-prisma.service.js';
 
+import { assertSamePayment } from '../domain/payment-errors.js';
 import type { TakenPayment } from '../domain/takings.js';
 
 /** A payment as a step needs it, read under its lock. */
@@ -70,12 +72,26 @@ export class PaymentsRepository {
     private readonly tenant: TenantContext,
   ) {}
 
-  /** The payment a retried tap already recorded, if any. Call it with the booking locked. */
-  async byKey(transaction: TenantTransaction, bookingId: string, clientKey: string) {
-    return transaction.bookingPayment.findFirst({
+  /**
+   * Whether the payment a retried tap names is recorded already. A key names one payment (decision
+   * 1057): the same amount, method and payer are the retry, and any other is refused. Call it with
+   * the booking locked.
+   */
+  async isRecorded(
+    transaction: TenantTransaction,
+    bookingId: string,
+    { key: clientKey, ...asked }: RecordPaymentInput,
+  ): Promise<boolean> {
+    const earlier = await transaction.bookingPayment.findFirst({
       where: { bookingId, clientKey },
-      select: { id: true },
+      select: { amountMinor: true, method: true, payer: true },
     });
+
+    if (earlier) {
+      assertSamePayment(earlier, asked);
+    }
+
+    return earlier !== null;
   }
 
   async create(transaction: TenantTransaction, payment: NewPayment): Promise<string> {

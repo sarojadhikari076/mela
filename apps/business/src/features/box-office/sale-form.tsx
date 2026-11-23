@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   BOX_OFFICE_MAX_QUANTITY,
   boxOfficeTotal,
+  createRequestKeys,
   DOOR_PAYMENTS,
   languageOf,
   type BoxOfficeEvent,
@@ -190,9 +191,11 @@ export type SaleFormProps = {
 /**
  * A sale at the box office (doc 07; decisions 456 to 458): tickets at the price online buyers
  * pay, how it was paid, and optionally who bought, for the tickets to be emailed or texted. The
- * key is made once, as the form opens, so a retried tap, or a sale that reached Mela before the
- * phone lost its signal, sells once. The button says what to take: a cash sale reads the amount
- * off it (decision 797).
+ * key follows the cart and how it was paid (decision 1057): the same sale sent again, after a
+ * retried tap or a sale that reached Mela before the phone lost its signal, keeps its key and sells
+ * once, and an edited cart gets a new one, so it is never answered with the first receipt. Who the
+ * buyer is stays out of it, as it does for the API: changing a name must not sell twice. The button
+ * says what to take: a cash sale reads the amount off it (decision 797).
  */
 export function SaleForm({
   event,
@@ -204,7 +207,7 @@ export function SaleForm({
   const t = useTranslations('boxOffice');
   const language = languageOf(useLocale());
   const schema = useMemo(() => saleFormSchema(t), [t]);
-  const [key] = useState(makeKey);
+  const [keyFor] = useState(() => createRequestKeys(makeKey));
   const [quantities, setQuantities] = useState<Readonly<Record<string, number>>>({});
   const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm({
@@ -228,7 +231,16 @@ export function SaleForm({
   const total = boxOfficeTotal(event, quantities, { phone, phoneCountry });
   const submit = handleSubmit(async ({ payment: paidBy, ...buyer }) => {
     setProblem(null);
-    setProblem(await onSell({ key, lines, payment: paidBy, buyer, language }));
+
+    setProblem(
+      await onSell({
+        key: keyFor({ lines, payment: paidBy }),
+        lines,
+        payment: paidBy,
+        buyer,
+        language,
+      }),
+    );
   });
   const amount = formatMoney(total.total);
 

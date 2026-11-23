@@ -4,6 +4,7 @@ import { Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { bookingPaymentsControllerRecord, bookingPaymentsControllerVoid } from '@mela/api-client';
 import {
+  createRequestKeys,
   PAYER_MAX_LENGTH,
   PAYMENT_METHODS,
   PAYMENT_REFERENCE_MAX_LENGTH,
@@ -53,12 +54,14 @@ export type RecordPaymentSheetProps = {
 /**
  * Records money a family paid the venue (decision 724). "Seen" is off unless the cashier turns it
  * on: a QR screenshot is recorded, and gets its receipt only once the money is in the account.
- * The key is made once, when the sheet opens, so a retried tap records one payment.
+ * The key follows the payment (decision 1057): the same amount, method and payer sent again keeps
+ * its key and is recorded once, and an edited amount gets a new one, so it isn't answered with the
+ * first payment. The reference, bill number and "seen" stay out of it, as they do for the API.
  */
 export function RecordPaymentSheet({ path, currency, payer, onClose }: RecordPaymentSheetProps) {
   const t = useTranslations('money');
   const call = useVenueCall();
-  const [key] = useState(() => crypto.randomUUID());
+  const [keyFor] = useState(() => createRequestKeys(() => crypto.randomUUID()));
   const form = useForm<RecordValues>({
     resolver: zodResolver(recordFormSchema(t)),
     defaultValues: {
@@ -78,7 +81,11 @@ export function RecordPaymentSheet({ path, currency, payer, onClose }: RecordPay
         client: browserApi,
         path,
         body: {
-          key,
+          key: keyFor({
+            amountMinor: parseAmount(values.amount) ?? 0,
+            method: values.method,
+            payer: values.payer,
+          }),
           amountMinor: parseAmount(values.amount) ?? 0,
           method: values.method,
           payer: values.payer,

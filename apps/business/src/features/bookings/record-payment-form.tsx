@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  createRequestKeys,
   PAYER_MAX_LENGTH,
   PAYMENT_METHODS,
   PAYMENT_REFERENCE_MAX_LENGTH,
@@ -52,8 +53,11 @@ type RecordPaymentFormProps = {
 /**
  * Records money a family paid the venue (decision 724; decision 999). "Seen" is off unless the
  * cashier turns it on: a QR screenshot is recorded, and gets its receipt only once the money is in
- * the account. The key is made once, as the form opens, so a retried tap, or a request that
- * reached the API before the phone lost its signal, records one payment.
+ * the account. The key follows the payment (decision 1057): the same amount, method and payer sent
+ * again, after a lost signal or a retried tap, keeps its key and is recorded once, and an edited
+ * amount gets a new key, so the API can't answer it with the first payment. The reference, the bill
+ * number and "seen" are left out of it, as the API leaves them out: changing one of those must not
+ * record the money a second time.
  */
 export function RecordPaymentForm({
   payer,
@@ -65,7 +69,7 @@ export function RecordPaymentForm({
   const t = useTranslations('money');
   const slot = useTranslations('slot');
   const schema = useMemo(() => recordFormSchema(t), [t]);
-  const [key] = useState(makeKey);
+  const [keyFor] = useState(() => createRequestKeys(makeKey));
   const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, formState, setValue } = useForm({
     resolver: zodResolver(schema),
@@ -81,16 +85,20 @@ export function RecordPaymentForm({
   // Cash has no transaction id: the field is for a wallet, a bank or a cheque.
   const isCash = useWatch({ control, name: 'method' }) === 'CASH';
   const submit = handleSubmit(async (values) => {
+    const body = {
+      amountMinor: parseAmount(values.amount) ?? 0,
+      method: values.method,
+      payer: values.payer,
+      reference: values.method === 'CASH' || values.reference === '' ? null : values.reference,
+      venueBillNumber: values.venueBillNumber === '' ? null : values.venueBillNumber,
+      seen: values.seen,
+    };
+
     setProblem(null);
     setProblem(
       await onSend({
-        key,
-        amountMinor: parseAmount(values.amount) ?? 0,
-        method: values.method,
-        payer: values.payer,
-        reference: values.method === 'CASH' || values.reference === '' ? null : values.reference,
-        venueBillNumber: values.venueBillNumber === '' ? null : values.venueBillNumber,
-        seen: values.seen,
+        key: keyFor({ amountMinor: body.amountMinor, method: body.method, payer: body.payer }),
+        ...body,
       }),
     );
   });

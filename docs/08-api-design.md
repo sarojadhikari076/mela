@@ -350,7 +350,7 @@ admins); the schedule `write Booking`. Money is taken only once the hall is held
 ```
 /v1/organizations/:orgId/venue/bookings/:bookingId/money                       GET: total, instalments with what each still owes, paid, due, overdue, waiting, advanceCovered, payments with receipts and their links
 /v1/organizations/:orgId/venue/bookings/:bookingId/schedule                    PUT {totalMinor, between: [{dueOn, shareBp}], payers: [{name, shareBp}]}; the advance and balance from the terms. 422 SCHEDULE_INVALID, 409 BOOKING_TERMS_MISSING
-/v1/organizations/:orgId/venue/bookings/:bookingId/payments                    POST {key, amountMinor, method: CASH | QR | BANK | CHEQUE | WALLET, payer, reference, venueBillNumber, seen}: 201; the same key again records nothing more
+/v1/organizations/:orgId/venue/bookings/:bookingId/payments                    POST {key, amountMinor, method: CASH | QR | BANK | CHEQUE | WALLET, payer, reference, venueBillNumber, seen}: 201; the same key and amount, method and payer again records nothing more, another amount, method or payer 409 REQUEST_KEY_REUSED
 /v1/organizations/:orgId/venue/bookings/:bookingId/payments/:paymentId/confirm POST {venueBillNumber}: the money seen; issues the receipt and texts its link. 409 PAYMENT_STATUS_CONFLICT
 /v1/organizations/:orgId/venue/bookings/:bookingId/payments/:paymentId/void    POST {reason}: voids the payment and its receipt. 409 PAYMENT_STATUS_CONFLICT; 409 PAYMENT_AFTER_CANCELLATION once the booking is cancelled
 /v1/organizations/:orgId/venue/takings?from&to                                  GET: by cashier, confirmed by method, waiting and voided, for Nepal days
@@ -456,7 +456,8 @@ Doc 07, "Box office", decisions 456 to 458:
 A sale is refused `BOX_OFFICE_CLOSED` (409) once the event is over or unpublished,
 `NOT_ALLOCATED` (403) to a Seller selling what wasn't set aside for them, `ALLOCATION_SOLD_OUT`
 (409) past their allocation, `INSUFFICIENT_CAPACITY` (409) past open stock,
-`SALE_KEY_REUSED` (409) for a key spent at another event, and `PHONE_NOT_TEXTABLE` or
+`REQUEST_KEY_REUSED` (409) for a key already spent on other tickets, another way of paying or
+another event (decision 1057), and `PHONE_NOT_TEXTABLE` or
 `SMS_UNAVAILABLE` for a number. An allocation is refused `NOT_A_SELLER` (422) for a member who
 isn't event-scoped, `ALLOCATION_BELOW_SOLD` (422), and `INSUFFICIENT_CAPACITY` (409) past what is
 left. Orders lists and details carry `doorPayment`, and details `soldByName`.
@@ -505,7 +506,7 @@ member of staff reads the console's queue; an admin moves a payout:
 
 ```
 /v1/organizations/:orgId/payouts?page=          GET, newest first, each naming its bank and last four
-/v1/organizations/:orgId/payouts                POST { currency, amountMinor? }: everything available when left out
+/v1/organizations/:orgId/payouts                POST { clientKey, currency, amountMinor? }: everything available when left out; the same clientKey again returns the same payout, with another currency or amount 409 REQUEST_KEY_REUSED
 /v1/organizations/:orgId/payouts/:id/cancel     POST, only while REQUESTED
 /v1/platform/payouts?status=&page=              GET, one status at a time (REQUESTED by default), longest waiting first
 /v1/platform/payouts/:id/approve                POST, ADMIN; refused PAYOUT_NOT_ALLOWED while the check isn't approved

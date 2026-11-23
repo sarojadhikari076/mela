@@ -33,9 +33,9 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
 - **Database.** `order_item` has no tenant columns and no ticket-type foreign key (CORE-02),
   cheapest before the 4 Dec wipe.
 - **Money.** A late wallet payment that can't become an order leaves no lasting owed-back record
-  (MONEY-01, before eSewa goes live). Payout requests carry no idempotency key (MONEY-02, BA-03);
-  Mela Business's payment and box-office forms keep one key per form, not per amount (BA-02,
-  BB-06).
+  (MONEY-01, before eSewa goes live). A refund's key still returns the first refund on the
+  server whatever a new selection says, and a guest import's key is per file, not per choice of
+  ticket (decision 1057 fixed payments, sales and payouts).
 - **Public API.** The sitemap counts every artist's and venue's events unbounded and uncached
   (CAT-01); nine public routes skip throttling and search misses every cache (CAT-02).
 - **Storefront and door.** A ticket page needs signal (WEB-01; the owner chose sealing it in the

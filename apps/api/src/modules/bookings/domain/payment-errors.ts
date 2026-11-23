@@ -1,4 +1,7 @@
+import type { RecordPaymentInput } from '@mela/contracts';
+
 import { DomainError } from '#core/errors/domain-error.js';
+import { RequestKeyReusedError } from '#core/errors/request-key-reused-error.js';
 
 /** One answer for a missing payment and another booking's, so an id tells nothing. */
 export class PaymentNotFoundError extends DomainError {
@@ -30,4 +33,20 @@ export class PaymentAfterCancellationError extends DomainError {
   readonly status = 409;
   readonly title =
     'This booking was cancelled and its money settled, so its payments stay as they are';
+}
+
+type RecordedPayment = Pick<RecordPaymentInput, 'amountMinor' | 'method' | 'payer'>;
+
+/**
+ * A key names one payment (decision 1057): asked again with the same amount, method and payer it is
+ * recorded already, and with any other it is refused, never answered with the first payment.
+ */
+export function assertSamePayment(earlier: RecordedPayment, asked: RecordedPayment): void {
+  if (
+    earlier.amountMinor !== asked.amountMinor ||
+    earlier.method !== asked.method ||
+    earlier.payer !== asked.payer
+  ) {
+    throw new RequestKeyReusedError();
+  }
 }
