@@ -5,7 +5,7 @@ import { Injectable } from '@nestjs/common';
 import { SaaitDatesRepository } from '../infrastructure/saait-dates.repository.js';
 
 /** The saait days in a stretch, by `YYYY-MM-DD`, and whether every BS year in it has a list. */
-type SaaitDays = { known: boolean; days: ReadonlyMap<string, readonly SaaitKind[]> };
+export type SaaitDays = { known: boolean; days: ReadonlyMap<string, readonly SaaitKind[]> };
 
 /**
  * The saait list as a venue's calendar reads it (decisions 665 and 676). A year nobody has

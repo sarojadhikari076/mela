@@ -245,7 +245,7 @@ describe('a daily allowance', () => {
     const sends = await Promise.allSettled(
       Array.from({ length: 6 }, () =>
         prisma.$transaction((transaction) =>
-          limits.consumeDaily(transaction, organizationId, 'guestEmailsPerDay', 1),
+          limits.consumeDaily(transaction, organizationId, 'guestEmailsPerDay', 1, 3),
         ),
       ),
     );
@@ -261,7 +261,7 @@ describe('a daily allowance', () => {
     await setLimit('guestEmailsPerDay', 5);
     await expect(
       prisma.$transaction((transaction) =>
-        limits.consumeDaily(transaction, organizationId, 'guestEmailsPerDay', 3),
+        limits.consumeDaily(transaction, organizationId, 'guestEmailsPerDay', 3, 5),
       ),
     ).rejects.toMatchObject({ code: 'LIMIT_REACHED' });
     expect(await limitOf('guestEmailsPerDay')).toMatchObject({ used: 3 });

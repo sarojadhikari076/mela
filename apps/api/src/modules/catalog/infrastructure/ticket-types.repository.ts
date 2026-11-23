@@ -153,13 +153,14 @@ export class TicketTypesRepository {
     return (last?.position ?? -1) + 1;
   }
 
-  create(
+  async create(
     eventId: string,
     input: TicketTypeInput,
     status: TicketStatus = 'ACTIVE',
   ): Promise<TicketTypeRecord> {
     const { organizationId } = this.tenant;
     const { categoryId, ownCapacity, poolIds, name } = input;
+    const max = await this.limits.limitFor(organizationId, 'ticketTypesPerEvent');
 
     return this.prisma.client.$transaction(async (transaction) => {
       // Decision 496: archived tickets still count, because they still sit on the event.
@@ -167,6 +168,7 @@ export class TicketTypesRepository {
         organizationId,
         key: 'ticketTypesPerEvent',
         scope: eventId,
+        max,
         count: () => transaction.ticketType.count({ where: { eventId } }),
       });
       await this.lockCategory(transaction, categoryId, eventId);

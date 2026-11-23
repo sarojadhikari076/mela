@@ -48,12 +48,14 @@ export class BookingMessages {
     key,
     ...text
   }: BookingMessage): Promise<MessageOutcome> {
+    const max = await this.limits.limitFor(organizationId, 'smsPerDay');
+
     return this.recorded.send(
       { organizationId, channel: 'SMS', bookingId, purpose, sendKey: key },
       text,
       async (transaction) => {
         await this.recipients.take(organizationId, text.to);
-        await this.limits.consumeDaily(transaction, organizationId, 'smsPerDay', 1);
+        await this.limits.consumeDaily(transaction, organizationId, 'smsPerDay', 1, max);
       },
     );
   }

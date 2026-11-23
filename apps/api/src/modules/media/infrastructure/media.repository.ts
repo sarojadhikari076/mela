@@ -30,14 +30,16 @@ export class MediaRepository {
   ) {}
 
   /** Decision 496: within the event's image limit, whose ceiling is `MAX_IMAGES_PER_EVENT`. */
-  create(eventId: string, kind: ImageKind): Promise<MediaRecord> {
+  async create(eventId: string, kind: ImageKind): Promise<MediaRecord> {
     const { organizationId } = this.tenant;
+    const max = await this.limits.limitFor(organizationId, 'imagesPerEvent');
 
     return this.prisma.client.$transaction(async (transaction) => {
       await this.limits.assertRoom(transaction, {
         organizationId,
         key: 'imagesPerEvent',
         scope: eventId,
+        max,
         count: () => transaction.media.count({ where: { eventId } }),
       });
 

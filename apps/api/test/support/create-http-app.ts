@@ -23,29 +23,39 @@ import type { QueryLog } from './query-log.js';
 class EnvAtBuild extends EnvService {
   constructor(
     config: ConfigService<Env, true>,
-    private readonly databaseUrl: string,
+    private readonly overrides: Partial<Env>,
   ) {
     super(config);
   }
 
   override get<Key extends keyof Env>(key: Key): Env[Key] {
-    return key === 'DATABASE_URL' ? (this.databaseUrl as Env[Key]) : super.get(key);
+    return this.overrides[key] ?? super.get(key);
   }
 }
 
-/** Nepal's wallets and its SMS gateway, each replaced by a test's own fake when given. */
-type Wallets = { khalti?: KhaltiApi; esewa?: EsewaApi; sms?: SmsSender };
+/**
+ * Nepal's wallets and its SMS gateway, each replaced by a test's own fake when given, and the
+ * database pool's size.
+ *
+ * `poolMax: 1` proves a flow never needs a second connection while it holds one: a read on the
+ * plain client inside a transaction then waits for a connection that can't come, and fails. A
+ * whole run can be held to it with `TEST_DATABASE_POOL_MAX=1`.
+ */
+type Options = { khalti?: KhaltiApi; esewa?: EsewaApi; sms?: SmsSender; poolMax?: number };
 
 export async function createHttpApp(
   gateway?: StripeApi,
   queries?: QueryLog,
-  { khalti, esewa, sms }: Wallets = {},
+  { khalti, esewa, sms, poolMax = poolMaxOfRun() }: Options = {},
 ): Promise<INestApplication<App>> {
   const builder = Test.createTestingModule({ imports: [HttpAppModule] });
-  const databaseUrl = process.env.DATABASE_URL ?? '';
+  const overrides: Partial<Env> = {
+    DATABASE_URL: process.env.DATABASE_URL ?? '',
+    ...(poolMax === undefined ? {} : { DATABASE_POOL_MAX: poolMax }),
+  };
 
   builder.overrideProvider(EnvService).useFactory({
-    factory: (config: ConfigService<Env, true>) => new EnvAtBuild(config, databaseUrl),
+    factory: (config: ConfigService<Env, true>) => new EnvAtBuild(config, overrides),
     inject: [ConfigService],
   });
 
@@ -81,4 +91,10 @@ export async function createHttpApp(
   await app.init();
 
   return app;
+}
+
+function poolMaxOfRun(): number | undefined {
+  const value = process.env.TEST_DATABASE_POOL_MAX;
+
+  return value ? Number(value) : undefined;
 }

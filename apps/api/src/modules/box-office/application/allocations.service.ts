@@ -103,6 +103,7 @@ export class AllocationsService {
     const lines = await this.linesFor(event.id, items);
     const isOnEvent = (await this.staff.eventIdsFor(organizationId, userId)).includes(event.id);
     const seller = { organizationId, eventId: event.id, userId };
+    const max = await this.limits.limitFor(organizationId, 'boxOfficeSellers');
 
     const saved = await this.prisma.$transaction(async (transaction) => {
       // Decision 496: a new seller takes one of the organisation's places; one already selling
@@ -112,6 +113,7 @@ export class AllocationsService {
       await this.limits.assertRoom(transaction, {
         organizationId,
         key: 'boxOfficeSellers',
+        max,
         adding: sellers.includes(userId) ? 0 : 1,
         count: async () => (await this.allocations.sellers(transaction, organizationId)).length,
       });

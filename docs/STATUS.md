@@ -11,16 +11,16 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**Phase M, the mobile apps, is being built** (20 Nov; decisions 966-981, ADRs 0011 and 0012,
-doc 23, doc 12's Phase M). Two Expo apps on HeroUI Native share the web's `contracts`, `pricing`,
-`i18n` and API client: **Mela Business** (palace, door, box office, organiser, console) first,
-aimed at the first paying palace; then **Mela** (buyers, families, guests). **Owner, 20 Nov:** two
-apps, staff first; personal store accounts until the company exists; buyer accounts on web and app,
-five ways in, guest checkout kept; the whole console in Mela Business, last; Expo's free tier.
+**The platform audit is under way** (23 Nov, owner's request): reviews of every app and package,
+reports and plan in `private/docs/audit-2026-11-23/` (git-ignored, `README.md` first); fixes go by
+severity, ecosystem seams only; doc 20 lists the open highs. First fix: every read inside a
+transaction goes through it, proved by `pnpm test:one-connection` in the gate (1055).
 
-**P2, the family pack, is built and live** (20 Nov, 914-965; doc 22): the family's page and
-delegates, households, passes and arrivals, the sagun ledger, the page from abroad; its exit test
-needs real functions. **Before it:** the pre-launch pass (731-816), redesign (740-870), demo (908-913).
+**Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
+door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.
+
+**Built and live:** P2, the family pack (914-965; its exit test needs real functions); before it,
+ticketing, Phase N (426-461), the site, P1 (660-730), the pre-launch pass, redesign and demo.
 
 **What the owner decided on 18 Nov:**
 
@@ -29,7 +29,6 @@ needs real functions. **Before it:** the pre-launch pass (731-816), redesign (74
 - **Production stays the demo** (`DEMO_MODE`) until the 4 Dec palace visits, then is emptied.
 - **Approved:** quotes agreed in person (736), SMS waiting for staff approval (738), self-serve
   account deletion, Mela as processor for palace families' data (801), and a private repository.
-- **Built and live before:** ticketing end to end, Phase N (426-461), the site (580-587), P1 (660-730).
 
 ## Next step
 
@@ -46,7 +45,8 @@ storefront (`/sign-in`, `/account`). **Mela** (1035-1051, `apps/mobile`, Metro o
 Search, events, checkout to Stripe's sheet, Tickets offline, links, Account; B5 (1042-1045) the
 family pack; B6 (1048-1051) problems, complaints, your data and deletion, legal pages and six
 pushes. B5's and B6's exit tests passed on the simulator. The storefront's account downloads and
-deletes too (1052). Android (1053). One mark, no-cover posters (1054). Not gated; **next:** the gate.
+deletes too (1052). Android (1053). One mark, no-cover posters (1054). Not gated; **next:** the
+audit's fixes by severity (`private/docs/audit-2026-11-23/README.md`), then the gate.
 
 ## The deployment
 
@@ -74,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **The platform audit** (23 Nov, lead): sixteen area reviews and a HeroUI study by script and agents (`private/docs/audit-2026-11-23/`), the owner's four calls, and the first fix: reads inside a transaction go through it, with a one-connection gate step (1055).
 - **B5, families and guests in Mela** (23 Nov, a side session): the family pack on the phone (1042-1045), the web's family rules moved to `@mela/buyer-core`, `Stepper` and `SumLine` to `@mela/native`; Mela's page ends, line-up chip and hold clock fixed to doc 04.
 - **B1 and Mela** (23 Nov, lead): buyer accounts' API (1033), sign-in by code (1034), the storefront's sign-in and account (1046, 1047), B6's help, rights and pushes (1048-1051), Mela's start and the apps' shared `@mela/native` and `@mela/config/expo` (1035), an order's actions and offline proved (1036), discovery (1038), checkout (1039), `@mela/buyer-core` (1037), links (1040), kept tickets (1041).
-- **M6, account and settings** (23 Nov, lead): pushes (1016), account (1017), team (1018), general and plan (1019), venue (1020, a fork), branding, profile, activity (1021), sign-up (1022), payments, tax, rupee check (1025-1027), start page (1028), event setup (1023, 1024, a fork reviewed on the simulator), the console (1029-1032); venue helpers shared.

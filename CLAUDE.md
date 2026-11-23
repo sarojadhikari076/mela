@@ -89,6 +89,7 @@ Run these from the repository root. Node 24 and pnpm 11, as `package.json` pins.
 | `pnpm test` | Unit tests, and the storefront's component tests in Chromium. First run: `pnpm --filter @mela/web exec playwright install chromium` |
 | `pnpm coverage` | The unit and integration suites (real Postgres, PgBouncer and Redis, in Docker), failing if money, inventory, auth or tenancy lose coverage. Use it rather than `pnpm test:integration` |
 | `pnpm test:e2e` | The browser suite against production builds on ports 3100-3102 and 4100, so `pnpm dev` can stay up. About 5 minutes plus the build; worktrees queue for it. One file: `bash scripts/e2e.sh e2e/<file>`. First run: `pnpm --filter @mela/dashboard exec playwright install chromium` |
+| `pnpm test:one-connection` | The integration suite on a one-connection pool: a request that reads on a second connection while its transaction holds one fails. Part of `pnpm gate` |
 | `pnpm test:e2e:dev` | The browser suite against a running `pnpm dev`. **Writes to the development database**, and takes no arguments; for one file, `pnpm --filter @mela/dashboard exec playwright test e2e/<file>` |
 | `pnpm build` | Builds every package and app. Needs `pnpm dev` stopped |
 | `pnpm format` | Formats the repository |

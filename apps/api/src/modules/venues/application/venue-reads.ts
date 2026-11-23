@@ -34,28 +34,32 @@ export class VenueReads {
     return this.halls.lockForHold(transaction, hallId, shiftId);
   }
 
-  hallsInUse(): Promise<HallView[]> {
-    return this.halls.halls();
+  // A caller inside a transaction passes it to each read below. A read on the plain client would
+  // wait for a second pooled connection while the first holds the booking's locks, and enough of
+  // those at once leave every transaction waiting on a connection none of them will free.
+
+  hallsInUse(transaction?: TenantTransaction): Promise<HallView[]> {
+    return this.halls.halls(transaction);
   }
 
-  shiftsInUse(): Promise<ShiftView[]> {
-    return this.halls.shifts();
+  shiftsInUse(transaction?: TenantTransaction): Promise<ShiftView[]> {
+    return this.halls.shifts(transaction);
   }
 
-  packages(): Promise<MenuPackageView[]> {
-    return this.prices.packages();
+  packages(transaction?: TenantTransaction): Promise<MenuPackageView[]> {
+    return this.prices.packages(transaction);
   }
 
-  addOns(): Promise<VenueAddOnView[]> {
-    return this.prices.addOns();
+  addOns(transaction?: TenantTransaction): Promise<VenueAddOnView[]> {
+    return this.prices.addOns(transaction);
   }
 
-  peakPrices(): Promise<PeakPriceView[]> {
-    return this.prices.peakPrices();
+  peakPrices(transaction?: TenantTransaction): Promise<PeakPriceView[]> {
+    return this.prices.peakPrices(transaction);
   }
 
   /** Null until the venue saves its terms. */
-  terms(): Promise<BookingTerms | null> {
-    return this.prices.terms();
+  terms(transaction?: TenantTransaction): Promise<BookingTerms | null> {
+    return this.prices.terms(transaction);
   }
 }

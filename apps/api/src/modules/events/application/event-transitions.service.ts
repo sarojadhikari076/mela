@@ -105,9 +105,11 @@ export class EventTransitions {
    */
   async transition(id: string, version: number, action: EventAction): Promise<EventView> {
     const { organizationId } = this.tenant;
+    const status = nextStatus(action);
+    const liveLimit =
+      status === 'PUBLISHED' ? await this.limits.limitFor(organizationId, 'eventsLive') : null;
 
     const view = await this.database.$transaction(async (transaction) => {
-      const status = nextStatus(action);
       const before = await transaction.event.findFirst({
         where: { id, organizationId },
         select: { status: true, name: true, isFunction: true },
@@ -115,10 +117,11 @@ export class EventTransitions {
 
       // Decision 496: publishing takes a live place, checked here so two publishes can't both fit.
       // A palace family's function takes none (decision 936).
-      if (status === 'PUBLISHED' && before?.isFunction !== true) {
+      if (liveLimit !== null && before?.isFunction !== true) {
         await this.limits.assertRoom(transaction, {
           organizationId,
           key: 'eventsLive',
+          max: liveLimit,
           count: () => countLiveEvents(transaction, organizationId, this.clock.now()),
         });
       }

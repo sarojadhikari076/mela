@@ -68,8 +68,9 @@ export class HallsRepository {
     await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
   }
 
-  async halls(): Promise<HallView[]> {
-    const rows = await this.prisma.client.hall.findMany({
+  /** Pass `transaction` when reading inside one, so the read uses its connection. */
+  async halls(transaction?: TenantTransaction): Promise<HallView[]> {
+    const rows = await (transaction ?? this.prisma.client).hall.findMany({
       where: IN_USE,
       orderBy: { id: 'asc' },
       select: HALL_VIEW,
@@ -78,8 +79,8 @@ export class HallsRepository {
     return rows.map(toHall);
   }
 
-  shifts(): Promise<ShiftView[]> {
-    return this.prisma.client.shift.findMany({
+  shifts(transaction?: TenantTransaction): Promise<ShiftView[]> {
+    return (transaction ?? this.prisma.client).shift.findMany({
       where: IN_USE,
       orderBy: [{ startMinute: 'asc' }, { id: 'asc' }],
       select: SHIFT_VIEW,

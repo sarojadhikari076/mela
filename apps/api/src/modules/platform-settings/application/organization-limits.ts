@@ -30,6 +30,8 @@ type RoomArgs = {
   adding?: number;
   /** For a per-event limit, the event, so two events don't wait on each other. */
   scope?: string;
+  /** The limit, read with `limitFor` before the caller's transaction opened. */
+  max: number;
   /** Counts what is there now, in the caller's transaction, on the caller's own table. */
   count: () => Promise<number>;
 };
@@ -46,6 +48,11 @@ const isPerEvent = (key: LimitKey) => (PER_EVENT_LIMIT_KEYS as readonly string[]
  * caller's own transaction, after a transaction-scoped advisory lock on the organisation and the
  * limit, so two creates racing at the limit run one after the other and the second sees the first.
  * A daily limit is one statement on `organization_daily_usage` that refuses to pass it.
+ *
+ * The limit itself is read before the caller's transaction opens and handed in as `max`. Its
+ * settings and policies aren't tenant tables, so they can't be read through a tenant transaction,
+ * and read on the pool inside one they wait for a second connection while the transaction holds
+ * its first: with enough of those at once, none of them can go on.
  */
 @Injectable()
 export class OrganizationLimits {
@@ -74,10 +81,8 @@ export class OrganizationLimits {
   /** Throws `LIMIT_REACHED` unless the change fits. Call it inside the transaction that writes. */
   async assertRoom(
     transaction: Locker,
-    { organizationId, key, adding = 1, scope = '', count }: RoomArgs,
+    { organizationId, key, adding = 1, scope = '', max, count }: RoomArgs,
   ): Promise<void> {
-    const max = await this.limitFor(organizationId, key);
-
     await lock(transaction, `limit:${organizationId}:${key}:${scope}`);
 
     const used = await count();
@@ -88,13 +93,17 @@ export class OrganizationLimits {
   }
 
   /** The same, for how many organisations one account belongs to. */
+  /** How many organisations one account may belong to; read before the transaction, like `limitFor`. */
+  accountLimit(): Promise<number> {
+    return this.settings.get('limits.organizationsPerAccount');
+  }
+
   async assertAccountRoom(
     transaction: Locker,
     userId: string,
+    max: number,
     count: () => Promise<number>,
   ): Promise<void> {
-    const max = await this.settings.get('limits.organizationsPerAccount');
-
     await lock(transaction, `limit:account:${userId}`);
 
     const used = await count();
@@ -113,12 +122,12 @@ export class OrganizationLimits {
     organizationId: string,
     key: DailyLimitKey,
     amount: number,
+    max: number,
   ): Promise<void> {
     if (amount <= 0) {
       return;
     }
 
-    const max = await this.limitFor(organizationId, key);
     const day = this.today();
     const rows =
       amount > max
@@ -134,7 +143,7 @@ export class OrganizationLimits {
     if (rows.length === 0) {
       throw new LimitReachedError({
         limit: key,
-        used: await this.usedToday(organizationId, key),
+        used: await this.usedTodayIn(transaction, organizationId, key),
         max,
       });
     }
@@ -162,6 +171,20 @@ export class OrganizationLimits {
     if (used >= max) {
       throw new LimitReachedError({ limit: key, used, max });
     }
+  }
+
+  /** Today's use, read in the caller's transaction by a statement any client may run. */
+  private async usedTodayIn(
+    transaction: Runner,
+    organizationId: string,
+    key: DailyLimitKey,
+  ): Promise<number> {
+    const [row] = await transaction.$queryRaw<{ used: number }[]>`
+      SELECT "used" FROM "organization_daily_usage"
+      WHERE "organization_id" = ${organizationId}::uuid AND "key" = ${key}
+        AND "day" = ${this.today()}::date`;
+
+    return row?.used ?? 0;
   }
 
   async usedToday(organizationId: string, key: DailyLimitKey): Promise<number> {

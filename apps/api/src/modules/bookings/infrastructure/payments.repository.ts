@@ -255,8 +255,9 @@ export class PaymentsRepository {
   }
 
   /** Recorded money still waiting to be seen on the booking. */
-  async waiting(bookingId: string): Promise<number> {
-    const { _sum } = await this.prisma.client.bookingPayment.aggregate({
+  /** Money recorded on the booking and not yet seen; pass `transaction` when reading inside one. */
+  async waiting(bookingId: string, transaction?: TenantTransaction): Promise<number> {
+    const { _sum } = await (transaction ?? this.prisma.client).bookingPayment.aggregate({
       where: { bookingId, status: 'RECORDED' },
       _sum: { amountMinor: true },
     });

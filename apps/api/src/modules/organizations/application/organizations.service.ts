@@ -68,10 +68,12 @@ export class OrganizationsService {
   ) {}
 
   /** Decision 496: within how many organisations one account may belong to. */
-  create(input: CreateOrganizationInput, ownerId: string): Promise<Organization> {
+  async create(input: CreateOrganizationInput, ownerId: string): Promise<Organization> {
+    const max = await this.limits.accountLimit();
+
     return this.organizations.createWithOwner(input, ownerId, {
       beforeCreate: (transaction) =>
-        this.limits.assertAccountRoom(transaction, ownerId, () =>
+        this.limits.assertAccountRoom(transaction, ownerId, max, () =>
           transaction.member.count({ where: { userId: ownerId } }),
         ),
       afterCreate: (transaction, created) => this.recordTerms(transaction, created),

@@ -142,6 +142,10 @@ export class EventsService {
     return this.events.artworkIds(id);
   }
 
+  eventsLimit(): Promise<number> {
+    return this.events.eventsLimit();
+  }
+
   copy(transaction: TenantTransaction, sourceId: string, copy: EventCopy): Promise<string> {
     return this.events.copy(transaction, sourceId, copy);
   }

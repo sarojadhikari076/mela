@@ -119,11 +119,14 @@ export class InvitationsService {
 
   /** The invitation, its audit entry and the email it queues are one transaction. */
   private async createInvitation(invitation: NewInvitation): Promise<InvitationRecord> {
+    const max = await this.limits.limitFor(invitation.organizationId, 'teamMembers');
+
     try {
       return await this.prisma.$transaction(async (transaction) => {
         await this.limits.assertRoom(transaction, {
           organizationId: invitation.organizationId,
           key: 'teamMembers',
+          max,
           count: () =>
             this.invitations.countTeam(transaction, invitation.organizationId, this.clock.now()),
         });
@@ -162,11 +165,13 @@ export class InvitationsService {
       throw new RoleNotAllowedError();
     }
 
+    const max = await this.limits.limitFor(organizationId, 'teamMembers');
     const renewed = await this.prisma.$transaction(async (transaction) => {
       if (this.stateOf(invitation) === 'EXPIRED') {
         await this.limits.assertRoom(transaction, {
           organizationId,
           key: 'teamMembers',
+          max,
           count: () => this.invitations.countTeam(transaction, organizationId, this.clock.now()),
         });
       }
@@ -260,9 +265,10 @@ export class InvitationsService {
       throw new AlreadyMemberError();
     }
 
+    const max = await this.limits.accountLimit();
     const accepted = await this.prisma.$transaction(async (transaction) => {
       // Joining counts against the person's own limit; the team's place was held by the invitation.
-      await this.limits.assertAccountRoom(transaction, user.id, () =>
+      await this.limits.assertAccountRoom(transaction, user.id, max, () =>
         transaction.member.count({ where: { userId: user.id } }),
       );
 

@@ -95,6 +95,7 @@ All of these are errors at zero violations, run by `pnpm check` and the pre-comm
 | Lint ratchet | `scripts/lint-ratchet.mjs`, `.eslint-ratchet.json` | Per-file warning counts may fall and may not rise, and an unrecorded fall fails too, so slack cannot accumulate (decision 327) |
 | Commit messages | commitlint in a `commit-msg` hook | `body-max-line-length` and `subject-case` are off: a body sometimes quotes a path that will not wrap, and a subject may open with a proper noun |
 | Byte and timing budgets | `scripts/measure-page-js.mjs`, `lighthouserc.cjs` | Doc 11 holds the numbers and the measurement method |
+| One connection per request | `pnpm test:one-connection`, in `pnpm gate` | The integration suite on a one-connection pool: no read waits for a second connection inside an open transaction (decision 1055) |
 
 Ratchets still carrying a falling count, rather than closed: native semantic JSX (the justified
 `dl` and `ul` cases), `max-lines-per-function`, `max-lines` at 300, `complexity`, and `max-params`

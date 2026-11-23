@@ -126,6 +126,7 @@ export class GuestImportsService {
       (await this.basket.guestTickets(eventId)).map((ticket) => [ticket.id, ticket]),
     );
     const ready = preview.rows.filter(({ status }) => status === 'READY');
+    const emailLimit = await this.limits.limitFor(this.tenant.organizationId, 'guestEmailsPerDay');
     const { id, orderIds } = await this.writer
       .withCodeRetry(() =>
         this.prisma.$transaction(async (transaction) => {
@@ -135,6 +136,7 @@ export class GuestImportsService {
             this.tenant.organizationId,
             'guestEmailsPerDay',
             input.sendEmail ? ready.filter(({ email }) => email !== '').length : 0,
+            emailLimit,
           );
 
           const record = await this.imports.create(transaction, {

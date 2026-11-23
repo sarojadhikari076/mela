@@ -27,7 +27,14 @@ import { OrganizationLimits } from '../../platform-settings/index.js';
 import { countEvents } from './event-counts.js';
 import { detailsOf, SEARCHED_FIELDS, toView, WITH_LINEUP, WITH_OCCURRENCES } from './event-rows.js';
 
-export type EventCopy = { name: string; slug: string; startsAt: Date; endsAt: Date };
+/** `eventsLimit` is read before the copy's transaction opens, as every limit is. */
+export type EventCopy = {
+  name: string;
+  slug: string;
+  startsAt: Date;
+  endsAt: Date;
+  eventsLimit: number;
+};
 
 type SetCopiedArtworkArgs = { coverImageId: string | null; logoImageId: string | null };
 
@@ -85,11 +92,13 @@ export class EventsRepository {
   async create({ input, slug, currency, placed, isFunction }: NewEvent): Promise<EventView> {
     const id = this.newEventId();
     const organizationId = this.tenant.organizationId;
+    const eventsLimit = isFunction ? null : await this.eventsLimit();
     const row = await this.prisma.client.$transaction(async (transaction) => {
-      if (!isFunction) {
+      if (eventsLimit !== null) {
         await this.limits.assertRoom(transaction, {
           organizationId,
           key: 'eventsTotal',
+          max: eventsLimit,
           count: () => countEvents(transaction, organizationId),
         });
       }
@@ -283,16 +292,22 @@ export class EventsRepository {
     });
   }
 
+  /** How many events the plan allows, read before a transaction that creates one. */
+  eventsLimit(): Promise<number> {
+    return this.limits.limitFor(this.tenant.organizationId, 'eventsTotal');
+  }
+
   /** Always a draft. Everything an organiser wrote comes across, and nothing about its sales. */
   async copy(
     transaction: TenantTransaction,
     sourceId: string,
-    { name, slug, startsAt, endsAt }: EventCopy,
+    { name, slug, startsAt, endsAt, eventsLimit }: EventCopy,
   ): Promise<string> {
     // A copy is an event like any other, so it takes a place under the same limit (decision 496).
     await this.limits.assertRoom(transaction, {
       organizationId: this.tenant.organizationId,
       key: 'eventsTotal',
+      max: eventsLimit,
       count: () => countEvents(transaction, this.tenant.organizationId),
     });
 

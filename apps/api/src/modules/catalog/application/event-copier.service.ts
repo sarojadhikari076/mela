@@ -70,10 +70,12 @@ export class EventCopier {
   ) {}
 
   /** All or nothing, so a failure can't leave a half-copied event in the organiser's list. */
-  copy(job: EventCopyJob): Promise<string> {
+  async copy(job: EventCopyJob): Promise<string> {
+    const eventsLimit = await this.events.eventsLimit();
+
     return this.prisma.client.$transaction(
       async (transaction) => {
-        const eventId = await this.events.copy(transaction, job.sourceId, job);
+        const eventId = await this.events.copy(transaction, job.sourceId, { ...job, eventsLimit });
         const images = new Map(job.images.map(({ from, copy }) => [from, copy.id]));
         const imageOf = (id: string | null) => (id && images.get(id)) ?? null;
 

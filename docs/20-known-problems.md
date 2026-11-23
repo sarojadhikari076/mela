@@ -20,6 +20,39 @@ What the 18 November audit asks of the owner. None of these is code; each is a s
 - **One Neon restore drill**, timed, written into `runbooks/database-restore.md`.
 - **`EDGE_PROXY_SECRET` on the API and all three Vercel projects** (decision 589), or every buyer shares one rate limit; then prove it (see Unproven).
 
+## From the 23 November platform audit
+
+Sixteen area reviews, held in full in `private/docs/audit-2026-11-23/` on the owner's Mac (its
+`00-summary.md` is the ranked plan). None was critical and none found a cross-tenant read. The
+high ones still open, by the report's ID; decisions 1055 on fixed what it marks fixed.
+
+- **Auth and privacy.** A code-only account can own or administer with no second factor, and can't
+  sign in again once a phone session ends (PPL-01; the owner chose a password, or Google or Apple,
+  first). A proved phone reaches orders forever, though Nepal reissues numbers (PPL-02; the owner
+  chose 12 months). One secret derives every ticket key and HMAC, so a leak voids every ticket
+  (CAT-10).
+- **Database.** No statement, lock or idle-in-transaction timeout is set (CORE-01). `order_item`
+  has no tenant columns and no ticket-type foreign key (CORE-02), cheapest before the 4 Dec wipe.
+- **Money.** A late wallet payment that can't become an order leaves no lasting owed-back record
+  (MONEY-01, before eSewa goes live). Payout requests carry no idempotency key (MONEY-02, BA-03);
+  Mela Business's payment and box-office forms keep one key per form, not per amount (BA-02,
+  BB-06). Money recorded on a lapsed hold confirms it (PAL-03; the owner chose refusing it).
+- **Public API.** The sitemap counts every artist's and venue's events unbounded and uncached
+  (CAT-01); nine public routes skip throttling and search misses every cache (CAT-02).
+- **Storefront and door.** A ticket page needs signal (WEB-01; the owner chose sealing it in the
+  browser); the door's worker has no timeout (WEB-02); checkout's "still checking" is a dead end
+  (WEB-03).
+- **The apps.** Mela Business: the door's background send can't read its session while the phone
+  is locked (BF-01), a vault error wipes unsent scans (BF-04), no 401 path or timeouts (BF-02,
+  BF-03), a false "already admitted" after Next (BB-03), no keep-awake at the door (BB-01), 21
+  sheets blank offline (BB-04), backup codes lost to a swipe (BA-01). Mela: tickets aren't kept
+  offline unless opened online first (MOB-10), a late confirmation brings back Pay (MOB-01), the
+  3DS return is unhandled (MOB-02).
+- **Consistency.** Mela Business was ported from the dashboard by copying (913 strings, form rules
+  and copy that already diverge: PKG-01/02, DA-01/02, DB-02/03); 62 of 89 dashboard pages bypass
+  the templates and titles are written six ways (DF-01/03); the Expo apps use pixel type sizes and
+  have no coverage floors (BF-11, MOB-23, X-02). The README describes three apps (X-01).
+
 ## Open problems
 
 ### Payments and money

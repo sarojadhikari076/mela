@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 /**
- * The release gate in one command (decision 800): `pnpm check`, `pnpm coverage`, `pnpm build` and
- * `pnpm test:e2e`, in that order, stopping at the first that fails. With CI off (decision 614)
- * this is what stands between a commit and production, so on success it stamps the commit, and
- * `pnpm release` refuses a commit with no stamp.
+ * The release gate in one command (decision 800): `pnpm check`, `pnpm coverage`,
+ * `pnpm test:one-connection`, `pnpm build` and `pnpm test:e2e`, in that order, stopping at the
+ * first that fails. With CI off (decision 614) this is what stands between a commit and
+ * production, so on success it stamps the commit, and `pnpm release` refuses a commit with no
+ * stamp. `test:one-connection` runs the integration suite on a one-connection pool, so a request
+ * that reads on a second connection while its transaction holds one fails rather than waiting
+ * (decision 1055).
  *
  * It refuses a dirty tree, since the stamp names a commit and the gate would have tested more, and
  * a `pnpm dev` running from this checkout, since `check` and `build` rebuild `apps/api` under it.
@@ -17,7 +20,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** The gate's steps, in the order they run: the fast, broad ones first. */
-export const GATE_STEPS = ['check', 'coverage', 'build', 'test:e2e'];
+export const GATE_STEPS = ['check', 'coverage', 'test:one-connection', 'build', 'test:e2e'];
 
 /** The dev stack's API port, where a `pnpm dev` the gate would break answers. */
 const DEV_API_PORT = 4000;

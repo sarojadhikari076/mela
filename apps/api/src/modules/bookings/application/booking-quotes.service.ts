@@ -14,10 +14,11 @@ import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { OrganizationsService } from '../../organizations/index.js';
-import { SaaitDates } from '../../platform-settings/index.js';
+import { SaaitDates, type SaaitDays } from '../../platform-settings/index.js';
 import { priceQuote, VenueReads, type PricedQuote, type QuoteParts } from '../../venues/index.js';
 import { advanceDue } from '../domain/advance.js';
 import {
+  BookingStatusConflictError,
   BookingTermsMissingError,
   QuoteAlreadyAcceptedError,
   QuoteItemNotFoundError,
@@ -39,6 +40,29 @@ import { VenueTexts } from './venue-texts.js';
 const QUOTE_RETEXT_GAP_MS = 10 * 60_000;
 
 /**
+ * What a quote is priced with from outside the venue's own tables: the organisation's currency
+ * and VAT, and whether the slot's day is saait. Read before the booking is locked, because these
+ * aren't tenant tables and can't be read through the booking's transaction, and a read on a second
+ * connection under the lock can leave a full pool waiting on itself. Its day is checked against
+ * the locked booking's, so a move in between is refused rather than priced on the wrong day.
+ */
+export type QuoteContext = {
+  date: string;
+  currency: string;
+  vatRateBp: number;
+  saait: SaaitDays;
+};
+
+/** A quote to price for `slot` and make the open one, on `terms`. */
+type PriceArgs = {
+  bookingId: string;
+  slot: Slot;
+  input: QuoteInput;
+  terms: BookingTerms;
+  context: QuoteContext | null;
+};
+
+/**
  * A booking's quote (doc 22, P1e; decisions 699 to 703): priced from the venue's card by
  * `priceQuote` (decision 677) for the booking's own hall, shift and day, with the day's peak rule
  * and its VAT inside, and the terms' advance on top of it. A new quote replaces the open one; one
@@ -56,18 +80,38 @@ export class BookingQuotes {
     private readonly clock: Clock,
   ) {}
 
-  quote(id: string, input: QuoteInput): Promise<BookingView> {
+  async quote(id: string, input: QuoteInput): Promise<BookingView> {
+    const { slot } = await this.steps.get(id);
+    const context = slot ? await this.contextFor(slot.date) : null;
+
     return this.steps.step(id, 'quote', async (transaction, booking) => {
-      const terms = await this.venue.terms();
+      const terms = await this.venue.terms(transaction);
 
       if (!terms) {
         throw new BookingTermsMissingError();
       }
 
-      await this.priceIn(transaction, booking.id, this.openSlotOf(booking), input, terms);
+      await this.priceIn(transaction, {
+        bookingId: booking.id,
+        slot: this.openSlotOf(booking),
+        input,
+        terms,
+        context,
+      });
 
       return 'quoted';
     });
+  }
+
+  /** Read before the booking is locked; see `QuoteContext`. */
+  async contextFor(date: string): Promise<QuoteContext> {
+    const [organization, vat, saait] = await Promise.all([
+      this.organizations.current(),
+      this.organizations.vatSettings(),
+      this.saait.between(date, date),
+    ]);
+
+    return { date, currency: organization.currency, vatRateBp: vat.vatRateBp, saait };
   }
 
   /**
@@ -80,6 +124,7 @@ export class BookingQuotes {
     bookingId: string,
     slot: Slot,
     change: Partial<QuoteInput>,
+    context: QuoteContext | null,
   ): Promise<number | null> {
     const agreed = await this.quotes.agreed(transaction, bookingId);
 
@@ -88,7 +133,7 @@ export class BookingQuotes {
     }
 
     const input = { ...agreed.input, ...change };
-    const priced = priceQuote(await this.partsFor(slot, input));
+    const priced = priceQuote(await this.partsFor(transaction, slot, input, context));
 
     // Any quote still open was for an earlier change, priced for another slot or count.
     await this.quotes.closeOpen(transaction, bookingId, this.clock.now());
@@ -97,21 +142,15 @@ export class BookingQuotes {
       return null;
     }
 
-    return this.priceIn(transaction, bookingId, slot, input, agreed.terms);
+    return this.priceIn(transaction, { bookingId, slot, input, terms: agreed.terms, context });
   }
 
   /** Prices `input` for `slot` and makes it the open quote, replacing any. Its total. */
   private async priceIn(
     transaction: TenantTransaction,
-    bookingId: string,
-    slot: Slot,
-    input: QuoteInput,
-    terms: BookingTerms,
+    { bookingId, slot, input, terms, context }: PriceArgs,
   ): Promise<number> {
-    const [parts, organization] = await Promise.all([
-      this.partsFor(slot, input),
-      this.organizations.current(),
-    ]);
+    const parts = await this.partsFor(transaction, slot, input, context);
     const priced = priceQuote(parts);
 
     await this.quotes.replace(
@@ -128,7 +167,7 @@ export class BookingQuotes {
         vatMinor: priced.vatMinor,
         vatRateBp: parts.vatRateBp,
         advanceMinor: advanceDue(priced.totalMinor, terms.advanceBp),
-        currency: organization.currency,
+        currency: parts.currency,
         terms,
       },
       this.clock.now(),
@@ -188,15 +227,27 @@ export class BookingQuotes {
     return booking.slot;
   }
 
-  /** Everything `priceQuote` needs, found on this venue's card, or refused when it isn't there. */
-  private async partsFor(slot: Slot, input: QuoteInput): Promise<QuoteParts> {
-    const [halls, packages, addOns, peakPrices, vat, saait] = await Promise.all([
-      this.venue.hallsInUse(),
-      this.venue.packages(),
-      this.venue.addOns(),
-      this.venue.peakPrices(),
-      this.organizations.vatSettings(),
-      this.saait.between(slot.date, slot.date),
+  /**
+   * Everything `priceQuote` needs, found on this venue's card, or refused when it isn't there,
+   * with the currency it is priced in.
+   */
+  private async partsFor(
+    transaction: TenantTransaction,
+    slot: Slot,
+    input: QuoteInput,
+    context: QuoteContext | null,
+  ): Promise<QuoteParts & { currency: string }> {
+    // The booking moved after the context was read: priced on that day it would be wrong.
+    if (context?.date !== slot.date) {
+      throw new BookingStatusConflictError();
+    }
+
+    const { saait } = context;
+    const [halls, packages, addOns, peakPrices] = await Promise.all([
+      this.venue.hallsInUse(transaction),
+      this.venue.packages(transaction),
+      this.venue.addOns(transaction),
+      this.venue.peakPrices(transaction),
     ]);
     const hall = halls.find(({ id }) => id === slot.hallId);
 
@@ -212,7 +263,8 @@ export class BookingQuotes {
     }
 
     return {
-      vatRateBp: vat.vatRateBp,
+      currency: context.currency,
+      vatRateBp: context.vatRateBp,
       hallName: hall.name,
       rentMinor: hall.rents.find(({ shiftId }) => shiftId === slot.shiftId)?.amountMinor ?? null,
       menuPackage,

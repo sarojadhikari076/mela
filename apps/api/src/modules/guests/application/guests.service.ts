@@ -78,6 +78,7 @@ export class GuestsService {
       );
     }
 
+    const emailLimit = await this.limits.limitFor(this.tenant.organizationId, 'guestEmailsPerDay');
     const id = await this.writer.withCodeRetry(() =>
       this.prisma.$transaction(async (transaction) => {
         if (input.sendEmail && input.email !== '') {
@@ -86,6 +87,7 @@ export class GuestsService {
             this.tenant.organizationId,
             'guestEmailsPerDay',
             1,
+            emailLimit,
           );
         }
 

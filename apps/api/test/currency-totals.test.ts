@@ -22,6 +22,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { assertOwnDatabase, useOwnDatabase } from './support/database.js';
 import { eventPayload } from './support/payloads.js';
 
 /** A paid order's total, and the share of it that is Mela's fee. */
@@ -102,8 +103,14 @@ async function addOrder(eventId: string, currency: string, totalMinor: number, e
   });
 }
 
+// The platform's figures count every organisation in the database, so on the shared one another
+// file's rupee orders could outnumber these pounds; this file keeps a database of its own.
+let dropDatabase: () => Promise<void>;
+
 beforeAll(async () => {
+  dropDatabase = await useOwnDatabase('currency_totals');
   app = await createHttpApp();
+  await assertOwnDatabase(app, 'currency_totals');
   prisma = app.get(PrismaService);
   owner = await createAccount(app);
   admin = await createAccount(app);
@@ -121,6 +128,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await app.close();
+  await dropDatabase();
 });
 
 describe("an organisation's figures across currencies", () => {
@@ -212,7 +220,7 @@ describe('the platform console across currencies', () => {
       (await get('/platform/overview?currency=AUD', admin).expect(200)).body,
     );
 
-    // Only this file sells in dollars, so its orders are the whole of that total.
+    // This file's database is its own, so its orders are the whole of that total.
     expect(dollars.currency).toBe('AUD');
     expect(dollars.currencies).toContain('GBP');
     expect(dollars.currencies).toContain('AUD');

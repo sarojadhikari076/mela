@@ -91,7 +91,7 @@ export class BookingHolds {
    */
   async holdIn(transaction: TenantTransaction, booking: LockedBooking, slot: Slot): Promise<void> {
     const now = this.clock.now();
-    const terms = await this.venue.terms();
+    const terms = await this.venue.terms(transaction);
 
     if (!terms) {
       throw new BookingTermsMissingError();
@@ -134,7 +134,7 @@ export class BookingHolds {
     // Locked before they are read, so the blocks are written from the times and parts that stand.
     await this.venue.lockForHold(transaction, slot.hallId, slot.shiftId);
 
-    const placement = await this.placementOf(slot);
+    const placement = await this.placementOf(transaction, slot);
 
     if (startsAt(placement) <= now) {
       throw new SlotInPastError();
@@ -192,7 +192,7 @@ export class BookingHolds {
 
   /** Whether a slot is taken right now, for joining its waitlist. */
   async isTaken(transaction: TenantTransaction, slot: Slot): Promise<boolean> {
-    return !(await this.blocks.isFree(transaction, await this.placementOf(slot)));
+    return !(await this.blocks.isFree(transaction, await this.placementOf(transaction, slot)));
   }
 
   /**
@@ -300,7 +300,10 @@ export class BookingHolds {
    * wholly free, as a combined hall is only when every part it stands on is.
    */
   private async tellWaitlist(transaction: TenantTransaction, freedSlot: Slot): Promise<void> {
-    const [halls, shifts] = await Promise.all([this.venue.hallsInUse(), this.venue.shiftsInUse()]);
+    const [halls, shifts] = await Promise.all([
+      this.venue.hallsInUse(transaction),
+      this.venue.shiftsInUse(transaction),
+    ]);
     const freed = placementOf(freedSlot, halls, shifts);
 
     if (!freed) {
@@ -336,8 +339,11 @@ export class BookingHolds {
     }
   }
 
-  private async placementOf(slot: Slot): Promise<SlotPlacement> {
-    const [halls, shifts] = await Promise.all([this.venue.hallsInUse(), this.venue.shiftsInUse()]);
+  private async placementOf(transaction: TenantTransaction, slot: Slot): Promise<SlotPlacement> {
+    const [halls, shifts] = await Promise.all([
+      this.venue.hallsInUse(transaction),
+      this.venue.shiftsInUse(transaction),
+    ]);
     const placement = placementOf(slot, halls, shifts);
 
     if (!placement) {

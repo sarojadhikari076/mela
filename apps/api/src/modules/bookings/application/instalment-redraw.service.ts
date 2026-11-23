@@ -39,7 +39,7 @@ export class ScheduleFollowsAgreement {
     }
 
     const balanceDueDays =
-      agreement?.terms.balanceDueDays ?? (await this.venue.terms())?.balanceDueDays ?? 0;
+      agreement?.terms.balanceDueDays ?? (await this.venue.terms(transaction))?.balanceDueDays ?? 0;
     const redrawn = redrawnSchedule(existing, {
       totalMinor: view.totalMinor,
       advanceMinor: view.advanceMinor,

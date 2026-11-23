@@ -61,32 +61,36 @@ export class PriceCardRepository {
     private readonly tenant: TenantContext,
   ) {}
 
-  packages(): Promise<MenuPackageView[]> {
-    return this.prisma.client.menuPackage.findMany({
+  // Each read takes `transaction` when it runs inside one, so it uses that connection.
+
+  packages(transaction?: TenantTransaction): Promise<MenuPackageView[]> {
+    return (transaction ?? this.prisma.client).menuPackage.findMany({
       where: IN_USE,
       orderBy: [{ pricePerPlateMinor: 'asc' }, { id: 'asc' }],
       select: PACKAGE_VIEW,
     });
   }
 
-  addOns(): Promise<VenueAddOnView[]> {
-    return this.prisma.client.venueAddOn.findMany({
+  addOns(transaction?: TenantTransaction): Promise<VenueAddOnView[]> {
+    return (transaction ?? this.prisma.client).venueAddOn.findMany({
       where: IN_USE,
       orderBy: { id: 'asc' },
       select: ADD_ON_VIEW,
     });
   }
 
-  peakPrices(): Promise<PeakPriceView[]> {
-    return this.prisma.client.peakPrice.findMany({
+  peakPrices(transaction?: TenantTransaction): Promise<PeakPriceView[]> {
+    return (transaction ?? this.prisma.client).peakPrice.findMany({
       orderBy: { id: 'asc' },
       select: PEAK_PRICE_VIEW,
     });
   }
 
   /** Null until the venue saves its terms. The list is the shared schema's, read back through it. */
-  async terms(): Promise<BookingTerms | null> {
-    const row = await this.prisma.client.bookingTerms.findFirst({ select: TERMS_VIEW });
+  async terms(transaction?: TenantTransaction): Promise<BookingTerms | null> {
+    const row = await (transaction ?? this.prisma.client).bookingTerms.findFirst({
+      select: TERMS_VIEW,
+    });
 
     return row && bookingTermsSchema.parse(row);
   }

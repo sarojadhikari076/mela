@@ -26,6 +26,7 @@
     "test": "vitest run --project unit",
     "test:coverage": "vitest run --coverage",
     "test:integration": "vitest run --project integration",
+    "test:one-connection": "TEST_DATABASE_POOL_MAX=1 vitest run --project integration --maxWorkers=3",
     "typecheck": "tsc"
   },
   "dependencies": {

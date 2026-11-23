@@ -14,9 +14,9 @@ import {
 import { BookingAgreementsRepository } from '../infrastructure/booking-agreements.repository.js';
 import { BookingQuotesRepository } from '../infrastructure/booking-quotes.repository.js';
 import { BookingsRepository, type LockedBooking } from '../infrastructure/bookings.repository.js';
+import { PaymentsRepository } from '../infrastructure/payments.repository.js';
 
 import { BookingHolds } from './booking-holds.service.js';
-import { BookingMoneyReads } from './booking-money-reads.service.js';
 import { BookingQuotes } from './booking-quotes.service.js';
 import { BookingSteps } from './booking-steps.js';
 import { ScheduleFollowsAgreement } from './instalment-redraw.service.js';
@@ -39,7 +39,7 @@ export class BookingChanges {
     private readonly agreements: BookingAgreementsRepository,
     private readonly bookings: BookingsRepository,
     private readonly paid: PaidSoFar,
-    private readonly money: BookingMoneyReads,
+    private readonly payments: PaymentsRepository,
     private readonly schedule: ScheduleFollowsAgreement,
     private readonly clock: Clock,
   ) {}
@@ -49,7 +49,10 @@ export class BookingChanges {
    * the database; the agreed choices are priced for the new slot, and a different price is a new
    * quote for the family (decision 709). A booking with no agreed quote just moves its hold.
    */
-  move(id: string, slot: Slot): Promise<BookingView> {
+  async move(id: string, slot: Slot): Promise<BookingView> {
+    // Read before the lock, as every quote's context is (see `QuoteContext`).
+    const context = await this.quotes.contextFor(slot.date);
+
     return this.steps.step(id, 'change', async (transaction, booking) => {
       this.assertStands(booking);
 
@@ -61,7 +64,7 @@ export class BookingChanges {
 
       await this.holds.moveIn(transaction, booking, slot);
 
-      const requoted = await this.quotes.requoteIn(transaction, booking.id, slot, {});
+      const requoted = await this.quotes.requoteIn(transaction, booking.id, slot, {}, context);
 
       // The balance falls the terms' days before the new day (decision 728).
       await this.schedule.redrawIn(transaction, booking.id);
@@ -74,7 +77,10 @@ export class BookingChanges {
    * The plate count, until the agreed terms' final count is due (decision 706). The agreed choices
    * are priced with the new plates, and the family accepts the new total by code.
    */
-  changeGuarantee(id: string, plates: number): Promise<BookingView> {
+  async changeGuarantee(id: string, plates: number): Promise<BookingView> {
+    const { slot: before } = await this.steps.get(id);
+    const context = before ? await this.quotes.contextFor(before.date) : null;
+
     return this.steps.step(id, 'change', async (transaction, booking) => {
       this.assertStands(booking);
 
@@ -91,7 +97,7 @@ export class BookingChanges {
         throw new GuaranteeDueError();
       }
 
-      await this.quotes.requoteIn(transaction, booking.id, slot, { plates });
+      await this.quotes.requoteIn(transaction, booking.id, slot, { plates }, context);
 
       return 'guaranteeChanged';
     });
@@ -108,7 +114,7 @@ export class BookingChanges {
 
       // Money a cashier holds but hasn't seen would be missing from the refund: see it or void it
       // first (decision 707). Read once the booking is locked, which a new payment waits for.
-      if ((await this.money.money(booking.id)).waitingMinor > 0) {
+      if ((await this.payments.waiting(booking.id, transaction)) > 0) {
         throw new PaymentsWaitingError();
       }
 
