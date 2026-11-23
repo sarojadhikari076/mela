@@ -35,6 +35,7 @@ function show(props: Partial<TicketsScreenProps>) {
         <TicketsScreen
           isError={false}
           isSignedIn
+          kept={[]}
           now={NOW}
           orders={undefined}
           {...handlers}
@@ -54,6 +55,30 @@ describe('the Tickets tab (doc 23’s B2)', () => {
 
     expect(handlers.onSignIn).toHaveBeenCalled();
     expect(handlers.onFind).toHaveBeenCalled();
+  });
+
+  it('shows the tickets kept on this phone to someone signed out, with the way to the rest', async () => {
+    const kept = order('Dhun Nights: Kathmandu', '2026-11-23T13:00:00Z');
+    const { handlers, render } = show({ isSignedIn: false, kept: [kept] });
+
+    await render();
+    await fireEvent.press(screen.getByText('Dhun Nights: Kathmandu'));
+    await fireEvent.press(screen.getByText('Find more'));
+
+    expect(handlers.onOpen).toHaveBeenCalledWith(kept);
+    expect(handlers.onFind).toHaveBeenCalled();
+    expect(screen.getByText('Kept on this phone')).toBeTruthy();
+  });
+
+  it('lists an order kept on this phone beside the account’s, once each', async () => {
+    const shared = order('Riverside Festival 2027', '2027-07-02T15:00:00Z');
+    const onlyHere = order('Teej Mela Melbourne', '2027-08-20T05:00:00Z');
+    const { render } = show({ orders: [shared], kept: [{ ...shared }, onlyHere] });
+
+    await render();
+
+    expect(screen.getAllByText('Riverside Festival 2027')).toHaveLength(1);
+    expect(screen.getByText('Teej Mela Melbourne')).toBeTruthy();
   });
 
   it('lists what’s coming up before what’s past, and opens an order', async () => {

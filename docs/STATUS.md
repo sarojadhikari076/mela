@@ -43,10 +43,10 @@ setup (1020), branding, profile and activity (1021), sign-up (1022), payments, t
 check (1025-1027), the start page (1028), event setup (1023) with attendees and issues (1024).
 **M7, the console, is built** (1029-1032): every `/platform` page but "View as organiser".
 **B1's API is built** (1033, 1034): accounts reach orders through proved contacts; buyers sign in
-by code. **Mela** (1035-1039, `apps/mobile`, Metro on 8082): Discover, Search, event and profile pages,
-the ticket picker and checkout to Stripe's sheet, Tickets with QR codes offline, Account.
-**Next:** universal links, found tickets kept on the phone, then Stripe's sheet proved on a test
-account, then B5. The storefront's pages need decision 733 reworked. Not gated.
+by code. **Mela** (1035-1041, `apps/mobile`, Metro on 8082): Discover, Search, event and profile pages,
+the ticket picker and checkout to Stripe's sheet, Tickets with QR codes offline and kept on the
+phone without an account, links from the storefront, Account. **Next:** Stripe's sheet proved on a
+test account, then B5. The storefront's pages need decision 733 reworked. Not gated.
 
 ## The deployment
 
@@ -74,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **B1 and Mela** (23 Nov, lead): buyer accounts' API (1033), sign-in by code (1034), Mela's start and the apps' shared `@mela/native` and `@mela/config/expo` (1035), an order's actions and offline proved (1036), discovery (1038) and checkout (1039), `@mela/buyer-core` (1037).
+- **B1 and Mela** (23 Nov, lead): buyer accounts' API (1033), sign-in by code (1034), Mela's start and the apps' shared `@mela/native` and `@mela/config/expo` (1035), an order's actions and offline proved (1036), discovery (1038), checkout (1039), `@mela/buyer-core` (1037), links (1040), kept tickets (1041).
 - **M6, account and settings** (23 Nov, lead): pushes (1016), account (1017), team (1018), general and plan (1019), venue (1020, a fork), branding, profile, activity (1021), sign-up (1022), payments, tax, rupee check (1025-1027), start page (1028), event setup (1023, 1024, a fork reviewed on the simulator), the console (1029-1032); venue helpers shared.
 - **Mobile design system** (22 Nov, lead): kit, shapes, type, icons, FlashList, React Compiler (1015).

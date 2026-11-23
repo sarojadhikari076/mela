@@ -12,6 +12,7 @@ import { useEffect } from 'react';
 
 import { API_URL, APP_VERSION } from '../lib/config';
 
+import { letGoOfKeptOrders, THIS_PHONE } from './kept-orders';
 import { queryClient } from './query-client';
 
 export { ME_QUERY } from '@mela/native/session';
@@ -46,6 +47,8 @@ export const ROOT: AppRootSetup = {
   keeps: keepsAnswer,
   ownerOf: ownerOfAnswers,
   version: APP_VERSION,
+  // Found tickets and their QR codes stay on the phone with nobody signed in (decision 1041).
+  signedOutOwner: THIS_PHONE,
 };
 
 export type CurrentSession = {
@@ -75,6 +78,7 @@ export function useSignOut(): () => void {
   const queryClient = useQueryClient();
 
   return () => {
+    letGoOfKeptOrders();
     signOutOfEverything(APP, auth, queryClient).catch(() => undefined);
   };
 }

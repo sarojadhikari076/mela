@@ -3513,3 +3513,42 @@ Organiser, artist, venue and city pages share one screen: the name, the organise
 - Stripe's deferred intent: it would mean reworking `/payment`. The API already creates the intent on the connected account when payment starts, as the web uses it.
 
 **Why:** B4, the money path, on the API and rules the storefront already proves, so a basket and a checkout behave the same on both.
+
+### 1040. The storefront's event, order, listing and profile links open in Mela, with an event's checkout and help left to the web
+
+**Decided:** `@mela/contracts` lists what Mela opens (`melaAppPath`, `melaAppleAppSiteAssociation`, `MELA_ANDROID_PATHS`), in English and under `/ne`:
+- `/e/<slug>` opens the event's page;
+- `/orders/<code>#<token>` opens the order, its token passed from the fragment to the order's screen inside the app, never to a server;
+- `/o`, `/artists`, `/venues` and `/cities` open the profile pages;
+- `/events?…` opens the same listing;
+- `/find-tickets` opens Find my tickets.
+
+An event's own pages under it, its checkout and help, are excluded first. A payment the web started (Stripe, Khalti or eSewa) therefore returns to the web, never to an app that can't finish it.
+
+**How each platform reads it:**
+- **Apple:** an exclusion before the claim.
+- **Android:** it can't exclude, so it claims an event by an advanced pattern of exactly one slug (Android 12 and later). Older Android opens events in the browser.
+
+**The files:** the storefront serves `/.well-known/apple-app-site-association` and `assetlinks.json` from `APPLE_TEAM_ID` and `ANDROID_CERT_FINGERPRINTS` on its own Vercel project. They are Not found until those are set. The dashboard's and the storefront's responses share `@mela/ui/app-links`.
+
+**In the app:** Mela's `+native-intent` maps each link; a storefront page it has no screen for opens Discover. Mela's own scheme takes the same paths (`mela://e/<slug>`), which is how the mapping is tried on a simulator.
+
+**Rejected:**
+- Claiming all of `/e/*`: a Stripe return to the web's checkout would open Mela on Android.
+- Moving the token into the address: it would reach servers and logs (decision 253).
+
+**Why:** B2's last item, and B3's exit test of a shared link opening straight in Mela.
+
+### 1041. Tickets found without an account, or bought in Mela, stay on the phone, encrypted, with their QR codes for the door; signing out clears them
+
+**Decided:** Find my tickets' results and every order bought in Mela are kept in an encrypted database that belongs to the phone (`this-phone`, the same SQLCipher and key handling as an account's, decision 994).
+- **Tickets lists them:** alone when signed out, under "Kept on this phone" with the way to sign in or find more; merged once each with the account's when signed in.
+- **Answers are cached while signed out** too, in the same phone database, so a kept order's QR codes open at a gate with no signal.
+- **Signing out of every account deletes it with theirs**, as before, so the next person on the phone finds nothing.
+- **The list itself is kept apart from the cache.** The cache retires answers after seven days or a new build, but a ticket bought a month ahead must still be there.
+
+**Rejected:**
+- Keeping nothing signed out: a buyer who found or bought tickets without an account would have to ask for a code again at the door.
+- Keeping the list in the secure store: Apple's and Android's stores warn past about 2 KB, which a handful of orders with their tokens passes.
+
+**Why:** B2's "found tickets kept for signed-out users", and B4's guest purchase, which needs its tickets in Tickets afterwards.

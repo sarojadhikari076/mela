@@ -254,6 +254,21 @@ Google fetch the files from `app.melatickets.com` itself (decision 1002).
    `/.well-known/assetlinks.json` answer JSON, and Google's
    [statement list tester](https://developers.google.com/digital-asset-links/tools/generator).
 
+## Links into Mela
+
+The same as Mela Business's above, for the buyers' app and the storefront (decision 1040): links
+to an event, an order, a listing or an organiser's, artist's, venue's or city's page open in Mela.
+
+1. Mela's own Play app signing certificate: the same page as step 2 above, for the Mela app. Each
+   app has its own key.
+2. Set `APPLE_TEAM_ID` in Mela's EAS build environment, so its build claims `melatickets.com`.
+3. Set both on the **storefront's** Vercel project, with Mela's fingerprints:
+   `pnpm ops vercel env add APPLE_TEAM_ID production --cwd apps/web` and
+   `pnpm ops vercel env add ANDROID_CERT_FINGERPRINTS production --cwd apps/web`, then
+   `pnpm release web`.
+4. Check `https://melatickets.com/.well-known/apple-app-site-association` and
+   `/.well-known/assetlinks.json` answer JSON.
+
 ## Deploying: what Claude needs from you
 
 `runbooks/first-deployment.md` is the deployment itself, and assumes the accounts below exist.

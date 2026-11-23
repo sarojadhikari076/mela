@@ -1,4 +1,5 @@
 import { ADAPTIVE_ICON, EXPERIMENTS, SHARED_PLUGINS } from '@mela/config/expo/app-config';
+import { MELA_ANDROID_PATHS } from '@mela/contracts';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 /** The storefront, whose order and ticket links open the app once its files are served there. */
@@ -40,13 +41,28 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     package: 'com.melatickets.app',
     // Nothing of the session, the database or its key goes into Android's backups (doc 23).
     allowBackup: false,
+    // The storefront's pages Mela has a screen for, as `@mela/contracts` lists them (decision
+    // 1040): an event by exactly one slug, so its checkout and help stay on the web.
     intentFilters: [
       {
         action: 'VIEW',
         autoVerify: true,
         data: [
-          { scheme: 'https', host: STOREFRONT_HOST, pathPrefix: '/orders' },
-          { scheme: 'https', host: STOREFRONT_HOST, path: '/find-tickets' },
+          ...MELA_ANDROID_PATHS.patterns.map((pathAdvancedPattern) => ({
+            scheme: 'https',
+            host: STOREFRONT_HOST,
+            pathAdvancedPattern,
+          })),
+          ...MELA_ANDROID_PATHS.prefixes.map((pathPrefix) => ({
+            scheme: 'https',
+            host: STOREFRONT_HOST,
+            pathPrefix,
+          })),
+          ...MELA_ANDROID_PATHS.paths.map((path) => ({
+            scheme: 'https',
+            host: STOREFRONT_HOST,
+            path,
+          })),
         ],
         category: ['BROWSABLE', 'DEFAULT'],
       },

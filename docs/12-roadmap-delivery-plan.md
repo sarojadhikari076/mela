@@ -604,7 +604,8 @@ other code; delete the account and find its orders kept but pseudonymised, as de
   name; Google and Apple wait on M0's client ids)
 - [x] My tickets with QR codes offline; an order with its PDFs, invoice, calendar, directions and
   sharing (decisions 1035, 1036; offline proved on the simulator with the API unreachable)
-- [ ] Universal links from `melatickets.com`
+- [x] Universal links from `melatickets.com` (decision 1040; the files answer once `APPLE_TEAM_ID`
+  and Mela's `ANDROID_CERT_FINGERPRINTS` are set on the storefront, M0)
 
 **B2 exit test:** signed in on a phone, open a ticket, go offline, close the app, open it again, and
 show a QR that Mela Business on another phone lets in.
@@ -613,8 +614,8 @@ show a QR that Mela Business on another phone lets in.
 
 - [ ] Home, events with filters, an event page, organiser, artist, venue and city pages, sharing
   (decision 1038: Discover, Search, listings by day, kind, place and price, the event page with
-  its all-in bar, the four profile pages and sharing are built; opening a shared link straight
-  into Mela waits on universal links, B2's last item)
+  its all-in bar, the four profile pages and sharing; a shared link opens in Mela, decision 1040,
+  once the store builds and the storefront's files exist)
 
 **B3 exit test:** find a Riverside event by search, share it to WhatsApp, and open the link on
 another phone straight into Mela.

@@ -17,6 +17,8 @@ export type AppRootSetup = {
   ownerOf: (state: DehydratedState) => string | null;
   /** This build's version, which retires every kept answer when it changes. */
   version: string;
+  /** Whose database keeps answers while nobody is signed in, if the app keeps any then. */
+  signedOutOwner?: string;
 };
 
 type AppRootProps = {
@@ -41,6 +43,7 @@ export function AppRoot({ setup, isClearing, children }: AppRootProps) {
         client={setup.client}
         keeps={setup.keeps}
         ownerOf={setup.ownerOf}
+        signedOutOwner={setup.signedOutOwner}
         userId={isClearing ? null : (session?.user.id ?? null)}
         version={setup.version}
       >

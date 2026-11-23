@@ -110,3 +110,132 @@ export const BUSINESS_ANDROID_PATHS = {
   prefixes: [VENUE],
   paths: [...ANSWERED_AS_IS],
 } as const;
+
+/*
+ * Links into Mela from the storefront's own addresses (doc 23's links, decision 1040). The
+ * storefront serves Apple's and Google's files from these, the app claims the same paths, and
+ * opens each at its own screen. Only pages Mela has a screen for are claimed: an event's checkout
+ * and help stay on the web, so a payment the web started comes back to the web.
+ */
+
+/** The storefront's Nepali pages, under `/ne`, open the same screens. */
+const NEPALI = '/ne';
+
+/** Each storefront page with one slug, and the app's screen for it. */
+const MELA_PAGES: Record<string, string> = {
+  e: '/event',
+  o: '/organiser',
+  artists: '/artist',
+  venues: '/venue',
+  cities: '/city',
+};
+
+/** Pages Mela answers at the same path, with what the address asks kept. */
+const MELA_AS_IS = ['/events', '/find-tickets'] as const;
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const ORDER_CODE = /^[A-Z0-9-]{4,40}$/;
+
+/** The address without its language: `/ne/e/x` is `/e/x`. */
+const withoutLanguage = (pathname: string) =>
+  pathname === NEPALI || pathname.startsWith(`${NEPALI}/`)
+    ? pathname.slice(NEPALI.length) || '/'
+    : pathname;
+
+/** An order's screen, its token from the link's fragment as its parameter. */
+function orderPath(code: string, hash: string): string {
+  const token = hash.replace(/^#/, '');
+
+  return token === ''
+    ? `/order/${code}`
+    : `/order/${code}?${new URLSearchParams({ token }).toString()}`;
+}
+
+/** A page of one id, such as `/e/<slug>`: its screen, or null when it isn't one of Mela's. */
+function onePagePath(section: string, id: string, hash: string): string | null {
+  if (section === 'orders') {
+    return ORDER_CODE.test(id) ? orderPath(id, hash) : null;
+  }
+
+  const screen = MELA_PAGES[section];
+
+  return screen !== undefined && SLUG.test(id) ? `${screen}/${id}` : null;
+}
+
+/**
+ * The app's screen for a storefront address, or null for anything Mela has no screen for, which
+ * the app then opens as it is. An order's token comes in the fragment, as its email has it, and
+ * goes to the order's screen as its parameter, inside the app: never to a server (decision 253).
+ */
+export function melaAppPath(pathname: string, search = '', hash = ''): string | null {
+  const path = withoutLanguage(pathname);
+
+  if (MELA_AS_IS.some((page) => page === path)) {
+    return `${path}${search}`;
+  }
+
+  const [, section = '', id = '', ...rest] = path.split('/');
+
+  return rest.length > 0 || id === '' ? null : onePagePath(section, id, hash);
+}
+
+/** Apple's components for one page's path, and the same page in Nepali. */
+const bothLanguages = (path: string, exclude = false) =>
+  [path, `${NEPALI}${path}`].map((each) => ({ '/': each, ...(exclude && { exclude: true }) }));
+
+/**
+ * The storefront's `apple-app-site-association`: the pages Mela opens, an event's own pages under
+ * it excluded first (its checkout and help stay on the web), and the storefront's passwords for
+ * the app's sign-in.
+ */
+export function melaAppleAppSiteAssociation(teamId: string) {
+  const appId = `${teamId}.${NATIVE_APP_IDS.mobile}`;
+
+  return {
+    applinks: {
+      details: [
+        {
+          appIDs: [appId],
+          components: [
+            ...bothLanguages('/e/*/*', true),
+            ...Object.keys(MELA_PAGES).flatMap((section) => bothLanguages(`/${section}/*`)),
+            ...bothLanguages('/orders/*'),
+            ...MELA_AS_IS.flatMap((path) => bothLanguages(path)),
+          ],
+        },
+      ],
+    },
+    webcredentials: { apps: [appId] },
+  };
+}
+
+/** The storefront's `assetlinks.json`, for Mela. */
+export function melaAndroidAssetLinks(fingerprints: readonly string[]) {
+  return [
+    {
+      relation: [
+        'delegate_permission/common.handle_all_urls',
+        'delegate_permission/common.get_login_creds',
+      ],
+      target: {
+        namespace: 'android_app',
+        package_name: NATIVE_APP_IDS.mobile,
+        sha256_cert_fingerprints: [...fingerprints],
+      },
+    },
+  ];
+}
+
+/**
+ * What Mela's intent filters claim. Android can't exclude a path, so an event is claimed by an
+ * advanced pattern of exactly one slug (Android 12 and later), which leaves its checkout and help
+ * to the web; older Android opens events in the browser.
+ */
+export const MELA_ANDROID_PATHS = {
+  patterns: ['/e/[^/]+', `${NEPALI}/e/[^/]+`],
+  prefixes: ['o', 'artists', 'venues', 'cities', 'orders'].flatMap((section) => [
+    `/${section}/`,
+    `${NEPALI}/${section}/`,
+  ]),
+  paths: MELA_AS_IS.flatMap((path) => [path, `${NEPALI}${path}`]),
+} as const;

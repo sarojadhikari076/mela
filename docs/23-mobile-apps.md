@@ -77,7 +77,8 @@ add none of their own except a phone's settings (app lock, notifications).
 Built so far (decisions 1035 to 1039): Discover, Tickets, Account and Search; an event's page,
 listings, organiser, artist, venue and city pages; choosing tickets and checkout to Stripe's
 sheet; an order's QR codes (offline too), its calendar entry, sharing, PDF and invoice; signing
-in by code or password, Find my tickets, and an account's contacts. The rest below is to come.
+in by code or password, Find my tickets, and an account's contacts; links from the storefront
+(1040); and tickets kept on the phone without an account (1041). The rest below is to come.
 
 | Area | Screens | From | Phase |
 |---|---|---|---|
@@ -297,7 +298,7 @@ opens the web when the app isn't installed, and email and SMS links stay as they
 
 | Link | Opens |
 |---|---|
-| `melatickets.com` `/e/*`, `/orders/*`, `/f/*`, `/i/*`, `/q/*`, `/receipts/*`, `/a/*` (not `/screen`), `/issues/*`, `/find-tickets`, `/my-data` | Mela |
+| `melatickets.com` `/e/<slug>` (not its checkout or help), `/orders/*`, `/o/*`, `/artists/*`, `/venues/*`, `/cities/*`, `/events`, `/find-tickets`, each under `/ne` too (built, decision 1040); `/f/*`, `/i/*`, `/q/*`, `/receipts/*`, `/a/*` (not `/screen`), `/issues/*`, `/my-data` with B5 and B6 | Mela |
 | `app.melatickets.com` `/venue/*`, `/reset-password`, `/invite`, and `/switch` into a venue page (iOS only: Android can't match a query); `door.melatickets.com` (M3) | Mela Business |
 
 Mela Business claims only the dashboard pages it has a screen for (decision 1002), so a link to an

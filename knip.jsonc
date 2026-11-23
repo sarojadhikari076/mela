@@ -79,6 +79,8 @@
         "src/hero-field.tsx",
         "src/ticket-fall.tsx",
         "src/content-security-policy.ts",
+        // The files that let the dashboard's and the storefront's links open their apps (1040).
+        "src/app-links.ts",
         // The door's and the gift table's offline pieces (decision 952), reached by subpath.
         "src/sealed-vault.ts",
         "src/reconnect.ts",

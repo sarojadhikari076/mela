@@ -32,8 +32,39 @@ type AccountQueryProviderProps = {
   ownerOf: (state: DehydratedState) => string | null;
   /** Changes with each release, so an update never reads answers shaped by the one before. */
   version: string;
+  /**
+   * Whose database keeps the answers while nobody is signed in, or none (the default): Mela keeps
+   * a buyer's found tickets and their QR codes for the door with no account (decision 1041).
+   */
+  signedOutOwner?: string;
   children: ReactNode;
 };
+
+/**
+ * The keeper for whoever the cache is for: the account's database, the phone's while signed out
+ * where an app keeps answers then, or nothing.
+ */
+function keeperOf(
+  app: NativeApp,
+  userId: string | null,
+  ownerOf: AccountQueryProviderProps['ownerOf'],
+  signedOutOwner: string | undefined,
+): PersistQueryClientOptions['persister'] {
+  if (userId !== null) {
+    return keeperFor(keptValues(openAccountDatabase(app, userId)), userId, ownerOf);
+  }
+
+  if (signedOutOwner === undefined) {
+    return KEEPS_NOTHING;
+  }
+
+  // Answers that name nobody are the phone's; any left from an account just signed out aren't.
+  return keeperFor(
+    keptValues(openAccountDatabase(app, signedOutOwner)),
+    signedOutOwner,
+    (state) => ownerOf(state) ?? signedOutOwner,
+  );
+}
 
 /** Nobody's answers have been read back yet, as the app opens. */
 const NOT_YET = Symbol('not yet');
@@ -55,6 +86,7 @@ export function AccountQueryProvider({
   keeps,
   ownerOf,
   version,
+  signedOutOwner,
   children,
 }: AccountQueryProviderProps) {
   const [restoredFor, setRestoredFor] = useState<string | null | typeof NOT_YET>(NOT_YET);
@@ -62,10 +94,7 @@ export function AccountQueryProvider({
   useEffect(() => {
     const options: PersistQueryClientOptions = {
       queryClient: client,
-      persister:
-        userId === null
-          ? KEEPS_NOTHING
-          : keeperFor(keptValues(openAccountDatabase(app, userId)), userId, ownerOf),
+      persister: keeperOf(app, userId, ownerOf, signedOutOwner),
       maxAge: CACHE_MAX_AGE,
       buster: version,
       dehydrateOptions: {
@@ -93,7 +122,7 @@ export function AccountQueryProvider({
       isCurrent = false;
       stopKeeping?.();
     };
-  }, [app, client, userId, keeps, ownerOf, version]);
+  }, [app, client, userId, keeps, ownerOf, version, signedOutOwner]);
 
   return (
     <QueryClientProvider client={client}>

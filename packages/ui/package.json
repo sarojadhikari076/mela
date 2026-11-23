@@ -26,6 +26,10 @@
       "types": "./dist/content-security-policy.d.ts",
       "default": "./dist/content-security-policy.js"
     },
+    "./app-links": {
+      "types": "./dist/app-links.d.ts",
+      "default": "./dist/app-links.js"
+    },
     "./edge-proxy": {
       "types": "./dist/edge-proxy.d.ts",
       "default": "./dist/edge-proxy.js"

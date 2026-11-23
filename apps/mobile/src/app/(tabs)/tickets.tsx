@@ -6,6 +6,7 @@ import { RefreshControl } from 'react-native';
 
 import { TicketsScreen } from '../../features/tickets/tickets-screen';
 import { accountOrdersQuery } from '../../shared/account-orders';
+import { useKeptOrders } from '../../shared/kept-orders';
 import { useCurrentSession } from '../../shared/session';
 
 /** The Tickets tab: the account's orders, or the ways in without one. */
@@ -21,6 +22,7 @@ export default function TicketsRoute() {
     <TicketsScreen
       isError={orders.isError}
       isSignedIn={isSignedIn}
+      kept={useKeptOrders()}
       now={now}
       onAddContact={() => {
         router.navigate('/account');

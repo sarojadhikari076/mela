@@ -29,7 +29,10 @@
       "REFUNDED": "Refunded",
       "CANCELLED": "Cancelled"
     },
-    "savedAt": "Offline. Showing your tickets as saved {when}."
+    "savedAt": "Offline. Showing your tickets as saved {when}.",
+    "keptTitle": "Kept on this phone",
+    "keptLead": "These open here with no signal. Sign in to see every ticket on your email or mobile, on any phone.",
+    "findMore": "Find more"
   },
   "order": {
     "title": "Your tickets",

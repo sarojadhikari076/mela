@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { accountOrdersQuery } from '../../shared/account-orders';
+import { keepOrders } from '../../shared/kept-orders';
 
 import { checkoutCalls, type Refusal } from './checkout-api';
 import { checkoutToken, forgetCheckout } from './checkout-keys';
@@ -91,6 +92,22 @@ export function useCheckout(id: string) {
   }
 
   function finished(view: CheckoutView) {
+    if (view.status === 'COMPLETED' && view.orderCode !== null && view.orderToken !== null) {
+      // Bought here: its tickets are in Tickets from now on, signed in or not (decision 1041).
+      keepOrders([
+        {
+          code: view.orderCode,
+          token: view.orderToken,
+          status: 'PAID',
+          eventName: view.eventName,
+          startsAt: view.event.startsAt,
+          timezone: view.event.timezone,
+          venueName: view.event.venueName,
+          city: view.event.city,
+        },
+      ]);
+    }
+
     if (view.status === 'COMPLETED') {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       void queryClient.invalidateQueries({ queryKey: accountOrdersQuery.queryKey });
