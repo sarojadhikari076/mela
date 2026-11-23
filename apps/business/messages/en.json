@@ -144,7 +144,33 @@
     },
     "account": "Your account",
     "deleteNote": "Removes your sign-in and details from Mela. Records stay with each team.",
-    "deleteAccount": "Delete account"
+    "deleteAccount": "Delete account",
+    "emails": {
+      "URGENT_ISSUE": {
+        "label": "Urgent report",
+        "note": "A safety or medical report at one of your events."
+      },
+      "PUBLISH_FAILED": {
+        "label": "Scheduled publish failed",
+        "note": "An event couldn’t go on sale at its time."
+      },
+      "REFUNDS_OWED": {
+        "label": "Refunds owed",
+        "note": "A cancelled event still has orders to refund."
+      },
+      "PAYOUT_SENT": {
+        "label": "Payout sent",
+        "note": "Money on its way to your bank."
+      }
+    },
+    "emailsTitle": "Emails",
+    "emailsNote": "Sent to your address, wherever you work. A failed payout and a sign-in alert always are.",
+    "pushesTitle": "On this phone",
+    "thisPhone": "This phone",
+    "security": "Security",
+    "organisations": "Organisations",
+    "notificationsOn": "On",
+    "notificationsOff": "Off"
   },
   "invite": {
     "heading": "Your invitation",
@@ -1844,5 +1870,289 @@
   "picker": {
     "search": "Search",
     "none": "Nothing matches."
+  },
+  "profile": {
+    "title": "Profile",
+    "name": "Your name",
+    "emailNote": "You sign in as {email}.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Name saved"
+  },
+  "security": {
+    "metaTitle": "Security",
+    "back": "Your account",
+    "blocked": "Your role at {organisations} needs two-step verification before refunds, payouts or team changes.",
+    "and": " and ",
+    "cancel": "Cancel",
+    "password": {
+      "title": "Password",
+      "description": "Change it here if you think someone else knows it.",
+      "change": "Change",
+      "formLabel": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "newHint": "At least {count, number, count} characters.",
+      "again": "Type it again",
+      "note": "You stay signed in here. Every other device is signed out, and we email you to say it changed.",
+      "submit": "Change password",
+      "changed": "Password changed. Other devices are signed out.",
+      "linkSent": "We’ve emailed a link to {email}. Open it within 30 minutes to choose a password.",
+      "none": "You sign in with Google or Apple, so there’s no password. To add one, we email a link to {email}.",
+      "emailLink": "Email me a link"
+    },
+    "twoFactor": {
+      "title": "Two-step verification",
+      "description": "A code from your phone, so a stolen password isn’t enough.",
+      "on": "On",
+      "needed": "Needed",
+      "off": "Off",
+      "needsApp": "Two-step verification needs an authenticator app.",
+      "turnedOff": "Two-step verification is off",
+      "turnedOn": "Two-step verification is on",
+      "providerOnly": "You sign in with Google or Apple, so they check it’s you. Turn on 2-step verification in that account to protect it.",
+      "enabledRequired": "Your role needs it, so turning it off asks you to set it up again.",
+      "newCodes": "New backup codes",
+      "turnOff": "Turn off",
+      "introRequired": "Your role can move money or change the team, so it’s needed.",
+      "setUp": "Set up",
+      "continue": "Continue",
+      "makeCodes": "Make new codes",
+      "passwordLabel": "Your password",
+      "passwordHint": "So nobody at an unlocked computer can change this."
+    },
+    "scan": {
+      "step1": "Open an authenticator app, such as Google Authenticator, Microsoft Authenticator, 1Password or Authy.",
+      "step2": "Scan this code, or type the key under it.",
+      "step3": "Enter the 6 digits it shows for Mela.",
+      "qrAlt": "QR code for your authenticator app",
+      "key": "Key, if you can’t scan",
+      "codeLabel": "Code from your authenticator app",
+      "submit": "Turn on"
+    },
+    "backup": {
+      "intro": "Keep these somewhere safe, away from your phone. Each one signs you in once. They won’t be shown again.",
+      "copy": "Copy",
+      "copied": "Codes copied",
+      "download": "Download",
+      "saved": "I’ve saved them"
+    },
+    "connected": {
+      "title": "Connected accounts",
+      "description": "Sign in with these as well as, or instead of, your password.",
+      "connected": "Connected",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "disconnected": "{provider} disconnected"
+    },
+    "devices": {
+      "title": "Signed-in devices",
+      "thisDevice": "This device",
+      "on": "{browser} on {os}",
+      "unknown": "Unknown device",
+      "detail": "{days, plural, =0 {Active today} =1 {Active yesterday} other {Active # days ago}} · Signed in {signedIn}",
+      "signOut": "Sign out",
+      "actions": "Actions for {device}",
+      "signedOut": "Signed out of {device}",
+      "signOutOthers": "Sign out everywhere else",
+      "othersTitle": "Sign out everywhere else?",
+      "othersBody": "{count, plural, one {The other device is signed out straight away.} other {The other # devices are signed out straight away.}}",
+      "keep": "Keep them",
+      "othersDone": "Signed out everywhere else"
+    }
+  },
+  "myOrganisations": {
+    "title": "Your organisations",
+    "create": "Create organisation",
+    "none": "You don’t belong to an organisation yet.",
+    "current": "Current",
+    "onlyOwner": "{role} · Only owner",
+    "actions": "Actions for {name}",
+    "switch": "Switch to",
+    "leave": "Leave",
+    "stay": "Stay",
+    "leaveTitle": "Leave {name}?",
+    "leaveBody": "You’ll lose access straight away.",
+    "left": "You left {name}",
+    "note": "The ticked one is the one the app works in. Tap another to switch to it or leave it.",
+    "onlyOwnerNote": "You’re its only owner, so you can’t leave it until someone else is one."
+  },
+  "securityApp": {
+    "notConnected": "Not connected",
+    "connectOnWeb": "Connect one on the web, at Account › Security.",
+    "disconnectTitle": "Disconnect {provider}?",
+    "disconnectBody": "You won’t be able to sign in with {provider} until you connect it again.",
+    "disconnect": "Disconnect",
+    "keep": "Keep",
+    "signOutTitle": "Sign out of {device}?",
+    "signOutBody": "It’s signed out straight away.",
+    "linkTitle": "Email a link to choose a password?",
+    "send": "Send",
+    "failed": "Security couldn’t load. Check the internet and try again.",
+    "retry": "Try again",
+    "title": "Security",
+    "addTitle": "Add Mela to your authenticator",
+    "openInApp": "Open in my authenticator app",
+    "openNote": "Opens Google Authenticator, Microsoft Authenticator, 1Password or the phone’s own Passwords. Or type the key into it.",
+    "codesTitle": "Your backup codes",
+    "shareCodes": "Share or save the codes",
+    "codesShareTitle": "Mela backup codes"
+  },
+  "createOrganisation": {
+    "metaTitle": "Set up your organisation",
+    "heading": "Set up your organisation",
+    "backToDashboard": "Back to the dashboard",
+    "name": "Organisation name",
+    "slugTaken": "That page address is taken. Try another.",
+    "submit": "Create organisation",
+    "terms": "By creating an organisation you agree to the <terms>Organiser terms</terms> and <privacy>Privacy notice</privacy>.",
+    "pageAddress": "Page address",
+    "changeAddress": "Change",
+    "changeAddressLabel": "Change the page address",
+    "country": "Country",
+    "countryHint": "{currency} · {zone}",
+    "rupeesComingSoon": "Online rupee payments: coming soon.",
+    "created": "{name} is set up. You’re working in it now.",
+    "failed": "It wasn’t set up. Try again."
+  },
+  "offers": {
+    "question": "What do you run?",
+    "label": "What you run",
+    "description": "Changing it deletes nothing.",
+    "options": {
+      "TICKETS": "Events",
+      "VENUE": "A venue",
+      "BOTH": "Both"
+    },
+    "hints": {
+      "TICKETS": "Sell tickets",
+      "VENUE": "Take hall bookings",
+      "BOTH": "Halls and tickets"
+    },
+    "stillSelling": "An event is still to come, so tickets stay on.",
+    "afterLastEvent": "Once your last event ends"
+  },
+  "countryNames": {
+    "NP": "Nepal",
+    "GB": "United Kingdom",
+    "AU": "Australia",
+    "US": "United States",
+    "CA": "Canada",
+    "NZ": "New Zealand",
+    "IE": "Ireland",
+    "DE": "Germany",
+    "FR": "France",
+    "NL": "Netherlands",
+    "BE": "Belgium",
+    "ES": "Spain",
+    "IT": "Italy",
+    "PT": "Portugal",
+    "AT": "Austria",
+    "FI": "Finland"
+  },
+  "currencies": {
+    "GBP": "Pounds sterling (GBP)",
+    "AUD": "Australian dollars (AUD)",
+    "NPR": "Nepali rupees (NPR)",
+    "USD": "US dollars (USD)",
+    "CAD": "Canadian dollars (CAD)",
+    "EUR": "Euros (EUR)",
+    "NZD": "New Zealand dollars (NZD)"
+  },
+  "team": {
+    "title": "Team",
+    "description": "Choose who can help run your events.",
+    "forbidden": "Only owners and admins can see the team",
+    "filterLabel": "Filter by role",
+    "allRoles": "All roles",
+    "search": "Search names and emails",
+    "keep": "Keep",
+    "roleHints": {
+      "admin": "Everything, including the team",
+      "event_manager": "Creates and edits events and tickets",
+      "finance": "Reads events, and will handle money",
+      "door_staff": "Reads events, and scans tickets",
+      "seller": "Sells the tickets set aside for them in the door app, and nothing else"
+    },
+    "venueRoleHints": {
+      "admin": "Everything, including the team and the price card",
+      "event_manager": "Takes enquiries and makes bookings from the price card",
+      "finance": "Records the money families pay, and gives the receipts",
+      "door_staff": "Will count guests in at the gate, with the family pack",
+      "seller": "Sells tickets set aside for them, and nothing else"
+    },
+    "bothRoleHints": {
+      "admin": "Everything, including the team and the price card",
+      "event_manager": "Creates events and tickets, and makes bookings",
+      "finance": "Reads events, handles money, and gives booking receipts",
+      "door_staff": "Reads events, and scans tickets",
+      "seller": "Sells the tickets set aside for them in the door app, and nothing else"
+    },
+    "roleOption": "{role}: {hint}",
+    "invite": {
+      "button": "Invite someone",
+      "title": "Invite someone",
+      "email": "Email",
+      "role": "Role",
+      "submit": "Send invitation",
+      "sent": "Invitation sent to {email}"
+    },
+    "changeRole": {
+      "title": "Change {name}'s role",
+      "role": "Role",
+      "submit": "Save role",
+      "saved": "{name}'s role changed"
+    },
+    "members": {
+      "label": "Team members",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "actions": "Actions",
+      "actionsFor": "Actions for {name}",
+      "changeRole": "Change role",
+      "remove": "Remove from team",
+      "emptyTitle": "Nobody matches that search",
+      "emptyHint": "Try another name or role.",
+      "removed": "{name} was removed from the team",
+      "removeBody": "{name} loses access straight away. You can invite them again later.",
+      "removeTitle": "Remove {name}?"
+    },
+    "pending": {
+      "heading": "Invitations",
+      "invitedBy": "{role} · Invited by {name}",
+      "invitedByExpires": "{role} · Invited by {name} · Expires {date}",
+      "expired": "Expired",
+      "resend": "Resend",
+      "withdraw": "Withdraw",
+      "resent": "Sent a new invitation to {email}",
+      "withdrawn": "Invitation withdrawn",
+      "withdrawBody": "The link sent to {email} stops working straight away.",
+      "withdrawConfirm": "Withdraw invitation",
+      "withdrawTitle": "Withdraw this invitation?",
+      "actions": "Actions for {email}"
+    }
+  },
+  "orgPages": {
+    "label": "Settings pages",
+    "general": "General",
+    "branding": "Branding",
+    "profile": "Public profile",
+    "payments": "Payments",
+    "tax": "Tax",
+    "plan": "Plan and limits",
+    "team": "Team",
+    "activity": "Activity"
+  },
+  "teamApp": {
+    "you": "{name} (you)",
+    "emptyTitle": "Nobody else on the team yet",
+    "emptyHint": "Invite someone to help run things.",
+    "failed": "The team couldn’t load. Check the internet and try again.",
+    "retry": "Try again",
+    "emailHint": "We email them a link to join. They sign in, or make an account, with this address.",
+    "roleNote": "Owners aren’t changed here, and nobody changes their own role.",
+    "organisation": "Organisation",
+    "failedAction": "That didn’t go through. Try again."
   }
 }

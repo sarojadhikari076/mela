@@ -10,8 +10,7 @@ import { z } from 'zod';
 
 import { AuthFrame } from '../../shared/auth-frame';
 import { FormField, Notice } from '../../shared/form-parts';
-
-import type { NewPasswordArgs, ResetResult } from './password-reset';
+import type { NewPasswordArgs, ResetResult } from '../../shared/password-reset';
 
 type PasswordMessages = { tooShort: string; tooLong: string; differ: string };
 

@@ -21,15 +21,17 @@ import {
 } from '@gravity-ui/icons';
 import {
   LANGUAGE_NAMES,
+  settingsPagesFor,
   type Membership,
   type OrganizationRole,
   type PlatformRole,
+  type SettingsPageId,
 } from '@mela/contracts';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 
 import type { NavIcon } from '../../lib/navigation';
-import { SETTINGS_HREFS, settingsPagesFor, type SettingsPageId } from '../settings/settings-pages';
+import { SETTINGS_HREFS } from '../settings/settings-pages';
 
 import {
   COMMAND,

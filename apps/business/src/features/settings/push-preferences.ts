@@ -1,5 +1,5 @@
 import { myPreferencesControllerRead, myPreferencesControllerUpdate } from '@mela/api-client';
-import type { Preferences, PushKind } from '@mela/contracts';
+import type { NotificationKind, Preferences, PushKind } from '@mela/contracts';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
@@ -13,30 +13,38 @@ export const preferencesQuery = queryOptions({
     (await myPreferencesControllerRead({ client: api, throwOnError: true })).data,
 });
 
-type Change = { kind: PushKind; on: boolean };
+type Change =
+  | { group: 'pushes'; kind: PushKind; on: boolean }
+  | { group: 'emails'; kind: NotificationKind; on: boolean };
 
-/** One switch at a time, shown at once and put back with a message if the API doesn't take it. */
-export function useChangePush() {
+/**
+ * One switch at a time, a push's or an email's, shown at once and put back with a message if the
+ * API doesn't take it.
+ */
+export function useChangePreference() {
   const t = useTranslations('settings.pushes');
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { queryKey } = preferencesQuery;
 
   return useMutation({
-    mutationFn: async ({ kind, on }: Change) =>
+    mutationFn: async ({ group, kind, on }: Change) =>
       (
         await myPreferencesControllerUpdate({
           client: api,
-          body: { pushes: { [kind]: on } },
+          body: { [group]: { [kind]: on } },
           throwOnError: true,
         })
       ).data,
-    onMutate: async ({ kind, on }) => {
+    onMutate: async ({ group, kind, on }) => {
       await queryClient.cancelQueries({ queryKey });
       const before = queryClient.getQueryData(queryKey);
 
       if (before) {
-        queryClient.setQueryData(queryKey, { ...before, pushes: { ...before.pushes, [kind]: on } });
+        queryClient.setQueryData(queryKey, {
+          ...before,
+          [group]: { ...before[group], [kind]: on },
+        });
       }
 
       return { before };

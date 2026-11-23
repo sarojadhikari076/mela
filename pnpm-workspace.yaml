@@ -295,6 +295,10 @@ catalogs:
     # (uniwind#668) that HeroUI Native 1.0.10's pin had; 1.14 is after it. tailwind-variants is held
     # at 3, HeroUI Native's peer range, and tailwind-merge at 3.7.0 by the age gate.
     heroui-native: 1.1.1
+    # HeroUI Native's optional peer for its bottom sheet, which a long picker opens in: iOS's own
+    # sheet controller and Android's, a native module (decision 1017). Not in Expo's set, so the
+    # newest past the age gate.
+    '@lodev09/react-native-true-sheet': 4.1.2
     uniwind: 1.14.0
     tailwind-variants: 3.3.1
     tailwind-merge: 3.7.0

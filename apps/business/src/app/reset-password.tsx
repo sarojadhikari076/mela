@@ -1,11 +1,11 @@
 import { useLinkingURL } from 'expo-linking';
 import { useRouter } from 'expo-router';
 
-import { resetPassword } from '../features/auth/password-reset';
 import { ResetPasswordScreen } from '../features/auth/reset-password-screen';
-import { useAuthMessages } from '../features/auth/use-auth-messages';
 import { linkFragment } from '../lib/link';
+import { resetPassword } from '../shared/password-reset';
 import { auth, refreshSession, useCurrentSession } from '../shared/session';
+import { useAuthMessages } from '../shared/use-auth-messages';
 
 /**
  * The email's link, at the dashboard's own path (decision 992). The token is in the link's

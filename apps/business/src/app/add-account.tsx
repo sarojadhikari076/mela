@@ -4,7 +4,7 @@ import { useTranslations } from 'use-intl';
 
 import { useAddAccount } from '../features/auth/add-account';
 import { SignInScreen } from '../features/auth/sign-in-screen';
-import { useAuthMessages } from '../features/auth/use-auth-messages';
+import { useAuthMessages } from '../shared/use-auth-messages';
 
 /**
  * Signing in another account beside the one in use (decision 991). Outside the signed-in routes,

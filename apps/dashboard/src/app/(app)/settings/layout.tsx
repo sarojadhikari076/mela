@@ -1,15 +1,11 @@
-import { hasCurrentTerms, roleCan } from '@mela/contracts';
+import { hasCurrentTerms, roleCan, settingsPagesFor, type SettingsPageId } from '@mela/contracts';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { TermsBanner } from '../../../components/organizations/terms-banner';
 import { getActiveMembership } from '../../../lib/server/session';
 import { SettingsLayout } from '../../../shared/settings/settings-layout';
-import {
-  SETTINGS_HREFS,
-  settingsPagesFor,
-  type SettingsPageId,
-} from '../../../shared/settings/settings-pages';
+import { SETTINGS_HREFS } from '../../../shared/settings/settings-pages';
 
 export type SettingsAreaLayoutProps = { children: ReactNode };
 

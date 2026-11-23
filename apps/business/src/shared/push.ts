@@ -1,11 +1,14 @@
 import { myDevicesControllerRegister } from '@mela/api-client';
 import {
   includesLine,
+  NOTIFICATION_KINDS,
+  NOTIFICATION_RECIPIENTS,
   PUSH_KINDS,
   PUSH_LINES,
   PUSH_RECIPIENTS,
   type CurrentUser,
   type Language,
+  type NotificationKind,
   type PushKind,
 } from '@mela/contracts';
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -134,4 +137,17 @@ export function useAndroidPushChannel(name: string): void {
       });
     }
   }, [name]);
+}
+
+/**
+ * The emails to the team someone is sent and can switch off (decision 846): those a role of theirs
+ * acts on, in an organisation that sells tickets, which every one of them is about.
+ */
+export function emailKindsFor(user: Pick<CurrentUser, 'memberships'>): NotificationKind[] {
+  return NOTIFICATION_KINDS.filter((kind) =>
+    user.memberships.some(
+      ({ role, offers }) =>
+        NOTIFICATION_RECIPIENTS[kind].includes(role) && includesLine(offers, 'tickets'),
+    ),
+  );
 }

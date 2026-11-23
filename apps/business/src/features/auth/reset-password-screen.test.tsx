@@ -2,8 +2,8 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { renderScreen } from '../../../test/render';
+import type { NewPasswordArgs, ResetResult } from '../../shared/password-reset';
 
-import type { NewPasswordArgs, ResetResult } from './password-reset';
 import { ResetPasswordScreen } from './reset-password-screen';
 
 const NEW_PASSWORD = 'a-long-new-password';

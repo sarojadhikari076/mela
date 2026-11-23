@@ -1,18 +1,17 @@
 import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@mela/contracts';
 import { THEME_CHOICES, type ThemeChoice } from '@mela/native/appearance';
-import { SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
-import { Text } from '@mela/native/text';
 import type { IconName } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
-import { Reveal } from '@mela/native/ui/reveal';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { Segment } from '@mela/native/ui/segment';
 import { Switch } from 'heroui-native';
-import { ScrollView, useColorScheme, View } from 'react-native';
+import { useColorScheme, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { PushSettings, type PushSettingsProps } from './push-settings';
+import { InitialsAvatar } from '../../shared/initials-avatar';
+import { organisationPageIcon, type OrganisationPage } from '../../shared/organisation-pages';
+import { SettingsPage } from '../../shared/settings-page';
 
 type ChoiceRowProps<T extends string> = {
   icon: IconName;
@@ -54,6 +53,9 @@ function ChoiceRow<T extends string>({
 }
 
 export type SettingsScreenProps = {
+  /** Who is signed in, which heads the page and opens their profile. */
+  person: { name: string; email: string };
+  onOpenProfile: () => void;
   language: Language;
   onLanguageChange: (language: Language) => void;
   theme: ThemeChoice;
@@ -62,10 +64,21 @@ export type SettingsScreenProps = {
   lockMethodName: string | null | undefined;
   isLockOn: boolean;
   onLockChange: (on: boolean) => void;
+  /** How pushes stand on this phone, in a word, beside the row that opens them. */
+  notificationsSummary: string;
+  onOpenNotifications: () => void;
+  onOpenSecurity: () => void;
+  /**
+   * The organisation in use and the settings pages this person's role opens for it, or null where
+   * none does (decision 1018).
+   */
+  organisation: { name: string; pages: readonly OrganisationPage[] } | null;
+  onOpenOrganisationPage: (page: OrganisationPage) => void;
+  /** How many organisations the account is on, beside the row that lists them. */
+  organisationCount: number;
+  onOpenOrganisations: () => void;
   /** To the account's deletion, which asks again before it does anything (decision 994). */
   onDeleteAccount: () => void;
-  /** The phone's permission and the account's switches for each push (decision 1001). */
-  pushes: PushSettingsProps;
 };
 
 type LockRowProps = Pick<SettingsScreenProps, 'lockMethodName' | 'isLockOn' | 'onLockChange'>;
@@ -90,74 +103,131 @@ function LockRow({ lockMethodName, isLockOn, onLockChange }: LockRowProps) {
   );
 }
 
+type OrganisationSectionProps = {
+  name: string;
+  pages: readonly OrganisationPage[];
+  onOpen: (page: OrganisationPage) => void;
+};
+
+/** The organisation in use, by name, and each of its settings pages this person may open. */
+function OrganisationSection({ name, pages, onOpen }: OrganisationSectionProps) {
+  const t = useTranslations('orgPages');
+
+  return (
+    <Section title={name}>
+      <ListCard inset="leading" look="inset">
+        {pages.map((page) => (
+          <ListRow
+            key={page}
+            leading={<IconTile name={organisationPageIcon(page)} />}
+            onPress={() => {
+              onOpen(page);
+            }}
+            title={t(page)}
+          />
+        ))}
+      </ListCard>
+    </Section>
+  );
+}
+
 /**
- * How the app reads, locks and tells you things (decisions 990 and 1001). The language and which
- * pushes you get are the account's, as on the dashboard, so they follow the person; the theme, the
- * lock and the permission to push are this phone's. Each saves as it changes. Grouped as iOS's own
- * Settings are (decision 1015): rows on cards, each led by its icon, its control at its end.
+ * Settings, as iOS's own is laid out (decisions 990, 994 and 1015): who is signed in at its head,
+ * opening their profile; this phone's language, theme and lock, saving as they change; then the
+ * pages for notifications, security and the account's organisations; the organisation in use's
+ * own settings, as far as the person's role opens them; and deleting the account, apart and last.
  */
 export function SettingsScreen(props: SettingsScreenProps) {
   const t = useTranslations('settings');
   const scheme = useColorScheme();
 
   return (
-    <Screen edges={SCROLLS_BELOW_HEADER}>
-      <ScrollView
-        contentContainerClassName="px-5 pb-3 pt-4"
-        contentInsetAdjustmentBehavior="automatic"
-      >
-        <Reveal className="gap-6">
-          <View className="gap-2">
-            <ListCard inset="leading" look="inset">
-              <ChoiceRow
-                choices={LANGUAGES}
-                icon="language"
-                label={(language) => LANGUAGE_NAMES[language]}
-                note={t('languageNote')}
-                onChange={props.onLanguageChange}
-                title={t('language')}
-                value={props.language}
-              />
-              <ChoiceRow
-                choices={THEME_CHOICES}
-                // The theme the phone is drawn in now, whichever way it was chosen.
-                icon={scheme === 'dark' ? 'moon' : 'sun'}
-                label={(theme) => t(theme)}
-                note={t('themeNote')}
-                onChange={props.onThemeChange}
-                title={t('theme')}
-                value={props.theme}
-              />
-              <LockRow
-                isLockOn={props.isLockOn}
-                lockMethodName={props.lockMethodName}
-                onLockChange={props.onLockChange}
-              />
-            </ListCard>
-            {/* What the lock does, as iOS's Settings explains a switch: under its card. */}
-            <Text className="px-4 text-sm text-muted">
-              {props.lockMethodName === null
-                ? t('lockUnavailable')
-                : t('lockNote', { method: props.lockMethodName ?? '…' })}
-            </Text>
-          </View>
+    <SettingsPage>
+      <ListCard look="inset">
+        <ListRow
+          leading={<InitialsAvatar name={props.person.name} />}
+          onPress={props.onOpenProfile}
+          subtitle={props.person.email}
+          title={props.person.name}
+        />
+      </ListCard>
 
-          <Section footer={t('notificationsNote')} title={t('notifications')}>
-            <PushSettings {...props.pushes} />
-          </Section>
+      <Section footer={lockNote(props, t)} title={t('thisPhone')}>
+        <ListCard inset="leading" look="inset">
+          <ChoiceRow
+            choices={LANGUAGES}
+            icon="language"
+            label={(language) => LANGUAGE_NAMES[language]}
+            note={t('languageNote')}
+            onChange={props.onLanguageChange}
+            title={t('language')}
+            value={props.language}
+          />
+          <ChoiceRow
+            choices={THEME_CHOICES}
+            // The theme the phone is drawn in now, whichever way it was chosen.
+            icon={scheme === 'dark' ? 'moon' : 'sun'}
+            label={(theme) => t(theme)}
+            note={t('themeNote')}
+            onChange={props.onThemeChange}
+            title={t('theme')}
+            value={props.theme}
+          />
+          <LockRow
+            isLockOn={props.isLockOn}
+            lockMethodName={props.lockMethodName}
+            onLockChange={props.onLockChange}
+          />
+        </ListCard>
+      </Section>
 
-          <Section footer={t('deleteNote')} title={t('account')}>
-            <ListCard inset="leading" look="inset">
-              <ListRow
-                isDestructive
-                leading={<IconTile name="delete" tone="danger" />}
-                onPress={props.onDeleteAccount}
-                title={t('deleteAccount')}
-              />
-            </ListCard>
-          </Section>
-        </Reveal>
-      </ScrollView>
-    </Screen>
+      <ListCard inset="leading" look="inset">
+        <ListRow
+          leading={<IconTile name="bell" />}
+          onPress={props.onOpenNotifications}
+          title={t('notifications')}
+          value={props.notificationsSummary}
+        />
+        <ListRow
+          leading={<IconTile name="lock" />}
+          onPress={props.onOpenSecurity}
+          title={t('security')}
+        />
+        <ListRow
+          leading={<IconTile name="building" />}
+          onPress={props.onOpenOrganisations}
+          title={t('organisations')}
+          value={String(props.organisationCount)}
+        />
+      </ListCard>
+
+      {props.organisation !== null && props.organisation.pages.length > 0 && (
+        <OrganisationSection
+          name={props.organisation.name}
+          onOpen={props.onOpenOrganisationPage}
+          pages={props.organisation.pages}
+        />
+      )}
+
+      <Section footer={t('deleteNote')} title={t('account')}>
+        <ListCard inset="leading" look="inset">
+          <ListRow
+            isDestructive
+            leading={<IconTile name="delete" tone="danger" />}
+            onPress={props.onDeleteAccount}
+            title={t('deleteAccount')}
+          />
+        </ListCard>
+      </Section>
+    </SettingsPage>
   );
+}
+
+type SettingsWords = ReturnType<typeof useTranslations<'settings'>>;
+
+/** What the lock does, as iOS's Settings explains a switch: under its card. */
+function lockNote({ lockMethodName }: SettingsScreenProps, t: SettingsWords): string {
+  return lockMethodName === null
+    ? t('lockUnavailable')
+    : t('lockNote', { method: lockMethodName ?? '…' });
 }

@@ -52,6 +52,8 @@ const KINDS = {
     keyboardType: 'email-address',
     textContentType: 'none',
   },
+  // An organisation's name, which the phone may know from the person's own card.
+  organisation: { autoCapitalize: 'words', autoComplete: 'organization', autoCorrect: false },
   // Someone else's name and number, taken down from a call: nothing for the phone to fill in.
   familyName: { autoCapitalize: 'words', autoComplete: 'off', autoCorrect: false },
   phone: { autoComplete: 'off', keyboardType: 'phone-pad', textContentType: 'none' },
@@ -64,6 +66,14 @@ const KINDS = {
     autoCapitalize: 'characters',
     autoComplete: 'off',
     autoCorrect: false,
+    spellCheck: false,
+  },
+  // A page's address: lower case, never corrected, on the keyboard with a full stop and a slash.
+  address: {
+    autoCapitalize: 'none',
+    autoComplete: 'off',
+    autoCorrect: false,
+    keyboardType: 'url',
     spellCheck: false,
   },
   note: { autoCapitalize: 'sentences', multiline: true, numberOfLines: 3 },

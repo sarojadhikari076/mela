@@ -35,17 +35,16 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
 
 ## Next step
 
-**Phase M, M1 to M4, is built** (doc 12), on the iOS simulator only: **M1** (982-994) the shell;
-**M2** (995-1002) the palace's day, push and links, gated `c0f3b73f`; **M3** (1003-1007) the door
-on `@mela/door-core`, gated `a5742a46`; **M4** (1008) the box office, gated `fde0c9a7`. **M5** (R1
-waits on M0's store accounts): Home (1009), Orders (1010), Issues (1011), Events (1012, gated
-`ed98ea81`), running one (1013), Money (1014) and pushes (1016) are built. **The design system (1015, doc 04's
-"Mela Business on a phone") is built and committed**: the kit in `packages/native/src/ui`, every
-screen rebuilt on it, plain full-width lists, one-line rows, expo-symbols, FlashList, React
-Compiler, the splash no longer waiting on the API; seen on the iOS simulator in light and dark.
-**Its second pass is committed** (22-23 Nov): every deep screen and sheet, pickers for lists
-read from data, fitted sheets, headline figures, short dates. **M5 is built** with an organiser's
-pushes (1016). **Next:** M6, setup on the phone (doc 23), then M7, the console.
+**Phase M, M1 to M5, is built** (doc 12), on the iOS simulator only: M1 (982-994) the shell; M2
+(995-1002) the palace's day; M3 (1003-1007) the door; M4 (1008) the box office; M5 (1009-1016,
+gated `ed98ea81` at 1012; R1 waits on M0's store accounts) the organiser's Home, orders, issues,
+events, money and pushes; the design system (1015, doc 04's "Mela Business on a phone"), twice.
+**M6 has started** (23 Nov): the account (1017: Settings as a hub, profile, notifications, security
+with two-step on the phone, connected accounts, devices, organisations, creating one) and the team
+(1018: invite, resend, withdraw, change a role, remove). HeroUI's sheet module is installed, so the
+dev client was rebuilt. **Next:** M6's other organisation settings (general, branding, public
+profile, payments with Stripe, the rupee check, tax, plan, activity), venue setup, then sign-up and
+the new-event wizard; then M7, the console. Not yet gated: run `pnpm gate` in a worktree.
 
 ## The deployment
 
@@ -74,6 +73,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **M6, account and team** (23 Nov, lead): M5's pushes (1016), the account (1017), the team (1018).
 - **Mobile design system** (22 Nov, lead): kit, shapes, type, icons, FlashList, React Compiler (1015).
 - **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002), door-core (1003, 1004), the door (1005-1007), the box office (1008), the organiser's Home (1009), orders (1010), issues (1011), events (1012), running one (1013), money (1014).
-- **P2's integration** (20 Nov, lead): P2a-P2e onto `main`, 914, 915, test isolation, gated, released, live reseeded.

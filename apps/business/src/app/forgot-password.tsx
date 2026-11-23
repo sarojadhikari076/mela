@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { ForgotPasswordScreen } from '../features/auth/forgot-password-screen';
-import { requestPasswordReset } from '../features/auth/password-reset';
-import { useAuthMessages } from '../features/auth/use-auth-messages';
+import { requestPasswordReset } from '../shared/password-reset';
 import { auth, useCurrentSession } from '../shared/session';
+import { useAuthMessages } from '../shared/use-auth-messages';
 
 /** Asking for a reset link, from sign-in or from adding another account (decision 992). */
 export default function ForgotPasswordRoute() {

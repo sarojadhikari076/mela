@@ -1,6 +1,6 @@
 import { Description, Label, Select } from 'heroui-native';
 import { useRef, useState } from 'react';
-import { ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { Keyboard, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ListSearch } from './paged-list';
@@ -39,6 +39,7 @@ export function SelectField({
   description,
   isDisabled,
 }: SelectFieldProps) {
+  const t = useTranslations('picker');
   const chosen = options.find((option) => option.value === value);
   const isLong = options.length > MENU_MOST;
 
@@ -47,6 +48,12 @@ export function SelectField({
       <Label>{label}</Label>
       <Select
         isDisabled={isDisabled}
+        // The keyboard goes as the list opens, and stays away once a choice is made.
+        onOpenChange={(isOpen) => {
+          if (isOpen) {
+            Keyboard.dismiss();
+          }
+        }}
         onValueChange={(option) => {
           if (option) {
             onChange(option.value);
@@ -62,7 +69,12 @@ export function SelectField({
         <Select.Portal>
           <Select.Overlay />
           {isLong ? (
-            <LongList label={label} options={options} />
+            <LongList
+              label={label}
+              noneLabel={t('none')}
+              options={options}
+              searchLabel={t('search')}
+            />
           ) : (
             <Select.Content presentation="popover" width="trigger">
               <Items options={options} />
@@ -75,14 +87,20 @@ export function SelectField({
   );
 }
 
-type LongListProps = { label: string; options: readonly SelectOptionItem[] };
+type LongListProps = {
+  label: string;
+  options: readonly SelectOptionItem[];
+  searchLabel: string;
+  noneLabel: string;
+};
 
 /**
  * A long list as a sheet: its name, a search that narrows it as one types, and the answers in a
- * scroll view the sheet drags with, saying so when nothing matches.
+ * scroll view the sheet drags with, saying so when nothing matches. Its words come in as props:
+ * HeroUI draws a portal at its own provider, above the app's language, so nothing in one may read
+ * the app's contexts.
  */
-function LongList({ label, options }: LongListProps) {
-  const t = useTranslations('picker');
+function LongList({ label, options, searchLabel, noneLabel }: LongListProps) {
   const [query, setQuery] = useState('');
   const scrollRef = useRef<ScrollViewInstance>(null);
   const needle = query.trim().toLocaleLowerCase();
@@ -95,11 +113,11 @@ function LongList({ label, options }: LongListProps) {
     <Select.Content detents={[0.7]} presentation="bottom-sheet" scrollableRef={scrollRef}>
       <View className="gap-3 px-1 pb-2">
         <Select.ListLabel>{label}</Select.ListLabel>
-        <ListSearch label={t('search')} onChange={setQuery} value={query} />
+        <ListSearch label={searchLabel} onChange={setQuery} value={query} />
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" ref={scrollRef}>
         {found.length === 0 ? (
-          <Description className="px-1 py-4">{t('none')}</Description>
+          <Description className="px-1 py-4">{noneLabel}</Description>
         ) : (
           <Items options={found} />
         )}

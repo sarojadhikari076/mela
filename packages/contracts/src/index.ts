@@ -64,6 +64,7 @@ export * from './promotion.js';
 export * from './refunds-by-hand.js';
 export * from './scan-order.js';
 export * from './session.js';
+export * from './settings-pages.js';
 export * from './return-path.js';
 export * from './saait.js';
 export * from './slug.js';

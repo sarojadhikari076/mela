@@ -39,6 +39,8 @@ showPushesWhileOpen();
 
 /** Page sheets with their own bar, as iOS's Calendar opens a new event (decisions 996, 997). */
 const PAGE_SHEETS = [
+  'change-password',
+  'create-organisation',
   'slot',
   // Its tickets are a list as long as the event's: a sheet that scrolls (decision 1015).
   'event-gate',
@@ -59,10 +61,19 @@ const PAGE_SHEETS = [
 
 /**
  * Short forms, a field or two, as sheets only as tall as what they hold (decision 1015): the
- * plates, why a payment is voided, a visit, a payout, a ticket's holder. Anything holding a list
+ * plates, why a payment is voided, a visit, a payout, a ticket's holder, a name, an invitation. Anything holding a list
  * that grows with the event is a page sheet that scrolls instead.
  */
-const FITTED_SHEETS = ['appointment', 'plates', 'void-payment', 'order-holder', 'payout'] as const;
+const FITTED_SHEETS = [
+  'appointment',
+  'plates',
+  'void-payment',
+  'order-holder',
+  'payout',
+  'profile',
+  'team-invite',
+  'team-role',
+] as const;
 
 /** A sheet as tall as what it holds, with its grabber (991). */
 const FITTED_SHEET = {
@@ -75,6 +86,11 @@ const FITTED_SHEET = {
 
 /** Pages pushed onto a tab with the app's bar: a booking, a function, the door, the box office, an order, an issue, an event. */
 const PAGES = [
+  'team',
+  'notifications',
+  'security',
+  'two-step',
+  'my-organisations',
   'booking/[id]',
   'function/[id]',
   'door/index',
