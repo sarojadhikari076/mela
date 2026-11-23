@@ -54,6 +54,8 @@ const KINDS = {
   },
   // An organisation's name, which the phone may know from the person's own card.
   organisation: { autoCapitalize: 'words', autoComplete: 'organization', autoCorrect: false },
+  // What a venue calls a hall, a package or a dish: as written, nothing for the phone to fill in.
+  itemName: { autoCapitalize: 'sentences', autoComplete: 'off' },
   // Someone else's name and number, taken down from a call: nothing for the phone to fill in.
   familyName: { autoCapitalize: 'words', autoComplete: 'off', autoCorrect: false },
   phone: { autoComplete: 'off', keyboardType: 'phone-pad', textContentType: 'none' },

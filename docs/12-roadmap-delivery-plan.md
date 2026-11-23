@@ -652,7 +652,8 @@ notification.
 - [x] Create an organisation (decision 1017)
 - [ ] Sign up; the new-event wizard
 - [ ] Tickets as reorderable lists, releases, options, pools, promotions; event settings and images
-- [ ] Venue setup: halls and parts, shifts, price card, packages, add-ons, peak prices, terms
+- [x] Venue setup: halls and parts, shifts, price card, packages, add-ons, peak prices, terms
+  (decision 1020)
 - [x] Account settings: the profile, notifications, security with two-step set-up, connected
   accounts and devices, and organisations (decision 1017)
 - [x] Organisation settings: the team and invitations (decision 1018)

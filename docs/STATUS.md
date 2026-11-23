@@ -41,10 +41,11 @@ gated `ed98ea81` at 1012; R1 waits on M0's store accounts) the organiser's Home,
 events, money and pushes; the design system (1015, doc 04's "Mela Business on a phone"), twice.
 **M6 has started** (23 Nov): the account (1017: Settings as a hub, profile, notifications, security
 with two-step on the phone, connected accounts, devices, organisations, creating one) and the team
-(1018: invite, resend, withdraw, change a role, remove), general and the plan (1019). HeroUI's
-sheet module is installed, so the dev client was rebuilt. **Next:** M6's other organisation
-settings (branding, public profile, payments with Stripe, the rupee check, tax, activity), venue
-setup, sign-up and the new-event wizard; then M7. Not yet gated: run `pnpm gate` in a worktree.
+(1018: invite, resend, withdraw, change a role, remove), general and the plan (1019), venue setup
+(1020: halls, shifts, price card, terms). **Uncommitted:** audit and order sentences moved to
+`@mela/i18n`, email codes in the native auth client, for Activity, branding, public profile and
+sign-up (1021, 1022), not yet merged in. **Next:** those, then payments with Stripe, the rupee
+check, tax and the new-event wizard; then M7. Not yet gated: run `pnpm gate` in a worktree.
 
 ## The deployment
 

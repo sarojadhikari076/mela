@@ -39,6 +39,10 @@ showPushesWhileOpen();
 
 /** Page sheets with their own bar, as iOS's Calendar opens a new event (decisions 996, 997). */
 const PAGE_SHEETS = [
+  'venue-hall',
+  'venue-package',
+  'venue-peak',
+  'venue-terms',
   'change-password',
   'create-organisation',
   'slot',
@@ -65,6 +69,8 @@ const PAGE_SHEETS = [
  * that grows with the event is a page sheet that scrolls instead.
  */
 const FITTED_SHEETS = [
+  'venue-shift',
+  'venue-add-on',
   'appointment',
   'plates',
   'void-payment',
@@ -86,6 +92,7 @@ const FITTED_SHEET = {
 
 /** Pages pushed onto a tab with the app's bar: a booking, a function, the door, the box office, an order, an issue, an event. */
 const PAGES = [
+  'venue-setup',
   'organisation-general',
   'organisation-plan',
   'team',
