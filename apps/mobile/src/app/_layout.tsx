@@ -1,0 +1,102 @@
+import '../lib/intl-polyfills';
+import '../global.css';
+
+import { AppRoot } from '@mela/native/app-root';
+import { applySavedTheme } from '@mela/native/appearance';
+import { connectQueriesToDevice } from '@mela/native/device';
+import { SplashScreen, Stack } from 'expo-router';
+import { useThemeColor } from 'heroui-native';
+import { Platform } from 'react-native';
+import { useUniwind } from 'uniwind';
+
+import { IS_FIRST_LAUNCH, useClearingTheLastInstall } from '../shared/install';
+import { LanguageProvider, useReadingLanguage } from '../shared/language';
+import { PHONE } from '../shared/phone';
+import { ROOT, useCurrentSession, useLetGoOfRefusedSession } from '../shared/session';
+
+// Held until the session has been read from the secure store, so no screen flashes past.
+void SplashScreen.preventAutoHideAsync();
+
+// The phone's chosen theme, before the first frame; a first launch's is the last install's.
+if (!IS_FIRST_LAUNCH) {
+  applySavedTheme(PHONE);
+}
+
+connectQueriesToDevice();
+
+/** A sheet as tall as what it holds, with its grabber (decision 1015). */
+const FITTED_SHEET = {
+  presentation: 'formSheet',
+  sheetAllowedDetents: 'fitToContents',
+  sheetGrabberVisible: true,
+  // iOS draws its own sheet's corners; Android's are square unless asked.
+  ...(Platform.OS === 'android' && { sheetCornerRadius: 16 }),
+} as const;
+
+/**
+ * Mela works signed out: tickets found by a code, and every link, open without an account (ADR
+ * 0012). Signing in is a sheet over whatever was open, as iOS's own sign-in sheets are.
+ */
+function Routes() {
+  const [background, foreground, accent] = useThemeColor(['background', 'foreground', 'accent']);
+  const { theme } = useUniwind();
+
+  useLetGoOfRefusedSession();
+
+  // A screen pushed onto a tab, with the system's back button, in the theme's colours.
+  const header = {
+    headerShown: true,
+    headerStyle: { backgroundColor: background },
+    headerTintColor: accent,
+    headerTitleStyle: { color: foreground },
+    headerShadowVisible: false,
+    headerBackButtonDisplayMode: 'minimal',
+  } as const;
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: background },
+        statusBarStyle: theme === 'dark' ? 'light' : 'dark',
+      }}
+    >
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="order/[code]" options={{ ...header, title: '' }} />
+      <Stack.Screen name="find-tickets" options={{ ...header, title: '' }} />
+      <Stack.Screen name="add-contact" options={{ ...header, title: '' }} />
+      <Stack.Screen name="name" options={FITTED_SHEET} />
+    </Stack>
+  );
+}
+
+type RootNavigatorProps = { isClearing: boolean };
+
+function RootNavigator({ isClearing }: RootNavigatorProps) {
+  const { isRestoring, user } = useCurrentSession();
+  const language = useReadingLanguage(user?.language ?? null);
+
+  if (isRestoring || isClearing) {
+    return null;
+  }
+
+  SplashScreen.hide();
+
+  return (
+    <LanguageProvider language={language}>
+      <Routes />
+    </LanguageProvider>
+  );
+}
+
+/** The root, each account's answers kept in its own encrypted database (decision 994). */
+export default function RootLayout() {
+  const isClearing = useClearingTheLastInstall();
+
+  return (
+    <AppRoot isClearing={isClearing} setup={ROOT}>
+      <RootNavigator isClearing={isClearing} />
+    </AppRoot>
+  );
+}

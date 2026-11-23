@@ -4,12 +4,12 @@ import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow, type RowTone } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { Button } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { Notice } from '../../shared/form-parts';
-import { SettingsPage } from '../../shared/settings-page';
 
 export type PaymentsScreenProps = {
   /** Undefined while read. */

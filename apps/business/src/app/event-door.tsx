@@ -1,4 +1,5 @@
 import { roleCan, type OrganizationRole } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
@@ -13,7 +14,6 @@ import {
 } from '../shared/event-running';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useIsAppActive, useLive } from '../shared/use-live';
-import { usePull } from '../shared/use-pull';
 
 type LoadedDoorProps = { organizationId: string; role: OrganizationRole; eventId: string };
 

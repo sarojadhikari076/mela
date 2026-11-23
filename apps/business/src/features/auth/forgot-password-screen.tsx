@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BELOW_HEADER } from '@mela/native/screen';
+import { AuthFrame } from '@mela/native/ui/auth-frame';
 import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { Button } from 'heroui-native';
@@ -9,7 +10,6 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
-import { AuthFrame } from '../../shared/auth-frame';
 import { FormField, Notice } from '../../shared/form-parts';
 
 function emailSchemaWith(message: string) {

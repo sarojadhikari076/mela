@@ -1,4 +1,5 @@
 import { roleCan, type OrganizationRole } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslations } from 'use-intl';
@@ -16,7 +17,6 @@ import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { RunningPage } from '../../shared/running-page';
 import { namesOf } from '../../shared/slot-text';
-import { usePull } from '../../shared/use-pull';
 
 /** Who may change a booking, and who may take money (decision 671). */
 function rightsOf(role: OrganizationRole | undefined) {

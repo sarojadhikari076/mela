@@ -1,4 +1,5 @@
 import { DEFAULT_CURRENCY, SUPPORTED_CURRENCIES, type CurrencyCode } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -8,7 +9,6 @@ import { ledgerQuery, statementQuery } from '../features/finance/finance-query';
 import { StatementScreen } from '../features/finance/statement-screen';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useCsvShare } from '../shared/pdf';
-import { usePull } from '../shared/use-pull';
 
 const isCurrency = (value: string | undefined): value is CurrencyCode =>
   SUPPORTED_CURRENCIES.some((code) => code === value);

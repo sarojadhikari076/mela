@@ -1,5 +1,3 @@
-import { Text } from '@mela/native/text';
-import { useMotion } from '@mela/native/ui/motion';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -10,6 +8,10 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Text } from '../text';
+
+import { useMotion } from './motion';
 
 /** How far a tab has scrolled before its large title has gone under the bar, and the bar is in. */
 const FADE_FROM = 44;

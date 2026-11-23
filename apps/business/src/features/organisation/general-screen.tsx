@@ -1,9 +1,8 @@
 import { timeZoneLabel, type Membership } from '@mela/contracts';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { useTranslations } from 'use-intl';
-
-import { SettingsPage } from '../../shared/settings-page';
 
 import { GeneralForm, type GeneralFormProps } from './general-form';
 

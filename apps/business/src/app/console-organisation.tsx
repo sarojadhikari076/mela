@@ -1,6 +1,8 @@
 import { attempt, platformOrganizationsControllerAddNote } from '@mela/api-client';
 import { describeFee } from '@mela/i18n';
+import { showMenu } from '@mela/native/action-menu';
 import { ErrorState } from '@mela/native/ui/empty-state';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -13,10 +15,8 @@ import { OrganisationPage, type OrganisationTab } from '../features/console/orga
 import { OrganisationTerms } from '../features/console/organisation-terms';
 import { useConsoleAction } from '../features/console/use-console-action';
 import { useEventMenu } from '../features/console/use-event-menu';
-import { showMenu } from '../shared/action-menu';
 import { useProblem } from '../shared/problem';
 import { api, useCurrentSession } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 
 /**
  * One organisation in the console (decision 1031): its terms read beside it, its events opening

@@ -1,4 +1,5 @@
 import { roleCan } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
@@ -8,7 +9,6 @@ import { AllocationsScreen } from '../features/box-office/allocations-screen';
 import { takingsQuery } from '../features/box-office/box-office-query';
 import { bySeller } from '../features/box-office/holdings';
 import { useActiveOrganisation } from '../shared/organisations';
-import { usePull } from '../shared/use-pull';
 
 /**
  * An event's box office from the office (doc 23's M5): what each seller holds, changed in a sheet

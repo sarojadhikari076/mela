@@ -3377,3 +3377,24 @@ The code goes through Find my tickets' issuer under a purpose of its own, `accou
 
 **Decided:** `/v1/auth/sign-in/email-otp` opens, and `/v1/auth/phone-number/send-otp` and `/verify` arrive with Better Auth's phone-number plugin. A new address or mobile makes a buyer account; an existing one signs in. The session hook refuses a code, once proved, for an account that has a team membership, a platform role or two-step on, with 403 `SIGN_IN_WITH_PASSWORD`. So a code from an inbox or a phone never stands in for a password and second factor (decisions 247 and 761). An account made by a mobile has a placeholder `<digits>@phone.invalid` address, never confirmed and never emailed, and the mobile in `user.phone_number`. Like the sign-in address, the mobile reaches what it proved at checkout. A mobile is read in its field's country and must be one Mela texts (decision 454). Codes queue encrypted in the outbox; the worker sends them within `CodeAllowance`'s address and number limits, in the asking page's or app's language. A code sign-up records no organiser terms and sends no organiser welcome. Routes that would let a code reset a password, move an address or move a mobile onto the signed-in account stay 404, and a placeholder address gets no code. **Rejected:** a sign-in of our own beside Find my tickets' codes (Better Auth's tested plugins set the session cookie the web and the Expo client both read); refusing staff before the code is checked (that would tell anyone whose address belongs to a team); phone accounts with no address (Better Auth needs one). **Why:** ADR 0012's five ways in, the first two of which no Mela screen could offer before this. The phone plugin keeps a live code readable in `verification` for its ten minutes (doc 16); anyone holding a copy of the database already reads every order such an account reaches.
 
+### 1035. Mela starts as `apps/mobile` with two tabs, Tickets and Account, on what Mela Business already proved, and every piece the two apps share moves into `@mela/native` and `@mela/config/expo` rather than being copied
+
+**Decided:** Mela (`com.melatickets.app`, scheme `mela`, its Metro on port 8082 beside Mela Business's 8081) opens on **Tickets**. Signed in, it shows the orders the account's contacts reach, coming up first and then past, each led by its day. Signed out, it offers sign-in and Find my tickets without an account. An order shows each ticket as a card with its QR, drawn on the phone from the signed credential at the storefront's error correction and quiet zone, black on white in either theme, a swipe apart as Wallet shows passes. Then when and where, directions in the phone's own maps, the tickets' PDF to share, and the order itself. Account and order answers are kept in the person's encrypted database, as Mela Business keeps its own (decision 994).
+
+Signing in is a sheet over whatever was open: an email or a mobile, then the six-digit code (decision 1034); or an email's password, then two-step's code where the account has it. The code step names where the code went and offers another after a minute. **Account** holds the name (an account made by a code has none, so it offers "Add your name"), the emails and mobiles its tickets come through, proving another by code and removing one, the account's language, the phone's theme, and signing out.
+
+Find my tickets and adding a contact share one form: an email or a mobile, then the code. It checks the emailed code's six letters and digits as the contracts do.
+
+What both apps share moved into `@mela/native` and `@mela/config/expo` rather than being copied, so the duplicate gate (doc 18) holds at 1.89%:
+- the sign-in frame, form field, notice, phone field, fitted sheet, choice row and settings page;
+- the action menu, compact bar, tab page and pull to refresh, phone text and initials avatar;
+- the language provider, the app's clients, reading the session, the root with each account's cache, and the reinstall clearing;
+- Metro's one-copy resolver, Jest's resolver and config, the bundle check, the layer rules, and the Expo plugins every app runs.
+
+**Rejected:**
+- Copying Mela Business's shared folder into Mela: three hundred cloned lines, and every fix twice.
+- A WebView of the storefront's order page: no QR with no signal.
+- An OTP grid of six boxes: iOS fills the one-time code into a single field, and the dashboard and Mela Business use one too.
+
+**Why:** B2's foundation, on the API B1 made, with nothing either app needs written twice.
+

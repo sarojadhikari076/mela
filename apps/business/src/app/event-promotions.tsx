@@ -1,5 +1,7 @@
 import { promoCodesControllerRemove } from '@mela/api-client';
 import type { PromoState } from '@mela/contracts';
+import { showMenu, type MenuAction } from '@mela/native/action-menu';
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -8,10 +10,8 @@ import { useTranslations } from 'use-intl';
 import { PromotionsScreen } from '../features/event-setup/promotions-screen';
 import { promoCodesQuery } from '../features/event-setup/setup-queries';
 import { useSetupCall } from '../features/event-setup/use-setup-call';
-import { showMenu, type MenuAction } from '../shared/action-menu';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { usePull } from '../shared/use-pull';
 import { useSettled } from '../shared/use-settled';
 
 const SEARCH_DELAY_MS = 300;

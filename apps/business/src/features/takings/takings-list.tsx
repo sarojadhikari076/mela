@@ -9,13 +9,12 @@ import {
 } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { EmptyState } from '@mela/native/ui/empty-state';
+import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { HeadlineFigure } from '@mela/native/ui/stat';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
-
-import { InitialsAvatar } from '../../shared/initials-avatar';
 
 type Takings = TakingsView['total'];
 

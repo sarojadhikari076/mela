@@ -1,4 +1,5 @@
 import { roleCan, type OrderDetail } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslations } from 'use-intl';
@@ -8,7 +9,6 @@ import { orderQuery } from '../../features/orders/orders-query';
 import { useOrderActions } from '../../features/orders/use-order-actions';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { RunningPage } from '../../shared/running-page';
-import { usePull } from '../../shared/use-pull';
 
 type LoadedOrderProps = {
   organizationId: string;

@@ -1,8 +1,10 @@
-import { Text } from '@mela/native/text';
-import { Icon } from '@mela/native/ui/icon';
 import { Description, FieldError, InputGroup, Label, Select, TextField } from 'heroui-native';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 import { View } from 'react-native';
+
+import { Text } from '../text';
+
+import { Icon } from './icon';
 
 export type DialCode = { value: string; label: string; dial: string };
 

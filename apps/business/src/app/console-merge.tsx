@@ -5,8 +5,10 @@ import {
 } from '@mela/api-client';
 import type { MergeCandidate } from '@mela/contracts';
 import { formatPlural } from '@mela/i18n';
+import { confirm } from '@mela/native/action-menu';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Button, useToast } from 'heroui-native';
@@ -14,11 +16,9 @@ import { useState } from 'react';
 
 import { CONSOLE_KEY } from '../features/console/console-queries';
 import { candidatesQuery, type MergeKind } from '../features/console/platform-queries';
-import { confirm } from '../shared/action-menu';
 import { ListSearch } from '../shared/paged-list';
 import { useProblem } from '../shared/problem';
 import { api, useCurrentSession } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 import { useSettled } from '../shared/use-settled';
 
 const SEARCH_DELAY_MS = 300;

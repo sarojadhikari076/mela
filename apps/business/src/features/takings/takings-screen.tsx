@@ -3,13 +3,13 @@ import { TAKINGS_RANGES, type TakingsRange } from '@mela/i18n';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { FilterBar } from '@mela/native/ui/segment';
 import { RowsSkeleton, StatsSkeleton } from '@mela/native/ui/skeletons';
+import { TabScroll } from '@mela/native/ui/tab-scroll';
 import { useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
-import { TabScroll } from '../../shared/tab-scroll';
 
 import { MoneyDueList } from './money-due-list';
 import { TakingsList } from './takings-list';

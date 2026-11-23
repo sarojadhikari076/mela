@@ -5,6 +5,7 @@ import {
 } from '@mela/api-client';
 import { organizerCheckSchema, roleCan } from '@mela/contracts';
 import { ErrorState } from '@mela/native/ui/empty-state';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
@@ -18,7 +19,6 @@ import { useAddDocument } from '../features/rupee-check/use-add-document';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useProblem } from '../shared/problem';
 import { api } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 
 /**
  * Settings › Organisation › Payments › Identity and bank account (decision 1027): read, saved with

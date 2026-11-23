@@ -1,3 +1,4 @@
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
@@ -8,7 +9,6 @@ import { eventsQuery, type EventFilter } from '../features/console/console-queri
 import { useEventMenu } from '../features/console/use-event-menu';
 import { Choice } from '../shared/choice';
 import { ListSearch, PagedList } from '../shared/paged-list';
-import { usePull } from '../shared/use-pull';
 import { useSettled } from '../shared/use-settled';
 
 const SEARCH_DELAY_MS = 300;

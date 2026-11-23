@@ -1,4 +1,5 @@
 import { dateInNepal, functionDays, type FunctionRange } from '@mela/i18n';
+import { usePull } from '@mela/native/pull';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -10,7 +11,6 @@ import { canScan } from '../../shared/door-store';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { HeaderAction, TabHeader } from '../../shared/tab-header';
-import { usePull } from '../../shared/use-pull';
 
 /** A venue's functions tab (decision 1000). Hidden for any other organisation. */
 export default function FunctionsRoute() {

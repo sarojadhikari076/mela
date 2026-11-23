@@ -1,16 +1,16 @@
 import { activeMembership, type CurrentUser } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { EmptyState } from '@mela/native/ui/empty-state';
+import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { TabScroll } from '@mela/native/ui/tab-scroll';
 import { Chip, PressableFeedback } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { InitialsAvatar } from '../../shared/initials-avatar';
 import { OrganisationMark } from '../../shared/organisation-mark';
-import { TabScroll } from '../../shared/tab-scroll';
 
 export type HomeScreenProps = {
   user: CurrentUser;

@@ -1,4 +1,6 @@
+import { showMenu } from '@mela/native/action-menu';
 import { ErrorState } from '@mela/native/ui/empty-state';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
@@ -6,9 +8,7 @@ import { Stack } from 'expo-router';
 import { systemQuery } from '../features/console/platform-queries';
 import { SystemPage } from '../features/console/system-page';
 import { useConsoleAction } from '../features/console/use-console-action';
-import { showMenu } from '../shared/action-menu';
 import { useCurrentSession } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 
 /** How Mela stands now (decision 1032): read each time it opens, and retried from a queue's menu. */
 export default function ConsoleSystemRoute() {

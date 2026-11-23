@@ -1,0 +1,94 @@
+import type { CurrentUser } from '@mela/contracts';
+import type { AppRootSetup } from '@mela/native/app-root';
+import {
+  appClients,
+  meReader,
+  ownerOfAnswers,
+  signOutOfEverything,
+  useSessionRead,
+} from '@mela/native/session';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+
+import { API_URL, APP_VERSION } from '../lib/config';
+
+import { queryClient } from './query-client';
+
+export { ME_QUERY } from '@mela/native/session';
+
+/** This app, as it names itself to the API and in what it keeps on the phone. */
+export const APP = 'mobile';
+
+const clients = appClients(APP, API_URL);
+
+/** How Mela names itself to the API, on every request (decision 975). */
+export const IDENTITY = clients.identity;
+
+/** Better Auth, its session kept in the secure store (decision 985). */
+export const auth = clients.auth;
+
+/** The API, with the session and the app's name on every call (decision 975). */
+export const api = clients.api;
+
+/**
+ * Every answer Mela keeps is the signed-in person's own, kept in their encrypted database: their
+ * orders, with the tokens that open them, so a ticket shows at a gate with no signal (doc 23).
+ */
+export const keepsAnswer = (): boolean => true;
+
+const readMe = meReader(api);
+
+export { ownerOfAnswers };
+
+/** What the root layout keeps each account's answers with (decision 994). */
+export const ROOT: AppRootSetup = {
+  app: APP,
+  auth,
+  client: queryClient,
+  keeps: keepsAnswer,
+  ownerOf: ownerOfAnswers,
+  version: APP_VERSION,
+};
+
+export type CurrentSession = {
+  /** Better Auth hasn't yet read the session from the secure store, as the app opens. */
+  isRestoring: boolean;
+  isSignedIn: boolean;
+  /** Who is signed in, once the API has answered, or as last kept on the phone. */
+  user: CurrentUser | null;
+  /** The API refused the session, so the phone lets it go (decision 994). */
+  isRefused: boolean;
+};
+
+/** The session this phone holds and, once the API answers, who it belongs to. */
+export function useCurrentSession(): CurrentSession {
+  const { session, hasRead, me, isRefused } = useSessionRead(auth, readMe);
+
+  return {
+    isRestoring: !hasRead,
+    isSignedIn: Boolean(session),
+    user: session ? (me.data ?? null) : null,
+    isRefused,
+  };
+}
+
+/** Signs out, forgetting the session, the cache and the person's database (decision 994). */
+export function useSignOut(): () => void {
+  const queryClient = useQueryClient();
+
+  return () => {
+    signOutOfEverything(APP, auth, queryClient).catch(() => undefined);
+  };
+}
+
+/** A session the API refuses, signed out elsewhere or deleted, is let go on this phone too. */
+export function useLetGoOfRefusedSession(): void {
+  const { isRefused } = useCurrentSession();
+  const signOut = useSignOut();
+
+  useEffect(() => {
+    if (isRefused) {
+      signOut();
+    }
+  }, [isRefused, signOut]);
+}

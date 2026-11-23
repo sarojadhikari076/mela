@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { AuthFrame } from '@mela/native/ui/auth-frame';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { MelaMark } from '@mela/native/ui/mark';
 import { Button, LinkButton } from 'heroui-native';
@@ -8,7 +9,6 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
-import { AuthFrame } from '../../shared/auth-frame';
 import { FormField, Notice } from '../../shared/form-parts';
 
 import type { SignInFields, SignInResult } from './sign-in';

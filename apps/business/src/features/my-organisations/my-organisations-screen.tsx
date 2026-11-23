@@ -3,12 +3,12 @@ import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { OrganisationMark } from '../../shared/organisation-mark';
-import { SettingsPage } from '../../shared/settings-page';
 
 export type MyOrganisationsScreenProps = {
   /** Undefined while read. */

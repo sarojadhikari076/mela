@@ -1,8 +1,8 @@
 import type { PlatformEvent } from '@mela/contracts';
+import { showMenu } from '@mela/native/action-menu';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
 
 import { WEB_URL } from '../../lib/config';
-import { showMenu } from '../../shared/action-menu';
 import { useCurrentSession } from '../../shared/session';
 
 import { listingActions } from './console-actions';

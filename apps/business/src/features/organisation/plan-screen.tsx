@@ -5,12 +5,11 @@ import { ErrorState } from '@mela/native/ui/empty-state';
 import { ProgressBar } from '@mela/native/ui/progress-bar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { money } from '@mela/pricing';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
-
-import { SettingsPage } from '../../shared/settings-page';
 
 export type PlanScreenProps = {
   /** Undefined while read. */

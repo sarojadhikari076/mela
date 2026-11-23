@@ -1,3 +1,4 @@
+import { ADAPTIVE_ICON, EXPERIMENTS, SHARED_PLUGINS } from '@mela/config/expo/app-config';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 /** The dashboard, whose links open the app once its files are served there (decision 1002). */
@@ -45,36 +46,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         category: ['BROWSABLE', 'DEFAULT'],
       },
     ],
-    adaptiveIcon: {
-      foregroundImage: './assets/adaptive-icon.png',
-      monochromeImage: './assets/monochrome-icon.png',
-      backgroundColor: '#f8a300',
-    },
+    adaptiveIcon: ADAPTIVE_ICON,
   },
   // Over-the-air updates come with the first store build (doc 12's R1, decision 978).
   updates: { enabled: false },
   plugins: [
-    'expo-router',
-    // The mark on the app's own background: ink on light, marigold on dark (doc 04, decision 995).
-    [
-      'expo-splash-screen',
-      {
-        image: './assets/splash.png',
-        imageWidth: 160,
-        backgroundColor: '#f5f5f5',
-        dark: { image: './assets/splash-dark.png', backgroundColor: '#060606' },
-      },
-    ],
-    // English and Nepali in the phone's per-app language setting, so staff can read the app in
-    // Nepali on an English phone; neither is written right to left (decision 989).
-    ['expo-localization', { supportedLocales: ['en', 'ne'], supportsRTL: false }],
+    // The router, the mark, both languages, the encrypted database and Inter, as Mela has them.
+    ...SHARED_PLUGINS,
     // The app lock (decision 990). iOS shows this before Face ID is first used.
     [
       'expo-local-authentication',
       { faceIDPermission: 'Mela Business locks with Face ID, so only you can open it.' },
     ],
-    // Each signed-in person's database is encrypted with SQLCipher (decision 994).
-    ['expo-sqlite', { useSQLCipher: true }],
     // Scans the door couldn't send are sent while the app is away, when iOS or Android allow (1007).
     'expo-background-task',
     // The door reads a ticket's QR (decision 1005). No microphone: it never records.
@@ -97,25 +80,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         microphonePermission: false,
       },
     ],
-    // Inter, as on the dashboard, named by its PostScript names so one name works on iOS and
-    // Android alike (decision 994). Nepali falls back to the phone's own Devanagari font.
-    [
-      'expo-font',
-      {
-        fonts: ['Regular', 'Medium', 'SemiBold', 'Bold'].map(
-          (face) => `../../packages/native/fonts/Inter-${face}.ttf`,
-        ),
-      },
-    ],
   ],
   // The same Face ID message in Nepali, for a phone or app set to Nepali.
   locales: { ne: './locales/ne.json' },
-  experiments: {
-    typedRoutes: true,
-    // React Compiler memoises every component and hook at build time, so a list's rows and a
-    // screen's sections re-render only when what they read changes (decision 1015).
-    reactCompiler: true,
-  },
+  experiments: EXPERIMENTS,
   // The EAS project push tokens are issued for (doc 12's M0). Until it exists, the app registers
   // no device, and says nothing of it (decision 1001).
   extra: {

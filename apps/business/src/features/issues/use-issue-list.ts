@@ -1,9 +1,9 @@
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { useActiveOrganisation } from '../../shared/organisations';
-import { usePull } from '../../shared/use-pull';
 import { useSettled } from '../../shared/use-settled';
 
 import { issueListQuery, type IssueFilter } from './issues-query';

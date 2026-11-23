@@ -2,12 +2,11 @@ import type { AttentionList, EventView, OrderSummary, SalesTrend } from '@mela/c
 import { Text } from '@mela/native/text';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { RowsSkeleton, StatsSkeleton } from '@mela/native/ui/skeletons';
+import { TabScroll } from '@mela/native/ui/tab-scroll';
 import { useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
-
-import { TabScroll } from '../../shared/tab-scroll';
 
 import { ComingUp, NeedsYou, RecentOrders } from './home-sections';
 import { SalesPanel, salesSentence, useReaderLocale, type SalesPanelProps } from './sales-panel';

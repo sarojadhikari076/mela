@@ -1,0 +1,5 @@
+{
+  "extends": "@mela/config/tsconfig/expo.json",
+  "include": ["src", "test", "app.config.ts", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "exclude": ["node_modules", "dist", "ios", "android"]
+}

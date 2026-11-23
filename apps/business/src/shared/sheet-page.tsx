@@ -1,9 +1,7 @@
-import { Sheet } from '@mela/native/screen';
-import { Text } from '@mela/native/text';
+import { FormSheet as NativeFormSheet } from '@mela/native/ui/form-sheet';
 import { Stack, useRouter } from 'expo-router';
-import { CloseButton } from 'heroui-native';
 import { useRef, type ReactNode } from 'react';
-import { ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { ScrollView, type ScrollViewInstance } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { SheetCancel } from './sheet-cancel';
@@ -41,33 +39,20 @@ export function SheetPage({ title, children }: SheetPageProps) {
   );
 }
 
-/**
- * A short form's sheet (decision 1015): as tall as what it holds, as iOS sizes a sheet to its
- * content (`fitToContents` in the root layout), rather than a whole page for a field or two. Its
- * title and a close button sit at its top, since Android's sheets draw no bar of their own.
- */
+/** A short form's fitted sheet (decision 1015), closed with Mela Business's words. */
 export function FormSheet({ title, children }: SheetPageProps) {
   const t = useTranslations('slot');
   const router = useRouter();
 
   return (
-    <Sheet className="gap-5 px-5 pb-5 pt-6">
-      <View className="flex-row items-center gap-3">
-        <Text
-          accessibilityRole="header"
-          className="flex-1 text-lg font-semibold text-foreground"
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-        <CloseButton
-          accessibilityLabel={t('cancel')}
-          onPress={() => {
-            router.back();
-          }}
-        />
-      </View>
+    <NativeFormSheet
+      closeLabel={t('cancel')}
+      onClose={() => {
+        router.back();
+      }}
+      title={title}
+    >
       {children}
-    </Sheet>
+    </NativeFormSheet>
   );
 }

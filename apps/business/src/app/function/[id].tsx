@@ -1,4 +1,5 @@
 import { roleCan } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { useQuery } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -10,7 +11,6 @@ import { useSheetPdf } from '../../features/functions/use-sheet-pdf';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { RunningPage } from '../../shared/running-page';
-import { usePull } from '../../shared/use-pull';
 
 /**
  * One function's sheet, from the Functions tab or its booking (decision 1000). Kept on the phone,

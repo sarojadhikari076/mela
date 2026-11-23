@@ -1,10 +1,9 @@
 import type { OrderSummary } from '@mela/contracts';
 import { formatDayMonthIn, formatMoney, formatTimeIn } from '@mela/i18n';
 import { IconTile } from '@mela/native/ui/icon-tile';
+import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListRow } from '@mela/native/ui/row';
 import { useLocale, useNow, useTranslations } from 'use-intl';
-
-import { InitialsAvatar } from './initials-avatar';
 
 export type OrderLineProps = {
   order: OrderSummary;

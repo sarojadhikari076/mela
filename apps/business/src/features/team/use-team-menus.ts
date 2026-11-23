@@ -4,10 +4,10 @@ import {
   organizationsControllerRemoveMember,
 } from '@mela/api-client';
 import type { InvitationView, Member } from '@mela/contracts';
+import { confirm, showMenu } from '@mela/native/action-menu';
 import { useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
-import { confirm, showMenu } from '../../shared/action-menu';
 import { api } from '../../shared/session';
 
 import { useTeamCall } from './use-team-call';

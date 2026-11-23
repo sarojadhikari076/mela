@@ -1,4 +1,5 @@
 import { roleCan } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -12,7 +13,6 @@ import {
 import { EventsScreen } from '../../features/events/events-screen';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { HeaderAction, TabHeader } from '../../shared/tab-header';
-import { usePull } from '../../shared/use-pull';
 import { useSettled } from '../../shared/use-settled';
 
 const SEARCH_DELAY_MS = 300;

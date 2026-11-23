@@ -4,10 +4,9 @@ import type { IconName } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow, type RowTone } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useLocale, useNow, useTranslations } from 'use-intl';
-
-import { SettingsPage } from '../../shared/settings-page';
 
 import type { ConnectedAccount } from './security-queries';
 

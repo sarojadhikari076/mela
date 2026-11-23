@@ -1,7 +1,6 @@
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { useTranslations } from 'use-intl';
-
-import { SettingsPage } from '../../shared/settings-page';
 
 import { EmailSettings, type EmailSettingsProps } from './email-settings';
 import { PushSettings, type PushSettingsProps } from './push-settings';

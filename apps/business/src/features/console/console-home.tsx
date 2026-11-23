@@ -4,12 +4,12 @@ import { ErrorState } from '@mela/native/ui/empty-state';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { StatGroup, type StatGroupItem } from '@mela/native/ui/stat';
 import type { Href } from 'expo-router';
 
 import { Choice } from '../../shared/choice';
-import { SettingsPage } from '../../shared/settings-page';
 
 import { attentionHref, consoleGroups } from './console-pages';
 

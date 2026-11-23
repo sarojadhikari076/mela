@@ -2,12 +2,11 @@ import { hallsShown, type Calendar, type CalendarSlot } from '@mela/contracts';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { Notice } from '@mela/native/ui/notice';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
+import { TabScroll } from '@mela/native/ui/tab-scroll';
 import { Card, SkeletonGroup, useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
-
-import { TabScroll } from '../../shared/tab-scroll';
 
 import type { CalendarChoice } from './calendar-choice';
 import { CalendarToolbar } from './calendar-toolbar';

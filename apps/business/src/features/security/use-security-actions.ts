@@ -1,10 +1,10 @@
 import { attempt, mySessionsControllerRevoke } from '@mela/api-client';
 import { runAuthCallWith, type SignedInDevice } from '@mela/contracts';
+import { confirm } from '@mela/native/action-menu';
 import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
-import { confirm } from '../../shared/action-menu';
 import { requestPasswordReset } from '../../shared/password-reset';
 import { useProblem } from '../../shared/problem';
 import { api, auth } from '../../shared/session';

@@ -1,4 +1,5 @@
 import { DEFAULT_LANGUAGE, roleCan, type EventView, type OrganizationRole } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { useQuery } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -20,7 +21,6 @@ import { useEventActions } from '../../features/events/use-event-actions';
 import { WEB_URL } from '../../lib/config';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { RunningPage } from '../../shared/running-page';
-import { usePull } from '../../shared/use-pull';
 
 /** What each page that runs an event needs the role to read (doc 08's abilities). */
 const PLACE_SUBJECTS = {

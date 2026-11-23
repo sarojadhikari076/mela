@@ -1,57 +1,17 @@
 import { LANGUAGE_NAMES, LANGUAGES, type Language, type StartPage } from '@mela/contracts';
+import { showMenu } from '@mela/native/action-menu';
 import { THEME_CHOICES, type ThemeChoice } from '@mela/native/appearance';
-import type { IconName } from '@mela/native/ui/icon';
+import { ChoiceRow } from '@mela/native/ui/choice-row';
 import { IconTile } from '@mela/native/ui/icon-tile';
+import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
-import { Segment } from '@mela/native/ui/segment';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { Switch } from 'heroui-native';
-import { useColorScheme, View } from 'react-native';
+import { useColorScheme } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { showMenu } from '../../shared/action-menu';
-import { InitialsAvatar } from '../../shared/initials-avatar';
 import { organisationPageIcon, type OrganisationPage } from '../../shared/organisation-pages';
-import { SettingsPage } from '../../shared/settings-page';
-
-type ChoiceRowProps<T extends string> = {
-  icon: IconName;
-  title: string;
-  note: string;
-  choices: readonly T[];
-  value: T;
-  label: (choice: T) => string;
-  onChange: (choice: T) => void;
-};
-
-/**
- * A setting with a few answers (decision 1015): its row, led by its icon, saying where it's kept,
- * and its answers as a segmented control under it on the same card, a thumb's tap each. The one
- * in use is chosen already, so tapping it again saves nothing.
- */
-function ChoiceRow<T extends string>({
-  icon,
-  title,
-  note,
-  choices,
-  value,
-  label,
-  onChange,
-}: ChoiceRowProps<T>) {
-  return (
-    <View>
-      <ListRow leading={<IconTile name={icon} />} subtitle={note} title={title} />
-      <View className="px-4 pb-4">
-        <Segment
-          label={title}
-          onChange={onChange}
-          options={choices.map((choice) => ({ value: choice, label: label(choice) }))}
-          value={value}
-        />
-      </View>
-    </View>
-  );
-}
 
 export type SettingsScreenProps = {
   /** Who is signed in, which heads the page and opens their profile. */

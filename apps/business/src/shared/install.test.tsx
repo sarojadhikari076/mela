@@ -15,8 +15,10 @@ jest.mock('@mela/native/auth', () => ({
     jest.requireActual<typeof FakeAuth>('../../test/fake-auth').fakeAuthClient,
 }));
 
-// A phone whose app was just installed again: no marker among its files (decision 994).
+// A phone whose app was just installed again: no marker among its files (decision 994). The
+// clearing itself is the shared hook's, as the app runs it.
 jest.mock('@mela/native/install', () => ({
+  ...jest.requireActual<object>('@mela/native/install'),
   isFirstLaunch: () => true,
   markLaunched: jest.fn(),
 }));

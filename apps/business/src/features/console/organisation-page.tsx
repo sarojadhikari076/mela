@@ -1,4 +1,3 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import {
   ORGANIZATION_ROLE_LABELS,
   platformNoteInputSchema,
@@ -10,14 +9,14 @@ import { Text } from '@mela/native/text';
 import { Notice as StateNotice } from '@mela/native/ui/notice';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { Button } from 'heroui-native';
-import { useState, type ReactNode } from 'react';
-import { useForm } from 'react-hook-form';
+import { type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { Choice } from '../../shared/choice';
 import { FormField, Notice } from '../../shared/form-parts';
-import { SettingsPage } from '../../shared/settings-page';
+import { useTextForm } from '../../shared/use-text-form';
 
 import { EventLine } from './console-lists';
 import { HistoryList } from './history-list';
@@ -85,33 +84,22 @@ type NoteFormProps = { onNote: OrganisationPageProps['onNote'] };
 
 /** A note only Mela's staff see, kept with the organisation. */
 function NoteForm({ onNote }: NoteFormProps) {
-  const [problem, setProblem] = useState<string | null>(null);
-  const { control, handleSubmit, formState, reset } = useForm({
-    resolver: zodResolver(platformNoteInputSchema),
-    defaultValues: { body: '' },
-  });
-  const add = handleSubmit(async ({ body }) => {
-    setProblem(null);
-
-    const answer = await onNote(body);
-
-    if (answer === null) {
-      reset();
-    } else {
-      setProblem(answer);
-    }
-  });
+  const { control, problem, isSending, send } = useTextForm(
+    platformNoteInputSchema.shape.body,
+    onNote,
+    {
+      clearsWhenSent: true,
+    },
+  );
 
   return (
     <View className="gap-3">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField control={control} kind="paragraph" label="Add a note" name="body" />
+      <FormField control={control} kind="paragraph" label="Add a note" name="text" />
       <Button
         className="self-start"
-        isDisabled={formState.isSubmitting}
-        onPress={() => {
-          void add();
-        }}
+        isDisabled={isSending}
+        onPress={send}
         size="sm"
         variant="secondary"
       >

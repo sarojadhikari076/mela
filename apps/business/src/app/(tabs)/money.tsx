@@ -1,4 +1,5 @@
 import { addDays, dateInNepal, formatMoney, takingsDays, type TakingsRange } from '@mela/i18n';
+import { usePull } from '@mela/native/pull';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -12,7 +13,6 @@ import { familyWords } from '../../shared/family-words';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { TabHeader } from '../../shared/tab-header';
-import { usePull } from '../../shared/use-pull';
 
 /** The week ahead, the money due a palace plans its week around. */
 const WEEK = 7;

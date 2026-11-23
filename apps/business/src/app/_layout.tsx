@@ -1,10 +1,9 @@
 import '../lib/intl-polyfills';
 import '../global.css';
 
+import { AppRoot } from '@mela/native/app-root';
 import { applySavedTheme } from '@mela/native/appearance';
-import { AccountQueryProvider } from '@mela/native/cache';
 import { connectQueriesToDevice } from '@mela/native/device';
-import { Providers } from '@mela/native/providers';
 import { SplashScreen, Stack } from 'expo-router';
 import { useThemeColor } from 'heroui-native';
 import { Platform, View } from 'react-native';
@@ -12,7 +11,6 @@ import { useUniwind } from 'uniwind';
 import { useTranslations } from 'use-intl';
 
 import { LockScreen } from '../features/lock/lock-screen';
-import { APP_VERSION } from '../lib/config';
 import { useLetGoOfRefusedSession } from '../shared/accounts';
 import { AppLockProvider, useAppLock } from '../shared/app-lock';
 import { useDoorInBackground } from '../shared/door-background';
@@ -22,8 +20,7 @@ import { LanguageProvider, useReadingLanguage } from '../shared/language';
 import { PHONE } from '../shared/phone';
 import { showPushesWhileOpen } from '../shared/push';
 import { usePushOnThisPhone } from '../shared/push-taps';
-import { queryClient } from '../shared/query-client';
-import { APP, auth, keepsAnswer, ownerOfAnswers, useCurrentSession } from '../shared/session';
+import { ROOT, useCurrentSession } from '../shared/session';
 
 // Held until the session has been read from the secure store, so no screen flashes past.
 void SplashScreen.preventAutoHideAsync();
@@ -287,30 +284,13 @@ function RootNavigator({ isClearing }: RootNavigatorProps) {
   );
 }
 
-/**
- * The query cache, kept in the account in use's encrypted database (decision 994). Read from the
- * session itself, which Better Auth restores from the secure store with no signal, so the app opens
- * offline with what it last knew.
- */
-function RootLayout() {
-  const { data: session } = auth.useSession();
-  // A reinstall's leftover session names an account until it's cleared; its database stays shut.
+/** The root, each account's answers kept in its own encrypted database (decision 994). */
+export default function RootLayout() {
   const isClearing = useClearingTheLastInstall();
 
   return (
-    <Providers>
-      <AccountQueryProvider
-        app={APP}
-        client={queryClient}
-        keeps={keepsAnswer}
-        ownerOf={ownerOfAnswers}
-        userId={isClearing ? null : (session?.user.id ?? null)}
-        version={APP_VERSION}
-      >
-        <RootNavigator isClearing={isClearing} />
-      </AccountQueryProvider>
-    </Providers>
+    <AppRoot isClearing={isClearing} setup={ROOT}>
+      <RootNavigator isClearing={isClearing} />
+    </AppRoot>
   );
 }
-
-export default RootLayout;

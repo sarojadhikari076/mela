@@ -597,10 +597,15 @@ other code; delete the account and find its orders kept but pseudonymised, as de
 
 **B2, Mela: the foundation and tickets**
 
-- [ ] `apps/mobile` on `packages/native`, with its own tabs, fonts and icon
-- [ ] Sign in five ways, sign out; Find my tickets without an account
+- [x] `apps/mobile` on `packages/native`, with its own tabs, fonts and icon (decision 1035: Tickets
+  and Account; the icon is the web's mark, as Mela Business's)
+- [ ] Sign in five ways, sign out; Find my tickets without an account (done: a code by email or
+  text, a password with two-step, sign out, Find my tickets, adding and removing a contact, the
+  name; Google and Apple wait on M0's client ids)
 - [ ] My tickets with QR codes offline; an order with its PDFs, invoice, calendar, directions and
-  sharing
+  sharing (done: My tickets, QR codes drawn on the phone and kept in the encrypted cache,
+  directions, the tickets' PDF; the invoice, calendar and sharing are next, and offline is
+  untested on the simulator)
 - [ ] Universal links from `melatickets.com`
 
 **B2 exit test:** signed in on a phone, open a ticket, go offline, close the app, open it again, and

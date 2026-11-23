@@ -1,6 +1,8 @@
 import { attempt, platformUsersControllerSetRole } from '@mela/api-client';
 import { PLATFORM_ROLE_LABELS, PLATFORM_ROLES, type PlatformRole } from '@mela/contracts';
+import { confirm, showMenu } from '@mela/native/action-menu';
 import { ErrorState } from '@mela/native/ui/empty-state';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -10,10 +12,8 @@ import { CONSOLE_KEY } from '../features/console/console-queries';
 import { personQuery } from '../features/console/directory-queries';
 import { PersonPage } from '../features/console/person-page';
 import { useConsoleAction } from '../features/console/use-console-action';
-import { confirm, showMenu } from '../shared/action-menu';
 import { useProblem } from '../shared/problem';
 import { api, useCurrentSession } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 
 /**
  * One person in the console (decision 1031): an admin changes their Mela access after a yes,

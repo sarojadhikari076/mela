@@ -1,3 +1,4 @@
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -8,7 +9,6 @@ import { AttendeesScreen } from '../features/orders/attendees-screen';
 import { attendeesQuery } from '../features/orders/orders-query';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useCsvShare } from '../shared/pdf';
-import { usePull } from '../shared/use-pull';
 import { useSettled } from '../shared/use-settled';
 
 const SEARCH_DELAY_MS = 300;

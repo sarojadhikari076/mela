@@ -11,12 +11,11 @@ import { Text } from '@mela/native/text';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
+import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Button, Chip, SearchField } from 'heroui-native';
 import { ScrollView, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
-
-import { InitialsAvatar } from '../../shared/initials-avatar';
 
 type SearchFieldProps = { query: string; onQuery: (query: string) => void };
 

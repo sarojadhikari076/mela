@@ -1,4 +1,5 @@
 import { Screen } from '@mela/native/screen';
+import { CompactTitleProvider, useCompactBar } from '@mela/native/ui/compact-bar';
 import { EmptyState, ErrorState, type EmptyAction } from '@mela/native/ui/empty-state';
 import type { IconName } from '@mela/native/ui/icon';
 import { PlainRows } from '@mela/native/ui/row';
@@ -7,8 +8,6 @@ import { FlashList } from '@shopify/flash-list';
 import { SearchField, Separator, Spinner, useThemeColor } from 'heroui-native';
 import type { ReactElement, ReactNode } from 'react';
 import { Platform, RefreshControl, View } from 'react-native';
-
-import { CompactTitleProvider, useCompactBar } from './compact-bar';
 
 /** What a list says when it's empty, or when it couldn't be read. */
 export type PagedListWords = {

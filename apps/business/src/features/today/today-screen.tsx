@@ -1,10 +1,10 @@
 import type { ForwardBook } from '@mela/contracts';
+import { TabScroll } from '@mela/native/ui/tab-scroll';
 import { useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { RefreshControl } from 'react-native';
 
 import { namesOf } from '../../shared/slot-text';
-import { TabScroll } from '../../shared/tab-scroll';
 
 import { Figures } from './figures';
 import { NeedsYouList } from './needs-you-list';

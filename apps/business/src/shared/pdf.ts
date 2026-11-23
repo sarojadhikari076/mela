@@ -1,4 +1,4 @@
-import { NATIVE_APP_HEADER, nativeAppHeader } from '@mela/contracts';
+import { downloadFromApi, type ApiFileRequest } from '@mela/native/files';
 import { Directory, File, Paths } from 'expo-file-system';
 import { printAsync } from 'expo-print';
 import { shareAsync } from 'expo-sharing';
@@ -9,28 +9,14 @@ import { API_URL } from '../lib/config';
 
 import { auth, IDENTITY } from './session';
 
-type PdfRequest = {
-  /** The API's path, from `/v1`. */
-  path: string;
-  /** The phone's cache folder it goes in, and its name there, as a share names it. */
-  folder: string;
-  fileName: string;
-  /** Anything the API asks for besides the account's session, such as an order's token. */
-  headers?: Record<string, string>;
-};
+type PdfRequest = ApiFileRequest;
 
 /** A file from the API, a PDF or a CSV, fetched as the signed-in account into the phone's cache. */
-async function downloadPdf({ path, folder, fileName, headers }: PdfRequest): Promise<File> {
-  const directory = new Directory(Paths.cache, folder);
-
-  directory.create({ idempotent: true, intermediates: true });
-
-  const cookie = await auth.getCookie();
-
-  return File.downloadFileAsync(`${API_URL}${path}`, new File(directory, fileName), {
-    headers: { ...headers, cookie, [NATIVE_APP_HEADER]: nativeAppHeader(IDENTITY) },
-    idempotent: true,
-  });
+function downloadPdf(request: PdfRequest): Promise<File> {
+  return downloadFromApi(
+    { baseUrl: API_URL, client: IDENTITY, cookie: () => auth.getCookie() },
+    request,
+  );
 }
 
 /** Fetches a file the API makes as it's asked for, saying so in `failed` when it can't be. */

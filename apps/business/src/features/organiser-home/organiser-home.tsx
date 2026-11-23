@@ -1,6 +1,7 @@
 import type { CurrencyCode } from '@mela/contracts';
 import { roleCan } from '@mela/contracts';
 import { formatLongDateIn } from '@mela/i18n';
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
@@ -11,7 +12,6 @@ import { LiveLine } from '../../shared/live-line';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { TabHeader } from '../../shared/tab-header';
 import { useIsAppActive, useLive } from '../../shared/use-live';
-import { usePull } from '../../shared/use-pull';
 
 import { attentionQuery, comingUpQuery, recentOrdersQuery, salesTrendQuery } from './home-queries';
 import { OrganiserHomeScreen } from './organiser-home-screen';

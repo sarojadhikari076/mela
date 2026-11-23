@@ -8,10 +8,9 @@ import { Text } from '@mela/native/text';
 import { Notice as StateNotice } from '@mela/native/ui/notice';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { Button } from 'heroui-native';
 import { View } from 'react-native';
-
-import { SettingsPage } from '../../shared/settings-page';
 
 import type { ConsoleAction } from './console-actions';
 import { HistoryList } from './history-list';

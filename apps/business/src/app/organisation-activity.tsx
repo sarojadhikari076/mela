@@ -1,4 +1,5 @@
 import type { AuditCategory } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
@@ -7,7 +8,6 @@ import { useTranslations } from 'use-intl';
 import { activityQuery } from '../features/organisation/activity-query';
 import { ActivityScreen } from '../features/organisation/activity-screen';
 import { useActiveOrganisation } from '../shared/organisations';
-import { usePull } from '../shared/use-pull';
 import { useSettled } from '../shared/use-settled';
 
 const SEARCH_DELAY_MS = 300;

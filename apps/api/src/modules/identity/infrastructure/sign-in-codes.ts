@@ -45,11 +45,11 @@ const CLOSED_PHONE_PATHS: readonly string[] = [
  * reserved (RFC 2606), so nothing is ever delivered to it, and it is never confirmed, so it reaches
  * no orders. Erased buyers' addresses end the same way (decision 319).
  */
-export function placeholderEmail(phone: string): string {
+function placeholderEmail(phone: string): string {
   return `${phone.replace(/^\+/, '')}@phone.invalid`;
 }
 
-export function isPlaceholderEmail(email: unknown): boolean {
+function isPlaceholderEmail(email: unknown): boolean {
   return typeof email === 'string' && /\.invalid$/i.test(email.trim());
 }
 
@@ -105,7 +105,7 @@ export function isPlaceholderSignIn(path: string, body: Body): boolean {
  * The language a code is sent in: the page's language cookie, else the app's `Accept-Language`,
  * else English (decision 442).
  */
-export function requestLanguage(headers: Headers | undefined): Language {
+function requestLanguage(headers: Headers | undefined): Language {
   const preferred = headers?.get('accept-language')?.split(',')[0]?.split('-')[0]?.trim();
 
   return (

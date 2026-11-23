@@ -1,4 +1,5 @@
 import type { OrganizationRole } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -9,7 +10,6 @@ import { TeamScreen } from '../features/team/team-screen';
 import { useTeamMenus } from '../features/team/use-team-menus';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useCurrentSession } from '../shared/session';
-import { usePull } from '../shared/use-pull';
 import { useSettled } from '../shared/use-settled';
 
 const SEARCH_DELAY_MS = 300;

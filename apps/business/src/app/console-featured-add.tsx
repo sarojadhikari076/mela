@@ -1,12 +1,12 @@
 import { formatDate } from '@mela/i18n';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
 
 import { discoveryQuery } from '../features/console/platform-queries';
 import { useSaveFeatured } from '../features/console/use-featured';
-import { SettingsPage } from '../shared/settings-page';
 
 /**
  * An event put on the Featured shelf (decision 1032): the listed events still to come that aren't

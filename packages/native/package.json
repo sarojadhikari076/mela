@@ -14,18 +14,25 @@
     "./type.css": "./type.css",
     "./shape.css": "./shape.css",
     "./providers": "./src/providers.tsx",
+    "./phone-text": "./src/phone-text.ts",
+    "./pull": "./src/pull.ts",
     "./auth": "./src/auth.ts",
+    "./action-menu": "./src/action-menu.ts",
     "./api": "./src/api.ts",
     "./identity": "./src/identity.ts",
     "./screen": "./src/screen.tsx",
+    "./session": "./src/session.ts",
     "./device": "./src/device.ts",
     "./device-store": "./src/device-store.ts",
+    "./files": "./src/files.ts",
     "./appearance": "./src/appearance.ts",
     "./text": "./src/text.tsx",
     "./vault": "./src/vault.ts",
     "./cache": "./src/cache.tsx",
     "./install": "./src/install.ts",
-    "./ui/*": "./src/ui/*.tsx"
+    "./language": "./src/language.tsx",
+    "./ui/*": "./src/ui/*.tsx",
+    "./app-root": "./src/app-root.tsx"
   },
   "scripts": {
     "lint": "eslint .",
@@ -42,6 +49,7 @@
     "expo-crypto": "catalog:mobile",
     "expo-file-system": "catalog:mobile",
     "expo-haptics": "catalog:mobile",
+    "expo-localization": "catalog:mobile",
     "expo-network": "catalog:mobile",
     "expo-secure-store": "catalog:mobile",
     "expo-sqlite": "catalog:mobile",
@@ -52,15 +60,19 @@
     "react-native-gesture-handler": "catalog:mobile",
     "react-native-reanimated": "catalog:mobile",
     "react-native-safe-area-context": "catalog:mobile",
+    "react-hook-form": "catalog:",
     "react-native-svg": "catalog:mobile",
-    "uniwind": "catalog:mobile"
+    "uniwind": "catalog:mobile",
+    "use-intl": "catalog:"
   },
   "devDependencies": {
     "@better-auth/expo": "catalog:",
+    "@jest/globals": "catalog:mobile",
     "@mela/config": "workspace:*",
     "@tanstack/query-async-storage-persister": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-query-persist-client": "catalog:",
+    "@testing-library/react-native": "catalog:mobile",
     "@types/react": "catalog:",
     "better-auth": "catalog:",
     "eslint": "catalog:",
@@ -68,12 +80,15 @@
     "expo-crypto": "catalog:mobile",
     "expo-file-system": "catalog:mobile",
     "expo-haptics": "catalog:mobile",
+    "expo-localization": "catalog:mobile",
     "expo-network": "catalog:mobile",
     "expo-secure-store": "catalog:mobile",
+    "expo-sharing": "catalog:mobile",
     "expo-sqlite": "catalog:mobile",
     "expo-symbols": "catalog:mobile",
     "heroui-native": "catalog:mobile",
     "react": "catalog:mobile",
+    "react-hook-form": "catalog:",
     "react-native": "catalog:mobile",
     "react-native-gesture-handler": "catalog:mobile",
     "react-native-reanimated": "catalog:mobile",
@@ -81,10 +96,12 @@
     "react-native-svg": "catalog:mobile",
     "typescript": "catalog:",
     "uniwind": "catalog:mobile",
+    "use-intl": "catalog:",
     "vitest": "catalog:"
   },
   "dependencies": {
     "@mela/api-client": "workspace:*",
-    "@mela/contracts": "workspace:*"
+    "@mela/contracts": "workspace:*",
+    "@mela/i18n": "workspace:*"
   }
 }

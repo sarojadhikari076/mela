@@ -3,10 +3,9 @@ import { describeBytes, describeDuration, formatCount, formatDate } from '@mela/
 import { Text } from '@mela/native/text';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { Chip } from 'heroui-native';
 import { View } from 'react-native';
-
-import { SettingsPage } from '../../shared/settings-page';
 
 export type SystemPageProps = {
   system: PlatformSystem;

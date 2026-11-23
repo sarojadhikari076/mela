@@ -1,10 +1,12 @@
 import { FEATURED_LIMIT, type DiscoveryEvent, type PlatformDiscovery } from '@mela/contracts';
 import { formatDate } from '@mela/i18n';
+import { showMenu } from '@mela/native/action-menu';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useRouter, type Href } from 'expo-router';
@@ -13,9 +15,7 @@ import { Button } from 'heroui-native';
 import { moved } from '../features/console/featured-order';
 import { discoveryQuery } from '../features/console/platform-queries';
 import { useSaveFeatured } from '../features/console/use-featured';
-import { showMenu } from '../shared/action-menu';
 import { useCurrentSession } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 
 /** "Riverside Events · 12 Apr · Kathmandu", where and by whom. */
 const lineOf = (event: DiscoveryEvent) =>

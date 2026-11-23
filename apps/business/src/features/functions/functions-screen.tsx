@@ -9,6 +9,7 @@ import {
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { ListRow } from '@mela/native/ui/row';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
+import { TabScroll } from '@mela/native/ui/tab-scroll';
 import { TimeTile } from '@mela/native/ui/time-tile';
 import { useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
@@ -17,7 +18,6 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
 import { DayGroups } from '../../shared/day-groups';
-import { TabScroll } from '../../shared/tab-scroll';
 
 type FunctionsScreenProps = {
   header: ReactNode;

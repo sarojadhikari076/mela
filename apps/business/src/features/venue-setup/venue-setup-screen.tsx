@@ -4,10 +4,9 @@ import type { IconName } from '@mela/native/ui/icon';
 import { Notice } from '@mela/native/ui/notice';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useTranslations } from 'use-intl';
-
-import { SettingsPage } from '../../shared/settings-page';
 
 import { useVenueDetails } from './venue-details';
 

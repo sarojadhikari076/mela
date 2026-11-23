@@ -1,5 +1,6 @@
 import type { FunctionSheet } from '@mela/contracts';
 import { adDay, bsDate, formatMoney, inNepaliDigits, timeOf } from '@mela/i18n';
+import { phoneText } from '@mela/native/phone-text';
 import { Text } from '@mela/native/text';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { Icon } from '@mela/native/ui/icon';
@@ -10,8 +11,6 @@ import { Button, Chip } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
-
-import { phoneText } from '../../shared/phone-text';
 
 type FunctionSheetScreenProps = {
   sheet: FunctionSheet;

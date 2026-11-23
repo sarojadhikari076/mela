@@ -4,6 +4,7 @@ import { IconTile } from '@mela/native/ui/icon-tile';
 import { Notice as Callout } from '@mela/native/ui/notice';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { Image } from 'expo-image';
 import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
@@ -12,7 +13,6 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Notice } from '../../shared/form-parts';
-import { SettingsPage } from '../../shared/settings-page';
 
 import { BasicsFields, DetailsFields, SellingFields, WhereFields } from './event-fields';
 import {

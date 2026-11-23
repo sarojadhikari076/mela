@@ -1,6 +1,7 @@
 import type { CheckinStats, EventStaffList, GateView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
 import { Text } from '@mela/native/text';
+import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { Notice } from '@mela/native/ui/notice';
 import { ProgressBar } from '@mela/native/ui/progress-bar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
@@ -9,7 +10,6 @@ import { cn } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { InitialsAvatar } from '../../shared/initials-avatar';
 import { LiveLine } from '../../shared/live-line';
 import { EmptyLine, RowList, Section } from '../../shared/row-list';
 import { RunningPage } from '../../shared/running-page';

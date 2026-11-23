@@ -1,14 +1,13 @@
 import type { StaffOrganizerCheck } from '@mela/contracts';
 import { CHECK_DOCUMENT_LABELS, CHECK_STATUS_LABELS, formatDate } from '@mela/i18n';
+import { phoneText } from '@mela/native/phone-text';
 import { Text } from '@mela/native/text';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { Button, Chip } from 'heroui-native';
 import { View } from 'react-native';
-
-import { phoneText } from '../../shared/phone-text';
-import { SettingsPage } from '../../shared/settings-page';
 
 import type { ConsoleAction } from './console-actions';
 

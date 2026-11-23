@@ -1,4 +1,5 @@
 import { dateLeafIn, formatTimeIn } from '@mela/i18n';
+import { usePull } from '@mela/native/pull';
 import { SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
 import { DateTile } from '@mela/native/ui/date-tile';
@@ -11,8 +12,6 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { useThemeColor } from 'heroui-native';
 import { RefreshControl, ScrollView } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
-
-import { usePull } from './use-pull';
 
 /** What a list of events says, in its own feature's words. */
 export type EventListWords = {

@@ -7,6 +7,7 @@ import { DEFAULT_LANGUAGE, organizationProfileSchema } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { Icon } from '@mela/native/ui/icon';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
@@ -19,7 +20,6 @@ import { WEB_URL } from '../lib/config';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useProblem } from '../shared/problem';
 import { api } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 
 /**
  * Settings › Organisation › Public profile (decision 1021): read, saved on the API, and the page

@@ -16,13 +16,21 @@
     "./eslint/next": "./eslint/next.js",
     "./eslint/react": "./eslint/react.js",
     "./tsconfig/*.json": "./tsconfig/*.json",
-    "./eslint/hermes": "./eslint/hermes.js"
+    "./eslint/hermes": "./eslint/hermes.js",
+    "./expo/metro": "./expo/metro.cjs",
+    "./expo/jest-resolver": "./expo/jest-resolver.cjs",
+    "./expo/dependency-cruiser": "./expo/dependency-cruiser.cjs",
+    "./expo/jest": "./expo/jest.cjs",
+    "./expo/app-config": {
+      "types": "./expo/app-config.d.cts",
+      "default": "./expo/app-config.cjs"
+    }
   },
   "peerDependencies": {
     "eslint": "catalog:",
     "typescript": "catalog:"
   },
-  "//devDependencies": "The plugins the shared configs import live here, not in `dependencies`, and the reason is the API's production image. `turbo prune @mela/api` keeps this package because the API lists it to lint with, and `pnpm install --prod` then installs this package's own `dependencies` \u2014 so `eslint-config-next` put Next.js and its SWC binary into a container that never loads either: 295 MB of the 1.09 GB image. `dependencies` would be right for a package somebody installs to lint with, because `--prod` would have to leave them resolvable. Nothing installs this one: it is `private`, it is never published, and linting a repository installed with `--prod` is not a thing anyone does. See docs/14-decision-log.md, decision 380.",
+  "//devDependencies": "The plugins the shared configs import live here, not in `dependencies`, and the reason is the API's production image. `turbo prune @mela/api` keeps this package because the API lists it to lint with, and `pnpm install --prod` then installs this package's own `dependencies` — so `eslint-config-next` put Next.js and its SWC binary into a container that never loads either: 295 MB of the 1.09 GB image. `dependencies` would be right for a package somebody installs to lint with, because `--prod` would have to leave them resolvable. Nothing installs this one: it is `private`, it is never published, and linting a repository installed with `--prod` is not a thing anyone does. See docs/14-decision-log.md, decision 380.",
   "devDependencies": {
     "@eslint/js": "catalog:",
     "eslint": "catalog:",

@@ -4,11 +4,10 @@ import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { Button } from 'heroui-native';
 import { useTranslations } from 'use-intl';
-
-import { SettingsPage } from '../../shared/settings-page';
 
 /** Each preset's words, in the order `OPTION_GROUP_PRESETS` lists them. */
 const PRESET_WORDS = ['tshirt', 'access', 'dietary', 'vehicle'] as const;

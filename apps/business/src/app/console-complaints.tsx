@@ -1,3 +1,4 @@
+import { usePull } from '@mela/native/pull';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -6,7 +7,6 @@ import { ComplaintLine } from '../features/console/console-lists';
 import { complaintsQuery, type ComplaintFilter } from '../features/console/console-queries';
 import { Choice } from '../shared/choice';
 import { PagedList } from '../shared/paged-list';
-import { usePull } from '../shared/use-pull';
 
 const FILTERS: readonly { value: ComplaintFilter; label: string }[] = [
   { value: 'open', label: 'Open' },

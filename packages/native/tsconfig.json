@@ -1,5 +1,5 @@
 {
   "extends": "@mela/config/tsconfig/expo.json",
-  "include": ["src", "vitest.config.ts"],
+  "include": ["src", "test", "vitest.config.ts"],
   "exclude": ["node_modules"]
 }

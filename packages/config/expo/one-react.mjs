@@ -1,8 +1,9 @@
 /**
- * Fails the build if a bundle holds two copies of a package that must be one (decision 968).
+ * Fails an app's build if a bundle holds two copies of a package that must be one (decision 968),
+ * run from the app's folder after its `expo export` (`node ../../packages/config/expo/one-react.mjs`).
  * React Native refuses any React but its renderer's, and two copies of a library that keeps state
  * in a React context break it at runtime, on a phone, long after the bundle was made. Metro's resolver
- * already sends these to this app's own copy (`metro.config.js`); this reads every bundle's source
+ * already sends these to the app's own copy (`./metro.cjs`); this reads every bundle's source
  * map after `expo export` and proves it.
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -22,7 +23,7 @@ const SINGLETONS = [
   'react-native-screens',
   'expo-router',
 ];
-const BUNDLES = path.resolve(import.meta.dirname, '../dist/_expo/static/js');
+const BUNDLES = path.resolve(process.cwd(), 'dist/_expo/static/js');
 
 /** The installed copy a source path comes from, such as `.pnpm/react@19.3.0/node_modules/react`. */
 function copyOf(source, name) {

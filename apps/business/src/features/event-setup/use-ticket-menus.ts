@@ -6,10 +6,10 @@ import {
   ticketTypesControllerSetStatus,
 } from '@mela/api-client';
 import type { CategoryView, TicketTypeView } from '@mela/contracts';
+import { showMenu, type MenuAction } from '@mela/native/action-menu';
 import { useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
-import { showMenu, type MenuAction } from '../../shared/action-menu';
 import { api } from '../../shared/session';
 
 import { useSetupCall } from './use-setup-call';

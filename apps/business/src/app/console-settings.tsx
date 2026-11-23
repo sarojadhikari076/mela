@@ -2,13 +2,13 @@ import { formatDate, heldValues, isDefault, SETTING_GROUPS } from '@mela/i18n';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
 
 import { settingsQuery } from '../features/console/platform-queries';
 import { useCurrentSession } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 
 /** At most this many of a setting's values under its name; the rest are a tap away. */
 const SHOWN = 3;

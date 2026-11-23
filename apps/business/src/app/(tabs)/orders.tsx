@@ -1,3 +1,4 @@
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -11,7 +12,6 @@ import {
 import { OrdersScreen, type OrdersView } from '../../features/orders/orders-screen';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { TabHeader } from '../../shared/tab-header';
-import { usePull } from '../../shared/use-pull';
 import { useSettled } from '../../shared/use-settled';
 
 /** A pause in typing before the list is asked again. */

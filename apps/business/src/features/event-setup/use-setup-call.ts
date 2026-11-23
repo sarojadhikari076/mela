@@ -1,10 +1,10 @@
 import { attempt } from '@mela/api-client';
+import { confirm } from '@mela/native/action-menu';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
-import { confirm } from '../../shared/action-menu';
 import { useProblem } from '../../shared/problem';
 
 import { setupKey } from './setup-queries';

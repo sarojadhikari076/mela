@@ -1,5 +1,6 @@
 import { attempt, meControllerLeave } from '@mela/api-client';
 import { activeMembership } from '@mela/contracts';
+import { confirm, showMenu } from '@mela/native/action-menu';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
 import { useToast } from 'heroui-native';
@@ -7,7 +8,6 @@ import { useTranslations } from 'use-intl';
 
 import { myOrganisationsQuery } from '../features/my-organisations/my-organisations-query';
 import { MyOrganisationsScreen } from '../features/my-organisations/my-organisations-screen';
-import { confirm, showMenu } from '../shared/action-menu';
 import { useSwitchOrganisation } from '../shared/organisations';
 import { useProblem } from '../shared/problem';
 import { api, ME_QUERY, useCurrentSession } from '../shared/session';

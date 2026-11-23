@@ -7,11 +7,10 @@ import {
   dateInNepal,
   stepMonth,
 } from '@mela/i18n';
+import { usePull } from '@mela/native/pull';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useLocale } from 'use-intl';
-
-import { usePull } from '../../shared/use-pull';
 
 import type { CalendarChoice } from './calendar-choice';
 import { calendarQuery, type Month } from './calendar-query';

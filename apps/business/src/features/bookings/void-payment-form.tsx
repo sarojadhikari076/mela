@@ -1,14 +1,13 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { VOID_REASON_MAX_LENGTH } from '@mela/contracts';
 import { Notice as StateNotice } from '@mela/native/ui/notice';
 import { Button } from 'heroui-native';
-import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useMemo } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
 import { FormField, Notice } from '../../shared/form-parts';
+import { useTextForm } from '../../shared/use-text-form';
 
 type VoidPaymentFormProps = {
   /** "Rs 50,000 from Ram Magar", the payment it voids. */
@@ -21,22 +20,11 @@ type VoidPaymentFormProps = {
 export function VoidPaymentForm({ title, onSend }: VoidPaymentFormProps) {
   const t = useTranslations('money.void');
   const slot = useTranslations('slot');
-  const schema = useMemo(
-    () =>
-      z.object({
-        reason: z.string().trim().min(3, t('reasonRequired')).max(VOID_REASON_MAX_LENGTH),
-      }),
+  const rule = useMemo(
+    () => z.string().trim().min(3, t('reasonRequired')).max(VOID_REASON_MAX_LENGTH),
     [t],
   );
-  const [problem, setProblem] = useState<string | null>(null);
-  const { control, handleSubmit, formState } = useForm({
-    resolver: zodResolver(schema),
-    defaultValues: { reason: '' },
-  });
-  const submit = handleSubmit(async ({ reason }) => {
-    setProblem(null);
-    setProblem(await onSend(reason));
-  });
+  const { control, problem, isSending, send } = useTextForm(rule, onSend);
 
   return (
     <View className="gap-5">
@@ -47,17 +35,11 @@ export function VoidPaymentForm({ title, onSend }: VoidPaymentFormProps) {
         control={control}
         kind="note"
         label={t('reason')}
-        name="reason"
-        onReturn={{ send: () => void submit() }}
+        name="text"
+        onReturn={{ send }}
       />
-      <Button
-        isDisabled={formState.isSubmitting}
-        onPress={() => {
-          void submit();
-        }}
-        variant="danger"
-      >
-        {formState.isSubmitting ? slot('sending') : t('add')}
+      <Button isDisabled={isSending} onPress={send} variant="danger">
+        {isSending ? slot('sending') : t('add')}
       </Button>
     </View>
   );

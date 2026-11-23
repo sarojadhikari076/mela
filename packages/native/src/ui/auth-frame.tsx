@@ -1,9 +1,11 @@
-import { Screen } from '@mela/native/screen';
-import { Text } from '@mela/native/text';
-import { Reveal } from '@mela/native/ui/reveal';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import type { Edge } from 'react-native-safe-area-context';
+
+import { Screen } from '../screen';
+import { Text } from '../text';
+
+import { Reveal } from './reveal';
 
 type AuthFrameProps = {
   /** Over the title: Mela's mark, or the step's icon on a tile. */

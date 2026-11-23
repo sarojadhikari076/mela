@@ -43,10 +43,10 @@ events, money and pushes; the design system (1015, doc 04's "Mela Business on a 
 setup (1020), branding, profile and activity (1021), sign-up (1022), payments, tax and the rupee
 check (1025-1027), the start page (1028), event setup (1023) with attendees and issues (1024).
 **M7, the console, is built** (1029-1032): every `/platform` page but "View as organiser".
-**B1's API is built** (1033, 1034): an account reaches orders and family pages through its proved
-contacts, and buyers sign up and in by an emailed or texted code (never a team's account).
-**Next:** the Mela app on that API (B2), then the storefront's pages, which need decision 733's
-stripped sessions reworked. Not gated.
+**B1's API is built** (1033, 1034): accounts reach orders through proved contacts; buyers sign in
+by code. **Mela has started** (1035, `apps/mobile`, Metro on 8082): Tickets with QR codes, sign-in,
+Find my tickets, Account. **Next:** an order's invoice, calendar and sharing, offline proved, then
+B3. The storefront's pages need decision 733 reworked. Not gated.
 
 ## The deployment
 
@@ -75,6 +75,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **B1 and Mela** (23 Nov, lead): buyer accounts' API (1033), sign-in by code (1034), Mela's start and the apps' shared `@mela/native` and `@mela/config/expo` (1035).
 - **M6, account and settings** (23 Nov, lead): pushes (1016), account (1017), team (1018), general and plan (1019), venue (1020, a fork), branding, profile, activity (1021), sign-up (1022), payments, tax, rupee check (1025-1027), start page (1028), event setup (1023, 1024, a fork reviewed on the simulator), the console (1029-1032); venue helpers shared.
 - **Mobile design system** (22 Nov, lead): kit, shapes, type, icons, FlashList, React Compiler (1015).
-- **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002), door-core (1003, 1004), the door (1005-1007), the box office (1008), the organiser's Home (1009), orders (1010), issues (1011), events (1012), running one (1013), money (1014).

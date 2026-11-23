@@ -5,6 +5,7 @@ import { ErrorState } from '@mela/native/ui/empty-state';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { StatsSkeleton } from '@mela/native/ui/skeletons';
 import { HeadlineFigure } from '@mela/native/ui/stat';
+import { TabScroll } from '@mela/native/ui/tab-scroll';
 import { useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { RefreshControl, View } from 'react-native';
@@ -12,7 +13,6 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
 import { EmptyLine, RowList, Section } from '../../shared/row-list';
-import { TabScroll } from '../../shared/tab-scroll';
 
 export type FinanceScreenProps = {
   header: ReactNode;

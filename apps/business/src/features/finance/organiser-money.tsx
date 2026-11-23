@@ -9,6 +9,7 @@ import {
   type SalesSummary,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useToast } from 'heroui-native';
@@ -19,7 +20,6 @@ import { useProblem } from '../../shared/problem';
 import { ask } from '../../shared/running-change';
 import { api } from '../../shared/session';
 import { TabHeader } from '../../shared/tab-header';
-import { usePull } from '../../shared/use-pull';
 
 import { BankPayouts, type PayoutBlock } from './bank-payouts';
 import {

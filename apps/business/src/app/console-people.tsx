@@ -1,4 +1,5 @@
 import { formatDate } from '@mela/i18n';
+import { usePull } from '@mela/native/pull';
 import { ListRow } from '@mela/native/ui/row';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
@@ -9,7 +10,6 @@ import { View } from 'react-native';
 import { peopleQuery, type PeopleFilter } from '../features/console/directory-queries';
 import { Choice } from '../shared/choice';
 import { ListSearch, PagedList } from '../shared/paged-list';
-import { usePull } from '../shared/use-pull';
 import { useSettled } from '../shared/use-settled';
 
 const SEARCH_DELAY_MS = 300;

@@ -10,12 +10,12 @@ import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { Button, Spinner } from 'heroui-native';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Notice } from '../../shared/form-parts';
-import { SettingsPage } from '../../shared/settings-page';
 
 import { CheckForm } from './check-form';
 

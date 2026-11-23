@@ -2,11 +2,10 @@ import type { PoolView } from '@mela/contracts';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { Icon } from '@mela/native/ui/icon';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { Button } from 'heroui-native';
 import { useTranslations } from 'use-intl';
-
-import { SettingsPage } from '../../shared/settings-page';
 
 export type PoolsScreenProps = {
   /** Undefined until the API has answered. */

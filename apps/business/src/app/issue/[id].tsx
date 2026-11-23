@@ -1,5 +1,6 @@
 import { attempt, issuesControllerAddMessage, issuesControllerUpdate } from '@mela/api-client';
 import { roleCan, type IssueDetail } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useToast } from 'heroui-native';
@@ -13,7 +14,6 @@ import { useActiveOrganisation } from '../../shared/organisations';
 import { useProblem } from '../../shared/problem';
 import { RunningPage } from '../../shared/running-page';
 import { api } from '../../shared/session';
-import { usePull } from '../../shared/use-pull';
 
 /** The issue changed since it was read: the API answers 412 (doc 08's If-Match). */
 const CHANGED_ELSEWHERE = 412;

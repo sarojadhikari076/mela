@@ -1,4 +1,3 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import {
   complaintReplySchema,
   LANGUAGE_NAMES,
@@ -8,13 +7,12 @@ import { COMPLAINT_CATEGORY_LABELS, COMPLAINT_STATUS_LABELS, formatDate } from '
 import { Text } from '@mela/native/text';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { Button, Chip } from 'heroui-native';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
 import { FormField, Notice } from '../../shared/form-parts';
-import { SettingsPage } from '../../shared/settings-page';
+import { useTextForm } from '../../shared/use-text-form';
 
 export type ComplaintPageProps = {
   complaint: PlatformComplaintDetail;
@@ -30,22 +28,13 @@ type ReplyFormProps = { language: string; onReply: (body: string) => Promise<str
 
 /** A reply, emailed to them as written, in the language they wrote in. */
 function ReplyForm({ language, onReply }: ReplyFormProps) {
-  const [problem, setProblem] = useState<string | null>(null);
-  const { control, handleSubmit, formState, reset } = useForm({
-    resolver: zodResolver(complaintReplySchema),
-    defaultValues: { body: '' },
-  });
-  const send = handleSubmit(async ({ body }) => {
-    setProblem(null);
-
-    const answer = await onReply(body);
-
-    if (answer === null) {
-      reset();
-    } else {
-      setProblem(answer);
-    }
-  });
+  const { control, problem, isSending, send } = useTextForm(
+    complaintReplySchema.shape.body,
+    onReply,
+    {
+      clearsWhenSent: true,
+    },
+  );
 
   return (
     <View className="gap-3">
@@ -55,14 +44,9 @@ function ReplyForm({ language, onReply }: ReplyFormProps) {
         description={`Emailed to them as written. They wrote in ${language}.`}
         kind="paragraph"
         label="Reply"
-        name="body"
+        name="text"
       />
-      <Button
-        isDisabled={formState.isSubmitting}
-        onPress={() => {
-          void send();
-        }}
-      >
+      <Button isDisabled={isSending} onPress={send}>
         Send reply
       </Button>
     </View>

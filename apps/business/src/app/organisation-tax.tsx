@@ -6,6 +6,7 @@ import {
 import { includesLine, roleCan, taxRulesFor, vatSettingsSchema } from '@mela/contracts';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
@@ -16,7 +17,6 @@ import { TaxForm } from '../features/organisation/tax-form';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useProblem } from '../shared/problem';
 import { api } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 
 /**
  * Settings › Organisation › Tax (decision 1026): read, saved on the API, and, for a Nepali organiser

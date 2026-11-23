@@ -1,5 +1,6 @@
 import type { AppointmentView, BookingView } from '@mela/contracts';
 import { whenInNepal } from '@mela/i18n';
+import { phoneText } from '@mela/native/phone-text';
 import { Text } from '@mela/native/text';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { Icon, type IconName } from '@mela/native/ui/icon';
@@ -9,7 +10,6 @@ import { Button } from 'heroui-native';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { phoneText } from '../../shared/phone-text';
 import { useShortWhen } from '../../shared/short-dates';
 import { useShortSlotText, useSlotText, type Names } from '../../shared/slot-text';
 

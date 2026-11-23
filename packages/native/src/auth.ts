@@ -10,6 +10,7 @@ import {
   emailOTPClient,
   multiSessionClient,
   organizationClient,
+  phoneNumberClient,
   twoFactorClient,
 } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
@@ -36,7 +37,8 @@ type NativeAuthArgs = { baseURL: string; client: NativeAppClient };
  * and the app named on every call. Two-step, organisations and several accounts on one phone, as
  * the dashboard has them (decision 991): the plugin keeps each account's signed copy beside the
  * session cookie, so the Expo plugin stores those too. The emailed code confirms a new account's
- * address, as signing up on the web does (decisions 761, 1022).
+ * address, as signing up on the web does (decisions 761, 1022), and signs a buyer in to Mela, as a
+ * texted code does (decision 1034).
  */
 export function createNativeAuth({ baseURL, client }: NativeAuthArgs) {
   return createAuthClient({
@@ -53,6 +55,7 @@ export function createNativeAuth({ baseURL, client }: NativeAuthArgs) {
       organizationClient(),
       multiSessionClient(),
       emailOTPClient(),
+      phoneNumberClient(),
     ],
   });
 }

@@ -1,6 +1,8 @@
 import { attempt, platformOrganizerChecksControllerReveal } from '@mela/api-client';
 import { revealedAccountSchema } from '@mela/contracts';
+import { confirm } from '@mela/native/action-menu';
 import { ErrorState } from '@mela/native/ui/empty-state';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -11,10 +13,8 @@ import { useState } from 'react';
 import { CheckPage } from '../features/console/check-page';
 import { checkQuery } from '../features/console/console-queries';
 import { useConsoleAction } from '../features/console/use-console-action';
-import { confirm } from '../shared/action-menu';
 import { useProblem } from '../shared/problem';
 import { api, useCurrentSession } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 
 /**
  * One organiser's check (decision 1029): read as it's opened, as its document links expire. An

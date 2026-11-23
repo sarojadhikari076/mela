@@ -1,10 +1,11 @@
-import { Screen } from '@mela/native/screen';
-import { Reveal } from '@mela/native/ui/reveal';
 import type { ReactElement, ReactNode } from 'react';
 import { Platform, type RefreshControlProps } from 'react-native';
 import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated';
 
+import { Screen } from '../screen';
+
 import { CompactTitleProvider, useCompactBar } from './compact-bar';
+import { Reveal } from './reveal';
 
 type TabScrollProps = {
   children: ReactNode;

@@ -1,4 +1,5 @@
 import { roleCan } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -14,7 +15,6 @@ import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { namesOf } from '../../shared/slot-text';
 import { HeaderAction, TabHeader } from '../../shared/tab-header';
-import { usePull } from '../../shared/use-pull';
 
 /** How long typing pauses before the list is searched again. */
 const SEARCH_PAUSE_MS = 300;

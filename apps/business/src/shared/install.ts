@@ -1,7 +1,10 @@
 import { THEME } from '@mela/native/appearance';
-import { isFirstLaunch, markLaunched } from '@mela/native/install';
+import {
+  isFirstLaunch,
+  markLaunched,
+  useClearingTheLastInstall as useClearing,
+} from '@mela/native/install';
 import { deleteEveryAccountDatabase } from '@mela/native/vault';
-import { useEffect, useState } from 'react';
 
 import { LOCK_SETTINGS } from './app-lock';
 import { PHONE } from './phone';
@@ -25,20 +28,11 @@ async function clearTheLastInstall(): Promise<void> {
   ]);
 }
 
+const rememberLaunched = () => {
+  markLaunched(APP);
+};
+
 /** True until a first launch has cleared the last install; false at once on any other. */
 export function useClearingTheLastInstall(): boolean {
-  const [isClearing, setIsClearing] = useState(IS_FIRST_LAUNCH);
-
-  useEffect(() => {
-    if (!IS_FIRST_LAUNCH) {
-      return;
-    }
-
-    void clearTheLastInstall().finally(() => {
-      markLaunched(APP);
-      setIsClearing(false);
-    });
-  }, []);
-
-  return isClearing;
+  return useClearing(IS_FIRST_LAUNCH, clearTheLastInstall, rememberLaunched);
 }

@@ -74,6 +74,9 @@ add none of their own except a phone's settings (app lock, notifications).
 
 ### Mela
 
+Built so far (decision 1035): the Tickets and Account tabs, an order's QR codes, signing in by
+code or password, Find my tickets, and an account's contacts. The rest below is to come.
+
 | Area | Screens | From | Phase |
 |---|---|---|---|
 | Account | Sign up and in five ways, proving another email or mobile, language, theme, delete account, sign out | New (decision 973) | B1, B2 |

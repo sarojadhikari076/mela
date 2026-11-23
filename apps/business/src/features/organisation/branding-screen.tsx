@@ -1,6 +1,7 @@
 import { BRAND_COLOR_IDS, BRAND_COLORS, type BrandColorId } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import * as Haptics from 'expo-haptics';
 import { Button, PressableFeedback } from 'heroui-native';
 import { useState } from 'react';
@@ -8,7 +9,6 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Notice } from '../../shared/form-parts';
-import { SettingsPage } from '../../shared/settings-page';
 
 export type BrandingScreenProps = {
   brandColor: BrandColorId;

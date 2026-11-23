@@ -2,12 +2,12 @@ import { MAX_SIGNED_IN_ACCOUNTS } from '@mela/contracts';
 import { Sheet } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
 import { IconTile } from '@mela/native/ui/icon-tile';
+import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Spinner } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { InitialsAvatar } from '../../shared/initials-avatar';
 import type { SignedInAccount } from '../../shared/session';
 
 type Person = Pick<SignedInAccount, 'name' | 'email'>;

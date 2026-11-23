@@ -1,11 +1,11 @@
 import type { BoxOfficeReport } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { IconTile } from '@mela/native/ui/icon-tile';
+import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { InitialsAvatar } from '../../shared/initials-avatar';
 import { EmptyLine, Section } from '../../shared/row-list';
 import { RunningPage } from '../../shared/running-page';
 

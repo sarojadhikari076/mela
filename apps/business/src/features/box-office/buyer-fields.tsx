@@ -1,13 +1,13 @@
 import { SMS_DIAL_CODES, type SmsCountry } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { IconTile } from '@mela/native/ui/icon-tile';
+import { PhoneField } from '@mela/native/ui/phone-field';
 import { Accordion } from 'heroui-native';
 import type { Control } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { FormField } from '../../shared/form-parts';
-import { PhoneField } from '../../shared/phone-field';
 
 import type { SaleValues } from './sale-values';
 

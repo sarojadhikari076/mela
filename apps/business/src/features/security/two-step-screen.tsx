@@ -6,6 +6,7 @@ import { IconTile } from '@mela/native/ui/icon-tile';
 import { Notice } from '@mela/native/ui/notice';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { Button, Card } from 'heroui-native';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -13,7 +14,6 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { FormField, Notice as Problem } from '../../shared/form-parts';
-import { SettingsPage } from '../../shared/settings-page';
 
 /** What turning it on hands back: the authenticator's link and the codes for a lost phone. */
 export type TwoStepSetup = { totpURI: string; backupCodes: string[] };

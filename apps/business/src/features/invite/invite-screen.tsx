@@ -1,6 +1,7 @@
 import type { InvitationPreview } from '@mela/contracts';
 import { Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
+import { AuthFrame } from '@mela/native/ui/auth-frame';
 import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { Button, SkeletonGroup, Spinner } from 'heroui-native';
@@ -8,7 +9,6 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { AuthFrame } from '../../shared/auth-frame';
 import { Notice } from '../../shared/form-parts';
 import { OrganisationMark } from '../../shared/organisation-mark';
 

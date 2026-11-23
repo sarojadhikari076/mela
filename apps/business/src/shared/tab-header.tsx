@@ -1,14 +1,14 @@
 import { initials } from '@mela/i18n';
 import { Text } from '@mela/native/text';
+import { useCompactTitle } from '@mela/native/ui/compact-bar';
 import { Icon, type IconName } from '@mela/native/ui/icon';
+import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { useRouter } from 'expo-router';
 import { cn, PressableFeedback } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { useCompactTitle } from './compact-bar';
-import { InitialsAvatar } from './initials-avatar';
 import { useActiveOrganisation } from './organisations';
 import { useCurrentSession } from './session';
 

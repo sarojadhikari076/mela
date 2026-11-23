@@ -4,6 +4,7 @@ import {
   platformComplaintsControllerReply,
 } from '@mela/api-client';
 import { ErrorState } from '@mela/native/ui/empty-state';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -14,7 +15,6 @@ import { CONSOLE_KEY, complaintQuery } from '../features/console/console-queries
 import { useConsoleAction } from '../features/console/use-console-action';
 import { useProblem } from '../shared/problem';
 import { api, useCurrentSession } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 
 /**
  * One complaint (decision 1029): an admin or support replies, takes it or hands it back, and

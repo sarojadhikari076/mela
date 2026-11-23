@@ -1,9 +1,9 @@
 import { attempt } from '@mela/api-client';
+import { confirm, type MenuAction } from '@mela/native/action-menu';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useToast } from 'heroui-native';
 
-import { confirm, type MenuAction } from '../../shared/action-menu';
 import { useProblem } from '../../shared/problem';
 
 import { ACTIONS, type ConsoleAction } from './console-actions';

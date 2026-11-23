@@ -1,5 +1,6 @@
 import { needsPlatformTwoFactor, type CurrencyCode } from '@mela/contracts';
 import { Notice } from '@mela/native/ui/notice';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -7,7 +8,6 @@ import { useState } from 'react';
 import { ConsoleHome } from '../features/console/console-home';
 import { overviewQuery } from '../features/console/console-queries';
 import { useCurrentSession } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 
 /**
  * Mela's console (decision 1029): for Mela's own staff only, as on the web, and only once their

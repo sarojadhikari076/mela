@@ -1,5 +1,6 @@
 import { MAX_ENTERTAINMENT_TAX_BP } from '@mela/contracts';
 import { dateInNepal } from '@mela/i18n';
+import { usePull } from '@mela/native/pull';
 import { useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
@@ -10,7 +11,6 @@ import { recentTaxPeriods } from '../features/finance/tax-periods';
 import { TaxScreen } from '../features/finance/tax-screen';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useCsvShare } from '../shared/pdf';
-import { usePull } from '../shared/use-pull';
 import { useSettled } from '../shared/use-settled';
 
 /** The Nepali months offered: this one and the three before, as a return is filed monthly. */

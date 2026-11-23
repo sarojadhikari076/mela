@@ -1,7 +1,9 @@
-import { SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
-import { Reveal } from '@mela/native/ui/reveal';
 import type { ReactNode } from 'react';
 import { ScrollView } from 'react-native';
+
+import { SCROLLS_BELOW_HEADER, Screen } from '../screen';
+
+import { Reveal } from './reveal';
 
 type SettingsPageProps = { children: ReactNode };
 

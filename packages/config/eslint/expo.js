@@ -45,9 +45,9 @@ export const expo = defineConfig(
     },
   },
   {
-    // Metro and Jest load their configs, and Jest its resolver, with `require`; Expo's own
-    // config helpers are CommonJS.
-    files: ['metro.config.cjs', 'jest.config.cjs', 'test/**/*.cjs'],
+    // Metro, Jest and dependency-cruiser load their configs, and Jest its resolver, with
+    // `require`; Expo's own config helpers are CommonJS.
+    files: ['metro.config.cjs', 'jest.config.cjs', '.dependency-cruiser.cjs', 'test/**/*.cjs'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {

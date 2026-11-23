@@ -1,7 +1,9 @@
 import { formatDate } from '@mela/i18n';
+import { showMenu } from '@mela/native/action-menu';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { Icon } from '@mela/native/ui/icon';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
@@ -9,9 +11,7 @@ import { Button, Chip } from 'heroui-native';
 
 import { noticesQuery } from '../features/console/platform-queries';
 import { useConsoleAction } from '../features/console/use-console-action';
-import { showMenu } from '../shared/action-menu';
 import { useCurrentSession } from '../shared/session';
-import { SettingsPage } from '../shared/settings-page';
 
 const STATE_COLORS = { SHOWING: 'success', SCHEDULED: 'warning', ENDED: 'default' } as const;
 const STATE_LABELS = { SHOWING: 'Showing', SCHEDULED: 'Waiting to show', ENDED: 'Ended' } as const;

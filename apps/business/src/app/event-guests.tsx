@@ -1,4 +1,5 @@
 import { roleCan, type EventView, type GuestStatus } from '@mela/contracts';
+import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -9,7 +10,6 @@ import { guestListQuery } from '../features/guests/guests-query';
 import { GuestsScreen } from '../features/guests/guests-screen';
 import { entryTickets, eventTicketsQuery } from '../shared/event-running';
 import { useActiveOrganisation } from '../shared/organisations';
-import { usePull } from '../shared/use-pull';
 import { useSettled } from '../shared/use-settled';
 
 const SEARCH_DELAY_MS = 300;

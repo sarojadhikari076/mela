@@ -1,5 +1,6 @@
 import { optionGroupsControllerCreate, optionGroupsControllerRemove } from '@mela/api-client';
 import { DEFAULT_CURRENCY, toCurrencyCode } from '@mela/contracts';
+import { showMenu } from '@mela/native/action-menu';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
@@ -8,7 +9,6 @@ import { OptionsScreen } from '../features/event-setup/options-screen';
 import { optionGroupsQuery, ticketTypesQuery } from '../features/event-setup/setup-queries';
 import { useSetupCall } from '../features/event-setup/use-setup-call';
 import { eventQuery } from '../features/events/events-query';
-import { showMenu } from '../shared/action-menu';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
 
