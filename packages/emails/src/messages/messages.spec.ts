@@ -6,6 +6,8 @@ import { complaintsEn } from './complaints.js';
 import { en } from './en.js';
 import { moneyNe } from './money-ne.js';
 import { moneyEn } from './money.js';
+import { myDataNe } from './my-data-ne.js';
+import { myDataEn } from './my-data.js';
 import { ne } from './ne.js';
 import { pushNe } from './push-ne.js';
 import { pushEn } from './push.js';
@@ -45,5 +47,11 @@ describe('the team’s and accounts’ emails in Nepali', () => {
     ];
 
     expect(namespaces.filter((name, index) => namespaces.indexOf(name) !== index)).toEqual([]);
+  });
+});
+
+describe('the codes for a buyer’s data in Nepali', () => {
+  it('have every English message, each taking the same values and tags', () => {
+    expect(translationProblems(myDataEn, myDataNe)).toEqual([]);
   });
 });

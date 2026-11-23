@@ -4,6 +4,7 @@ import '../global.css';
 import { AppRoot } from '@mela/native/app-root';
 import { applySavedTheme } from '@mela/native/appearance';
 import { connectQueriesToDevice } from '@mela/native/device';
+import { showPushesWhileOpen } from '@mela/native/push';
 import { SplashScreen, Stack } from 'expo-router';
 import { useThemeColor } from 'heroui-native';
 import { Platform, View } from 'react-native';
@@ -18,7 +19,6 @@ import { useSignOutAsking } from '../shared/door-sign-out';
 import { IS_FIRST_LAUNCH, useClearingTheLastInstall } from '../shared/install';
 import { LanguageProvider, useReadingLanguage } from '../shared/language';
 import { PHONE } from '../shared/phone';
-import { showPushesWhileOpen } from '../shared/push';
 import { usePushOnThisPhone } from '../shared/push-taps';
 import { ROOT, useCurrentSession } from '../shared/session';
 

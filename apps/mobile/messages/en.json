@@ -67,7 +67,10 @@
     "shareWarning": "Anyone you share your tickets with can open them.",
     "shareText": "My tickets for {event}",
     "calendarNote": "Your tickets are order {code}. Open them in Mela, or from your confirmation email.",
-    "calendarFailed": "Your calendar couldn’t be opened. Try again."
+    "calendarFailed": "Your calendar couldn’t be opened. Try again.",
+    "helpTitle": "Need help?",
+    "report": "Report a problem",
+    "reportHint": "Lost something, or something wrong at the event? Tell {organiser}."
   },
   "signIn": {
     "title": "Sign in to Mela",
@@ -145,7 +148,21 @@
     "removeFailed": "It couldn’t be removed. Try again.",
     "signOutGiftsTitle": "{count, plural, one {# gift hasn’t reached Mela yet} other {# gifts haven’t reached Mela yet}}",
     "signOutGiftsBody": "They were written at a gift table on this phone. Signing out deletes them. Open the gift table with signal first to send them.",
-    "signOutGiftsYes": "Sign out and delete them"
+    "signOutGiftsYes": "Sign out and delete them",
+    "notifications": "Notifications",
+    "helpTitle": "Help",
+    "problems": "Problems you reported",
+    "problemsHint": "Follow them, and answer the organiser",
+    "complain": "Complain to Mela",
+    "complainHint": "When an organiser hasn’t put it right",
+    "myData": "Your data",
+    "myDataHint": "A copy, or deleting your account",
+    "legalTitle": "Legal",
+    "legal": {
+      "terms": "Terms of use",
+      "privacy": "Privacy notice",
+      "cookies": "Cookies"
+    }
   },
   "countries": {
     "NP": "Nepal",
@@ -364,7 +381,13 @@
     "QUOTE_NO_PHONE": "The venue has no mobile number for you yet. Ask them to add it.",
     "QUOTE_CODE_LIMIT": "Too many codes. Wait a minute, or ask the venue.",
     "QUOTE_CODE_NOT_VALID": "That code isn’t right, or it has expired. Ask for a new one.",
-    "QUOTE_NOT_TEXTED": "The code didn’t go. Try again in a moment."
+    "QUOTE_NOT_TEXTED": "The code didn’t go. Try again in a moment.",
+    "ISSUE_NOT_FOUND": "This report can’t be found",
+    "ISSUE_CLOSED": "This report is closed, so it can’t take replies",
+    "ISSUE_REPORTING_CLOSED": "This event isn’t taking reports any more",
+    "FEATURE_OFF": "This organiser isn’t taking reports in Mela",
+    "ACCOUNT_ON_A_TEAM": "This account is on an organiser’s team, so delete it in Mela Business",
+    "ACCOUNT_NOT_PROVED": "Prove the email or mobile you sign in with first"
   },
   "picker": {
     "title": "Tickets",
@@ -1017,5 +1040,168 @@
     "invitations": "Invitations",
     "invitedBy": "{family} invites you",
     "invitedAs": "As {household}"
+  },
+  "help": {
+    "reportTitle": "Report a problem",
+    "reportLead": "{organiser} sees it with your order, {code}.",
+    "close": "Close",
+    "aboutTitle": "What is it about?",
+    "kinds": {
+      "LOST_ITEM": "Lost something",
+      "FOUND_ITEM": "Found something",
+      "SAFETY": "Safety concern",
+      "ACCESSIBILITY": "Accessibility",
+      "TICKETS_ENTRY": "Tickets or entry",
+      "FACILITIES": "Toilets, water or facilities",
+      "OTHER": "Something else"
+    },
+    "emergencyTitle": "If anyone is in danger",
+    "emergency": "Call {number} now, or tell a steward or security on site. Reports aren’t watched around the clock.",
+    "emergencyNoNumber": "Call the local emergency number now, or tell a steward or security on site. Reports aren’t watched around the clock.",
+    "happened": "What happened?",
+    "happenedPlaceholder": "Say what, where and when, such as “a blue rucksack, by the main stage bar, around 9pm”",
+    "contactTitle": "How to reach you",
+    "contactNote": "{organiser} sees what you write and how to reach you, and nothing else of yours.",
+    "name": "Your name",
+    "email": "Email",
+    "emailSignedIn": "Replies come here in Mela, and by email.",
+    "emailSignedOut": "We email you a link to follow it and read the replies.",
+    "phone": "Mobile (optional)",
+    "send": "Send report",
+    "privacy": "Mela passes your report to the organiser. Mela keeps it as long as the organiser’s records need it.",
+    "errors": {
+      "kind": "Choose what it’s about",
+      "happened": "Say in a few words what happened",
+      "name": "Enter your name",
+      "email": "Enter an email address, like you@example.com",
+      "phone": "Enter a phone number, like 07700 900123"
+    },
+    "sentTitle": "Sent: {reference}",
+    "sentBody": "We’ve passed your report to {organiser} and emailed you a link to follow it. Keep the reference to quote at the information point.",
+    "done": "Done",
+    "cantReportTitle": "This order can’t be opened here",
+    "cantReportHint": "Open it from Tickets, or from the link in its email, and report the problem from there.",
+    "unreachable": "Mela can’t be reached. Check your signal and try again.",
+    "problemsTitle": "Problems you reported",
+    "noneTitle": "No problems reported",
+    "noneBody": "Report a problem from an order’s page in Tickets, and follow it here.",
+    "newReply": "New reply",
+    "statuses": {
+      "OPEN": "Open",
+      "IN_PROGRESS": "In progress",
+      "RESOLVED": "Resolved",
+      "CLOSED": "Closed"
+    },
+    "threadLead": "{event}, to {organiser}",
+    "you": "You",
+    "replyLabel": "Your reply",
+    "replyPlaceholder": "Write to {organiser}",
+    "sendReply": "Send reply",
+    "closed": "This report is closed, so it can’t take replies. If something new happens, report it from the order.",
+    "cantOpenTitle": "This report can’t be opened",
+    "cantOpenHint": "Open it from Problems you reported, or from the link in its email."
+  },
+  "complaints": {
+    "title": "Complain to Mela",
+    "lead": "For when an organiser hasn’t put something right. Mela answers within 15 days. A problem at an event goes to its organiser, from your order.",
+    "aboutTitle": "What is it about?",
+    "categories": {
+      "TICKETS": "Tickets",
+      "REFUND": "A refund",
+      "EVENT": "An event",
+      "PAYMENT": "A payment",
+      "PRIVACY": "Privacy",
+      "OTHER": "Something else"
+    },
+    "message": "What happened?",
+    "contactTitle": "How to reach you",
+    "name": "Your name",
+    "email": "Email",
+    "orderCode": "Order code (optional)",
+    "orderCodeHint": "As it is on your tickets, if it’s about an order",
+    "send": "Send complaint",
+    "errors": {
+      "category": "Choose what it’s about",
+      "message": "Tell us what happened",
+      "name": "Enter your name",
+      "email": "Enter an email address, like you@example.com",
+      "orderCode": "Enter the order code as it is on your tickets, like ML-7K3M9Q"
+    },
+    "sentTitle": "Sent: {reference}",
+    "sentBody": "We’ve emailed you a copy. Mela answers by {date}.",
+    "done": "Done",
+    "unreachable": "Mela can’t be reached. Check your signal and try again."
+  },
+  "myData": {
+    "title": "Your data",
+    "copyTitle": "A copy",
+    "copy": "Download a copy",
+    "copyHint": "Everything Mela holds about you, as a file",
+    "copyNote": "Your orders, the answers you gave, what you reported and your family’s bookings, for every email and mobile on your account.",
+    "copyFailed": "The copy couldn’t be made. Check your signal and try again.",
+    "fileName": "mela-my-data",
+    "deleteTitle": "Delete your account",
+    "delete": "Delete account",
+    "deleteNote": "Your account goes, with your name, address, phone and answers on everything it reaches. Organisers keep what they were paid, without you on it.",
+    "happens": {
+      "goes": "Your account, its emails and mobiles, and every phone signed in to it go.",
+      "orders": "Your orders stay with their organisers, as the law asks, without your name, address, phone or answers. Tickets you still hold stop showing your name.",
+      "families": "A venue keeps the payments and receipts for your family’s bookings. Your sagun ledger is deleted.",
+      "final": "This can’t be undone."
+    },
+    "codeGoesTo": "To make sure it’s you, we send a code to {contact}.",
+    "sendCode": "Send me a code",
+    "code": "Code",
+    "codeSent": "We sent it to {contact}. It works once, for 15 minutes.",
+    "codeError": "Enter the 6 characters we sent you",
+    "sendAgain": "Send a new code",
+    "deleteForGood": "Delete my account",
+    "confirmTitle": "Delete your account?",
+    "confirmBody": "This can’t be undone.",
+    "deleted": "Your account is deleted"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "pushesTitle": "Push notifications",
+    "note": "These follow your account to every phone. A notification never shows a code, an amount, a number or an address.",
+    "unavailable": "This build of Mela can’t receive notifications.",
+    "off": "Notifications are off on this phone",
+    "turnOn": "Turn on",
+    "openSettings": "Open Settings",
+    "failed": "That didn’t save. Check your signal and try again.",
+    "kinds": {
+      "TICKETS_READY": {
+        "label": "Tickets ready",
+        "note": "When your tickets are in Mela, ready for the door"
+      },
+      "EVENT_TOMORROW": {
+        "label": "The day before",
+        "note": "The day before an event you have tickets for"
+      },
+      "EVENT_CHANGED": {
+        "label": "Changes and cancellations",
+        "note": "When an event moves, or is cancelled"
+      },
+      "PROBLEM_REPLY": {
+        "label": "Replies to your reports",
+        "note": "When an organiser answers a problem you reported"
+      },
+      "HOUSEHOLD_ANSWERED": {
+        "label": "Guests’ answers",
+        "note": "When a household answers your invitation"
+      },
+      "BLESSING_WAITING": {
+        "label": "Blessings from abroad",
+        "note": "When a blessing waits for you to let it through"
+      }
+    }
+  },
+  "push": {
+    "channel": "Tickets and functions",
+    "notHere": "That notification was for an account that isn’t signed in here.",
+    "offer": "Know when it matters",
+    "offerLead": "Mela can tell you when your tickets are ready, the day before, if an event changes, and when an organiser replies. Never a code or an amount.",
+    "turnOn": "Turn on notifications",
+    "notNow": "Not now"
   }
 }

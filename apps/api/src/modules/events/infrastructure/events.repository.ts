@@ -229,7 +229,18 @@ export class EventsRepository {
   detailsIn(transaction: TenantTransaction, id: string) {
     return transaction.event.findUnique({
       where: { id },
-      select: { name: true, status: true, feeMode: true, publishAt: true, timezone: true },
+      select: {
+        name: true,
+        status: true,
+        feeMode: true,
+        publishAt: true,
+        timezone: true,
+        // Where and when, so an edit that moves a published event tells its buyers (1050).
+        venueName: true,
+        venueAddress: true,
+        city: true,
+        occurrences: { select: { startsAt: true, endsAt: true }, take: 1 },
+      },
     });
   }
 

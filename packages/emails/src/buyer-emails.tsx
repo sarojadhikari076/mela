@@ -171,6 +171,11 @@ const DATA_CODE_WORDS = {
     footer: 'erasureFooter',
     body: ['erasureBody', 'erasureOrders', 'erasureCopy'],
   },
+  deletion: {
+    eyebrow: 'deletionEyebrow',
+    footer: 'deletionFooter',
+    body: ['deletionBody', 'erasureOrders'],
+  },
 } as const;
 
 function renderDataCodeEmail(
@@ -204,4 +209,11 @@ export function renderBuyerDataEmail(args: RenderBuyerDataEmailArgs): Promise<Re
 /** The code that deletes a buyer's details, saying what goes and what has to stay. */
 export function renderErasureCodeEmail(args: RenderBuyerDataEmailArgs): Promise<RenderedEmail> {
   return renderDataCodeEmail('erasure', args);
+}
+
+/** The code that closes a buyer account and erases what it reaches (decision 1048). */
+export function renderAccountDeletionCodeEmail(
+  args: RenderBuyerDataEmailArgs,
+): Promise<RenderedEmail> {
+  return renderDataCodeEmail('deletion', args);
 }

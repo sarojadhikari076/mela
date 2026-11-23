@@ -7,7 +7,7 @@ import { Section } from '@mela/native/ui/section';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { TabScroll } from '@mela/native/ui/tab-scroll';
 import { Button } from 'heroui-native';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { View, type RefreshControlProps } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -91,6 +91,8 @@ export type TicketsScreenProps = {
   onFind: () => void;
   onAddContact: () => void;
   refreshControl?: ReactElement<RefreshControlProps>;
+  /** Something offered once over the tickets, such as pushes (decision 1050). */
+  offer?: ReactNode;
 };
 
 /** The account's orders with the phone's own beside them, each once, the account's as it said. */
@@ -149,6 +151,7 @@ export function TicketsScreen({
   onFind,
   onAddContact,
   refreshControl,
+  offer,
 }: TicketsScreenProps) {
   const t = useTranslations('tickets');
   const words = useTranslations('common');
@@ -178,7 +181,10 @@ export function TicketsScreen({
           title={t('noneTitle')}
         />
       ) : (
-        <Groups now={now} onOpen={onOpen} orders={withKept(orders, kept)} />
+        <>
+          {offer}
+          <Groups now={now} onOpen={onOpen} orders={withKept(orders, kept)} />
+        </>
       )}
     </TabScroll>
   );

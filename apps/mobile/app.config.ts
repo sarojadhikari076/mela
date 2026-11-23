@@ -99,6 +99,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Gifts written at the gift table with no signal are sent while the app is away, when iOS or
     // Android allow (decision 952's rules on a phone).
     'expo-background-task',
+    // Tickets ready, the day before, a change, a family's guests and a reply (decision 1050),
+    // with Android's small icon in the house's red, as Mela Business's.
+    ['expo-notifications', { icon: './assets/monochrome-icon.png', color: '#e50914' }],
     // The family's own sagun QR for the page from abroad, from the phone's photos (decision 963).
     // Never the camera.
     [
@@ -113,4 +116,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // The app's name under its icon on a phone set to Nepali.
   locales: { ne: './locales/ne.json' },
   experiments: EXPERIMENTS,
+  // The EAS project push tokens are issued for (doc 12's M0). Until it exists, Mela registers no
+  // device, and Account › Notifications says so (decision 1050).
+  extra: {
+    eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
+  },
 });

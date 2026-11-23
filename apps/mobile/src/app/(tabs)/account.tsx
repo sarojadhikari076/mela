@@ -3,11 +3,13 @@ import { confirm, showMenu } from '@mela/native/action-menu';
 import { useThemeChoice } from '@mela/native/appearance';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+import { openBrowserAsync } from 'expo-web-browser';
 import { useToast } from 'heroui-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { contactsQuery, useChooseLanguage } from '../../features/account/account-query';
 import { AccountScreen, contactText } from '../../features/account/account-screen';
+import { WEB_URL } from '../../lib/config';
 import { unsentGifts } from '../../shared/gift-store';
 import { PHONE } from '../../shared/phone';
 import { api, useCurrentSession, useSignOut } from '../../shared/session';
@@ -32,6 +34,24 @@ export default function AccountRoute() {
   return (
     <AccountScreen
       contacts={contacts.data}
+      help={{
+        onNotifications: () => {
+          router.push('/notifications');
+        },
+        onProblems: () => {
+          router.push('/problems');
+        },
+        onComplain: () => {
+          router.push('/complaints');
+        },
+        onMyData: () => {
+          router.push('/my-data');
+        },
+        // The storefront's own pages, in the app's language: English has no prefix there.
+        onLegal: (page) => {
+          void openBrowserAsync(`${WEB_URL}${language === 'ne' ? '/ne' : ''}/${page}`);
+        },
+      }}
       language={language}
       onAddContact={() => {
         router.push('/add-contact');

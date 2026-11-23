@@ -1,3 +1,4 @@
+import { CAN_TAKE_PUSHES, pushPermissionQuery, useAskForPushes } from '@mela/native/push';
 import { useQuery } from '@tanstack/react-query';
 import { openSettings } from 'expo-linking';
 import { Stack } from 'expo-router';
@@ -5,13 +6,7 @@ import { useTranslations } from 'use-intl';
 
 import { NotificationsScreen } from '../features/settings/notifications-screen';
 import { preferencesQuery, useChangePreference } from '../features/settings/push-preferences';
-import {
-  CAN_TAKE_PUSHES,
-  emailKindsFor,
-  pushKindsFor,
-  pushPermissionQuery,
-  useAskForPushes,
-} from '../shared/push';
+import { emailKindsFor, pushKindsFor } from '../shared/push';
 import { useCurrentSession } from '../shared/session';
 
 /** Settings › Notifications: the pushes and emails the account gets (decisions 846 and 1001). */

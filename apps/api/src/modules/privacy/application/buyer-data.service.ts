@@ -1,7 +1,9 @@
 import {
   DEFAULT_LANGUAGE,
   lookupContactOf,
+  type AccountDataExport,
   type BuyerDataExport,
+  type LookupContact,
   type RequestBuyerData,
   type VerifyBuyerData,
 } from '@mela/contracts';
@@ -25,6 +27,32 @@ function attendeesOf(value: unknown): Record<string, unknown>[] {
   return value.filter(
     (entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null,
   );
+}
+
+type ReportRow = Awaited<ReturnType<BuyerDataRepository['reportsFor']>>[number];
+
+/** A report as the download lists it: the reporter's words and the team's public replies. */
+function exportedReport(report: ReportRow): BuyerDataExport['reports'][number] {
+  return {
+    reference: report.reference,
+    kind: report.kind,
+    status: report.status,
+    createdAt: report.createdAt.toISOString(),
+    eventName: report.event.name,
+    reporterName: report.reporterName,
+    reporterEmail: report.reporterEmail,
+    reporterPhone: report.reporterPhone,
+    summary: report.summary,
+    details: report.details,
+    item: report.item,
+    location: report.location,
+    happenedWhen: report.happenedWhen,
+    messages: report.messages.map((message) => ({
+      authorName: message.authorName,
+      body: message.body,
+      createdAt: message.createdAt.toISOString(),
+    })),
+  };
 }
 
 /**
@@ -60,6 +88,36 @@ export class BuyerDataService {
 
     await this.codes.spend(contact, body.code, 'privacy');
 
+    return this.exportOf(contact);
+  }
+
+  /**
+   * A buyer account's own copy (decision 1048): My data's download for each contact it proved, as
+   * each one's code would open it, and the reports made from the account itself.
+   */
+  async exportForAccount(
+    userId: string,
+    contacts: readonly LookupContact[],
+  ): Promise<AccountDataExport> {
+    const [account, exports, reports] = await Promise.all([
+      this.buyer.accountById(userId),
+      Promise.all(contacts.map((contact) => this.exportOf(contact))),
+      this.buyer.reportsOfAccount(userId),
+    ]);
+
+    return {
+      requestedAt: this.clock.now().toISOString(),
+      account: {
+        name: account?.name ?? '',
+        createdAt: (account?.createdAt ?? this.clock.now()).toISOString(),
+      },
+      contacts: exports,
+      reports: reports.map(exportedReport),
+    };
+  }
+
+  /** Everything one proved contact reaches, which only a spent code or a session may ask for. */
+  private async exportOf(contact: LookupContact): Promise<BuyerDataExport> {
     const [orders, reports, account, complaints, bookings] = await Promise.all([
       this.buyer.ordersFor(contact),
       this.buyer.reportsFor(contact),
@@ -98,26 +156,7 @@ export class BuyerDataService {
         answers: order.answers,
         tickets: order.tickets,
       })),
-      reports: reports.map((report) => ({
-        reference: report.reference,
-        kind: report.kind,
-        status: report.status,
-        createdAt: report.createdAt.toISOString(),
-        eventName: report.event.name,
-        reporterName: report.reporterName,
-        reporterEmail: report.reporterEmail,
-        reporterPhone: report.reporterPhone,
-        summary: report.summary,
-        details: report.details,
-        item: report.item,
-        location: report.location,
-        happenedWhen: report.happenedWhen,
-        messages: report.messages.map((message) => ({
-          authorName: message.authorName,
-          body: message.body,
-          createdAt: message.createdAt.toISOString(),
-        })),
-      })),
+      reports: reports.map(exportedReport),
       complaints: complaints.map((complaint) => ({
         ...complaint,
         createdAt: complaint.createdAt.toISOString(),

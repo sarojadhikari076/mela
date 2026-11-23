@@ -67,6 +67,9 @@ model Issue {
   reporterName   String        @default("") @map("reporter_name")
   reporterEmail  String        @default("") @map("reporter_email")
   reporterPhone  String        @default("") @map("reporter_phone")
+  // The buyer account it was reported from, signed in to Mela or the storefront, which follows it
+  // and is pushed the team's replies (decision 1049). It goes with the account.
+  reporterUserId String?       @map("reporter_user_id") @db.Uuid
   // The language they reported in, `en` or `ne`, which every email to them is written in
   // (decisions 441 and 442). Checked by `issue_language_known`.
   language       String        @default("en")
@@ -86,6 +89,7 @@ model Issue {
 
   event     Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
   order     Order?         @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  reporter  User?          @relation(fields: [reporterUserId], references: [id], onDelete: SetNull)
   related   Issue?         @relation("RelatedIssue", fields: [relatedIssueId], references: [id], onDelete: SetNull)
   relatedTo Issue[]        @relation("RelatedIssue")
   messages  IssueMessage[]
@@ -98,6 +102,8 @@ model Issue {
   @@index([relatedIssueId])
   // My data finds what someone reported across every organisation.
   @@index([reporterEmail])
+  // An account's own reports, in Mela's Problems.
+  @@index([reporterUserId])
   @@map("issue")
 }
 

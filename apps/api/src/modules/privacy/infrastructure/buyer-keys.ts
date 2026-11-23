@@ -50,3 +50,22 @@ export function buyerKeysOf(contact: LookupContact): BuyerKeys {
     bookings: { familyPhone: contact.phone, phoneVerifiedAt: { not: null } },
   };
 }
+
+/** Matches no row: a key for something this person can't have. */
+const NOTHING = { id: { in: [] } };
+
+/**
+ * The reports an account made signed in (decision 1049), which no contact of theirs may reach:
+ * a phone-only account's report carries an address it never proved. Nothing else is keyed on the
+ * account, as everything it bought it reaches through its contacts.
+ */
+export function accountReportKeys(userId: string): BuyerKeys {
+  return {
+    orders: NOTHING,
+    checkouts: NOTHING,
+    reports: { reporterUserId: userId },
+    complaints: null,
+    accountEmail: null,
+    bookings: null,
+  };
+}

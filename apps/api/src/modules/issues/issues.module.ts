@@ -7,6 +7,7 @@ import { PlatformSettingsModule } from '../platform-settings/index.js';
 
 import { IssuesController } from './api/issues.controller.js';
 import { ReporterIssuesController } from './api/reporter-issues.controller.js';
+import { AccountReports } from './application/account-reports.js';
 import { IssuesService } from './application/issues.service.js';
 import { ReporterIssuesService } from './application/reporter-issues.service.js';
 import { IssuesRepository } from './infrastructure/issues.repository.js';
@@ -18,8 +19,9 @@ import { IssuesRepository } from './infrastructure/issues.repository.js';
 @Module({
   imports: [EventsModule, OrdersModule, OrganizationsModule, PlatformSettingsModule],
   controllers: [IssuesController, ReporterIssuesController],
-  providers: [IssuesRepository, IssuesService, ReporterIssuesService],
-  // The bell shows how many reports wait, beside catalog's alerts (decision 286).
-  exports: [IssuesService],
+  providers: [AccountReports, IssuesRepository, IssuesService, ReporterIssuesService],
+  // The bell shows how many reports wait, beside catalog's alerts (decision 286); a buyer account
+  // reports and follows its own through `buyers` (decision 1049).
+  exports: [AccountReports, IssuesService, ReporterIssuesService],
 })
 export class IssuesModule {}

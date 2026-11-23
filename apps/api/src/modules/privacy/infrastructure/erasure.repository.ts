@@ -1,19 +1,27 @@
-import type { ErasureResult, LookupContact } from '@mela/contracts';
+import type { AccountDeletion, ErasureResult } from '@mela/contracts';
 import { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
-import { spellingsOf } from '#core/sms/phone-numbers.js';
 
+import { AccountOnTeamError } from '../domain/erasure-errors.js';
 import { ERASED_NAME, scrubText } from '../domain/erasure.js';
 
 import { eraseBookings } from './booking-erasure.js';
-import { buyerKeysOf, type BuyerKeys } from './buyer-keys.js';
+import type { BuyerKeys } from './buyer-keys.js';
 import { eraseComplaints } from './complaint-erasure.js';
+import { added, NOTHING_ERASED, type Erased } from './erasure-counts.js';
+import { identifiersOf, type Identifiers } from './erasure-identifiers.js';
 import type { ErasureWrite, ScrubTerm } from './erasure-write.js';
 import { FamilyPackErasure } from './family-pack-erasure.js';
 
 export type { ScrubTerm } from './erasure-write.js';
+
+/**
+ * One person to erase: what reaches them, the number whose own gift book goes with them (decision
+ * 957), and who they become in what is kept.
+ */
+export type ErasureTarget = { keys: BuyerKeys; phone: string | null; write: ErasureWrite };
 
 /**
  * Erasure is rare and its code is spent before it starts, so it is given longer than Prisma's five
@@ -24,14 +32,6 @@ const ERASURE_TRANSACTION = { timeout: 30_000 };
 const REWRITE_CHUNK = 500;
 
 type TimelineEntry = { id: string; actorName: string; data: Prisma.JsonValue };
-
-/** What a person's free text may name them by, read before anything is changed. */
-export type Identifiers = {
-  /** Every address on their rows, which become the pseudonym's. */
-  emails: string[];
-  /** Names and every spelling of their numbers, which become `ERASED_NAME`. */
-  others: string[];
-};
 
 /**
  * The empty address fields an erased order and checkout are left with. A number goes with its
@@ -77,95 +77,90 @@ export class ErasureRepository {
     private readonly familyPack: FamilyPackErasure,
   ) {}
 
-  /**
-   * Every spelling of this person that free text might hold, read before anything is changed. The
-   * names and numbers come from their own rows, because that is where they typed them; a number
-   * is also looked for as people write it at home, `07400 123456` as well as `+447400123456`.
-   */
-  async identifiersFor(contact: LookupContact): Promise<Identifiers> {
-    const keys = buyerKeysOf(contact);
-    const person = { firstName: true, lastName: true, phone: true, email: true } as const;
-    const [orders, checkouts, issues] = await Promise.all([
-      this.prisma.order.findMany({ where: keys.orders, select: person }),
-      this.prisma.checkout.findMany({ where: keys.checkouts, select: person }),
-      keys.reports === null
-        ? []
-        : this.prisma.issue.findMany({
-            where: keys.reports,
-            select: { reporterName: true, reporterPhone: true },
-          }),
-    ]);
-
-    const emails = new Set('email' in contact ? [contact.email] : []);
-    const others = new Set<string>();
-    const addPhone = (phone: string) => {
-      for (const spelling of phone === '' ? [] : spellingsOf(phone)) {
-        others.add(spelling);
-      }
-    };
-
-    for (const { firstName, lastName, phone, email } of [...orders, ...checkouts]) {
-      // The full name first, so "Ada Byron" is replaced once rather than as two separate words.
-      others.add(`${firstName} ${lastName}`.trim());
-      others.add(firstName);
-      others.add(lastName);
-      addPhone(phone);
-      emails.add(email);
-    }
-
-    for (const { reporterName, reporterPhone } of issues) {
-      others.add(reporterName);
-      addPhone(reporterPhone);
-    }
-
-    others.delete('');
-    emails.delete('');
-
-    // Longest first, so a full name is taken out before either half of it is.
-    const byLength = (a: string, b: string) => b.length - a.length;
-
-    return { emails: [...emails].sort(byLength), others: [...others].sort(byLength) };
+  /** How the person these keys reach was written down, read before anything is changed. */
+  identifiersFor(keys: BuyerKeys, ownEmails: readonly string[]): Promise<Identifiers> {
+    return identifiersOf(this.prisma, keys, ownEmails);
   }
 
   /**
    * One transaction, because a half-erased person is worse than either end of it: the rows that
    * still name them would have no copy of their data left to explain why.
    */
-  async erase(contact: LookupContact, write: ErasureWrite): Promise<ErasureResult> {
-    const keys = buyerKeysOf(contact);
+  async erase(target: ErasureTarget): Promise<ErasureResult> {
     const { result, images } = await this.prisma.$transaction(async (transaction) => {
-      const [orders, tickets, answers] = await this.eraseOrders(transaction, keys, write);
-      const checkouts = await this.eraseCheckouts(transaction, keys, write);
-      const reports = await this.eraseReports(transaction, keys, write);
-
-      await eraseComplaints(transaction, keys.complaints, write);
-      const pack = await this.familyPack.erase(
-        transaction,
-        keys.bookings,
-        'phone' in contact ? contact.phone : null,
-      );
-      const bookings = await eraseBookings(transaction, keys.bookings, write);
-      const account = await this.eraseAccount(transaction, keys);
+      const { erased, images: taken } = await this.eraseIn(transaction, target);
+      const account = await this.eraseAccount(transaction, target.keys);
 
       return {
-        images: pack.images,
-        result: {
-          erasedAt: write.now.toISOString(),
-          orders,
-          tickets,
-          answers,
-          checkouts,
-          reports,
-          bookings,
-          gifts: pack.gifts,
-          account,
-        },
+        images: taken,
+        result: { erasedAt: target.write.now.toISOString(), ...erased, account },
       };
     }, ERASURE_TRANSACTION);
 
     await this.familyPack.takeDown(images);
 
     return result;
+  }
+
+  /**
+   * A buyer account closed by its owner (decision 1048): everything each of its contacts reaches,
+   * then the account itself, in one transaction. Sessions, sign-in methods, devices, proved
+   * contacts and preferences cascade with it; reports made from it keep their scrubbed record. An
+   * account on a team, or with a platform role, is refused: Mela Business and the dashboard close
+   * those, which hands over what it answers for first (decision 767).
+   */
+  async eraseHolder(
+    userId: string,
+    targets: readonly ErasureTarget[],
+    now: Date,
+  ): Promise<AccountDeletion> {
+    const { result, images } = await this.prisma.$transaction(async (transaction) => {
+      const user = await transaction.user.findUnique({
+        where: { id: userId },
+        select: { platformRole: true, memberships: { select: { id: true }, take: 1 } },
+      });
+
+      if (user && (user.memberships.length > 0 || user.platformRole !== null)) {
+        throw new AccountOnTeamError();
+      }
+
+      let total = NOTHING_ERASED;
+      const taken: string[] = [];
+
+      for (const target of targets) {
+        const { erased, images: own } = await this.eraseIn(transaction, target);
+
+        total = added(total, erased);
+        taken.push(...own);
+      }
+
+      await transaction.user.deleteMany({ where: { id: userId } });
+
+      return { images: taken, result: { erasedAt: now.toISOString(), ...total } };
+    }, ERASURE_TRANSACTION);
+
+    await this.familyPack.takeDown(images);
+
+    return result;
+  }
+
+  /** Everything one target reaches, inside the caller's transaction, less any sign-in account. */
+  private async eraseIn(
+    transaction: Prisma.TransactionClient,
+    { keys, phone, write }: ErasureTarget,
+  ): Promise<{ erased: Erased; images: string[] }> {
+    const [orders, tickets, answers] = await this.eraseOrders(transaction, keys, write);
+    const checkouts = await this.eraseCheckouts(transaction, keys, write);
+    const reports = await this.eraseReports(transaction, keys, write);
+
+    await eraseComplaints(transaction, keys.complaints, write);
+    const pack = await this.familyPack.erase(transaction, keys.bookings, phone);
+    const bookings = await eraseBookings(transaction, keys.bookings, write);
+
+    return {
+      images: pack.images,
+      erased: { orders, tickets, answers, checkouts, reports, bookings, gifts: pack.gifts },
+    };
   }
 
   /**

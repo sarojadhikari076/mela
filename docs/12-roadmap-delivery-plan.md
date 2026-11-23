@@ -589,7 +589,8 @@ when the last ticket of a type sells on the web.
   and Mela
 - [x] The storefront: Sign in, My tickets, My functions, proving another email or mobile
   (decisions 1046, 1047; Google and Apple wait on M0 and a callback through the storefront)
-- [ ] Deletion and export through the existing erasure; doc 09 and the legal pages rewritten for
+- [ ] Deletion and export through the existing erasure (built in the API and in Mela, decision
+  1048; the storefront's account still to offer them); doc 09 and the legal pages rewritten for
   accounts
 
 **B1 exit test:** buy as a guest with an email, then sign up on the storefront with that email and
@@ -649,10 +650,16 @@ data was removed again, doc 20.)
 
 **B6, help and rights**
 
-- [ ] Reporting a problem and following it, complaints to Mela, my data, legal pages
+- [x] Reporting a problem and following it, complaints to Mela, my data, legal pages (decisions
+  1048, 1049, 1051)
+- [x] Mela's pushes: tickets ready, the day before, an event moved or cancelled, a household's
+  answer, a blessing waiting, a reply to a problem, each with its switch (decision 1050; no build
+  with an EAS project has received one yet, M0)
 
 **B6 exit test:** report a problem from an order, and open the organiser's reply from its
-notification.
+notification. (Passed on the iOS simulator, 23 Nov: the reply's push reached Mailpit, and the
+same push through `xcrun simctl push` opened the reply from a cold start; its test data was
+removed again, doc 20.)
 
 **R2, Mela to the stores**
 

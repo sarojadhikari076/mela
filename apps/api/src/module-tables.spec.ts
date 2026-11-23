@@ -157,6 +157,16 @@ const FOREIGN_READS: Record<string, string> = {
     'by seller and by how they were paid (decision 456). Writes go through `OrdersRepository`.',
   'box-office:OrderItem': 'The tickets in each seller’s takings, in the same statement.',
   'box-office:User': 'The takings name each seller, and an allocation names who it is for.',
+  // Mela's pushes (decision 1050): who hears what is the buyers module's, as only it knows which
+  // accounts reach which contacts. Reads only, by the ids the outbox named.
+  'buyers:Booking': 'A family’s pushes go to whoever proved its host’s number.',
+  'buyers:Event': 'A push names the event it is about.',
+  'buyers:Household': 'A household’s answer names it in its host’s push.',
+  'buyers:Issue': 'A reply to a report reaches the account it came from (decision 1049).',
+  'buyers:Order':
+    'A push about an order or an event reaches the accounts behind each order’s contacts, as ' +
+    '`/v1/account/orders` reaches them.',
+  'buyers:User': 'The accounts that sign in with a contact, proved, which it reaches.',
   'checkin:IssuedTicket':
     'A scan is a decision about a ticket, so the gate reads the ticket it is admitting.',
   'checkin:Occurrence': 'Which day the person arrived on, for the entry window (decision 320).',

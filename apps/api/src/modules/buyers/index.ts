@@ -1,4 +1,9 @@
 export { ACCOUNT_CONTACT_REQUESTED_TOPIC } from './application/account-contacts.js';
 export { AccountContactCodeHandler } from './application/account-contact-code.handler.js';
+export { ACCOUNT_DELETION_REQUESTED_TOPIC } from './application/account-data.js';
+export { AccountDeletionCodeHandler } from './application/account-deletion-code.handler.js';
 export { BuyersModule } from './buyers.module.js';
 export { BuyersWorkerModule } from './buyers-worker.module.js';
+export { BuyerPushesHandler } from './application/buyer-pushes.handler.js';
+export { AccountsReaching } from './infrastructure/accounts-reaching.js';
+export { BuyerPushFacts } from './infrastructure/buyer-push-facts.js';

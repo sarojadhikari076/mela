@@ -9,7 +9,10 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { FamilyBookings } from '../../src/modules/bookings/index.js';
-import { AccountContactCodeHandler } from '../../src/modules/buyers/index.js';
+import {
+  AccountContactCodeHandler,
+  AccountDeletionCodeHandler,
+} from '../../src/modules/buyers/index.js';
 import { EventsService } from '../../src/modules/events/index.js';
 import {
   DelegatesRepository,
@@ -52,6 +55,22 @@ import {
  * show when the real worker fails to start.
  */
 export const NO_REGISTRY = { on: () => undefined } as unknown as DomainEventRegistry;
+
+/** The code issuer every code handler shares, with the senders you give it. */
+function lookupIssuer(
+  app: INestApplicationContext,
+  emails: EmailSender,
+  sms: SmsSender,
+): LookupCodeIssuer {
+  return new LookupCodeIssuer(
+    app.get(TicketLookupsRepository, { strict: false }),
+    emails,
+    sms,
+    app.get(CodeAllowance, { strict: false }),
+    app.get(EnvService, { strict: false }),
+    app.get(Clock, { strict: false }),
+  );
+}
 
 /**
  * The order-paid handler, with the sender you give it. Shared because it reaches ten providers
@@ -101,14 +120,7 @@ export function lookupCodeHandlers(
   emails: EmailSender,
   sms: SmsSender = app.get(SmsSender, { strict: false }),
 ) {
-  const issuer = new LookupCodeIssuer(
-    app.get(TicketLookupsRepository, { strict: false }),
-    emails,
-    sms,
-    app.get(CodeAllowance, { strict: false }),
-    app.get(EnvService, { strict: false }),
-    app.get(Clock, { strict: false }),
-  );
+  const issuer = lookupIssuer(app, emails, sms);
 
   return {
     tickets: new TicketLookupCodeHandler(
@@ -133,14 +145,7 @@ export function familyCodeHandler(
   emails: EmailSender,
   sms: SmsSender,
 ) {
-  const issuer = new LookupCodeIssuer(
-    app.get(TicketLookupsRepository, { strict: false }),
-    emails,
-    sms,
-    app.get(CodeAllowance, { strict: false }),
-    app.get(EnvService, { strict: false }),
-    app.get(Clock, { strict: false }),
-  );
+  const issuer = lookupIssuer(app, emails, sms);
 
   return new FamilyCodeHandler(
     NO_REGISTRY,
@@ -177,14 +182,7 @@ export function accountContactHandler(
   emails: EmailSender,
   sms: SmsSender = app.get(SmsSender, { strict: false }),
 ) {
-  const issuer = new LookupCodeIssuer(
-    app.get(TicketLookupsRepository, { strict: false }),
-    emails,
-    sms,
-    app.get(CodeAllowance, { strict: false }),
-    app.get(EnvService, { strict: false }),
-    app.get(Clock, { strict: false }),
-  );
+  const issuer = lookupIssuer(app, emails, sms);
 
   return new AccountContactCodeHandler(
     NO_REGISTRY,
@@ -212,4 +210,13 @@ export function signInCodeHandler(
     app.get(CodeAllowance, { strict: false }),
     app.get(EnvService, { strict: false }),
   );
+}
+
+/** Sends the code that closes a buyer account as the worker does (decision 1048). */
+export function accountDeletionHandler(
+  app: INestApplicationContext,
+  emails: EmailSender,
+  sms: SmsSender = app.get(SmsSender, { strict: false }),
+): AccountDeletionCodeHandler {
+  return new AccountDeletionCodeHandler(NO_REGISTRY, lookupIssuer(app, emails, sms));
 }

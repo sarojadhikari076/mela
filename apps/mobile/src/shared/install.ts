@@ -4,6 +4,7 @@ import {
   markLaunched,
   useClearingTheLastInstall as useClearing,
 } from '@mela/native/install';
+import { PUSH_SETTINGS } from '@mela/native/push';
 import { deleteEveryAccountDatabase } from '@mela/native/vault';
 
 import { PHONE } from './phone';
@@ -14,11 +15,16 @@ export const IS_FIRST_LAUNCH = isFirstLaunch(APP);
 
 /**
  * A reinstall starts clean (decision 994): the Keychain's last session is signed out on the API
- * and its theme forgotten. Its database went with the app's files; any left are deleted too.
+ * and its theme and push offer forgotten. Its database went with the app's files; any left are
+ * deleted too.
  */
 const startClean = async () => {
   deleteEveryAccountDatabase(APP);
-  await Promise.allSettled([auth.signOut(), PHONE.forget(THEME)]);
+  await Promise.allSettled([
+    auth.signOut(),
+    PHONE.forget(THEME),
+    ...PUSH_SETTINGS.map((name) => PHONE.forget(name)),
+  ]);
 };
 
 const launched = () => {

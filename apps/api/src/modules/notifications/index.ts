@@ -1,4 +1,11 @@
-export { Pushes, type PushWords } from './application/pushes.js';
+export { Pushes, type PushRecipient, type PushWords } from './application/pushes.js';
+export {
+  BUYER_PUSH_TOPIC,
+  buyerPushSchema,
+  writeBuyerPush,
+  writeBuyerPushOnce,
+  type BuyerPush,
+} from './infrastructure/buyer-pushes.js';
 export {
   PushTransport,
   type OutgoingPush,

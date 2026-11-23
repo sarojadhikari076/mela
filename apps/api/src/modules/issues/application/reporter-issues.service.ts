@@ -2,6 +2,8 @@ import {
   DEFAULT_LANGUAGE,
   ISSUE_KIND_LABELS,
   issueReferenceSchema,
+  type AccountReportedIssue,
+  type ReportAccountIssue,
   type ReportedIssue,
   type ReporterIssue,
   type ReporterMessageInput,
@@ -22,7 +24,7 @@ import { EventsService } from '../../events/index.js';
 import { OrdersRepository, verifyOrder } from '../../orders/index.js';
 import { writeStaffPush, writeTeamNotice } from '../../organizations/index.js';
 import { FeatureGate } from '../../platform-settings/index.js';
-import { verifyIssue } from '../domain/issue-access.js';
+import { signIssue, verifyIssue } from '../domain/issue-access.js';
 import {
   IssueClosedError,
   IssueNotFoundError,
@@ -43,6 +45,12 @@ import {
 
 /** A reference clashes about as often as a shuffled deck repeats, so a few tries is plenty. */
 const REFERENCE_ATTEMPTS = 5;
+
+/** What a bot that filled the trap field is told, the same as a person (decision 265). */
+const TRAPPED_REFERENCE = 'IR-RECEIVED';
+
+/** A new report's link, before anything has replaced a leaked one (decision 266). */
+const FIRST_LINK_VERSION = 1;
 
 /**
  * The reporter's side. Public, because people who lost something often hold no ticket, and their
@@ -70,6 +78,40 @@ export class ReporterIssuesService {
     input: ReportIssue,
     orderToken: string | undefined,
   ): Promise<ReportedIssue> {
+    const created = await this.create(slug, input, orderToken, null);
+
+    return { reference: created?.reference ?? TRAPPED_REFERENCE };
+  }
+
+  /**
+   * Reported signed in (decision 1049): the report is the account's, which lists it and is pushed
+   * the team's replies, and the answer carries the token its emailed link would, to open it now.
+   */
+  async reportForAccount(
+    input: ReportAccountIssue,
+    orderToken: string | undefined,
+    userId: string,
+  ): Promise<AccountReportedIssue> {
+    const { slug, ...report } = input;
+    // A signed-in caller has no trap field to fill, so this is always a report.
+    const created = await this.create(slug, { ...report, website: '' }, orderToken, userId);
+
+    if (!created) {
+      throw new IssueNotFoundError();
+    }
+
+    return {
+      reference: created.reference,
+      token: signIssue(created.id, FIRST_LINK_VERSION, this.env.get('TICKET_SIGNING_SECRET')),
+    };
+  }
+
+  private async create(
+    slug: string,
+    input: ReportIssue,
+    orderToken: string | undefined,
+    reporterUserId: string | null,
+  ): Promise<CreatedIssue | null> {
     const { id: eventId, organizationId } = await this.events.findPublicBySlug(slug);
 
     // Decision 498: with attendee reports off, a buyer is told so rather than writing to nobody.
@@ -79,7 +121,7 @@ export class ReporterIssuesService {
     if (input.website !== '') {
       this.logger.warn(`Dropped a report on ${slug} with the hidden field filled`);
 
-      return { reference: 'IR-RECEIVED' };
+      return null;
     }
 
     return this.cls.run(async () => {
@@ -108,6 +150,7 @@ export class ReporterIssuesService {
         reporterName: input.name,
         reporterEmail: input.email,
         reporterPhone: input.phone,
+        reporterUserId,
         language: input.language ?? DEFAULT_LANGUAGE,
       };
 
@@ -151,7 +194,7 @@ export class ReporterIssuesService {
 
       this.live.publish(organizationId, { topic: 'issues', eventId });
 
-      return { reference: created.reference };
+      return created;
     });
   }
 

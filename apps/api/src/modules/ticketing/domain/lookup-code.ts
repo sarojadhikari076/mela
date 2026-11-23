@@ -31,9 +31,17 @@ export function newLookupCode(contact: LookupContact): string {
  * separate: a code asked for to download a file cannot be talked out of someone and spent on the
  * irreversible half. `family` proves a palace family's number for their booking's page (decision
  * 922), and opens nothing a buyer's code does. `account` proves a contact for a buyer account (ADR
- * 0012), which a code asked for Find my tickets can't be spent on.
+ * 0012), which a code asked for Find my tickets can't be spent on. `deletion` closes a buyer account
+ * and erases all it reaches (decision 1048), which a code asked for to erase one address can't.
  */
-export const LOOKUP_PURPOSES = ['tickets', 'privacy', 'erasure', 'family', 'account'] as const;
+export const LOOKUP_PURPOSES = [
+  'tickets',
+  'privacy',
+  'erasure',
+  'family',
+  'account',
+  'deletion',
+] as const;
 
 export type LookupPurpose = (typeof LOOKUP_PURPOSES)[number];
 

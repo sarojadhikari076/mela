@@ -83,7 +83,8 @@ export function codeSms({ language, eventName, code }: CodeSmsFacts) {
  * What a code proves a number for, as the API's lookup purposes name it (decision 453): a buyer's
  * orders or data, a palace family's booking page (decision 922), or a buyer account (decision 1033).
  */
-export type LookupCodePurpose = 'tickets' | 'privacy' | 'erasure' | 'family' | 'account';
+export type LookupCodePurpose =
+  'tickets' | 'privacy' | 'erasure' | 'family' | 'account' | 'deletion';
 
 export type LookupCodeSmsFacts = {
   language: Language;

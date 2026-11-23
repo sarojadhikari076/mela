@@ -35,18 +35,20 @@ model User {
   createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt           DateTime      @updatedAt @map("updated_at") @db.Timestamptz
 
-  sessions      Session[]
-  accounts      Account[]
-  memberships   Member[]
-  eventStaff    EventStaff[]
-  allocations   Allocation[]
-  soldOrders    Order[]         @relation("BoxOfficeSeller")
-  invitations   Invitation[]
-  twoFactors    TwoFactor[]
-  preference    UserPreference?
-  devices       Device[]
+  sessions       Session[]
+  accounts       Account[]
+  memberships    Member[]
+  eventStaff     EventStaff[]
+  allocations    Allocation[]
+  soldOrders     Order[]         @relation("BoxOfficeSeller")
+  invitations    Invitation[]
+  twoFactors     TwoFactor[]
+  preference     UserPreference?
+  devices        Device[]
   // The addresses and mobiles a buyer account has proved (ADR 0012).
-  buyerContacts BuyerContact[]
+  buyerContacts  BuyerContact[]
+  // Problems reported signed in, which keep their record when the account goes (decision 1049).
+  reportedIssues Issue[]
 
   @@map("user")
 }

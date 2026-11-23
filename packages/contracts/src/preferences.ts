@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { includesLine, type OrganizationOffers, type ProductLine } from './offers.js';
 import type { OrganizationRole } from './organization.js';
-import { PUSH_KINDS } from './push.js';
+import { ALL_PUSH_KINDS } from './push.js';
 
 /** Where the dashboard opens once someone signs in (decision 845). */
 export const START_PAGES = ['HOME', 'EVENTS', 'CALENDAR', 'BOOKINGS'] as const;
@@ -73,10 +73,13 @@ const emailsSchema = z.object({
   PAYOUT_SENT: z.boolean(),
 });
 
-/** Whether each push that can be switched off is on, the same way (decision 1001). */
+/**
+ * Whether each push that can be switched off is on, the same way (decision 1001): the team's and
+ * Mela's alike, as one account can be both (decision 1050). Each app lists only its own.
+ */
 const pushesSchema = z.object(
-  Object.fromEntries(PUSH_KINDS.map((kind) => [kind, z.boolean()])) as Record<
-    (typeof PUSH_KINDS)[number],
+  Object.fromEntries(ALL_PUSH_KINDS.map((kind) => [kind, z.boolean()])) as Record<
+    (typeof ALL_PUSH_KINDS)[number],
     z.ZodBoolean
   >,
 );

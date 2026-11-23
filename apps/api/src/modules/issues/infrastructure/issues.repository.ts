@@ -41,6 +41,8 @@ export type NewIssue = {
   reporterName: string;
   reporterEmail: string;
   reporterPhone: string;
+  /** The buyer account it was reported from, signed in (decision 1049). */
+  reporterUserId?: string | null;
 };
 
 export type IssueChange = {

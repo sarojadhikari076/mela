@@ -1,3 +1,4 @@
+import { ALL_PUSH_KINDS } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { emailsOffAfter, preferencesOf, pushesOffAfter } from './preferences.js';
@@ -7,14 +8,8 @@ describe('a person’s preferences', () => {
     expect(preferencesOf(null)).toEqual({
       startPage: 'HOME',
       emails: { URGENT_ISSUE: true, PUBLISH_FAILED: true, REFUNDS_OWED: true, PAYOUT_SENT: true },
-      pushes: {
-        NEW_ENQUIRY: true,
-        PAYMENT_DUE: true,
-        MORNING_FUNCTIONS: true,
-        FIRST_SALE: true,
-        SOLD_OUT: true,
-        NEW_ISSUE: true,
-      },
+      // Every push either app sends, the team's and Mela's alike (decisions 1001 and 1050).
+      pushes: Object.fromEntries(ALL_PUSH_KINDS.map((kind) => [kind, true])),
     });
   });
 
@@ -39,14 +34,9 @@ describe('a person’s preferences', () => {
   it('say a push is on unless it was switched off, and keep only those off (decision 1001)', () => {
     expect(
       preferencesOf({ startPage: 'HOME', emailsOff: [], pushesOff: ['MORNING_FUNCTIONS'] }).pushes,
-    ).toEqual({
-      NEW_ENQUIRY: true,
-      PAYMENT_DUE: true,
-      MORNING_FUNCTIONS: false,
-      FIRST_SALE: true,
-      SOLD_OUT: true,
-      NEW_ISSUE: true,
-    });
+    ).toEqual(
+      Object.fromEntries(ALL_PUSH_KINDS.map((kind) => [kind, kind !== 'MORNING_FUNCTIONS'])),
+    );
     expect(pushesOffAfter([], { NEW_ENQUIRY: false })).toEqual(['NEW_ENQUIRY']);
     expect(
       pushesOffAfter(['MORNING_FUNCTIONS', 'NEW_ENQUIRY'], {

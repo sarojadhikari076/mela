@@ -199,25 +199,6 @@ export const en = {
     footer:
       'Ticket {position, number} of {count, number}. Each QR code lets one person in once, so keep it private.',
   },
-  myData: {
-    subject: '{code} is your Mela code',
-    caption: 'Works once, for {minutes, number} minutes',
-    preview: 'Your code is {code}. It works once, for {minutes, number} minutes.',
-    heading: 'Here’s your code',
-    accessEyebrow: 'Your data',
-    accessFooter:
-      "If you didn't ask for this, you can ignore it. Nobody can see your data without this code.",
-    accessBody:
-      'Enter it on the page you came from to download everything we hold about you: your orders, the answers you gave and anything you reported.',
-    erasureEyebrow: 'Delete my data',
-    erasureFooter:
-      "If you didn't ask for this, ignore it and nothing happens. Nobody can delete your data without this code.",
-    erasureBody:
-      'Entering it deletes your name, address, phone number and the answers you gave when you bought. This cannot be undone.',
-    erasureOrders:
-      'Your orders stay, without you attached to them: we have to keep what we were paid and when, and your tickets will no longer have a name on them.',
-    erasureCopy: 'If you only wanted a copy of your data, close this and ask for that instead.',
-  },
   reports: {
     eyebrow: 'Your report',
     reference: 'Reference',
@@ -290,6 +271,8 @@ export const en = {
         '{code} is your Mela code to download your data. It works for {minutes, number} minutes. Never share it.',
       erasure:
         '{code} is your Mela code to DELETE your data, which cannot be undone. If you did not ask, ignore it.',
+      deletion:
+        '{code} is your Mela code to DELETE your account, which cannot be undone. If you did not ask, ignore it.',
       family:
         "{code} is your Mela code to open your family's booking. It works for {minutes, number} minutes. Never share it.",
       account:

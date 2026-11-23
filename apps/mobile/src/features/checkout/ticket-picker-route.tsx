@@ -7,15 +7,14 @@ import {
   type Basket,
 } from '@mela/buyer-core';
 import { languageOf, type PublicTicket } from '@mela/contracts';
-import { Icon } from '@mela/native/ui/icon';
 import { useQuery } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 import { Stack, useRouter } from 'expo-router';
-import { PressableFeedback } from 'heroui-native';
 import { useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { CloseButton } from '../../shared/close-button';
 import { availabilityQuery, eventQuery } from '../../shared/public-events';
 
 import { holdTickets } from './checkout-api';
@@ -131,17 +130,12 @@ export function TicketPickerRoute({ slug }: TicketPickerRouteProps) {
         options={{
           title: t('title'),
           headerLeft: () => (
-            <PressableFeedback
-              accessibilityLabel={t('close')}
-              accessibilityRole="button"
-              className="size-9 items-center justify-center"
-              hitSlop={8}
+            <CloseButton
+              label={t('close')}
               onPress={() => {
                 router.back();
               }}
-            >
-              <Icon name="close" size={18} weight="semibold" />
-            </PressableFeedback>
+            />
           ),
         }}
       />

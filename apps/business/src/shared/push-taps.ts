@@ -1,14 +1,13 @@
 import { activeMembership, pushDataSchema, type PushData } from '@mela/contracts';
+import { useAndroidPushChannel, useTappedPush } from '@mela/native/push';
 import { useQueryClient } from '@tanstack/react-query';
-import * as Notifications from 'expo-notifications';
 import { useRouter, type Href } from 'expo-router';
 import { useToast } from 'heroui-native';
-import { useEffect, useEffectEvent } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { deviceAccountsQuery, useSwitchAccount } from './accounts';
 import { useSwitchOrganisation } from './organisations';
-import { useAndroidPushChannel, useRegisterThisPhone } from './push';
+import { useRegisterThisPhone } from './push';
 import { useCurrentSession } from './session';
 
 /**
@@ -55,32 +54,19 @@ function useOpenPush(): (push: PushData) => Promise<void> {
   };
 }
 
+/** A push's data, checked: one from an older API or anything else opens nothing. */
+const readPush = (data: unknown): PushData | null => pushDataSchema.safeParse(data).data ?? null;
+
 /**
- * A tapped push, whether it opened the app or found it open (decision 1001). Read once: cleared
- * as it's handled, so coming back to the app doesn't open it again. One that doesn't parse, from
- * an older API or anything else, opens the app where it was.
+ * A tapped push, whether it opened the app or found it open (decision 1001), opened in its account
+ * and organisation. A failed switch has said so already, in its own toast.
  */
 export function useOpenTappedPush(): void {
-  const response = Notifications.useLastNotificationResponse();
   const open = useOpenPush();
-  const onTap = useEffectEvent((push: PushData) => {
-    // A failed switch has said so already, in its own toast.
+
+  useTappedPush(readPush, (push) => {
     open(push).catch(() => undefined);
   });
-
-  useEffect(() => {
-    if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) {
-      return;
-    }
-
-    Notifications.clearLastNotificationResponse();
-
-    const push = pushDataSchema.safeParse(response.notification.request.content.data);
-
-    if (push.success) {
-      onTap(push.data);
-    }
-  }, [response]);
 }
 
 /**

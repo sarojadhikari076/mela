@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 
+import { writeBuyerPush } from '../../notifications/index.js';
 import { OrdersRepository, type OrderRecord } from '../../orders/index.js';
 import { missingTickets } from '../domain/order-tickets.js';
 import { TicketsRepository } from '../infrastructure/tickets.repository.js';
@@ -60,6 +61,9 @@ export class TicketIssuer {
             type: 'TICKETS_ISSUED',
             data: { count: String(count) },
           });
+          // Mela tells the buyer's accounts their tickets are there (decision 1050), once: a
+          // retry that finds them issued inserts nothing and gets here no more.
+          await writeBuyerPush(transaction, { kind: 'TICKETS_READY', orderId });
         }
 
         return true;

@@ -1,4 +1,9 @@
-import type { NotificationKind, Preferences, PushKind, UpdatePreferences } from '@mela/contracts';
+import type {
+  AnyPushKind,
+  NotificationKind,
+  Preferences,
+  UpdatePreferences,
+} from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -66,8 +71,8 @@ export class PersonalPreferences {
     return new Set(rows.map(({ userId }) => userId));
   }
 
-  /** Of these people, the ones who switched this push off (decision 1001). */
-  async pushSwitchedOff(userIds: readonly string[], kind: PushKind): Promise<Set<string>> {
+  /** Of these people, the ones who switched this push off (decisions 1001 and 1050). */
+  async pushSwitchedOff(userIds: readonly string[], kind: AnyPushKind): Promise<Set<string>> {
     const rows = await this.prisma.userPreference.findMany({
       where: { userId: { in: [...userIds] }, pushesOff: { has: kind } },
       select: { userId: true },

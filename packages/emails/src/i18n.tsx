@@ -8,6 +8,8 @@ import { complaintsEn } from './messages/complaints.js';
 import { en as buyerEn } from './messages/en.js';
 import { moneyNe } from './messages/money-ne.js';
 import { moneyEn } from './messages/money.js';
+import { myDataNe } from './messages/my-data-ne.js';
+import { myDataEn } from './messages/my-data.js';
 import { ne as buyerNe } from './messages/ne.js';
 import { pushNe } from './messages/push-ne.js';
 import { pushEn } from './messages/push.js';
@@ -17,8 +19,24 @@ import { teamNe } from './messages/team-ne.js';
 import { teamEn } from './messages/team.js';
 
 /** Every email's words: a buyer's, the team's, about money, staff's, complaints', and pushes'. */
-const en = { ...buyerEn, ...teamEn, ...moneyEn, ...staffEn, ...complaintsEn, ...pushEn };
-const ne = { ...buyerNe, ...teamNe, ...moneyNe, ...staffNe, ...complaintsNe, ...pushNe };
+const en = {
+  ...buyerEn,
+  ...teamEn,
+  ...moneyEn,
+  ...staffEn,
+  ...complaintsEn,
+  ...pushEn,
+  ...myDataEn,
+};
+const ne = {
+  ...buyerNe,
+  ...teamNe,
+  ...moneyNe,
+  ...staffNe,
+  ...complaintsNe,
+  ...pushNe,
+  ...myDataNe,
+};
 
 const MESSAGES = { en, ne } as const;
 

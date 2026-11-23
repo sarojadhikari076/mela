@@ -13,6 +13,7 @@ import {
   EventRemindersProcessor,
 } from './application/event-reminders.processor.js';
 import { EventReminders } from './application/event-reminders.service.js';
+import { EventTomorrowPushes } from './application/event-tomorrow-pushes.js';
 import { LookupCodeIssuer } from './application/lookup-code-issuer.service.js';
 import { OrderEmailService } from './application/order-email.service.js';
 import { OrderPaidHandler } from './application/order-paid.handler.js';
@@ -36,6 +37,7 @@ import { TicketsRepository } from './infrastructure/tickets.repository.js';
   providers: [
     EmailSender,
     EventReminders,
+    EventTomorrowPushes,
     EventRemindersProcessor,
     LookupCodeIssuer,
     OrderEmailService,

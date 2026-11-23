@@ -79,11 +79,11 @@ event's page, listings, organiser, artist, venue and city pages; choosing ticket
 Stripe's sheet; an order's QR codes (offline too), its calendar entry, sharing, PDF and invoice;
 signing in by code or password, Find my tickets, and an account's contacts; links from the
 storefront (1040); tickets kept on the phone without an account (1041); and the families and
-guests rows below (1042 to 1045). Help and rights are to come.
+guests rows below (1042 to 1045); help and rights (1048, 1049, 1051); and pushes (1050).
 
 | Area | Screens | From | Phase |
 |---|---|---|---|
-| Account | Sign up and in five ways, proving another email or mobile, language, theme, delete account, sign out | New (decision 973) | B1, B2 |
+| Account | Sign up and in five ways, proving another email or mobile, language, theme, notifications, delete account, sign out | New (decision 973) | B1, B2 |
 | Tickets | My tickets with QR codes offline; Find my tickets without an account; an order with its PDFs, invoice, calendar, directions and sharing | `/find-tickets`, `/orders/[code]` | B2 |
 | Discover | Home, events with filters, an event page, organiser, artist, venue and city pages, sharing | `/`, `/events`, `/e/[slug]`, `/o`, `/artists`, `/venues`, `/cities` | B3 |
 | Checkout | Tickets, details (email or mobile, tickets by SMS with a phone code, names, billing, promo code, the hold's timer and an ended hold), paying, a free order, confirming, done | `/e/[slug]/checkout/[id]` | B4 |
@@ -324,22 +324,29 @@ Mela Business already answers it at that path, through its own scheme until thes
   was last seen. The app registers at sign-in, at each switch of account and as the language
   changes; the row goes with its session, so signing out anywhere stops the pushes. A build with
   no EAS project (every development build until M0) can't be given a token, and Settings says so.
+  Both apps take this from `@mela/native/push` (decision 1050): permission, asking, registering,
+  Android's channel and a tapped push; each keeps which pushes it lists and whose a tap is.
 - **Sending.** The worker sends from outbox events through Expo's push service, which reaches Apple
   and Google through one call, and drops a token Expo says is dead. Locally a push is an email in
   Mailpit to `<user id>@push.localhost`, as an SMS is.
 - **Asking.** Today offers pushes once, after the app lock's offer, saying what they are before iOS
   asks. Settings › Notifications shows the phone's answer, sends a refused one to the phone's own
-  Settings, and has a switch for each push the person's roles are sent.
+  Settings, and has a switch for each push the person's roles are sent. Mela offers them once over
+  the account's tickets, and Account › Notifications has a switch for each, a family's two only
+  for an account that proved a host's number.
 - **Tapping.** A push carries the account, the organisation and one of the app's own paths; a tap
-  switches to them if need be, closes any open sheet and opens the screen.
+  switches to them if need be, closes any open sheet and opens the screen. Mela's carries the
+  account and the path; a tap for an account not signed in says so.
 - **The first notifications:**
   - Mela Business: built, a new enquiry (to whoever writes bookings, not whoever logged it), the
     morning's functions and the families owing tomorrow (at 07:00 in Nepal), an event's first sale,
     a ticket selling out and a new issue (decision 1016, to the event's own people among those
     scoped to events); to come, a hold about to lapse, a door's sync conflicts, a refund run
     finished.
-  - Mela: tickets ready, the event tomorrow, an event changed or cancelled, a household's answer
-    (to the host), a blessing waiting.
+  - Mela: built (decision 1050), tickets ready, the day before (from 10:00 on the event's own
+    clocks), an event moved or cancelled (once an account, however many orders it has), a
+    household's answer and a blessing waiting (to accounts that proved the host's number), and a
+    reply to a reported problem.
 - **What a notification says.** What happened and where. Never a code, an amount, a mobile number
   or an email address: the app fetches the rest once it's opened. Each kind can be turned off in
   Account › Notifications, which the dashboard already has.
@@ -466,6 +473,7 @@ app versions) get integration tests like any other module.
 | Universal-link files | `apps/dashboard`, `apps/web` | M2, B2 |
 | `@mela/door-core`, with `apps/door` importing it | `packages/door-core`, `apps/door` | M3 |
 | Buyer accounts | API `identity` and `privacy`, `apps/web` | B1 |
+| An account's data and deletion, its reports (`issue.reporter_user_id`), and Mela's pushes on a `buyer.push` outbox topic | API `buyers`, `privacy`, `issues`, `notifications` | B6 |
 
 ## Order
 

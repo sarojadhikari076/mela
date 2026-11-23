@@ -137,6 +137,20 @@ export function phoneSaleSteps(current: () => PhoneSale) {
     return order;
   }
 
+  /** A paid order placed with this address, its number left unproved, as `change` details it. */
+  async function paidWithEmail(email: string, change: Record<string, unknown> = {}) {
+    const checkout = await newCheckout();
+
+    await saveDetails(checkout, {
+      phone: `980${String(base + (numbers += 1)).padStart(7, '0')}`,
+      phoneChannel: null,
+      email,
+      ...change,
+    }).expect(200);
+
+    return pay(checkout);
+  }
+
   return {
     http,
     withToken,
@@ -153,5 +167,6 @@ export function phoneSaleSteps(current: () => PhoneSale) {
     nextUkNumber: () => `074${String(base + (numbers += 1)).padStart(8, '0')}`,
     e164: (local: string) => `+977${local}`,
     paidByPhone,
+    paidWithEmail,
   };
 }

@@ -21,5 +21,7 @@ import { FamilyPackErasure } from './infrastructure/family-pack-erasure.js';
     ErasureService,
     FamilyPackErasure,
   ],
+  // A buyer account's own copy and its closing run through these (decision 1048).
+  exports: [BuyerDataService, ErasureService],
 })
 export class PrivacyModule {}

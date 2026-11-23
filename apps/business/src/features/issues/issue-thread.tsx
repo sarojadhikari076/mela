@@ -1,9 +1,9 @@
 import type { IssueDetail } from '@mela/contracts';
 import { formatDayMonthIn, formatTimeIn } from '@mela/i18n';
-import { Text } from '@mela/native/text';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { Icon } from '@mela/native/ui/icon';
-import { Button, Card, cn, Description, Label, TextArea, TextField } from 'heroui-native';
+import { MessageBubble, type BubbleLook } from '@mela/native/ui/message-bubble';
+import { Button, Card, Description, Label, TextArea, TextField } from 'heroui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
@@ -13,62 +13,35 @@ import { Notice } from '../../shared/form-parts';
 
 type Message = IssueDetail['messages'][number];
 
-/** Each kind of message's bubble: the reporter's grey, a reply in the text colour, a note amber. */
-function bubbleOf({ authorType, isInternal }: Message) {
-  if (isInternal) {
-    return { bubble: 'bg-warning-soft rounded-br-md', words: 'text-foreground', isTeam: true };
+/** Whose a message is, to the team: the reporter's, the team's reply, or the team's note. */
+function lookOf({ authorType, isInternal }: Message): BubbleLook {
+  if (authorType === 'SYSTEM') {
+    return 'system';
   }
 
-  return authorType === 'REPORTER'
-    ? { bubble: 'bg-default rounded-bl-md', words: 'text-default-foreground', isTeam: false }
-    : { bubble: 'bg-foreground rounded-br-md', words: 'text-background', isTeam: true };
+  if (isInternal) {
+    return 'note';
+  }
+
+  return authorType === 'REPORTER' ? 'theirs' : 'ours';
 }
 
 type MessageProps = { message: Message; timeZone: string };
 
-/**
- * One message, as a chat draws it (decision 1015): the reporter's on the left, the team's replies
- * and notes on the right, each with who wrote it and when over it; a note says only the team sees
- * it. What Mela says by itself sits centred and quiet, between them.
- */
-function MessageBubble({ message, timeZone }: MessageProps) {
+/** One message on the team's side: the reporter's on the left, the team's on the right. */
+function TeamMessage({ message, timeZone }: MessageProps) {
   const t = useTranslations('issues.thread');
   const language = useLocale();
   const zone = { timeZone, language };
-  const when = `${formatDayMonthIn(message.createdAt, zone)}, ${formatTimeIn(message.createdAt, zone)}`;
-
-  if (message.authorType === 'SYSTEM') {
-    return (
-      <View accessible className="items-center gap-0.5 px-6">
-        <Text className="text-center text-sm text-muted">{`${message.authorName} · ${when}`}</Text>
-        <Text className="text-center text-sm text-muted">{message.body}</Text>
-      </View>
-    );
-  }
-
-  const look = bubbleOf(message);
 
   return (
-    <View
-      accessible
-      className={cn(
-        'max-w-[85%] gap-1',
-        look.isTeam ? 'items-end self-end' : 'items-start self-start',
-      )}
-    >
-      <View className="flex-row items-center gap-1 px-1">
-        {message.isInternal && <Icon name="lock" size={11} tone="warning" weight="semibold" />}
-        <Text className="text-xs text-muted">
-          {`${message.authorName} · ${when}${message.isInternal ? t('teamOnly') : ''}`}
-        </Text>
-      </View>
-      <View
-        className={cn('rounded-3xl px-4 py-2.5', look.bubble)}
-        style={{ borderCurve: 'continuous' }}
-      >
-        <Text className={cn('text-base', look.words)}>{message.body}</Text>
-      </View>
-    </View>
+    <MessageBubble
+      author={message.authorName}
+      body={message.body}
+      caption={message.isInternal ? t('teamOnly') : ''}
+      look={lookOf(message)}
+      when={`${formatDayMonthIn(message.createdAt, zone)}, ${formatTimeIn(message.createdAt, zone)}`}
+    />
   );
 }
 
@@ -85,7 +58,7 @@ export function Thread({ issue, timeZone }: ThreadProps) {
   return (
     <Card className="gap-4 p-4">
       {issue.messages.map((message) => (
-        <MessageBubble key={message.id} message={message} timeZone={timeZone} />
+        <TeamMessage key={message.id} message={message} timeZone={timeZone} />
       ))}
     </Card>
   );

@@ -7,6 +7,7 @@ import { RefreshControl } from 'react-native';
 import { TicketsScreen } from '../../features/tickets/tickets-screen';
 import { accountOrdersQuery } from '../../shared/account-orders';
 import { useKeptOrders } from '../../shared/kept-orders';
+import { PushOffer } from '../../shared/push-offer';
 import { useCurrentSession } from '../../shared/session';
 
 /** The Tickets tab: the account's orders, or the ways in without one. */
@@ -24,6 +25,8 @@ export default function TicketsRoute() {
       isSignedIn={isSignedIn}
       kept={useKeptOrders()}
       now={now}
+      // Pushes are offered over tickets a buyer has, which they tell them about.
+      offer={<PushOffer isWanted={isSignedIn && (orders.data?.length ?? 0) > 0} />}
       onAddContact={() => {
         router.navigate('/account');
       }}

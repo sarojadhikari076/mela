@@ -4,6 +4,7 @@ import '../global.css';
 import { AppRoot } from '@mela/native/app-root';
 import { applySavedTheme } from '@mela/native/appearance';
 import { connectQueriesToDevice } from '@mela/native/device';
+import { showPushesWhileOpen } from '@mela/native/push';
 import { SplashScreen, Stack } from 'expo-router';
 import { useThemeColor } from 'heroui-native';
 import { Platform } from 'react-native';
@@ -13,6 +14,7 @@ import { useGiftsInBackground } from '../shared/gift-background';
 import { IS_FIRST_LAUNCH, useClearingTheLastInstall } from '../shared/install';
 import { LanguageProvider, useReadingLanguage } from '../shared/language';
 import { PHONE } from '../shared/phone';
+import { usePushOnThisPhone } from '../shared/push';
 import { ROOT, useCurrentSession, useLetGoOfRefusedSession } from '../shared/session';
 
 /**
@@ -31,6 +33,8 @@ if (!IS_FIRST_LAUNCH) {
 }
 
 connectQueriesToDevice();
+// A push that arrives while Mela is open shows as it would were Mela closed (decision 1050).
+showPushesWhileOpen();
 
 /** A sheet as tall as what it holds, with its grabber (decision 1015). */
 const FITTED_SHEET = {
@@ -61,6 +65,16 @@ const FAMILY_PAGES = [
   'abroad/[key]',
 ] as const;
 
+/** Help and rights (doc 23's B6), each pushed from Account or an order with the bar's way back. */
+const HELP_PAGES = [
+  'notifications',
+  'problems',
+  'problem/[reference]',
+  'complaints',
+  'my-data',
+  'delete-account',
+] as const;
+
 /** What a family's page adds, each a fitted sheet over it. */
 const FAMILY_FORMS = [
   'function/[id]/household',
@@ -79,6 +93,7 @@ function Routes() {
 
   useLetGoOfRefusedSession();
   useGiftsInBackground();
+  usePushOnThisPhone();
 
   // A screen pushed onto a tab, with the system's back button, in the theme's colours.
   const header = {
@@ -134,6 +149,11 @@ function Routes() {
         <Stack.Screen key={name} name={name} options={FITTED_SHEET} />
       ))}
       <Stack.Screen name="add-contact" options={{ ...header, title: '' }} />
+      {HELP_PAGES.map((name) => (
+        <Stack.Screen key={name} name={name} options={{ ...header, title: '' }} />
+      ))}
+      {/* Reporting a problem from an order: a page sheet over it, as its form has a long footer. */}
+      <Stack.Screen name="report/[code]" options={{ ...header, presentation: 'modal' }} />
       <Stack.Screen name="name" options={FITTED_SHEET} />
     </Stack>
   );

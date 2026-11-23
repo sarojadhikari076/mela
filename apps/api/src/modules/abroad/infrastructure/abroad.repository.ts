@@ -6,6 +6,8 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
+import { writeBuyerPush } from '../../notifications/index.js';
+
 /** A page as the abroad module reads it. */
 export type PageRow = {
   id: string;
@@ -120,9 +122,19 @@ export class AbroadRepository {
         return false;
       }
 
+      const waiting = await transaction.blessing.count({
+        where: { pageId: page.id, status: 'PENDING' },
+      });
+
       await transaction.blessing.create({
         data: { organizationId: page.organizationId, pageId: page.id, ...blessing },
       });
+
+      // The host hears in Mela as the first one waits (decision 1050); more before they look
+      // are in the same list, so a busy evening doesn't buzz their phone for each.
+      if (waiting === 0) {
+        await writeBuyerPush(transaction, { kind: 'BLESSING_WAITING', bookingId: page.bookingId });
+      }
 
       return true;
     });

@@ -5,6 +5,7 @@ import { Queue } from 'bullmq';
 import { ReportingWorkerHost } from '#core/queue/reporting-worker-host.js';
 
 import { EventReminders } from './event-reminders.service.js';
+import { EventTomorrowPushes } from './event-tomorrow-pushes.js';
 
 export const EVENT_REMINDERS_QUEUE = 'event-reminders';
 
@@ -16,6 +17,7 @@ export class EventRemindersProcessor extends ReportingWorkerHost implements OnAp
   constructor(
     @InjectQueue(EVENT_REMINDERS_QUEUE) private readonly queue: Queue,
     private readonly reminders: EventReminders,
+    private readonly tomorrow: EventTomorrowPushes,
   ) {
     super();
   }
@@ -31,7 +33,17 @@ export class EventRemindersProcessor extends ReportingWorkerHost implements OnAp
     );
   }
 
+  /** The reminder emails and Mela's pushes for the day before (1050), each whatever the other did. */
   async process(): Promise<void> {
-    await this.reminders.sendDue();
+    const [emails, pushes] = await Promise.allSettled([
+      this.reminders.sendDue(),
+      this.tomorrow.writeDue(),
+    ]);
+
+    for (const result of [emails, pushes]) {
+      if (result.status === 'rejected') {
+        throw result.reason;
+      }
+    }
   }
 }

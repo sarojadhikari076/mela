@@ -27,6 +27,8 @@ export type OrderScreenProps = {
   onShare: () => void;
   onPdf: () => void;
   onInvoice: () => void;
+  /** Reporting a problem to the organiser, from this order (doc 23's B6). */
+  onReport: () => void;
   isSavingPdf: boolean;
 };
 
@@ -170,6 +172,7 @@ export function OrderScreen({
   problem,
   onRetry,
   onDirections,
+  onReport,
   ...actions
 }: OrderScreenProps) {
   const t = useTranslations('order');
@@ -221,6 +224,17 @@ export function OrderScreen({
         <WhenAndWhere onDirections={onDirections} order={order} />
         {problem === 'unreachable' && <Notice status="warning" title={t('unreachableBody')} />}
         <OrderDetails order={order} />
+        <Section title={t('helpTitle')}>
+          <ListCard inset="leading" look="inset">
+            <ListRow
+              leading={<IconTile name="issue" />}
+              onPress={onReport}
+              subtitle={t('reportHint', { organiser: order.organiserName })}
+              subtitleLines={2}
+              title={t('report')}
+            />
+          </ListCard>
+        </Section>
       </ScrollView>
     </Screen>
   );

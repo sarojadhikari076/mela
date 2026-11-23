@@ -1,6 +1,7 @@
 import { includesLine, roleCan } from '@mela/contracts';
 import { adDay, bsDate, dateInNepal } from '@mela/i18n';
 import { usePull } from '@mela/native/pull';
+import { usePushOffer } from '@mela/native/push';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { RowsSkeleton, StatsSkeleton } from '@mela/native/ui/skeletons';
 import { TabScroll } from '@mela/native/ui/tab-scroll';
@@ -23,7 +24,7 @@ import { canScan } from '../../shared/door-store';
 import { heldInvitation } from '../../shared/invitation';
 import { OfflineNotice } from '../../shared/offline-notice';
 import { useActiveOrganisation, useSwitchOrganisation } from '../../shared/organisations';
-import { usePushOffer } from '../../shared/push-offer';
+import { PHONE } from '../../shared/phone';
 import { useCurrentSession } from '../../shared/session';
 import { TabHeader } from '../../shared/tab-header';
 import { WayInCard, WaysRow } from '../../shared/way-in-card';
@@ -41,7 +42,7 @@ export default function HomeRoute() {
   // Offered once on a phone that can lock, until it's turned on or put off (decision 981).
   const isLockOffered = !lock.isOn && !lock.isOffered && Boolean(lock.methodName);
   // Pushes, offered once the lock's offer is answered (decision 1001).
-  const pushOffer = usePushOffer(isLockOffered);
+  const pushOffer = usePushOffer(PHONE, isLockOffered);
   // Read ahead, so the account sheet opens at its full height rather than growing (decision 991).
   useQuery(deviceAccountsQuery);
 

@@ -15,6 +15,8 @@ import { useTranslations } from 'use-intl';
 
 import { PageTitle } from '../../shared/page-title';
 
+import { HelpSections, type HelpSectionsProps } from './account-sections';
+
 /** A contact as people read it: an address as typed, a mobile as it's said aloud. */
 export const contactText = ({ kind, value }: Pick<AccountContact, 'kind' | 'value'>) =>
   kind === 'PHONE' ? phoneText(value) : value;
@@ -76,6 +78,8 @@ export type AccountScreenProps = {
   onAddContact: () => void;
   onEditName: () => void;
   onRemoveContact: (contact: AccountContact) => void;
+  /** Help and rights (doc 23's B6). */
+  help: Omit<HelpSectionsProps, 'isSignedIn'>;
 };
 
 /**
@@ -132,6 +136,7 @@ export function AccountScreen(props: AccountScreenProps) {
         </>
       )}
       <Preferences {...props} />
+      <HelpSections {...props.help} isSignedIn={props.person !== null} />
       {props.person !== null && (
         <ListCard look="inset">
           <ListRow

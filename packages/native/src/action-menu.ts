@@ -55,12 +55,28 @@ type ConfirmArgs = {
   no: string;
   isDestructive?: boolean;
   onYes: () => void;
+  /** The safe answer, for a caller waiting on either. */
+  onNo?: () => void;
 };
 
 /** A yes before something that can't be taken back, as iOS asks one: the safe answer first. */
-export function confirm({ title, message, yes, no, isDestructive = true, onYes }: ConfirmArgs) {
-  Alert.alert(title, message, [
-    { text: no, style: 'cancel' },
-    { text: yes, style: isDestructive ? 'destructive' : 'default', onPress: onYes },
-  ]);
+export function confirm({
+  title,
+  message,
+  yes,
+  no,
+  isDestructive = true,
+  onYes,
+  onNo,
+}: ConfirmArgs) {
+  Alert.alert(
+    title,
+    message,
+    [
+      { text: no, style: 'cancel', onPress: onNo },
+      { text: yes, style: isDestructive ? 'destructive' : 'default', onPress: onYes },
+    ],
+    // Android's alert can be dismissed by tapping outside it, which is a no too.
+    { onDismiss: onNo },
+  );
 }

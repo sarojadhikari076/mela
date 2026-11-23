@@ -17,25 +17,6 @@ jest.mock('expo-local-authentication', () => ({
 jest.mock('expo-print', () => ({ printAsync: jest.fn(() => Promise.resolve()) }));
 
 /**
- * Push (decision 1001), which jest-expo has no stand-in for: a phone not yet asked, with no tapped
- * push. A test that needs a tap or a yes sets it.
- */
-jest.mock('expo-notifications', () => ({
-  AndroidImportance: { HIGH: 4 },
-  IosAuthorizationStatus: { PROVISIONAL: 3 },
-  DEFAULT_ACTION_IDENTIFIER: 'expo.modules.notifications.actions.DEFAULT',
-  getPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false, canAskAgain: true })),
-  requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true, canAskAgain: true })),
-  getExpoPushTokenAsync: jest.fn(() =>
-    Promise.resolve({ data: 'ExponentPushToken[on-this-phone]' }),
-  ),
-  setNotificationHandler: jest.fn(),
-  setNotificationChannelAsync: jest.fn(() => Promise.resolve(null)),
-  useLastNotificationResponse: jest.fn(() => null),
-  clearLastNotificationResponse: jest.fn(),
-}));
-
-/**
  * The door's camera (decision 1005), which jest-expo has no stand-in for: a phone not yet asked,
  * so the reader shows its request. Codes are given to the screen directly in tests.
  */

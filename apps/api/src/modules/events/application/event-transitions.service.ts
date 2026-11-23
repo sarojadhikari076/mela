@@ -11,6 +11,7 @@ import { Clock } from '#core/time/clock.js';
 
 import { EventPlacement } from '../../discovery/index.js';
 import { MediaService } from '../../media/index.js';
+import { writeBuyerPush } from '../../notifications/index.js';
 import { writeTeamNotice } from '../../organizations/index.js';
 import { OrganizationLimits } from '../../platform-settings/index.js';
 import {
@@ -19,6 +20,7 @@ import {
   EventNotFoundError,
 } from '../domain/event-errors.js';
 import { AUDIT_ACTION_OF, EDITABLE_STATUSES, nextStatus } from '../domain/event-lifecycle.js';
+import { movesItsBuyers } from '../domain/event-moves.js';
 import { countLiveEvents } from '../infrastructure/event-counts.js';
 import { toView, WITH_OCCURRENCES } from '../infrastructure/event-rows.js';
 import { EventsRepository } from '../infrastructure/events.repository.js';
@@ -86,6 +88,11 @@ export class EventTransitions {
       }
 
       await this.placement.writeLineup(transaction, id, this.tenant.organizationId, placement);
+
+      // Its buyers hear in Mela that it moved, in the same transaction (decision 1050).
+      if (before && movesItsBuyers(before, input)) {
+        await writeBuyerPush(transaction, { kind: 'EVENT_CHANGED', eventId: id, change: 'MOVED' });
+      }
 
       return this.events.viewIn(transaction, id);
     });

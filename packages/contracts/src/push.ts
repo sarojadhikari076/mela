@@ -41,6 +41,27 @@ export const PUSH_KINDS = [
 export type PushKind = (typeof PUSH_KINDS)[number];
 
 /**
+ * The pushes Mela sends buyers and families (doc 23's Push, decision 1050): their tickets ready, an
+ * event tomorrow, an event moved or cancelled, a household's answer and a blessing waiting for the
+ * host, and the organiser's reply to a problem they reported. Each can be switched off.
+ */
+export const BUYER_PUSH_KINDS = [
+  'TICKETS_READY',
+  'EVENT_TOMORROW',
+  'EVENT_CHANGED',
+  'HOUSEHOLD_ANSWERED',
+  'BLESSING_WAITING',
+  'PROBLEM_REPLY',
+] as const;
+
+export type BuyerPushKind = (typeof BUYER_PUSH_KINDS)[number];
+
+/** Every push someone can switch off, in either app, as `user_preference.pushes_off` keeps them. */
+export const ALL_PUSH_KINDS = [...PUSH_KINDS, ...BUYER_PUSH_KINDS] as const;
+
+export type AnyPushKind = (typeof ALL_PUSH_KINDS)[number];
+
+/**
  * Who is sent each one: the roles that can act on it. A new enquiry goes to those who write
  * bookings, a payment due to those who take money, the day's functions to everyone who works one.
  * An event's first sale goes to those who read its orders, a ticket selling out to those who
@@ -86,6 +107,13 @@ export const pushDataSchema = z.object({
 /** One of the apps' own screens, as a push or a link opens it: a path, never a link out. */
 export const appPathSchema = pushDataSchema.shape.path;
 
+/**
+ * What a push to Mela carries (decision 1050): the account it's for, since a push sent before a
+ * sign-out may arrive after another account signed in, and one of the app's own screens.
+ */
+export const buyerPushDataSchema = z.object({ userId: z.uuid(), path: appPathSchema });
+
 export type RegisterDevice = z.infer<typeof registerDeviceSchema>;
 export type DeviceView = z.infer<typeof deviceSchema>;
 export type PushData = z.infer<typeof pushDataSchema>;
+export type BuyerPushData = z.infer<typeof buyerPushDataSchema>;

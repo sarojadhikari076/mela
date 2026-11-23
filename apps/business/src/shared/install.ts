@@ -4,11 +4,11 @@ import {
   markLaunched,
   useClearingTheLastInstall as useClearing,
 } from '@mela/native/install';
+import { PUSH_SETTINGS } from '@mela/native/push';
 import { deleteEveryAccountDatabase } from '@mela/native/vault';
 
 import { LOCK_SETTINGS } from './app-lock';
 import { PHONE } from './phone';
-import { PUSH_SETTINGS } from './push-offer';
 import { APP, auth } from './session';
 
 /** Read once as the app starts: whether this is the first launch since it was installed. */

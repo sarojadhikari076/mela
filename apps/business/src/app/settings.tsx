@@ -1,5 +1,6 @@
 import { startPagesFor } from '@mela/contracts';
 import { useThemeChoice } from '@mela/native/appearance';
+import { CAN_TAKE_PUSHES, pushPermissionQuery } from '@mela/native/push';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
@@ -11,7 +12,6 @@ import { useAppLock } from '../shared/app-lock';
 import { organisationPageHref, organisationPagesFor } from '../shared/organisation-pages';
 import { useActiveOrganisation } from '../shared/organisations';
 import { PHONE } from '../shared/phone';
-import { CAN_TAKE_PUSHES, pushPermissionQuery } from '../shared/push';
 import { useChooseLanguage, useCurrentSession } from '../shared/session';
 
 /** Settings: the account's head, this phone's choices, and the pages behind them. */

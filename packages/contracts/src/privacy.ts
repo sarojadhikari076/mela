@@ -62,7 +62,8 @@ const exportedOrderSchema = z.object({
   tickets: z.array(exportedTicketSchema),
 });
 
-const exportedReportSchema = z.object({
+/** A report as My data's download lists it: the reporter's words and the team's public replies. */
+export const exportedReportSchema = z.object({
   reference: z.string(),
   kind: z.enum(ISSUE_KINDS),
   status: z.enum(ISSUE_STATUSES),

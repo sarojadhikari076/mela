@@ -1,7 +1,12 @@
-import type { PushData } from '@mela/contracts';
+import type { BuyerPushData, PushData } from '@mela/contracts';
 
-/** One push to one phone, already in its reader's language. */
-export type OutgoingPush = { to: string; title: string; body: string; data: PushData };
+/** One push to one phone, already in its reader's language, with what its tap opens. */
+export type OutgoingPush = {
+  to: string;
+  title: string;
+  body: string;
+  data: PushData | BuyerPushData;
+};
 
 /** Which tokens no longer reach a phone, so their rows can go. */
 export type PushOutcome = { deadTokens: string[] };

@@ -1,6 +1,9 @@
 import { useTranslations } from 'use-intl';
 
-/** The refusals a family, its guests and its relatives abroad can meet, said in both languages. */
+/**
+ * The refusals a family, its guests, its relatives abroad and a buyer asking for help can meet, said
+ * in both languages.
+ */
 const KNOWN = [
   'TOO_MANY_REQUESTS',
   'BOT_CHECK_FAILED',
@@ -42,6 +45,13 @@ const KNOWN = [
   'QUOTE_CODE_LIMIT',
   'QUOTE_CODE_NOT_VALID',
   'QUOTE_NOT_TEXTED',
+  // Help and rights (doc 23's B6; decisions 1048 and 1049).
+  'ISSUE_NOT_FOUND',
+  'ISSUE_CLOSED',
+  'ISSUE_REPORTING_CLOSED',
+  'FEATURE_OFF',
+  'ACCOUNT_ON_A_TEAM',
+  'ACCOUNT_NOT_PROVED',
 ] as const;
 
 /** What `attempt` says of a call that failed. */

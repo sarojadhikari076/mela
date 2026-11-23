@@ -1,9 +1,9 @@
 import {
+  ALL_PUSH_KINDS,
   NOTIFICATION_KINDS,
-  PUSH_KINDS,
+  type AnyPushKind,
   type NotificationKind,
   type Preferences,
-  type PushKind,
   type StartPage,
   type UpdatePreferences,
 } from '@mela/contracts';
@@ -12,7 +12,7 @@ import {
 export type StoredPreferences = {
   startPage: StartPage;
   emailsOff: readonly NotificationKind[];
-  pushesOff: readonly PushKind[];
+  pushesOff: readonly AnyPushKind[];
 };
 
 /** Each kind on unless it is in the list switched off. */
@@ -31,7 +31,7 @@ export function preferencesOf(stored: StoredPreferences | null): Preferences {
   return {
     startPage: stored?.startPage ?? 'HOME',
     emails: onUnless(NOTIFICATION_KINDS, stored?.emailsOff ?? []),
-    pushes: onUnless(PUSH_KINDS, stored?.pushesOff ?? []),
+    pushes: onUnless(ALL_PUSH_KINDS, stored?.pushesOff ?? []),
   };
 }
 
@@ -56,8 +56,8 @@ export const emailsOffAfter = (
   emails: NonNullable<UpdatePreferences['emails']>,
 ): NotificationKind[] => offAfter(NOTIFICATION_KINDS, current, emails);
 
-/** The same for pushes to the apps (decision 1001). */
+/** The same for pushes to either app (decisions 1001 and 1050). */
 export const pushesOffAfter = (
-  current: readonly PushKind[],
+  current: readonly AnyPushKind[],
   pushes: NonNullable<UpdatePreferences['pushes']>,
-): PushKind[] => offAfter(PUSH_KINDS, current, pushes);
+): AnyPushKind[] => offAfter(ALL_PUSH_KINDS, current, pushes);

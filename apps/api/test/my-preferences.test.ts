@@ -1,4 +1,4 @@
-import { preferencesSchema, problemSchema } from '@mela/contracts';
+import { ALL_PUSH_KINDS, preferencesSchema, problemSchema } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -51,7 +51,8 @@ const EVERY_EMAIL_ON = {
   PAYOUT_SENT: true,
 };
 
-const EVERY_PUSH_ON = { NEW_ENQUIRY: true, PAYMENT_DUE: true, MORNING_FUNCTIONS: true };
+/** Every push either app sends, the team's and Mela's (decisions 1001, 1016 and 1050), on. */
+const EVERY_PUSH_ON = Object.fromEntries(ALL_PUSH_KINDS.map((kind) => [kind, true]));
 
 describe('your preferences', () => {
   it('start at the defaults: Home, and every email and push on', async () => {
@@ -113,7 +114,7 @@ describe('your preferences', () => {
       { startPage: 'SETTINGS' },
       { emails: { SIGN_IN_ALERTS: false } },
       { emails: { URGENT_ISSUE: 'no' } },
-      { pushes: { FIRST_SALE: false } },
+      { pushes: { NEW_ORDER: false } },
       { userId: person.id, startPage: 'HOME' },
     ]) {
       const refused = await change(person, body).expect(422);

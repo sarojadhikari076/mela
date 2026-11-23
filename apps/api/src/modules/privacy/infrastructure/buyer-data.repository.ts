@@ -1,9 +1,10 @@
 import type { LookupContact } from '@mela/contracts';
+import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
-import { buyerKeysOf } from './buyer-keys.js';
+import { accountReportKeys, buyerKeysOf } from './buyer-keys.js';
 
 /**
  * A person is not a tenant, so these reads cross organisations on purpose and use the raw client,
@@ -50,9 +51,24 @@ export class BuyerDataRepository {
    * Reports the address raised. Internal messages are left out: an organiser's private notes are
    * the organiser's, and the reporter was never shown them (doc 09). A number reaches none.
    */
-  async reportsFor(contact: LookupContact) {
-    const where = buyerKeysOf(contact).reports;
+  reportsFor(contact: LookupContact) {
+    return this.reportsWhere(buyerKeysOf(contact).reports);
+  }
 
+  /** The reports an account made signed in, which none of its contacts may reach (1049). */
+  reportsOfAccount(userId: string) {
+    return this.reportsWhere(accountReportKeys(userId).reports);
+  }
+
+  /** The account's name and when it was made, for its own copy (decision 1048). */
+  accountById(userId: string) {
+    return this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { name: true, createdAt: true },
+    });
+  }
+
+  private async reportsWhere(where: Prisma.IssueWhereInput | null) {
     if (where === null) {
       return [];
     }

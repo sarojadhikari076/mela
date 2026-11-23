@@ -1,13 +1,12 @@
 import type { CheckoutView } from '@mela/contracts';
-import { Icon } from '@mela/native/ui/icon';
 import { useQuery } from '@tanstack/react-query';
 import { createEventInCalendarAsync } from 'expo-calendar/legacy';
 import { Stack, useRouter } from 'expo-router';
-import { PressableFeedback } from 'heroui-native';
 import { useState } from 'react';
 import { Platform, Share } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { CloseButton } from '../../shared/close-button';
 import { calendarEntry, ticketsLink } from '../../shared/order-links';
 import { eventQuery } from '../../shared/public-events';
 
@@ -35,17 +34,7 @@ function CheckoutHeader({ flow, onClose }: HeaderProps) {
     <Stack.Screen
       options={{
         title: t('title'),
-        headerLeft: () => (
-          <PressableFeedback
-            accessibilityLabel={t('close')}
-            accessibilityRole="button"
-            className="size-9 items-center justify-center"
-            hitSlop={8}
-            onPress={onClose}
-          >
-            <Icon name="close" size={18} weight="semibold" />
-          </PressableFeedback>
-        ),
+        headerLeft: () => <CloseButton label={t('close')} onPress={onClose} />,
         headerRight: () =>
           stage === 'open' && checkout && !flow.isConfirming ? (
             <HoldPill

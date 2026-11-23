@@ -29,10 +29,18 @@ async function show(props: Partial<AccountScreenProps>) {
     onEditName: jest.fn(),
     onRemoveContact: jest.fn(),
   };
+  const help = {
+    onNotifications: jest.fn(),
+    onProblems: jest.fn(),
+    onComplain: jest.fn(),
+    onMyData: jest.fn(),
+    onLegal: jest.fn(),
+  };
 
   await renderScreen(
     <AccountScreen
       contacts={[SIGN_IN, MOBILE]}
+      help={help}
       language="en"
       person={{ name: 'Grace Hopper' }}
       theme="system"
@@ -41,7 +49,7 @@ async function show(props: Partial<AccountScreenProps>) {
     />,
   );
 
-  return handlers;
+  return { ...handlers, ...help };
 }
 
 describe('the Account tab (doc 23’s B2)', () => {
@@ -74,5 +82,31 @@ describe('the Account tab (doc 23’s B2)', () => {
     expect(handlers.onSignIn).toHaveBeenCalled();
     expect(handlers.onThemeChange).toHaveBeenCalledWith('dark');
     expect(screen.queryByText('Language')).toBeNull();
+  });
+
+  it('opens help and rights: notifications, reports, a complaint, the data and the legal pages', async () => {
+    const handlers = await show({});
+
+    await fireEvent.press(screen.getByText('Notifications'));
+    await fireEvent.press(screen.getByText('Problems you reported'));
+    await fireEvent.press(screen.getByText('Complain to Mela'));
+    await fireEvent.press(screen.getByText('Your data'));
+    await fireEvent.press(screen.getByText('Privacy notice'));
+
+    expect(handlers.onNotifications).toHaveBeenCalled();
+    expect(handlers.onProblems).toHaveBeenCalled();
+    expect(handlers.onComplain).toHaveBeenCalled();
+    expect(handlers.onMyData).toHaveBeenCalled();
+    expect(handlers.onLegal).toHaveBeenCalledWith('privacy');
+  });
+
+  it('keeps what needs an account from someone signed out, and leaves a complaint and the law', async () => {
+    await show({ person: null, contacts: undefined });
+
+    expect(screen.queryByText('Notifications')).toBeNull();
+    expect(screen.queryByText('Problems you reported')).toBeNull();
+    expect(screen.queryByText('Your data')).toBeNull();
+    expect(screen.getByText('Complain to Mela')).toBeTruthy();
+    expect(screen.getByText('Terms of use')).toBeTruthy();
   });
 });

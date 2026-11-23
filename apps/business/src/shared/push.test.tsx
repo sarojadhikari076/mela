@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { myDevicesControllerRegister } from '@mela/api-client';
+import { usePushOffer } from '@mela/native/push';
 import { act, waitFor } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
 
@@ -9,7 +10,6 @@ import { renderAppHook, testQueryClient } from '../../test/render';
 
 import { PHONE } from './phone';
 import { pushKindsFor, useRegisterThisPhone } from './push';
-import { usePushOffer } from './push-offer';
 import { ME_QUERY } from './session';
 
 jest.mock(
@@ -127,14 +127,14 @@ describe('the push offer on Today', () => {
   it('waits for the lock’s offer, asks once, and is not made again', async () => {
     jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue(permission(false));
     const queryClient = testQueryClient();
-    const lockOffered = await renderAppHook(() => usePushOffer(true), queryClient);
+    const lockOffered = await renderAppHook(() => usePushOffer(PHONE, true), queryClient);
 
     await waitFor(() => {
       expect(Notifications.getPermissionsAsync).toHaveBeenCalled();
     });
     expect(lockOffered.result.current.isShown).toBe(false);
 
-    const { result } = await renderAppHook(() => usePushOffer(false), queryClient);
+    const { result } = await renderAppHook(() => usePushOffer(PHONE, false), queryClient);
 
     await waitFor(() => {
       expect(result.current.isShown).toBe(true);
@@ -145,12 +145,14 @@ describe('the push offer on Today', () => {
 
     expect(result.current.isShown).toBe(false);
     expect(Notifications.requestPermissionsAsync).toHaveBeenCalled();
-    expect((await renderAppHook(() => usePushOffer(false))).result.current.isShown).toBe(false);
+    expect((await renderAppHook(() => usePushOffer(PHONE, false))).result.current.isShown).toBe(
+      false,
+    );
   });
 
   it('isn’t made on a phone that refused, which only its Settings can change', async () => {
     jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue(permission(false, false));
-    const { result } = await renderAppHook(() => usePushOffer(false));
+    const { result } = await renderAppHook(() => usePushOffer(PHONE, false));
 
     await waitFor(() => {
       expect(Notifications.getPermissionsAsync).toHaveBeenCalled();

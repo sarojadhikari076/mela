@@ -74,7 +74,7 @@ export class Invitations {
         throw new RsvpAboveInvitedError();
       }
 
-      await this.households.answer(household.id, count, this.clock.now());
+      await this.households.answer(household.id, facts.id, count, this.clock.now());
 
       const answered = { ...household, rsvpCount: count, rsvpAt: this.clock.now() };
 

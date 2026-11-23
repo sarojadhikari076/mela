@@ -8,6 +8,8 @@ import {
   type TenantTransaction,
 } from '#core/tenancy/tenant-prisma.service.js';
 
+import { writeBuyerPush } from '../../notifications/index.js';
+
 const LIVE = { removedAt: null } as const;
 
 const ROW = {
@@ -124,10 +126,21 @@ export class HouseholdsRepository {
   }
 
   /** The answer, held to those invited by the table's own CHECK. */
-  async answer(id: string, count: number, now: Date) {
-    await this.prisma.client.household.updateMany({
-      where: { id, ...LIVE },
-      data: { rsvpCount: count, rsvpAt: now },
+  /** The household's answer, and its host's push in Mela in the same transaction (1050). */
+  async answer(id: string, bookingId: string, count: number, now: Date) {
+    await this.prisma.client.$transaction(async (transaction) => {
+      const { count: changed } = await transaction.household.updateMany({
+        where: { id, ...LIVE },
+        data: { rsvpCount: count, rsvpAt: now },
+      });
+
+      if (changed > 0) {
+        await writeBuyerPush(transaction, {
+          kind: 'HOUSEHOLD_ANSWERED',
+          bookingId,
+          householdId: id,
+        });
+      }
     });
   }
 

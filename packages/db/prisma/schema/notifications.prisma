@@ -43,7 +43,8 @@ model Device {
   @@map("device")
 }
 
-// A push to the team that a person can switch off for themselves, as emails are (decision 846).
+// A push that a person can switch off for themselves, as emails are (decision 846): the team's in
+// Mela Business, and a buyer's or a family's in Mela.
 enum PushKind {
   NEW_ENQUIRY
   PAYMENT_DUE
@@ -52,6 +53,13 @@ enum PushKind {
   FIRST_SALE
   SOLD_OUT
   NEW_ISSUE
+  // Mela's, to a buyer or a family (decision 1050).
+  TICKETS_READY
+  EVENT_TOMORROW
+  EVENT_CHANGED
+  HOUSEHOLD_ANSWERED
+  BLESSING_WAITING
+  PROBLEM_REPLY
 
   @@map("push_kind")
 }
