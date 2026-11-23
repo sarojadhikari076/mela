@@ -13,7 +13,9 @@ export function proxy(request: NextRequest) {
   // A call to the API, which Next proxies on: vouched for, so it's counted by the browser's address.
   if (isApiPath(request.nextUrl.pathname)) {
     return NextResponse.next({
-      request: { headers: vouchedHeaders(request.headers, process.env.EDGE_PROXY_SECRET) },
+      request: {
+        headers: vouchedHeaders(request.headers, process.env.EDGE_PROXY_SECRET, 'dashboard'),
+      },
     });
   }
 

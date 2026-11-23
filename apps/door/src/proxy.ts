@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from 'next/server';
  */
 export function proxy(request: NextRequest) {
   return NextResponse.next({
-    request: { headers: vouchedHeaders(request.headers, process.env.EDGE_PROXY_SECRET) },
+    request: { headers: vouchedHeaders(request.headers, process.env.EDGE_PROXY_SECRET, 'door') },
   });
 }
 

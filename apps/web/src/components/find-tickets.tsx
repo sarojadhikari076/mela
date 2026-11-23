@@ -1,8 +1,7 @@
 'use client';
 
-import { ArrowLeft, ArrowRight } from '@gravity-ui/icons';
-import { Button, Form, Heading, Paragraph, Spinner } from '@heroui/react';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { ArrowLeft } from '@gravity-ui/icons';
+import { Button, Heading, Paragraph } from '@heroui/react';
 import {
   attempt,
   ticketLookupsControllerRequest,
@@ -15,43 +14,19 @@ import {
   type TicketLookupResult,
   ticketLookupResultSchema,
 } from '@mela/contracts';
-import { Announce, EmptyState, Problem, useFocusOnChange, FieldsetUntilHydrated } from '@mela/ui';
+import { Announce, EmptyState, useBrowserValue, useFocusOnChange } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useState } from 'react';
 
+import { Link } from '../i18n/navigation';
 import { browserApi } from '../lib/browser-api';
-import { inLanguage } from '../lib/field-messages';
+import { hasSignedInHint } from '../lib/buyer-auth';
 import { useProblemText } from '../lib/use-problem-text';
 
-import { CodeEntry, ResendCode } from './code-entry';
+import { CodeForm, ContactForm } from './contact-code';
 import { Orders } from './found-orders';
-import {
-  contactShown,
-  LookupContactFields,
-  lookupContactFormSchema,
-  newContactForm,
-  toContactInput,
-  type LookupContactForm,
-} from './lookup-contact';
+import { contactShown } from './lookup-contact';
 import { useSmsCountries } from './sms-countries';
-
-const CONTACT_RESOLVER = zodResolver(lookupContactFormSchema);
-
-export type SubmitProps = { isPending: boolean; label: string };
-
-function Submit({ isPending, label }: SubmitProps) {
-  return (
-    <Button fullWidth isPending={isPending} size="lg" type="submit">
-      {({ isPending: pending }) => (
-        <>
-          {label}
-          {pending ? <Spinner color="current" size="sm" /> : <ArrowRight aria-hidden />}
-        </>
-      )}
-    </Button>
-  );
-}
 
 /** Asks for a code for the contact, and says what went wrong, or null once one is on its way. */
 function useRequestCode() {
@@ -78,60 +53,26 @@ export type ContactStepProps = { onSent: (contact: LookupContactInput) => void }
 /** An email or a mobile, which gets the code (decision 455). */
 function ContactStep({ onSent }: ContactStepProps) {
   const t = useTranslations('tickets.find');
-  const language = useLocale();
   const requestCode = useRequestCode();
-  const [error, setError] = useState<string | null>(null);
-  const { control, handleSubmit, formState, clearErrors } = useForm<LookupContactForm>({
-    resolver: inLanguage(CONTACT_RESOLVER, language, ({ field }) =>
-      field === 'phone' ? t('phoneError') : t('emailError'),
-    ),
-    defaultValues: newContactForm(language),
-  });
-  const isByPhone = useWatch({ control, name: 'kind' }) === 'phone';
-
-  async function send(values: LookupContactForm) {
-    setError(null);
-
-    const contact = toContactInput(values);
-    const problem = await requestCode(contact);
-
-    if (problem === null) {
-      onSent(contact);
-    } else {
-      setError(problem);
-    }
-  }
 
   return (
-    <Form
-      className="flex flex-col gap-4"
-      validationBehavior="aria"
-      onSubmit={(event) => void handleSubmit(send)(event)}
-    >
-      <FieldsetUntilHydrated>
-        <LookupContactFields
-          control={control}
-          labels={{
-            switch: t('how'),
-            byEmail: t('byEmail'),
-            byPhone: t('byPhone'),
-            email: t('email'),
-            phone: t('phone'),
-            phoneHint: t('phoneHint'),
-            country: t('country'),
-          }}
-          onKindChange={() => {
-            clearErrors();
-            setError(null);
-          }}
-        />
-        {error && <Problem message={error} />}
-        <Submit
-          isPending={formState.isSubmitting}
-          label={isByPhone ? t('sendCodeSms') : t('sendCode')}
-        />
-      </FieldsetUntilHydrated>
-    </Form>
+    <ContactForm
+      labels={{
+        switch: t('how'),
+        byEmail: t('byEmail'),
+        byPhone: t('byPhone'),
+        email: t('email'),
+        phone: t('phone'),
+        phoneHint: t('phoneHint'),
+        country: t('country'),
+        emailError: t('emailError'),
+        phoneError: t('phoneError'),
+        sendEmail: t('sendCode'),
+        sendPhone: t('sendCodeSms'),
+      }}
+      requestCode={requestCode}
+      onSent={onSent}
+    />
   );
 }
 
@@ -141,93 +82,84 @@ export type CodeStepProps = {
   onBack: () => void;
 };
 
-/**
- * The code, in six slots that send it the moment the last is filled (decision 868), with a
- * button for a code typed again after a refusal, and another code after thirty seconds.
- */
+/** The code, which opens every order placed with the contact (decision 868's six slots). */
 function CodeStep({ contact, onFound, onBack }: CodeStepProps) {
   const t = useTranslations('tickets.find');
   const problemText = useProblemText();
   const requestCode = useRequestCode();
-  const [code, setCode] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [isVerifying, setIsVerifying] = useState(false);
-  // A paste fills the slots and presses Enter in one go, so only the first of the two is sent.
-  const isSending = useRef(false);
   const byPhone = 'phone' in contact;
 
-  async function verify(typed: string) {
-    const parsed = lookupCodeSchema.safeParse(typed);
+  return (
+    <CodeForm
+      contact={contact}
+      isTexted={byPhone}
+      labels={{
+        // Said out loud by the one live region in `FindTickets`, which outlives this step.
+        lead: byPhone
+          ? t('codeSentSms', { phone: contactShown(contact) })
+          : t('codeSent', { email: contactShown(contact) }),
+        code: t('code'),
+        submit: t('showTickets'),
+        backEmail: t('backEmail'),
+        backPhone: t('backPhone'),
+      }}
+      requestCode={requestCode}
+      verify={async (typed) => {
+        const parsed = lookupCodeSchema.safeParse(typed);
 
-    if (!parsed.success) {
-      setError(t('codeError'));
-      return;
-    }
+        if (!parsed.success) {
+          return t('codeError');
+        }
 
-    if (isSending.current) {
-      return;
-    }
+        const result = await attempt(
+          () =>
+            ticketLookupsControllerVerify({
+              client: browserApi,
+              body: { ...contact, code: parsed.data },
+            }),
+          t('unreachable'),
+        );
 
-    isSending.current = true;
-    setIsVerifying(true);
-    setError(null);
+        if (!result.ok) {
+          return problemText(result);
+        }
 
-    const result = await attempt(
-      () =>
-        ticketLookupsControllerVerify({
-          client: browserApi,
-          body: { ...contact, code: parsed.data },
-        }),
-      t('unreachable'),
-    );
+        onFound(ticketLookupResultSchema.parse(result.data));
 
-    isSending.current = false;
-    setIsVerifying(false);
+        return null;
+      }}
+      onBack={onBack}
+    />
+  );
+}
 
-    if (result.ok) {
-      onFound(ticketLookupResultSchema.parse(result.data));
-    } else {
-      // Emptied, so the next code typed or pasted fills the slots from the first (decision 868).
-      setCode('');
-      setError(problemText(result));
-    }
+const signedIn = () => hasSignedInHint(document.cookie);
+
+/**
+ * Signed out, a way to keep what the code opened: an account reaches these orders through the
+ * same email or mobile (decision 1033), so they're there next time with no code (decision 1047).
+ */
+function KeepThem() {
+  const t = useTranslations('tickets.find');
+  const isSignedIn = useBrowserValue(signedIn, true);
+
+  if (isSignedIn) {
+    return null;
   }
 
   return (
-    <Form
-      className="flex flex-col gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void verify(code);
-      }}
-    >
-      {/* Said out loud by the one live region in `FindTickets`, which outlives this step. */}
-      <Paragraph size="sm" className="text-muted">
-        {byPhone
-          ? t('codeSentSms', { phone: contactShown(contact) })
-          : t('codeSent', { email: contactShown(contact) })}
-      </Paragraph>
-      <CodeEntry
-        error={error}
-        isDisabled={isVerifying}
-        isTexted={byPhone}
-        label={t('code')}
-        value={code}
-        onChange={(typed) => {
-          setCode(typed);
-          setError(null);
-        }}
-        onComplete={(typed) => void verify(typed)}
-      />
-      <Submit isPending={isVerifying} label={t('showTickets')} />
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <Button size="sm" variant="tertiary" onPress={onBack}>
-          <ArrowLeft aria-hidden />
-          {byPhone ? t('backPhone') : t('backEmail')}
-        </Button>
-        <ResendCode onResend={() => requestCode(contact)} />
-      </div>
-    </Form>
+    <Paragraph className="text-muted" size="sm">
+      {t.rich('keepThem', {
+        link: (chunks) => (
+          <Link
+            className="font-medium text-foreground underline underline-offset-2"
+            href="/sign-in?next=/account"
+          >
+            {chunks}
+          </Link>
+        ),
+      })}
+    </Paragraph>
   );
 }
 
@@ -295,7 +227,10 @@ export function FindTickets() {
       </div>
       {result ? (
         hasOrders ? (
-          <Orders orders={result.orders} />
+          <div className="flex flex-col gap-4">
+            <Orders orders={result.orders} />
+            <KeepThem />
+          </div>
         ) : (
           <NoneFound
             byPhone={contact !== null && 'phone' in contact}

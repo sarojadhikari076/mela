@@ -5,6 +5,7 @@ import { salesContact } from '../lib/contact';
 import { dashboardUrl } from '../lib/site';
 import type { DashboardLinks } from '../lib/site-links';
 
+import { AccountLink } from './account-link';
 import { AppLink } from './app-link';
 import { LanguageSwitch } from './language-switch';
 import { OrganiserActions } from './organiser-actions';
@@ -79,6 +80,7 @@ export function SiteHeader() {
           <AppLink prefetchOnHover className={`${LINK} md:hidden`} href="/find-tickets">
             {t('myTickets')}
           </AppLink>
+          <AccountLink />
           <div className="md:hidden">
             <SiteMenu links={links} />
           </div>

@@ -41,12 +41,12 @@ events, money and pushes; the design system (1015, doc 04's "Mela Business on a 
 setup (1020), branding, profile and activity (1021), sign-up (1022), payments, tax and the rupee
 check (1025-1027), the start page (1028), event setup (1023) with attendees and issues (1024).
 **M7, the console, is built** (1029-1032): every `/platform` page but "View as organiser".
-**B1's API is built** (1033, 1034): accounts reach orders through proved contacts; buyers sign in
-by code. **Mela** (1035-1045, `apps/mobile`, Metro on 8082): Discover, Search, event pages, checkout
+**B1 is built** (1033, 1034, 1046, 1047): accounts reach orders through proved contacts, by
+code or password, in Mela and on the storefront. **Mela** (1035-1045, `apps/mobile`, Metro on 8082): Discover, Search, event pages, checkout
 to Stripe's sheet, Tickets with QR codes offline, links from the storefront, Account; **B5**
 (1042-1045): Functions, the family's page, quotes, receipts, invitations and passes, the gift table
-offline, the ledger, the page from abroad (exit test passed on the simulator). **Next:** Stripe's
-sheet proved on a test account, then B6. The storefront needs decision 733 reworked. Not gated.
+offline, the ledger, the page from abroad (exit test passed on the simulator). **The storefront's sign-in**
+(1046, 1047): `/sign-in`, `/account` with tickets, functions, contacts. **Next:** B6 and push (1048 on). Not gated.
 
 ## The deployment
 
@@ -75,5 +75,5 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
 - **B5, families and guests in Mela** (23 Nov, a side session): the family pack on the phone (1042-1045), the web's family rules moved to `@mela/buyer-core`, `Stepper` and `SumLine` to `@mela/native`; Mela's page ends, line-up chip and hold clock fixed to doc 04.
-- **B1 and Mela** (23 Nov, lead): buyer accounts' API (1033), sign-in by code (1034), Mela's start and the apps' shared `@mela/native` and `@mela/config/expo` (1035), an order's actions and offline proved (1036), discovery (1038), checkout (1039), `@mela/buyer-core` (1037), links (1040), kept tickets (1041).
+- **B1 and Mela** (23 Nov, lead): buyer accounts' API (1033), sign-in by code (1034), the storefront's sign-in and account (1046, 1047), Mela's start and the apps' shared `@mela/native` and `@mela/config/expo` (1035), an order's actions and offline proved (1036), discovery (1038), checkout (1039), `@mela/buyer-core` (1037), links (1040), kept tickets (1041).
 - **M6, account and settings** (23 Nov, lead): pushes (1016), account (1017), team (1018), general and plan (1019), venue (1020, a fork), branding, profile, activity (1021), sign-up (1022), payments, tax, rupee check (1025-1027), start page (1028), event setup (1023, 1024, a fork reviewed on the simulator), the console (1029-1032); venue helpers shared.

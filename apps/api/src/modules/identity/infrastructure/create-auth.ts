@@ -5,6 +5,7 @@ import {
   NATIVE_APP_SCHEMES,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  PROXIED_BY_HEADER,
   changePasswordRequestSchema,
   signUpSchema,
 } from '@mela/contracts';
@@ -304,13 +305,15 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
     baseURL: env.get('API_URL'),
     basePath: AUTH_BASE_PATH,
     secret: env.get('BETTER_AUTH_SECRET'),
-    // Only the apps people sign in to: the storefront has no sign-in (decision 733).
-    trustedOrigins: [
+    // The apps people sign in to, and the storefront only on a call its own proxy sent on, so a
+    // script on its site can't sign anyone in or out through the dashboard's (decision 1046).
+    trustedOrigins: (request) => [
       env.get('DASHBOARD_URL'),
       env.get('DOOR_URL'),
       ...NATIVE_ORIGINS,
       // Apple posts its answer back to the API from its own site.
       ...(env.get('APPLE_CLIENT_ID') ? [APPLE_ORIGIN] : []),
+      ...(request?.headers.get(PROXIED_BY_HEADER) === 'web' ? [env.get('WEB_URL')] : []),
     ],
     database: prismaAdapter(prisma, { provider: 'postgresql' }),
     advanced: {

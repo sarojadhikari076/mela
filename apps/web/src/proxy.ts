@@ -17,7 +17,7 @@ const withLanguage = createMiddleware(routing);
 export default function proxy(request: NextRequest) {
   if (isApiPath(request.nextUrl.pathname)) {
     return NextResponse.next({
-      request: { headers: vouchedHeaders(request.headers, process.env.EDGE_PROXY_SECRET) },
+      request: { headers: vouchedHeaders(request.headers, process.env.EDGE_PROXY_SECRET, 'web') },
     });
   }
 

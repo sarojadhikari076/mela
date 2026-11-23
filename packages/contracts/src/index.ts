@@ -69,6 +69,7 @@ export * from './settings-pages.js';
 export * from './return-path.js';
 export * from './saait.js';
 export * from './slug.js';
+export * from './storefront-session.js';
 export * from './social.js';
 export * from './terms.js';
 export * from './text.js';

@@ -9,7 +9,7 @@ import { EnvService } from '../config/env.service.js';
 import { appOrigins } from './app-origins.js';
 import { useClientAddress } from './client-address.js';
 import { closeConnectionsOnceStopped } from './connection-draining.js';
-import { forgetStorefrontSessions } from './storefront-sessions.js';
+import { scopeStorefrontSessions } from './storefront-sessions.js';
 
 export function applyApiPrefix(app: INestApplication): void {
   app.setGlobalPrefix('v1', { exclude: ['health/live', 'health/ready'] });
@@ -23,8 +23,8 @@ export function configureHttpApp(app: INestApplication): void {
   app.useLogger(app.get(Logger));
   // First, so everything after it, Better Auth included, sees the same client address.
   useClientAddress(app);
-  // Before Better Auth and the guards, so nothing after it sees a session from the storefront.
-  forgetStorefrontSessions(app);
+  // Before Better Auth and the guards: a storefront session is read only where 1046 allows it.
+  scopeStorefrontSessions(app);
   applyApiPrefix(app);
   // Credentials only for the apps people sign in to, so a script on the storefront can't read
   // what a signed-in organiser's cookie would fetch from the dashboard's proxy (decision 733).
