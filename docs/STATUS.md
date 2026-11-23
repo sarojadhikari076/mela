@@ -44,7 +44,7 @@ with two-step on the phone, connected accounts, devices, organisations, creating
 (1018: invite, resend, withdraw, change a role, remove), general and the plan (1019), venue setup
 (1020: halls, shifts, price card, terms), branding, public profile and activity (1021), sign-up
 (1022). **Next:** payments with Stripe, the rupee check and tax; the new-event wizard and tickets;
-the order timeline on the phone; then M7. Not yet gated: run `pnpm gate` in a worktree.
+then M7. Not yet gated: run `pnpm gate` in a worktree.
 
 ## The deployment
 
