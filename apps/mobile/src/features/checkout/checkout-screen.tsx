@@ -1,15 +1,10 @@
 import { ticketPlaces } from '@mela/buyer-core';
 import type { CheckoutView } from '@mela/contracts';
 import { Text } from '@mela/native/text';
+import { KeyboardFrame } from '@mela/native/ui/keyboard-frame';
 import type { RefObject } from 'react';
 import type { Control } from 'react-hook-form';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { measure, type AnchorTops } from './anchors';
@@ -61,11 +56,7 @@ export function CheckoutScreen({
   const t = useTranslations('checkout');
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-background"
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
-    >
+    <KeyboardFrame className="flex-1 bg-background">
       <ScrollView
         contentContainerClassName="gap-7 px-5 pb-8 pt-4"
         ref={scrollRef}
@@ -109,6 +100,6 @@ export function CheckoutScreen({
         </View>
       </ScrollView>
       <PayBar checkout={checkout} isPaying={isPaying} onPay={onPay} problem={problem} />
-    </KeyboardAvoidingView>
+    </KeyboardFrame>
   );
 }

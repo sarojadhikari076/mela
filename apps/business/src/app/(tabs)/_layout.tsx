@@ -1,12 +1,10 @@
+import { useTabBarLook } from '@mela/native/ui/tab-bar';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useTranslations } from 'use-intl';
 
 import { useOpenOnStartPage } from '../../features/settings/start-page';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { tabsFor } from '../../shared/tabs';
-
-/** Mela red, what you press (doc 04's house red), for the tab in use. */
-const HOUSE_RED = '#e50914';
 
 /**
  * The app's tabs, native on both platforms (doc 23). iOS sizes a tab's symbol itself, so each is a
@@ -18,6 +16,7 @@ const HOUSE_RED = '#e50914';
  */
 export default function TabsLayout() {
   const t = useTranslations('tabs');
+  const look = useTabBarLook();
   const { organisation } = useActiveOrganisation();
   const { isVenue, sellsTickets, worksIssues, seesMoney } = tabsFor(organisation);
 
@@ -26,7 +25,7 @@ export default function TabsLayout() {
   return (
     // The bar stays whole as a page scrolls: staff move between tabs all day, and a bar that
     // shrank away, as Music's does, would have them scroll back up first (decision 1015).
-    <NativeTabs tintColor={HOUSE_RED}>
+    <NativeTabs {...look}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{isVenue ? t('today') : t('home')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

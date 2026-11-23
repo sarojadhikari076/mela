@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { useThemeColor } from 'heroui-native';
+import { Platform } from 'react-native';
 
 /**
  * Search's own stack (decision 1038), for iOS's search field in its header: on iOS 26 the tab
@@ -11,6 +12,8 @@ export default function SearchLayout() {
   return (
     <Stack
       screenOptions={{
+        // Android draws Search's own head, with its field always in view (decision 1053).
+        headerShown: Platform.OS === 'ios',
         contentStyle: { backgroundColor: background },
         headerLargeTitle: true,
         headerLargeTitleShadowVisible: false,

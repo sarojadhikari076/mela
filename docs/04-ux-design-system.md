@@ -697,6 +697,14 @@ Long lists recycle with FlashList. A first load shows its skeleton at once.
 **Connected.** Every figure, line and "See all" opens where its detail lives: Revenue opens Money,
 Orders the Orders tab, an attention line its event, a report Issues, coming up the event.
 
+**On Android.** Both apps run the same screens on Material's own parts where Android has them.
+The tab bar names every tab (Material labels only the one in use by default, and five icons alone
+read as nothing) and its pill and ripple are the house red, from `useTabBarLook` in
+`ui/tab-bar.tsx`. A page whose iOS header carries a search field draws its own large title with
+the field always in view, as Android's toolbar has no large title and keeps search behind an icon.
+A page with fields and a foot sits in `KeyboardFrame`, which pads on both platforms, since the
+apps draw edge to edge and Android no longer shrinks the window for the keyboard (decision 1053).
+
 ## Scanner experience
 
 - One-handed, thumb reachable, high contrast, usable in sunlight and at night.

@@ -482,9 +482,8 @@ phones, against doc 23's budgets. Tick an item in the commit that finishes it.
   the API client with app headers, TanStack Query persisted to the encrypted database, online
   state, Sentry (done: all but Sentry, which aborts a React Native 0.88 debug build and waits for
   the release builds, decisions 987, 989 and 994)
-- [ ] Languages: use-intl with the forced `Intl.PluralRules` polyfill, and `@mela/i18n`'s golden
-  file proved equal on Hermes on both platforms (done: the polyfill, and the golden file equal on
-  iOS after `format.ts` stopped leaning on what Hermes lacks; Android with its next build, 994)
+- [x] Languages: use-intl with the forced `Intl.PluralRules` polyfill, and `@mela/i18n`'s golden
+  file proved equal on Hermes on both platforms (994; on the Android emulator, all 325 cases, 1053)
 - [x] The API: `better-auth` 1.7.26 with `@better-auth/expo`, the apps' trusted origins, Apple and
   Google ID tokens for the apps, direct clients counted by forwarded address (already so: decision
   589's guard trusts only the proxies' hop count without the edge secret), `GET /v1/app-versions`

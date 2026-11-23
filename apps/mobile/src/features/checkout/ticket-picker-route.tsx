@@ -10,8 +10,8 @@ import { languageOf, type PublicTicket } from '@mela/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
-import { Stack, useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { Stack, useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { CloseButton } from '../../shared/close-button';
@@ -42,15 +42,17 @@ function useHold({ slug, onStockChanged }: HoldArgs) {
   const [isHolding, setIsHolding] = useState(false);
   const clientKey = useRef<string | null>(null);
 
+  /** The basket changed: the last attempt was for another, and its problem no longer stands. */
+  const changed = useCallback(() => {
+    clientKey.current = null;
+    setProblem(null);
+  }, []);
+
   return {
     isAsked,
     problem,
     isHolding,
-    /** The basket changed: the last attempt was for another, and its problem no longer stands. */
-    changed: () => {
-      clientKey.current = null;
-      setProblem(null);
-    },
+    changed,
     hold: async (basket: Basket, selected: PublicTicket[]) => {
       const unanswered = firstMissingAnswer(basket, selected);
 
@@ -114,6 +116,10 @@ export function TicketPickerRoute({ slug }: TicketPickerRouteProps) {
       void availability.refetch();
     },
   });
+  // Back from a checkout, which leaving let go (decision 1053): Continue holds afresh, rather than
+  // asking again for the checkout that's gone.
+  useFocusEffect(holding.changed);
+
   const tickets = availability.data?.categories.flatMap((category) => category.tickets) ?? [];
   const addOns = availability.data?.addOns ?? [];
   const selected = [...tickets, ...addOns].filter(

@@ -7,7 +7,7 @@ import { Icon } from '@mela/native/ui/icon';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Button, cn, Input, LinkButton, TextField } from 'heroui-native';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, View } from 'react-native';
+import { AccessibilityInfo, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -231,7 +231,12 @@ export function PayBar({ checkout, problem, isPaying, onPay }: PayBarProps) {
             ? t('getFree')
             : t('pay', { total: formatMoney(checkout.total) })}
       </Button>
-      {!isFree && <Text className="text-center text-xs text-muted">{t('ways')}</Text>}
+      {/* Only the wallet this phone has: Apple Pay on an iPhone, Google Pay on Android. */}
+      {!isFree && (
+        <Text className="text-center text-xs text-muted">
+          {Platform.OS === 'ios' ? t('waysIos') : t('waysAndroid')}
+        </Text>
+      )}
     </View>
   );
 }

@@ -1,15 +1,21 @@
 import { CATEGORY_SLUGS } from '@mela/buyer-core';
+import { Screen } from '@mela/native/screen';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
 import { useThemeColor } from 'heroui-native';
 import { useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import type { SearchBarCommands } from 'react-native-screens';
 import { useTranslations } from 'use-intl';
 
 import { useRecentSearches, useSettled } from '../../../features/discover/recent-searches';
+import { SearchHeader } from '../../../features/discover/search-header';
 import { Browse, Results } from '../../../features/discover/search-screen';
 import { useOpenEvent } from '../../../features/discover/use-open-event';
 import { eventsQuery } from '../../../shared/public-events';
+
+/** Android draws its own head here, under the status bar; the tab bar keeps the foot clear. */
+const SEARCH_EDGES = ['top', 'right', 'left'] as const;
 
 /** Fewer letters than this match too much to be worth asking. */
 const SHORTEST = 2;
@@ -29,6 +35,51 @@ export default function SearchRoute() {
   const results = useInfiniteQuery({ ...eventsQuery({ q: query }), enabled: isSearching });
   const { recent, remember, clear } = useRecentSearches();
   const open = useOpenEvent();
+
+  const body = isSearching ? (
+    <Results
+      events={results.data?.pages[0]?.items}
+      isError={results.isError}
+      onOpen={(slug) => {
+        remember(query);
+        open.onOpen(slug);
+      }}
+      onPressIn={open.onPressIn}
+      onRetry={() => {
+        void results.refetch();
+      }}
+      query={query}
+    />
+  ) : (
+    <Browse
+      onCategory={(category) => {
+        router.push({ pathname: '/events', params: { category: CATEGORY_SLUGS[category] } });
+      }}
+      onClearRecent={clear}
+      onFree={() => {
+        router.push({ pathname: '/events', params: { price: 'free' } });
+      }}
+      onRecent={(said) => {
+        field.current?.setText(said);
+        setTyped(said);
+      }}
+      recent={recent}
+    />
+  );
+
+  if (Platform.OS === 'android') {
+    return (
+      <Screen edges={SEARCH_EDGES}>
+        <SearchHeader
+          onChange={setTyped}
+          placeholder={t('placeholder')}
+          title={t('title')}
+          value={typed}
+        />
+        {body}
+      </Screen>
+    );
+  }
 
   return (
     <>
@@ -50,36 +101,7 @@ export default function SearchRoute() {
         placeholder={t('placeholder')}
         textColor={foreground}
       />
-      {isSearching ? (
-        <Results
-          events={results.data?.pages[0]?.items}
-          isError={results.isError}
-          onOpen={(slug) => {
-            remember(query);
-            open.onOpen(slug);
-          }}
-          onPressIn={open.onPressIn}
-          onRetry={() => {
-            void results.refetch();
-          }}
-          query={query}
-        />
-      ) : (
-        <Browse
-          onCategory={(category) => {
-            router.push({ pathname: '/events', params: { category: CATEGORY_SLUGS[category] } });
-          }}
-          onClearRecent={clear}
-          onFree={() => {
-            router.push({ pathname: '/events', params: { price: 'free' } });
-          }}
-          onRecent={(said) => {
-            field.current?.setText(said);
-            setTyped(said);
-          }}
-          recent={recent}
-        />
-      )}
+      {body}
     </>
   );
 }

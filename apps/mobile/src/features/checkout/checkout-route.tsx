@@ -2,7 +2,7 @@ import type { CheckoutView } from '@mela/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { createEventInCalendarAsync } from 'expo-calendar/legacy';
 import { Stack, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { Platform, Share } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -148,12 +148,37 @@ function Stage({ flow, organiserName, onBack }: StageProps) {
   );
 }
 
+/**
+ * Leaving an open checkout lets its tickets go for the next buyer, as Change tickets does on the
+ * web, however it's left: Close, Android's Back or a swipe down on iOS (decision 1053). Not once
+ * money is moving, which the API refuses anyway (decision 620), nor once it's bought or ended.
+ */
+function useLetGoOnLeave(flow: Flow) {
+  const isOpen = flow.stage === 'open' && !flow.isPaying && !flow.isConfirming;
+  const { cancel } = flow.calls;
+  // Read as the page goes, so it's the checkout as it is then, not as it was when it opened.
+  const letGo = useEffectEvent(() => {
+    if (isOpen) {
+      void cancel();
+    }
+  });
+
+  useEffect(
+    () => () => {
+      letGo();
+    },
+    [],
+  );
+}
+
 type CheckoutRouteProps = { id: string };
 
 /** A checkout from the picker or an ended hold's retry, through to its tickets (decision 1039). */
 export function CheckoutRoute({ id }: CheckoutRouteProps) {
   const router = useRouter();
   const flow = useCheckout(id);
+
+  useLetGoOnLeave(flow);
   const event = useQuery({
     ...eventQuery(flow.checkout?.eventSlug ?? ''),
     enabled: flow.checkout !== undefined,
@@ -164,12 +189,6 @@ export function CheckoutRoute({ id }: CheckoutRouteProps) {
       <CheckoutHeader
         flow={flow}
         onClose={() => {
-          // Closing an open checkout lets its tickets go for the next buyer, as Change tickets
-          // does on the web; the API refuses once money is moving (decision 620).
-          if (flow.stage === 'open' && !flow.isPaying && !flow.isConfirming) {
-            void flow.calls.cancel();
-          }
-
           router.back();
         }}
       />

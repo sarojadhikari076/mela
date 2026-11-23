@@ -1,6 +1,7 @@
 import type { DoorEvent, ScanResult } from '@mela/contracts';
 import { roomOn, type Room, type ScanInput } from '@mela/door-core';
 import { BELOW_HEADER, Screen } from '@mela/native/screen';
+import { KeyboardFrame } from '@mela/native/ui/keyboard-frame';
 import { SkeletonGroup } from 'heroui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -13,7 +14,6 @@ import { DoorStats, StatsToggle } from './door-stats';
 import { DoorClosed, DoorStatus } from './door-status';
 import { GuestResults, GuestSearchField, isSearching } from './guest-search';
 import { HowMany } from './how-many';
-import { KeyboardFrame } from './keyboard-frame';
 import type { DoorAnswer, DoorView } from './use-door';
 import { VerdictCard } from './verdict-card';
 
