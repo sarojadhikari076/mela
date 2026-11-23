@@ -6,7 +6,7 @@ import { Chip } from 'heroui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { organisationsQuery, type OrganisationFilter } from '../features/console/console-queries';
+import { organisationsQuery, type OrganisationFilter } from '../features/console/directory-queries';
 import { Choice } from '../shared/choice';
 import { ListSearch, PagedList } from '../shared/paged-list';
 import { usePull } from '../shared/use-pull';

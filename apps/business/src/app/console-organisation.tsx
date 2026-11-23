@@ -7,7 +7,8 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useToast } from 'heroui-native';
 import { useState } from 'react';
 
-import { CONSOLE_KEY, organisationQuery, policyQuery } from '../features/console/console-queries';
+import { CONSOLE_KEY } from '../features/console/console-queries';
+import { organisationQuery, policyQuery } from '../features/console/directory-queries';
 import { OrganisationPage, type OrganisationTab } from '../features/console/organisation-page';
 import { OrganisationTerms } from '../features/console/organisation-terms';
 import { useConsoleAction } from '../features/console/use-console-action';

@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useToast } from 'heroui-native';
 
-import { CONSOLE_KEY, organisationQuery, policyQuery } from '../features/console/console-queries';
+import { CONSOLE_KEY } from '../features/console/console-queries';
+import { organisationQuery, policyQuery } from '../features/console/directory-queries';
 import type { PolicyField } from '../features/console/organisation-terms';
 import { PolicyForm } from '../features/console/policy-form';
 import { useProblem } from '../shared/problem';

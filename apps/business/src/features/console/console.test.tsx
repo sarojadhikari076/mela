@@ -128,16 +128,21 @@ describe('Mela’s console in Mela Business (decision 1029)', () => {
     expect(onOpen).toHaveBeenCalledWith('/console-refunds');
   });
 
-  it('opens what needs someone only where the app has its page', () => {
+  it('opens where each thing that needs someone is dealt with', () => {
     expect(attentionHref('DISCOVERY_PENDING')).toBe('/console-events');
-    expect(attentionHref('WORKER_STOPPED')).toBeNull();
+    expect(attentionHref('WORKER_STOPPED')).toBe('/console-system');
   });
 
-  it('keeps the sidebar’s sections in order, leaving out one with nothing built', () => {
+  it('keeps the sidebar’s sections and pages in order', () => {
     const groups = consoleGroups();
 
-    expect(groups.map(({ title }) => title)).toEqual(['Review', 'Money', 'Directory']);
-    expect(groups[0]?.pages.map(({ id }) => id)).toEqual(['events', 'checks', 'complaints']);
+    expect(groups.map(({ title }) => title)).toEqual(['Review', 'Money', 'Directory', 'Platform']);
+    expect(groups[0]?.pages.map(({ id }) => id)).toEqual([
+      'events',
+      'discovery',
+      'checks',
+      'complaints',
+    ]);
     expect(groups[1]?.pages.map(({ id }) => id)).toEqual([
       'payouts',
       'refunds',
@@ -174,7 +179,9 @@ describe('Mela’s console in Mela Business (decision 1029)', () => {
     expect(ACTIONS.payoutApprove.reason).toBeUndefined();
     expect(ACTIONS.takeDown.isDestructive).toBe(true);
   });
+});
 
+describe('the console’s checks and complaints in Mela Business (decision 1030)', () => {
   it('decides a waiting check only for an admin, and opens the number after a yes', async () => {
     const onDecide = jest.fn();
     const onReveal = jest.fn();

@@ -3354,3 +3354,14 @@ A list filtered to one state doesn't repeat it on each row. A row's value now ta
 
 Actions now carry a value beside their id, such as which fee override of an organisation (`Target`). The event menu and listing actions are shared between the events page and an organisation's Events tab. **Rejected:** "View as organiser" on the phone for now (it switches the account into another organisation's read-only view, which the app's organisation switcher doesn't yet show or end); it stays the web's. **Why:** M7.
 
+### 1032. The console's Platform section and Discovery in Mela Business; M7 complete
+
+**Decided:** The console gains its last pages.
+- **Discovery:** the featured shelf in its order, each event moved up or down or taken off from its menu and saved as it changes, and one added from the listed events still to come. Duplicate artists and venues are merged by finding the duplicate, then the one to keep, then a yes that says it can't be undone. Cities are added or changed in a page sheet, checked by the API's `cityInputSchema`.
+- **Notices:** showing, waiting or ended; a new one in English and Nepali, to everyone or those selling in one currency; one ended with a reason.
+- **Saait dates:** one Bikram Sambat year at a time, month by month, each day with its AD date. A month's days are added at once ("3, 4, 12"), and one is removed with a reason.
+- **Settings:** the dashboard's groups as sections, each setting with what it holds. A change goes in a page sheet built from the same `SETTING_FORMS` the dashboard uses, a feature as a switch, with a reason.
+- **The platform log and System:** the API, the worker, how it's set up, each queue (failed jobs retried from its menu) and the latest failures.
+
+The settings' groups and the "what it holds" summary move from the dashboard into `@mela/i18n` (`SETTING_GROUPS`, `heldValues`), so both say a setting alike. The actions table and the queries split by section, as one file each passed 300 lines. Only "View as organiser" stays the web's (decision 1031). **Why:** M7.
+

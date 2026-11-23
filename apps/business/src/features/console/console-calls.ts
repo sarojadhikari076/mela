@@ -1,4 +1,7 @@
 import {
+  platformAnnouncementsControllerEnd,
+  platformControllerRetryQueue,
+  platformSaaitControllerRemove,
   platformComplaintsControllerResolve,
   platformOrganizationPolicyControllerEndFeeOverride,
   platformOrganizationsControllerReinstate,
@@ -98,4 +101,10 @@ export const CALLS: Record<ConsoleAction, (id: string, reason: string, value: st
   userEnable: (id) => platformUsersControllerEnable({ client: api, path: { id } }),
   userResetTwoStep: (id, reason) =>
     platformUsersControllerResetTwoFactor({ client: api, path: { id }, body: { reason } }),
+  noticeEnd: (id, reason) =>
+    platformAnnouncementsControllerEnd({ client: api, path: { id }, body: { reason } }),
+  saaitRemove: (id, reason) =>
+    platformSaaitControllerRemove({ client: api, path: { id }, body: { reason } }),
+  // A queue is named, not numbered.
+  queueRetry: (name) => platformControllerRetryQueue({ client: api, path: { name } }),
 };

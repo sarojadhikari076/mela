@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useToast } from 'heroui-native';
 
-import { CONSOLE_KEY, organisationQuery } from '../features/console/console-queries';
+import { CONSOLE_KEY } from '../features/console/console-queries';
+import { organisationQuery } from '../features/console/directory-queries';
 import { FeeOverrideForm } from '../features/console/fee-override-form';
 import { useProblem } from '../shared/problem';
 import { api } from '../shared/session';

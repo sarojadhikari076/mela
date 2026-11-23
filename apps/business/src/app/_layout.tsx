@@ -41,6 +41,9 @@ showPushesWhileOpen();
 const PAGE_SHEETS = [
   // A fee agreed with an organisation, from the console (decision 1031).
   'console-fee-override',
+  'console-notice',
+  'console-setting',
+  'console-city',
   'venue-hall',
   'venue-package',
   'venue-peak',
@@ -79,6 +82,7 @@ const FITTED_SHEETS = [
   // The console's reason or reference for an action (decision 1029).
   'console-reason',
   'console-policy',
+  'console-saait-add',
   'venue-shift',
   'venue-add-on',
   'appointment',
@@ -119,6 +123,14 @@ const PAGES = [
   'console-organisation',
   'console-people',
   'console-person',
+  'console-log',
+  'console-system',
+  'console-notices',
+  'console-saait',
+  'console-settings',
+  'console-discovery',
+  'console-featured-add',
+  'console-merge',
   'venue-setup',
   'organisation-general',
   'organisation-branding',

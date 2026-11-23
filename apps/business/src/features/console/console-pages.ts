@@ -5,6 +5,7 @@ import type { Href } from 'expo-router';
 /** The console's pages the app has, by the dashboard's `/platform` page each stands for. */
 const PAGES = {
   events: { title: 'Events', icon: 'event', href: '/console-events' },
+  discovery: { title: 'Discovery', icon: 'star', href: '/console-discovery' },
   payouts: { title: 'Payouts', icon: 'payout', href: '/console-payouts' },
   refunds: { title: 'Refunds to send', icon: 'refund', href: '/console-refunds' },
   checks: { title: 'Organiser checks', icon: 'shield', href: '/console-checks' },
@@ -13,6 +14,11 @@ const PAGES = {
   orders: { title: 'Orders', icon: 'orders', href: '/console-orders' },
   organisations: { title: 'Organisations', icon: 'organisations', href: '/console-organisations' },
   people: { title: 'People', icon: 'team', href: '/console-people' },
+  notices: { title: 'Notices', icon: 'megaphone', href: '/console-notices' },
+  saait: { title: 'Saait dates', icon: 'sparkles', href: '/console-saait' },
+  settings: { title: 'Settings', icon: 'settings', href: '/console-settings' },
+  log: { title: 'Platform log', icon: 'history', href: '/console-log' },
+  system: { title: 'System', icon: 'server', href: '/console-system' },
 } as const satisfies Record<string, { title: string; icon: IconName; href: Href }>;
 
 export type ConsolePageId = keyof typeof PAGES;

@@ -6,7 +6,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useToast } from 'heroui-native';
 
-import { CONSOLE_KEY, personQuery } from '../features/console/console-queries';
+import { CONSOLE_KEY } from '../features/console/console-queries';
+import { personQuery } from '../features/console/directory-queries';
 import { PersonPage } from '../features/console/person-page';
 import { useConsoleAction } from '../features/console/use-console-action';
 import { confirm, showMenu } from '../shared/action-menu';

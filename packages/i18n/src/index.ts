@@ -113,4 +113,8 @@ export {
   SETTING_FORMS,
   type SettingField,
   type SettingForm,
+  heldValues,
+  SETTING_GROUPS,
+  type SettingGroup,
+  type SettingGroupId,
 } from './setting-forms.js';

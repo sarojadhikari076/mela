@@ -260,3 +260,77 @@ export const SETTING_FORMS: Record<PlatformSettingKey, () => SettingForm> = {
 export function isDefault(key: PlatformSettingKey, value: unknown): boolean {
   return JSON.stringify(value) === JSON.stringify(PLATFORM_SETTINGS[key].default);
 }
+
+/**
+ * The console's settings in groups, in the order staff look for them (decision 500): the
+ * dashboard's tabs and Mela Business's sections (decision 1032).
+ */
+export type SettingGroupId = 'fees' | 'sms' | 'limits' | 'features' | 'holds' | 'tax' | 'apps';
+
+export type SettingGroup = {
+  id: SettingGroupId;
+  title: string;
+  /** Under the group, where something about it is set elsewhere. */
+  note?: string;
+  keys: readonly { key: PlatformSettingKey; title: string }[];
+};
+
+export const SETTING_GROUPS: readonly SettingGroup[] = [
+  {
+    id: 'fees',
+    title: 'Fees',
+    keys: [{ key: 'fees.schedules', title: 'Mela’s fee in each currency' }],
+  },
+  {
+    id: 'sms',
+    title: 'SMS prices',
+    keys: [{ key: 'fees.sms', title: 'What a buyer pays for SMS' }],
+  },
+  {
+    id: 'limits',
+    title: 'Limits',
+    keys: [
+      { key: 'limits.new', title: 'Limits for new organisers' },
+      { key: 'limits.standard', title: 'Limits for everyone else' },
+      { key: 'limits.organizationsPerAccount', title: 'Organisations on one account' },
+    ],
+  },
+  {
+    id: 'features',
+    title: 'Features',
+    keys: [{ key: 'features', title: 'Switched on for everyone' }],
+  },
+  {
+    id: 'holds',
+    title: 'Holds and advances',
+    note: 'An advance limit is set for each organisation on its own page.',
+    keys: [
+      { key: 'payouts.holdDaysNew', title: 'Hold for new organisers' },
+      { key: 'payouts.holdDaysStandard', title: 'Hold for everyone else' },
+    ],
+  },
+  {
+    id: 'tax',
+    title: 'Tax',
+    keys: [{ key: 'tax.entertainmentRateBp', title: 'Entertainment tax' }],
+  },
+  {
+    id: 'apps',
+    title: 'Apps',
+    note: 'An app older than its minimum asks to be updated and does nothing else.',
+    keys: [{ key: 'apps.minimumVersions', title: 'Oldest version still served' }],
+  },
+];
+
+/** What a setting holds, as its own fields name it, leaving out any field left empty. */
+export function heldValues(
+  key: PlatformSettingKey,
+  value: unknown,
+): { label: string; value: string }[] {
+  const form = SETTING_FORMS[key]();
+  const text = form.toText(value);
+
+  return form.fields
+    .filter(({ id }) => (text[id] ?? '') !== '')
+    .map(({ id, label }) => ({ label, value: text[id] ?? '' }));
+}
