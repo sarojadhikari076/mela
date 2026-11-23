@@ -1,8 +1,8 @@
 'use client';
 
-import { Button, Heading, Paragraph } from '@heroui/react';
+import { Button, Paragraph } from '@heroui/react';
 import type { LookupContactInput } from '@mela/contracts';
-import { Announce, useFocusOnChange } from '@mela/ui';
+import { Announce, useFocusOnChange, PageTitle } from '@mela/ui';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -77,9 +77,9 @@ export function SignIn() {
       <Announce message={words.said === null ? '' : t(words.said)} />
       <div className="flex flex-col gap-1">
         {/* Focused for a screen reader as the step changes; a heading needs no ring of its own. */}
-        <Heading ref={heading} className="text-2xl font-bold outline-none" level={1} tabIndex={-1}>
+        <PageTitle className="outline-none" density="public" ref={heading} tabIndex={-1}>
           {t(words.title)}
-        </Heading>
+        </PageTitle>
         {words.lead !== null && <Paragraph className="text-muted">{t(words.lead)}</Paragraph>}
       </div>
       {step === 'contact' && (

@@ -56,7 +56,7 @@ export function SaleDone({ sale, onNext }: SaleDoneProps) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col items-center gap-1 text-center">
         <CircleCheck aria-hidden className="size-10 text-success" />
-        <Heading level={2} className="text-xl font-bold">
+        <Heading level={2} className="text-xl font-semibold">
           {t('heading', { code: sale.orderCode })}
         </Heading>
         <Paragraph className="text-lg tabular-nums">

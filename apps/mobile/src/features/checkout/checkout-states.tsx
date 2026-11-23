@@ -3,6 +3,7 @@ import { Text } from '@mela/native/text';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { QuickActions } from '@mela/native/ui/quick-actions';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { Button, Spinner } from 'heroui-native';
 import { View } from 'react-native';
@@ -32,12 +33,9 @@ export function CheckoutDone({ checkout, onTickets, onCalendar, onShare }: DoneP
       <View className="items-center gap-4">
         <IconTile name="checkCircle" size="lg" tone="success" />
         <View className="items-center gap-2">
-          <Text
-            accessibilityRole="header"
-            className="text-center text-[28px] font-bold text-foreground"
-          >
+          <ScreenTitle className="text-center" variant="title">
             {t('doneTitle')}
-          </Text>
+          </ScreenTitle>
           <Text className="text-center text-base text-muted">
             {to === '' ? t('doneCount', { count }) : t('doneSent', { count, to })}
           </Text>

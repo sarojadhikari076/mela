@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { OrderTicketsView } from '../../../../../components/order-tickets';
+import { PageShell } from '../../../../../components/page-shell';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('tickets');
@@ -18,10 +19,10 @@ export function generateStaticParams() {
 /** The link's token is in its fragment, so only the buyer's browser ever reads this order. */
 export default function OrderPage() {
   return (
-    <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6 sm:py-10">
+    <PageShell>
       <Suspense fallback={null}>
         <OrderTicketsView />
       </Suspense>
-    </main>
+    </PageShell>
   );
 }

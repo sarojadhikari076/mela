@@ -1,6 +1,6 @@
-import { Heading, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
 import { eventWhen } from '@mela/i18n';
-import { EventDateText, STATUS_TONES, StatusChip } from '@mela/ui';
+import { EventDateText, STATUS_TONES, StatusChip, PageTitle } from '@mela/ui';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import type { EventSubject } from '../../lib/event-subject';
@@ -38,12 +38,9 @@ export async function EventHeader({ subject }: EventHeaderProps) {
           imageUrl={event.coverImageUrl}
           name={event.name}
         />
-        <Heading
-          className="line-clamp-2 min-w-0 font-display text-xl font-semibold tracking-tight text-balance sm:self-end sm:text-2xl"
-          level={1}
-        >
+        <PageTitle className="line-clamp-2 min-w-0 text-xl sm:self-end sm:text-2xl" density="app">
           {event.name}
-        </Heading>
+        </PageTitle>
         <div className="sm:row-span-2">
           <EventHeaderActions subject={subject} />
         </div>

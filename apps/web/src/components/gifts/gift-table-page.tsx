@@ -3,7 +3,7 @@
 import { ArrowLeft, CircleExclamation } from '@gravity-ui/icons';
 import { Button, Heading, Paragraph } from '@heroui/react';
 import type { TableBook } from '@mela/buyer-core';
-import { EmptyState } from '@mela/ui';
+import { EmptyState, PageTitle } from '@mela/ui';
 import { useParams, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -87,9 +87,9 @@ function ReadyTable({ book, table }: ReadyProps) {
           {book.function.venueName}
           {book.function.date && ` · ${bsDay(book.function.date, language)}`}
         </Paragraph>
-        <Heading className="text-2xl font-bold" level={1}>
+        <PageTitle density="public">
           {t('table.title', { family: book.function.familyName })}
-        </Heading>
+        </PageTitle>
         <SendingStatus sending={table.sending} waiting={table.waiting} />
         {table.sending.state === 'needsProof' && <FamilyGate onProved={table.proved} />}
       </div>
@@ -164,9 +164,7 @@ function TableGate({ onProved }: GateProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <Heading className="text-2xl font-bold" level={1}>
-          {t('gateTitle')}
-        </Heading>
+        <PageTitle density="public">{t('gateTitle')}</PageTitle>
         <Paragraph className="text-muted">{t('gateIntro')}</Paragraph>
       </div>
       <FamilyGate onProved={onProved} />

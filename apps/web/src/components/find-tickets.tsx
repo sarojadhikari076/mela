@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeft } from '@gravity-ui/icons';
-import { Button, Heading, Paragraph } from '@heroui/react';
+import { Button, Paragraph } from '@heroui/react';
 import {
   attempt,
   ticketLookupsControllerRequest,
@@ -14,7 +14,7 @@ import {
   type TicketLookupResult,
   ticketLookupResultSchema,
 } from '@mela/contracts';
-import { Announce, EmptyState, useBrowserValue, useFocusOnChange } from '@mela/ui';
+import { Announce, EmptyState, useBrowserValue, useFocusOnChange, PageTitle } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -218,9 +218,9 @@ export function FindTickets() {
       {/* Outside the steps, so it is already on the page when the words it carries arrive. */}
       <Announce message={saidAt(step, t)} />
       <div className="flex flex-col gap-1">
-        <Heading ref={heading} level={1} className="text-2xl font-bold" tabIndex={-1}>
+        <PageTitle density="public" ref={heading} tabIndex={-1}>
           {hasOrders ? t('yourOrders') : t('title')}
-        </Heading>
+        </PageTitle>
         {step === 'contact' && (
           <Paragraph className="text-muted">{canText ? t('introSms') : t('intro')}</Paragraph>
         )}

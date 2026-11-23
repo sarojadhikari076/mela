@@ -157,11 +157,7 @@ function VerdictWords({ answer, timeZone, look }: WordsProps) {
         {/* An outcome is a word or three, read from arm's length; a problem is a sentence. */}
         <Text
           accessibilityRole="header"
-          className={cn(
-            'text-center font-bold',
-            result ? 'text-[44px] leading-[52px]' : 'text-2xl',
-            look.text,
-          )}
+          className={cn('text-center font-bold', result ? 'text-6xl' : 'text-2xl', look.text)}
         >
           {result ? t(`outcomes.${result.outcome}`) : answer.kind === 'problem' && answer.message}
         </Text>

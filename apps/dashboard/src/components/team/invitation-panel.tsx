@@ -1,14 +1,14 @@
 'use client';
 
 import { ArrowRightFromSquare, Check } from '@gravity-ui/icons';
-import { Button, Heading, Paragraph, Spinner } from '@heroui/react';
+import { Button, Paragraph, Spinner } from '@heroui/react';
 import {
   attempt,
   invitationsControllerAccept,
   invitationsControllerPreview,
 } from '@mela/api-client';
 import type { InvitationPreview } from '@mela/contracts';
-import { Problem, useBrowserValue } from '@mela/ui';
+import { Problem, useBrowserValue, PageTitle } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -31,9 +31,7 @@ function Message({ title, body }: MessageProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Heading level={1} className="text-2xl">
-        {title}
-      </Heading>
+      <PageTitle density="app">{title}</PageTitle>
       <Paragraph>{body}</Paragraph>
       <Paragraph size="sm">
         <TextLink href="/">{t('goHome')}</TextLink>
@@ -159,10 +157,10 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <Heading level={1} className="text-2xl">
+        <PageTitle density="app">
           <Check aria-hidden />
           {t('join', { organisation: invitation.organizationName })}
-        </Heading>
+        </PageTitle>
         <Paragraph>
           {t('invitedYou', {
             inviter: invitation.inviterName,

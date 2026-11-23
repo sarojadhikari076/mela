@@ -1,10 +1,10 @@
 'use client';
 
 import { CircleExclamation } from '@gravity-ui/icons';
-import { Button, Card, Heading, Paragraph, Skeleton } from '@heroui/react';
+import { Button, Card, Paragraph, Skeleton } from '@heroui/react';
 import { attempt, receiptsControllerRead } from '@mela/api-client';
 import { languageOf, publicReceiptSchema, type PublicReceipt } from '@mela/contracts';
-import { EmptyState } from '@mela/ui';
+import { EmptyState, PageTitle } from '@mela/ui';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -97,9 +97,9 @@ function ReceiptCard({ receipt }: ReceiptCardProps) {
         <Paragraph className="text-muted" size="sm">
           {receipt.venueName}
         </Paragraph>
-        <Heading level={1}>
+        <PageTitle density="public">
           {receipt.title} {receipt.number}
-        </Heading>
+        </PageTitle>
         <Paragraph size="sm">{receipt.issuedBs}</Paragraph>
         <Paragraph className="text-muted" size="sm">
           {receipt.issuedAd}

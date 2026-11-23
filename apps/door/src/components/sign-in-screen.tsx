@@ -5,7 +5,6 @@ import {
   Button,
   FieldError,
   Form,
-  Heading,
   Input,
   Label,
   Link,
@@ -14,7 +13,7 @@ import {
   TextField,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Logo } from '@mela/ui';
+import { Logo, PageTitle } from '@mela/ui';
 import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
@@ -144,9 +143,7 @@ export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
     >
       <div className="flex flex-col gap-3">
         <Logo />
-        <Heading level={1} className="text-3xl font-bold">
-          {t('heading')}
-        </Heading>
+        <PageTitle density="app">{t('heading')}</PageTitle>
         <Paragraph className="text-muted">{t('lead')}</Paragraph>
       </div>
       <Form

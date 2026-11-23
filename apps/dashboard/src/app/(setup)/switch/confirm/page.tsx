@@ -1,5 +1,6 @@
-import { Button, Heading, Paragraph } from '@heroui/react';
+import { Button, Paragraph } from '@heroui/react';
 import { safeReturnPath } from '@mela/contracts';
+import { PageTitle } from '@mela/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -33,9 +34,7 @@ export default async function SwitchConfirmPage({ searchParams }: SwitchConfirmP
   if (!target) {
     return (
       <div className="flex flex-col gap-4">
-        <Heading level={1} className="text-2xl">
-          {t('notMemberHeading')}
-        </Heading>
+        <PageTitle density="app">{t('notMemberHeading')}</PageTitle>
         <Paragraph className="text-muted">{t('notMemberLead')}</Paragraph>
         <ButtonLink href="/">{t('back')}</ButtonLink>
       </div>
@@ -46,9 +45,7 @@ export default async function SwitchConfirmPage({ searchParams }: SwitchConfirmP
     <form action="/switch" className="flex flex-col gap-4" method="post">
       <input name="org" type="hidden" value={target.id} />
       <input name="to" type="hidden" value={destination} />
-      <Heading level={1} className="text-2xl">
-        {t('heading', { organisation: target.name })}
-      </Heading>
+      <PageTitle density="app">{t('heading', { organisation: target.name })}</PageTitle>
       {current && current.id !== target.id && (
         <Paragraph className="text-muted">
           {t('lead', { organisation: target.name, current: current.name })}

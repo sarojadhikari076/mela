@@ -57,7 +57,7 @@ export default function OrganisationProfileRoute() {
     <>
       <Stack.Screen options={{ title: pages('profile') }} />
       <SettingsPage>
-        <Text className="text-[15px] text-muted">{t('description')}</Text>
+        <Text className="text-base text-muted">{t('description')}</Text>
         {profile.data === undefined ? (
           profile.isError ? (
             <ErrorState

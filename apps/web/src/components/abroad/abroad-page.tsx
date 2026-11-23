@@ -4,7 +4,7 @@ import { CircleExclamation, Play } from '@gravity-ui/icons';
 import { buttonVariants, Heading, Paragraph } from '@heroui/react';
 import { abroadControllerRead, attempt } from '@mela/api-client';
 import { abroadPageSchema, type AbroadPage } from '@mela/contracts';
-import { EmptyState } from '@mela/ui';
+import { EmptyState, PageTitle } from '@mela/ui';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -94,9 +94,9 @@ function AbroadView({ page, pageKey }: ViewProps) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-start justify-between gap-3">
-        <Heading className="text-2xl font-bold" level={1}>
+        <PageTitle density="public">
           {t('title', { family: page.familyName, occasion: occasions(page.occasion) })}
-        </Heading>
+        </PageTitle>
         <LanguageSwitch />
       </div>
       <AbroadWhen page={page} />

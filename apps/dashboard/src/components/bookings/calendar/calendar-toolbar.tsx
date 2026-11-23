@@ -1,10 +1,10 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from '@gravity-ui/icons';
-import { buttonVariants, Heading, Label, ListBox, Select, Switch } from '@heroui/react';
+import { buttonVariants, Label, ListBox, Select, Switch } from '@heroui/react';
 import type { Calendar } from '@mela/contracts';
 import { adMonthSpan, bsMonthTitle, stepMonth } from '@mela/i18n';
-import { Segmented } from '@mela/ui';
+import { Segmented, PageTitle } from '@mela/ui';
 
 import { calendarHref, type CalendarState } from '../../../lib/venue-calendar';
 import { AppLink } from '../../../shared/app-link';
@@ -33,12 +33,9 @@ export function CalendarToolbar({ calendar, state, onChange }: CalendarToolbarPr
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
       <div className="flex min-w-0 grow items-center gap-x-3 @expanded/page:grow-0">
-        <Heading
-          className="font-display text-2xl font-semibold tracking-tight whitespace-nowrap"
-          level={1}
-        >
+        <PageTitle className="whitespace-nowrap" density="app">
           {bsMonthTitle(calendar.year, calendar.month, language)}
-        </Heading>
+        </PageTitle>
         <span className="hidden text-sm whitespace-nowrap text-muted @medium/page:inline">
           {adMonthSpan(first, last, language)}
         </span>

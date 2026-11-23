@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 
 import { BookingQuoteView } from '../../../../../components/booking-quote';
 import { FocusFooter, FocusHeader } from '../../../../../components/focus-chrome';
+import { PageShell } from '../../../../../components/page-shell';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('quote');
@@ -21,11 +22,11 @@ export default function QuotePage() {
   return (
     <>
       <FocusHeader />
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6 sm:py-10">
+      <PageShell>
         <Suspense fallback={null}>
           <BookingQuoteView />
         </Suspense>
-      </main>
+      </PageShell>
       <FocusFooter />
     </>
   );

@@ -1,5 +1,5 @@
-import { Text } from '@mela/native/text';
 import { useCompactTitle } from '@mela/native/ui/compact-bar';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
@@ -18,13 +18,9 @@ export function PageTitle({ title, action }: PageTitleProps) {
 
   return (
     <View className="flex-row items-center justify-between gap-3 pt-2">
-      <Text
-        accessibilityRole="header"
-        className="shrink text-[34px] font-bold leading-[41px] text-foreground"
-        numberOfLines={1}
-      >
+      <ScreenTitle className="shrink" numberOfLines={1} variant="large">
         {title}
-      </Text>
+      </ScreenTitle>
       {action}
     </View>
   );

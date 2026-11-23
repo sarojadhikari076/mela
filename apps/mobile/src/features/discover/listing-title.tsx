@@ -1,5 +1,6 @@
 import { CATEGORY_SLUGS } from '@mela/buyer-core';
 import { Text } from '@mela/native/text';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -14,13 +15,9 @@ type ListingTitleProps = { title: string; detail?: string };
 export function ListingTitle({ title, detail }: ListingTitleProps) {
   return (
     <View className="gap-1 pb-3 pt-1">
-      <Text
-        accessibilityRole="header"
-        className="text-[30px] font-bold leading-9 text-foreground"
-        numberOfLines={2}
-      >
+      <ScreenTitle numberOfLines={2} variant="title">
         {title}
-      </Text>
+      </ScreenTitle>
       {detail !== undefined && detail !== '' && (
         <Text className="text-base text-muted">{detail}</Text>
       )}

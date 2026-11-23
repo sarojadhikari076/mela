@@ -11,10 +11,10 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The platform audit is under way** (23 Nov): plan in `private/docs/audit-2026-11-23/` (git-ignored);
-fixes by severity, ecosystem seams only; doc 20 has the open highs. Fixed: transaction reads (1055), lapsed holds and DB timeouts (1056), request keys
-(1057), code-only owners (1058), proofs (1059), ticket keys (1060), order items (1061), search (1062).
-The apps' highs (1063). **Next:** the visual sweeps, then the design-system pass (F2).
+**The platform audit is under way** (23 Nov): plan in `private/docs/audit-2026-11-23/` (git-ignored),
+fixes by severity, seams only. Fixed: transaction reads (1055), lapsed holds (1056), request keys
+(1057), code-only owners (1058), proofs (1059), ticket keys (1060), order items (1061), search (1062),
+the apps' highs (1063), sweeps and one type scale and title per platform (1064). **Next:** F3.
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
 door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.
@@ -74,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **Sweeps and the design system** (23 Nov, lead): ~95 web routes at two widths and both apps on the simulator; `ScreenTitle`, `PageTitle`, `DisplayTitle`, `PageShell`, route error and not-found screens, the home page's sideways scroll fixed (1064).
 - **The platform audit** (23 Nov, lead): sixteen area reviews and a HeroUI study by script and agents (`private/docs/audit-2026-11-23/`), the owner's four calls, and the first fix: reads inside a transaction go through it, with a one-connection gate step (1055).
 - **B5, families and guests in Mela** (23 Nov, a side session): the family pack on the phone (1042-1045), the web's family rules moved to `@mela/buyer-core`, `Stepper` and `SumLine` to `@mela/native`; Mela's page ends, line-up chip and hold clock fixed to doc 04.
-- **B1 and Mela** (23 Nov, lead): buyer accounts' API (1033), sign-in by code (1034), the storefront's sign-in and account (1046, 1047), B6's help, rights and pushes (1048-1051), Mela's start and the apps' shared `@mela/native` and `@mela/config/expo` (1035), an order's actions and offline proved (1036), discovery (1038), checkout (1039), `@mela/buyer-core` (1037), links (1040), kept tickets (1041).

@@ -115,7 +115,7 @@ export async function PrintedTicketVisual({ className = '' }: PrintedTicketVisua
       aria-label={t('receiptLabel')}
       className={`mx-auto flex w-full max-w-[15rem] -rotate-2 flex-col items-center gap-3 rounded-sm bg-white px-5 pt-6 pb-8 font-mono text-[0.7rem] leading-snug text-neutral-900 ${className}`}
     >
-      <span className="text-sm font-bold tracking-[0.3em]">MELA</span>
+      <span className="text-sm font-semibold tracking-[0.3em]">MELA</span>
       <span className="text-center font-semibold">{EXAMPLE_EVENT.name}</span>
       <span className="text-center text-neutral-600">{EXAMPLE_EVENT.venue}</span>
       <span className="text-center text-neutral-600">{exampleWhen(locale)}</span>

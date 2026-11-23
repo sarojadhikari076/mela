@@ -48,7 +48,7 @@ function LimitLine({ limit: { key, limit, used } }: LimitLineProps) {
   return (
     <View className="gap-2 px-4 py-3">
       <View className="flex-row items-baseline justify-between gap-3">
-        <Text className="shrink text-[15px] text-foreground" numberOfLines={1}>
+        <Text className="shrink text-base text-foreground" numberOfLines={1}>
           {name}
         </Text>
         <Text
@@ -62,7 +62,7 @@ function LimitLine({ limit: { key, limit, used } }: LimitLineProps) {
         tone={isFull ? 'danger' : share >= NEARLY ? 'warning' : 'success'}
         value={share}
       />
-      {DAILY.has(key) && <Text className="text-[13px] text-muted">{t('today')}</Text>}
+      {DAILY.has(key) && <Text className="text-sm text-muted">{t('today')}</Text>}
     </View>
   );
 }
@@ -113,7 +113,7 @@ export function PlanScreen({ plan, currency, failed, onRetry }: PlanScreenProps)
             />
           )}
         </ListCard>
-        <Text className="px-4 text-[13px] text-muted">{t('description')}</Text>
+        <Text className="px-4 text-sm text-muted">{t('description')}</Text>
       </View>
       <Section title={t('limitsTitle')}>
         <ListCard look="inset">

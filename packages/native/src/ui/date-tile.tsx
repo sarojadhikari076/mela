@@ -30,7 +30,7 @@ export function DateTile({ month, day, isHighlighted = false }: DateTileProps) {
     >
       <Text
         className={cn(
-          'text-[10px] font-semibold leading-tight',
+          'text-xs font-semibold leading-tight',
           isHighlighted ? 'text-accent-foreground' : 'text-accent',
         )}
         numberOfLines={1}

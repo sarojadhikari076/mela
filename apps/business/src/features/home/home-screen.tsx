@@ -3,6 +3,7 @@ import { Text } from '@mela/native/text';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Section } from '@mela/native/ui/section';
 import { TabScroll } from '@mela/native/ui/tab-scroll';
 import { Chip, PressableFeedback } from 'heroui-native';
@@ -39,12 +40,7 @@ function Header({ name, onOpenAccount }: HeaderProps) {
     <View className="flex-row items-end justify-between gap-3">
       <View className="shrink gap-1">
         <Text className="text-sm font-medium text-muted">{t('home.signedInAs', { name })}</Text>
-        <Text
-          accessibilityRole="header"
-          className="text-[28px] font-bold leading-[34px] text-foreground"
-        >
-          {t('tabs.home')}
-        </Text>
+        <ScreenTitle variant="title">{t('tabs.home')}</ScreenTitle>
       </View>
       <PressableFeedback
         accessibilityLabel={t('account.open')}

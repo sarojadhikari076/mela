@@ -84,6 +84,7 @@ export function ScannerHeader(props: ScannerHeaderProps) {
           onPress={onBack}
         />
         <div className="flex min-w-0 flex-1 flex-col">
+          {/* eslint-disable-next-line no-restricted-syntax -- the scanner's bar title, sized to the bar beside its back button, not a page's (decision 1064). */}
           <Heading level={1} className="truncate text-base font-semibold">
             {eventName}
           </Heading>

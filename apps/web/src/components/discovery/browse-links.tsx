@@ -15,7 +15,7 @@ const CHIP = chipVariants({ size: 'lg', variant: 'secondary' });
  * to the screen's edge (decision 882).
  */
 const ROW =
-  '-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0';
+  'relative -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0';
 
 type ChipLink = { href: string; label: string };
 

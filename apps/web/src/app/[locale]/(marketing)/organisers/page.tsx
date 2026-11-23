@@ -1,4 +1,5 @@
-import { Heading, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
+import { DisplayTitle } from '@mela/ui';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -78,9 +79,7 @@ export default async function OrganisersPage() {
       <HeroSection>
         <div className="flex flex-col items-start gap-7">
           <Eyebrow>{t('eyebrow')}</Eyebrow>
-          <Heading level={1} className="text-5xl leading-[0.95] text-balance sm:text-7xl">
-            {t('heading')}
-          </Heading>
+          <DisplayTitle size="hero">{t('heading')}</DisplayTitle>
           <Paragraph className="max-w-xl text-xl text-pretty text-muted">
             {claims.wallets && claims.payoutsInNpr ? t('leadWallets') : t('lead')}
           </Paragraph>

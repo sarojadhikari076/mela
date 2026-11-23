@@ -55,7 +55,7 @@ function Progress({ step }: ProgressProps) {
           />
         ))}
       </View>
-      <Text className="text-[13px] text-muted">
+      <Text className="text-sm text-muted">
         {t('step', { current: step + 1, total: STEPS.length })}
       </Text>
     </View>
@@ -102,7 +102,7 @@ export function NewEventForm({ timeZone, canList, onCreate }: NewEventFormProps)
   return (
     <View className="gap-6">
       <Progress step={step} />
-      <Text accessibilityRole="header" className="text-[22px] font-semibold text-foreground">
+      <Text accessibilityRole="header" className="text-2xl font-semibold text-foreground">
         {words(`steps.${stepId}`)}
       </Text>
       {problem !== null && <Notice status="danger" title={problem} />}
@@ -136,7 +136,7 @@ export function NewEventForm({ timeZone, canList, onCreate }: NewEventFormProps)
             {t('back')}
           </Button>
         )}
-        {isLast && <Text className="text-center text-[13px] text-muted">{words('draftNote')}</Text>}
+        {isLast && <Text className="text-center text-sm text-muted">{words('draftNote')}</Text>}
       </View>
     </View>
   );

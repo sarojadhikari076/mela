@@ -127,8 +127,8 @@ export function SystemPage({ system, onQueue }: SystemPageProps) {
           <ListCard look="inset">
             {system.recentFailures.map((failure) => (
               <View className="gap-1 px-4 py-3" key={`${failure.queue}:${failure.id}`}>
-                <Text className="text-[15px] text-foreground">{`${failure.queue} · ${failure.name}`}</Text>
-                <Text className="text-[13px] text-muted">{failure.reason}</Text>
+                <Text className="text-base text-foreground">{`${failure.queue} · ${failure.name}`}</Text>
+                <Text className="text-sm text-muted">{failure.reason}</Text>
                 <Text className="text-xs text-muted">
                   {`${formatCount(failure.attempts)} tries${failure.failedAt === null ? '' : `, ${formatDate(failure.failedAt)}`}`}
                 </Text>

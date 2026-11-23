@@ -6,6 +6,7 @@ import { Screen } from '../screen';
 import { Text } from '../text';
 
 import { Reveal } from './reveal';
+import { ScreenTitle } from './screen-title';
 
 type AuthFrameProps = {
   /** Over the title: Mela's mark, or the step's icon on a tile. */
@@ -45,12 +46,9 @@ export function AuthFrame({ mark, title, lead, edges, isNews = false, children }
             >
               {mark}
               <View className="items-center gap-2">
-                <Text
-                  accessibilityRole="header"
-                  className="text-center text-[28px] font-bold leading-[34px] text-foreground"
-                >
+                <ScreenTitle className="text-center" variant="title">
                   {title}
-                </Text>
+                </ScreenTitle>
                 {lead !== undefined && (
                   <Text className="text-center text-base text-muted">{lead}</Text>
                 )}

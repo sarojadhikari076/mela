@@ -1,7 +1,7 @@
 'use client';
 
 import { PaperPlane, TriangleExclamation } from '@gravity-ui/icons';
-import { Form, Heading, Paragraph } from '@heroui/react';
+import { Form, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, reporterIssuesControllerReport } from '@mela/api-client';
 import {
@@ -13,7 +13,7 @@ import {
   URGENT_KINDS,
   type IssueKind,
 } from '@mela/contracts';
-import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { FormTextField, Problem, PendingButton, PageTitle } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -175,9 +175,7 @@ export function ReportIssueForm({
         >
           {eventName}
         </Link>
-        <Heading level={1} className="text-2xl leading-tight sm:text-3xl">
-          {t('heading')}
-        </Heading>
+        <PageTitle density="public">{t('heading')}</PageTitle>
       </header>
 
       <EmergencyNote

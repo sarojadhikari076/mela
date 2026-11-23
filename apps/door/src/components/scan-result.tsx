@@ -135,7 +135,7 @@ export function ScanResultScreen({
   const answer = (
     <span className="flex flex-col items-center gap-4" role="alert">
       <Icon aria-hidden className="size-24" />
-      <span className="text-4xl font-bold">{t(`outcomes.${result.outcome}`)}</span>
+      <span className="text-4xl font-semibold">{t(`outcomes.${result.outcome}`)}</span>
       {ticket && (
         <span className="flex flex-col gap-1 text-xl">
           <span className="font-semibold">{ticket.holderName}</span>
@@ -143,7 +143,7 @@ export function ScanResultScreen({
           {ticket.choices.length > 0 && <span>{ticket.choices.join(', ')}</span>}
         </span>
       )}
-      {people && <span className="text-3xl font-bold">{t('peopleIn', people)}</span>}
+      {people && <span className="text-3xl font-semibold">{t('peopleIn', people)}</span>}
       <Details result={result} timeZone={timeZone} />
       {isOffline && (
         // A fifth of black, not a third: on `--danger` a third takes this line to 4.69:1.

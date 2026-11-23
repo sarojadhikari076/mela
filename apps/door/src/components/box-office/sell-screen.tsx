@@ -33,7 +33,8 @@ export function SellScreen({ event, userId, onBack, onSold }: SellScreenProps) {
       <header className="flex items-center gap-2 pt-2">
         <IconButton icon={ArrowLeft} label={t('back')} variant="ghost" onPress={onBack} />
         <div className="flex min-w-0 flex-col">
-          <Heading level={1} className="truncate text-lg font-bold">
+          {/* eslint-disable-next-line no-restricted-syntax -- the scanner's bar title, sized to the bar beside its back button, not a page's (decision 1064). */}
+          <Heading level={1} className="truncate text-lg font-semibold">
             {event.name}
           </Heading>
           <span className="text-xs text-muted">{t('heading')}</span>

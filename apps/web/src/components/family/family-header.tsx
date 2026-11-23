@@ -71,7 +71,7 @@ export function BookingHeader({ booking, level = 1, children }: BookingHeaderPro
           {t('from', { venue: booking.venueName })}
         </Paragraph>
         <Heading
-          className={level === 1 ? 'text-2xl font-bold' : 'text-lg font-semibold'}
+          className={level === 1 ? 'text-2xl sm:text-3xl' : 'text-lg font-semibold'}
           level={level}
         >
           {booking.familyName}

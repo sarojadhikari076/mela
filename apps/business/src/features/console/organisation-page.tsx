@@ -154,7 +154,7 @@ function TabBody(props: OrganisationPageProps) {
               <ListCard look="inset">
                 {detail.notes.map((note) => (
                   <View className="gap-1 px-4 py-3" key={note.id}>
-                    <Text className="text-[15px] text-foreground">{note.body}</Text>
+                    <Text className="text-base text-foreground">{note.body}</Text>
                     <Text className="text-xs text-muted">
                       {`${note.authorName}, ${formatDate(note.createdAt)}`}
                     </Text>
@@ -185,7 +185,7 @@ export function OrganisationPage(props: OrganisationPageProps) {
         <Text accessibilityRole="header" className="text-2xl font-bold text-foreground">
           {organization.name}
         </Text>
-        <Text className="text-[13px] text-muted">
+        <Text className="text-sm text-muted">
           {`${organization.slug} · joined ${formatDate(organization.createdAt)}`}
         </Text>
       </View>

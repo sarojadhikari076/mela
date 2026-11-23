@@ -380,6 +380,10 @@ share: receipts, function sheets, and box office tickets at 80 mm. Bluetooth the
   Mela's own, as it is on the dashboard. On a phone it is the whole month, a cell a day, rather
   than the dashboard's week strip, with the chosen day's halls under it; a slot opens as a page
   sheet, as iOS's Calendar opens a new event (decision 996).
+- **One type scale and one title** (decision 1064): every size is a step of `type.css`, which lint
+  holds, and a screen's title is `ScreenTitle` at `large` (Mela's tabs), `title` (Mela Business's
+  tabs and public pages) or `page` (pushed pages). A screen that throws shows `ScreenError` with
+  Try again inside the app's own stack, and an unknown route shows `+not-found`.
 - **Nepali throughout:** Noto Sans Devanagari, Nepali digits where the web uses them, and BS dates
   beside AD.
 - **Dark mode** follows the system, unless the account chooses.

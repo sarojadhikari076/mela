@@ -15,12 +15,10 @@ export function HistoryEntry({ entry }: HistoryEntryProps) {
 
   return (
     <View className="gap-1 px-4 py-3">
-      <Text className="text-[15px] text-foreground">
+      <Text className="text-base text-foreground">
         {`${PLATFORM_ACTION_LABELS[entry.action]} ${entry.targetLabel}`}
       </Text>
-      {entry.reason !== null && (
-        <Text className="text-[13px] text-muted">{`“${entry.reason}”`}</Text>
-      )}
+      {entry.reason !== null && <Text className="text-sm text-muted">{`“${entry.reason}”`}</Text>}
       {details !== '' && <Text className="text-xs text-muted">{details}</Text>}
       <Text className="text-xs text-muted">
         {`${entry.actorName}, ${formatDate(entry.createdAt)}`}
@@ -37,7 +35,7 @@ export function HistoryList({ entries }: HistoryListProps) {
     <ListCard look="inset">
       {entries.length === 0 ? (
         <View className="px-4 py-3">
-          <Text className="text-[15px] text-muted">Nothing yet.</Text>
+          <Text className="text-base text-muted">Nothing yet.</Text>
         </View>
       ) : (
         entries.map((entry) => <HistoryEntry entry={entry} key={entry.id} />)

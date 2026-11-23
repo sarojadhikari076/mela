@@ -2,6 +2,7 @@ import { Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Button } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -39,12 +40,9 @@ export function LockScreen({ methodName, onUnlock, onSignOut }: LockScreenProps)
         <View className="flex-1 items-center justify-center gap-5">
           <IconTile name={canUnlock ? 'faceId' : 'lock'} size="lg" />
           <View className="items-center gap-2">
-            <Text
-              accessibilityRole="header"
-              className="text-center text-[28px] font-bold leading-[34px] text-foreground"
-            >
+            <ScreenTitle className="text-center" variant="title">
               {t('locked')}
-            </Text>
+            </ScreenTitle>
             <Text className="text-center text-base text-muted">{lead()}</Text>
           </View>
         </View>

@@ -34,6 +34,8 @@ export {
 } from './segmented.js';
 export { SkipLink } from './skip-link.js';
 export { ErrorScreen, type ErrorScreenProps } from './error-screen.js';
+export { DisplayTitle, PageTitle } from './page-title.js';
+export type { DisplayTitleProps, PageTitleProps } from './page-title.js';
 export { StatusScreen } from './status-screen.js';
 export { StatusChip, type StatusChipProps } from './status-chip.js';
 export { onOffTone, STATUS_TONES, TONE_COLORS, type StatusTone } from './status.js';

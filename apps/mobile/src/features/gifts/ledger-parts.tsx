@@ -21,7 +21,7 @@ export function LedgerTotals({ ledger }: TotalsProps) {
         <Text className="text-sm font-medium text-muted">{t('total')}</Text>
         <Text
           adjustsFontSizeToFit
-          className="text-[32px] font-bold text-foreground tabular-nums"
+          className="text-4xl font-bold text-foreground tabular-nums"
           numberOfLines={1}
         >
           {money(totals.totalMinor)}

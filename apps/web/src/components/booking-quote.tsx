@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, CircleExclamation } from '@gravity-ui/icons';
-import { Button, Chip, Heading, Input, Label, Paragraph, Spinner, TextField } from '@heroui/react';
+import { Button, Chip, Input, Label, Paragraph, Spinner, TextField } from '@heroui/react';
 import {
   attempt,
   publicQuotesControllerAccept,
@@ -10,7 +10,7 @@ import {
 } from '@mela/api-client';
 import { languageOf, publicQuoteSchema, toCurrencyCode, type PublicQuote } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { EmptyState, Problem } from '@mela/ui';
+import { EmptyState, Problem, PageTitle } from '@mela/ui';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -52,7 +52,7 @@ export function BookingQuoteView() {
 
   if (isMissing) {
     return (
-      <EmptyState icon={CircleExclamation} title={t('missing')}>
+      <EmptyState headingLevel="h1" icon={CircleExclamation} title={t('missing')}>
         {t('missingHint')}
       </EmptyState>
     );
@@ -88,7 +88,7 @@ function QuoteSummary({ quote }: QuoteSummaryProps) {
         <Paragraph className="text-muted" size="sm">
           {t('from', { venue: quote.venueName })}
         </Paragraph>
-        <Heading level={1}>{t('title', { family: quote.familyName })}</Heading>
+        <PageTitle density="public">{t('title', { family: quote.familyName })}</PageTitle>
         <Paragraph>
           {quote.hallName} · {quote.shiftName} ({clock(quote.startMinute, language)}–
           {clock(quote.endMinute, language)})

@@ -1,6 +1,7 @@
 import { emergencyNumberIn, type OrderTickets } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { EmptyState } from '@mela/native/ui/empty-state';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Button } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -60,12 +61,7 @@ export function ReportScreen(props: ReportScreenProps) {
     <PageScroll hasFields>
       <View className="gap-1">
         <Text className="text-sm text-muted">{order.eventName}</Text>
-        <Text
-          accessibilityRole="header"
-          className="text-[28px] font-bold leading-[34px] text-foreground"
-        >
-          {t('reportTitle')}
-        </Text>
+        <ScreenTitle variant="page">{t('reportTitle')}</ScreenTitle>
         <Text className="text-base text-muted">
           {t('reportLead', { organiser: order.organiserName, code: order.code })}
         </Text>

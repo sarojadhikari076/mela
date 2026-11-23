@@ -42,9 +42,17 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
   guard to put `SheetWaiting` in; uploads still have no timeout (PKG-05); the refund API answers a
   known key with the first refund whatever the selection (decision 1057).
 - **Consistency.** Mela Business was ported from the dashboard by copying (913 strings, form rules
-  and copy that already diverge: PKG-01/02, DA-01/02, DB-02/03); 62 of 89 dashboard pages bypass
-  the templates and titles are written six ways (DF-01/03); the Expo apps use pixel type sizes and
-  have no coverage floors (BF-11, MOB-23, X-02). The README describes three apps (X-01).
+  and copy that already diverge: PKG-01/02, DA-01/02); 62 of 89 dashboard pages still bypass the
+  templates (DF-01), though every title is now `PageTitle` or `ScreenTitle` (decision 1064); the
+  Expo apps have no coverage floors (X-02). The README describes three apps (X-01).
+- **Left by the design-system pass (decision 1064).** The audit's web parts not yet built:
+  `SectionTitle` for the storefront, `Figure`, `KpiGroup` (a phone's two columns), `BulkBar` for
+  Orders, Audience and Issues, `SettingRow`, one `CheckoutState`, and one `SheetPanel` on HeroUI's
+  `Drawer`; a lint for off-scale web spacing. On the phones: the spacing ban (`2.5`, `[Npx]`
+  margins) and a test that `type.css` matches doc 04. A storefront 404 still logs React's
+  development note about the site's JSON-LD `script` tag, which is data and never meant to run.
+  Mela's `+not-found` is reached only from inside the app: its `+native-intent` sends any link
+  it can't read to Discover.
 
 ## Open problems
 

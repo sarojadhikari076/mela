@@ -124,7 +124,7 @@ export function CheckPage(props: CheckPageProps) {
             {CHECK_STATUS_LABELS[check.status]}
           </Chip>
           {check.submittedAt !== null && (
-            <Text className="text-[13px] text-muted">{`Sent ${formatDate(check.submittedAt)}`}</Text>
+            <Text className="text-sm text-muted">{`Sent ${formatDate(check.submittedAt)}`}</Text>
           )}
         </View>
       </View>
@@ -133,7 +133,7 @@ export function CheckPage(props: CheckPageProps) {
       <Documents check={check} onDocument={props.onDocument} />
       {check.reviewNote !== '' && (
         <Section title="Last note to the organiser">
-          <Text className="px-1 text-[15px] text-foreground">{check.reviewNote}</Text>
+          <Text className="px-1 text-base text-foreground">{check.reviewNote}</Text>
         </Section>
       )}
       {props.isAdmin && isWaiting && (

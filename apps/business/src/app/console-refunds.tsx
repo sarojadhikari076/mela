@@ -90,7 +90,7 @@ export default function ConsoleRefundsRoute() {
               ]}
               value={view}
             />
-            <Text className="px-1 text-[13px] text-muted">
+            <Text className="px-1 text-sm text-muted">
               {`Sent from the wallet’s merchant portal. Nepal gives ${String(REFUND_BY_HAND_DAYS)} days.`}
             </Text>
           </View>

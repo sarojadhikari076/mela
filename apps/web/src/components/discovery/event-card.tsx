@@ -13,6 +13,8 @@ export type EventCardProps = {
   position: number;
   language: Language;
   className?: string;
+  /** On a card the page opens with in view, so its picture isn't left until last (doc 11's LCP). */
+  isEager?: boolean;
 };
 
 /** The card's price line, in the page's language, or nothing while nothing is on sale. */
@@ -33,7 +35,13 @@ export async function priceOf(event: PublicEventCard): Promise<string | null> {
  * its name, where, and an all-in price worked out on the server (decision 523). The place is the
  * city's own name in the page's language when Mela knows the city.
  */
-export async function EventCard({ event, position, language, className = '' }: EventCardProps) {
+export async function EventCard({
+  event,
+  position,
+  language,
+  className = '',
+  isEager = false,
+}: EventCardProps) {
   const price = await priceOf(event);
   const { slug, name, venueName, coverImageUrl, place, startsAt, timezone } = event;
   const town = place ? (language === 'ne' ? place.nameNe : place.name) : event.city;
@@ -51,6 +59,7 @@ export async function EventCard({ event, position, language, className = '' }: E
               fill
               alt=""
               className="object-cover transition-transform duration-(--duration-base) ease-move group-hover:scale-[1.02] motion-reduce:transition-none"
+              loading={isEager ? 'eager' : 'lazy'}
               sizes="(min-width: 1200px) 280px, (min-width: 840px) 30vw, (min-width: 600px) 45vw, 80vw"
               src={coverImageUrl}
             />

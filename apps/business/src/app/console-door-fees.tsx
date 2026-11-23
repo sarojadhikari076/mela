@@ -66,7 +66,7 @@ export default function ConsoleDoorFeesRoute() {
         )}
         rows={owed.data?.pages.flatMap(({ items }) => items)}
         top={
-          <Text className="px-1 text-[13px] text-muted">
+          <Text className="px-1 text-sm text-muted">
             A rupee organiser’s next paid payout settles its own. Record a payment only once money
             has reached Mela’s account.
           </Text>

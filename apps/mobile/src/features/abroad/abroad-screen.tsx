@@ -4,6 +4,7 @@ import { LANGUAGE_LOCALES, NEPAL_TIME_ZONE } from '@mela/i18n';
 import { Text } from '@mela/native/text';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Section } from '@mela/native/ui/section';
 import { Image } from 'expo-image';
 import { Button, Card, Separator } from 'heroui-native';
@@ -161,12 +162,9 @@ export function AbroadScreen({ page, problem, onRetry, onWatch, onBless }: Abroa
 
   return (
     <PageScroll hasFields>
-      <Text
-        accessibilityRole="header"
-        className="text-[28px] font-bold leading-[34px] text-foreground"
-      >
+      <ScreenTitle variant="title">
         {t('title', { family: page.familyName, occasion: occasions(page.occasion) })}
-      </Text>
+      </ScreenTitle>
       <AbroadWhen page={page} />
       {page.streamUrl === null ? (
         <Text className="text-base text-muted">{t('noStream')}</Text>

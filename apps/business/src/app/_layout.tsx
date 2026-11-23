@@ -20,6 +20,7 @@ import { IS_FIRST_LAUNCH, useClearingTheLastInstall } from '../shared/install';
 import { LanguageProvider, useReadingLanguage } from '../shared/language';
 import { PHONE } from '../shared/phone';
 import { usePushOnThisPhone } from '../shared/push-taps';
+import { ScreenError } from '../shared/route-states';
 import { ROOT, useCurrentSession } from '../shared/session';
 
 // Held until the session has been read from the secure store, so no screen flashes past.
@@ -203,6 +204,7 @@ function Routes({ isSignedIn }: RoutesProps) {
         importantForAccessibility={lock.isLocked ? 'no-hide-descendants' : 'auto'}
       >
         <Stack
+          unstable_screenErrorBoundary={ScreenError}
           screenOptions={{
             headerShown: false,
             contentStyle: { backgroundColor: background },

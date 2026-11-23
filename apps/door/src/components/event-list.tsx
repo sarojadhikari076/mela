@@ -1,10 +1,10 @@
 'use client';
 
 import { ArrowRightFromSquare, ChevronRight } from '@gravity-ui/icons';
-import { Button, Chip, Heading, Paragraph, Spinner } from '@heroui/react';
+import { Button, Chip, Paragraph, Spinner } from '@heroui/react';
 import { languageOf } from '@mela/contracts';
 import { eventStart } from '@mela/i18n';
-import { Logo } from '@mela/ui';
+import { Logo, PageTitle } from '@mela/ui';
 import { useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -45,9 +45,7 @@ export function EventList({
         <Logo />
       </header>
       <div className="flex flex-col gap-1">
-        <Heading level={1} className="text-2xl font-bold">
-          {isSelling ? t('sellHeading') : t('heading')}
-        </Heading>
+        <PageTitle density="app">{isSelling ? t('sellHeading') : t('heading')}</PageTitle>
         <Paragraph size="sm" className="truncate text-muted">
           {t('signedInAs', { email: user.email })}
         </Paragraph>

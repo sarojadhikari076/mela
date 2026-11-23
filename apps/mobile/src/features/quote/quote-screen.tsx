@@ -2,6 +2,7 @@ import type { PublicQuote } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { FormField, Notice } from '@mela/native/ui/form-field';
 import { Notice as InfoNotice } from '@mela/native/ui/notice';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -152,12 +153,7 @@ export function QuoteScreen({ quote, problem, onRetry, ...actions }: QuoteScreen
     <PageScroll hasFields>
       <View className="gap-1">
         <Text className="text-sm text-muted">{t('from', { venue: quote.venueName })}</Text>
-        <Text
-          accessibilityRole="header"
-          className="text-[28px] font-bold leading-[34px] text-foreground"
-        >
-          {t('title', { family: quote.familyName })}
-        </Text>
+        <ScreenTitle variant="page">{t('title', { family: quote.familyName })}</ScreenTitle>
       </View>
       <QuoteWhen quote={quote} />
       <QuoteLines quote={quote} />

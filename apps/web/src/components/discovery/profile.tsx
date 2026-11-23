@@ -1,8 +1,8 @@
 import { Calendar } from '@gravity-ui/icons';
-import { Heading, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
 import type { PublicEventQuery } from '@mela/api-client';
 import { languageOf, type BrandColorId, type PublicEventCard } from '@mela/contracts';
-import { artworkGradient, EmptyState } from '@mela/ui';
+import { artworkGradient, EmptyState, DisplayTitle } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense, type ReactNode } from 'react';
@@ -62,9 +62,7 @@ export function ProfileHeader(props: ProfileHeaderProps) {
           <Paragraph size="sm" className="font-semibold tracking-[0.14em] text-muted uppercase">
             {eyebrow}
           </Paragraph>
-          <Heading level={1} className="text-4xl leading-none text-balance break-words sm:text-6xl">
-            {title}
-          </Heading>
+          <DisplayTitle size="page">{title}</DisplayTitle>
           {lead && (
             <Paragraph className="max-w-2xl text-lg text-pretty text-muted">{lead}</Paragraph>
           )}
@@ -116,7 +114,7 @@ async function ProfileEventList(props: ProfileEventsProps) {
         </EmptyState>
       ) : (
         (render?.(items) ?? (
-          <EventList events={items} label={title} language={language} layout={layout} />
+          <EventList eager={4} events={items} label={title} language={language} layout={layout} />
         ))
       )}
     </>

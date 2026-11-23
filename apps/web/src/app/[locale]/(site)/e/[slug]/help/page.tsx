@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { ReportIssueForm } from '../../../../../../components/issues/report-issue-form';
+import { PageShell } from '../../../../../../components/page-shell';
 import { getPublicEvent } from '../../../../../../lib/public-events';
 
 type Props = {
@@ -47,10 +48,7 @@ export default async function ReportIssuePage({ params, searchParams }: Props) {
   }
 
   return (
-    <main
-      className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:py-10"
-      data-brand={event.brandColor}
-    >
+    <PageShell data-brand={event.brandColor} width="reading">
       <ReportIssueForm
         emergencyNumber={emergencyNumberIn(event.timezone)}
         eventName={event.name}
@@ -59,6 +57,6 @@ export default async function ReportIssuePage({ params, searchParams }: Props) {
         organiserName={event.organiserName}
         slug={slug}
       />
-    </main>
+    </PageShell>
   );
 }

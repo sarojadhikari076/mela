@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { FamilyLoading, FamilyBookingsPage } from '../../../../components/family/family-page';
 import { FocusFooter, FocusHeader } from '../../../../components/focus-chrome';
+import { PageShell } from '../../../../components/page-shell';
 import { SmsCountriesFromClaims } from '../../../../components/sms-countries-from-claims';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,11 +17,11 @@ export default function FamilyBookingsRoute() {
   return (
     <>
       <FocusHeader />
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6 sm:py-10">
+      <PageShell>
         <SmsCountriesFromClaims fallback={<FamilyLoading />}>
           <FamilyBookingsPage />
         </SmsCountriesFromClaims>
-      </main>
+      </PageShell>
       <FocusFooter />
     </>
   );

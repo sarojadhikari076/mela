@@ -1,5 +1,5 @@
-import { Text } from '@mela/native/text';
 import { ListSearch } from '@mela/native/ui/paged-list';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { View } from 'react-native';
 
 type SearchHeaderProps = {
@@ -17,12 +17,7 @@ type SearchHeaderProps = {
 export function SearchHeader({ title, placeholder, value, onChange }: SearchHeaderProps) {
   return (
     <View className="gap-3 px-5 pb-2 pt-3">
-      <Text
-        accessibilityRole="header"
-        className="text-[34px] font-bold leading-[41px] text-foreground"
-      >
-        {title}
-      </Text>
+      <ScreenTitle variant="large">{title}</ScreenTitle>
       <ListSearch label={placeholder} onChange={onChange} value={value} />
     </View>
   );

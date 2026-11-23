@@ -1206,5 +1206,13 @@
     "offerLead": "Mela can tell you when your tickets are ready, the day before, if an event changes, and when an organiser replies. Never a code or an amount.",
     "turnOn": "Turn on notifications",
     "notNow": "Not now"
+  },
+  "screen": {
+    "failed": "This screen hit a problem",
+    "failedBody": "Try again. If it keeps happening, go back and open it again.",
+    "retry": "Try again",
+    "missing": "This isn’t in the app",
+    "missingBody": "The link may be for a newer version of the app, or it may be mistyped.",
+    "home": "Back to the start"
   }
 }

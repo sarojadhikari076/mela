@@ -33,7 +33,7 @@ export function EventArtwork({ id, name, imageUrl, className, isEager }: EventAr
       className={`flex items-end overflow-hidden p-3 ${className ?? ''}`}
       style={{ backgroundImage: artworkGradient(id) }}
     >
-      <span className="text-5xl leading-none font-bold text-white/25">{name.charAt(0)}</span>
+      <span className="text-5xl leading-none font-semibold text-white/25">{name.charAt(0)}</span>
     </div>
   );
 }

@@ -1,4 +1,5 @@
-import { Heading, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
+import { PageTitle } from '@mela/ui';
 import type { ReactNode, Ref } from 'react';
 
 export type AuthHeaderProps = {
@@ -12,9 +13,9 @@ export type AuthHeaderProps = {
 export function AuthHeader({ heading, lead, headingRef }: AuthHeaderProps) {
   return (
     <div className="flex flex-col gap-1">
-      <Heading ref={headingRef} className="text-2xl outline-none" level={1} tabIndex={-1}>
+      <PageTitle className="outline-none" density="app" ref={headingRef} tabIndex={-1}>
         {heading}
-      </Heading>
+      </PageTitle>
       {lead !== undefined && <Paragraph className="text-muted">{lead}</Paragraph>}
     </div>
   );

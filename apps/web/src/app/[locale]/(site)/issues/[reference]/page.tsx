@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { FollowIssue } from '../../../../../components/issues/follow-issue';
+import { PageShell } from '../../../../../components/page-shell';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('issues.follow');
@@ -23,10 +24,10 @@ export function generateStaticParams() {
 /** The link's token is in its fragment, so only the reporter's browser ever reads this report. */
 export default function FollowIssuePage() {
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:py-10">
+    <PageShell width="reading">
       <Suspense fallback={null}>
         <FollowIssue />
       </Suspense>
-    </main>
+    </PageShell>
   );
 }

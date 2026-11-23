@@ -3,7 +3,7 @@
 import { ArrowRightFromSquare, ChevronRight, House } from '@gravity-ui/icons';
 import { Button, Heading, Paragraph, Skeleton } from '@heroui/react';
 import type { AccountDeletion, AccountFamilySessions } from '@mela/contracts';
-import { EmptyState, Problem } from '@mela/ui';
+import { EmptyState, Problem, PageTitle } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -110,9 +110,7 @@ function Ready({ data, onChanged, onDeleted }: ReadyProps) {
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <Heading className="text-2xl font-bold" level={1}>
-            {t('title')}
-          </Heading>
+          <PageTitle density="public">{t('title')}</PageTitle>
           <Paragraph className="text-muted">
             {t('signedInAs', { who: contacts[0]?.value ?? session.user.email })}
           </Paragraph>
@@ -154,9 +152,7 @@ function Deleted({ result }: DeletedProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Heading className="text-2xl font-bold" level={1}>
-        {t('deleted')}
-      </Heading>
+      <PageTitle density="public">{t('deleted')}</PageTitle>
       <Paragraph className="text-muted">
         {result.orders === 0
           ? t('deletedNothing')
@@ -222,9 +218,7 @@ export function AccountPage() {
   if (loaded.state === 'unreachable') {
     return (
       <div className="flex flex-col gap-4">
-        <Heading className="text-2xl font-bold" level={1}>
-          {t('title')}
-        </Heading>
+        <PageTitle density="public">{t('title')}</PageTitle>
         <Problem message={t('loadFailed')} />
         <Button className="self-start" variant="secondary" onPress={reload}>
           {t('retry')}

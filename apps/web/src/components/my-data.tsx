@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeft, ArrowRight, Envelope } from '@gravity-ui/icons';
-import { Button, Form, Heading, Paragraph, Spinner } from '@heroui/react';
+import { Button, Form, Paragraph, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   attempt,
@@ -16,7 +16,13 @@ import {
   type BuyerDataPurpose,
   type LookupContactInput,
 } from '@mela/contracts';
-import { FieldsetUntilHydrated, PendingButton, Problem, useFocusOnChange } from '@mela/ui';
+import {
+  FieldsetUntilHydrated,
+  PendingButton,
+  Problem,
+  useFocusOnChange,
+  PageTitle,
+} from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -241,14 +247,9 @@ export function MyData() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <Heading
-          ref={heading}
-          level={1}
-          className="text-2xl font-semibold tracking-tight outline-none"
-          tabIndex={-1}
-        >
+        <PageTitle className="outline-none" density="public" ref={heading} tabIndex={-1}>
           {t('heading')}
-        </Heading>
+        </PageTitle>
         {step === 'contact' && <Paragraph className="text-muted">{t('intro')}</Paragraph>}
       </div>
       {contact === null ? (

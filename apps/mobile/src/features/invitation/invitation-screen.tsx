@@ -1,5 +1,6 @@
 import type { HouseholdInvitation } from '@mela/contracts';
 import { Text } from '@mela/native/text';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Card, Chip } from 'heroui-native';
 import type { ReactElement } from 'react';
 import { View, type RefreshControlProps } from 'react-native';
@@ -70,12 +71,7 @@ export function InvitationScreen({
         <Text className="text-sm text-muted">
           {t('dear', { household: invitation.householdName })}
         </Text>
-        <Text
-          accessibilityRole="header"
-          className="text-[28px] font-bold leading-[34px] text-foreground"
-        >
-          {t('from', { family: invitation.familyName })}
-        </Text>
+        <ScreenTitle variant="title">{t('from', { family: invitation.familyName })}</ScreenTitle>
         <Chip className="self-start" color="default" size="sm" variant="soft">
           {occasions(invitation.occasion)}
         </Chip>

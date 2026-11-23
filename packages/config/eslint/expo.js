@@ -23,6 +23,19 @@ const BUSINESS_LITERALS = [
   },
 ];
 
+/**
+ * The phone's type scale is `type.css`, and a screen's title is `ScreenTitle` (decision 1064). A
+ * size or line-height in square brackets is one a screen chose for itself: 17 screens had written
+ * 28 bold three different ways before this rule, and Devanagari clipped under the tighter ones.
+ */
+const OFF_SCALE_MESSAGE =
+  'Use a size from the phone’s scale (packages/native/type.css), or ScreenTitle for a title, ' +
+  'not a size or line-height of its own (decision 1064).';
+const OFF_SCALE = [
+  { selector: 'Literal[value=/\\b(text|leading)-\\[/]', message: OFF_SCALE_MESSAGE },
+  { selector: 'TemplateElement[value.raw=/\\b(text|leading)-\\[/]', message: OFF_SCALE_MESSAGE },
+];
+
 export const expo = defineConfig(
   base,
   hermesSafe,
@@ -91,7 +104,11 @@ export const expo = defineConfig(
     files: ['src/**/*.{ts,tsx}'],
     ignores: TEST_FILES,
     rules: {
-      'no-restricted-syntax': [...CHECKED_STANDARDS['no-restricted-syntax'], ...BUSINESS_LITERALS],
+      'no-restricted-syntax': [
+        ...CHECKED_STANDARDS['no-restricted-syntax'],
+        ...BUSINESS_LITERALS,
+        ...OFF_SCALE,
+      ],
     },
   },
 );

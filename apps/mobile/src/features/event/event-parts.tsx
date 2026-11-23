@@ -5,6 +5,7 @@ import { ClampedText } from '@mela/native/ui/clamped-text';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Section } from '@mela/native/ui/section';
 import { PressableFeedback } from 'heroui-native';
 import { View } from 'react-native';
@@ -24,13 +25,8 @@ export function EventHeading({ event, onOrganiser }: HeadingProps) {
 
   return (
     <View className="gap-2">
-      <Text className="text-[15px] font-semibold text-accent">{cardDate(event)}</Text>
-      <Text
-        accessibilityRole="header"
-        className="text-[28px] font-bold leading-[34px] text-foreground"
-      >
-        {event.name}
-      </Text>
+      <Text className="text-base font-semibold text-accent">{cardDate(event)}</Text>
+      <ScreenTitle variant="title">{event.name}</ScreenTitle>
       <PressableFeedback accessibilityRole="link" className="self-start" onPress={onOrganiser}>
         <Text className="text-base text-muted">
           {t('by')} <Text className="font-semibold text-foreground">{event.organiserName}</Text>
@@ -99,7 +95,7 @@ export function Lineup({ event, onArtist }: LineupProps) {
             {/* 44 points to tap; the 36-point avatar sits 4 points in on every side of its end. */}
             <View className="h-11 flex-row items-center gap-2.5 rounded-full bg-surface pl-1 pr-4">
               <InitialsAvatar name={artist.name} size="sm" />
-              <Text className="text-[15px] font-medium text-foreground">{artist.name}</Text>
+              <Text className="text-base font-medium text-foreground">{artist.name}</Text>
             </View>
           </PressableFeedback>
         ))}

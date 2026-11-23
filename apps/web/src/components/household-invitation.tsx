@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, CircleExclamation, Clock, MapPin } from '@gravity-ui/icons';
-import { Button, Chip, Heading, Label, NumberField, Paragraph, Skeleton } from '@heroui/react';
+import { Button, Chip, Label, NumberField, Paragraph, Skeleton } from '@heroui/react';
 import {
   attempt,
   householdInvitationsControllerAnswer,
@@ -13,7 +13,7 @@ import {
   languageOf,
   type HouseholdInvitation,
 } from '@mela/contracts';
-import { EmptyState, Problem } from '@mela/ui';
+import { EmptyState, Problem, PageTitle } from '@mela/ui';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -201,9 +201,7 @@ export function HouseholdInvitationView() {
         <Paragraph className="text-muted" size="sm">
           {t('dear', { household: invitation.householdName })}
         </Paragraph>
-        <Heading className="text-2xl font-bold" level={1}>
-          {t('from', { family: invitation.familyName })}
-        </Heading>
+        <PageTitle density="public">{t('from', { family: invitation.familyName })}</PageTitle>
         <Chip className="self-start" size="sm" variant="soft">
           {occasions(invitation.occasion)}
         </Chip>

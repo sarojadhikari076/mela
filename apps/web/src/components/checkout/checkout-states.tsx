@@ -1,10 +1,10 @@
 'use client';
 
 import { CircleCheck, CircleXmark } from '@gravity-ui/icons';
-import { Button, buttonVariants, Heading, Paragraph, Spinner } from '@heroui/react';
+import { Button, buttonVariants, Paragraph, Spinner } from '@heroui/react';
 import { checkoutsControllerConfirmPayment } from '@mela/api-client';
 import { checkoutSchema, type CheckoutView } from '@mela/contracts';
-import { Announce, EmptyState } from '@mela/ui';
+import { Announce, EmptyState, PageTitle } from '@mela/ui';
 import { TicketFall } from '@mela/ui/ticket-fall';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -102,9 +102,7 @@ export function CheckoutConfirmed({ checkout }: CheckoutConfirmedProps) {
         <div className="rise-in flex flex-col gap-4">
           <CircleCheck aria-hidden className="size-10 text-success" />
           <div className="flex flex-col gap-2">
-            <Heading level={1} className="text-3xl sm:text-4xl">
-              {t('goingTitle')}
-            </Heading>
+            <PageTitle density="public">{t('goingTitle')}</PageTitle>
             <Paragraph className="text-pretty text-muted">
               {t.rich('goingBody', {
                 count,
@@ -182,9 +180,9 @@ export function ConfirmingPayment({ id, token, onDone }: ConfirmingPaymentProps)
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center gap-4 px-4 py-20 text-center">
       {!hasGivenUp && <Spinner />}
-      <Heading ref={heading} level={1} className="text-2xl normal-case outline-none" tabIndex={-1}>
+      <PageTitle className="normal-case outline-none" density="public" ref={heading} tabIndex={-1}>
         {hasGivenUp ? t('stillCheckingTitle') : t('confirming')}
-      </Heading>
+      </PageTitle>
       <Paragraph className="text-pretty text-muted">
         {hasGivenUp ? t('stillChecking') : t('keepOpen')}
       </Paragraph>

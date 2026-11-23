@@ -151,7 +151,7 @@ function DayCell({ onPress, ...cell }: DayCellProps & { onPress: () => void }) {
           {cell.bsNumber}
         </Text>
       </View>
-      <Text className="text-[11px] leading-none text-muted tabular-nums">{cell.adNumber}</Text>
+      <Text className="text-xs leading-none text-muted tabular-nums">{cell.adNumber}</Text>
       <Marks hasFunction={cell.hasFunction} share={cell.share} />
     </PressableFeedback>
   );

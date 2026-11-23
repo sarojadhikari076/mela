@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeft, CircleExclamation } from '@gravity-ui/icons';
-import { Button, Heading, Paragraph, Skeleton } from '@heroui/react';
+import { Button, Paragraph, Skeleton } from '@heroui/react';
 import { attempt, familyControllerList, familyControllerView } from '@mela/api-client';
 import { familyFailure } from '@mela/buyer-core';
 import {
@@ -10,7 +10,7 @@ import {
   type FamilyBooking,
   type FamilyBookingSummary,
 } from '@mela/contracts';
-import { EmptyState } from '@mela/ui';
+import { EmptyState, PageTitle } from '@mela/ui';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
@@ -38,9 +38,7 @@ function Gate({ title, onProved }: GateProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <Heading className="text-2xl font-bold" level={1}>
-          {title}
-        </Heading>
+        <PageTitle density="public">{title}</PageTitle>
         <Paragraph className="text-muted">{t('intro')}</Paragraph>
       </div>
       <FamilyGate onProved={onProved} />
@@ -208,9 +206,7 @@ function FamilyBookingList({ bookings, onSignOut }: FamilyBookingListProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <Heading className="text-2xl font-bold" level={1}>
-        {t('allBookings')}
-      </Heading>
+      <PageTitle density="public">{t('allBookings')}</PageTitle>
       {bookings.length === 0 ? (
         <EmptyState icon={CircleExclamation} title={t('none')}>
           {t('noneHint')}

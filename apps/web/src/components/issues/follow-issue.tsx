@@ -12,7 +12,7 @@ import {
   type ReporterMessageInput,
 } from '@mela/contracts';
 import { HOME_TIME_ZONE, formatDateTimeIn } from '@mela/i18n';
-import { EmptyState, FormTextField, Problem, PendingButton } from '@mela/ui';
+import { EmptyState, FormTextField, Problem, PendingButton, PageTitle } from '@mela/ui';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -150,9 +150,7 @@ export function FollowIssue() {
           </Link>{' '}
           · {issue.organiserName}
         </Paragraph>
-        <Heading level={1} className="text-2xl leading-tight sm:text-3xl">
-          {issue.summary}
-        </Heading>
+        <PageTitle density="public">{issue.summary}</PageTitle>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Chip color={STATUS_COLORS[issue.status]} size="sm" variant="soft">
             {t(`statuses.${issue.status}`)}

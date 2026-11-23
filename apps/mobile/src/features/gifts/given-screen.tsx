@@ -2,6 +2,7 @@ import type { GivenGift } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Section } from '@mela/native/ui/section';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -29,12 +30,7 @@ export function GivenScreen({ given, currency, onAdd, onOpen }: GivenScreenProps
   return (
     <PageScroll>
       <View className="gap-1">
-        <Text
-          accessibilityRole="header"
-          className="text-[28px] font-bold leading-[34px] text-foreground"
-        >
-          {t('title')}
-        </Text>
+        <ScreenTitle variant="page">{t('title')}</ScreenTitle>
         <Text className="text-sm text-muted">{t('description')}</Text>
       </View>
       <Section action={{ label: t('add'), icon: 'add', onPress: onAdd }} title={t('noted')}>

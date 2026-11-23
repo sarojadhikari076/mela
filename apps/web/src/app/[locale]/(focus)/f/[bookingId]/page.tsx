@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 
 import { FamilyLoading, FamilyBookingPage } from '../../../../../components/family/family-page';
 import { FocusFooter, FocusHeader } from '../../../../../components/focus-chrome';
+import { PageShell } from '../../../../../components/page-shell';
 import { SmsCountriesFromClaims } from '../../../../../components/sms-countries-from-claims';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,13 +27,13 @@ export default function FamilyBookingRoute() {
   return (
     <>
       <FocusHeader />
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6 sm:py-10">
+      <PageShell>
         <SmsCountriesFromClaims fallback={<FamilyLoading />}>
           <Suspense fallback={null}>
             <FamilyBookingPage />
           </Suspense>
         </SmsCountriesFromClaims>
-      </main>
+      </PageShell>
       <FocusFooter />
     </>
   );

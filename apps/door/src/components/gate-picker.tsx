@@ -28,11 +28,12 @@ export function GatePicker({ event, onChoose, onBack }: GatePickerProps) {
           variant="ghost"
           onPress={onBack}
         />
+        {/* eslint-disable-next-line no-restricted-syntax -- the scanner's bar title, sized to the bar beside its back button, not a page's (decision 1064). */}
         <Heading level={1} className="min-w-0 flex-1 truncate font-semibold">
           {event.name}
         </Heading>
       </header>
-      <Heading level={2} className="text-2xl font-bold">
+      <Heading level={2} className="text-2xl font-semibold">
         {t('heading')}
       </Heading>
       <ul className="flex flex-col gap-3">

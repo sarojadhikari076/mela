@@ -76,7 +76,7 @@ export function MoneyCard({ money }: MoneyCardProps) {
         <Text className="text-sm font-medium text-muted">{t('due')}</Text>
         <Text
           adjustsFontSizeToFit
-          className="text-[28px] font-semibold text-foreground tabular-nums"
+          className="text-3xl font-semibold text-foreground tabular-nums"
           numberOfLines={1}
         >
           {price(money.dueMinor)}
@@ -138,7 +138,7 @@ export function HeadcountCard({ headcount }: HeadcountCardProps) {
   return (
     <Card className="gap-3 p-4">
       <View className="flex-row items-baseline gap-2">
-        <Text className="text-[28px] font-semibold text-foreground tabular-nums">
+        <Text className="text-3xl font-semibold text-foreground tabular-nums">
           {t('coming', { coming })}
         </Text>
         <Text className="text-base text-muted">{t('ofInvited', { invited })}</Text>

@@ -7,6 +7,7 @@ import { Notice } from '@mela/native/ui/form-field';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { QuickActions, type QuickAction } from '@mela/native/ui/quick-actions';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Section } from '@mela/native/ui/section';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { Card, Spinner } from 'heroui-native';
@@ -202,12 +203,7 @@ export function OrderScreen({
         showsVerticalScrollIndicator={false}
       >
         <View className="gap-1">
-          <Text
-            accessibilityRole="header"
-            className="text-[28px] font-bold leading-[34px] text-foreground"
-          >
-            {order.eventName}
-          </Text>
+          <ScreenTitle variant="page">{order.eventName}</ScreenTitle>
           {order.minimumAge !== null && (
             <Text className="text-sm text-muted">{t('ageAndOver', { age: order.minimumAge })}</Text>
           )}

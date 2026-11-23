@@ -10,7 +10,7 @@ import {
   type AbroadSettings,
   type FamilyBooking,
 } from '@mela/contracts';
-import { EmptyState } from '@mela/ui';
+import { EmptyState, PageTitle } from '@mela/ui';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
@@ -50,9 +50,7 @@ function AbroadHostView({ loaded, token }: ViewProps) {
           {booking.venueName}
           {booking.date && ` · ${bsDay(booking.date, language)}`}
         </Paragraph>
-        <Heading className="text-2xl font-bold" level={1}>
-          {t('title', { family: booking.familyName })}
-        </Heading>
+        <PageTitle density="public">{t('title', { family: booking.familyName })}</PageTitle>
         <Paragraph className="text-muted" size="sm">
           {t('intro')}
         </Paragraph>
@@ -149,9 +147,7 @@ export function AbroadHostPage() {
     case 'gate':
       return (
         <div className="flex flex-col gap-6">
-          <Heading className="text-2xl font-bold" level={1}>
-            {t('gateTitle')}
-          </Heading>
+          <PageTitle density="public">{t('gateTitle')}</PageTitle>
           <FamilyGate onProved={proved} />
         </div>
       );

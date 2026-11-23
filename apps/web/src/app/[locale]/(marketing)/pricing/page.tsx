@@ -1,4 +1,5 @@
-import { Heading, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
+import { DisplayTitle } from '@mela/ui';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -71,9 +72,9 @@ export default async function PricingPage() {
         />
         <Container className="relative flex flex-col items-start gap-6 py-16 sm:py-24">
           <Eyebrow>{t('eyebrow')}</Eyebrow>
-          <Heading level={1} className="max-w-4xl text-5xl leading-[0.95] text-balance sm:text-7xl">
+          <DisplayTitle className="max-w-4xl" size="hero">
             {t('heading')}
-          </Heading>
+          </DisplayTitle>
           <Paragraph className="max-w-2xl text-xl text-pretty text-muted">{t('lead')}</Paragraph>
           <StartLink />
         </Container>

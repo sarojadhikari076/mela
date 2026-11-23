@@ -1,6 +1,7 @@
 import type { PublicReceipt } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { QuickActions } from '@mela/native/ui/quick-actions';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Card, Separator } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -34,19 +35,14 @@ function ReceiptCard({ receipt }: ReceiptCardProps) {
       )}
       <View className="gap-1">
         <Text className="text-sm text-muted">{receipt.venueName}</Text>
-        <Text
-          accessibilityRole="header"
-          className="text-[28px] font-bold leading-[34px] text-foreground"
-        >
-          {`${receipt.title} ${receipt.number}`}
-        </Text>
+        <ScreenTitle variant="page">{`${receipt.title} ${receipt.number}`}</ScreenTitle>
         <Text className="text-base text-foreground">{receipt.issuedBs}</Text>
         <Text className="text-sm text-muted">{receipt.issuedAd}</Text>
       </View>
       <Card className="gap-1 p-4">
         <Text
           adjustsFontSizeToFit
-          className="text-[32px] font-semibold text-foreground tabular-nums"
+          className="text-4xl font-semibold text-foreground tabular-nums"
           numberOfLines={1}
         >
           {receipt.amount}

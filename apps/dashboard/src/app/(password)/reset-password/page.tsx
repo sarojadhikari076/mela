@@ -1,4 +1,5 @@
-import { Heading, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
+import { PageTitle } from '@mela/ui';
 import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
@@ -17,9 +18,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <Heading level={1} className="text-2xl">
-          {t('heading')}
-        </Heading>
+        <PageTitle density="app">{t('heading')}</PageTitle>
         <Paragraph>{t('lead')}</Paragraph>
       </div>
 

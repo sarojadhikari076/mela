@@ -29,7 +29,7 @@ Mela should feel like a well-made physical ticket: tactile, confident and a litt
 | Base palette | The Netflix preset's neutrals, with no tint: `oklch(12%)` background and `oklch(21%)` surfaces in dark, `oklch(97%)` and white in light |
 | Primary action | Red `oklch(58.14% 0.2349 27.99)` with white text, at 4.67:1. It's the only accent, so red never means "fine" or "ready": those states are neutral or green |
 | Status | **Accent is the organiser's colour and means "press this", never a state.** Statuses take four tones, live, attention, problem and neutral, through `StatusChip` (decision 740) |
-| Display type | Archivo at full width and weight, uppercase, on `h1` and `h2`. It's the closest free match to Shotgun's paid Monument Extended. Every app that draws the Stage theme loads the font's width axis (decision 423). A section's or card's heading under it takes `plain-heading`, which sets it in the body face |
+| Display type | Archivo at full width, semibold, uppercase, on `h1` and `h2`: one weight on every page, as HeroUI's `Heading` sets it (decision 1064). It's the closest free match to Shotgun's paid Monument Extended. Every app that draws the Stage theme loads the font's width axis (decision 423). A section's or card's heading under it takes `plain-heading`, which sets it in the body face |
 | Body type | Space Grotesk |
 | Nepali | Noto Sans Devanagari, behind every face. Devanagari's headline bar joins a word's letters, so no Nepali text is letter-spaced except codes in the mono face, and `h1` to `h3` take a 1.25 line so the marks clear the next line. The rule is `:lang(ne)` in `packages/ui/theme.css`, for all three apps, so no call site asks for it (decisions 617, 741); Stage's display headings keep their own 1.2. The native apps set 1.25 from `text-3xl` up in every language, in `packages/native/type.css`, since iOS clips a mark that rises above the line (decision 989) |
 | Numbers | Tabular figures in all prices and tables |
@@ -398,6 +398,14 @@ follow **the column's own width** through `@container/page` on `<main>`, at the 
 | Settings | Organisation and account settings, event and console settings | Organisation and account settings are pages under `SettingsLayout` (`shared/settings/`, decision 841): the area's title, then its pages as the dashboard's one strip of tabs stacked over the page at every width, scrolling sideways on a phone with the current one kept in view (decision 900), each page at its own address (`/settings/branding`). The title is 8px over the strip and its hairline 24px over the page (decision 901); a form keeps to `max-w-3xl` under it. A page shows only to someone who can use it. One form per page and one `SaveBar`; a page of switches saves each one as it changes, with a "Saved" toast. Instant actions (connect Stripe, two-step, invite) are rows with a trailing button |
 | Focused | Create organisation, create event, the payout check | A step label and `ProgressBar`, one 40rem column (`--container-reading`), Back left and the one primary right |
 
+**One title component per role on the web** (decision 1064). A page's `h1` is `PageTitle` from
+`@mela/ui`: `density="app"` 24 semibold in the dashboard and the door, `density="public"` 24 then
+30 from `sm` on the storefront. A hero (home, organiser pages) or a listing (events, a city, venue
+or artist, the legal pages) is `DisplayTitle`, `size="hero"` 36 to 72 or `"page"` 36 to 48. Lint
+refuses any other `Heading level={1}` and any `font-bold`: headings and figures are semibold. A
+storefront task page (signing in, an order, a complaint, a family's pages) sits in `PageShell`,
+`max-w-lg` or `width="reading"`, 16 at the sides and 24 down, 40 from `sm`.
+
 **A page's title and its actions are one row that wraps** (`PageHeader`, decision 894): the
 title flexes from a 10rem basis and wraps its own words, the actions keep their width at the end,
 and they take the next line only when the two don't fit. The title's first line is as tall as a
@@ -626,12 +634,32 @@ date leaf or the hours (`TimeTile`). An explanation is the section's footnote (`
 | A page's end | 12 past the home bar or tab bar | iOS's automatic insets do the rest (`SCROLLS_BELOW_HEADER`) |
 | A fitted sheet | 20 on every side, its foot too | `Sheet` reaches into the inset iOS adds |
 
-**Type, a step under iOS's for Inter** (`packages/native/type.css`). A tab's title is 28 bold, the
-only words that size; a pushed page's (a booking, an order, an issue) 22 bold over its state chip,
-its facts 13 muted under it. A section's heading is 17 semibold. A headline figure is 32 bold
-(`HeadlineFigure`, no card); grouped figures 2 to 4 on one card (`StatGroup`). A row's title is 15
-medium, its subtitle 13. Nothing under 13 is meant to be read, and dates in rows are short ("17
-Mangsir", "today, 18:00": `useShortDay`, `useShortWhen`).
+**Type, a step under iOS's for Inter** (`packages/native/type.css`, decision 1064). The scale is
+every size the phone draws, in Tailwind's names, and a screen never writes one of its own: lint
+refuses `text-[Npx]` and `leading-[Npx]`.
+
+| Step | Size | For |
+|---|---|---|
+| `text-xs` | 11 | a caption, a date tile's month |
+| `text-sm` | 13 | a footnote, a row's subtitle; the floor for anything read |
+| `text-base` | 15 | body, a row's title (medium) |
+| `text-lg` | 17 | a section's heading (semibold) |
+| `text-xl` | 19 | a sheet's title |
+| `text-2xl` | 22 | a pushed page's title (`ScreenTitle variant="page"`) |
+| `text-3xl` | 28 | a tab's title in Mela Business, a public page a link opens, a one-moment screen (`"title"`) |
+| `text-4xl` | 32 | a headline figure (`HeadlineFigure`) |
+| `text-5xl` | 34 | a tab's title in Mela (`"large"`) |
+| `text-6xl` | 44 | the door's verdict |
+
+From 28 up the line is 1.25, so Devanagari's marks clear the next line. A screen's title is always
+`ScreenTitle`, bold: a pushed page's (a booking, an order, an issue) sits over its state chip, its
+facts 13 muted under it. A headline figure has no card; grouped figures 2 to 4 share one
+(`StatGroup`). Dates in rows are short ("17 Mangsir", "today, 18:00": `useShortDay`,
+`useShortWhen`).
+
+**A fault and an unknown address.** Each app's root stack draws `ScreenError` when a screen throws
+(what happened, Try again, the app around it kept) and `+not-found` for a route it doesn't have,
+from `@mela/native/ui/route-states` (decision 1064).
 
 **Colour.** Red is what you press and the chosen thing: the primary button, "See all", a selected
 bar, today's date leaf, the tick on the organisation in use. States take green, amber and red words

@@ -65,7 +65,7 @@ export function BrandingScreen({ brandColor, onSave }: BrandingScreenProps) {
   return (
     <SettingsPage>
       {problem !== null && <Notice status="danger" title={problem} />}
-      <Text className="text-[15px] text-muted">{t('description')}</Text>
+      <Text className="text-base text-muted">{t('description')}</Text>
       <View accessibilityRole="radiogroup" className="flex-row flex-wrap justify-between gap-y-4">
         {BRAND_COLOR_IDS.map((id) => (
           <View className="w-1/5" key={id}>
@@ -74,11 +74,11 @@ export function BrandingScreen({ brandColor, onSave }: BrandingScreenProps) {
         ))}
       </View>
       <View className="gap-3 rounded-3xl bg-surface p-5">
-        <Text className="text-[13px] text-muted">{t('preview')}</Text>
+        <Text className="text-sm text-muted">{t('preview')}</Text>
         <View className="items-center rounded-full py-3" style={{ backgroundColor: hex }}>
-          <Text className="text-[15px] font-semibold text-white">{t('getTickets')}</Text>
+          <Text className="text-base font-semibold text-white">{t('getTickets')}</Text>
         </View>
-        <Text className="text-[15px] font-medium" style={{ color: hex }}>
+        <Text className="text-base font-medium" style={{ color: hex }}>
           {t('link')}
         </Text>
       </View>

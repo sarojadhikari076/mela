@@ -39,6 +39,26 @@ export const RESTRICTED_TAGS = TAGS.map((tag) => ({
   message: messageFor(tag),
 }));
 
+/**
+ * The web's type hierarchy (decision 1064, doc 04). A page's `h1` is `PageTitle` or
+ * `DisplayTitle` from `@mela/ui`, so its size and weight come from one place: before them the
+ * storefront set its titles six ways and at three weights. And `font-bold` is retired: headings
+ * and figures are `font-semibold`, labels `font-medium`. A component that owns a size on purpose,
+ * such as the event page's container-sized title, says why beside an `eslint-disable` comment.
+ */
+const FONT_BOLD = 'Use font-semibold or font-medium: bold is retired on the web (decision 1064).';
+export const RESTRICTED_WEB_TYPE = [
+  {
+    selector:
+      "JSXOpeningElement[name.name='Heading']:has(JSXAttribute[name.name='level'] > JSXExpressionContainer > Literal[value=1])",
+    message:
+      'A page’s title is PageTitle, or DisplayTitle for a hero or a listing, from @mela/ui ' +
+      '(decision 1064).',
+  },
+  { selector: 'Literal[value=/\\bfont-bold\\b/]', message: FONT_BOLD },
+  { selector: 'TemplateElement[value.raw=/\\bfont-bold\\b/]', message: FONT_BOLD },
+];
+
 /** `base.js` drops the two cast rules for tests and keeps the named-shape ones. */
 const FOR_TESTS = CHECKED_STANDARDS['no-restricted-syntax'].slice(3);
 

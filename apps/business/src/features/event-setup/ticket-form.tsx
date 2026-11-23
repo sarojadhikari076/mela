@@ -258,7 +258,7 @@ function SoldPart({ control, entries, optionGroups }: SoldPartProps) {
           />
         ) : (
           // The web links the Options page; in a sheet, its name says where to go.
-          <Text className="text-[13px] text-muted">
+          <Text className="text-sm text-muted">
             {t.rich('noOptions', { link: (chunks) => chunks })}
           </Text>
         )}

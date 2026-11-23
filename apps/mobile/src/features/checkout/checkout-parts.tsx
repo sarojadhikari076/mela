@@ -68,7 +68,7 @@ export function HoldPill({ expiresAt, onUp }: HoldPillProps) {
       />
       <Text
         className={cn(
-          'text-[15px] font-semibold tabular-nums',
+          'text-base font-semibold tabular-nums',
           isEnding ? 'text-warning-soft-foreground' : 'text-foreground',
         )}
       >

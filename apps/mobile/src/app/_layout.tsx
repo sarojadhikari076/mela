@@ -15,6 +15,7 @@ import { IS_FIRST_LAUNCH, useClearingTheLastInstall } from '../shared/install';
 import { LanguageProvider, useReadingLanguage } from '../shared/language';
 import { PHONE } from '../shared/phone';
 import { usePushOnThisPhone } from '../shared/push';
+import { ScreenError } from '../shared/route-states';
 import { ROOT, useCurrentSession, useLetGoOfRefusedSession } from '../shared/session';
 
 /**
@@ -107,6 +108,7 @@ function Routes() {
 
   return (
     <Stack
+      unstable_screenErrorBoundary={ScreenError}
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: background },

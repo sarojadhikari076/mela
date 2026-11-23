@@ -533,12 +533,16 @@
 /*
  * "Stage": the public site's type, on HeroUI's dark colours. Use it with
  * `class="dark" data-theme="stage"` on <html>.
+ *
+ * Semibold, the weight HeroUI's `Heading` sets and so what every titled page had already drawn:
+ * at 900 only the legal pages' plain headings took it, a step heavier than the rest of the site
+ * (decision 1064).
  */
 @layer base {
   [data-theme='stage'] :is(h1, h2) {
     font-family: var(--font-display-face);
     font-stretch: 125%;
-    font-weight: 900;
+    font-weight: 600;
     text-transform: uppercase;
     overflow-wrap: anywhere;
   }

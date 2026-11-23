@@ -23,7 +23,7 @@ export function ReasonForm({ copy, onSend }: ReasonFormProps) {
 
   return (
     <View className="gap-5">
-      <Text className="text-[15px] text-muted">{copy.body}</Text>
+      <Text className="text-base text-muted">{copy.body}</Text>
       {problem !== null && <Notice status="danger" title={problem} />}
       <FormField
         autoFocus

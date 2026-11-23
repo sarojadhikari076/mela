@@ -1,12 +1,12 @@
 'use client';
 
 import { CircleExclamation, Clock } from '@gravity-ui/icons';
-import { Button, buttonVariants, Heading, Paragraph, Skeleton, Spinner } from '@heroui/react';
+import { Button, buttonVariants, Paragraph, Skeleton, Spinner } from '@heroui/react';
 import { attempt, orderTicketsControllerFind } from '@mela/api-client';
 import { orderTicketsSchema } from '@mela/contracts';
 import type { OrderTickets } from '@mela/contracts';
 import { eventStart } from '@mela/i18n';
-import { EmptyState, EventDateText } from '@mela/ui';
+import { EmptyState, EventDateText, PageTitle } from '@mela/ui';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -163,9 +163,7 @@ export function OrderTicketsView() {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <Heading level={1} className="text-2xl sm:text-3xl">
-          {eventName}
-        </Heading>
+        <PageTitle density="public">{eventName}</PageTitle>
         <Paragraph>
           <EventDateText date={eventStart(startsAt, { timeZone, language })} layout="stacked" />
         </Paragraph>
@@ -191,7 +189,7 @@ export function OrderTicketsView() {
           <ul
             className={
               isSeveral
-                ? 'flex flex-col gap-4 max-sm:-mx-4 max-sm:snap-x max-sm:snap-mandatory max-sm:flex-row max-sm:overflow-x-auto max-sm:scroll-px-4 max-sm:px-4 max-sm:pb-2'
+                ? 'flex flex-col gap-4 max-sm:relative max-sm:-mx-4 max-sm:snap-x max-sm:snap-mandatory max-sm:flex-row max-sm:overflow-x-auto max-sm:scroll-px-4 max-sm:px-4 max-sm:pb-2'
                 : 'flex flex-col gap-4'
             }
           >

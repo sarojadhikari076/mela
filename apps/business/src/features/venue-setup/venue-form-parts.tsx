@@ -152,13 +152,13 @@ type FormNoteProps = { children: string };
 
 /** A short line under a group of fields, such as how an end before the start reads. */
 export function FormNote({ children }: FormNoteProps) {
-  return <Text className="text-[13px] text-muted">{children}</Text>;
+  return <Text className="text-sm text-muted">{children}</Text>;
 }
 
 /** What's wrong with a list as a whole, such as one hall chosen to combine, under it. */
 export function FormProblem({ children }: FormNoteProps) {
   return (
-    <Text accessibilityLiveRegion="polite" className="text-[13px] text-danger">
+    <Text accessibilityLiveRegion="polite" className="text-sm text-danger">
       {children}
     </Text>
   );

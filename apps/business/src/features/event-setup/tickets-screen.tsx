@@ -207,7 +207,7 @@ export function TicketsScreen(props: TicketsScreenProps) {
             <Icon name="add" size={17} tone="accent-soft-foreground" />
             <Button.Label>{t('addCategory')}</Button.Label>
           </Button>
-          <Text className="text-[13px] text-muted">{t(`feeNote.${props.feeMode}`)}</Text>
+          <Text className="text-sm text-muted">{t(`feeNote.${props.feeMode}`)}</Text>
         </>
       )}
     </SettingsPage>

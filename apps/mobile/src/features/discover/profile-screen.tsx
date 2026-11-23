@@ -3,6 +3,7 @@ import { Text } from '@mela/native/text';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { PagedList } from '@mela/native/ui/paged-list';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
@@ -45,13 +46,9 @@ function ProfileHeader({ profile, kind }: HeaderProps) {
         )}
         <View className="flex-1 gap-0.5">
           <Text className="text-sm font-semibold text-accent">{t(`kind.${kind}`)}</Text>
-          <Text
-            accessibilityRole="header"
-            className="text-[26px] font-bold leading-8 text-foreground"
-            numberOfLines={2}
-          >
+          <ScreenTitle numberOfLines={2} variant="title">
             {profile.name}
-          </Text>
+          </ScreenTitle>
           {profile.detail !== '' && <Text className="text-sm text-muted">{profile.detail}</Text>}
         </View>
       </View>

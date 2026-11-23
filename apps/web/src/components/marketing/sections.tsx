@@ -1,4 +1,5 @@
 import { Heading, Paragraph } from '@heroui/react';
+import { DisplayTitle } from '@mela/ui';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
 import { Container, Eyebrow, SecondaryLink, SectionHeading, StartLink } from './layout';
@@ -35,9 +36,7 @@ export function PageHero({ eyebrow, title, lead, secondary, visual }: PageHeroPr
           <Eyebrow>{eyebrow}</Eyebrow>
           {/* A step below the overview's 7xl: these headlines are longer, and the overview is the
               front door. */}
-          <Heading level={1} className="text-5xl leading-[0.95] text-balance sm:text-6xl">
-            {title}
-          </Heading>
+          <DisplayTitle size="hero">{title}</DisplayTitle>
           <Paragraph className="max-w-xl text-xl text-pretty text-muted">{lead}</Paragraph>
           <div className="flex flex-wrap gap-3">
             <StartLink />

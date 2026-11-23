@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 
 import { FocusFooter, FocusHeader } from '../../../../../components/focus-chrome';
 import { HouseholdInvitationView } from '../../../../../components/household-invitation';
+import { PageShell } from '../../../../../components/page-shell';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('invitation');
@@ -24,11 +25,11 @@ export default function HouseholdInvitationPage() {
   return (
     <>
       <FocusHeader />
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6 sm:py-10">
+      <PageShell>
         <Suspense fallback={null}>
           <HouseholdInvitationView />
         </Suspense>
-      </main>
+      </PageShell>
       <FocusFooter />
     </>
   );

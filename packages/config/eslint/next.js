@@ -3,7 +3,7 @@ import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import nextTypescript from 'eslint-config-next/typescript';
 
 import { base, CHECKED_STANDARDS } from './base.js';
-import { jsxTypography, RESTRICTED_TAGS } from './jsx-typography.js';
+import { jsxTypography, RESTRICTED_TAGS, RESTRICTED_WEB_TYPE } from './jsx-typography.js';
 
 const TEST_FILES = ['**/*.{spec,test}.{ts,tsx}'];
 
@@ -58,6 +58,7 @@ export const next = defineConfig(
       'no-restricted-syntax': [
         ...CHECKED_STANDARDS['no-restricted-syntax'],
         ...RESTRICTED_TAGS,
+        ...RESTRICTED_WEB_TYPE,
         ...BUSINESS_LITERALS,
       ],
     },

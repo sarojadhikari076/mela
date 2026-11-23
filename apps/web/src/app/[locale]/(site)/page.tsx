@@ -1,5 +1,6 @@
 import { ArrowRight, Magnifier } from '@gravity-ui/icons';
-import { Heading, inputVariants, Paragraph, Skeleton } from '@heroui/react';
+import { inputVariants, Paragraph, Skeleton } from '@heroui/react';
+import { DisplayTitle } from '@mela/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 import { Suspense } from 'react';
@@ -105,9 +106,7 @@ export default function HomePage() {
           takes its own height, so the first shelf shows above the fold. */}
       <HeroSection compactAuto>
         <div className="flex min-w-0 flex-col gap-5">
-          <Heading level={1} className="text-4xl leading-[1.0] text-balance sm:text-6xl">
-            {t('title')}
-          </Heading>
+          <DisplayTitle size="hero">{t('title')}</DisplayTitle>
           <Paragraph className="max-w-xl text-xl text-pretty text-muted max-sm:hidden">
             {t('lead')}
           </Paragraph>

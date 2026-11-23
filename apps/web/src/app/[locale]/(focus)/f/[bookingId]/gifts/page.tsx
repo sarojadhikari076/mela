@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { FamilyLoading } from '../../../../../../components/family/family-page';
 import { FocusFooter, FocusHeader } from '../../../../../../components/focus-chrome';
 import { LedgerPage } from '../../../../../../components/gifts/ledger-page';
+import { PageShell } from '../../../../../../components/page-shell';
 import { SmsCountriesFromClaims } from '../../../../../../components/sms-countries-from-claims';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,13 +24,13 @@ export default function LedgerRoute() {
   return (
     <>
       <FocusHeader />
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6 sm:py-10">
+      <PageShell>
         <SmsCountriesFromClaims fallback={<FamilyLoading />}>
           <Suspense fallback={null}>
             <LedgerPage />
           </Suspense>
         </SmsCountriesFromClaims>
-      </main>
+      </PageShell>
       <FocusFooter />
     </>
   );

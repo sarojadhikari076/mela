@@ -6,6 +6,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { DatePickerField } from '../../shared/forms/date-time-field';
+
 export type EntertainmentTaxControlsProps = { from: string; to: string; ratePercent: string };
 
 /** The days and the rate, kept in the address so a report can be shared or bookmarked. */
@@ -27,17 +29,17 @@ export function EntertainmentTaxControls({ from, to, ratePercent }: Entertainmen
     router.push(`${pathname}?${params.toString()}` as Route);
   }
 
-  const field = (name: keyof typeof values, label: string, type: 'date' | 'text') => (
-    <TextField
+  const day = (name: 'from' | 'to', label: string) => (
+    <DatePickerField
       className="w-full sm:w-44"
+      granularity="day"
+      isRequired={false}
+      label={label}
       value={values[name]}
       onChange={(value) => {
         setValues((current) => ({ ...current, [name]: value }));
       }}
-    >
-      <Label>{label}</Label>
-      <Input inputMode={type === 'text' ? 'decimal' : undefined} type={type} />
-    </TextField>
+    />
   );
 
   return (
@@ -48,9 +50,18 @@ export function EntertainmentTaxControls({ from, to, ratePercent }: Entertainmen
         show();
       }}
     >
-      {field('from', t('from'), 'date')}
-      {field('to', t('to'), 'date')}
-      {field('rate', t('rate'), 'text')}
+      {day('from', t('from'))}
+      {day('to', t('to'))}
+      <TextField
+        className="w-full sm:w-44"
+        value={values.rate}
+        onChange={(value) => {
+          setValues((current) => ({ ...current, rate: value }));
+        }}
+      >
+        <Label>{t('rate')}</Label>
+        <Input inputMode="decimal" />
+      </TextField>
       <Button type="submit" variant="secondary">
         {t('show')}
       </Button>

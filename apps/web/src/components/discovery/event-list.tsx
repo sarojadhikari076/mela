@@ -13,7 +13,7 @@ import { EventCard } from './event-card';
  */
 const LAYOUT = {
   shelf:
-    '-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:grid-cols-4',
+    'relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:grid-cols-4',
   grid: 'grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
   beside: 'grid gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3',
 } as const;
@@ -39,9 +39,14 @@ export type EventListProps = {
   language: Language;
   layout?: keyof typeof LAYOUT;
   label: string;
+  /**
+   * How many cards load their pictures at once, for a list the page opens on: a phone sees the
+   * first, a wide screen the first row of four.
+   */
+  eager?: number;
 };
 
-export function EventList({ events, language, layout = 'grid', label }: EventListProps) {
+export function EventList({ events, language, layout = 'grid', label, eager = 0 }: EventListProps) {
   return (
     <ul aria-label={label} className={LAYOUT[layout]}>
       {events.map((event, position) => (
@@ -49,6 +54,7 @@ export function EventList({ events, language, layout = 'grid', label }: EventLis
           key={event.id}
           className={`${ITEM[layout]} ${layout === 'shelf' ? shelfItem(position) : ''}`}
           event={event}
+          isEager={position < eager}
           language={language}
           position={position}
         />

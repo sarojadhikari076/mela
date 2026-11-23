@@ -3,6 +3,7 @@ import { Text } from '@mela/native/text';
 import { useCompactTitle } from '@mela/native/ui/compact-bar';
 import { Icon, type IconName } from '@mela/native/ui/icon';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { useRouter } from 'expo-router';
 import { cn, PressableFeedback } from 'heroui-native';
 import type { ReactNode } from 'react';
@@ -49,13 +50,9 @@ export function TabHeader({ title, subtitle, status, action }: TabHeaderProps) {
         )}
         {/* The action centred on the title's own line, not on the title and subtitle together. */}
         <View className="flex-row items-center justify-between gap-3">
-          <Text
-            accessibilityRole="header"
-            className="shrink text-[28px] font-bold leading-[34px] text-foreground"
-            numberOfLines={1}
-          >
+          <ScreenTitle className="shrink" numberOfLines={1} variant="title">
             {title}
-          </Text>
+          </ScreenTitle>
           {action}
         </View>
       </View>
@@ -86,7 +83,7 @@ function OrganisationPill() {
       }}
     >
       <View className="size-6 items-center justify-center rounded-full bg-foreground">
-        <Text className="text-[10px] font-bold text-background">{initials(organisation.name)}</Text>
+        <Text className="text-xs font-bold text-background">{initials(organisation.name)}</Text>
       </View>
       <Text className="shrink text-sm font-semibold text-foreground" numberOfLines={1}>
         {organisation.name}

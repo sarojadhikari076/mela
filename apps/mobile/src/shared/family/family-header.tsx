@@ -1,6 +1,7 @@
 import type { FamilyBookingSummary } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { Notice } from '@mela/native/ui/form-field';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Chip } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
@@ -32,12 +33,7 @@ export function FamilyHeader({ booking, eyebrow, children }: FamilyHeaderProps) 
       <Text className="text-sm text-muted">
         {eyebrow ?? t('from', { venue: booking.venueName })}
       </Text>
-      <Text
-        accessibilityRole="header"
-        className="text-[28px] font-bold leading-[34px] text-foreground"
-      >
-        {booking.familyName}
-      </Text>
+      <ScreenTitle variant="page">{booking.familyName}</ScreenTitle>
       <View className="flex-row flex-wrap gap-2">
         <Chip color="default" size="sm" variant="soft">
           {t(`occasion.${booking.occasion}`)}

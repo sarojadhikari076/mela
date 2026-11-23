@@ -1,7 +1,7 @@
 'use client';
 
 import { PaperPlane } from '@gravity-ui/icons';
-import { Form, Heading, Paragraph } from '@heroui/react';
+import { Form, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, complaintsControllerSubmit } from '@mela/api-client';
 import {
@@ -12,7 +12,7 @@ import {
   type CreateComplaint,
 } from '@mela/contracts';
 import { formatEventDay, HOME_TIME_ZONE, NEPAL_TIME_ZONE } from '@mela/i18n';
-import { FormTextField, PendingButton, Problem } from '@mela/ui';
+import { FormTextField, PendingButton, Problem, PageTitle } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Controller, useForm, type Control } from 'react-hook-form';
@@ -103,9 +103,7 @@ function Sent({ receipt }: SentProps) {
 
   return (
     <div className="flex flex-col gap-3" role="status">
-      <Heading level={1} className="text-2xl leading-tight sm:text-3xl">
-        {t('sent.heading')}
-      </Heading>
+      <PageTitle density="public">{t('sent.heading')}</PageTitle>
       <Paragraph>
         {t.rich('sent.body', {
           reference: receipt.reference,
@@ -176,9 +174,7 @@ export function ComplaintForm() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
-        <Heading level={1} className="text-2xl leading-tight sm:text-3xl">
-          {t('heading')}
-        </Heading>
+        <PageTitle density="public">{t('heading')}</PageTitle>
         <Paragraph className="text-muted">{t('lead')}</Paragraph>
       </header>
       <Form

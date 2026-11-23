@@ -35,6 +35,14 @@
  * Set here, once, every `text-*` on the phone takes the step: body 15, as iOS's subheadline and
  * Inter's optical match for its 17-point body; secondary 13, as its footnote; titles from 17.
  * Each keeps Tailwind's own line-height ratio, and 3xl up the 1.25 above.
+ *
+ * The scale is every size the phone draws, so a screen never writes one of its own (decision
+ * 1064): 11 a caption or a tile's label, 13 a footnote and the floor for anything read, 15 body,
+ * 17 a section's heading, 19 a sheet's title, 22 a pushed page's title, 28 a tab's title in Mela
+ * Business, 32 a headline figure, 34 a tab's title in Mela, 44 the door's verdict. The titles go
+ * through `ScreenTitle`. The names stay Tailwind's t-shirt sizes, which `cn` knows to be sizes: a
+ * name of our own, such as `text-title`, would be taken for a colour and dropped beside
+ * `text-foreground`.
  */
 @theme {
   --text-xs: 0.6875rem;
@@ -43,6 +51,8 @@
   --text-lg: 1.0625rem;
   --text-xl: 1.1875rem;
   --text-2xl: 1.375rem;
-  --text-3xl: 1.625rem;
+  --text-3xl: 1.75rem;
   --text-4xl: 2rem;
+  --text-5xl: 2.125rem;
+  --text-6xl: 2.75rem;
 }

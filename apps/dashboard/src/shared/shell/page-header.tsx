@@ -1,4 +1,5 @@
 import { Heading, Paragraph } from '@heroui/react';
+import { PageTitle } from '@mela/ui';
 import type { ReactNode } from 'react';
 
 export type PageHeaderProps = {
@@ -33,16 +34,15 @@ export function PageHeader({ title, description, actions, status, level = 1 }: P
         <div
           className={`flex min-w-0 flex-[1_1_10rem] flex-wrap items-center gap-x-3 gap-y-1 ${CONTROL_ROW}`}
         >
-          <Heading
-            level={level}
-            className={
-              level === 1
-                ? 'min-w-0 font-display text-2xl font-semibold tracking-tight text-balance'
-                : 'min-w-0 text-lg font-semibold'
-            }
-          >
-            {title}
-          </Heading>
+          {level === 1 ? (
+            <PageTitle className="min-w-0" density="app">
+              {title}
+            </PageTitle>
+          ) : (
+            <Heading className="min-w-0 text-lg font-semibold" level={2}>
+              {title}
+            </Heading>
+          )}
           {status}
         </div>
         {actions && (

@@ -5,6 +5,7 @@ import { Notice as Problem } from '@mela/native/ui/form-field';
 import { Icon } from '@mela/native/ui/icon';
 import { MessageBubble, type BubbleLook } from '@mela/native/ui/message-bubble';
 import { Notice } from '@mela/native/ui/notice';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Button, Card, Chip, Label, TextArea, TextField } from 'heroui-native';
 import { useState, type ReactElement } from 'react';
 import { View, type RefreshControlProps } from 'react-native';
@@ -100,12 +101,7 @@ export function ProblemScreen({ issue, onReply, refreshControl }: ProblemScreenP
           </Chip>
           <Text className="text-sm text-muted">{`${issue.reference} · ${t(`kinds.${issue.kind}`)}`}</Text>
         </View>
-        <Text
-          accessibilityRole="header"
-          className="text-[28px] font-bold leading-[34px] text-foreground"
-        >
-          {issue.summary}
-        </Text>
+        <ScreenTitle variant="page">{issue.summary}</ScreenTitle>
         <Text className="text-base text-muted">
           {t('threadLead', { event: issue.eventName, organiser: issue.organiserName })}
         </Text>

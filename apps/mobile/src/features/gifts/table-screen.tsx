@@ -3,6 +3,7 @@ import { Text } from '@mela/native/text';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Section } from '@mela/native/ui/section';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { Card } from 'heroui-native';
@@ -140,12 +141,7 @@ export function TableScreen(props: TableScreenProps) {
             .filter(Boolean)
             .join(' · ')}
         </Text>
-        <Text
-          accessibilityRole="header"
-          className="text-[28px] font-bold leading-[34px] text-foreground"
-        >
-          {t('title', { family: book.function.familyName })}
-        </Text>
+        <ScreenTitle variant="page">{t('title', { family: book.function.familyName })}</ScreenTitle>
       </View>
       <SendingStatus sending={props.sending} waiting={props.waiting} />
       <Write

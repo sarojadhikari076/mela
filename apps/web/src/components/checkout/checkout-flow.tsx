@@ -1,12 +1,12 @@
 'use client';
 
 import { ArrowLeft } from '@gravity-ui/icons';
-import { Button, Heading, Skeleton } from '@heroui/react';
+import { Button, Skeleton } from '@heroui/react';
 import { checkoutsControllerCancel } from '@mela/api-client';
 import { paymentReturn } from '@mela/buyer-core';
 import type { CheckoutView, PaymentProviderId } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { useFocusOnChange } from '@mela/ui';
+import { useFocusOnChange, PageTitle } from '@mela/ui';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -207,14 +207,9 @@ export function CheckoutFlow({ organiser }: CheckoutFlowProps) {
                 {t('changeTickets')}
               </Button>
               <CheckoutSteps current={isPaymentStep ? 'Payment' : 'Your details'} />
-              <Heading
-                level={1}
-                ref={heading}
-                className="text-2xl outline-none sm:text-3xl"
-                tabIndex={-1}
-              >
+              <PageTitle className="outline-none" density="public" ref={heading} tabIndex={-1}>
                 {isPaymentStep ? t('payment') : t('details')}
-              </Heading>
+              </PageTitle>
             </div>
             {isPaymentStep ? (
               <>

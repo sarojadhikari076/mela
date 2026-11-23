@@ -63,7 +63,7 @@ export function EventPoster({
         />
         <View className="gap-1 px-0.5">
           <Text className="text-sm font-semibold text-accent">{cardDate(event)}</Text>
-          <Text className="text-xl font-bold leading-[26px] text-foreground" numberOfLines={2}>
+          <Text className="text-xl font-bold text-foreground" numberOfLines={2}>
             {event.name}
           </Text>
           <Text className="text-sm text-muted" numberOfLines={1}>
@@ -101,11 +101,8 @@ export function EventRow({ event, onOpen, onPressIn }: EventCardProps) {
           url={event.coverImageUrl}
         />
         <View className="flex-1 gap-0.5">
-          <Text className="text-[13px] font-semibold text-accent">{cardDate(event)}</Text>
-          <Text
-            className="text-base font-semibold leading-[21px] text-foreground"
-            numberOfLines={2}
-          >
+          <Text className="text-sm font-semibold text-accent">{cardDate(event)}</Text>
+          <Text className="text-base font-semibold text-foreground" numberOfLines={2}>
             {event.name}
           </Text>
           <Text className="text-sm text-muted" numberOfLines={1}>

@@ -20,7 +20,7 @@ import {
   type FamilyBooking,
   type GiftLedger,
 } from '@mela/contracts';
-import { EmptyState, Problem } from '@mela/ui';
+import { EmptyState, Problem, PageTitle } from '@mela/ui';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
@@ -117,9 +117,7 @@ function LedgerView({ loaded, token, onChanged }: LedgerViewProps) {
           {booking.venueName}
           {booking.date && ` · ${bsDay(booking.date, language)}`}
         </Paragraph>
-        <Heading className="text-2xl font-bold" level={1}>
-          {t('ledger.title', { family: booking.familyName })}
-        </Heading>
+        <PageTitle density="public">{t('ledger.title', { family: booking.familyName })}</PageTitle>
         <Paragraph className="text-muted" size="sm">
           {t('ledger.private')}
         </Paragraph>
@@ -225,9 +223,7 @@ export function LedgerPage() {
       return (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
-            <Heading className="text-2xl font-bold" level={1}>
-              {t('ledger.gateTitle')}
-            </Heading>
+            <PageTitle density="public">{t('ledger.gateTitle')}</PageTitle>
             <Paragraph className="text-muted">
               {refusal === 'fresh' ? t('ledger.freshIntro') : t('ledger.gateIntro')}
             </Paragraph>

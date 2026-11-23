@@ -78,7 +78,7 @@ export function TicketStub({
             </Paragraph>
           </div>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <Heading level={2} className="truncate text-lg font-bold plain-heading">
+            <Heading level={2} className="truncate text-lg font-semibold plain-heading">
               {eventName}
             </Heading>
             <Paragraph className="truncate font-medium">

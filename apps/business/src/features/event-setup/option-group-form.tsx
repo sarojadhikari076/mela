@@ -116,11 +116,11 @@ function Choices({ control, currency }: ChoicesProps) {
       <View className="gap-3">
         {fields.length > 0 && (
           <View className="flex-row gap-2" importantForAccessibility="no-hide-descendants">
-            <Text className={`${COLUMNS.name} text-[13px] text-muted`}>{t('choice')}</Text>
-            <Text className={`${COLUMNS.extra} text-[13px] text-muted`}>
+            <Text className={`${COLUMNS.name} text-sm text-muted`}>{t('choice')}</Text>
+            <Text className={`${COLUMNS.extra} text-sm text-muted`}>
               {t('extraCost', { symbol })}
             </Text>
-            <Text className={`${COLUMNS.stock} text-[13px] text-muted`}>{t('stock')}</Text>
+            <Text className={`${COLUMNS.stock} text-sm text-muted`}>{t('stock')}</Text>
             <View className={COLUMNS.remove} />
           </View>
         )}

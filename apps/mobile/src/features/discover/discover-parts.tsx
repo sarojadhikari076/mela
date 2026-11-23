@@ -4,6 +4,7 @@ import { Text } from '@mela/native/text';
 import { useCompactTitle } from '@mela/native/ui/compact-bar';
 import { Icon, type IconName } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
+import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { PressableFeedback } from 'heroui-native';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
@@ -33,13 +34,9 @@ export function PlaceTitle({ name, onPress }: PlaceTitleProps) {
       onPress={onPress}
     >
       <View className="flex-row items-center gap-2">
-        <Text
-          accessibilityRole="header"
-          className="shrink text-[34px] font-bold leading-[41px] text-foreground"
-          numberOfLines={1}
-        >
+        <ScreenTitle className="shrink" numberOfLines={1} variant="large">
           {name}
-        </Text>
+        </ScreenTitle>
         <Icon name="chevronDown" size={20} tone="muted" weight="bold" />
       </View>
     </PressableFeedback>
@@ -71,7 +68,7 @@ export function ChipRow({ chips }: ChipRowProps) {
             style={{ borderCurve: 'continuous' }}
           >
             {icon !== undefined && <Icon name={icon} size={15} tone="accent" />}
-            <Text className="text-[15px] font-medium text-foreground">{label}</Text>
+            <Text className="text-base font-medium text-foreground">{label}</Text>
           </View>
         </PressableFeedback>
       ))}
@@ -160,7 +157,7 @@ export function SoonTickets({ order, onOpen }: SoonTicketsProps) {
             {order.eventName}
           </Text>
         </View>
-        <Text className="text-[15px] font-semibold text-accent">{t('soonShow')}</Text>
+        <Text className="text-base font-semibold text-accent">{t('soonShow')}</Text>
       </View>
     </PressableFeedback>
   );

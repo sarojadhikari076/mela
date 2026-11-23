@@ -24,7 +24,7 @@ export function LedgerTotals({ ledger }: LedgerTotalsProps) {
       </Heading>
       <div className="flex flex-col gap-1">
         <span className="text-sm text-muted">{t('total')}</span>
-        <span className="text-3xl font-bold tabular-nums">{rupees(totals.totalMinor)}</span>
+        <span className="text-3xl font-semibold tabular-nums">{rupees(totals.totalMinor)}</span>
       </div>
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div className="flex flex-col rounded-xl bg-default p-3">

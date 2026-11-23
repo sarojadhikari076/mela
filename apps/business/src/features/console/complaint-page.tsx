@@ -85,7 +85,7 @@ function Heading({ complaint }: Pick<ComplaintPageProps, 'complaint'>) {
         <Chip color={isLate ? 'danger' : isOpen ? 'warning' : 'success'} size="sm" variant="soft">
           {isLate ? 'Overdue' : COMPLAINT_STATUS_LABELS[complaint.status]}
         </Chip>
-        <Text className="text-[13px] text-muted">{`Sent ${formatDate(complaint.createdAt)}`}</Text>
+        <Text className="text-sm text-muted">{`Sent ${formatDate(complaint.createdAt)}`}</Text>
       </View>
     </View>
   );
@@ -122,10 +122,10 @@ export function ComplaintPage({
           ].map((entry) => (
             // Their message, then each reply, in full: the thread is what staff read.
             <View className="gap-1 px-4 py-3" key={entry.id}>
-              <Text className="text-[13px] text-muted">
+              <Text className="text-sm text-muted">
                 {`${entry.authorName} · ${formatDate(entry.createdAt)}`}
               </Text>
-              <Text className="text-[15px] text-foreground">{entry.body}</Text>
+              <Text className="text-base text-foreground">{entry.body}</Text>
             </View>
           ))}
         </ListCard>

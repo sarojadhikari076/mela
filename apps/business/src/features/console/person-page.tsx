@@ -116,7 +116,7 @@ export function PersonPage(props: PersonPageProps) {
         <Text accessibilityRole="header" className="text-2xl font-bold text-foreground">
           {user.name}
         </Text>
-        <Text className="text-[13px] text-muted">{user.email}</Text>
+        <Text className="text-sm text-muted">{user.email}</Text>
       </View>
       {user.disabledAt !== null && (
         <StateNotice

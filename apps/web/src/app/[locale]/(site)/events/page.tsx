@@ -1,7 +1,7 @@
 import { Calendar, Magnifier } from '@gravity-ui/icons';
-import { Button, buttonVariants, Heading, Paragraph } from '@heroui/react';
+import { Button, buttonVariants, Paragraph } from '@heroui/react';
 import { languageOf } from '@mela/contracts';
-import { EmptyState } from '@mela/ui';
+import { EmptyState, DisplayTitle } from '@mela/ui';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { useTranslations } from 'next-intl';
@@ -125,7 +125,7 @@ async function Results({ searchParams }: Pick<Props, 'searchParams'>) {
       ) : (
         <>
           <StructuredData data={listStructuredData(items, language)} />
-          <EventList events={items} label={t('title')} language={language} />
+          <EventList eager={4} events={items} label={t('title')} language={language} />
           {nextCursor && (
             <Link
               className={buttonVariants({ variant: 'secondary', className: 'self-center' })}
@@ -146,9 +146,7 @@ export default function EventsPage({ searchParams }: Props) {
   return (
     <main className="mx-auto flex w-full max-w-site flex-1 flex-col gap-6 px-4 py-10 sm:px-8 sm:py-14">
       <div className="flex flex-col gap-2">
-        <Heading level={1} className="text-4xl leading-none text-balance sm:text-5xl">
-          {t('title')}
-        </Heading>
+        <DisplayTitle size="page">{t('title')}</DisplayTitle>
         <Paragraph className="max-w-2xl text-lg text-pretty text-muted">{t('lead')}</Paragraph>
       </div>
       <Results searchParams={searchParams} />

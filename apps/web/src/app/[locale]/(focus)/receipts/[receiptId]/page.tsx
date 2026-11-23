@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { FocusFooter, FocusHeader } from '../../../../../components/focus-chrome';
+import { PageShell } from '../../../../../components/page-shell';
 import { ReceiptView } from '../../../../../components/receipt-view';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,11 +25,11 @@ export default function ReceiptPage() {
   return (
     <>
       <FocusHeader />
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6 sm:py-10">
+      <PageShell>
         <Suspense fallback={null}>
           <ReceiptView />
         </Suspense>
-      </main>
+      </PageShell>
       <FocusFooter />
     </>
   );

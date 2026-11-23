@@ -61,7 +61,7 @@ export function HowManySheet({
         <Label className="sr-only">{t('label')}</Label>
         <NumberField.Group className="h-16">
           <NumberField.DecrementButton className="w-16" />
-          <NumberField.Input className="w-24 text-center text-3xl font-bold" />
+          <NumberField.Input className="w-24 text-center text-3xl font-semibold" />
           <NumberField.IncrementButton className="w-16" />
         </NumberField.Group>
       </NumberField>

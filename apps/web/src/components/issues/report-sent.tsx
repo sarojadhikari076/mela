@@ -1,7 +1,8 @@
 'use client';
 
 import { CircleCheck } from '@gravity-ui/icons';
-import { buttonVariants, Heading, Paragraph } from '@heroui/react';
+import { buttonVariants, Paragraph } from '@heroui/react';
+import { PageTitle } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
@@ -20,9 +21,9 @@ export function Sent({ reference, slug }: SentProps) {
   return (
     <div className="flex flex-col gap-4">
       <CircleCheck aria-hidden className="size-8 text-success" />
-      <Heading level={1} ref={heading} className="text-2xl outline-none sm:text-3xl" tabIndex={-1}>
+      <PageTitle className="outline-none" density="public" ref={heading} tabIndex={-1}>
         {t('heading')}
-      </Heading>
+      </PageTitle>
       <Paragraph>
         {t.rich('reference', {
           reference,

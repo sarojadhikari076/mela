@@ -167,7 +167,7 @@ function ValueField({
         <Label>{title}</Label>
         <Segment label={title} onChange={onChoose} options={options} value={value} />
         {level !== undefined && (
-          <Text className="text-[13px] text-muted">{TRUST_LEVEL_HINTS[level]}</Text>
+          <Text className="text-sm text-muted">{TRUST_LEVEL_HINTS[level]}</Text>
         )}
       </View>
     );
