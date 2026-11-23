@@ -23,7 +23,7 @@ export type PlanScreenProps = {
 /** Limits counted afresh each day, which say when they reset. */
 const DAILY = new Set(['guestEmailsPerDay', 'smsPerDay', 'textsToOneNumberPerDay']);
 
-/** Past this share of a limit, its bar turns amber; at it, red (as the dashboard's meter). */
+/** Past this share of a limit, its bar turns amber; at it, red; below, green, as red here means a problem. */
 const NEARLY = 0.8;
 
 /** The words sit inside a sentence elsewhere, so a heading starts them with a capital. */
@@ -60,7 +60,7 @@ function LimitLine({ limit: { key, limit, used } }: LimitLineProps) {
       </View>
       <ProgressBar
         accessibilityLabel={`${name}: ${t('used', { used, limit })}`}
-        tone={isFull ? 'danger' : share >= NEARLY ? 'warning' : 'accent'}
+        tone={isFull ? 'danger' : share >= NEARLY ? 'warning' : 'success'}
         value={share}
       />
       {DAILY.has(key) && <Text className="text-[13px] text-muted">{t('today')}</Text>}

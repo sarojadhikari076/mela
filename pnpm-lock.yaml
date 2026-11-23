@@ -1468,6 +1468,9 @@ importers:
       '@formatjs/icu-messageformat-parser':
         specifier: 'catalog:'
         version: 3.5.18
+      '@mela/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@mela/pricing':
         specifier: workspace:*
         version: link:../pricing

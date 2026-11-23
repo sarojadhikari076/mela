@@ -42,10 +42,9 @@ events, money and pushes; the design system (1015, doc 04's "Mela Business on a 
 **M6 has started** (23 Nov): the account (1017: Settings as a hub, profile, notifications, security
 with two-step on the phone, connected accounts, devices, organisations, creating one) and the team
 (1018: invite, resend, withdraw, change a role, remove), general and the plan (1019), venue setup
-(1020: halls, shifts, price card, terms). **Uncommitted:** audit and order sentences moved to
-`@mela/i18n`, email codes in the native auth client, for Activity, branding, public profile and
-sign-up (1021, 1022), not yet merged in. **Next:** those, then payments with Stripe, the rupee
-check, tax and the new-event wizard; then M7. Not yet gated: run `pnpm gate` in a worktree.
+(1020: halls, shifts, price card, terms), branding, public profile and activity (1021), sign-up
+(1022). **Next:** payments with Stripe, the rupee check and tax; the new-event wizard and tickets;
+the order timeline on the phone; then M7. Not yet gated: run `pnpm gate` in a worktree.
 
 ## The deployment
 
@@ -74,6 +73,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **M6, account and settings** (23 Nov, lead): pushes (1016), account (1017), team (1018), general and plan (1019).
+- **M6, account and settings** (23 Nov, lead): pushes (1016), account (1017), team (1018), general and plan (1019), venue (1020, a fork), branding, profile, activity (1021), sign-up (1022).
 - **Mobile design system** (22 Nov, lead): kit, shapes, type, icons, FlashList, React Compiler (1015).
 - **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002), door-core (1003, 1004), the door (1005-1007), the box office (1008), the organiser's Home (1009), orders (1010), issues (1011), events (1012), running one (1013), money (1014).

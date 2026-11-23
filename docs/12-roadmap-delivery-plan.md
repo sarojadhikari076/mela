@@ -650,7 +650,8 @@ notification.
 **M6, setup on the phone**
 
 - [x] Create an organisation (decision 1017)
-- [ ] Sign up; the new-event wizard
+- [x] Sign up (decision 1022)
+- [ ] The new-event wizard
 - [ ] Tickets as reorderable lists, releases, options, pools, promotions; event settings and images
 - [x] Venue setup: halls and parts, shifts, price card, packages, add-ons, peak prices, terms
   (decision 1020)
@@ -658,8 +659,9 @@ notification.
   accounts and devices, and organisations (decision 1017)
 - [x] Organisation settings: the team and invitations (decision 1018)
 - [x] Organisation settings: general, plan and limits (decision 1019)
-- [ ] Organisation settings: branding, public profile, payments with Stripe's onboarding in an
-  in-app browser, the rupee check, tax, activity
+- [x] Organisation settings: branding, public profile, activity (decision 1021)
+- [ ] Organisation settings: payments with Stripe's onboarding in an in-app browser, the rupee
+  check, tax
 
 **M6 exit test:** a new organiser, on a phone only and with no help, signs up, connects Stripe in
 test mode, publishes an event with two ticket types and an add-on, and a buyer buys it in Mela.

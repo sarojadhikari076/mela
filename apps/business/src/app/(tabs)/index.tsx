@@ -120,6 +120,9 @@ export default function HomeRoute() {
           <WaysIn />
         </>
       }
+      onCreateOrganisation={() => {
+        router.push('/create-organisation');
+      }}
       onOpenAccount={() => {
         router.push('/account');
       }}

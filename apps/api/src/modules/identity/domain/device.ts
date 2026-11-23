@@ -7,6 +7,9 @@ export type DeviceDescription = { browser: string | null; os: string | null; kin
  * Internet all say "Chrome" too, and Chrome says "Safari", so the first match wins.
  */
 const BROWSERS: readonly [RegExp, string][] = [
+  // The apps, by the name iOS's networking puts first (decision 1017).
+  [/^MelaBusiness\//, 'Mela Business'],
+  [/^Mela\//, 'Mela'],
   [/\bEdg(?:e|A|iOS)?\//, 'Edge'],
   [/\bOPR\/|\bOpera\b/, 'Opera'],
   [/\bSamsungBrowser\//, 'Samsung Internet'],
@@ -18,7 +21,11 @@ const BROWSERS: readonly [RegExp, string][] = [
 const SYSTEMS: readonly [RegExp, string][] = [
   [/\biPad\b/, 'iPadOS'],
   [/\biPhone\b|\biPod\b/, 'iOS'],
+  // An app on an iPhone: iOS's networking, which names Darwin but not the device.
+  [/\bCFNetwork\/[\d.]+ Darwin\//, 'iOS'],
   [/\bAndroid\b/, 'Android'],
+  // An app on Android: React Native's networking library, which names nothing else.
+  [/^okhttp\//, 'Android'],
   [/\bCrOS\b/, 'ChromeOS'],
   [/\bWindows\b/, 'Windows'],
   [/\bMac OS X\b|\bMacintosh\b/, 'macOS'],
@@ -37,8 +44,8 @@ function firstMatch(table: readonly [RegExp, string][], text: string): string | 
 export function describeDevice(userAgent: string | null): DeviceDescription {
   const text = userAgent ?? '';
   const os = firstMatch(SYSTEMS, text);
-  // An Android tablet's user agent has no "Mobile"; a phone's does.
-  const isTablet = os === 'iPadOS' || (os === 'Android' && !/\bMobile\b/.test(text));
+  // An Android tablet's browser says no "Mobile"; a phone's does. An app's says neither.
+  const isTablet = os === 'iPadOS' || (/\bAndroid\b/.test(text) && !/\bMobile\b/.test(text));
   const isPhone = os === 'iOS' || (os === 'Android' && !isTablet);
 
   return {

@@ -18,6 +18,9 @@ export default function SignInRoute() {
         router.push({ pathname: '/forgot-password', params: { email } });
       }}
       onSignIn={(fields) => signIn(auth, fields, messages)}
+      onSignUp={() => {
+        router.push('/sign-up');
+      }}
     />
   );
 }

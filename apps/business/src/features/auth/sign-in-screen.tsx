@@ -37,6 +37,8 @@ export type SignInScreenProps = {
   onCancel?: () => void;
   /** Filled in already, as for the address an invitation is for (decision 994). */
   initialEmail?: string;
+  /** To make an account instead, for someone new to Mela (decision 1022). */
+  onSignUp?: () => void;
 };
 
 type PasswordFieldsProps = {
@@ -89,11 +91,13 @@ type ActionsProps = {
   isSubmitting: boolean;
   onSubmit: () => void;
   onCancel: (() => void) | undefined;
+  onSignUp: (() => void) | undefined;
 };
 
 /** The one button that signs in or verifies, full width under the thumb, and the way back. */
-function Actions({ needsCode, isSubmitting, onSubmit, onCancel }: ActionsProps) {
+function Actions({ needsCode, isSubmitting, onSubmit, onCancel, onSignUp }: ActionsProps) {
   const t = useTranslations('signIn');
+  const words = useTranslations('signUp');
 
   return (
     <View className="gap-2">
@@ -105,11 +109,16 @@ function Actions({ needsCode, isSubmitting, onSubmit, onCancel }: ActionsProps) 
           {t('cancel')}
         </Button>
       )}
+      {onSignUp && !needsCode && (
+        <Button isDisabled={isSubmitting} onPress={onSignUp} size="lg" variant="ghost">
+          {words('createAccount')}
+        </Button>
+      )}
     </View>
   );
 }
 
-/** The dashboard's account, with its two-step: someone has to have put you on a team. */
+/** The dashboard's account, with its two-step, and the way to make one for someone new. */
 export function SignInScreen({
   onSignIn,
   onForgotPassword,
@@ -117,6 +126,7 @@ export function SignInScreen({
   lead,
   onCancel,
   initialEmail = '',
+  onSignUp,
 }: SignInScreenProps) {
   const t = useTranslations('signIn');
   const schema = useMemo(
@@ -181,6 +191,7 @@ export function SignInScreen({
         isSubmitting={formState.isSubmitting}
         needsCode={needsCode}
         onCancel={onCancel}
+        onSignUp={onSignUp}
         onSubmit={() => void submit()}
       />
     </AuthFrame>

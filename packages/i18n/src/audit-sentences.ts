@@ -8,16 +8,23 @@ import {
   PAYOUT_STATUSES,
   SUPPORTED_CURRENCIES,
 } from '@mela/contracts';
-import { formatMoney } from '@mela/i18n';
-import type { useTranslations } from 'next-intl';
 
-/** The `audit` messages, from `useTranslations` or `getTranslations`, which type alike. */
-export type AuditWords = ReturnType<typeof useTranslations<'audit'>>;
+import { formatMoney } from './format.js';
 
-/** The `roles` messages, which name a member's role everywhere in the dashboard. */
-export type RoleWords = ReturnType<typeof useTranslations<'roles'>>;
+/**
+ * One namespace's translator, from next-intl in the dashboard or use-intl in the apps. Both type
+ * their keys, so it's declared as a method, whose parameters TypeScript checks either way round,
+ * and each passes its own as it is.
+ */
+export type Translate = {
+  // eslint-disable-next-line @typescript-eslint/method-signature-style -- checked both ways, on purpose
+  translate(key: string, values?: Record<string, string | number | Date>): string;
+}['translate'];
 
-type Words = { t: AuditWords; roles: RoleWords };
+/** The `audit` messages, and the `roles` ones that name a member's role. */
+export type AuditWords = { t: Translate; roles: Translate };
+
+type Words = AuditWords;
 
 type Values = AuditEntry['before'];
 
@@ -28,7 +35,7 @@ function roleName(role: string | undefined, { t, roles }: Words): string {
   return known.success ? roles(known.data) : (role ?? t('unknown'));
 }
 
-function payoutName(values: Values, t: AuditWords): string {
+function payoutName(values: Values, t: Translate): string {
   const status = PAYOUT_STATUSES.find((candidate) => candidate === values?.status);
 
   return status ? t(`payout.${status}`) : t('unknown');
@@ -47,13 +54,13 @@ function moneyName(values: Values): string {
 
 const EXPORTS = ['orders', 'attendees', 'guests', 'sales'] as const;
 
-function exportName(values: Values, t: AuditWords): string {
+function exportName(values: Values, t: Translate): string {
   const kind = EXPORTS.find((known) => known === values?.export) ?? 'rows';
 
   return t('exportRows', { kind, count: Number(values?.rows ?? 0) });
 }
 
-function vatName(values: Values, t: AuditWords): string {
+function vatName(values: Values, t: Translate): string {
   return values?.vatNumber === 'Not registered'
     ? t('vatNotRegistered')
     : t('vatAt', {
@@ -62,13 +69,13 @@ function vatName(values: Values, t: AuditWords): string {
       });
 }
 
-function feeModeName(mode: string | undefined, t: AuditWords): string {
+function feeModeName(mode: string | undefined, t: Translate): string {
   const known = FEE_MODES.find((feeMode) => feeMode === mode);
 
   return known ? t(`feeMode.${known}`) : (mode ?? t('unknown'));
 }
 
-function offersName(offers: string | undefined, t: AuditWords): string {
+function offersName(offers: string | undefined, t: Translate): string {
   const known = ORGANIZATION_OFFERS.find((offer) => offer === offers);
 
   return known ? t(`offers.${known}`) : (offers ?? t('unknown'));
@@ -76,7 +83,7 @@ function offersName(offers: string | undefined, t: AuditWords): string {
 
 const GUEST_FIELDS = ['firstName', 'lastName', 'email', 'note'] as const;
 
-function guestFields(fields: string | undefined, t: AuditWords): string {
+function guestFields(fields: string | undefined, t: Translate): string {
   return (
     (fields ?? '')
       .split(', ')
@@ -286,8 +293,8 @@ const DESCRIBE: Record<AuditAction, Describe> = {
 };
 
 /**
- * What a person would say happened, in the reader's language (decision 442). Text only, so a name
- * can't inject anything.
+ * What a person would say happened, in the reader's language (decision 442): the dashboard's
+ * Activity and Mela Business's alike (decision 1021). Text only, so a name can't inject anything.
  */
 export function describeAuditEntry(entry: AuditEntry, words: Words): string {
   return DESCRIBE[entry.action](entry, words);

@@ -71,4 +71,11 @@ describe('Settings › Organisation › General', () => {
     expect(screen.getByText('Only an owner or an admin changes these.')).toBeTruthy();
     expect(screen.getByText('melatickets.com/o/riverside-events')).toBeTruthy();
   });
+
+  it('never holds tickets on for a venue that sells none', async () => {
+    await openGeneral({ organisation: { ...RIVERSIDE, offers: 'VENUE' }, isTicketsLocked: true });
+
+    expect(screen.getByLabelText('A venue')).toBeTruthy();
+    expect(screen.queryByText(/An event is still to come/)).toBeNull();
+  });
 });

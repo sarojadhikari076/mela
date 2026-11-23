@@ -22,7 +22,11 @@ export const ICONS = {
   bank: { ios: 'building.columns', android: 'account_balance' },
   bell: { ios: 'bell', android: 'notifications' },
   boxOffice: { ios: 'storefront', android: 'storefront' },
-  building: { ios: 'building.2', android: 'domain' },
+  // The organisations an account is on: teams stacked, apart from a venue's building.
+  organisations: { ios: 'rectangle.stack.badge.person.crop', android: 'switch_account' },
+  palette: { ios: 'paintpalette', android: 'palette' },
+  // A public page about someone: a card with a person, apart from the language's globe.
+  profileCard: { ios: 'person.text.rectangle', android: 'badge' },
   calendar: { ios: 'calendar', android: 'calendar_month' },
   call: { ios: 'phone.fill', android: 'call' },
   camera: { ios: 'camera', android: 'photo_camera' },

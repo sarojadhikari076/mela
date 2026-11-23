@@ -44,6 +44,21 @@ describe('naming the device a session was signed in on', () => {
       'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/142.0.0.0 Mobile/15E148 Safari/604.1',
       { browser: 'Chrome', os: 'iOS', kind: 'phone' },
     ],
+    [
+      'Mela Business on an iPhone, which iOS’s networking names (decision 1017)',
+      'MelaBusiness/1 CFNetwork/3896.200.61 Darwin/27.2.0',
+      { browser: 'Mela Business', os: 'iOS', kind: 'phone' },
+    ],
+    [
+      'Mela on an iPhone',
+      'Mela/12 CFNetwork/3896.200.61 Darwin/27.2.0',
+      { browser: 'Mela', os: 'iOS', kind: 'phone' },
+    ],
+    [
+      'an app on an Android phone, which its networking library names',
+      'okhttp/4.9.2',
+      { browser: null, os: 'Android', kind: 'phone' },
+    ],
   ])('%s', (_, userAgent, expected) => {
     expect(describeDevice(userAgent)).toEqual(expected);
   });

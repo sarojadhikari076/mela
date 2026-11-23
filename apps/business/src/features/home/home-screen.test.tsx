@@ -23,7 +23,14 @@ const USER = {
 
 describe('the home screen', () => {
   it('names who is signed in and marks the active organisation', async () => {
-    await renderScreen(<HomeScreen onOpenAccount={jest.fn()} onSwitch={jest.fn()} user={USER} />);
+    await renderScreen(
+      <HomeScreen
+        onCreateOrganisation={jest.fn()}
+        onOpenAccount={jest.fn()}
+        onSwitch={jest.fn()}
+        user={USER}
+      />,
+    );
 
     expect(screen.getByText('Signed in as Ada Admin')).toBeTruthy();
     expect(screen.getByText('Active')).toBeTruthy();
@@ -34,7 +41,12 @@ describe('the home screen', () => {
     const firstSignIn = { ...USER, activeOrganizationId: null };
 
     await renderScreen(
-      <HomeScreen onOpenAccount={jest.fn()} onSwitch={jest.fn()} user={firstSignIn} />,
+      <HomeScreen
+        onCreateOrganisation={jest.fn()}
+        onOpenAccount={jest.fn()}
+        onSwitch={jest.fn()}
+        user={firstSignIn}
+      />,
     );
 
     expect(screen.queryByLabelText('Switch to Dhun Live')).toBeNull();
@@ -44,7 +56,14 @@ describe('the home screen', () => {
   it('switches to another organisation', async () => {
     const onSwitch = jest.fn();
 
-    await renderScreen(<HomeScreen onOpenAccount={jest.fn()} onSwitch={onSwitch} user={USER} />);
+    await renderScreen(
+      <HomeScreen
+        onCreateOrganisation={jest.fn()}
+        onOpenAccount={jest.fn()}
+        onSwitch={onSwitch}
+        user={USER}
+      />,
+    );
     const row = screen.getByLabelText('Switch to Utsav Party Palace');
 
     expect(row).toHaveTextContent(/Utsav Party Palace/);
@@ -56,7 +75,13 @@ describe('the home screen', () => {
     const onSwitch = jest.fn();
 
     await renderScreen(
-      <HomeScreen isSwitching onOpenAccount={jest.fn()} onSwitch={onSwitch} user={USER} />,
+      <HomeScreen
+        isSwitching
+        onCreateOrganisation={jest.fn()}
+        onOpenAccount={jest.fn()}
+        onSwitch={onSwitch}
+        user={USER}
+      />,
     );
     await fireEvent.press(screen.getByLabelText('Switch to Utsav Party Palace'));
 
@@ -67,11 +92,32 @@ describe('the home screen', () => {
     const onOpenAccount = jest.fn();
 
     await renderScreen(
-      <HomeScreen onOpenAccount={onOpenAccount} onSwitch={jest.fn()} user={USER} />,
+      <HomeScreen
+        onCreateOrganisation={jest.fn()}
+        onOpenAccount={onOpenAccount}
+        onSwitch={jest.fn()}
+        user={USER}
+      />,
     );
     await fireEvent.press(screen.getByLabelText('Accounts and settings'));
 
     expect(onOpenAccount).toHaveBeenCalled();
     expect(screen.getByText('AA', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('offers someone on no team yet to set up an organisation', async () => {
+    const onCreateOrganisation = jest.fn();
+
+    await renderScreen(
+      <HomeScreen
+        onCreateOrganisation={onCreateOrganisation}
+        onOpenAccount={jest.fn()}
+        onSwitch={jest.fn()}
+        user={{ ...USER, activeOrganizationId: null, memberships: [] }}
+      />,
+    );
+    await fireEvent.press(screen.getByText('Set up your organisation'));
+
+    expect(onCreateOrganisation).toHaveBeenCalled();
   });
 });

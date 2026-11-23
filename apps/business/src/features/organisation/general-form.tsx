@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   canonicalTimeZone,
   createOrganizationSchema,
+  includesLine,
   ORGANIZATION_COUNTRIES,
   ORGANIZATION_OFFERS,
   organizationCountrySchema,
@@ -13,6 +14,7 @@ import {
   type Membership,
   type OrganizationOffers,
 } from '@mela/contracts';
+import { Section } from '@mela/native/ui/section';
 import { Segment } from '@mela/native/ui/segment';
 import { Button, Description, FieldError, Label } from 'heroui-native';
 import { useMemo, useState } from 'react';
@@ -73,7 +75,10 @@ function OffersField({ control, isTicketsLocked, error }: OffersFieldProps) {
     field: { value, onChange },
   } = useController({ control, name: 'offers' });
   const offers: OrganizationOffers = value;
-  const choices = ORGANIZATION_OFFERS.filter((each) => !isTicketsLocked || each !== 'VENUE');
+  // The one chosen always stays, so the control never shows nothing picked.
+  const choices = ORGANIZATION_OFFERS.filter(
+    (each) => !isTicketsLocked || each !== 'VENUE' || each === offers,
+  );
 
   return (
     <View className="gap-2">
@@ -184,35 +189,41 @@ export function GeneralForm({ organisation, isTicketsLocked, onSave }: GeneralFo
   });
 
   return (
-    <View className="gap-5">
+    <View className="gap-6">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        control={control}
-        description={t('nameHint')}
-        kind="organisation"
-        label={t('name')}
-        name="name"
-      />
-      <OffersField
-        control={control}
-        error={formState.errors.offers?.message}
-        isTicketsLocked={isTicketsLocked}
-      />
-      <PlaceFields control={control} />
-      <FormField
-        control={control}
-        description={t('supportHint')}
-        kind="theirEmail"
-        label={t('supportEmail')}
-        name="supportEmail"
-      />
-      <FormField
-        control={control}
-        description={t('supportHint')}
-        kind="phone"
-        label={t('supportPhone')}
-        name="supportPhone"
-      />
+      <Section title={t('nameTitle')}>
+        <View className="gap-5">
+          <FormField
+            control={control}
+            description={t('nameHint')}
+            kind="organisation"
+            label={t('name')}
+            name="name"
+          />
+          <OffersField
+            control={control}
+            error={formState.errors.offers?.message}
+            // Only an organisation selling tickets now can have them held on (decision 903).
+            isTicketsLocked={isTicketsLocked && includesLine(organisation.offers, 'tickets')}
+          />
+        </View>
+      </Section>
+      <Section title={t('placeTitle')}>
+        <View className="gap-5">
+          <PlaceFields control={control} />
+        </View>
+      </Section>
+      <Section footer={t('supportHint')} title={t('contactTitle')}>
+        <View className="gap-5">
+          <FormField
+            control={control}
+            kind="theirEmail"
+            label={t('supportEmail')}
+            name="supportEmail"
+          />
+          <FormField control={control} kind="phone" label={t('supportPhone')} name="supportPhone" />
+        </View>
+      </Section>
       <Button
         isDisabled={formState.isSubmitting || !formState.isDirty}
         onPress={() => {

@@ -52,6 +52,8 @@ const KINDS = {
     keyboardType: 'email-address',
     textContentType: 'none',
   },
+  // The person's own name, which the phone fills in from their card.
+  name: { autoCapitalize: 'words', autoComplete: 'name', textContentType: 'name' },
   // An organisation's name, which the phone may know from the person's own card.
   organisation: { autoCapitalize: 'words', autoComplete: 'organization', autoCorrect: false },
   // What a venue calls a hall, a package or a dish: as written, nothing for the phone to fill in.
@@ -79,6 +81,13 @@ const KINDS = {
     spellCheck: false,
   },
   note: { autoCapitalize: 'sentences', multiline: true, numberOfLines: 3 },
+  // A paragraph, such as an organisation's About or a venue's terms: tall enough to read back.
+  paragraph: {
+    autoCapitalize: 'sentences',
+    multiline: true,
+    style: { minHeight: 112, paddingTop: 12 },
+    textAlignVertical: 'top',
+  },
 } satisfies Record<string, TextInputProps>;
 
 type FormFieldProps<Values extends FieldValues, Output> = {

@@ -152,7 +152,7 @@ export function TermsForm({ terms, onSave }: TermsFormProps) {
       <FormField
         control={control}
         description={t('notesHint')}
-        kind="note"
+        kind="paragraph"
         label={t('notes')}
         name="notes"
       />

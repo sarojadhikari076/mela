@@ -67,6 +67,7 @@ function deviceName({ browser, os }: SignedInDevice, t: SecurityWords): string {
  */
 export function SecurityScreen(props: SecurityScreenProps) {
   const t = useTranslations('security');
+  const words = useTranslations('securityApp');
 
   return (
     <SettingsPage>
@@ -113,7 +114,7 @@ export function SecurityScreen(props: SecurityScreenProps) {
             onPress={props.onOpenTwoStep}
             subtitle={t(`twoFactor.${props.twoStep}`)}
             subtitleTone={TWO_STEP_TONES[props.twoStep]}
-            title={t('twoFactor.title')}
+            title={words('authenticator')}
           />
         </ListCard>
       </Section>
@@ -142,7 +143,7 @@ function Connected({ connected, hasPassword, onDisconnect }: SecurityScreenProps
 
   return (
     <Section footer={`${t('description')} ${words('connectOnWeb')}`} title={t('title')}>
-      <ListCard look="inset">
+      <ListCard inset="leading" look="inset">
         {(['google', 'apple'] as const).map((provider) => {
           const account = connected.find((each) => each.provider === provider);
           const isConnected = account !== undefined;
@@ -150,6 +151,7 @@ function Connected({ connected, hasPassword, onDisconnect }: SecurityScreenProps
           return (
             <ListRow
               key={provider}
+              leading={<IconTile name="link" tone={isConnected ? 'success' : 'neutral'} />}
               onPress={
                 account && canLetGo
                   ? () => {

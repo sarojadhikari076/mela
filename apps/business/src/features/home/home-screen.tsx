@@ -21,6 +21,8 @@ export type HomeScreenProps = {
   isSwitching?: boolean;
   /** Something to say once, under the heading, such as the app lock's offer. */
   notice?: ReactNode;
+  /** To set up an organisation, for someone on no team yet, as after signing up (decision 1022). */
+  onCreateOrganisation: () => void;
 };
 
 type HeaderProps = { name: string; onOpenAccount: () => void };
@@ -69,8 +71,10 @@ export function HomeScreen({
   onOpenAccount,
   isSwitching = false,
   notice,
+  onCreateOrganisation,
 }: HomeScreenProps) {
   const t = useTranslations('home');
+  const words = useTranslations('homeApp');
   const activeId = activeMembership(user)?.id;
 
   return (
@@ -81,7 +85,12 @@ export function HomeScreen({
 
       <Section title={t('organisations')}>
         {user.memberships.length === 0 ? (
-          <EmptyState icon="team" title={t('noOrganisations')} />
+          <EmptyState
+            action={{ label: words('createFirst'), onPress: onCreateOrganisation, icon: 'add' }}
+            description={words('createFirstBody')}
+            icon="team"
+            title={t('noOrganisations')}
+          />
         ) : (
           <ListCard inset="leading">
             {user.memberships.map(({ id, name }) => {

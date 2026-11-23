@@ -94,7 +94,10 @@ const FITTED_SHEET = {
 const PAGES = [
   'venue-setup',
   'organisation-general',
+  'organisation-branding',
+  'organisation-profile',
   'organisation-plan',
+  'organisation-activity',
   'team',
   'notifications',
   'security',
@@ -182,6 +185,7 @@ function Routes({ isSignedIn }: RoutesProps) {
           </Stack.Protected>
           <Stack.Protected guard={!isSignedIn} redirectTo="/">
             <Stack.Screen name="sign-in" />
+            <Stack.Screen name="sign-up" />
           </Stack.Protected>
           {/* Guarded by neither: two-step puts the account in use aside while it asks for the
               code, and this screen stays open through it (decision 991); a forgotten password

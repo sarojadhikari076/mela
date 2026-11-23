@@ -2,14 +2,17 @@
 
 import { ClockArrowRotateLeft } from '@gravity-ui/icons';
 import type { AuditEntry, Page } from '@mela/contracts';
+import { describeAuditEntry } from '@mela/i18n';
 import { Breakable, EmptyState } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
-import { describeAuditEntry, type AuditWords, type RoleWords } from '../../lib/labels/audit-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
 /** Formatted on the server, because browsers name timezones differently. */
 export type AuditRow = AuditEntry & { when: string };
+
+type AuditWords = ReturnType<typeof useTranslations<'audit'>>;
+type RoleWords = ReturnType<typeof useTranslations<'roles'>>;
 
 const columns = (t: AuditWords, roles: RoleWords): DataColumn<AuditRow>[] => [
   {

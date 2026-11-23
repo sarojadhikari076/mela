@@ -1,12 +1,11 @@
 import type { OrderEvent } from '@mela/contracts';
-import { formatDateTimeIn } from '@mela/i18n';
-import { useLocale, useTranslations } from 'next-intl';
-
 import {
   describeOrderEvent,
+  formatDateTimeIn,
   ORDER_EVENT_TONES,
   type OrderEventTone,
-} from '../../lib/labels/order-labels';
+} from '@mela/i18n';
+import { useLocale, useTranslations } from 'next-intl';
 
 const MARKERS: Record<OrderEventTone, string> = {
   default: 'bg-muted',

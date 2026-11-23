@@ -15,8 +15,11 @@ import type { Href } from 'expo-router';
  */
 const BUILT = {
   general: { icon: 'settings', href: '/organisation-general' },
+  branding: { icon: 'palette', href: '/organisation-branding' },
+  profile: { icon: 'profileCard', href: '/organisation-profile' },
   plan: { icon: 'chart', href: '/organisation-plan' },
   team: { icon: 'team', href: '/team' },
+  activity: { icon: 'clock', href: '/organisation-activity' },
 } as const satisfies Partial<Record<SettingsPageId, { icon: IconName; href: Href }>>;
 
 /**

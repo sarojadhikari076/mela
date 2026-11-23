@@ -30,7 +30,14 @@ export {
   withBikramSambat,
   bikramSambatMonth,
 } from './bikram-sambat.js';
+export { describeAuditEntry, type AuditWords, type Translate } from './audit-sentences.js';
 export { describeChange, type Change } from './change.js';
+export {
+  describeOrderEvent,
+  ORDER_EVENT_TONES,
+  type DescribedOrderEvent,
+  type OrderEventTone,
+} from './order-sentences.js';
 export {
   dateLeafIn,
   formatDateIn,

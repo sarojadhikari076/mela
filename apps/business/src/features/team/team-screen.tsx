@@ -7,6 +7,7 @@ import {
 } from '@mela/contracts';
 import { formatDayMonthIn } from '@mela/i18n';
 import { Icon } from '@mela/native/ui/icon';
+import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { Button } from 'heroui-native';
@@ -61,6 +62,7 @@ function InvitationLine({ invitation, timeZone, onOpen }: InvitationLineProps) {
   return (
     <ListRow
       accessibilityLabel={t('actions', { email: invitation.email })}
+      leading={<IconTile name="mail" tone={isExpired ? 'warning' : 'neutral'} />}
       onPress={() => {
         onOpen(invitation);
       }}
@@ -154,7 +156,7 @@ export function TeamScreen(props: TeamScreenProps) {
           </Button>
           {invitations.length > 0 && (
             <Section title={t('pending.heading')}>
-              <ListCard look="inset">
+              <ListCard inset="leading">
                 {invitations.map((invitation) => (
                   <InvitationLine
                     invitation={invitation}
@@ -166,7 +168,7 @@ export function TeamScreen(props: TeamScreenProps) {
               </ListCard>
             </Section>
           )}
-          <View className="gap-4">
+          <Section title={t('members.label')}>
             <ListSearch label={t('search')} onChange={props.onSearch} value={props.search} />
             <Choice
               label={t('filterLabel')}
@@ -179,7 +181,7 @@ export function TeamScreen(props: TeamScreenProps) {
               ]}
               value={props.role ?? EVERYONE}
             />
-          </View>
+          </Section>
         </View>
       }
       words={{

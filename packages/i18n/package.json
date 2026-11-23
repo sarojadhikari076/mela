@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@formatjs/icu-messageformat-parser": "catalog:",
+    "@mela/contracts": "workspace:*",
     "@mela/pricing": "workspace:*",
     "nepali-date-converter": "catalog:"
   },

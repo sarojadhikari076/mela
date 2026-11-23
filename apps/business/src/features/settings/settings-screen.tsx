@@ -194,7 +194,7 @@ export function SettingsScreen(props: SettingsScreenProps) {
           title={t('security')}
         />
         <ListRow
-          leading={<IconTile name="building" />}
+          leading={<IconTile name="organisations" />}
           onPress={props.onOpenOrganisations}
           title={t('organisations')}
           value={String(props.organisationCount)}

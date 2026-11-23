@@ -7,6 +7,7 @@ import {
   type NativeAppClient,
 } from '@mela/contracts';
 import {
+  emailOTPClient,
   multiSessionClient,
   organizationClient,
   twoFactorClient,
@@ -34,7 +35,8 @@ type NativeAuthArgs = { baseURL: string; client: NativeAppClient };
  * in the secure store by the Expo plugin and sent as a header, with the app's scheme as its origin
  * and the app named on every call. Two-step, organisations and several accounts on one phone, as
  * the dashboard has them (decision 991): the plugin keeps each account's signed copy beside the
- * session cookie, so the Expo plugin stores those too.
+ * session cookie, so the Expo plugin stores those too. The emailed code confirms a new account's
+ * address, as signing up on the web does (decisions 761, 1022).
  */
 export function createNativeAuth({ baseURL, client }: NativeAuthArgs) {
   return createAuthClient({
@@ -50,6 +52,7 @@ export function createNativeAuth({ baseURL, client }: NativeAuthArgs) {
       twoFactorClient(),
       organizationClient(),
       multiSessionClient(),
+      emailOTPClient(),
     ],
   });
 }
