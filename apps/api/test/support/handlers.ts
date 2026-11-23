@@ -18,6 +18,7 @@ import {
   FunctionFollower,
   FunctionPasses,
 } from '../../src/modules/hosts/index.js';
+import { SignInCodeHandler } from '../../src/modules/identity/index.js';
 import {
   CodeAllowance,
   MessagesRepository,
@@ -195,5 +196,20 @@ export function accountContactHandler(
       app.get(FeatureGate, { strict: false }),
       app.get(OrganizationLimits, { strict: false }),
     ),
+  );
+}
+
+/** Sends a buyer's sign-in codes as the worker does, with the senders you give it (1034). */
+export function signInCodeHandler(
+  app: INestApplicationContext,
+  emails: EmailSender,
+  sms: SmsSender = app.get(SmsSender, { strict: false }),
+) {
+  return new SignInCodeHandler(
+    NO_REGISTRY,
+    emails,
+    sms,
+    app.get(CodeAllowance, { strict: false }),
+    app.get(EnvService, { strict: false }),
   );
 }

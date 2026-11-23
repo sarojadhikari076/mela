@@ -5,6 +5,16 @@
  * checks. Mela's own support inbox reads English, so the refund-by-hand notice isn't here.
  */
 export const teamEn = {
+  /** A buyer's code to sign in to Mela, or to make their account (decision 1034). */
+  signIn: {
+    subject: '{code} is your code to sign in to Mela',
+    eyebrow: 'Sign in',
+    heading: 'Your code to sign in',
+    body: 'Enter it where you asked for it. Your tickets and bookings are waiting, and if you’re new, this makes your account.',
+    caption: 'Works once, for {minutes, number} minutes',
+    preview: 'Your code is {code}. It works once, for {minutes, number} minutes.',
+    footer: "If you didn't ask for this, you can ignore it. Nobody can sign in without this code.",
+  },
   security: {
     eyebrow: 'Account security',
     footer:

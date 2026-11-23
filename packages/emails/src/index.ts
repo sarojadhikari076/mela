@@ -17,6 +17,7 @@ export {
   renderOrderEmail,
   renderBuyerDataEmail,
   renderErasureCodeEmail,
+  renderSignInCodeEmail,
   renderTicketLookupEmail,
 } from './buyer-emails.js';
 export {
@@ -60,10 +61,12 @@ export type { OrderNoticeEmailProps } from './templates/order-notice-email.js';
 export {
   codeSms,
   lookupCodeSms,
+  signInCodeSms,
   ticketsSms,
   type CodeSmsFacts,
   type LookupCodePurpose,
   type LookupCodeSmsFacts,
+  type SignInCodeSmsFacts,
   type TicketsSmsFacts,
 } from './sms.js';
 export { renderComplaintReceivedEmail, renderComplaintReplyEmail } from './complaint-emails.js';

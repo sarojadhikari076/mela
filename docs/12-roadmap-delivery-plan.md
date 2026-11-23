@@ -584,8 +584,9 @@ when the last ticket of a type sells on the web.
 
 - [x] Tests first: an account reaches only orders on contacts it proved; a typed number reaches
   nothing; staff tenancy is unchanged (decision 1033: `/v1/account/*`, `buyer_contact`)
-- [ ] Sign up and in: email and password, a code by email, a code by text (through `SmsSender` and
-  `CodeAllowance`), Google, Apple
+- [x] Sign up and in: email and password, a code by email, a code by text (through `SmsSender` and
+  `CodeAllowance`), Google, Apple, in the API (decision 1034); the screens come with the storefront
+  and Mela
 - [ ] The storefront: Sign in, My tickets, My functions, proving another email or mobile
 - [ ] Deletion and export through the existing erasure; doc 09 and the legal pages rewritten for
   accounts

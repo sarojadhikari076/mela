@@ -150,7 +150,12 @@ describe('confirming an email address by code (decision 761)', () => {
   });
 });
 
-describe('what an emailed code can never do (decision 761)', () => {
+/**
+ * Decision 1034 opened signing in by code for buyers alone; `buyer-sign-in.test.ts` proves a code
+ * never signs in a team's account or one with two-step. What stays closed is everything that would
+ * let a code reset a password or move an address.
+ */
+describe('what an emailed code can never do (decisions 761 and 1034)', () => {
   let app: INestApplication<App>;
 
   const post = (path: string, body: object) =>
@@ -169,20 +174,19 @@ describe('what an emailed code can never do (decision 761)', () => {
   });
 
   it.each([
-    ['/sign-in/email-otp', { email: 'someone@example.com', otp: '123456' }],
     ['/email-otp/request-password-reset', { email: 'someone@example.com' }],
     ['/forget-password/email-otp', { email: 'someone@example.com' }],
     ['/email-otp/reset-password', { email: 'someone@example.com', otp: '1', password: PASSWORD }],
     ['/email-otp/check-verification-otp', { email: 'someone@example.com', otp: '1' }],
-  ])('keeps %s closed: a code confirms an address and does nothing else', async (path, body) => {
+    ['/email-otp/request-email-change', { newEmail: 'other@example.com' }],
+  ])('keeps %s closed: a code never resets a password or moves an address', async (path, body) => {
     await post(path, body).expect(404);
   });
 
-  it('refuses a code for signing in, which would skip the password', async () => {
-    await post('/email-otp/send-verification-otp', {
-      email: 'someone@example.com',
-      type: 'sign-in',
-    }).expect(404);
+  it.each(['forget-password', 'change-email'])('sends no code for %s', async (type) => {
+    await post('/email-otp/send-verification-otp', { email: 'someone@example.com', type }).expect(
+      404,
+    );
   });
 });
 

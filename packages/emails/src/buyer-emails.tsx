@@ -98,6 +98,35 @@ export function renderTicketLookupEmail({
   );
 }
 
+/**
+ * The code that signs a buyer in to Mela, or makes their account (decision 1034). Like Find my
+ * tickets' code, it names nothing about the person, as anyone may have typed the address.
+ */
+export function renderSignInCodeEmail({
+  site,
+  language,
+  code,
+  minutes,
+}: RenderTicketLookupEmailArgs): Promise<RenderedEmail> {
+  const t = translatorFor(language);
+
+  return renderEmail(
+    t('signIn.subject', { code }),
+    <InLanguage language={language}>
+      <NoticeEmail
+        audience="buyer"
+        code={{ value: code, caption: t('signIn.caption', { minutes }) }}
+        eyebrow={t('signIn.eyebrow')}
+        footer={t('signIn.footer')}
+        heading={t('signIn.heading')}
+        paragraphs={[t('signIn.body')]}
+        preview={t('signIn.preview', { code, minutes })}
+        site={site}
+      />
+    </InLanguage>,
+  );
+}
+
 type RefundPolicyFacts = { refundPolicy: RefundPolicy | null; refundPolicyDetails: string };
 
 /**

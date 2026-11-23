@@ -11,3 +11,13 @@ export const APP_ORIGIN = 'melabusiness://';
 export function fromTheApp(test: Test): Test {
   return test.set(NATIVE_APP_HEADER, APP).set('expo-origin', APP_ORIGIN);
 }
+
+/** Mela, the buyers' app, on an iPhone (decision 1034's sign-in by code). */
+export const MELA_APP = 'mobile/0.1.0 (ios)';
+
+export const MELA_ORIGIN = 'mela://';
+
+/** A request from Mela as its Expo client sends one. */
+export function fromMela(test: Test): Test {
+  return test.set(NATIVE_APP_HEADER, MELA_APP).set('expo-origin', MELA_ORIGIN);
+}

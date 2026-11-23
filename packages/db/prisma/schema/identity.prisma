@@ -11,35 +11,40 @@ enum PlatformRole {
 }
 
 model User {
-  id               String        @id @default(uuid(7)) @db.Uuid
-  name             String
-  email            String        @unique
-  emailVerified    Boolean       @default(false) @map("email_verified")
-  image            String?
+  id                  String        @id @default(uuid(7)) @db.Uuid
+  name                String
+  email               String        @unique
+  emailVerified       Boolean       @default(false) @map("email_verified")
+  image               String?
   // Better Auth's two-factor plugin keeps this in step with a verified `TwoFactor` row.
-  twoFactorEnabled Boolean       @default(false) @map("two_factor_enabled")
-  platformRole     PlatformRole? @map("platform_role")
+  twoFactorEnabled    Boolean       @default(false) @map("two_factor_enabled")
+  platformRole        PlatformRole? @map("platform_role")
   // A disabled account can't sign in, and its sessions were removed when it was disabled.
-  disabledAt       DateTime?     @map("disabled_at") @db.Timestamptz
-  disabledReason   String?       @map("disabled_reason")
+  disabledAt          DateTime?     @map("disabled_at") @db.Timestamptz
+  disabledReason      String?       @map("disabled_reason")
+  // The mobile a buyer signs in with by texted code, in E.164 (decision 1034). Better Auth's
+  // phone-number plugin owns both fields; an account made by a mobile has a placeholder
+  // `@phone.invalid` address, never confirmed and never emailed.
+  phoneNumber         String?       @unique @map("phone_number")
+  phoneNumberVerified Boolean?      @map("phone_number_verified")
   // The dashboard's language, `en` or `ne`, which a CHECK holds it to (decision 442).
-  language         String        @default("en")
+  language            String        @default("en")
   // The organiser terms agreed to by signing up, by version (decision 762).
-  termsVersion     String?       @map("terms_version")
-  termsAcceptedAt  DateTime?     @map("terms_accepted_at") @db.Timestamptz
-  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  termsVersion        String?       @map("terms_version")
+  termsAcceptedAt     DateTime?     @map("terms_accepted_at") @db.Timestamptz
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime      @updatedAt @map("updated_at") @db.Timestamptz
 
-  sessions    Session[]
-  accounts    Account[]
-  memberships Member[]
-  eventStaff  EventStaff[]
-  allocations Allocation[]
-  soldOrders  Order[]         @relation("BoxOfficeSeller")
-  invitations Invitation[]
-  twoFactors  TwoFactor[]
-  preference  UserPreference?
-  devices     Device[]
+  sessions      Session[]
+  accounts      Account[]
+  memberships   Member[]
+  eventStaff    EventStaff[]
+  allocations   Allocation[]
+  soldOrders    Order[]         @relation("BoxOfficeSeller")
+  invitations   Invitation[]
+  twoFactors    TwoFactor[]
+  preference    UserPreference?
+  devices       Device[]
   // The addresses and mobiles a buyer account has proved (ADR 0012).
   buyerContacts BuyerContact[]
 

@@ -3,6 +3,16 @@ import type { teamEn } from './team.js';
 
 /** The team's and accounts' emails in Nepali: `team.ts`'s keys, values and tags, in other words. */
 export const teamNe: Translation<typeof teamEn> = {
+  signIn: {
+    subject: '{code} मेलामा साइन इन गर्ने तपाईंको कोड हो',
+    eyebrow: 'साइन इन',
+    heading: 'साइन इन गर्ने तपाईंको कोड',
+    body: 'जहाँबाट माग्नुभएको थियो, त्यहीँ यो कोड हाल्नुहोस्। तपाईंका टिकट र बुकिङ त्यहाँ छन्, र तपाईं नयाँ हुनुहुन्छ भने यसले तपाईंको खाता बनाउँछ।',
+    caption: '{minutes, number} मिनेटभित्र एक पटक मात्र चल्छ',
+    preview: 'तपाईंको कोड {code} हो। यो {minutes, number} मिनेटभित्र एक पटक मात्र चल्छ।',
+    footer:
+      'तपाईंले यो माग्नुभएको होइन भने, बेवास्ता गर्न सक्नुहुन्छ। यो कोडबिना कसैले साइन इन गर्न सक्दैन।',
+  },
   security: {
     eyebrow: 'खाताको सुरक्षा',
     footer:

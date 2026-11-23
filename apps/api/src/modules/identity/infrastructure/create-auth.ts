@@ -26,17 +26,23 @@ import {
   TWO_FACTOR_PATHS,
 } from './account-outbox.js';
 import { appleClientSecret } from './apple-client-secret.js';
+import { codeRouteBody } from './code-routes.js';
 import { createRateLimitStorage } from './create-rate-limit-storage.js';
 import {
   emailCodes,
   emailVerification,
-  isClosedEmailCodeRoute,
   recordSignUp,
   SEND_CODE_PATH,
 } from './email-verification.js';
 import { switchableAccounts } from './multi-session.js';
 import { queuePasswordChanged, queueResetEmail, RESET_LINK_MINUTES } from './password-outbox.js';
 import { hashPassword, verifyPassword } from './password.js';
+import {
+  CODE_SIGN_IN_PATHS,
+  mayUseCode,
+  signInWithPassword,
+  textedCodes,
+} from './sign-in-codes.js';
 import { adoptSignUpLanguage } from './sign-up-language.js';
 
 const RATE_LIMIT_WINDOW_SECONDS = 60;
@@ -121,7 +127,16 @@ function databaseHooks(prisma: PrismaService): BetterAuthOptions['databaseHooks'
     // any new one, whichever way they sign in. Decision 273.
     session: {
       create: {
-        before: async ({ userId }) => {
+        before: async ({ userId }, context) => {
+          // A code signs in a buyer, never a team's account or one with two-step. Decision 1034.
+          if (
+            context &&
+            CODE_SIGN_IN_PATHS.includes(context.path) &&
+            !(await mayUseCode(prisma, userId))
+          ) {
+            throw signInWithPassword();
+          }
+
           const user = await prisma.user.findUnique({
             where: { id: userId },
             select: { disabledAt: true },
@@ -140,7 +155,11 @@ function databaseHooks(prisma: PrismaService): BetterAuthOptions['databaseHooks'
       create: {
         after: async (user, context) => {
           await adoptSignUpLanguage(prisma, user.id, context?.headers);
-          await recordSignUp(prisma, user);
+
+          // A buyer made by a code agreed to no organiser terms, and isn't welcomed as one.
+          if (!(context && CODE_SIGN_IN_PATHS.includes(context.path))) {
+            await recordSignUp(prisma, user);
+          }
         },
       },
       update: {
@@ -218,6 +237,10 @@ function rateLimit(redis: RedisService, env: EnvService): BetterAuthOptions['rat
       // Each one emails someone, like a reset; each wrong code also counts against the code.
       [SEND_CODE_PATH]: { window: RATE_LIMIT_WINDOW_SECONDS, max: PASSWORD_RESET_LIMIT },
       '/email-otp/verify-email': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
+      // A buyer's sign-in by code (decision 1034): each text is Mela's cost, as each email is.
+      '/sign-in/email-otp': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
+      '/phone-number/send-otp': { window: RATE_LIMIT_WINDOW_SECONDS, max: PASSWORD_RESET_LIMIT },
+      '/phone-number/verify': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
     },
   };
 }
@@ -237,9 +260,11 @@ function requestRules() {
       throw new APIError('NOT_FOUND');
     }
 
-    // An emailed code confirms an address and nothing else (decision 761).
-    if (isClosedEmailCodeRoute(context.path, context.body)) {
-      throw new APIError('NOT_FOUND');
+    // A code confirms an address or signs a buyer in, and never touches a password (761, 1034).
+    const codeBody = codeRouteBody(context.path, context.body);
+
+    if (codeBody) {
+      rewritten = { context: { ...context, body: codeBody } };
     }
 
     // Better Auth doesn't know the shared schema, so its rules are applied here.
@@ -342,6 +367,8 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
       }),
       ...switchableAccounts(),
       emailCodes(prisma, env),
+      // A buyer's sign-in by a texted code, which can make their account (decision 1034).
+      textedCodes(prisma, env),
       // Reads the origin the native apps name in `expo-origin`, since an app sends no `Origin`.
       expo(),
     ],

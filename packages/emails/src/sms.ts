@@ -99,3 +99,10 @@ export type LookupCodeSmsFacts = {
 export function lookupCodeSms({ language, code, purpose, minutes }: LookupCodeSmsFacts) {
   return translatorFor(language)(`sms.lookup.${purpose}`, { code, minutes });
 }
+
+export type SignInCodeSmsFacts = Omit<LookupCodeSmsFacts, 'purpose'>;
+
+/** The code that signs a buyer in to Mela by their mobile (decision 1034). One SMS in English. */
+export function signInCodeSms({ language, code, minutes }: SignInCodeSmsFacts) {
+  return translatorFor(language)('sms.signIn', { code, minutes });
+}

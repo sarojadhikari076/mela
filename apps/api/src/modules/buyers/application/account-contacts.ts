@@ -18,7 +18,32 @@ import { BuyerContactsRepository } from '../infrastructure/buyer-contacts.reposi
 export const ACCOUNT_CONTACT_REQUESTED_TOPIC = 'account_contact.requested';
 
 /** Who is signed in, as Better Auth's session names them. */
-export type AccountHolder = { id: string; email: string; emailVerified: boolean };
+export type AccountHolder = {
+  id: string;
+  email: string;
+  emailVerified: boolean;
+  /** The mobile it signs in with by a texted code, in E.164 (decision 1034). */
+  phoneNumber?: string | null;
+  phoneNumberVerified?: boolean | null;
+};
+
+/**
+ * What the account signs in with, once proved: its address, unless that is a mobile account's
+ * placeholder, which is never confirmed; and its mobile. They go only with the account.
+ */
+function signInContacts(holder: AccountHolder): AccountContact[] {
+  return [
+    ...(holder.emailVerified
+      ? [{ id: null, kind: 'EMAIL' as const, value: holder.email, provedAt: null }]
+      : []),
+    ...(holder.phoneNumber && holder.phoneNumberVerified === true
+      ? [{ id: null, kind: 'PHONE' as const, value: holder.phoneNumber, provedAt: null }]
+      : []),
+  ];
+}
+
+const sameContact = (a: Pick<AccountContact, 'kind' | 'value'>, b: typeof a) =>
+  a.kind === b.kind && a.value === b.value;
 
 /**
  * The contacts a buyer account reaches orders and family pages through (ADR 0012, decision 1033):
@@ -35,17 +60,15 @@ export class AccountContacts {
     private readonly clock: Clock,
   ) {}
 
-  /** The sign-in address first, as it goes only with the account, then the rest as proved. */
+  /** What it signs in with first, as that goes only with the account, then the rest as proved. */
   async list(holder: AccountHolder): Promise<AccountContact[]> {
+    const signIn = signInContacts(holder);
     const proved = await this.repository.listFor(holder.id);
-    const signIn: AccountContact[] = holder.emailVerified
-      ? [{ id: null, kind: 'EMAIL', value: holder.email, provedAt: null }]
-      : [];
 
     return [
       ...signIn,
       ...proved
-        .filter(({ kind, value }) => !(kind === 'EMAIL' && value === holder.email))
+        .filter((contact) => !signIn.some((own) => sameContact(own, contact)))
         .map(({ id, kind, value, provedAt }) => ({
           id,
           kind,
@@ -57,16 +80,9 @@ export class AccountContacts {
 
   /** Every contact the account reaches through, as Find my tickets reads one. */
   async reachable(holder: AccountHolder): Promise<LookupContact[]> {
-    const proved = await this.repository.listFor(holder.id);
-    const emails = new Set([
-      ...(holder.emailVerified ? [holder.email] : []),
-      ...proved.filter(({ kind }) => kind === 'EMAIL').map(({ value }) => value),
-    ]);
-
-    return [
-      ...[...emails].map((email) => ({ email })),
-      ...proved.filter(({ kind }) => kind === 'PHONE').map(({ value }) => ({ phone: value })),
-    ];
+    return (await this.list(holder)).map(({ kind, value }) =>
+      kind === 'EMAIL' ? { email: value } : { phone: value },
+    );
   }
 
   /** Answers the same for every contact, so nobody can test who has bought what. */

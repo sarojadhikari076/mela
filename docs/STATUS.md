@@ -43,8 +43,10 @@ events, money and pushes; the design system (1015, doc 04's "Mela Business on a 
 setup (1020), branding, profile and activity (1021), sign-up (1022), payments, tax and the rupee
 check (1025-1027), the start page (1028), event setup (1023) with attendees and issues (1024).
 **M7, the console, is built** (1029-1032): every `/platform` page but "View as organiser".
-**B1 has started** (1033): the API reaches orders and family pages through an account's proved
-contacts. **Next:** B1's sign-in by code and the storefront's pages, then the Mela app. Not gated.
+**B1's API is built** (1033, 1034): an account reaches orders and family pages through its proved
+contacts, and buyers sign up and in by an emailed or texted code (never a team's account).
+**Next:** the Mela app on that API (B2), then the storefront's pages, which need decision 733's
+stripped sessions reworked. Not gated.
 
 ## The deployment
 
