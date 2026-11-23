@@ -1,13 +1,13 @@
 import { PROMO_STATES, type PromoCodeView, type PromoState } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { Icon } from '@mela/native/ui/icon';
+import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListRow } from '@mela/native/ui/row';
 import { Button, Chip } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
-import { ListSearch, PagedList } from '../../shared/paged-list';
 
 export type PromotionsScreenProps = {
   search: string;

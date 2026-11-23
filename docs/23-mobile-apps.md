@@ -74,8 +74,9 @@ add none of their own except a phone's settings (app lock, notifications).
 
 ### Mela
 
-Built so far (decision 1035): the Tickets and Account tabs, an order's QR codes, signing in by
-code or password, Find my tickets, and an account's contacts. The rest below is to come.
+Built so far (decisions 1035, 1036): the Tickets and Account tabs, an order's QR codes (offline
+too), its calendar entry, sharing, PDF and invoice, signing in by code or password, Find my
+tickets, and an account's contacts. The rest below is to come.
 
 | Area | Screens | From | Phase |
 |---|---|---|---|

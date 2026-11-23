@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkoutView } from '../../../test/checkouts';
-
-import { asStored, contactProblemOf, phoneCountryFor } from './details-contact';
+import { asStored, contactProblemOf, phoneCountryFor } from './details-contact.js';
+import { checkoutView } from './testing.js';
 
 describe('asStored', () => {
   it.each([

@@ -1,11 +1,11 @@
 import { Paragraph } from '@heroui/react';
+import { cardPrice } from '@mela/buyer-core';
 import type { Language, PublicEventCard } from '@mela/contracts';
 import { eventDay, formatMoney } from '@mela/i18n';
 import { arriveAfter, EventDateText, PosterFallback } from '@mela/ui';
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 
-import { cardPrice } from '../../lib/card-price';
 import { AppLink } from '../app-link';
 
 export type EventCardProps = {

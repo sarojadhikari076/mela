@@ -1,7 +1,7 @@
 import type { CheckoutView } from '@mela/contracts';
 
 /**
- * Doc 18's Phase 5, item 5. A checkout as the API sends it, with an override for what a test is
+ * A checkout as the API sends it, for the storefront's and Mela's tests (doc 18's Phase 5, item 5), with an override for what a test is
  * about — the same bargain as `apps/api/test/support/payloads.ts`, and typed against the same
  * contract so a renamed field breaks the build here rather than at run time in a browser.
  */

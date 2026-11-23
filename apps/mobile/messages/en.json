@@ -51,10 +51,17 @@
     "refunds": "Refunds",
     "ageAndOver": "{age} and over. ID may be checked.",
     "directions": "Directions",
-    "pdf": "Tickets as PDF",
     "pdfFailed": "The PDF couldn’t be made. Try again.",
     "when": "When",
-    "where": "Where"
+    "where": "Where",
+    "calendar": "Calendar",
+    "share": "Share",
+    "pdfShort": "PDF",
+    "invoice": "Invoice",
+    "shareWarning": "Anyone you share your tickets with can open them.",
+    "shareText": "My tickets for {event}",
+    "calendarNote": "Your tickets are order {code}. Open them in Mela, or from your confirmation email.",
+    "calendarFailed": "Your calendar couldn’t be opened. Try again."
   },
   "signIn": {
     "title": "Sign in to Mela",
@@ -178,5 +185,10 @@
     "sentEmail": "If {email} has tickets or a booking, a code is on its way. It may be in spam.",
     "sentPhone": "If {phone} has tickets or a booking, a code is on its way by text.",
     "added": "Added. Its tickets are in Tickets now."
+  },
+  "discover": {
+    "free": "Free",
+    "from": "From {price}",
+    "freeAndFrom": "Free · from {price}"
   }
 }

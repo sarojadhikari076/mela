@@ -1,6 +1,7 @@
 'use client';
 
 import { Checkbox, Disclosure, Label, Paragraph } from '@heroui/react';
+import type { TicketPlace } from '@mela/buyer-core';
 import type { CheckoutDetails } from '@mela/contracts';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
@@ -8,7 +9,6 @@ import type { Control, UseFormSetValue } from 'react-hook-form';
 
 import { AttendeeFields } from './attendee-fields';
 import { BILLING_FIELDS, BillingFields } from './billing-fields';
-import type { TicketPlace } from './ticket-places';
 
 type OptionProps = {
   label: string;

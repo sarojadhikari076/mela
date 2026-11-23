@@ -1,6 +1,7 @@
 import { ORDER_STATUSES, type AudienceMember, type OrderSummary } from '@mela/contracts';
 import { formatDateIn, formatMoney } from '@mela/i18n';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
+import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListRow } from '@mela/native/ui/row';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
@@ -8,7 +9,6 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
 import { OrderLine } from '../../shared/order-line';
-import { ListSearch, PagedList } from '../../shared/paged-list';
 
 import type { OrderStatus } from './orders-query';
 

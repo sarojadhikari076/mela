@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { paymentReturn } from './payment-return';
+import { paymentReturn } from './payment-return.js';
 
 const from = (query: string) => paymentReturn(new URLSearchParams(query));
 

@@ -1,7 +1,7 @@
+import { checkoutView } from '@mela/buyer-core/testing';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 
-import { checkoutView } from '../../../test/checkouts';
 import { server } from '../../../test/msw';
 import { render } from '../../../test/render';
 

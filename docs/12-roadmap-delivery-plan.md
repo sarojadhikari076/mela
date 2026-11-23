@@ -602,10 +602,8 @@ other code; delete the account and find its orders kept but pseudonymised, as de
 - [ ] Sign in five ways, sign out; Find my tickets without an account (done: a code by email or
   text, a password with two-step, sign out, Find my tickets, adding and removing a contact, the
   name; Google and Apple wait on M0's client ids)
-- [ ] My tickets with QR codes offline; an order with its PDFs, invoice, calendar, directions and
-  sharing (done: My tickets, QR codes drawn on the phone and kept in the encrypted cache,
-  directions, the tickets' PDF; the invoice, calendar and sharing are next, and offline is
-  untested on the simulator)
+- [x] My tickets with QR codes offline; an order with its PDFs, invoice, calendar, directions and
+  sharing (decisions 1035, 1036; offline proved on the simulator with the API unreachable)
 - [ ] Universal links from `melatickets.com`
 
 **B2 exit test:** signed in on a phone, open a ticket, go offline, close the app, open it again, and

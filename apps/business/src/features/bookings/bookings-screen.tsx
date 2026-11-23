@@ -5,13 +5,13 @@ import {
   type BookingStatus,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
+import { ListSearch, PagedList, type PagedListWords } from '@mela/native/ui/paged-list';
 import { ListRow, type RowTone } from '@mela/native/ui/row';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
-import { ListSearch, PagedList, type PagedListWords } from '../../shared/paged-list';
 import { useShortSlotText, type Names } from '../../shared/slot-text';
 
 import type { BookingsFilter } from './bookings-query';

@@ -1,13 +1,15 @@
-import { Screen } from '@mela/native/screen';
-import { CompactTitleProvider, useCompactBar } from '@mela/native/ui/compact-bar';
-import { EmptyState, ErrorState, type EmptyAction } from '@mela/native/ui/empty-state';
-import type { IconName } from '@mela/native/ui/icon';
-import { PlainRows } from '@mela/native/ui/row';
-import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { FlashList } from '@shopify/flash-list';
 import { SearchField, Separator, Spinner, useThemeColor } from 'heroui-native';
 import type { ReactElement, ReactNode } from 'react';
 import { Platform, RefreshControl, View } from 'react-native';
+
+import { Screen } from '../screen';
+
+import { CompactTitleProvider, useCompactBar } from './compact-bar';
+import { EmptyState, ErrorState, type EmptyAction } from './empty-state';
+import type { IconName } from './icon';
+import { PlainRows } from './row';
+import { RowsSkeleton } from './skeletons';
 
 /** What a list says when it's empty, or when it couldn't be read. */
 export type PagedListWords = {
@@ -31,6 +33,13 @@ export type PagedListProps<Row> = {
   emptyAction?: EmptyAction;
   /** Rows lead with a tile or a date, so separators start past it. */
   hasLeading?: boolean;
+  /**
+   * Rows that draw themselves, such as an event's card with its artwork, keep their own padding
+   * and need no line between them. Otherwise each is a plain row with a separator (the default).
+   */
+  rowsDrawThemselves?: boolean;
+  /** While nothing has been read: the rows' shape, unless a list has its own. */
+  skeleton?: ReactElement;
   failed: boolean;
   onRetry: () => void;
   hasMore: boolean;
@@ -50,7 +59,7 @@ const CONTENT = { paddingTop: 8, paddingBottom: 24 } as const;
  * unread it says so with the way on.
  */
 export function PagedList<Row>(props: PagedListProps<Row>) {
-  const { rows, words, failed, hasMore, hasLeading = false } = props;
+  const { rows, words, failed, hasMore, hasLeading = false, rowsDrawThemselves = false } = props;
   const accent = useThemeColor('accent');
   const compact = useCompactBar();
 
@@ -58,14 +67,18 @@ export function PagedList<Row>(props: PagedListProps<Row>) {
     <Screen edges={Platform.OS === 'ios' ? ['left', 'right'] : ['top', 'left', 'right']}>
       <CompactTitleProvider value={compact.setTitle}>
         <FlashList
-          ItemSeparatorComponent={() => <Separator className={hasLeading ? 'ml-[68px]' : 'ml-5'} />}
+          ItemSeparatorComponent={
+            rowsDrawThemselves
+              ? undefined
+              : () => <Separator className={hasLeading ? 'ml-[68px]' : 'ml-5'} />
+          }
           ListEmptyComponent={
             <View className="px-5">
               {rows === undefined ? (
                 failed ? (
                   <ErrorState onRetry={props.onRetry} retry={words.retry} title={words.failed} />
                 ) : (
-                  <RowsSkeleton hasLeading={hasLeading} isPlain rows={8} />
+                  (props.skeleton ?? <RowsSkeleton hasLeading={hasLeading} isPlain rows={8} />)
                 )
               ) : (
                 <EmptyState
@@ -101,7 +114,13 @@ export function PagedList<Row>(props: PagedListProps<Row>) {
               tintColor={accent}
             />
           }
-          renderItem={({ item }) => <PlainRows>{props.render(item)}</PlainRows>}
+          renderItem={({ item }) =>
+            rowsDrawThemselves ? (
+              <View className="px-5">{props.render(item)}</View>
+            ) : (
+              <PlainRows>{props.render(item)}</PlainRows>
+            )
+          }
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
         />

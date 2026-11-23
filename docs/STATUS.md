@@ -30,8 +30,7 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
 - **Production stays the demo** (`DEMO_MODE`) until the 4 Dec palace visits, then is emptied.
 - **Approved:** quotes agreed in person (736), SMS waiting for staff approval (738), self-serve
   account deletion, Mela as processor for palace families' data (801), and a private repository.
-
-**Built and live before:** ticketing end to end, Phase N (426-461), the site (580-587), P1 (660-730).
+- **Built and live before:** ticketing end to end, Phase N (426-461), the site (580-587), P1 (660-730).
 
 ## Next step
 
@@ -44,9 +43,9 @@ setup (1020), branding, profile and activity (1021), sign-up (1022), payments, t
 check (1025-1027), the start page (1028), event setup (1023) with attendees and issues (1024).
 **M7, the console, is built** (1029-1032): every `/platform` page but "View as organiser".
 **B1's API is built** (1033, 1034): accounts reach orders through proved contacts; buyers sign in
-by code. **Mela has started** (1035, `apps/mobile`, Metro on 8082): Tickets with QR codes, sign-in,
-Find my tickets, Account. **Next:** an order's invoice, calendar and sharing, offline proved, then
-B3. The storefront's pages need decision 733 reworked. Not gated.
+by code. **Mela has started** (1035, 1036, `apps/mobile`, Metro on 8082): Tickets, QR codes that open
+offline, an order's calendar, sharing and PDFs, sign-in, Find my tickets, Account. **Next:** B3
+and B4, discovery and checkout. The storefront's pages need decision 733 reworked. Not gated.
 
 ## The deployment
 
@@ -75,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **B1 and Mela** (23 Nov, lead): buyer accounts' API (1033), sign-in by code (1034), Mela's start and the apps' shared `@mela/native` and `@mela/config/expo` (1035).
+- **B1 and Mela** (23 Nov, lead): buyer accounts' API (1033), sign-in by code (1034), Mela's start and the apps' shared `@mela/native` and `@mela/config/expo` (1035), an order's actions and offline proved (1036).
 - **M6, account and settings** (23 Nov, lead): pushes (1016), account (1017), team (1018), general and plan (1019), venue (1020, a fork), branding, profile, activity (1021), sign-up (1022), payments, tax, rupee check (1025-1027), start page (1028), event setup (1023, 1024, a fork reviewed on the simulator), the console (1029-1032); venue helpers shared.
 - **Mobile design system** (22 Nov, lead): kit, shapes, type, icons, FlashList, React Compiler (1015).

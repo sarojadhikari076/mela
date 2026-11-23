@@ -11,11 +11,10 @@ import {
   Select,
   TextField,
 } from '@heroui/react';
+import type { Answer } from '@mela/buyer-core';
 import { MAX_ANSWER_LENGTH, type OptionGroupType } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { useTranslations } from 'next-intl';
-
-import type { Answer } from '../lib/basket';
 
 /** Choosing this clears an optional question, because a list can't otherwise be unset. */
 const NO_ANSWER = 'no-answer';

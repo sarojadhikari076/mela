@@ -17,6 +17,7 @@ import {
   checkoutsControllerRequestPhoneCode,
   checkoutsControllerVerifyPhoneCode,
 } from '@mela/api-client';
+import { asStored } from '@mela/buyer-core';
 import { checkoutSchema, type CheckoutDetails, type CheckoutView } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { Announce } from '@mela/ui';
@@ -26,8 +27,6 @@ import { Controller, useWatch, type Control } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
 import { useProblemText } from '../../lib/use-problem-text';
-
-import { asStored } from './details-contact';
 
 type SmsOffer = NonNullable<CheckoutView['sms']>;
 

@@ -4,6 +4,9 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 /** The storefront, whose order and ticket links open the app once its files are served there. */
 const STOREFRONT_HOST = 'melatickets.com';
 
+/** Apple Pay's merchant, registered under Mela's Apple team (doc 23's payments, M0). */
+const APPLE_PAY_MERCHANT_ID = 'merchant.com.melatickets';
+
 /**
  * Mela, the buyers' app (doc 23): tickets, a family's function and its guests. The native projects
  * are generated from this file by `expo prebuild` and never committed. The bundle id can never
@@ -22,6 +25,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: 'com.melatickets.app',
     supportsTablet: true,
+    infoPlist: {
+      // PaymentSheet reads a card with the camera rather than have it typed, which App Review
+      // expects a reason for (decision 976).
+      NSCameraUsageDescription: 'Mela uses the camera to read your card when you pay.',
+    },
     // The storefront's ticket links open here (doc 23's links). Only a build signed by Mela's
     // Apple team can claim them, so a development build on a Mac with no team uses the scheme.
     ...(process.env.APPLE_TEAM_ID && {
@@ -44,12 +52,35 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     adaptiveIcon: ADAPTIVE_ICON,
+    // The calendar's plugin asks for both, but the New Event form is the calendar app's own
+    // screen, opened by an intent that needs neither: Mela never reads a buyer's calendar.
+    blockedPermissions: ['android.permission.READ_CALENDAR', 'android.permission.WRITE_CALENDAR'],
   },
   // Over-the-air updates come with the first store build (decision 978).
   updates: { enabled: false },
   // The router, the mark, both languages, the encrypted database and Inter, as Mela Business has
-  // them. Mela adds no native module of its own yet.
-  plugins: SHARED_PLUGINS,
+  // them; then what only Mela has.
+  plugins: [
+    ...SHARED_PLUGINS,
+    // An event into the phone's calendar through its own New Event form, which asks nothing on
+    // iOS 17 and later. Apple still wants the reason named for anything linking EventKit.
+    [
+      'expo-calendar',
+      {
+        writeOnlyAccess: true,
+        writeOnlyCalendarPermission: 'Mela adds the events you have tickets for to your calendar.',
+        calendarPermission: 'Mela adds the events you have tickets for to your calendar.',
+        remindersPermission: false,
+      },
+    ],
+    // PaymentSheet with Apple Pay under Mela's merchant id, and Google Pay (decision 976). Stripe's
+    // iOS SDK comes through CocoaPods: through Swift Package Manager it needs every pod built as a
+    // dynamic framework, which the rest of the app's native modules aren't (doc 16).
+    [
+      '@stripe/stripe-react-native',
+      { merchantIdentifier: APPLE_PAY_MERCHANT_ID, enableGooglePay: true, disableSPM: true },
+    ],
+  ],
   // The app's name under its icon on a phone set to Nepali.
   locales: { ne: './locales/ne.json' },
   experiments: EXPERIMENTS,

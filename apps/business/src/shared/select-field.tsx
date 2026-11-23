@@ -1,9 +1,8 @@
+import { ListSearch } from '@mela/native/ui/paged-list';
 import { Description, Label, Select } from 'heroui-native';
 import { useRef, useState } from 'react';
 import { Keyboard, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useTranslations } from 'use-intl';
-
-import { ListSearch } from './paged-list';
 
 export type SelectOptionItem = { value: string; label: string; description?: string };
 

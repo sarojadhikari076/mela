@@ -6,6 +6,7 @@ import {
   checkoutsControllerCreate,
   checkoutsControllerSaveDetails,
 } from '@mela/api-client';
+import { countryFor } from '@mela/buyer-core';
 import {
   checkoutLineInputSchema,
   createdCheckoutSchema,
@@ -28,8 +29,6 @@ import {
 } from '../../lib/browser-api';
 import { useProblemText } from '../../lib/use-problem-text';
 import { BotCheck } from '../bot-check';
-
-import { countryFor } from './details-contact';
 
 const BOT_CHECK_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 

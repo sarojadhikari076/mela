@@ -1,11 +1,10 @@
 'use client';
 
 import { Paragraph } from '@heroui/react';
+import { EMPTY_ANSWER, type Answer, type ItemAnswers } from '@mela/buyer-core';
 import type { PublicTicket } from '@mela/contracts';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-
-import { EMPTY_ANSWER, type Answer, type ItemAnswers } from '../../lib/basket';
 
 /**
  * The only thing on this page that needs HeroUI's `Select`, `ListBox`, `Checkbox` and

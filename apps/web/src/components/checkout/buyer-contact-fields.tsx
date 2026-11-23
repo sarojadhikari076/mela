@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@heroui/react';
+import { phoneCountryFor } from '@mela/buyer-core';
 import {
   SMS_COUNTRY_CODES,
   suggestEmail,
@@ -12,7 +13,6 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useWatch, type Control, type UseFormSetValue } from 'react-hook-form';
 
-import { phoneCountryFor } from './details-contact';
 import { PhoneField } from './phone-field';
 import { SmsTicketsField } from './sms-tickets-field';
 

@@ -6,6 +6,7 @@ import {
 import type { MergeCandidate } from '@mela/contracts';
 import { formatPlural } from '@mela/i18n';
 import { confirm } from '@mela/native/action-menu';
+import { ListSearch } from '@mela/native/ui/paged-list';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { SettingsPage } from '@mela/native/ui/settings-page';
@@ -16,7 +17,6 @@ import { useState } from 'react';
 
 import { CONSOLE_KEY } from '../features/console/console-queries';
 import { candidatesQuery, type MergeKind } from '../features/console/platform-queries';
-import { ListSearch } from '../shared/paged-list';
 import { useProblem } from '../shared/problem';
 import { api, useCurrentSession } from '../shared/session';
 import { useSettled } from '../shared/use-settled';

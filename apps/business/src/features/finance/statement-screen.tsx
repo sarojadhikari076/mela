@@ -2,13 +2,13 @@ import type { CurrencyCode, LedgerEntry } from '@mela/contracts';
 import { formatDayMonthIn, formatMoney, formatTimeIn } from '@mela/i18n';
 import type { IconName } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
+import { PagedList } from '@mela/native/ui/paged-list';
 import { ListRow } from '@mela/native/ui/row';
 import { Button } from 'heroui-native';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
-import { PagedList } from '../../shared/paged-list';
 
 export type StatementScreenProps = {
   currencies: readonly CurrencyCode[];

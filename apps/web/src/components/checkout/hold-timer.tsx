@@ -1,10 +1,10 @@
 'use client';
 
 import { Paragraph } from '@heroui/react';
+import { holdClock } from '@mela/buyer-core';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
-const WARNING_MS = 2 * 60 * 1_000;
 const TICK_MS = 1_000;
 
 /** The ring's radius and its circumference, which is the dash length the animation walks. */
@@ -61,7 +61,7 @@ export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
   // Read once, so a re-render never restarts the ring part-way through.
   const [openedAt] = useState(now);
   const ended = useRef<string | null>(null);
-  const left = new Date(expiresAt).getTime() - now;
+  const { clock, isEnding, isUp } = holdClock(expiresAt, now);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -73,18 +73,14 @@ export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
     };
   }, []);
 
-  // Once per hold, not once per second: `left` changes on every tick, so an unguarded call here
+  // Once per hold, not once per second: the clock changes on every tick, so an unguarded call here
   // would ask again every second for as long as the buyer stays on the page.
   useEffect(() => {
-    if (left <= 0 && ended.current !== expiresAt) {
+    if (isUp && ended.current !== expiresAt) {
       ended.current = expiresAt;
       onEnd();
     }
-  }, [left, onEnd, expiresAt]);
-
-  const seconds = Math.max(0, Math.ceil(left / TICK_MS));
-  const clock = `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`;
-  const isEnding = left < WARNING_MS;
+  }, [isUp, onEnd, expiresAt]);
 
   return (
     <>
@@ -114,7 +110,7 @@ export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
         WCAG 2.2.1 lets a hold stay fixed, because it's what keeps tickets fair, but it must warn.
       */}
       <Paragraph aria-live="assertive" className="sr-only">
-        {isEnding && left > 0 ? t('warning') : ''}
+        {isEnding && !isUp ? t('warning') : ''}
       </Paragraph>
     </>
   );

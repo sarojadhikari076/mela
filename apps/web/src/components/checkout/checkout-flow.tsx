@@ -3,6 +3,7 @@
 import { ArrowLeft } from '@gravity-ui/icons';
 import { Button, Heading, Skeleton } from '@heroui/react';
 import { checkoutsControllerCancel } from '@mela/api-client';
+import { paymentReturn } from '@mela/buyer-core';
 import type { CheckoutView, PaymentProviderId } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { useFocusOnChange } from '@mela/ui';
@@ -26,7 +27,6 @@ import { DetailsForm } from './details-form';
 import { HoldEnded, savedLinesFor } from './hold-ended';
 import { HoldTimer } from './hold-timer';
 import { OrderSummary } from './order-summary';
-import { paymentReturn } from './payment-return';
 import { PaymentStep } from './payment-step';
 import { PromoField } from './promo-field';
 import { useCheckout } from './use-checkout';

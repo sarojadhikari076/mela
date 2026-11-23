@@ -2,13 +2,13 @@ import { fullName, GUEST_STATUSES, type GuestStatus, type GuestView } from '@mel
 import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
+import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListRow } from '@mela/native/ui/row';
 import { Button } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
-import { ListSearch, PagedList } from '../../shared/paged-list';
 
 export type GuestsScreenProps = {
   search: string;

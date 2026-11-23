@@ -1,11 +1,11 @@
 import { AUDIT_CATEGORIES, type AuditCategory, type AuditEntry } from '@mela/contracts';
 import { describeAuditEntry, formatDayMonthIn, formatTimeIn } from '@mela/i18n';
+import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListRow } from '@mela/native/ui/row';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
-import { ListSearch, PagedList } from '../../shared/paged-list';
 
 export type ActivityScreenProps = {
   search: string;

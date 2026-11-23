@@ -1,13 +1,13 @@
 import { EVENT_STATUSES, type EventSales, type EventView } from '@mela/contracts';
 import { dateLeafIn, formatMoney, formatTimeIn } from '@mela/i18n';
 import { DateTile } from '@mela/native/ui/date-tile';
+import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListRow, type RowTone } from '@mela/native/ui/row';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
-import { ListSearch, PagedList } from '../../shared/paged-list';
 
 import type { EventStatus } from './events-query';
 

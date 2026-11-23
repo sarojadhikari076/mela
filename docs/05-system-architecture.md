@@ -128,7 +128,7 @@ mela/
 │   ├── door/             # The door scanner: an installable PWA that works offline
 │   ├── api/              # NestJS: main-http.ts and main-worker.ts
 │   ├── business/         # Mela Business, the staff app (Expo: doc 23)
-│   └── mobile/           # Mela, the buyer app (Expo, planned: doc 23)
+│   └── mobile/           # Mela, the buyer app (Expo: doc 23)
 ├── packages/
 │   ├── contracts/        # Zod schemas and endpoint definitions
 │   ├── api-client/       # Typed client generated from OpenAPI
@@ -139,7 +139,8 @@ mela/
 │   ├── i18n/             # Formatting for money, dates, timezones, and Bikram Sambat
 │   ├── config/           # Shared TypeScript, lint and test config
 │   ├── native/           # What the two apps share, read as source (doc 23, decision 987)
-│   └── door-core/        # The door's offline rules, for both doors (decision 1003)
+│   ├── door-core/        # The door's offline rules, for both doors (decision 1003)
+│   └── buyer-core/       # The basket, listing filters and checkout rules, for the storefront and Mela (1037)
 ├── infra/                # Docker Compose, Dockerfiles, deployment config
 ├── scripts/              # Repository scripts, such as the one behind `pnpm dev`
 ├── load-tests/           # k6 scenarios

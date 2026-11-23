@@ -1,11 +1,10 @@
 import type { Attendee } from '@mela/contracts';
 import { Icon } from '@mela/native/ui/icon';
+import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListRow } from '@mela/native/ui/row';
 import { Button } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
-
-import { ListSearch, PagedList } from '../../shared/paged-list';
 
 export type AttendeesScreenProps = {
   search: string;

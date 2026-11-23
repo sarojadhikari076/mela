@@ -5,10 +5,11 @@ import { Text } from '@mela/native/text';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { Notice } from '@mela/native/ui/form-field';
 import { IconTile } from '@mela/native/ui/icon-tile';
+import { QuickActions, type QuickAction } from '@mela/native/ui/quick-actions';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
-import { Button, Card, Spinner } from 'heroui-native';
+import { Card, Spinner } from 'heroui-native';
 import { ScrollView, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -22,7 +23,10 @@ export type OrderScreenProps = {
   problem: OrderProblem;
   onRetry: () => void;
   onDirections: () => void;
+  onCalendar: () => void;
+  onShare: () => void;
   onPdf: () => void;
+  onInvoice: () => void;
   isSavingPdf: boolean;
 };
 
@@ -101,6 +105,62 @@ function OrderDetails({ order }: OrderDetailsProps) {
   );
 }
 
+type OrderActionsProps = Pick<
+  OrderScreenProps,
+  'onCalendar' | 'onShare' | 'onPdf' | 'onInvoice' | 'isSavingPdf'
+> & { order: OrderTickets };
+
+/**
+ * Under the tickets: the calendar, sending them on, and their PDF, with the tax invoice beside
+ * them when the order has one (decision 468). A void order keeps its calendar and its invoice, but
+ * has no tickets to print.
+ */
+function OrderActions({
+  order,
+  onCalendar,
+  onShare,
+  onPdf,
+  onInvoice,
+  isSavingPdf,
+}: OrderActionsProps) {
+  const t = useTranslations('order');
+  const hasValidTicket = order.tickets.some(({ credential }) => credential !== null);
+  const calendar: QuickAction = {
+    id: 'calendar',
+    icon: 'calendar',
+    label: t('calendar'),
+    onPress: onCalendar,
+  };
+  const share: QuickAction = { id: 'share', icon: 'share', label: t('share'), onPress: onShare };
+  const pdf: QuickAction = {
+    id: 'pdf',
+    icon: 'document',
+    label: t('pdfShort'),
+    onPress: onPdf,
+    isBusy: isSavingPdf,
+  };
+  const invoice: QuickAction = {
+    id: 'invoice',
+    icon: 'receipt',
+    label: t('invoice'),
+    onPress: onInvoice,
+  };
+  const actions = [
+    calendar,
+    ...(hasValidTicket ? [share, pdf] : []),
+    ...(order.invoice === null ? [] : [invoice]),
+  ];
+
+  return (
+    <View className="gap-2">
+      <QuickActions actions={actions} />
+      {hasValidTicket && (
+        <Text className="text-center text-xs text-muted">{t('shareWarning')}</Text>
+      )}
+    </View>
+  );
+}
+
 /**
  * An order's tickets (doc 23's B2): each ticket a card with its QR code, drawn on the phone from
  * the credential kept with the order, so it shows at a gate with no signal; then when and where,
@@ -111,8 +171,7 @@ export function OrderScreen({
   problem,
   onRetry,
   onDirections,
-  onPdf,
-  isSavingPdf,
+  ...actions
 }: OrderScreenProps) {
   const t = useTranslations('order');
   const words = useTranslations('common');
@@ -159,10 +218,8 @@ export function OrderScreen({
             <Text className="shrink text-base text-foreground">{t('preparing')}</Text>
           </Card>
         )}
+        <OrderActions order={order} {...actions} />
         <WhenAndWhere onDirections={onDirections} order={order} />
-        <Button isDisabled={isSavingPdf} onPress={onPdf} variant="secondary">
-          {t('pdf')}
-        </Button>
         {problem === 'unreachable' && <Notice status="warning" title={t('unreachableBody')} />}
         <OrderDetails order={order} />
       </ScrollView>

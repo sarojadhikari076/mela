@@ -3398,3 +3398,45 @@ What both apps share moved into `@mela/native` and `@mela/config/expo` rather th
 
 **Why:** B2's foundation, on the API B1 made, with nothing either app needs written twice.
 
+
+### 1036. An order in Mela puts the event in the phone's own calendar form, shares the tickets' link, and keeps its PDFs and invoice a tap away; offline opening is proved with the API unreachable
+
+**Decided:** Under an order's tickets sit four equal buttons, the icon over the word as Contacts and Maps place theirs (`QuickActions` in `@mela/native`):
+- **Calendar** opens the phone's own New Event form, filled with the event, its times in its own zone, the place, and a note naming the order. Nothing is saved until the buyer taps Add. The entry's link is Find my tickets, never the order's, because a calendar is synced and shared.
+- **Share** sends the order's storefront link with its token in the fragment, as the email's link has it, and the line under the buttons says that whoever gets it can open the tickets.
+- **PDF** shares the tickets' PDF, as before.
+- **Invoice** appears only when the order has a tax invoice (decision 468), in the reader's language.
+
+A void order keeps Calendar and Invoice, but has no tickets to share or print.
+
+The calendar uses `expo-calendar`'s `createEventInCalendarAsync` (its `legacy` entry). On iOS 17 and later that form runs outside the app and needs no permission, and on Android it is an intent to the calendar app. The plugin's two Android calendar permissions are blocked in `app.config.ts`, and iOS carries the write-only reason App Review asks of anything linking EventKit. The same native build brings Stripe's PaymentSheet (with Apple Pay's merchant id and Google Pay), `expo-image` and `expo-glass-effect` for B3 and B4, and the camera's reason that card scanning needs. Stripe's iOS SDK comes through CocoaPods: through Swift Package Manager it needs every pod built as a dynamic framework.
+
+**Offline, proved:** with Metro pointed at an API address that answers nothing, a cold launch keeps the session. It shows Tickets and an order's QR codes from the person's encrypted database, and says the tickets are safe but Mela can't be reached.
+
+**Rejected:**
+- The new `calendar.addEventWithForm()`: it needs at least write-only permission and a calendar to call it on, so a buyer would be asked before seeing the form.
+- Writing the event straight into a calendar: it needs full access and gives the buyer nothing to check.
+- Sharing an `.ics` file: iOS offers no calendar in its share sheet for one.
+
+**Why:** B2's last order actions, done the way the phone already does them, and its exit test's offline half.
+
+### 1037. The buyer's rules the storefront and Mela both run move into `@mela/buyer-core`, and the long-list frame into `@mela/native`
+
+**Decided:** A new package, `@mela/buyer-core`, holds what a buyer's screens decide with no API call and no React. It has the same shape as `door-core`: built with `tsc`, kept to what Hermes runs, and allowed by its layer rule to read only `contracts`.
+- **The basket** (`basket.ts`): quantities, add-on limits, lines, the first missing answer, and a summary of what the basket holds. The summary multiplies the API's all-in unit prices and never prices anything itself (rule 2 in doc 00).
+- **The listing's filters** (`event-filters.ts`): reading them from an address, the date windows in a city's own zone, the price bands and the API's query.
+- **The checkout's rules**: the price line on a card, the contact a checkout needs, its ticket places, a provider's return address, and the hold's clock.
+
+The storefront keeps only what is its own: a listing link's path, and which zone a day starts in when no city says. Its checkout fixture moves with the rules and is now `@mela/buyer-core/testing`, for both apps' tests.
+
+Two fixes came with the move:
+- A typed answer of only spaces no longer counts as answered, and answers are trimmed before they're sent, as the server reads them.
+- The first missing answer is returned as data (the ticket, the question and which item), so a phone can say it in Nepali and point at the field. The storefront's English sentence is built on it.
+
+Mela Business's `PagedList` moves to `@mela/native/ui/paged-list`, for Mela's long lists too. Rows that draw themselves, such as an event with its artwork, keep their own padding and have no separator.
+
+**Rejected:**
+- Copying the files into Mela: the duplicate gate (doc 18) would fail, and every fix to the basket would be needed twice.
+- Putting the basket into `contracts`: contracts are what the API takes and answers, not the rules a screen runs between calls.
+
+**Why:** B3's listing and B4's picker and checkout in Mela run the storefront's own rules, so a basket that's valid on one is valid on the other.

@@ -9,6 +9,7 @@ import { formatDayMonthIn } from '@mela/i18n';
 import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
+import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { Button } from 'heroui-native';
@@ -16,7 +17,6 @@ import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
-import { ListSearch, PagedList } from '../../shared/paged-list';
 
 export type TeamScreenProps = {
   /** The person looking, whose role decides whom they may manage and what they may hand out. */

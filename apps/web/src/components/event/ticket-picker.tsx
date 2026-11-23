@@ -1,21 +1,22 @@
 'use client';
 
 import { attempt, checkoutsControllerCreate } from '@mela/api-client';
-import type { PublicAddOn, PublicAvailability, PublicTicket } from '@mela/contracts';
-import { type EventPageSection, type EventPageTicket, EventTicketList } from '@mela/ui';
-import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useTransition } from 'react';
-
-import { useRouter } from '../../i18n/navigation';
 import {
   addOnLimit,
+  basketSummary,
   changeQuantity,
   findMissingAnswer,
   quantityOf,
   toLines,
   type Answer,
   type Basket,
-} from '../../lib/basket';
+} from '@mela/buyer-core';
+import type { PublicAddOn, PublicAvailability, PublicTicket } from '@mela/contracts';
+import { type EventPageSection, type EventPageTicket, EventTicketList } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useRef, useState, useTransition } from 'react';
+
+import { useRouter } from '../../i18n/navigation';
 import { browserApi, deviceKey, saveCheckoutLines, saveCheckoutToken } from '../../lib/browser-api';
 import { BotCheck } from '../bot-check';
 import { StickyActionBar } from '../sticky-action-bar';
@@ -45,14 +46,6 @@ export type TicketPickerProps = {
   addOnRows: EventPageTicket[];
 };
 
-/**
- * Every price on an event is in its one currency (decision 430), so any ticket's says which. The bar
- * with the total only shows while something is on sale, so there is always one to ask.
- */
-function currencyOf(onSale: readonly { price: { currency: string } }[]): string {
-  return onSale[0]?.price.currency ?? '';
-}
-
 /** Prices stay the API's. This only says what the buyer wants, and the hold decides the truth. */
 export function TicketPicker({
   eventSlug,
@@ -76,29 +69,16 @@ export function TicketPicker({
   const clientKey = useRef<string | null>(null);
   const onSale = [...tickets, ...addOns].filter(({ state }) => state === 'ON_SALE');
   const selected = onSale.filter(({ id }) => quantityOf(basket, id) > 0);
-  const count = selected.reduce((sum, { id }) => sum + quantityOf(basket, id), 0);
-  const subtotal = selected.reduce(
-    (sum, { id, price }) => sum + price.amountMinor * quantityOf(basket, id),
-    0,
+  const { count, subtotal, hasAddOn, hasPricedChoice, fromPaidPrice } = basketSummary(
+    basket,
+    tickets,
+    addOns,
   );
-  const currency = currencyOf(onSale);
-  const hasAddOn = selected.some(({ id }) => addOns.some((addOn) => addOn.id === id));
   // Next keeps this page's state while it's out of view, so a buyer who comes back has the same
   // basket. Their last attempt belongs to that checkout, and this one has to start its own.
   useEffect(() => {
     clientKey.current = null;
   }, []);
-
-  const hasPricedChoice = selected.some(({ id, options }) =>
-    (basket[id] ?? []).some((item) =>
-      options.some((option) =>
-        option.choices.some(
-          ({ id: choiceId, priceChange }) =>
-            priceChange.amountMinor > 0 && item[option.id]?.choiceIds.includes(choiceId),
-        ),
-      ),
-    ),
-  );
 
   function change(ticket: PublicTicket, direction: 1 | -1, limit: number) {
     clientKey.current = null;
@@ -221,15 +201,13 @@ export function TicketPicker({
     return addOn && limit > 0 ? [withControls(row, addOn, limit)] : [];
   });
 
-  const paid = tickets.filter(({ state, price }) => state === 'ON_SALE' && price.amountMinor > 0);
   const isExpanded = useIsExpanded();
   const summary = {
     fromPrice,
-    fromPaidPrice:
-      paid.toSorted((a, b) => a.price.amountMinor - b.price.amountMinor)[0]?.price ?? null,
+    fromPaidPrice,
     count,
-    subtotal,
-    currency,
+    subtotal: subtotal.amountMinor,
+    currency: subtotal.currency,
     hasAddOn,
     hasPricedChoice,
     error,

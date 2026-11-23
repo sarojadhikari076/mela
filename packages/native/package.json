@@ -41,6 +41,7 @@
   },
   "peerDependencies": {
     "@better-auth/expo": "catalog:",
+    "@shopify/flash-list": "catalog:mobile",
     "@tanstack/query-async-storage-persister": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-query-persist-client": "catalog:",
@@ -56,11 +57,11 @@
     "expo-symbols": "catalog:mobile",
     "heroui-native": "catalog:mobile",
     "react": "catalog:mobile",
+    "react-hook-form": "catalog:",
     "react-native": "catalog:mobile",
     "react-native-gesture-handler": "catalog:mobile",
     "react-native-reanimated": "catalog:mobile",
     "react-native-safe-area-context": "catalog:mobile",
-    "react-hook-form": "catalog:",
     "react-native-svg": "catalog:mobile",
     "uniwind": "catalog:mobile",
     "use-intl": "catalog:"
@@ -69,6 +70,7 @@
     "@better-auth/expo": "catalog:",
     "@jest/globals": "catalog:mobile",
     "@mela/config": "workspace:*",
+    "@shopify/flash-list": "catalog:mobile",
     "@tanstack/query-async-storage-persister": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-query-persist-client": "catalog:",

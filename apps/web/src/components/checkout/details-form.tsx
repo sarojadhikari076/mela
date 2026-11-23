@@ -3,6 +3,7 @@
 import { Checkbox, FieldError, Form, Label } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, checkoutsControllerSaveDetails } from '@mela/api-client';
+import { contactProblemOf, countryFor, phoneCountryFor, ticketPlaces } from '@mela/buyer-core';
 import {
   checkoutDetailsSchema,
   checkoutSchema,
@@ -20,12 +21,10 @@ import { OptionField } from '../option-field';
 
 import { AcceptanceNote } from './acceptance-note';
 import { BuyerContactFields } from './buyer-contact-fields';
-import { contactProblemOf, countryFor, phoneCountryFor } from './details-contact';
 import { inLanguage } from './details-errors';
 import { DetailsSubmit } from './details-submit';
 import { MoreOptions } from './more-options';
 import { PaymentStartAlert, type PaymentStartFailure } from './payment-start-alert';
-import { ticketPlaces } from './ticket-places';
 
 /** The fields behind More options, which a refused submit has to open to show (decision 861). */
 const BEHIND_MORE_OPTIONS = ['attendees', 'addressLine1', 'addressLine2', 'city', 'postcode'];

@@ -5,7 +5,8 @@
  * The order, bottom to top:
  *   config                      Build and lint presets. Depends on nothing of ours.
  *   contracts, pricing, db      Leaves. Schemas and words, pure money maths, the Prisma client.
- *   door-core                   The door's offline rules, over contracts' schemas.
+ *   door-core, buyer-core       The door's offline rules and the buyer's basket and checkout
+ *                               rules, each over contracts' schemas.
  *   i18n                        Formatting, over pricing's Money.
  *   emails, ui, api-client      Rendering and transport.
  *   apps/*                      The four programs. They share through packages, never directly.
@@ -67,6 +68,18 @@ module.exports = {
       from: { path: '^packages/door-core/' },
       to: {
         path: [...ours('(?!door-core|contracts|config)[a-z-]+'), 'node_modules/react/'],
+      },
+    },
+    {
+      name: 'buyer-rules-are-plain',
+      comment:
+        'The basket and checkout rules the storefront and Mela share (doc 23). They take what ' +
+        'the API published and price nothing themselves; they read the schemas and nothing else ' +
+        'of ours, and no React, so either app can run them.',
+      severity: 'error',
+      from: { path: '^packages/buyer-core/' },
+      to: {
+        path: [...ours('(?!buyer-core|contracts|config)[a-z-]+'), 'node_modules/react/'],
       },
     },
     {

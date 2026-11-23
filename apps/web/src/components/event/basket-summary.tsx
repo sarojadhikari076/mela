@@ -2,12 +2,11 @@
 
 import { Ticket } from '@gravity-ui/icons';
 import { Button, buttonVariants } from '@heroui/react';
+import { cardPrice } from '@mela/buyer-core';
 import type { PublicAvailability } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { AnimatedNumber, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
-
-import { cardPrice } from '../../lib/card-price';
 
 import { ContinueButton } from './continue-button';
 

@@ -34,11 +34,9 @@ export const api = clients.api;
  * Every answer Mela keeps is the signed-in person's own, kept in their encrypted database: their
  * orders, with the tokens that open them, so a ticket shows at a gate with no signal (doc 23).
  */
-export const keepsAnswer = (): boolean => true;
+const keepsAnswer = (): boolean => true;
 
 const readMe = meReader(api);
-
-export { ownerOfAnswers };
 
 /** What the root layout keeps each account's answers with (decision 994). */
 export const ROOT: AppRootSetup = {

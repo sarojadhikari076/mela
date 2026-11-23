@@ -282,6 +282,14 @@ catalogs:
     expo-symbols: 58.0.5
     # Event artwork, cached on disk with a placeholder colour while it loads (doc 23's stack).
     expo-image: 58.0.18
+    # An event put in the phone's own calendar through its New Event form, which asks no permission
+    # (doc 23's B2): Expo's pin for SDK 58.
+    expo-calendar: 58.0.8
+    # PaymentSheet on the organiser's connected account, with Apple Pay and Google Pay (decision
+    # 976): the version Expo SDK 58 names.
+    '@stripe/stripe-react-native': 0.81.0
+    # iOS 26's Liquid Glass behind the event page's buy bar, a plain surface elsewhere: Expo's pin.
+    expo-glass-effect: 58.0.5
     # An event's cover and logo picked from the phone's photos (decision 1023): Expo's own set.
     expo-image-picker: 58.0.10
     # Recycling lists for orders, events, issues and bookings (doc 23's stack). JavaScript only in

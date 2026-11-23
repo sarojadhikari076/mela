@@ -2,6 +2,7 @@ import { ORDER_STATUS_LABELS, ORDER_STATUSES, type OrderStatus } from '@mela/con
 import { formatDateTime, formatMoney, HOME_TIME_ZONE, PAYMENT_PROVIDER_LABELS } from '@mela/i18n';
 import { showMenu } from '@mela/native/action-menu';
 import { usePull } from '@mela/native/pull';
+import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
@@ -12,7 +13,6 @@ import { ConsoleOrderLine } from '../features/console/console-lists';
 import { ordersQuery } from '../features/console/console-queries';
 import { WEB_URL } from '../lib/config';
 import { Choice } from '../shared/choice';
-import { ListSearch, PagedList } from '../shared/paged-list';
 import { useSettled } from '../shared/use-settled';
 
 const SEARCH_DELAY_MS = 300;

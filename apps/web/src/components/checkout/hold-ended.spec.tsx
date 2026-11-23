@@ -1,9 +1,9 @@
+import { checkoutView } from '@mela/buyer-core/testing';
 import type { CheckoutLineInput } from '@mela/contracts';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
-import { checkoutView } from '../../../test/checkouts';
 import { server } from '../../../test/msw';
 import { render } from '../../../test/render';
 

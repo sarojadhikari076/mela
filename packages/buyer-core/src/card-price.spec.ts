@@ -1,7 +1,7 @@
 import type { PublicEventCard } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { cardPrice } from './card-price';
+import { cardPrice } from './card-price.js';
 
 const npr = (amountMinor: number) => ({ amountMinor, currency: 'NPR' });
 const prices = (
