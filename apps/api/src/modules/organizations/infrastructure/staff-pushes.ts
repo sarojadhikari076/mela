@@ -1,6 +1,7 @@
+import { ISSUE_KINDS } from '@mela/contracts';
 import { z } from 'zod';
 
-import { writeOutboxEventIn } from '#core/outbox/outbox.js';
+import { writeOutboxEventIn, writeOutboxEventOnceIn } from '#core/outbox/outbox.js';
 
 /** Something the people running a venue should hear about on their phones (decision 1001). */
 export const STAFF_PUSH_TOPIC = 'staff.push';
@@ -29,6 +30,28 @@ export const staffPushSchema = z.discriminatedUnion('kind', [
     organizationId: z.uuid(),
     count: z.number().int().positive(),
   }),
+  // An organiser's (decision 1016): each about one event, so only its own people hear it.
+  z.object({
+    kind: z.literal('FIRST_SALE'),
+    organizationId: z.uuid(),
+    eventId: z.uuid(),
+    eventName: z.string(),
+  }),
+  z.object({
+    kind: z.literal('SOLD_OUT'),
+    organizationId: z.uuid(),
+    eventId: z.uuid(),
+    eventName: z.string(),
+    ticketName: z.string(),
+  }),
+  z.object({
+    kind: z.literal('NEW_ISSUE'),
+    organizationId: z.uuid(),
+    eventId: z.uuid(),
+    eventName: z.string(),
+    issueId: z.uuid(),
+    issueKind: z.enum(ISSUE_KINDS),
+  }),
 ]);
 
 export type StaffPush = z.infer<typeof staffPushSchema>;
@@ -39,4 +62,16 @@ export function writeStaffPush(
   push: StaffPush,
 ): Promise<void> {
   return writeOutboxEventIn(transaction, STAFF_PUSH_TOPIC, push);
+}
+
+/**
+ * The same, at most once for a key, for a push a retried consumer could write twice (decision
+ * 1015), such as an event's first sale, whose paid order every retry of its consumers sees again.
+ */
+export function writeStaffPushOnce(
+  transaction: Parameters<typeof writeOutboxEventOnceIn>[0],
+  key: string,
+  push: StaffPush,
+): Promise<void> {
+  return writeOutboxEventOnceIn(transaction, key, STAFF_PUSH_TOPIC, push);
 }

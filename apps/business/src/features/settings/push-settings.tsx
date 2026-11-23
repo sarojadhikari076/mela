@@ -28,6 +28,9 @@ const PUSH_ICONS = {
   NEW_ENQUIRY: 'enquiry',
   PAYMENT_DUE: 'money',
   MORNING_FUNCTIONS: 'function',
+  FIRST_SALE: 'live',
+  SOLD_OUT: 'event',
+  NEW_ISSUE: 'issue',
 } as const satisfies Record<PushKind, IconName>;
 
 /**

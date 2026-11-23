@@ -1,6 +1,7 @@
 import type { PoolInput, PoolView } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import { PrismaService } from '#core/database/prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
@@ -38,7 +39,21 @@ export class PoolsRepository {
   constructor(
     private readonly prisma: TenantPrismaService,
     private readonly tenant: TenantContext,
+    private readonly system: PrismaService,
   ) {}
+
+  /**
+   * Of these pools in an event, those that can sell no more: what's sold and what's set aside for
+   * sellers fill them (`pool_not_oversold`), whatever checkouts still hold. Read by the worker
+   * after a sale, which has no member to scope it (decision 1016), so the event bounds it.
+   */
+  full(eventId: string, ids: readonly string[]): Promise<{ id: string; capacity: number }[]> {
+    return this.system.$queryRaw<{ id: string; capacity: number }[]>`
+      SELECT id, capacity FROM inventory_pool
+      WHERE event_id = ${eventId}::uuid
+        AND id = ANY(${[...ids]}::uuid[])
+        AND sold + allocated >= capacity`;
+  }
 
   async list(eventId: string): Promise<PoolView[]> {
     const rows = await this.prisma.client.inventoryPool.findMany({

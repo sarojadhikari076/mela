@@ -1,10 +1,13 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 
+import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
+
 import { DiscoveryWorkerModule } from '../discovery/index.js';
 import { EventsWorkerModule } from '../events/index.js';
 import { InventoryWorkerModule } from '../inventory/index.js';
 import { MediaModule } from '../media/index.js';
+import { OrdersWorkerModule } from '../orders/index.js';
 import { PaymentsWorkerModule } from '../payments/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { RefundsWorkerModule } from '../refunds/index.js';
@@ -22,6 +25,8 @@ import {
   PUBLISH_SCHEDULED_QUEUE,
   PublishScheduledEventsProcessor,
 } from './application/publish-scheduled-events.processor.js';
+import { SalesMoments } from './application/sales-moments.service.js';
+import { SalesPushesHandler } from './application/sales-pushes.handler.js';
 import { ScheduledPublisher } from './application/scheduled-publisher.js';
 import { TicketCategoriesService } from './application/ticket-categories.service.js';
 import { TicketTypesService } from './application/ticket-types.service.js';
@@ -36,6 +41,8 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     EventsWorkerModule,
     InventoryWorkerModule,
     MediaModule,
+    OrdersWorkerModule,
+    OutboxWorkerModule,
     PaymentsWorkerModule,
     PlatformSettingsModule,
     RefundsWorkerModule,
@@ -51,6 +58,8 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     PublicEventPricesProcessor,
     PublicEventsService,
     PublishScheduledEventsProcessor,
+    SalesMoments,
+    SalesPushesHandler,
     ScheduledPublisher,
     TicketCategoriesRepository,
     TicketCategoriesService,

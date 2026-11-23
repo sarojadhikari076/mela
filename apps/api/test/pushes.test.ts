@@ -1,6 +1,4 @@
-import { randomUUID } from 'node:crypto';
-
-import { deviceSchema, type RegisterDevice } from '@mela/contracts';
+import { deviceSchema } from '@mela/contracts';
 import { dateInNepal } from '@mela/i18n';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -11,18 +9,6 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { MorningPushes } from '../src/modules/bookings/index.js';
-import { PersonalPreferences } from '../src/modules/identity/index.js';
-import {
-  Pushes,
-  PushTransport,
-  type OutgoingPush,
-  type PushOutcome,
-} from '../src/modules/notifications/index.js';
-import { DevicesRepository } from '../src/modules/notifications/infrastructure/devices.repository.js';
-import { StaffPushesHandler } from '../src/modules/organizations/application/staff-pushes.handler.js';
-import { MembersRepository } from '../src/modules/organizations/infrastructure/members.repository.js';
-import { OrganizationsRepository } from '../src/modules/organizations/infrastructure/organizations.repository.js';
-import { STAFF_PUSH_TOPIC } from '../src/modules/organizations/infrastructure/staff-pushes.js';
 
 import {
   addMember,
@@ -35,7 +21,7 @@ import {
 import { MoneyDesk, rupees } from './support/booking-money.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { assertOwnDatabase, useOwnDatabase } from './support/database.js';
-import { NO_REGISTRY } from './support/handlers.js';
+import { PushDesk, pushesTo, pushTokenOf } from './support/push-desk.js';
 import { BookingDesk, type Venue } from './support/venue-bookings.js';
 
 /**
@@ -53,68 +39,13 @@ let venue: Venue;
 const desk = new BookingDesk({ app: () => app, owner: () => owner, venue: () => venue });
 const cash = new MoneyDesk(desk, () => venue);
 
-/** Expo, as far as the handler can tell: what was sent, and which tokens it calls dead. */
-class FakeExpo extends PushTransport {
-  readonly name = 'EXPO';
-  sent: OutgoingPush[] = [];
-  readonly dead = new Set<string>();
-
-  send(pushes: OutgoingPush[]): Promise<PushOutcome> {
-    this.sent.push(...pushes);
-
-    return Promise.resolve({
-      deadTokens: pushes.map(({ to }) => to).filter((to) => this.dead.has(to)),
-    });
-  }
-}
-
-const expo = new FakeExpo();
-
-const tokenOf = () => `ExponentPushToken[${randomUUID()}]`;
-
-const register = (account: Account, device: Partial<RegisterDevice> = {}) =>
-  request(app.getHttpServer())
-    .post('/v1/me/devices')
-    .set('Cookie', account.cookie)
-    .set('Origin', DASHBOARD_ORIGIN)
-    .send({ app: 'business', platform: 'ios', pushToken: tokenOf(), language: 'en', ...device });
+const pushDesk = new PushDesk(() => app);
+const { expo, register, deliver } = pushDesk;
+const tokenOf = pushTokenOf;
+const to = pushesTo;
 
 const devicesOf = (account: Account) =>
   app.get(PrismaService).device.findMany({ where: { userId: account.id } });
-
-/** The worker's handler, sending through the fake Expo. */
-function handler(): StaffPushesHandler {
-  const strict = { strict: false };
-
-  return new StaffPushesHandler(
-    NO_REGISTRY,
-    app.get(OrganizationsRepository, strict),
-    app.get(MembersRepository, strict),
-    app.get(PersonalPreferences, strict),
-    new Pushes(app.get(DevicesRepository, strict), expo, app.get(Clock)),
-  );
-}
-
-/** Delivers the pushes waiting in the outbox, as the worker would, and says what reached Expo. */
-async function deliver(): Promise<OutgoingPush[]> {
-  const prisma = app.get(PrismaService);
-  const events = await prisma.outboxEvent.findMany({
-    where: { topic: STAFF_PUSH_TOPIC },
-    orderBy: { createdAt: 'asc' },
-  });
-
-  await prisma.outboxEvent.deleteMany({ where: { id: { in: events.map(({ id }) => id) } } });
-  expo.sent = [];
-
-  for (const { payload } of events) {
-    await handler().send(payload);
-  }
-
-  return expo.sent;
-}
-
-const to = (pushes: OutgoingPush[], account: Account) =>
-  pushes.filter(({ data }) => data.userId === account.id);
 
 /** The venue's team, each with a phone registered: who is pushed what depends on their role. */
 let manager: Account;

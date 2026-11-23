@@ -1,6 +1,8 @@
 import { myDevicesControllerRegister } from '@mela/api-client';
 import {
+  includesLine,
   PUSH_KINDS,
+  PUSH_LINES,
   PUSH_RECIPIENTS,
   type CurrentUser,
   type Language,
@@ -72,10 +74,17 @@ export function useAskForPushes(): () => Promise<void> {
   };
 }
 
-/** The pushes someone with these roles is sent, which Settings lists to switch off. */
+/**
+ * The pushes someone is sent, which Settings lists to switch off: those a role of theirs acts on,
+ * in an organisation that has that line (decision 1016), so a palace's manager isn't offered an
+ * event's first sale.
+ */
 export function pushKindsFor(user: Pick<CurrentUser, 'memberships'>): PushKind[] {
   return PUSH_KINDS.filter((kind) =>
-    user.memberships.some(({ role }) => PUSH_RECIPIENTS[kind].includes(role)),
+    user.memberships.some(
+      ({ role, offers }) =>
+        PUSH_RECIPIENTS[kind].includes(role) && includesLine(offers, PUSH_LINES[kind]),
+    ),
   );
 }
 

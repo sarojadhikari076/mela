@@ -7,7 +7,14 @@ describe('a person’s preferences', () => {
     expect(preferencesOf(null)).toEqual({
       startPage: 'HOME',
       emails: { URGENT_ISSUE: true, PUBLISH_FAILED: true, REFUNDS_OWED: true, PAYOUT_SENT: true },
-      pushes: { NEW_ENQUIRY: true, PAYMENT_DUE: true, MORNING_FUNCTIONS: true },
+      pushes: {
+        NEW_ENQUIRY: true,
+        PAYMENT_DUE: true,
+        MORNING_FUNCTIONS: true,
+        FIRST_SALE: true,
+        SOLD_OUT: true,
+        NEW_ISSUE: true,
+      },
     });
   });
 
@@ -32,7 +39,14 @@ describe('a person’s preferences', () => {
   it('say a push is on unless it was switched off, and keep only those off (decision 1001)', () => {
     expect(
       preferencesOf({ startPage: 'HOME', emailsOff: [], pushesOff: ['MORNING_FUNCTIONS'] }).pushes,
-    ).toEqual({ NEW_ENQUIRY: true, PAYMENT_DUE: true, MORNING_FUNCTIONS: false });
+    ).toEqual({
+      NEW_ENQUIRY: true,
+      PAYMENT_DUE: true,
+      MORNING_FUNCTIONS: false,
+      FIRST_SALE: true,
+      SOLD_OUT: true,
+      NEW_ISSUE: true,
+    });
     expect(pushesOffAfter([], { NEW_ENQUIRY: false })).toEqual(['NEW_ENQUIRY']);
     expect(
       pushesOffAfter(['MORNING_FUNCTIONS', 'NEW_ENQUIRY'], {

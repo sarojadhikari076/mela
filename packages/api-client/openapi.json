@@ -25589,12 +25589,24 @@
               },
               "MORNING_FUNCTIONS": {
                 "type": "boolean"
+              },
+              "FIRST_SALE": {
+                "type": "boolean"
+              },
+              "SOLD_OUT": {
+                "type": "boolean"
+              },
+              "NEW_ISSUE": {
+                "type": "boolean"
               }
             },
             "required": [
               "NEW_ENQUIRY",
               "PAYMENT_DUE",
-              "MORNING_FUNCTIONS"
+              "MORNING_FUNCTIONS",
+              "FIRST_SALE",
+              "SOLD_OUT",
+              "NEW_ISSUE"
             ],
             "additionalProperties": false
           }
@@ -25646,6 +25658,15 @@
                 "type": "boolean"
               },
               "MORNING_FUNCTIONS": {
+                "type": "boolean"
+              },
+              "FIRST_SALE": {
+                "type": "boolean"
+              },
+              "SOLD_OUT": {
+                "type": "boolean"
+              },
+              "NEW_ISSUE": {
                 "type": "boolean"
               }
             },

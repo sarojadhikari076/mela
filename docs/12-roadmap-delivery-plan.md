@@ -571,8 +571,8 @@ record a real payment on it.
 - [x] Issues: inbox, replies, logging one (decision 1011)
 - [x] An event: overview, lifecycle actions and the refund run, door team and gates, arrivals,
   guests with CSV import from Files, box office allocations (decisions 1012 and 1013)
-- [ ] Finance, payouts and statements, entertainment tax (decision 1014); push for a first sale,
-  sold out and a new issue
+- [x] Finance, payouts and statements, entertainment tax (decision 1014); push for a first sale,
+  sold out and a new issue (decision 1016)
 - [x] The design system on a phone, every screen of Mela Business rebuilt on one kit: shapes,
   spacing, type, plain lists, icons, skeletons, motion, FlashList, React Compiler (decision 1015)
 

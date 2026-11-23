@@ -42,8 +42,8 @@ export class DoorDesk {
   read = (rest: string, account = this.args.owner()) =>
     this.http().get(this.path(rest)).set('Cookie', account.cookie);
 
-  /** A published event with one free admission ticket for a hundred. */
-  event = async (name: string): Promise<DoorEvent> => {
+  /** A published event with one free admission ticket, for a hundred unless said otherwise. */
+  event = async (name: string, capacity = 100): Promise<DoorEvent> => {
     const event = (
       await this.send('post', '/events')
         .send({
@@ -76,7 +76,7 @@ export class DoorDesk {
           kind: 'FREE',
           priceMinor: 0,
           currency: event.currency,
-          ownCapacity: 100,
+          ownCapacity: capacity,
           poolIds: [],
           salesStartsAt: null,
           salesEndsAt: null,

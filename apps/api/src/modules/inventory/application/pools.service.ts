@@ -52,6 +52,11 @@ export class PoolsService {
     return this.pools.stock(eventIds);
   }
 
+  /** Which of these pools a sale just filled, for the organiser's sold-out push (decision 1016). */
+  full(eventId: string, poolIds: readonly string[]): Promise<{ id: string; capacity: number }[]> {
+    return poolIds.length === 0 ? Promise.resolve([]) : this.pools.full(eventId, poolIds);
+  }
+
   /** A limit that belongs to one ticket or option, so organisers set it there, not as a pool. */
   createDedicated(
     transaction: TenantTransaction,

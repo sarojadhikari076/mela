@@ -48,6 +48,10 @@ enum PushKind {
   NEW_ENQUIRY
   PAYMENT_DUE
   MORNING_FUNCTIONS
+  // An organiser's, each about one event (decision 1016).
+  FIRST_SALE
+  SOLD_OUT
+  NEW_ISSUE
 
   @@map("push_kind")
 }

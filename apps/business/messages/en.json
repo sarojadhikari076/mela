@@ -128,6 +128,18 @@
       "MORNING_FUNCTIONS": {
         "label": "Today’s functions",
         "note": "At 7 in the morning, on a day with any."
+      },
+      "FIRST_SALE": {
+        "label": "First sale",
+        "note": "Once an event, as its first ticket sells."
+      },
+      "SOLD_OUT": {
+        "label": "Sold out",
+        "note": "When a ticket’s last place sells."
+      },
+      "NEW_ISSUE": {
+        "label": "New issues",
+        "note": "When someone reports a problem at your event."
       }
     },
     "account": "Your account",

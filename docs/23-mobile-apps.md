@@ -327,8 +327,10 @@ Mela Business already answers it at that path, through its own scheme until thes
   switches to them if need be, closes any open sheet and opens the screen.
 - **The first notifications:**
   - Mela Business: built, a new enquiry (to whoever writes bookings, not whoever logged it), the
-    morning's functions and the families owing tomorrow (at 07:00 in Nepal); to come, a hold about
-    to lapse, a door's sync conflicts, a first sale, sold out, a new issue, a refund run finished.
+    morning's functions and the families owing tomorrow (at 07:00 in Nepal), an event's first sale,
+    a ticket selling out and a new issue (decision 1016, to the event's own people among those
+    scoped to events); to come, a hold about to lapse, a door's sync conflicts, a refund run
+    finished.
   - Mela: tickets ready, the event tomorrow, an event changed or cancelled, a household's answer
     (to the host), a blessing waiting.
 - **What a notification says.** What happened and where. Never a code, an amount, a mobile number

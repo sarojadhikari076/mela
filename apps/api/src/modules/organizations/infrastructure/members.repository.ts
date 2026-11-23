@@ -63,6 +63,16 @@ export class MembersRepository {
     return count > 0 && member ? member.userId : null;
   }
 
+  /** Who is on one event: the people a role scoped to events works it as (doc 03). */
+  async onEvent(organizationId: string, eventId: string): Promise<Set<string>> {
+    const rows = await this.prisma.eventStaff.findMany({
+      where: { organizationId, eventId },
+      select: { userId: true },
+    });
+
+    return new Set(rows.map(({ userId }) => userId));
+  }
+
   async listMembers(organizationId: string): Promise<MemberRecord[]> {
     const members = await this.prisma.member.findMany({
       where: { organizationId },

@@ -123,6 +123,37 @@ export class OrdersRepository {
   }
 
   /**
+   * What a paid order meant for its event's sales (decision 1016): its items with the pools they
+   * drew on, the event it's for by name, and whether it was the event's first sale, the earliest
+   * paid order that wasn't a guest's. Read by the worker, which has no member to scope it.
+   */
+  async saleOf(id: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        kind: true,
+        organizationId: true,
+        eventId: true,
+        event: { select: { name: true } },
+        items: { select: { ticketTypeId: true, nameSnapshot: true, poolIds: true } },
+      },
+    });
+
+    if (!order || order.kind === 'GUEST') {
+      return null;
+    }
+
+    const first = await this.prisma.order.findFirst({
+      where: { eventId: order.eventId, kind: { not: 'GUEST' } },
+      orderBy: [{ paidAt: 'asc' }, { id: 'asc' }],
+      select: { id: true },
+    });
+
+    return { ...order, isFirstSale: first?.id === order.id };
+  }
+
+  /**
    * The same row, but only if the member asking may see it. `find` is unscoped for the buyer paths,
    * which carry a signed token rather than a session, and comparing `organizationId` after it
    * checks the organisation but not the event an event manager is scoped to (doc 03). The tenant

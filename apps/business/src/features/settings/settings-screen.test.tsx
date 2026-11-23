@@ -115,7 +115,14 @@ describe('the settings screen', () => {
 });
 
 describe('the notifications in settings', () => {
-  const EVERY_PUSH_ON = { NEW_ENQUIRY: true, PAYMENT_DUE: true, MORNING_FUNCTIONS: true };
+  const EVERY_PUSH_ON = {
+    NEW_ENQUIRY: true,
+    PAYMENT_DUE: true,
+    MORNING_FUNCTIONS: true,
+    FIRST_SALE: true,
+    SOLD_OUT: true,
+    NEW_ISSUE: true,
+  };
 
   it('lists the pushes your roles are sent, and switches one off for the account', async () => {
     const onChange = jest.fn();

@@ -94,19 +94,32 @@ describe('registering this phone for push (decision 1001)', () => {
 });
 
 describe('the pushes someone is sent', () => {
-  const on = (...roles: ('owner' | 'finance' | 'door_staff' | 'event_manager')[]) =>
+  type Role = 'owner' | 'finance' | 'door_staff' | 'event_manager';
+  type Offers = 'TICKETS' | 'VENUE' | 'BOTH';
+  const on = (offers: Offers, ...roles: Role[]) =>
     pushKindsFor({
-      memberships: roles.map((role) => ({ role })) as Parameters<
+      memberships: roles.map((role) => ({ role, offers })) as Parameters<
         typeof pushKindsFor
       >[0]['memberships'],
     });
 
   it('follow their roles on every team they are on', () => {
-    expect(on('door_staff')).toEqual(['MORNING_FUNCTIONS']);
-    expect(on('finance')).toEqual(['PAYMENT_DUE', 'MORNING_FUNCTIONS']);
-    expect(on('door_staff', 'event_manager')).toEqual(['NEW_ENQUIRY', 'MORNING_FUNCTIONS']);
-    expect(on('owner')).toEqual(['NEW_ENQUIRY', 'PAYMENT_DUE', 'MORNING_FUNCTIONS']);
-    expect(on()).toEqual([]);
+    expect(on('VENUE', 'door_staff')).toEqual(['MORNING_FUNCTIONS']);
+    expect(on('VENUE', 'finance')).toEqual(['PAYMENT_DUE', 'MORNING_FUNCTIONS']);
+    expect(on('VENUE', 'door_staff', 'event_manager')).toEqual([
+      'NEW_ENQUIRY',
+      'MORNING_FUNCTIONS',
+    ]);
+    expect(on('VENUE', 'owner')).toEqual(['NEW_ENQUIRY', 'PAYMENT_DUE', 'MORNING_FUNCTIONS']);
+    expect(on('VENUE')).toEqual([]);
+  });
+
+  it('follow the lines their organisation offers (decision 1016)', () => {
+    // A ticket seller's owner hears of sales, sell-outs and issues, never a venue's dues.
+    expect(on('TICKETS', 'owner')).toEqual(['FIRST_SALE', 'SOLD_OUT', 'NEW_ISSUE']);
+    // Finance reads orders but changes no tickets and works no issues.
+    expect(on('TICKETS', 'finance')).toEqual(['FIRST_SALE']);
+    expect(on('BOTH', 'owner')).toHaveLength(6);
   });
 });
 

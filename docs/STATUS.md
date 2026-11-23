@@ -39,13 +39,13 @@ Nov:** the pre-launch pass (731-816), the redesign's two waves (740-870), the pa
 **M2** (995-1002) the palace's day, push and links, gated `c0f3b73f`; **M3** (1003-1007) the door
 on `@mela/door-core`, gated `a5742a46`; **M4** (1008) the box office, gated `fde0c9a7`. **M5** (R1
 waits on M0's store accounts): Home (1009), Orders (1010), Issues (1011), Events (1012, gated
-`ed98ea81`), running one (1013) and Money (1014) are built. **The design system (1015, doc 04's
+`ed98ea81`), running one (1013), Money (1014) and pushes (1016) are built. **The design system (1015, doc 04's
 "Mela Business on a phone") is built and committed**: the kit in `packages/native/src/ui`, every
 screen rebuilt on it, plain full-width lists, one-line rows, expo-symbols, FlashList, React
 Compiler, the splash no longer waiting on the API; seen on the iOS simulator in light and dark.
 **Its second pass is committed** (22-23 Nov): every deep screen and sheet, pickers for lists
-read from data, fitted sheets, headline figures, short dates. **Next:** Mela Business's missing
-flows against the dashboard, door and web (doc 23); `git stash pop` M5's pushes (doc 20).
+read from data, fitted sheets, headline figures, short dates. **M5 is built** with an organiser's
+pushes (1016). **Next:** M6, setup on the phone (doc 23), then M7, the console.
 
 ## The deployment
 

@@ -20,7 +20,7 @@ import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
 import { OrdersRepository, verifyOrder } from '../../orders/index.js';
-import { writeTeamNotice } from '../../organizations/index.js';
+import { writeStaffPush, writeTeamNotice } from '../../organizations/index.js';
 import { FeatureGate } from '../../platform-settings/index.js';
 import { verifyIssue } from '../domain/issue-access.js';
 import {
@@ -112,14 +112,23 @@ export class ReporterIssuesService {
       };
 
       /**
-       * The report, its receipt and any urgent notice are one transaction, so a crash can't leave
-       * a report nobody hears about.
+       * The report, its receipt, its push and any urgent notice are one transaction, so a crash
+       * can't leave a report nobody hears about.
        */
       const created = await this.withNewReference(async () =>
         this.prisma.$transaction(async (transaction) => {
           const row = await this.issues.create(transaction, issue, []);
 
           await writeOutboxEvent(transaction, ISSUE_REPORTED_TOPIC, { issueId: row.id });
+          // The people who work issues hear of it on their phones, on its event (decision 1016).
+          await writeStaffPush(transaction, {
+            kind: 'NEW_ISSUE',
+            organizationId,
+            eventId,
+            eventName: event.name,
+            issueId: row.id,
+            issueKind: input.kind,
+          });
 
           if (priority === 'URGENT') {
             await writeTeamNotice(transaction, {
