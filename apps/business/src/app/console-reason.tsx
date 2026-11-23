@@ -11,7 +11,12 @@ import { FormSheet } from '../shared/sheet-page';
  */
 export default function ConsoleReasonRoute() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ action: string; id: string; subject: string }>();
+  const params = useLocalSearchParams<{
+    action: string;
+    id: string;
+    subject: string;
+    value?: string;
+  }>();
   const action = actionOf(params.action);
   const { run } = useConsoleAction();
   const copy = action === null ? null : ACTIONS[action];
@@ -25,7 +30,11 @@ export default function ConsoleReasonRoute() {
       <ReasonForm
         copy={{ ...copy, reason: copy.reason }}
         onSend={async (reason) => {
-          const problem = await run(action, params.id, params.subject, reason);
+          const problem = await run(
+            action,
+            { id: params.id, subject: params.subject, value: params.value },
+            reason,
+          );
 
           if (problem === null) {
             router.back();

@@ -73,7 +73,7 @@ export default function ConsoleCheckRoute() {
           check={check.data}
           isAdmin={user?.platformRole === 'ADMIN'}
           onDecide={(action) => {
-            start(action, id, check.data.organization.name);
+            start(action, { id, subject: check.data.organization.name });
           }}
           onDocument={(url) => {
             void openBrowserAsync(url, {

@@ -69,8 +69,8 @@ export default function ConsoleRefundsRoute() {
                 actions:
                   isAdmin && chosen.status === 'PENDING'
                     ? [
-                        item('refundSent', chosen.id, subject),
-                        item('refundFailed', chosen.id, subject),
+                        item('refundSent', { id: chosen.id, subject }),
+                        item('refundFailed', { id: chosen.id, subject }),
                       ]
                     : [],
               });

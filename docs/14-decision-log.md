@@ -3345,3 +3345,12 @@ Decision 004's trade-offs are managed deliberately:
 
 A list filtered to one state doesn't repeat it on each row. A row's value now takes up to 55% of its width, not 40%, so a phone number or a reference beside a short label isn't cut short. A long fact, such as an address, a bank or an email, sits under its label. **Why:** the exit test's "the same pages as support, refused every action", and the rest of M7.
 
+### 1031. The console's organisations and people in Mela Business, an organisation's terms changed from the phone
+
+**Decided:** The console gains the Directory: organisations (all, active or suspended) and people (everyone, Mela staff, disabled, or in no organisation), each found by name. An organisation's page shows its figures, then one concern at a time, as the dashboard's tabs do: Terms, Events, Team, Notes and History.
+- **Terms:** trust level, payout hold, advances, fees now, fee overrides, limits and features. For an admin each line opens what changes it: one fitted sheet for any single part (trust level, hold, advance, a limit, a feature), with the reason the log keeps and the API's own `updateOrganizationPolicySchema` checking it. An empty field shows what it falls back to. A page sheet adds a fee override, and a fee override's menu ends it.
+- **The rest:** staff add notes, and an admin suspends or reinstates the organisation.
+- **A person's page:** their account and how they sign in, their organisations and history. An admin changes their Mela access after a yes, signs them out everywhere, resets two-step (saying how they checked who it was), and disables or enables the account. Nobody changes their own access or disables themselves.
+
+Actions now carry a value beside their id, such as which fee override of an organisation (`Target`). The event menu and listing actions are shared between the events page and an organisation's Events tab. **Rejected:** "View as organiser" on the phone for now (it switches the account into another organisation's read-only view, which the app's organisation switcher doesn't yet show or end); it stays the web's. **Why:** M7.
+

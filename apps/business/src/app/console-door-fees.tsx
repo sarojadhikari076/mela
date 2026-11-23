@@ -3,7 +3,6 @@ import { Text } from '@mela/native/text';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 
-import { doorFeeKey } from '../features/console/console-calls';
 import { DoorFeeLine } from '../features/console/console-lists';
 import { doorFeesQuery } from '../features/console/console-queries';
 import { useConsoleAction } from '../features/console/use-console-action';
@@ -32,7 +31,7 @@ export default function ConsoleDoorFeesRoute() {
         failed={owed.isError}
         hasMore={owed.hasNextPage}
         isRefreshing={pull.isRefreshing}
-        keyOf={({ organization, currency }) => doorFeeKey(organization.id, currency)}
+        keyOf={({ organization, currency }) => `${organization.id}:${currency}`}
         onMore={() => {
           if (!owed.isFetchingNextPage) {
             void owed.fetchNextPage();
@@ -53,11 +52,11 @@ export default function ConsoleDoorFeesRoute() {
                 cancel: 'Close',
                 actions: isAdmin
                   ? [
-                      item(
-                        'doorFeePaid',
-                        doorFeeKey(chosen.organization.id, chosen.currency),
+                      item('doorFeePaid', {
+                        id: chosen.organization.id,
                         subject,
-                      ),
+                        value: chosen.currency,
+                      }),
                     ]
                   : [],
               });

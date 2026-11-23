@@ -11,6 +11,8 @@ const PAGES = {
   complaints: { title: 'Complaints', icon: 'message', href: '/console-complaints' },
   doorFees: { title: 'Door fees', icon: 'card', href: '/console-door-fees' },
   orders: { title: 'Orders', icon: 'orders', href: '/console-orders' },
+  organisations: { title: 'Organisations', icon: 'organisations', href: '/console-organisations' },
+  people: { title: 'People', icon: 'team', href: '/console-people' },
 } as const satisfies Record<string, { title: string; icon: IconName; href: Href }>;
 
 export type ConsolePageId = keyof typeof PAGES;

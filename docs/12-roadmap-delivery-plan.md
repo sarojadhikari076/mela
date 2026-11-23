@@ -670,8 +670,8 @@ test mode, publishes an event with two ticket types and an add-on, and a buyer b
 **M7, Mela's console** (decision 974)
 
 - [ ] Every `/platform` page, behind platform roles and two-step, in English
-  (started, decisions 1029, 1030: the overview, events, organiser checks, complaints, payouts, refunds
-  to send, door fees and orders)
+  (started, decisions 1029-1031: the overview, Review, Money and the Directory with organisations'
+  terms)
 
 **M7 exit test:** as `admin@mela.com` with two-step, review a listing, mark a manual refund sent and
 share a payout bank file from the phone; as `support@mela.com`, see the same pages and be refused

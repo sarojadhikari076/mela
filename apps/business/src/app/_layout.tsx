@@ -39,6 +39,8 @@ showPushesWhileOpen();
 
 /** Page sheets with their own bar, as iOS's Calendar opens a new event (decisions 996, 997). */
 const PAGE_SHEETS = [
+  // A fee agreed with an organisation, from the console (decision 1031).
+  'console-fee-override',
   'venue-hall',
   'venue-package',
   'venue-peak',
@@ -76,6 +78,7 @@ const PAGE_SHEETS = [
 const FITTED_SHEETS = [
   // The console's reason or reference for an action (decision 1029).
   'console-reason',
+  'console-policy',
   'venue-shift',
   'venue-add-on',
   'appointment',
@@ -112,6 +115,10 @@ const PAGES = [
   'console-complaint',
   'console-door-fees',
   'console-orders',
+  'console-organisations',
+  'console-organisation',
+  'console-people',
+  'console-person',
   'venue-setup',
   'organisation-general',
   'organisation-branding',

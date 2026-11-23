@@ -114,7 +114,7 @@ export default function ConsoleComplaintRoute() {
         onResolve={
           isAdmin
             ? () => {
-                start('complaintResolve', id, reference);
+                start('complaintResolve', { id, subject: reference });
               }
             : undefined
         }

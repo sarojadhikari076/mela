@@ -135,7 +135,9 @@ export default function ConsolePayoutsRoute() {
                   .join('\n'),
                 cancel: 'Close',
                 actions: isAdmin
-                  ? NEXT[chosen.status].map((action) => item(action, chosen.id, subjectOf(chosen)))
+                  ? NEXT[chosen.status].map((action) =>
+                      item(action, { id: chosen.id, subject: subjectOf(chosen) }),
+                    )
                   : [],
               });
             }}

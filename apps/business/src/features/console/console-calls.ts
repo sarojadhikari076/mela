@@ -1,5 +1,12 @@
 import {
   platformComplaintsControllerResolve,
+  platformOrganizationPolicyControllerEndFeeOverride,
+  platformOrganizationsControllerReinstate,
+  platformOrganizationsControllerSuspend,
+  platformUsersControllerDisable,
+  platformUsersControllerEnable,
+  platformUsersControllerResetTwoFactor,
+  platformUsersControllerSignOut,
   platformDoorFeesControllerPaid,
   platformEventsControllerDecide,
   platformEventsControllerRestore,
@@ -20,21 +27,8 @@ import type { ConsoleAction } from './console-actions';
 
 type Reply = Promise<{ response?: Response; error?: unknown; data?: unknown }>;
 
-/**
- * A door fee is owed by one organisation in one currency, so its payment names both: the
- * organisation's id and the currency, as one key a link can carry.
- */
-export const doorFeeKey = (organizationId: string, currency: CurrencyCode) =>
-  `${organizationId}:${currency}`;
-
-function doorFeeOf(key: string): { id: string; currency: CurrencyCode } {
-  const [id = '', currency = ''] = key.split(':');
-
-  return { id, currency: currency as CurrencyCode };
-}
-
 /** Each console action's call to the API, with its reason or reference (decision 1029). */
-export const CALLS: Record<ConsoleAction, (id: string, reason: string) => Reply> = {
+export const CALLS: Record<ConsoleAction, (id: string, reason: string, value: string) => Reply> = {
   list: (id) =>
     platformEventsControllerDecide({
       client: api,
@@ -81,13 +75,27 @@ export const CALLS: Record<ConsoleAction, (id: string, reason: string) => Reply>
     }),
   complaintResolve: (id, reason) =>
     platformComplaintsControllerResolve({ client: api, path: { id }, body: { reason } }),
-  doorFeePaid: (key, reference) => {
-    const { id, currency } = doorFeeOf(key);
-
-    return platformDoorFeesControllerPaid({
+  // A door fee is owed by one organisation in one currency, so its payment names both.
+  doorFeePaid: (id, reference, currency) =>
+    platformDoorFeesControllerPaid({
       client: api,
       path: { id },
-      body: { currency, reference },
-    });
-  },
+      body: { currency: currency as CurrencyCode, reference },
+    }),
+  orgSuspend: (id, reason) =>
+    platformOrganizationsControllerSuspend({ client: api, path: { id }, body: { reason } }),
+  orgReinstate: (id) => platformOrganizationsControllerReinstate({ client: api, path: { id } }),
+  // The organisation's id, and which of its overrides.
+  feeOverrideEnd: (id, reason, overrideId) =>
+    platformOrganizationPolicyControllerEndFeeOverride({
+      client: api,
+      path: { id, overrideId },
+      body: { reason },
+    }),
+  userSignOut: (id) => platformUsersControllerSignOut({ client: api, path: { id } }),
+  userDisable: (id, reason) =>
+    platformUsersControllerDisable({ client: api, path: { id }, body: { reason } }),
+  userEnable: (id) => platformUsersControllerEnable({ client: api, path: { id } }),
+  userResetTwoStep: (id, reason) =>
+    platformUsersControllerResetTwoFactor({ client: api, path: { id }, body: { reason } }),
 };

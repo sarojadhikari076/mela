@@ -136,7 +136,7 @@ describe('Mela’s console in Mela Business (decision 1029)', () => {
   it('keeps the sidebar’s sections in order, leaving out one with nothing built', () => {
     const groups = consoleGroups();
 
-    expect(groups.map(({ title }) => title)).toEqual(['Review', 'Money']);
+    expect(groups.map(({ title }) => title)).toEqual(['Review', 'Money', 'Directory']);
     expect(groups[0]?.pages.map(({ id }) => id)).toEqual(['events', 'checks', 'complaints']);
     expect(groups[1]?.pages.map(({ id }) => id)).toEqual([
       'payouts',
