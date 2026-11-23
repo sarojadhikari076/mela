@@ -45,8 +45,8 @@ check (1025-1027), the start page (1028), event setup (1023) with attendees and 
 storefront (`/sign-in`, `/account`). **Mela** (1035-1051, `apps/mobile`, Metro on 8082): Discover,
 Search, events, checkout to Stripe's sheet, Tickets offline, links, Account; B5 (1042-1045) the
 family pack; B6 (1048-1051) problems, complaints, your data and deletion, legal pages and six
-pushes. B5's and B6's exit tests passed on the simulator. **Next:** the storefront's account offers
-data and deletion; Android; gate. Not gated.
+pushes. B5's and B6's exit tests passed on the simulator. The storefront's account downloads and
+deletes too (1052). **Next:** Android; gate. Not gated.
 
 ## The deployment
 

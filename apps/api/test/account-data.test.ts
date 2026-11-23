@@ -171,9 +171,24 @@ describe('closing an account', () => {
     const organization = await createOrganization(phoneSale.app, owner);
     const order = await paidWithEmail(account.email);
 
+    const code = await deletionCode(account);
+
     await addMember(phoneSale.app, organization.id, account, 'finance');
 
-    const code = await deletionCode(account);
+    // Refused as the code is asked for, so no code that can never work is sent, and again at the
+    // end, should the account join a team between the two.
+    const refusedCode = await as(account).post('/deletion/code', {}).expect(409);
+
+    expect((refusedCode.body as { code: string }).code).toBe('ACCOUNT_ON_A_TEAM');
+    expect(
+      await phoneSale.prisma.outboxEvent.count({
+        where: {
+          topic: ACCOUNT_DELETION_REQUESTED_TOPIC,
+          payload: { path: ['email'], equals: account.email.toLowerCase() },
+        },
+      }),
+    ).toBe(1);
+
     const refused = await as(account).post('/deletion', { code }).expect(409);
 
     expect((refused.body as { code: string }).code).toBe('ACCOUNT_ON_A_TEAM');

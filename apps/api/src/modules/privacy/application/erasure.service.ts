@@ -46,6 +46,11 @@ export class ErasureService {
     return this.erasure.erase(await this.targetOf(contact, buyerKeysOf(contact), this.clock.now()));
   }
 
+  /** Refuses an account on a team before anything is asked of its owner (decision 1048). */
+  assertAccountMayClose(userId: string): Promise<void> {
+    return this.erasure.assertMayClose(userId);
+  }
+
   /**
    * A buyer account closed by its owner (decision 1048), whose code the caller has spent: what
    * each contact it proved reaches, as that contact's own erasure would take it, and the reports

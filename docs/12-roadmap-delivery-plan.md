@@ -590,7 +590,7 @@ when the last ticket of a type sells on the web.
 - [x] The storefront: Sign in, My tickets, My functions, proving another email or mobile
   (decisions 1046, 1047; Google and Apple wait on M0 and a callback through the storefront)
 - [ ] Deletion and export through the existing erasure (built in the API and in Mela, decision
-  1048; the storefront's account still to offer them); doc 09 and the legal pages rewritten for
+  1048, and on the storefront's account, decision 1052); doc 09 and the legal pages rewritten for
   accounts
 
 **B1 exit test:** buy as a guest with an email, then sign up on the storefront with that email and

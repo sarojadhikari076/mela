@@ -70,6 +70,21 @@ function scrubData(data: Prisma.JsonValue, terms: readonly ScrubTerm[]): Prisma.
  * its payment, and loses the person. What goes is the identity — the name, address, phone, the
  * answers given at checkout, who each ticket was for — and anywhere those were written down again.
  */
+/**
+ * An account on a team, or with a platform role, isn't closed by its owner (decision 1048): Mela
+ * Business and the dashboard close those, once what it answers for is handed over (decision 767).
+ */
+async function refuseTeamAccount(client: Prisma.TransactionClient, userId: string): Promise<void> {
+  const user = await client.user.findUnique({
+    where: { id: userId },
+    select: { platformRole: true, memberships: { select: { id: true }, take: 1 } },
+  });
+
+  if (user && (user.memberships.length > 0 || user.platformRole !== null)) {
+    throw new AccountOnTeamError();
+  }
+}
+
 @Injectable()
 export class ErasureRepository {
   constructor(
@@ -102,6 +117,11 @@ export class ErasureRepository {
     return result;
   }
 
+  /** Refused before a code is sent, so an account on a team is never sent one that can't work. */
+  async assertMayClose(userId: string): Promise<void> {
+    await refuseTeamAccount(this.prisma, userId);
+  }
+
   /**
    * A buyer account closed by its owner (decision 1048): everything each of its contacts reaches,
    * then the account itself, in one transaction. Sessions, sign-in methods, devices, proved
@@ -115,14 +135,7 @@ export class ErasureRepository {
     now: Date,
   ): Promise<AccountDeletion> {
     const { result, images } = await this.prisma.$transaction(async (transaction) => {
-      const user = await transaction.user.findUnique({
-        where: { id: userId },
-        select: { platformRole: true, memberships: { select: { id: true }, take: 1 } },
-      });
-
-      if (user && (user.memberships.length > 0 || user.platformRole !== null)) {
-        throw new AccountOnTeamError();
-      }
+      await refuseTeamAccount(transaction, userId);
 
       let total = NOTHING_ERASED;
       const taken: string[] = [];

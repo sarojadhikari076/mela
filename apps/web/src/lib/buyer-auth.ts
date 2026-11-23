@@ -6,6 +6,9 @@ import {
 } from '@mela/contracts';
 import { z } from 'zod';
 
+/** Said on the window when a call may have signed this browser in or out, for the header. */
+export const SIGNED_IN_CHANGED = 'mela:signed-in-changed';
+
 /** What Better Auth answers: its data, or why not (decision 1034's codes among them). */
 export type AuthAnswer = { data: unknown; error: AuthFailure | null };
 
@@ -28,6 +31,11 @@ async function authCall(path: string, body?: object): Promise<AuthAnswer> {
   const data: unknown = await response.json().catch(() => null);
 
   if (response.ok) {
+    if (body !== undefined) {
+      // Signing in or out may have set or cleared the hint; the header reads it again.
+      window.dispatchEvent(new Event(SIGNED_IN_CHANGED));
+    }
+
     return { data, error: null };
   }
 

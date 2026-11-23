@@ -2,7 +2,7 @@
 
 import { ArrowRightFromSquare, ChevronRight, House } from '@gravity-ui/icons';
 import { Button, Heading, Paragraph, Skeleton } from '@heroui/react';
-import type { AccountFamilySessions } from '@mela/contracts';
+import type { AccountDeletion, AccountFamilySessions } from '@mela/contracts';
 import { EmptyState, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -13,6 +13,7 @@ import { forgetFamilySession, saveFamilySession } from '../family/family-session
 import { Orders } from '../found-orders';
 
 import { AccountContacts } from './account-contacts';
+import { YourData } from './account-data';
 import { AccountName } from './account-name';
 import { useAccount, type AccountData } from './use-account';
 
@@ -92,13 +93,18 @@ function MyFunctions({ families }: FunctionsProps) {
   );
 }
 
-type ReadyProps = { data: AccountData; onChanged: () => void };
+type ReadyProps = {
+  data: AccountData;
+  onChanged: () => void;
+  onDeleted: (result: AccountDeletion) => void;
+};
 
-function Ready({ data, onChanged }: ReadyProps) {
+function Ready({ data, onChanged, onDeleted }: ReadyProps) {
   const t = useTranslations('account.page');
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const { session, contacts, orders, families } = data;
+  const signsInWith = contacts.find(({ id }) => id === null);
 
   return (
     <div className="flex flex-col gap-10">
@@ -116,6 +122,7 @@ function Ready({ data, onChanged }: ReadyProps) {
       <MyTickets orders={orders} />
       {families.length > 0 && <MyFunctions families={families} />}
       <AccountContacts contacts={contacts} onChanged={onChanged} />
+      {signsInWith && <YourData signsInWith={signsInWith} onDeleted={onDeleted} />}
       <Button
         className="self-start"
         isPending={isSigningOut}
@@ -139,6 +146,32 @@ function Ready({ data, onChanged }: ReadyProps) {
   );
 }
 
+type DeletedProps = { result: AccountDeletion };
+
+/** The account is gone (decision 1048): what no longer carries the buyer's name, and the way out. */
+function Deleted({ result }: DeletedProps) {
+  const t = useTranslations('account.data');
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Heading className="text-2xl font-bold" level={1}>
+        {t('deleted')}
+      </Heading>
+      <Paragraph className="text-muted">
+        {result.orders === 0
+          ? t('deletedNothing')
+          : t('deletedBody', {
+              orders: t('orders', { count: result.orders }),
+              tickets: t('tickets', { count: result.tickets }),
+            })}
+      </Paragraph>
+      <Link className="self-start font-medium underline underline-offset-2" href="/">
+        {t('home')}
+      </Link>
+    </div>
+  );
+}
+
 function Loading() {
   return (
     <div aria-busy className="flex flex-col gap-6">
@@ -158,6 +191,7 @@ export function AccountPage() {
   const t = useTranslations('account.page');
   const router = useRouter();
   const { loaded, reload } = useAccount();
+  const [deleted, setDeleted] = useState<AccountDeletion | null>(null);
 
   useEffect(() => {
     if (loaded.state === 'signedOut') {
@@ -165,8 +199,24 @@ export function AccountPage() {
     }
   }, [loaded.state, router]);
 
+  if (deleted !== null) {
+    return <Deleted result={deleted} />;
+  }
+
   if (loaded.state === 'ready') {
-    return <Ready data={loaded.data} onChanged={reload} />;
+    return (
+      <Ready
+        data={loaded.data}
+        onChanged={reload}
+        onDeleted={(result) => {
+          setDeleted(result);
+          // The account and its sessions are gone; this clears the browser's cookies and the
+          // family proof it opened, so nothing here still looks signed in.
+          forgetFamilySession();
+          void signOutBuyer().catch(() => null);
+        }}
+      />
+    );
   }
 
   if (loaded.state === 'unreachable') {

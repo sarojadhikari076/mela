@@ -398,7 +398,8 @@
     "INVITE_NOT_TEXTED": "The text didn’t go. Share the link another way",
     "INVITATION_NOT_FOUND": "This invitation link doesn’t work",
     "RSVP_CLOSED": "Answers have closed. Tell the family directly",
-    "RSVP_ABOVE_INVITED": "That is more people than the invitation is for"
+    "RSVP_ABOVE_INVITED": "That is more people than the invitation is for",
+    "ACCOUNT_ON_A_TEAM": "This account is on an organiser’s team, so delete it on Mela’s dashboard, after handing over what it answers for."
   },
   "tickets": {
     "metaTitle": "Your tickets",
@@ -2083,7 +2084,35 @@
       "saveFailed": "Your name couldn’t be saved. Try again.",
       "signOut": "Sign out",
       "loadFailed": "Your account didn’t load. Check your connection and try again.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "noName": "Not added yet",
+      "addName": "Add"
+    },
+    "data": {
+      "title": "Your data",
+      "copy": "Download a copy",
+      "copyNote": "Everything Mela holds about you, as one file: your orders, the answers you gave, what you reported and your family’s bookings, for every email and mobile on your account.",
+      "copyFailed": "The copy couldn’t be made. Check your connection and try again.",
+      "fileName": "mela-my-data",
+      "delete": "Delete your account",
+      "deleteNote": "Your account goes, with your name, address, phone and answers on everything it reaches. Organisers keep what they were paid, without you on it.",
+      "happens": {
+        "goes": "Your account, its emails and mobiles, and every device signed in to it go.",
+        "orders": "Your orders stay with their organisers, as the law asks, without your name, address, phone or answers. Tickets you still hold stop showing your name.",
+        "families": "A venue keeps the payments and receipts for your family’s bookings. Your sagun ledger is deleted.",
+        "final": "This can’t be undone."
+      },
+      "confirmTitle": "Delete your account?",
+      "codeGoesTo": "To make sure it’s you, we’ve sent a code to <strong>{contact}</strong>. It works once, for 15 minutes.",
+      "code": "Code",
+      "keep": "Keep my account",
+      "deleteForGood": "Delete my account",
+      "deleted": "Your account is deleted",
+      "deletedBody": "{orders} and {tickets} no longer carry your name. You’re signed out on every device.",
+      "orders": "{count, plural, =0 {No orders} one {# order} other {# orders}}",
+      "tickets": "{count, plural, =0 {no tickets} one {# ticket} other {# tickets}}",
+      "home": "Back to Mela",
+      "deletedNothing": "You’re signed out on every device, and nothing you bought carried your name."
     }
   }
 }

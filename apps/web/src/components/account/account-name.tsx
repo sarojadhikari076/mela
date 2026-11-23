@@ -97,7 +97,11 @@ export function AccountName({ name, onSaved }: AccountNameProps) {
     <div className="flex items-center gap-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-sm text-muted">{t('name')}</span>
-        <span className="truncate font-medium">{name}</span>
+        {name === '' ? (
+          <span className="text-muted">{t('noName')}</span>
+        ) : (
+          <span className="truncate font-medium">{name}</span>
+        )}
       </div>
       <Button
         size="sm"
@@ -106,7 +110,7 @@ export function AccountName({ name, onSaved }: AccountNameProps) {
           setIsEditing(true);
         }}
       >
-        {t('editName')}
+        {name === '' ? t('addName') : t('editName')}
       </Button>
     </div>
   );

@@ -7,5 +7,6 @@ import { DomainError } from '#core/errors/domain-error.js';
 export class AccountOnTeamError extends DomainError {
   readonly code = 'ACCOUNT_ON_A_TEAM';
   readonly status = 409;
-  readonly title = 'This account is on an organiser’s team, so it is deleted from Mela Business';
+  readonly title =
+    'This account is on an organiser’s team, so delete it from Mela Business or the dashboard';
 }

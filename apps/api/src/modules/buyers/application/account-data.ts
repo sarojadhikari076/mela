@@ -57,6 +57,9 @@ export class AccountData {
 
   /** The worker sends it, so the answer is the same whether or not anything goes. */
   async requestDeletion(holder: AccountHolder, body: RequestAccountDeletion): Promise<void> {
+    // A team's account is closed from Mela Business, so it's never sent a code that can't work.
+    await this.erasure.assertAccountMayClose(holder.id);
+
     const contact = signInContactOf(holder);
     const language = body.language ?? DEFAULT_LANGUAGE;
 
@@ -67,6 +70,8 @@ export class AccountData {
 
   /** Irreversible, so the code is one asked for this and nothing else (`deletion`). */
   async delete(holder: AccountHolder, { code }: DeleteAccount): Promise<AccountDeletion> {
+    // Before the code is spent, so a refusal leaves it for whoever can still use it.
+    await this.erasure.assertAccountMayClose(holder.id);
     await this.codes.spend(signInContactOf(holder), code, 'deletion');
 
     return this.erasure.eraseAccount(holder.id, await this.contacts.reachable(holder));

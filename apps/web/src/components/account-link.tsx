@@ -1,15 +1,24 @@
 'use client';
 
 import { Person, PersonFill } from '@gravity-ui/icons';
-import { useBrowserValue } from '@mela/ui';
 import { useTranslations } from 'next-intl';
+import { useSyncExternalStore } from 'react';
 
-import { usePathname } from '../i18n/navigation';
-import { hasSignedInHint } from '../lib/buyer-auth';
+import { hasSignedInHint, SIGNED_IN_CHANGED } from '../lib/buyer-auth';
 
 import { AppLink } from './app-link';
 
 const signedIn = () => hasSignedInHint(document.cookie);
+const onServer = () => false;
+
+/** Signing in or out in this tab says so on the window; another tab's shows on the next page. */
+function subscribe(changed: () => void): () => void {
+  window.addEventListener(SIGNED_IN_CHANGED, changed);
+
+  return () => {
+    window.removeEventListener(SIGNED_IN_CHANGED, changed);
+  };
+}
 
 /**
  * Sign in, or the buyer's account once signed in (decision 1046), as an icon beside the menu. The
@@ -18,10 +27,7 @@ const signedIn = () => hasSignedInHint(document.cookie);
  */
 export function AccountLink() {
   const t = useTranslations('account.header');
-  // The header outlives navigation, so it reads the hint again on each page: signing in or out
-  // moves to another one, and the icon follows without a reload.
-  usePathname();
-  const isSignedIn = useBrowserValue(signedIn, false);
+  const isSignedIn = useSyncExternalStore(subscribe, signedIn, onServer);
   const Icon = isSignedIn ? PersonFill : Person;
   const label = isSignedIn ? t('account') : t('signIn');
 
