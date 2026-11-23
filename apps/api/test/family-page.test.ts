@@ -1,6 +1,7 @@
 /* eslint-disable max-lines -- one flow, the family's way in, proved end to end: access, delegates,
    codes and what the venue can't read belong together, and split they would each rebuild it. */
 import {
+  accountFamilySessionsSchema,
   DELEGATE_PERMISSIONS,
   FAMILY_TOKEN_HEADER,
   bookingMoneySchema,
@@ -19,14 +20,15 @@ import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
+import { ACCOUNT_CONTACT_REQUESTED_TOPIC } from '../src/modules/buyers/index.js';
 import { FAMILY_CODE_REQUESTED_TOPIC } from '../src/modules/hosts/index.js';
 
-import { createAccount, type Account } from './support/accounts.js';
+import { createAccount, DASHBOARD_ORIGIN, type Account } from './support/accounts.js';
 import { MoneyDesk, rupees } from './support/booking-money.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { fakeEmails } from './support/emails.js';
 import { fakeSms, type FakeSms } from './support/fake-sms.js';
-import { familyCodeHandler } from './support/handlers.js';
+import { accountContactHandler, familyCodeHandler } from './support/handlers.js';
 import { BookingDesk, type Venue } from './support/venue-bookings.js';
 import { QuoteDesk } from './support/venue-quotes.js';
 
@@ -544,5 +546,41 @@ describe('what the venue reads (rule 4)', () => {
 
     expect(venueSees).not.toContain('Ram Mama');
     expect(venueSees).not.toContain(uncle);
+  });
+});
+
+describe('a buyer account with the host’s mobile proved (decision 1033)', () => {
+  it('opens the family’s pages with no code of its own', async () => {
+    const mobile = newMobile();
+    const booking = await heldFor(mobile);
+    const account = await createAccount(app);
+    const accountHandler = accountContactHandler(app, fakeEmails().sender, sms.sender);
+    const asAccount = (method: 'get' | 'post', path: string) =>
+      http()
+        [method](`/v1/account${path}`)
+        .set('Cookie', account.cookie)
+        .set('Origin', DASHBOARD_ORIGIN);
+
+    await asAccount('post', '/contacts').send({ phone: mobile, country: 'NP' }).expect(202);
+
+    const queued = await prisma.outboxEvent.findFirstOrThrow({
+      where: {
+        topic: ACCOUNT_CONTACT_REQUESTED_TOPIC,
+        payload: { path: ['phone'], equals: e164(mobile) },
+      },
+      orderBy: { id: 'desc' },
+    });
+
+    await accountHandler.handle(queued.payload);
+    await asAccount('post', '/contacts/verify')
+      .send({ phone: mobile, country: 'NP', code: sms.codeFor(mobile) ?? '' })
+      .expect(200);
+
+    const { items } = accountFamilySessionsSchema.parse(
+      (await asAccount('get', '/family-sessions').expect(200)).body,
+    );
+
+    expect(items.map(({ phone }) => phone)).toEqual([e164(mobile)]);
+    expect(await bookingsOf(items[0]?.token ?? '')).toContain(booking.id);
   });
 });

@@ -40,6 +40,8 @@ model User {
   twoFactors  TwoFactor[]
   preference  UserPreference?
   devices     Device[]
+  // The addresses and mobiles a buyer account has proved (ADR 0012).
+  buyerContacts BuyerContact[]
 
   @@map("user")
 }

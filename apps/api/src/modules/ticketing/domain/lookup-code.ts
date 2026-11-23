@@ -30,9 +30,10 @@ export function newLookupCode(contact: LookupContact): string {
  * `privacy` opens a copy of someone's record and `erasure` destroys it, so they are deliberately
  * separate: a code asked for to download a file cannot be talked out of someone and spent on the
  * irreversible half. `family` proves a palace family's number for their booking's page (decision
- * 922), and opens nothing a buyer's code does.
+ * 922), and opens nothing a buyer's code does. `account` proves a contact for a buyer account (ADR
+ * 0012), which a code asked for Find my tickets can't be spent on.
  */
-export const LOOKUP_PURPOSES = ['tickets', 'privacy', 'erasure', 'family'] as const;
+export const LOOKUP_PURPOSES = ['tickets', 'privacy', 'erasure', 'family', 'account'] as const;
 
 export type LookupPurpose = (typeof LOOKUP_PURPOSES)[number];
 

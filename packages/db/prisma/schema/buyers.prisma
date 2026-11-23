@@ -1,0 +1,26 @@
+// Owned by the buyers module (ADR 0012, decision 1033).
+
+enum BuyerContactKind {
+  EMAIL
+  PHONE
+
+  @@map("buyer_contact_kind")
+}
+
+// An address or a mobile a buyer account proved with a code. The account reaches the orders placed
+// with it, and the family pages a mobile opens. One account holds a contact at a time: proving it
+// on another moves it there, as only the person holding it now could prove it.
+model BuyerContact {
+  id       String           @id @default(uuid(7)) @db.Uuid
+  userId   String           @map("user_id") @db.Uuid
+  kind     BuyerContactKind
+  // An address in lower case, or a mobile in E.164, as orders keep them.
+  value    String
+  provedAt DateTime         @map("proved_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([kind, value])
+  @@index([userId])
+  @@map("buyer_contact")
+}

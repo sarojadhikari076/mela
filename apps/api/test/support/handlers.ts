@@ -9,6 +9,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { FamilyBookings } from '../../src/modules/bookings/index.js';
+import { AccountContactCodeHandler } from '../../src/modules/buyers/index.js';
 import { EventsService } from '../../src/modules/events/index.js';
 import {
   DelegatesRepository,
@@ -163,5 +164,36 @@ export function functionFollower(app: INestApplicationContext) {
     app.get(FunctionPasses, { strict: false }),
     app.get(TenantContext, { strict: false }),
     app.get(ClsService, { strict: false }),
+  );
+}
+
+/**
+ * The handler that sends a buyer account's code for a contact (decision 1033), on the issuer Find my
+ * tickets uses, with the senders you give it.
+ */
+export function accountContactHandler(
+  app: INestApplicationContext,
+  emails: EmailSender,
+  sms: SmsSender = app.get(SmsSender, { strict: false }),
+) {
+  const issuer = new LookupCodeIssuer(
+    app.get(TicketLookupsRepository, { strict: false }),
+    emails,
+    sms,
+    app.get(CodeAllowance, { strict: false }),
+    app.get(EnvService, { strict: false }),
+    app.get(Clock, { strict: false }),
+  );
+
+  return new AccountContactCodeHandler(
+    NO_REGISTRY,
+    issuer,
+    app.get(OrdersRepository, { strict: false }),
+    new FamilyReach(
+      app.get(FamilyBookings, { strict: false }),
+      app.get(DelegatesRepository, { strict: false }),
+      app.get(FeatureGate, { strict: false }),
+      app.get(OrganizationLimits, { strict: false }),
+    ),
   );
 }

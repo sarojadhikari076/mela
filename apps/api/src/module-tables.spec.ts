@@ -63,6 +63,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
     'TicketTypeOptionGroup',
     'TicketTypePool',
   ],
+  buyers: ['BuyerContact'],
   checkin: ['Gate', 'Scan'],
   checkout: ['Checkout', 'CheckoutItem'],
   discovery: ['Artist', 'City', 'EventArtist', 'EventListing', 'Venue'],

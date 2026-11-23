@@ -151,6 +151,12 @@ Each checkout has a secret token, so only the buyer holding it can access it. A 
 ```
 POST /v1/ticket-lookups                 asks for a code by email, or by a mobile and its country (455)
 POST /v1/ticket-lookups/verify          spends the code, and returns the orders it opens
+GET  /v1/account/contacts               a signed-in account's proved contacts, its sign-in address first (1033)
+POST /v1/account/contacts               asks for a code to an address or a mobile, as Find my tickets does
+POST /v1/account/contacts/verify        spends the code; the contact joins this account, leaving any other
+DEL  /v1/account/contacts/:id           removes one of this account's own contacts; 404 for anyone else's
+GET  /v1/account/orders                 the orders the account's contacts reach, each with its open token
+GET  /v1/account/family-sessions        a family session for each proved mobile a booking knows
 GET  /v1/orders/:code                   with a signed x-order-token: the email's, or an SMS's shorter one; says who sold it (organiserName) and how it was paid (paidWith, 866)
 GET  /v1/orders/:code/tickets.pdf       with the same token
 POST /v1/buyer-data                     asks for a code, with a purpose (decisions 315 and 319)

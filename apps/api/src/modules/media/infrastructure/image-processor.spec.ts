@@ -91,5 +91,7 @@ describe('reencodeImage', () => {
 
     expect(bomb.length).toBeLessThan(1024 * 1024);
     await expect(reencodeImage(bomb, LIMITS)).rejects.toBeInstanceOf(InvalidImageError);
-  });
+    // Compressing 64 million black pixels takes seconds, more with every suite running at once in
+    // the commit hook; the time is the fixture's, not the refusal's.
+  }, 30_000);
 });

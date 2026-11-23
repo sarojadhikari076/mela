@@ -6,6 +6,7 @@ import { HeartbeatWorkerModule } from '#core/heartbeat/heartbeat-worker.module.j
 import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
 
 import { BookingsWorkerModule } from './modules/bookings/index.js';
+import { BuyersWorkerModule } from './modules/buyers/index.js';
 import { CatalogWorkerModule } from './modules/catalog/index.js';
 import { CheckoutWorkerModule } from './modules/checkout/index.js';
 import { ComplaintsWorkerModule } from './modules/complaints/index.js';
@@ -38,6 +39,7 @@ import { TicketingWorkerModule } from './modules/ticketing/index.js';
     InventoryWorkerModule,
     BookingsWorkerModule,
     HostsWorkerModule,
+    BuyersWorkerModule,
     MediaWorkerModule,
     OrganizationsWorkerModule,
     PaymentsWorkerModule,

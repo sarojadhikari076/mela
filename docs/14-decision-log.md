@@ -3365,3 +3365,11 @@ Actions now carry a value beside their id, such as which fee override of an orga
 
 The settings' groups and the "what it holds" summary move from the dashboard into `@mela/i18n` (`SETTING_GROUPS`, `heldValues`), so both say a setting alike. The actions table and the queries split by section, as one file each passed 300 lines. Only "View as organiser" stays the web's (decision 1031). **Why:** M7.
 
+### 1033. Buyer accounts reach orders and family pages through the contacts they prove (B1's API)
+
+**Decided:** A signed-in account reaches orders through its contacts: its own sign-in address once verified, and each address or mobile it proves with a one-time code. `buyer_contact` keeps the proved ones, one account holding a contact at a time; proving it on another account moves it, as only the person holding it now could type its code. Orders are found by Find my tickets' own `buyerOrdersWhere`, so a mobile merely typed on an order reaches nothing (decision 455). A proved mobile a palace booking knows gets a family session, as its texted code would have given (decision 923).
+
+The code goes through Find my tickets' issuer under a purpose of its own, `account`, so a code asked for one thing can't be spent on another. It goes only to a contact with something to open: its orders, or a booking at a venue approved to text (decision 738). So an account can't make Mela email or text a stranger. The texted code says it adds the number to an account. The emailed code reuses Find my tickets' email for now.
+
+`/v1/account/*` is for any signed-in account, staff's included, as everyone buys tickets; staff tenancy is unchanged. Integration tests prove each rule. **Rejected:** copying or re-pointing orders onto the account (ADR 0012 keeps orders where they are); refusing a contact another account holds (the person holding it now decides). **Why:** B1, the first of the buyer app's foundations.
+

@@ -292,6 +292,9 @@ export const en = {
         '{code} is your Mela code to DELETE your data, which cannot be undone. If you did not ask, ignore it.',
       family:
         "{code} is your Mela code to open your family's booking. It works for {minutes, number} minutes. Never share it.",
+
+      account:
+        '{code} is your Mela code to add this number to your account. It works for {minutes, number} minutes. Never share it.',
     },
   },
 } as const;

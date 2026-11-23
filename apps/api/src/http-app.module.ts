@@ -15,6 +15,7 @@ import { AbroadModule } from './modules/abroad/index.js';
 import { AuditModule } from './modules/audit/index.js';
 import { BookingsModule } from './modules/bookings/index.js';
 import { BoxOfficeModule } from './modules/box-office/index.js';
+import { BuyersModule } from './modules/buyers/index.js';
 import { CatalogModule } from './modules/catalog/index.js';
 import { CheckinModule } from './modules/checkin/index.js';
 import { CheckoutModule } from './modules/checkout/index.js';
@@ -71,6 +72,7 @@ import { VenuesModule } from './modules/venues/index.js';
     VenuesModule,
     BookingsModule,
     HostsModule,
+    BuyersModule,
     GiftsModule,
     AbroadModule,
     AuditModule,
