@@ -13,14 +13,13 @@ import {
   type PeakPriceInput,
   type PeakPriceView,
 } from '@mela/contracts';
-import { bikramSambatMonth } from '@mela/i18n';
+import { bikramSambatMonth, parsePercent, percentFieldText } from '@mela/i18n';
 import { FormTextField } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { basisPointsOf, percentOf } from '../../lib/venue-format';
 import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
 import { FormRadioGroup } from '../../shared/forms/form-radio-group';
 import { useVenueCall, VenueSheet } from '../../shared/forms/venue-sheet';
@@ -36,7 +35,7 @@ const peakFormSchema = (t: PeakWords) =>
       name: z.string().trim().min(1, t('nameRequired')).max(VENUE_NAME_MAX_LENGTH),
       appliesTo: z.enum(PEAK_PRICE_KINDS),
       months: z.array(z.string()),
-      uplift: z.string().refine((value) => (basisPointsOf(value) ?? 0) > 0, t('uplift')),
+      uplift: z.string().refine((value) => (parsePercent(value) ?? 0) > 0, t('uplift')),
       minimumPlates: z
         .string()
         .regex(/^(\d{1,5})?$/, t('wholeNumber'))
@@ -54,7 +53,7 @@ const toBody = ({ name, appliesTo, months, uplift, minimumPlates }: PeakValues) 
     name,
     appliesTo,
     months: appliesTo === 'MONTHS' ? months.map(Number).toSorted((a, b) => a - b) : [],
-    upliftBp: basisPointsOf(uplift) ?? 0,
+    upliftBp: parsePercent(uplift) ?? 0,
     minimumPlates: minimumPlates === '' ? null : Number(minimumPlates),
   }) satisfies PeakPriceInput;
 
@@ -78,7 +77,7 @@ export function PeakPriceSheet({ organizationId, item, onClose }: PeakPriceSheet
       name: item?.name ?? '',
       appliesTo: item?.appliesTo ?? 'SAAIT_DATES',
       months: item?.months.map(String) ?? [],
-      uplift: item ? percentOf(item.upliftBp) : '',
+      uplift: item ? percentFieldText(item.upliftBp) : '',
       minimumPlates: item?.minimumPlates === null || !item ? '' : String(item.minimumPlates),
     },
     mode: 'onTouched',

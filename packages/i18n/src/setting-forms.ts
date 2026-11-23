@@ -11,7 +11,7 @@ import {
 } from '@mela/contracts';
 import { formatAmount, parseAmount } from '@mela/pricing';
 
-import { parsePercent } from './fee-terms.js';
+import { parsePercent, percentFieldText } from './fee-terms.js';
 
 /** One input in a setting's editor. Every value is typed as text and parsed on the way out. */
 export type SettingField = { id: string; label: string; hint: string; isOptional: boolean };
@@ -221,13 +221,11 @@ function perCurrency(parts: readonly Part[]): SettingForm {
   };
 }
 
-const showPercent = (basisPoints: number) => String(basisPoints / 100);
-
 /** How each setting is edited (decision 500's Settings page). */
 export const SETTING_FORMS: Record<PlatformSettingKey, () => SettingForm> = {
   'fees.schedules': () =>
     perCurrency([
-      { suffix: 'percentBp', label: 'percent', parse: parsePercent, show: showPercent },
+      { suffix: 'percentBp', label: 'percent', parse: parsePercent, show: percentFieldText },
       { suffix: 'fixedMinor', label: 'plus', parse: parseAmount, show: formatAmount },
       { suffix: 'capMinor', label: 'at most', parse: parseAmount, show: formatAmount },
     ]),
@@ -253,7 +251,7 @@ export const SETTING_FORMS: Record<PlatformSettingKey, () => SettingForm> = {
   'payouts.holdDaysStandard': () => single('Days after payment', '0 to 90', wholeNumber(90)),
   'apps.minimumVersions': appVersions,
   'tax.entertainmentRateBp': () =>
-    single('Rate in percent', 'A percentage such as 5', parsePercent, showPercent),
+    single('Rate in percent', 'A percentage such as 5', parsePercent, percentFieldText),
 };
 
 /** Whether a stored value is still the default, which the page says beside it. */

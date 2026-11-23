@@ -104,6 +104,7 @@ export {
   FEE_OVERRIDE_STATE_LABELS,
   FEE_SOURCE_LABELS,
   parsePercent,
+  percentFieldText,
   TRUST_LEVEL_HINTS,
   TRUST_LEVEL_LABELS,
 } from './fee-terms.js';

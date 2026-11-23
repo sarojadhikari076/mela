@@ -9,10 +9,11 @@ import {
   type VenueAddOnView,
   type VenueSetup,
 } from '@mela/contracts';
+import { endsNextDay } from '@mela/contracts';
 import { bikramSambatMonth, formatMoney } from '@mela/i18n';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { clock, endsNextDay } from './venue-format';
+import { clock } from './venue-format';
 
 /**
  * What each row of the venue says under its name, in the account's language, as the dashboard's

@@ -4,10 +4,9 @@ import {
   type BookingTerms,
   type BookingTermsInput,
 } from '@mela/contracts';
+import { parsePercent, percentFieldText } from '@mela/i18n';
 import type { useTranslations } from 'use-intl';
 import { z } from 'zod';
-
-import { basisPointsOf, percentOf } from './venue-format';
 
 const DAYS = /^\d{1,3}$/;
 
@@ -15,7 +14,7 @@ type TermsWords = ReturnType<typeof useTranslations<'venue.terms'>>;
 
 /** The terms as typed: percentages and days as text, each cancellation rule a row. */
 export const termsFormSchema = (t: TermsWords) => {
-  const percent = z.string().refine((value) => basisPointsOf(value) !== null, t('percent'));
+  const percent = z.string().refine((value) => parsePercent(value) !== null, t('percent'));
   const days = z.string().regex(DAYS, t('days'));
 
   return z
@@ -32,7 +31,7 @@ export const termsFormSchema = (t: TermsWords) => {
         keepsMoreCloserIn(
           cancellation.map(({ daysBefore, keep }) => ({
             daysBefore: Number(daysBefore),
-            keepBp: basisPointsOf(keep) ?? 0,
+            keepBp: parsePercent(keep) ?? 0,
           })),
         ),
       { path: ['cancellation'], message: t('keepsMore') },
@@ -58,26 +57,26 @@ export const STARTING_TERMS: TermsValues = {
 };
 
 export const termsValuesOf = (terms: BookingTerms): TermsValues => ({
-  advance: percentOf(terms.advanceBp),
+  advance: percentFieldText(terms.advanceBp),
   balanceDueDays: String(terms.balanceDueDays),
   holdDays: String(terms.holdDays),
   guaranteeDays: String(terms.guaranteeDays),
   cancellation: terms.cancellation.map(({ daysBefore, keepBp }) => ({
     daysBefore: String(daysBefore),
-    keep: percentOf(keepBp),
+    keep: percentFieldText(keepBp),
   })),
   notes: terms.notes,
 });
 
 /** The form back to what the API takes: shares in basis points, days as numbers. */
 export const termsBody = (values: TermsValues): BookingTermsInput => ({
-  advanceBp: basisPointsOf(values.advance) ?? 0,
+  advanceBp: parsePercent(values.advance) ?? 0,
   balanceDueDays: Number(values.balanceDueDays),
   holdDays: Number(values.holdDays),
   guaranteeDays: Number(values.guaranteeDays),
   cancellation: values.cancellation.map(({ daysBefore, keep }) => ({
     daysBefore: Number(daysBefore),
-    keepBp: basisPointsOf(keep) ?? 0,
+    keepBp: parsePercent(keep) ?? 0,
   })),
   notes: values.notes.trim(),
 });

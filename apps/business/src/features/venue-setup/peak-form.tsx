@@ -7,7 +7,7 @@ import {
   type PeakPriceInput,
   type PeakPriceView,
 } from '@mela/contracts';
-import { bikramSambatMonth } from '@mela/i18n';
+import { bikramSambatMonth, parsePercent, percentFieldText } from '@mela/i18n';
 import { useState } from 'react';
 import { useForm, useWatch, type Control } from 'react-hook-form';
 import { View } from 'react-native';
@@ -18,7 +18,6 @@ import { ChoicesField } from '../../shared/choices-field';
 import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
 
 import { FormButtons, FormNote, FormProblem } from './venue-form-parts';
-import { basisPointsOf, percentOf } from './venue-format';
 
 type PeakWords = ReturnType<typeof useTranslations<'venue.peak'>>;
 
@@ -31,7 +30,7 @@ const peakFormSchema = (t: PeakWords) =>
       name: z.string().trim().min(1, t('nameRequired')).max(VENUE_NAME_MAX_LENGTH),
       appliesTo: z.enum(PEAK_PRICE_KINDS),
       months: z.array(z.string()),
-      uplift: z.string().refine((value) => (basisPointsOf(value) ?? 0) > 0, t('uplift')),
+      uplift: z.string().refine((value) => (parsePercent(value) ?? 0) > 0, t('uplift')),
       minimumPlates: z
         .string()
         .regex(/^(\d{1,5})?$/, t('wholeNumber'))
@@ -52,7 +51,7 @@ const peakBody = (values: PeakValues): PeakPriceInput => ({
     values.appliesTo === 'MONTHS'
       ? values.months.map(Number).sort((first, second) => first - second)
       : [],
-  upliftBp: basisPointsOf(values.uplift) ?? 0,
+  upliftBp: parsePercent(values.uplift) ?? 0,
   minimumPlates: values.minimumPlates === '' ? null : Number(values.minimumPlates),
 });
 
@@ -66,7 +65,7 @@ function peakValuesOf(item: PeakPriceView | undefined): PeakValues {
     name: item.name,
     appliesTo: item.appliesTo,
     months: item.months.map(String),
-    uplift: percentOf(item.upliftBp),
+    uplift: percentFieldText(item.upliftBp),
     minimumPlates: item.minimumPlates === null ? '' : String(item.minimumPlates),
   };
 }

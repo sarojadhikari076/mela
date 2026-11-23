@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ShiftInput, ShiftView } from '@mela/contracts';
+import { shiftEnd } from '@mela/contracts';
 import { useState } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { View } from 'react-native';
@@ -9,7 +10,6 @@ import { z } from 'zod';
 import { FormField, Notice } from '../../shared/form-parts';
 
 import { ClockField, FormButtons, FormNote } from './venue-form-parts';
-import { shiftEnd } from './venue-format';
 
 type ShiftWords = ReturnType<typeof useTranslations<'venue.shift'>>;
 

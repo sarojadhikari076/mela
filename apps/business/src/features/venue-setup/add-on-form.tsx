@@ -14,10 +14,10 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { amountText } from '../../shared/amount-text';
 import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
 
 import { FormButtons } from './venue-form-parts';
-import { amountText } from './venue-format';
 
 type AddOnWords = ReturnType<typeof useTranslations<'venue.addOn'>>;
 

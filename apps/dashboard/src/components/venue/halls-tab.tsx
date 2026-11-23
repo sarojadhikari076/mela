@@ -9,11 +9,12 @@ import {
   type ShiftView,
   type VenueSetup,
 } from '@mela/contracts';
+import { endsNextDay } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { clockTime, endsNextDay } from '../../lib/venue-format';
+import { clockTime } from '../../lib/venue-format';
 import { useVenueCall } from '../../shared/forms/venue-sheet';
 
 import { HallSheet } from './hall-sheet';

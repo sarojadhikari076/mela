@@ -17,10 +17,10 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { amountText } from '../../shared/amount-text';
 import { FormField, Notice } from '../../shared/form-parts';
 
 import { AddLineButton, FormButtons, LineField, SwitchCard } from './venue-form-parts';
-import { amountText } from './venue-format';
 
 type PackageWords = ReturnType<typeof useTranslations<'venue.package'>>;
 

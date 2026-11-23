@@ -1,15 +1,8 @@
+import { endsNextDay, shiftEnd } from '@mela/contracts';
+import { parsePercent, percentFieldText } from '@mela/i18n';
 import { describe, expect, it } from 'vitest';
 
-import {
-  basisPointsOf,
-  clockTime,
-  endsNextDay,
-  minutesOf,
-  percentOf,
-  percentText,
-  shiftEnd,
-  timeOf,
-} from './venue-format';
+import { clockTime, minutesOf, percentText, timeOf } from './venue-format';
 
 describe('a shift’s times', () => {
   it('read a time of day as minutes after midnight, and back', () => {
@@ -32,13 +25,13 @@ describe('a shift’s times', () => {
 
 describe('a percentage', () => {
   it('is kept as basis points, to two places and no more than 100%', () => {
-    expect(basisPointsOf('25')).toBe(2_500);
-    expect(basisPointsOf(' 12.5 ')).toBe(1_250);
-    expect(basisPointsOf('100')).toBe(10_000);
-    expect(basisPointsOf('100.01')).toBeNull();
-    expect(basisPointsOf('-5')).toBeNull();
-    expect(basisPointsOf('12.345')).toBeNull();
-    expect(percentOf(1_250)).toBe('12.5');
+    expect(parsePercent('25')).toBe(2_500);
+    expect(parsePercent(' 12.5 ')).toBe(1_250);
+    expect(parsePercent('100')).toBe(10_000);
+    expect(parsePercent('100.01')).toBeNull();
+    expect(parsePercent('-5')).toBeNull();
+    expect(parsePercent('12.345')).toBeNull();
+    expect(percentFieldText(1_250)).toBe('12.5');
   });
 });
 

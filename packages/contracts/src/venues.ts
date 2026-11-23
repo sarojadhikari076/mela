@@ -24,6 +24,17 @@ export const MENU_LINE_MAX_LENGTH = 120;
 /** A combined hall is two halls or more, and no palace has more than a handful to join. */
 export const MAX_HALL_PARTS = 8;
 export const MINUTES_IN_A_DAY = 1_440;
+
+/**
+ * A shift's end as it is stored (decision 672): a time at or before the start runs past midnight,
+ * so 18:00 to 01:00 ends at 1500, a day on. Forms ask two times of day, as a manager says them.
+ */
+export function shiftEnd(startMinute: number, endTime: number): number {
+  return endTime > startMinute ? endTime : endTime + MINUTES_IN_A_DAY;
+}
+
+/** Whether a shift runs into the next day, which its row says in words. */
+export const endsNextDay = (endMinute: number) => endMinute > MINUTES_IN_A_DAY;
 export const BASIS_POINTS = 10_000;
 export const MAX_CANCELLATION_TIERS = 6;
 export const BOOKING_NOTES_MAX_LENGTH = 2_000;

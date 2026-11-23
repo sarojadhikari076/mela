@@ -4,13 +4,14 @@ import { Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { venueControllerCreateShift, venueControllerUpdateShift } from '@mela/api-client';
 import type { ShiftInput, ShiftView } from '@mela/contracts';
+import { shiftEnd } from '@mela/contracts';
 import { FormTextField } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { minutesOf, shiftEnd, timeOf } from '../../lib/venue-format';
+import { minutesOf, timeOf } from '../../lib/venue-format';
 import { TimeOfDayField } from '../../shared/forms/time-of-day-field';
 import { useVenueCall, VenueSheet } from '../../shared/forms/venue-sheet';
 

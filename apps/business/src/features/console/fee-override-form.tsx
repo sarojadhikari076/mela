@@ -4,7 +4,7 @@ import {
   type CreateFeeOverride,
   type CurrencyCode,
 } from '@mela/contracts';
-import { currencySymbol, HOME_TIME_ZONE } from '@mela/i18n';
+import { currencySymbol, HOME_TIME_ZONE, parsePercent } from '@mela/i18n';
 import { parseAmount } from '@mela/pricing';
 import { Button } from 'heroui-native';
 import { useState } from 'react';
@@ -30,12 +30,6 @@ type Values = {
   validTo: string | null;
   reason: string;
 };
-
-const PERCENT = /^\d{1,3}(?:\.\d{1,2})?$/;
-
-/** "1.5" as 150 basis points; anything else the API's rule refuses. */
-const basisPointsOf = (percent: string) =>
-  PERCENT.test(percent.trim()) ? Math.round(Number(percent) * 100) : -1;
 
 /** Which form field each of the API's refusals belongs to. */
 const FIELD_OF: Partial<Record<string, keyof Values>> = {
@@ -71,7 +65,7 @@ export function FeeOverrideForm({ currency, onAdd }: FeeOverrideFormProps) {
 
     const parsed = createFeeOverrideSchema.safeParse({
       currency: values.currency,
-      percentBp: basisPointsOf(values.percent),
+      percentBp: parsePercent(values.percent) ?? -1,
       fixedMinor: values.fixed.trim() === '' ? 0 : (parseAmount(values.fixed) ?? -1),
       capMinor: parseAmount(values.cap) ?? -1,
       validFrom: values.validFrom ?? undefined,

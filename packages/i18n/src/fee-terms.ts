@@ -53,3 +53,6 @@ export function parsePercent(text: string): number | null {
 
   return basisPoints <= 10_000 ? basisPoints : null;
 }
+
+/** Basis points back to the percentage a field shows: 2500 is "25", 1250 is "12.5". */
+export const percentFieldText = (basisPoints: number) => String(basisPoints / 100);
