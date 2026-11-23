@@ -75,7 +75,43 @@ export const changePasswordRequestSchema = z
     message: 'Choose a password you’re not using now',
   });
 
+/**
+ * A first password for an account made by a code (decision 1058), which it needs before it owns an
+ * organisation, joins a team or holds a Mela role. The form asks twice, as a reset does.
+ */
+export const setPasswordSchema = resetPasswordSchema;
+
+/** The body of `POST /v1/me/password`: the password alone, checked against the same rules. */
+export const setPasswordRequestSchema = z.strictObject({ password: newPasswordSchema });
+
+/** The refusal an account made by a code meets at a team role, until it has a lasting way in. */
+export const SIGN_IN_METHOD_NEEDED = 'SIGN_IN_METHOD_NEEDED';
+
+/**
+ * What that refusal carries: whether a password can be set here. An account made by a mobile has
+ * no real address to sign in with, so it can't, and makes its business account with an email.
+ */
+export const signInMethodNeededSchema = z.object({ canSetPassword: z.boolean() });
+
+export type SignInMethodNeeded = z.infer<typeof signInMethodNeededSchema>;
+
+/** A refusal as the API client gives one: its code, and its own details. */
+type RefusalArgs = { code: string | null; meta: unknown };
+
+/** The refusal's details when a call met it, else null. Read loosely: a body may be anything. */
+export function signInMethodNeededOf(problem: RefusalArgs): SignInMethodNeeded | null {
+  if (problem.code !== SIGN_IN_METHOD_NEEDED) {
+    return null;
+  }
+
+  const parsed = signInMethodNeededSchema.safeParse(problem.meta);
+
+  return parsed.success ? parsed.data : { canSetPassword: false };
+}
+
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type SetPasswordInput = z.infer<typeof setPasswordSchema>;
+export type SetPasswordRequest = z.infer<typeof setPasswordRequestSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;

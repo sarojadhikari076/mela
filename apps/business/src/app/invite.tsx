@@ -11,6 +11,8 @@ import { useEffect } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { InviteScreen, type InvitationLook } from '../features/invite/invite-screen';
+import { FirstPasswordForm } from '../features/security/first-password-form';
+import { useFirstPassword } from '../features/security/use-first-password';
 import { DASHBOARD_URL } from '../lib/config';
 import { linkFragment } from '../lib/link';
 import { deviceAccountsQuery, useSwitchAccount } from '../shared/accounts';
@@ -62,11 +64,16 @@ export default function InviteRoute() {
   );
 
   const join = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (): Promise<'joined' | 'needsPassword'> => {
       const result = await attempt(
         () => invitationsControllerAccept({ client: api, body: { token: token ?? '' } }),
         t('unreachable'),
       );
+
+      // An account made by a code sets a password first, then joins (decision 1058).
+      if (!result.ok && firstPassword.meets(result)) {
+        return 'needsPassword';
+      }
 
       if (!result.ok || !result.data) {
         throw new Error(!result.ok && result.status === null ? t('unreachable') : t('joinFailed'));
@@ -74,11 +81,18 @@ export default function InviteRoute() {
 
       await auth.organization.setActive({ organizationId: result.data.id });
       await queryClient.invalidateQueries({ queryKey: ME_QUERY });
+
+      return 'joined';
     },
-    onSuccess: () => {
-      letInvitationGo();
-      router.dismissTo('/');
+    onSuccess: (outcome) => {
+      if (outcome === 'joined') {
+        letInvitationGo();
+        router.dismissTo('/');
+      }
     },
+  });
+  const firstPassword = useFirstPassword(() => {
+    join.mutate();
   });
 
   const leave = () => {
@@ -94,6 +108,11 @@ export default function InviteRoute() {
   return (
     <InviteScreen
       isInviteeOnPhone={invitee !== undefined}
+      firstPassword={
+        firstPassword.needed ? (
+          <FirstPasswordForm {...firstPassword.needed} onSend={firstPassword.send} />
+        ) : undefined
+      }
       isJoining={join.isPending}
       look={token === null ? { state: 'missing' } : (look.data ?? { state: 'loading' })}
       onAddInvitee={() => {

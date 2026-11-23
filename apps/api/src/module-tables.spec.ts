@@ -238,6 +238,9 @@ const FOREIGN_READS: Record<string, string> = {
     'A ledger row names its order: the balance groups proceeds by the event they came from, and ' +
     'the statement shows the order’s code. Writes to the ledger come from the order’s own ' +
     'transaction, through `LedgerService`.',
+  'platform-admin:Account':
+    '`pnpm platform:grant` runs without Nest, so it counts the sign-in methods itself and refuses an ' +
+    'account made by a code, as `SignInMethodPolicy` does in the console (decision 1058).',
   'platform-admin:Event': 'The console searches and lists events across every organisation.',
   'platform-admin:Issue': 'Urgent attendee reports on the overview.',
   'platform-admin:IssuedTicket': 'Tickets issued, as a platform health figure.',

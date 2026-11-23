@@ -13,8 +13,8 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 **The platform audit is under way** (23 Nov, owner's request): reviews of every app and package,
 reports and plan in `private/docs/audit-2026-11-23/` (git-ignored, `README.md` first); fixes go by
-severity, ecosystem seams only; doc 20 lists the open highs. Fixed: reads inside a transaction
-go through it (1055); lapsed holds, DB timeouts (1056); request keys per body, payouts' (1057).
+severity, ecosystem seams only; doc 20 lists the open highs. Fixed: transaction reads (1055);
+lapsed holds, DB timeouts (1056); request keys (1057); code-only accounts need a password (1058).
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
 door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.

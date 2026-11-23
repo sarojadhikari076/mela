@@ -26,6 +26,7 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { useAuthCalls } from '../../lib/browser/use-auth-calls';
 import { useProblem } from '../../lib/browser/use-problem';
 import { useResolver } from '../../lib/browser/use-resolver';
+import { useFirstPasswordStep } from '../../shared/first-password-step';
 import { CountryField } from '../../shared/forms/country-field';
 import { OffersField } from '../../shared/forms/offers-field';
 
@@ -85,6 +86,8 @@ export function CreateOrganizationForm({ offers, pageHost }: CreateOrganizationF
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [isEditingAddress, setIsEditingAddress] = useState(false);
+  // An account made by a code sets a password before it owns anything (decision 1058).
+  const firstPassword = useFirstPasswordStep();
   const { control, handleSubmit, formState, getFieldState, setError, setFocus, setValue } =
     useForm<CreateFormValues>({
       resolver: useResolver(RESOLVER),
@@ -111,6 +114,10 @@ export function CreateOrganizationForm({ offers, pageHost }: CreateOrganizationF
       return;
     }
 
+    if (!result.ok && firstPassword.meets(result)) {
+      return;
+    }
+
     if (!result.ok || !result.data) {
       setFormError(result.ok ? null : sayProblem(result));
       return;
@@ -126,6 +133,13 @@ export function CreateOrganizationForm({ offers, pageHost }: CreateOrganizationF
   }
 
   const showAddressField = isEditingAddress || Boolean(formState.errors.slug);
+
+  // On with what they asked for once it's set: the organisation, then two-step as for any owner.
+  const step = firstPassword.step(() => void handleSubmit(create)());
+
+  if (step !== null) {
+    return step;
+  }
 
   return (
     <Form

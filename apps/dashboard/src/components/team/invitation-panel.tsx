@@ -19,6 +19,7 @@ import { clearInvitationToken, takeInvitationToken } from '../../lib/browser/fra
 import { useAuthCalls } from '../../lib/browser/use-auth-calls';
 import { useProblem } from '../../lib/browser/use-problem';
 import { ButtonLink } from '../../shared/button-link';
+import { useFirstPasswordStep } from '../../shared/first-password-step';
 import { TextLink } from '../../shared/text-link';
 
 type Loaded = { token: string; invitation: InvitationPreview };
@@ -41,11 +42,71 @@ function Message({ title, body }: MessageProps) {
   );
 }
 
+export type JoinStepProps = { loaded: Loaded };
+
+/**
+ * Joining, for the invited address. An account made by a code sets a password first, here, and
+ * then joins (decision 1058).
+ */
+function JoinStep({ loaded }: JoinStepProps) {
+  const t = useTranslations('invite');
+  const sayProblem = useProblem();
+  const { runAuthCall } = useAuthCalls();
+  const router = useRouter();
+  const [isJoining, setIsJoining] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const firstPassword = useFirstPasswordStep();
+  const { token, invitation } = loaded;
+
+  async function join() {
+    setIsJoining(true);
+    setProblem(null);
+
+    const result = await attempt(
+      () => invitationsControllerAccept({ client: browserApi, body: { token } }),
+      t('unreachable'),
+    );
+
+    if (result.ok && result.data) {
+      const organizationId = result.data.id;
+
+      clearInvitationToken();
+      await runAuthCall(() => authClient.organization.setActive({ organizationId }));
+      router.replace('/');
+      router.refresh();
+    } else if (!result.ok && !firstPassword.meets(result)) {
+      setProblem(sayProblem(result, t('unreachable')));
+    }
+
+    setIsJoining(false);
+  }
+
+  const step = firstPassword.step(() => void join());
+
+  if (step !== null) {
+    return step;
+  }
+
+  return (
+    <>
+      {problem && <Problem message={problem} />}
+      <Button
+        fullWidth
+        isPending={isJoining}
+        onPress={() => {
+          void join();
+        }}
+      >
+        {t('join', { organisation: invitation.organizationName })}
+      </Button>
+    </>
+  );
+}
+
 export type InvitationPanelProps = { signedInEmail: string | null };
 
 export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
   const t = useTranslations('invite');
-  const sayProblem = useProblem();
   const roles = useTranslations('roles');
   const { runAuthCall } = useAuthCalls();
   const router = useRouter();
@@ -53,7 +114,6 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
   const [isGone, setIsGone] = useState(false);
   // Undefined until the browser takes over, because the server can't see a fragment.
   const token = useBrowserValue(takeInvitationToken, undefined);
-  const [isJoining, setIsJoining] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
@@ -74,29 +134,6 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
       }
     });
   }, [token, t]);
-
-  async function join({ token }: Loaded) {
-    setIsJoining(true);
-    setProblem(null);
-
-    const result = await attempt(
-      () => invitationsControllerAccept({ client: browserApi, body: { token } }),
-      t('unreachable'),
-    );
-
-    if (result.ok && result.data) {
-      const organizationId = result.data.id;
-
-      clearInvitationToken();
-      await runAuthCall(() => authClient.organization.setActive({ organizationId }));
-      router.replace('/');
-      router.refresh();
-    } else if (!result.ok) {
-      setProblem(sayProblem(result, t('unreachable')));
-    }
-
-    setIsJoining(false);
-  }
 
   async function signOut() {
     await runAuthCall(() => authClient.signOut());
@@ -135,19 +172,7 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
         </Paragraph>
       </div>
 
-      {problem && <Problem message={problem} />}
-
-      {isRightAccount && (
-        <Button
-          fullWidth
-          isPending={isJoining}
-          onPress={() => {
-            void join(loaded);
-          }}
-        >
-          {t('join', { organisation: invitation.organizationName })}
-        </Button>
-      )}
+      {isRightAccount && <JoinStep loaded={loaded} />}
 
       {signedInEmail !== null && !isRightAccount && (
         <div className="flex flex-col gap-3">

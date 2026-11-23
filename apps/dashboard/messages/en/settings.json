@@ -349,6 +349,14 @@
       "othersBody": "{count, plural, one {The other device is signed out straight away.} other {The other # devices are signed out straight away.}}",
       "keep": "Keep them",
       "othersDone": "Signed out everywhere else"
+    },
+    "firstPassword": {
+      "title": "Set a password first",
+      "body": "You signed in with a code. Running an organisation or joining a team needs a password, because the dashboard and Mela Business don’t sign in with codes. Owners, admins and finance then set up two-step verification too.",
+      "mobileBody": "This account was made with a mobile number, so it has no email to sign in with. Sign out, then make your business account with your email address.",
+      "formLabel": "Set a password",
+      "submit": "Set password and continue",
+      "saved": "Password set. We’ve emailed you to say so."
     }
   },
   "accountPage": {

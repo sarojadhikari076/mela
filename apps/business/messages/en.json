@@ -392,7 +392,9 @@
     "SLOT_IN_PAST": "That date has already passed",
     "SLOT_IS_FREE": "That slot is free, so hold it rather than wait for it",
     "BOOKING_TERMS_MISSING": "Save the venue’s booking terms first, so a hold knows how long it lasts",
-    "FORBIDDEN": "You don’t have permission to do that"
+    "FORBIDDEN": "You don’t have permission to do that",
+    "PASSWORD_ALREADY_SET": "This account already has a password. Change it from Security.",
+    "EMAIL_ADDRESS_NEEDED": "This account was made with a mobile number, so it has no email to sign in with. Make your business account with your email address."
   },
   "bookings": {
     "list": {
@@ -1967,6 +1969,14 @@
       "othersBody": "{count, plural, one {The other device is signed out straight away.} other {The other # devices are signed out straight away.}}",
       "keep": "Keep them",
       "othersDone": "Signed out everywhere else"
+    },
+    "firstPassword": {
+      "heading": "Set a password",
+      "title": "Set a password first",
+      "body": "You signed in with a code. Running an organisation or joining a team needs a password, because Mela Business and the dashboard don’t sign in with codes. Owners, admins and finance then set up two-step verification too.",
+      "mobileBody": "This account was made with a mobile number, so it has no email to sign in with. Sign out, then make your business account with your email address.",
+      "submit": "Set password and continue",
+      "saved": "Password set. We’ve emailed you to say so."
     }
   },
   "myOrganisations": {

@@ -206,6 +206,9 @@ packages/
   install signs the last one's session out and forgets its theme and lock (decision 994).
 - **Invitations** open in the app at the dashboard's path, `/invite#token`: join as the invitee,
   switching to or adding their account first if another is in use (decision 994).
+- **A first password.** An account made by a code meets `SIGN_IN_METHOD_NEEDED` creating an
+  organisation or joining a team; the sheet shows `FirstPasswordForm` in its place, sets the
+  password, and carries on with what was asked (decision 1058).
 
 ### Buyer accounts (decision 973, ADR 0012)
 

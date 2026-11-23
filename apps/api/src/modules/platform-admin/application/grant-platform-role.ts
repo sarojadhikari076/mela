@@ -1,4 +1,4 @@
-import type { PlatformRole } from '@mela/contracts';
+import { SOCIAL_PROVIDERS, type PlatformRole } from '@mela/contracts';
 import type { PrismaClient } from '@mela/db';
 
 import { SYSTEM_ACTOR } from '#core/audit/audit-log.js';
@@ -7,7 +7,7 @@ import { ROLE_LABELS } from '../domain/platform-roles.js';
 
 export type GrantResult =
   | { status: 'GRANTED' | 'UNCHANGED'; before: PlatformRole | null }
-  | { status: 'NO_ACCOUNT' | 'DISABLED' };
+  | { status: 'NO_ACCOUNT' | 'DISABLED' | 'NO_SIGN_IN_METHOD' };
 
 type GrantPlatformRoleArgs = { email: string; role: PlatformRole; operator: string };
 
@@ -36,6 +36,21 @@ export async function grantPlatformRole(
 
     if (user.platformRole === role) {
       return { status: 'UNCHANGED', before: role };
+    }
+
+    // Staff sign in with a password and a second factor, or Google or Apple; never a code (1058).
+    const waysIn = await transaction.account.count({
+      where: {
+        userId: user.id,
+        OR: [
+          { providerId: 'credential', password: { not: null } },
+          { providerId: { in: [...SOCIAL_PROVIDERS] } },
+        ],
+      },
+    });
+
+    if (waysIn === 0) {
+      return { status: 'NO_SIGN_IN_METHOD' };
     }
 
     await transaction.user.update({ where: { id: user.id }, data: { platformRole: role } });

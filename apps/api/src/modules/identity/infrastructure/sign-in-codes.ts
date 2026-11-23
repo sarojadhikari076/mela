@@ -14,6 +14,8 @@ import type { PrismaService } from '#core/database/prisma.service.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { toTextableNumber } from '#core/sms/phone-numbers.js';
 
+import { isStandInAddress } from '../domain/sign-in-methods.js';
+
 import { cookieLanguage } from './sign-up-language.js';
 
 export const SIGN_IN_CODE_REQUESTED_TOPIC = 'sign_in_code.requested';
@@ -47,10 +49,6 @@ const CLOSED_PHONE_PATHS: readonly string[] = [
  */
 function placeholderEmail(phone: string): string {
   return `${phone.replace(/^\+/, '')}@phone.invalid`;
-}
-
-function isPlaceholderEmail(email: unknown): boolean {
-  return typeof email === 'string' && /\.invalid$/i.test(email.trim());
 }
 
 type Body = Record<string, unknown> | null | undefined;
@@ -98,7 +96,7 @@ const EMAIL_CODE_PATHS: readonly string[] = [
 
 /** A code asked for, or typed, for an address that stands in for a mobile or an erased buyer. */
 export function isPlaceholderSignIn(path: string, body: Body): boolean {
-  return EMAIL_CODE_PATHS.includes(path) && isPlaceholderEmail(body?.email);
+  return EMAIL_CODE_PATHS.includes(path) && isStandInAddress(body?.email);
 }
 
 /**

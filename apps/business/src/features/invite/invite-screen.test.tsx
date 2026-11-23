@@ -1,6 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import type { InvitationPreview } from '@mela/contracts';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 import { renderScreen } from '../../../test/render';
 
@@ -49,6 +50,13 @@ describe('an invitation from its link', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Join Utsav Party Palace' }));
 
     expect(actions.onJoin).toHaveBeenCalled();
+  });
+
+  it('shows the first-password step in place of Join, for an account made by a code', async () => {
+    await openInvitation({ firstPassword: <Text>Set a password first</Text> });
+
+    expect(screen.getByText('Set a password first')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Join Utsav Party Palace' })).toBeNull();
   });
 
   it('offers to switch to the invited account when the phone already holds it', async () => {

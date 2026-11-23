@@ -34,6 +34,11 @@ export type InviteScreenProps = {
   onCreateAccount: () => void;
   onRetry: () => void;
   onLeave: () => void;
+  /**
+   * The first-password step, in place of Join, when the account was made by a code and the API
+   * asked for a lasting way in first (decision 1058).
+   */
+  firstPassword?: ReactNode;
 };
 
 type ShapedProps = { mark: ReactNode; title: string; body?: string; children?: ReactNode };
@@ -136,7 +141,14 @@ function NextStep({ invitation, signedInEmail, isInviteeOnPhone, ...on }: NextSt
  * An invitation to join a team, from its link (decision 994), as the dashboard's `/invite` page
  * shows it: who invited which address to do what, and the way in from wherever the phone is.
  */
-export function InviteScreen({ look, problem, onRetry, onLeave, ...rest }: InviteScreenProps) {
+export function InviteScreen({
+  look,
+  problem,
+  onRetry,
+  onLeave,
+  firstPassword,
+  ...rest
+}: InviteScreenProps) {
   const t = useTranslations('invite');
   const roles = useTranslations('roles');
   const leave = (
@@ -199,7 +211,7 @@ export function InviteScreen({ look, problem, onRetry, onLeave, ...rest }: Invit
       title={t('join', { organisation: invitation.organizationName })}
     >
       {problem !== null && <Notice status="danger" title={problem} />}
-      <NextStep invitation={invitation} {...rest} />
+      {firstPassword ?? <NextStep invitation={invitation} {...rest} />}
       {leave}
     </Shaped>
   );

@@ -268,7 +268,10 @@
     "SLOT_NOT_FOUND": "Choose a hall and shift this venue has",
     "SLOT_IN_PAST": "That date has already passed",
     "SLOT_IS_FREE": "That slot is free, so hold it rather than wait for it",
-    "BOOKING_TERMS_MISSING": "Save the venue’s booking terms first, so a hold knows how long it lasts"
+    "BOOKING_TERMS_MISSING": "Save the venue’s booking terms first, so a hold knows how long it lasts",
+    "SIGN_IN_METHOD_NEEDED": "Set a password, or connect Google or Apple, to continue",
+    "PASSWORD_ALREADY_SET": "This account already has a password. Change it from Security",
+    "EMAIL_ADDRESS_NEEDED": "This account was made with a mobile number, so it has no email to sign in with. Make your business account with your email address"
   },
   "limits": {
     "eventsLive": "live events",

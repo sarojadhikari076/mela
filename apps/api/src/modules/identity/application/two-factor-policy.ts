@@ -9,7 +9,9 @@ import { Injectable } from '@nestjs/common';
 import { EnvService } from '#core/config/env.service.js';
 
 import { TwoFactorRequiredError } from '../domain/identity-errors.js';
+import { hasLastingSignIn } from '../domain/sign-in-methods.js';
 
+import { refusal } from './sign-in-method-policy.js';
 import { UserDirectory } from './user-directory.js';
 
 /** Better Auth adds this to the session's user once its two-factor plugin is on. */
@@ -49,13 +51,11 @@ export class TwoFactorPolicy {
   async assertForPlatform(user: SessionUser): Promise<void> {
     const twoFactor = { enabled: user.twoFactorEnabled === true, enforced: this.enforced };
 
-    if (!twoFactor.enforced || twoFactor.enabled) {
+    if (!needsPlatformTwoFactor({ hasPassword: true, twoFactor })) {
       return;
     }
 
-    if (needsPlatformTwoFactor({ hasPassword: await this.users.hasPassword(user.id), twoFactor })) {
-      throw new TwoFactorRequiredError();
-    }
+    await this.refuseWithoutSecondFactor(user.id);
   }
 
   /** Cheap for almost everyone: only a privileged role without 2FA costs a query. */
@@ -66,8 +66,23 @@ export class TwoFactorPolicy {
       return;
     }
 
-    if (needsTwoFactor({ hasPassword: await this.users.hasPassword(user.id), twoFactor }, role)) {
+    await this.refuseWithoutSecondFactor(user.id);
+  }
+
+  /**
+   * A password asks for a second factor; Google or Apple checked who it is already (decision
+   * 249). An account with neither was made by a code before decision 1058 and got its role then,
+   * so it is stopped here too, and asked for a way in as a new one would be.
+   */
+  private async refuseWithoutSecondFactor(userId: string): Promise<void> {
+    const methods = await this.users.signInMethods(userId);
+
+    if (!methods || methods.password) {
       throw new TwoFactorRequiredError();
+    }
+
+    if (!hasLastingSignIn(methods)) {
+      throw refusal(methods);
     }
   }
 }

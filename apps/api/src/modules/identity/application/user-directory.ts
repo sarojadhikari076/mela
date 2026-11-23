@@ -1,7 +1,15 @@
-import { languageOf, type Language, type PlatformRole } from '@mela/contracts';
+import {
+  languageOf,
+  SOCIAL_PROVIDERS,
+  type Language,
+  type PlatformRole,
+  type SocialProvider,
+} from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
+
+import type { SignInMethods } from '../domain/sign-in-methods.js';
 
 /** Who someone is, and the language they read the dashboard in, which their emails come in. */
 export type UserSummary = { id: string; name: string; email: string; language: Language };
@@ -72,5 +80,36 @@ export class UserDirectory {
     });
 
     return count > 0;
+  }
+
+  /** Every way they sign in besides a code, and the address a password would sign in with. */
+  async signInMethods(userId: string): Promise<SignInMethods | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        email: true,
+        accounts: {
+          where: {
+            OR: [
+              { providerId: 'credential', password: { not: null } },
+              { providerId: { in: [...SOCIAL_PROVIDERS] } },
+            ],
+          },
+          select: { providerId: true },
+        },
+      },
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    const ids = user.accounts.map(({ providerId }) => providerId);
+
+    return {
+      email: user.email,
+      password: ids.includes('credential'),
+      providers: SOCIAL_PROVIDERS.filter((provider: SocialProvider) => ids.includes(provider)),
+    };
   }
 }

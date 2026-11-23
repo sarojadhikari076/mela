@@ -25,11 +25,14 @@ Sixteen area reviews, held in full in `private/docs/audit-2026-11-23/` on the ow
 `00-summary.md` is the ranked plan). None was critical and none found a cross-tenant read. The
 high ones still open, by the report's ID; decisions 1055 on fixed what it marks fixed.
 
-- **Auth and privacy.** A code-only account can own or administer with no second factor, and can't
-  sign in again once a phone session ends (PPL-01; the owner chose a password, or Google or Apple,
-  first). A proved phone reaches orders forever, though Nepal reissues numbers (PPL-02; the owner
-  chose 12 months). One secret derives every ticket key and HMAC, so a leak voids every ticket
+- **Auth and privacy.** A proved phone reaches orders forever, though Nepal reissues numbers
+  (PPL-02; the owner chose 12 months). One secret derives every ticket key and HMAC, so a leak voids every ticket
   (CAT-10).
+- **Code-made accounts at the business sign-up (decision 1058).** Someone who bought by emailed
+  code and then signs up on the dashboard or in Mela Business with the same address is told to
+  confirm it, but no code comes, as the address is already confirmed; the way in is Forgot
+  password, which sets their first password. An account made by a mobile can't become a business
+  account at all: it makes one with an email. Mela Business has no Google or Apple sign-in yet.
 - **Database.** `order_item` has no tenant columns and no ticket-type foreign key (CORE-02),
   cheapest before the 4 Dec wipe.
 - **Money.** A late wallet payment that can't become an order leaves no lasting owed-back record

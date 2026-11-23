@@ -12,6 +12,8 @@ const KNOWN = [
   'SLOT_IS_FREE',
   'BOOKING_TERMS_MISSING',
   'FORBIDDEN',
+  'PASSWORD_ALREADY_SET',
+  'EMAIL_ADDRESS_NEEDED',
 ] as const;
 
 const isKnown = (code: string | null): code is (typeof KNOWN)[number] =>
