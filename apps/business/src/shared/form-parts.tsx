@@ -106,6 +106,11 @@ type FormFieldProps<Values extends FieldValues, Output> = {
   /** On a card, the field takes the contrasting fill so it doesn't vanish into it (1015). */
   isOnCard?: boolean;
   /**
+   * One of a row of fields under a heading of their own, such as a choice's name, cost and stock:
+   * its label goes to VoiceOver and TalkBack alone.
+   */
+  isLabelHidden?: boolean;
+  /**
    * What the keyboard's Return key does: moves on to the next field, which the form focuses, or
    * sends the form. Left out, it only puts the keyboard away, as for a step that can't be undone.
    */
@@ -145,6 +150,7 @@ export function FormField<Values extends FieldValues, Output>({
   prefix,
   placeholder,
   isOnCard = false,
+  isLabelHidden = false,
   onReturn,
 }: FormFieldProps<Values, Output>) {
   // Taken apart, as the React Compiler's rules read the whole of `field` as a ref once its `ref` is used.
@@ -168,7 +174,7 @@ export function FormField<Values extends FieldValues, Output>({
 
   return (
     <TextField isDisabled={isDisabled} isInvalid={fieldState.invalid}>
-      <Label>{label}</Label>
+      {!isLabelHidden && <Label>{label}</Label>}
       {prefix === undefined ? (
         <Input {...input} />
       ) : (

@@ -8,8 +8,6 @@ import {
   organizationCountrySchema,
   organizationOffersSchema,
   SUPPORTED_CURRENCIES,
-  TIME_ZONES,
-  timeZoneLabel,
   updateOrganizationSchema,
   type Membership,
   type OrganizationOffers,
@@ -25,6 +23,7 @@ import { z } from 'zod';
 
 import { FormField, Notice } from '../../shared/form-parts';
 import { SelectField } from '../../shared/select-field';
+import { zoneOptions } from '../../shared/zone-options';
 
 const generalSchema = z.object({
   name: createOrganizationSchema.shape.name,
@@ -121,15 +120,7 @@ function PlaceFields({ control }: FieldsProps) {
       (option) => option !== undefined,
     );
   }, [names, locale]);
-  // The zone stored stays listed even where it's outside the fixed list, first, so it never blanks.
-  const zones = useMemo(
-    () =>
-      [...new Set([canonicalTimeZone(zone.value), ...TIME_ZONES])].map((id) => ({
-        value: id,
-        label: timeZoneLabel(id),
-      })),
-    [zone.value],
-  );
+  const zones = useMemo(() => zoneOptions(zone.value), [zone.value]);
 
   return (
     <>

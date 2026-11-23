@@ -61,6 +61,11 @@ const PAGE_SHEETS = [
   'event-guest',
   'guest-import',
   'event-allocation',
+  // Setting an event up (decision 1023): the wizard and every form longer than a field or two.
+  'event-new',
+  'event-ticket',
+  'event-option',
+  'event-promo',
 ] as const;
 
 /**
@@ -79,6 +84,8 @@ const FITTED_SHEETS = [
   'profile',
   'team-invite',
   'team-role',
+  'event-category',
+  'event-pool',
 ] as const;
 
 /** A sheet as tall as what it holds, with its grabber (991). */
@@ -118,6 +125,13 @@ const PAGES = [
   'event-door',
   'event-guests',
   'event-box-office',
+  'event-tickets',
+  'event-options',
+  'event-capacity',
+  'event-promotions',
+  'event-settings',
+  'event-attendees',
+  'event-issues',
   'statement',
   'entertainment-tax',
 ] as const;

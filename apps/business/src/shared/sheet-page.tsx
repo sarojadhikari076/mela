@@ -2,11 +2,12 @@ import { Sheet } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
 import { Stack, useRouter } from 'expo-router';
 import { CloseButton } from 'heroui-native';
-import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { useRef, type ReactNode } from 'react';
+import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { SheetCancel } from './sheet-cancel';
+import { SheetToTopContext } from './sheet-to-top';
 
 type SheetPageProps = { title: string; children: ReactNode };
 
@@ -16,11 +17,17 @@ type SheetPageProps = { title: string; children: ReactNode };
  * button while a field has it, and putting the keyboard away as it's dragged.
  */
 export function SheetPage({ title, children }: SheetPageProps) {
+  const scroll = useRef<ScrollViewInstance>(null);
+  const toTop = () => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  };
+
   return (
-    <>
+    <SheetToTopContext value={toTop}>
       <Stack.Screen options={{ title }} />
       <SheetCancel />
       <ScrollView
+        ref={scroll}
         automaticallyAdjustKeyboardInsets
         contentContainerClassName="gap-5 px-5 pb-3 pt-4"
         contentInsetAdjustmentBehavior="automatic"
@@ -30,7 +37,7 @@ export function SheetPage({ title, children }: SheetPageProps) {
       >
         {children}
       </ScrollView>
-    </>
+    </SheetToTopContext>
   );
 }
 

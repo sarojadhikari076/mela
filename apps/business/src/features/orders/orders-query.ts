@@ -1,9 +1,11 @@
 import {
+  ordersControllerAttendees,
   ordersControllerAudience,
   ordersControllerFind,
   ordersControllerListAll,
 } from '@mela/api-client';
 import {
+  attendeeListSchema,
   audienceListSchema,
   orderDetailSchema,
   orderListSchema,
@@ -65,6 +67,27 @@ export const audienceQuery = (organizationId: string, q: string) =>
       });
 
       return audienceListSchema.parse(reply.data);
+    },
+    getNextPageParam: nextPage,
+  });
+
+/**
+ * Everyone with a ticket to one event, a ticket a row (decision 1023), matching a name, an email,
+ * an order code or a door code. Under the orders' key, so a refund that voids a ticket shows here.
+ */
+export const attendeesQuery = (organizationId: string, eventId: string, q: string) =>
+  infiniteQueryOptions({
+    queryKey: [...ordersKey(organizationId), 'attendees', eventId, q] as const,
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const reply = await ordersControllerAttendees({
+        client: api,
+        path: { orgId: organizationId, eventId },
+        query: { page: pageParam, pageSize: PAGE_SIZE, q: q === '' ? undefined : q },
+        throwOnError: true,
+      });
+
+      return attendeeListSchema.parse(reply.data);
     },
     getNextPageParam: nextPage,
   });

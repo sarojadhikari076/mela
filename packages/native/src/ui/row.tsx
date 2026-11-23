@@ -11,7 +11,7 @@ import { Platform, View } from 'react-native';
 
 import { Text } from '../text';
 
-import { Icon } from './icon';
+import { Icon, type IconName } from './icon';
 
 /** What a row's second line says by its colour, beside its words. */
 export type RowTone = 'muted' | 'warning' | 'danger' | 'success';
@@ -47,11 +47,12 @@ export type ListRowProps = {
   onPress?: () => void;
   /**
    * What a press does, which the row's end says: opens a page (a chevron, the default), opens a
-   * menu of what to do with it (an ellipsis), or does what its title says after a yes, such as
+   * menu of what to do with it (an ellipsis), leaves the app for the browser (an arrow out, as
+   * iOS's Settings marks a link to the web), or does what its title says after a yes, such as
    * releasing a hold (nothing at its end: the house's accent is red, so its title stays in the
    * body's colour rather than read as a danger).
    */
-  pressOpens?: 'page' | 'menu' | 'action';
+  pressOpens?: 'page' | 'menu' | 'browser' | 'action';
   /** As a finger lands, before it lifts: where a row starts reading what it opens. */
   onPressIn?: () => void;
   accessibilityLabel?: string;
@@ -139,8 +140,16 @@ function RowEnd({ value, valueDetail, trailing, valueTone = 'foreground' }: RowE
   );
 }
 
+/** Each end's glyph, the ellipsis and the arrow out drawn a little larger than the chevron. */
+const END_ICONS = {
+  page: { name: 'chevronRight', size: 13 },
+  menu: { name: 'more', size: 15 },
+  browser: { name: 'external', size: 13 },
+} as const satisfies Record<string, { name: IconName; size: number }>;
+
 /**
- * What a row's end shows of where a press goes: a chevron for a page, an ellipsis for a menu.
+ * What a row's end shows of where a press goes: a chevron for a page, an ellipsis for a menu, an
+ * arrow out for the browser.
  * A choice, or an action such as signing out, ends with neither: it opens nothing.
  */
 function rowEnd({
@@ -191,8 +200,8 @@ export function ListRow({
       <RowEnd trailing={trailing} value={value} valueDetail={valueDetail} valueTone={valueTone} />
       {end !== null && (
         <Icon
-          name={end === 'menu' ? 'more' : 'chevronRight'}
-          size={end === 'menu' ? 15 : 13}
+          name={END_ICONS[end].name}
+          size={END_ICONS[end].size}
           tone="muted"
           weight="semibold"
         />

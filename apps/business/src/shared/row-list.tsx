@@ -19,6 +19,8 @@ export type Row = {
   /** Beside it, such as a chip. A row that opens something ends in a chevron too. */
   suffix?: ReactNode;
   onPress?: () => void;
+  /** Where a press goes, which the row's end shows: a page of the app, or the browser. */
+  opens?: 'page' | 'browser';
   /** What VoiceOver and TalkBack say for a row that opens something, where its title isn't enough. */
   accessibilityLabel?: string;
 };
@@ -44,6 +46,7 @@ export function RowList({ rows, look = 'plain' }: RowListProps) {
           key={row.key}
           leading={row.icon && <IconTile name={row.icon} tone={row.iconTone} />}
           onPress={row.onPress}
+          pressOpens={row.opens}
           subtitle={row.description}
           title={row.title}
           trailing={row.suffix}

@@ -191,7 +191,7 @@ export function Checklist({ readiness }: ChecklistProps) {
   const t = useTranslations('events');
 
   return (
-    <Section footer={readiness.isReady ? undefined : t('finishOnDashboard')} title={t('checklist')}>
+    <Section footer={readiness.isReady ? undefined : t('finishBelow')} title={t('checklist')}>
       <ListCard inset="leading">
         {readiness.checks.map(({ check, isDone, isRequired }) => {
           const look = CHECK_LOOKS[isDone ? 'done' : isRequired ? 'needed' : 'optional'];

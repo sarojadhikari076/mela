@@ -10,6 +10,7 @@ import { Notice } from '@mela/native/ui/notice';
 import { Section } from '@mela/native/ui/section';
 import { StatsSkeleton } from '@mela/native/ui/skeletons';
 import { Button } from 'heroui-native';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -21,7 +22,7 @@ import { Checklist, Cover, Header, Refunds, SalesFigures, TicketSales } from './
 export type EventAction = (typeof EVENT_ACTIONS)[number];
 
 /** The pages that run an event, each shown to the roles that can read it. */
-export const RUN_PLACES = ['door', 'guests', 'boxOffice'] as const;
+export const RUN_PLACES = ['door', 'attendees', 'guests', 'boxOffice', 'issues'] as const;
 
 export type RunPlace = (typeof RUN_PLACES)[number];
 
@@ -41,6 +42,8 @@ export type EventScreenProps = {
   /** The pages that run it which the account's role can read. */
   places: readonly RunPlace[];
   onPlace: (place: RunPlace) => void;
+  /** The pages that set it up, for a role that can change it (decision 1023). */
+  setup?: ReactNode;
   isRefreshing: boolean;
   onRefresh: () => void;
 };
@@ -50,11 +53,13 @@ const PLACE_ICONS: Record<RunPlace, IconName> = {
   door: 'scan',
   guests: 'guests',
   boxOffice: 'boxOffice',
+  attendees: 'person',
+  issues: 'issue',
 };
 
 type RunProps = Pick<EventScreenProps, 'places' | 'onPlace'>;
 
-/** The door, the guest list and the box office: running it, each on its own page. */
+/** The door, its attendees, the guest list, the box office and its issues, each on its own page. */
 function Run({ places, onPlace }: RunProps) {
   const t = useTranslations('events.run');
 
@@ -202,6 +207,7 @@ export function EventScreen(props: EventScreenProps) {
         />
       )}
       {event.status === 'DRAFT' && readiness && <Checklist readiness={readiness} />}
+      {props.setup}
       {props.places.length > 0 && <Run onPlace={props.onPlace} places={props.places} />}
       <Sales sales={props.sales} salesFailed={props.salesFailed} />
       <Actions isBusy={isBusy} onAction={props.onAction} readiness={readiness} />

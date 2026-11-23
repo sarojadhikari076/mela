@@ -88,6 +88,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Push: a new enquiry, a payment due tomorrow, the morning's functions (decision 1001). The
     // icon Android shows in its status bar is the mark alone, in white.
     ['expo-notifications', { icon: './assets/monochrome-icon.png', color: '#e50914' }],
+    // An event's cover and logo, from the phone's photos (decision 1023). Never the camera.
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'Mela Business opens your photos so you can choose an event’s images.',
+        cameraPermission: false,
+        microphonePermission: false,
+      },
+    ],
     // Inter, as on the dashboard, named by its PostScript names so one name works on iOS and
     // Android alike (decision 994). Nepali falls back to the phone's own Devanagari font.
     [

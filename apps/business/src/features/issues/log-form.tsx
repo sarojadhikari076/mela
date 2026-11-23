@@ -33,6 +33,8 @@ type LogValues = z.infer<ReturnType<typeof logSchema>>;
 
 export type LogFormProps = {
   events: EventView[];
+  /** The event it's logged at to start with, when an event's own Issues page opened it. */
+  startEventId?: string;
   /** Null once logged, else why not. */
   onLog: (eventId: string, issue: LogIssue) => Promise<string | null>;
 };
@@ -41,10 +43,12 @@ export type LogFormProps = {
  * Logging an item handed in or a problem the team spotted (doc 23's M5), at one of the events on
  * sale; a found item is then matched to a lost report from its own screen.
  */
-export function LogForm({ events, onLog }: LogFormProps) {
+export function LogForm({ events, startEventId, onLog }: LogFormProps) {
   const t = useTranslations('issues');
   const schema = useMemo(() => logSchema(t), [t]);
-  const [eventId, setEventId] = useState(events[0]?.id ?? '');
+  const [eventId, setEventId] = useState(
+    events.find(({ id }) => id === startEventId)?.id ?? events[0]?.id ?? '',
+  );
   const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm({
     resolver: zodResolver(schema),

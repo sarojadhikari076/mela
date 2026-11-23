@@ -1,6 +1,5 @@
 import { BASIS_POINTS, MINUTES_IN_A_DAY, type Language } from '@mela/contracts';
 import { inNepaliDigits, timeOf } from '@mela/i18n';
-import { formatAmount } from '@mela/pricing';
 
 const PERCENT = /^\d{1,3}(?:\.\d{1,2})?$/;
 
@@ -41,5 +40,5 @@ export function basisPointsOf(percent: string): number | null {
 /** Basis points back to the percentage a field shows: 2500 is "25", 1250 is "12.5". */
 export const percentOf = (basisPoints: number) => String(basisPoints / 100);
 
-/** An amount for a field, as a palace types one: "80000", or "1950.50" where there are paisa. */
-export const amountText = (amountMinor: number) => formatAmount(amountMinor).replace(/\.00$/, '');
+// Shared with the event setup's prices (decision 1023).
+export { amountText } from '../../shared/amount-text';

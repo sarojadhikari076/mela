@@ -1,3 +1,4 @@
+import { roleCan } from '@mela/contracts';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -10,7 +11,7 @@ import {
 } from '../../features/events/events-query';
 import { EventsScreen } from '../../features/events/events-screen';
 import { useActiveOrganisation } from '../../shared/organisations';
-import { TabHeader } from '../../shared/tab-header';
+import { HeaderAction, TabHeader } from '../../shared/tab-header';
 import { usePull } from '../../shared/use-pull';
 import { useSettled } from '../../shared/use-settled';
 
@@ -19,10 +20,13 @@ const SEARCH_DELAY_MS = 300;
 /** The Events tab (doc 23's M5): the organisation's events and what each has sold. */
 export default function EventsRoute() {
   const t = useTranslations('events');
+  const words = useTranslations('eventSetup');
   const router = useRouter();
   const { organisation } = useActiveOrganisation();
   const organizationId = organisation?.id ?? '';
   const enabled = organisation !== null;
+  // A new event is a draft only the roles that can change events may make (decision 1023).
+  const canCreate = organisation !== null && roleCan(organisation.role, 'write', 'Event');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<EventStatus | null>(null);
   const q = useSettled(search.trim(), SEARCH_DELAY_MS);
@@ -40,7 +44,22 @@ export default function EventsRoute() {
       events={events.data?.pages.flatMap(({ items }) => items)}
       failed={events.isError}
       hasMore={events.hasNextPage}
-      header={<TabHeader title={t('tab')} />}
+      header={
+        <TabHeader
+          action={
+            canCreate && (
+              <HeaderAction
+                icon="add"
+                label={words('newEvent')}
+                onPress={() => {
+                  router.push('/event-new');
+                }}
+              />
+            )
+          }
+          title={t('tab')}
+        />
+      }
       isRefreshing={pull.isRefreshing}
       onMore={() => {
         if (!events.isFetchingNextPage) {

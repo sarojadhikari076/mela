@@ -22,10 +22,18 @@ export const issuesKey = (organizationId: string) => ['issues', organizationId] 
 
 export type IssueFilter = (typeof ISSUE_STATUS_FILTERS)[number];
 
-/** The inbox: what's still to do by default, the latest activity first. */
-export const issueListQuery = (organizationId: string, q: string, status: IssueFilter) =>
+/**
+ * The inbox: what's still to do by default, the latest activity first; one event's alone when it's
+ * given, as the event's own Issues page lists them (decision 1023).
+ */
+export const issueListQuery = (
+  organizationId: string,
+  q: string,
+  status: IssueFilter,
+  eventId: string | null = null,
+) =>
   infiniteQueryOptions({
-    queryKey: [...issuesKey(organizationId), 'list', q, status] as const,
+    queryKey: [...issuesKey(organizationId), 'list', q, status, eventId] as const,
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
       const reply = await issuesControllerList({
@@ -35,6 +43,7 @@ export const issueListQuery = (organizationId: string, q: string, status: IssueF
           page: pageParam,
           pageSize: PAGE_SIZE,
           q: q === '' ? undefined : q,
+          eventId: eventId ?? undefined,
           status,
           sort: 'lastActivityAt',
           dir: 'desc',

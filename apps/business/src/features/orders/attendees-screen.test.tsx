@@ -1,0 +1,90 @@
+import { describe, expect, it, jest } from '@jest/globals';
+import type { Attendee } from '@mela/contracts';
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import { renderScreen } from '../../../test/render';
+
+import { AttendeesScreen, type AttendeesScreenProps } from './attendees-screen';
+
+const id = (n: number) => `019a0000-0000-7000-8000-${String(n).padStart(12, '0')}`;
+
+const ASHA: Attendee = {
+  id: id(1),
+  ticketName: 'Weekend Pass',
+  manualCode: 'K7Q2-9XZ4',
+  status: 'VALID',
+  holderName: 'Asha Gurung',
+  buyerName: 'Ram Gurung',
+  email: 'asha@example.com',
+  orderId: id(2),
+  orderCode: 'MEL-4821',
+  isGuest: false,
+};
+
+const BIKASH: Attendee = {
+  ...ASHA,
+  id: id(3),
+  status: 'VOID',
+  holderName: 'Bikash Rai',
+  buyerName: 'Bikash Rai',
+  orderId: id(4),
+  orderCode: 'MEL-4822',
+  manualCode: 'P3LM-2ABC',
+  isGuest: true,
+};
+
+function attendees(change: Partial<AttendeesScreenProps> = {}): AttendeesScreenProps {
+  return {
+    search: '',
+    onSearch: jest.fn(),
+    attendees: [ASHA, BIKASH],
+    failed: false,
+    onRetry: jest.fn(),
+    hasMore: false,
+    onMore: jest.fn(),
+    isRefreshing: false,
+    onRefresh: jest.fn(),
+    onOpen: jest.fn(),
+    isSharing: false,
+    onShare: jest.fn(),
+    ...change,
+  };
+}
+
+describe('an event’s attendees in Mela Business (decision 1023)', () => {
+  it('lists each ticket holder with their ticket and door code, and opens the order', async () => {
+    const props = attendees();
+
+    await renderScreen(<AttendeesScreen {...props} />);
+
+    expect(screen.getByText('Weekend Pass · Booked by Ram Gurung')).toBeOnTheScreen();
+    expect(screen.getByText('Weekend Pass · Void · Guest')).toBeOnTheScreen();
+    expect(screen.getByText('K7Q2-9XZ4')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('Bikash Rai'));
+    expect(props.onOpen).toHaveBeenCalledWith(BIKASH.orderId);
+    await fireEvent.press(screen.getByText('Share as CSV'));
+    expect(props.onShare).toHaveBeenCalled();
+  });
+
+  it('says who appears here while the event has nobody yet', async () => {
+    await renderScreen(<AttendeesScreen {...attendees({ attendees: [] })} />);
+    expect(screen.getByText('No attendees yet')).toBeOnTheScreen();
+  });
+
+  it('says a search found nobody, and how to find them', async () => {
+    await renderScreen(<AttendeesScreen {...attendees({ attendees: [], search: 'zz' })} />);
+    expect(screen.getByText('Nobody found')).toBeOnTheScreen();
+    expect(screen.getByText('Try another name, email or code.')).toBeOnTheScreen();
+  });
+
+  it('offers nothing to share or search before anyone has a ticket', async () => {
+    await renderScreen(<AttendeesScreen {...attendees({ attendees: [] })} />);
+    expect(screen.queryByText('Share as CSV')).toBeNull();
+    expect(screen.queryByLabelText('Search attendees')).toBeNull();
+  });
+
+  it('holds the CSV button while one is on its way to the share sheet', async () => {
+    await renderScreen(<AttendeesScreen {...attendees({ isSharing: true })} />);
+    expect(screen.getByText('Share as CSV')).toBeDisabled();
+  });
+});

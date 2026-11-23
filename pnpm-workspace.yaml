@@ -282,6 +282,8 @@ catalogs:
     expo-symbols: 58.0.5
     # Event artwork, cached on disk with a placeholder colour while it loads (doc 23's stack).
     expo-image: 58.0.18
+    # An event's cover and logo picked from the phone's photos (decision 1023): Expo's own set.
+    expo-image-picker: 58.0.10
     # Recycling lists for orders, events, issues and bookings (doc 23's stack). JavaScript only in
     # v2, on the New Architecture, so no native build changes with it.
     '@shopify/flash-list': 2.3.2

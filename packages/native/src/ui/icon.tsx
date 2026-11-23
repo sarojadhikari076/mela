@@ -47,6 +47,8 @@ export const ICONS = {
   edit: { ios: 'pencil', android: 'edit' },
   enquiry: { ios: 'questionmark.bubble', android: 'contact_support' },
   event: { ios: 'ticket', android: 'confirmation_number' },
+  // Out of the app, to the browser: a row's end for a link to the web (decision 1023).
+  external: { ios: 'arrow.up.right', android: 'open_in_new' },
   faceId: { ios: 'faceid', android: 'fingerprint' },
   food: { ios: 'fork.knife', android: 'restaurant' },
   function: { ios: 'party.popper', android: 'celebration' },
@@ -99,6 +101,12 @@ export const ICONS = {
   sparkles: { ios: 'sparkles', android: 'auto_awesome' },
   sun: { ios: 'sun.max', android: 'light_mode' },
   switch: { ios: 'arrow.left.arrow.right', android: 'swap_horiz' },
+  // An event's setup (decision 1023): its tickets, its options, its shared capacity, its codes.
+  ticket: { ios: 'ticket', android: 'confirmation_number' },
+  options: { ios: 'list.bullet.rectangle', android: 'checklist' },
+  capacity: { ios: 'gauge.with.dots.needle.33percent', android: 'speed' },
+  promo: { ios: 'tag', android: 'sell' },
+  photo: { ios: 'photo', android: 'image' },
   team: { ios: 'person.3', android: 'groups' },
   torch: { ios: 'flashlight.on.fill', android: 'flashlight_on' },
   trendDown: { ios: 'arrow.down.right', android: 'trending_down' },
