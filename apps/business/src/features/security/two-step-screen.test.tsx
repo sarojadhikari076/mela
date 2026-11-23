@@ -5,6 +5,18 @@ import { renderScreen } from '../../../test/render';
 
 import { TwoStepScreen, type TwoStepScreenProps } from './two-step-screen';
 
+// The backup codes hold the screen until they're saved (decision 1063).
+const mockLetGo = jest.fn();
+const mockHolds: boolean[] = [];
+
+jest.mock('expo-router', () => ({
+  usePreventRemove: (isHeld: boolean) => {
+    mockHolds.push(isHeld);
+
+    return mockLetGo;
+  },
+}));
+
 const SETUP = {
   totpURI: 'otpauth://totp/Mela:admin%40mela.com?secret=JBSWY3DPEHPK3PXP&issuer=Mela',
   backupCodes: ['aaaa-1111', 'bbbb-2222'],
@@ -54,6 +66,9 @@ describe('Settings › Security › Two-step verification', () => {
     expect(props.onVerify).toHaveBeenCalledWith('123456');
     expect(screen.getByText('aaaa-1111')).toBeTruthy();
     expect(props.onShareCodes).toHaveBeenCalledWith(SETUP.backupCodes);
+    // Held while the codes showed, let go by saving them, before leaving (decision 1063).
+    expect(mockHolds).toContain(true);
+    expect(mockLetGo).toHaveBeenCalled();
     expect(props.onDone).toHaveBeenCalled();
   });
 

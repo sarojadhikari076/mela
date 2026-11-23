@@ -8,7 +8,7 @@ import { poolsQuery } from '../features/event-setup/setup-queries';
 import { useSetupCall } from '../features/event-setup/use-setup-call';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { FormSheet } from '../shared/sheet-page';
+import { FormSheet, SheetWaiting } from '../shared/sheet-page';
 
 /** An event › Shared capacity › a pool, or a new one, as a fitted sheet (decision 1023). */
 export default function EventPoolRoute() {
@@ -21,7 +21,7 @@ export default function EventPoolRoute() {
   const pool = pools.data?.find((each) => each.id === id);
 
   if (id !== undefined && pool === undefined) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

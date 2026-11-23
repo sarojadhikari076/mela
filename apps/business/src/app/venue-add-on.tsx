@@ -13,7 +13,7 @@ import { AddOnForm } from '../features/venue-setup/add-on-form';
 import { useVenueChange } from '../features/venue-setup/use-venue-change';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { FormSheet } from '../shared/sheet-page';
+import { FormSheet, SheetWaiting } from '../shared/sheet-page';
 
 /** Settings › Halls and prices › an add-on, or a new one, as a fitted sheet (decision 1020). */
 export default function VenueAddOnRoute() {
@@ -26,7 +26,7 @@ export default function VenueAddOnRoute() {
   const item = setup.data?.addOns.find((each) => each.id === id);
 
   if (setup.data === undefined || (id !== undefined && item === undefined)) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

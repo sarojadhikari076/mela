@@ -13,7 +13,7 @@ import { HallForm } from '../features/venue-setup/hall-form';
 import { useVenueChange } from '../features/venue-setup/use-venue-change';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { SheetPage, SheetWaiting } from '../shared/sheet-page';
 
 /** Settings › Halls and prices › a hall, or a new one, as a page sheet (decision 1020). */
 export default function VenueHallRoute() {
@@ -26,7 +26,7 @@ export default function VenueHallRoute() {
   const hall = setup.data?.halls.find((each) => each.id === id);
 
   if (setup.data === undefined || (id !== undefined && hall === undefined)) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

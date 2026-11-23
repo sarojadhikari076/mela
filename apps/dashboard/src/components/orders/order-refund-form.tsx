@@ -89,6 +89,7 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
     addOns,
     includeFees,
     returnToSale,
+    refundableMinor: order.refundable.amountMinor,
   });
   const amount = shownQuote && formatMoney(shownQuote.amount);
 

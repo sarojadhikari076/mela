@@ -36,15 +36,11 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
   (MONEY-01, before eSewa goes live). A refund's key still returns the first refund on the
   server whatever a new selection says, and a guest import's key is per file, not per choice of
   ticket (decision 1057 fixed payments, sales and payouts).
-- **Storefront and door.** A ticket page needs signal (WEB-01; the owner chose sealing it in the
-  browser); the door's worker has no timeout (WEB-02); checkout's "still checking" is a dead end
-  (WEB-03).
-- **The apps.** Mela Business: the door's background send can't read its session while the phone
-  is locked (BF-01), a vault error wipes unsent scans (BF-04), no 401 path or timeouts (BF-02,
-  BF-03), a false "already admitted" after Next (BB-03), no keep-awake at the door (BB-01), 21
-  sheets blank offline (BB-04), backup codes lost to a swipe (BA-01). Mela: tickets aren't kept
-  offline unless opened online first (MOB-10), a late confirmation brings back Pay (MOB-01), the
-  3DS return is unhandled (MOB-02).
+- **Left by the apps' pass (decision 1063).** Mela Business chooses no add-ons when it refunds,
+  though the rule it now shares with the dashboard takes them; its booking cancel shows no figures
+  before it's done, where the dashboard's now does; 10 of its sheets have no top-level waiting
+  guard to put `SheetWaiting` in; uploads still have no timeout (PKG-05); the refund API answers a
+  known key with the first refund whatever the selection (decision 1057).
 - **Consistency.** Mela Business was ported from the dashboard by copying (913 strings, form rules
   and copy that already diverge: PKG-01/02, DA-01/02, DB-02/03); 62 of 89 dashboard pages bypass
   the templates and titles are written six ways (DF-01/03); the Expo apps use pixel type sizes and

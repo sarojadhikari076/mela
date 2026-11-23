@@ -2,6 +2,7 @@ import type { CurrentUser } from '@mela/contracts';
 import type { AppRootSetup } from '@mela/native/app-root';
 import {
   appClients,
+  ME_QUERY,
   meReader,
   ownerOfAnswers,
   signOutOfEverything,
@@ -22,7 +23,13 @@ export { ME_QUERY } from '@mela/native/session';
 /** This app, as it names itself to the API and in what it keeps on the phone. */
 export const APP = 'mobile';
 
-const clients = appClients(APP, API_URL);
+/**
+ * A refusal anywhere asks who is signed in again (decision 1063), so the signed-out screen takes
+ * over from whichever screen met it.
+ */
+const clients = appClients(APP, API_URL, () => {
+  void queryClient.invalidateQueries({ queryKey: ME_QUERY });
+});
 
 /** How Mela names itself to the API, on every request (decision 975). */
 export const IDENTITY = clients.identity;
@@ -42,8 +49,15 @@ const keepsAnswer = (): boolean => true;
 const readMe = meReader(api);
 
 /** What the root layout keeps each account's answers with (decision 994). */
+/**
+ * How long Mela's kept answers last with the app unopened (decision 1063): long enough for tickets
+ * bought months ahead to open at the gate with no signal, which a week's limit threw away.
+ */
+export const KEPT_FOR_MS = 180 * 86_400_000;
+
 export const ROOT: AppRootSetup = {
   app: APP,
+  keptFor: KEPT_FOR_MS,
   auth,
   client: queryClient,
   keeps: keepsAnswer,

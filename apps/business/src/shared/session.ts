@@ -25,7 +25,13 @@ import { queryClient } from './query-client';
 /** This app, as it names itself to the API and in what it keeps on the phone. */
 export const APP = 'business';
 
-const clients = appClients(APP, API_URL);
+/**
+ * A refusal anywhere asks who is signed in again (decision 1063), so the signed-out screen takes
+ * over from whichever screen met it.
+ */
+const clients = appClients(APP, API_URL, () => {
+  void queryClient.invalidateQueries({ queryKey: ME_QUERY });
+});
 
 /** How this app names itself to the API, on every request (decision 975). */
 export const IDENTITY = clients.identity;

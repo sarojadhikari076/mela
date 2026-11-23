@@ -1,15 +1,26 @@
 'use client';
 
 import { Calendar, CircleXmark, Hourglass, Persons } from '@gravity-ui/icons';
-import { Button, toast } from '@heroui/react';
+import { Button, Input, Label, Paragraph, TextField, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   bookingsControllerCancel,
+  bookingsControllerCancellationPreview,
   bookingsControllerChangeGuarantee,
   bookingsControllerRelease,
 } from '@mela/api-client';
-import { MAX_PLATES, type BookingView, type VenueSetup } from '@mela/contracts';
-import { FormTextField } from '@mela/ui';
+import {
+  CANCEL_REASON_MAX_LENGTH,
+  cancellationPreviewSchema,
+  DEFAULT_CURRENCY,
+  MAX_PLATES,
+  toCurrencyCode,
+  type BookingView,
+  type VenueSetup,
+} from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
+import { ConfirmSheet, FormTextField, Problem } from '@mela/ui';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -19,6 +30,7 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { useVenueCall, VenueSheet } from '../../shared/forms/venue-sheet';
 
+import { BASIS_POINTS_IN_PERCENT } from './booking-cancelled';
 import { wordsFrom } from './booking-sheet';
 import { HoldSheet } from './hold-sheet';
 
@@ -105,24 +117,7 @@ export function AgreedActions({ organizationId, booking, setup }: AgreedActionsP
         />
       )}
       {dialog === 'cancel' && (
-        <ConfirmDialog
-          body={t('cancelBody')}
-          confirm={t('cancel')}
-          status="danger"
-          title={t('cancelTitle')}
-          onClose={close}
-          onConfirm={async () => {
-            const failure = await call(() =>
-              bookingsControllerCancel({ client: browserApi, path, body: { reason: '' } }),
-            );
-
-            if (!failure) {
-              toast.success(t('cancelled'));
-            }
-
-            return failure;
-          }}
-        />
+        <CancelByTerms booking={booking} organizationId={organizationId} onClose={close} />
       )}
     </div>
   );
@@ -175,5 +170,95 @@ function PlatesSheet({ organizationId, booking, onClose }: PlatesSheetProps) {
         name="plates"
       />
     </VenueSheet>
+  );
+}
+
+type CancelByTermsProps = { organizationId: string; booking: BookingView; onClose: () => void };
+
+/**
+ * Cancelling a booking the family agreed (decision 1063): what its terms keep and refund of the
+ * money seen, worked out by the server as the cancellation will record it, shown before staff
+ * agree, and why, which goes on the booking.
+ */
+function CancelByTerms({ organizationId, booking, onClose }: CancelByTermsProps) {
+  const t = useTranslations('bookings.changes');
+  const words = useTranslations('bookings.settlement');
+  const call = useVenueCall();
+  const [reason, setReason] = useState('');
+  const [isBusy, setIsBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const path = { orgId: organizationId, bookingId: booking.id };
+  const preview = useQuery({
+    queryKey: ['booking-cancellation', organizationId, booking.id],
+    queryFn: async () =>
+      cancellationPreviewSchema.parse(
+        (
+          await bookingsControllerCancellationPreview({
+            client: browserApi,
+            path,
+            throwOnError: true,
+          })
+        ).data,
+      ),
+  });
+  const settled = preview.data?.settlement ?? null;
+  const currency = toCurrencyCode(booking.quote?.currency ?? DEFAULT_CURRENCY);
+  const price = (amountMinor: number) => formatMoney({ amountMinor, currency });
+
+  return (
+    <ConfirmSheet
+      cancel={t('cancelKeep')}
+      confirm={t('cancel')}
+      isPending={isBusy}
+      status="danger"
+      title={t('cancelTitle')}
+      onClose={onClose}
+      onConfirm={() => {
+        setIsBusy(true);
+        setProblem(null);
+        void call(() =>
+          bookingsControllerCancel({ client: browserApi, path, body: { reason: reason.trim() } }),
+        ).then((failure) => {
+          setIsBusy(false);
+
+          if (failure) {
+            setProblem(failure);
+            return;
+          }
+
+          toast.success(t('cancelled'));
+          onClose();
+        });
+      }}
+    >
+      <Paragraph size="sm">{t('cancelBody')}</Paragraph>
+      {settled && (
+        <dl className="flex flex-col gap-1 text-sm">
+          <div className="flex items-baseline justify-between gap-3">
+            <dt>
+              {words('kept')}{' '}
+              <span className="text-muted">
+                ({words('share', { share: settled.keepBp / BASIS_POINTS_IN_PERCENT })})
+              </span>
+            </dt>
+            <dd className="tabular-nums">{price(settled.keptMinor)}</dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-3 font-semibold">
+            <dt>{words('refund')}</dt>
+            <dd className="tabular-nums">{price(settled.refundMinor)}</dd>
+          </div>
+          {settled.unpaidMinor > 0 && (
+            <dd className="text-xs text-muted">
+              {words('unpaid', { unpaid: price(settled.unpaidMinor) })}
+            </dd>
+          )}
+        </dl>
+      )}
+      <TextField fullWidth value={reason} onChange={setReason}>
+        <Label>{t('cancelReason')}</Label>
+        <Input maxLength={CANCEL_REASON_MAX_LENGTH} />
+      </TextField>
+      {problem && <Problem message={problem} />}
+    </ConfirmSheet>
   );
 }

@@ -140,6 +140,8 @@ export type ConfirmingPaymentProps = {
 export function ConfirmingPayment({ id, token, onDone }: ConfirmingPaymentProps) {
   const t = useTranslations('checkout.states');
   const [hasGivenUp, setHasGivenUp] = useState(false);
+  // Each round asks the API afresh; Check again starts another (decision 1063).
+  const [round, setRound] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
 
   // The pay button that was pressed has gone, so the reader starts on what is happening now.
@@ -175,7 +177,7 @@ export function ConfirmingPayment({ id, token, onDone }: ConfirmingPaymentProps)
     return () => {
       clearInterval(timer);
     };
-  }, [id, onDone, token]);
+  }, [id, onDone, token, round]);
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center gap-4 px-4 py-20 text-center">
@@ -186,6 +188,22 @@ export function ConfirmingPayment({ id, token, onDone }: ConfirmingPaymentProps)
       <Paragraph className="text-pretty text-muted">
         {hasGivenUp ? t('stillChecking') : t('keepOpen')}
       </Paragraph>
+      {/* A buyer who may have paid is never left with nothing to do (decision 1063). */}
+      {hasGivenUp && (
+        <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
+          <Button
+            onPress={() => {
+              setHasGivenUp(false);
+              setRound((current) => current + 1);
+            }}
+          >
+            {t('checkAgain')}
+          </Button>
+          <Link className={buttonVariants({ variant: 'secondary' })} href="/find-tickets">
+            {t('findTickets')}
+          </Link>
+        </div>
+      )}
       {/* Mounted from the start, so the change of news is spoken when it comes. */}
       <Announce
         message={hasGivenUp ? t('stillCheckingMessage', { detail: t('stillChecking') }) : ''}

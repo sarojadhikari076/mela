@@ -14,6 +14,8 @@ const CACHE = `door-${BUILD}`;
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 const API_PREFIX = '/v1/';
 const BUILT_PREFIX = '/_next/static/';
+/** How long a page waits for the network before the cache answers (decision 1063). */
+const NETWORK_WAIT_MS = 3000;
 const BUILT_FILE = /\/_next\/static\/[^"'\s\\)]+/g;
 
 /**
@@ -78,22 +80,39 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Pages and everything else: the network first, so updates arrive, then the cache with no signal.
+  // A weak signal at a gate answers late rather than not at all, so the network gets three seconds
+  // before the cache answers, and still refreshes the cache when it does come (decision 1063).
+  const network = fetch(request).then((response) => {
+    if (response.ok) {
+      const copy = response.clone();
+
+      void caches.open(CACHE).then((cache) => cache.put(request, copy));
+    }
+
+    return response;
+  });
+  const cached = () =>
+    caches
+      .match(request)
+      .then((found) => found ?? (request.mode === 'navigate' ? caches.match('/') : undefined));
+
   event.respondWith(
-    fetch(request)
-      .then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
+    Promise.race([
+      network,
+      new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('slow')), NETWORK_WAIT_MS);
+      }),
+    ]).catch(async () => {
+      const found = await cached();
 
-          void caches.open(CACHE).then((cache) => cache.put(request, copy));
-        }
+      if (found) {
+        event.waitUntil(network.catch(() => undefined));
 
-        return response;
-      })
-      .catch(() =>
-        caches
-          .match(request)
-          .then((cached) => cached ?? (request.mode === 'navigate' ? caches.match('/') : undefined))
-          .then((cached) => cached ?? Response.error()),
-      ),
+        return found;
+      }
+
+      // Nothing kept to show: the network's answer, however late, or the browser's error.
+      return network.catch(() => Response.error());
+    }),
   );
 });

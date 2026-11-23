@@ -46,8 +46,36 @@ export function heldLines(id: string): CheckoutLineInput[] | null {
 }
 
 /** A finished or abandoned checkout's token is of no more use, so the phone lets it go. */
+const PAID = 'checkouts-paid';
+
+/**
+ * The checkouts Stripe's sheet said were paid and whose order the phone hasn't seen yet (decision
+ * 1063), kept on the phone so a closed app still finds them: the screen shows "checking" rather
+ * than Pay again, and the next launch finishes them.
+ */
+export function paidCheckouts(): string[] {
+  const kept = PHONE.read(PAID);
+
+  try {
+    const ids: unknown = kept === null ? [] : JSON.parse(kept);
+
+    return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function markPaid(id: string): void {
+  PHONE.write(PAID, JSON.stringify([...new Set([...paidCheckouts(), id])]));
+}
+
+export function isMarkedPaid(id: string): boolean {
+  return paidCheckouts().includes(id);
+}
+
 export function forgetCheckout(id: string): void {
   tokens.delete(id);
   lines.delete(id);
   void PHONE.forget(tokenKey(id)).catch(() => undefined);
+  PHONE.write(PAID, JSON.stringify(paidCheckouts().filter((paid) => paid !== id)));
 }

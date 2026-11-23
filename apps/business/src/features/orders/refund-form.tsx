@@ -2,6 +2,7 @@ import {
   createRequestKeys,
   REFUND_KINDS,
   REFUND_REASONS,
+  refundSelection,
   type CreateRefund,
   type OrderDetail,
   type RefundSelection,
@@ -47,25 +48,17 @@ type Choices = {
  * What the choices ask for, as the API reads it (`refundKindRules`), or null when they name
  * nothing yet or more money than is left. The server works out every amount but a typed one.
  */
-function selectionOf(choices: Choices, order: OrderDetail): RefundSelection | null {
-  const { kind, ticketIds, includeFees, returnToSale } = choices;
-
-  if (kind === 'AMOUNT') {
-    const amountMinor = parseAmount(choices.amountText);
-
-    return amountMinor !== null && amountMinor > 0 && amountMinor <= order.refundable.amountMinor
-      ? { kind, ticketIds: [], items: [], includeFees: false, returnToSale: false, amountMinor }
-      : null;
-  }
-
-  if (kind === 'FULL') {
-    return { kind, ticketIds: [], items: [], includeFees, returnToSale };
-  }
-
-  return ticketIds.length > 0
-    ? { kind, ticketIds: [...ticketIds], items: [], includeFees, returnToSale }
-    : null;
-}
+/** The shared rule (decision 1063), with the order's own limit: the phone chooses no add-ons yet. */
+const selectionOf = (choices: Choices, order: OrderDetail): RefundSelection | null =>
+  refundSelection({
+    kind: choices.kind,
+    amountMinor: parseAmount(choices.amountText),
+    ticketIds: choices.ticketIds,
+    addOns: {},
+    includeFees: choices.includeFees,
+    returnToSale: choices.returnToSale,
+    refundableMinor: order.refundable.amountMinor,
+  });
 
 /** The tickets a refund can still take back: valid, and not already on their way back. */
 const refundableTickets = (order: OrderDetail) =>

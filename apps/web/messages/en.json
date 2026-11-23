@@ -227,7 +227,9 @@
       "keepOpen": "This usually takes a few seconds. Please keep this page open.",
       "stillCheckingMessage": "We're still checking your payment. {detail}",
       "goingTitle": "You're going!",
-      "goingBody": "We've saved your {count, plural, one {ticket} other {{count, number, count} tickets}} and are emailing <strong>{email}</strong>. Your order code is <strong>{code}</strong>."
+      "goingBody": "We've saved your {count, plural, one {ticket} other {{count, number, count} tickets}} and are emailing <strong>{email}</strong>. Your order code is <strong>{code}</strong>.",
+      "checkAgain": "Check again",
+      "findTickets": "Find my tickets"
     },
     "summary": {
       "region": "Order summary",
@@ -500,7 +502,8 @@
     "statusLabel": "Status",
     "soldBy": "Sold by",
     "help": "Need help?",
-    "reportProblem": "Report a problem"
+    "reportProblem": "Report a problem",
+    "fromThisDevice": "No signal: these are your tickets as saved on this device. They still scan."
   },
   "marketing": {
     "common": {

@@ -84,10 +84,16 @@ function openKeyed(app: NativeApp, userId: string): SQLiteDatabase {
   return database;
 }
 
+/** SQLCipher's answer for a file its key doesn't open: what a lost key, and only that, looks like. */
+const isNotOpenedByItsKey = (error: unknown) =>
+  error instanceof Error && /file is not a database|SQLITE_NOTADB/i.test(error.message);
+
 /**
  * The signed-in person's database, opened once and kept open. A file its key no longer opens, as
  * after a lost key, starts afresh: cached answers come back from the API, but a door's unsent
- * scans can't, which doc 20 records.
+ * scans can't, which doc 20 records. Any other failure, such as the keychain answering nothing
+ * before the phone's first unlock, is thrown rather than taken for a lost key (decision 1063), so a
+ * passing problem never deletes the scans.
  */
 export function openAccountDatabase(app: NativeApp, userId: string): SQLiteDatabase {
   const name = fileOf(app, userId);
@@ -101,7 +107,11 @@ export function openAccountDatabase(app: NativeApp, userId: string): SQLiteDatab
 
   try {
     database = openKeyed(app, userId);
-  } catch {
+  } catch (error) {
+    if (!isNotOpenedByItsKey(error)) {
+      throw error;
+    }
+
     deleteAccountDatabase(app, userId);
     database = openKeyed(app, userId);
   }

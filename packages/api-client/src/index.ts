@@ -1,6 +1,6 @@
 export * from './generated/index.js';
 
-export { createApiClient, getApiClient, type ApiClient } from './client.js';
+export { createApiClient, getApiClient, REQUEST_TIMEOUT_MS, type ApiClient } from './client.js';
 export { retryOnce, RETRY_DELAY_MS } from './retry.js';
 export { getMyPreferences, listMyOrganizations, listSignedInDevices } from './reads/account.js';
 export { attempt, problemMessage, problemOf, type Attempt } from './problems.js';

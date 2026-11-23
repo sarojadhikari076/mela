@@ -3,7 +3,7 @@ import { Icon } from '@mela/native/ui/icon';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { openSettings } from 'expo-linking';
 import { Card, cn, PressableFeedback } from 'heroui-native';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -112,6 +112,15 @@ export function CodeReader({ isPaused, onCode }: CodeReaderProps) {
   const [permission, ask] = useCameraPermissions();
   const [isTorchOn, setIsTorchOn] = useState(false);
   const last = useRef<{ code: string; at: number } | null>(null);
+
+  // Reading starts again after a verdict with the same guest often still holding up the code it
+  // was about, so its window starts again too (decision 1063), rather than counting from when the
+  // code was first read and showing that guest a false "already admitted".
+  useEffect(() => {
+    if (!isPaused && last.current) {
+      last.current = { ...last.current, at: Date.now() };
+    }
+  }, [isPaused]);
 
   if (!permission?.granted) {
     return (

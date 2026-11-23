@@ -15,7 +15,7 @@ import { useSetupCall } from '../features/event-setup/use-setup-call';
 import { eventQuery } from '../features/events/events-query';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { SheetPage, SheetWaiting } from '../shared/sheet-page';
 
 type Params = { eventId: string; id?: string; categoryId?: string };
 
@@ -53,7 +53,7 @@ export default function EventTicketRoute() {
   const isMissing = params.id !== undefined && ticket === undefined;
 
   if (!event || !categories || !tickets || !category || isMissing) {
-    return null;
+    return <SheetWaiting />;
   }
 
   const path = { orgId, eventId: event.id };

@@ -17,6 +17,7 @@ import {
   CheckoutLoading,
   Confirming,
   HoldEnded,
+  StillChecking,
 } from './checkout-states';
 import { OpenCheckout } from './open-checkout';
 import { useCheckout } from './use-checkout';
@@ -36,7 +37,7 @@ function CheckoutHeader({ flow, onClose }: HeaderProps) {
         title: t('title'),
         headerLeft: () => <CloseButton label={t('close')} onPress={onClose} />,
         headerRight: () =>
-          stage === 'open' && checkout && !flow.isConfirming ? (
+          stage === 'open' && checkout && !flow.isConfirming && !flow.isAwaitingPayment ? (
             <HoldPill
               expiresAt={checkout.expiresAt}
               onUp={() => {
@@ -119,8 +120,16 @@ function Stage({ flow, organiserName, onBack }: StageProps) {
   const { checkout, stage } = flow;
 
   if (stage === 'open' && checkout) {
-    return flow.isConfirming ? (
-      <Confirming />
+    if (flow.isConfirming) {
+      return <Confirming />;
+    }
+
+    return flow.isAwaitingPayment ? (
+      <StillChecking
+        onCheckAgain={() => {
+          void flow.checkAgain();
+        }}
+      />
     ) : (
       <OpenCheckout checkout={checkout} flow={flow} organiserName={organiserName} />
     );
@@ -154,7 +163,8 @@ function Stage({ flow, organiserName, onBack }: StageProps) {
  * money is moving, which the API refuses anyway (decision 620), nor once it's bought or ended.
  */
 function useLetGoOnLeave(flow: Flow) {
-  const isOpen = flow.stage === 'open' && !flow.isPaying && !flow.isConfirming;
+  const isOpen =
+    flow.stage === 'open' && !flow.isPaying && !flow.isConfirming && !flow.isAwaitingPayment;
   const { cancel } = flow.calls;
   // Read as the page goes, so it's the checkout as it is then, not as it was when it opened.
   const letGo = useEffectEvent(() => {

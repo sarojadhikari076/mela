@@ -1,4 +1,9 @@
-import { bookingSchema, type BookingView, type Slot } from '@mela/contracts';
+import {
+  bookingSchema,
+  cancellationPreviewSchema,
+  type BookingView,
+  type Slot,
+} from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -28,7 +33,7 @@ let sms: FakeSms;
 const desk = new BookingDesk({ app: () => app, owner: () => owner, venue: () => venue });
 const quotes = new QuoteDesk({ app: () => app, venue: () => venue, desk });
 const cash = new MoneyDesk(desk, () => venue);
-const { path, send, codeOf, freshDate, stateOf } = desk;
+const { path, read, send, codeOf, freshDate, stateOf } = desk;
 
 /** 1 Chaitra 2083 is 15 March 2027: the card charges 10% more all that month. */
 const CHAITRA_DAY = '2027-03-25';
@@ -207,6 +212,11 @@ describe('cancelling by the terms', () => {
     const paid = booking.advanceMinor ?? 0;
     // The function is more than 30 days away: the terms keep a quarter of the total.
     const kept = Math.ceil(total * 0.25);
+    const settlement = { keepBp: 2_500, keptMinor: kept, refundMinor: paid - kept, unpaidMinor: 0 };
+    const preview = await read(path(venue.id, `/bookings/${booking.id}/cancellation`)).expect(200);
+
+    // Shown before staff agree to it, as cancelling then records it (decision 1063).
+    expect(cancellationPreviewSchema.parse(preview.body)).toEqual({ settlement });
 
     const cancelled = bookingOf(
       (
@@ -218,7 +228,7 @@ describe('cancelling by the terms', () => {
 
     expect(cancelled).toMatchObject({
       status: 'CANCELLED',
-      cancellation: { keepBp: 2_500, keptMinor: kept, refundMinor: paid - kept, unpaidMinor: 0 },
+      cancellation: settlement,
     });
     expect(await stateOf(booking.slot as Slot)).toBe('FREE');
   });

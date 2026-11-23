@@ -15,6 +15,14 @@ describe('returnPath', () => {
     expect(returnPath('javascript:alert(1)')).toBe('/account');
   });
 
+  it('refuses what a browser strips before it reads the address (decision 1063)', () => {
+    expect(returnPath('/\t/evil.example')).toBe('/account');
+    expect(returnPath('/\n/evil.example')).toBe('/account');
+    expect(returnPath('/ /evil.example')).toBe('/account');
+    expect(returnPath('/e/\u0000x')).toBe('/account');
+    expect(returnPath('/e/riverside?ref=email#tickets')).toBe('/e/riverside?ref=email#tickets');
+  });
+
   it('opens the account when nothing asked', () => {
     expect(returnPath(null)).toBe('/account');
     expect(returnPath('')).toBe('/account');

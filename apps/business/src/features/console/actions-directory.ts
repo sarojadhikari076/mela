@@ -49,6 +49,15 @@ export const DIRECTORY_ACTIONS = {
     isDestructive: true,
     reason: { label: 'Why', rule: reasonRule },
   },
+  userRole: {
+    label: 'Change Mela access',
+    title: (name) => `Change ${name}’s Mela access?`,
+    body: 'Logged with your reason. The console opens for them once their account has two-step verification.',
+    confirm: 'Change access',
+    done: (name) => `${name}’s Mela access changed`,
+    isDestructive: false,
+    reason: { label: 'Why', rule: reasonRule },
+  },
   userEnable: {
     label: 'Enable account',
     title: (name) => `Enable ${name}?`,
@@ -76,6 +85,7 @@ export const DIRECTORY_ACTIONS = {
   | 'feeOverrideEnd'
   | 'userSignOut'
   | 'userDisable'
+  | 'userRole'
   | 'userEnable'
   | 'userResetTwoStep',
   ActionCopy

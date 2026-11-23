@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { confirmPasswordSchema, totpCodeSchema } from '@mela/contracts';
+import { confirm } from '@mela/native/action-menu';
 import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
@@ -7,8 +8,9 @@ import { Notice } from '@mela/native/ui/notice';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { SettingsPage } from '@mela/native/ui/settings-page';
+import { usePreventRemove } from 'expo-router';
 import { Button, Card } from 'heroui-native';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -295,10 +297,39 @@ type CodesStepProps = {
   onDone: () => void;
 };
 
+/**
+ * Asks before leaving the backup codes by a swipe, the back button or Android's back key (decision
+ * 1063): they are shown once, and a swipe used to take them with no word.
+ */
+function useKeepCodesUntilSaved(): () => void {
+  const t = useTranslations('securityApp');
+  const release = useRef<() => void>(() => undefined);
+  const letGo = usePreventRemove(true, ({ repeat }) => {
+    confirm({
+      title: t('leaveCodesTitle'),
+      message: t('leaveCodesBody'),
+      yes: t('leaveCodes'),
+      no: t('stayOnCodes'),
+      onYes: () => {
+        release.current();
+        repeat();
+      },
+    });
+  });
+
+  useEffect(() => {
+    release.current = letGo;
+  }, [letGo]);
+
+  return letGo;
+}
+
 /** The backup codes, shown once, two to a line, to share somewhere safe before leaving. */
 function CodesStep({ codes, onShare, onDone }: CodesStepProps) {
   const t = useTranslations('security.backup');
   const words = useTranslations('securityApp');
+
+  const letGo = useKeepCodesUntilSaved();
 
   return (
     <Section footer={t('intro')} title={words('codesTitle')}>
@@ -323,7 +354,14 @@ function CodesStep({ codes, onShare, onDone }: CodesStepProps) {
           <Icon name="share" size={17} tone="accent-soft-foreground" />
           <Button.Label>{words('shareCodes')}</Button.Label>
         </Button>
-        <Button onPress={onDone}>{t('saved')}</Button>
+        <Button
+          onPress={() => {
+            letGo();
+            onDone();
+          }}
+        >
+          {t('saved')}
+        </Button>
       </View>
     </Section>
   );

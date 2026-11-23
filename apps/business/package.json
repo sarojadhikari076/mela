@@ -49,6 +49,7 @@
     "expo-haptics": "catalog:mobile",
     "expo-image": "catalog:mobile",
     "expo-image-picker": "catalog:mobile",
+    "expo-keep-awake": "catalog:mobile",
     "expo-linking": "catalog:mobile",
     "expo-local-authentication": "catalog:mobile",
     "expo-localization": "catalog:mobile",

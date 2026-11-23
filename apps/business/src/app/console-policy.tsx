@@ -9,7 +9,7 @@ import type { PolicyField } from '../features/console/organisation-terms';
 import { PolicyForm } from '../features/console/policy-form';
 import { useProblem } from '../shared/problem';
 import { api } from '../shared/session';
-import { FormSheet } from '../shared/sheet-page';
+import { FormSheet, SheetWaiting } from '../shared/sheet-page';
 
 /**
  * One part of an organisation's terms changed (decision 1031), a sheet as tall as what it asks:
@@ -25,7 +25,7 @@ export default function ConsolePolicyRoute() {
   const policy = useQuery(policyQuery(id));
 
   if (detail.data === undefined || policy.data === undefined) {
-    return null;
+    return <SheetWaiting />;
   }
 
   const name = detail.data.organization.name;

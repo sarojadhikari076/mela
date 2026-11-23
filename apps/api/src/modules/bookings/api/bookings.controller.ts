@@ -7,11 +7,12 @@ import {
   calendarQuerySchema,
   calendarSchema,
   cancelBookingInputSchema,
+  cancellationPreviewSchema,
   enquiryInputSchema,
   guaranteeInputSchema,
   slotSchema,
 } from '@mela/contracts';
-import type { BookingList, BookingView, Calendar } from '@mela/contracts';
+import type { BookingList, BookingView, Calendar, CancellationPreview } from '@mela/contracts';
 import {
   Body,
   Controller,
@@ -41,6 +42,7 @@ class BookingDetailsInputDto extends createZodDto(bookingDetailsInputSchema) {}
 class SlotDto extends createZodDto(slotSchema) {}
 class GuaranteeInputDto extends createZodDto(guaranteeInputSchema) {}
 class CancelBookingInputDto extends createZodDto(cancelBookingInputSchema) {}
+class CancellationPreviewDto extends createZodDto(cancellationPreviewSchema) {}
 class AppointmentInputDto extends createZodDto(appointmentInputSchema) {}
 class AppointmentDoneDto extends createZodDto(z.strictObject({ done: z.boolean() })) {}
 class BookingListQueryDto extends createZodDto(bookingListQuerySchema) {}
@@ -125,6 +127,13 @@ export class BookingsController {
   @ApiProblems('conflict')
   release(@Param('bookingId') bookingId: string): Promise<BookingView> {
     return this.holds.release(bookingId);
+  }
+
+  @Get('bookings/:bookingId/cancellation')
+  @RequireAbility('read', 'Booking')
+  @ZodResponse({ type: CancellationPreviewDto })
+  cancellationPreview(@Param('bookingId') bookingId: string): Promise<CancellationPreview> {
+    return this.changes.cancellationPreview(bookingId);
   }
 
   @Post('bookings/:bookingId/cancel')

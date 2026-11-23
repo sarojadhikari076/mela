@@ -32,6 +32,7 @@ export const CONSOLE_ACTIONS = [
   'userDisable',
   'userEnable',
   'userResetTwoStep',
+  'userRole',
   'noticeEnd',
   'saaitRemove',
   'queueRetry',

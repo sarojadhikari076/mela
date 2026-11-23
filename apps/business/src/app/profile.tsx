@@ -6,7 +6,7 @@ import { useTranslations } from 'use-intl';
 import { ProfileForm } from '../features/account/profile-form';
 import { useAccountCall } from '../shared/account-call';
 import { api, useCurrentSession } from '../shared/session';
-import { FormSheet } from '../shared/sheet-page';
+import { FormSheet, SheetWaiting } from '../shared/sheet-page';
 
 /** Settings › Profile: the person's name, as a fitted sheet (decision 598). */
 export default function ProfileRoute() {
@@ -17,7 +17,7 @@ export default function ProfileRoute() {
   const call = useAccountCall();
 
   if (user === null) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

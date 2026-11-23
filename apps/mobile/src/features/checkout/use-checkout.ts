@@ -5,11 +5,11 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { accountOrdersQuery } from '../../shared/account-orders';
-import { keepOrders } from '../../shared/kept-orders';
 
 import { checkoutCalls, type Refusal } from './checkout-api';
-import { checkoutToken, forgetCheckout } from './checkout-keys';
+import { checkoutToken, forgetCheckout, isMarkedPaid, markPaid } from './checkout-keys';
 import { stageOf } from './checkout-stage';
+import { keepBought } from './finish-paid';
 import { confirmPaid, holdAgain, payCheckout, type PaymentEnd } from './pay-checkout';
 import { useRefusalWords } from './refusal-words';
 
@@ -74,6 +74,8 @@ export function useCheckout(id: string) {
   const [problem, setProblem] = useState<string | null>(null);
   const [isPaying, setIsPaying] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
+  // Paid on the phone and its order not seen yet, here or before the app was last closed.
+  const [isAwaitingPayment, setIsAwaitingPayment] = useState(() => isMarkedPaid(id));
   const checkout = query.data;
 
   async function confirm(): Promise<void> {
@@ -84,7 +86,8 @@ export function useCheckout(id: string) {
     setIsConfirming(false);
 
     if (confirmed === null) {
-      setProblem(t('stillChecking'));
+      // Never the form and its Pay button again for money that may have moved (decision 1063).
+      setIsAwaitingPayment(true);
     } else {
       show(confirmed);
       finished(confirmed);
@@ -92,21 +95,8 @@ export function useCheckout(id: string) {
   }
 
   function finished(view: CheckoutView) {
-    if (view.status === 'COMPLETED' && view.orderCode !== null && view.orderToken !== null) {
-      // Bought here: its tickets are in Tickets from now on, signed in or not (decision 1041).
-      keepOrders([
-        {
-          code: view.orderCode,
-          token: view.orderToken,
-          status: 'PAID',
-          eventName: view.eventName,
-          startsAt: view.event.startsAt,
-          timezone: view.event.timezone,
-          venueName: view.event.venueName,
-          city: view.event.city,
-        },
-      ]);
-    }
+    // Bought here: its tickets are in Tickets from now on, signed in or not (decision 1041).
+    keepBought(view);
 
     if (view.status === 'COMPLETED') {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -119,6 +109,7 @@ export function useCheckout(id: string) {
   async function settle(end: PaymentEnd): Promise<void> {
     switch (end.kind) {
       case 'paid':
+        markPaid(id);
         await confirm();
         return;
       case 'free':
@@ -151,6 +142,9 @@ export function useCheckout(id: string) {
     problem,
     isPaying,
     isConfirming,
+    /** Paid on the phone, its order not yet seen: checking, never Pay again (decision 1063). */
+    isAwaitingPayment: isAwaitingPayment && checkout?.status === 'OPEN',
+    checkAgain: confirm,
     clearProblem: () => {
       setProblem(null);
     },

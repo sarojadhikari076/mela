@@ -17318,6 +17318,79 @@
         ]
       }
     },
+    "/v1/organizations/{orgId}/venue/bookings/{bookingId}/cancellation": {
+      "get": {
+        "operationId": "BookingsController_cancellationPreview",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancellationPreviewDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
     "/v1/organizations/{orgId}/venue/bookings/{bookingId}/function-sheet": {
       "get": {
         "operationId": "FunctionSheetsController_one",
@@ -45415,6 +45488,48 @@
         ],
         "additionalProperties": false
       },
+      "CancellationPreviewDto_Output": {
+        "type": "object",
+        "properties": {
+          "settlement": {
+            "type": "object",
+            "properties": {
+              "keepBp": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "keptMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "refundMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "unpaidMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "keepBp",
+              "keptMinor",
+              "refundMinor",
+              "unpaidMinor"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          }
+        },
+        "required": [
+          "settlement"
+        ],
+        "additionalProperties": false
+      },
       "CancelBookingInputDto": {
         "type": "object",
         "properties": {
@@ -53314,10 +53429,16 @@
               null
             ],
             "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
           }
         },
         "required": [
-          "role"
+          "role",
+          "reason"
         ],
         "additionalProperties": false
       },

@@ -48,6 +48,7 @@ export function useEventActions(
   const queryClient = useQueryClient();
   const sayProblem = useProblem();
   const [isBusy, setIsBusy] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
   const path = { orgId: organizationId, eventId: event.id };
 
   async function send(request: Request, done: string) {
@@ -78,9 +79,47 @@ export function useEventActions(
     ]);
   };
 
+  const cancel = () => {
+    void send(
+      () =>
+        REQUESTS.CANCEL({
+          client: api,
+          path,
+          headers: { 'If-Match': String(event.version) },
+        }),
+      t('done.CANCEL'),
+    );
+  };
+
   return {
     isBusy,
+    /**
+     * Cancelling asks for the event's name to be typed, as the dashboard does (decision 1063): it
+     * reaches every buyer, and a phone shouldn't be the easier place to do it by mistake.
+     */
+    cancelDialog: {
+      isOpen: isCancelling,
+      title: t('confirm.CANCEL.title'),
+      description: t('confirm.CANCEL.body'),
+      phrase: event.name,
+      label: t('typeName', { name: event.name }),
+      confirm: t('confirm.CANCEL.confirm'),
+      cancel: t('keepEvent'),
+      onConfirm: () => {
+        setIsCancelling(false);
+        cancel();
+      },
+      onClose: () => {
+        setIsCancelling(false);
+      },
+    },
     onAction: (action: EventAction) => {
+      if (action === 'CANCEL') {
+        setIsCancelling(true);
+
+        return;
+      }
+
       const words =
         action === 'PUBLISH'
           ? { title: t('publish.title'), body: t('publish.body'), confirm: t('publish.confirm') }

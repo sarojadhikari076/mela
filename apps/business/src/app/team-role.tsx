@@ -8,7 +8,7 @@ import { roleOptions } from '../features/team/role-options';
 import { useTeamCall } from '../features/team/use-team-call';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { FormSheet } from '../shared/sheet-page';
+import { FormSheet, SheetWaiting } from '../shared/sheet-page';
 
 /** Settings › Team › a member › Change role (decision 1018), as a fitted sheet. */
 export default function TeamRoleRoute() {
@@ -22,7 +22,7 @@ export default function TeamRoleRoute() {
 
   // An owner is never changed here, and a link can't name a role that isn't one.
   if (organisation === null || !current.success) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

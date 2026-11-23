@@ -17,6 +17,8 @@ export type AppRootSetup = {
   ownerOf: (state: DehydratedState) => string | null;
   /** This build's version, which retires every kept answer when it changes. */
   version: string;
+  /** How long kept answers last unopened, if not `CACHE_MAX_AGE` (decision 1063). */
+  keptFor?: number;
   /** Whose database keeps answers while nobody is signed in, if the app keeps any then. */
   signedOutOwner?: string;
 };
@@ -45,6 +47,7 @@ export function AppRoot({ setup, isClearing, children }: AppRootProps) {
         ownerOf={setup.ownerOf}
         signedOutOwner={setup.signedOutOwner}
         userId={isClearing ? null : (session?.user.id ?? null)}
+        keptFor={setup.keptFor}
         version={setup.version}
       >
         {children}

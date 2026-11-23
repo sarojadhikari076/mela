@@ -3,6 +3,7 @@ import { BELOW_HEADER, Screen } from '@mela/native/screen';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { useQuery } from '@tanstack/react-query';
 import { NotificationFeedbackType, notificationAsync } from 'expo-haptics';
+import { useKeepAwake } from 'expo-keep-awake';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { SkeletonGroup } from 'heroui-native';
 import { useState } from 'react';
@@ -34,6 +35,10 @@ function feel(answer: DoorAnswer): void {
 
 /** The door for one event, from the list it was chosen from (decision 1005). */
 export default function DoorEventRoute() {
+  // A door's phone stays awake while it's on the door (decision 1063): a steward's screen going
+  // dark between guests means unlocking it again at the front of a queue.
+  useKeepAwake();
+
   const { id: eventId } = useLocalSearchParams<{ id: string }>();
   const { organisation } = useActiveOrganisation();
   const { account, user } = useCurrentSession();

@@ -14,6 +14,7 @@ import { IconTile } from '@mela/native/ui/icon-tile';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Button, Chip, SearchField } from 'heroui-native';
+import { useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -155,7 +156,10 @@ function OrderGroup({ order, state, timeZone, isBusy, onLetIn, onLetInAll }: Ord
  */
 export function GuestResults({ state, query, ...rest }: GuestResultsProps) {
   const t = useTranslations('door.search');
-  const found = query.trim().length < MIN_SEARCH_LENGTH ? null : searchTickets(state, query);
+  const found = useMemo(
+    () => (query.trim().length < MIN_SEARCH_LENGTH ? null : searchTickets(state, query)),
+    [state, query],
+  );
 
   if (found === null || found.length === 0) {
     return (

@@ -10,7 +10,7 @@ import { useSetupCall } from '../features/event-setup/use-setup-call';
 import { eventQuery } from '../features/events/events-query';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { SheetPage, SheetWaiting } from '../shared/sheet-page';
 
 /** An event › Options › an option, or a new one, as a page sheet (decision 1023). */
 export default function EventOptionRoute() {
@@ -25,7 +25,7 @@ export default function EventOptionRoute() {
   const group = groups.data?.find((each) => each.id === id);
 
   if (event.data === undefined || (id !== undefined && group === undefined)) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

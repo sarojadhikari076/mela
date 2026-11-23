@@ -123,7 +123,11 @@ export const discoveryDecisionSchema = z
     message: `Say why, in at least ${REASON_MIN_LENGTH} characters`,
   });
 
-export const platformRoleChangeSchema = z.strictObject({ role: platformRoleSchema.nullable() });
+/** A change of Mela access, with why, as every other staff action has it (decision 1063). */
+export const platformRoleChangeSchema = z.strictObject({
+  role: platformRoleSchema.nullable(),
+  reason: reasonSchema,
+});
 
 const totalsSchema = z.object({
   orders: z.number().int(),

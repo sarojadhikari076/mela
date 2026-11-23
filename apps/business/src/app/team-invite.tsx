@@ -7,7 +7,7 @@ import { roleOptions } from '../features/team/role-options';
 import { useTeamCall } from '../features/team/use-team-call';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { FormSheet } from '../shared/sheet-page';
+import { FormSheet, SheetWaiting } from '../shared/sheet-page';
 
 /** Settings › Team › Invite someone (decision 1018), as a fitted sheet. */
 export default function TeamInviteRoute() {
@@ -18,7 +18,7 @@ export default function TeamInviteRoute() {
   const call = useTeamCall(organisation?.id ?? '');
 
   if (organisation === null) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

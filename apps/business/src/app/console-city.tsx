@@ -12,7 +12,7 @@ import { CONSOLE_KEY } from '../features/console/console-queries';
 import { discoveryQuery } from '../features/console/platform-queries';
 import { useProblem } from '../shared/problem';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { SheetPage, SheetWaiting } from '../shared/sheet-page';
 
 /** A city added or changed (decision 1032): a page sheet. */
 export default function ConsoleCityRoute() {
@@ -25,7 +25,7 @@ export default function ConsoleCityRoute() {
   const city = discovery.data?.cities.find((candidate) => candidate.id === id);
 
   if (id !== undefined && city === undefined) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

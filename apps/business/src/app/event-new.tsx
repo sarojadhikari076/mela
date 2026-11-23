@@ -9,7 +9,7 @@ import { NewEventForm } from '../features/event-setup/new-event-form';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useProblem } from '../shared/problem';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { SheetPage, SheetWaiting } from '../shared/sheet-page';
 
 /**
  * Events › New event (decision 1023): made as a draft on the API, then the app opens it and its
@@ -24,7 +24,7 @@ export default function EventNewRoute() {
   const { organisation } = useActiveOrganisation();
 
   if (organisation === null) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

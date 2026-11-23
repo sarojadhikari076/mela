@@ -220,7 +220,10 @@
   },
   "offline": {
     "title": "You're offline",
-    "since": "Showing what this phone last knew, at {time}."
+    "since": "Showing what this phone last knew, at {time}.",
+    "sheet": "This opens once the phone is back online.",
+    "gone": "This isn't here any more",
+    "close": "Close"
   },
   "tabs": {
     "home": "Home",
@@ -1555,7 +1558,8 @@
       "issuesHint": "Lost property and problems at this event"
     },
     "soldCount": "{count, plural, one {{count, number, count} sold} other {{count, number, count} sold}}",
-    "finishBelow": "Set these up below, then publish."
+    "finishBelow": "Set these up below, then publish.",
+    "typeName": "Type {name} to confirm"
   },
   "live": {
     "live": "Live",
@@ -2015,7 +2019,11 @@
     "codesTitle": "Your backup codes",
     "shareCodes": "Share or save the codes",
     "codesShareTitle": "Mela backup codes",
-    "authenticator": "Authenticator app"
+    "authenticator": "Authenticator app",
+    "leaveCodesTitle": "Leave without your backup codes?",
+    "leaveCodesBody": "They won't be shown again. Share them somewhere safe first, or make new ones later from Security.",
+    "leaveCodes": "Leave",
+    "stayOnCodes": "Stay"
   },
   "createOrganisation": {
     "metaTitle": "Set up your organisation",

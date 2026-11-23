@@ -236,7 +236,7 @@ export class PlatformActionsService {
    * Only an admin can call this, and never on themselves, so whoever calls it stays an admin and
    * Mela can't be left with none.
    */
-  async setPlatformRole(userId: string, role: PlatformRole | null): Promise<void> {
+  async setPlatformRole(userId: string, role: PlatformRole | null, reason: string): Promise<void> {
     this.refuseSelf(userId);
 
     // Staff sign in to the console with a password and a second factor, never a code (1058).
@@ -260,6 +260,7 @@ export class PlatformActionsService {
         targetId: userId,
         targetLabel: label(user),
         details: { from: ROLE_LABELS[user.before ?? 'NONE'], to: ROLE_LABELS[role ?? 'NONE'] },
+        reason,
       });
     });
   }

@@ -11,7 +11,7 @@ import {
 const APPLE_PAY_MERCHANT_ID = 'merchant.com.melatickets';
 
 /** Where a bank's own page sends the buyer back, by Mela's scheme: Stripe takes no universal link. */
-const RETURN_URL = 'mela://stripe-redirect';
+export const STRIPE_RETURN_URL = 'mela://stripe-redirect';
 
 /**
  * The country a wallet names as the seller's. Stripe here sells only in pounds, dollars and
@@ -69,7 +69,7 @@ export async function payWithStripe({
   const ready = await initPaymentSheet({
     paymentIntentClientSecret: confirmation.clientSecret,
     merchantDisplayName: organiserName,
-    returnURL: RETURN_URL,
+    returnURL: STRIPE_RETURN_URL,
     // Tickets need an answer now, so a payment that settles days later isn't offered.
     allowsDelayedPaymentMethods: false,
     applePay: {

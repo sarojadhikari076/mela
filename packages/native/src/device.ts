@@ -3,9 +3,12 @@ import { addNetworkStateListener, getNetworkStateAsync, type NetworkState } from
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
-/** An unknown connection counts as online, so a query is never held back on a guess. */
-function isOnline({ isConnected }: NetworkState): boolean {
-  return isConnected !== false;
+/**
+ * An unknown connection counts as online, so a query is never held back on a guess; one the phone
+ * knows reaches no internet, such as a hall's Wi-Fi with no line out, counts as offline.
+ */
+function isOnline({ isConnected, isInternetReachable }: NetworkState): boolean {
+  return isConnected !== false && isInternetReachable !== false;
 }
 
 /**

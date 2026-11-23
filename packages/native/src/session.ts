@@ -12,10 +12,15 @@ import { deleteEveryAccountDatabase } from './vault';
  * An app's clients (decisions 975 and 985): how it names itself on every request, Better Auth with
  * its session in the secure store, and the API carrying that session.
  */
-export function appClients(app: NativeApp, baseUrl: string) {
+export function appClients(app: NativeApp, baseUrl: string, onRefused?: () => void) {
   const identity = clientIdentity(app);
   const auth = createNativeAuth({ baseURL: baseUrl, client: identity });
-  const api = createNativeApi({ baseUrl, client: identity, cookie: () => auth.getCookie() });
+  const api = createNativeApi({
+    baseUrl,
+    client: identity,
+    cookie: () => auth.getCookie(),
+    onRefused,
+  });
 
   return { identity, auth, api };
 }

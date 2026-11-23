@@ -2,11 +2,13 @@ import type { NativeApp } from '@mela/contracts';
 import * as SecureStore from 'expo-secure-store';
 
 /**
- * Kept in the Keychain or Keystore, readable only while the phone is unlocked and never restored
- * to another device from a backup (decision 981).
+ * Kept in the Keychain or Keystore, never restored to another device from a backup (decision
+ * 981), and readable once the phone has been unlocked since it started (decision 1063): the door's
+ * background send reads the session and this phone's settings while the phone sits locked in a
+ * steward's pocket, which "only while unlocked" refused it.
  */
 export const ON_THIS_DEVICE: SecureStore.SecureStoreOptions = {
-  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+  keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
 };
 
 /** A setting that belongs to this phone rather than to the account, read before the first frame. */

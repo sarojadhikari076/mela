@@ -1,7 +1,8 @@
-import type { BookingView, Slot } from '@mela/contracts';
+import type { BookingView, CancellationPreview, Slot } from '@mela/contracts';
 import { dateInNepal } from '@mela/i18n';
 import { Injectable } from '@nestjs/common';
 
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { cancellationSettlement, daysLeft, mayChangeGuarantee } from '../domain/booking-changes.js';
@@ -42,6 +43,7 @@ export class BookingChanges {
     private readonly paid: PaidSoFar,
     private readonly payments: PaymentsRepository,
     private readonly schedule: ScheduleFollowsAgreement,
+    private readonly prisma: TenantPrismaService,
     private readonly clock: Clock,
   ) {}
 
@@ -146,7 +148,28 @@ export class BookingChanges {
     }
   }
 
-  private async settle(transaction: Parameters<PaidSoFar['paidFor']>[0], booking: LockedBooking) {
+  /**
+   * What cancelling now would keep and refund (decision 1063), worked out as `cancel` records it,
+   * so the dashboard can show the figures before staff agree to them. Reads only.
+   */
+  async cancellationPreview(id: string): Promise<CancellationPreview> {
+    const { slot, status } = await this.steps.get(id);
+
+    if (status === 'CANCELLED') {
+      return { settlement: null };
+    }
+
+    return {
+      settlement: await this.prisma.client.$transaction((transaction) =>
+        this.settle(transaction, { id, slot }),
+      ),
+    };
+  }
+
+  private async settle(
+    transaction: Parameters<PaidSoFar['paidFor']>[0],
+    booking: Pick<LockedBooking, 'id' | 'slot'>,
+  ) {
     const agreement = await this.agreements.of(transaction, booking.id);
 
     if (!agreement || !booking.slot) {

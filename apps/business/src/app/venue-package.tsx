@@ -13,7 +13,7 @@ import { PackageForm } from '../features/venue-setup/package-form';
 import { useVenueChange } from '../features/venue-setup/use-venue-change';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { SheetPage, SheetWaiting } from '../shared/sheet-page';
 
 /** Settings › Halls and prices › a package, or a new one, as a page sheet (decision 1020). */
 export default function VenuePackageRoute() {
@@ -26,7 +26,7 @@ export default function VenuePackageRoute() {
   const item = setup.data?.packages.find((each) => each.id === id);
 
   if (setup.data === undefined || (id !== undefined && item === undefined)) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

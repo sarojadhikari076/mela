@@ -2,12 +2,18 @@ import { useTabBarLook } from '@mela/native/ui/tab-bar';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useTranslations } from 'use-intl';
 
+import { useFinishPaidCheckouts } from '../../features/checkout/finish-paid';
+import { useTicketsKeptOffline } from '../../features/tickets/keep-tickets';
+
 /**
  * Mela's tabs, native on both platforms (doc 23, decisions 1038 and 1043): Discover first, where
  * the app opens, with the buyer's own ticket on top of it on the night; Tickets; a family's
  * Functions; the account; and Search, which iOS 26 sets apart at the bar's end.
  */
 export default function TabsLayout() {
+  useFinishPaidCheckouts();
+  useTicketsKeptOffline();
+
   const t = useTranslations('tabs');
   const look = useTabBarLook();
 

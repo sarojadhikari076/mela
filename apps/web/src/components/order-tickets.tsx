@@ -14,9 +14,11 @@ import { useEffect, useState } from 'react';
 import { Link as NextLink } from '../i18n/navigation';
 import { browserApi } from '../lib/browser-api';
 
+import { registerTicketsWorker } from './gifts/family-worker';
 import { OrderActions } from './order-actions';
 import { NeedHelp, YourOrder } from './order-details';
 import { TicketStub } from './ticket-stub';
+import { keepTicketsHere, keptTickets } from './ticket-vault';
 
 const REFRESH_MS = 2_000;
 const MAX_REFRESHES = 30;
@@ -28,9 +30,16 @@ export function OrderTicketsView() {
   const [order, setOrder] = useState<OrderTickets | null>(null);
   const [isMissing, setIsMissing] = useState(false);
   const [isUnreachable, setIsUnreachable] = useState(false);
+  // Shown from the copy kept in this browser, the API being out of reach (decision 1063).
+  const [isFromThisDevice, setIsFromThisDevice] = useState(false);
   // Asking again is a whole new minute of it, so the effect runs again rather than reaching in.
   const [reloads, setReloads] = useState(0);
   const [hasGivenUp, setHasGivenUp] = useState(false);
+
+  // The page itself kept for no signal, as the family's are (decision 1063).
+  useEffect(() => {
+    registerTicketsWorker(window.location.pathname);
+  }, []);
 
   useEffect(() => {
     const token = window.location.hash.slice(1);
@@ -51,6 +60,13 @@ export function OrderTicketsView() {
         // about the order, and someone at a gate with one bar of signal must not be told their
         // ticket link is bad.
         const isRefused = !result.ok && result.status !== null && result.status < 500;
+        const kept = isRefused ? null : await keptTickets(code).catch(() => null);
+
+        if (kept) {
+          setOrder(kept);
+          setIsFromThisDevice(true);
+          return;
+        }
 
         setIsMissing(result.ok || isRefused);
         setIsUnreachable(!result.ok && !isRefused);
@@ -58,10 +74,15 @@ export function OrderTicketsView() {
       }
 
       setIsUnreachable(false);
+      setIsFromThisDevice(false);
 
       const loaded = orderTicketsSchema.parse(result.data);
 
       setOrder(loaded);
+
+      if (loaded.isReady) {
+        void keepTicketsHere(loaded).catch(() => undefined);
+      }
 
       if (loaded.isReady) {
         return;
@@ -150,6 +171,12 @@ export function OrderTicketsView() {
         </Paragraph>
         <Paragraph className="text-muted">{[venueName, city].filter(Boolean).join(', ')}</Paragraph>
       </header>
+
+      {isFromThisDevice && (
+        <Paragraph size="sm" className="text-muted" role="status">
+          {t('fromThisDevice')}
+        </Paragraph>
+      )}
 
       {order.isReady ? (
         <section aria-label={t('ticketsLabel')} className="flex flex-col gap-3">

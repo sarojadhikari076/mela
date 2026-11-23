@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRightFromSquare, Ban, Key, LockOpen, PersonGear } from '@gravity-ui/icons';
-import { Button, ButtonGroup, Label, ListBox, Select, toast } from '@heroui/react';
+import { Button, ButtonGroup, Label, ListBox, Select } from '@heroui/react';
 import {
   platformUsersControllerDisable,
   platformUsersControllerEnable,
@@ -203,67 +203,87 @@ export type PlatformRoleSelectProps = {
 /** Who on Mela's own team can open the console, and what they can do there. */
 export function PlatformRoleSelect({ user, isDisabled }: PlatformRoleSelectProps) {
   const done = useDone();
-  const [isBusy, setIsBusy] = useState(false);
+  // The role chosen and waiting for its reason: nothing changes until it's given (decision 1063).
+  const [chosen, setChosen] = useState<PlatformRole | null | undefined>(undefined);
+  const label = (role: PlatformRole | null) =>
+    role ? PLATFORM_ROLE_LABELS[role] : 'no Mela access';
 
-  async function change(value: string) {
+  function choose(value: string) {
     const role = value === NO_ROLE ? null : (value as PlatformRole);
 
-    if (role === user.platformRole) {
-      return;
-    }
-
-    setIsBusy(true);
-
-    const failure = await run(() =>
-      platformUsersControllerSetRole({ client: browserApi, path: { id: user.id }, body: { role } }),
-    );
-
-    setIsBusy(false);
-
-    if (failure) {
-      toast.danger(failure);
-    } else {
-      done(`${user.name}: ${role ? PLATFORM_ROLE_LABELS[role] : 'no platform access'}`);
+    if (role !== user.platformRole) {
+      setChosen(role);
     }
   }
 
+  async function change(role: PlatformRole | null, reason: string): Promise<string | null> {
+    const failure = await run(() =>
+      platformUsersControllerSetRole({
+        client: browserApi,
+        path: { id: user.id },
+        body: { role, reason },
+      }),
+    );
+
+    if (!failure) {
+      done(`${user.name}: ${label(role)}`);
+    }
+
+    return failure;
+  }
+
   return (
-    <Select
-      className="w-56"
-      isDisabled={isDisabled || isBusy}
-      value={user.platformRole ?? NO_ROLE}
-      onChange={(value) => {
-        void change(String(value));
-      }}
-    >
-      <Label>
-        <span className="flex items-center gap-1.5">
-          <PersonGear aria-hidden className="size-4" />
-          Platform access
-        </span>
-      </Label>
-      <Select.Trigger>
-        {/* The name alone: with what the role may do beside it, the closed box ran to three lines. */}
-        <Select.Value>{({ selectedText }) => selectedText}</Select.Value>
-        <Select.Indicator />
-      </Select.Trigger>
-      <Select.Popover>
-        <ListBox>
-          <ListBox.Item id={NO_ROLE} textValue="None">
-            None
-            <ListBox.ItemIndicator />
-          </ListBox.Item>
-          {ROLE_CHOICES.map(({ id, name, may }) => (
-            <ListBox.Item key={id} id={id} textValue={name}>
-              <span className="flex flex-col">
-                <span>{name}</span>
-                <span className="text-xs text-muted">{may}</span>
-              </span>
+    <>
+      <Select
+        className="w-56"
+        isDisabled={isDisabled || chosen !== undefined}
+        value={user.platformRole ?? NO_ROLE}
+        onChange={(value) => {
+          choose(String(value));
+        }}
+      >
+        <Label>
+          <span className="flex items-center gap-1.5">
+            <PersonGear aria-hidden className="size-4" />
+            Platform access
+          </span>
+        </Label>
+        <Select.Trigger>
+          {/* The name alone: with what the role may do beside it, the closed box ran to three lines. */}
+          <Select.Value>{({ selectedText }) => selectedText}</Select.Value>
+          <Select.Indicator />
+        </Select.Trigger>
+        <Select.Popover>
+          <ListBox>
+            <ListBox.Item id={NO_ROLE} textValue="None">
+              None
               <ListBox.ItemIndicator />
             </ListBox.Item>
-          ))}
-        </ListBox>
-      </Select.Popover>
-    </Select>
+            {ROLE_CHOICES.map(({ id, name, may }) => (
+              <ListBox.Item key={id} id={id} textValue={name}>
+                <span className="flex flex-col">
+                  <span>{name}</span>
+                  <span className="text-xs text-muted">{may}</span>
+                </span>
+                <ListBox.ItemIndicator />
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </Select.Popover>
+      </Select>
+      {chosen !== undefined && (
+        <ReasonDialog
+          body="Every change to Mela access is logged with your reason. The console opens for them once their account has two-step verification."
+          confirm="Change access"
+          reasonHint="Such as “Joining the support rota for the launch”."
+          title={`Give ${user.name} ${label(chosen)}?`}
+          tone={chosen === null ? 'danger' : 'accent'}
+          onClose={() => {
+            setChosen(undefined);
+          }}
+          onConfirm={(reason) => change(chosen, reason)}
+        />
+      )}
+    </>
   );
 }

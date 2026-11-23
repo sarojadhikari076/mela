@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { Panel } from '../../shared/panel';
 
-const BASIS_POINTS_IN_PERCENT = 100;
+export const BASIS_POINTS_IN_PERCENT = 100;
 
 export type CancelledNoticeProps = { booking: BookingView };
 

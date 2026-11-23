@@ -323,16 +323,22 @@ describe('platform console', () => {
 
       await send(admin, 'put', `/platform/users/${person.id}/platform-role`, {
         role: 'SUPPORT',
+      }).expect(422);
+      await send(admin, 'put', `/platform/users/${person.id}/platform-role`, {
+        role: 'SUPPORT',
+        reason: 'Joining support for the launch',
       }).expect(204);
       await get(person, '/platform/overview').expect(200);
 
-      await send(admin, 'put', `/platform/users/${person.id}/platform-role`, { role: null }).expect(
-        204,
-      );
+      await send(admin, 'put', `/platform/users/${person.id}/platform-role`, {
+        role: null,
+        reason: 'Leaving the support rota',
+      }).expect(204);
       await get(person, '/platform/overview').expect(404);
 
       const own = await send(admin, 'put', `/platform/users/${admin.id}/platform-role`, {
         role: null,
+        reason: 'Trying to lock myself out',
       }).expect(409);
 
       expect(problemSchema.parse(own.body).code).toBe('CANNOT_CHANGE_OWN_ACCESS');

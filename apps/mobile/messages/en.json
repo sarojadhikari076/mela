@@ -506,7 +506,9 @@
     "refundedBody": "These tickets sold out before your payment finished, so it was refunded in full.",
     "closedTitle": "This checkout has ended",
     "closedBody": "Start again from the event to choose your tickets.",
-    "backToEvent": "Back to the event"
+    "backToEvent": "Back to the event",
+    "checkingTitle": "Checking your payment",
+    "checkAgain": "Check again"
   },
   "family": {
     "loading": "Opening your booking",

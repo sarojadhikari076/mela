@@ -1,4 +1,4 @@
-import { createApiClient, type ApiClient } from '@mela/api-client';
+import { createApiClient, REQUEST_TIMEOUT_MS, type ApiClient } from '@mela/api-client';
 import { NATIVE_APP_HEADER, nativeAppHeader, type NativeAppClient } from '@mela/contracts';
 
 type NativeApiArgs = {
@@ -6,15 +6,51 @@ type NativeApiArgs = {
   client: NativeAppClient;
   /** The session cookie Better Auth's Expo client keeps, or empty when signed out. */
   cookie: () => string | Promise<string>;
+  /**
+   * Told when the API refuses the session a request carried (decision 1063), so the app asks
+   * `GET /v1/me` again and its signed-out screen takes over, whichever screen met the refusal.
+   */
+  onRefused?: () => void;
   fetch?: typeof globalThis.fetch;
 };
+
+/** The request that reads who is signed in: its own refusal is what the app's session reads. */
+const isMe = (url: string) => new URL(url).pathname.endsWith('/v1/me');
+
+/**
+ * Gives up on a request the API hasn't answered in `REQUEST_TIMEOUT_MS` (decision 1063), as the
+ * web's server reads do, so a stuck call on a weak signal ends in the app's error state rather than
+ * a spinner. An `AbortController`, as Hermes has no `AbortSignal.timeout` or `AbortSignal.any`.
+ */
+async function withinTimeout(send: typeof globalThis.fetch, request: Request): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, REQUEST_TIMEOUT_MS);
+
+  request.signal.addEventListener('abort', () => {
+    controller.abort();
+  });
+
+  try {
+    return await send(new Request(request, { credentials: 'omit', signal: controller.signal }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /**
  * The API as an app calls it: every request names the app (decision 975) and carries the session
  * cookie from the secure store, never one from a cookie jar, which an app doesn't share with
  * anything (`credentials: 'omit'`, as Better Auth's Expo guide says).
  */
-export function createNativeApi({ baseUrl, client, cookie, fetch }: NativeApiArgs): ApiClient {
+export function createNativeApi({
+  baseUrl,
+  client,
+  cookie,
+  onRefused,
+  fetch,
+}: NativeApiArgs): ApiClient {
   const name = nativeAppHeader(client);
   const send = fetch ?? globalThis.fetch;
 
@@ -30,7 +66,13 @@ export function createNativeApi({ baseUrl, client, cookie, fetch }: NativeApiArg
         request.headers.set('cookie', session);
       }
 
-      return send(new Request(request, { credentials: 'omit' }));
+      const response = await withinTimeout(send, request);
+
+      if (response.status === 401 && session && !isMe(request.url)) {
+        onRefused?.();
+      }
+
+      return response;
     },
   });
 }

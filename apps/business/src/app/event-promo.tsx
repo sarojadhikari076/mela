@@ -10,7 +10,7 @@ import { useSetupCall } from '../features/event-setup/use-setup-call';
 import { eventQuery } from '../features/events/events-query';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { SheetPage, SheetWaiting } from '../shared/sheet-page';
 
 /** The code from the pages the list has read already: the API has no read of one alone. */
 function useCachedCode(orgId: string, eventId: string, id: string | undefined) {
@@ -41,7 +41,7 @@ export default function EventPromoRoute() {
   const code = useCachedCode(orgId, eventId, id);
 
   if (event.data === undefined || (id !== undefined && code === undefined)) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

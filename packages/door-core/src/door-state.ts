@@ -356,6 +356,28 @@ export function canScanOffline(state: DoorState, now: Date): boolean {
 
 const normalised = (text: string) => text.toLocaleLowerCase('en-GB');
 
+/**
+ * Each ticket's searchable text, worked out once a manifest rather than on every keystroke
+ * (decision 1063): a door with 5,000 guests otherwise lowercases 5,000 names per letter typed.
+ */
+const searchTexts = new WeakMap<readonly ManifestTicket[], readonly string[]>();
+
+function searchTextsOf(tickets: readonly ManifestTicket[]): readonly string[] {
+  const known = searchTexts.get(tickets);
+
+  if (known) {
+    return known;
+  }
+
+  const texts = tickets.map((ticket) =>
+    normalised(`${ticket.holderName} ${ticket.buyerName} ${ticket.manualCode} ${ticket.orderCode}`),
+  );
+
+  searchTexts.set(tickets, texts);
+
+  return texts;
+}
+
 /** Search with no signal: names, door codes and order codes, from what's on the device. */
 export function searchTickets(state: DoorState, query: string, limit = 20): ManifestTicket[] {
   const words = normalised(query).split(/\s+/).filter(Boolean);
@@ -364,13 +386,19 @@ export function searchTickets(state: DoorState, query: string, limit = 20): Mani
     return [];
   }
 
-  return state.manifest.tickets
-    .filter((ticket) => {
-      const text = normalised(
-        `${ticket.holderName} ${ticket.buyerName} ${ticket.manualCode} ${ticket.orderCode}`,
-      );
+  const { tickets } = state.manifest;
+  const texts = searchTextsOf(tickets);
+  const found: ManifestTicket[] = [];
 
-      return words.every((word) => text.includes(word));
-    })
-    .slice(0, limit);
+  for (const [index, ticket] of tickets.entries()) {
+    if (words.every((word) => texts[index]?.includes(word))) {
+      found.push(ticket);
+
+      if (found.length === limit) {
+        break;
+      }
+    }
+  }
+
+  return found;
 }

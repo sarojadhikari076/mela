@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ACTIONS, actionOf } from '../features/console/console-actions';
 import { ReasonForm } from '../features/console/reason-form';
 import { useConsoleAction } from '../features/console/use-console-action';
-import { FormSheet } from '../shared/sheet-page';
+import { FormSheet, SheetWaiting } from '../shared/sheet-page';
 
 /**
  * The console's reason or reference for an action (decision 1029), a sheet as tall as what it
@@ -22,7 +22,7 @@ export default function ConsoleReasonRoute() {
   const copy = action === null ? null : ACTIONS[action];
 
   if (action === null || copy?.reason === undefined) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

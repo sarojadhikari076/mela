@@ -12,7 +12,7 @@ import { ShiftForm } from '../features/venue-setup/shift-form';
 import { useVenueChange } from '../features/venue-setup/use-venue-change';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { FormSheet } from '../shared/sheet-page';
+import { FormSheet, SheetWaiting } from '../shared/sheet-page';
 
 /** Settings › Halls and prices › a shift, or a new one, as a fitted sheet (decision 1020). */
 export default function VenueShiftRoute() {
@@ -26,7 +26,7 @@ export default function VenueShiftRoute() {
 
   // An id the venue no longer has, from a sheet left open while it was removed, opens nothing.
   if (setup.data === undefined || (id !== undefined && shift === undefined)) {
-    return null;
+    return <SheetWaiting />;
   }
 
   return (

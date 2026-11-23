@@ -74,6 +74,25 @@ export function Confirming() {
   );
 }
 
+type StillCheckingProps = { onCheckAgain: () => void };
+
+/**
+ * Paid on the phone and the order not here yet (decision 1063): what happens next, and a way to
+ * ask again, but never the form and its Pay button, for money that may already have moved.
+ */
+export function StillChecking({ onCheckAgain }: StillCheckingProps) {
+  const t = useTranslations('checkout');
+
+  return (
+    <View className="flex-1 justify-center gap-6 px-5">
+      <EmptyState description={t('stillChecking')} icon="clock" title={t('checkingTitle')} />
+      <Button onPress={onCheckAgain} variant="secondary">
+        {t('checkAgain')}
+      </Button>
+    </View>
+  );
+}
+
 type EndedProps = {
   canHoldAgain: boolean;
   isBusy: boolean;

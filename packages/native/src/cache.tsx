@@ -28,6 +28,11 @@ type AccountQueryProviderProps = {
   userId: string | null;
   /** Whether an answer may be kept. Answers about the phone, such as session tokens, are not. */
   keeps: (queryKey: QueryKey) => boolean;
+  /**
+   * How long answers kept on the phone last with the app unopened (decision 1063): a week, unless
+   * an app keeps tickets that must still open at a gate a month on.
+   */
+  keptFor?: number;
   /** Whose answers a cache holds, or null if it can't tell, as just after a switch. */
   ownerOf: (state: DehydratedState) => string | null;
   /** Changes with each release, so an update never reads answers shaped by the one before. */
@@ -87,6 +92,7 @@ export function AccountQueryProvider({
   ownerOf,
   version,
   signedOutOwner,
+  keptFor = CACHE_MAX_AGE,
   children,
 }: AccountQueryProviderProps) {
   const [restoredFor, setRestoredFor] = useState<string | null | typeof NOT_YET>(NOT_YET);
@@ -95,7 +101,7 @@ export function AccountQueryProvider({
     const options: PersistQueryClientOptions = {
       queryClient: client,
       persister: keeperOf(app, userId, ownerOf, signedOutOwner),
-      maxAge: CACHE_MAX_AGE,
+      maxAge: keptFor,
       buster: version,
       dehydrateOptions: {
         shouldDehydrateQuery: (query) =>
@@ -122,7 +128,7 @@ export function AccountQueryProvider({
       isCurrent = false;
       stopKeeping?.();
     };
-  }, [app, client, userId, keeps, ownerOf, version, signedOutOwner]);
+  }, [app, client, userId, keeps, ownerOf, version, signedOutOwner, keptFor]);
 
   return (
     <QueryClientProvider client={client}>

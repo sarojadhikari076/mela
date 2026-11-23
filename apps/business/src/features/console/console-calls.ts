@@ -9,6 +9,7 @@ import {
   platformUsersControllerDisable,
   platformUsersControllerEnable,
   platformUsersControllerResetTwoFactor,
+  platformUsersControllerSetRole,
   platformUsersControllerSignOut,
   platformDoorFeesControllerPaid,
   platformEventsControllerDecide,
@@ -22,7 +23,7 @@ import {
   platformRefundsControllerFailed,
   platformRefundsControllerSent,
 } from '@mela/api-client';
-import type { CurrencyCode } from '@mela/contracts';
+import { platformRoleSchema, type CurrencyCode } from '@mela/contracts';
 
 import { api } from '../../shared/session';
 
@@ -96,6 +97,13 @@ export const CALLS: Record<ConsoleAction, (id: string, reason: string, value: st
       body: { reason },
     }),
   userSignOut: (id) => platformUsersControllerSignOut({ client: api, path: { id } }),
+  // The role chosen from the menu, or `NONE` to take Mela access away (decision 1063).
+  userRole: (id, reason, value) =>
+    platformUsersControllerSetRole({
+      client: api,
+      path: { id },
+      body: { role: value === 'NONE' ? null : platformRoleSchema.parse(value), reason },
+    }),
   userDisable: (id, reason) =>
     platformUsersControllerDisable({ client: api, path: { id }, body: { reason } }),
   userEnable: (id) => platformUsersControllerEnable({ client: api, path: { id } }),

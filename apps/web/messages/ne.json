@@ -227,7 +227,9 @@
       "keepOpen": "यसमा सामान्यतया केही सेकेन्ड लाग्छ। कृपया यो पृष्ठ खुलै राख्नुहोस्।",
       "stillCheckingMessage": "हामी अझै तपाईंको भुक्तानी जाँच्दैछौं। {detail}",
       "goingTitle": "तपाईं जाँदै हुनुहुन्छ!",
-      "goingBody": "तपाईंका {count, plural, other {{count, number, count} टिकट}} सुरक्षित भए, र <strong>{email}</strong> मा इमेल पठाउँदैछौं। तपाईंको अर्डर कोड <strong>{code}</strong> हो।"
+      "goingBody": "तपाईंका {count, plural, other {{count, number, count} टिकट}} सुरक्षित भए, र <strong>{email}</strong> मा इमेल पठाउँदैछौं। तपाईंको अर्डर कोड <strong>{code}</strong> हो।",
+      "checkAgain": "फेरि जाँच्नुहोस्",
+      "findTickets": "मेरा टिकटहरू खोज्नुहोस्"
     },
     "summary": {
       "region": "अर्डरको सारांश",
@@ -500,7 +502,8 @@
     "statusLabel": "अवस्था",
     "soldBy": "बिक्रेता",
     "help": "सहायता चाहियो?",
-    "reportProblem": "समस्या रिपोर्ट गर्नुहोस्"
+    "reportProblem": "समस्या रिपोर्ट गर्नुहोस्",
+    "fromThisDevice": "सिग्नल छैन: यी यो उपकरणमा राखिएका तपाईंका टिकटहरू हुन्। यिनीहरू अझै स्क्यान हुन्छन्।"
   },
   "marketing": {
     "common": {

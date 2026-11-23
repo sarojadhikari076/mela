@@ -15,6 +15,8 @@ const PAGE = PARAMS.get('page') ?? '';
 const CACHE = `family-${BUILD}`;
 const API_PREFIX = '/v1/';
 const BUILT_PREFIX = '/_next/static/';
+/** How long a page waits for the network before the cache answers (decision 1063). */
+const NETWORK_WAIT_MS = 3000;
 const BUILT_FILE = /\/_next\/static\/[^"'\s\\)]+/g;
 
 /**
@@ -85,18 +87,35 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Pages: the network first, so updates arrive, then the cache with no signal.
+  // Pages: the network first, so updates arrive, then the cache with no signal. A weak signal at
+  // a gate answers late rather than not at all, so the network gets three seconds before the
+  // cache answers, and still refreshes the cache when it does come (decision 1063).
+  const network = fetch(request).then((response) => {
+    if (response.ok && request.mode === 'navigate') {
+      const copy = response.clone();
+
+      void caches.open(CACHE).then((cache) => cache.put(request, copy));
+    }
+
+    return response;
+  });
+
   event.respondWith(
-    fetch(request)
-      .then((response) => {
-        if (response.ok && request.mode === 'navigate') {
-          const copy = response.clone();
+    Promise.race([
+      network,
+      new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('slow')), NETWORK_WAIT_MS);
+      }),
+    ]).catch(async () => {
+      const cached = await caches.match(request);
 
-          void caches.open(CACHE).then((cache) => cache.put(request, copy));
-        }
+      if (cached) {
+        event.waitUntil(network.catch(() => undefined));
 
-        return response;
-      })
-      .catch(() => caches.match(request).then((cached) => cached ?? Response.error())),
+        return cached;
+      }
+
+      return network.catch(() => Response.error());
+    }),
   );
 });

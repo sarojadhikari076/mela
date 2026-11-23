@@ -403,7 +403,9 @@ chosen in M0.
 ### Security (decision 981)
 
 - **Storage.**
-  - The session and the database key are in the Keychain or Keystore, this device only.
+  - The session and the database key are in the Keychain or Keystore, this device only, readable
+    once the phone has been unlocked since it started, so the door's background send works with
+    the phone locked in a pocket (decision 1063).
   - The database is encrypted with SQLCipher.
   - Android backups leave out both.
   - Nothing secret is in the app bundle: an `EXPO_PUBLIC_` value is public by name.
@@ -413,7 +415,8 @@ chosen in M0.
 - **Screens that can't be captured.** Codes, backup codes and the sagun ledger block screenshots
   and recording, and are hidden in the app switcher.
 - **The API decides.** The console needs a platform role and two-step, as on the web. The app only
-  hides what someone can't use.
+  hides what someone can't use. A refused session on any request sends the app to its signed-out
+  screen, and every request gives up after 10 seconds (decision 1063).
 - **Store disclosures.** iOS's privacy manifest and Android's data safety form list exactly what
   each app collects.
 

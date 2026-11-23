@@ -1,5 +1,6 @@
 import { DEFAULT_LANGUAGE, roleCan, type EventView, type OrganizationRole } from '@mela/contracts';
 import { usePull } from '@mela/native/pull';
+import { TypedConfirm } from '@mela/native/ui/typed-confirm';
 import { useQuery } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -90,7 +91,7 @@ function LoadedEvent({
   const sales = useQuery(eventSalesQuery(organizationId, event.id));
   const hasRefunds = canRefund && event.status === 'CANCELLED';
   const refundRun = useQuery({ ...refundRunQuery(organizationId, event.id), enabled: hasRefunds });
-  const actions = useEventActions(organizationId, event, refundRun.data);
+  const { cancelDialog, ...actions } = useEventActions(organizationId, event, refundRun.data);
   // Only what the role may read: a refetch would ask even for a query that's turned off.
   const pull = usePull(() =>
     Promise.all([
@@ -102,37 +103,40 @@ function LoadedEvent({
   );
 
   return (
-    <EventScreen
-      {...actions}
-      event={event}
-      isRefreshing={pull.isRefreshing}
-      onPlace={(place) => {
-        router.push({ pathname: PLACE_ROUTES[place], params: { eventId: event.id } });
-      }}
-      onRefresh={pull.onRefresh}
-      places={places}
-      readiness={readiness.data}
-      refundRun={refundRun.data}
-      sales={sales.data}
-      salesFailed={sales.isError}
-      setup={
-        setupPlaces.length > 0 && (
-          <EventSetupRows
-            onPlace={(place) => {
-              if (place === 'preview') {
-                // English at the web's plain addresses, Nepali under `/ne` (decision 440).
-                const prefix = locale === DEFAULT_LANGUAGE ? '' : `/${locale}`;
+    <>
+      <TypedConfirm {...cancelDialog} />
+      <EventScreen
+        {...actions}
+        event={event}
+        isRefreshing={pull.isRefreshing}
+        onPlace={(place) => {
+          router.push({ pathname: PLACE_ROUTES[place], params: { eventId: event.id } });
+        }}
+        onRefresh={pull.onRefresh}
+        places={places}
+        readiness={readiness.data}
+        refundRun={refundRun.data}
+        sales={sales.data}
+        salesFailed={sales.isError}
+        setup={
+          setupPlaces.length > 0 && (
+            <EventSetupRows
+              onPlace={(place) => {
+                if (place === 'preview') {
+                  // English at the web's plain addresses, Nepali under `/ne` (decision 440).
+                  const prefix = locale === DEFAULT_LANGUAGE ? '' : `/${locale}`;
 
-                void openURL(`${WEB_URL}${prefix}/e/${event.slug}`);
-              } else {
-                router.push({ pathname: SETUP_ROUTES[place], params: { eventId: event.id } });
-              }
-            }}
-            places={setupPlaces}
-          />
-        )
-      }
-    />
+                  void openURL(`${WEB_URL}${prefix}/e/${event.slug}`);
+                } else {
+                  router.push({ pathname: SETUP_ROUTES[place], params: { eventId: event.id } });
+                }
+              }}
+              places={setupPlaces}
+            />
+          )
+        }
+      />
+    </>
   );
 }
 

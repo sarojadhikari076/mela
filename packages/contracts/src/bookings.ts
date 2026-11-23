@@ -246,15 +246,27 @@ export const bookingSchema = z.object({
    * What a cancellation by the agreed terms kept and refunded of the money seen, and the share
    * never paid (P1g). A record: the venue pays any refund itself. Null for any other booking.
    */
-  cancellation: z
-    .object({
-      keepBp: z.int(),
-      keptMinor: z.int(),
-      refundMinor: z.int(),
-      unpaidMinor: z.int(),
-    })
-    .nullable(),
+  cancellation: z.lazy(() => cancellationSettlementSchema).nullable(),
 });
+
+/**
+ * What cancelling a booking the family agreed keeps and refunds of the money seen by its agreed
+ * terms, and what was never paid: recorded on the booking once cancelled, and shown before, so
+ * staff see the figures they are agreeing to (decision 1063).
+ */
+export const cancellationSettlementSchema = z.object({
+  keepBp: z.int(),
+  keptMinor: z.int(),
+  refundMinor: z.int(),
+  unpaidMinor: z.int(),
+});
+
+/** Cancelling now, before it's done: null for a booking with no agreed terms to settle by. */
+export const cancellationPreviewSchema = z.object({
+  settlement: cancellationSettlementSchema.nullable(),
+});
+
+export type CancellationPreview = z.infer<typeof cancellationPreviewSchema>;
 
 /** A new plate count, the family's final guarantee (P1g). */
 export const guaranteeInputSchema = z.strictObject({ plates: z.int().min(1).max(MAX_PLATES) });

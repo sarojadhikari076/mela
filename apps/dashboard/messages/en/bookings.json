@@ -277,7 +277,9 @@
       "platesInvalid": "Enter a number of plates",
       "release": "Release the hold",
       "releaseTitle": "Release the hold?",
-      "releaseBody": "The hall is free for others and the family goes back to an enquiry, keeping the quote they agreed."
+      "releaseBody": "The hall is free for others and the family goes back to an enquiry, keeping the quote they agreed.",
+      "cancelReason": "Why (optional, kept on the booking)",
+      "cancelKeep": "Keep the booking"
     },
     "settlement": {
       "title": "Settlement",

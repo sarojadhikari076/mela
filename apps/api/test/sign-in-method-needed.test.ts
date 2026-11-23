@@ -182,6 +182,7 @@ describe('an account made by a code, without a way in', () => {
     const buyer = await codeOnlyAccount();
     const refused = await send('put', platformAdmin, `/platform/users/${buyer.id}/platform-role`, {
       role: 'SUPPORT',
+      reason: 'Joining support for the launch',
     }).expect(403);
 
     expect(codeOf(refused.body)).toBe('SIGN_IN_METHOD_NEEDED');

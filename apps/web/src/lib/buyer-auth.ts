@@ -117,7 +117,14 @@ export function hasSignedInHint(cookies: string): boolean {
   return cookies.split(';').some((pair) => pair.trim() === `${STOREFRONT_SIGNED_IN_COOKIE}=1`);
 }
 
+/**
+ * One of this site's own pages: a single slash, then no second slash or backslash, and nothing a
+ * browser strips or reads as a separator anywhere in it (decision 1063). `/\t/evil.example` once
+ * passed, and a browser drops the tab and goes to `//evil.example`.
+ */
+const isOwnPage = (next: string) => /^\/(?![/\\])/.test(next) && !/[\s\\\p{Cc}]/u.test(next);
+
 /** An address a sign-in may return to: one of this site's own pages, never another site. */
 export function returnPath(next: string | null): string {
-  return next !== null && /^\/(?![/\\])/.test(next) ? next : '/account';
+  return next !== null && isOwnPage(next) ? next : '/account';
 }

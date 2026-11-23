@@ -2,7 +2,7 @@ import { orderTicketsControllerFind } from '@mela/api-client';
 import { orderTicketsSchema } from '@mela/contracts';
 import { queryOptions } from '@tanstack/react-query';
 
-import { api } from '../../shared/session';
+import { api, KEPT_FOR_MS } from '../../shared/session';
 
 /** Why an order didn't open: the server refused its token, or nothing answered. */
 export class OrderRefused extends Error {
@@ -38,6 +38,7 @@ export function orderTicketsQuery(code: string, token: string) {
       return orderTicketsSchema.parse(data);
     },
     enabled: token !== '',
+    gcTime: KEPT_FOR_MS,
     retry: (count, error) => !(error instanceof OrderRefused) && count < 3,
     // Tickets are still being issued just after paying: ask again until they're ready.
     refetchInterval: (query) => (query.state.data?.isReady === false ? 2_000 : false),

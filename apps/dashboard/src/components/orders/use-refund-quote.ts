@@ -1,7 +1,7 @@
 'use client';
 
 import { attempt, refundsControllerQuote } from '@mela/api-client';
-import { refundQuoteSchema } from '@mela/contracts';
+import { REFUND_KINDS, refundQuoteSchema, refundSelection } from '@mela/contracts';
 import { parseAmount } from '@mela/pricing';
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
@@ -12,7 +12,7 @@ import { useSettledValue } from '../../shared/query/use-settled-value';
 
 const QUOTE_DELAY_MS = 250;
 /** What a refund can take back, each with its words under `orderRefund.kind`. */
-export const KINDS = ['FULL', 'ITEMS', 'AMOUNT'] as const;
+export const KINDS = REFUND_KINDS;
 
 export type Kind = (typeof KINDS)[number];
 
@@ -25,6 +25,8 @@ export type UseRefundQuoteArgs = {
   addOns: Record<string, string>;
   includeFees: boolean;
   returnToSale: boolean;
+  /** What the order can still give back: a typed amount past it asks for nothing. */
+  refundableMinor: number;
 };
 
 /** What the form would refund, and the server's quote for it. */
@@ -37,31 +39,22 @@ export function useRefundQuote({
   addOns,
   includeFees,
   returnToSale,
+  refundableMinor,
 }: UseRefundQuoteArgs) {
   const sayProblem = useProblem();
-  const selection = useMemo(() => {
-    if (kind === 'AMOUNT') {
-      const amountMinor = parseAmount(typedAmount);
-
-      // Null is "not a number yet" and zero is "£0.00", and both leave nothing to refund — but
-      // they are different things, so each is tested for rather than left to truthiness.
-      return amountMinor !== null && amountMinor > 0 ? { kind, amountMinor } : null;
-    }
-
-    if (kind === 'FULL') {
-      return { kind, includeFees, returnToSale };
-    }
-
-    const items = Object.entries(addOns).flatMap(([orderItemId, text]) => {
-      const quantity = Number(text);
-
-      return Number.isInteger(quantity) && quantity > 0 ? [{ orderItemId, quantity }] : [];
-    });
-
-    return ticketIds.length + items.length > 0
-      ? { kind, ticketIds, items, includeFees, returnToSale }
-      : null;
-  }, [kind, typedAmount, ticketIds, addOns, includeFees, returnToSale]);
+  const selection = useMemo(
+    () =>
+      refundSelection({
+        kind,
+        amountMinor: parseAmount(typedAmount),
+        ticketIds,
+        addOns,
+        includeFees,
+        returnToSale,
+        refundableMinor,
+      }),
+    [kind, typedAmount, ticketIds, addOns, includeFees, returnToSale, refundableMinor],
+  );
 
   // A quote is a read, sent as a POST because the selection is a body. It waits for a pause in
   // typing, and the last quote stays up while the next is on its way.

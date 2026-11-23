@@ -256,6 +256,7 @@ catalogs:
     expo-file-system: 58.0.14
     # Inter, embedded at build time by expo-font's config plugin (doc 04, decision 994).
     expo-font: 58.0.12
+    expo-keep-awake: 58.0.4
     # The splash screen's config plugin: the mark on the app's light or dark ground (decision 995).
     expo-splash-screen: 58.0.14
     # The phone's own date and time pickers, for a visit or tasting (decision 997).

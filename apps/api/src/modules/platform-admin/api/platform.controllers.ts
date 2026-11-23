@@ -322,8 +322,8 @@ export class PlatformUsersController {
   @ApiNoContentResponse()
   setRole(
     @Param('id', TargetIdPipe) id: string,
-    @Body() { role }: PlatformRoleChangeDto,
+    @Body() { role, reason }: PlatformRoleChangeDto,
   ): Promise<void> {
-    return this.actions.setPlatformRole(id, role);
+    return this.actions.setPlatformRole(id, role, reason);
   }
 }
