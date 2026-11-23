@@ -1,4 +1,4 @@
-import { includesLine, START_PAGE_HREFS, START_PAGE_LINES } from '@mela/contracts';
+import { isStartPageOffered, START_PAGE_HREFS } from '@mela/contracts';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { getPreferences } from '../../lib/server/account';
@@ -20,11 +20,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return NextResponse.redirect(home, 303);
   }
 
-  const line = START_PAGE_LINES[preferences.startPage];
-  const isOffered = line === null || includesLine(organization.offers, line);
-
   return NextResponse.redirect(
-    isOffered ? new URL(START_PAGE_HREFS[preferences.startPage], home) : home,
+    isStartPageOffered(preferences.startPage, organization.offers)
+      ? new URL(START_PAGE_HREFS[preferences.startPage], home)
+      : home,
     303,
   );
 }

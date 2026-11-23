@@ -55,6 +55,8 @@ export const ICONS = {
   guests: { ios: 'person.2', android: 'group' },
   hall: { ios: 'building.2', android: 'apartment' },
   hold: { ios: 'hourglass', android: 'hourglass_top' },
+  // Where the app opens: the first tab, Home.
+  home: { ios: 'house', android: 'home' },
   inbox: { ios: 'tray', android: 'inbox' },
   info: { ios: 'info.circle', android: 'info' },
   issue: { ios: 'exclamationmark.bubble', android: 'feedback' },

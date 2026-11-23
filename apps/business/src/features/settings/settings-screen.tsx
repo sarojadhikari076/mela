@@ -1,4 +1,4 @@
-import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@mela/contracts';
+import { LANGUAGE_NAMES, LANGUAGES, type Language, type StartPage } from '@mela/contracts';
 import { THEME_CHOICES, type ThemeChoice } from '@mela/native/appearance';
 import type { IconName } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
@@ -9,6 +9,7 @@ import { Switch } from 'heroui-native';
 import { useColorScheme, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { showMenu } from '../../shared/action-menu';
 import { InitialsAvatar } from '../../shared/initials-avatar';
 import { organisationPageIcon, type OrganisationPage } from '../../shared/organisation-pages';
 import { SettingsPage } from '../../shared/settings-page';
@@ -58,6 +59,12 @@ export type SettingsScreenProps = {
   onOpenProfile: () => void;
   language: Language;
   onLanguageChange: (language: Language) => void;
+  /**
+   * The page the account opens on and the ones it may (decision 1028), with the first tab's own
+   * name, Today at a venue and Home elsewhere; null while read, or with Home the only one.
+   */
+  startPage: { value: StartPage; choices: readonly StartPage[]; firstTab: 'home' | 'today' } | null;
+  onStartPageChange: (page: StartPage) => void;
   theme: ThemeChoice;
   onThemeChange: (theme: ThemeChoice) => void;
   /** How the phone unlocks, in words; null with no screen lock, undefined until it's known. */
@@ -80,6 +87,54 @@ export type SettingsScreenProps = {
   /** To the account's deletion, which asks again before it does anything (decision 994). */
   onDeleteAccount: () => void;
 };
+
+/** Each start page by its tab's name, as the tab bar says it. */
+const START_TAB_NAMES = {
+  EVENTS: 'events',
+  CALENDAR: 'calendar',
+  BOOKINGS: 'bookings',
+} as const satisfies Record<Exclude<StartPage, 'HOME'>, string>;
+
+type StartPageRowProps = {
+  startPage: NonNullable<SettingsScreenProps['startPage']>;
+  onChange: (page: StartPage) => void;
+};
+
+/**
+ * Which tab the app opens on after signing in, saved to the account as the dashboard's is: the one
+ * chosen at the row's end, the others in a menu, as iOS's Settings picks one of several. Four
+ * tabs' names don't fit a segmented control's width, in Nepali least of all.
+ */
+function StartPageRow({ startPage, onChange }: StartPageRowProps) {
+  const t = useTranslations('settings');
+  const tabs = useTranslations('tabs');
+  const name = (page: StartPage) =>
+    tabs(page === 'HOME' ? startPage.firstTab : START_TAB_NAMES[page]);
+
+  return (
+    <ListRow
+      leading={<IconTile name="home" />}
+      onPress={() => {
+        showMenu({
+          title: t('startPage'),
+          message: t('startPageNote'),
+          cancel: t('cancel'),
+          actions: startPage.choices
+            .filter((page) => page !== startPage.value)
+            .map((page) => ({
+              label: name(page),
+              onPress: () => {
+                onChange(page);
+              },
+            })),
+        });
+      }}
+      pressOpens="menu"
+      title={t('startPage')}
+      value={name(startPage.value)}
+    />
+  );
+}
 
 type LockRowProps = Pick<SettingsScreenProps, 'lockMethodName' | 'isLockOn' | 'onLockChange'>;
 
@@ -133,7 +188,8 @@ function OrganisationSection({ name, pages, onOpen }: OrganisationSectionProps) 
 
 /**
  * Settings, as iOS's own is laid out (decisions 990, 994 and 1015): who is signed in at its head,
- * opening their profile; this phone's language, theme and lock, saving as they change; then the
+ * opening their profile; the language, the tab the app opens on, and this phone's theme and lock,
+ * saving as they change; then the
  * pages for notifications, security and the account's organisations; the organisation in use's
  * own settings, as far as the person's role opens them; and deleting the account, apart and last.
  */
@@ -163,6 +219,9 @@ export function SettingsScreen(props: SettingsScreenProps) {
             title={t('language')}
             value={props.language}
           />
+          {props.startPage !== null && (
+            <StartPageRow onChange={props.onStartPageChange} startPage={props.startPage} />
+          )}
           <ChoiceRow
             choices={THEME_CHOICES}
             // The theme the phone is drawn in now, whichever way it was chosen.

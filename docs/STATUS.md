@@ -43,8 +43,9 @@ events, money and pushes; the design system (1015, doc 04's "Mela Business on a 
 with two-step on the phone, connected accounts, devices, organisations, creating one) and the team
 (1018: invite, resend, withdraw, change a role, remove), general and the plan (1019), venue setup
 (1020: halls, shifts, price card, terms), branding, public profile and activity (1021), sign-up
-(1022), payments with Stripe, tax and the rupee check (1025-1027). **Event setup** (1023, 1024) is
-being built on a worktree branch, to merge. **Next:** merge it; then M7. Not yet gated.
+(1022), payments with Stripe, tax and the rupee check (1025-1027), the start page (1028). **Event
+setup** (1023, 1024) and **the console** (M7, 1029+) are being built on worktree branches, to
+merge. **Next:** merge them; then B1, buyer accounts. Not yet gated.
 
 ## The deployment
 
@@ -73,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **M6, account and settings** (23 Nov, lead): pushes (1016), account (1017), team (1018), general and plan (1019), venue (1020, a fork), branding, profile, activity (1021), sign-up (1022).
+- **M6, account and settings** (23 Nov, lead): pushes (1016), account (1017), team (1018), general and plan (1019), venue (1020, a fork), branding, profile, activity (1021), sign-up (1022), payments, tax, rupee check (1025-1027), start page (1028).
 - **Mobile design system** (22 Nov, lead): kit, shapes, type, icons, FlashList, React Compiler (1015).
 - **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002), door-core (1003, 1004), the door (1005-1007), the box office (1008), the organiser's Home (1009), orders (1010), issues (1011), events (1012), running one (1013), money (1014).

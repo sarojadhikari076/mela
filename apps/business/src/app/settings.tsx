@@ -1,9 +1,12 @@
+import { startPagesFor } from '@mela/contracts';
 import { useThemeChoice } from '@mela/native/appearance';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
+import { preferencesQuery } from '../features/settings/push-preferences';
 import { SettingsScreen } from '../features/settings/settings-screen';
+import { useChangeStartPage } from '../features/settings/start-page';
 import { useAppLock } from '../shared/app-lock';
 import { organisationPageHref, organisationPagesFor } from '../shared/organisation-pages';
 import { useActiveOrganisation } from '../shared/organisations';
@@ -16,15 +19,19 @@ export default function SettingsRoute() {
   const t = useTranslations('settings');
   const router = useRouter();
   const { user } = useCurrentSession();
-  const { organisation } = useActiveOrganisation();
+  const { organisation, isVenue } = useActiveOrganisation();
   const chooseLanguage = useChooseLanguage();
   const [theme, chooseTheme] = useThemeChoice(PHONE);
   const lock = useAppLock();
   const permission = useQuery(pushPermissionQuery).data;
+  const preferences = useQuery(preferencesQuery).data;
+  const changeStartPage = useChangeStartPage();
 
   if (user === null) {
     return null;
   }
+
+  const startPages = startPagesFor(user.memberships);
 
   return (
     <SettingsScreen
@@ -47,6 +54,18 @@ export default function SettingsRoute() {
         router.push('/delete-account');
       }}
       onLanguageChange={chooseLanguage}
+      onStartPageChange={(page) => {
+        changeStartPage.mutate(page);
+      }}
+      startPage={
+        preferences && startPages.length > 1
+          ? {
+              value: preferences.startPage,
+              choices: startPages,
+              firstTab: isVenue ? 'today' : 'home',
+            }
+          : null
+      }
       onLockChange={(on) => {
         void lock.setOn(on);
       }}

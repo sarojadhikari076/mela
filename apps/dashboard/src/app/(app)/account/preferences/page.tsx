@@ -1,4 +1,4 @@
-import { includesLine, START_PAGE_LINES, START_PAGES } from '@mela/contracts';
+import { startPagesFor } from '@mela/contracts';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -26,16 +26,9 @@ export default async function PreferencesPage() {
     return null;
   }
 
-  // Calendar and Bookings only for someone in a venue, Events for someone who sells tickets.
-  const startPages = START_PAGES.filter((page) => {
-    const line = START_PAGE_LINES[page];
-
-    return line === null || user.memberships.some(({ offers }) => includesLine(offers, line));
-  });
-
   return (
     <Panel className="max-w-3xl" title={t('pages.preferences')}>
-      <Preferences startPage={preferences.startPage} startPages={startPages} />
+      <Preferences startPage={preferences.startPage} startPages={startPagesFor(user.memberships)} />
     </Panel>
   );
 }

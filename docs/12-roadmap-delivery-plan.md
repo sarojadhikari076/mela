@@ -656,7 +656,7 @@ notification.
 - [x] Venue setup: halls and parts, shifts, price card, packages, add-ons, peak prices, terms
   (decision 1020)
 - [x] Account settings: the profile, notifications, security with two-step set-up, connected
-  accounts and devices, and organisations (decision 1017)
+  accounts and devices, and organisations (decision 1017); the start page (1028)
 - [x] Organisation settings: the team and invitations (decision 1018)
 - [x] Organisation settings: general, plan and limits (decision 1019)
 - [x] Organisation settings: branding, public profile, activity (decision 1021)

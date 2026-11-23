@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { ProductLine } from './offers.js';
+import { includesLine, type OrganizationOffers, type ProductLine } from './offers.js';
 import type { OrganizationRole } from './organization.js';
 import { PUSH_KINDS } from './push.js';
 
@@ -23,6 +23,24 @@ export const START_PAGE_LINES: Record<StartPage, ProductLine | null> = {
   CALENDAR: 'venue',
   BOOKINGS: 'venue',
 };
+
+/** Whether the organisation in use has a start page, so signing in lands there rather than Home. */
+export function isStartPageOffered(page: StartPage, offers: OrganizationOffers): boolean {
+  const line = START_PAGE_LINES[page];
+
+  return line === null || includesLine(offers, line);
+}
+
+/**
+ * The start pages someone is offered: Home, and each page one of their organisations has, Events
+ * where one sells tickets and the calendar and bookings where one is a venue. The dashboard and
+ * Mela Business both offer these (decisions 845, 1028).
+ */
+export function startPagesFor(memberships: readonly { offers: OrganizationOffers }[]): StartPage[] {
+  return START_PAGES.filter(
+    (page) => page === 'HOME' || memberships.some(({ offers }) => isStartPageOffered(page, offers)),
+  );
+}
 
 /**
  * The emails to the team a person can switch off for themselves (decision 846). A payout that

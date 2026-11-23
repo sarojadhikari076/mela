@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { ActionSheetIOS } from 'react-native';
 
 import { renderScreen } from '../../../test/render';
 
@@ -14,6 +15,8 @@ async function openSettings(
     onOpenProfile: jest.fn(),
     language: 'en',
     onLanguageChange: jest.fn(),
+    startPage: null,
+    onStartPageChange: jest.fn(),
     theme: 'system',
     onThemeChange: jest.fn(),
     lockMethodName: 'Face ID',
@@ -51,6 +54,31 @@ describe('the settings screen', () => {
     await fireEvent.press(screen.getByLabelText('English'));
 
     expect(onLanguageChange).not.toHaveBeenCalled();
+  });
+
+  it("offers the tabs the account may open on, naming a venue's first tab Today", async () => {
+    const menu = jest
+      .spyOn(ActionSheetIOS, 'showActionSheetWithOptions')
+      .mockImplementation(({ options }, choose) => {
+        choose(options.indexOf('Bookings'));
+      });
+    const { onStartPageChange } = await openSettings({
+      startPage: { value: 'HOME', choices: ['HOME', 'CALENDAR', 'BOOKINGS'], firstTab: 'today' },
+    });
+
+    expect(screen.getByText('Today')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Open on'));
+
+    expect(menu.mock.calls[0]?.[0].options).toEqual(['Calendar', 'Bookings', 'Cancel']);
+    expect(onStartPageChange).toHaveBeenCalledWith('BOOKINGS');
+    menu.mockRestore();
+  });
+
+  it('leaves out the start page where Home is the only one', async () => {
+    await openSettings({ startPage: null });
+
+    expect(screen.queryByText('Open on')).toBeNull();
   });
 
   it('chooses a theme for this phone', async () => {
