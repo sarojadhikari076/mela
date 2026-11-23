@@ -8,6 +8,8 @@ import type { Href } from 'expo-router';
  * row that goes nowhere.
  */
 const BUILT = {
+  general: { icon: 'settings', href: '/organisation-general' },
+  plan: { icon: 'chart', href: '/organisation-plan' },
   team: { icon: 'team', href: '/team' },
 } as const satisfies Partial<Record<SettingsPageId, { icon: IconName; href: Href }>>;
 

@@ -41,10 +41,10 @@ gated `ed98ea81` at 1012; R1 waits on M0's store accounts) the organiser's Home,
 events, money and pushes; the design system (1015, doc 04's "Mela Business on a phone"), twice.
 **M6 has started** (23 Nov): the account (1017: Settings as a hub, profile, notifications, security
 with two-step on the phone, connected accounts, devices, organisations, creating one) and the team
-(1018: invite, resend, withdraw, change a role, remove). HeroUI's sheet module is installed, so the
-dev client was rebuilt. **Next:** M6's other organisation settings (general, branding, public
-profile, payments with Stripe, the rupee check, tax, plan, activity), venue setup, then sign-up and
-the new-event wizard; then M7, the console. Not yet gated: run `pnpm gate` in a worktree.
+(1018: invite, resend, withdraw, change a role, remove), general and the plan (1019). HeroUI's
+sheet module is installed, so the dev client was rebuilt. **Next:** M6's other organisation
+settings (branding, public profile, payments with Stripe, the rupee check, tax, activity), venue
+setup, sign-up and the new-event wizard; then M7. Not yet gated: run `pnpm gate` in a worktree.
 
 ## The deployment
 
@@ -73,6 +73,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **M6, account and team** (23 Nov, lead): M5's pushes (1016), the account (1017), the team (1018).
+- **M6, account and settings** (23 Nov, lead): pushes (1016), account (1017), team (1018), general and plan (1019).
 - **Mobile design system** (22 Nov, lead): kit, shapes, type, icons, FlashList, React Compiler (1015).
 - **Mobile apps** (20-21 Nov, lead): plan (966-981), M1 (982-994), M2's screens, every tab of the palace's day (995-1000), push (1001), links (1002), door-core (1003, 1004), the door (1005-1007), the box office (1008), the organiser's Home (1009), orders (1010), issues (1011), events (1012), running one (1013), money (1014).

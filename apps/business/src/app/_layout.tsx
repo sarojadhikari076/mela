@@ -86,6 +86,8 @@ const FITTED_SHEET = {
 
 /** Pages pushed onto a tab with the app's bar: a booking, a function, the door, the box office, an order, an issue, an event. */
 const PAGES = [
+  'organisation-general',
+  'organisation-plan',
   'team',
   'notifications',
   'security',

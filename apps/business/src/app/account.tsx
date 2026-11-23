@@ -32,7 +32,10 @@ export default function AccountRoute() {
         router.replace('/add-account');
       }}
       onOpenSettings={() => {
-        router.replace('/settings');
+        // Closed first, so Settings and the pages under it are pushed on the tabs, each with its
+        // way back, rather than living in the sheet's own container with none (decision 1019).
+        router.dismissTo('/');
+        router.push('/settings');
       }}
       onSignOutOfAll={signOut}
       onSignOutOfThis={() => {

@@ -2154,5 +2154,57 @@
     "roleNote": "Owners aren’t changed here, and nobody changes their own role.",
     "organisation": "Organisation",
     "failedAction": "That didn’t go through. Try again."
+  },
+  "orgGeneral": {
+    "title": "Organisation",
+    "name": "Organisation name",
+    "currency": "Currency",
+    "webAddress": "Web address",
+    "nameHint": "On tickets, emails and your page.",
+    "currencyHint": "New events sell in this.",
+    "countryHint": "Sets defaults for new events.",
+    "supportEmail": "Support email",
+    "supportPhone": "Support phone",
+    "supportHint": "Shown to buyers and families.",
+    "saved": "Settings saved",
+    "timezone": "Timezone",
+    "timezoneHint": "Times on events, bookings and reports are read in this zone.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "readOnly": "Only an owner or an admin changes these.",
+    "failed": "The organisation couldn’t load. Check the internet and try again.",
+    "country": "Country"
+  },
+  "orgPlan": {
+    "title": "Plan and limits",
+    "description": "What your organisation can do on Mela. Mela support can raise a limit.",
+    "trustLevel": "Account standing",
+    "trust": {
+      "NEW": "New: lower limits while you get started",
+      "STANDARD": "Standard",
+      "TRUSTED": "Trusted"
+    },
+    "fee": "Mela’s fee in {currency}",
+    "limitsTitle": "Limits",
+    "used": "{used, number, count} of {limit, number, count}",
+    "perEvent": "Up to {limit, number, count} on each event",
+    "today": "Resets at midnight UTC",
+    "full": "At the limit",
+    "names": {
+      "eventsLive": "live events",
+      "eventsTotal": "events",
+      "ticketTypesPerEvent": "tickets on one event",
+      "teamMembers": "team members and open invitations",
+      "guestEmailsPerDay": "guest emails a day",
+      "smsPerDay": "texts a day",
+      "imagesPerEvent": "images on one event",
+      "boxOfficeSellers": "box office sellers",
+      "organizationsPerAccount": "organisations on one account",
+      "textsToOneNumberPerDay": "texts to one number a day"
+    },
+    "feeTerms": "{percent}% + {fixed}, at most {cap} a ticket",
+    "feePercentOnly": "{percent}%, at most {cap} a ticket",
+    "failed": "The plan couldn’t load. Check the internet and try again.",
+    "retry": "Try again"
   }
 }
