@@ -3440,3 +3440,76 @@ Mela Business's `PagedList` moves to `@mela/native/ui/paged-list`, for Mela's lo
 - Putting the basket into `contracts`: contracts are what the API takes and answers, not the rules a screen runs between calls.
 
 **Why:** B3's listing and B4's picker and checkout in Mela run the storefront's own rules, so a basket that's valid on one is valid on the other.
+
+### 1038. Mela opens on Discover: the place as its title, the buyer's own ticket on the night, day chips, staff's shelf and the place's listing; Search is iOS 26's own; an event's page is its artwork with an all-in bar
+
+**Decided:** Mela's tabs become Discover, Tickets, Account and Search. On iOS 26, Search stands apart at the end of the bar and opens the system's own search field.
+
+**Discover** is where the app opens (replacing decision 1035's Tickets-first):
+- **The place as its large title.** The place is a city, Everywhere, or Outside Nepal (the listing's `abroad`), and a sheet changes it. A phone starts on the busiest listed city in its own time zone, with no location permission asked, else Everywhere. The choice stays on the phone.
+- **The buyer's own ticket** sits first when one of their paid events starts within a day or started under six hours ago.
+- **Day chips** (Today, Tomorrow, This weekend, This week) and **Free**, each opening the listing in the storefront's own words (decision 529). The days are the place's own.
+- **Staff's featured shelf.** The API serves one shelf for all of Mela whatever else is asked, so a city keeps only its own and Outside Nepal shows none.
+- **Everything coming up** in the place, a page at a time, in `PagedList`, which moves to `@mela/native`.
+
+**Search** shows the last six searches (kept on the phone, never sent) and a tile for each kind of event and for Free. Typing searches every listed event as it pauses.
+
+**An event's page:**
+- The artwork runs to the top under a see-through bar holding Back and Share.
+- When, in the accent; the name; who's putting it on. Then when (with Nepal's date where it is in Nepal), where (to the venue's page, else directions), any age limit, the line-up (each to its artist), the organiser's words folded at six lines, refunds, and the organiser.
+- **The bar** floats at the foot, in Liquid Glass on iOS 26 and a plain bar elsewhere. It holds the all-in price ("From Rs 840", "Free · from …", decision 788) and Get tickets. When nothing can be bought it says why in the button's place: on sale when, paused, sold out, ended or cancelled.
+- Pressing a card starts loading its page and availability before the finger lifts.
+
+Organiser, artist, venue and city pages share one screen: the name, the organiser's words and links, and their listed events. A page with nothing listed doesn't exist, as on the web (decision 526).
+
+**Covers** are asked of the storefront's `/_next/image` at the widths it serves (decision 288's resizer), and expo-image picks the size that fills its frame. A card on a Nepali phone costs a tenth of the stored file, and the stored file is the fallback.
+
+**Text:** every text in both apps now breaks lines as the platform's own labels do (UIKit's standard strategy, balanced on Android), so a word no longer sits alone on a paragraph's last line.
+
+**Rejected:**
+- Asking for location: a phone's time zone names its city well enough without a permission prompt in the first minute.
+- A WebView of the storefront's event page: no native bar, sheet or haptics, and twice the data.
+- Staff's shelf unfiltered in a city: it showed Sydney's events under Kathmandu.
+- Upper-case dates on rows: they read as shouting beside the posters' sentence case, and Devanagari has no case.
+
+**Why:** B3, where buyers spend most of their time, built to the research in this session's brief (DICE, Eventbrite, Apple's HIG for iOS 26) and on the storefront's own rules.
+
+### 1039. Tickets are chosen in a page sheet and paid for on one checkout page, by the storefront's own basket and rules, with Stripe's PaymentSheet on the organiser's account
+
+**Decided:**
+
+**The picker:**
+- A page sheet over the event, with Close. Each category's tickets show their all-in price and a stepper, or why they can't be had.
+- The description runs under the name and price at full width, two lines then More, so it never wraps into the stepper's column.
+- Add-ons appear once a ticket that allows them is in.
+- **Each question an item asks** is one field: a list by the field (a dialog past seven) that ticks one choice or several, with a dearer choice's extra under it and a sold-out one shown but disabled. Pills were tried and took a screen for five choices.
+- The foot holds the count, what to expect to pay at the API's all-in unit prices ("From" when a dearer choice is in), and Continue.
+- **Continue** says the first unanswered question by name, else holds the basket. It uses one `clientKey` an attempt, kept across a retry and made afresh when the basket changes, so a double press can't hold twice. The phone's device key is made once and kept (doc 07).
+- A refusal says why in the buyer's language, and a stock refusal reads availability again.
+- Checkout opens over the sheet, so closing it comes back to the same basket.
+
+**Checkout, one page:**
+- **The bar** holds Close and the hold's clock. The clock turns amber under two minutes, says so once to a screen reader, and at zero asks the server whether the hold has ended.
+- **The order** comes as the server priced it (rule 2): each line, the discount, the booking fee and any SMS fee named, and the total. A promo code is a link until it's wanted.
+- **The buyer's name and email**, filled from the account when signed in, so the tickets land on it.
+- **The mobile, and tickets by SMS too**, with the fee named. It proves the number with a texted code before the email may be left out (decision 453).
+- **Then only what this order needs:** its questions, names on tickets (folded), an invoice address (whole or none, decision 599), and the age limit.
+- **Pay** first checks everything the API would refuse, against its own field. It scrolls to the first problem (a checkbox included) and focuses it if it's typed, and a field's problem goes as it's edited.
+- **Then it pays.** It saves the details and starts the payment. Stripe's PaymentSheet opens on the organiser's own account (`stripeAccountId`, decision 976) with Apple Pay and Google Pay first, the bank's check returning through `mela://`, and the organiser named.
+- **After paying**, it asks the API every two seconds for half a minute whether the order exists. If it still doesn't, it says the payment is being checked and the buyer won't be charged twice.
+- **A free order** finishes as it starts.
+- **Closing the sheet** keeps the hold. **Closing checkout** releases it, unless money is moving (decision 620).
+
+**Done:** "You're going!", where the tickets went, Show my tickets, Calendar and Share. The account's orders are read again, so Tickets has the new one.
+
+**An ended hold:** the same lines held again in one tap, or back to choose others. A refunded, cancelled or unknown checkout says so.
+
+**Payment code shape:** paying, confirming and re-holding are plain functions (`pay-checkout.ts`). The checkout's stage is read only from the server's status. A checkout's token is kept in the Keychain for the life of a hold and never with the person's answers.
+
+**Rejected:**
+- A form sheet with detents for the picker: react-native-screens rearranges its scroll view and footer natively. Twice a changing footer crashed the app on a mount assertion.
+- Pills for choices: too much space.
+- Separate details and payment steps: the web's two steps exist for Khalti's and eSewa's redirects. On a phone Stripe's sheet is the payment step.
+- Stripe's deferred intent: it would mean reworking `/payment`. The API already creates the intent on the connected account when payment starts, as the web uses it.
+
+**Why:** B4, the money path, on the API and rules the storefront already proves, so a basket and a checkout behave the same on both.

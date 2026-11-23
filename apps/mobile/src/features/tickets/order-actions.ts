@@ -4,9 +4,8 @@ import { useToast } from 'heroui-native';
 import { Linking, Platform, Share } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { calendarEntry, mapsUrl, placeOf, ticketsLink } from '../../shared/order-links';
 import { useSharePdf } from '../../shared/share-pdf';
-
-import { calendarEntry, mapsUrl, placeOf, ticketsLink } from './order-links';
 
 /**
  * The four things a buyer does with an order, beside showing it (spec 4.2, decision 867): put it

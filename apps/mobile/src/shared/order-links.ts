@@ -1,7 +1,7 @@
 import type { OrderTickets } from '@mela/contracts';
 import { Platform } from 'react-native';
 
-import { WEB_URL } from '../../lib/config';
+import { WEB_URL } from '../lib/config';
 
 /** Where the order is, read aloud: the venue, its street and the town. */
 export function placeOf(order: Pick<OrderTickets, 'venueName' | 'venueAddress' | 'city'>): string {

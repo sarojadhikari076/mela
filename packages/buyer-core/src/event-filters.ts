@@ -8,7 +8,7 @@ import { EVENT_TYPES, type EventType, type PublicEventSearch } from '@mela/contr
 export const DATE_PRESETS = ['today', 'tomorrow', 'weekend', 'week', 'month'] as const;
 export type DatePreset = (typeof DATE_PRESETS)[number];
 
-export const CATEGORY_SLUGS: Record<EventType, string> = {
+export const CATEGORY_SLUGS = {
   FESTIVAL: 'festivals',
   GIG: 'gigs',
   CONFERENCE: 'conferences',
@@ -17,7 +17,7 @@ export const CATEGORY_SLUGS: Record<EventType, string> = {
   SPORT: 'sport',
   COMMUNITY: 'community',
   OTHER: 'other',
-};
+} as const satisfies Record<EventType, string>;
 
 /**
  * Top prices to offer, in major units, for each currency the shown events are sold in. A band

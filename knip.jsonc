@@ -59,6 +59,13 @@
       "ignoreDependencies": ["@tanstack/react-query"],
     },
 
+    "packages/config": {
+      // The Expo apps' Jest config (`expo/jest.cjs`) is read only by Mela and Mela Business,
+      // which have Jest and jest-expo themselves. As this package's own dependencies they'd pull
+      // React Native's peers into every workspace that lints with it (decision 1035).
+      "ignoreDependencies": ["jest", "jest-expo"],
+    },
+
     "packages/db": {
       // Prisma's generated client imports it; the generated folder is not part of the project.
       "ignoreDependencies": ["@prisma/client"],

@@ -44,6 +44,23 @@ const KINDS = {
   },
   // The person's own name, which the phone fills in from their card.
   name: { autoCapitalize: 'words', autoComplete: 'name', textContentType: 'name' },
+  // A buyer's own first and last name at checkout, each filled from their card (decision 1039).
+  givenName: { autoCapitalize: 'words', autoComplete: 'name-given', textContentType: 'givenName' },
+  surname: { autoCapitalize: 'words', autoComplete: 'name-family', textContentType: 'familyName' },
+  // Their own address for an invoice, filled from their card a line at a time.
+  street: {
+    autoCapitalize: 'words',
+    autoComplete: 'street-address',
+    textContentType: 'streetAddressLine1',
+  },
+  street2: { autoCapitalize: 'words', autoComplete: 'off', textContentType: 'streetAddressLine2' },
+  town: { autoCapitalize: 'words', autoComplete: 'off', textContentType: 'addressCity' },
+  postcode: {
+    autoCapitalize: 'characters',
+    autoComplete: 'postal-code',
+    autoCorrect: false,
+    textContentType: 'postalCode',
+  },
   // An organisation's name, which the phone may know from the person's own card.
   organisation: { autoCapitalize: 'words', autoComplete: 'organization', autoCorrect: false },
   // What a venue calls a hall, a package or a dish: as written, nothing for the phone to fill in.

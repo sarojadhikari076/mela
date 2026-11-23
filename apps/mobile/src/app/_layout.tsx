@@ -33,6 +33,9 @@ const FITTED_SHEET = {
   ...(Platform.OS === 'android' && { sheetCornerRadius: 16 }),
 } as const;
 
+/** An organiser's, artist's, venue's or city's page, each pushed with the bar's way back. */
+const PROFILES = ['organiser/[slug]', 'artist/[slug]', 'venue/[slug]', 'city/[slug]'] as const;
+
 /**
  * Mela works signed out: tickets found by a code, and every link, open without an account (ADR
  * 0012). Signing in is a sheet over whatever was open, as iOS's own sign-in sheets are.
@@ -64,6 +67,29 @@ function Routes() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
       <Stack.Screen name="order/[code]" options={{ ...header, title: '' }} />
+      {/* Discovery (decision 1038): an event over its artwork, its tickets a sheet over it. */}
+      <Stack.Screen name="event/[slug]/index" options={{ ...header, title: '' }} />
+      {/* A page sheet, as iOS's own purchase flows are: a form sheet rearranges its scroll view
+          and footer natively, which a footer that changes as tickets are held can't survive. */}
+      <Stack.Screen name="event/[slug]/tickets" options={{ ...header, presentation: 'modal' }} />
+      <Stack.Screen name="events" options={{ ...header, title: '' }} />
+      {/* Checkout over everything, as iOS's own purchase sheets are, swiped away only on purpose. */}
+      <Stack.Screen
+        name="checkout/[id]"
+        options={{ ...header, presentation: 'modal', gestureEnabled: false }}
+      />
+      {PROFILES.map((name) => (
+        <Stack.Screen key={name} name={name} options={{ ...header, title: '' }} />
+      ))}
+      <Stack.Screen
+        name="place"
+        options={{
+          presentation: 'formSheet',
+          sheetAllowedDetents: [0.6, 1],
+          sheetGrabberVisible: true,
+          ...(Platform.OS === 'android' && { sheetCornerRadius: 16 }),
+        }}
+      />
       <Stack.Screen name="find-tickets" options={{ ...header, title: '' }} />
       <Stack.Screen name="add-contact" options={{ ...header, title: '' }} />
       <Stack.Screen name="name" options={FITTED_SHEET} />

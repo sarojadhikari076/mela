@@ -1,6 +1,6 @@
-import type { AccountOrders } from '@mela/contracts';
+import type { AccountOrder } from '../../shared/account-orders';
 
-export type AccountOrder = AccountOrders['orders'][number];
+export type { AccountOrder } from '../../shared/account-orders';
 
 /** An event stays "coming up" through its evening: six hours after it starts. */
 const STILL_ON_MS = 6 * 60 * 60 * 1000;

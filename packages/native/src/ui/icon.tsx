@@ -119,6 +119,16 @@ export const ICONS = {
   undo: { ios: 'arrow.uturn.backward', android: 'undo' },
   upload: { ios: 'square.and.arrow.down', android: 'upload_file' },
   waitlist: { ios: 'list.number', android: 'format_list_numbered' },
+  // What kind of event, as Mela's Search browses them (decision 1038).
+  festival: { ios: 'party.popper', android: 'festival' },
+  gig: { ios: 'music.mic', android: 'mic_external_on' },
+  clubNight: { ios: 'music.note', android: 'nightlife' },
+  theatre: { ios: 'theatermasks', android: 'theater_comedy' },
+  sport: { ios: 'sportscourt', android: 'sports_soccer' },
+  community: { ios: 'person.2.wave.2', android: 'diversity_3' },
+  conference: { ios: 'person.wave.2', android: 'co_present' },
+  globe: { ios: 'globe.asia.australia', android: 'public' },
+  heart: { ios: 'heart', android: 'favorite' },
 } as const satisfies Record<string, SymbolPair>;
 
 export type IconName = keyof typeof ICONS;

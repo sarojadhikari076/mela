@@ -612,16 +612,20 @@ show a QR that Mela Business on another phone lets in.
 **B3, discovery**
 
 - [ ] Home, events with filters, an event page, organiser, artist, venue and city pages, sharing
+  (decision 1038: Discover, Search, listings by day, kind, place and price, the event page with
+  its all-in bar, the four profile pages and sharing are built; opening a shared link straight
+  into Mela waits on universal links, B2's last item)
 
 **B3 exit test:** find a Riverside event by search, share it to WhatsApp, and open the link on
 another phone straight into Mela.
 
 **B4, checkout**
 
-- [ ] Tickets, details, the phone code for tickets by SMS, a promo code, the hold's timer and an
-  ended hold
+- [x] Tickets, details, the phone code for tickets by SMS, a promo code, the hold's timer and an
+  ended hold (decision 1039)
 - [ ] PaymentSheet on the connected account with Apple Pay and Google Pay; free orders; confirming;
-  the tickets in My tickets
+  the tickets in My tickets (built, decision 1039; the sheet itself not yet seen: the seed's
+  organisers have no real Stripe test account)
 - [ ] Khalti and eSewa through an in-app browser, behind "Coming soon" as on the web
 
 **B4 exit test:** in Stripe's test mode, buy with Apple Pay on an iPhone and Google Pay on Android,

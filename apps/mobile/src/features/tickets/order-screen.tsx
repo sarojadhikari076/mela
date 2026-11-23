@@ -72,7 +72,6 @@ type OrderDetailsProps = { order: OrderTickets };
 /** The order itself: its code, who sold it, what it cost, and what else it holds. */
 function OrderDetails({ order }: OrderDetailsProps) {
   const t = useTranslations('order');
-  const language = useLocale();
   const others = alsoInOrder(order);
 
   return (
@@ -93,7 +92,7 @@ function OrderDetails({ order }: OrderDetailsProps) {
         <ListCard look="inset">
           <ListRow title={t('code')} value={order.code} />
           <ListRow title={t('soldBy')} value={order.organiserName} />
-          <ListRow title={t('total')} value={formatMoney(order.total, language)} />
+          <ListRow title={t('total')} value={formatMoney(order.total)} />
         </ListCard>
       </Section>
       {order.refundPolicy !== '' && (
