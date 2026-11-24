@@ -45,8 +45,8 @@ pushes. B5's and B6's exit tests passed on the simulator. The storefront's accou
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
 (1055-1079). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
 (1072); its second found a reporter's first name surviving erasure (1073); the third passed.
-**Next:** the owner's next session plans Mela as one platform for every kind of event and
-function; F3's rest stays in doc 20 (PAL-06, PKG-07).
+**Planned (24 Nov):** functions first, a family planner and vendor marketplace (artifact
+`Af1kQpYCoMnwphF82wtpby`, F0-F8). **Next:** its 13 decisions into docs 14, 01, 12, 16, 20, 24, ADR 0013.
 
 ## The deployment
 
