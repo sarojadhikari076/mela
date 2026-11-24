@@ -1330,6 +1330,7 @@
         "requestLabel": "A family’s request, as a vendor sees it",
         "occasion": "Wedding · Lalitpur",
         "service": "Photo and video",
+        "budget": "Rs 1.2–1.6 lakh",
         "offers": "2 of 6 offers in",
         "send": "Send offer",
         "calendarLabel": "A vendor’s week, its saait days marked",
@@ -1344,6 +1345,7 @@
         "title": "Join the list",
         "lead": "We’ll call you before Mela opens.",
         "categories": "What do you offer?",
+        "categoriesPlaceholder": "Choose services",
         "category": {
           "VENUE": "Venue or palace",
           "PHOTO_VIDEO": "Photo and video",
@@ -1356,6 +1358,7 @@
           "OTHER": "Something else"
         },
         "area": "Where are you based?",
+        "areaPlaceholder": "Choose a place",
         "areas": {
           "KATHMANDU": "Kathmandu",
           "LALITPUR": "Lalitpur",

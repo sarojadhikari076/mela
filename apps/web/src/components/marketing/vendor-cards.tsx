@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Container, SectionHeading } from './layout';
-import { money } from './money';
 import { CardFigure } from './palace-cards';
 import { digitsIn } from './palace-visuals';
 
@@ -27,10 +26,8 @@ function RequestFigure() {
         {digitsIn(language, 25)} {bikramSambatMonth(MANGSIR, language)} · {t('service')}
       </span>
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-semibold tabular-nums">
-          {money(12_000_000, 'NPR')}–{money(16_000_000, 'NPR')}
-        </span>
-        <span className="rounded-md bg-accent px-2 py-1 text-xs font-semibold text-accent-foreground">
+        <span className="text-sm font-semibold whitespace-nowrap tabular-nums">{t('budget')}</span>
+        <span className="rounded-md bg-accent px-2 py-1 text-xs font-semibold whitespace-nowrap text-accent-foreground">
           {t('send')}
         </span>
       </div>
@@ -96,7 +93,7 @@ function ReviewFigure() {
             <StarFill key={star} className="size-3.5" />
           ))}
         </span>
-        <span className="rounded-full border border-separator px-2 py-0.5 text-xs whitespace-nowrap text-muted">
+        <span className="rounded-md border border-separator px-2 py-0.5 text-xs whitespace-nowrap text-muted">
           {t('bookedOnMela')}
         </span>
       </div>

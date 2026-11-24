@@ -1,6 +1,6 @@
 'use client';
 
-import { Checkbox, CheckboxGroup, FieldError, Label, Radio, RadioGroup } from '@heroui/react';
+import { FieldError, Label, ListBox, Select } from '@heroui/react';
 import {
   VENDOR_AREAS,
   VENDOR_CATEGORIES,
@@ -21,21 +21,13 @@ export type VendorFieldsProps = {
   control: Control<VendorFormInput, unknown, CreateVendorInterest>;
 };
 
-/**
- * A choice as a chip: a tap toggles it, the chosen ones take the accent, and a row of them flows
- * onto the next line between chips rather than inside a label. Nine services as a list of boxes
- * filled a phone's screen; as chips they take three or four lines.
- */
-const CHIP =
-  'group flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-3.5 text-sm whitespace-nowrap transition-colors data-[hovered=true]:bg-surface-secondary data-[focus-visible=true]:ring-2 data-[focus-visible=true]:ring-focus data-[selected=true]:border-accent data-[selected=true]:bg-accent-soft data-[selected=true]:text-accent-soft-foreground';
+const isCategory = (value: unknown): value is VendorCategory =>
+  (VENDOR_CATEGORIES as readonly unknown[]).includes(value);
 
-const isCategory = (value: string): value is VendorCategory =>
-  (VENDOR_CATEGORIES as readonly string[]).includes(value);
+const isArea = (value: unknown): value is VendorArea =>
+  (VENDOR_AREAS as readonly unknown[]).includes(value);
 
-const isArea = (value: string): value is VendorArea =>
-  (VENDOR_AREAS as readonly string[]).includes(value);
-
-/** The services, in doc 24's order, as chips. */
+/** The services, in doc 24's order, picked several at once in the space of one field. */
 export function CategoriesField({ control }: VendorFieldsProps) {
   const t = useTranslations('marketing.vendors.form');
 
@@ -44,144 +36,167 @@ export function CategoriesField({ control }: VendorFieldsProps) {
       control={control}
       name="categories"
       render={({ field, fieldState }) => (
-        <CheckboxGroup
-          className="flex flex-col gap-2"
+        <Select
+          fullWidth
           isInvalid={fieldState.invalid}
           isRequired
           name={field.name}
+          placeholder={t('categoriesPlaceholder')}
+          selectionMode="multiple"
           validationBehavior="aria"
           value={field.value}
+          onBlur={field.onBlur}
           onChange={(chosen) => {
-            field.onChange(chosen.filter(isCategory));
+            field.onChange(Array.isArray(chosen) ? chosen.filter(isCategory) : []);
           }}
         >
           <Label>{t('categories')}</Label>
-          <div className="flex flex-wrap gap-2">
-            {VENDOR_CATEGORIES.map((category, index) => (
-              <Checkbox
-                key={category}
-                // The first chip carries the field's ref, so a refused submit focuses the group.
-                inputRef={index === 0 ? field.ref : undefined}
-                className="mt-0"
-                value={category}
-              >
-                <Checkbox.Content className={CHIP}>
-                  <Checkbox.Control className="size-4">
-                    <Checkbox.Indicator />
-                  </Checkbox.Control>
-                  {t(`category.${category}`)}
-                </Checkbox.Content>
-              </Checkbox>
-            ))}
-          </div>
+          <Select.Trigger ref={field.ref}>
+            {/* The chosen services by comma, in the page's language: React Aria's own list joins
+                them with an English "and", and the labels already hold "and" and "र". */}
+            <Select.Value>
+              {({ isPlaceholder, defaultChildren }) =>
+                isPlaceholder
+                  ? defaultChildren
+                  : field.value.map((chosen) => t(`category.${chosen}`)).join(', ')
+              }
+            </Select.Value>
+            <Select.Indicator />
+          </Select.Trigger>
           <FieldError>{fieldState.error?.message}</FieldError>
-        </CheckboxGroup>
+          <Select.Popover>
+            <ListBox selectionMode="multiple">
+              {VENDOR_CATEGORIES.map((category) => (
+                <ListBox.Item key={category} id={category} textValue={t(`category.${category}`)}>
+                  {t(`category.${category}`)}
+                  <ListBox.ItemIndicator />
+                </ListBox.Item>
+              ))}
+            </ListBox>
+          </Select.Popover>
+        </Select>
       )}
     />
   );
 }
 
-/** Where the vendor is based, as four chips, then the town when it's elsewhere. */
+/** Where the vendor is based. */
 export function AreaField({ control }: VendorFieldsProps) {
   const t = useTranslations('marketing.vendors.form');
   const area = useWatch({ control, name: 'area' }) as VendorArea | undefined;
 
   return (
-    <>
-      <Controller
-        control={control}
-        name="area"
-        render={({ field, fieldState }) => (
-          <RadioGroup
-            className="flex flex-col gap-2"
-            isInvalid={fieldState.invalid}
-            isRequired
-            name={field.name}
-            validationBehavior="aria"
-            value={area ?? null}
-            onChange={(value) => {
-              if (isArea(value)) {
-                field.onChange(value);
-              }
-            }}
-          >
-            <Label>{t('area')}</Label>
-            <div className="flex flex-wrap gap-2">
-              {VENDOR_AREAS.map((value, index) => (
-                <Radio
-                  key={value}
-                  inputRef={index === 0 ? field.ref : undefined}
-                  className="mt-0"
-                  value={value}
-                >
-                  <Radio.Content className={CHIP}>
-                    <Radio.Control className="size-4">
-                      <Radio.Indicator />
-                    </Radio.Control>
-                    {t(`areas.${value}`)}
-                  </Radio.Content>
-                </Radio>
-              ))}
-            </div>
-            <FieldError>{fieldState.error?.message}</FieldError>
-          </RadioGroup>
-        )}
-      />
-      {area === 'ELSEWHERE' && (
-        <FormTextField
-          autoComplete="address-level2"
-          control={control}
+    <Controller
+      control={control}
+      name="area"
+      render={({ field, fieldState }) => (
+        <Select
+          fullWidth
+          isInvalid={fieldState.invalid}
           isRequired
-          label={t('town')}
-          name="town"
-        />
+          name={field.name}
+          placeholder={t('areaPlaceholder')}
+          validationBehavior="aria"
+          value={area ?? null}
+          onBlur={field.onBlur}
+          onChange={(value) => {
+            if (isArea(value)) {
+              field.onChange(value);
+            }
+          }}
+        >
+          <Label>{t('area')}</Label>
+          <Select.Trigger ref={field.ref}>
+            <Select.Value />
+            <Select.Indicator />
+          </Select.Trigger>
+          <FieldError>{fieldState.error?.message}</FieldError>
+          <Select.Popover>
+            <ListBox>
+              {VENDOR_AREAS.map((value) => (
+                <ListBox.Item key={value} id={value} textValue={t(`areas.${value}`)}>
+                  {t(`areas.${value}`)}
+                  <ListBox.ItemIndicator />
+                </ListBox.Item>
+              ))}
+            </ListBox>
+          </Select.Popover>
+        </Select>
       )}
-    </>
+    />
   );
 }
 
-/** Who they are and how to reach them, two to a row wherever two fit. */
-export function PersonFields({ control }: VendorFieldsProps) {
+/** The town, asked only of a vendor based outside the Valley, on a row of its own. */
+export function TownField({ control }: VendorFieldsProps) {
+  const t = useTranslations('marketing.vendors.form');
+  const area = useWatch({ control, name: 'area' }) as VendorArea | undefined;
+
+  return area === 'ELSEWHERE' ? (
+    <FormTextField
+      autoComplete="address-level2"
+      control={control}
+      isRequired
+      label={t('town')}
+      name="town"
+    />
+  ) : null;
+}
+
+/** The name families know the business by, beside where it is based. */
+export function BusinessField({ control }: VendorFieldsProps) {
   const t = useTranslations('marketing.vendors.form');
 
   return (
-    <>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormTextField
-          autoComplete="name"
-          control={control}
-          isRequired
-          label={t('name')}
-          name="name"
-        />
-        <FormTextField
-          autoComplete="tel"
-          control={control}
-          inputMode="tel"
-          isRequired
-          label={t('phone')}
-          name="phone"
-          type="tel"
-        />
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormTextField
-          autoComplete="organization"
-          control={control}
-          isRequired={false}
-          label={t('business')}
-          name="business"
-        />
-        <FormTextField
-          control={control}
-          description={t('linkHint')}
-          inputMode="url"
-          isRequired={false}
-          label={t('link')}
-          name="link"
-        />
-      </div>
-    </>
+    <FormTextField
+      autoComplete="organization"
+      control={control}
+      isRequired={false}
+      label={t('business')}
+      name="business"
+    />
+  );
+}
+
+/** Who to call, side by side wherever two fit. */
+export function ContactFields({ control }: VendorFieldsProps) {
+  const t = useTranslations('marketing.vendors.form');
+
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <FormTextField
+        autoComplete="name"
+        control={control}
+        isRequired
+        label={t('name')}
+        name="name"
+      />
+      <FormTextField
+        autoComplete="tel"
+        control={control}
+        inputMode="tel"
+        isRequired
+        label={t('phone')}
+        name="phone"
+        type="tel"
+      />
+    </div>
+  );
+}
+
+/** A page of their work, the full width, so its hint stays on one line. */
+export function LinkField({ control }: VendorFieldsProps) {
+  const t = useTranslations('marketing.vendors.form');
+
+  return (
+    <FormTextField
+      control={control}
+      description={t('linkHint')}
+      inputMode="url"
+      isRequired={false}
+      label={t('link')}
+      name="link"
+    />
   );
 }
 

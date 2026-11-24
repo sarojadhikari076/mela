@@ -15,8 +15,11 @@ import { useProblemText } from '../../lib/use-problem-text';
 
 import {
   AreaField,
+  BusinessField,
   CategoriesField,
-  PersonFields,
+  ContactFields,
+  LinkField,
+  TownField,
   TrapField,
   type VendorFormInput,
 } from './vendor-interest-fields';
@@ -142,8 +145,13 @@ export function VendorInterestForm() {
       >
         {error && <Problem message={error} />}
         <CategoriesField control={control} />
-        <AreaField control={control} />
-        <PersonFields control={control} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <AreaField control={control} />
+          <BusinessField control={control} />
+        </div>
+        <TownField control={control} />
+        <ContactFields control={control} />
+        <LinkField control={control} />
         <TrapField control={control} />
         <PendingButton
           className="w-full"

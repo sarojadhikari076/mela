@@ -32,12 +32,20 @@ test.describe('the vendor waitlist (decision 1104)', () => {
     await expect(vendor.getByText('कम्तीमा एउटा सेवा छान्नुहोस्')).toBeVisible();
     await expect(vendor.getByText('तपाईं कहाँ हुनुहुन्छ, छान्नुहोस्')).toBeVisible();
 
-    await vendor.getByText('फोटो र भिडियो', { exact: true }).click();
-    await vendor.getByText('मेकअप र मेहन्दी', { exact: true }).click();
+    // Services are one multi-select: open it, pick two, close it.
+    await vendor.getByRole('button', { name: /तपाईं के सेवा दिनुहुन्छ/ }).click();
+    await vendor.getByRole('option', { name: 'फोटो र भिडियो', exact: true }).click();
+    await vendor.getByRole('option', { name: 'मेकअप र मेहन्दी', exact: true }).click();
+    await vendor.screenshot({ path: `${SHOTS}/k0-vendors-services-open-ne-phone.png` });
+    await vendor.keyboard.press('Escape');
     // Outside the Valley asks for the town.
-    await vendor.getByText('अन्यत्र', { exact: true }).click();
+    const place = vendor.getByRole('button', { name: /तपाईं कहाँ हुनुहुन्छ/ });
+
+    await place.click();
+    await vendor.getByRole('option', { name: 'अन्यत्र', exact: true }).click();
     await expect(vendor.getByLabel('कुन सहर?')).toBeVisible();
-    await vendor.getByText('ललितपुर', { exact: true }).click();
+    await place.click();
+    await vendor.getByRole('option', { name: 'ललितपुर', exact: true }).click();
     await expect(vendor.getByLabel('कुन सहर?')).toBeHidden();
 
     await vendor.getByLabel('तपाईंको नाम').fill('सुनिल महर्जन');
