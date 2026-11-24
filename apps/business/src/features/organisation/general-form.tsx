@@ -21,6 +21,7 @@ import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 import { SelectField } from '../../shared/select-field';
 import { zoneOptions } from '../../shared/zone-options';
@@ -162,6 +163,7 @@ export function GeneralForm({ organisation, isTicketsLocked, onSave }: GeneralFo
     resolver: RESOLVER,
     defaultValues: valuesOf(organisation),
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async (values) => {
     setProblem(null);
 

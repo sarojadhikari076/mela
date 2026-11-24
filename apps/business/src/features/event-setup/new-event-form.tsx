@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { Notice } from '../../shared/form-parts';
 import { useSheetToTop } from '../../shared/sheet-to-top';
 
@@ -87,6 +88,7 @@ export function NewEventForm({ timeZone, canList, onCreate }: NewEventFormProps)
     // a submit never starts: checking each change is what takes a fixed field's message away.
     mode: 'onChange',
   });
+  useDiscardGuard(formState);
   const stepId = STEPS[step] ?? 'basics';
   const isLast = step === STEPS.length - 1;
   const create = handleSubmit(async (values) => {

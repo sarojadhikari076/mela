@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { useController, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
 import { ZonedWhenField } from '../../shared/zoned-when-field';
 
@@ -63,6 +64,7 @@ export function NoticeForm({ onPublish }: NoticeFormProps) {
       reason: '',
     },
   });
+  useDiscardGuard(formState);
   const audience = useWatch({ control, name: 'audience' });
   const starts = useController({ control, name: 'startsAt' });
   const ends = useController({ control, name: 'endsAt' });

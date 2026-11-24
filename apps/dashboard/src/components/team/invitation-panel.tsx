@@ -101,6 +101,22 @@ function JoinStep({ loaded }: JoinStepProps) {
   );
 }
 
+export type UnreachedProps = { message: string; onRetry: () => void };
+
+/** The invitation couldn't be read: what went wrong, and the way to try again (decision 1070). */
+function Unreached({ message, onRetry }: UnreachedProps) {
+  const common = useTranslations('common');
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Problem message={message} />
+      <Button variant="secondary" onPress={onRetry}>
+        {common('tryAgain')}
+      </Button>
+    </div>
+  );
+}
+
 export type InvitationPanelProps = { signedInEmail: string | null };
 
 export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
@@ -113,6 +129,8 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
   // Undefined until the browser takes over, because the server can't see a fragment.
   const token = useBrowserValue(takeInvitationToken, undefined);
   const [problem, setProblem] = useState<string | null>(null);
+  // Each Try again reads the invitation once more (decision 1070).
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     if (!token) {
@@ -131,7 +149,7 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
         setProblem(t('unreachable'));
       }
     });
-  }, [token, t]);
+  }, [token, t, tries]);
 
   async function signOut() {
     await runAuthCall(() => authClient.signOut());
@@ -143,7 +161,17 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
   }
 
   if (!loaded) {
-    return problem ? <Problem message={problem} /> : <Spinner aria-label={t('loading')} />;
+    return problem ? (
+      <Unreached
+        message={problem}
+        onRetry={() => {
+          setProblem(null);
+          setTries((count) => count + 1);
+        }}
+      />
+    ) : (
+      <Spinner aria-label={t('loading')} />
+    );
   }
 
   const { invitation } = loaded;

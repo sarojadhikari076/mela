@@ -6,6 +6,7 @@ import { useController, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 import { SelectField, type SelectOptionItem } from '../../shared/select-field';
 
@@ -30,6 +31,7 @@ export function InviteForm({ roles, onSend }: InviteFormProps) {
     resolver: RESOLVER,
     defaultValues: { email: '', role: 'event_manager' },
   });
+  useDiscardGuard(formState);
   const {
     field: { value: role, onChange: onRole },
   } = useController({ control, name: 'role' });

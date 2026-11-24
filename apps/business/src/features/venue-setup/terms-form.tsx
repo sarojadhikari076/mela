@@ -6,6 +6,7 @@ import { useFieldArray, useForm, type Control } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 import {
@@ -135,6 +136,7 @@ export function TermsForm({ terms, onSave }: TermsFormProps) {
     resolver: zodResolver(termsFormSchema(t)),
     defaultValues: terms ? termsValuesOf(terms) : STARTING_TERMS,
   });
+  useDiscardGuard(formState);
   // A rule across the rows lands on the list itself, which the resolver reports as its message.
   const tiersError =
     formState.errors.cancellation?.root?.message ?? formState.errors.cancellation?.message;

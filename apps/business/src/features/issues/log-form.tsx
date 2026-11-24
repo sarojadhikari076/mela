@@ -15,6 +15,7 @@ import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
 import { Choice } from '../../shared/choice';
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
 
 type LogWords = ReturnType<typeof useTranslations<'issues'>>;
@@ -60,6 +61,7 @@ export function LogForm({ events, startEventId, onLog }: LogFormProps) {
       details: '',
     } satisfies LogValues,
   });
+  useDiscardGuard(formState);
   const log = handleSubmit(async (values) => {
     setProblem(null);
     setProblem(await onLog(eventId, values));

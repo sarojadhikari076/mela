@@ -14,6 +14,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 /** The form keeps the account number empty: one already saved never leaves the API. */
@@ -135,6 +136,7 @@ export function CheckForm({ check, onSave }: CheckFormProps) {
     resolver: RESOLVER,
     defaultValues: checkValues(check),
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async (values) => {
     setProblem(null);
 

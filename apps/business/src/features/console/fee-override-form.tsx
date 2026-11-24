@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
 import { ZonedWhenField } from '../../shared/zoned-when-field';
 
@@ -56,6 +57,7 @@ export function FeeOverrideForm({ currency, onAdd }: FeeOverrideFormProps) {
       reason: '',
     },
   });
+  useDiscardGuard(formState);
   const chosen = useController({ control, name: 'currency' });
   const from = useController({ control, name: 'validFrom' });
   const to = useController({ control, name: 'validTo' });

@@ -12,6 +12,7 @@ import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { Notice } from '../../shared/form-parts';
 
 import { BasicsFields, DetailsFields, SellingFields, WhereFields } from './event-fields';
@@ -112,6 +113,7 @@ export function EventSettingsScreen(props: EventSettingsScreenProps) {
     resolver,
     defaultValues: eventValuesOf(event),
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async (values) => {
     setProblem(null);
 

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { View } from 'react-native';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 export type SettingFormProps = {
@@ -50,6 +51,7 @@ export function SettingForm({ settingKey, value, onSave }: SettingFormProps) {
   const { control, handleSubmit, formState, setError } = useForm<Values>({
     defaultValues: { ...form.toText(value), reason: '' },
   });
+  useDiscardGuard(formState);
   const save = handleSubmit(async ({ reason = '', ...text }) => {
     setProblem(null);
 

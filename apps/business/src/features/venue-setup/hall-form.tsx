@@ -18,6 +18,7 @@ import { z } from 'zod';
 
 import { amountText } from '../../shared/amount-text';
 import { ChoicesField } from '../../shared/choices-field';
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 import { FormButtons, FormNote, FormProblem } from './venue-form-parts';
@@ -163,6 +164,7 @@ export function HallForm({ currency, halls, shifts, hall, onSave, onRemove }: Ha
     resolver: zodResolver(hallFormSchema(t)),
     defaultValues: hallValuesOf(hall, shifts),
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async (values) => {
     setProblem(null);
     setProblem(await onSave(hallBody(values, shifts)));

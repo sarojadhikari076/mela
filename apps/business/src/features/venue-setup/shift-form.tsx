@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 import { ClockField, FormButtons, FormNote } from './venue-form-parts';
@@ -49,6 +50,7 @@ export function ShiftForm({ shift, onSave, onRemove }: ShiftFormProps) {
       endMinute: (shift?.endMinute ?? EVENING.endMinute) % (24 * 60),
     },
   });
+  useDiscardGuard(formState);
   const starts = useController({ control, name: 'startMinute' }).field;
   const ends = useController({ control, name: 'endMinute' }).field;
   const submit = handleSubmit(async ({ name, startMinute, endMinute }) => {

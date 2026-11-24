@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 type PlatesFormProps = {
@@ -40,6 +41,7 @@ export function PlatesForm({ initial, onSend }: PlatesFormProps) {
     resolver: zodResolver(schema),
     defaultValues: { plates: initial === null ? '' : String(initial) },
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async ({ plates }) => {
     setProblem(null);
     setProblem(await onSend(Number(plates)));

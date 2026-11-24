@@ -14,6 +14,10 @@ jest.mock('expo-local-authentication', () => ({
 }));
 
 /** The phone's printing, which jest-expo has no stand-in for (decision 1000). */
+// Expo Router can't load its native views under Jest, so a form's discard guard is a no-op in the
+// forms' own tests; `discard-guard.test.tsx` tests the guard itself (decision 1070).
+jest.mock('../src/shared/discard-guard', () => ({ useDiscardGuard: jest.fn() }));
+
 jest.mock('expo-print', () => ({ printAsync: jest.fn(() => Promise.resolve()) }));
 
 /**

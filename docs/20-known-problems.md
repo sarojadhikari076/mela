@@ -54,10 +54,9 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
   `bookings` is four modules in one (PAL-06); money due reads every past booking with a schedule
   (PAL-07); the server and the phone each decide a scan (CAT-12); old phone builds break on a new enum
   value in a response (PKG-07; problem codes are one registry, decision 1067).
-- **The audit's flows still open** (F4, after decision 1069). The new-event form and the log-issue
-  sheet don't yet ask before unsaved changes are lost, nor do Mela Business's editors (BA-09);
-  some dashboard reads are `useEffect` fetches with no cache or retry (DB-08); the heavy pages
-  don't stream their parts (DF-07).
+- **The audit's flows still open** (F4, after decision 1070). The dashboard's new-event form and
+  log-issue sheet don't yet ask before unsaved changes are lost (Mela Business's editors do,
+  decision 1070); the heavy dashboard pages don't stream their parts (DF-07).
 - **Left by the design-system pass (decision 1064).** The audit's web parts not yet built:
   `SectionTitle` for the storefront, `Figure`, `KpiGroup` (a phone's two columns), `BulkBar` for
   Orders, Audience and Issues, `SettingRow`, one `CheckoutState`, and one `SheetPanel` on HeroUI's

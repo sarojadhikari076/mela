@@ -20,6 +20,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 
 import { amountText, countOf } from '../../shared/amount-text';
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 import type { PolicyField } from './organisation-terms';
@@ -196,6 +197,7 @@ export function PolicyForm(props: PolicyFormProps) {
   const { control, handleSubmit, formState, setValue, setError } = useForm<Values>({
     defaultValues: { value: start, reason: '' },
   });
+  useDiscardGuard(formState);
   const value = useWatch({ control, name: 'value' });
   const save = handleSubmit(async (values) => {
     setProblem(null);

@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ChoicesField } from '../../shared/choices-field';
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { ChoiceField, Notice } from '../../shared/form-parts';
 
 import type { TeamMember } from './door-screen';
@@ -73,6 +74,7 @@ export function StaffForm({ person, candidates, gates, onSave, onRemove, isBusy 
       ? { userId: person.userId, gateIds: person.gateIds }
       : { userId: '', gateIds: [] },
   });
+  useDiscardGuard(formState);
   const chosen = useWatch({ control, name: 'userId' });
   const role = person ? person.role : candidates.find(({ userId }) => userId === chosen)?.role;
   // Gates only limit door staff: managers run the whole event, and sellers never scan.

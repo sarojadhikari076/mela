@@ -15,6 +15,7 @@ import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
 import { amountText } from '../../shared/amount-text';
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
 
 import { FormButtons } from './venue-form-parts';
@@ -55,6 +56,7 @@ export function AddOnForm({ currency, item, onSave, onRemove }: AddOnFormProps) 
       per: item?.per ?? 'BOOKING',
     },
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async ({ name, price, per }) => {
     setProblem(null);
     setProblem(await onSave({ name, priceMinor: parseAmount(price) ?? 0, per }));

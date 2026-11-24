@@ -3588,5 +3588,11 @@
     "missing": "This isn’t in the app",
     "missingBody": "The link may be for a newer version of the app, or it may be mistyped.",
     "home": "Back to the start"
+  },
+  "discard": {
+    "title": "Discard your changes?",
+    "body": "What you changed here hasn’t been saved, and will be lost.",
+    "discard": "Discard",
+    "keep": "Keep editing"
   }
 }

@@ -13,6 +13,7 @@ import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useDiscardGuard } from './discard-guard';
 import { ChoiceField, FormField, Notice } from './form-parts';
 
 export type EnquiryFormProps = {
@@ -49,6 +50,7 @@ export function EnquiryForm({
     resolver: zodResolver(schema),
     defaultValues: initial,
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async (values) => {
     setProblem(null);
     setProblem(await onSend(values));

@@ -15,6 +15,7 @@ import { useLocale, useTranslations } from 'use-intl';
 import { z } from 'zod';
 
 import { ChoicesField } from '../../shared/choices-field';
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
 
 import { FormButtons, FormNote, FormProblem } from './venue-form-parts';
@@ -114,6 +115,7 @@ export function PeakForm({ item, onSave, onRemove }: PeakFormProps) {
     resolver: zodResolver(peakFormSchema(t)),
     defaultValues: peakValuesOf(item),
   });
+  useDiscardGuard(formState);
   const appliesTo = useWatch({ control, name: 'appliesTo' });
   const submit = handleSubmit(async (values) => {
     setProblem(null);

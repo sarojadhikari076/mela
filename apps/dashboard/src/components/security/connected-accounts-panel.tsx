@@ -4,8 +4,9 @@ import { Link as LinkIcon, TrashBin } from '@gravity-ui/icons';
 import { Button, Spinner, toast } from '@heroui/react';
 import { SOCIAL_PROVIDERS, type SignInMethods, type SocialProvider } from '@mela/contracts';
 import { Problem, StatusChip } from '@mela/ui';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { authClient } from '../../lib/browser/auth-client';
 import { useAuthCalls } from '../../lib/browser/use-auth-calls';
@@ -13,6 +14,28 @@ import { Panel } from '../../shared/panel';
 import { AppleMark, GoogleMark, PROVIDER_LABELS } from '../../shared/social-sign-in';
 
 const MARKS = { google: GoogleMark, apple: AppleMark } as const;
+
+/** Better Auth's linked accounts, cached like every other read (decision 1070). */
+const LINKED_ACCOUNTS = ['auth', 'linked-accounts'] as const;
+
+/** Provider to Better Auth's account id, which unlinking needs. */
+function useLinkedAccounts(isWanted: boolean) {
+  const { runAuthCallFor } = useAuthCalls();
+
+  return useQuery({
+    queryKey: LINKED_ACCOUNTS,
+    enabled: isWanted,
+    queryFn: async () => {
+      const result = await runAuthCallFor(() => authClient.listAccounts());
+
+      if (!result.ok) {
+        throw new Error(result.message);
+      }
+
+      return new Map(result.data.map(({ providerId, accountId }) => [providerId, accountId]));
+    },
+  });
+}
 
 export type ConnectedAccountsPanelProps = { methods: SignInMethods };
 
@@ -22,34 +45,14 @@ export type ConnectedAccountsPanelProps = { methods: SignInMethods };
  */
 export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps) {
   const t = useTranslations('security.connected');
-  const { runAuthCall, runAuthCallFor } = useAuthCalls();
+  const { runAuthCall } = useAuthCalls();
   const providers = SOCIAL_PROVIDERS.filter((provider) => methods[provider]);
-  /** Provider to Better Auth's account id, which unlinking needs. */
-  const [linked, setLinked] = useState<Map<string, string> | null>(null);
+  const queryClient = useQueryClient();
   const [busy, setBusy] = useState<SocialProvider | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    let isCurrent = true;
-
-    void runAuthCallFor(() => authClient.listAccounts()).then((result) => {
-      if (!isCurrent) {
-        return;
-      }
-
-      if (result.ok) {
-        setLinked(new Map(result.data.map(({ providerId, accountId }) => [providerId, accountId])));
-      } else {
-        setError(result.message);
-      }
-    });
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [version, runAuthCallFor]);
+  const accounts = useLinkedAccounts(providers.length > 0);
+  const linked = accounts.data ?? null;
+  const shown = error ?? accounts.error?.message ?? null;
 
   if (providers.length === 0) {
     return null;
@@ -85,13 +88,12 @@ export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps)
     }
 
     toast.success(t('disconnected', { provider: PROVIDER_LABELS[provider] }));
-    // Reads the list again.
-    setVersion((current) => current + 1);
+    await queryClient.invalidateQueries({ queryKey: LINKED_ACCOUNTS });
   }
 
   return (
     <Panel description={t('description')} title={t('title')}>
-      {error && <Problem message={error} />}
+      {shown && <Problem message={shown} />}
       <ul className="flex flex-col divide-y divide-separator">
         {providers.map((provider) => {
           const Mark = MARKS[provider];

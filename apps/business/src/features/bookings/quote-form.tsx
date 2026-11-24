@@ -14,6 +14,7 @@ import { useController, useForm, type Control } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
 
 type QuoteFormProps = {
@@ -37,6 +38,7 @@ export function QuoteForm({ booking, setup, onSend }: QuoteFormProps) {
     resolver: zodResolver(schema),
     defaultValues: startingQuote(booking, setup),
   });
+  useDiscardGuard(formState);
   const price = (amountMinor: number) => formatMoney({ amountMinor, currency: setup.currency });
   const submit = handleSubmit(async (values) => {
     setProblem(null);

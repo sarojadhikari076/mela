@@ -18,6 +18,7 @@ import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
 import { amountText } from '../../shared/amount-text';
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 import { AddLineButton, FormButtons, LineField, SwitchCard } from './venue-form-parts';
@@ -149,6 +150,7 @@ export function PackageForm({ currency, item, isFirst, onSave, onRemove }: Packa
     resolver: zodResolver(packageFormSchema(t)),
     defaultValues: item ? packageValuesOf(item) : firstValues(isFirst ? t('defaultName') : null),
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async (values) => {
     setProblem(null);
     setProblem(await onSave(packageBody(values)));

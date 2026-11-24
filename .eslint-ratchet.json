@@ -86,7 +86,6 @@
     "apps/dashboard/src/components/orders/refund-run-panel.tsx": 2,
     "apps/dashboard/src/components/promotions/promo-code-drawer.tsx": 2,
     "apps/dashboard/src/components/promotions/promo-codes-manager.tsx": 1,
-    "apps/dashboard/src/components/security/connected-accounts-panel.tsx": 1,
     "apps/dashboard/src/components/security/two-factor-panel.tsx": 2,
     "apps/dashboard/src/components/settings/payouts-card.tsx": 1,
     "apps/dashboard/src/components/team/members-table.tsx": 1,

@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import type { z } from 'zod';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 const RESOLVER = zodResolver(categoryInputSchema);
@@ -32,6 +33,7 @@ export function CategoryForm({ category, onSave }: CategoryFormProps) {
     resolver: RESOLVER,
     defaultValues: { name: category?.name ?? '', description: category?.description ?? '' },
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async (values) => {
     setProblem(null);
     setProblem(await onSave(values));

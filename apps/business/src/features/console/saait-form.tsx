@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
 
 export type SaaitFormProps = {
@@ -32,6 +33,7 @@ export function SaaitForm({ year, onAdd }: SaaitFormProps) {
   const { control, handleSubmit, formState, setError } = useForm<Values>({
     defaultValues: { kind: 'MARRIAGE', month: '1', days: '' },
   });
+  useDiscardGuard(formState);
   const add = handleSubmit(async ({ kind, month, days }) => {
     setProblem(null);
 

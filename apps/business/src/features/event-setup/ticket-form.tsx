@@ -19,6 +19,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ChoicesField } from '../../shared/choices-field';
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 import { SelectField } from '../../shared/select-field';
 import { ZonedWhenField } from '../../shared/zoned-when-field';
@@ -279,6 +280,7 @@ export function TicketForm(props: TicketFormProps) {
   const { control, handleSubmit, formState, setError } = useForm<TicketValues>({
     defaultValues: ticket ? ticketValuesOf(ticket) : newTicketValues(props.categoryId),
   });
+  useDiscardGuard(formState);
   const others = props.tickets.filter(({ id }) => id !== ticket?.id);
   const submit = handleSubmit(async (values) => {
     setProblem(null);

@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { countOf } from '../../shared/amount-text';
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 type PoolValues = { name: string; capacity: string };
@@ -30,6 +31,7 @@ export function PoolForm({ pool, onSave }: PoolFormProps) {
   const { control, handleSubmit, formState, setError } = useForm<PoolValues>({
     defaultValues: { name: pool?.name ?? '', capacity: pool ? String(pool.capacity) : '' },
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async ({ name, capacity }) => {
     setProblem(null);
 

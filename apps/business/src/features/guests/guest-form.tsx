@@ -17,6 +17,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
 import { Stepper } from '../../shared/stepper';
 import { SwitchField } from '../../shared/switch-field';
@@ -252,6 +253,7 @@ export function GuestForm(props: GuestFormProps) {
     resolver: zodResolver(schema),
     defaultValues: startingValues(guest, tickets),
   });
+  useDiscardGuard(formState);
   const canSave = guest === null || guest.status === 'ACTIVE';
   const save = handleSubmit(async ({ ticketTypeId, quantity, sendEmail, ...details }) => {
     setProblem(null);

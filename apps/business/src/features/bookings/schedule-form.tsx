@@ -17,6 +17,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 type MoneyWords = ReturnType<typeof useTranslations<'money'>>;
@@ -82,6 +83,7 @@ export function ScheduleForm({
           : [{ name: familyName, share: '100' }],
     },
   });
+  useDiscardGuard(formState);
   const rows = useFieldArray({ control, name: 'payers' });
   const sharesProblem = formState.errors.payers?.root?.message ?? formState.errors.payers?.message;
   const submit = handleSubmit(async ({ total, payers: chosen }: ScheduleValues) => {

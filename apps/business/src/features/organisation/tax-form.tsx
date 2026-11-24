@@ -11,6 +11,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 /** A ticket's price in the example under the rate: £24, or Rs 1,500. */
@@ -168,6 +169,7 @@ export function TaxForm({ currency, settings, canEdit, onSave }: TaxFormProps) {
     resolver,
     defaultValues: toValues(settings, rules),
   });
+  useDiscardGuard(formState);
   const registered = useController({ control, name: 'isRegistered' }).field;
   const isRegistered = useWatch({ control, name: 'isRegistered' });
   const submit = handleSubmit(async (values) => {

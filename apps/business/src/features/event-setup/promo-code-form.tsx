@@ -18,6 +18,7 @@ import type { z } from 'zod';
 
 import { amountText, countOf } from '../../shared/amount-text';
 import { ChoicesField } from '../../shared/choices-field';
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 import { ZonedWhenField } from '../../shared/zoned-when-field';
 
@@ -205,6 +206,7 @@ export function PromoCodeForm({ code, currency, timeZone, tickets, onSave }: Pro
   const { control, handleSubmit, formState, setError } = useForm<PromoValues>({
     defaultValues: valuesOf(code),
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async (values) => {
     setProblem(null);
 

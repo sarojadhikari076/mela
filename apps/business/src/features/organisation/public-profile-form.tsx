@@ -12,6 +12,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 /** Links as objects, which is what a field array keeps track of; the API takes plain strings. */
@@ -94,6 +95,7 @@ export function PublicProfileForm({ profile, onSave }: PublicProfileFormProps) {
     resolver: RESOLVER,
     defaultValues: { about: profile.about, links: profile.links.map((url) => ({ url })) },
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async ({ about, links }) => {
     setProblem(null);
 

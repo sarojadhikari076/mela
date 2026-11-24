@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 export type CityFormProps = {
@@ -36,6 +37,7 @@ export function CityForm({ city, onSave }: CityFormProps) {
     resolver: zodResolver(cityInputSchema),
     defaultValues: valuesOf(city),
   });
+  useDiscardGuard(formState);
   const save = handleSubmit(async (values) => {
     setProblem(null);
     setProblem(await onSave(values));

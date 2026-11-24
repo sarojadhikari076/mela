@@ -19,6 +19,7 @@ import { useTranslations } from 'use-intl';
 import type { z } from 'zod';
 
 import { amountText, countOf } from '../../shared/amount-text';
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 export type OptionGroupInput = z.output<typeof optionGroupInputSchema>;
@@ -265,6 +266,7 @@ export function OptionGroupForm({ group, currency, onSave }: OptionGroupFormProp
   const { control, handleSubmit, formState, setError } = useForm<GroupValues>({
     defaultValues: valuesOf(group),
   });
+  useDiscardGuard(formState);
   const type = useWatch({ control, name: 'type' });
   const submit = handleSubmit(async (values) => {
     setProblem(null);

@@ -9,6 +9,7 @@ import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
 import { ChoicesField } from '../../shared/choices-field';
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 import type { Named } from './door-screen';
@@ -49,6 +50,7 @@ export function GateForm({ gate, tickets, onSave, onClose, isBusy }: GateFormPro
     resolver: zodResolver(schema),
     defaultValues: { name: gate?.name ?? '', ticketTypeIds: gate?.ticketTypeIds ?? [] },
   });
+  useDiscardGuard(formState);
   const save = handleSubmit(async (values) => {
     setProblem(null);
     setProblem(await onSave(values));

@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useDiscardGuard } from '../../shared/discard-guard';
 import { FormField, Notice } from '../../shared/form-parts';
 
 const profileSchema = signUpSchema.pick({ name: true });
@@ -30,6 +31,7 @@ export function ProfileForm({ name, email, onSend }: ProfileFormProps) {
     resolver: RESOLVER,
     defaultValues: { name },
   });
+  useDiscardGuard(formState);
   const submit = handleSubmit(async (values) => {
     setProblem(null);
     setProblem(await onSend(values.name.trim()));
