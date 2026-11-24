@@ -1,4 +1,6 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac } from 'node:crypto';
+
+import { sameBytes } from '#core/crypto/same-bytes.js';
 
 /** 96 bits, as an order's SMS link carries: past guessing, and short enough for a text. */
 const LINK_BYTES = 12;
@@ -22,5 +24,5 @@ export function verifyQuote(id: string, token: string, secret: string): boolean 
   const actual = Buffer.from(token, 'base64url');
   const expected = signature(id, secret);
 
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
+  return sameBytes(actual, expected);
 }

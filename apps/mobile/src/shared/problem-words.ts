@@ -1,3 +1,4 @@
+import type { ProblemCode } from '@mela/contracts';
 import { useTranslations } from 'use-intl';
 
 /**
@@ -52,7 +53,7 @@ const KNOWN = [
   'FEATURE_OFF',
   'ACCOUNT_ON_A_TEAM',
   'ACCOUNT_NOT_PROVED',
-] as const;
+] as const satisfies readonly ProblemCode[];
 
 /** What `attempt` says of a call that failed. */
 export type Failure = { message: string; code: string | null; status: number | null };

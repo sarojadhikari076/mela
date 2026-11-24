@@ -1,4 +1,6 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac } from 'node:crypto';
+
+import { sameBytes } from '#core/crypto/same-bytes.js';
 
 /** How long a proved number stays proved in its browser, before another code (decision 923). */
 export const FAMILY_SESSION_DAYS = 7;
@@ -62,7 +64,7 @@ export type ReadFamilySession = { phone: string; provedAt: Date };
 const sameTag = (given: string, expected: string) => {
   const [left, right] = [Buffer.from(given), Buffer.from(expected)];
 
-  return left.length === right.length && timingSafeEqual(left, right);
+  return sameBytes(left, right);
 };
 
 const SECONDS = /^\d{1,12}$/;

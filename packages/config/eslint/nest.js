@@ -31,6 +31,26 @@ export const nest = defineConfig(
     },
   },
   {
+    // One constant-time compare for every token, code and signature (decision 1067), so none can
+    // forget the length check `timingSafeEqual` throws on, or compare with `===`.
+    files: ['src/**/*.ts'],
+    ignores: ['src/core/crypto/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'node:crypto',
+              importNames: ['timingSafeEqual'],
+              message: 'Use sameBytes from #core/crypto/same-bytes.js (decision 1067).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Command-line programs, run as `node dist/<name>.js` by a package script. Telling the person
     // who ran them what happened is the whole job, and they have no request to log against.
     // `seed/run.ts` is the seed's own body, split out of `seed.ts` so a test can call it; its

@@ -1,4 +1,6 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac } from 'node:crypto';
+
+import { sameBytes } from '#core/crypto/same-bytes.js';
 
 /**
  * The family's link to a receipt (decision 725): the receipt's id and a key only Mela can make,
@@ -20,5 +22,5 @@ export function verifyReceipt(receiptId: string, token: string, secret: string):
   const expected = Buffer.from(signReceipt(receiptId, secret));
   const given = Buffer.from(token);
 
-  return given.length === expected.length && timingSafeEqual(given, expected);
+  return sameBytes(given, expected);
 }

@@ -1,11 +1,10 @@
-import { timingSafeEqual } from 'node:crypto';
-
 import type { BookingView, PublicQuote, Slot } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { AuditLog, SYSTEM_ACTOR } from '#core/audit/audit-log.js';
 import { EnvService } from '#core/config/env.service.js';
+import { sameBytes } from '#core/crypto/same-bytes.js';
 import { SmsUnavailableError } from '#core/sms/sms-errors.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
@@ -340,5 +339,5 @@ const sameText = (first: string, second: string) => {
   const a = Buffer.from(first);
   const b = Buffer.from(second);
 
-  return a.length === b.length && timingSafeEqual(a, b);
+  return sameBytes(a, b);
 };

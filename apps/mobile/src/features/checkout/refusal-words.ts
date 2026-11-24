@@ -1,3 +1,4 @@
+import type { ProblemCode } from '@mela/contracts';
 import { useTranslations } from 'use-intl';
 
 import type { Refusal } from './checkout-api';
@@ -28,7 +29,7 @@ const KNOWN = [
   'PHONE_CODE_NOT_VALID',
   'PHONE_UNREACHABLE',
   'SMS_UNAVAILABLE',
-] as const;
+] as const satisfies readonly ProblemCode[];
 
 /**
  * A refusal in the buyer's words: no answer, or the server failing, says so and that nothing was

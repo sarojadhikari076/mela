@@ -1,4 +1,6 @@
-import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomInt } from 'node:crypto';
+
+import { sameBytes } from '#core/crypto/same-bytes.js';
 
 /** The order code's alphabet, because people read references out at an information tent. */
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -33,5 +35,5 @@ export function verifyIssue(
   const expected = signature(id, linkVersion, secret);
   const actual = Buffer.from(token, 'base64url');
 
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
+  return sameBytes(actual, expected);
 }

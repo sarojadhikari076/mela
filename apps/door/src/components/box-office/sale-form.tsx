@@ -9,6 +9,7 @@ import {
   languageOf,
   type BoxOfficeSale,
   type DoorPayment,
+  type ProblemCode,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { useEffect, useState } from 'react';
@@ -29,7 +30,7 @@ const KNOWN_PROBLEMS = [
   'NOT_ALLOCATED',
   'PHONE_NOT_TEXTABLE',
   'SMS_UNAVAILABLE',
-] as const;
+] as const satisfies readonly ProblemCode[];
 
 function problemIn(code: string | null): code is (typeof KNOWN_PROBLEMS)[number] {
   return (KNOWN_PROBLEMS as readonly (string | null)[]).includes(code);

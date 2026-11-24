@@ -1,4 +1,6 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac } from 'node:crypto';
+
+import { sameBytes } from '#core/crypto/same-bytes.js';
 
 function signature(id: string, secret: string): Buffer {
   return createHmac('sha256', secret).update(`checkout:${id}`).digest();
@@ -13,5 +15,5 @@ export function verifyCheckout(id: string, token: string, secret: string): boole
   const expected = signature(id, secret);
   const actual = Buffer.from(token, 'base64url');
 
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
+  return sameBytes(actual, expected);
 }

@@ -62,6 +62,7 @@ export * from './preferences.js';
 export * from './privacy.js';
 export * from './readiness.js';
 export * from './payments.js';
+export * from './problem-codes.js';
 export * from './problem.js';
 export * from './promotion.js';
 export * from './refunds-by-hand.js';

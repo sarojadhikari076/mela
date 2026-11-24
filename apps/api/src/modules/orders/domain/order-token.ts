@@ -1,4 +1,6 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac } from 'node:crypto';
+
+import { sameBytes } from '#core/crypto/same-bytes.js';
 
 /** 96 bits: far past guessing, and short enough to leave an SMS room for its words. */
 const LINK_BYTES = 12;
@@ -29,5 +31,5 @@ export function verifyOrder(id: string, token: string, secret: string): boolean 
       ? signature(id, secret, 'order-link').subarray(0, LINK_BYTES)
       : signature(id, secret);
 
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
+  return sameBytes(actual, expected);
 }

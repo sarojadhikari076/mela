@@ -13,7 +13,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 **The platform audit is under way** (23 Nov): plan in `private/docs/audit-2026-11-23/`, by severity.
 Fixed 1055-1063 (the highs), one type scale per platform (1064), key indexes and checks (1065),
-tenant reach and venue currency (1066). **Next:** F3's remaining items (doc 20).
+tenant reach and venue currency (1066), compares and problem codes (1067). **Next:** F3's rest.
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
 door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.

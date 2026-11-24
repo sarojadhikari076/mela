@@ -1,4 +1,5 @@
 import type { attempt } from '@mela/api-client';
+import type { ProblemCode } from '@mela/contracts';
 import { useLocale, useTranslations } from 'use-intl';
 
 /** A refused or failed request, as `attempt` gives it. */
@@ -15,7 +16,7 @@ const KNOWN = [
   'PASSWORD_ALREADY_SET',
   'EMAIL_ADDRESS_NEEDED',
   'BOOKINGS_STILL_STANDING',
-] as const;
+] as const satisfies readonly ProblemCode[];
 
 const isKnown = (code: string | null): code is (typeof KNOWN)[number] =>
   KNOWN.some((known) => known === code);

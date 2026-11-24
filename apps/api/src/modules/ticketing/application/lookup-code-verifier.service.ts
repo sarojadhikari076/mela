@@ -1,9 +1,8 @@
-import { timingSafeEqual } from 'node:crypto';
-
 import type { LookupContact } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
+import { sameBytes } from '#core/crypto/same-bytes.js';
 import { Clock } from '#core/time/clock.js';
 
 import { hashLookupCode, hashLookupContact, type LookupPurpose } from '../domain/lookup-code.js';
@@ -52,5 +51,5 @@ function isSameHash(stored: string, given: string): boolean {
   const left = Buffer.from(stored);
   const right = Buffer.from(given);
 
-  return left.length === right.length && timingSafeEqual(left, right);
+  return sameBytes(left, right);
 }

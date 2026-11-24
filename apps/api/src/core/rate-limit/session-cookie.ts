@@ -1,4 +1,6 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac } from 'node:crypto';
+
+import { sameBytes } from '../crypto/same-bytes.js';
 
 /** Better Auth's session cookie, with the `__Secure-` prefix it takes when served over HTTPS. */
 const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=([^;]+)/;
@@ -54,10 +56,5 @@ export function verifiedSessionToken(
   const given = Buffer.from(value.slice(separator + 1));
   const expected = Buffer.from(createHmac('sha256', secret).update(token).digest('base64'));
 
-  // `timingSafeEqual` throws on a length mismatch, and a length is not a secret.
-  if (given.length !== expected.length) {
-    return null;
-  }
-
-  return timingSafeEqual(given, expected) ? token : null;
+  return sameBytes(given, expected) ? token : null;
 }

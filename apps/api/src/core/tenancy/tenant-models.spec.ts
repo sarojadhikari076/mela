@@ -16,12 +16,14 @@ function organisationModels(): string[] {
         .filter(([, , body]) => /^\s+organizationId\s/m.test(body ?? ''))
         .map(([, name]) => name ?? ''),
     )
-    .sort();
+    .toSorted((a, b) => a.localeCompare(b));
 }
 
 describe('the tenant models (decision 1066)', () => {
   it('put every model that carries an organisation in exactly one of the two sets', () => {
-    const decided = [...TENANT_MODELS, ...Object.keys(PLATFORM_REACH)].sort();
+    const decided = [...TENANT_MODELS, ...Object.keys(PLATFORM_REACH)].toSorted((a, b) =>
+      a.localeCompare(b),
+    );
 
     expect(decided).toEqual(organisationModels());
   });

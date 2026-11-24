@@ -1,4 +1,6 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac } from 'node:crypto';
+
+import { sameBytes } from '#core/crypto/same-bytes.js';
 
 /** 96 bits, as a quote's link carries: past guessing, and short enough for a text. */
 const LINK_BYTES = 12;
@@ -23,5 +25,5 @@ export function verifyInvite(householdId: string, key: string, secret: string): 
   const given = Buffer.from(key, 'base64url');
   const expected = signature(householdId, secret);
 
-  return given.length === expected.length && timingSafeEqual(given, expected);
+  return sameBytes(given, expected);
 }

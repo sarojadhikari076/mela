@@ -1,6 +1,8 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 
 import { isUuid } from '@mela/contracts';
+
+import { sameBytes } from '#core/crypto/same-bytes.js';
 
 function signature(id: string, nonce: string, secret: string): Buffer {
   return createHmac('sha256', secret).update(`invitation:${id}:${nonce}`).digest();
@@ -30,5 +32,5 @@ export function verifyInvitation(token: string, nonce: string, secret: string): 
   const expected = signature(id, nonce, secret);
   const actual = Buffer.from(given, 'base64url');
 
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
+  return sameBytes(actual, expected);
 }

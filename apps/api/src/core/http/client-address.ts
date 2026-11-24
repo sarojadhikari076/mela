@@ -1,10 +1,10 @@
-import { timingSafeEqual } from 'node:crypto';
 import { isIP } from 'node:net';
 
 import type { INestApplication } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 
 import { EnvService } from '../config/env.service.js';
+import { sameBytes } from '../crypto/same-bytes.js';
 
 /**
  * Written by the API on every request, from the address Express worked out. Better Auth reads only
@@ -59,7 +59,7 @@ function isFromEdge(given: string | string[] | undefined, secret: string | undef
 
   const [left, right] = [Buffer.from(given), Buffer.from(secret)];
 
-  return left.length === right.length && timingSafeEqual(left, right);
+  return sameBytes(left, right);
 }
 
 export function useClientAddress(app: INestApplication): void {

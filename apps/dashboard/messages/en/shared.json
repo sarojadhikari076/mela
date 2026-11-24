@@ -233,7 +233,6 @@
     "TICKET_TYPE_NOT_FOUND": "Ticket type not found",
     "TOO_MANY_CATEGORIES": "This event has as many categories as it can hold",
     "TOO_MANY_CHECKOUTS": "You already have tickets held",
-    "TOO_MANY_IMAGES": "This event has as many images as it can hold",
     "TOO_MANY_LIVE_STREAMS": "Too many live connections",
     "TOO_MANY_OPTION_GROUPS": "This event has as many options as it can hold",
     "TWO_FACTOR_REQUIRED": "Set up two-step verification to continue",
