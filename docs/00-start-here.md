@@ -1,7 +1,11 @@
 # 00. Start Here
 
-Mela is two products on one platform:
+Mela is three products on one platform:
 
+- **Functions** (doc 24, Phase K, planned; decision 1087, the main product from 24 Nov 2026): a free
+  planner a Nepali family runs its wedding, bratabandha, pasni or puja on, and a marketplace where
+  local vendors get the family's requests, send offers, run their bookings and earn reviews.
+  Vendors pay a subscription; families never pay; Mela holds none of the money.
 - **Ticketing** for festivals and independent events. Organisers set up an event, connect Stripe
   and sell in minutes; buyers get a fast checkout with honest, all-in prices and a ticket that scans
   at the door with no signal.
@@ -12,8 +16,9 @@ Mela is two products on one platform:
 **Launch scope** (18 Nov 2026): palace booking software in Nepal, and ticketing for UK and
 Nepali-diaspora events through Stripe. Khalti, eSewa and rupee payouts are built behind the
 provider seam and read "Coming soon" until the Nepal company, merchant agreements and a lawyer's
-view exist (decision 427). Payment plans, reserved seating and the AI assistant are later phases
-(doc 12). **Native apps come before public launch** (doc 23): Mela Business first, aimed at the
+view exist (decision 427). The functions marketplace opens in the Kathmandu Valley first (decision 1090).
+Payment plans and reserved seating are paused (decision 1094), and the AI helpers are Phase K's
+last step (doc 12). **Native apps come before public launch** (doc 23): Mela Business first, aimed at the
 first paying palace, then Mela for buyers and families.
 
 **The `docs/` folder is the single source of truth for people and AI.** Read the doc for the area
@@ -42,6 +47,7 @@ in under 80 lines and is loaded into every session.
 | 20 | Known Problems | Everything broken or unfinished, and what has to happen outside the code |
 | 22 | Party Palaces | The second product line |
 | 23 | Mobile Apps | Mela and Mela Business: what each holds, the stack, offline, push, releases |
+| 24 | Functions and the Marketplace | The family's planner, vendors, requests and offers, reviews, and what changes in the code |
 | adr/ | Architecture decision records | The load-bearing decisions, with context and consequences |
 | runbooks/ | Runbooks | What to do when something is wrong, from a bad deploy to a leaked secret |
 
@@ -64,6 +70,7 @@ git-ignored and exists only on the owner's machine.
 | Repository | Private; the owner's private material is git-ignored in `private/` (decision 737) |
 | Mobile | Two Expo apps on HeroUI Native, Mela for buyers and families and Mela Business for staff, sharing the web's contracts; Mela Business first (ADR 0011, doc 23, planned) |
 | Buyers | Accounts on the web and in the app, reaching orders through the contacts they prove; guest checkout stays (ADR 0012, planned) |
+| Functions | A family's function is its own root, scoped to its members; vendors are organisations that offer services; requests capped at six offers; reviews only from bookings; vendors subscribe and Mela never holds money (doc 24, ADR 0013, planned) |
 
 ## Non-negotiable engineering rules
 
@@ -99,4 +106,8 @@ git-ignored and exists only on the owner's machine.
 | Booking | A family's function at a venue: enquiry, held, confirmed, completed or cancelled |
 | Quote | A booking's price from the venue's card, which the family accepts |
 | Saait | An auspicious date in the Nepali calendar, when halls are most in demand |
+| Function | A family's (or an organisation's) occasion: a wedding, bratabandha, pasni, puja or office party. `Occasion` in code, कार्यक्रम in Nepali (doc 24) |
+| Vendor | An organisation that offers services for functions, such as a photographer or a caterer |
+| Request | A family's brief for one category of service, posted to matching vendors or sent to chosen ones |
+| Offer | A vendor's all-in answer to a request, which the family accepts into a vendor booking |
 | Platform fee | Mela's revenue on each ticket sale |

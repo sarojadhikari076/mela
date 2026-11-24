@@ -209,6 +209,14 @@ and have no row yet, and `discovery` is built (decisions 520 to 534).
 | `gifts` | **(doc 12 Phase P2; P2d built)** The sagun ledger (decisions 950 to 957): gifts written at the gift table, struck and corrected, the ledger and its totals, and the family's book across its functions and what it gave, under `/v1/family/bookings/:id/gifts`. Reaches access only through `hosts`' `FamilyAccessModule`; seals giver, amount and note under the gift keys (`core/sealing`, 954); gives the privacy module its export and erasure through `GiftsPrivacyModule`, with no routes. No venue role reaches it |
 | `abroad` | **(doc 12 Phase P2; P2e built)** The page from abroad (decisions 958 to 965): public by its key under `/v1/abroad/:key` (the page, the hall's screen, blessings), and the host's under `/v1/family/bookings/:id/abroad` through `hosts`' `FamilyAccessModule`. Uses `media`'s object storage and re-encoding for the family's QR, and `core/bot-check` (moved from `checkout`) for blessings; gives the privacy module erasure through `AbroadPrivacyModule`, with no routes |
 | `gifts` | **(planned, doc 12 Phase P2)** The sagun ledger, which belongs to the family and is kept from the venue (decision 666) |
+| `occasions` | **(planned, doc 12 Phase K1)** The family's own function (ADR 0013): ceremonies, members and permissions, the plan, the budget, vendors added by hand. Absorbs `hosts`; scoped by membership, not by organisation |
+| `places` | **(planned, Phase K1)** Nepal's provinces, districts, local levels and wards, as reference data |
+| `vendors` | **(planned, Phase K2)** Vendor pages, categories, areas, packages, portfolios, crews and their calendar blocks, verification (doc 24) |
+| `requests` | **(planned, Phase K3)** Families' requests, matching to vendors, offers and revisions |
+| `engagements` | **(planned, Phase K3)** Vendor bookings, their schedules and delivery dates |
+| `conversations` | **(planned, Phase K3)** Chat between a family and a vendor |
+| `reviews` | **(planned, Phase K4)** Reviews of vendor bookings, replies and disputes |
+| `subscriptions` | **(planned, Phase K5)** Mela's plans and quotas for vendors, and its own invoices to them |
 | `audit` | Audit log |
 | `privacy` | A person's own record, under UK GDPR: the self-service export at `/v1/buyer-data`, proved with an emailed code. Crosses organisations on purpose, because a buyer is not a tenant, and reads through the owning modules' repositories |
 | `platform-admin` | Mela's back office under `/v1/platform`: overview, organisations, events, people, orders, the platform log, support notes and system health. Reads across every table through its own read model, and changes things only through the owning module (decision 271). The console is `/platform` in the dashboard |

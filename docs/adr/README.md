@@ -18,3 +18,4 @@ code comments cite; each record below names the log entries it summarises.
 | [0010](0010-two-product-lines.md) | Party-palace bookings are a second product on the same platform | 660 to 669 |
 | [0011](0011-native-apps.md) | Two native apps on Expo, sharing the platform's contracts | 966 to 972, 975 to 981 |
 | [0012](0012-buyer-accounts.md) | Buyers have accounts, which reach orders through the contacts they prove | 973 |
+| [0013](0013-occasions.md) | A family's function is its own root, scoped to the people the family trusts (proposed) | 1100 |

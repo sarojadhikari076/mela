@@ -18,6 +18,9 @@ Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **MN*
 | Event manager | Assigned events | Create and edit events, view orders |
 | Finance | Organization | Orders, refunds, reports, no event editing |
 | Door staff | Assigned events | Scan and search attendees only; at a venue, read the function sheets without the family's number or money (decision 680) |
+| Host | Their own functions | Everything on the function: plan, budget, vendors, requests, guests, money, the sagun ledger; adds and removes co-hosts (doc 24) |
+| Co-host | Functions a host trusted them on | What the host's permissions allow: `PLAN`, `VENDORS`, `MONEY`, `GUESTS`, `GIFT_TABLE`, `GIFTS` |
+| Vendor | Their organisation, when it offers services | Their page, packages, calendar, leads, offers, vendor bookings, receipts and replies to reviews, by the organisation's roles |
 | Platform admin | Whole platform | Moderate, support, suspend, every action audited |
 
 ## Organiser: account and setup
@@ -253,6 +256,34 @@ first paying palace.
 | Public nights and group bookings sold from the hall calendar through ticketing | S | Post-MP |
 | The venue's page on the storefront, with saait-date availability and enquiries | S | Post-MP |
 | Payment links into the venue's own merchant account; a VAT bill route; kitchen lists; casual staff; vendors; an enquiry assistant | L | Post |
+
+## Families and vendors: the marketplace
+
+Doc 24 and doc 12's Phase K (decisions 1087 to 1101). **MK** is the Valley's public opening.
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| A function the family owns, with ceremonies, at home or at a venue, and co-hosts with permissions (ADR 0013) | M | MK |
+| A plan of tasks from the function's kind, timed from the day and assigned to members | M | MK |
+| A budget by category: planned, offered, booked, paid | M | MK |
+| Vendors added by hand with payments, and one claim text with the host's consent | M | MK |
+| Guests, passes, arrivals, the sagun ledger and the page from abroad, on the family's function | M | MK |
+| Vendor pages: categories, places served, packages with a price from, portfolio, verification level | M | MK |
+| A vendor's crews and calendar, with double bookings refused by the database | M | MK |
+| A directory by category and place, filtered by "free on" a date | M | MK |
+| Requests posted to matching vendors (six offers at most) or asked of up to five | M | MK |
+| Briefs shaped by category, and all-in offers with deposit and cancellation terms | M | MK |
+| A side-by-side comparison with co-hosts' picks; accepting into a vendor booking | M | MK |
+| Chat between a family and a vendor, with the family's number hidden until it chooses | M | MK |
+| Payments and numbered receipts on every vendor booking; delivery dates | M | MK |
+| The run sheet, each vendor seeing its own part | S | MK |
+| Reviews only from bookings, a vendor's reply, disputes decided in 15 days | M | MK |
+| The seller agreement, PAN or VAT details, and a grievance form, for the E-commerce Act | M | MK |
+| Vendor Pro: unlimited offers, team members, insights | M | Post |
+| Payment links into the vendor's own merchant account | S | Post |
+| A guest's invitations in one place, and what they gave | S | Post |
+| Organisers' requests for halls, artists and crews; artists claiming their pages | S | Post |
+| AI: a brief from a Nepali sentence, offers compared in plain words | L | Post |
 
 ## Platform admin
 

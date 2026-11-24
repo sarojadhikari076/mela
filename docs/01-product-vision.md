@@ -2,9 +2,26 @@
 
 ## Vision
 
-The ticketing platform independent organisers actually enjoy using, and the fairest way for fans to buy.
+Where Nepal plans its functions: the family's plan, every vendor, every guest and every ticket, in
+one place, in Nepali, on the phone (decision 1087, doc 24). And the ticketing platform independent
+organisers actually enjoy using, and the fairest way for fans to buy.
 
 ## Positioning
+
+**Functions, the main product from 24 November 2026** (decisions 1087 to 1101):
+
+**For** Nepali families organising a wedding, bratabandha, pasni or puja\
+**who** plan today on Viber, a diary and a cousin's recommendation,\
+**Mela** is the free planner where the whole family plans together, gets comparable offers from
+rated local vendors, and keeps every guest, rupee and sagun in one place,\
+**unlike** Facebook pages with no prices and planners who add a margin.
+
+**For vendors**, from a solo makeup artist to a party palace, Mela Business is where requests that
+fit arrive, offers go out in a minute, the calendar refuses double bookings, receipts look
+professional, and reviews from real clients build a page worth sharing.
+
+**Ticketing**, as positioned before, for the UK (paused for new UK-only work, decision 1094) and
+for Nepal and Nepalis abroad:
 
 **For** festival and independent event organisers in the UK\
 **who** need more than a basic ticket shop but can't justify enterprise ticketing,\
@@ -26,7 +43,10 @@ The ticketing platform independent organisers actually enjoy using, and the fair
 |---|---|---|
 | **Nepal** | Khalti, eSewa, any bank app through Fonepay or NepalPay QR, and ConnectIPS, in NPR | First, from doc 12's Phase N. Mela collects and pays organisers out (decision 427, pending legal advice) |
 | **Nepalis abroad** | Cards and wallets through Stripe, in AUD, USD, JPY, GBP and other local currencies | Alongside Nepal from the start. It needs little new code, and a ticket earns about four times what a Kathmandu ticket does (doc 02) |
-| **UK** | Cards, Apple Pay and Google Pay through Stripe | Built. The design partner below is unchanged |
+| **UK** | Cards, Apple Pay and Google Pay through Stripe | Built and kept running. Work that serves only the UK (payment plans, seating, the design partner below) is paused (decision 1094) |
+
+About four-fifths of the work goes to Nepal, where functions lead and ticketing follows (decision
+1087). The functions marketplace opens in the Kathmandu Valley first (1090).
 
 ## Goals
 
@@ -53,6 +73,8 @@ The usage numbers are targets to steer by. They are not forecasts.
 | **Nepali promoter or venue** | Every wallet at checkout, sales through outlets, agents and the gate, early cash for artist advances, and a door that copes with a crowd | Sells through Facebook and a QR code, checks payment screenshots by hand, and prints tickets that can be faked |
 | **Nepali buyer** | Their own wallet, a phone number instead of email, the ticket by SMS, Nepali, and a refund that arrives | Fake or oversold tickets, and refunds that never come |
 | **Diaspora organiser** | A samaj, a student society or a tour promoter: local currency, a fair fee, pages in Nepali | Generic tools with high fees, or bank transfers tracked in a spreadsheet |
+| **Host family** | To know what the function will cost, vendors they can trust, every advance and receipt in one place, and the whole family planning together (doc 24) | One person's head, a Viber group, a cousin's recommendation, and prices quoted after three calls |
+| **Vendor** | A photographer, makeup artist, decorator, caterer, pandit or baja group: requests that fit its free dates, clients who understand the package, payment on time, real reviews | Fully booked on saait days and idle between them, haggling, bounced cheques, and Facebook boosts |
 
 ## Wedge and expansion
 
@@ -67,7 +89,12 @@ In Nepal and abroad (decision 426):
    - **Sell:** tickets, the door and NPR payouts (doc 12's Phase N)
    - **Gather:** city pages, following artists and venues, and tours listed at home and abroad
    - **Celebrate:** invitations, RSVPs and QR guest entry for weddings, bratabandha, pasni and other family functions. **This layer now has a paying customer: the party palace.** Palaces pay a flat monthly fee for bookings, payments and receipts, and the family pack comes free with it, so the layer reaches families through the venues that host them (doc 22, decisions 660 to 669)
-   - **Hire:** galleries for photographers, and bookings for artists and vendors. This becomes a marketplace only once the other layers bring traffic
+   - **Hire:** galleries for photographers, and bookings for artists and vendors. Now the main product, with Celebrate (item 3)
+3. **Functions lead, from 24 November 2026** (decision 1087, doc 24). Celebrate and Hire become
+   the main product together: the family's own planner (Phase K's K1), useful with no vendor on
+   Mela, then vendors (K2), requests and offers (K3) and reviews (K4), in the Kathmandu Valley
+   first. The traffic comes from palaces' families and their guests rather than from tickets, and
+   every vendor a family adds by hand is invited to join (1093).
 
 ## Differentiators
 
@@ -118,7 +145,22 @@ ticket the Standard plan keeps about NPR 148. Per-ticket revenue in Nepal is thi
 needs volume there, the diaspora's higher-value tickets, and the later layers. Nepal's ICT minimum
 standards bar charging anything once a price is confirmed, which all-in pricing already meets.
 
+### Functions and vendors
+
+Decision 1088; doc 24 has the plans to test, and the owner sets the prices after K0.
+
+| Who | Pays | Notes |
+|---|---|---|
+| Families and guests | Nothing, ever | The planner is the marketing, as the family pack is for palaces |
+| Vendors | A free Starter plan, and Pro at Rs 500 to 1,500 a month (to test) | Unlimited offers, team members, insights, payment links into the vendor's own account. No commission, no per-lead charge, cancel any month |
+| Palaces | Doc 22's flat monthly plan | Plus the venue's page and venue requests |
+
+Mela never holds a family's money for a vendor: no escrow, no payouts, which keeps it clear of a
+Nepal Rastra Bank payment licence and the 1% advance tax on platform payouts.
+
 ## Design partner
+
+**On hold** with Phases 5 and 6 (decision 1094).
 
 The first design partner is a multi-day festival with camping, add-ons, payment plans and
 donations, so it exercises nearly every differentiator. It is deliberately not named here:
@@ -141,5 +183,7 @@ The plan is to onboard it for its **2028** sales cycle, after its August 2027 ev
 - Our own payment processing or crypto
 - A generic event-management suite for agendas, speakers and exhibitors
 - A social network for fans
-- A marketplace for artists and vendors before tickets bring the traffic. The Hire layer comes last
+- Escrow, commission or per-lead charges in the functions marketplace: families pay vendors
+  directly, and vendors pay Mela only a subscription (decision 1088)
+- Caste, community or religion filters on vendors (doc 24)
 - Dynamic surge pricing, which conflicts with the fair-pricing position

@@ -104,6 +104,15 @@ decision in doc 14 if it changes the design.
 | The phones' reordering rests on one maintainer's library (`react-native-sortables`) | Low | Low | It is JavaScript over Reanimated and Gesture Handler, and each list keeps Move up and down in its menu, so an SDK that breaks it loses the drag, not the order (decision 1080) |
 | The phones' look has been judged on the iOS simulator, not yet on Android or a real phone | Medium | Medium | Walk both apps on the reference Android and an iPhone before R1 (doc 20) |
 | A phone built from newer contracts than the live API refuses the API's pages | High | Medium | Seen on 24 Nov: the owner's iPhone build read a booking's `currency` (1079) and Bookings failed against the API still at `165afebb`; the counts (1082) do the same. Every list parses with Zod, so a field the server doesn't send yet fails the whole page. Release the backend before installing a phone build that needs it, and once the stores have builds in the field, add a field as optional first and require it a release later (decision 1082) |
+| Too few vendors in a category, so families' requests go unanswered and the marketplace feels empty (doc 24) | High | High | The Valley only, the 25-vendor gate before opening (decision 1090), families' texts to their vendors (1093), and the owner and the first hire matching by hand at first |
+| Vendors won't pay for Pro: Justdial's paid share is 1.24% | High | Medium | A free tier that is useful, the price set from K0's answers, season passes and a founding year; palaces and ticketing earn first |
+| Families trust a cousin's recommendation over strangers' offers | Medium | High | The planner is useful without the marketplace; reviews only from bookings; K0 asks whether families would post |
+| The E-commerce Act asks every listed seller for a PAN or VAT number, and many vendors have none | Medium | High | The lawyer in K0, before K2 lists anyone; an individual route if the law allows one; "registered business" as a visible level |
+| A review brings a libel complaint under the Electronic Transactions Act or the Penal Code | Medium | High | Reviews only from bookings, factual prompts, a reply, a hold while a dispute is decided in 15 days, and the trail of who decided |
+| Fake vendors, or vendors reviewing themselves through friends' "past clients" | Medium | Medium | Phone proof, ID checks, client-confirmed reviews labelled apart, limits and anomaly checks, the console's queue |
+| Phase K is as large as everything built so far, for one builder with an AI pair | High | High | Phases with exit tests, reuse, the UK-only work paused (decision 1094), whole features per pass |
+| Wedding demand sits in a few saait months, and vendors cancel Pro in the quiet ones | High | Medium | Every kind of function (1092), events (K7), season passes and yearly plans |
+| Hamro Patro, a wallet or WedMeGood starts a Nepali marketplace | Medium | Medium | Palaces' families, the family pack's depth, Nepali-first craft |
 
 ## Assumptions to validate
 
@@ -122,6 +131,10 @@ decision in doc 14 if it changes the design.
 | Families want the guest list, passes and sagun ledger, and palaces want it for them | Show it to 10 families and every palace visited, then P2's exit test | Phase P2 |
 | Palace staff will use an app for bookings, payments and the door, rather than the dashboard in a browser | R1's exit test: a real palace runs its day on Mela Business | Phase M |
 | Buyers will install Mela rather than use the storefront from a link | Installs and the share of orders placed in the app, after R2 | Phase M |
+| Families will post a request to vendors they don't know, and compare offers | Ask 10 families in K0, then K3's exit test | Phase K |
+| Vendors will answer a family's request with an offer from their phone within hours | Ask 20 vendors in K0, then K3's time to first offer | Phase K |
+| Vendors will pay Rs 500 to 1,500 a month for Pro | K0's prepay question, then K5's exit test | Phase K |
+| A vendor added by a family claims its page from one text | K2's exit test: 30 of 100 vendors from families' texts | Phase K |
 
 ## Open questions
 
@@ -171,6 +184,13 @@ decision in doc 14 if it changes the design.
 | Which real event is the alpha? | Saroj | Phase 2 |
 | When does the design partner's 2028 on-sale begin? | Saroj, with the organiser | Before M3 |
 | Should the organiser terms quote Mela's fee from the settings? The pricing page reads the fee staff set (decision 490), but the English and Nepali organiser terms print the code's GBP fee. A contract that changes when a setting does is unusual; a dated fee schedule the terms refer to is likelier | Saroj, with the lawyer decision 427 waits on | Before a fee setting is changed in production |
+| 🔴 Is a quote platform with payment elsewhere an intermediary under the E-commerce Act 2081, does the Directive's "mandatory payment gateway" reach it, and can a vendor with no PAN or registration be listed (s.16)? | Nepali lawyer | Before K2 lists a real vendor |
+| 🔴 What protects Mela from liability for a family's review of a vendor, and what notice and takedown process should it run? | Nepali lawyer | Before K4 publishes a real review |
+| What consent wording covers sharing a family's brief with matching vendors, and texting a vendor the family added by hand? | Nepali lawyer | Before K3 |
+| May Mela create payment requests into each vendor's own merchant account without a licence? (doc 22's lawyer question 1, for every vendor) | Nepali lawyer | Before K5 |
+| What do vendors pay, and does the palace plan include Pro for a palace that also caters or decorates? | Saroj, from K0 | Before K5 |
+| Are vendors who serve liquor listed? | Saroj, with the lawyer | Before K2 |
+| Do professional planners get a workspace of their own, or stay co-hosts? | Saroj | K8 |
 
 ### Recently closed
 

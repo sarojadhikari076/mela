@@ -3812,3 +3812,63 @@ An event's own pages under it, its checkout and help, are excluded first. A paym
 ### 1086. Every email is one light page and one column: no card, no dark header or hero, and parts told apart by space and hairlines; only a ticket, a code and a callout are panels
 
 **Chosen.** The owner's iPhone showed the order email in Gmail's dark mode with the near-black header and hero turned light grey over a dark card, and the words squeezed into about 60% of the screen by Gmail's margin, the grey page's gutter, the card's padding and then each bordered box's own. Gmail on iOS inverts every colour and strips `prefers-color-scheme` (developers.google.com/workspace/gmail/design/css; Litmus's dark-mode guide), so no dark band survives it; a light page with dark words inverts into one dark email. So the frame is a white page with a 560px column and a 24px gutter, the mark in ink at the top, the artwork as a rounded image and the event's name as the `h1` on the page, facts on the column's edge with a hairline above each (stacked on a phone), the receipt as lines and a total, and callouts as tints. A ticket is a pass whose strip is the brand colour with white words, because every brand colour is 4.3:1 as words on the grey panel and passes only with white on it. The phone's rules (class selectors and one lowercase `max-width` query) and dark mode are separate style blocks, so Gmail dropping the second keeps the first, and the layout reads right with neither, as the Gmail app with a non-Google account shows it. Headings are real `h1` and `h2`, the body says its `lang` too, Nepali labels have no tracking, and the font stack is declared once. Tests hold one `h1` per email, only light surfaces and brand colours painted inline, and a 20-ticket order under 80% of Gmail's 102KB clip (it is about 70KB). **Rejected:** keeping the dark Stage with Gmail's `u + .body` blend-mode hack (brittle, and only for Gmail); a card on grey for desktops only (Gmail's non-Google accounts get no media queries, so phones would keep the gutter); a coloured edge on callouts (a box inside a page again); the brand colour as text on the ticket panel (fails AA). **Why:** the owner asked for emails that don't feel cramped by boxes, and the frame has to survive the clients people read them in.
+
+### 1087. Mela leads with Nepali families' functions: a free planner and a marketplace of local vendors become the main product, palace software and ticketing the others, and about four-fifths of the work goes to Nepal (doc 24)
+
+**Instead of:** Tickets first, with "Hire", the marketplace for artists and vendors, as the last layer once tickets brought the traffic (doc 01, decision 426); palaces and ticketing only **Why:** The owner's call on 24 November 2026, after a plan built from three research passes. A function is what a Nepali family spends most on and plans with the least help, no Nepali marketplace for it was found, and palaces (doc 22) and their guests already bring families to Mela, so the traffic no longer has to come from tickets. The name was chosen for a market (decision 347). Ticketing may still grow to half the business. Doc 01's "what we are not building" loses its line on the marketplace.
+
+### 1088. Vendors pay Mela a subscription; families and guests never pay; Mela never holds, splits or forwards a family's money to a vendor, takes no commission on a booking and sells no leads
+
+**Instead of:** Credits spent per offer, as Bark and Thumbtack charge; a commission on deposits paid through Mela and held until the function; everything free until a model suggests itself **Why:** Holding a deposit and releasing it later plausibly needs a Nepal Rastra Bank PSP licence (Rs 50 million capital, foreign ownership capped at 15%), and paying vendors would bring the Finance Act 2083's 1% advance tax on platform payouts. Pay-per-lead draws the most vendor anger and regulators' orders abroad (HomeAdvisor's $7.2 million FTC order; The Knot's "fake leads" allegations). A subscription doesn't care where a deal closes, so a booking agreed by phone costs Mela nothing. It extends decision 663's rule from palaces to every vendor. Doc 24 has the plans to test; the owner sets the price after K0.
+
+### 1089. A family's request reaches vendors two ways: posted to matching vendors nearby, closing at six offers, or sent to up to five vendors the family chose
+
+**Instead of:** Open to every matching vendor with no cap; the family asking only vendors it found itself **Why:** The owner chose both. Caps protect both sides, as Bark's "up to 5" and Zola's free decline do: families aren't flooded, and vendors know a lead is worth answering. Six, five, the waves of eight and the 12-hour second wave (doc 24) are settings, each in one place, for K3's numbers to tune.
+
+### 1090. The marketplace opens in the Kathmandu Valley only, and publicly only once each launch category has 25 verified vendors; Pokhara, Chitwan, Butwal and the east follow one at a time
+
+**Instead of:** The Valley and Pokhara together; all of Nepal from the first day **Why:** A marketplace feels alive only when a request gets three good offers, which needs vendors dense in one place. No published minimum was found, so Mela sets its own: K3's three offers within 24 hours for 80% of requests.
+
+### 1091. The marketplace opens with four groups of categories: photo and video; makeup, mehendi and dress; decor, tent and catering; music, pandit and venues
+
+**Instead of:** Two or three categories first, the usual playbook **Why:** The owner's call: a family needs all of them for one function, and the planner records the rest by hand anyway (decision 1093). The density rule (1090) applies per category, so a thin one waits.
+
+### 1092. Every kind of function is planned on Mela: weddings and engagements; bratabandha, pasni and birthdays; pujas and rites, including kaj-kriya and shraddha, which are never promoted; corporate and college events, with an organisation as host
+
+**Instead of:** Weddings first **Why:** Vendors are idle between saait seasons, and the other functions fill those months. Death rites are listed with pujas so a family can find a pandit and a caterer, and are never advertised, suggested or used in marketing.
+
+### 1093. The family's planner works with no vendor on Mela: a family adds any vendor by hand with what was agreed and paid, and with the host's consent Mela texts that vendor once, inviting it to claim its page with the family's booking waiting
+
+**Instead of:** Tracking only vendors booked on Mela; tracking hand-added vendors without ever contacting them **Why:** The planner has to be useful on the first day, when few vendors are on Mela, and each vendor a family adds is the strongest invitation supply can get: a real client and a review waiting. One text, counted, in the family's name, and only with the host's consent, since the number is the family's to share.
+
+### 1094. Ticketing work that serves only the UK pauses: Phase 5 payment plans, Phase 6 reserved seating and the UK festival design partner wait until a paying customer asks for them
+
+**Instead of:** Keeping them on the roadmap after Phase K's first phases; dropping the UK as a market **Why:** Focus. Ticketing continues for Nepal and Nepali events abroad, with Stripe, and everything built for the UK keeps working. Decision 428 put Phase N before Phases 5 and 6; this pauses 5 and 6 behind Phase K. M4, the design partner's milestone, is on hold with them.
+
+### 1095. The two apps stay: vendors join Mela Business, which gains a vendor mode (Today, Leads, Calendar, Jobs, Me); families, guests and ticket buyers stay in Mela
+
+**Instead of:** One app with a business mode **Why:** ADR 0011's split holds: a family never sees a business screen, and a palace that also decorates sees both kinds of work in one app, as an organisation that sells tickets and books halls does now (decision 661). Mela's tabs become Home, Explore, Inbox, Tickets and Me in K1 and K3.
+
+### 1096. AI is a helper inside the flows, built after the core works (K8): a brief drafted from a Nepali sentence, offers compared in plain words, a suggested budget, review summaries and help with moderation; never a chat as the home screen
+
+**Instead of:** An AI planner as the family app's home from the start; no AI until families and vendors are active **Why:** Doc 22's lesson holds: a link that answers availability and price in Nepali impresses more than an assistant, and AI sits on top of briefs, offers and reviews that must exist first. Phase 7's AI items move to K8, each with an evaluation set and per-account limits.
+
+### 1097. Mela's Nepali home becomes `mela.com.np` once the Nepal company exists, with `melatickets.com` redirecting to it; the copy turns functions-first now
+
+**Instead of:** Buying a neutral `.com` or `.app` now; keeping `melatickets.com` (decision 388) **Why:** `.com.np` needs a registered Nepali entity and costs nothing, and "tickets" in the name says the second product. Until the move, pages describe only what exists: the planner and the family pack first, and a vendor waitlist rather than a marketplace that isn't there yet.
+
+### 1098. December's field work adds about 20 vendors and 10 recently married families to the 30 palace visits (K0)
+
+**Instead of:** Palaces only, as planned; mostly vendors, with fewer palaces **Why:** Desk research couldn't find how vendors take advances, what they would pay, how many work in each category, or whether families would post a request to vendors they don't know. Doc 24 has the questions.
+
+### 1099. The owner signs up the first Valley vendors in person; one Kathmandu hire follows for vendor onboarding and support as the first categories fill
+
+**Instead of:** Students or freelancers paid per vendor brought on; online advertising only **Why:** The first profiles set the bar every later vendor copies, and in-person onboarding is how the owner learns what breaks. This hire comes earlier than Phase N's operations and sales hire (decision 426), and may be the same person.
+
+### 1100. A family's function is its own `Occasion`, a root no organisation owns, scoped to its members as ADR 0003 scopes an organisation's data; the family pack moves onto it from the palace's booking (ADR 0013)
+
+**Instead of:** The family as an organisation of its own; keeping the family pack on the venue's booking **Why:** A function at home has no venue, and a wedding's vendors are many organisations. A family as an organisation would push thousands of families into every business list and force accounts on co-hosts. The code says `Occasion`, because `Function` collides with JavaScript's own and "celebration" doesn't fit a shraddha; screens say "function" and कार्यक्रम. A function at home keeps its passes' event in a Mela-owned functions organisation under the event scope, so the door is unchanged. Proposed: ADR 0013 is accepted when K1 lands.
+
+### 1101. Phase K, functions and the marketplace, comes after Phase M and before Phase 5, as K0 to K8, with the milestone MK when the Valley opens
+
+**Instead of:** A number, which would renumber Phases 5 to 8 that other docs cite; the letter F, which the 23 November audit already uses for its findings (doc 20) **Why:** As Phase N got a letter (decision 428). K is for कार्यक्रम.

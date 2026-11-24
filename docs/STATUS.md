@@ -45,8 +45,7 @@ pushes. B5's and B6's exit tests passed on the simulator. The storefront's accou
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
 (1055-1079). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
 (1072); its second found a reporter's first name surviving erasure (1073); the third passed.
-**Planned (24 Nov):** functions first, a family planner and vendor marketplace: doc 24, ADR 0013
-(proposed), decisions 1087-1101, doc 12's Phase K. **Next:** K0 in December, then K1 test-first.
+**Planned (24 Nov):** functions first (doc 24, ADR 0013, 1087-1101). **Next:** Phase K's K0, then K1.
 **Also waiting on the owner:** the live emails (1086) on Gmail on the iPhone, and a yes for the gate's fixes: cap its
 turbo concurrency, cache the API suites, `--resume`, one browser retry listed as flaky, and `FieldsetUntilHydrated`
 in the shared form fields (57 of 61 forms take typing before they hydrate, the browser suite's usual flake).

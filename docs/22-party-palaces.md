@@ -111,7 +111,7 @@ link that answers availability and price in Nepali, which a manager pastes into 
 | Not building | Why |
 |---|---|
 | An invitation card designer | Bihekocard and others are free and good at it. Mela's invitation is a link to a guest page that knows the headcount |
-| A venue marketplace that takes a commission | Peerspace went bankrupt and Splacer closed; Nepal's directories are free. Venues pay for software; a listing comes free with it |
+| A venue marketplace that takes a commission | Peerspace went bankrupt and Splacer closed; Nepal's directories are free. Venues pay for software; a listing comes free with it. Phase K's marketplace (doc 24) takes no commission either: families' venue requests arrive as enquiries, free to the palace (decision 1088) |
 | VAT bills from Mela, for now | Only IRD-enlisted software may issue electronic bills, approved for each business. Enlistment reportedly needs the source code and a server in Nepal (a 2018 report and a practitioner; IRD's own text couldn't be read). Receipts now, with the venue's own bill number on them (decision 664) |
 | Collecting sagun or advances into Mela's account | That is a payment service provider's licence, and from abroad, remittance (decision 663) |
 | Livestream hosting | A YouTube or Facebook link does it free |
@@ -489,6 +489,20 @@ owners are busiest in the owner's first week in Kathmandu and freest in Poush, w
 1. Can a software vendor create dynamic QR codes or payment requests on each merchant's own
    account? Is there a sub-merchant product, and what limits apply?
 2. Can Khalti's card payments through Stripe take a payment from a resident abroad to a business?
+
+## What Phase K changes here
+
+Doc 24 makes families' functions Mela's main product (decision 1087). For palaces:
+
+- **The family pack moves onto the family's own function** (decision 1100, ADR 0013). Delegates
+  become the function's members, and households, passes, gifts and the page from abroad are
+  re-keyed from the booking to the function, in K1. What the family sees and does is unchanged, and
+  the venue's separation from it becomes a different scope rather than a rule in each route.
+- **A booking links to the family's function**, or makes one the family opens by proving its
+  number, as the family page opens today.
+- **Families' venue requests** arrive in the booking book as enquiries in K3, and the palace's
+  quote is its offer in the family's comparison.
+- **P3's public nights** are built in K7, and **P4's payment links** for every vendor in K5.
 
 ## What this changes for ticketing
 

@@ -32,8 +32,9 @@ flowchart LR
 | **M2: Private alpha** | Core product complete, and a small real event has run on it |
 | **MN: First Nepali event** | A real Kathmandu event sells 200 or more tickets through local wallets, scans at the door, and pays its organiser in NPR |
 | **MP: First paying palace** | A real party palace runs a saait month's bookings, payments and receipts on Mela, and has paid for it |
+| **MK: The Valley opens** | Phase K's K1 to K4 exit tests pass, and each launch category has 25 verified vendors in the Kathmandu Valley (decision 1090) |
 | **M3: Public launch** | Self-serve sign-up is open, with all first-release features |
-| **M4: Design partner** | The festival is onboarded for its 2028 on-sale. Confirm the date with them |
+| **M4: Design partner** | The festival is onboarded for its 2028 on-sale. Confirm the date with them. On hold with Phases 5 and 6 (decision 1094) |
 
 ## Build order
 
@@ -48,8 +49,9 @@ flowchart LR
 | N | Nepal and the diaspora | **MN** |
 | P | Party palaces and banquet halls | **MP** |
 | M | Mobile apps: Mela Business, then Mela (doc 23) | |
-| 5 | Payment plans | |
-| 6 | Reserved seating | |
+| K | Functions and the marketplace (doc 24) | **MK** |
+| 5 | Payment plans, paused (decision 1094) | |
+| 6 | Reserved seating, paused (decision 1094) | |
 | 7 | Discovery and AI assistant | |
 | 8 | Hardening and launch preparation | **M3** |
 
@@ -57,7 +59,10 @@ Phase N comes after Phase 4 and before Phase 5 (decision 428). It has a letter r
 so that Phases 5 to 8, which other docs cite, keep their numbers. **Phase P comes next, before D4's
 last currencies and Phase 5** (decision 660); ticketing keeps getting fixes meanwhile.
 **Phase M, the mobile apps, comes next** (decision 967), staff side first and aimed at MP; P3 and
-the December visits' answers can run beside it as streams (decision 462).
+the December visits' answers can run beside it as streams (decision 462). **Phase K, functions and
+the marketplace, follows M** (decisions 1087 and 1101), and Phases 5 and 6 are paused until a paying
+customer asks for them (1094). K has a letter for N's reason, and K rather than F because the 23
+November audit's findings are F-numbered.
 
 ---
 
@@ -429,7 +434,8 @@ reads a booking only through `bookings`' `FamilyBookings` port (921). One slice 
 host and palace settle the bill on that number without dispute. Each family exports its ledger,
 and no venue role can read a gift.
 
-**P3, quiet dates** (decision 667)
+**P3, quiet dates** (decision 667). Built as part of Phase K's K7, the events marketplace; P3c's
+venue page becomes the palace's vendor page in K2.
 
 - [ ] P3a: the hall calendar holds ticketed events, and a public night made from a free slot
   blocks the hall
@@ -442,7 +448,8 @@ and no venue role can read a gift.
 **P3's exit test.** A palace sells a public night through Mela, and one promoter's night at a
 palace is ticketed on Mela.
 
-**P4, online money and the back office.** Each item only once paying venues ask for it:
+**P4, online money and the back office.** Each item only once paying venues ask for it. Its
+payment links are built for every vendor in Phase K's K5:
 
 - [ ] Payment links into the venue's own Khalti, eSewa or Fonepay merchant account
 - [ ] The VAT bill: through the venue's approved billing software, or Mela's own IRD approval with
@@ -702,9 +709,147 @@ test mode, publishes an event with two ticket types and an add-on, and a buyer b
 share a payout bank file from the phone; as `support@mela.com`, see the same pages and be refused
 every action.
 
+## Phase K: Functions and the marketplace
+
+Decisions 1087 to 1101, ADR 0013. Doc 24 has the why, the product design, what is reused and what
+is new, and the questions the field test must answer. Single-player tools first (K1), then supply
+(K2), then the loop between them (K3, K4). Every slice is a whole feature across the database, the
+API, the web and both apps. Mela never holds a family's money (decision 1088). Tick an item in the
+commit that finishes it.
+
+**K0, ground work** (the owner's; doc 20 lists it)
+
+- [ ] The 30 palace visits of P0, plus about 20 vendors across the four groups and 10 families who
+  hosted a function in the last year, with doc 24's questions (decision 1098)
+- [ ] 12 or more of the 20 vendors say they would list, and five would prepay a founding year
+- [ ] Seven or more of the 10 families say they would have posted a request
+- [ ] Each category's brief fields confirmed with its vendors
+- [ ] The Pro price chosen from the answers (decision 1088)
+- [ ] The lawyer's answers to doc 24's seven questions, the PAN and E-commerce ones first
+- [ ] The Nepal company started, for `mela.com.np`, wallets and E-commerce registration (1097)
+- [ ] A vendor waitlist on the storefront's `/vendors`, so interest is kept from the first visit
+
+**K0 exit test:** the four numbers above, and the lawyer's answer on listing vendors without a PAN.
+
+**K1, the family's own function**
+
+- [ ] ADR 0013 accepted; `occasions` with `Occasion`, `Ceremony` and `OccasionMember`, scoped by
+  membership in the schema, the client and the authorization tests; `OCCASION_MODELS` beside
+  `TENANT_MODELS`
+- [ ] The migration: an occasion for each booking with family data; delegates become members;
+  households, the function's event, gifts, abroad pages and blessings re-keyed; gifts re-sealed
+  against the occasion
+- [ ] `places`: provinces, districts, local levels and wards as reference data
+- [ ] Starting a function: kinds and their ceremony templates, the saait finder, at home or at a
+  venue, a guest estimate, a budget
+- [ ] The plan: template tasks timed from the day, assigned to members, reminders
+- [ ] The budget by category: planned, offered, booked, paid
+- [ ] Vendors added by hand, with payments, and the one claim text with the host's consent
+  (decision 1093)
+- [ ] A function at home: its passes' event in the Mela-owned functions organisation, the gate run
+  from a co-host's phone
+- [ ] A palace booking links to the family's occasion or makes one
+- [ ] Mela's Home tab and the function hub (overview, plan, vendors, guests, money, sagun,
+  abroad), and the same on the web
+
+**K1 exit test:** a family plans a home bratabandha with no venue: four vendors added by hand with
+their payments, 50 households invited, arrivals counted at the gate from a co-host's phone, and the
+sagun book closed. Every seeded palace booking still works after the migration, every gift still
+opens, and no venue response contains the family's data.
+
+**K2, vendors on Mela**
+
+- [ ] `SERVICES` in `Organization.offers`, with menus and setup following it
+- [ ] `vendors`: the vendor's page, categories as reference data, areas by local level, packages,
+  the portfolio with a moderation queue
+- [ ] Crews and the calendar; `CrewBlock`'s exclusion constraint; blocking days by hand
+- [ ] Verification levels, with the console's queue; the seller agreement accepted and kept
+- [ ] Claiming a page from a family's text, with the family's booking waiting to be confirmed
+- [ ] The directory and its category-by-place pages, in both languages, with "free on" a date
+- [ ] Mela Business's vendor mode: Today, Leads (empty until K3), Calendar, Jobs, Me
+
+**K2 exit test:** 100 Valley vendors live, 20 or more in each group and 30 of them from families'
+texts; a family finds a vendor free on a saait and asks it for an offer; no test can book a crew
+twice.
+
+**K3, requests and offers**
+
+- [ ] Briefs by category as shared schemas in `@mela/contracts`
+- [ ] Posted and asked requests, with the host's consent to share the brief
+- [ ] Matching in the worker: waves of eight, a second wave at 12 hours under three offers, closing
+  at six; the cap and one live offer per vendor held by the database
+- [ ] Offers from packages, with revisions; declining with a reason
+- [ ] The comparison, with co-hosts' picks; accepting into a vendor booking and its crew block in
+  one transaction
+- [ ] `conversations`: chat between a family and a vendor, reportable
+- [ ] Payments and receipts generalised from palace bookings to vendor bookings
+- [ ] The run sheet, each vendor seeing its own rows; delivery dates
+- [ ] The grievance form, on complaints, with the 15-day clock shown to staff
+- [ ] Venue requests arrive in a palace's booking book as enquiries; its quote is the offer
+- [ ] Mela's Inbox tab (offers, chats, invitations)
+
+**K3 exit test:** in the launch categories, 80% of posted requests get three or more offers within
+24 hours, and 30 vendor bookings are made; no test can exceed an offer cap or book a crew twice.
+
+**K4, reviews and disputes**
+
+- [ ] `reviews`: reviews of vendor bookings after delivery, and client-confirmed past jobs,
+  labelled apart
+- [ ] One public reply; disputes that hold a review while both sides give evidence, decided in 15
+  days
+- [ ] Vendor stats (rating with a prior, response rate, response time) and ranking by them
+- [ ] The console's verification and review queues
+
+**K4 exit test:** 40% of completed bookings reviewed; every dispute decided within 15 days; tests
+prove a review can't exist without a real booking or a confirmed job.
+
+**MK, the Valley opens:** K1 to K4's exit tests passed, and 25 verified vendors in each launch
+category (decision 1090).
+
+**K5, vendor Pro and Mela's own billing**
+
+- [ ] `subscriptions`: plans, quotas, Mela's invoices to vendors with VAT once over the threshold
+- [ ] Paying Mela by bank or QR into Mela's account, then by wallet once the company has merchants
+- [ ] Payment links into each vendor's own merchant account, the receipt issued by the payment
+  (doc 22's P4 seam)
+- [ ] Insights for vendors: views, leads, win rate and response time against the category
+
+**K5 exit test:** 50 paying vendors; a family pays a deposit through a link into a vendor's own
+account and the receipt issues itself.
+
+**K6, guests and everyday use**
+
+- [ ] A guest's invitations in one place, from household links and proven numbers
+- [ ] What I gave: the given-gifts book for every guest
+- [ ] Reminders on the day; the saait calendar in Explore
+- [ ] Real functions with their vendors credited, by the family's consent; share cards
+
+**K6 exit test:** 30% of guests who open an invitation sign in, and guests start functions from it.
+
+**K7, the events marketplace**
+
+- [ ] Organisers' requests for an event: halls, artists, sound and light, stage, security, emcees
+- [ ] Artists claim their discovery pages as vendor pages
+- [ ] Palaces' public nights and Teej groups (P3)
+- [ ] Corporate and college hosts, with an organisation's members as co-hosts
+
+**K7 exit test:** a promoter books a hall and a sound crew through Mela and sells the night on Mela.
+
+**K8, AI helpers and new cities**
+
+- [ ] A brief drafted from one sentence in Nepali or English, with human review
+- [ ] Offers compared in plain words; a suggested budget; review summaries; moderation help
+- [ ] Per-account limits, logging and an evaluation set
+- [ ] Planners managing their clients' functions as co-hosts
+- [ ] Pokhara, then Chitwan, Butwal and the east, each through K3's liquidity test
+
+**K8 exit test:** in the evaluation set, 70% of briefs drafted from one Nepali sentence need one
+edit at most, and a second city passes K3's exit test.
+
 ## Phase 5: Payment plans
 
-The sharpest differentiator. Keep it as robust as payments themselves.
+**Paused** until a paying customer asks for it (decision 1094). The sharpest differentiator. Keep it
+as robust as payments themselves.
 
 - [ ] Plan configuration and policy
 - [ ] Schedule calculator with property tests
@@ -720,6 +865,8 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 **Exit test:** a Stripe test-clock run covers success, failure, recovery and default.
 
 ## Phase 6: Reserved seating
+
+**Paused** until a paying customer asks for it (decision 1094).
 
 - [ ] Seating model, seat inventory, atomic seat holds and concurrency tests
 - [ ] Plan builder, price zones, blocked seats
@@ -753,7 +900,7 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 - [ ] View as organiser, read-only and audited
 - [x] Email the organiser when they're suspended or an event is taken down (built behind `SUPPORT_EMAIL`, which needs a domain. Nothing is sent until it is set — decision 330)
 
-**AI assistant**
+**AI assistant** (the families' and vendors' AI helpers are Phase K's K8, decision 1096)
 
 - [ ] Draft an event from a brief, with human review
 - [ ] Draft an event from a poster image, in Nepali or English

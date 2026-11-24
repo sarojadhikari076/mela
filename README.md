@@ -1,6 +1,8 @@
 # Mela
 
-**Two products on one platform, built for Nepal and Nepalis abroad.**
+**Two products on one platform, built for Nepal and Nepalis abroad, with a third planned as the main one.**
+
+- **Functions** (planned, [doc 24](docs/24-marketplace.md)). A free planner a Nepali family runs its wedding, bratabandha or puja on, and a marketplace where local vendors get the family's requests, send offers and earn reviews from real bookings. Vendors subscribe; Mela never holds the family's money.
 
 - **Ticketing** for concerts, festivals and community events. An organiser sets up an event and sells in minutes; a buyer sees one all-in price and gets a ticket by email or SMS that scans at the door with no signal.
 - **Bookings for party palaces and banquet halls.** Halls and prices, the saait calendar, holds, quotes the family accepts, payments and receipts by cashier, and the forward book, for a business that runs on paper diaries today.
@@ -18,7 +20,7 @@ A single-developer, production-intent SaaS: multi-tenant, real money, two countr
 | **Stack**     | TypeScript · NestJS 11 · Next.js 16 · Expo with HeroUI Native · PostgreSQL 18 + Prisma 7 · Redis + BullMQ · Stripe Connect, Khalti, eSewa · Better Auth |
 | **Shape**     | 3 Next.js apps, 2 Expo apps and 1 API (HTTP and worker) in a pnpm + Turborepo monorepo · 33 API modules · 95 tables · 353 API operations                |
 | **Tested by** | 398 unit and component spec files · 135 integration suites against real Postgres, PgBouncer and Redis · 70 browser specs                                |
-| **Decisions** | [12 ADRs](docs/adr) for the load-bearing ones, and [every decision](docs/14-decision-log.md) with the option rejected and why                           |
+| **Decisions** | [13 ADRs](docs/adr) for the load-bearing ones, and [every decision](docs/14-decision-log.md) with the option rejected and why                           |
 | **Licence**   | [AGPL-3.0](LICENSE)                                                                                                                                     |
 
 <!-- facts:end -->

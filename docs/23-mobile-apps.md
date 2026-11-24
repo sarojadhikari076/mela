@@ -91,6 +91,14 @@ guests rows below (1042 to 1045); help and rights (1048, 1049, 1051); and pushes
 | Guests | A household's invitation and pass; the page from abroad and its blessings | `/i/[householdId]`, `/a/[key]` | B5 |
 | Help and rights | Reporting a problem and following it, complaints to Mela, my data (export and erase), legal pages | `/e/[slug]/help`, `/issues/[reference]`, `/complaints`, `/my-data`, legal pages | B6 |
 
+### Phase K, planned (doc 24)
+
+Mela Business gains a vendor mode for organisations that offer services (decision 1095): Today,
+Leads, Calendar, Jobs and Me, beside the palace's and the organiser's tabs. Mela's tabs become Home
+(functions hosted and invitations), Explore (vendors, events, saait), Inbox (offers, chats,
+invitations), Tickets and Me, with each function's hub (overview, plan, vendors, guests, money,
+sagun, abroad) in K1 and K3. Rows land in the tables above as each slice is built.
+
 ### What stays on the web only
 
 - **The marketing pages** for organisers and palaces, and pricing. Mela Business links to them.
