@@ -40,6 +40,7 @@
     "expo-audio": "catalog:mobile",
     "expo-background-task": "catalog:mobile",
     "expo-blur": "catalog:mobile",
+    "expo-build-properties": "catalog:mobile",
     "expo-camera": "catalog:mobile",
     "expo-constants": "catalog:mobile",
     "expo-crypto": "catalog:mobile",

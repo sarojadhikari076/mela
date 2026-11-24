@@ -36,6 +36,7 @@
     "expo": "catalog:mobile",
     "expo-background-task": "catalog:mobile",
     "expo-blur": "catalog:mobile",
+    "expo-build-properties": "catalog:mobile",
     "expo-calendar": "catalog:mobile",
     "expo-constants": "catalog:mobile",
     "expo-crypto": "catalog:mobile",

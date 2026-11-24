@@ -116,6 +116,7 @@ These were the current versions on npm on 20 November 2026. M1 pins the newest s
 | Sheets | `@lodev09/react-native-true-sheet` | 4.1 | HeroUI Native's bottom sheet is built on it; both apps carry it, as Android's menus are a bottom sheet (decision 1081) |
 | Lists | FlashList | 2.3.2 | Recycling lists for orders, events, issues and attendees, in `PagedList` (decision 1015) |
 | Blur | `expo-blur` | 58.0.6 | The page blurred behind a short form's sheet on iOS (`SheetBackdrop`, decision 1082); pickers and menus blur through the sheet library's own `dimBlur`, on iOS only (Android keeps Material's scrim, decision 1083) |
+| Release builds | `expo-build-properties` | 58.0.12 | R8 on for Android release builds, with the keep rule WorkManager's Room database needs and Stripe's `-dontwarn`, in the shared config so a prebuild keeps them (decision 1085) |
 | Reordering | `react-native-sortables` | 1.10.1 | Tickets in their categories and the categories, dragged by a grip; JavaScript on Reanimated 4 and Gesture Handler 3 (decision 1080) |
 | Icons | expo-symbols | 58 | SF Symbols on iOS and Material Symbols on Android, the native tabs' own sets, named by meaning in one type-checked registry (decision 1015) |
 | Compiler | React Compiler, through Expo's `experiments.reactCompiler` | Expo's | Every component and hook memoised at build time, so rows and sections re-render only when what they read changes (decision 1015) |
@@ -469,7 +470,8 @@ app versions) get integration tests like any other module.
   - The gate gains each app's types, lint, tests and an `expo export`.
 - **On real phones before the paid accounts** (decision 1074): the iPhone from Xcode on a free
   Apple ID, built with `APPLE_PERSONAL_TEAM=<team id>` (no push, Apple Pay, Sign in with Apple or
-  links; seven days per install), and Android as a release APK installed from a file.
+  links; seven days per install), and Android as a release APK installed from a file. A Release
+  build reads no address from `.env.development`, so it talks to the live hosts (decision 1084).
 - **The way to the stores:**
   1. TestFlight and Play's internal testing.
   2. While the Play account is personal, a closed test with 12 testers for 14 days.

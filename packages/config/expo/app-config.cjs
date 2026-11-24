@@ -38,6 +38,22 @@ const SHARED_PLUGINS = [
       ),
     },
   ],
+  // A release build shrinks with R8, which keeps only what code names (decision 1085). Room's own
+  // rule keeps a database's generated class but not the constructor WorkManager, under the
+  // background tasks, builds it with by reflection: without the first rule every release build
+  // closed at launch. Stripe's push provisioning ships apart and Mela leaves it out (1076).
+  [
+    'expo-build-properties',
+    {
+      android: {
+        enableMinifyInReleaseBuilds: true,
+        extraProguardRules: [
+          '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+          '-dontwarn com.stripe.android.pushProvisioning.**',
+        ].join('\n'),
+      },
+    },
+  ],
 ];
 
 const EXPERIMENTS = {

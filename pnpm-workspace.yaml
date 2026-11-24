@@ -294,6 +294,9 @@ catalogs:
     # The page blurred behind a short sheet, as HeroUI Pro and iOS's own pickers dim it (decision
     # 1082): Expo's pin for SDK 58.
     expo-blur: 58.0.6
+    # Release builds' R8 settings and keep rules, kept in each app's config so a prebuild doesn't
+    # lose them (decision 1085): Expo's pin for SDK 58.
+    expo-build-properties: 58.0.12
     # An event's cover and logo picked from the phone's photos (decision 1023): Expo's own set.
     expo-image-picker: 58.0.10
     # Recycling lists for orders, events, issues and bookings (doc 23's stack). JavaScript only in
