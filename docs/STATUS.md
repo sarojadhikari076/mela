@@ -45,9 +45,8 @@ pushes. B5's and B6's exit tests passed on the simulator. The storefront's accou
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
 (1055-1079). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
 (1072); its second found a reporter's first name surviving erasure (1073); the third passed.
-**Next:** waiting on the owner's yes to release: stop `pnpm dev`, `pnpm gate`, `pnpm release
-backend`, then reinstall both apps on the iPhone (doc 20's personal-team steps); walk 1082 on
-Android; then F3's rest in doc 20 (PAL-06, PKG-07).
+**Next:** on the owner's yes, stop `pnpm dev`, `pnpm gate`, `pnpm release backend`, reinstall the
+iPhone's apps (doc 20); walk 1082 on Android; then F3's rest in doc 20 (PAL-06, PKG-07).
 
 ## The deployment
 
