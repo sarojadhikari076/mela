@@ -13,8 +13,9 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 **The platform audit is under way** (23 Nov): plan in `private/docs/audit-2026-11-23/`. Fixed
 1055-1073; **gated `165afebb`** (24 Nov). **Now, with the owner:** released everywhere (Neon snapshot
-`before-release-2026-11-24`); `api.` has its certificate (1076). Both apps go on real phones
-for free: APKs in `private/builds/2026-11-24/`, the iPhone from Xcode on a free Apple ID (1074). **Then:** F3's
+`before-release-2026-11-24`); `api.` serves the phones and the web apps (1076). **Both apps are on
+the owner's iPhone** from Xcode on a free Apple ID (team `8X3622G5VT`, `.personal` ids, seven days
+per install, 1074); the APKs are in `private/builds/2026-11-24/`. **Then:** F3's
 rest (doc 20), MONEY-06 first.
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
