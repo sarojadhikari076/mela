@@ -2,7 +2,7 @@
 
 ## Summary
 
-A pnpm and Turborepo monorepo holding three Next.js apps (the storefront, the dashboard and the door scanner), one NestJS modular monolith that runs as an API process and a worker process, and shared packages. PostgreSQL is the source of truth. Redis handles queues and short-lived state. Stripe holds the money.
+A pnpm and Turborepo monorepo holding three Next.js apps (the storefront, the dashboard and the door scanner), two Expo apps (Mela Business for staff and Mela for buyers and families, doc 23), one NestJS modular monolith that runs as an API process and a worker process, and shared packages. PostgreSQL is the source of truth. Redis handles queues and short-lived state. Stripe holds the money.
 
 ```mermaid
 flowchart TB

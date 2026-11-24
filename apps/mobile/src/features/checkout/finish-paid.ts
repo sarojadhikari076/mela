@@ -31,7 +31,7 @@ export function keepBought(view: CheckoutView): void {
  * 1063): one closed while its payment cleared keeps its order on the phone all the same. One the
  * API no longer holds open is let go; one it can't reach yet waits for the next start.
  */
-export async function finishPaidCheckouts(): Promise<void> {
+async function finishPaidCheckouts(): Promise<void> {
   for (const id of paidCheckouts()) {
     const token = checkoutToken(id);
 

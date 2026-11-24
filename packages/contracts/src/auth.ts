@@ -41,12 +41,16 @@ export const signUpSchema = z.object({
 
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 
-export const resetPasswordSchema = z
-  .object({ password: newPasswordSchema, confirmPassword: z.string() })
-  .refine(({ password, confirmPassword }) => password === confirmPassword, {
-    path: ['confirmPassword'],
-    message: "The passwords don't match",
-  });
+/** A new password, asked twice: a reset's, and an account's first (decision 1058). */
+const confirmedPassword = () =>
+  z
+    .object({ password: newPasswordSchema, confirmPassword: z.string() })
+    .refine(({ password, confirmPassword }) => password === confirmPassword, {
+      path: ['confirmPassword'],
+      message: "The passwords don't match",
+    });
+
+export const resetPasswordSchema = confirmedPassword();
 
 /** What Security's form checks. The API checks the same rules on `/change-password`. */
 export const changePasswordSchema = z
@@ -79,7 +83,7 @@ export const changePasswordRequestSchema = z
  * A first password for an account made by a code (decision 1058), which it needs before it owns an
  * organisation, joins a team or holds a Mela role. The form asks twice, as a reset does.
  */
-export const setPasswordSchema = resetPasswordSchema;
+export const setPasswordSchema = confirmedPassword();
 
 /** The body of `POST /v1/me/password`: the password alone, checked against the same rules. */
 export const setPasswordRequestSchema = z.strictObject({ password: newPasswordSchema });

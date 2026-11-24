@@ -5,7 +5,7 @@
  * worker caching them would serve stale code. Its scope is the pages it was asked for in this
  * language alone, and the page it caches first is the one that asked.
  */
-export function registerOfflinePage(pathname: string, scope: string): void {
+function registerOfflinePage(pathname: string, scope: string): void {
   if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) {
     return;
   }

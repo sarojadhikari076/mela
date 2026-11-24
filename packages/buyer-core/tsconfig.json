@@ -1,5 +1,5 @@
 {
   "extends": "@mela/config/tsconfig/library.json",
   "compilerOptions": { "noEmit": true },
-  "include": ["src"]
+  "include": ["src", "vitest.config.ts"]
 }

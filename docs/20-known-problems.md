@@ -44,7 +44,8 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
 - **Consistency.** Mela Business was ported from the dashboard by copying (913 strings, form rules
   and copy that already diverge: PKG-01/02, DA-01/02); 62 of 89 dashboard pages still bypass the
   templates (DF-01), though every title is now `PageTitle` or `ScreenTitle` (decision 1064); the
-  Expo apps have no coverage floors (X-02). The README describes three apps (X-01).
+  Expo apps and `packages/native` have no coverage floors and no screen-state specs (X-02; the
+  offline door's and the buyer's rules do, decision 1068).
 - **The audit's architecture items still open** (F3, after decision 1067). Venue money has no
   currency column of its own: a venue's currency can't change while a booking stands (decision
   1066), but a past booking's figures are read in the venue's currency of today (CORE-04); a paid order is written by hand in three places

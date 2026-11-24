@@ -21,7 +21,7 @@
     "test:one-connection": "pnpm --filter @mela/api test:one-connection",
     "test:e2e": "bash scripts/e2e.sh",
     "gate": "node scripts/gate.mjs",
-    "check": "pnpm format:check && pnpm audit:check && pnpm check:migrations && pnpm boundaries && pnpm test:scripts && turbo run lint typecheck boundaries test && pnpm lint:ratchet --check && pnpm knip && pnpm duplicates",
+    "check": "pnpm format:check && pnpm audit:check && pnpm check:migrations && pnpm docs:facts --check && pnpm boundaries && pnpm test:scripts && turbo run lint typecheck boundaries test && pnpm lint:ratchet --check && pnpm knip && pnpm duplicates",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "services:up": "docker compose -f infra/compose.yaml up -d --wait",
@@ -52,7 +52,8 @@
     "measure:js": "node scripts/measure-page-js.mjs",
     "coverage": "turbo run test:coverage",
     "worktree:setup": "bash scripts/worktree-setup.sh",
-    "audit:check": "pnpm audit"
+    "audit:check": "pnpm audit",
+    "docs:facts": "node scripts/docs-facts.mjs"
   },
   "//lint-staged": "Configured in lint-staged.config.mjs, which needs a function to group files by workspace.",
   "devDependencies": {

@@ -1,5 +1,5 @@
 export { contactValue, type LookupPurpose } from './domain/lookup-code.js';
-export { publicKeyFor, signTicket, verifyTicket } from './domain/ticket-credential.js';
+export { signTicket, verifyTicket } from './domain/ticket-credential.js';
 export { LookupCodeIssuer } from './application/lookup-code-issuer.service.js';
 export { LookupCodeVerifier } from './application/lookup-code-verifier.service.js';
 export { LookupContacts } from './application/lookup-contacts.js';

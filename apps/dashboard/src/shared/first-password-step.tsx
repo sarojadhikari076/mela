@@ -42,7 +42,7 @@ export type FirstPasswordStepProps = SignInMethodNeeded & {
  * a team, here, without leaving the page it was on. A mobile's account has no address a password
  * could sign in with, so it is told to make its business account with an email instead.
  */
-export function FirstPasswordStep({ canSetPassword, onDone }: FirstPasswordStepProps) {
+function FirstPasswordStep({ canSetPassword, onDone }: FirstPasswordStepProps) {
   const t = useTranslations('security');
   const sayProblem = useProblem();
   const [error, setError] = useState<string | null>(null);

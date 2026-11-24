@@ -52,7 +52,7 @@ git-ignored and exists only on the owner's machine.
 
 | Area | Decision |
 |---|---|
-| Shape | One NestJS modular monolith (API and worker), three Next.js apps, shared packages, in a pnpm and Turborepo monorepo (ADR 0001) |
+| Shape | One NestJS modular monolith (API and worker), three Next.js apps, two Expo apps, shared packages, in a pnpm and Turborepo monorepo (ADR 0001, doc 23) |
 | Frontend | Next.js 16, React 19, HeroUI 3, Tailwind 4; Nepali and English throughout |
 | Backend | NestJS 11, PostgreSQL 18 with Prisma 7, Redis with BullMQ, a transactional outbox (ADR 0004) |
 | Auth | Better Auth: session cookies, organisations, roles, two-step verification; CASL abilities shared by the API and the dashboard (ADR 0008) |

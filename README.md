@@ -5,17 +5,23 @@
 - **Ticketing** for concerts, festivals and community events. An organiser sets up an event and sells in minutes; a buyer sees one all-in price and gets a ticket by email or SMS that scans at the door with no signal.
 - **Bookings for party palaces and banquet halls.** Halls and prices, the saait calendar, holds, quotes the family accepts, payments and receipts by cashier, and the forward book, for a business that runs on paper diaries today.
 
+On the web: a storefront, an organiser dashboard with the platform console, and an installable door scanner. On phones: **Mela Business** for palace staff, organisers, the door and the box office, and **Mela** for buyers, families and their guests, both Expo apps on HeroUI Native that keep working with no signal.
+
 A single-developer, production-intent SaaS: multi-tenant, real money, two countries' tax rules, two languages. It is a modular monolith whose hard parts — not overselling a ticket, not charging twice, not leaking one organiser's data to another — are enforced by the database rather than by good intentions.
 
 > **Status.** Deployed on [`melatickets.com`](https://melatickets.com), running demo data until the first palace visits. Launching with palace bookings in Nepal and Stripe ticketing for UK and diaspora events; Khalti, eSewa and rupee payouts are built and wait on the Nepal company and merchant agreements. **No real payment has been taken yet.** [What's built](#whats-built) says what exists, and [`docs/20-known-problems.md`](docs/20-known-problems.md) says what doesn't.
 
-|               |                                                                                                                                            |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Stack**     | TypeScript 6 · NestJS 11 · Next.js 16 · React 19 · PostgreSQL 18 + Prisma 7 · Redis + BullMQ · Stripe Connect, Khalti, eSewa · Better Auth |
-| **Shape**     | 3 Next.js apps and 1 API (HTTP and worker) in a pnpm + Turborepo monorepo · 27 API modules · 85 tables · 297 API operations                |
-| **Tested by** | 195 unit spec files · 105 integration suites against real Postgres, PgBouncer and Redis · 57 browser specs                                 |
-| **Decisions** | [Ten ADRs](docs/adr) for the load-bearing ones, and [every decision](docs/14-decision-log.md) with the option rejected and why             |
-| **Licence**   | [AGPL-3.0](LICENSE)                                                                                                                        |
+<!-- facts:start (pnpm docs:facts writes this block) -->
+
+|               |                                                                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stack**     | TypeScript · NestJS 11 · Next.js 16 · Expo with HeroUI Native · PostgreSQL 18 + Prisma 7 · Redis + BullMQ · Stripe Connect, Khalti, eSewa · Better Auth |
+| **Shape**     | 3 Next.js apps, 2 Expo apps and 1 API (HTTP and worker) in a pnpm + Turborepo monorepo · 32 API modules · 95 tables · 353 API operations                |
+| **Tested by** | 392 unit and component spec files · 135 integration suites against real Postgres, PgBouncer and Redis · 70 browser specs                                |
+| **Decisions** | [12 ADRs](docs/adr) for the load-bearing ones, and [every decision](docs/14-decision-log.md) with the option rejected and why                           |
+| **Licence**   | [AGPL-3.0](LICENSE)                                                                                                                                     |
+
+<!-- facts:end -->
 
 ---
 
@@ -78,15 +84,20 @@ flowchart TB
   staff([Door staff]):::person
 
   buyer --> web["web<br/>storefront"]
+  buyer --> mela["Mela<br/>Expo app"]
   organiser --> dash["dashboard<br/>+ /platform console"]
+  organiser --> business["Mela Business<br/>Expo app"]
   staff --> door["door<br/>installable scanner"]
+  staff --> business
 
   web --> api
+  mela --> api
   dash --> api
+  business --> api
   door --> api
 
   subgraph one["One codebase, two processes"]
-    api["api — HTTP<br/>NestJS, 27 modules"]
+    api["api — HTTP<br/>NestJS modules"]
     worker["api — worker<br/>jobs and schedules"]
   end
 
@@ -102,7 +113,7 @@ flowchart TB
   classDef person fill:#1f2937,stroke:#9ca3af,color:#f9fafb
 ```
 
-The API is a **modular monolith**: 27 modules with enforced boundaries, run as an HTTP process and a worker process from one image, so what was tested is what runs. Writes publish to a **transactional outbox** in the same transaction as the change, and the worker relays them — a sale and the email about it can't disagree.
+The API is a **modular monolith**: modules with enforced boundaries, run as an HTTP process and a worker process from one image, so what was tested is what runs. Writes publish to a **transactional outbox** in the same transaction as the change, and the worker relays them — a sale and the email about it can't disagree.
 
 Module boundaries aren't a convention here; [`module-tables.spec.ts`](apps/api/src/module-tables.spec.ts) asserts that a module touches only its own tables, with every exception listed and given a reason, and fails if an exception outlives the code that needed it.
 
@@ -126,7 +137,9 @@ Module boundaries aren't a convention here; [`module-tables.spec.ts`](apps/api/s
 | Discovery: cities, venues, artists, search, a curated home page                                                      |                                                                                          |
 | Dashboard reporting, CSV exports, live updates                                                                       |                                                                                          |
 | Platform console: moderation, settings, fees, limits, complaints, view-as-organiser, audit logs                      |                                                                                          |
-| Party palaces: halls, saait calendar, holds, waitlist, quotes, payments, receipts, function sheets, the forward book | The family pack, and palace payments online                                              |
+| Party palaces: halls, saait calendar, holds, waitlist, quotes, payments, receipts, function sheets, the forward book | Palace payments online                                                                   |
+| The family pack: households, delegates, guests' passes, gifts and the ledger, a page for relatives abroad            |                                                                                          |
+| Mela Business and Mela on iOS and Android: the palace's day, the door, the box office, buyers' tickets offline       |                                                                                          |
 | English and Nepali throughout, with Bikram Sambat dates                                                              |                                                                                          |
 | A buyer's own data export and erasure                                                                                |                                                                                          |
 
@@ -152,6 +165,8 @@ pnpm dev
 | Door scanner    | http://localhost:3002           |
 | API · reference | http://localhost:4000 · `/docs` |
 | Email inbox     | http://localhost:8025           |
+
+The phone apps run in the iOS Simulator or an Android emulator from a development build: `pnpm --filter @mela/business ios` and `pnpm --filter @mela/mobile ios` the first time, then `pnpm --filter <app> start` (Metro on 8081 and 8082). [`docs/23-mobile-apps.md`](docs/23-mobile-apps.md) has the rest.
 
 Sign in as `admin@mela.com` / `Admin@123`. The seed keeps one event in each state — full, partially sold and empty — so every screen can be seen with and without data. `pnpm demo:record` records a captioned walkthrough.
 
@@ -182,13 +197,18 @@ Versions live in one catalog in `pnpm-workspace.yaml`, and `strictPeerDependenci
 
 ```
 apps/
-  api/          NestJS: 27 modules, run as an HTTP process and a worker
+  api/          NestJS modules, run as an HTTP process and a worker
   web/          Storefront: discovery, event pages, checkout, buyer tickets
   dashboard/    Organiser dashboard and the platform admin console
   door/         Installable scanner that works without signal
+  business/     Mela Business: Expo app for palace staff, organisers, the door and box office
+  mobile/       Mela: Expo app for buyers, families and their guests
 packages/
   api-client/   Typed client generated from the OpenAPI document
-  contracts/    Zod schemas shared by the API and every client
+  contracts/    Zod schemas, problem codes and rules shared by the API and every client
+  native/       What both Expo apps share: theme, type scale, session, offline vault, UI kit
+  buyer-core/   A buyer's and a family's rules, shared by the storefront and Mela
+  door-core/    The offline door's rules, shared by the scanner and Mela Business
   db/           Prisma schema, migrations, generated client
   pricing/      Pure pricing calculations and the Money type
   emails/       React Email templates
