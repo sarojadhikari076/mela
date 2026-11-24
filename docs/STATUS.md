@@ -32,21 +32,21 @@ ticketing, Phase N (426-461), the site, P1 (660-730), the pre-launch pass, redes
 
 ## Next step
 
-**Phase M, M1 to M5, is built** (doc 12), on the iOS simulator only: M1 (982-994) the shell; M2
-(995-1002) the palace's day; M3 (1003-1007) the door; M4 (1008) the box office; M5 (1009-1016,
-gated `ed98ea81` at 1012; R1 waits on M0's store accounts) the organiser's Home, orders, issues,
-events, money and pushes; the design system (1015, doc 04's "Mela Business on a phone"), twice.
+**Phase M, M1 to M5, is built** (doc 12), on the iOS simulator only: the shell (982-994), the
+palace's day (995-1002), the door (1003-1007), the box office (1008), the organiser (1009-1016,
+gated `ed98ea81` at 1012; R1 waits on M0's store accounts), the phone's design system (1015).
 **M6 is built** (23 Nov): the account (1017), the team (1018), general and plan (1019), venue
 setup (1020), branding, profile and activity (1021), sign-up (1022), payments, tax and the rupee
 check (1025-1027), the start page (1028), event setup (1023) with attendees and issues (1024).
-**M7, the console, is built** (1029-1032): every `/platform` page but "View as organiser".
-**B1 is built** (1033, 1034, 1046, 1047): accounts by code or password, in Mela and on the
+**M7, the console, is built** (1029-1032): every `/platform` page but "View as organiser". **B1 is built** (1033, 1034, 1046, 1047): accounts by code or password, in Mela and on the
 storefront (`/sign-in`, `/account`). **Mela** (1035-1051, `apps/mobile`, Metro on 8082): Discover,
 Search, events, checkout to Stripe's sheet, Tickets offline, links, Account; B5 (1042-1045) the
 family pack; B6 (1048-1051) problems, complaints, your data and deletion, legal pages and six
 pushes. B5's and B6's exit tests passed on the simulator. The storefront's account downloads and
-deletes too (1052). Android (1053). One mark, no-cover posters (1054). Not gated; **next:** the
-audit's fixes by severity (`private/docs/audit-2026-11-23/README.md`), then the gate.
+deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
+(1055-1070) are committed through `4573e4dd`, not gated: `pnpm gate` refuses while `pnpm dev`
+runs here. **Next:** stop `pnpm dev`, run `pnpm gate`, then F3's and F4's rest in doc 20 (PAL-05
+first: `abroad` and `households` repositories own their transactions and pushes).
 
 ## The deployment
 
@@ -74,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **The audit overnight** (24 Nov, lead): key indexes and enum checks (1065), declared tenant reach and a venue's currency (1066), `sameBytes` and `PROBLEM_CODES` (1067), README facts and coverage floors (1068), unsaved-change guards and confirmed removals on the dashboard (1069) and in Mela Business (1070).
 - **Sweeps and the design system** (23 Nov, lead): ~95 web routes at two widths and both apps on the simulator; `ScreenTitle`, `PageTitle`, `DisplayTitle`, `PageShell`, route error and not-found screens, the home page's sideways scroll fixed (1064).
 - **The platform audit** (23 Nov, lead): sixteen area reviews and a HeroUI study by script and agents (`private/docs/audit-2026-11-23/`), the owner's four calls, and the first fix: reads inside a transaction go through it, with a one-connection gate step (1055).
-- **B5, families and guests in Mela** (23 Nov, a side session): the family pack on the phone (1042-1045), the web's family rules moved to `@mela/buyer-core`, `Stepper` and `SumLine` to `@mela/native`; Mela's page ends, line-up chip and hold clock fixed to doc 04.

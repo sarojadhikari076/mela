@@ -52,7 +52,7 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
   (MONEY-06); quotes and family pages prove a phone two ways, and each one-time code has its own store
   (PAL-04, CAT-14; the compares are one, decision 1067); some repositories open their own transactions (PAL-05, CAT-15);
   `bookings` is four modules in one (PAL-06); money due reads every past booking with a schedule
-  (PAL-07); the server and the phone each decide a scan (CAT-12); old phone builds break on a new enum
+  (PAL-07); old phone builds break on a new enum
   value in a response (PKG-07; problem codes are one registry, decision 1067).
 - **The audit's flows still open** (F4, after decision 1070). The dashboard's new-event form and
   log-issue sheet don't yet ask before unsaved changes are lost (Mela Business's editors do,
