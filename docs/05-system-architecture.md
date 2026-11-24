@@ -189,6 +189,7 @@ and have no row yet, and `discovery` is built (decisions 520 to 534).
 | `promotions` | Discount codes |
 | `checkout` | In-progress purchases, price quotes |
 | `orders` | Orders, order items, timeline |
+| `paid-orders` | The one writer of a paid order, for checkout, the box office and guest lists: the order, its first timeline line, `ORDER_PAID`, the ledger entry and the invoice, in the seller's transaction (decision 1077). Owns no table |
 | `payments` | The payment-provider seam (`PaymentProvider`, offered by currency and chosen by the buyer through `PaymentProviders`, decisions 434 and 437), Stripe (`StripePayments` over `StripeApi`), and Khalti and eSewa for rupees (`KhaltiPayments` over `KhaltiApi`, decision 436; `EsewaPayments` over `EsewaApi`, decision 437), Stripe Connect accounts, webhook intake |
 | `guests` | Guest lists and CSV imports. Sits above `orders`, `inventory`, `catalog` and `ticketing`. A guest is an order, so `orders` owns the table and `GuestOrdersRepository` |
 | `refunds` | Refunds and cancelling an order. Sits above `orders`, `ticketing`, `inventory`, `promotions` and `payments`, and its provider calls go through `PaymentProviders`, to the provider the order was paid through |

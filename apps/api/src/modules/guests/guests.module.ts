@@ -4,6 +4,7 @@ import { CatalogModule } from '../catalog/index.js';
 import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
 import { OrdersModule } from '../orders/index.js';
+import { PaidOrdersModule } from '../paid-orders/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { TicketingModule } from '../ticketing/index.js';
 
@@ -24,6 +25,7 @@ import { GuestImportsRepository } from './infrastructure/guest-imports.repositor
     EventsModule,
     InventoryModule,
     OrdersModule,
+    PaidOrdersModule,
     PlatformSettingsModule,
     TicketingModule,
   ],

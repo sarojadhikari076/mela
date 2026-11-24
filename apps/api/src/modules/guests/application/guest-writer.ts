@@ -5,7 +5,6 @@ import { Injectable } from '@nestjs/common';
 
 import { retryOnUniqueViolation } from '#core/database/prisma-errors.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
-import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -15,10 +14,10 @@ import { HoldsService } from '../../inventory/index.js';
 import {
   GuestOrdersRepository,
   newOrderCode,
-  ORDER_PAID_TOPIC,
   OrdersRepository,
   type GuestOrderRecord,
 } from '../../orders/index.js';
+import { PaidOrders } from '../../paid-orders/index.js';
 import { TicketIssuer } from '../../ticketing/index.js';
 import {
   GuestListClosedError,
@@ -55,6 +54,7 @@ export class GuestWriter {
   constructor(
     private readonly guestOrders: GuestOrdersRepository,
     private readonly orders: OrdersRepository,
+    private readonly paidOrders: PaidOrders,
     private readonly issuer: TicketIssuer,
     private readonly holds: HoldsService,
     private readonly basket: BasketService,
@@ -115,57 +115,52 @@ export class GuestWriter {
       ticket.poolIds.map((poolId) => ({ poolId, quantity })),
     );
 
-    const orderId = await this.orders.create(transaction, {
-      kind: 'GUEST',
-      organizationId,
-      eventId: event.id,
-      checkoutId: null,
-      code: newOrderCode(),
-      firstName: guest.firstName,
-      lastName: guest.lastName,
-      email: guest.email,
-      guestNote: guest.note,
-      sendEmail: extra.sendEmail,
-      guestImportId: extra.guestImportId,
-      subtotalMinor: 0,
-      discountMinor: 0,
-      buyerFeeMinor: 0,
-      vatMinor: 0,
-      totalMinor: 0,
-      platformFeeMinor: 0,
-      currency: ticket.currency,
-      feeMode: event.feeMode,
-      vatRateBp: 0,
-      pricingVersion: PRICING_VERSION,
-      paidAt: this.clock.now(),
-      items: [
-        {
-          ticketTypeId: ticket.id,
-          nameSnapshot: ticket.name,
-          itemType: 'ADMISSION',
-          choiceNames: [],
-          poolIds: ticket.poolIds,
-          unitPriceMinor: 0,
-          quantity,
-          discountMinor: 0,
-          buyerFeeMinor: 0,
-          vatRateBp: 0,
-          answers: [],
-          attendees: [],
-        },
-      ],
-      answers: [],
-    });
-
-    // A guest is added by the team member acting, not placed by the guest.
-    await this.orders.recordEvent(transaction, {
-      order: { id: orderId, organizationId },
-      type: 'GUEST_ADDED',
-      data: { quantity: String(quantity) },
-    });
-    await writeOutboxEvent(transaction, ORDER_PAID_TOPIC, { orderId });
-
-    return orderId;
+    // A guest is added by the team member acting, not placed by the guest, and owes nothing.
+    return this.paidOrders.record(
+      transaction,
+      {
+        kind: 'GUEST',
+        organizationId,
+        eventId: event.id,
+        checkoutId: null,
+        code: newOrderCode(),
+        firstName: guest.firstName,
+        lastName: guest.lastName,
+        email: guest.email,
+        guestNote: guest.note,
+        sendEmail: extra.sendEmail,
+        guestImportId: extra.guestImportId,
+        subtotalMinor: 0,
+        discountMinor: 0,
+        buyerFeeMinor: 0,
+        vatMinor: 0,
+        totalMinor: 0,
+        platformFeeMinor: 0,
+        currency: ticket.currency,
+        feeMode: event.feeMode,
+        vatRateBp: 0,
+        pricingVersion: PRICING_VERSION,
+        paidAt: this.clock.now(),
+        items: [
+          {
+            ticketTypeId: ticket.id,
+            nameSnapshot: ticket.name,
+            itemType: 'ADMISSION',
+            choiceNames: [],
+            poolIds: ticket.poolIds,
+            unitPriceMinor: 0,
+            quantity,
+            discountMinor: 0,
+            buyerFeeMinor: 0,
+            vatRateBp: 0,
+            answers: [],
+            attendees: [],
+          },
+        ],
+        answers: [],
+      },
+      { type: 'GUEST_ADDED', data: { quantity: String(quantity) } },
+    );
   }
 
   /** An order code can clash, very rarely, and then the whole write is tried again. */

@@ -11,23 +11,20 @@ import type { FeeSchedule } from '@mela/pricing';
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
-import { AuditLog } from '#core/audit/audit-log.js';
 import { EnvService } from '#core/config/env.service.js';
 import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { RequestKeyReusedError } from '#core/errors/request-key-reused-error.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
-import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { BasketService } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
 import { HoldsService } from '../../inventory/index.js';
-import { InvoiceIssuer } from '../../invoices/index.js';
-import { newOrderCode, ORDER_PAID_TOPIC, OrdersRepository, signOrder } from '../../orders/index.js';
+import { newOrderCode, OrdersRepository, signOrder } from '../../orders/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
-import { LedgerService } from '../../payouts/index.js';
+import { PaidOrders } from '../../paid-orders/index.js';
 import {
   FeatureGate,
   OrganizationLimits,
@@ -69,12 +66,10 @@ export class BoxOfficeSales {
     private readonly issuer: TicketIssuer,
     private readonly qrs: TicketQrs,
     private readonly tenant: TenantContext,
-    private readonly audit: AuditLog,
     private readonly live: LivePublisher,
     private readonly env: EnvService,
     private readonly clock: Clock,
-    private readonly ledger: LedgerService,
-    private readonly invoices: InvoiceIssuer,
+    private readonly paidOrders: PaidOrders,
   ) {}
 
   async sell(eventId: string, input: BoxOfficeSaleInput): Promise<BoxOfficeSale> {
@@ -207,80 +202,64 @@ export class BoxOfficeSales {
 
     const allocationIds = new Set(fromAllocations.map(({ id }) => id));
     const paidAt = this.clock.now();
-    const orderId = await this.orders.create(transaction, {
-      kind: 'BOX_OFFICE',
-      organizationId,
-      eventId: event.id,
-      checkoutId: null,
-      code: newOrderCode(),
-      firstName: buyer.firstName,
-      lastName: buyer.lastName,
-      email: buyer.email,
-      phone: buyer.phone,
-      phoneChannel: buyer.textedTo === null ? null : 'SMS',
-      sendEmail: buyer.email !== '',
-      subtotalMinor: price.subtotalMinor,
-      discountMinor: price.discountMinor,
-      buyerFeeMinor: price.buyerFeeMinor,
-      vatMinor: price.vatMinor,
-      totalMinor: price.totalMinor,
-      platformFeeMinor: price.platformFeeMinor,
-      messageFeeMinor: price.messageFeeMinor,
-      currency: event.currency,
-      feeMode: event.feeMode,
-      vatRateBp,
-      pricingVersion: price.pricingVersion,
-      feePercentBp: fee.percentBp,
-      feeFixedMinor: fee.fixedMinor,
-      feeCapMinor: fee.capMinor,
-      language: input.language ?? DEFAULT_LANGUAGE,
-      paidAt,
-      boxOfficeKey: input.key,
-      soldById: userId,
-      doorPayment: input.payment,
-      // Named only when the whole sale came out of one allocation.
-      allocationId: allocationIds.size === 1 ? [...allocationIds][0] : null,
-      items: lines.map(({ ticket, quantity }, index) => ({
-        ticketTypeId: ticket.id,
-        nameSnapshot: ticket.name,
-        itemType: ticket.itemType,
-        choiceNames: [],
-        poolIds: ticket.poolIds,
-        unitPriceMinor: ticket.priceMinor,
-        quantity,
-        discountMinor: 0,
-        buyerFeeMinor: price.lines[index]?.buyerFeeMinor ?? 0,
+
+    // Nepal asks for an invoice for cash sales too, and the writer issues it with the sale (468).
+    return this.paidOrders.record(
+      transaction,
+      {
+        kind: 'BOX_OFFICE',
+        organizationId,
+        eventId: event.id,
+        checkoutId: null,
+        code: newOrderCode(),
+        firstName: buyer.firstName,
+        lastName: buyer.lastName,
+        email: buyer.email,
+        phone: buyer.phone,
+        phoneChannel: buyer.textedTo === null ? null : 'SMS',
+        sendEmail: buyer.email !== '',
+        subtotalMinor: price.subtotalMinor,
+        discountMinor: price.discountMinor,
+        buyerFeeMinor: price.buyerFeeMinor,
+        vatMinor: price.vatMinor,
+        totalMinor: price.totalMinor,
+        platformFeeMinor: price.platformFeeMinor,
+        messageFeeMinor: price.messageFeeMinor,
+        currency: event.currency,
+        feeMode: event.feeMode,
         vatRateBp,
+        pricingVersion: price.pricingVersion,
+        feePercentBp: fee.percentBp,
+        feeFixedMinor: fee.fixedMinor,
+        feeCapMinor: fee.capMinor,
+        language: input.language ?? DEFAULT_LANGUAGE,
+        paidAt,
+        boxOfficeKey: input.key,
+        soldById: userId,
+        doorPayment: input.payment,
+        // Named only when the whole sale came out of one allocation.
+        allocationId: allocationIds.size === 1 ? [...allocationIds][0] : null,
+        items: lines.map(({ ticket, quantity }, index) => ({
+          ticketTypeId: ticket.id,
+          nameSnapshot: ticket.name,
+          itemType: ticket.itemType,
+          choiceNames: [],
+          poolIds: ticket.poolIds,
+          unitPriceMinor: ticket.priceMinor,
+          quantity,
+          discountMinor: 0,
+          buyerFeeMinor: price.lines[index]?.buyerFeeMinor ?? 0,
+          vatRateBp,
+          answers: [],
+          attendees: [],
+        })),
         answers: [],
-        attendees: [],
-      })),
-      answers: [],
-    });
-
-    await this.orders.recordEvent(transaction, {
-      order: { id: orderId, organizationId },
-      type: 'SOLD_AT_BOX_OFFICE',
-      actorName: this.audit.actorName,
-      data: { payment: input.payment, totalMinor: String(price.totalMinor) },
-    });
-    // Emails or texts the tickets, as for any paid order. They are issued below already.
-    await writeOutboxEvent(transaction, ORDER_PAID_TOPIC, { orderId });
-    // The organiser holds the money, so Mela's fee on it is owed to Mela (decisions 456, 463).
-    await this.ledger.recordPaidOrder(transaction, {
-      id: orderId,
-      organizationId,
-      kind: 'BOX_OFFICE',
-      currency: event.currency,
-      totalMinor: price.totalMinor,
-      platformFeeMinor: price.platformFeeMinor,
-      paymentProvider: null,
-      paymentAccountId: null,
-      paidAt,
-    });
-    // Nepal asks for an invoice for cash sales too, issued as the sale is made (decision 468).
-    await this.invoices.issueFor(transaction, orderId);
-
-    return orderId;
+      },
+      {
+        type: 'SOLD_AT_BOX_OFFICE',
+        data: { payment: input.payment, totalMinor: String(price.totalMinor) },
+      },
+    );
   }
 
   /**

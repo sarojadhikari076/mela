@@ -36,13 +36,16 @@ type SettledRefund = {
 type VersionedOrderArgs = { id: string; organizationId: string; version: number };
 
 type TimelineClient = Pick<Prisma.TransactionClient, 'orderEvent'>;
-type TimelineEntry = {
+export type TimelineEntry = {
   order: { id: string; organizationId: string };
   type: OrderEventType;
   data?: Record<string, string>;
   /** Whoever is acting now, unless someone outside the team is. */
   actorName?: string;
 };
+
+/** The line a new order's timeline opens with, which the order's id completes. */
+export type OrderOpening = Omit<TimelineEntry, 'order'>;
 
 /**
  * Data access. Every write takes its caller's transaction, because an order's rows, its timeline

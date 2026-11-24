@@ -9,6 +9,7 @@ import { InvoicesModule } from '../invoices/index.js';
 import { MessagingModule } from '../messaging/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
+import { PaidOrdersModule } from '../paid-orders/index.js';
 import { PaymentsModule } from '../payments/index.js';
 import { PayoutsModule } from '../payouts/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
@@ -33,6 +34,7 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
     InventoryModule,
     MessagingModule,
     OrdersModule,
+    PaidOrdersModule,
     OrganizationsModule,
     PaymentsModule,
     InvoicesModule,

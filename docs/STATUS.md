@@ -16,7 +16,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 `before-release-2026-11-24`); `api.` serves the phones and the web apps (1076). **Both apps are on
 the owner's iPhone** from Xcode on a free Apple ID (team `8X3622G5VT`, `.personal` ids, seven days
 per install, 1074); the APKs are in `private/builds/2026-11-24/`. **Then:** F3's
-rest (doc 20), MONEY-06 first.
+rest (doc 20): PAL-07 next; MONEY-06 done (1077).
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
 door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.
@@ -44,9 +44,9 @@ Search, events, checkout to Stripe's sheet, Tickets offline, links, Account; B5 
 family pack; B6 (1048-1051) problems, complaints, your data and deletion, legal pages and six
 pushes. B5's and B6's exit tests passed on the simulator. The storefront's account downloads and
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
-(1055-1073). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
+(1055-1077). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
 (1072); its second found a reporter's first name surviving erasure (1073); the third passed.
-**Next:** see "Now", then F3's rest in doc 20 (MONEY-06, PAL-07, CORE-04, PAL-06, PKG-07).
+**Next:** see "Now", then F3's rest in doc 20 (PAL-07, CORE-04, PAL-06, PKG-07).
 
 ## The deployment
 

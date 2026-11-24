@@ -81,6 +81,8 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   notifications: ['Device'],
   orders: ['Order', 'OrderAnswer', 'OrderEvent', 'OrderItem'],
   organizations: ['EventStaff', 'Invitation', 'Member', 'Organization'],
+  // Writes through `orders`, `payouts` and `invoices`, and owns nothing (decision 1077).
+  'paid-orders': [],
   payments: ['PaymentAccount', 'WebhookEvent'],
   payouts: ['FeePayment', 'LedgerEntry', 'OrganizerVerification', 'Payout', 'VerificationDocument'],
   'platform-admin': ['PlatformAuditEntry', 'PlatformNote'],

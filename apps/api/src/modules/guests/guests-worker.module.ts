@@ -4,6 +4,7 @@ import { CatalogWorkerModule } from '../catalog/index.js';
 import { EventsWorkerModule } from '../events/index.js';
 import { InventoryWorkerModule } from '../inventory/index.js';
 import { OrdersWorkerModule } from '../orders/index.js';
+import { PaidOrdersWorkerModule } from '../paid-orders/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { TicketingWorkerModule } from '../ticketing/index.js';
 
@@ -20,6 +21,7 @@ import { GuestsService } from './application/guests.service.js';
     EventsWorkerModule,
     InventoryWorkerModule,
     OrdersWorkerModule,
+    PaidOrdersWorkerModule,
     PlatformSettingsModule,
     TicketingWorkerModule,
   ],

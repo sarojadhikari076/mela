@@ -16,6 +16,11 @@ export {
   type GuestOrderRecord,
 } from './infrastructure/guest-orders.repository.js';
 export { buyerOrdersWhere } from './infrastructure/buyer-orders.js';
-export { OrdersRepository, type OrderRecord } from './infrastructure/orders.repository.js';
+export {
+  OrdersRepository,
+  type NewOrder,
+  type OrderOpening,
+  type OrderRecord,
+} from './infrastructure/orders.repository.js';
 export { OrdersModule } from './orders.module.js';
 export { OrdersWorkerModule } from './orders-worker.module.js';

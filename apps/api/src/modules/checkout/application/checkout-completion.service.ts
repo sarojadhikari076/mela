@@ -11,15 +11,14 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { HoldsService, InsufficientCapacityError } from '../../inventory/index.js';
-import { InvoiceIssuer } from '../../invoices/index.js';
-import { newOrderCode, ORDER_PAID_TOPIC, OrdersRepository } from '../../orders/index.js';
+import { newOrderCode } from '../../orders/index.js';
+import { PaidOrders } from '../../paid-orders/index.js';
 import {
   PaymentProviders,
   toStoredPayment,
   type PaymentRef,
   type PaymentState,
 } from '../../payments/index.js';
-import { LedgerService } from '../../payouts/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { parseItemAnswers, parseOrderAnswers, toOrderAnswer } from '../domain/checkout-answers.js';
 import { parseAttendees } from '../domain/checkout-attendees.js';
@@ -46,15 +45,13 @@ export class CheckoutCompletion {
     private readonly prisma: PrismaService,
     private readonly checkouts: CheckoutsRepository,
     private readonly holds: HoldsService,
-    private readonly orders: OrdersRepository,
+    private readonly paidOrders: PaidOrders,
     private readonly providers: PaymentProviders,
     private readonly redemptions: PromoRedemptionsRepository,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly clock: Clock,
     private readonly live: LivePublisher,
-    private readonly ledger: LedgerService,
-    private readonly invoices: InvoiceIssuer,
   ) {}
 
   /**
@@ -82,83 +79,68 @@ export class CheckoutCompletion {
 
       await this.holds.convert(transaction, id);
 
-      const orderId = await this.orders.create(transaction, {
-        organizationId,
-        eventId,
-        checkoutId: id,
-        code: newOrderCode(),
-        firstName,
-        lastName,
-        email,
-        phone,
-        ...phoneProof,
-        sendEmail: email !== '',
-        addressLine1,
-        addressLine2,
-        city,
-        postcode,
-        country,
-        subtotalMinor: price.subtotalMinor,
-        discountMinor: price.discountMinor,
-        promoCode,
-        buyerFeeMinor: price.buyerFeeMinor,
-        vatMinor: price.vatMinor,
-        totalMinor: price.totalMinor,
-        platformFeeMinor: price.platformFeeMinor,
-        messageFeeMinor: price.messageFeeMinor,
-        currency,
-        feeMode,
-        vatRateBp,
-        pricingVersion: price.pricingVersion,
-        // The schedule it was charged on, which is the one its checkout opened on (decision 495).
-        feePercentBp: schedule.percentBp,
-        feeFixedMinor: schedule.fixedMinor,
-        feeCapMinor: schedule.capMinor,
-        language,
-        ...stored,
-        paidAt,
-        items: items.map((item, index) => ({
-          ticketTypeId: item.ticketTypeId,
-          nameSnapshot: item.name,
-          itemType: item.itemType,
-          choiceNames: item.choiceNames,
-          poolIds: item.poolIds,
-          unitPriceMinor: item.unitPriceMinor,
-          quantity: item.quantity,
-          discountMinor: price.lines[index]?.discountMinor ?? 0,
-          buyerFeeMinor: price.lines[index]?.buyerFeeMinor ?? 0,
-          vatRateBp,
-          answers: parseItemAnswers(item.answers).map(toOrderAnswer),
-          attendees: parseAttendees(item.attendees),
-        })),
-        answers: parseOrderAnswers(record.orderAnswers).map(toOrderAnswer),
-      });
-
-      await this.orders.recordEvent(transaction, {
-        order: { id: orderId, organizationId },
-        type: 'ORDER_PLACED',
-        actorName: `${firstName} ${lastName}`,
-        data: {
-          totalMinor: String(price.totalMinor),
-          ...(promoCode && { promoCode }),
-        },
-      });
-      // In the order's own transaction, which is what stops a paid order with no ticket email.
-      await writeOutboxEvent(transaction, ORDER_PAID_TOPIC, { orderId });
+      // Keyed by the checkout, so before the order: the writer ends on the invoice, whose number's
+      // row stays locked until this commits (decision 468).
       await this.redemptions.confirm(transaction, organizationId, id, promoCodeId);
-      // What Mela now owes the organiser, if Mela took the money (decision 463).
-      await this.ledger.recordPaidOrder(transaction, {
-        id: orderId,
-        organizationId,
-        kind: 'SALE',
-        currency,
-        totalMinor: price.totalMinor,
-        platformFeeMinor: price.platformFeeMinor,
-        ...stored,
-        paidAt,
-      });
-      // The buyer's invoice, last: its number's row stays locked until this commits (468).
-      await this.invoices.issueFor(transaction, orderId);
+      await this.paidOrders.record(
+        transaction,
+        {
+          organizationId,
+          eventId,
+          checkoutId: id,
+          code: newOrderCode(),
+          firstName,
+          lastName,
+          email,
+          phone,
+          ...phoneProof,
+          sendEmail: email !== '',
+          addressLine1,
+          addressLine2,
+          city,
+          postcode,
+          country,
+          subtotalMinor: price.subtotalMinor,
+          discountMinor: price.discountMinor,
+          promoCode,
+          buyerFeeMinor: price.buyerFeeMinor,
+          vatMinor: price.vatMinor,
+          totalMinor: price.totalMinor,
+          platformFeeMinor: price.platformFeeMinor,
+          messageFeeMinor: price.messageFeeMinor,
+          currency,
+          feeMode,
+          vatRateBp,
+          pricingVersion: price.pricingVersion,
+          // The schedule it was charged on, which is the one its checkout opened on (decision 495).
+          feePercentBp: schedule.percentBp,
+          feeFixedMinor: schedule.fixedMinor,
+          feeCapMinor: schedule.capMinor,
+          language,
+          ...stored,
+          paidAt,
+          items: items.map((item, index) => ({
+            ticketTypeId: item.ticketTypeId,
+            nameSnapshot: item.name,
+            itemType: item.itemType,
+            choiceNames: item.choiceNames,
+            poolIds: item.poolIds,
+            unitPriceMinor: item.unitPriceMinor,
+            quantity: item.quantity,
+            discountMinor: price.lines[index]?.discountMinor ?? 0,
+            buyerFeeMinor: price.lines[index]?.buyerFeeMinor ?? 0,
+            vatRateBp,
+            answers: parseItemAnswers(item.answers).map(toOrderAnswer),
+            attendees: parseAttendees(item.attendees),
+          })),
+          answers: parseOrderAnswers(record.orderAnswers).map(toOrderAnswer),
+        },
+        {
+          type: 'ORDER_PLACED',
+          actorName: `${firstName} ${lastName}`,
+          data: { totalMinor: String(price.totalMinor), ...(promoCode && { promoCode }) },
+        },
+      );
 
       return true;
     }, TRANSACTION_OPTIONS);

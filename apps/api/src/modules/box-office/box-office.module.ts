@@ -8,6 +8,7 @@ import { InventoryModule } from '../inventory/index.js';
 import { InvoicesModule } from '../invoices/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
+import { PaidOrdersModule } from '../paid-orders/index.js';
 import { PayoutsModule } from '../payouts/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { TicketingModule } from '../ticketing/index.js';
@@ -33,6 +34,7 @@ import { BoxOfficeOrdersRepository } from './infrastructure/box-office-orders.re
     EventsModule,
     InventoryModule,
     OrdersModule,
+    PaidOrdersModule,
     OrganizationsModule,
     InvoicesModule,
     PayoutsModule,
