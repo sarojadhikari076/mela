@@ -1,11 +1,10 @@
 'use client';
 
 import { Calendar, CircleInfo, FloppyDisk, Picture, Receipt } from '@gravity-ui/icons';
-import { Form } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { homeTimeZoneOf } from '@mela/contracts';
 import type { CurrencyCode, EventView } from '@mela/contracts';
-import { Problem, PendingButton } from '@mela/ui';
+import { Form, PendingButton, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, type ComponentProps, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';

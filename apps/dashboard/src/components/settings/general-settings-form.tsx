@@ -1,6 +1,6 @@
 'use client';
 
-import { Form, toast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerUpdate } from '@mela/api-client';
 import {
@@ -12,7 +12,7 @@ import {
   updateOrganizationSchema,
   type Membership,
 } from '@mela/contracts';
-import { FormTextField } from '@mela/ui';
+import { Form, FormTextField } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

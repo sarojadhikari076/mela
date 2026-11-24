@@ -7,11 +7,10 @@ import {
   AlertIndicator,
   AlertRoot,
   AlertTitle,
-  Form,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { forgotPasswordSchema, type ForgotPasswordInput } from '@mela/contracts';
-import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { Form, FormTextField, PendingButton, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

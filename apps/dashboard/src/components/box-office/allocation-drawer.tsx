@@ -2,7 +2,6 @@
 
 import {
   Button,
-  Form,
   Paragraph,
   SheetBody,
   SheetClose,
@@ -14,7 +13,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, boxOfficeControllerSetAllocations } from '@mela/api-client';
 import type { AllocationView, EventStaffList } from '@mela/contracts';
-import { FormTextField, Problem, SheetPanel } from '@mela/ui';
+import { Form, FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { useForm, useWatch, type Control } from 'react-hook-form';

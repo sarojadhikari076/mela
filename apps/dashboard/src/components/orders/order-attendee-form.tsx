@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Form, Paragraph, toast } from '@heroui/react';
+import { Button, Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   attempt,
@@ -8,7 +8,7 @@ import {
   organizationOrderTicketsControllerUpdateAttendee,
 } from '@mela/api-client';
 import { ticketAttendeeSchema, type OrderDetail, type TicketAttendee } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { Form, FormTextField, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

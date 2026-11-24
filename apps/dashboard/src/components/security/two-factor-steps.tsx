@@ -1,10 +1,10 @@
 'use client';
 
 import { ArrowDownToLine, Copy, ShieldCheck } from '@gravity-ui/icons';
-import { Button, ButtonGroup, Form, Paragraph, Spinner, toast } from '@heroui/react';
+import { Button, ButtonGroup, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { confirmPasswordSchema, type ConfirmPasswordInput } from '@mela/contracts';
-import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { Form, FormTextField, PendingButton, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

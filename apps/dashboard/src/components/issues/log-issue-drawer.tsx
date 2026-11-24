@@ -2,7 +2,6 @@
 
 import {
   Button,
-  Form,
   Paragraph,
   SheetBody,
   SheetClose,
@@ -20,7 +19,7 @@ import {
   type LogIssue,
   type LogIssueInput,
 } from '@mela/contracts';
-import { FormTextField, Problem, SheetPanel } from '@mela/ui';
+import { Form, FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

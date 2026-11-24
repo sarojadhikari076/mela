@@ -1,14 +1,14 @@
 'use client';
 
 import { Envelope, Key, Pencil } from '@gravity-ui/icons';
-import { Button, Form, Paragraph, toast } from '@heroui/react';
+import { Button, Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   changePasswordSchema,
   PASSWORD_MIN_LENGTH,
   type ChangePasswordInput,
 } from '@mela/contracts';
-import { FormTextField, Problem, useFocusOnChange, PendingButton } from '@mela/ui';
+import { Form, FormTextField, PendingButton, Problem, useFocusOnChange } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

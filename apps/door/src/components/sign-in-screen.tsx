@@ -4,7 +4,6 @@ import { ArrowRight } from '@gravity-ui/icons';
 import {
   Button,
   FieldError,
-  Form,
   Input,
   Label,
   Link,
@@ -13,7 +12,7 @@ import {
   TextField,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Logo, PageTitle } from '@mela/ui';
+import { Form, Logo, PageTitle } from '@mela/ui';
 import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslations } from 'use-intl';

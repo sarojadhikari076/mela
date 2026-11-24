@@ -1,9 +1,8 @@
 'use client';
 
-import { Form } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { LookupContactInput } from '@mela/contracts';
-import { FieldsetUntilHydrated, FormTextField, Problem } from '@mela/ui';
+import { FieldsetUntilHydrated, Form, FormTextField, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

@@ -1,9 +1,9 @@
 'use client';
 
 import { CircleCheck, Envelope } from '@gravity-ui/icons';
-import { Button, Form, Paragraph } from '@heroui/react';
+import { Button, Paragraph } from '@heroui/react';
 import { authFailureMessage, type AuthFailure } from '@mela/contracts';
-import { PendingButton } from '@mela/ui';
+import { Form, PendingButton } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 

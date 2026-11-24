@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeft, ArrowRight, Envelope } from '@gravity-ui/icons';
-import { Button, Form, Paragraph, Spinner } from '@heroui/react';
+import { Button, Paragraph, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   attempt,
@@ -18,10 +18,11 @@ import {
 } from '@mela/contracts';
 import {
   FieldsetUntilHydrated,
+  Form,
+  PageTitle,
   PendingButton,
   Problem,
   useFocusOnChange,
-  PageTitle,
 } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';

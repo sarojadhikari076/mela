@@ -1,9 +1,9 @@
 'use client';
 
 import { LockFill } from '@gravity-ui/icons';
-import { Form, Paragraph, Separator } from '@heroui/react';
+import { Paragraph, Separator } from '@heroui/react';
 import type { CheckoutView, PaymentConfirmation } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { Form, Problem } from '@mela/ui';
 import {
   Elements,
   ExpressCheckoutElement,

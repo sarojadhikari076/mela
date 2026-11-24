@@ -75,6 +75,7 @@ All of these are errors at zero violations, run by `pnpm check` and the pre-comm
 | Guardrail | Where | What it holds |
 |---|---|---|
 | Nine type-aware lint rules and six TypeScript flags | `packages/config` | `switch-exhaustiveness-check` protects doc 06's state machines; `no-restricted-syntax` bans `as any` and `as unknown as` in shipped code; `no-console`; `consistent-type-imports`; `prefer-readonly`; `require-array-sort-compare` |
+| Forms that wait for hydration | `packages/config/eslint/next.js`, `no-restricted-imports` | The apps take `Form` from `@mela/ui`, never `@heroui/react`, so every form's fields stay disabled until it has hydrated (decision 1103) |
 | Named parameter shapes | `packages/config`, `no-restricted-syntax` | A component's shape is `<Name>Props`, anything else's is `<Name>Args`. Not relaxed for tests |
 | Import extensions, both directions | `import-x/extensions` | `always` where `tsc` compiles under `nodenext`, `never` in the three bundled Next apps. This is the written answer to complaint 8 |
 | Migration SQL floor | `scripts/check-migrations.sh` | Fails on SQL newer than PostgreSQL 17, the floor until Neon's version is settled. It checks vocabulary, not behaviour — see doc 20 |

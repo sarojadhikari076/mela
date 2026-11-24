@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleExclamation, PaperPlane } from '@gravity-ui/icons';
-import { Button, Chip, Form, Heading, Paragraph, Skeleton } from '@heroui/react';
+import { Button, Chip, Heading, Paragraph, Skeleton } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, reporterIssuesControllerReply } from '@mela/api-client';
 import {
@@ -12,7 +12,7 @@ import {
   type ReporterMessageInput,
 } from '@mela/contracts';
 import { HOME_TIME_ZONE, formatDateTimeIn } from '@mela/i18n';
-import { EmptyState, FormTextField, Problem, PendingButton, PageTitle } from '@mela/ui';
+import { EmptyState, Form, FormTextField, PageTitle, PendingButton, Problem } from '@mela/ui';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';

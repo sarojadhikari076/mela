@@ -4,7 +4,6 @@ import {
   Button,
   Description,
   FieldError,
-  Form,
   Input,
   Label,
   Switch,
@@ -19,7 +18,7 @@ import {
   streamUrlOf,
   type AbroadSettings,
 } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { Form, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 

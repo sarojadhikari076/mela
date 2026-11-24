@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, FieldError, Form, Input, Label, TextField } from '@heroui/react';
+import { Button, FieldError, Input, Label, TextField } from '@heroui/react';
 import { isComplete, rupeesTyped, type GiftFields } from '@mela/buyer-core';
 import {
   GIFT_METHODS,
@@ -8,7 +8,7 @@ import {
   GIVER_MAX_LENGTH,
   type GiftMethod,
 } from '@mela/contracts';
-import { Segmented } from '@mela/ui';
+import { Form, Segmented } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, type ReactNode, type RefObject } from 'react';
 

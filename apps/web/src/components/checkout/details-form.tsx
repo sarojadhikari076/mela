@@ -1,6 +1,6 @@
 'use client';
 
-import { Checkbox, FieldError, Form, Label } from '@heroui/react';
+import { Checkbox, FieldError, Label } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, checkoutsControllerSaveDetails } from '@mela/api-client';
 import { contactProblemOf, countryFor, phoneCountryFor, ticketPlaces } from '@mela/buyer-core';
@@ -10,7 +10,7 @@ import {
   type CheckoutDetails,
   type CheckoutView,
 } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { Form, Problem } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';

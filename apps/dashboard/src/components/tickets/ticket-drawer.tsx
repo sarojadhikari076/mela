@@ -3,7 +3,6 @@
 import { CircleInfo, FloppyDisk, Plus, Sliders, Ticket } from '@gravity-ui/icons';
 import {
   Button,
-  Form,
   SheetBody,
   SheetFooter,
   SheetHeader,
@@ -24,7 +23,7 @@ import {
   type OptionGroupView,
   type PoolView,
 } from '@mela/contracts';
-import { FormTextField, Problem, SheetPanel } from '@mela/ui';
+import { Form, FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';

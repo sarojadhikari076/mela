@@ -1,6 +1,6 @@
 'use client';
 
-import { Form, Paragraph, toast } from '@heroui/react';
+import { Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerSetVatSettings } from '@mela/api-client';
 import {
@@ -12,7 +12,7 @@ import {
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { calculatePrice, money, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
-import { FormTextField } from '@mela/ui';
+import { Form, FormTextField } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';

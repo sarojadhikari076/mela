@@ -13,7 +13,14 @@ export default defineConfig({
   // test's own limit is twice Playwright's default, so a few slow steps don't add up to a failure.
   expect: { timeout: 10_000 },
   timeout: 60_000,
-  reporter: 'list',
+  // Once more for a failure, in the production run only (`scripts/e2e.sh`): a test that then passes
+  // is reported as flaky rather than failing the run, and the gate names it (decision 1102). A test
+  // that fails both times still fails.
+  retries: Number(process.env.E2E_RETRIES ?? 0),
+  // The gate reads which tests were flaky from this report, beside the list a person reads.
+  reporter: process.env.E2E_REPORT_DIR
+    ? [['list'], ['json', { outputFile: `${process.env.E2E_REPORT_DIR}/door.json` }]]
+    : 'list',
   use: {
     ...devices['Pixel 7'],
     // Every spec runs as someone who asked for less movement. It is the honest setting for a

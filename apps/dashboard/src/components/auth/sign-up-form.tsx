@@ -1,10 +1,10 @@
 'use client';
 
 import { PersonPlus } from '@gravity-ui/icons';
-import { Form, Paragraph } from '@heroui/react';
+import { Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PASSWORD_MIN_LENGTH, signUpSchema, type SignUpInput } from '@mela/contracts';
-import { FormTextField, Problem, PendingButton, useFocusOnChange } from '@mela/ui';
+import { Form, FormTextField, PendingButton, Problem, useFocusOnChange } from '@mela/ui';
 import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';

@@ -11,6 +11,10 @@ this is the only way code reaches `melatickets.com`.
    checkout (one from another checkout is left running, decision 915), and stamps the commit;
    `pnpm release` refuses a commit without the stamp unless given `--skip-gate`. The stamp lives
    in the shared git directory, so a gate run in a worktree of the commit counts.
+   **It doesn't repeat itself** (decision 1102): a step that passed on the same inputs is skipped,
+   so after a failure run `pnpm gate` again once it is fixed, and a docs-only commit gates in
+   seconds. `pnpm gate --fresh` runs every step. A browser test that passed only on its retry is
+   flaky, not failed: the gate names it at the end and in `mela-gate/flaky.log`, for fixing.
    For a change you want checked on a clean machine as well, `gh workflow run ci.yml --ref main`
    runs CI by hand, at about 55 of the month's 2,000 private-repository minutes. To keep
    `pnpm dev` up, run the gate in a worktree of the commit instead, with `.env` and `.env.e2e`

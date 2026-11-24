@@ -7,7 +7,6 @@ import {
   AlertIndicator,
   AlertRoot,
   AlertTitle,
-  Form,
   toast,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,7 +18,7 @@ import {
   type SetPasswordInput,
   type SignInMethodNeeded,
 } from '@mela/contracts';
-import { FormTextField, PendingButton, Problem } from '@mela/ui';
+import { Form, FormTextField, PendingButton, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactElement } from 'react';
 import { useForm } from 'react-hook-form';

@@ -5,7 +5,6 @@ import {
   Button,
   Chip,
   Description,
-  Form,
   Label,
   Paragraph,
   Radio,
@@ -14,6 +13,7 @@ import {
 } from '@heroui/react';
 import { attempt, organizationsControllerUpdate } from '@mela/api-client';
 import { BRAND_COLOR_IDS, brandColorId, type BrandColorId } from '@mela/contracts';
+import { Form } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

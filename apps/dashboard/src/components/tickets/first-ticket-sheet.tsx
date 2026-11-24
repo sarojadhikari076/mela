@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus } from '@gravity-ui/icons';
-import { Form, Paragraph, toast } from '@heroui/react';
+import { Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   attempt,
@@ -11,7 +11,7 @@ import {
 import { MAX_POOL_CAPACITY, type CategoryView, type EventView } from '@mela/contracts';
 import { currencySymbol, formatMoney } from '@mela/i18n';
 import { money, parseAmount, quoteTicket } from '@mela/pricing';
-import { FormSheet, FormTextField, PendingButton, Problem } from '@mela/ui';
+import { Form, FormSheet, FormTextField, PendingButton, Problem } from '@mela/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

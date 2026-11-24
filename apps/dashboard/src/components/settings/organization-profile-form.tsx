@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus, TrashBin } from '@gravity-ui/icons';
-import { Button, Form, Paragraph, toast } from '@heroui/react';
+import { Button, Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerSetProfile } from '@mela/api-client';
 import {
@@ -9,7 +9,7 @@ import {
   PROFILE_LINKS_MAX,
   type OrganizationProfile,
 } from '@mela/contracts';
-import { FormTextField } from '@mela/ui';
+import { Form, FormTextField } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

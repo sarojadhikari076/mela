@@ -1,7 +1,6 @@
 'use client';
 
 import { Plus } from '@gravity-ui/icons';
-import { Form } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerCreate } from '@mela/api-client';
 import {
@@ -13,7 +12,7 @@ import {
   toSlug,
   type OrganizationOffers,
 } from '@mela/contracts';
-import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { Form, FormTextField, PendingButton, Problem } from '@mela/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

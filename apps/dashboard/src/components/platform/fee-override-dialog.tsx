@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus } from '@gravity-ui/icons';
-import { Button, Form, Paragraph, Spinner } from '@heroui/react';
+import { Button, Paragraph, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { platformOrganizationPolicyControllerAddFeeOverride } from '@mela/api-client';
 import {
@@ -12,7 +12,7 @@ import {
 } from '@mela/contracts';
 import { HOME_TIME_ZONE, parsePercent } from '@mela/i18n';
 import { parseAmount } from '@mela/pricing';
-import { FormSheet, FormTextField, Problem } from '@mela/ui';
+import { Form, FormSheet, FormTextField, Problem } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';

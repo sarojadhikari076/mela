@@ -1,11 +1,11 @@
 'use client';
 
 import { FloppyDisk } from '@gravity-ui/icons';
-import { Form, Paragraph, toast } from '@heroui/react';
+import { Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { priceCardControllerSetTerms } from '@mela/api-client';
 import type { BookingTerms } from '@mela/contracts';
-import { FormTextField, PendingButton, Problem } from '@mela/ui';
+import { Form, FormTextField, PendingButton, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

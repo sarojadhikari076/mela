@@ -1,10 +1,10 @@
 'use client';
 
 import { Key } from '@gravity-ui/icons';
-import { Form, Spinner } from '@heroui/react';
+import { Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PASSWORD_MIN_LENGTH, resetPasswordSchema, type ResetPasswordInput } from '@mela/contracts';
-import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { Form, FormTextField, PendingButton, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';

@@ -1,23 +1,14 @@
 'use client';
 
 import { Tag, Xmark } from '@gravity-ui/icons';
-import {
-  Button,
-  FieldError,
-  Form,
-  Input,
-  Label,
-  Paragraph,
-  Spinner,
-  TextField,
-} from '@heroui/react';
+import { Button, FieldError, Input, Label, Paragraph, Spinner, TextField } from '@heroui/react';
 import {
   attempt,
   checkoutsControllerApplyPromoCode,
   checkoutsControllerRemovePromoCode,
 } from '@mela/api-client';
 import { checkoutSchema, type CheckoutView } from '@mela/contracts';
-import { Announce, IconButton } from '@mela/ui';
+import { Announce, Form, IconButton } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState, type SyntheticEvent } from 'react';
 

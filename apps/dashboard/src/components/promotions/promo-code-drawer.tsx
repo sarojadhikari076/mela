@@ -2,7 +2,6 @@
 
 import {
   Button,
-  Form,
   Paragraph,
   SheetBody,
   SheetFooter,
@@ -28,7 +27,7 @@ import {
   type CurrencyCode,
 } from '@mela/contracts';
 import { formatAmount, parseAmount } from '@mela/pricing';
-import { FormTextField, Problem, SheetPanel } from '@mela/ui';
+import { Form, FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';

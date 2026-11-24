@@ -4,7 +4,6 @@ import { FloppyDisk, Plus } from '@gravity-ui/icons';
 import {
   Button,
   FieldError,
-  Form,
   Label,
   RadioGroup,
   SheetBody,
@@ -27,7 +26,7 @@ import {
   type OptionGroupView,
   type CurrencyCode,
 } from '@mela/contracts';
-import { FormTextField, Problem, SheetPanel } from '@mela/ui';
+import { Form, FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';

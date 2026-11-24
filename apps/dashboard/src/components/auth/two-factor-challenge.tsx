@@ -1,10 +1,10 @@
 'use client';
 
 import { ArrowRightToSquare, Key } from '@gravity-ui/icons';
-import { Button, Checkbox, Form, Label, Spinner } from '@heroui/react';
+import { Button, Checkbox, Label, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { backupCodeSchema, type BackupCodeInput } from '@mela/contracts';
-import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { Form, FormTextField, PendingButton, Problem } from '@mela/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

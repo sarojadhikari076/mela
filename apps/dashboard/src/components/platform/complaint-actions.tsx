@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, PaperPlane, PersonPlus } from '@gravity-ui/icons';
-import { Button, ButtonGroup, Form, Spinner } from '@heroui/react';
+import { Button, ButtonGroup, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   platformComplaintsControllerAssign,
@@ -9,7 +9,7 @@ import {
   platformComplaintsControllerResolve,
 } from '@mela/api-client';
 import { complaintReplySchema, type ComplaintReply } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { Form, FormTextField, Problem } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 

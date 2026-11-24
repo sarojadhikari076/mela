@@ -23,6 +23,25 @@ export const next = defineConfig(
   nextCoreWebVitals,
   nextTypescript,
   globalIgnores(['next-env.d.ts']),
+  // Every form keeps its fields disabled until it has hydrated, through `Form` from `@mela/ui`
+  // (decision 1103). HeroUI's own takes typing that hydration then throws away or doubles.
+  {
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@heroui/react',
+              importNames: ['Form'],
+              message:
+                'Use Form from @mela/ui: it keeps the fields disabled until the form has hydrated (decision 1103).',
+            },
+          ],
+        },
+      ],
+    },
+  },
   {
     // These apps are bundled, not compiled file by file with `tsc`, so a relative import names the
     // module and not the emitted file. This is the opposite of every package and of `apps/api`,

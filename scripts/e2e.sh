@@ -215,6 +215,11 @@ echo "Dashboard $DASHBOARD_URL, storefront $WEB_URL, door $DOOR_URL. Logs are in
 
 export E2E_WORKERS="${E2E_WORKERS:-3}"
 
+# A failing test runs once more, so a flake costs its own few seconds rather than the whole run
+# (decision 1102). Playwright reports one that passes on the retry as flaky, not failed, and the gate
+# names each one so it gets fixed. `E2E_RETRIES=0` turns this off, as when chasing a flake.
+export E2E_RETRIES="${E2E_RETRIES:-1}"
+
 # CI splits the suite across runners with E2E_SHARD=i/n. Playwright shards per file, and the two
 # apps are sharded separately so neither ends up on one runner while the other is split.
 #

@@ -1,7 +1,7 @@
 'use client';
 
 import { FloppyDisk } from '@gravity-ui/icons';
-import { Form, toast } from '@heroui/react';
+import { toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizerCheckControllerSave } from '@mela/api-client';
 import {
@@ -11,7 +11,7 @@ import {
   type OrganizerCheck,
   type SaveOrganizerCheck,
 } from '@mela/contracts';
-import { FormTextField, PendingButton, Problem } from '@mela/ui';
+import { Form, FormTextField, PendingButton, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

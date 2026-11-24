@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Form, Input, Label, TextField } from '@heroui/react';
+import { Button, Input, Label, TextField } from '@heroui/react';
+import { Form } from '@mela/ui';
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

@@ -1,11 +1,11 @@
 'use client';
 
 import { Copy } from '@gravity-ui/icons';
-import { Form, Paragraph, toast } from '@heroui/react';
+import { Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, eventLifecycleControllerDuplicate } from '@mela/api-client';
 import { eventDuplicateSchema, type EventView } from '@mela/contracts';
-import { FormSheet, FormTextField, Problem, PendingButton } from '@mela/ui';
+import { Form, FormSheet, FormTextField, PendingButton, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';

@@ -2,7 +2,6 @@
 
 import {
   Button,
-  Form,
   SheetBody,
   SheetClose,
   SheetFooter,
@@ -13,7 +12,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, doorControllerCreateGate, doorControllerUpdateGate } from '@mela/api-client';
 import { gateInputSchema, type GateInput, type GateView } from '@mela/contracts';
-import { FormTextField, Problem, SheetPanel } from '@mela/ui';
+import { Form, FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

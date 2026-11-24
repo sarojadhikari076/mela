@@ -1,10 +1,10 @@
 'use client';
 
 import { ArrowLeft, ArrowRight } from '@gravity-ui/icons';
-import { Button, Form, Paragraph, Spinner } from '@heroui/react';
+import { Button, Paragraph, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { LookupContactInput } from '@mela/contracts';
-import { FieldsetUntilHydrated, Problem } from '@mela/ui';
+import { FieldsetUntilHydrated, Form, Problem } from '@mela/ui';
 import { useLocale } from 'next-intl';
 import { useRef, useState, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';

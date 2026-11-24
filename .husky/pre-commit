@@ -1,3 +1,5 @@
 pnpm exec lint-staged
 gitleaks git --staged --redact --no-banner
-pnpm exec turbo run lint typecheck boundaries test --affected
+# Half the cores, as the gate uses: this shares the Mac with pnpm dev, Metro and other sessions, and
+# twenty tasks at once made the browser component tests time out (decision 1102).
+pnpm exec turbo run lint typecheck boundaries test --affected --concurrency=50%

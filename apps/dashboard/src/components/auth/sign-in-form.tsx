@@ -1,10 +1,9 @@
 'use client';
 
 import { ArrowRightToSquare } from '@gravity-ui/icons';
-import { Form } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signInSchema, type SignInInput } from '@mela/contracts';
-import { FormTextField, Problem, PendingButton, useFocusOnChange } from '@mela/ui';
+import { Form, FormTextField, PendingButton, Problem, useFocusOnChange } from '@mela/ui';
 import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';

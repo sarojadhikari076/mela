@@ -1,11 +1,11 @@
 'use client';
 
 import { FloppyDisk, Plus } from '@gravity-ui/icons';
-import { Button, Form, Spinner, toast } from '@heroui/react';
+import { Button, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, poolsControllerCreate, poolsControllerUpdate } from '@mela/api-client';
 import { MAX_POOL_CAPACITY, type PoolView } from '@mela/contracts';
-import { FormSheet, FormTextField, Problem } from '@mela/ui';
+import { Form, FormSheet, FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
