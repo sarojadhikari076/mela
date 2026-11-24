@@ -46,11 +46,11 @@ deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The aud
 (1055-1079). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
 (1072); its second found a reporter's first name surviving erasure (1073); the third passed.
 **Planned (24 Nov):** functions first (doc 24, ADR 0013, 1087-1101). **Next:** Phase K's K0, then K1.
-**Owner:** check the live emails (1086) in Gmail on the iPhone. **The gate repeats nothing** (1102): a step passed on the same inputs is skipped, Turborepo runs at half the cores, a browser failure retries once and is named as flaky. **Every form waits for hydration** (1103), on `main` but not deployed. Gated `a0f097bc` in 10 min, its API suites skipped as unchanged, 293 browser tests with none flaky. **Next:** `pnpm release frontends` once the owner has tried a form.
+**Owner:** check the live emails (1086) in Gmail on the iPhone. **The gate repeats nothing** (1102): a step passed on the same inputs is skipped, Turborepo runs at half the cores, a browser failure retries once and is named as flaky. **Every form waits for hydration** (1103). Gated `a0f097bc` in 10 min, its API suites skipped as unchanged, 293 browser tests with none flaky; the frontends are live with it.
 
 ## The deployment
 
-**Deployed** (24 Nov): `api` and `worker` at `048d4bd0` (1086's emails, released past a gate that failed only on two flaky tests, since fixed), the apps at `f32b3753`, which
+**Deployed** (24 Nov): `api` and `worker` at `048d4bd0` (1086's emails, released past a gate that failed only on two flaky tests, since fixed), the apps at `b53202af` (1103's forms), which
 read the new API unchanged. Railway (`api`, `worker`, `redis`), Neon on PostgreSQL 18.6, three Vercel frontends
 each proxying `/v1`, R2. **Mela is on
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
