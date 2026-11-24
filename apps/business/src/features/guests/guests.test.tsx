@@ -76,6 +76,53 @@ describe('an event’s guest list in Mela Business (M5)', () => {
     expect(props.onImport).toHaveBeenCalled();
   });
 
+  it('counts the guests, and opens their order, writes to them or takes them off from their line', async () => {
+    const waiting = { ...GUEST, id: id(3), firstName: 'Chhiring', checkedIn: 0 };
+    const props: GuestsScreenProps = {
+      search: '',
+      onSearch: jest.fn(),
+      status: null,
+      onStatus: jest.fn(),
+      guests: [GUEST, waiting],
+      placesGiven: 4,
+      total: { total: 2 },
+      canAdd: false,
+      failed: false,
+      onRetry: jest.fn(),
+      hasMore: false,
+      onMore: jest.fn(),
+      isRefreshing: false,
+      onRefresh: jest.fn(),
+      onAdd: jest.fn(),
+      onImport: jest.fn(),
+      onOpen: jest.fn(),
+      onOpenOrder: jest.fn(),
+      onEmail: jest.fn(),
+      onRevoke: jest.fn(),
+    };
+
+    await renderScreen(<GuestsScreen {...props} />);
+
+    expect(screen.getByText('2 guests')).toBeTruthy();
+    const names = (row: ReturnType<typeof screen.getByRole>) =>
+      (row.props.accessibilityActions as { name: string }[]).map(({ name }) => name);
+    const inside = screen.getByRole('button', { name: /Ani Gurung/ });
+    const outside = screen.getByRole('button', { name: /Chhiring/ });
+
+    // Someone already let in can't be taken off, as in their sheet.
+    expect(names(inside)).toEqual(['Open guest', 'Open order', 'Email']);
+    expect(names(outside)).toEqual(['Open guest', 'Open order', 'Email', 'Take off the list']);
+    await fireEvent(outside, 'accessibilityAction', {
+      nativeEvent: { actionName: 'Take off the list' },
+    });
+    await fireEvent(outside, 'accessibilityAction', { nativeEvent: { actionName: 'Open order' } });
+    await fireEvent(outside, 'accessibilityAction', { nativeEvent: { actionName: 'Email' } });
+
+    expect(props.onRevoke).toHaveBeenCalledWith(waiting);
+    expect(props.onOpenOrder).toHaveBeenCalledWith(waiting);
+    expect(props.onEmail).toHaveBeenCalledWith('ani@example.com');
+  });
+
   it('finds a guest the list has read, for its sheet', () => {
     const pages: [unknown, InfiniteData<{ items: GuestView[] }>][] = [
       [['guests'], { pages: [{ items: [GUEST] }], pageParams: [1] }],

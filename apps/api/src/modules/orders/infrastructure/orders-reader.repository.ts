@@ -1,4 +1,5 @@
 import {
+  ORDER_STATUSES,
   SOLD_ORDER_KINDS,
   type ExportOrdersQuery,
   type ListAttendeesQuery,
@@ -15,7 +16,7 @@ import {
   TOTAL_CAP,
   type KeysetColumn,
 } from '#core/http/keyset.js';
-import { everyWord } from '#core/http/pagination.js';
+import { everyWord, tabCounts } from '#core/http/pagination.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 import { dayRange } from '../domain/sales-calendar.js';
@@ -78,19 +79,23 @@ export class OrdersReaderRepository {
     });
   }
 
-  /** A range of calendar days is two instants on `paid_at`, as everywhere in this file. */
+  /**
+   * A range of calendar days is two instants on `paid_at`, as everywhere in this file. The page,
+   * its capped total, and each status's count under every filter but the status, for the tabs:
+   * three reads side by side, all through the tenant client.
+   */
   async list(query: ListOrganizationOrdersQuery, timeZone: string) {
     const paidAt = dayRange(query.from, query.to, timeZone);
-    const where: Prisma.OrderWhereInput = {
+    const filtered: Prisma.OrderWhereInput = {
       kind: { in: [...SOLD_ORDER_KINDS] },
       ...(query.eventId && { eventId: query.eventId }),
-      ...(query.status && { status: query.status }),
       ...(paidAt && { paidAt }),
       AND: everyWord(query.q, SEARCHED_FIELDS),
     };
+    const where = { ...filtered, ...(query.status && { status: query.status }) };
     const columns = orderColumns(query);
     const seek = seekPage(query, columns);
-    const [rows, counted] = await Promise.all([
+    const [rows, counted, groups] = await Promise.all([
       this.prisma.client.order.findMany({
         where: seek.where ? { AND: [where, seek.where] } : where,
         include: WITH_ITEMS,
@@ -100,12 +105,18 @@ export class OrdersReaderRepository {
       }),
       // One past the cap tells a floor from an exact count, and stops the count there.
       this.prisma.client.order.count({ where, take: TOTAL_CAP + 1 }),
+      this.prisma.client.order.groupBy({
+        by: ['status'],
+        where: filtered,
+        _count: { _all: true },
+      }),
     ]);
 
     return {
       rows,
       ...cappedTotal(counted),
       nextCursor: nextCursorOf(rows, query.pageSize, columns),
+      counts: tabCounts(ORDER_STATUSES, groups),
     };
   }
 

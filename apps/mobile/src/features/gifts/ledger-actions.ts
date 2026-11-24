@@ -7,10 +7,10 @@ import {
 import type { GiftFields } from '@mela/buyer-core';
 import type { GiftEntry, GiftOp } from '@mela/contracts';
 import { confirm, showMenu } from '@mela/native/action-menu';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { familyHeaders, familyKeys } from '../../shared/family/family-api';

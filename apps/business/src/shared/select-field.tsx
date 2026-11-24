@@ -2,6 +2,7 @@ import { Text } from '@mela/native/text';
 import { useIsInFormGroup } from '@mela/native/ui/form-group';
 import { Icon } from '@mela/native/ui/icon';
 import { ListSearch } from '@mela/native/ui/paged-list';
+import { BLURRED_BACKDROP } from '@mela/native/ui/picker-sheet';
 import { cn, Description, Label, Select } from 'heroui-native';
 import { useRef, useState } from 'react';
 import { Keyboard, ScrollView, View, type ScrollViewInstance } from 'react-native';
@@ -177,7 +178,12 @@ function LongList({ label, options, searchLabel, noneLabel }: LongListProps) {
       : options.filter((option) => option.label.toLocaleLowerCase().includes(needle));
 
   return (
-    <Select.Content detents={[0.7]} presentation="bottom-sheet" scrollableRef={scrollRef}>
+    <Select.Content
+      {...BLURRED_BACKDROP}
+      detents={[0.7]}
+      presentation="bottom-sheet"
+      scrollableRef={scrollRef}
+    >
       <View className="gap-3 px-1 pb-2">
         <Select.ListLabel>{label}</Select.ListLabel>
         <ListSearch label={searchLabel} onChange={setQuery} value={query} />

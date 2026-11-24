@@ -1,8 +1,8 @@
 import { eventsControllerUpdate } from '@mela/api-client';
 import { MAX_IMAGE_BYTES } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 

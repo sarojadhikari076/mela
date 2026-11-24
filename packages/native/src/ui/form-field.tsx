@@ -9,9 +9,15 @@ import {
   TextField,
   useThemeColor,
 } from 'heroui-native';
-import type { ReactNode, Ref } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
-import { TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
+import {
+  Pressable,
+  TextInput,
+  View,
+  type TextInputInstance,
+  type TextInputProps,
+} from 'react-native';
 
 import { Text } from '../text';
 
@@ -53,6 +59,25 @@ type FormFieldProps<Values extends FieldValues, Output> = {
 /** Focus draws a field's edge in the text colour: the accent is a brand's red, and a red ring
  * read as a refusal before anything was typed (decision 1080). A refusal keeps the danger edge. */
 const FOCUS_IN_TEXT = 'ios:focus:outline-foreground android:focus:border-foreground';
+
+/**
+ * The input's own handle beside the form's, so a tap on the field's label, or anywhere on its
+ * row, puts the cursor in it as a web page's `<label for>` does (decision 1082). The form keeps
+ * its handle for `setFocus`.
+ */
+export function useFocusable(attach: (node: TextInputInstance | null) => void) {
+  const own = useRef<TextInputInstance | null>(null);
+
+  return {
+    ref: (node: TextInputInstance | null) => {
+      own.current = node;
+      attach(node);
+    },
+    focus: () => {
+      own.current?.focus();
+    },
+  };
+}
 
 /**
  * One field of a form. The input names itself for VoiceOver and TalkBack, which HeroUI
@@ -124,7 +149,7 @@ type InputParts = {
   /** What the text input is given: its words, its keyboard, what Return does. */
   input: TextInputProps;
   /** So the form can focus the field, as the one before it moves on (`setFocus`). */
-  inputRef: Ref<TextInputInstance>;
+  inputRef: (node: TextInputInstance | null) => void;
   prefix: string | undefined;
   error: string | undefined;
   description: string | undefined;
@@ -146,16 +171,22 @@ function BoxedInput({
   isLabelHidden,
 }: BoxedInputProps) {
   const isInvalid = error !== undefined;
+  const { ref, focus } = useFocusable(inputRef);
   const box = {
     ...input,
-    ref: inputRef,
+    ref,
     variant: isOnCard ? 'secondary' : 'primary',
     className: isInvalid ? undefined : FOCUS_IN_TEXT,
   } as const;
 
   return (
     <TextField isDisabled={isDisabled} isInvalid={isInvalid}>
-      {!isLabelHidden && <Label>{label}</Label>}
+      {!isLabelHidden && (
+        // The field reads its own label to VoiceOver and TalkBack: this is for a finger only.
+        <Pressable accessible={false} onPress={focus}>
+          <Label>{label}</Label>
+        </Pressable>
+      )}
       {prefix === undefined ? (
         <Input {...box} />
       ) : (
@@ -192,6 +223,7 @@ function GroupedInput({
   isStacked,
 }: GroupedInputProps) {
   const [placeholder, accent] = useThemeColor(['field-placeholder', 'accent']);
+  const { ref, focus } = useFocusable(inputRef);
   const isAcross = isMultiline || isStacked;
   const field = (
     <TextInput
@@ -208,7 +240,7 @@ function GroupedInput({
       )}
       editable={isDisabled !== true}
       placeholderTextColor={placeholder}
-      ref={inputRef}
+      ref={ref}
       selectionColor={accent}
       // A line height lowers a one-line field's text on iOS, off its label's line: left to the
       // field, the text centres on the row as the label does.
@@ -218,7 +250,13 @@ function GroupedInput({
   );
 
   return (
-    <FieldRow description={description} error={error} isStacked={isAcross} label={label}>
+    <FieldRow
+      description={description}
+      error={error}
+      isStacked={isAcross}
+      label={label}
+      onPress={isDisabled === true ? undefined : focus}
+    >
       {prefix === undefined || isAcross ? (
         field
       ) : (

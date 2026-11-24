@@ -140,11 +140,10 @@ function MainSteps({
   onOpenSheet,
 }: MainStepsProps) {
   const t = useTranslations('bookings.booking');
-  const money = useTranslations('money');
   const step: Step | null = steps.canHold
     ? { label: t('hold'), icon: 'calendar', onPress: onHold }
     : takesMoney
-      ? { label: money('panelRecord'), icon: 'cash', onPress: onRecordPayment }
+      ? { label: t('addPayment'), icon: 'cash', onPress: onRecordPayment }
       : null;
   const hasSheet = hasFunction(booking);
 
@@ -153,6 +152,8 @@ function MainSteps({
   }
 
   return (
+    // Side by side, each half the width, so each label is short enough to fit its half at the
+    // body's size with the button's padding kept: "Add payment", not "Record a payment" (1082).
     <View className="flex-row gap-3">
       {step && (
         <Button className="flex-1" onPress={step.onPress}>

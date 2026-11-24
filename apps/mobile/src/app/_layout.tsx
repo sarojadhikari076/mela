@@ -5,7 +5,8 @@ import { AppRoot } from '@mela/native/app-root';
 import { applySavedTheme } from '@mela/native/appearance';
 import { connectQueriesToDevice } from '@mela/native/device';
 import { showPushesWhileOpen } from '@mela/native/push';
-import { SplashScreen, Stack } from 'expo-router';
+import { SheetBackdrop } from '@mela/native/ui/sheet-backdrop';
+import { SplashScreen, Stack, useSegments } from 'expo-router';
 import { useThemeColor } from 'heroui-native';
 import { Platform } from 'react-native';
 import { useUniwind } from 'uniwind';
@@ -84,12 +85,16 @@ const FAMILY_FORMS = [
   'function/[id]/give',
 ] as const;
 
+/** Every route drawn as a short sheet, which the page behind blurs for (decision 1082). */
+const SHEETS: ReadonlySet<string> = new Set(['name', 'place', ...FAMILY_FORMS]);
+
 /**
  * Mela works signed out: tickets found by a code, and every link, open without an account (ADR
  * 0012). Signing in is a sheet over whatever was open, as iOS's own sign-in sheets are.
  */
 function Routes() {
   const [background, foreground, accent] = useThemeColor(['background', 'foreground', 'accent']);
+  const segments = useSegments();
   const { theme } = useUniwind();
 
   useLetGoOfRefusedSession();
@@ -107,57 +112,60 @@ function Routes() {
   } as const;
 
   return (
-    <Stack
-      unstable_screenErrorBoundary={ScreenError}
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: background },
-        statusBarStyle: theme === 'dark' ? 'light' : 'dark',
-      }}
-    >
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="order/[code]" options={{ ...header, title: '' }} />
-      {/* Discovery (decision 1038): an event over its artwork, its tickets a sheet over it. */}
-      <Stack.Screen name="event/[slug]/index" options={{ ...header, title: '' }} />
-      {/* A page sheet, as iOS's own purchase flows are: a form sheet rearranges its scroll view
-          and footer natively, which a footer that changes as tickets are held can't survive. */}
-      <Stack.Screen name="event/[slug]/tickets" options={{ ...header, presentation: 'modal' }} />
-      <Stack.Screen name="events" options={{ ...header, title: '' }} />
-      {/* Checkout over everything, as iOS's own purchase sheets are, swiped away only on purpose. */}
-      <Stack.Screen
-        name="checkout/[id]"
-        options={{ ...header, presentation: 'modal', gestureEnabled: false }}
-      />
-      {PROFILES.map((name) => (
-        <Stack.Screen key={name} name={name} options={{ ...header, title: '' }} />
-      ))}
-      <Stack.Screen
-        name="place"
-        options={{
-          presentation: 'formSheet',
-          sheetAllowedDetents: [0.6, 1],
-          sheetGrabberVisible: true,
-          ...(Platform.OS === 'android' && { sheetCornerRadius: 16 }),
+    <>
+      <Stack
+        unstable_screenErrorBoundary={ScreenError}
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: background },
+          statusBarStyle: theme === 'dark' ? 'light' : 'dark',
         }}
-      />
-      <Stack.Screen name="find-tickets" options={{ ...header, title: '' }} />
-      {/* A family's function and its own pages, each pushed with the bar's way back (B5). */}
-      {FAMILY_PAGES.map((name) => (
-        <Stack.Screen key={name} name={name} options={{ ...header, title: '' }} />
-      ))}
-      {/* Inviting a household, or adding someone the host trusts: a short form's fitted sheet. */}
-      {FAMILY_FORMS.map((name) => (
-        <Stack.Screen key={name} name={name} options={FITTED_SHEET} />
-      ))}
-      <Stack.Screen name="add-contact" options={{ ...header, title: '' }} />
-      {HELP_PAGES.map((name) => (
-        <Stack.Screen key={name} name={name} options={{ ...header, title: '' }} />
-      ))}
-      {/* Reporting a problem from an order: a page sheet over it, as its form has a long footer. */}
-      <Stack.Screen name="report/[code]" options={{ ...header, presentation: 'modal' }} />
-      <Stack.Screen name="name" options={FITTED_SHEET} />
-    </Stack>
+      >
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="order/[code]" options={{ ...header, title: '' }} />
+        {/* Discovery (decision 1038): an event over its artwork, its tickets a sheet over it. */}
+        <Stack.Screen name="event/[slug]/index" options={{ ...header, title: '' }} />
+        {/* A page sheet, as iOS's own purchase flows are: a form sheet rearranges its scroll view
+          and footer natively, which a footer that changes as tickets are held can't survive. */}
+        <Stack.Screen name="event/[slug]/tickets" options={{ ...header, presentation: 'modal' }} />
+        <Stack.Screen name="events" options={{ ...header, title: '' }} />
+        {/* Checkout over everything, as iOS's own purchase sheets are, swiped away only on purpose. */}
+        <Stack.Screen
+          name="checkout/[id]"
+          options={{ ...header, presentation: 'modal', gestureEnabled: false }}
+        />
+        {PROFILES.map((name) => (
+          <Stack.Screen key={name} name={name} options={{ ...header, title: '' }} />
+        ))}
+        <Stack.Screen
+          name="place"
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.6, 1],
+            sheetGrabberVisible: true,
+            ...(Platform.OS === 'android' && { sheetCornerRadius: 16 }),
+          }}
+        />
+        <Stack.Screen name="find-tickets" options={{ ...header, title: '' }} />
+        {/* A family's function and its own pages, each pushed with the bar's way back (B5). */}
+        {FAMILY_PAGES.map((name) => (
+          <Stack.Screen key={name} name={name} options={{ ...header, title: '' }} />
+        ))}
+        {/* Inviting a household, or adding someone the host trusts: a short form's fitted sheet. */}
+        {FAMILY_FORMS.map((name) => (
+          <Stack.Screen key={name} name={name} options={FITTED_SHEET} />
+        ))}
+        <Stack.Screen name="add-contact" options={{ ...header, title: '' }} />
+        {HELP_PAGES.map((name) => (
+          <Stack.Screen key={name} name={name} options={{ ...header, title: '' }} />
+        ))}
+        {/* Reporting a problem from an order: a page sheet over it, as its form has a long footer. */}
+        <Stack.Screen name="report/[code]" options={{ ...header, presentation: 'modal' }} />
+        <Stack.Screen name="name" options={FITTED_SHEET} />
+      </Stack>
+      <SheetBackdrop isShown={SHEETS.has(segments.join('/'))} />
+    </>
   );
 }
 

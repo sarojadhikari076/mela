@@ -1,6 +1,6 @@
 import { languageOf, type OrderTickets } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { createEventInCalendarAsync } from 'expo-calendar/legacy';
-import { useToast } from 'heroui-native';
 import { Linking, Platform, Share } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 

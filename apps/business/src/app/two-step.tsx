@@ -1,8 +1,8 @@
 import { authFailureMessage, TWO_FACTOR_ROLES, type AuthFailure } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
 import { Stack, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { Share } from 'react-native';
 import { useTranslations } from 'use-intl';
 

@@ -1,8 +1,8 @@
 import { myPreferencesControllerUpdate } from '@mela/api-client';
 import type { StartPage } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useEffect } from 'react';
 import { useTranslations } from 'use-intl';
 

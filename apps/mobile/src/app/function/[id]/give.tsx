@@ -1,8 +1,8 @@
 import { attempt, giftsControllerGive } from '@mela/api-client';
 import { dateInNepal } from '@mela/i18n';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 

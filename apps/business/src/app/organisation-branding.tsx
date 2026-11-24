@@ -1,7 +1,7 @@
 import { attempt, organizationsControllerUpdate } from '@mela/api-client';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { BrandingScreen } from '../features/organisation/branding-screen';

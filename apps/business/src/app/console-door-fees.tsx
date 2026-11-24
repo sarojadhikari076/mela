@@ -6,7 +6,7 @@ import { PagedList } from '@mela/native/ui/paged-list';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 
-import { DoorFeeLine } from '../features/console/console-lists';
+import { DoorFeeLine, countWords } from '../features/console/console-lists';
 import { doorFeesQuery } from '../features/console/console-queries';
 import { useConsoleAction } from '../features/console/use-console-action';
 import { useCurrentSession } from '../shared/session';
@@ -65,6 +65,7 @@ export default function ConsoleDoorFeesRoute() {
           />
         )}
         rows={owed.data?.pages.flatMap(({ items }) => items)}
+        summary={countWords(owed.data?.pages[0], 'organisation owing', 'organisations owing')}
         top={
           <Text className="px-1 text-sm text-muted">
             A rupee organiser’s next paid payout settles its own. Record a payment only once money

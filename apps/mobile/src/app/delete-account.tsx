@@ -1,8 +1,8 @@
 import { languageOf } from '@mela/contracts';
 import { confirm } from '@mela/native/action-menu';
+import { useToast } from '@mela/native/toast';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { contactsQuery } from '../features/account/account-query';

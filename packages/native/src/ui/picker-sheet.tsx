@@ -4,6 +4,17 @@ import { View, type ScrollViewInstance } from 'react-native';
 
 export type { BottomSheetRef as PickerSheetRef } from 'heroui-native';
 
+/**
+ * How a picker's or a menu's sheet treats the page behind it (decision 1082): blurred rather than
+ * only dimmed, as HeroUI Pro's sheets and iOS's own pickers set what's chosen from apart from where
+ * it goes. The sheet library blurs natively, on iOS and on Android 12 and later; elsewhere it dims.
+ * Spread onto a `BottomSheet`.
+ */
+export const BLURRED_BACKDROP = {
+  dimBlur: 'system-ultra-thin-material',
+  dimOpacity: 1,
+} as const;
+
 type PickerSheetProps = {
   ref: Ref<BottomSheetRef>;
   title: string;
@@ -40,6 +51,7 @@ export function PickerSheet({
 
   return (
     <BottomSheet
+      {...BLURRED_BACKDROP}
       detents={isTall ? [0.8] : ['auto']}
       onDidDismiss={onDismiss}
       ref={ref}

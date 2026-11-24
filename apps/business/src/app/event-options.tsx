@@ -1,6 +1,7 @@
 import { optionGroupsControllerCreate, optionGroupsControllerRemove } from '@mela/api-client';
-import { DEFAULT_CURRENCY, toCurrencyCode } from '@mela/contracts';
+import { DEFAULT_CURRENCY, toCurrencyCode, type OptionGroupView } from '@mela/contracts';
 import { showMenu } from '@mela/native/action-menu';
+import type { RowMenu } from '@mela/native/ui/row-actions';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
@@ -27,6 +28,36 @@ export default function EventOptionsRoute() {
   const setup = useSetupCall(orgId, eventId);
   const path = { orgId, eventId };
 
+  /** Edit or remove, as its tap's menu and its long press list them (decision 1082). */
+  const menuOf = (group: OptionGroupView): RowMenu => ({
+    title: group.name,
+    cancel: words('keep'),
+    actions: [
+      {
+        label: t('row.edit'),
+        icon: 'edit',
+        onPress: () => {
+          router.push({ pathname: '/event-option', params: { eventId, id: group.id } });
+        },
+      },
+      {
+        label: t('row.remove'),
+        icon: 'delete',
+        isDestructive: true,
+        onPress: () => {
+          setup.remove({
+            title: t('removeTitle', { name: group.name }),
+            body: t('removeNone'),
+            yes: t('removeOption'),
+            done: t('removed'),
+            request: () =>
+              optionGroupsControllerRemove({ client: api, path: { ...path, groupId: group.id } }),
+          });
+        },
+      },
+    ],
+  });
+
   return (
     <>
       <Stack.Screen options={{ title: t('title') }} />
@@ -36,36 +67,9 @@ export default function EventOptionsRoute() {
         onAdd={() => {
           router.push({ pathname: '/event-option', params: { eventId } });
         }}
+        menuOf={menuOf}
         onOpen={(group) => {
-          showMenu({
-            title: group.name,
-            cancel: words('keep'),
-            actions: [
-              {
-                label: t('row.edit'),
-                onPress: () => {
-                  router.push({ pathname: '/event-option', params: { eventId, id: group.id } });
-                },
-              },
-              {
-                label: t('row.remove'),
-                isDestructive: true,
-                onPress: () => {
-                  setup.remove({
-                    title: t('removeTitle', { name: group.name }),
-                    body: t('removeNone'),
-                    yes: t('removeOption'),
-                    done: t('removed'),
-                    request: () =>
-                      optionGroupsControllerRemove({
-                        client: api,
-                        path: { ...path, groupId: group.id },
-                      }),
-                  });
-                },
-              },
-            ],
-          });
+          showMenu(menuOf(group));
         }}
         onPreset={(preset) => {
           const currency = toCurrencyCode(event.data?.currency ?? DEFAULT_CURRENCY);

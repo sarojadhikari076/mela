@@ -9,7 +9,7 @@ import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser'
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { ConsoleOrderLine } from '../features/console/console-lists';
+import { ConsoleOrderLine, countWords } from '../features/console/console-lists';
 import { ordersQuery } from '../features/console/console-queries';
 import { WEB_URL } from '../lib/config';
 import { Choice } from '../shared/choice';
@@ -50,6 +50,21 @@ export default function ConsoleOrdersRoute() {
         }}
         render={(order) => (
           <ConsoleOrderLine
+            menu={{
+              title: `${order.code} · ${formatMoney(order.total)}`,
+              cancel: 'Close',
+              actions: [
+                {
+                  label: 'Open the event’s page',
+                  icon: 'external',
+                  onPress: () => {
+                    void openBrowserAsync(`${WEB_URL}/e/${order.eventSlug}`, {
+                      presentationStyle: WebBrowserPresentationStyle.PAGE_SHEET,
+                    });
+                  },
+                },
+              ],
+            }}
             onOpen={(chosen) => {
               showMenu({
                 title: `${chosen.code} · ${formatMoney(chosen.total)}`,
@@ -78,6 +93,7 @@ export default function ConsoleOrdersRoute() {
           />
         )}
         rows={orders.data?.pages.flatMap(({ items }) => items)}
+        summary={countWords(orders.data?.pages[0], 'order', 'orders')}
         top={
           <View className="gap-4">
             <ListSearch label="Code, buyer or payment" onChange={setSearch} value={search} />

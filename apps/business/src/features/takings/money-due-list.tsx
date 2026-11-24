@@ -3,6 +3,7 @@ import { adDay, bsDate, formatMoney } from '@mela/i18n';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { Icon } from '@mela/native/ui/icon';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import type { RowAction, RowMenu, RowSwipes } from '@mela/native/ui/row-actions';
 import { HeadlineFigure } from '@mela/native/ui/stat';
 import { Button } from 'heroui-native';
 import { useLocale, useTranslations } from 'use-intl';
@@ -15,6 +16,8 @@ type MoneyDueListProps = {
   due: MoneyDue;
   onOpen: (bookingId: string) => void;
   onRemind: (booking: DueBooking) => void;
+  /** Records money the family brought, from their line; absent for a role that can't. */
+  onRecordPayment?: (bookingId: string) => void;
 };
 
 /**
@@ -36,7 +39,7 @@ export function inCallingOrder(bookings: readonly DueBooking[]): DueBooking[] {
  * as the page's headline figure, then each family as a plain row with a reminder at its end, sent
  * from the manager's own phone, which costs nothing (doc 22's sixth rule).
  */
-export function MoneyDueList({ due, onOpen, onRemind }: MoneyDueListProps) {
+export function MoneyDueList({ due, onOpen, onRemind, onRecordPayment }: MoneyDueListProps) {
   const t = useTranslations('money.page');
   const language = useLocale();
   const amount = (amountMinor: number) => formatMoney({ amountMinor, currency: due.currency });
@@ -64,6 +67,7 @@ export function MoneyDueList({ due, onOpen, onRemind }: MoneyDueListProps) {
               booking={booking}
               key={booking.bookingId}
               onOpen={onOpen}
+              onRecordPayment={onRecordPayment}
               onRemind={onRemind}
             />
           ))}
@@ -83,8 +87,47 @@ type DueLineProps = Omit<MoneyDueListProps, 'due'> & {
  * or when the next instalment, or their function, falls due; what they owe at the end; and the
  * reminder beside the row, a button of its own for VoiceOver and TalkBack.
  */
-function DueLine({ booking, amount, onOpen, onRemind }: DueLineProps) {
+function DueLine({ booking, amount, onOpen, onRemind, onRecordPayment }: DueLineProps) {
   const t = useTranslations('money.page');
+  const row = useTranslations('money.page.row');
+  const cancel = useTranslations('slot');
+  // The same two things the reminder button and the booking's page do, now a swipe each way (a
+  // tab's own list may lead) and a long press's menu (decision 1082).
+  const remind: RowAction = {
+    label: row('remind'),
+    icon: 'send',
+    tone: 'success',
+    onPress: () => {
+      onRemind(booking);
+    },
+  };
+  const payment: RowAction | undefined = onRecordPayment && {
+    label: row('recordPayment'),
+    icon: 'cash',
+    tone: 'accent',
+    onPress: () => {
+      onRecordPayment(booking.bookingId);
+    },
+  };
+  const swipes: RowSwipes = {
+    leading: { ...remind, label: row('remindShort') },
+    trailing: payment ? [{ ...payment, label: row('payment') }] : [],
+  };
+  const menu: RowMenu = {
+    title: booking.familyName,
+    cancel: cancel('cancel'),
+    actions: [
+      {
+        label: row('open'),
+        icon: 'chevronRight',
+        onPress: () => {
+          onOpen(booking.bookingId);
+        },
+      },
+      remind,
+      ...(payment ? [payment] : []),
+    ],
+  };
   const day = useShortDay();
   const isOverdue = booking.overdueMinor > 0;
 
@@ -104,6 +147,7 @@ function DueLine({ booking, amount, onOpen, onRemind }: DueLineProps) {
           <Icon name="send" size={15} tone="accent-soft-foreground" />
         </Button>
       }
+      menu={menu}
       onPress={() => {
         onOpen(booking.bookingId);
       }}
@@ -115,6 +159,7 @@ function DueLine({ booking, amount, onOpen, onRemind }: DueLineProps) {
             : t('function', { date: day(booking.date) })
       }
       subtitleTone={isOverdue ? 'danger' : 'muted'}
+      swipes={swipes}
       title={booking.familyName}
       value={amount(booking.dueByMinor)}
     />

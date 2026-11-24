@@ -55,7 +55,22 @@ export const orderSummarySchema = z.object({
   doorPayment: orNull(z.enum(DOOR_PAYMENTS)),
 });
 
-export const orderListSchema = pageSchema(orderSummarySchema);
+/**
+ * How many orders each state holds under the list's search, event and days, but not its status,
+ * so every tab says what it holds whichever is open. Exact, unlike a capped `total`: one grouped
+ * read counts them all, and Prisma cannot stop a grouped count at a cap.
+ */
+export const orderCountsSchema = z.object({
+  ALL: z.int(),
+  PAID: z.int(),
+  PARTIALLY_REFUNDED: z.int(),
+  REFUNDED: z.int(),
+  CANCELLED: z.int(),
+}) satisfies z.ZodType<Record<OrderStatus | 'ALL', number>>;
+
+export const orderListSchema = pageSchema(orderSummarySchema).extend({
+  counts: orderCountsSchema,
+});
 
 /**
  * A calendar day, as `YYYY-MM-DD`, in the timezone the list is read in -- the event's own on an
@@ -534,6 +549,7 @@ export type CancelOrder = z.infer<typeof cancelOrderSchema>;
 export type UpdateOrderBuyer = z.infer<typeof updateOrderBuyerSchema>;
 export type OrderSummary = z.infer<typeof orderSummarySchema>;
 export type OrderList = z.infer<typeof orderListSchema>;
+export type OrderCounts = z.infer<typeof orderCountsSchema>;
 export type OrderDetail = z.infer<typeof orderDetailSchema>;
 export type OrderEvent = z.infer<typeof orderEventSchema>;
 export type OrderEventType = (typeof ORDER_EVENT_TYPES)[number];

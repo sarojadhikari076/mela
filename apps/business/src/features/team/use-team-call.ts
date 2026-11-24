@@ -1,6 +1,6 @@
 import { attempt } from '@mela/api-client';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { useToast } from 'heroui-native';
 
 import { useProblem } from '../../shared/problem';
 

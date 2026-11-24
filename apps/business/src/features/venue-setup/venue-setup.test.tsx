@@ -89,6 +89,7 @@ async function openVenue(overrides: Partial<VenueSetupScreenProps> = {}) {
     onRetry: jest.fn(),
     canEdit: true,
     onOpen: jest.fn(),
+    onRemove: jest.fn(),
     onOpenTerms: jest.fn(),
     onAddUsualShifts: jest.fn(),
     ...overrides,
@@ -114,6 +115,23 @@ describe('Settings › Halls and prices', () => {
       screen.getByText('30% advance · balance 7 days before · a hold lasts 3 days'),
     ).toBeTruthy();
     expect(screen.getByText('30 days or more: 10%')).toBeTruthy();
+  });
+
+  it('changes or removes a thing from its row’s long-press actions', async () => {
+    const { onOpen, onRemove } = await openVenue();
+    const row = screen.getByRole('button', { name: /Hall B/ });
+    const names = (row.props.accessibilityActions as { name: string }[]).map(({ name }) => name);
+
+    expect(names).toEqual(['Change', 'Remove']);
+    await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'Change' } });
+    await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'Remove' } });
+
+    expect(onOpen).toHaveBeenCalledWith('hall', HALL_B.id);
+    expect(onRemove).toHaveBeenCalledWith(
+      'hall',
+      expect.objectContaining({ id: HALL_B.id, name: 'Hall B' }),
+      expect.stringContaining('price card'),
+    );
   });
 
   it('opens a thing to change it, a new one from its section, and the terms', async () => {

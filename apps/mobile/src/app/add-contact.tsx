@@ -4,9 +4,9 @@ import {
   attempt,
 } from '@mela/api-client';
 import { BELOW_HEADER } from '@mela/native/screen';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { codeProblem, useCodeWords } from '../shared/code-problem';

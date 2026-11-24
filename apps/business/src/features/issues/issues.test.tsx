@@ -114,6 +114,24 @@ describe('the Issues tab in Mela Business (M5)', () => {
     expect(onStatus).toHaveBeenCalledWith('ALL');
   });
 
+  it('counts the list, and moves an issue on or flags it from its line', async () => {
+    const onChange = jest.fn();
+
+    await openInbox({ total: 1, onChange, isTab: true });
+
+    expect(screen.getByText('1 issue')).toBeTruthy();
+
+    const row = screen.getByRole('button', { name: /Lost a blue rucksack/ });
+    const names = (row.props.accessibilityActions as { name: string }[]).map(({ name }) => name);
+
+    expect(names).toEqual(['Open issue', 'Start', 'Resolve', 'Close', 'Not urgent']);
+    await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'Resolve' } });
+    await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'Not urgent' } });
+
+    expect(onChange).toHaveBeenCalledWith(SUMMARY, { status: 'RESOLVED' });
+    expect(onChange).toHaveBeenCalledWith(SUMMARY, { priority: 'NORMAL' });
+  });
+
   it('says there’s nothing to deal with when the inbox is clear', async () => {
     await openInbox({ issues: [] });
 

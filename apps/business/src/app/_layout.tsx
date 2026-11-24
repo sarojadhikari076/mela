@@ -6,7 +6,8 @@ import { applySavedTheme } from '@mela/native/appearance';
 import { useBrandColour } from '@mela/native/brand';
 import { connectQueriesToDevice } from '@mela/native/device';
 import { showPushesWhileOpen } from '@mela/native/push';
-import { SplashScreen, Stack } from 'expo-router';
+import { SheetBackdrop } from '@mela/native/ui/sheet-backdrop';
+import { SplashScreen, Stack, useSegments } from 'expo-router';
 import { useThemeColor } from 'heroui-native';
 import { Platform, View } from 'react-native';
 import { useUniwind } from 'uniwind';
@@ -42,13 +43,11 @@ const PAGE_SHEETS = [
   // A fee agreed with an organisation, from the console (decision 1031).
   'console-fee-override',
   'console-notice',
-  'console-setting',
   'console-city',
   'venue-hall',
   'venue-package',
   'venue-peak',
   'venue-terms',
-  'change-password',
   'create-organisation',
   'slot',
   // Its tickets are a list as long as the event's: a sheet that scrolls (decision 1015).
@@ -57,12 +56,10 @@ const PAGE_SHEETS = [
   'hold',
   'booking-details',
   'quote',
-  'schedule',
   'payment',
   'refund',
   'order-buyer',
   'issue-log',
-  'event-staff',
   'event-guest',
   'guest-import',
   'event-allocation',
@@ -79,6 +76,11 @@ const PAGE_SHEETS = [
  * that grows with the event is a page sheet that scrolls instead.
  */
 const FITTED_SHEETS = [
+  // A few fields now each is a grouped row (decision 1082): a sheet at the foot of the screen.
+  'change-password',
+  'console-setting',
+  'schedule',
+  'event-staff',
   // The console's reason or reference for an action (decision 1029).
   'console-reason',
   'console-policy',
@@ -96,6 +98,9 @@ const FITTED_SHEETS = [
   'event-category',
   'event-pool',
 ] as const;
+
+/** Every route drawn as a fitted sheet, which the page behind blurs for (decision 1082). */
+const SHEETS: ReadonlySet<string> = new Set(['account', 'organisations', ...FITTED_SHEETS]);
 
 /** A sheet as tall as what it holds, with its grabber (991). */
 const FITTED_SHEET = {
@@ -186,6 +191,7 @@ function Routes({ isSignedIn }: RoutesProps) {
   const { theme } = useUniwind();
 
   const { organisation } = useActiveOrganisation();
+  const segments = useSegments();
 
   // The organisation in use's colour accents the app, as it does its dashboard (decision 1080).
   useBrandColour(organisation?.brandColor);
@@ -252,6 +258,7 @@ function Routes({ isSignedIn }: RoutesProps) {
           {/* Hermes's formatting against Node's golden file; development builds only (994). */}
           <Stack.Screen name="golden" />
         </Stack>
+        <SheetBackdrop isShown={SHEETS.has(segments.join('/'))} />
       </View>
       {lock.isLocked && (
         <View className="absolute inset-0">

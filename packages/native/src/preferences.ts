@@ -5,7 +5,8 @@ import {
 } from '@mela/api-client';
 import type { AnyPushKind, NotificationKind, Preferences } from '@mela/contracts';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useToast } from 'heroui-native';
+
+import { useToast } from './toast';
 
 /**
  * The account's own choices (decisions 845, 846, 1001 and 1050), the dashboard's Account ›

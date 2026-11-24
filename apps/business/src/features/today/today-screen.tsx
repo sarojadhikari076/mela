@@ -64,7 +64,7 @@ export function TodayScreen({
         onSeeAll={onSeeAll}
       />
       <Figures book={book} />
-      <WeekFunctions book={book} names={names} onOpenBooking={onOpenBooking} />
+      <WeekFunctions book={book} names={names} onCall={onCall} onOpenBooking={onOpenBooking} />
       <SaaitMonths saait={book.saait} />
     </TabScroll>
   );

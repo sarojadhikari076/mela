@@ -1,9 +1,9 @@
 import { attempt, familyControllerRemoveDelegate } from '@mela/api-client';
 import type { DelegateView } from '@mela/contracts';
 import { confirm, showMenu } from '@mela/native/action-menu';
+import { useToast } from '@mela/native/toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { Share } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 

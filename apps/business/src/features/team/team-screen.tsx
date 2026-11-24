@@ -11,11 +11,14 @@ import { IconTile } from '@mela/native/ui/icon-tile';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import type { RowMenu, RowSwipes } from '@mela/native/ui/row-actions';
 import { Section } from '@mela/native/ui/section';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { HeaderActions } from '../../shared/header-actions';
+import type { ListTotal } from '../../shared/paging';
+import type { RowActionSet } from '../../shared/row-action-set';
 import { SelectField } from '../../shared/select-field';
 
 export type TeamScreenProps = {
@@ -41,18 +44,38 @@ export type TeamScreenProps = {
   onMember: (member: Member) => void;
   /** Opens what can be done to it: send it again, or withdraw it. */
   onInvitation: (invitation: InvitationView) => void;
+  /** The first page of members, which says how many there are in all. */
+  total?: ListTotal;
+  /** What a long press and a swipe offer on a member or an invitation (decision 1082). */
+  memberActions?: (member: Member) => RowActionSet;
+  invitationActions?: (invitation: InvitationView) => RowActionSet;
 };
+
+/** An action set as a row's long-press menu and its swipes from the end, which nothing leads. */
+function useRowActions(title: string, set: RowActionSet | undefined) {
+  const cancel = useTranslations('team');
+  const menu: RowMenu | undefined = set && {
+    title,
+    cancel: cancel('keep'),
+    actions: set.menu,
+  };
+  const swipes: RowSwipes | undefined = set && { trailing: set.swipes };
+
+  return { menu, swipes };
+}
 
 const EVERYONE = 'ALL';
 
 type InvitationLineProps = {
+  actions?: RowActionSet;
   invitation: InvitationView;
   timeZone: string;
   onOpen: (invitation: InvitationView) => void;
 };
 
 /** One invitation: who it went to, as what and from whom, and when it lapses, or that it has. */
-function InvitationLine({ invitation, timeZone, onOpen }: InvitationLineProps) {
+function InvitationLine({ actions, invitation, timeZone, onOpen }: InvitationLineProps) {
+  const { menu, swipes } = useRowActions(invitation.email, actions);
   const t = useTranslations('team.pending');
   const roles = useTranslations('roles');
   const language = useLocale();
@@ -63,6 +86,7 @@ function InvitationLine({ invitation, timeZone, onOpen }: InvitationLineProps) {
     <ListRow
       accessibilityLabel={t('actions', { email: invitation.email })}
       leading={<IconTile name="mail" tone={isExpired ? 'warning' : 'neutral'} />}
+      menu={menu}
       onPress={() => {
         onOpen(invitation);
       }}
@@ -77,12 +101,14 @@ function InvitationLine({ invitation, timeZone, onOpen }: InvitationLineProps) {
             })
       }
       subtitleTone={isExpired ? 'warning' : 'muted'}
+      swipes={swipes}
       title={invitation.email}
     />
   );
 }
 
 type MemberLineProps = {
+  actions?: RowActionSet;
   member: Member;
   isYou: boolean;
   canManage: boolean;
@@ -90,7 +116,8 @@ type MemberLineProps = {
 };
 
 /** One member: their initials, name, role and address; one this person may manage opens a menu. */
-function MemberLine({ member, isYou, canManage, onOpen }: MemberLineProps) {
+function MemberLine({ actions, member, isYou, canManage, onOpen }: MemberLineProps) {
+  const { menu, swipes } = useRowActions(member.name, canManage ? actions : undefined);
   const t = useTranslations('team.members');
   const words = useTranslations('teamApp');
   const roles = useTranslations('roles');
@@ -99,6 +126,7 @@ function MemberLine({ member, isYou, canManage, onOpen }: MemberLineProps) {
     <ListRow
       accessibilityLabel={canManage ? t('actionsFor', { name: member.name }) : undefined}
       leading={<InitialsAvatar name={member.name} size="sm" />}
+      menu={menu}
       onPress={
         canManage
           ? () => {
@@ -108,6 +136,7 @@ function MemberLine({ member, isYou, canManage, onOpen }: MemberLineProps) {
       }
       pressOpens="menu"
       subtitle={`${roles(member.role)} · ${member.email}`}
+      swipes={swipes}
       title={isYou ? words('you', { name: member.name }) : member.name}
     />
   );
@@ -144,6 +173,7 @@ export function TeamScreen(props: TeamScreenProps) {
         onRetry={props.onRetry}
         render={(member) => (
           <MemberLine
+            actions={props.memberActions?.(member)}
             canManage={
               member.userId !== props.actorUserId && canManageMember(props.actorRole, member.role)
             }
@@ -153,6 +183,7 @@ export function TeamScreen(props: TeamScreenProps) {
           />
         )}
         rows={props.members}
+        summary={props.total === undefined ? undefined : t('count', { count: props.total.total })}
         top={
           <View className="gap-5">
             {invitations.length > 0 && (
@@ -160,6 +191,7 @@ export function TeamScreen(props: TeamScreenProps) {
                 <ListCard inset="leading">
                   {invitations.map((invitation) => (
                     <InvitationLine
+                      actions={props.invitationActions?.(invitation)}
                       invitation={invitation}
                       key={invitation.id}
                       onOpen={props.onInvitation}

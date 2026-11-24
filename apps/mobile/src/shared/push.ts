@@ -1,7 +1,7 @@
 import { buyerPushDataSchema, type BuyerPushData } from '@mela/contracts';
 import { useAndroidPushChannel, useRegisterThisPhone, useTappedPush } from '@mela/native/push';
+import { useToast } from '@mela/native/toast';
 import { useRouter, type Href } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { api, APP, useCurrentSession } from './session';

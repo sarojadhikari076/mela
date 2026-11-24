@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
+import { countArgs, type ListTotal } from '../../shared/paging';
 
 export type ActivityScreenProps = {
   search: string;
@@ -21,6 +22,8 @@ export type ActivityScreenProps = {
   onMore: () => void;
   isRefreshing: boolean;
   onRefresh: () => void;
+  /** The first page, which says how many entries there are in all. */
+  total?: ListTotal;
 };
 
 const EVERYTHING = 'ALL';
@@ -65,6 +68,7 @@ export function ActivityScreen(props: ActivityScreenProps) {
       onRetry={props.onRetry}
       render={(entry) => <EntryLine entry={entry} timeZone={props.timeZone} />}
       rows={props.entries}
+      summary={props.total === undefined ? undefined : t('count', countArgs(props.total))}
       top={
         <View className="gap-4">
           <ListSearch label={t('search')} onChange={props.onSearch} value={props.search} />

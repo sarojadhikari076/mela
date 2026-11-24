@@ -9,7 +9,7 @@ import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { RefundLine } from '../features/console/console-lists';
+import { RefundLine, countWords } from '../features/console/console-lists';
 import { refundsQuery } from '../features/console/console-queries';
 import { useConsoleAction } from '../features/console/use-console-action';
 import { Choice } from '../shared/choice';
@@ -79,6 +79,7 @@ export default function ConsoleRefundsRoute() {
           />
         )}
         rows={refunds.data?.pages.flatMap(({ items }) => items)}
+        summary={countWords(refunds.data?.pages[0], 'refund', 'refunds')}
         top={
           <View className="gap-3">
             <Choice

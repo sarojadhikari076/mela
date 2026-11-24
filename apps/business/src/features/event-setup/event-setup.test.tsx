@@ -87,6 +87,11 @@ function tickets(change: Partial<TicketsScreenProps> = {}): TicketsScreenProps {
     onCategory: jest.fn(),
     onAddTicket: jest.fn(),
     onTicket: jest.fn(),
+    menuOf: (ticket) => ({
+      title: ticket.name,
+      cancel: 'Keep',
+      actions: [{ label: 'Edit', icon: 'edit', onPress: jest.fn() }],
+    }),
     onMoveTicket: jest.fn(),
     onReorderCategories: jest.fn(),
     ...change,
@@ -173,7 +178,8 @@ describe('setting an event up in Mela Business (M6, decision 1023)', () => {
     expect(props.onTicket).toHaveBeenCalledWith(CAMPING);
     await fireEvent.press(screen.getByLabelText('Weekend: category actions'));
     expect(props.onCategory).toHaveBeenCalledWith(WEEKEND);
-    await fireEvent.press(screen.getByText('Add ticket'));
+    // A ticket is added from its category's heading, by the menu (1082).
+    await fireEvent.press(screen.getByLabelText('Add ticket, Weekend'));
     expect(props.onAddTicket).toHaveBeenCalledWith(WEEKEND.id);
   });
 

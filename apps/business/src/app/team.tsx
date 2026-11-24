@@ -47,8 +47,10 @@ export default function TeamRoute() {
         actorUserId={user.id}
         failed={members.isError}
         hasMore={members.hasNextPage}
+        invitationActions={menus.invitationActions}
         invitations={invitations.data}
         isRefreshing={pull.isRefreshing}
+        memberActions={menus.memberActions}
         members={members.data?.pages.flatMap(({ items }) => items)}
         onInvitation={menus.openInvitation}
         onInvite={() => {
@@ -69,6 +71,7 @@ export default function TeamRoute() {
         role={role}
         search={search}
         timeZone={organisation.timeZone}
+        total={members.data?.pages[0]}
       />
     </>
   );

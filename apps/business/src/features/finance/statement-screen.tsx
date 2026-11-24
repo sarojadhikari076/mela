@@ -4,11 +4,13 @@ import type { IconName } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { PagedList } from '@mela/native/ui/paged-list';
 import { ListRow } from '@mela/native/ui/row';
+import type { RowMenu } from '@mela/native/ui/row-actions';
 import { Button } from 'heroui-native';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
+import { countArgs, type ListTotal } from '../../shared/paging';
 
 export type StatementScreenProps = {
   currencies: readonly CurrencyCode[];
@@ -29,9 +31,17 @@ export type StatementScreenProps = {
   onMore: () => void;
   isRefreshing: boolean;
   onRefresh: () => void;
+  /** The first page, which says how many entries there are in all. */
+  total?: ListTotal;
+  /** Opens the order an entry came from, from its long press (decision 1082). */
+  onOpenOrder?: (orderId: string) => void;
 };
 
-type EntryLineProps = { entry: LedgerEntry; timeZone: string; now: number };
+type EntryLineProps = Pick<StatementScreenProps, 'onOpenOrder'> & {
+  entry: LedgerEntry;
+  timeZone: string;
+  now: number;
+};
 
 /** Each kind of movement's icon: an order paid, money going back, a fee, a payout. */
 const KIND_ICONS: Record<LedgerEntry['kind'], IconName> = {
@@ -49,8 +59,27 @@ const KIND_ICONS: Record<LedgerEntry['kind'], IconName> = {
  * One movement as a ledger line (decision 1015): what it was, its tile green when money came in;
  * when, and for which event and order, under it; the amount at the end, and until when it's held.
  */
-function EntryLine({ entry, timeZone, now }: EntryLineProps) {
+function EntryLine({ entry, timeZone, now, onOpenOrder }: EntryLineProps) {
   const t = useTranslations('finance.statement');
+  const cancel = useTranslations('slot');
+  const { order } = entry;
+  // A statement has no page of its own to open, so a long press offers the order behind a line.
+  const menu: RowMenu | undefined =
+    onOpenOrder && order
+      ? {
+          title: order.code,
+          cancel: cancel('cancel'),
+          actions: [
+            {
+              label: t('openOrder'),
+              icon: 'chevronRight',
+              onPress: () => {
+                onOpenOrder(order.id);
+              },
+            },
+          ],
+        }
+      : undefined;
   const language = useLocale();
   const zone = { timeZone, language };
   const isHeld = entry.availableAt !== null && Date.parse(entry.availableAt) > now;
@@ -63,6 +92,7 @@ function EntryLine({ entry, timeZone, now }: EntryLineProps) {
           tone={entry.amount.amountMinor < 0 ? 'neutral' : 'success'}
         />
       }
+      menu={menu}
       subtitle={[
         isHeld && entry.availableAt
           ? t('heldUntil', { date: formatDayMonthIn(entry.availableAt, zone) })
@@ -100,8 +130,16 @@ export function StatementScreen(props: StatementScreenProps) {
       onMore={props.onMore}
       onRefresh={props.onRefresh}
       onRetry={props.onRetry}
-      render={(entry) => <EntryLine entry={entry} now={props.now} timeZone={props.timeZone} />}
+      render={(entry) => (
+        <EntryLine
+          entry={entry}
+          now={props.now}
+          onOpenOrder={props.onOpenOrder}
+          timeZone={props.timeZone}
+        />
+      )}
       rows={props.entries}
+      summary={props.total === undefined ? undefined : t('count', countArgs(props.total))}
       top={
         <View className="gap-4">
           {props.currencies.length > 1 && (

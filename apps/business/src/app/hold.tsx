@@ -4,9 +4,9 @@ import {
   bookingsControllerMove,
 } from '@mela/api-client';
 import type { CalendarSlot } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { Alert } from 'react-native';
 import { useTranslations } from 'use-intl';
 

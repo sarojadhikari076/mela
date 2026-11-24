@@ -7,11 +7,21 @@ import {
   useContext,
   type ReactNode,
 } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, View, type GestureResponderEvent } from 'react-native';
 
 import { Text } from '../text';
 
 import { Icon, type IconName } from './icon';
+import {
+  RowMenuHost,
+  rowAccessibility,
+  rowExtras,
+  SwipeRow,
+  useGuardedPress,
+  type RowAction,
+  type RowMenu,
+  type RowSwipes,
+} from './row-actions';
 
 /** What a row's second line says by its colour, beside its words. */
 export type RowTone = 'muted' | 'warning' | 'danger' | 'success';
@@ -73,6 +83,10 @@ export type ListRowProps = {
   isSelected?: boolean;
   /** Its title in the danger colour, for a row that ends something, such as signing out. */
   isDestructive?: boolean;
+  /** A long press's menu (1082): iOS's context menu over the lifted row, Android's sheet. */
+  menu?: RowMenu;
+  /** What a swipe across the row reveals (decision 1082): one from the start, a few from the end. */
+  swipes?: RowSwipes;
 };
 
 type RowWordsProps = Pick<
@@ -190,10 +204,13 @@ export function ListRow({
   isDisabled = false,
   isSelected,
   pressOpens = 'page',
+  menu,
+  swipes,
   ...words
 }: ListRowProps) {
   const look = useListLook();
   const end = rowEnd({ onPress, isSelected, accessory, pressOpens, ...words });
+  const extras = rowExtras(menu, swipes);
   const content = (
     <View className={cn('min-h-12 flex-row items-center gap-3 py-2', ROW_PADDING[look])}>
       {leading}
@@ -210,44 +227,49 @@ export function ListRow({
     </View>
   );
 
-  if (accessory !== undefined) {
-    return (
-      <View className="flex-row items-center">
-        <View className="flex-1">
-          <PressableRow
-            accessibilityHint={accessibilityHint}
-            accessibilityLabel={accessibilityLabel}
-            isDisabled={isDisabled}
-            isSelected={isSelected}
-            onPress={onPress}
-            onPressIn={onPressIn}
-          >
-            {content}
-          </PressableRow>
-        </View>
-        <View className={look === 'plain' ? 'pr-5' : 'pr-4'}>{accessory}</View>
-      </View>
-    );
-  }
+  const pressable = (
+    <RowMenuHost menu={menu}>
+      <PressableRow
+        accessibilityHint={accessibilityHint}
+        accessibilityLabel={accessibilityLabel}
+        actions={extras.actions}
+        isDisabled={isDisabled}
+        isSelected={isSelected}
+        onLongPress={extras.onLongPress}
+        onPress={onPress}
+        onPressIn={onPressIn}
+      >
+        {content}
+      </PressableRow>
+    </RowMenuHost>
+  );
 
   return (
-    <PressableRow
-      accessibilityHint={accessibilityHint}
-      accessibilityLabel={accessibilityLabel}
-      isDisabled={isDisabled}
-      isSelected={isSelected}
-      onPress={onPress}
-      onPressIn={onPressIn}
-    >
-      {content}
-    </PressableRow>
+    <SwipeRow ground={look === 'plain' ? 'page' : 'card'} swipes={swipes}>
+      {accessory === undefined ? (
+        pressable
+      ) : (
+        <View className="flex-row items-center">
+          <View className="flex-1">{pressable}</View>
+          <View className={look === 'plain' ? 'pr-5' : 'pr-4'}>{accessory}</View>
+        </View>
+      )}
+    </SwipeRow>
   );
 }
 
 export type PressableRowProps = Pick<
   ListRowProps,
-  'onPress' | 'onPressIn' | 'accessibilityLabel' | 'accessibilityHint' | 'isDisabled' | 'isSelected'
-> & { children: ReactNode };
+  'onPressIn' | 'accessibilityLabel' | 'accessibilityHint' | 'isDisabled' | 'isSelected'
+> & {
+  /** Given its event, which a long-press menu's link reads to keep the press the row's own. */
+  onPress?: (event?: GestureResponderEvent) => void;
+  children: ReactNode;
+  /** Android's long press, for the row's menu. */
+  onLongPress?: () => void;
+  /** What VoiceOver and TalkBack offer beside the press: the row's swipes and menu. */
+  actions?: readonly RowAction[];
+};
 
 /** A row's press: lit as iOS's rows light, or rippled on Android; plain where it opens nothing. */
 export function PressableRow({
@@ -257,11 +279,18 @@ export function PressableRow({
   accessibilityHint,
   isDisabled = false,
   isSelected,
+  onLongPress,
+  actions = [],
   children,
 }: PressableRowProps) {
-  if (!onPress) {
+  const press = useGuardedPress(onPress);
+  if (!onPress && !onLongPress) {
     return (
-      <View accessibilityLabel={accessibilityLabel} accessible={accessibilityLabel !== undefined}>
+      <View
+        accessibilityLabel={accessibilityLabel}
+        accessible={accessibilityLabel !== undefined || actions.length > 0}
+        {...rowAccessibility(actions)}
+      >
         {children}
       </View>
     );
@@ -269,6 +298,8 @@ export function PressableRow({
 
   return (
     <PressableFeedback
+      {...rowAccessibility(actions)}
+      onLongPress={onLongPress}
       accessibilityHint={accessibilityHint}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
@@ -276,7 +307,7 @@ export function PressableRow({
       animation={false}
       className={cn(isDisabled && 'opacity-50')}
       isDisabled={isDisabled}
-      onPress={onPress}
+      onPress={press}
       onPressIn={onPressIn}
     >
       {Platform.OS === 'ios' ? <PressableFeedback.Highlight /> : <PressableFeedback.Ripple />}

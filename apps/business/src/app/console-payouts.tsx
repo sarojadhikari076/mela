@@ -3,16 +3,17 @@ import { BANK_PAYOUT_STATUSES, type BankPayoutStatus, type PlatformPayout } from
 import { formatDate, formatMoney, PAYOUT_STATUS_LABELS } from '@mela/i18n';
 import { confirm, showMenu } from '@mela/native/action-menu';
 import { usePull } from '@mela/native/pull';
+import { useToast } from '@mela/native/toast';
 import { Icon } from '@mela/native/ui/icon';
 import { PagedList } from '@mela/native/ui/paged-list';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
-import { Button, useToast } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import type { ConsoleAction } from '../features/console/console-actions';
-import { PayoutLine } from '../features/console/console-lists';
+import { PayoutLine, countWords } from '../features/console/console-lists';
 import { CONSOLE_KEY, payoutsQuery } from '../features/console/console-queries';
 import { useConsoleAction } from '../features/console/use-console-action';
 import { Choice } from '../shared/choice';
@@ -145,6 +146,7 @@ export default function ConsolePayoutsRoute() {
           />
         )}
         rows={rows}
+        summary={countWords(payouts.data?.pages[0], 'payout', 'payouts')}
         top={
           <View className="gap-4">
             <Choice

@@ -1,8 +1,8 @@
 import { activeMembership, pushDataSchema, type PushData } from '@mela/contracts';
 import { useAndroidPushChannel, useTappedPush } from '@mela/native/push';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, type Href } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { deviceAccountsQuery, useSwitchAccount } from './accounts';

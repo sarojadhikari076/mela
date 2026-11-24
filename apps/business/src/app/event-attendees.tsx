@@ -1,5 +1,7 @@
+import { roleCan } from '@mela/contracts';
 import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { openURL } from 'expo-linking';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
@@ -42,6 +44,19 @@ export default function EventAttendeesRoute() {
         hasMore={attendees.hasNextPage}
         isRefreshing={pull.isRefreshing}
         isSharing={csv.isBusy}
+        onChangeHolder={
+          organisation !== null && roleCan(organisation.role, 'write', 'Order')
+            ? (attendee) => {
+                router.push({
+                  pathname: '/order-holder',
+                  params: { orderId: attendee.orderId, ticketId: attendee.id },
+                });
+              }
+            : undefined
+        }
+        onEmail={(email) => {
+          void openURL(`mailto:${email}`);
+        }}
         onMore={() => {
           if (!attendees.isFetchingNextPage) {
             void attendees.fetchNextPage();
@@ -64,6 +79,7 @@ export default function EventAttendeesRoute() {
           });
         }}
         search={search}
+        total={attendees.data?.pages[0]}
       />
     </>
   );

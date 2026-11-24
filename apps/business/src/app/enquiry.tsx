@@ -1,5 +1,5 @@
+import { useToast } from '@mela/native/toast';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { useLogEnquiry } from '../features/calendar/log-enquiry';

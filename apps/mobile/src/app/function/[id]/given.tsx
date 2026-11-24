@@ -1,9 +1,9 @@
 import { attempt, giftsControllerUngive } from '@mela/api-client';
 import type { GivenGift } from '@mela/contracts';
 import { confirm } from '@mela/native/action-menu';
+import { useToast } from '@mela/native/toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { GivenScreen } from '../../../features/gifts/given-screen';

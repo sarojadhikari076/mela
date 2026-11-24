@@ -436,7 +436,14 @@
       "more": "Loading more…",
       "failed": "The bookings couldn’t load.",
       "retry": "Try again",
-      "dueShort": "due"
+      "dueShort": "due",
+      "count": "{count, plural, one {# booking} other {# bookings}}",
+      "row": {
+        "call": "Call",
+        "payment": "Payment",
+        "recordPayment": "Record a payment",
+        "open": "Open booking"
+      }
     },
     "booking": {
       "details": "Details",
@@ -522,7 +529,8 @@
       "guestsClosed": "Answers closed {day}",
       "guestsArrived": "{arrived} of {coming} arrived",
       "guestsArrivedLabel": "Guests the door has let in",
-      "guestsTitle": "Guests"
+      "guestsTitle": "Guests",
+      "addPayment": "Add payment"
     },
     "appointmentKind": {
       "VISIT": "Visit",
@@ -734,6 +742,13 @@
       "remind": "Remind",
       "remindLabel": "Remind {family} on WhatsApp",
       "remindVia": "Remind {family}",
+      "row": {
+        "open": "Open booking",
+        "remind": "Send a reminder",
+        "remindShort": "Remind",
+        "recordPayment": "Record a payment",
+        "payment": "Payment"
+      },
       "failed": "The takings couldn’t load.",
       "retry": "Try again",
       "byCashier": "By cashier"
@@ -792,6 +807,7 @@
     "failed": "The function sheet couldn’t load.",
     "retry": "Try again",
     "openSheet": "Function sheet",
+    "row": { "open": "Open function sheet" },
     "callShort": "Call",
     "noAddOns": "No add-ons"
   },
@@ -1290,7 +1306,21 @@
         "hint": "Try part of a name or an email address."
       },
       "ordersCount": "{count, plural, one {{count, number, count} order} other {{count, number, count} orders}}",
-      "lastOn": "Last {when}"
+      "lastOn": "Last {when}",
+      "count": "{capped, select, yes {{count, number}+ buyers} other {{count, plural, one {# buyer} other {# buyers}}}}",
+      "row": {
+        "showOrders": "Show their orders",
+        "call": "Call",
+        "email": "Email"
+      }
+    },
+    "count": "{capped, select, yes {{count, number}+ orders} other {{count, plural, one {# order} other {# orders}}}}",
+    "row": {
+      "open": "Open order",
+      "resend": "Resend",
+      "share": "Share",
+      "refund": "Refund",
+      "cancel": "Cancel"
     },
     "tab": "Orders",
     "segments": {
@@ -1435,6 +1465,9 @@
     "tab": "Issues",
     "failed": "We couldn’t load the issues. Check your connection and try again.",
     "retry": "Try again",
+    "count": "{count, plural, one {# issue} other {# issues}}",
+    "countCapped": "{count, number, count}+ issues",
+    "row": { "open": "Open issue" },
     "logAction": "Log",
     "notFoundApp": "This issue isn’t here any more.",
     "event": "Event",
@@ -1454,7 +1487,18 @@
       "search": "Search events",
       "filterStatus": "Filter by status",
       "allEvents": "All events",
-      "noSales": "No sales yet"
+      "noSales": "No sales yet",
+      "count": "{count, plural, one {# event} other {# events}}",
+      "countCapped": "{count, number, count}+ events",
+      "row": {
+        "open": "Open event",
+        "door": "Door",
+        "boxOffice": "Box office",
+        "edit": "Edit details",
+        "share": "Share link",
+        "shareShort": "Share",
+        "seePage": "See the event page"
+      }
     },
     "labels": {
       "status": {
@@ -1663,6 +1707,14 @@
     "noMatchHint": "Try another search or status.",
     "failed": "The guest list didn't open. Check the internet and try again.",
     "retry": "Try again",
+    "count": "{capped, select, yes {{count, number}+ guests} other {{count, plural, one {# guest} other {# guests}}}}",
+    "row": {
+      "open": "Open guest",
+      "order": "Open order",
+      "email": "Email",
+      "revoke": "Take off the list",
+      "remove": "Remove"
+    },
     "revoked": "{name} is off the list",
     "revokeTitle": "Take {name} off the guest list?",
     "revokeBody": "{count, plural, one {Their ticket stops working at the door, and the place goes back to {ticket}. Nobody is emailed.} other {Their {count, number, count} tickets stop working at the door, and the places go back to {ticket}. Nobody is emailed.}}",
@@ -1818,6 +1870,8 @@
       "currency": "Currency",
       "shareStatement": "Statement (CSV)",
       "shareDoorFees": "Door fees (CSV)",
+      "openOrder": "Open order",
+      "count": "{capped, select, yes {{count, number}+ entries} other {{count, plural, one {# entry} other {# entries}}}}",
       "empty": {
         "title": "No entries",
         "none": "Nothing has been added in this currency yet."
@@ -2148,6 +2202,13 @@
       "role": "Role",
       "submit": "Save role",
       "saved": "{name}'s role changed"
+    },
+    "count": "{count, plural, one {# member} other {# members}}",
+    "row": {
+      "role": "Role",
+      "remove": "Remove",
+      "resend": "Resend",
+      "withdraw": "Withdraw"
     },
     "members": {
       "label": "Team members",
@@ -2536,6 +2597,7 @@
   },
   "audit": {
     "title": "Audit log",
+    "count": "{capped, select, yes {{count, number}+ entries} other {{count, plural, one {# entry} other {# entries}}}}",
     "description": "A permanent record of sensitive changes. Entries can’t be edited or removed.",
     "forbidden": "Only owners and admins can see the audit log",
     "filterCategory": "Filter by category",
@@ -2861,7 +2923,14 @@
     "filtered": "Try another name, email or code.",
     "failed": "Attendees couldn’t load. Check the internet and try again.",
     "retry": "Try again",
-    "openOrder": "Open order {code}"
+    "openOrder": "Open order {code}",
+    "count": "{capped, select, yes {{count, number}+ attendees} other {{count, plural, one {# attendee} other {# attendees}}}}",
+    "row": {
+      "openOrder": "Open order",
+      "changeHolder": "Change who it is for",
+      "change": "Change",
+      "email": "Email"
+    }
   },
   "newEvent": {
     "steps": {
@@ -3428,6 +3497,11 @@
     "deleteBody": "Nobody has used this code, so nothing else changes.",
     "deleteConfirm": "Delete code",
     "deleted": "{code} deleted",
+    "count": "{count, plural, one {# promo code} other {# promo codes}}",
+    "row": {
+      "edit": "Edit",
+      "delete": "Delete"
+    },
     "columns": {
       "code": "Code",
       "appliesTo": "Applies to",

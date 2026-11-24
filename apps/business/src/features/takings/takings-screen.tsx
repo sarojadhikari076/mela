@@ -32,6 +32,8 @@ type TakingsScreenProps = {
   onRetry: () => void;
   onOpen: (bookingId: string) => void;
   onRemind: (booking: MoneyDue['bookings'][number]) => void;
+  /** Records money a family brought, from their line; absent for a role that can't. */
+  onRecordPayment?: (bookingId: string) => void;
 };
 
 /**
@@ -80,7 +82,12 @@ export function TakingsScreen(props: TakingsScreenProps) {
       </View>
       {tab === 'takings' && takings && <TakingsList range={range} takings={takings} />}
       {tab === 'due' && due && (
-        <MoneyDueList due={due} onOpen={props.onOpen} onRemind={props.onRemind} />
+        <MoneyDueList
+          due={due}
+          onOpen={props.onOpen}
+          onRecordPayment={props.onRecordPayment}
+          onRemind={props.onRemind}
+        />
       )}
       {(tab === 'takings' ? takings : due) === undefined && <Loading {...props} />}
     </TabScroll>

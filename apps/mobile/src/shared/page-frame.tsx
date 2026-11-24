@@ -23,7 +23,7 @@ export function PageScroll({ children, hasFields = false, refreshControl }: Page
     <Screen edges={SCROLLS_BELOW_HEADER}>
       <ScrollView
         automaticallyAdjustKeyboardInsets={hasFields}
-        contentContainerClassName="gap-5 px-5 pb-3 pt-2"
+        contentContainerClassName="grow gap-5 px-5 pb-3 pt-2"
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode={hasFields ? 'interactive' : 'none'}
         keyboardShouldPersistTaps="handled"

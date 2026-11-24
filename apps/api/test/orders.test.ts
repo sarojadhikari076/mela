@@ -4,6 +4,7 @@ import {
   audienceListSchema,
   eventSalesListSchema,
   orderDetailSchema,
+  ORDER_STATUSES,
   orderListSchema,
   salesSummarySchema,
   salesTrendSchema,
@@ -323,6 +324,98 @@ describe('orders in the dashboard', () => {
     expect(all.total).toBe(2);
     expect(all.items[0]?.eventName).toBe('Riverside Festival');
     expect(one.items.map(({ eventId: id }) => id)).toEqual([first]);
+  });
+
+  describe("each status's count, for the list's tabs", () => {
+    const none = { ALL: 0, PAID: 0, PARTIALLY_REFUNDED: 0, REFUNDED: 0, CANCELLED: 0 };
+    let ours: string;
+    let rival: string;
+    let first: string;
+    let second: string;
+
+    const list = async (path: string, account = stranger, org = ours) =>
+      orderListSchema.parse((await get(path, account, org).expect(200)).body);
+
+    beforeAll(async () => {
+      ({ id: ours } = await createOrganization(app, stranger));
+      ({ id: rival } = await createOrganization(app, owner));
+      first = await newEvent(stranger, ours);
+      second = await newEvent(stranger, ours);
+
+      const inFirst = { organizationId: ours, eventId: first };
+
+      await addOrder({ ...inFirst, firstName: 'Grace' });
+      await addOrder(inFirst);
+      await addOrder({ ...inFirst, status: 'REFUNDED' });
+      await addOrder({ ...inFirst, firstName: 'Grace', status: 'CANCELLED' });
+      await addOrder({ organizationId: ours, eventId: second, status: 'PARTIALLY_REFUNDED' });
+
+      // Another organisation's Graces, one in each state, which no count of ours may include.
+      const theirs = await newEvent(owner, rival);
+
+      for (const status of ORDER_STATUSES) {
+        await addOrder({ organizationId: rival, eventId: theirs, firstName: 'Grace', status });
+      }
+    });
+
+    it("counts each state across the organisation, and never another organisation's", async () => {
+      await expect(list('/orders')).resolves.toMatchObject({
+        total: 5,
+        counts: { ALL: 5, PAID: 2, PARTIALLY_REFUNDED: 1, REFUNDED: 1, CANCELLED: 1 },
+      });
+      expect((await list('/orders', owner, rival)).counts).toEqual({
+        ALL: 4,
+        PAID: 1,
+        PARTIALLY_REFUNDED: 1,
+        REFUNDED: 1,
+        CANCELLED: 1,
+      });
+    });
+
+    it('keeps every count when a status is chosen, so the other tabs still say what they hold', async () => {
+      const refunded = await list('/orders?status=REFUNDED');
+
+      expect(refunded.items.map(({ status }) => status)).toEqual(['REFUNDED']);
+      expect(refunded.total).toBe(1);
+      expect(refunded.counts).toEqual((await list('/orders')).counts);
+    });
+
+    it('counts under the search, the event and the days, whatever status is chosen', async () => {
+      const graces = { ...none, ALL: 2, PAID: 1, CANCELLED: 1 };
+
+      expect((await list('/orders?q=grace')).counts).toEqual(graces);
+      expect((await list('/orders?q=grace&status=PAID')).counts).toEqual(graces);
+      expect((await list(`/orders?eventId=${second}`)).counts).toEqual({
+        ...none,
+        ALL: 1,
+        PARTIALLY_REFUNDED: 1,
+      });
+      expect((await list('/orders?from=2031-01-01')).counts).toEqual(none);
+      expect((await list('/orders?q=nobody')).counts).toEqual(none);
+    });
+
+    it("counts only the event's own orders on its list", async () => {
+      expect((await list(`/events/${first}/orders?status=CANCELLED`)).counts).toEqual({
+        ...none,
+        ALL: 4,
+        PAID: 2,
+        REFUNDED: 1,
+        CANCELLED: 1,
+      });
+    });
+
+    it('counts only the events an event manager works', async () => {
+      const manager = await createAccount(app);
+
+      await addMember(app, ours, manager, 'event_manager');
+      await assignToEvent(app, ours, second, manager);
+
+      expect((await list('/orders', manager)).counts).toEqual({
+        ...none,
+        ALL: 1,
+        PARTIALLY_REFUNDED: 1,
+      });
+    });
   });
 
   it.each([

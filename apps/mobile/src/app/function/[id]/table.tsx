@@ -1,7 +1,7 @@
 import type { TableEntry } from '@mela/buyer-core';
 import { confirm, showMenu } from '@mela/native/action-menu';
+import { useToast } from '@mela/native/toast';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { TableScreen } from '../../../features/gifts/table-screen';

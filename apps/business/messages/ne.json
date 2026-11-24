@@ -436,7 +436,14 @@
       "more": "थप लोड हुँदैछ…",
       "failed": "बुकिङहरू खुल्न सकेनन्।",
       "retry": "फेरि प्रयास गर्नुहोस्",
-      "dueShort": "बाँकी"
+      "dueShort": "बाँकी",
+      "count": "{count, plural, other {# बुकिङ}}",
+      "row": {
+        "call": "फोन",
+        "payment": "भुक्तानी",
+        "recordPayment": "भुक्तानी लेख्नुहोस्",
+        "open": "बुकिङ खोल्नुहोस्"
+      }
     },
     "booking": {
       "details": "विवरण",
@@ -522,7 +529,8 @@
       "guestsClosed": "{day} मा जवाफ बन्द भयो",
       "guestsArrived": "{coming} मध्ये {arrived} जना आइपुगे",
       "guestsArrivedLabel": "ढोकाले भित्र पठाएका पाहुना",
-      "guestsTitle": "पाहुना"
+      "guestsTitle": "पाहुना",
+      "addPayment": "भुक्तानी थप"
     },
     "appointmentKind": {
       "VISIT": "हल हेर्न",
@@ -734,6 +742,13 @@
       "remind": "सम्झाउनुहोस्",
       "remindLabel": "{family} लाई WhatsApp मा सम्झाउनुहोस्",
       "remindVia": "{family} लाई सम्झाउनुहोस्",
+      "row": {
+        "open": "बुकिङ खोल्नुहोस्",
+        "remind": "सम्झना पठाउनुहोस्",
+        "remindShort": "सम्झाउ",
+        "recordPayment": "भुक्तानी लेख्नुहोस्",
+        "payment": "भुक्तानी"
+      },
       "failed": "संकलन खुल्न सकेन।",
       "retry": "फेरि प्रयास गर्नुहोस्",
       "byCashier": "क्यासियर अनुसार"
@@ -792,6 +807,7 @@
     "failed": "समारोह पाना खुल्न सकेन।",
     "retry": "फेरि प्रयास गर्नुहोस्",
     "openSheet": "समारोह पाना",
+    "row": { "open": "समारोह पाना खोल्नुहोस्" },
     "callShort": "फोन",
     "noAddOns": "कुनै थप सेवा छैन"
   },
@@ -1290,7 +1306,21 @@
         "hint": "नाम वा इमेल ठेगानाको केही भाग प्रयास गर्नुहोस्।"
       },
       "ordersCount": "{count, number, count} अर्डर",
-      "lastOn": "पछिल्लो {when}"
+      "lastOn": "पछिल्लो {when}",
+      "count": "{capped, select, yes {{count, number}+ किन्ने} other {{count, plural, other {# किन्ने}}}}",
+      "row": {
+        "showOrders": "उहाँका अर्डर हेर्नुहोस्",
+        "call": "फोन",
+        "email": "इमेल"
+      }
+    },
+    "count": "{capped, select, yes {{count, number}+ अर्डर} other {{count, plural, other {# अर्डर}}}}",
+    "row": {
+      "open": "अर्डर खोल्नुहोस्",
+      "resend": "फेरि पठाउ",
+      "share": "सेयर",
+      "refund": "फिर्ता",
+      "cancel": "रद्द"
     },
     "tab": "अर्डर",
     "segments": {
@@ -1435,6 +1465,9 @@
     "tab": "समस्या",
     "failed": "समस्याहरू खुलेनन्। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।",
     "retry": "फेरि प्रयास गर्नुहोस्",
+    "count": "{count, plural, other {# समस्या}}",
+    "countCapped": "{count, number, count}+ समस्या",
+    "row": { "open": "समस्या खोल्नुहोस्" },
     "logAction": "दर्ता",
     "notFoundApp": "यो समस्या अब यहाँ छैन।",
     "event": "कार्यक्रम",
@@ -1454,7 +1487,18 @@
       "search": "कार्यक्रमहरू खोज्नुहोस्",
       "filterStatus": "स्थितिअनुसार छान्नुहोस्",
       "allEvents": "सबै कार्यक्रम",
-      "noSales": "अहिलेसम्म कुनै बिक्री छैन"
+      "noSales": "अहिलेसम्म कुनै बिक्री छैन",
+      "count": "{count, plural, other {# कार्यक्रम}}",
+      "countCapped": "{count, number, count}+ कार्यक्रम",
+      "row": {
+        "open": "कार्यक्रम खोल्नुहोस्",
+        "door": "ढोका",
+        "boxOffice": "बक्स अफिस",
+        "edit": "विवरण सम्पादन",
+        "share": "लिंक सेयर गर्नुहोस्",
+        "shareShort": "सेयर",
+        "seePage": "कार्यक्रमको पेज हेर्नुहोस्"
+      }
     },
     "labels": {
       "status": {
@@ -1663,6 +1707,14 @@
     "noMatchHint": "अर्को खोज वा स्थिति प्रयास गर्नुहोस्।",
     "failed": "अतिथि सूची खुलेन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।",
     "retry": "फेरि प्रयास गर्नुहोस्",
+    "count": "{capped, select, yes {{count, number}+ अतिथि} other {{count, plural, other {# अतिथि}}}}",
+    "row": {
+      "open": "अतिथि खोल्नुहोस्",
+      "order": "अर्डर खोल्नुहोस्",
+      "email": "इमेल",
+      "revoke": "सूचीबाट हटाउनुहोस्",
+      "remove": "हटाउनुहोस्"
+    },
     "revoked": "{name} सूचीबाट हटाइनुभयो",
     "revokeTitle": "{name} लाई अतिथि सूचीबाट हटाउने?",
     "revokeBody": "{count, plural, one {उहाँको टिकट ढोकामा चल्न छोड्छ, र ठाउँ {ticket} मा फर्किन्छ। कसैलाई इमेल जाँदैन।} other {उहाँका {count, number, count} टिकट ढोकामा चल्न छोड्छन्, र ठाउँहरू {ticket} मा फर्किन्छन्। कसैलाई इमेल जाँदैन।}}",
@@ -1818,6 +1870,8 @@
       "currency": "मुद्रा",
       "shareStatement": "विवरण (CSV)",
       "shareDoorFees": "ढोका शुल्क (CSV)",
+      "openOrder": "अर्डर खोल्नुहोस्",
+      "count": "{capped, select, yes {{count, number}+ प्रविष्टि} other {{count, plural, other {# प्रविष्टि}}}}",
       "empty": {
         "title": "कुनै प्रविष्टि छैन",
         "none": "यो मुद्रामा अहिलेसम्म केही थपिएको छैन।"
@@ -2148,6 +2202,13 @@
       "role": "भूमिका",
       "submit": "भूमिका सेभ गर्नुहोस्",
       "saved": "{name} को भूमिका परिवर्तन भयो"
+    },
+    "count": "{count, plural, other {# सदस्य}}",
+    "row": {
+      "role": "भूमिका",
+      "remove": "हटाउ",
+      "resend": "फेरि पठाउ",
+      "withdraw": "फिर्ता लिउ"
     },
     "members": {
       "label": "टोलीका सदस्य",
@@ -2536,6 +2597,7 @@
   },
   "audit": {
     "title": "गतिविधि लग",
+    "count": "{capped, select, yes {{count, number}+ प्रविष्टि} other {{count, plural, other {# प्रविष्टि}}}}",
     "description": "संवेदनशील परिवर्तनहरूको स्थायी रेकर्ड। प्रविष्टिहरू सम्पादन गर्न वा हटाउन मिल्दैन।",
     "forbidden": "गतिविधि लग मालिक र एडमिनले मात्र हेर्न सक्नुहुन्छ",
     "filterCategory": "वर्गअनुसार फिल्टर गर्नुहोस्",
@@ -2861,7 +2923,14 @@
     "filtered": "अर्को नाम, इमेल वा कोड प्रयास गर्नुहोस्।",
     "failed": "सहभागी खुल्न सकेनन्। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।",
     "retry": "फेरि प्रयास गर्नुहोस्",
-    "openOrder": "अर्डर {code} खोल्नुहोस्"
+    "openOrder": "अर्डर {code} खोल्नुहोस्",
+    "count": "{capped, select, yes {{count, number}+ सहभागी} other {{count, plural, other {# सहभागी}}}}",
+    "row": {
+      "openOrder": "अर्डर खोल्नुहोस्",
+      "changeHolder": "कसका लागि भन्ने बदल्नुहोस्",
+      "change": "बदल्नुहोस्",
+      "email": "इमेल"
+    }
   },
   "newEvent": {
     "steps": {
@@ -3428,6 +3497,11 @@
     "deleteBody": "यो कोड कसैले प्रयोग गरेको छैन, त्यसैले अरू केही परिवर्तन हुँदैन।",
     "deleteConfirm": "कोड मेटाउनुहोस्",
     "deleted": "{code} मेटाइयो",
+    "count": "{count, plural, other {# प्रोमो कोड}}",
+    "row": {
+      "edit": "सम्पादन",
+      "delete": "मेट्नुहोस्"
+    },
     "columns": {
       "code": "कोड",
       "appliesTo": "लागू हुने",

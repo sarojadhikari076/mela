@@ -7,7 +7,7 @@ import {
   useContext,
   type ReactNode,
 } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { Text } from '../text';
 
@@ -129,6 +129,11 @@ type FieldRowProps = {
   description?: string;
   /** The label over the answer, for a paragraph or a control as wide as the row. */
   isStacked?: boolean;
+  /**
+   * A tap anywhere on the row that isn't its control, such as on the label: a field's focus
+   * (decision 1082). For a finger only, since the control reads its own label out.
+   */
+  onPress?: () => void;
 };
 
 /**
@@ -141,11 +146,17 @@ export function FieldRow({
   error,
   description,
   isStacked = false,
+  onPress,
 }: FieldRowProps) {
   const isInvalid = error !== undefined && error !== '';
 
   return (
-    <View className={cn('px-4', isStacked ? 'gap-1 pb-2 pt-3' : '')}>
+    <Pressable
+      accessible={false}
+      className={cn('px-4', isStacked ? 'gap-1 pb-2 pt-3' : '')}
+      disabled={onPress === undefined}
+      onPress={onPress}
+    >
       {isStacked ? (
         <>
           <Text
@@ -163,7 +174,7 @@ export function FieldRow({
         </View>
       )}
       <RowNote description={description} error={error} />
-    </View>
+    </Pressable>
   );
 }
 
@@ -188,8 +199,15 @@ export function SwitchRow({
   icon,
 }: SwitchRowProps) {
   return (
-    <View
+    // A tap on its words flips it too, as iOS's Settings rows do (decision 1082). For a finger
+    // only: the switch reads its own label out.
+    <Pressable
+      accessible={false}
       className={cn('min-h-12 flex-row items-center gap-3 px-4 py-2.5', isDisabled && 'opacity-50')}
+      disabled={isDisabled}
+      onPress={() => {
+        onChange(!value);
+      }}
     >
       {icon !== undefined && <Icon name={icon} size={18} tone="muted" />}
       <View className="flex-1 gap-0.5">
@@ -203,7 +221,7 @@ export function SwitchRow({
         isSelected={value}
         onSelectedChange={onChange}
       />
-    </View>
+    </Pressable>
   );
 }
 

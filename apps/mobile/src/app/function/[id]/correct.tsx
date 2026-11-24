@@ -1,7 +1,7 @@
 import { Text } from '@mela/native/text';
+import { useToast } from '@mela/native/toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 

@@ -1,8 +1,8 @@
 import type { BlessingView } from '@mela/contracts';
 import { showMenu } from '@mela/native/action-menu';
+import { useToast } from '@mela/native/toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useState } from 'react';
 import { Share } from 'react-native';
 import { useTranslations } from 'use-intl';

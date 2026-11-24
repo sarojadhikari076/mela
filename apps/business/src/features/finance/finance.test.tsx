@@ -3,6 +3,7 @@ import type {
   BankPayout,
   EntertainmentTaxReport,
   LedgerBalance,
+  LedgerEntry,
   SalesSummary,
 } from '@mela/contracts';
 import { addDays, formatMoney } from '@mela/i18n';
@@ -13,6 +14,7 @@ import { renderScreen } from '../../../test/render';
 import { BankPayouts, type BankPayoutsProps } from './bank-payouts';
 import { FinanceScreen, type FinanceScreenProps } from './finance-screen';
 import { PayoutForm, type PayoutFormProps } from './payout-form';
+import { StatementScreen } from './statement-screen';
 import { recentTaxPeriods } from './tax-periods';
 import { TaxScreen, type TaxScreenProps } from './tax-screen';
 
@@ -267,5 +269,59 @@ describe('entertainment tax', () => {
 
     await fireEvent.press(screen.getByText('Share the report (CSV)'));
     expect(props.onShare).toHaveBeenCalled();
+  });
+});
+
+describe('the statement’s lines (decision 1082)', () => {
+  it('counts the entries, and opens the order behind a sale from its long press', async () => {
+    const onOpenOrder = jest.fn();
+    const entry = (n: number, order: { id: string; code: string } | null): LedgerEntry => ({
+      id: id(n),
+      kind: 'SALE_PROCEEDS',
+      amount: rupees(100_000),
+      occurredAt: '2026-11-20T10:00:00.000Z',
+      availableAt: null,
+      order,
+      event: null,
+      memo: '',
+    });
+
+    await renderScreen(
+      <StatementScreen
+        currencies={['NPR']}
+        currency="NPR"
+        entries={[entry(1, { id: id(9), code: 'ML-SALE1' }), entry(2, null)]}
+        failed={false}
+        hasMore={false}
+        isRefreshing={false}
+        isSharing={false}
+        now={0}
+        onCurrency={jest.fn()}
+        onMore={jest.fn()}
+        onOpenOrder={onOpenOrder}
+        onRefresh={jest.fn()}
+        onRetry={jest.fn()}
+        onShareDoorFees={jest.fn()}
+        onShareStatement={jest.fn()}
+        timeZone="Asia/Kathmandu"
+        total={{ total: 10_000, isTotalCapped: true }}
+      />,
+    );
+
+    expect(screen.getByText('10,000+ entries')).toBeTruthy();
+    // A line that isn't pressed has no label of its own: the row is the text's nearest parent with actions.
+    let row = screen.getByText(/ML-SALE1/).parent;
+
+    while (row && row.props.accessibilityActions === undefined) {
+      row = row.parent;
+    }
+
+    expect(row).toBeTruthy();
+    if (!row) {
+      return;
+    }
+
+    await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'Open order' } });
+    expect(onOpenOrder).toHaveBeenCalledWith(id(9));
   });
 });

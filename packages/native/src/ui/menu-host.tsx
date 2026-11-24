@@ -5,6 +5,8 @@ import { View } from 'react-native';
 import type { MenuAction } from '../action-menu';
 import { Text } from '../text';
 
+import { BLURRED_BACKDROP } from './picker-sheet';
+
 export type MenuRequest = {
   title: string;
   message?: string;
@@ -52,6 +54,7 @@ export function MenuHost() {
 
   return (
     <BottomSheet
+      {...BLURRED_BACKDROP}
       onDidDismiss={() => {
         setRequest(null);
       }}

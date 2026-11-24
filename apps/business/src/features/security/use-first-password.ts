@@ -1,7 +1,7 @@
 import { attempt, myPasswordControllerSet } from '@mela/api-client';
 import { signInMethodNeededOf, type SignInMethodNeeded } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { useToast } from 'heroui-native';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 

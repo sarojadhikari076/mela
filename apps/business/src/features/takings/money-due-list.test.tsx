@@ -60,6 +60,38 @@ describe('money due in the week ahead (decision 999)', () => {
     expect(onRemind).toHaveBeenCalledWith(GURUNG);
   });
 
+  it('reminds, opens or records a payment from a family’s row, as a swipe or a long press', async () => {
+    const onRemind = jest.fn<(booking: MoneyDue['bookings'][number]) => void>();
+    const onOpen = jest.fn<(id: string) => void>();
+    const onRecordPayment = jest.fn<(id: string) => void>();
+
+    await renderScreen(
+      <MoneyDueList
+        due={DUE}
+        onOpen={onOpen}
+        onRecordPayment={onRecordPayment}
+        onRemind={onRemind}
+      />,
+    );
+
+    const row = screen.getByRole('button', { name: /^Magar family/ });
+    const actions = row.props.accessibilityActions as { name: string }[];
+
+    expect(actions.map(({ name }) => name)).toEqual([
+      'Open booking',
+      'Send a reminder',
+      'Record a payment',
+    ]);
+    await fireEvent(row, 'accessibilityAction', {
+      nativeEvent: { actionName: 'Record a payment' },
+    });
+    await fireEvent(row, 'accessibilityAction', {
+      nativeEvent: { actionName: 'Send a reminder' },
+    });
+    expect(onRecordPayment).toHaveBeenCalledWith(MAGAR.bookingId);
+    expect(onRemind).toHaveBeenCalledWith(MAGAR);
+  });
+
   it('says when nothing is due', async () => {
     await renderScreen(
       <MoneyDueList

@@ -1,13 +1,13 @@
 import { runAuthCallWith } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { ChangePasswordForm } from '../features/security/change-password-form';
 import { securityKey } from '../features/security/security-queries';
 import { auth } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { FormSheet } from '../shared/sheet-page';
 import { useAuthMessages } from '../shared/use-auth-messages';
 
 /**
@@ -22,7 +22,7 @@ export default function ChangePasswordRoute() {
   const messages = useAuthMessages();
 
   return (
-    <SheetPage title={t('formLabel')}>
+    <FormSheet title={t('formLabel')}>
       <ChangePasswordForm
         onSend={async (currentPassword, newPassword) => {
           const problem = await runAuthCallWith(
@@ -39,6 +39,6 @@ export default function ChangePasswordRoute() {
           return problem;
         }}
       />
-    </SheetPage>
+    </FormSheet>
   );
 }

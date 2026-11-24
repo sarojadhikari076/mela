@@ -1,12 +1,13 @@
 import { attempt, venueControllerCreateShift } from '@mela/api-client';
 import { roleCan } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useRouter, type Href } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useRef } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { venueSetupQuery } from '../features/bookings/bookings-query';
+import { useVenueRemove } from '../features/venue-setup/use-venue-remove';
 import { VenueSetupScreen, type VenuePart } from '../features/venue-setup/venue-setup-screen';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useProblem } from '../shared/problem';
@@ -42,6 +43,7 @@ export default function VenueSetupRoute() {
   const { organisation } = useActiveOrganisation();
   const orgId = organisation?.id ?? '';
   const setup = useQuery({ ...venueSetupQuery(orgId), enabled: organisation !== null });
+  const remove = useVenueRemove(orgId);
   const isAdding = useRef(false);
 
   if (organisation === null) {
@@ -93,6 +95,7 @@ export default function VenueSetupRoute() {
         onOpen={(part, id) => {
           router.push({ pathname: SHEETS[part], params: id === undefined ? {} : { id } });
         }}
+        onRemove={remove}
         onOpenTerms={() => {
           router.push('/venue-terms');
         }}

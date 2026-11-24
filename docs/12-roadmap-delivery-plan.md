@@ -577,6 +577,10 @@ record a real payment on it.
 - [x] The owner's UI review answered in both apps: grouped forms with pickers and a date and time
   sheet, tickets and categories dragged into order, the brand colour, a skeleton for each kind of
   page, bar actions and compact spacing (decision 1080; Android and a real phone still to walk)
+- [x] The owner's iPhone review answered: Material 3's type sizes, long-press menus and swipe
+  actions on every list, each list's count and its status pills' counts, short sheets at the foot
+  over a blurred page, labels that focus their field, centred empty states, haptic toasts
+  (decision 1082)
 
 **M5 exit test:** as `admin@mela.com`, refund one ticket of a Riverside order with the two-step
 code, reply to an issue, import five guests from a CSV in Files, and get the sold-out notification

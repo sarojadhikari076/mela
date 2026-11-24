@@ -11,10 +11,11 @@ import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { PickerSheet, type PickerSheetRef } from '@mela/native/ui/picker-sheet';
 import { InsetRows, ListCard, ListRow, type RowTone } from '@mela/native/ui/row';
+import type { RowMenu } from '@mela/native/ui/row-actions';
 import { Section } from '@mela/native/ui/section';
 import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
-import { Card, PressableFeedback, Separator } from 'heroui-native';
+import { Card, cn, PressableFeedback, Separator } from 'heroui-native';
 import { useRef } from 'react';
 import { View } from 'react-native';
 import Sortable from 'react-native-sortables';
@@ -38,6 +39,8 @@ export type TicketsScreenProps = {
   onAddTicket: (categoryId: string) => void;
   /** Opens what can be done to the ticket: edit, copy, pause, move, archive. */
   onTicket: (ticket: TicketTypeView) => void;
+  /** A ticket's long-press menu: what its ⋯ menu lists, from the same handlers. */
+  menuOf: (ticket: TicketTypeView) => RowMenu;
   /** A ticket dropped in its category's list, before the one now after it, or last. */
   onMoveTicket: (ticket: TicketTypeView, beforeTicketTypeId: string | null) => void;
   /** The categories dropped into a new order, every one of them. */
@@ -66,13 +69,15 @@ type TicketLineProps = {
   onOpen: (ticket: TicketTypeView) => void;
   /** Its grip, which a finger holds to drag it, where its list can be reordered. */
   canMove: boolean;
+  menu: RowMenu;
 };
 
 /**
  * One ticket: how it stands, its price and how many are left under its name, a grip at its start
- * to drag it into place, and a menu of what can be done to it.
+ * to drag it into place, and a menu of what can be done to it, from its end and from a long press
+ * (decision 1082). No swipes: the row is dragged by its grip inside a sortable list.
  */
-function TicketLine({ ticket, onOpen, canMove }: TicketLineProps) {
+function TicketLine({ ticket, onOpen, canMove, menu }: TicketLineProps) {
   const t = useTranslations('tickets.card');
   const states = useTranslations('ticketLabels.salesState');
   const words = useTranslations('eventSetup');
@@ -93,6 +98,7 @@ function TicketLine({ ticket, onOpen, canMove }: TicketLineProps) {
           </Sortable.Handle>
         ) : undefined
       }
+      menu={menu}
       onPress={() => {
         onOpen(ticket);
       }}
@@ -113,16 +119,16 @@ function TicketLine({ ticket, onOpen, canMove }: TicketLineProps) {
 
 type CategoryPartProps = Pick<
   TicketsScreenProps,
-  'onCategory' | 'onAddTicket' | 'onTicket' | 'onMoveTicket'
+  'onCategory' | 'onAddTicket' | 'onTicket' | 'onMoveTicket' | 'menuOf'
 > & {
   category: CategoryView;
   tickets: readonly TicketTypeView[];
 };
 
 /**
- * A category's heading with its menu, its tickets in the order buyers see them, each dragged into
- * place by its grip with a tick of the phone as it lifts and lands (decision 1080), and a row to
- * add one.
+ * A category's heading with "+" to add a ticket to it and its menu (decision 1082), and its tickets
+ * in the order buyers see them, each dragged into place by its grip with a tick of the phone as it
+ * lifts and lands (decision 1080). A category with none yet holds the row that adds the first.
  */
 function CategoryPart({
   category,
@@ -131,6 +137,7 @@ function CategoryPart({
   onAddTicket,
   onTicket,
   onMoveTicket,
+  menuOf,
 }: CategoryPartProps) {
   const t = useTranslations('tickets.column');
   const words = useTranslations('eventSetup');
@@ -139,16 +146,23 @@ function CategoryPart({
   return (
     <Section
       action={
-        <PressableFeedback
-          accessibilityLabel={words('categoryActions', { name: category.name })}
-          accessibilityRole="button"
-          hitSlop={12}
-          onPress={() => {
-            onCategory(category);
-          }}
-        >
-          <Icon name="more" size={20} tone="muted" />
-        </PressableFeedback>
+        <View className="flex-row items-center gap-2">
+          <HeadingButton
+            icon="add"
+            label={`${t('addTicket')}, ${category.name}`}
+            onPress={() => {
+              onAddTicket(category.id);
+            }}
+            tone="accent"
+          />
+          <HeadingButton
+            icon="more"
+            label={words('categoryActions', { name: category.name })}
+            onPress={() => {
+              onCategory(category);
+            }}
+          />
+        </View>
       }
       title={category.name}
     >
@@ -171,23 +185,54 @@ function CategoryPart({
             renderItem={({ item, index }) => (
               <View className="bg-surface">
                 {index > 0 && <Separator className="ml-4" />}
-                <TicketLine canMove={canMove} onOpen={onTicket} ticket={item} />
+                <TicketLine canMove={canMove} menu={menuOf(item)} onOpen={onTicket} ticket={item} />
               </View>
             )}
             rowGap={0}
           />
-          {tickets.length > 0 && <Separator className="ml-4" />}
-          <ListRow
-            leading={<IconTile name="add" />}
-            onPress={() => {
-              onAddTicket(category.id);
-            }}
-            pressOpens="action"
-            title={t('addTicket')}
-          />
+          {tickets.length === 0 && (
+            <ListRow
+              leading={<IconTile name="add" />}
+              onPress={() => {
+                onAddTicket(category.id);
+              }}
+              pressOpens="action"
+              title={t('addTicket')}
+            />
+          )}
         </InsetRows>
       </Card>
     </Section>
+  );
+}
+
+type HeadingButtonProps = {
+  icon: 'add' | 'more';
+  label: string;
+  onPress: () => void;
+  tone?: 'accent';
+};
+
+/** A round button on a category's heading: "+" in the accent's soft fill, the menu in grey. */
+function HeadingButton({ icon, label, onPress, tone }: HeadingButtonProps) {
+  return (
+    <PressableFeedback
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      className={cn(
+        'size-9 items-center justify-center rounded-full',
+        tone === 'accent' ? 'bg-accent-soft' : 'bg-default',
+      )}
+      hitSlop={4}
+      onPress={onPress}
+    >
+      <Icon
+        name={icon}
+        size={icon === 'add' ? 17 : 18}
+        tone={tone === 'accent' ? 'accent-soft-foreground' : 'default-foreground'}
+        weight="semibold"
+      />
+    </PressableFeedback>
   );
 }
 
@@ -323,6 +368,7 @@ export function TicketsScreen(props: TicketsScreenProps) {
             <CategoryPart
               category={category}
               key={category.id}
+              menuOf={props.menuOf}
               onAddTicket={props.onAddTicket}
               onCategory={props.onCategory}
               onMoveTicket={props.onMoveTicket}

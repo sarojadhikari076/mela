@@ -1,8 +1,8 @@
 import { bookingPaymentsControllerSchedule } from '@mela/api-client';
 import { payersOf } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import {
@@ -13,7 +13,7 @@ import {
 import { ScheduleForm } from '../features/bookings/schedule-form';
 import { useActiveOrganisation } from '../shared/organisations';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { FormSheet } from '../shared/sheet-page';
 import { useVenueCall } from '../shared/venue-call';
 
 /** A booking's payment schedule, set or changed (decision 998): a page sheet. */
@@ -32,7 +32,7 @@ export default function ScheduleRoute() {
   const terms = setup.data?.terms;
 
   return (
-    <SheetPage title={t('addTitle')}>
+    <FormSheet title={t('addTitle')}>
       {booking.data && money.data && terms && (
         <ScheduleForm
           familyName={booking.data.familyName}
@@ -58,6 +58,6 @@ export default function ScheduleRoute() {
           totalMinor={money.data.totalMinor}
         />
       )}
-    </SheetPage>
+    </FormSheet>
   );
 }

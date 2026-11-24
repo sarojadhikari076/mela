@@ -8,6 +8,7 @@ import { Chip } from 'heroui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { countWords } from '../features/console/console-lists';
 import { organisationsQuery, type OrganisationFilter } from '../features/console/directory-queries';
 import { Choice } from '../shared/choice';
 import { useSettled } from '../shared/use-settled';
@@ -80,6 +81,7 @@ export default function ConsoleOrganisationsRoute() {
           );
         }}
         rows={organisations.data?.pages.flatMap(({ items }) => items)}
+        summary={countWords(organisations.data?.pages[0], 'organisation', 'organisations')}
         top={
           <View className="gap-4">
             <ListSearch label="Search organisations" onChange={setSearch} value={search} />

@@ -1,8 +1,8 @@
 import { bookingPaymentsControllerConfirm } from '@mela/api-client';
 import type { BookingPaymentView } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { openURL } from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { Share } from 'react-native';
 import { useTranslations } from 'use-intl';
 

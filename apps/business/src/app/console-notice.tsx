@@ -1,7 +1,7 @@
 import { attempt, platformAnnouncementsControllerPublish } from '@mela/api-client';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 
 import { CONSOLE_KEY } from '../features/console/console-queries';
 import { NoticeForm } from '../features/console/notice-form';

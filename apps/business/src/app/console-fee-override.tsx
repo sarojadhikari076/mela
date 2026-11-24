@@ -1,7 +1,7 @@
 import { attempt, platformOrganizationPolicyControllerAddFeeOverride } from '@mela/api-client';
+import { useToast } from '@mela/native/toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 
 import { CONSOLE_KEY } from '../features/console/console-queries';
 import { organisationQuery } from '../features/console/directory-queries';

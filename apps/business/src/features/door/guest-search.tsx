@@ -13,6 +13,7 @@ import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import type { RowMenu } from '@mela/native/ui/row-actions';
 import { Button, Chip, SearchField } from 'heroui-native';
 import { useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -106,6 +107,24 @@ function OrderGroup({ order, state, timeZone, isBusy, onLetIn, onLetInAll }: Ord
     ticket,
     ...admissionOf(state, ticket.id),
   }));
+  const cancel = useTranslations('slot');
+  /** Letting a guest in is the one thing the door's list does, so it is the whole menu (1082). */
+  const menuOf = ({ ticket, admittedAt }: TicketRow): RowMenu | undefined =>
+    ticket.status === 'VOID' || admittedAt !== undefined || isBusy
+      ? undefined
+      : {
+          title: ticket.holderName,
+          cancel: cancel('cancel'),
+          actions: [
+            {
+              label: t('letIn'),
+              icon: 'arrival',
+              onPress: () => {
+                onLetIn(ticket.id);
+              },
+            },
+          ],
+        };
   const waiting = rows.filter(
     ({ ticket, admittedAt }) => ticket.status !== 'VOID' && admittedAt === undefined,
   );
@@ -128,6 +147,7 @@ function OrderGroup({ order, state, timeZone, isBusy, onLetIn, onLetInAll }: Ord
           <ListRow
             key={row.ticket.id}
             leading={<InitialsAvatar name={row.ticket.holderName} size="sm" />}
+            menu={menuOf(row)}
             subtitle={`${row.ticket.ticketName} · ${row.ticket.manualCode}`}
             title={row.ticket.holderName}
             trailing={<TicketEnd isBusy={isBusy} onLetIn={onLetIn} row={row} timeZone={timeZone} />}

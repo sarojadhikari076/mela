@@ -113,9 +113,9 @@ export class OrdersService {
     query: ListOrganizationOrdersQuery,
     timeZone: string = DEFAULT_TIMEZONE,
   ): Promise<OrderList> {
-    const { rows, total, ...more } = await this.orders.list(query, timeZone);
+    const { rows, total, counts, ...more } = await this.orders.list(query, timeZone);
 
-    return toPage(rows.map(toSummary), total, query, more);
+    return { ...toPage(rows.map(toSummary), total, query, more), counts };
   }
 
   /** Health-related answers are never in a download. See doc 09. */

@@ -1,82 +1,68 @@
-import { ORDER_STATUSES, type AudienceMember, type OrderSummary } from '@mela/contracts';
-import { formatDateIn, formatMoney } from '@mela/i18n';
-import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
+import {
+  ORDER_STATUSES,
+  type AudienceMember,
+  type OrderCounts,
+  type OrderSummary,
+} from '@mela/contracts';
 import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
-import { ListRow } from '@mela/native/ui/row';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { useLocale, useTranslations } from 'use-intl';
+import { useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
-import { OrderLine } from '../../shared/order-line';
+import { countArgs, type ListTotal } from '../../shared/paging';
 
+import { BuyerLine, OrderRow, type BuyerHandlers, type OrderRowHandlers } from './order-rows';
 import type { OrderStatus } from './orders-query';
 
 export type OrdersView = 'orders' | 'audience';
 
-export type OrdersScreenProps = {
-  header: ReactNode;
-  view: OrdersView;
-  onView: (view: OrdersView) => void;
-  search: string;
-  onSearch: (search: string) => void;
-  status: OrderStatus | null;
-  onStatus: (status: OrderStatus | null) => void;
-  /** Undefined until the API has answered. */
-  orders: OrderSummary[] | undefined;
-  audience: AudienceMember[] | undefined;
-  failed: boolean;
-  onRetry: () => void;
-  hasMore: boolean;
-  onMore: () => void;
-  isRefreshing: boolean;
-  onRefresh: () => void;
-  timeZone: string;
-  onOpen: (orderId: string) => void;
-};
+export type OrdersScreenProps = OrderRowHandlers &
+  BuyerHandlers & {
+    header: ReactNode;
+    view: OrdersView;
+    onView: (view: OrdersView) => void;
+    search: string;
+    onSearch: (search: string) => void;
+    status: OrderStatus | null;
+    onStatus: (status: OrderStatus | null) => void;
+    /** Undefined until the API has answered. */
+    orders: OrderSummary[] | undefined;
+    audience: AudienceMember[] | undefined;
+    failed: boolean;
+    onRetry: () => void;
+    hasMore: boolean;
+    onMore: () => void;
+    isRefreshing: boolean;
+    onRefresh: () => void;
+    /** The first page of the orders shown, which says how many there are in all. */
+    total?: ListTotal;
+    /** How many orders each status holds, from the first page, for the pills. */
+    counts?: OrderCounts;
+    timeZone: string;
+    onOpen: (orderId: string) => void;
+  };
 
 type Row = { kind: 'order'; order: OrderSummary } | { kind: 'buyer'; buyer: AudienceMember };
 
 const ALL = 'ALL';
 
-type BuyerLineProps = { buyer: AudienceMember };
-
-/**
- * Someone who has bought (decision 1015): their initials, how many orders and when they last
- * bought under their name, and what they spent at the end, each currency on its own, never added.
- */
-function BuyerLine({ buyer }: BuyerLineProps) {
-  const t = useTranslations('orders.audience');
-  const language = useLocale();
-  const name = buyer.name || buyer.email || buyer.phone;
-  const [first, ...others] = buyer.spent.map((amount) => formatMoney(amount));
-  const subtitle = `${t('ordersCount', { count: buyer.orders })} · ${t('lastOn', {
-    when: formatDateIn(buyer.lastOrderAt, { language }),
-  })}`;
-
-  return (
-    <ListRow
-      accessibilityLabel={[
-        name,
-        subtitle,
-        ...buyer.spent.map((amount) => formatMoney(amount)),
-      ].join(', ')}
-      leading={<InitialsAvatar name={name} size="sm" />}
-      subtitle={subtitle}
-      title={name}
-      value={first}
-      valueDetail={others.length > 0 ? others.join(' · ') : undefined}
-    />
-  );
-}
-
 type ListTopProps = Pick<
   OrdersScreenProps,
-  'header' | 'view' | 'onView' | 'search' | 'onSearch' | 'status' | 'onStatus'
+  'header' | 'view' | 'onView' | 'search' | 'onSearch' | 'status' | 'onStatus' | 'counts'
 >;
 
 /** Above the list: the tab's header, orders or the audience, the search, and the status. */
-function ListTop({ header, view, onView, search, onSearch, status, onStatus }: ListTopProps) {
+function ListTop({
+  header,
+  view,
+  onView,
+  search,
+  onSearch,
+  status,
+  onStatus,
+  counts,
+}: ListTopProps) {
   const t = useTranslations('orders');
 
   return (
@@ -103,8 +89,12 @@ function ListTop({ header, view, onView, search, onSearch, status, onStatus }: L
             onStatus(value === ALL ? null : value);
           }}
           options={[
-            { value: ALL, label: t('statusAll') },
-            ...ORDER_STATUSES.map((value) => ({ value, label: t(`order.status.${value}`) })),
+            { value: ALL, label: t('statusAll'), count: counts?.ALL },
+            ...ORDER_STATUSES.map((value) => ({
+              value,
+              label: t(`order.status.${value}`),
+              count: counts?.[value],
+            })),
           ]}
           value={status ?? ALL}
         />
@@ -121,6 +111,7 @@ function ListTop({ header, view, onView, search, onSearch, status, onStatus }: L
 export function OrdersScreen(props: OrdersScreenProps) {
   const t = useTranslations('orders');
   const { view, orders, audience, timeZone, onOpen } = props;
+  const count = useTranslations(view === 'orders' ? 'orders' : 'orders.audience');
   const rows: Row[] | undefined =
     view === 'orders'
       ? orders?.map((order) => ({ kind: 'order', order }))
@@ -144,17 +135,27 @@ export function OrdersScreen(props: OrdersScreenProps) {
       onRetry={props.onRetry}
       render={(row) =>
         row.kind === 'order' ? (
-          <OrderLine
+          <OrderRow
+            onCancel={props.onCancel}
             onOpen={onOpen}
+            onRefund={props.onRefund}
+            onResend={props.onResend}
+            onShareTickets={props.onShareTickets}
             order={row.order}
             showsEvent={events.size > 1}
             timeZone={timeZone}
           />
         ) : (
-          <BuyerLine buyer={row.buyer} />
+          <BuyerLine
+            buyer={row.buyer}
+            onCall={props.onCall}
+            onEmail={props.onEmail}
+            onShowOrders={props.onShowOrders}
+          />
         )
       }
       rows={rows}
+      summary={props.total === undefined ? undefined : count('count', countArgs(props.total))}
       top={<ListTop {...props} />}
       words={{
         emptyTitle: view === 'orders' ? t('page.emptyTitle') : t('audience.emptyTitle'),

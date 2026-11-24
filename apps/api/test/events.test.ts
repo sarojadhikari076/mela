@@ -159,9 +159,9 @@ describe('events', () => {
 
   describe('the list', () => {
     let organizationId: string;
-    const list = async (query: string) =>
+    const list = async (query: string, account = otherOwner) =>
       eventListSchema.parse(
-        (await get(otherOwner, `${eventsPath(organizationId)}?${query}`).expect(200)).body,
+        (await get(account, `${eventsPath(organizationId)}?${query}`).expect(200)).body,
       );
     const names = async (query: string) => (await list(query)).items.map(({ name }) => name);
 
@@ -217,6 +217,32 @@ describe('events', () => {
 
       await expect(names('')).resolves.toEqual(['Alpha Fest', 'Charlie Live']);
       await expect(names('status=ARCHIVED')).resolves.toEqual(['Bravo Night']);
+    });
+
+    it('counts each status under the search and the event scope, whatever status is chosen', async () => {
+      const [alpha] = (await list('q=alpha')).items;
+      const manager = await createAccount(app);
+      const counts = async (query: string, account?: Account) =>
+        (await list(query, account)).counts;
+      // All is what the list shows with no status chosen, so it leaves the archived event out.
+      const everything = { ALL: 2, DRAFT: 1, PUBLISHED: 1, CANCELLED: 0, ARCHIVED: 1 };
+      const none = { ALL: 0, DRAFT: 0, PUBLISHED: 0, CANCELLED: 0, ARCHIVED: 0 };
+
+      await app.get(PrismaService).event.update({
+        where: { id: alpha?.id ?? '' },
+        data: { status: 'PUBLISHED' },
+      });
+      // The same person's other organisation has a Bristol event too, which no count here includes.
+      await create(otherOwner, { ...details, city: 'Bristol' }, otherOrganizationId).expect(201);
+      await addMember(app, organizationId, manager, 'event_manager');
+      await assignToEvent(app, organizationId, alpha?.id ?? '', manager);
+
+      await expect(counts('')).resolves.toEqual(everything);
+      await expect(counts('status=ARCHIVED')).resolves.toEqual(everything);
+      await expect(counts('q=bristol')).resolves.toEqual({ ...everything, ARCHIVED: 0 });
+      await expect(counts('q=bath&status=DRAFT')).resolves.toEqual({ ...none, ARCHIVED: 1 });
+      // An event manager's tabs count only the events they work.
+      await expect(counts('', manager)).resolves.toEqual({ ...none, ALL: 1, PUBLISHED: 1 });
     });
 
     it('refuses a column it does not sort by', async () => {

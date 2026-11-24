@@ -123,10 +123,10 @@ function SignedOutTickets({ kept, now, onOpen, onSignIn, onFind }: SignedOutTick
         <Text className="text-sm text-muted">{t('keptLead')}</Text>
         <View className="flex-row gap-2">
           <Button className="flex-1" onPress={onSignIn} variant="primary">
-            {t('signIn')}
+            <Button.Label>{t('signIn')}</Button.Label>
           </Button>
           <Button className="flex-1" onPress={onFind} variant="secondary">
-            {t('findMore')}
+            <Button.Label>{t('findMore')}</Button.Label>
           </Button>
         </View>
       </View>

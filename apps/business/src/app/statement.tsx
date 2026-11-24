@@ -1,7 +1,7 @@
 import { DEFAULT_CURRENCY, SUPPORTED_CURRENCIES, type CurrencyCode } from '@mela/contracts';
 import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -16,6 +16,7 @@ const isCurrency = (value: string | undefined): value is CurrencyCode =>
 /** The statement behind an organiser's money, in the currency the Money tab was showing. */
 export default function StatementRoute() {
   const t = useTranslations('finance.statement');
+  const router = useRouter();
   const params = useLocalSearchParams<{ currency?: string }>();
   const { organisation } = useActiveOrganisation();
   const organizationId = organisation?.id ?? '';
@@ -60,6 +61,9 @@ export default function StatementRoute() {
             void entries.fetchNextPage();
           }
         }}
+        onOpenOrder={(orderId) => {
+          router.push({ pathname: '/order/[id]', params: { id: orderId } });
+        }}
         onRefresh={pull.onRefresh}
         onRetry={() => {
           void entries.refetch();
@@ -71,6 +75,7 @@ export default function StatementRoute() {
           share('export', 'mela-statement');
         }}
         timeZone={organisation?.timeZone ?? 'UTC'}
+        total={entries.data?.pages[0]}
       />
     </>
   );

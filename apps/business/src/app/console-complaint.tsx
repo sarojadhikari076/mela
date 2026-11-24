@@ -3,12 +3,12 @@ import {
   platformComplaintsControllerAssign,
   platformComplaintsControllerReply,
 } from '@mela/api-client';
+import { useToast } from '@mela/native/toast';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useToast } from 'heroui-native';
 
 import { ComplaintPage } from '../features/console/complaint-page';
 import { CONSOLE_KEY, complaintQuery } from '../features/console/console-queries';

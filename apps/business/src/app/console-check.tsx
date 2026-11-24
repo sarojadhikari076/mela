@@ -1,13 +1,13 @@
 import { attempt, platformOrganizerChecksControllerReveal } from '@mela/api-client';
 import { revealedAccountSchema } from '@mela/contracts';
 import { confirm } from '@mela/native/action-menu';
+import { useToast } from '@mela/native/toast';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
-import { useToast } from 'heroui-native';
 import { useState } from 'react';
 
 import { CheckPage } from '../features/console/check-page';

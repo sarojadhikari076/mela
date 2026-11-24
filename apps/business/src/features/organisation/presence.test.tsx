@@ -90,6 +90,7 @@ describe('Settings › Organisation › Activity', () => {
       onMore: jest.fn(),
       isRefreshing: false,
       onRefresh: jest.fn(),
+      total: { total: 12 },
     };
 
     await renderScreen(<ActivityScreen {...props} />);
@@ -98,5 +99,6 @@ describe('Settings › Organisation › Activity', () => {
     expect(screen.getByText(/Eve Manager/)).toBeTruthy();
     expect(screen.getByText(/^Asha Admin · 23 Nov, /)).toBeTruthy();
     expect(props.onCategory).toHaveBeenCalledWith('TEAM');
+    expect(screen.getByText('12 entries')).toBeTruthy();
   });
 });

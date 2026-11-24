@@ -17,17 +17,46 @@ import {
   PAYMENT_PROVIDER_LABELS,
 } from '@mela/i18n';
 import { ListRow, type RowTone } from '@mela/native/ui/row';
+import type { RowMenu } from '@mela/native/ui/row-actions';
 
-type EventLineProps = { event: PlatformEvent; onOpen: (event: PlatformEvent) => void };
+import type { ListTotal } from '../../shared/paging';
+
+/**
+ * What a console list says over its rows (decision 1082), in the console's own English: "128
+ * events", or "10,000+ events" where the count stopped at the API's cap.
+ */
+export function countWords(
+  page: ListTotal | undefined,
+  one: string,
+  many: string,
+): string | undefined {
+  if (page === undefined) {
+    return undefined;
+  }
+
+  const count = page.total.toLocaleString('en');
+
+  return page.isTotalCapped === true
+    ? `${count}+ ${many}`
+    : `${count} ${page.total === 1 ? one : many}`;
+}
+
+type EventLineProps = {
+  event: PlatformEvent;
+  onOpen: (event: PlatformEvent) => void;
+  /** A long press's menu, the same actions as the tap's (decision 1082). */
+  menu?: RowMenu;
+};
 
 /**
  * One event as the console's events table lists it (decision 1029): its name, its organiser and
  * where and when, and what it has sold. Its listing is the list's own filter, so not said again.
  */
-export function EventLine({ event, onOpen }: EventLineProps) {
+export function EventLine({ event, onOpen, menu }: EventLineProps) {
   return (
     <ListRow
       accessibilityLabel={`${event.name}, actions`}
+      menu={menu}
       onPress={() => {
         onOpen(event);
       }}
@@ -200,12 +229,18 @@ export function DoorFeeLine({ owed, onOpen }: DoorFeeLineProps) {
   );
 }
 
-type ConsoleOrderLineProps = { order: PlatformOrder; onOpen: (order: PlatformOrder) => void };
+type ConsoleOrderLineProps = {
+  order: PlatformOrder;
+  onOpen: (order: PlatformOrder) => void;
+  /** A long press's menu, the same action as the tap's (decision 1082). */
+  menu?: RowMenu;
+};
 
 /** One order anywhere on Mela: its code and buyer, its event and organiser, what was paid. */
-export function ConsoleOrderLine({ order, onOpen }: ConsoleOrderLineProps) {
+export function ConsoleOrderLine({ order, onOpen, menu }: ConsoleOrderLineProps) {
   return (
     <ListRow
+      menu={menu}
       onPress={() => {
         onOpen(order);
       }}

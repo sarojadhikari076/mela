@@ -13,7 +13,7 @@ import {
   eventSchema,
   refundRunSchema,
   salesSummarySchema,
-  type EVENT_STATUSES,
+  type EventStatus,
 } from '@mela/contracts';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
@@ -23,7 +23,7 @@ import { api } from '../../shared/session';
 /** Everything read about an organisation's events, which a change to one makes stale. */
 export const eventsKey = (organizationId: string) => ['events', organizationId] as const;
 
-export type EventStatus = (typeof EVENT_STATUSES)[number];
+export type { EventStatus };
 
 /** The events, the latest first; archived ones only when asked for (the API's default). */
 export const eventListQuery = (organizationId: string, q: string, status: EventStatus | null) =>

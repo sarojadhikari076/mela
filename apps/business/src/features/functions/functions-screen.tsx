@@ -8,6 +8,7 @@ import {
 } from '@mela/i18n';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { ListRow } from '@mela/native/ui/row';
+import type { RowAction, RowMenu, RowSwipes } from '@mela/native/ui/row-actions';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { TabScroll } from '@mela/native/ui/tab-scroll';
 import { TimeTile } from '@mela/native/ui/time-tile';
@@ -19,7 +20,7 @@ import { useLocale, useTranslations } from 'use-intl';
 import { Choice } from '../../shared/choice';
 import { DayGroups } from '../../shared/day-groups';
 
-type FunctionsScreenProps = {
+export type FunctionsScreenProps = {
   header: ReactNode;
   notices?: ReactNode;
   range: FunctionRange;
@@ -31,6 +32,10 @@ type FunctionsScreenProps = {
   onRefresh: () => void;
   onRetry: () => void;
   onOpen: (bookingId: string) => void;
+  /** Dials the family, from a swipe across their function or its menu. */
+  onCall?: (phone: string) => void;
+  /** Opens the booking itself, for a role that reads bookings. */
+  onOpenBooking?: (bookingId: string) => void;
 };
 
 /**
@@ -74,7 +79,15 @@ export function FunctionsScreen(props: FunctionsScreenProps) {
         <DayGroups
           dateOf={({ date }) => date}
           items={days.sheets}
-          render={(sheet) => <FunctionLine key={sheet.bookingId} onOpen={onOpen} sheet={sheet} />}
+          render={(sheet) => (
+            <FunctionLine
+              key={sheet.bookingId}
+              onCall={props.onCall}
+              onOpen={onOpen}
+              onOpenBooking={props.onOpenBooking}
+              sheet={sheet}
+            />
+          )}
           today={dateInNepal(new Date())}
         />
       )}
@@ -82,14 +95,63 @@ export function FunctionsScreen(props: FunctionsScreenProps) {
   );
 }
 
-type FunctionLineProps = { sheet: FunctionSheet; onOpen: (bookingId: string) => void };
+type FunctionLineProps = Pick<FunctionsScreenProps, 'onCall' | 'onOpenBooking'> & {
+  sheet: FunctionSheet;
+  onOpen: (bookingId: string) => void;
+};
+
+/**
+ * What a function's line offers beyond opening its sheet (decision 1082), as the sheet's own page
+ * does: a swipe from the start calls the family, since the tab is a root page, and a long press
+ * lists the sheet, the booking and the call. The kitchen's roles get no number, so no call.
+ */
+function useLineActions({ sheet, onOpen, onCall, onOpenBooking }: FunctionLineProps) {
+  const t = useTranslations('functions');
+  const cancel = useTranslations('slot');
+  const { familyPhone } = sheet;
+  const open: RowAction = {
+    label: t('row.open'),
+    icon: 'chevronRight',
+    onPress: () => {
+      onOpen(sheet.bookingId);
+    },
+  };
+  const booking: RowAction | undefined = onOpenBooking && {
+    label: t('booking'),
+    icon: 'calendar',
+    onPress: () => {
+      onOpenBooking(sheet.bookingId);
+    },
+  };
+  const call: RowAction | undefined =
+    onCall && familyPhone !== null
+      ? {
+          label: t('callShort'),
+          icon: 'call',
+          tone: 'success',
+          onPress: () => {
+            onCall(familyPhone);
+          },
+        }
+      : undefined;
+  const swipes: RowSwipes = { leading: call };
+  const menu: RowMenu = {
+    title: sheet.familyName,
+    cancel: cancel('cancel'),
+    actions: [open, booking, call].filter((action) => action !== undefined),
+  };
+
+  return { swipes, menu };
+}
 
 /**
  * A function as a calendar's agenda lists it (decision 1015): its hours leading, the family, then
  * the hall and occasion under it, a hold saying so first in amber, and the plates at the end in
  * tabular figures where the kitchen looks, a dash until agreed. The shift is in the hours.
  */
-function FunctionLine({ sheet, onOpen }: FunctionLineProps) {
+function FunctionLine(props: FunctionLineProps) {
+  const { sheet, onOpen } = props;
+  const { swipes, menu } = useLineActions(props);
   const t = useTranslations('functions');
   const status = useTranslations('booking.status');
   const occasion = useTranslations('booking.occasion');
@@ -102,6 +164,7 @@ function FunctionLine({ sheet, onOpen }: FunctionLineProps) {
       leading={
         <TimeTile end={digits(timeOf(sheet.endMinute))} start={digits(timeOf(sheet.startMinute))} />
       }
+      menu={menu}
       onPress={() => {
         onOpen(sheet.bookingId);
       }}
@@ -109,6 +172,7 @@ function FunctionLine({ sheet, onOpen }: FunctionLineProps) {
         .filter((part) => part !== '')
         .join(' · ')}
       subtitleTone={isHeld ? 'warning' : 'muted'}
+      swipes={swipes}
       title={sheet.familyName}
       value={sheet.plates === null ? '—' : digits(String(sheet.plates))}
       valueDetail={t('platesShort')}

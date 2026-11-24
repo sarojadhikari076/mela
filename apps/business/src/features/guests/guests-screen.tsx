@@ -3,11 +3,13 @@ import { Text } from '@mela/native/text';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListRow } from '@mela/native/ui/row';
+import type { RowAction, RowMenu, RowSwipes } from '@mela/native/ui/row-actions';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
 import { HeaderActions } from '../../shared/header-actions';
+import { countArgs, type ListTotal } from '../../shared/paging';
 
 export type GuestsScreenProps = {
   search: string;
@@ -29,23 +31,95 @@ export type GuestsScreenProps = {
   onAdd: () => void;
   onImport: () => void;
   onOpen: (guest: GuestView) => void;
+  /** The first page, which says how many guests there are in all. */
+  total?: ListTotal;
+  /** Opens the order behind a guest, which every guest is. */
+  onOpenOrder?: (guest: GuestView) => void;
+  /** Writes to a guest at their address. */
+  onEmail?: (email: string) => void;
+  /** Takes a guest off the list, asking first; absent for a role that can't. */
+  onRevoke?: (guest: GuestView) => void;
 };
 
 const EVERYONE = 'ALL';
 
-type GuestLineProps = { guest: GuestView; onOpen: (guest: GuestView) => void };
+type GuestLineProps = Pick<GuestsScreenProps, 'onOpen' | 'onOpenOrder' | 'onEmail' | 'onRevoke'> & {
+  guest: GuestView;
+};
+
+/**
+ * What a guest's line offers beyond opening them (decision 1082), each what their sheet does: a
+ * swipe from the end takes them off the list, as the sheet's red button does and on the same
+ * terms (still on the list, nobody let in), and a long press adds their order and writing to them.
+ */
+function useGuestActions({ guest, onOpen, onOpenOrder, onEmail, onRevoke }: GuestLineProps) {
+  const t = useTranslations('guests.row');
+  const cancel = useTranslations('slot');
+  const order: RowAction | undefined = onOpenOrder && {
+    label: t('order'),
+    icon: 'orders',
+    onPress: () => {
+      onOpenOrder(guest);
+    },
+  };
+  const email: RowAction | undefined =
+    onEmail && guest.email !== ''
+      ? {
+          label: t('email'),
+          icon: 'mail',
+          onPress: () => {
+            onEmail(guest.email);
+          },
+        }
+      : undefined;
+  const revoke: RowAction | undefined =
+    onRevoke && guest.status === 'ACTIVE' && guest.checkedIn === 0
+      ? {
+          label: t('revoke'),
+          icon: 'delete',
+          isDestructive: true,
+          onPress: () => {
+            onRevoke(guest);
+          },
+        }
+      : undefined;
+  const swipes: RowSwipes = {
+    trailing: revoke ? [{ ...revoke, label: t('remove') }] : [],
+  };
+  const menu: RowMenu = {
+    title: fullName(guest),
+    cancel: cancel('cancel'),
+    actions: [
+      {
+        label: t('open'),
+        icon: 'chevronRight',
+        onPress: () => {
+          onOpen(guest);
+        },
+      },
+      ...(order ? [order] : []),
+      ...(email ? [email] : []),
+      ...(revoke ? [revoke] : []),
+    ],
+  };
+
+  return { swipes, menu };
+}
 
 /**
  * One guest (decision 1015): their initials, their tickets and the team's note under their name,
  * and how many of them are in at the end; one off the list says so first, in red.
  */
-function GuestLine({ guest, onOpen }: GuestLineProps) {
+function GuestLine(props: GuestLineProps) {
+  const { guest, onOpen } = props;
   const t = useTranslations('guests');
+  const { swipes, menu } = useGuestActions(props);
   const isOff = guest.status === 'REVOKED';
 
   return (
     <ListRow
       leading={<InitialsAvatar name={fullName(guest)} size="sm" />}
+      menu={menu}
       onPress={() => {
         onOpen(guest);
       }}
@@ -57,6 +131,7 @@ function GuestLine({ guest, onOpen }: GuestLineProps) {
         .filter((part) => part !== '')
         .join(' · ')}
       subtitleTone={isOff ? 'danger' : 'muted'}
+      swipes={swipes}
       title={fullName(guest)}
       value={
         isOff ? undefined : t('arrived', { checkedIn: guest.checkedIn, quantity: guest.quantity })
@@ -92,8 +167,17 @@ export function GuestsScreen(props: GuestsScreenProps) {
         onMore={props.onMore}
         onRefresh={props.onRefresh}
         onRetry={props.onRetry}
-        render={(guest) => <GuestLine guest={guest} onOpen={props.onOpen} />}
+        render={(guest) => (
+          <GuestLine
+            guest={guest}
+            onEmail={props.onEmail}
+            onOpen={props.onOpen}
+            onOpenOrder={props.onOpenOrder}
+            onRevoke={props.onRevoke}
+          />
+        )}
         rows={props.guests}
+        summary={props.total === undefined ? undefined : t('count', countArgs(props.total))}
         top={
           <View className="gap-4">
             <ListSearch label={t('search')} onChange={props.onSearch} value={props.search} />

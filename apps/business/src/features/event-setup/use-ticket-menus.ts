@@ -7,6 +7,7 @@ import {
 } from '@mela/api-client';
 import type { CategoryView, TicketTypeView } from '@mela/contracts';
 import { showMenu, type MenuAction } from '@mela/native/action-menu';
+import type { RowAction, RowMenu } from '@mela/native/ui/row-actions';
 import { useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
@@ -35,7 +36,11 @@ function beforeFor(list: readonly TicketTypeView[], index: number, direction: -1
 }
 
 /** A ticket's menu: edit, copy, pause or make live, move up, down or to a category, archive. */
-function ticketActions(ticket: TicketTypeView, { categories, tickets }: MenusArgs, kit: Kit) {
+function ticketActions(
+  ticket: TicketTypeView,
+  { categories, tickets }: MenusArgs,
+  kit: Kit,
+): RowAction[] {
   const { t, words, setup, open, path } = kit;
   const list = tickets.filter(({ categoryId }) => categoryId === ticket.categoryId);
   const index = list.findIndex(({ id }) => id === ticket.id);
@@ -55,15 +60,17 @@ function ticketActions(ticket: TicketTypeView, { categories, tickets }: MenusArg
     );
   };
   const live = ticket.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
-  const actions: MenuAction[] = [
+  const actions: RowAction[] = [
     {
       label: t('menu.edit'),
+      icon: 'edit',
       onPress: () => {
         open({ id: ticket.id }, '/event-ticket');
       },
     },
     {
       label: t('menu.duplicate'),
+      icon: 'copy',
       onPress: () => {
         send(
           () => ticketTypesControllerDuplicate({ client: api, path: ticketPath }),
@@ -73,6 +80,7 @@ function ticketActions(ticket: TicketTypeView, { categories, tickets }: MenusArg
     },
     {
       label: live === 'PAUSED' ? t('menu.pause') : t('menu.activate'),
+      icon: live === 'PAUSED' ? 'hold' : 'live',
       onPress: () => {
         send(
           () =>
@@ -90,6 +98,7 @@ function ticketActions(ticket: TicketTypeView, { categories, tickets }: MenusArg
   if (index > 0) {
     actions.push({
       label: words('moveUp'),
+      icon: 'trendUp',
       onPress: () => {
         move(ticket.categoryId, beforeFor(list, index, -1));
       },
@@ -99,6 +108,7 @@ function ticketActions(ticket: TicketTypeView, { categories, tickets }: MenusArg
   if (index < list.length - 1) {
     actions.push({
       label: words('moveDown'),
+      icon: 'trendDown',
       onPress: () => {
         move(ticket.categoryId, beforeFor(list, index, 1));
       },
@@ -108,6 +118,7 @@ function ticketActions(ticket: TicketTypeView, { categories, tickets }: MenusArg
   for (const category of categories.filter(({ id }) => id !== ticket.categoryId)) {
     actions.push({
       label: words('moveTo', { category: category.name }),
+      icon: 'switch',
       onPress: () => {
         move(category.id, null);
       },
@@ -116,6 +127,7 @@ function ticketActions(ticket: TicketTypeView, { categories, tickets }: MenusArg
 
   actions.push({
     label: t('menu.archive'),
+    icon: 'inbox',
     isDestructive: true,
     onPress: () => {
       setup.remove({
@@ -227,6 +239,12 @@ export function useTicketMenus(args: MenusArgs) {
   };
 
   return {
+    /** A ticket's menu as its row's long press (decision 1082): the same actions its ⋯ lists. */
+    menuOf: (ticket: TicketTypeView): RowMenu => ({
+      title: ticket.name,
+      actions: ticketActions(ticket, args, kit),
+      cancel: words('keep'),
+    }),
     openTicket: (ticket: TicketTypeView) => {
       showMenu({
         title: ticket.name,

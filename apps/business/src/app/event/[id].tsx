@@ -1,4 +1,4 @@
-import { DEFAULT_LANGUAGE, roleCan, type EventView, type OrganizationRole } from '@mela/contracts';
+import { roleCan, type EventView, type OrganizationRole } from '@mela/contracts';
 import { usePull } from '@mela/native/pull';
 import { TypedConfirm } from '@mela/native/ui/typed-confirm';
 import { useQuery } from '@tanstack/react-query';
@@ -18,8 +18,8 @@ import {
   readinessQuery,
   refundRunQuery,
 } from '../../features/events/events-query';
+import { publicEventUrl } from '../../features/events/public-url';
 import { useEventActions } from '../../features/events/use-event-actions';
-import { WEB_URL } from '../../lib/config';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { RunningPage } from '../../shared/running-page';
 
@@ -123,10 +123,7 @@ function LoadedEvent({
             <EventSetupRows
               onPlace={(place) => {
                 if (place === 'preview') {
-                  // English at the web's plain addresses, Nepali under `/ne` (decision 440).
-                  const prefix = locale === DEFAULT_LANGUAGE ? '' : `/${locale}`;
-
-                  void openURL(`${WEB_URL}${prefix}/e/${event.slug}`);
+                  void openURL(publicEventUrl(event.slug, locale));
                 } else {
                   router.push({ pathname: SETUP_ROUTES[place], params: { eventId: event.id } });
                 }

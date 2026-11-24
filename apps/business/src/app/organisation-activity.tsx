@@ -53,6 +53,7 @@ export default function OrganisationActivityRoute() {
         onSearch={setSearch}
         search={search}
         timeZone={organisation.timeZone}
+        total={entries.data?.pages[0]}
       />
     </>
   );

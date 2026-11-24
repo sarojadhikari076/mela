@@ -1,7 +1,8 @@
 import { promoCodesControllerRemove } from '@mela/api-client';
-import type { PromoState } from '@mela/contracts';
-import { showMenu, type MenuAction } from '@mela/native/action-menu';
+import type { PromoCodeView, PromoState } from '@mela/contracts';
+import { showMenu } from '@mela/native/action-menu';
 import { usePull } from '@mela/native/pull';
+import type { RowAction } from '@mela/native/ui/row-actions';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -11,6 +12,7 @@ import { PromotionsScreen } from '../features/event-setup/promotions-screen';
 import { promoCodesQuery } from '../features/event-setup/setup-queries';
 import { useSetupCall } from '../features/event-setup/use-setup-call';
 import { useActiveOrganisation } from '../shared/organisations';
+import type { RowActionSet } from '../shared/row-action-set';
 import { api } from '../shared/session';
 import { useSettled } from '../shared/use-settled';
 
@@ -20,6 +22,7 @@ const SEARCH_DELAY_MS = 300;
 export default function EventPromotionsRoute() {
   const t = useTranslations('promotions');
   const words = useTranslations('eventSetup');
+  const row = useTranslations('promotions.row');
   const router = useRouter();
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
   const { organisation } = useActiveOrganisation();
@@ -36,6 +39,44 @@ export default function EventPromotionsRoute() {
   const pull = usePull(codes.refetch);
   const setup = useSetupCall(orgId, eventId);
 
+  /** Edit, and delete a code nobody has used, as on the web; a used one is paused instead. */
+  const actionsOf = (code: PromoCodeView): RowActionSet => {
+    const edit: RowAction = {
+      label: t('edit'),
+      icon: 'edit',
+      tone: 'accent',
+      onPress: () => {
+        router.push({ pathname: '/event-promo', params: { eventId, id: code.id } });
+      },
+    };
+    const remove: RowAction = {
+      label: t('delete'),
+      icon: 'delete',
+      isDestructive: true,
+      onPress: () => {
+        setup.remove({
+          title: t('deleteTitle', { code: code.code }),
+          body: t('deleteBody'),
+          yes: t('deleteConfirm'),
+          done: t('deleted', { code: code.code }),
+          request: () =>
+            promoCodesControllerRemove({
+              client: api,
+              path: { orgId, eventId, promoCodeId: code.id },
+            }),
+        });
+      },
+    };
+
+    return {
+      menu: code.used === 0 ? [edit, remove] : [edit],
+      swipes: [
+        { ...edit, label: row('edit') },
+        ...(code.used === 0 ? [{ ...remove, label: row('delete') }] : []),
+      ],
+    };
+  };
+
   return (
     <>
       <Stack.Screen options={{ title: t('title') }} />
@@ -44,6 +85,7 @@ export default function EventPromotionsRoute() {
         failed={codes.isError}
         hasMore={codes.hasNextPage}
         isRefreshing={pull.isRefreshing}
+        actionsOf={actionsOf}
         onAdd={() => {
           router.push({ pathname: '/event-promo', params: { eventId } });
         }}
@@ -53,37 +95,7 @@ export default function EventPromotionsRoute() {
           }
         }}
         onOpen={(code) => {
-          const actions: MenuAction[] = [
-            {
-              label: t('edit'),
-              onPress: () => {
-                router.push({ pathname: '/event-promo', params: { eventId, id: code.id } });
-              },
-            },
-          ];
-
-          // Only a code nobody has used can go, as on the web; a used one is paused instead.
-          if (code.used === 0) {
-            actions.push({
-              label: t('delete'),
-              isDestructive: true,
-              onPress: () => {
-                setup.remove({
-                  title: t('deleteTitle', { code: code.code }),
-                  body: t('deleteBody'),
-                  yes: t('deleteConfirm'),
-                  done: t('deleted', { code: code.code }),
-                  request: () =>
-                    promoCodesControllerRemove({
-                      client: api,
-                      path: { orgId, eventId, promoCodeId: code.id },
-                    }),
-                });
-              },
-            });
-          }
-
-          showMenu({ title: code.code, actions, cancel: words('keep') });
+          showMenu({ title: code.code, actions: actionsOf(code).menu, cancel: words('keep') });
         }}
         onRefresh={pull.onRefresh}
         onRetry={() => {
@@ -93,6 +105,7 @@ export default function EventPromotionsRoute() {
         onState={setState}
         search={search}
         state={state}
+        total={codes.data?.pages[0]}
       />
     </>
   );

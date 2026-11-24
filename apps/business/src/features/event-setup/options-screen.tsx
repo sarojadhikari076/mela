@@ -2,6 +2,7 @@ import { OPTION_GROUP_PRESETS, type OptionGroupView, type TicketTypeView } from 
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import type { RowMenu } from '@mela/native/ui/row-actions';
 import { Section } from '@mela/native/ui/section';
 import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
@@ -24,12 +25,16 @@ export type OptionsScreenProps = {
   onPreset: (preset: OptionPreset) => void;
   /** Opens what can be done to it: edit or remove. */
   onOpen: (group: OptionGroupView) => void;
+  /** Its long-press menu: the same edit and remove that opening it offers (decision 1082). */
+  menuOf: (group: OptionGroupView) => RowMenu;
 };
 
-type GroupLineProps = Pick<OptionsScreenProps, 'tickets' | 'onOpen'> & { group: OptionGroupView };
+type GroupLineProps = Pick<OptionsScreenProps, 'tickets' | 'onOpen' | 'menuOf'> & {
+  group: OptionGroupView;
+};
 
 /** One option: how it's answered and how often, health data if so, and the tickets that ask it. */
-function GroupLine({ group, tickets, onOpen }: GroupLineProps) {
+function GroupLine({ group, tickets, onOpen, menuOf }: GroupLineProps) {
   const t = useTranslations('options.row');
   const labels = useTranslations('ticketLabels');
   const names = tickets
@@ -39,6 +44,7 @@ function GroupLine({ group, tickets, onOpen }: GroupLineProps) {
   return (
     <ListRow
       accessibilityLabel={t('actions', { name: group.name })}
+      menu={menuOf(group)}
       onPress={() => {
         onOpen(group);
       }}
@@ -113,7 +119,13 @@ export function OptionsScreen(props: OptionsScreenProps) {
       <HeaderActions primary={{ label: t('addOption'), icon: 'add', onPress: props.onAdd }} />
       <ListCard look="inset">
         {groups.map((group) => (
-          <GroupLine group={group} key={group.id} onOpen={props.onOpen} tickets={props.tickets} />
+          <GroupLine
+            group={group}
+            key={group.id}
+            menuOf={props.menuOf}
+            onOpen={props.onOpen}
+            tickets={props.tickets}
+          />
         ))}
       </ListCard>
     </SettingsPage>

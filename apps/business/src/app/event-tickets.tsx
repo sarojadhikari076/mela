@@ -50,6 +50,7 @@ export default function EventTicketsRoute() {
         onAddTicket={(categoryId) => {
           router.push({ pathname: '/event-ticket', params: { eventId, categoryId } });
         }}
+        menuOf={menus.menuOf}
         onCategory={menus.openCategory}
         onRetry={() => {
           void categories.refetch();

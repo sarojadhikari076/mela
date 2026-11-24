@@ -1,7 +1,7 @@
 import type { VerificationDocumentKind } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { getDocumentAsync } from 'expo-document-picker';
-import { useToast } from 'heroui-native';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 

@@ -5,6 +5,7 @@ import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { countWords } from '../features/console/console-lists';
 import { HistoryEntry } from '../features/console/history-list';
 import { logQuery, type LogFilter } from '../features/console/platform-queries';
 import { Choice } from '../shared/choice';
@@ -57,6 +58,7 @@ export default function ConsoleLogRoute() {
           </View>
         )}
         rows={log.data?.pages.flatMap(({ items }) => items)}
+        summary={countWords(log.data?.pages[0], 'entry', 'entries')}
         top={
           <View className="gap-4">
             <ListSearch label="Who, or what to" onChange={setSearch} value={search} />

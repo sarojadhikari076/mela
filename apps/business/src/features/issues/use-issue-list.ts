@@ -8,6 +8,7 @@ import { useSettled } from '../../shared/use-settled';
 
 import { issueListQuery, type IssueFilter } from './issues-query';
 import type { IssuesScreenProps } from './issues-screen';
+import { useIssueChange } from './use-issue-change';
 
 const SEARCH_DELAY_MS = 300;
 
@@ -28,6 +29,8 @@ export function useIssueList(eventId: string | null = null): Omit<IssuesScreenPr
     placeholderData: keepPreviousData,
   });
   const pull = usePull(issues.refetch);
+  const onChange = useIssueChange(organisation);
+  const firstPage = issues.data?.pages[0];
 
   return {
     failed: issues.isError,
@@ -39,6 +42,10 @@ export function useIssueList(eventId: string | null = null): Omit<IssuesScreenPr
         void issues.fetchNextPage();
       }
     },
+    isTab: eventId === null,
+    isTotalCapped: firstPage?.isTotalCapped,
+    onChange,
+    total: firstPage?.total,
     onOpen: (issueId) => {
       router.push({ pathname: '/issue/[id]', params: { id: issueId } });
     },

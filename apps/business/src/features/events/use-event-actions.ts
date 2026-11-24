@@ -9,8 +9,8 @@ import {
 } from '@mela/api-client';
 import type { EventView, RefundRun } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { useToast } from 'heroui-native';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useTranslations } from 'use-intl';

@@ -6,7 +6,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { CheckLine } from '../features/console/console-lists';
+import { CheckLine, countWords } from '../features/console/console-lists';
 import { checksQuery } from '../features/console/console-queries';
 import { Choice } from '../shared/choice';
 
@@ -50,6 +50,7 @@ export default function ConsoleChecksRoute() {
           />
         )}
         rows={checks.data?.pages.flatMap(({ items }) => items)}
+        summary={countWords(checks.data?.pages[0], 'check', 'checks')}
         top={
           <Choice
             label="Show"

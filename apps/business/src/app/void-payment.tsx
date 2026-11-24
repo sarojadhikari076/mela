@@ -1,8 +1,8 @@
 import { bookingPaymentsControllerVoid } from '@mela/api-client';
 import { formatMoney } from '@mela/i18n';
+import { useToast } from '@mela/native/toast';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { bookingMoneyQuery } from '../features/bookings/bookings-query';

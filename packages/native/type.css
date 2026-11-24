@@ -29,30 +29,32 @@
 }
 
 /*
- * The phone's sizes, a step under Tailwind's (decision 1015). Inter's tall x-height draws it a size
- * larger than iOS's own San Francisco at the same point size, so Tailwind's web sizes read as big
- * on a phone, in HeroUI Native's fields, buttons, chips and tabs as much as in Mela's own words.
- * Set here, once, every `text-*` on the phone takes the step: body 15, as iOS's subheadline and
- * Inter's optical match for its 17-point body; secondary 13, as its footnote; titles from 17.
- * Each keeps Tailwind's own line-height ratio, and 3xl up the 1.25 above.
+ * The phone's sizes (decision 1082, which replaces 1015's step down). Material 3's type scale, size
+ * for size and line for line, which in Inter reads as iOS's own text styles: Inter's tall x-height
+ * draws 16 as San Francisco draws 17, so body 16 on 24 is iOS's body and Material's body large,
+ * secondary 14 on 20 iOS's subheadline and Material's body medium, a caption 12 on 16 iOS's
+ * footnote and Material's body small. 1015 matched body to iOS's subheadline instead, and on a real
+ * phone at arm's length a list's second line and a field's note were hard to read.
  *
  * The scale is every size the phone draws, so a screen never writes one of its own (decision
- * 1064): 11 a caption or a tile's label, 13 a footnote and the floor for anything read, 15 body,
- * 17 a section's heading, 19 a sheet's title, 22 a pushed page's title, 28 a tab's title in Mela
- * Business, 32 a headline figure, 34 a tab's title in Mela, 44 the door's verdict. The titles go
- * through `ScreenTitle`. The names stay Tailwind's t-shirt sizes, which `cn` knows to be sizes: a
- * name of our own, such as `text-title`, would be taken for a colour and dropped beside
+ * 1064): 12 a caption, a badge or a tile's label, the floor for anything read; 14 a row's second
+ * line, a note, a chip, a segment; 16 body, a row's title, a field, a button; 18 a section's
+ * heading; 20 a sheet's title; 22 a pushed page's title; 28 a tab's title in Mela Business; 32 a
+ * headline figure; 34 a tab's title in Mela; 45 the door's verdict. The titles go through
+ * `ScreenTitle`. Each keeps Tailwind's own line-height ratio (12/16, 14/20, 16/24, 18/28, 20/28),
+ * and 3xl up the 1.25 above. The names stay Tailwind's t-shirt sizes, which `cn` knows to be
+ * sizes: a name of our own, such as `text-title`, would be taken for a colour and dropped beside
  * `text-foreground`.
  */
 @theme {
-  --text-xs: 0.6875rem;
-  --text-sm: 0.8125rem;
-  --text-base: 0.9375rem;
-  --text-lg: 1.0625rem;
-  --text-xl: 1.1875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
   --text-2xl: 1.375rem;
   --text-3xl: 1.75rem;
   --text-4xl: 2rem;
   --text-5xl: 2.125rem;
-  --text-6xl: 2.75rem;
+  --text-6xl: 2.8125rem;
 }

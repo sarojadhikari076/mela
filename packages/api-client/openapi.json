@@ -28857,13 +28857,52 @@
           },
           "isTotalCapped": {
             "type": "boolean"
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "ALL": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "PAID": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "PARTIALLY_REFUNDED": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "REFUNDED": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "CANCELLED": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "ALL",
+              "PAID",
+              "PARTIALLY_REFUNDED",
+              "REFUNDED",
+              "CANCELLED"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
           "items",
           "page",
           "pageSize",
-          "total"
+          "total",
+          "counts"
         ],
         "additionalProperties": false
       },
@@ -31001,13 +31040,52 @@
           },
           "isTotalCapped": {
             "type": "boolean"
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "ALL": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "DRAFT": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "PUBLISHED": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "CANCELLED": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "ARCHIVED": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "ALL",
+              "DRAFT",
+              "PUBLISHED",
+              "CANCELLED",
+              "ARCHIVED"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
           "items",
           "page",
           "pageSize",
-          "total"
+          "total",
+          "counts"
         ],
         "additionalProperties": false
       },

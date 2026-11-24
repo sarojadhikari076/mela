@@ -1,6 +1,6 @@
 import { meControllerUpdate } from '@mela/api-client';
+import { useToast } from '@mela/native/toast';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { ProfileForm } from '../features/account/profile-form';

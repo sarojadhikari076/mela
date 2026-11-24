@@ -32,7 +32,7 @@ describe('promo codes in Mela Business (decision 1080)', () => {
   it('leads a code’s line with how it stands unless it is active, and no chip', async () => {
     const code = (state: string, name: string) =>
       ({
-        id: id(41),
+        id: id(name === 'LIVE10' ? 41 : 42),
         code: name,
         state,
         discountType: 'PERCENT',
@@ -41,6 +41,8 @@ describe('promo codes in Mela Business (decision 1080)', () => {
         maxUses: null,
         used: 3,
       }) as unknown as PromoCodeView;
+    const edit = jest.fn();
+    const remove = jest.fn();
     const props: PromotionsScreenProps = {
       search: '',
       onSearch: jest.fn(),
@@ -55,10 +57,37 @@ describe('promo codes in Mela Business (decision 1080)', () => {
       onRefresh: jest.fn(),
       onAdd: jest.fn(),
       onOpen: jest.fn(),
+      total: { total: 2 },
+      actionsOf: (each) => ({
+        menu: [
+          { label: 'Edit code', icon: 'edit', onPress: edit },
+          ...(each.code === 'HOLD10'
+            ? [
+                {
+                  label: 'Delete code',
+                  icon: 'delete' as const,
+                  isDestructive: true,
+                  onPress: remove,
+                },
+              ]
+            : []),
+        ],
+        swipes: [{ label: 'Edit', icon: 'edit', onPress: edit }],
+      }),
     };
 
     await renderScreen(<PromotionsScreen {...props} />);
 
+    expect(screen.getByText('2 promo codes')).toBeOnTheScreen();
+    const hold = screen.getByRole('button', { name: /HOLD10/ });
+    const live = screen.getByRole('button', { name: /LIVE10/ });
+    const names = (row: typeof hold) =>
+      (row.props.accessibilityActions as { name: string }[]).map(({ name }) => name);
+
+    expect(names(live)).toEqual(['Edit code']);
+    expect(names(hold)).toEqual(['Edit code', 'Delete code']);
+    await fireEvent(hold, 'accessibilityAction', { nativeEvent: { actionName: 'Delete code' } });
+    expect(remove).toHaveBeenCalled();
     expect(screen.getByText(/^Paused · /)).toBeOnTheScreen();
     expect(screen.queryByText(/^Active · /)).toBeNull();
   });

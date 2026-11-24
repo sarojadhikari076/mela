@@ -1,10 +1,12 @@
 import type { Attendee } from '@mela/contracts';
 import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListRow } from '@mela/native/ui/row';
+import type { RowAction, RowMenu, RowSwipes } from '@mela/native/ui/row-actions';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { HeaderActions } from '../../shared/header-actions';
+import { countArgs, type ListTotal } from '../../shared/paging';
 
 export type AttendeesScreenProps = {
   search: string;
@@ -22,17 +24,78 @@ export type AttendeesScreenProps = {
   /** The list as a CSV, on its way to the share sheet, so another can't start. */
   isSharing: boolean;
   onShare: () => void;
+  /** The first page, which says how many attendees there are in all. */
+  total?: ListTotal;
+  /** Opens who a ticket is for to change, as the order's own screen does; absent for a role that can't. */
+  onChangeHolder?: (attendee: Attendee) => void;
+  /** Writes to the holder at the address on the ticket. */
+  onEmail?: (email: string) => void;
 };
 
-type AttendeeLineProps = { attendee: Attendee; onOpen: (orderId: string) => void };
+type AttendeeLineProps = Pick<AttendeesScreenProps, 'onOpen' | 'onChangeHolder' | 'onEmail'> & {
+  attendee: Attendee;
+};
+
+/**
+ * What an attendee's line offers beyond opening its order (decision 1082): a swipe from the end
+ * changes who the ticket is for, and a long press adds writing to them. A void ticket's holder
+ * can't change, as on the order's screen.
+ */
+function useAttendeeActions({ attendee, onOpen, onChangeHolder, onEmail }: AttendeeLineProps) {
+  const t = useTranslations('attendees.row');
+  const cancel = useTranslations('slot');
+  const change: RowAction | undefined =
+    onChangeHolder && attendee.status === 'VALID'
+      ? {
+          label: t('changeHolder'),
+          icon: 'edit',
+          tone: 'accent',
+          onPress: () => {
+            onChangeHolder(attendee);
+          },
+        }
+      : undefined;
+  const email: RowAction | undefined =
+    onEmail && attendee.email !== ''
+      ? {
+          label: t('email'),
+          icon: 'mail',
+          onPress: () => {
+            onEmail(attendee.email);
+          },
+        }
+      : undefined;
+  const swipes: RowSwipes = {
+    trailing: change ? [{ ...change, label: t('change') }] : [],
+  };
+  const menu: RowMenu = {
+    title: attendee.holderName,
+    cancel: cancel('cancel'),
+    actions: [
+      {
+        label: t('openOrder'),
+        icon: 'chevronRight',
+        onPress: () => {
+          onOpen(attendee.orderId);
+        },
+      },
+      ...(change ? [change] : []),
+      ...(email ? [email] : []),
+    ],
+  };
+
+  return { swipes, menu };
+}
 
 /**
  * One way in, as the dashboard's attendees table lists it: who it's for, then its ticket, a void
  * ticket in red, a guest-list place, and who booked it when that's someone else. Its door code is
  * at the end, with the order it came from under it.
  */
-function AttendeeLine({ attendee, onOpen }: AttendeeLineProps) {
+function AttendeeLine(props: AttendeeLineProps) {
+  const { attendee, onOpen } = props;
   const t = useTranslations('attendees');
+  const { swipes, menu } = useAttendeeActions(props);
   const isVoid = attendee.status !== 'VALID';
   const subtitle = [
     attendee.ticketName,
@@ -44,11 +107,13 @@ function AttendeeLine({ attendee, onOpen }: AttendeeLineProps) {
   return (
     <ListRow
       accessibilityHint={t('openOrder', { code: attendee.orderCode })}
+      menu={menu}
       onPress={() => {
         onOpen(attendee.orderId);
       }}
       subtitle={subtitle.join(' · ')}
       subtitleTone={isVoid ? 'danger' : 'muted'}
+      swipes={swipes}
       title={attendee.holderName}
       value={attendee.manualCode}
       valueDetail={attendee.orderCode}
@@ -85,8 +150,16 @@ export function AttendeesScreen(props: AttendeesScreenProps) {
         onMore={props.onMore}
         onRefresh={props.onRefresh}
         onRetry={props.onRetry}
-        render={(attendee) => <AttendeeLine attendee={attendee} onOpen={props.onOpen} />}
+        render={(attendee) => (
+          <AttendeeLine
+            attendee={attendee}
+            onChangeHolder={props.onChangeHolder}
+            onEmail={props.onEmail}
+            onOpen={props.onOpen}
+          />
+        )}
         rows={props.attendees}
+        summary={props.total === undefined ? undefined : t('count', countArgs(props.total))}
         top={
           hasAny ? (
             <View className="gap-4">

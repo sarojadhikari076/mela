@@ -1,8 +1,8 @@
 import { attempt, meControllerRemove } from '@mela/api-client';
 import { accountDeletionBlockersSchema } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { accountsWithDatabases, deleteAccountDatabase } from '@mela/native/vault';
 import { queryOptions, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { useToast } from 'heroui-native';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslations } from 'use-intl';
 

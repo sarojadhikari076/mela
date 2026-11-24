@@ -1,18 +1,19 @@
 import { randomUUIDv7 } from 'node:crypto';
 
-import { isEventScoped } from '@mela/contracts';
+import { EVENT_STATUSES, isEventScoped } from '@mela/contracts';
 import type {
   CurrencyCode,
   EventArtworkInput,
   EventInput,
   EventList,
+  EventStatus,
   EventView,
   ListEventsQuery,
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
-import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
+import { everyWord, pageWindow, tabCounts, toPage } from '#core/http/pagination.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
@@ -26,6 +27,9 @@ import { OrganizationLimits } from '../../platform-settings/index.js';
 
 import { countEvents } from './event-counts.js';
 import { detailsOf, SEARCHED_FIELDS, toView, WITH_LINEUP, WITH_OCCURRENCES } from './event-rows.js';
+
+/** Left out of the list, and of its "All" count, until someone asks for it by its status. */
+const HIDDEN_UNTIL_ASKED: EventStatus = 'ARCHIVED';
 
 /** `eventsLimit` is read before the copy's transaction opens, as every limit is. */
 export type EventCopy = {
@@ -156,14 +160,16 @@ export class EventsRepository {
     }
   }
 
-  /** Reads through occurrences, because that's where the start date a list sorts by lives. */
+  /**
+   * Reads through occurrences, because that's where the start date a list sorts by lives. The
+   * tabs' counts group events under the search alone, and each event has exactly one occurrence
+   * (`WITH_OCCURRENCES`), so they count the rows each tab lists.
+   */
   async list(query: ListEventsQuery): Promise<EventList> {
     const { q, status, sort, dir } = query;
-    const event = {
-      status: status ?? { not: 'ARCHIVED' as const },
-      AND: everyWord(q, SEARCHED_FIELDS),
-    };
-    const [rows, total] = await Promise.all([
+    const searched = { AND: everyWord(q, SEARCHED_FIELDS) };
+    const event = { ...searched, status: status ?? { not: HIDDEN_UNTIL_ASKED } };
+    const [rows, total, groups] = await Promise.all([
       this.prisma.client.occurrence.findMany({
         where: { event },
         orderBy: [
@@ -174,15 +180,19 @@ export class EventsRepository {
         ...pageWindow(query),
       }),
       this.prisma.client.occurrence.count({ where: { event } }),
+      this.prisma.client.event.groupBy({ by: ['status'], where: searched, _count: { _all: true } }),
     ]);
 
-    return toPage(
-      rows.map(({ event: row, ...occurrence }) =>
-        toView({ ...row, occurrences: [occurrence] }, this.media),
+    return {
+      ...toPage(
+        rows.map(({ event: row, ...occurrence }) =>
+          toView({ ...row, occurrences: [occurrence] }, this.media),
+        ),
+        total,
+        query,
       ),
-      total,
-      query,
-    );
+      counts: tabCounts(EVENT_STATUSES, groups, (each) => each !== HIDDEN_UNTIL_ASKED),
+    };
   }
 
   /**

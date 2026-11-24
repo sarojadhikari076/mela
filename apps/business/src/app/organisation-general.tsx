@@ -1,8 +1,8 @@
 import { organizationsControllerUpdate, attempt } from '@mela/api-client';
 import { roleCan } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { GeneralScreen } from '../features/organisation/general-screen';

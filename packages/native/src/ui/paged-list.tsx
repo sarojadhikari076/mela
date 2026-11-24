@@ -1,13 +1,16 @@
 import { FlashList } from '@shopify/flash-list';
 import { SearchField, Separator, Spinner, useThemeColor } from 'heroui-native';
-import type { ReactElement, ReactNode } from 'react';
+import { useState, type ReactElement, type ReactNode } from 'react';
 import { Platform, RefreshControl, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Screen } from '../screen';
+import { Text } from '../text';
 
 import { CompactTitleProvider, useCompactBar } from './compact-bar';
 import { EmptyState, ErrorState, type EmptyAction } from './empty-state';
 import type { IconName } from './icon';
+import { useMotion } from './motion';
 import { PlainRows } from './row';
 import { RowsSkeleton } from './skeletons';
 
@@ -46,7 +49,15 @@ export type PagedListProps<Row> = {
   onMore: () => void;
   isRefreshing: boolean;
   onRefresh: () => void;
+  /**
+   * Over the rows, once they're read: how many there are with the filters on, such as "128
+   * orders" (decision 1082), the way Mail says how many a search found.
+   */
+  summary?: string;
 };
+
+/** About the rows a phone shows at once, the ones that fade in as a list first arrives. */
+const FIRST_SCREEN = 10;
 
 /** Rows run the screen's width; the header, the states and the rows' words keep 20 in. */
 const CONTENT = { paddingTop: 8, paddingBottom: 24 } as const;
@@ -59,9 +70,15 @@ const CONTENT = { paddingTop: 8, paddingBottom: 24 } as const;
  * unread it says so with the way on.
  */
 export function PagedList<Row>(props: PagedListProps<Row>) {
-  const { rows, words, failed, hasMore, hasLeading = false, rowsDrawThemselves = false } = props;
+  const { rows, hasMore, hasLeading = false, rowsDrawThemselves = false } = props;
   const accent = useThemeColor('accent');
   const compact = useCompactBar();
+  const hasMotion = useMotion();
+  // The list's height and its header's, so an empty or unread list's words sit in the middle of
+  // the space under the header rather than just below it (decision 1082).
+  const [listHeight, setListHeight] = useState(0);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const rest = Math.max(0, listHeight - headerHeight - CONTENT.paddingTop - CONTENT.paddingBottom);
 
   return (
     <Screen edges={Platform.OS === 'ios' ? ['left', 'right'] : ['top', 'left', 'right']}>
@@ -72,32 +89,24 @@ export function PagedList<Row>(props: PagedListProps<Row>) {
               ? undefined
               : () => <Separator className={hasLeading ? 'ml-[68px]' : 'ml-5'} />
           }
-          ListEmptyComponent={
-            <View className="px-5">
-              {rows === undefined ? (
-                failed ? (
-                  <ErrorState onRetry={props.onRetry} retry={words.retry} title={words.failed} />
-                ) : (
-                  (props.skeleton ?? <RowsSkeleton hasLeading={hasLeading} isPlain rows={8} />)
-                )
-              ) : (
-                <EmptyState
-                  action={props.emptyAction}
-                  description={words.emptyHint}
-                  icon={props.emptyIcon ?? 'inbox'}
-                  title={words.emptyTitle}
-                />
-              )}
-            </View>
-          }
+          ListEmptyComponent={<ListStates {...props} space={rest} />}
           ListFooterComponent={hasMore ? <Spinner className="mt-4 self-center" /> : undefined}
-          ListHeaderComponent={<View className="px-5 pb-2">{props.top}</View>}
+          ListHeaderComponent={
+            <ListTop
+              onHeight={setHeaderHeight}
+              summary={rows !== undefined && rows.length > 0 ? props.summary : undefined}
+              top={props.top}
+            />
+          }
           contentContainerStyle={CONTENT}
           contentInsetAdjustmentBehavior="automatic"
           data={rows ?? []}
           keyExtractor={props.keyOf}
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
+          onLayout={(event) => {
+            setListHeight(event.nativeEvent.layout.height);
+          }}
           onScroll={(event) => {
             compact.onOffset(event.nativeEvent.contentOffset.y);
           }}
@@ -114,19 +123,88 @@ export function PagedList<Row>(props: PagedListProps<Row>) {
               tintColor={accent}
             />
           }
-          renderItem={({ item }) =>
-            rowsDrawThemselves ? (
-              <View className="px-5">{props.render(item)}</View>
-            ) : (
-              <PlainRows>{props.render(item)}</PlainRows>
-            )
-          }
+          renderItem={({ item, index }) => (
+            // The first screenful settles in as it arrives from the skeleton, a row after the
+            // one above it; later rows, and rows a cell is reused for, simply draw (decision 1082).
+            <Animated.View
+              entering={
+                hasMotion && index < FIRST_SCREEN
+                  ? FadeIn.duration(220).delay(index * 24)
+                  : undefined
+              }
+            >
+              {rowsDrawThemselves ? (
+                <View className="px-5">{props.render(item)}</View>
+              ) : (
+                <PlainRows>{props.render(item)}</PlainRows>
+              )}
+            </Animated.View>
+          )}
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
         />
       </CompactTitleProvider>
       {compact.bar}
     </Screen>
+  );
+}
+
+type ListStatesProps<Row> = Pick<
+  PagedListProps<Row>,
+  'rows' | 'failed' | 'words' | 'onRetry' | 'skeleton' | 'hasLeading' | 'emptyAction' | 'emptyIcon'
+> & {
+  /** The height under the header, which an empty or unread list's words sit in the middle of. */
+  space: number;
+};
+
+/** What the list shows before its rows or without them: their shape, or why there are none. */
+function ListStates<Row>({ rows, failed, words, space, ...props }: ListStatesProps<Row>) {
+  if (rows === undefined && !failed) {
+    return (
+      <View className="px-5">
+        {props.skeleton ?? <RowsSkeleton hasLeading={props.hasLeading} isPlain rows={8} />}
+      </View>
+    );
+  }
+
+  return (
+    <View className="justify-center px-5" style={{ minHeight: space * 0.85 }}>
+      {rows === undefined ? (
+        <ErrorState onRetry={props.onRetry} retry={words.retry} title={words.failed} />
+      ) : (
+        <EmptyState
+          action={props.emptyAction}
+          description={words.emptyHint}
+          icon={props.emptyIcon ?? 'inbox'}
+          title={words.emptyTitle}
+        />
+      )}
+    </View>
+  );
+}
+
+type ListTopProps = {
+  top: ReactElement;
+  summary: string | undefined;
+  onHeight: (height: number) => void;
+};
+
+/** Over the rows: the tab's header, search and filters, then how many there are. */
+function ListTop({ top, summary, onHeight }: ListTopProps) {
+  return (
+    <View
+      className="px-5 pb-2"
+      onLayout={(event) => {
+        onHeight(event.nativeEvent.layout.height);
+      }}
+    >
+      {top}
+      {summary !== undefined && (
+        <Text accessibilityLiveRegion="polite" className="pt-3 text-sm text-muted tabular-nums">
+          {summary}
+        </Text>
+      )}
+    </View>
   );
 }
 

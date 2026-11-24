@@ -1,6 +1,7 @@
 import { roleCan, type EventView, type GuestStatus } from '@mela/contracts';
 import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { openURL } from 'expo-linking';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
@@ -8,6 +9,7 @@ import { useTranslations } from 'use-intl';
 import { eventQuery } from '../features/events/events-query';
 import { guestListQuery } from '../features/guests/guests-query';
 import { GuestsScreen } from '../features/guests/guests-screen';
+import { useRevokeGuest } from '../features/guests/use-revoke-guest';
 import { entryTickets, eventTicketsQuery } from '../shared/event-running';
 import { useActiveOrganisation } from '../shared/organisations';
 import { useSettled } from '../shared/use-settled';
@@ -41,6 +43,7 @@ export default function EventGuestsRoute() {
   const tickets = useQuery({ ...eventTicketsQuery(organizationId, eventId), enabled });
   const pull = usePull(() => Promise.all([guests.refetch(), event.refetch(), tickets.refetch()]));
   const canEdit = organisation !== null && roleCan(organisation.role, 'write', 'Guest');
+  const revoke = useRevokeGuest(organizationId, eventId, canEdit);
   const canAdd =
     canEdit &&
     event.data !== undefined &&
@@ -59,6 +62,9 @@ export default function EventGuestsRoute() {
         onAdd={() => {
           router.push({ pathname: '/event-guest', params: { eventId } });
         }}
+        onEmail={(email) => {
+          void openURL(`mailto:${email}`);
+        }}
         onImport={() => {
           router.push({ pathname: '/guest-import', params: { eventId } });
         }}
@@ -75,15 +81,20 @@ export default function EventGuestsRoute() {
               : { pathname: '/order/[id]', params: { id: guest.id } },
           );
         }}
+        onOpenOrder={(guest) => {
+          router.push({ pathname: '/order/[id]', params: { id: guest.id } });
+        }}
         onRefresh={pull.onRefresh}
         onRetry={() => {
           void guests.refetch();
         }}
+        onRevoke={revoke}
         onSearch={setSearch}
         onStatus={setStatus}
         placesGiven={guests.data?.pages[0]?.activeTickets}
         search={search}
         status={status}
+        total={guests.data?.pages[0]}
       />
     </>
   );

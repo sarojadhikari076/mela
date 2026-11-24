@@ -102,6 +102,15 @@ describe('the Events tab in Mela Business (M5)', () => {
       isRefreshing: false,
       onRefresh: jest.fn(),
       onOpen: jest.fn(),
+      total: 2,
+      counts: { ALL: 2, DRAFT: 1, PUBLISHED: 1, CANCELLED: 3, ARCHIVED: 0 },
+      actions: {
+        onDoor: jest.fn(),
+        onBoxOffice: jest.fn(),
+        onEdit: jest.fn(),
+        onShare: jest.fn(),
+        onSeePage: jest.fn(),
+      },
     };
 
     await renderScreen(<EventsScreen {...props} />);
@@ -115,6 +124,33 @@ describe('the Events tab in Mela Business (M5)', () => {
 
     expect(props.onOpen).toHaveBeenCalledWith(id(1));
     expect(props.onStatus).toHaveBeenCalledWith('CANCELLED');
+    expect(screen.getByText('2 events')).toBeTruthy();
+    // Each status's pill carries its count, from the first page.
+    expect(screen.getByText('3')).toBeTruthy();
+
+    // A swipe or a long press reaches these; VoiceOver and TalkBack reach them as the row's own
+    // actions (1082). A draft isn't on sale, so it has no link to share or page to see.
+    const published = screen.getByRole('button', { name: /Riverside Festival 2027/ });
+    const names = (published.props.accessibilityActions as { name: string }[]).map(
+      ({ name }) => name,
+    );
+
+    expect(names).toEqual([
+      'Open event',
+      'Door',
+      'Box office',
+      'Edit details',
+      'See the event page',
+      'Share link',
+    ]);
+    await fireEvent(published, 'accessibilityAction', { nativeEvent: { actionName: 'Door' } });
+    expect(props.actions?.onDoor).toHaveBeenCalledWith(id(1));
+
+    const draft = screen.getByRole('button', { name: /Riverside Lates/ });
+
+    expect(
+      (draft.props.accessibilityActions as { name: string }[]).map(({ name }) => name),
+    ).toEqual(['Open event', 'Door', 'Box office', 'Edit details']);
   });
 });
 

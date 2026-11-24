@@ -101,6 +101,39 @@ describe('Settings › Team', () => {
     expect(onMember).toHaveBeenCalledWith(EVE);
   });
 
+  it('counts the team, and changes a role or removes someone from their row, never an owner', async () => {
+    const changeRole = jest.fn();
+    const remove = jest.fn();
+    const resend = jest.fn();
+    const set = (onChange: () => void, onRemove: () => void) => ({
+      menu: [
+        { label: 'Change role', icon: 'key' as const, onPress: onChange },
+        { label: 'Remove', icon: 'delete' as const, onPress: onRemove },
+      ],
+      swipes: [
+        { label: 'Role', icon: 'key' as const, onPress: onChange },
+        { label: 'Remove', icon: 'delete' as const, onPress: onRemove },
+      ],
+    });
+
+    await openTeam({
+      total: { total: 3 },
+      memberActions: () => set(changeRole, remove),
+      invitationActions: () => set(resend, resend),
+    });
+
+    expect(screen.getByText('3 members')).toBeTruthy();
+    const eve = screen.getByRole('button', { name: /Eve Manager/ });
+    const names = (row: typeof eve) =>
+      (row.props.accessibilityActions as { name: string }[]).map(({ name }) => name);
+
+    expect(names(eve)).toEqual(['Change role', 'Remove']);
+    // Another owner has no row actions at all.
+    expect(screen.queryByRole('button', { name: /Ola Owner/ })).toBeNull();
+    await fireEvent(eve, 'accessibilityAction', { nativeEvent: { actionName: 'Remove' } });
+    expect(remove).toHaveBeenCalled();
+  });
+
   it('lets an admin manage those below them only', async () => {
     const admin = { ...EVE, role: 'admin' } as const;
     const { onMember } = await openTeam({ actorRole: 'admin', members: [admin, OLA] });

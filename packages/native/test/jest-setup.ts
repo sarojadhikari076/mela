@@ -251,3 +251,26 @@ jest.mock('@lodev09/react-native-true-sheet/reanimated', () => {
     }),
   };
 });
+
+/**
+ * A row's long-press menu is Expo Router's `Link.Menu` on iOS (decision 1082), and the router
+ * reaches for native views Jest doesn't have. A screen's tests press the row itself, so the link
+ * draws its trigger and nothing of its menu, which `rowAccessibility` exposes to tests instead.
+ */
+jest.mock('expo-router', () => {
+  const { Fragment, createElement, isValidElement, Children } =
+    jest.requireActual<typeof React>('react');
+  type MockLinkProps = { children?: React.ReactNode };
+
+  const Trigger = ({ children }: MockLinkProps) => createElement(Fragment, null, children);
+  const Menu = () => null;
+  const MenuAction = () => null;
+  const Link = ({ children }: MockLinkProps) =>
+    createElement(
+      Fragment,
+      null,
+      Children.toArray(children).filter((child) => isValidElement(child) && child.type === Trigger),
+    );
+
+  return { Link: Object.assign(Link, { Trigger, Menu, MenuAction }) };
+});

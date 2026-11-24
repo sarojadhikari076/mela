@@ -11,6 +11,7 @@ import {
   type EventStatus,
 } from '../../features/events/events-query';
 import { EventsScreen } from '../../features/events/events-screen';
+import { useEventLineActions } from '../../features/events/use-event-line-actions';
 import { useActiveOrganisation } from '../../shared/organisations';
 import { HeaderAction, TabHeader } from '../../shared/tab-header';
 import { useSettled } from '../../shared/use-settled';
@@ -37,10 +38,14 @@ export default function EventsRoute() {
     placeholderData: keepPreviousData,
   });
   const sales = useQuery({ ...salesByEventQuery(organizationId), enabled });
+  const lineActions = useEventLineActions(organisation?.role);
+  const firstPage = events.data?.pages[0];
   const pull = usePull(() => Promise.all([events.refetch(), sales.refetch()]));
 
   return (
     <EventsScreen
+      actions={lineActions}
+      counts={firstPage?.counts}
       events={events.data?.pages.flatMap(({ items }) => items)}
       failed={events.isError}
       hasMore={events.hasNextPage}
@@ -61,6 +66,8 @@ export default function EventsRoute() {
         />
       }
       isRefreshing={pull.isRefreshing}
+      isTotalCapped={firstPage?.isTotalCapped}
+      total={firstPage?.total}
       onMore={() => {
         if (!events.isFetchingNextPage) {
           void events.fetchNextPage();

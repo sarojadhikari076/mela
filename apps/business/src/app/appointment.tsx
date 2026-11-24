@@ -1,6 +1,6 @@
 import { bookingsControllerAddAppointment } from '@mela/api-client';
+import { useToast } from '@mela/native/toast';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { AppointmentForm } from '../features/bookings/appointment-form';

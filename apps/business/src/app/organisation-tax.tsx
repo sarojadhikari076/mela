@@ -4,13 +4,13 @@ import {
   organizationsControllerVatSettings,
 } from '@mela/api-client';
 import { includesLine, roleCan, taxRulesFor, vatSettingsSchema } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { TaxForm } from '../features/organisation/tax-form';

@@ -8,6 +8,7 @@ import { Chip } from 'heroui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { countWords } from '../features/console/console-lists';
 import { peopleQuery, type PeopleFilter } from '../features/console/directory-queries';
 import { Choice } from '../shared/choice';
 import { useSettled } from '../shared/use-settled';
@@ -71,6 +72,7 @@ export default function ConsolePeopleRoute() {
           />
         )}
         rows={people.data?.pages.flatMap(({ items }) => items)}
+        summary={countWords(people.data?.pages[0], 'person', 'people')}
         top={
           <View className="gap-4">
             <ListSearch label="Name or email" onChange={setSearch} value={search} />

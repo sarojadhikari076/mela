@@ -3,6 +3,7 @@ import { formatDayMonthIn, formatMoney, formatTimeIn } from '@mela/i18n';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListRow } from '@mela/native/ui/row';
+import type { RowMenu, RowSwipes } from '@mela/native/ui/row-actions';
 import { useLocale, useNow, useTranslations } from 'use-intl';
 
 export type OrderLineProps = {
@@ -14,6 +15,9 @@ export type OrderLineProps = {
   onOpen?: (orderId: string) => void;
   /** As a finger lands on the row: where it starts reading the order it opens. */
   onPressIn?: (orderId: string) => void;
+  /** A long press's menu and a swipe's actions, on the lists that offer them (decision 1082). */
+  menu?: RowMenu;
+  swipes?: RowSwipes;
 };
 
 const DAY_MS = 86_400_000;
@@ -24,7 +28,15 @@ const DAY_MS = 86_400_000;
  * amber or red, then the code and the event under it; the amount at the end, with when it was paid
  * under it, the time alone for the last day.
  */
-export function OrderLine({ order, timeZone, showsEvent, onOpen, onPressIn }: OrderLineProps) {
+export function OrderLine({
+  order,
+  timeZone,
+  showsEvent,
+  onOpen,
+  onPressIn,
+  menu,
+  swipes,
+}: OrderLineProps) {
   const t = useTranslations('orders');
   const language = useLocale();
   const now = useNow();
@@ -44,6 +56,7 @@ export function OrderLine({ order, timeZone, showsEvent, onOpen, onPressIn }: Or
           <InitialsAvatar name={order.buyerName} size="sm" />
         )
       }
+      menu={menu}
       onPress={
         onOpen &&
         (() => {
@@ -66,6 +79,7 @@ export function OrderLine({ order, timeZone, showsEvent, onOpen, onPressIn }: Or
       subtitleTone={
         order.status === 'PAID' ? 'muted' : order.status === 'CANCELLED' ? 'danger' : 'warning'
       }
+      swipes={swipes}
       title={name}
       value={formatMoney(order.total)}
       valueDetail={paid}

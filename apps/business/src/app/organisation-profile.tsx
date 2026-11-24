@@ -5,6 +5,7 @@ import {
 } from '@mela/api-client';
 import { DEFAULT_LANGUAGE, organizationProfileSchema } from '@mela/contracts';
 import { Text } from '@mela/native/text';
+import { useToast } from '@mela/native/toast';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { Icon } from '@mela/native/ui/icon';
 import { SettingsPage } from '@mela/native/ui/settings-page';
@@ -12,7 +13,7 @@ import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
 import { Stack } from 'expo-router';
-import { Button, useToast } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { PublicProfileForm } from '../features/organisation/public-profile-form';

@@ -1,6 +1,7 @@
 import { roleCan } from '@mela/contracts';
 import { usePull } from '@mela/native/pull';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { openURL } from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
@@ -91,9 +92,19 @@ function VenueBookings({ organizationId, canWrite }: VenueBookingsProps) {
           void list.fetchNextPage();
         }
       }}
+      onCall={(phone) => {
+        void openURL(`tel:${phone}`);
+      }}
       onOpen={(bookingId) => {
         router.push({ pathname: '/booking/[id]', params: { id: bookingId } });
       }}
+      onRecordPayment={
+        canWrite
+          ? (bookingId) => {
+              router.push({ pathname: '/payment', params: { bookingId } });
+            }
+          : undefined
+      }
       onRefresh={pull.onRefresh}
       onRetry={() => {
         void list.refetch();

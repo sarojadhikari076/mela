@@ -1,9 +1,10 @@
 import { Description, FieldError, InputGroup, Label, Select, TextField } from 'heroui-native';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Text } from '../text';
 
+import { useFocusable } from './form-field';
 import { Icon } from './icon';
 
 export type DialCode = { value: string; label: string; dial: string };
@@ -35,17 +36,21 @@ export function PhoneField<Values extends FieldValues, Output>({
   isOnCard = false,
 }: PhoneFieldProps<Values, Output>) {
   const {
-    field: { ref, value, onBlur, onChange },
+    field: { ref: attach, value, onBlur, onChange },
     fieldState,
   } = useController({ control, name });
   const {
     field: { value: country, onChange: onCountry },
   } = useController({ control, name: countryName });
   const chosen = countries.find((each) => each.value === country) ?? countries[0];
+  const { ref: inputRef, focus } = useFocusable(attach);
 
   return (
     <TextField isInvalid={fieldState.invalid}>
-      <Label>{label}</Label>
+      {/* A tap on the label puts the cursor in the number, as a web form's label does (1082). */}
+      <Pressable accessible={false} onPress={focus}>
+        <Label>{label}</Label>
+      </Pressable>
       <InputGroup>
         <InputGroup.Prefix>
           {countries.length > 1 && chosen ? (
@@ -86,7 +91,7 @@ export function PhoneField<Values extends FieldValues, Output>({
           keyboardType="phone-pad"
           onBlur={onBlur}
           onChangeText={onChange}
-          ref={ref}
+          ref={inputRef}
           textContentType="telephoneNumber"
           value={typeof value === 'string' ? value : ''}
           variant={isOnCard ? 'secondary' : 'primary'}

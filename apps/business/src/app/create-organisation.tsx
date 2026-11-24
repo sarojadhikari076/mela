@@ -1,9 +1,9 @@
 import { attempt, organizationsControllerCreate } from '@mela/api-client';
 import { DEFAULT_LANGUAGE, runAuthCallWith } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { openURL } from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useRef } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 

@@ -1,11 +1,42 @@
 import { Card, Chip, cn, PressableFeedback, Separator } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
 
 import { Text } from '../text';
 
 import { Sparkline } from './charts';
 import { Icon, type IconName } from './icon';
+import { useMotion } from './motion';
+
+type FigureProps = { value: string; className: string | undefined };
+
+/**
+ * A figure that settles in from just below when it changes, as the range over it is switched
+ * (decision 1082), rather than jumping; drawn once more for each new value, so a refresh that
+ * brings the same figure does nothing.
+ */
+function Figure({ value, className }: FigureProps) {
+  const hasMotion = useMotion();
+
+  return (
+    <Animated.View
+      className="shrink"
+      entering={
+        hasMotion
+          ? FadeInDown.duration(240)
+              .easing(Easing.out(Easing.cubic))
+              .withInitialValues({ translateY: 6 })
+          : undefined
+      }
+      key={value}
+    >
+      <Text adjustsFontSizeToFit className={className} numberOfLines={1}>
+        {value}
+      </Text>
+    </Animated.View>
+  );
+}
 
 export type Change = { percent: string; isUp: boolean };
 
@@ -81,16 +112,13 @@ function StatValue({ value, footnote, isHero, change }: StatValueProps) {
     <View className="gap-1">
       {/* Level with the digits rather than their line box, which iOS pads above them. */}
       <View className="flex-row items-end gap-2">
-        <Text
-          adjustsFontSizeToFit
+        <Figure
           className={cn(
-            'shrink text-foreground tabular-nums',
+            'text-foreground tabular-nums',
             isHero ? 'text-4xl font-bold' : 'text-2xl font-semibold',
           )}
-          numberOfLines={1}
-        >
-          {value}
-        </Text>
+          value={value}
+        />
         {change && (
           <View className={isHero ? 'pb-1.5' : 'pb-0.5'}>
             <TrendChip change={change} />
@@ -296,13 +324,7 @@ export function HeadlineFigure({
     >
       <Text className="text-sm font-medium text-muted">{label}</Text>
       <View className="flex-row items-end gap-2">
-        <Text
-          adjustsFontSizeToFit
-          className="shrink text-4xl font-bold text-foreground tabular-nums"
-          numberOfLines={1}
-        >
-          {value}
-        </Text>
+        <Figure className="text-4xl font-bold text-foreground tabular-nums" value={value} />
         {change && (
           <View className="pb-1.5">
             <TrendChip change={change} />

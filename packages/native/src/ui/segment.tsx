@@ -49,8 +49,9 @@ export function Segment<Value extends string | number>({
       <Tabs.List accessibilityLabel={label} className="w-full">
         <Tabs.Indicator />
         {options.map((option) => (
+          // 36 points a segment, 42 with the track: a thumb's target, as iOS 26's own (1082).
           <Tabs.Trigger
-            className="flex-1 py-1"
+            className="min-h-9 flex-1 py-1.5"
             key={String(option.value)}
             value={String(option.value)}
           >
@@ -104,7 +105,7 @@ export function FilterBar<Value extends string | number>({
             accessibilityState={{ selected: isChosen }}
             animation={{ scale: { value: 0.96 } }}
             className={cn(
-              'h-8 flex-row items-center gap-1.5 rounded-full px-3.5',
+              'h-9 flex-row items-center gap-1.5 rounded-full px-4',
               isChosen ? 'bg-foreground' : 'bg-default',
             )}
             key={String(option.value)}
@@ -166,7 +167,7 @@ export function TogglePill({ label, icon, isOn, onToggle }: TogglePillProps) {
       accessibilityState={{ checked: isOn }}
       animation={{ scale: { value: 0.96 } }}
       className={cn(
-        'h-8 flex-row items-center gap-1.5 rounded-full px-3.5',
+        'h-9 flex-row items-center gap-1.5 rounded-full px-4',
         isOn ? 'bg-warning-soft' : 'bg-default',
       )}
       onPress={() => {
@@ -174,7 +175,7 @@ export function TogglePill({ label, icon, isOn, onToggle }: TogglePillProps) {
         onToggle(!isOn);
       }}
     >
-      <Icon name={icon} size={13} tone={isOn ? 'warning' : 'muted'} weight="semibold" />
+      <Icon name={icon} size={14} tone={isOn ? 'warning' : 'muted'} weight="semibold" />
       <Text
         className={cn(
           'text-sm font-medium',

@@ -1,10 +1,12 @@
 import { Button } from 'heroui-native';
 import { View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Text } from '../text';
 
 import { Icon, type IconName } from './icon';
 import { IconTile, type TileTone } from './icon-tile';
+import { useMotion } from './motion';
 
 export type EmptyAction = { label: string; onPress: () => void; icon?: IconName };
 
@@ -35,6 +37,8 @@ export function EmptyState({
   action,
   isInline = false,
 }: EmptyStateProps) {
+  const hasMotion = useMotion();
+
   if (isInline) {
     return (
       <View className="min-h-[52px] flex-row items-center gap-3.5 py-1">
@@ -55,7 +59,12 @@ export function EmptyState({
   }
 
   return (
-    <View className="items-center gap-3 px-6 py-10">
+    // It grows into the space its page leaves under what's above it, and sits in the middle of it
+    // (decision 1082): the page's scroll content grows to the screen's height for it.
+    <Animated.View
+      className="grow items-center justify-center gap-3 px-6 py-10"
+      entering={hasMotion ? FadeIn.duration(240) : undefined}
+    >
       <IconTile name={icon} size="lg" tone={tone} />
       <View className="items-center gap-1">
         <Text
@@ -74,7 +83,7 @@ export function EmptyState({
           <Button.Label>{action.label}</Button.Label>
         </Button>
       )}
-    </View>
+    </Animated.View>
   );
 }
 

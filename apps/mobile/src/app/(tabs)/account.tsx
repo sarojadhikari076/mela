@@ -1,10 +1,10 @@
 import { accountControllerRemoveContact, attempt } from '@mela/api-client';
 import { confirm, showMenu } from '@mela/native/action-menu';
 import { useThemeChoice } from '@mela/native/appearance';
+import { useToast } from '@mela/native/toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
-import { useToast } from 'heroui-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { contactsQuery, useChooseLanguage } from '../../features/account/account-query';

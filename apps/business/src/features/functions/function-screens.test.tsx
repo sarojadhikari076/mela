@@ -70,6 +70,39 @@ describe('the functions to come (decision 1000)', () => {
     expect(onOpen).toHaveBeenCalledWith(LAMA.bookingId);
   });
 
+  it('opens the sheet or the booking, or calls the family, from a function’s line', async () => {
+    const onCall = jest.fn<(phone: string) => void>();
+    const onOpenBooking = jest.fn<(id: string) => void>();
+
+    await renderScreen(
+      <FunctionsScreen
+        days={{ date: '2026-11-22', to: '2026-11-28', sheets: [BASNET] }}
+        failed={false}
+        header={<Text>Header</Text>}
+        isRefreshing={false}
+        onCall={onCall}
+        onOpen={jest.fn()}
+        onOpenBooking={onOpenBooking}
+        onRange={jest.fn()}
+        onRefresh={jest.fn()}
+        onRetry={jest.fn()}
+        range="next"
+      />,
+    );
+
+    const row = screen.getByRole('button', { name: /Basnet family/ });
+    const names = (row.props.accessibilityActions as { name: string }[]).map(({ name }) => name);
+
+    expect(names).toEqual(['Open function sheet', 'Open the booking', 'Call']);
+    await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'Call' } });
+    await fireEvent(row, 'accessibilityAction', {
+      nativeEvent: { actionName: 'Open the booking' },
+    });
+
+    expect(onCall).toHaveBeenCalledWith('+9779841234570');
+    expect(onOpenBooking).toHaveBeenCalledWith(BASNET.bookingId);
+  });
+
   it('says when the range has none', async () => {
     await renderScreen(
       <FunctionsScreen

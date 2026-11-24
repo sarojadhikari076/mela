@@ -199,7 +199,7 @@ routes use. `GET /v1/me` is a different thing entirely — the signed-in **organ
 /v1/invitations/preview
 /v1/invitations/accept
 /v1/organizations/:orgId/attention                 GET, the bell: alerts, and attendee report counts for roles that work reports
-/v1/organizations/:orgId/orders
+/v1/organizations/:orgId/orders                    a page, with every status's count under every filter but the status (1082); an event's orders too
 /v1/organizations/:orgId/audience
 /v1/organizations/:orgId/sales?currency=           one currency at a time; left out, the one with the most orders (decision 431)
 /v1/organizations/:orgId/sales/events/export      GET, CSV of every event's takings, fee and what the organiser receives
@@ -211,7 +211,7 @@ routes use. `GET /v1/me` is a different thing entirely — the signed-in **organ
 /v1/organizations/:orgId/stripe
 /v1/organizations/:orgId/stripe/onboarding-link
 /v1/organizations/:orgId/stripe/refresh
-/v1/organizations/:orgId/events
+/v1/organizations/:orgId/events                    a page, with every status's count under the search; ALL leaves archived out (1082)
 /v1/organizations/:orgId/events/:eventId
 /v1/organizations/:orgId/events/:eventId/readiness
 /v1/organizations/:orgId/events/:eventId/publish

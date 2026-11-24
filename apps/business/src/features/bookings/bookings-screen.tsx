@@ -7,6 +7,7 @@ import {
 import { formatMoney } from '@mela/i18n';
 import { ListSearch, PagedList, type PagedListWords } from '@mela/native/ui/paged-list';
 import { ListRow, type RowTone } from '@mela/native/ui/row';
+import type { RowAction, RowMenu, RowSwipes } from '@mela/native/ui/row-actions';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -37,6 +38,10 @@ export type BookingsScreenProps = {
   onRetry: () => void;
   onLoadMore: () => void;
   onOpen: (bookingId: string) => void;
+  /** Dials a family, from a swipe across their line or its menu. */
+  onCall: (phone: string) => void;
+  /** Records money a family brought, from their line; absent for a role that can't. */
+  onRecordPayment?: (bookingId: string) => void;
 };
 
 /**
@@ -45,10 +50,11 @@ export type BookingsScreenProps = {
  * time as the list scrolls.
  */
 export function BookingsScreen(props: BookingsScreenProps) {
-  const { pages, names, onOpen } = props;
+  const { pages, names, onOpen, onCall, onRecordPayment } = props;
   const t = useTranslations('bookings.list');
   const words = useEmptyWords(props);
   const rows = pages?.flatMap(({ items }) => items);
+  const total = pages?.[0]?.total;
 
   return (
     <PagedList
@@ -74,13 +80,16 @@ export function BookingsScreen(props: BookingsScreenProps) {
       render={(row) => (
         <BookingLine
           names={names}
+          onCall={onCall}
           onOpen={() => {
             onOpen(row.id);
           }}
+          onRecordPayment={onRecordPayment}
           row={row}
         />
       )}
       rows={rows}
+      summary={total === undefined ? undefined : t('count', { count: total })}
       top={<Top {...props} />}
       words={words}
     />
@@ -135,7 +144,59 @@ function Top({ header, notices, search, filter, pages, onSearch, onStatus }: Boo
   );
 }
 
-type BookingLineProps = { row: BookingRow; names: Names; onOpen: () => void };
+type BookingLineProps = Pick<BookingsScreenProps, 'onCall' | 'onRecordPayment'> & {
+  row: BookingRow;
+  names: Names;
+  onOpen: () => void;
+};
+
+/** Money is recorded against a booking that is held or confirmed and still owes some. */
+const TAKES_PAYMENT: ReadonlySet<BookingStatus> = new Set(['HELD', 'CONFIRMED']);
+
+/**
+ * What a family's line offers beyond opening it (decision 1082): a swipe from the start calls
+ * them, as Phone's recents do, one from the end records the money they brought, and a long press
+ * offers both with the booking itself. Each is what the booking's own page does.
+ */
+function useLineActions({ row, onCall, onOpen, onRecordPayment }: Omit<BookingLineProps, 'names'>) {
+  const t = useTranslations('bookings.list.row');
+  const cancel = useTranslations('slot');
+  const { phone } = row;
+  const call: RowAction | undefined =
+    phone === null
+      ? undefined
+      : {
+          label: t('call'),
+          icon: 'call',
+          tone: 'success',
+          onPress: () => {
+            onCall(phone);
+          },
+        };
+  const payment: RowAction | undefined =
+    onRecordPayment !== undefined && TAKES_PAYMENT.has(row.status) && (row.dueMinor ?? 1) > 0
+      ? {
+          label: t('payment'),
+          icon: 'cash',
+          tone: 'accent',
+          onPress: () => {
+            onRecordPayment(row.id);
+          },
+        }
+      : undefined;
+  const swipes: RowSwipes = { leading: call, trailing: payment ? [payment] : [] };
+  const menu: RowMenu = {
+    title: row.familyName,
+    cancel: cancel('cancel'),
+    actions: [
+      { label: t('open'), icon: 'chevronRight', onPress: onOpen },
+      ...(call ? [call] : []),
+      ...(payment ? [{ ...payment, label: t('recordPayment') }] : []),
+    ],
+  };
+
+  return { swipes, menu };
+}
 
 /** What a state's line says by its colour: a hold amber, the rest quiet, a cancellation by its word. */
 const STATUS_TONES = {
@@ -152,8 +213,9 @@ const STATUS_TONES = {
  * still due at the end, or paid in green. Confirmed is how a booking usually stands, so only the
  * other states say so.
  */
-function BookingLine({ row, names, onOpen }: BookingLineProps) {
+function BookingLine({ row, names, onOpen, onCall, onRecordPayment }: BookingLineProps) {
   const t = useTranslations('bookings.list');
+  const { swipes, menu } = useLineActions({ row, onOpen, onCall, onRecordPayment });
   const status = useTranslations('booking.status');
   const slotText = useShortSlotText(names);
   const isDue = row.dueMinor !== null && row.dueMinor > 0;
@@ -161,7 +223,9 @@ function BookingLine({ row, names, onOpen }: BookingLineProps) {
 
   return (
     <ListRow
+      menu={menu}
       onPress={onOpen}
+      swipes={swipes}
       subtitle={[
         row.status === 'CONFIRMED' ? '' : status(row.status),
         row.slot ? slotText(row.slot) : t('noSlot'),

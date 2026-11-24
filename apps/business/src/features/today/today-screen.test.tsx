@@ -125,6 +125,22 @@ describe("a palace's Today (decision 995)", () => {
     expect(onOpenBooking).toHaveBeenCalledWith(RAI.id);
   });
 
+  it('offers a family’s booking and call from a long press on their line', async () => {
+    const { rendered, onCall, onOpenBooking } = renderToday();
+
+    await rendered;
+
+    const lama = screen.getByLabelText(/^Lama family\./);
+    const names = (lama.props.accessibilityActions as { name: string }[]).map(({ name }) => name);
+
+    expect(names).toEqual(['Open booking', 'Call']);
+    await fireEvent(lama, 'accessibilityAction', { nativeEvent: { actionName: 'Call' } });
+    await fireEvent(lama, 'accessibilityAction', { nativeEvent: { actionName: 'Open booking' } });
+
+    expect(onCall).toHaveBeenCalledWith('+9779841000004');
+    expect(onOpenBooking).toHaveBeenCalledWith(LAMA.id);
+  });
+
   it('says the week in numbers, the money in rupees', async () => {
     await renderToday().rendered;
 

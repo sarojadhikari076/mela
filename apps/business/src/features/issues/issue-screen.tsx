@@ -3,7 +3,7 @@ import { formatDayMonthIn, formatTimeIn } from '@mela/i18n';
 import { SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
 import { FieldRow, FormGroup, SwitchRow } from '@mela/native/ui/form-group';
-import { Icon, type IconName } from '@mela/native/ui/icon';
+import { Icon } from '@mela/native/ui/icon';
 import { Reveal } from '@mela/native/ui/reveal';
 import { Section } from '@mela/native/ui/section';
 import { Button, Chip } from 'heroui-native';
@@ -13,6 +13,7 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { SelectField } from '../../shared/select-field';
 
+import { MOVE_ICONS, NEXT_STATUSES } from './issue-moves';
 import { Composer, Thread } from './issue-thread';
 
 type Status = IssueDetail['status'];
@@ -33,22 +34,6 @@ export type IssueScreenProps = {
   onAssign: (userId: string | null) => void;
   /** Null once sent, else why not. */
   onSend: (body: string, isInternal: boolean) => Promise<string | null>;
-};
-
-/** Where an issue can go from where it is: on, done or closed, or back open. */
-const NEXT: Record<Status, readonly Status[]> = {
-  OPEN: ['IN_PROGRESS', 'RESOLVED', 'CLOSED'],
-  IN_PROGRESS: ['RESOLVED', 'CLOSED'],
-  RESOLVED: ['OPEN'],
-  CLOSED: ['OPEN'],
-};
-
-/** Each move's icon: resolving ticks it off, starting starts the clock, reopening goes back. */
-const MOVE_ICONS: Record<Status, IconName> = {
-  OPEN: 'undo',
-  IN_PROGRESS: 'clock',
-  RESOLVED: 'checkCircle',
-  CLOSED: 'close',
 };
 
 const NOBODY = 'nobody';
@@ -106,7 +91,7 @@ function Triage({ issue, assignees, isBusy, onStatus, onUrgent, onAssign }: Tria
   return (
     <View className="gap-4">
       <View className="flex-row gap-2">
-        {NEXT[issue.status].map((status) => {
+        {NEXT_STATUSES[issue.status].map((status) => {
           const isMain = status === 'RESOLVED';
 
           return (
@@ -220,7 +205,7 @@ function Frame({ children }: FrameProps) {
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
       >
-        <Reveal className="gap-5">{children}</Reveal>
+        <Reveal className="grow gap-5">{children}</Reveal>
       </ScrollView>
     </Screen>
   );

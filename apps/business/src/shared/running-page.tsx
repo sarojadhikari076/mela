@@ -40,7 +40,7 @@ export function RunningPage({
   return (
     <Screen edges={SCROLLS_BELOW_HEADER}>
       <ScrollView
-        contentContainerClassName="px-5 pb-3 pt-3"
+        contentContainerClassName="grow px-5 pb-3 pt-3"
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={
           <RefreshControl
@@ -52,7 +52,7 @@ export function RunningPage({
         }
       >
         {isLoaded ? (
-          <Reveal className="gap-5">{children}</Reveal>
+          <Reveal className="grow gap-5">{children}</Reveal>
         ) : failed ? (
           <ErrorState onRetry={onRetry} retry={words.retry} title={words.failed} />
         ) : (

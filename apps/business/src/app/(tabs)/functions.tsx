@@ -1,6 +1,8 @@
+import { roleCan } from '@mela/contracts';
 import { dateInNepal, functionDays, type FunctionRange } from '@mela/i18n';
 import { usePull } from '@mela/native/pull';
 import { useQuery } from '@tanstack/react-query';
+import { openURL } from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
@@ -22,6 +24,7 @@ export default function FunctionsRoute() {
 
   return (
     <VenueFunctions
+      canOpenBooking={roleCan(organisation.role, 'read', 'Booking')}
       canScan={canScan(organisation.role)}
       key={organisation.id}
       organizationId={organisation.id}
@@ -29,9 +32,9 @@ export default function FunctionsRoute() {
   );
 }
 
-type VenueFunctionsProps = { organizationId: string; canScan: boolean };
+type VenueFunctionsProps = { organizationId: string; canScan: boolean; canOpenBooking: boolean };
 
-function VenueFunctions({ organizationId, canScan: scans }: VenueFunctionsProps) {
+function VenueFunctions({ organizationId, canScan: scans, canOpenBooking }: VenueFunctionsProps) {
   const t = useTranslations('functions');
   const door = useTranslations('door');
   const router = useRouter();
@@ -64,6 +67,16 @@ function VenueFunctions({ organizationId, canScan: scans }: VenueFunctionsProps)
       }
       isRefreshing={pull.isRefreshing}
       notices={<OfflineNotice updatedAt={days.dataUpdatedAt} />}
+      onCall={(phone) => {
+        void openURL(`tel:${phone}`);
+      }}
+      onOpenBooking={
+        canOpenBooking
+          ? (bookingId) => {
+              router.push({ pathname: '/booking/[id]', params: { id: bookingId } });
+            }
+          : undefined
+      }
       onOpen={(bookingId) => {
         router.push({ pathname: '/function/[id]', params: { id: bookingId } });
       }}

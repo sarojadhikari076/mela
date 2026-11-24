@@ -4,7 +4,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { ComplaintLine } from '../features/console/console-lists';
+import { ComplaintLine, countWords } from '../features/console/console-lists';
 import { complaintsQuery, type ComplaintFilter } from '../features/console/console-queries';
 import { Choice } from '../shared/choice';
 
@@ -52,6 +52,7 @@ export default function ConsoleComplaintsRoute() {
           />
         )}
         rows={complaints.data?.pages.flatMap(({ items }) => items)}
+        summary={countWords(complaints.data?.pages[0], 'complaint', 'complaints')}
         top={<Choice label="Show" onChange={setFilter} options={FILTERS} value={filter} />}
         words={{
           emptyTitle: filter === 'resolved' ? 'None resolved yet' : 'No complaints here',

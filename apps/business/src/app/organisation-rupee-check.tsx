@@ -4,12 +4,12 @@ import {
   organizerCheckControllerSubmit,
 } from '@mela/api-client';
 import { organizerCheckSchema, roleCan } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 

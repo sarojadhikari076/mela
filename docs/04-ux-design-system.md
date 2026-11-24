@@ -631,26 +631,34 @@ date leaf or the hours (`TimeTile`). An explanation is the section's footnote (`
 | A section's heading to its content | 8 | `gap-2`, set by `Section` |
 | Inside a card | 16 | `p-4` |
 | A row | 20 across on a plain list, 16 on a card, 8 down, at least 48 tall | set by `ListRow` |
+| A list's count over its rows | 12 under the filters | `PagedList`'s `summary` |
 | A form's row | 16 across, at least 48 tall, a hairline under the words between rows | set by `FormGroup` |
 | A page's end | 12 past the home bar or tab bar | iOS's automatic insets do the rest (`SCROLLS_BELOW_HEADER`) |
 | A fitted sheet | 20 on every side, its foot too | `Sheet` reaches into the inset iOS adds |
 
-**Type, a step under iOS's for Inter** (`packages/native/type.css`, decision 1064). The scale is
-every size the phone draws, in Tailwind's names, and a screen never writes one of its own: lint
-refuses `text-[Npx]` and `leading-[Npx]`.
+**Type, Material 3's sizes, which in Inter read as iOS's text styles** (`packages/native/type.css`,
+decision 1082, replacing 1015's step down). Inter's tall x-height draws 16 as San Francisco draws
+17, so body 16 on 24 is iOS's body and Material's body large; the step down to 15 read small on a
+real phone. The scale is every size the phone draws, in Tailwind's names, and a screen never writes
+one of its own: lint refuses `text-[Npx]` and `leading-[Npx]`.
 
-| Step | Size | For |
+| Step | Size / line | For |
 |---|---|---|
-| `text-xs` | 11 | a caption, a date tile's month |
-| `text-sm` | 13 | a footnote, a row's subtitle; the floor for anything read |
-| `text-base` | 15 | body, a row's title (medium) |
-| `text-lg` | 17 | a section's heading (semibold) |
-| `text-xl` | 19 | a sheet's title |
+| `text-xs` | 12 / 16 | a caption, a badge, a date tile's month; the floor for anything read |
+| `text-sm` | 14 / 20 | a row's subtitle, a note, a chip, a segment, a group's heading |
+| `text-base` | 16 / 24 | body, a row's title (medium), a field, a button |
+| `text-lg` | 18 / 28 | a section's heading (semibold) |
+| `text-xl` | 20 / 28 | a sheet's title |
 | `text-2xl` | 22 | a pushed page's title (`ScreenTitle variant="page"`) |
 | `text-3xl` | 28 | a tab's title in Mela Business, a public page a link opens, a one-moment screen (`"title"`) |
 | `text-4xl` | 32 | a headline figure (`HeadlineFigure`) |
 | `text-5xl` | 34 | a tab's title in Mela (`"large"`) |
-| `text-6xl` | 44 | the door's verdict |
+| `text-6xl` | 45 | the door's verdict |
+
+Two buttons side by side each take half the width, so each label is written to fit its half at
+16 with the button's padding kept: "Add payment", not "Record a payment". Words get shorter; type
+never shrinks to fit a button (decision 1082, the owner's call). A segmented
+control is 42 points tall and a filter pill 36.
 
 From 28 up the line is 1.25, so Devanagari's marks clear the next line. A screen's title is always
 `ScreenTitle`, bold: a pushed page's (a booking, an order, an issue) sits over its state chip, its
@@ -679,10 +687,29 @@ never lists data inline (decision 1080). A list section on a page shows five and
 "See all"; a long list pages (`PagedList`). A phone number carries its country code inside the
 field (`PhoneField`), however many countries there are.
 
-**Sheets.** A form of a field or two is a fitted sheet, as tall as what it holds, with its title and
-a close mark (`FormSheet`, `FITTED_SHEETS`); anything that scrolls or holds a list is a page sheet
-with Cancel in the bar (`SheetPage`). The sheet's one job takes focus as it opens: the keyboard is
-already up on the field.
+**Sheets.** A form of a few rows is a fitted sheet at the foot of the screen, as tall as what it
+holds, with its title and a close mark (`FormSheet`, `FITTED_SHEETS`); anything that scrolls or
+holds a list is a page sheet with Cancel in the bar (`SheetPage`). The sheet's one job takes focus
+as it opens: the keyboard is already up on the field. **Behind a short sheet the page blurs**
+(decision 1082), as HeroUI Pro's sheets and iOS's pickers set what's chosen apart: a picker's or a
+menu's sheet blurs natively (`BLURRED_BACKDROP`, iOS and Android 12+), a fitted form sheet over a
+blur the root draws while it's up (`SheetBackdrop`, iOS; Android keeps Material's scrim).
+
+**What a row offers (decision 1082).** A row that stands for a thing with things to do has them
+behind a long press (`ListRow`'s `menu`): iOS's own context menu, the row lifted over the blurred
+page, or on Android the same bottom sheet its ellipsis opens. The menu is the thing's page's own
+actions, "Open" first and anything that ends something last, in red. A busy list's rows also swipe
+(`swipes`), as Mail's and Reminders' do: from the end one or two of the quickest actions (Record a
+payment, Resend tickets), from the start at most one (Call), and only on a tab's own list, since a
+pushed page swipes back from its start. One row is open at a time, a tick marks it opening, and
+VoiceOver and TalkBack reach every one of these as the row's own actions. A long list says how many
+it holds over its rows ("21 bookings", `summary`), and each status pill its count.
+
+**Motion (decision 1082).** A page arrives up and in (`Reveal`); a list's first screenful fades in
+row after row as it replaces its skeleton; an empty or unread list's words fade in, centred in the
+space its page leaves; a swipe's actions grow in with the row; a saved change taps the phone as its
+toast says so and a refusal buzzes (`useToast` from `@mela/native/toast`). All of it honours the
+phone's Reduce Motion, through Reanimated.
 
 **Forms are grouped (decision 1080).** A form is cards of rows, as iOS's Settings, Calendar and
 Contacts lay one out and HeroUI's ListGroup draws one, not a column of labels over boxes: a
@@ -694,7 +721,9 @@ muted colour with iOS's up-and-down mark and open a menu by it (two or three sho
 `Segment` under the name); `ChoicesField` says what's chosen and opens its sheet; `SwitchRow` is a
 yes or no with its line of explanation; `DateTimeField` shows the day and the time as two pills, as
 iOS's Calendar does. A field's own explanation is a line under its row, a group's under the card.
-The card is what stands out from the page in both themes, so a row draws no box. Outside a group
+The card is what stands out from the page in both themes, so a row draws no box. A tap anywhere
+on a field's row, its label too, puts the cursor in it, and a tap on a switch row's words flips it
+(decision 1082). Outside a group
 (sign-in, a one-field fitted sheet, Mela's checkout) a field keeps its label over a boxed input,
 with a hairline edge in both themes (`fields.css`), and focus draws its edge in the text colour, not
 the accent: a red ring read as a refusal before anything was typed. An amount carries its currency
@@ -753,7 +782,8 @@ side, so it sits in the chip's round end.
 | `BarChart`, `Sparkline` | Days of a figure. A thumb runs along the bars to read each day |
 | `ActionTile` | A way into a mode of work (the door, the box office), two to a row |
 | `Notice` | An offer, as iOS's TipKit draws a tip: its symbol, a short title, a close mark, the action as a link; or a quiet state line (offline) |
-| `EmptyState`, `ErrorState` | Bare and centred where it fills a page; `isInline`, a row's size, where it stands in for one section |
+| `EmptyState`, `ErrorState` | Bare and centred in the space its page leaves where it fills a page; `isInline`, a row's size, where it stands in for one section |
+| `RowMenu`, `RowSwipes` (`row-actions`) | A row's long-press menu and its swipes, through `ListRow`'s `menu` and `swipes` |
 | `RowsSkeleton`, `StatsSkeleton`, `DetailSkeleton`, `FormSkeleton`, `PostersSkeleton`, `HeroSkeleton`, `TicketSkeleton`, `CalendarSkeleton`, `ThreadSkeleton` | Every first load, in the shape of what's coming |
 | `Segment`, `FilterBar`, `TogglePill` | View choices; filters scrolling sideways; an on-or-off filter beside them |
 | `FormGroup`, `FieldRow`, `SwitchRow`, `ValueRow`, `WideRow` | A form's cards and their rows |

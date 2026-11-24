@@ -253,9 +253,9 @@ describe("a booking's money (decision 999)", () => {
     });
 
     // Once at the top, where the booking's step is, not again on the money.
-    expect(screen.getAllByText('Record a payment')).toHaveLength(1);
+    expect(screen.getAllByText('Add payment')).toHaveLength(1);
 
-    await fireEvent.press(screen.getByText('Record a payment'));
+    await fireEvent.press(screen.getByText('Add payment'));
     await fireEvent.press(screen.getByText('Money seen'));
     await fireEvent.press(screen.getByText('Share receipt'));
     await fireEvent.press(screen.getAllByText('Void')[1] as never);
@@ -269,7 +269,7 @@ describe("a booking's money (decision 999)", () => {
   it('leaves taking money to those who may, but still shares a receipt', async () => {
     await renderBooking(MAGAR_AGREED, { money: MAGAR_MONEY, canTake: false });
 
-    expect(screen.queryByText('Record a payment')).toBeNull();
+    expect(screen.queryByText('Add payment')).toBeNull();
     expect(screen.queryByText('Void')).toBeNull();
     expect(screen.getByText('Share receipt')).toBeTruthy();
   });

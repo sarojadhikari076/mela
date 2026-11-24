@@ -1,8 +1,8 @@
 import { bookingQuotesControllerQuote } from '@mela/api-client';
 import { quoteBody } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { bookingQuery, venueSetupQuery } from '../features/bookings/bookings-query';

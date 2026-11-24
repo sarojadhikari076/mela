@@ -1,6 +1,6 @@
 import { activeMembership, includesLine } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { auth, ME_QUERY, useCurrentSession } from './session';

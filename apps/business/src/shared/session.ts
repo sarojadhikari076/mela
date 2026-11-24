@@ -9,13 +9,13 @@ import {
   signOutOfEverything as signOutOfEveryAccount,
   useSessionRead,
 } from '@mela/native/session';
+import { useToast } from '@mela/native/toast';
 import {
   useMutation,
   useQueryClient,
   type QueryClient,
   type QueryKey,
 } from '@tanstack/react-query';
-import { useToast } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 import { API_URL, APP_VERSION } from '../lib/config';

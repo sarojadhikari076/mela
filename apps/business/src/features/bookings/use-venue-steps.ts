@@ -1,4 +1,4 @@
-import { useToast } from 'heroui-native';
+import { useToast } from '@mela/native/toast';
 import { Alert } from 'react-native';
 import { useTranslations } from 'use-intl';
 

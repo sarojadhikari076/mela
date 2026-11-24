@@ -1,9 +1,9 @@
 import { attempt, issuesControllerAddMessage, issuesControllerUpdate } from '@mela/api-client';
 import { roleCan, type IssueDetail } from '@mela/contracts';
 import { usePull } from '@mela/native/pull';
+import { useToast } from '@mela/native/toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 

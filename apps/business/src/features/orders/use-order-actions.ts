@@ -1,8 +1,8 @@
 import { attempt, ordersControllerResendEmail, refundsControllerCancel } from '@mela/api-client';
-import type { OrderDetail } from '@mela/contracts';
+import { roleCan, type OrderDetail, type OrganizationRole } from '@mela/contracts';
+import { useToast } from '@mela/native/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -17,14 +17,15 @@ import { ordersKey } from './orders-query';
 
 type Request = Parameters<typeof attempt<unknown>>[0];
 
+/** What an action needs of an order: which, and its code to say in a confirmation. */
+export type OrderRef = Pick<OrderDetail, 'id' | 'code'>;
+
 /**
- * What can be done with an order from its screen (doc 23's M5): sent and answered here, the
- * orders and the Home read again after, and said in a toast; or opened in a sheet of its own.
+ * What can be done with an order (doc 23's M5), for any order a list or a screen holds: sent and
+ * answered here, the orders and the Home read again after, and said in a toast; or opened in a
+ * sheet of its own. The Orders tab's rows (decision 1082) and an order's own screen share it.
  */
-export function useOrderActions(
-  organizationId: string,
-  order: OrderDetail,
-): OrderActions & { isBusy: boolean } {
+function useOrderCalls(organizationId: string) {
   const t = useTranslations('orders');
   const router = useRouter();
   const { toast } = useToast();
@@ -32,8 +33,8 @@ export function useOrderActions(
   const sayProblem = useProblem();
   const pdf = usePdfActions(t('pdfFailed'));
   const [isBusy, setIsBusy] = useState(false);
-  const path = { orgId: organizationId, orderId: order.id };
-  const pdfOf = (file: 'tickets' | 'invoice') => ({
+  const pathOf = (order: OrderRef) => ({ orgId: organizationId, orderId: order.id });
+  const pdfOf = (order: OrderRef, file: 'tickets' | 'invoice') => ({
     path: `/v1/organizations/${organizationId}/orders/${order.id}/${file}.pdf`,
     folder: 'orders',
     fileName: `${order.code}${file === 'invoice' ? '-invoice' : ''}.pdf`,
@@ -59,11 +60,14 @@ export function useOrderActions(
 
   return {
     isBusy: isBusy || pdf.isBusy,
-    onResend: () => {
-      void run(() => ordersControllerResendEmail({ client: api, path }), t('resent'));
+    resend: (order: OrderRef) => {
+      void run(
+        () => ordersControllerResendEmail({ client: api, path: pathOf(order) }),
+        t('resent'),
+      );
     },
     // A box office sale is cancelled, not refunded: its money was paid at the door (decision 456).
-    onCancel: () => {
+    cancel: (order: OrderRef) => {
       Alert.alert(
         t('actions.cancel.title', { code: order.code }),
         `${t('actions.cancel.ticketsStop')}${t('actions.cancel.noMoney')}`,
@@ -77,7 +81,7 @@ export function useOrderActions(
                 () =>
                   refundsControllerCancel({
                     client: api,
-                    path,
+                    path: pathOf(order),
                     body: { returnToSale: false, overrideScanned: false },
                   }),
                 t('actions.cancel.done', { code: order.code }),
@@ -87,23 +91,78 @@ export function useOrderActions(
         ],
       );
     },
-    onRefund: () => {
+    refund: (order: OrderRef) => {
       router.push({ pathname: '/refund', params: { orderId: order.id } });
     },
-    onEditBuyer: () => {
+    editBuyer: (order: OrderRef) => {
       router.push({ pathname: '/order-buyer', params: { orderId: order.id } });
     },
-    onEditHolder: (ticketId) => {
+    editHolder: (order: OrderRef, ticketId: string) => {
       router.push({ pathname: '/order-holder', params: { orderId: order.id, ticketId } });
     },
+    printTickets: (order: OrderRef) => {
+      void pdf.print(pdfOf(order, 'tickets'));
+    },
+    shareTickets: (order: OrderRef) => {
+      void pdf.share(pdfOf(order, 'tickets'));
+    },
+    shareInvoice: (order: OrderRef) => {
+      void pdf.share(pdfOf(order, 'invoice'));
+    },
+  };
+}
+
+/** What can be done with an order from its own screen (doc 23's M5): the calls, bound to it. */
+export function useOrderActions(
+  organizationId: string,
+  order: OrderDetail,
+): OrderActions & { isBusy: boolean } {
+  const calls = useOrderCalls(organizationId);
+
+  return {
+    isBusy: calls.isBusy,
+    onResend: () => {
+      calls.resend(order);
+    },
+    onCancel: () => {
+      calls.cancel(order);
+    },
+    onRefund: () => {
+      calls.refund(order);
+    },
+    onEditBuyer: () => {
+      calls.editBuyer(order);
+    },
+    onEditHolder: (ticketId) => {
+      calls.editHolder(order, ticketId);
+    },
     onPrintTickets: () => {
-      void pdf.print(pdfOf('tickets'));
+      calls.printTickets(order);
     },
     onShareTickets: () => {
-      void pdf.share(pdfOf('tickets'));
+      calls.shareTickets(order);
     },
     onInvoice: () => {
-      void pdf.share(pdfOf('invoice'));
+      calls.shareInvoice(order);
     },
+  };
+}
+
+/**
+ * What the Orders tab's rows do to an order (decision 1082), each only for a role that may: the
+ * same checks as the order's own page, which sends tickets again as a writer and refunds or
+ * cancels as one who may refund.
+ */
+export function useOrderRowHandlers(organisation: { id: string; role: OrganizationRole } | null) {
+  const calls = useOrderCalls(organisation?.id ?? '');
+  const role = organisation?.role;
+  const canEdit = role !== undefined && roleCan(role, 'write', 'Order');
+  const canRefund = role !== undefined && roleCan(role, 'refund', 'Order');
+
+  return {
+    onResend: canEdit ? calls.resend : undefined,
+    onShareTickets: calls.shareTickets,
+    onRefund: canRefund ? calls.refund : undefined,
+    onCancel: canRefund ? calls.cancel : undefined,
   };
 }

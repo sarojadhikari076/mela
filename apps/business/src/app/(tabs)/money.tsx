@@ -1,3 +1,4 @@
+import { roleCan } from '@mela/contracts';
 import { addDays, dateInNepal, formatMoney, takingsDays, type TakingsRange } from '@mela/i18n';
 import { usePull } from '@mela/native/pull';
 import { useQuery } from '@tanstack/react-query';
@@ -31,6 +32,7 @@ export default function MoneyRoute() {
   return isVenue ? (
     <VenueTakings
       key={organisation.id}
+      canWrite={roleCan(organisation.role, 'write', 'Booking')}
       organizationId={organisation.id}
       venueName={organisation.name}
     />
@@ -45,9 +47,9 @@ export default function MoneyRoute() {
   );
 }
 
-type VenueTakingsProps = { organizationId: string; venueName: string };
+type VenueTakingsProps = { organizationId: string; venueName: string; canWrite: boolean };
 
-function VenueTakings({ organizationId, venueName }: VenueTakingsProps) {
+function VenueTakings({ organizationId, venueName, canWrite }: VenueTakingsProps) {
   const t = useTranslations('money.page');
   const router = useRouter();
   const shareMessage = useShareMessage();
@@ -71,6 +73,13 @@ function VenueTakings({ organizationId, venueName }: VenueTakingsProps) {
         router.push({ pathname: '/booking/[id]', params: { id: bookingId } });
       }}
       onRange={setRange}
+      onRecordPayment={
+        canWrite
+          ? (bookingId) => {
+              router.push({ pathname: '/payment', params: { bookingId } });
+            }
+          : undefined
+      }
       onRefresh={pull.onRefresh}
       onRemind={(booking) => {
         // In Nepali, as the family reads it, whatever the app's language (decision 912).

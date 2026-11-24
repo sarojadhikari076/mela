@@ -1,6 +1,6 @@
 import { downloadFromApi, type ApiFileRequest } from '@mela/native/files';
+import { useToast } from '@mela/native/toast';
 import { shareAsync } from 'expo-sharing';
-import { useToast } from 'heroui-native';
 import { useState } from 'react';
 
 import { API_URL } from '../lib/config';

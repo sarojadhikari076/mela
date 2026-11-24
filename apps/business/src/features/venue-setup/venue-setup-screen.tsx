@@ -3,6 +3,7 @@ import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import type { IconName } from '@mela/native/ui/icon';
 import { Notice } from '@mela/native/ui/notice';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import type { RowMenu } from '@mela/native/ui/row-actions';
 import { Section } from '@mela/native/ui/section';
 import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
@@ -13,6 +14,9 @@ import { useVenueDetails } from './venue-details';
 /** A part of the venue that is a list of things, each opening its own form. */
 export type VenuePart = 'hall' | 'shift' | 'package' | 'addOn' | 'peak';
 
+/** What a row names to be removed. */
+export type RemovedItem = { id: string; name: string };
+
 export type VenueSetupScreenProps = {
   /** Undefined while read. */
   setup: VenueSetup | undefined;
@@ -22,6 +26,8 @@ export type VenueSetupScreenProps = {
   canEdit: boolean;
   /** Opens a thing's form, or a new one's when there's no id. */
   onOpen: (part: VenuePart, id?: string) => void;
+  /** Removes a thing after asking, from its row's menu. */
+  onRemove: (part: VenuePart, item: RemovedItem, body: string) => void;
   onOpenTerms: () => void;
   /** Morning, Whole day and Evening in one press, for a venue with no shifts yet (827). */
   onAddUsualShifts: () => void;
@@ -36,6 +42,7 @@ type PartSectionProps<Thing extends Item> = {
   detail: (item: Thing) => string;
   canEdit: boolean;
   onOpen: VenueSetupScreenProps['onOpen'];
+  onRemove: VenueSetupScreenProps['onRemove'];
   /** The first step offered while there are none, such as the usual shifts in one press. */
   firstStep?: { label: string; onPress: () => void };
 };
@@ -60,9 +67,34 @@ function PartSection<Thing extends Item>({
   detail,
   canEdit,
   onOpen,
+  onRemove,
   firstStep,
 }: PartSectionProps<Thing>) {
   const t = useTranslations(`venue.${WORDS[part]}`);
+  const itemWords = useTranslations('venue.items');
+  const cancel = useTranslations('slot');
+  /** Change or remove, from a long press (decision 1082); a page of settings has no swipes. */
+  const menuOf = (item: Thing): RowMenu => ({
+    title: item.name,
+    cancel: cancel('cancel'),
+    actions: [
+      {
+        label: itemWords('editShort'),
+        icon: 'edit',
+        onPress: () => {
+          onOpen(part, item.id);
+        },
+      },
+      {
+        label: itemWords('removeShort'),
+        icon: 'delete',
+        isDestructive: true,
+        onPress: () => {
+          onRemove(part, item, t('removeBody'));
+        },
+      },
+    ],
+  });
 
   return (
     <Section
@@ -93,6 +125,7 @@ function PartSection<Thing extends Item>({
           {items.map((item) => (
             <ListRow
               key={item.id}
+              menu={canEdit ? menuOf(item) : undefined}
               onPress={
                 canEdit
                   ? () => {
@@ -210,7 +243,7 @@ function VenueSetupLists(props: VenueSetupListsProps) {
   const t = useTranslations('venue');
   const details = useVenueDetails(props.setup);
   const { setup, canEdit, onOpen } = props;
-  const shared = { canEdit, onOpen };
+  const shared = { canEdit, onOpen, onRemove: props.onRemove };
 
   return (
     <SettingsPage>

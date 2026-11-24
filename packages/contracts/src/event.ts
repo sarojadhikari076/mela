@@ -195,7 +195,20 @@ export const eventReadinessSchema = z.object({
   actions: z.array(z.enum(EVENT_ACTIONS)),
 });
 
-export const eventListSchema = pageSchema(eventSchema);
+/**
+ * How many events each status holds under the list's search, but not its status, so every tab
+ * says what it holds whichever is open. `ALL` is what the list shows with no status chosen, so it
+ * leaves archived events out, as the list does.
+ */
+export const eventCountsSchema = z.object({
+  ALL: z.int(),
+  DRAFT: z.int(),
+  PUBLISHED: z.int(),
+  CANCELLED: z.int(),
+  ARCHIVED: z.int(),
+}) satisfies z.ZodType<Record<EventStatus | 'ALL', number>>;
+
+export const eventListSchema = pageSchema(eventSchema).extend({ counts: eventCountsSchema });
 
 export const listEventsQuerySchema = pageQuerySchema.extend({
   q: searchTextSchema,
@@ -369,6 +382,8 @@ export type EventInput = z.infer<typeof eventInputSchema>;
 export type LineupEntry = z.infer<typeof lineupEntrySchema>;
 export type EventView = z.infer<typeof eventSchema>;
 export type EventList = z.infer<typeof eventListSchema>;
+export type EventStatus = (typeof EVENT_STATUSES)[number];
+export type EventCounts = z.infer<typeof eventCountsSchema>;
 export type PublicEvent = z.infer<typeof publicEventSchema>;
 export type PublicEventCard = z.infer<typeof publicEventCardSchema>;
 export type PublicEventList = z.infer<typeof publicEventListSchema>;

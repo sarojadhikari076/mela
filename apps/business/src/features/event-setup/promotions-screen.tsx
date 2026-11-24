@@ -2,11 +2,14 @@ import { PROMO_STATES, type PromoCodeView, type PromoState } from '@mela/contrac
 import { formatMoney } from '@mela/i18n';
 import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListRow, type RowTone } from '@mela/native/ui/row';
+import type { RowMenu } from '@mela/native/ui/row-actions';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
 import { HeaderActions } from '../../shared/header-actions';
+import type { ListTotal } from '../../shared/paging';
+import type { RowActionSet } from '../../shared/row-action-set';
 
 export type PromotionsScreenProps = {
   search: string;
@@ -24,6 +27,10 @@ export type PromotionsScreenProps = {
   onAdd: () => void;
   /** Opens what can be done to it: edit, or delete one nobody has used. */
   onOpen: (code: PromoCodeView) => void;
+  /** The first page, which says how many codes there are in all. */
+  total?: ListTotal;
+  /** What a long press and a swipe offer on a code (decision 1082): the menu's own actions. */
+  actionsOf?: (code: PromoCodeView) => RowActionSet;
 };
 
 const EVERY = 'ALL';
@@ -40,19 +47,30 @@ const STATE_TONES = {
   USED_UP: 'muted',
 } as const satisfies Record<PromoState, RowTone | null>;
 
-type CodeLineProps = { code: PromoCodeView; onOpen: (code: PromoCodeView) => void };
+type CodeLineProps = {
+  code: PromoCodeView;
+  onOpen: (code: PromoCodeView) => void;
+  actions?: RowActionSet;
+};
 
 /** One code: how it stands unless it's active, what it takes off, and how often it's been used. */
-function CodeLine({ code, onOpen }: CodeLineProps) {
+function CodeLine({ code, onOpen, actions }: CodeLineProps) {
+  const cancel = useTranslations('eventSetup');
   const states = useTranslations('promoLabels.state');
   const labels = useTranslations('promoLabels');
   const words = useTranslations('eventSetup');
   const t = useTranslations('promotions');
   const tone = STATE_TONES[code.state];
+  const menu: RowMenu | undefined = actions && {
+    title: code.code,
+    cancel: cancel('keep'),
+    actions: actions.menu,
+  };
 
   return (
     <ListRow
       accessibilityLabel={t('rowActions', { code: code.code })}
+      menu={menu}
       onPress={() => {
         onOpen(code);
       }}
@@ -71,6 +89,7 @@ function CodeLine({ code, onOpen }: CodeLineProps) {
         .filter((part) => part !== null)
         .join(' · ')}
       subtitleTone={tone ?? 'muted'}
+      swipes={actions && { trailing: actions.swipes }}
       title={code.code}
     />
   );
@@ -99,8 +118,11 @@ export function PromotionsScreen(props: PromotionsScreenProps) {
         onMore={props.onMore}
         onRefresh={props.onRefresh}
         onRetry={props.onRetry}
-        render={(code) => <CodeLine code={code} onOpen={props.onOpen} />}
+        render={(code) => (
+          <CodeLine actions={props.actionsOf?.(code)} code={code} onOpen={props.onOpen} />
+        )}
         rows={props.codes}
+        summary={props.total === undefined ? undefined : t('count', { count: props.total.total })}
         top={
           <View className="gap-4">
             {/* Nothing to find or narrow until there's a code: the empty state says how to add one. */}

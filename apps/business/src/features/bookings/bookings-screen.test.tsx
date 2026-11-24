@@ -21,6 +21,8 @@ async function renderList({
   const onStatus = jest.fn<(status: BookingStatus | null) => void>();
   const onSearch = jest.fn<(text: string) => void>();
   const onRetry = jest.fn();
+  const onCall = jest.fn<(phone: string) => void>();
+  const onRecordPayment = jest.fn<(bookingId: string) => void>();
 
   await renderScreen(
     <BookingsScreen
@@ -30,8 +32,10 @@ async function renderList({
       header={<Text>Header</Text>}
       isRefreshing={false}
       names={namesOf(SETUP_NAMES)}
+      onCall={onCall}
       onLoadMore={jest.fn()}
       onOpen={onOpen}
+      onRecordPayment={onRecordPayment}
       onRefresh={jest.fn()}
       onRetry={onRetry}
       onSearch={onSearch}
@@ -41,7 +45,7 @@ async function renderList({
     />,
   );
 
-  return { onOpen, onStatus, onSearch, onRetry };
+  return { onOpen, onStatus, onSearch, onRetry, onCall, onRecordPayment };
 }
 
 describe("a venue's bookings (decision 997)", () => {
@@ -57,6 +61,22 @@ describe("a venue's bookings (decision 997)", () => {
     await fireEvent.press(screen.getByText('Magar family'));
 
     expect(onOpen).toHaveBeenCalledWith(MAGAR_ID);
+  });
+
+  it('counts the list, and calls a family or records their payment from their line', async () => {
+    const { onCall, onRecordPayment } = await renderList();
+
+    expect(screen.getByText('2 bookings')).toBeTruthy();
+    // A swipe or a long press reaches these; VoiceOver and TalkBack reach them as the row's own
+    // actions (1082). The enquiry has nothing owed, so only a call.
+    const kc = screen.getByRole('button', { name: /KC family/ });
+    const actions = kc.props.accessibilityActions as { name: string }[];
+
+    expect(actions.map(({ name }) => name)).toEqual(['Open booking', 'Call', 'Record a payment']);
+    await fireEvent(kc, 'accessibilityAction', { nativeEvent: { actionName: 'Record a payment' } });
+    expect(onRecordPayment).toHaveBeenCalledWith('019a0000-0000-7000-8000-000000000012');
+    await fireEvent(kc, 'accessibilityAction', { nativeEvent: { actionName: 'Call' } });
+    expect(onCall).toHaveBeenCalledWith('+9779851000077');
   });
 
   it('cuts the list to one state, each pill with its count', async () => {

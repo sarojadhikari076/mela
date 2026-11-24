@@ -5,9 +5,9 @@ import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { EventLine } from '../features/console/console-lists';
+import { countWords, EventLine } from '../features/console/console-lists';
 import { eventsQuery, type EventFilter } from '../features/console/console-queries';
-import { useEventMenu } from '../features/console/use-event-menu';
+import { useEventActions, useEventMenu } from '../features/console/use-event-menu';
 import { Choice } from '../shared/choice';
 import { useSettled } from '../shared/use-settled';
 
@@ -33,6 +33,7 @@ export default function ConsoleEventsRoute() {
   const events = useInfiniteQuery({ ...eventsQuery(filter, q), placeholderData: keepPreviousData });
   const pull = usePull(events.refetch);
   const openMenu = useEventMenu();
+  const actionsOf = useEventActions();
 
   return (
     <>
@@ -52,8 +53,15 @@ export default function ConsoleEventsRoute() {
         onRetry={() => {
           void events.refetch();
         }}
-        render={(event) => <EventLine event={event} onOpen={openMenu} />}
+        render={(event) => (
+          <EventLine
+            event={event}
+            menu={{ title: event.name, cancel: 'Close', actions: actionsOf(event) }}
+            onOpen={openMenu}
+          />
+        )}
         rows={events.data?.pages.flatMap(({ items }) => items)}
+        summary={countWords(events.data?.pages[0], 'event', 'events')}
         top={
           <View className="gap-4">
             <ListSearch label="Search by name or place" onChange={setSearch} value={search} />

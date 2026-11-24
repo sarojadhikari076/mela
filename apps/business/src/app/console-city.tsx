@@ -3,9 +3,9 @@ import {
   platformDiscoveryControllerAddCity,
   platformDiscoveryControllerChangeCity,
 } from '@mela/api-client';
+import { useToast } from '@mela/native/toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useToast } from 'heroui-native';
 
 import { CityForm } from '../features/console/city-form';
 import { CONSOLE_KEY } from '../features/console/console-queries';

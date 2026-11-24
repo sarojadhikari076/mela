@@ -32,14 +32,14 @@ export function TabScroll({ children, refreshControl }: TabScrollProps) {
     <Screen edges={Platform.OS === 'ios' ? ['left', 'right'] : ['top', 'left', 'right']}>
       <CompactTitleProvider value={compact.setTitle}>
         <Animated.ScrollView
-          contentContainerClassName="px-5 pb-6 pt-2"
+          contentContainerClassName="grow px-5 pb-6 pt-2"
           contentInsetAdjustmentBehavior="automatic"
           onScroll={onScroll}
           refreshControl={refreshControl}
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
         >
-          <Reveal className="gap-5">{children}</Reveal>
+          <Reveal className="grow gap-5">{children}</Reveal>
         </Animated.ScrollView>
       </CompactTitleProvider>
       {compact.bar}

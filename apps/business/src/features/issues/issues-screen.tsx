@@ -4,12 +4,14 @@ import type { IconName } from '@mela/native/ui/icon';
 import { IconTile, type TileTone } from '@mela/native/ui/icon-tile';
 import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListRow } from '@mela/native/ui/row';
+import type { RowAction, RowMenu, RowSwipes } from '@mela/native/ui/row-actions';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { Choice } from '../../shared/choice';
 
+import { MOVE_ICONS, NEXT_STATUSES, type IssueChange } from './issue-moves';
 import type { IssueFilter } from './issues-query';
 
 export type IssuesScreenProps = {
@@ -28,6 +30,13 @@ export type IssuesScreenProps = {
   onRefresh: () => void;
   timeZone: string;
   onOpen: (issueId: string) => void;
+  /** How many issues match, from the first page, and whether that count is a ceiling. */
+  total?: number;
+  isTotalCapped?: boolean;
+  /** Moves an issue on, or marks it urgent, from its line; absent for a role that can't. */
+  onChange?: (issue: IssueSummary, change: IssueChange) => void;
+  /** Whether the list is a tab's own page, whose rows may swipe from the start (decision 1082). */
+  isTab?: boolean;
 };
 
 const DAY_MS = 86_400_000;
@@ -70,7 +79,7 @@ function issueState(issue: IssueSummary, t: IssueWords): string[] {
   ].filter((part) => part !== '');
 }
 
-type IssueLineProps = {
+type IssueLineProps = Pick<IssuesScreenProps, 'onChange' | 'isTab'> & {
   issue: IssueSummary;
   timeZone: string;
   /** When the list opened, to tell the last day's issues from older ones: a render reads no clock. */
@@ -79,12 +88,68 @@ type IssueLineProps = {
 };
 
 /**
+ * What an issue's line offers beyond opening it (decision 1082), as its own page does: each move
+ * it can make from where it stands, and whether it is urgent. A swipe from the end makes the main
+ * move, resolving what is active or reopening what is done; on the tab, one from the start flips
+ * urgent, as Mail flags a message. Assigning needs the people to choose from, so it stays on the page.
+ */
+function useLineActions({ issue, onOpen, onChange, isTab }: IssueLineProps) {
+  const t = useTranslations('issues');
+  const cancel = useTranslations('slot');
+  const open: RowAction = {
+    label: t('row.open'),
+    icon: 'chevronRight',
+    onPress: () => {
+      onOpen(issue.id);
+    },
+  };
+
+  if (onChange === undefined) {
+    const swipes: RowSwipes = {};
+
+    return { swipes, menu: { title: issue.summary, cancel: cancel('cancel'), actions: [open] } };
+  }
+
+  const moves: RowAction[] = NEXT_STATUSES[issue.status].map((status) => ({
+    label: t(`triage.to.${status}`),
+    icon: MOVE_ICONS[status],
+    tone: status === 'RESOLVED' ? 'success' : 'neutral',
+    onPress: () => {
+      onChange(issue, { status });
+    },
+  }));
+  const isUrgent = issue.priority === 'URGENT';
+  const urgent: RowAction = {
+    label: isUrgent ? t('triage.notUrgent') : t('triage.markUrgent'),
+    icon: 'alert',
+    tone: 'warning',
+    onPress: () => {
+      onChange(issue, { priority: isUrgent ? 'NORMAL' : 'URGENT' });
+    },
+  };
+  const main = moves[Math.max(0, NEXT_STATUSES[issue.status].indexOf('RESOLVED'))];
+  const swipes: RowSwipes = {
+    leading: isTab === true ? urgent : undefined,
+    trailing: main ? [main] : [],
+  };
+  const menu: RowMenu = {
+    title: issue.summary,
+    cancel: cancel('cancel'),
+    actions: [open, ...moves, urgent],
+  };
+
+  return { swipes, menu };
+}
+
+/**
  * One issue (decision 1015), as a mailbox lists a message: its tile toned by what it needs, what
  * it's about on one line, how it stands with its reference and kind under it in the state's colour,
  * and when it last moved at the end, the time alone for the last day.
  */
-function IssueLine({ issue, timeZone, now, onOpen }: IssueLineProps) {
+function IssueLine(props: IssueLineProps) {
+  const { issue, timeZone, now, onOpen } = props;
   const t = useTranslations('issues');
+  const { swipes, menu } = useLineActions(props);
   const language = useLocale();
   const look = issueLook(issue);
   const zone = { timeZone, language };
@@ -93,6 +158,7 @@ function IssueLine({ issue, timeZone, now, onOpen }: IssueLineProps) {
   return (
     <ListRow
       leading={<IconTile name={look.icon} tone={look.tone} />}
+      menu={menu}
       onPress={() => {
         onOpen(issue.id);
       }}
@@ -101,6 +167,7 @@ function IssueLine({ issue, timeZone, now, onOpen }: IssueLineProps) {
       subtitleTone={
         look.tone === 'danger' ? 'danger' : look.tone === 'warning' ? 'warning' : 'muted'
       }
+      swipes={swipes}
       title={issue.summary}
       valueDetail={
         isRecent
@@ -141,8 +208,22 @@ export function IssuesScreen(props: IssuesScreenProps) {
       onMore={props.onMore}
       onRefresh={props.onRefresh}
       onRetry={props.onRetry}
-      render={(issue) => <IssueLine issue={issue} now={now} onOpen={onOpen} timeZone={timeZone} />}
+      render={(issue) => (
+        <IssueLine
+          isTab={props.isTab}
+          issue={issue}
+          now={now}
+          onChange={props.onChange}
+          onOpen={onOpen}
+          timeZone={timeZone}
+        />
+      )}
       rows={props.issues}
+      summary={
+        props.total === undefined
+          ? undefined
+          : t(props.isTotalCapped === true ? 'countCapped' : 'count', { count: props.total })
+      }
       top={
         <View className="gap-4">
           {props.header}

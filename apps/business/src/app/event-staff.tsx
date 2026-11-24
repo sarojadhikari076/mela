@@ -11,7 +11,7 @@ import { assignsManagers, eventStaffQuery } from '../shared/event-running';
 import { useActiveOrganisation } from '../shared/organisations';
 import { ask, useRunningChange } from '../shared/running-change';
 import { api } from '../shared/session';
-import { SheetPage } from '../shared/sheet-page';
+import { FormSheet } from '../shared/sheet-page';
 
 type LoadedStaffProps = {
   organizationId: string;
@@ -106,7 +106,7 @@ export default function EventStaffRoute() {
   const isReady = staff.data !== undefined && gates.data !== undefined;
 
   return (
-    <SheetPage title={titleFor(person, t)}>
+    <FormSheet title={titleFor(person, t)}>
       {isReady && (userId === undefined || person !== null) && (
         <LoadedStaff
           canAssignManagers={assignsManagers(organisation?.role)}
@@ -117,6 +117,6 @@ export default function EventStaffRoute() {
           staff={staff.data}
         />
       )}
-    </SheetPage>
+    </FormSheet>
   );
 }

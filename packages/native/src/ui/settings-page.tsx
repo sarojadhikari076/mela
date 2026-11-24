@@ -16,12 +16,12 @@ export function SettingsPage({ children }: SettingsPageProps) {
     <Screen edges={SCROLLS_BELOW_HEADER}>
       <ScrollView
         automaticallyAdjustKeyboardInsets
-        contentContainerClassName="px-5 pb-3 pt-3"
+        contentContainerClassName="grow px-5 pb-3 pt-3"
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
       >
-        <Reveal className="gap-5">{children}</Reveal>
+        <Reveal className="grow gap-5">{children}</Reveal>
       </ScrollView>
     </Screen>
   );

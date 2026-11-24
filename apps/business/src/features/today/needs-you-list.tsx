@@ -4,6 +4,7 @@ import { EmptyState } from '@mela/native/ui/empty-state';
 import { Icon, type IconName } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
+import type { RowAction, RowMenu } from '@mela/native/ui/row-actions';
 import { Section } from '@mela/native/ui/section';
 import { Button } from 'heroui-native';
 import { useLocale, useNow, useTranslations } from 'use-intl';
@@ -119,6 +120,30 @@ function NeedsYouLine({ row, names, onCall, onOpenBooking }: NeedsYouLineProps) 
     waiting: t('waiting', { slot: row.slot ? slotText(row.slot) : '' }),
   }[row.reason];
   const { phone } = row;
+  const cancel = useTranslations('slot');
+  const rowWords = useTranslations('bookings.list.row');
+  const actions: RowAction[] = [
+    {
+      label: rowWords('open'),
+      icon: 'chevronRight',
+      onPress: () => {
+        onOpenBooking(row.bookingId);
+      },
+    },
+    ...(phone === null
+      ? []
+      : [
+          {
+            label: rowWords('call'),
+            icon: 'call' as const,
+            onPress: () => {
+              onCall(phone);
+            },
+          },
+        ]),
+  ];
+  // The call button is already on the row, so a long press adds the menu and no swipes (1082).
+  const menu: RowMenu = { title: row.familyName, cancel: cancel('cancel'), actions };
 
   return (
     <ListRow
@@ -141,6 +166,7 @@ function NeedsYouLine({ row, names, onCall, onOpenBooking }: NeedsYouLineProps) 
         )
       }
       leading={<IconTile name={look.icon} tone={look.isUrgent ? 'warning' : 'neutral'} />}
+      menu={menu}
       onPress={() => {
         onOpenBooking(row.bookingId);
       }}
