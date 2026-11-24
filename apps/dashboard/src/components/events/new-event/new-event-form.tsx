@@ -13,6 +13,7 @@ import { useForm, useWatch, type UseFormReturn } from 'react-hook-form';
 
 import { useResolver } from '../../../lib/browser/use-resolver';
 import { StepIndicator } from '../../../shared/forms/step-indicator';
+import { useUnsavedGuard } from '../../../shared/forms/use-unsaved-guard';
 import { EMPTY_VALUES, eventFormSchema, type EventFormValues } from '../event-form-values';
 import { useEventSave } from '../use-event-save';
 
@@ -114,6 +115,9 @@ function StepFooter({ step, total, problem, isPending, onBack }: StepFooterProps
  * on the event afterwards. Next checks only the step it leaves, and the draft opens on its first
  * ticket.
  */
+/** The form is a page, not a sheet: discarding only lets the link go on (decision 1069). */
+const STAYS_OPEN = () => undefined;
+
 export function NewEventForm({
   organizationId,
   currency,
@@ -142,6 +146,8 @@ export function NewEventForm({
     reset,
     createdHref: (slug) => `/events/${slug}?new=1` as Route,
   });
+  // A link away asks while there are changes; the save resets the form before it opens the event.
+  const guard = useUnsavedGuard(formState.isDirty, STAYS_OPEN);
   const stepId = STEPS[step] ?? 'basics';
   const isLast = step === STEPS.length - 1;
 
@@ -200,6 +206,7 @@ export function NewEventForm({
           }}
         />
       </Card>
+      {guard.dialog}
     </Form>
   );
 }
