@@ -45,8 +45,11 @@ pushes. B5's and B6's exit tests passed on the simulator. The storefront's accou
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
 (1055-1079). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
 (1072); its second found a reporter's first name surviving erasure (1073); the third passed.
-**Planned (24 Nov):** functions first, a family planner and vendor marketplace (artifact
-`Af1kQpYCoMnwphF82wtpby`, F0-F8). **Next:** its 13 decisions into docs 14, 01, 12, 16, 20, 24, ADR 0013.
+**Planned (24 Nov):** functions first, a family planner and vendor marketplace: doc 24, ADR 0013
+(proposed), decisions 1087-1101, doc 12's Phase K. **Next:** K0 in December, then K1 test-first.
+**Also waiting on the owner:** the live emails (1086) on Gmail on the iPhone, and a yes for the gate's fixes: cap its
+turbo concurrency, cache the API suites, `--resume`, one browser retry listed as flaky, and `FieldsetUntilHydrated`
+in the shared form fields (57 of 61 forms take typing before they hydrate, the browser suite's usual flake).
 
 ## The deployment
 
@@ -76,4 +79,4 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 - **Emails, one open page** (24 Nov, lead): the owner's iPhone showed Gmail's dark mode turning the dark header light over a dark card, and boxes squeezing the words; every email is now one light 560px column with hairlines, tinted callouts and a ticket pass in the brand colour (1086). The gate then failed on two flaky dashboard browser tests, both fixed (doc 20). Not yet in a real inbox until `pnpm release backend`.
 - **Android's second pass** (24 Nov, lead): 1082 walked on the emulator in both apps, light, dark and Nepali; the blur's grey fallback, menu icons, a swipe's colour through a fading row and "No orders yet" under a search fixed (1083); a Release build now reads the live addresses with none set, as the morning's builds shared links to this Mac (1084); every Android release build, the morning's too, closed at launch until R8 kept Room's database, now in the shared config (1085).
-- **The phones' second pass** (24 Nov, lead): the iPhone review answered (1082); three agents for the API's counts and the lists' menus and swipes; Bookings' error was the live API behind the app.
+- **Functions first** (24 Nov, lead): three research passes and the owner's 13 answers made a plan (private artifact `Af1kQpYCoMnwphF82wtpby`), recorded as doc 24, ADR 0013, decisions 1087-1101 and Phase K (K, as the audit's findings are F-numbered). No code changed.
