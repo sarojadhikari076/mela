@@ -9,13 +9,18 @@ import { Text } from '@mela/native/text';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
-import { ListCard, ListRow } from '@mela/native/ui/row';
+import { PickerSheet, type PickerSheetRef } from '@mela/native/ui/picker-sheet';
+import { InsetRows, ListCard, ListRow, type RowTone } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
-import { Button, Chip, PressableFeedback } from 'heroui-native';
+import { Card, PressableFeedback, Separator } from 'heroui-native';
+import { useRef } from 'react';
 import { View } from 'react-native';
+import Sortable from 'react-native-sortables';
 import { useTranslations } from 'use-intl';
+
+import { HeaderActions } from '../../shared/header-actions';
 
 export type CategoryStarter = keyof typeof CATEGORY_STARTERS;
 
@@ -33,67 +38,103 @@ export type TicketsScreenProps = {
   onAddTicket: (categoryId: string) => void;
   /** Opens what can be done to the ticket: edit, copy, pause, move, archive. */
   onTicket: (ticket: TicketTypeView) => void;
+  /** A ticket dropped in its category's list, before the one now after it, or last. */
+  onMoveTicket: (ticket: TicketTypeView, beforeTicketTypeId: string | null) => void;
+  /** The categories dropped into a new order, every one of them. */
+  onReorderCategories: (categoryIds: string[]) => void;
 };
 
 /**
- * How a ticket's sales stand, as the chip the event's own state wears (decision 1015): on sale
- * green, held back amber, sold out red, the rest grey.
+ * How a ticket's sales stand, as a word leading its line in the colour it means (doc 04: a state
+ * is a word, not a chip): held back amber, sold out red, not selling grey. On sale, the usual
+ * state, says nothing.
  */
-const STATE_COLORS = {
-  ON_SALE: 'success',
+const STATE_TONES = {
+  ON_SALE: null,
   PAUSED: 'warning',
   WAITING_FOR_RELEASE: 'warning',
   SCHEDULED: 'warning',
   SOLD_OUT: 'danger',
-  DRAFT: 'default',
-  ARCHIVED: 'default',
-  READY: 'default',
-  ENDED: 'default',
-} as const satisfies Record<
-  TicketTypeView['salesState'],
-  'success' | 'warning' | 'danger' | 'default'
->;
+  DRAFT: 'muted',
+  ARCHIVED: 'muted',
+  READY: 'muted',
+  ENDED: 'muted',
+} as const satisfies Record<TicketTypeView['salesState'], RowTone | null>;
 
-type TicketLineProps = { ticket: TicketTypeView; onOpen: (ticket: TicketTypeView) => void };
+type TicketLineProps = {
+  ticket: TicketTypeView;
+  onOpen: (ticket: TicketTypeView) => void;
+  /** Its grip, which a finger holds to drag it, where its list can be reordered. */
+  canMove: boolean;
+};
 
-/** One ticket: its price and how many are left under its name, and how it stands at its end. */
-function TicketLine({ ticket, onOpen }: TicketLineProps) {
+/**
+ * One ticket: how it stands, its price and how many are left under its name, a grip at its start
+ * to drag it into place, and a menu of what can be done to it.
+ */
+function TicketLine({ ticket, onOpen, canMove }: TicketLineProps) {
   const t = useTranslations('tickets.card');
   const states = useTranslations('ticketLabels.salesState');
   const words = useTranslations('eventSetup');
+  const tone = STATE_TONES[ticket.salesState];
 
   return (
     <ListRow
+      accessibilityHint={canMove ? words('dragHint') : undefined}
+      leading={
+        canMove ? (
+          <Sortable.Handle>
+            <View
+              accessibilityLabel={words('dragLabel', { name: ticket.name })}
+              className="-my-2 -ml-1 justify-center py-3 pr-1"
+            >
+              <Icon name="grip" size={16} tone="muted" />
+            </View>
+          </Sortable.Handle>
+        ) : undefined
+      }
       onPress={() => {
         onOpen(ticket);
       }}
       pressOpens="menu"
       subtitle={[
+        tone === null ? null : states(ticket.salesState),
         ticket.kind === 'FREE' ? t('free') : formatMoney(ticket.price),
         ticket.saleMode === 'ADD_ON' ? t('addOn') : null,
         words('left', { available: ticket.stock.available, capacity: ticket.stock.capacity }),
       ]
         .filter((part) => part !== null)
         .join(' · ')}
+      subtitleTone={tone ?? 'muted'}
       title={ticket.name}
-      trailing={
-        <Chip color={STATE_COLORS[ticket.salesState]} size="sm" variant="soft">
-          {states(ticket.salesState)}
-        </Chip>
-      }
     />
   );
 }
 
-type CategoryPartProps = Pick<TicketsScreenProps, 'onCategory' | 'onAddTicket' | 'onTicket'> & {
+type CategoryPartProps = Pick<
+  TicketsScreenProps,
+  'onCategory' | 'onAddTicket' | 'onTicket' | 'onMoveTicket'
+> & {
   category: CategoryView;
   tickets: readonly TicketTypeView[];
 };
 
-/** A category's heading with its menu, its tickets in order, and a row to add one. */
-function CategoryPart({ category, tickets, onCategory, onAddTicket, onTicket }: CategoryPartProps) {
+/**
+ * A category's heading with its menu, its tickets in the order buyers see them, each dragged into
+ * place by its grip with a tick of the phone as it lifts and lands (decision 1080), and a row to
+ * add one.
+ */
+function CategoryPart({
+  category,
+  tickets,
+  onCategory,
+  onAddTicket,
+  onTicket,
+  onMoveTicket,
+}: CategoryPartProps) {
   const t = useTranslations('tickets.column');
   const words = useTranslations('eventSetup');
+  const canMove = tickets.length > 1;
 
   return (
     <Section
@@ -111,20 +152,88 @@ function CategoryPart({ category, tickets, onCategory, onAddTicket, onTicket }: 
       }
       title={category.name}
     >
-      <ListCard inset="leading" look="inset">
-        {tickets.map((ticket) => (
-          <TicketLine key={ticket.id} onOpen={onTicket} ticket={ticket} />
-        ))}
-        <ListRow
-          leading={<IconTile name="add" />}
-          onPress={() => {
-            onAddTicket(category.id);
-          }}
-          pressOpens="action"
-          title={t('addTicket')}
-        />
-      </ListCard>
+      <Card className="overflow-hidden p-0">
+        <InsetRows>
+          <Sortable.Grid
+            activeItemScale={1.02}
+            columns={1}
+            customHandle
+            data={[...tickets]}
+            hapticsEnabled
+            keyExtractor={(ticket) => ticket.id}
+            onDragEnd={({ data, fromIndex, toIndex }) => {
+              const moved = data[toIndex];
+
+              if (moved !== undefined && fromIndex !== toIndex) {
+                onMoveTicket(moved, data[toIndex + 1]?.id ?? null);
+              }
+            }}
+            renderItem={({ item, index }) => (
+              <View className="bg-surface">
+                {index > 0 && <Separator className="ml-4" />}
+                <TicketLine canMove={canMove} onOpen={onTicket} ticket={item} />
+              </View>
+            )}
+            rowGap={0}
+          />
+          {tickets.length > 0 && <Separator className="ml-4" />}
+          <ListRow
+            leading={<IconTile name="add" />}
+            onPress={() => {
+              onAddTicket(category.id);
+            }}
+            pressOpens="action"
+            title={t('addTicket')}
+          />
+        </InsetRows>
+      </Card>
     </Section>
+  );
+}
+
+type CategoriesOrderProps = {
+  ref: React.Ref<PickerSheetRef>;
+  categories: readonly CategoryView[];
+  onReorder: (categoryIds: string[]) => void;
+};
+
+/** The categories in a sheet of their own, each dragged by its grip into the order buyers see. */
+function CategoriesOrder({ ref, categories, onReorder }: CategoriesOrderProps) {
+  const t = useTranslations('eventSetup');
+  const picker = useTranslations('picker');
+
+  return (
+    <PickerSheet doneLabel={picker('done')} ref={ref} title={t('orderCategories')}>
+      <View className="px-5 pb-6">
+        <Card className="p-0">
+          <Sortable.Grid
+            activeItemScale={1.02}
+            columns={1}
+            data={[...categories]}
+            hapticsEnabled
+            keyExtractor={(category) => category.id}
+            onDragEnd={({ data, fromIndex, toIndex }) => {
+              if (fromIndex !== toIndex) {
+                onReorder(data.map(({ id }) => id));
+              }
+            }}
+            renderItem={({ item, index }) => (
+              <View className="bg-surface">
+                {index > 0 && <Separator className="ml-12" />}
+                <View className="min-h-12 flex-row items-center gap-3 px-4">
+                  <Icon name="grip" size={16} tone="muted" />
+                  <Text className="flex-1 text-base text-foreground" numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                </View>
+              </View>
+            )}
+            rowGap={0}
+          />
+        </Card>
+        <Text className="px-1 pt-2 text-sm text-muted">{t('orderCategoriesHint')}</Text>
+      </View>
+    </PickerSheet>
   );
 }
 
@@ -173,6 +282,7 @@ function Starters({ onStarter, onAddCategory }: StartersProps) {
 export function TicketsScreen(props: TicketsScreenProps) {
   const t = useTranslations('tickets');
   const words = useTranslations('eventSetup');
+  const order = useRef<PickerSheetRef>(null);
   const { categories, tickets } = props;
 
   if (categories === undefined || tickets === undefined) {
@@ -189,6 +299,22 @@ export function TicketsScreen(props: TicketsScreenProps) {
 
   return (
     <SettingsPage>
+      <HeaderActions
+        more={
+          categories.length > 1
+            ? [
+                {
+                  label: words('orderCategories'),
+                  icon: 'grip',
+                  onPress: () => {
+                    void order.current?.present();
+                  },
+                },
+              ]
+            : undefined
+        }
+        primary={{ label: t('addCategory'), icon: 'add', onPress: props.onAddCategory }}
+      />
       {categories.length === 0 ? (
         <Starters onAddCategory={props.onAddCategory} onStarter={props.onStarter} />
       ) : (
@@ -199,15 +325,17 @@ export function TicketsScreen(props: TicketsScreenProps) {
               key={category.id}
               onAddTicket={props.onAddTicket}
               onCategory={props.onCategory}
+              onMoveTicket={props.onMoveTicket}
               onTicket={props.onTicket}
               tickets={tickets.filter(({ categoryId }) => categoryId === category.id)}
             />
           ))}
-          <Button onPress={props.onAddCategory} variant="secondary">
-            <Icon name="add" size={17} tone="accent-soft-foreground" />
-            <Button.Label>{t('addCategory')}</Button.Label>
-          </Button>
-          <Text className="text-sm text-muted">{t(`feeNote.${props.feeMode}`)}</Text>
+          <Text className="px-1 text-sm text-muted">{t(`feeNote.${props.feeMode}`)}</Text>
+          <CategoriesOrder
+            categories={categories}
+            onReorder={props.onReorderCategories}
+            ref={order}
+          />
         </>
       )}
     </SettingsPage>

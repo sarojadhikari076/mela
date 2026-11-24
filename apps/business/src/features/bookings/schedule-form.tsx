@@ -10,7 +10,7 @@ import {
 import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
 import { formatAmount, parseAmount } from '@mela/pricing';
-import { Button } from 'heroui-native';
+import { Button, LinkButton } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useFieldArray, useForm, type Control, type UseFieldArrayReturn } from 'react-hook-form';
 import { View } from 'react-native';
@@ -18,7 +18,7 @@ import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { FormField, Notice } from '../../shared/form-parts';
+import { FormField, FormGroup, Notice } from '../../shared/form-parts';
 
 type MoneyWords = ReturnType<typeof useTranslations<'money'>>;
 
@@ -60,6 +60,8 @@ type ScheduleFormProps = {
 /**
  * The payment schedule a family agrees (decision 722; decision 998): the all-in total, and who
  * among them pays what share. The advance and the balance's day come from the venue's terms.
+ * The total is a card of its own with the terms under it, and each payer a card of two rows, name
+ * and share, so a family of four is four short cards, not a column of eight boxes (decision 1080).
  */
 export function ScheduleForm({
   terms,
@@ -100,22 +102,18 @@ export function ScheduleForm({
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        control={control}
-        description={quotedTotalMinor === null ? undefined : t('schedule.quoted')}
-        isDisabled={quotedTotalMinor !== null}
-        kind="amount"
-        label={t('schedule.total')}
-        name="total"
-      />
-      <View className="flex-row gap-2 px-1">
-        <View className="h-5 justify-center">
-          <Icon name="info" size={15} tone="muted" />
-        </View>
-        <Text className="flex-1 text-sm text-muted">
-          {t('schedule.terms', { advance: terms.advanceBp / 100, days: terms.balanceDueDays })}
-        </Text>
-      </View>
+      <FormGroup
+        footer={t('schedule.terms', { advance: terms.advanceBp / 100, days: terms.balanceDueDays })}
+      >
+        <FormField
+          control={control}
+          description={quotedTotalMinor === null ? undefined : t('schedule.quoted')}
+          isDisabled={quotedTotalMinor !== null}
+          kind="amount"
+          label={t('schedule.total')}
+          name="total"
+        />
+      </FormGroup>
       <PayerRows control={control} problem={sharesProblem} rows={rows} />
       <Button
         isDisabled={formState.isSubmitting}
@@ -135,51 +133,44 @@ type PayerRowsProps = {
   problem: string | undefined;
 };
 
-/** The family's payers and their shares, a row each, adding up to the whole. */
+/** The family's payers and their shares, a card each, adding up to the whole. */
 function PayerRows({ control, rows, problem }: PayerRowsProps) {
   const t = useTranslations('money');
-  const sharesProblem = problem;
 
   return (
     <>
-      <Text accessibilityRole="header" className="text-base font-semibold text-foreground">
-        {t('schedule.payers')}
-      </Text>
       {rows.fields.map((row, index) => (
-        <View key={row.id} className="flex-row items-end gap-3">
-          <View className="flex-1">
-            <FormField
-              control={control}
-              kind="familyName"
-              label={t('schedule.payerName')}
-              name={`payers.${index}.name`}
-            />
-          </View>
-          <View className="w-24">
-            <FormField
-              control={control}
-              kind="share"
-              label={t('schedule.share')}
-              name={`payers.${index}.share`}
-            />
-          </View>
-          {rows.fields.length > 1 && (
-            <Button
-              accessibilityLabel={t('schedule.removePayer', { name: row.name })}
-              className="mb-1"
-              isIconOnly
-              onPress={() => {
-                rows.remove(index);
-              }}
-              size="sm"
-              variant="ghost"
-            >
-              <Icon name="close" size={16} tone="default-foreground" />
-            </Button>
-          )}
-        </View>
+        <FormGroup
+          action={
+            rows.fields.length > 1 ? (
+              <LinkButton
+                accessibilityLabel={t('schedule.removePayer', { name: row.name })}
+                onPress={() => {
+                  rows.remove(index);
+                }}
+              >
+                <Icon name="close" size={16} tone="muted" />
+              </LinkButton>
+            ) : undefined
+          }
+          key={row.id}
+          title={index === 0 ? t('schedule.payers') : undefined}
+        >
+          <FormField
+            control={control}
+            kind="familyName"
+            label={t('schedule.payerName')}
+            name={`payers.${index}.name`}
+          />
+          <FormField
+            control={control}
+            kind="share"
+            label={t('schedule.share')}
+            name={`payers.${index}.share`}
+          />
+        </FormGroup>
       ))}
-      {sharesProblem !== undefined && <Text className="text-sm text-danger">{sharesProblem}</Text>}
+      {problem !== undefined && <Text className="px-1 text-sm text-danger">{problem}</Text>}
       {rows.fields.length < MAX_PAYERS && (
         <Button
           className="self-start"

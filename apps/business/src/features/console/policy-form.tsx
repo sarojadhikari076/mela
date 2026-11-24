@@ -11,17 +11,16 @@ import {
   type UpdateOrganizationPolicy,
 } from '@mela/contracts';
 import { FEATURE_LABELS, TRUST_LEVEL_HINTS, TRUST_LEVEL_LABELS } from '@mela/i18n';
-import { Text } from '@mela/native/text';
-import { Segment } from '@mela/native/ui/segment';
+import { FormGroup } from '@mela/native/ui/form-group';
 import { parseAmount } from '@mela/pricing';
-import { Button, Label } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 
 import { amountText, countOf } from '../../shared/amount-text';
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { FormField, Notice } from '../../shared/form-parts';
+import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
 
 import type { PolicyField } from './organisation-terms';
 
@@ -143,19 +142,13 @@ type ValueFieldProps = {
   placeholder?: string;
   control: ReturnType<typeof useForm<Values>>['control'];
   value: string;
-  onChoose: (value: string) => void;
 };
 
-/** A choice for a trust level or a switch; a number for a hold, an advance or a limit. */
-function ValueField({
-  field,
-  title,
-  hint,
-  placeholder,
-  control,
-  value,
-  onChoose,
-}: ValueFieldProps) {
+/**
+ * A choice for a trust level or a switch, a number for a hold, an advance or a limit: one row of
+ * a group, its explanation under the card (decision 1080).
+ */
+function ValueField({ field, title, hint, placeholder, control, value }: ValueFieldProps) {
   if (field === 'trust' || field.startsWith('feature:')) {
     const options =
       field === 'trust'
@@ -164,25 +157,23 @@ function ValueField({
     const level = TRUST_LEVELS.find((candidate) => candidate === value);
 
     return (
-      <View className="gap-2">
-        <Label>{title}</Label>
-        <Segment label={title} onChange={onChoose} options={options} value={value} />
-        {level !== undefined && (
-          <Text className="text-sm text-muted">{TRUST_LEVEL_HINTS[level]}</Text>
-        )}
-      </View>
+      <FormGroup footer={level === undefined ? undefined : TRUST_LEVEL_HINTS[level]}>
+        <ChoiceField control={control} label={title} name="value" options={options} />
+      </FormGroup>
     );
   }
 
   return (
-    <FormField
-      control={control}
-      description={hint}
-      kind={field === 'advance' ? 'amount' : 'count'}
-      label={title}
-      name="value"
-      placeholder={placeholder}
-    />
+    <FormGroup>
+      <FormField
+        control={control}
+        description={hint}
+        kind={field === 'advance' ? 'amount' : 'count'}
+        label={title}
+        name="value"
+        placeholder={placeholder}
+      />
+    </FormGroup>
   );
 }
 
@@ -194,7 +185,7 @@ export function PolicyForm(props: PolicyFormProps) {
   const { kind, key } = partsOf(props.field);
   const { title, hint, start, placeholder } = DESCRIBE[kind](key, props);
   const [problem, setProblem] = useState<string | null>(null);
-  const { control, handleSubmit, formState, setValue, setError } = useForm<Values>({
+  const { control, handleSubmit, formState, setError } = useForm<Values>({
     defaultValues: { value: start, reason: '' },
   });
   useDiscardGuard(formState);
@@ -226,13 +217,12 @@ export function PolicyForm(props: PolicyFormProps) {
         field={props.field}
         hint={hint}
         placeholder={placeholder}
-        onChoose={(next) => {
-          setValue('value', next, { shouldDirty: true });
-        }}
         title={title}
         value={value}
       />
-      <FormField control={control} kind="note" label="Why" name="reason" />
+      <FormGroup footer="The log keeps it.">
+        <FormField control={control} kind="note" label="Why" name="reason" />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting || value === start}
         onPress={() => {

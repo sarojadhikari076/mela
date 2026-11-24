@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { MAX_CANCELLATION_TIERS, type BookingTerms, type BookingTermsInput } from '@mela/contracts';
-import { Section } from '@mela/native/ui/section';
+import { Text } from '@mela/native/text';
 import { useState } from 'react';
 import { useFieldArray, useForm, type Control } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { FormField, Notice } from '../../shared/form-parts';
+import { FormField, FormGroup, Notice } from '../../shared/form-parts';
 
 import {
   STARTING_TERMS,
@@ -28,8 +28,8 @@ export type TermsFormProps = {
 type TiersProps = { control: Control<TermsValues>; error: string | undefined };
 
 /**
- * What a venue keeps if a family cancels: a rule a line, its days and its share side by side under
- * short labels so the two fields line up, its own minus at its end, and up to six.
+ * What a venue keeps if a family cancels: a rule a card, its days and its share as two rows, its
+ * own minus on the card's heading, and up to six, with Add a rule under the last (decision 1080).
  */
 function Tiers({ control, error }: TiersProps) {
   const t = useTranslations('venue.terms');
@@ -37,47 +37,50 @@ function Tiers({ control, error }: TiersProps) {
   const tiers = useFieldArray({ control, name: 'cancellation' });
 
   return (
-    <Section footer={words('tiersHint')} title={t('cancellation')}>
-      <View className="gap-3">
-        {error !== undefined && <FormProblem>{error}</FormProblem>}
-        {tiers.fields.map((tier, index) => (
-          <View className="flex-row items-start gap-3" key={tier.id}>
-            <View className="flex-1">
-              <FormField
-                control={control}
-                kind="count"
-                label={words('tierDays')}
-                name={`cancellation.${index}.daysBefore`}
-              />
-            </View>
-            <View className="flex-1">
-              <FormField
-                control={control}
-                kind="share"
-                label={words('tierKeep')}
-                name={`cancellation.${index}.keep`}
-              />
-            </View>
-            <View className="pt-7">
-              <RemoveLineButton
-                label={t('removeTier', { number: index + 1 })}
-                onPress={() => {
-                  tiers.remove(index);
-                }}
-              />
-            </View>
-          </View>
-        ))}
-        {tiers.fields.length < MAX_CANCELLATION_TIERS && (
+    <>
+      {tiers.fields.map((tier, index) => (
+        <FormGroup
+          action={
+            <RemoveLineButton
+              label={t('removeTier', { number: index + 1 })}
+              onPress={() => {
+                tiers.remove(index);
+              }}
+            />
+          }
+          key={tier.id}
+          title={index === 0 ? t('cancellation') : words('tierTitle', { number: index + 1 })}
+        >
+          <FormField
+            control={control}
+            kind="count"
+            label={words('tierDays')}
+            name={`cancellation.${index}.daysBefore`}
+          />
+          <FormField
+            control={control}
+            kind="share"
+            label={words('tierKeep')}
+            name={`cancellation.${index}.keep`}
+          />
+        </FormGroup>
+      ))}
+      {tiers.fields.length < MAX_CANCELLATION_TIERS ? (
+        <FormGroup
+          footer={error === undefined ? words('tiersHint') : <FormProblem>{error}</FormProblem>}
+          title={tiers.fields.length === 0 ? t('cancellation') : undefined}
+        >
           <AddLineButton
             label={t('addTier')}
             onPress={() => {
               tiers.append({ daysBefore: '', keep: '' }, { shouldFocus: true });
             }}
           />
-        )}
-      </View>
-    </Section>
+        </FormGroup>
+      ) : (
+        <Text className="px-1 text-sm text-muted">{error ?? words('tiersHint')}</Text>
+      )}
+    </>
   );
 }
 
@@ -89,45 +92,44 @@ function Money({ control }: MoneyProps) {
   const words = useTranslations('venueApp');
 
   return (
-    <Section title={t('money')}>
-      <View className="gap-4">
-        <FormField
-          control={control}
-          description={t('advanceHint')}
-          kind="share"
-          label={t('advance')}
-          name="advance"
-        />
-        <FormField
-          control={control}
-          description={t('balanceHint')}
-          kind="count"
-          label={words('balanceLabel')}
-          name="balanceDueDays"
-        />
-        <FormField
-          control={control}
-          description={words('holdHint')}
-          kind="count"
-          label={words('holdLabel')}
-          name="holdDays"
-        />
-        <FormField
-          control={control}
-          description={t('guaranteeHint')}
-          kind="count"
-          label={words('guaranteeLabel')}
-          name="guaranteeDays"
-        />
-      </View>
-    </Section>
+    <FormGroup title={t('money')}>
+      <FormField
+        control={control}
+        description={t('advanceHint')}
+        kind="share"
+        label={t('advance')}
+        name="advance"
+      />
+      <FormField
+        control={control}
+        description={t('balanceHint')}
+        kind="count"
+        label={words('balanceLabel')}
+        name="balanceDueDays"
+      />
+      <FormField
+        control={control}
+        description={words('holdHint')}
+        kind="count"
+        label={words('holdLabel')}
+        name="holdDays"
+      />
+      <FormField
+        control={control}
+        description={t('guaranteeHint')}
+        kind="count"
+        label={words('guaranteeLabel')}
+        name="guaranteeDays"
+      />
+    </FormGroup>
   );
 }
 
 /**
  * A venue's booking terms, which every booking copies (decision 1020, doc 22): the advance that
  * confirms one, when the balance and the final plates are due, how long a hold lasts, what is kept
- * on a cancellation, and anything else the family reads. Unsaved terms start from suggestions.
+ * on a cancellation, and anything else the family reads. Unsaved terms start from suggestions. Each
+ * part is a card of rows (decision 1080).
  */
 export function TermsForm({ terms, onSave }: TermsFormProps) {
   const t = useTranslations('venue.terms');
@@ -146,18 +148,14 @@ export function TermsForm({ terms, onSave }: TermsFormProps) {
   });
 
   return (
-    <View className="gap-6">
+    <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
       {terms === null && <Notice status="warning" title={t('notSaved')} />}
       <Money control={control} />
       <Tiers control={control} error={tiersError} />
-      <FormField
-        control={control}
-        description={t('notesHint')}
-        kind="paragraph"
-        label={t('notes')}
-        name="notes"
-      />
+      <FormGroup footer={t('notesHint')}>
+        <FormField control={control} kind="paragraph" label={t('notes')} name="notes" />
+      </FormGroup>
       <FormButtons
         isBusy={formState.isSubmitting}
         onSave={() => {

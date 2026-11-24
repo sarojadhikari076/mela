@@ -68,7 +68,7 @@ function Actions({ detail, isSelf, onAction }: PersonPageProps) {
   const isDisabled = user.disabledAt !== null;
 
   return (
-    <View className="gap-3">
+    <View className="gap-5">
       <Button
         onPress={() => {
           onAction('userSignOut');

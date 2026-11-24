@@ -17,7 +17,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
-import { FormField, Notice } from '../../shared/form-parts';
+import { FormField, FormGroup, Notice } from '../../shared/form-parts';
 
 export type PayoutFormProps = {
   /** What a payout could send today. */
@@ -34,7 +34,8 @@ export type PayoutFormProps = {
 /**
  * The owner asks for what is available, or part of it, to be paid to the checked bank account
  * (decision 466), as the dashboard asks. The server decides what is available and refuses more;
- * this only asks, and says where the money goes first. The key follows the amount (decision 1057):
+ * this only asks, and says where the money goes first; the amount is a row of a group (decision
+ * 1080). The key follows the amount (decision 1057):
  * a second tap, or a retry after a lost answer, asks again with the same key and gets the one
  * payout, and an edited amount is a new request.
  */
@@ -83,14 +84,15 @@ export function PayoutForm({
       <Text className="text-base text-foreground">
         {t('askBody', { bank: bankName, last4: accountNumberLast4 })}
       </Text>
-      <FormField
-        control={control}
-        description={t('amountHint', { most })}
-        kind="amount"
-        label={t('amount')}
-        name="amount"
-        prefix={currencySymbol(available.currency)}
-      />
+      <FormGroup footer={t('amountHint', { most })}>
+        <FormField
+          control={control}
+          kind="amount"
+          label={t('amount')}
+          name="amount"
+          prefix={currencySymbol(available.currency)}
+        />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting || !isValid}
         onPress={() => {

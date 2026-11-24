@@ -6,6 +6,7 @@ import { ListCard, ListRow } from '@mela/native/ui/row';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { HeaderActions } from '../../shared/header-actions';
 import { EmptyLine, Section } from '../../shared/row-list';
 import { RunningPage } from '../../shared/running-page';
 
@@ -25,7 +26,7 @@ export type AllocationsScreenProps = {
   onSeller: (seller: SellerHolding) => void;
 };
 
-type HoldingsProps = Pick<AllocationsScreenProps, 'onAdd' | 'onSeller'> & {
+type HoldingsProps = Pick<AllocationsScreenProps, 'onSeller'> & {
   holdings: readonly SellerHolding[];
 };
 
@@ -33,15 +34,11 @@ type HoldingsProps = Pick<AllocationsScreenProps, 'onAdd' | 'onSeller'> & {
  * Tickets set aside for each seller, which they sell in the box office: each seller by their
  * initials, with what they hold of each ticket under their name, opening to change it.
  */
-function Holdings({ holdings, onAdd, onSeller }: HoldingsProps) {
+function Holdings({ holdings, onSeller }: HoldingsProps) {
   const t = useTranslations('allocations');
 
   return (
-    <Section
-      action={{ icon: 'add', label: t('add'), onPress: onAdd }}
-      description={t('description')}
-      title={t('title')}
-    >
+    <Section description={t('description')} title={t('title')}>
       {holdings.length === 0 ? (
         <EmptyLine hint={t('emptyHint')} icon="boxOffice" title={t('emptyTitle')} />
       ) : (
@@ -125,7 +122,8 @@ function Takings({ report }: TakingsProps) {
 
 /**
  * An event's box office from the office (doc 23's M5), the dashboard's on a phone: the tickets set
- * aside for each seller, changed in a sheet, and what every seller has taken.
+ * aside for each seller, changed in a sheet (its "+" is in the page's bar, decision 1080), and what
+ * every seller has taken.
  */
 export function AllocationsScreen(props: AllocationsScreenProps) {
   const t = useTranslations('allocations');
@@ -140,6 +138,9 @@ export function AllocationsScreen(props: AllocationsScreenProps) {
       onRetry={props.onRetry}
       words={{ failed: t('failed'), retry: t('retry') }}
     >
+      {canAllocate && (
+        <HeaderActions primary={{ label: t('add'), icon: 'add', onPress: props.onAdd }} />
+      )}
       {canAllocate && holdings && <Holdings {...props} holdings={holdings} />}
       {report && <Takings report={report} />}
     </RunningPage>

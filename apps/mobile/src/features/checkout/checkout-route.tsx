@@ -6,6 +6,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { Platform, Share } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useBrandColourWhileFocused } from '../../shared/brand';
 import { CloseButton } from '../../shared/close-button';
 import { calendarEntry, ticketsLink } from '../../shared/order-links';
 import { eventQuery } from '../../shared/public-events';
@@ -193,6 +194,9 @@ export function CheckoutRoute({ id }: CheckoutRouteProps) {
     ...eventQuery(flow.checkout?.eventSlug ?? ''),
     enabled: flow.checkout !== undefined,
   });
+
+  // Checkout in the organiser's colour, as the storefront's is (decision 1080).
+  useBrandColourWhileFocused(event.data?.brandColor);
 
   return (
     <>

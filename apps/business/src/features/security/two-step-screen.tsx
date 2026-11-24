@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { confirmPasswordSchema, totpCodeSchema } from '@mela/contracts';
 import { confirm } from '@mela/native/action-menu';
 import { Text } from '@mela/native/text';
+import { FieldRow, FormGroup } from '@mela/native/ui/form-group';
 import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { Notice } from '@mela/native/ui/notice';
@@ -55,7 +56,7 @@ function keyOf(totpURI: string): string {
  * phone: the authenticator is on the same phone, so rather than a QR code to scan, its link opens
  * the app (iOS's own Passwords takes it too), the key is there to type, and the six digits it
  * shows turn it on. The backup codes then go to the share sheet, to Notes or a password manager.
- * Every change asks for the password first.
+ * Every change asks for the password first. Its fields are rows of groups (decision 1080).
  */
 export function TwoStepScreen(props: TwoStepScreenProps) {
   const [step, setStep] = useState<Step>({ name: 'home' });
@@ -201,15 +202,16 @@ function PasswordStep({ purpose, onConfirm }: PasswordStepProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Problem status="danger" title={problem} />}
-      <FormField
-        autoFocus
-        control={control}
-        description={t('passwordHint')}
-        kind="password"
-        label={t('passwordLabel')}
-        name="password"
-        onReturn={{ send: () => void submit() }}
-      />
+      <FormGroup footer={t('passwordHint')}>
+        <FormField
+          autoFocus
+          control={control}
+          kind="password"
+          label={t('passwordLabel')}
+          name="password"
+          onReturn={{ send: () => void submit() }}
+        />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting}
         onPress={() => {
@@ -246,7 +248,7 @@ function ScanStep({ setup, onOpenAuthenticator, onVerify }: ScanStepProps) {
   });
 
   return (
-    <View className="gap-6">
+    <View className="gap-5">
       <Section footer={words('openNote')} title={words('addTitle')}>
         <Button
           onPress={() => {
@@ -257,27 +259,29 @@ function ScanStep({ setup, onOpenAuthenticator, onVerify }: ScanStepProps) {
           <Icon name="link" size={17} tone="accent-soft-foreground" />
           <Button.Label>{words('openInApp')}</Button.Label>
         </Button>
-        <Card className="gap-1 p-4">
-          <Text className="text-sm text-muted">{t('key')}</Text>
-          <Text
-            className="text-base font-medium tracking-wider tabular-nums text-foreground"
-            selectable
-          >
-            {keyOf(setup.totpURI)}
-          </Text>
-        </Card>
+        <FormGroup>
+          <FieldRow isStacked label={t('key')}>
+            <Text
+              className="pb-1 text-base font-medium tracking-wider tabular-nums text-foreground"
+              selectable
+            >
+              {keyOf(setup.totpURI)}
+            </Text>
+          </FieldRow>
+        </FormGroup>
       </Section>
       <View className="gap-5">
         {problem !== null && <Problem status="danger" title={problem} />}
-        <FormField
-          control={control}
-          description={t('step3')}
-          kind="code"
-          label={t('codeLabel')}
-          name="code"
-          onReturn={{ send: () => void submit() }}
-          placeholder="123 456"
-        />
+        <FormGroup footer={t('step3')}>
+          <FormField
+            control={control}
+            kind="code"
+            label={t('codeLabel')}
+            name="code"
+            onReturn={{ send: () => void submit() }}
+            placeholder="123 456"
+          />
+        </FormGroup>
         <Button
           isDisabled={formState.isSubmitting}
           onPress={() => {

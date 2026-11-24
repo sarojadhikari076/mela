@@ -1,4 +1,5 @@
 import { Text } from '@mela/native/text';
+import { FormGroup } from '@mela/native/ui/form-group';
 import { Button } from 'heroui-native';
 import { View } from 'react-native';
 
@@ -25,15 +26,16 @@ export function ReasonForm({ copy, onSend }: ReasonFormProps) {
     <View className="gap-5">
       <Text className="text-base text-muted">{copy.body}</Text>
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        autoFocus
-        control={control}
-        description={copy.reason.hint}
-        kind={copy.reason.isReference === true ? 'reference' : 'note'}
-        label={copy.reason.label}
-        name="text"
-        onReturn={{ send }}
-      />
+      <FormGroup footer={copy.reason.hint}>
+        <FormField
+          autoFocus
+          control={control}
+          kind={copy.reason.isReference === true ? 'reference' : 'note'}
+          label={copy.reason.label}
+          name="text"
+          onReturn={{ send }}
+        />
+      </FormGroup>
       <Button
         isDisabled={isSending}
         onPress={send}

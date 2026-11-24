@@ -16,9 +16,9 @@ import { z } from 'zod';
 
 import { ChoicesField } from '../../shared/choices-field';
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
+import { ChoiceField, FormField, FormGroup, Notice } from '../../shared/form-parts';
 
-import { FormButtons, FormNote, FormProblem } from './venue-form-parts';
+import { FormButtons, FormProblem } from './venue-form-parts';
 
 type PeakWords = ReturnType<typeof useTranslations<'venue.peak'>>;
 
@@ -71,28 +71,25 @@ function peakValuesOf(item: PeakPriceView | undefined): PeakValues {
   };
 }
 
-type MonthsProps = { control: Control<PeakValues>; error: string | undefined };
+type MonthsProps = { control: Control<PeakValues> };
 
-/** Baisakh to Chaitra, a tick each, in the reader's language. */
-function Months({ control, error }: MonthsProps) {
+/** Baisakh to Chaitra, ticked in a sheet, in the reader's language. */
+function Months({ control }: MonthsProps) {
   const t = useTranslations('venue.peak');
   const words = useTranslations('venueApp');
   const language = languageOf(useLocale());
 
   return (
-    <View className="gap-2">
-      <ChoicesField
-        control={control}
-        description={words('monthsHint')}
-        label={t('months')}
-        name="months"
-        options={MONTHS.map((month) => ({
-          value: String(month),
-          label: bikramSambatMonth(month, language),
-        }))}
-      />
-      {error !== undefined && <FormProblem>{error}</FormProblem>}
-    </View>
+    <ChoicesField
+      control={control}
+      description={words('monthsHint')}
+      label={t('months')}
+      name="months"
+      options={MONTHS.map((month) => ({
+        value: String(month),
+        label: bikramSambatMonth(month, language),
+      }))}
+    />
   );
 }
 
@@ -106,7 +103,8 @@ export type PeakFormProps = {
 
 /**
  * When prices rise (decision 673): on saait dates, or across Bikram Sambat months ticked from a
- * list, by a percentage on the plates and the rent, with a higher minimum where the venue keeps one.
+ * list, by a percentage on the plates and the rent, with a higher minimum where the venue keeps one:
+ * what the rule covers on one card and what it does on another (decision 1080).
  */
 export function PeakForm({ item, onSave, onRemove }: PeakFormProps) {
   const t = useTranslations('venue.peak');
@@ -125,33 +123,40 @@ export function PeakForm({ item, onSave, onRemove }: PeakFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField control={control} kind="itemName" label={t('name')} name="name" />
-      <View className="gap-2">
+      <FormGroup
+        footer={
+          formState.errors.months?.message === undefined ? (
+            t(`kindHints.${appliesTo}`)
+          ) : (
+            <FormProblem>{formState.errors.months.message}</FormProblem>
+          )
+        }
+      >
+        <FormField control={control} kind="itemName" label={t('name')} name="name" />
         <ChoiceField
           control={control}
           label={t('appliesTo')}
           name="appliesTo"
           options={PEAK_PRICE_KINDS.map((kind) => ({ value: kind, label: t(`kinds.${kind}`) }))}
         />
-        <FormNote>{t(`kindHints.${appliesTo}`)}</FormNote>
-      </View>
-      {appliesTo === 'MONTHS' && (
-        <Months control={control} error={formState.errors.months?.message} />
-      )}
-      <FormField
-        control={control}
-        description={t('upliftHint')}
-        kind="share"
-        label={t('upliftLabel')}
-        name="uplift"
-      />
-      <FormField
-        control={control}
-        description={t('minimumHint')}
-        kind="count"
-        label={t('minimumPlates')}
-        name="minimumPlates"
-      />
+        {appliesTo === 'MONTHS' && <Months control={control} />}
+      </FormGroup>
+      <FormGroup>
+        <FormField
+          control={control}
+          description={t('upliftHint')}
+          kind="share"
+          label={t('upliftLabel')}
+          name="uplift"
+        />
+        <FormField
+          control={control}
+          description={t('minimumHint')}
+          kind="count"
+          label={t('minimumPlates')}
+          name="minimumPlates"
+        />
+      </FormGroup>
       <FormButtons
         isBusy={formState.isSubmitting}
         onRemove={onRemove}

@@ -11,6 +11,10 @@ import { GuestForm, type GuestFormProps } from './guest-form';
 import { GuestImport, type GuestImportProps } from './guest-import';
 import { GuestsScreen, type GuestsScreenProps } from './guests-screen';
 
+jest.mock('../../shared/header-actions', () =>
+  jest.requireActual<{ HeaderActions: unknown }>('../../../test/header-actions-stand-in'),
+);
+
 const id = (n: number) => `019a0000-0000-7000-8000-${String(n).padStart(12, '0')}`;
 
 const TICKETS = [
@@ -211,7 +215,7 @@ describe('guests from a CSV in Files', () => {
     await renderScreen(<GuestImport {...importer()} />);
 
     expect(screen.getByText('1 guest ready')).toBeTruthy();
-    expect(screen.getByText('Enter the first name')).toBeTruthy();
+    expect(screen.getByText('Problem · Enter the first name')).toBeTruthy();
     expect(screen.getByText('Weekend Pass: 1 place needed, 0 left.')).toBeTruthy();
     expect(screen.getByText('Add 1 guest')).toBeDisabled();
   });

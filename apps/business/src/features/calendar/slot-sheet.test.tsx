@@ -3,6 +3,7 @@ import type { CalendarSlot, EnquiryValues } from '@mela/contracts';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { LAMA_BOOKING, LAMA_HOLD, SAAIT_DAY } from '../../../test/fixtures/calendar';
+import { pick } from '../../../test/picker';
 import { renderScreen } from '../../../test/render';
 
 import { SlotSheet } from './slot-sheet';
@@ -54,9 +55,9 @@ describe('holding a slot from the calendar (decision 996)', () => {
 
     await fireEvent.changeText(screen.getByLabelText('Family name'), '  Gurung family ');
     await fireEvent.changeText(screen.getByLabelText('Mobile'), '9841000009');
-    await fireEvent.press(screen.getByText('Reception'));
+    await pick('Occasion', 'Reception');
     await fireEvent.changeText(screen.getByLabelText('Guests, roughly'), '350');
-    await fireEvent.press(screen.getByText('Walk-in'));
+    await pick('They reached you by', 'Walk-in');
     await fireEvent.press(screen.getByText('Log and hold'));
 
     expect(onSend).toHaveBeenCalledWith({

@@ -14,6 +14,7 @@ import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 
+import { useBrandColourWhileFocused } from '../../shared/brand';
 import { CloseButton } from '../../shared/close-button';
 import { availabilityQuery, eventQuery } from '../../shared/public-events';
 
@@ -109,6 +110,8 @@ export function TicketPickerRoute({ slug }: TicketPickerRouteProps) {
   const router = useRouter();
   const event = useQuery(eventQuery(slug));
   const availability = useQuery(availabilityQuery(slug));
+
+  useBrandColourWhileFocused(event.data?.brandColor);
   const [basket, setBasket] = useState<Basket>({});
   const holding = useHold({
     slug,

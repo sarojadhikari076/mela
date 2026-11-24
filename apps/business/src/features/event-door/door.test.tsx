@@ -149,7 +149,11 @@ describe('a gate’s sheet', () => {
     expect(await screen.findByText('Give the gate a name, like Main gate')).toBeTruthy();
 
     await fireEvent.changeText(screen.getByLabelText('Name'), 'Side gate');
-    await fireEvent.press(screen.getByText('Day Ticket'));
+    // Every ticket until some are chosen, in a picker of their own (decision 1080).
+    expect(screen.getByLabelText('Tickets that use this gate, Every ticket')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Tickets that use this gate, Every ticket'));
+    await fireEvent.press(await screen.findByText('Day Ticket'));
+    await fireEvent.press(screen.getByText('Done'));
     await fireEvent.press(screen.getByText('Add gate'));
 
     await waitFor(() => {
@@ -192,7 +196,9 @@ describe('the team’s sheet', () => {
 
     // The team is a list that grows, so it's a picker: opened, then chosen from.
     await pick('Who', 'Nima Door');
-    await fireEvent.press(screen.getByText('Main gate'));
+    await fireEvent.press(screen.getByLabelText('Gates, Any gate'));
+    await fireEvent.press(await screen.findByText('Main gate'));
+    await fireEvent.press(screen.getByText('Done'));
     await fireEvent.press(screen.getByText('Add to this event'));
 
     await waitFor(() => {

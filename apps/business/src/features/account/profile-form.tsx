@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { FormField, Notice } from '../../shared/form-parts';
+import { FormField, FormGroup, Notice } from '../../shared/form-parts';
 
 const profileSchema = signUpSchema.pick({ name: true });
 const RESOLVER = zodResolver(profileSchema);
@@ -22,7 +22,8 @@ export type ProfileFormProps = {
 
 /**
  * Who the person is to their teams (decision 598), as the dashboard's Account › Profile: their
- * name, the keyboard up on it, and the address they sign in with under it.
+ * name, the keyboard up on it, and the address they sign in with under it, as a row of a group
+ * (decision 1080).
  */
 export function ProfileForm({ name, email, onSend }: ProfileFormProps) {
   const t = useTranslations('profile');
@@ -40,15 +41,16 @@ export function ProfileForm({ name, email, onSend }: ProfileFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        autoFocus
-        control={control}
-        description={t('emailNote', { email })}
-        kind="familyName"
-        label={t('name')}
-        name="name"
-        onReturn={{ send: () => void submit() }}
-      />
+      <FormGroup footer={t('emailNote', { email })}>
+        <FormField
+          autoFocus
+          control={control}
+          kind="familyName"
+          label={t('name')}
+          name="name"
+          onReturn={{ send: () => void submit() }}
+        />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting || !formState.isDirty}
         onPress={() => {

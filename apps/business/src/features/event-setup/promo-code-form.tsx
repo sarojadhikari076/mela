@@ -6,10 +6,10 @@ import {
   type TicketTypeView,
 } from '@mela/contracts';
 import { currencySymbol } from '@mela/i18n';
-import { Section } from '@mela/native/ui/section';
+import { FormGroup, SwitchRow, WideRow } from '@mela/native/ui/form-group';
 import { Segment } from '@mela/native/ui/segment';
 import { parseAmount } from '@mela/pricing';
-import { Button, Description, Label, Switch } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { View } from 'react-native';
@@ -93,7 +93,7 @@ function valueOf({ discountType, value }: PromoValues): number {
 
 type PartProps = { control: Control<PromoValues>; isLocked: boolean; currency: CurrencyCode };
 
-/** What it takes off: a percentage or an amount from each ticket. */
+/** What it takes off: a percentage or an amount from each ticket, as one group (decision 1080). */
 function DiscountPart({ control, isLocked, currency }: PartProps) {
   const t = useTranslations('promotions');
   const words = useTranslations('eventSetup');
@@ -102,8 +102,8 @@ function DiscountPart({ control, isLocked, currency }: PartProps) {
   const symbol = currencySymbol(currency);
 
   return (
-    <Section title={t('terms.discount')}>
-      <View className="gap-5">
+    <FormGroup title={t('terms.discount')}>
+      <WideRow>
         <Segment
           label={t('terms.discount')}
           onChange={(next) => {
@@ -119,75 +119,88 @@ function DiscountPart({ control, isLocked, currency }: PartProps) {
           }))}
           value={type.field.value}
         />
-        <FormField
-          control={control}
-          isDisabled={isLocked}
-          kind="amount"
-          label={isPercent ? t('terms.percentOff') : t('terms.amountOff', { symbol })}
-          name="value"
-          // A currency goes before an amount; a percentage is said in the label, not before it.
-          prefix={isPercent ? undefined : symbol}
-        />
-      </View>
-    </Section>
+      </WideRow>
+      <FormField
+        control={control}
+        isDisabled={isLocked}
+        kind="amount"
+        label={isPercent ? t('terms.percentOff') : t('terms.amountOff', { symbol })}
+        name="value"
+        // A currency goes before an amount; a percentage is said in the label, not before it.
+        prefix={isPercent ? undefined : symbol}
+      />
+    </FormGroup>
   );
 }
 
 type UsePartProps = { control: Control<PromoValues>; timeZone: string };
 
-/** When it works, and how often: its window, its uses in all and per customer, and on or paused. */
+/**
+ * When it works and how often: its window, its uses in all and per customer in one group, and on or
+ * paused in another (decision 1080).
+ */
 function UsePart({ control, timeZone }: UsePartProps) {
   const t = useTranslations('promotions.terms');
   const empty = useTranslations('eventSetup.whenEmpty');
   const starts = useController({ control, name: 'startsAt' });
   const ends = useController({ control, name: 'endsAt' });
+
+  return (
+    <>
+      <FormGroup>
+        <ZonedWhenField
+          canClear
+          label={t('starts')}
+          onChange={starts.field.onChange}
+          placeholder={empty('promoStart')}
+          timeZone={timeZone}
+          value={starts.field.value}
+        />
+        <ZonedWhenField
+          canClear
+          error={ends.fieldState.error?.message}
+          label={t('ends')}
+          onChange={ends.field.onChange}
+          placeholder={empty('promoEnd')}
+          timeZone={timeZone}
+          value={ends.field.value}
+        />
+        <FormField
+          control={control}
+          description={t('usesHint')}
+          kind="count"
+          label={t('totalUses')}
+          name="maxUses"
+        />
+        <FormField
+          control={control}
+          description={t('perCustomerHint')}
+          kind="count"
+          label={t('perCustomer')}
+          name="maxPerCustomer"
+        />
+      </FormGroup>
+      <FormGroup>
+        <ActiveRow control={control} />
+      </FormGroup>
+    </>
+  );
+}
+
+type ActiveRowProps = { control: Control<PromoValues> };
+
+/** On or paused, as a row of its own group. */
+function ActiveRow({ control }: ActiveRowProps) {
+  const t = useTranslations('promotions.terms');
   const active = useController({ control, name: 'isActive' });
 
   return (
-    <View className="gap-5">
-      <ZonedWhenField
-        canClear
-        label={t('starts')}
-        onChange={starts.field.onChange}
-        placeholder={empty('promoStart')}
-        timeZone={timeZone}
-        value={starts.field.value}
-      />
-      <ZonedWhenField
-        canClear
-        error={ends.fieldState.error?.message}
-        label={t('ends')}
-        onChange={ends.field.onChange}
-        placeholder={empty('promoEnd')}
-        timeZone={timeZone}
-        value={ends.field.value}
-      />
-      <FormField
-        control={control}
-        description={t('usesHint')}
-        kind="count"
-        label={t('totalUses')}
-        name="maxUses"
-      />
-      <FormField
-        control={control}
-        description={t('perCustomerHint')}
-        kind="count"
-        label={t('perCustomer')}
-        name="maxPerCustomer"
-      />
-      <View className="flex-row items-center gap-3">
-        <View className="flex-1 gap-1">
-          <Label>{t('active')}</Label>
-          <Description>{t('activeHint')}</Description>
-        </View>
-        <Switch
-          accessibilityLabel={t('active')}
-          isSelected={active.field.value}
-          onSelectedChange={active.field.onChange}
-        />
-      </View>
-    </View>
+    <SwitchRow
+      description={t('activeHint')}
+      label={t('active')}
+      onChange={active.field.onChange}
+      value={active.field.value}
+    />
   );
 }
 
@@ -196,8 +209,8 @@ const FIELDS = new Set<keyof PromoValues>(['code', 'value', 'endsAt', 'maxUses',
 
 /**
  * A promo code (decision 1023), the web's on a phone: what buyers type, what it takes off and from
- * which tickets, when it works and how often. Once used, its code and discount are locked, as on
- * the web. The API's own rules check it.
+ * which tickets, when it works and how often, in groups of rows (decision 1080). Once used, its
+ * code and discount are locked, as on the web. The API's own rules check it.
  */
 export function PromoCodeForm({ code, currency, timeZone, tickets, onSave }: PromoCodeFormProps) {
   const t = useTranslations('promotions');
@@ -241,28 +254,29 @@ export function PromoCodeForm({ code, currency, timeZone, tickets, onSave }: Pro
   });
 
   return (
-    <View className="gap-6">
+    <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
       {isLocked && <Notice status="warning" title={t('drawer.locked')} />}
-      <FormField
-        autoFocus={code === undefined}
-        control={control}
-        description={t('drawer.codeHint')}
-        isDisabled={isLocked}
-        kind="reference"
-        label={t('drawer.code')}
-        name="code"
-      />
-      <DiscountPart control={control} currency={currency} isLocked={isLocked} />
-      {tickets.length > 0 && (
-        <ChoicesField
+      <FormGroup footer={t('drawer.codeHint')}>
+        <FormField
+          autoFocus={code === undefined}
           control={control}
-          description={t('terms.appliesHint')}
-          label={t('terms.appliesTo')}
-          name="ticketTypeIds"
-          options={tickets.map(({ id, name }) => ({ value: id, label: name }))}
+          isDisabled={isLocked}
+          kind="reference"
+          label={t('drawer.code')}
+          name="code"
         />
-      )}
+        {tickets.length > 0 && (
+          <ChoicesField
+            control={control}
+            label={t('terms.appliesTo')}
+            name="ticketTypeIds"
+            noneLabel={t('terms.everyTicket')}
+            options={tickets.map(({ id, name }) => ({ value: id, label: name }))}
+          />
+        )}
+      </FormGroup>
+      <DiscountPart control={control} currency={currency} isLocked={isLocked} />
       <UsePart control={control} timeZone={timeZone} />
       <Button
         isDisabled={formState.isSubmitting || (code !== undefined && !formState.isDirty)}

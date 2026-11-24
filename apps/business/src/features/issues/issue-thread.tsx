@@ -1,15 +1,17 @@
 import type { IssueDetail } from '@mela/contracts';
 import { formatDayMonthIn, formatTimeIn } from '@mela/i18n';
 import { EmptyState } from '@mela/native/ui/empty-state';
+import { FormGroup, WideRow } from '@mela/native/ui/form-group';
 import { Icon } from '@mela/native/ui/icon';
 import { MessageBubble, type BubbleLook } from '@mela/native/ui/message-bubble';
-import { Button, Card, Description, Label, TextArea, TextField } from 'heroui-native';
+import { Segment } from '@mela/native/ui/segment';
+import { Button, Card } from 'heroui-native';
 import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { Choice } from '../../shared/choice';
-import { Notice } from '../../shared/form-parts';
+import { FormField, Notice } from '../../shared/form-parts';
 
 type Message = IssueDetail['messages'][number];
 
@@ -71,14 +73,15 @@ type ComposerProps = {
 };
 
 /**
- * A reply the reporter is emailed and sees on their report, or a note only the team sees. An
- * issue the team logged has nobody to reply to, so it takes notes alone.
+ * A reply the reporter is emailed and sees on their report, or a note only the team sees, in one
+ * group (decision 1080): who sees it, then the words. An issue the team logged has nobody to reply to, so it takes notes alone.
  */
 export function Composer({ issue, onSend }: ComposerProps) {
   const t = useTranslations('issues');
   const canReply = issue.source !== 'STAFF' && issue.reporterEmail !== '';
   const [isNote, setIsNote] = useState(!canReply);
-  const [body, setBody] = useState('');
+  const { control, reset } = useForm({ defaultValues: { body: '' } });
+  const body = useWatch({ control, name: 'body' });
   const [isSending, setIsSending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const name = issue.reporterName || t('thread.reporter');
@@ -93,36 +96,36 @@ export function Composer({ issue, onSend }: ComposerProps) {
     setProblem(said);
 
     if (said === null) {
-      setBody('');
+      reset();
     }
   };
 
   return (
-    <View className="gap-4">
-      {canReply && (
-        <Choice
-          isLabelShown
-          label={t('thread.whoSees')}
-          onChange={(value) => {
-            setIsNote(value === 'note');
-          }}
-          options={[
-            { value: 'reply', label: t('thread.replyTo', { name }) },
-            { value: 'note', label: t('thread.note') },
-          ]}
-          value={isNote ? 'note' : 'reply'}
-        />
-      )}
-      <TextField>
-        <Label>{label}</Label>
-        <TextArea
-          accessibilityLabel={label}
-          onChangeText={setBody}
+    <View className="gap-5">
+      <FormGroup footer={isNote ? t('thread.noteHint') : t('thread.replyHint', { name })}>
+        {canReply && (
+          <WideRow>
+            <Segment
+              label={t('thread.whoSees')}
+              onChange={(value) => {
+                setIsNote(value === 'note');
+              }}
+              options={[
+                { value: 'reply', label: t('thread.replyTo', { name }) },
+                { value: 'note', label: t('thread.note') },
+              ]}
+              value={isNote ? 'note' : 'reply'}
+            />
+          </WideRow>
+        )}
+        <FormField
+          control={control}
+          kind="paragraph"
+          label={label}
+          name="body"
           placeholder={t('composer')}
-          value={body}
         />
-        <Description>{isNote ? t('thread.noteHint') : t('thread.replyHint', { name })}</Description>
-      </TextField>
+      </FormGroup>
       {problem !== null && <Notice status="danger" title={problem} />}
       <SendButton
         isDisabled={isSending || body.trim() === ''}

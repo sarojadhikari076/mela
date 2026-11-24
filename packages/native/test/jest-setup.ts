@@ -179,3 +179,75 @@ jest.mock('heroui-native', () => {
     }),
   };
 });
+
+type MockSheetProps = {
+  ref?: React.Ref<unknown>;
+  header?: React.ReactNode;
+  footer?: React.ReactNode;
+  children?: React.ReactNode;
+  onDidDismiss?: () => void;
+  onDidPresent?: () => void;
+};
+
+/**
+ * The OS's own sheet (TrueSheet, which HeroUI Native's `BottomSheet` and Mela's pickers present),
+ * whose native view Jest doesn't have (decision 1080): a sheet that shows nothing until it's
+ * presented, then its bar, what it holds and its foot, and goes again on dismiss, so a test opens
+ * a picker as a finger would.
+ */
+jest.mock('@lodev09/react-native-true-sheet/reanimated', () => {
+  const { createElement, Fragment, useImperativeHandle, useState } =
+    jest.requireActual<typeof React>('react');
+  const { View } = jest.requireActual<typeof ReactNative>('react-native');
+
+  function ReanimatedTrueSheet({
+    ref,
+    header,
+    footer,
+    children,
+    onDidDismiss,
+    onDidPresent,
+  }: MockSheetProps) {
+    const [isOpen, setIsOpen] = useState(false);
+
+    useImperativeHandle(ref, () => ({
+      present: () => {
+        setIsOpen(true);
+        onDidPresent?.();
+        return Promise.resolve();
+      },
+      dismiss: () => {
+        setIsOpen(false);
+        onDidDismiss?.();
+        return Promise.resolve();
+      },
+      dismissStack: () => Promise.resolve(),
+      resize: () => Promise.resolve(),
+    }));
+
+    // Each part in a view of its own: the sheet's content is `aria-modal`, which would hide a bar
+    // beside it from the queries, as it does nothing of the kind on the phone.
+    return isOpen
+      ? createElement(
+          View,
+          { testID: 'sheet' },
+          createElement(View, null, header),
+          createElement(View, null, children),
+          createElement(View, null, footer),
+        )
+      : null;
+  }
+
+  const zero = { value: 0, get: () => 0, set: () => undefined };
+
+  return {
+    ReanimatedTrueSheet,
+    ReanimatedTrueSheetProvider: ({ children }: MockSheetProps) =>
+      createElement(Fragment, null, children),
+    useReanimatedTrueSheet: () => ({
+      animatedPosition: zero,
+      animatedIndex: zero,
+      animatedDetent: zero,
+    }),
+  };
+});

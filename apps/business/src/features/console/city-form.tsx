@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { cityInputSchema, type CityInput, type DiscoveryCity } from '@mela/contracts';
+import { FormGroup } from '@mela/native/ui/form-group';
 import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -29,7 +30,7 @@ const valuesOf = (city: DiscoveryCity | undefined): CityInput =>
 
 /**
  * A city buyers browse by (decision 1032): its address, its names in English and Nepali, its
- * country and its timezone, checked by the API's own rules.
+ * country and its timezone, checked by the API's own rules. Two groups of rows (decision 1080).
  */
 export function CityForm({ city, onSave }: CityFormProps) {
   const [problem, setProblem] = useState<string | null>(null);
@@ -46,17 +47,15 @@ export function CityForm({ city, onSave }: CityFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField control={control} kind="itemName" label="Name" name="name" />
-      <FormField control={control} kind="itemName" label="Name in Nepali" name="nameNe" />
-      <FormField
-        control={control}
-        description="Its address on Mela, such as kathmandu."
-        kind="address"
-        label="Address"
-        name="slug"
-      />
-      <FormField control={control} kind="reference" label="Country code" name="countryCode" />
-      <FormField control={control} kind="address" label="Timezone" name="timezone" />
+      <FormGroup footer="Its address on Mela, such as kathmandu.">
+        <FormField control={control} kind="itemName" label="Name" name="name" />
+        <FormField control={control} kind="itemName" label="Name in Nepali" name="nameNe" />
+        <FormField control={control} kind="address" label="Address" name="slug" />
+      </FormGroup>
+      <FormGroup title="Where">
+        <FormField control={control} kind="reference" label="Country code" name="countryCode" />
+        <FormField control={control} kind="address" label="Timezone" name="timezone" />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting || !formState.isDirty}
         onPress={() => {

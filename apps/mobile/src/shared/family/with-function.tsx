@@ -1,11 +1,11 @@
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { FormSheet } from '@mela/native/ui/form-sheet';
-import { RowsSkeleton } from '@mela/native/ui/skeletons';
+import { DetailSkeleton } from '@mela/native/ui/skeletons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import type { ComponentType, ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { Centred } from '../page-frame';
+import { Centred, Waiting } from '../page-frame';
 
 import { failureOf } from './family-api';
 import type { FamilyProof } from './kept-proofs';
@@ -55,9 +55,9 @@ function WithFunction({ bookingId, children }: WithFunctionProps) {
   switch (access.state) {
     case 'reading':
       return (
-        <Centred>
-          <RowsSkeleton rows={4} />
-        </Centred>
+        <Waiting>
+          <DetailSkeleton />
+        </Waiting>
       );
     case 'gate':
       return <NotReached bookingId={bookingId} />;
@@ -100,9 +100,9 @@ export function FamilyLoading({ query, refusedTitle, refusedHint, children }: Fa
 
   if (query.error === null) {
     return (
-      <Centred>
-        <RowsSkeleton rows={4} />
-      </Centred>
+      <Waiting>
+        <DetailSkeleton />
+      </Waiting>
     );
   }
 

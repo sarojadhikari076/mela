@@ -1,7 +1,7 @@
 import { SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
 import { ErrorState } from '@mela/native/ui/empty-state';
 import { Reveal } from '@mela/native/ui/reveal';
-import { RowsSkeleton } from '@mela/native/ui/skeletons';
+import { DetailSkeleton } from '@mela/native/ui/skeletons';
 import { useThemeColor } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView } from 'react-native';
@@ -15,6 +15,8 @@ type RunningPageProps = {
   onRetry: () => void;
   isRefreshing: boolean;
   onRefresh: () => void;
+  /** What shows while it's read, in the shape of what's coming: a detail page's by default. */
+  skeleton?: ReactNode;
   children: ReactNode;
 };
 
@@ -30,6 +32,7 @@ export function RunningPage({
   onRetry,
   isRefreshing,
   onRefresh,
+  skeleton = <DetailSkeleton />,
   children,
 }: RunningPageProps) {
   const accent = useThemeColor('accent');
@@ -37,7 +40,7 @@ export function RunningPage({
   return (
     <Screen edges={SCROLLS_BELOW_HEADER}>
       <ScrollView
-        contentContainerClassName="px-5 pb-3 pt-4"
+        contentContainerClassName="px-5 pb-3 pt-3"
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={
           <RefreshControl
@@ -49,11 +52,11 @@ export function RunningPage({
         }
       >
         {isLoaded ? (
-          <Reveal className="gap-6">{children}</Reveal>
+          <Reveal className="gap-5">{children}</Reveal>
         ) : failed ? (
           <ErrorState onRetry={onRetry} retry={words.retry} title={words.failed} />
         ) : (
-          <RowsSkeleton rows={5} />
+          skeleton
         )}
       </ScrollView>
     </Screen>

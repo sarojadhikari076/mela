@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Notice } from '../../shared/form-parts';
+import { FormGroup, Notice } from '../../shared/form-parts';
 import { SelectField, type SelectOptionItem } from '../../shared/select-field';
 
 export type RoleFormProps = {
@@ -27,19 +27,20 @@ export function RoleForm({ role: current, roles, onSave }: RoleFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <SelectField
-        description={words('roleNote')}
-        label={t('role')}
-        onChange={(next) => {
-          const chosen = roles.find(({ value }) => value === next);
+      <FormGroup footer={words('roleNote')}>
+        <SelectField
+          label={t('role')}
+          onChange={(next) => {
+            const chosen = roles.find(({ value }) => value === next);
 
-          if (chosen) {
-            setRole(chosen.value);
-          }
-        }}
-        options={roles}
-        value={role}
-      />
+            if (chosen) {
+              setRole(chosen.value);
+            }
+          }}
+          options={roles}
+          value={role}
+        />
+      </FormGroup>
       <Button
         isDisabled={isSaving || role === current}
         onPress={() => {

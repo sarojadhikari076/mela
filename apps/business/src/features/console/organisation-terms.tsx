@@ -19,7 +19,6 @@ import {
 import { Icon } from '@mela/native/ui/icon';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
-import { Button, Chip } from 'heroui-native';
 
 /** A part of the policy one sheet changes, with its reason (decision 1031). */
 export type PolicyField = 'trust' | 'hold' | 'advance' | `limit:${string}` | `feature:${string}`;
@@ -84,18 +83,10 @@ function FeesNow({ described }: Pick<OrganisationTermsProps, 'described'>) {
         {described.fees.map((fee) => (
           <ListRow
             key={fee.currency}
-            subtitle={describeFee(fee, fee.currency)}
+            subtitle={`${fee.source === 'OVERRIDE' ? `${FEE_SOURCE_LABELS[fee.source]} · ` : ''}${describeFee(fee, fee.currency)}`}
             subtitleLines={2}
+            subtitleTone={fee.source === 'OVERRIDE' ? 'warning' : 'muted'}
             title={fee.currency}
-            trailing={
-              <Chip
-                color={fee.source === 'OVERRIDE' ? 'warning' : 'default'}
-                size="sm"
-                variant="soft"
-              >
-                {FEE_SOURCE_LABELS[fee.source]}
-              </Chip>
-            }
           />
         ))}
       </ListCard>
@@ -103,7 +94,10 @@ function FeesNow({ described }: Pick<OrganisationTermsProps, 'described'>) {
   );
 }
 
-/** Fees agreed with it, each ended or withdrawn from its menu; and a new one. */
+/**
+ * Fees agreed with it, each ended or withdrawn from its menu; a new one is the card's last row.
+ * An ended one says so first in its line; an active one says nothing (decision 1080).
+ */
 function Overrides(props: OrganisationTermsProps) {
   const { feeOverrides } = props.described;
 
@@ -124,36 +118,25 @@ function Overrides(props: OrganisationTermsProps) {
                   : undefined
               }
               pressOpens="menu"
-              subtitle={`From ${formatDate(override.validFrom)}${
+              subtitle={`${override.state === 'ACTIVE' ? '' : `${FEE_OVERRIDE_STATE_LABELS[override.state]} · `}From ${formatDate(override.validFrom)}${
                 override.validTo === null ? ', until ended' : ` to ${formatDate(override.validTo)}`
               } · “${override.reason}”`}
               subtitleLines={2}
               title={`${override.currency} ${describeFee(override, override.currency)}`}
               titleLines={2}
-              trailing={
-                <Chip
-                  color={override.state === 'ACTIVE' ? 'success' : 'default'}
-                  size="sm"
-                  variant="soft"
-                >
-                  {FEE_OVERRIDE_STATE_LABELS[override.state]}
-                </Chip>
-              }
             />
           ))
         )}
+        {props.isAdmin && (
+          // The section's one action is its last row, not a button under the card (decision 1080).
+          <ListRow
+            leading={<Icon name="add" size={18} tone="accent-soft-foreground" />}
+            onPress={props.onAddOverride}
+            pressOpens="action"
+            title="Add fee override"
+          />
+        )}
       </ListCard>
-      {props.isAdmin && (
-        <Button
-          className="mt-3 self-start"
-          onPress={props.onAddOverride}
-          size="sm"
-          variant="secondary"
-        >
-          <Icon name="add" size={15} tone="accent-soft-foreground" />
-          <Button.Label>Add fee override</Button.Label>
-        </Button>
-      )}
     </Section>
   );
 }

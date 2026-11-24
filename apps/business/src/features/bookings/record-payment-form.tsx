@@ -10,14 +10,21 @@ import {
 import { currencySymbol } from '@mela/i18n';
 import { formatAmount, parseAmount } from '@mela/pricing';
 import { randomUUID } from 'expo-crypto';
-import { Button, Card, Description, Label, Switch } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useController, useForm, useWatch, type Control } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
-import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
+import {
+  ChoiceField,
+  FormField,
+  FormGroup,
+  Notice,
+  SwitchRow,
+  WideRow,
+} from '../../shared/form-parts';
 
 type MoneyWords = ReturnType<typeof useTranslations<'money'>>;
 
@@ -36,6 +43,18 @@ type RecordValues = z.infer<ReturnType<typeof recordFormSchema>>;
 
 /** An amount a tap fills in, such as the next instalment, with who pays it where that's known. */
 export type QuickAmount = { key: string; label: string; amountMinor: number; payer?: string };
+
+/** The form's text back to what the API takes: no reference for cash, none for an empty field. */
+function bodyOf(values: RecordValues) {
+  return {
+    amountMinor: parseAmount(values.amount) ?? 0,
+    method: values.method,
+    payer: values.payer,
+    reference: values.method === 'CASH' || values.reference === '' ? null : values.reference,
+    venueBillNumber: values.venueBillNumber === '' ? null : values.venueBillNumber,
+    seen: values.seen,
+  };
+}
 
 type RecordPaymentFormProps = {
   /** Who usually pays, from the schedule, or the family's name. */
@@ -57,7 +76,8 @@ type RecordPaymentFormProps = {
  * again, after a lost signal or a retried tap, keeps its key and is recorded once, and an edited
  * amount gets a new key, so the API can't answer it with the first payment. The reference, the bill
  * number and "seen" are left out of it, as the API leaves them out: changing one of those must not
- * record the money a second time.
+ * record the money a second time. One card of rows, the method a menu row and "seen" its last
+ * row (decision 1080).
  */
 export function RecordPaymentForm({
   payer,
@@ -85,14 +105,7 @@ export function RecordPaymentForm({
   // Cash has no transaction id: the field is for a wallet, a bank or a cheque.
   const isCash = useWatch({ control, name: 'method' }) === 'CASH';
   const submit = handleSubmit(async (values) => {
-    const body = {
-      amountMinor: parseAmount(values.amount) ?? 0,
-      method: values.method,
-      payer: values.payer,
-      reference: values.method === 'CASH' || values.reference === '' ? null : values.reference,
-      venueBillNumber: values.venueBillNumber === '' ? null : values.venueBillNumber,
-      seen: values.seen,
-    };
+    const body = bodyOf(values);
 
     setProblem(null);
     setProblem(
@@ -106,7 +119,7 @@ export function RecordPaymentForm({
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <View className="gap-2.5">
+      <FormGroup>
         <FormField
           autoFocus
           control={control}
@@ -117,44 +130,46 @@ export function RecordPaymentForm({
           prefix={currencySymbol(currency)}
         />
         {quickAmounts.length > 0 && (
-          <QuickAmounts
-            amounts={quickAmounts}
-            onPick={(quick) => {
-              setValue('amount', formatAmount(quick.amountMinor).replace(/\.00$/, ''), {
-                shouldValidate: true,
-              });
+          <WideRow>
+            <QuickAmounts
+              amounts={quickAmounts}
+              onPick={(quick) => {
+                setValue('amount', formatAmount(quick.amountMinor).replace(/\.00$/, ''), {
+                  shouldValidate: true,
+                });
 
-              if (quick.payer !== undefined) {
-                setValue('payer', quick.payer, { shouldValidate: true });
-              }
-            }}
+                if (quick.payer !== undefined) {
+                  setValue('payer', quick.payer, { shouldValidate: true });
+                }
+              }}
+            />
+          </WideRow>
+        )}
+        <ChoiceField
+          control={control}
+          label={t('record.method')}
+          name="method"
+          options={PAYMENT_METHODS.map((value) => ({ value, label: t(`method.${value}`) }))}
+        />
+        <FormField control={control} kind="familyName" label={t('record.payer')} name="payer" />
+        {!isCash && (
+          <FormField
+            control={control}
+            description={t('record.referenceDescription')}
+            kind="reference"
+            label={t('record.reference')}
+            name="reference"
           />
         )}
-      </View>
-      <ChoiceField
-        control={control}
-        label={t('record.method')}
-        name="method"
-        options={PAYMENT_METHODS.map((value) => ({ value, label: t(`method.${value}`) }))}
-      />
-      <FormField control={control} kind="familyName" label={t('record.payer')} name="payer" />
-      {!isCash && (
         <FormField
           control={control}
-          description={t('record.referenceDescription')}
+          description={t('record.billDescription')}
           kind="reference"
-          label={t('record.reference')}
-          name="reference"
+          label={t('record.billNumber')}
+          name="venueBillNumber"
         />
-      )}
-      <FormField
-        control={control}
-        description={t('record.billDescription')}
-        kind="reference"
-        label={t('record.billNumber')}
-        name="venueBillNumber"
-      />
-      <SeenSwitch control={control} />
+        <SeenSwitch control={control} />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting}
         onPress={() => {
@@ -208,12 +223,11 @@ function SeenSwitch({ control }: SeenSwitchProps) {
   } = useController({ control, name: 'seen' });
 
   return (
-    <Card className="flex-row items-center gap-4 p-4">
-      <View className="flex-1 gap-1">
-        <Label>{t('seen')}</Label>
-        <Description>{t('seenDescription')}</Description>
-      </View>
-      <Switch accessibilityLabel={t('seen')} isSelected={value} onSelectedChange={onChange} />
-    </Card>
+    <SwitchRow
+      description={t('seenDescription')}
+      label={t('seen')}
+      onChange={onChange}
+      value={value}
+    />
   );
 }

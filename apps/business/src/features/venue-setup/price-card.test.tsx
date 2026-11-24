@@ -69,8 +69,10 @@ describe('the price card', () => {
 
     expect(await screen.findByText('Choose at least one month')).toBeTruthy();
 
-    await fireEvent.press(screen.getByText('Magh'));
+    await fireEvent.press(screen.getByLabelText('Months, None'));
+    await fireEvent.press(await screen.findByText('Magh'));
     await fireEvent.press(screen.getByText('Mangsir'));
+    await fireEvent.press(screen.getByText('Done'));
     await fireEvent.press(screen.getByText('Add peak price'));
 
     await waitFor(() => {

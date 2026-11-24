@@ -248,7 +248,7 @@ export function SaleForm({
     <View className="flex-1">
       <ScrollView
         automaticallyAdjustKeyboardInsets
-        contentContainerClassName="gap-6 px-5 pb-8 pt-4"
+        contentContainerClassName="gap-5 px-5 pb-8 pt-4"
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"

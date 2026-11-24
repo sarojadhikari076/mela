@@ -6,6 +6,7 @@ import {
 } from '@mela/contracts';
 import { formatCount, formatDate, formatMoney, PAYOUT_LABELS } from '@mela/i18n';
 import { Text } from '@mela/native/text';
+import { FormGroup } from '@mela/native/ui/form-group';
 import { Notice as StateNotice } from '@mela/native/ui/notice';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
@@ -93,9 +94,11 @@ function NoteForm({ onNote }: NoteFormProps) {
   );
 
   return (
-    <View className="gap-3">
+    <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField control={control} kind="paragraph" label="Add a note" name="text" />
+      <FormGroup>
+        <FormField control={control} kind="paragraph" label="Add a note" name="text" />
+      </FormGroup>
       <Button
         className="self-start"
         isDisabled={isSending}

@@ -14,7 +14,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useDiscardGuard } from './discard-guard';
-import { ChoiceField, FormField, Notice } from './form-parts';
+import { ChoiceField, FormField, FormGroup, Notice } from './form-parts';
 
 export type EnquiryFormProps = {
   /** Over the fields, such as "Hold this slot"; left out where the sheet's bar says it. */
@@ -32,7 +32,9 @@ export type EnquiryFormProps = {
 /**
  * The family as a manager takes it down from a call (doc 22, P1d): a name, the number if they gave
  * one, the occasion, roughly how many guests, how they got in touch and notes. The dashboard's
- * rules (`enquiryFormSchema`), so both check alike (decision 996).
+ * rules (`enquiryFormSchema`), so both check alike (decision 996). Who they are is one card and
+ * what they want another, the occasion a menu row rather than pills that ran off the screen
+ * (decision 1080).
  */
 export function EnquiryForm({
   title,
@@ -57,60 +59,67 @@ export function EnquiryForm({
   });
 
   return (
-    <View className="gap-4">
+    <View className="gap-5">
       {title !== undefined && (
         <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
           {title}
         </Text>
       )}
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        // A new family starts on their name; changing a booking's details leaves the keyboard down.
-        autoFocus={initial === NEW_ENQUIRY}
-        control={control}
-        description={words('familyNameHint')}
-        kind="familyName"
-        label={words('familyName')}
-        name="familyName"
-        onReturn={{
-          next: () => {
-            setFocus('phone');
-          },
-        }}
-      />
-      <FormField
-        control={control}
-        description={words('phoneHint')}
-        kind="phone"
-        label={words('phone')}
-        name="phone"
-        placeholder="98XXXXXXXX"
-      />
-      <ChoiceField
-        control={control}
-        label={words('occasion')}
-        name="occasion"
-        options={BOOKING_OCCASIONS.map((value) => ({
-          value,
-          label: booking(`occasion.${value}`),
-        }))}
-      />
-      <FormField
-        control={control}
-        kind="count"
-        label={words('guests')}
-        name="guests"
-        placeholder="300"
-      />
-      {withSource && (
+      <FormGroup>
+        <FormField
+          // A new family starts on their name; changing a booking's details leaves the keyboard down.
+          autoFocus={initial === NEW_ENQUIRY}
+          control={control}
+          description={words('familyNameHint')}
+          kind="familyName"
+          label={words('familyName')}
+          name="familyName"
+          onReturn={{
+            next: () => {
+              setFocus('phone');
+            },
+          }}
+        />
+        <FormField
+          control={control}
+          description={words('phoneHint')}
+          kind="phone"
+          label={words('phone')}
+          name="phone"
+          placeholder="98XXXXXXXX"
+        />
+      </FormGroup>
+      <FormGroup>
         <ChoiceField
           control={control}
-          label={words('source')}
-          name="source"
-          options={BOOKING_SOURCES.map((value) => ({ value, label: booking(`source.${value}`) }))}
+          label={words('occasion')}
+          name="occasion"
+          options={BOOKING_OCCASIONS.map((value) => ({
+            value,
+            label: booking(`occasion.${value}`),
+          }))}
         />
-      )}
-      <FormField control={control} kind="note" label={words('notes')} name="notes" />
+        <FormField
+          control={control}
+          kind="count"
+          label={words('guests')}
+          name="guests"
+          placeholder="300"
+        />
+        {withSource && (
+          <ChoiceField
+            control={control}
+            label={words('source')}
+            name="source"
+            options={BOOKING_SOURCES.map((value) => ({
+              value,
+              label: booking(`source.${value}`),
+            }))}
+          />
+        )}
+        <FormField control={control} kind="note" label={words('notes')} name="notes" />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting}
         onPress={() => {

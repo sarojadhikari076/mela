@@ -5,7 +5,7 @@ import {
   type OrganizationProfile,
 } from '@mela/contracts';
 import { Icon } from '@mela/native/ui/icon';
-import { Button, Description, Label, PressableFeedback } from 'heroui-native';
+import { Button, LinkButton, PressableFeedback } from 'heroui-native';
 import { useState } from 'react';
 import { useFieldArray, useForm, type Control } from 'react-hook-form';
 import { View } from 'react-native';
@@ -13,7 +13,7 @@ import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { FormField, Notice } from '../../shared/form-parts';
+import { FormField, FormGroup, Notice } from '../../shared/form-parts';
 
 /** Links as objects, which is what a field array keeps track of; the API takes plain strings. */
 const formSchema = z.strictObject({
@@ -35,16 +35,32 @@ export type PublicProfileFormProps = {
 
 type LinksProps = { control: Control<ProfileValues> };
 
-/** Up to five links, each its own field with a way to take it off, and one more added at a time. */
+/**
+ * Up to five links, rows of a group each with a way to take it off, and "Add a link" on the
+ * group's own heading line, one more at a time (decision 1080).
+ */
 function Links({ control }: LinksProps) {
   const t = useTranslations('orgProfile');
   const { fields, append, remove } = useFieldArray({ control, name: 'links' });
 
   return (
-    <View className="gap-3">
-      <Label>{t('links')}</Label>
+    <FormGroup
+      action={
+        fields.length < PROFILE_LINKS_MAX ? (
+          <LinkButton
+            onPress={() => {
+              append({ url: 'https://' });
+            }}
+          >
+            <LinkButton.Label className="text-sm">{t('addLink')}</LinkButton.Label>
+          </LinkButton>
+        ) : undefined
+      }
+      footer={t('linksHint')}
+      title={t('links')}
+    >
       {fields.map((field, index) => (
-        <View className="flex-row items-start gap-2" key={field.id}>
+        <View className="flex-row items-center pr-2" key={field.id}>
           <View className="flex-1">
             <FormField
               control={control}
@@ -56,7 +72,7 @@ function Links({ control }: LinksProps) {
           <PressableFeedback
             accessibilityLabel={t('removeLink', { number: index + 1 })}
             accessibilityRole="button"
-            className="mt-8 size-11 items-center justify-center"
+            className="size-11 items-center justify-center"
             hitSlop={6}
             onPress={() => {
               remove(index);
@@ -66,21 +82,7 @@ function Links({ control }: LinksProps) {
           </PressableFeedback>
         </View>
       ))}
-      <Description>{t('linksHint')}</Description>
-      {fields.length < PROFILE_LINKS_MAX && (
-        <Button
-          className="self-start"
-          onPress={() => {
-            append({ url: 'https://' });
-          }}
-          size="sm"
-          variant="secondary"
-        >
-          <Icon name="add" size={15} tone="accent-soft-foreground" />
-          <Button.Label>{t('addLink')}</Button.Label>
-        </Button>
-      )}
-    </View>
+    </FormGroup>
   );
 }
 
@@ -112,13 +114,9 @@ export function PublicProfileForm({ profile, onSave }: PublicProfileFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        control={control}
-        description={t('aboutHint')}
-        kind="paragraph"
-        label={t('about')}
-        name="about"
-      />
+      <FormGroup footer={t('aboutHint')}>
+        <FormField control={control} kind="paragraph" label={t('about')} name="about" />
+      </FormGroup>
       <Links control={control} />
       <Button
         isDisabled={formState.isSubmitting || !formState.isDirty}

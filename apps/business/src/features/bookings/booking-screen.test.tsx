@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { BookingMoney, BookingView, Headcount, Language } from '@mela/contracts';
 import { fireEvent, screen } from '@testing-library/react-native';
 
@@ -112,6 +112,17 @@ describe("a booking's steps (doc 22, P1d)", () => {
 });
 
 describe("one family's booking (decision 997)", () => {
+  // The screen reads the clock, and the fixtures' hold runs to 18:00 on 24 November in Nepal: a
+  // morning before it, so the hold stands whatever day the suite runs (it read the real clock and
+  // began failing once that hold lapsed).
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date('2026-11-21T06:00:00.000Z'), advanceTimers: true });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('leads with holding a date for an enquiry, and calls the family', async () => {
     const steps = await renderBooking(MAGAR);
 

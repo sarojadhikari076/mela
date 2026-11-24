@@ -38,8 +38,12 @@ export const ICONS = {
   chevronDown: { ios: 'chevron.down', android: 'expand_more' },
   chevronLeft: { ios: 'chevron.left', android: 'chevron_left' },
   chevronRight: { ios: 'chevron.right', android: 'chevron_right' },
+  // A menu opening by its field, as iOS marks a pop-up button.
+  chevronUpDown: { ios: 'chevron.up.chevron.down', android: 'unfold_more' },
   clock: { ios: 'clock', android: 'schedule' },
   close: { ios: 'xmark', android: 'close' },
+  // What a row is held by to move it, as iOS's reorder control is drawn.
+  grip: { ios: 'line.3.horizontal', android: 'drag_handle' },
   copy: { ios: 'doc.on.doc', android: 'content_copy' },
   delete: { ios: 'trash', android: 'delete' },
   document: { ios: 'doc.text', android: 'description' },

@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { FormField, Notice } from '../../shared/form-parts';
+import { FormField, FormGroup, Notice } from '../../shared/form-parts';
 
 const RESOLVER = zodResolver(setPasswordSchema);
 
@@ -46,26 +46,28 @@ export function FirstPasswordForm({ canSetPassword, onSend }: FirstPasswordFormP
         {t('firstPassword.body')}
       </Notice>
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        autoFocus
-        control={control}
-        description={t('password.newHint', { count: PASSWORD_MIN_LENGTH })}
-        kind="newPassword"
-        label={t('password.new')}
-        name="password"
-        onReturn={{
-          next: () => {
-            setFocus('confirmPassword');
-          },
-        }}
-      />
-      <FormField
-        control={control}
-        kind="newPassword"
-        label={t('password.again')}
-        name="confirmPassword"
-        onReturn={{ send: () => void submit() }}
-      />
+      <FormGroup>
+        <FormField
+          autoFocus
+          control={control}
+          description={t('password.newHint', { count: PASSWORD_MIN_LENGTH })}
+          kind="newPassword"
+          label={t('password.new')}
+          name="password"
+          onReturn={{
+            next: () => {
+              setFocus('confirmPassword');
+            },
+          }}
+        />
+        <FormField
+          control={control}
+          kind="newPassword"
+          label={t('password.again')}
+          name="confirmPassword"
+          onReturn={{ send: () => void submit() }}
+        />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting}
         onPress={() => {

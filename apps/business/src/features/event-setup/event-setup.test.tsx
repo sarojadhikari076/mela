@@ -87,6 +87,8 @@ function tickets(change: Partial<TicketsScreenProps> = {}): TicketsScreenProps {
     onCategory: jest.fn(),
     onAddTicket: jest.fn(),
     onTicket: jest.fn(),
+    onMoveTicket: jest.fn(),
+    onReorderCategories: jest.fn(),
     ...change,
   };
 }
@@ -132,6 +134,8 @@ describe('setting an event up in Mela Business (M6, decision 1023)', () => {
     await fireEvent.press(screen.getByText('Next'));
     expect(await screen.findByText('Choose when the event starts')).toBeOnTheScreen();
     await fireEvent.press(firstOf(screen.getAllByText('Choose a day and time')));
+    // The calendar's sheet opens on a week ahead at six in the evening; Done keeps it (1080).
+    await fireEvent.press(screen.getByText('Done'));
     expect(screen.queryByText('Choose a day and time')).toBeNull();
     await fireEvent.changeText(screen.getByLabelText('Venue'), 'Riverside Park');
     await fireEvent.changeText(screen.getByLabelText('Address'), '1 River Road');
@@ -158,11 +162,12 @@ describe('setting an event up in Mela Business (M6, decision 1023)', () => {
 
     await renderScreen(<TicketsScreen {...props} />);
 
+    // A state is a word leading the line (1080): on sale, the usual one, says nothing.
     expect(screen.getByText('Weekend Pass')).toBeOnTheScreen();
     expect(screen.getByText('£150.00 · 120 left of 500')).toBeOnTheScreen();
-    expect(screen.getByText('On sale')).toBeOnTheScreen();
-    expect(screen.getByText('Free · Add-on · 0 left of 50')).toBeOnTheScreen();
-    expect(screen.getByText('Sold out')).toBeOnTheScreen();
+    expect(screen.getByText('Sold out · Free · Add-on · 0 left of 50')).toBeOnTheScreen();
+    // Each ticket of a category that has more than one has a grip to drag it into place.
+    expect(screen.getByLabelText('Move Weekend Pass')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByText('Camping'));
     expect(props.onTicket).toHaveBeenCalledWith(CAMPING);

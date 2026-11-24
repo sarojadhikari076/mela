@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { categoryInputSchema, type CategoryView } from '@mela/contracts';
+import { FormGroup } from '@mela/native/ui/form-group';
 import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -21,7 +22,10 @@ export type CategoryFormProps = {
   onSave: (input: CategoryInput) => Promise<string | null>;
 };
 
-/** A ticket category (decision 1023): its name, the heading buyers see, and a line about it. */
+/**
+ * A ticket category (decision 1023): its name, the heading buyers see, and a line about it, as
+ * one group of rows (decision 1080).
+ */
 export function CategoryForm({ category, onSave }: CategoryFormProps) {
   const t = useTranslations('tickets.category');
   const [problem, setProblem] = useState<string | null>(null);
@@ -42,15 +46,10 @@ export function CategoryForm({ category, onSave }: CategoryFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        autoFocus
-        control={control}
-        description={t('nameHint')}
-        kind="itemName"
-        label={t('name')}
-        name="name"
-      />
-      <FormField control={control} kind="note" label={t('description')} name="description" />
+      <FormGroup footer={t('nameHint')}>
+        <FormField autoFocus control={control} kind="itemName" label={t('name')} name="name" />
+        <FormField control={control} kind="note" label={t('description')} name="description" />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting || (category !== undefined && !formState.isDirty)}
         onPress={() => {

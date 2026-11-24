@@ -16,7 +16,7 @@ import { z } from 'zod';
 
 import { amountText } from '../../shared/amount-text';
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
+import { ChoiceField, FormField, FormGroup, Notice } from '../../shared/form-parts';
 
 import { FormButtons } from './venue-form-parts';
 
@@ -42,7 +42,8 @@ export type AddOnFormProps = {
 
 /**
  * Something sold beside the hall and the food (decision 1020), such as stage decoration: its name,
- * its price in the venue's currency, and whether it's charged once a booking or for every plate.
+ * its price in the venue's currency, and whether it's charged once a booking or for every plate,
+ * as rows of one card (decision 1080).
  */
 export function AddOnForm({ currency, item, onSave, onRemove }: AddOnFormProps) {
   const t = useTranslations('venue.addOn');
@@ -65,27 +66,29 @@ export function AddOnForm({ currency, item, onSave, onRemove }: AddOnFormProps) 
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        autoFocus={item === undefined}
-        control={control}
-        description={t('nameHint')}
-        kind="itemName"
-        label={t('name')}
-        name="name"
-      />
-      <FormField
-        control={control}
-        kind="amount"
-        label={words('price')}
-        name="price"
-        prefix={currencySymbol(currency)}
-      />
-      <ChoiceField
-        control={control}
-        label={t('per')}
-        name="per"
-        options={ADD_ON_UNITS.map((unit) => ({ value: unit, label: t(`units.${unit}`) }))}
-      />
+      <FormGroup>
+        <FormField
+          autoFocus={item === undefined}
+          control={control}
+          description={t('nameHint')}
+          kind="itemName"
+          label={t('name')}
+          name="name"
+        />
+        <FormField
+          control={control}
+          kind="amount"
+          label={words('price')}
+          name="price"
+          prefix={currencySymbol(currency)}
+        />
+        <ChoiceField
+          control={control}
+          label={t('per')}
+          name="per"
+          options={ADD_ON_UNITS.map((unit) => ({ value: unit, label: t(`units.${unit}`) }))}
+        />
+      </FormGroup>
       <FormButtons
         isBusy={formState.isSubmitting}
         onRemove={onRemove}

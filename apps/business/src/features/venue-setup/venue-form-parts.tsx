@@ -1,20 +1,11 @@
 import { languageOf } from '@mela/contracts';
 import { Text } from '@mela/native/text';
+import { FieldRow } from '@mela/native/ui/form-group';
 import { Icon } from '@mela/native/ui/icon';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import {
-  Button,
-  Card,
-  Description,
-  FieldError,
-  Input,
-  Label,
-  Switch,
-  TextField,
-  useThemeColor,
-} from 'heroui-native';
+import { Button, PressableFeedback, useThemeColor } from 'heroui-native';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
-import { Platform, View } from 'react-native';
+import { Platform, TextInput, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
 import { clock } from './venue-format';
@@ -30,8 +21,9 @@ const FACE = 'UTC';
 type ClockFieldProps = { label: string; minutes: number; onChange: (minutes: number) => void };
 
 /**
- * A time of day as iOS's Calendar asks one: its label at the start of the line and the phone's own
- * compact time button at its end, or Android's dialog from a button there.
+ * A time of day, which is minutes after midnight and no instant, so it stays the phone's own
+ * picker rather than the calendar's sheet (decision 1080): a row of its group with its label at
+ * the start and iOS's compact time button at the end, or Android's dialog from a button there.
  */
 export function ClockField({ label, minutes, onChange }: ClockFieldProps) {
   const accent = useThemeColor('accent');
@@ -42,8 +34,7 @@ export function ClockField({ label, minutes, onChange }: ClockFieldProps) {
   };
 
   return (
-    <View className="min-h-12 flex-row items-center justify-between gap-3">
-      <Label>{label}</Label>
+    <FieldRow label={label}>
       {Platform.OS === 'ios' ? (
         <DateTimePicker
           accentColor={accent}
@@ -70,32 +61,13 @@ export function ClockField({ label, minutes, onChange }: ClockFieldProps) {
               },
             });
           }}
+          size="sm"
           variant="secondary"
         >
           {clock(minutes, language)}
         </Button>
       )}
-    </View>
-  );
-}
-
-type SwitchCardProps = {
-  label: string;
-  hint: string;
-  isOn: boolean;
-  onChange: (isOn: boolean) => void;
-};
-
-/** One on-or-off choice on its own card, with what it does under it. */
-export function SwitchCard({ label, hint, isOn, onChange }: SwitchCardProps) {
-  return (
-    <Card className="flex-row items-center gap-4 p-4">
-      <View className="flex-1 gap-1">
-        <Label>{label}</Label>
-        <Description>{hint}</Description>
-      </View>
-      <Switch accessibilityLabel={label} isSelected={isOn} onSelectedChange={onChange} />
-    </Card>
+    </FieldRow>
   );
 }
 
@@ -138,13 +110,25 @@ export function RemoveLineButton({ label, onPress }: RowButtonProps) {
   );
 }
 
-/** Adding one more line to a list that grows, such as a dish or a cancellation rule. */
+/**
+ * Adding one more line to a list that grows, such as a dish or a cancellation rule: the last row
+ * of its group, a plus and the words in the accent, as iOS's Contacts adds a phone number
+ * (decision 1080).
+ */
 export function AddLineButton({ label, onPress }: RowButtonProps) {
   return (
-    <Button className="self-start" onPress={onPress} size="sm" variant="secondary">
-      <Icon name="add" size={16} tone="accent-soft-foreground" />
-      <Button.Label>{label}</Button.Label>
-    </Button>
+    <PressableFeedback
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      animation={false}
+      onPress={onPress}
+    >
+      {Platform.OS === 'ios' ? <PressableFeedback.Highlight /> : <PressableFeedback.Ripple />}
+      <View className="min-h-12 flex-row items-center gap-3 px-4">
+        <Icon name="add" size={18} tone="accent" weight="semibold" />
+        <Text className="text-base text-accent">{label}</Text>
+      </View>
+    </PressableFeedback>
   );
 }
 
@@ -174,9 +158,9 @@ type LineFieldProps<Values extends FieldValues> = {
 };
 
 /**
- * One line of a list that grows, such as a dish on the menu: the field alone, its name inside it
- * while empty, and its own minus beside it, so forty lines stay forty lines, not forty labelled
- * fields (decision 1020).
+ * One line of a list that grows, such as a dish on the menu: a row of its group with the text
+ * alone, its name inside it while empty, and its own minus at the row's end, so forty lines stay
+ * forty rows, not forty labelled fields (decisions 1020, 1080).
  */
 export function LineField<Values extends FieldValues>({
   control,
@@ -185,30 +169,37 @@ export function LineField<Values extends FieldValues>({
   removeLabel,
   onRemove,
 }: LineFieldProps<Values>) {
+  const [placeholder, accent] = useThemeColor(['field-placeholder', 'accent']);
   const {
     field: { ref, value, onBlur, onChange },
     fieldState,
   } = useController({ control, name });
 
   return (
-    <View className="flex-row items-start gap-1">
-      <TextField className="flex-1" isInvalid={fieldState.invalid}>
-        <Input
+    <View>
+      <View className="min-h-12 flex-row items-center gap-1 pl-4 pr-1">
+        <TextInput
           accessibilityLabel={label}
           autoCapitalize="sentences"
           autoComplete="off"
+          className="min-h-12 flex-1 py-3 text-base font-normal text-foreground"
           onBlur={onBlur}
           onChangeText={onChange}
           placeholder={label}
+          placeholderTextColor={placeholder}
           ref={ref}
+          selectionColor={accent}
+          style={{ lineHeight: undefined }}
           submitBehavior="blurAndSubmit"
           value={typeof value === 'string' ? value : ''}
         />
-        <FieldError>{fieldState.error?.message}</FieldError>
-      </TextField>
-      <View className="h-12 justify-center">
         <RemoveLineButton label={removeLabel} onPress={onRemove} />
       </View>
+      {fieldState.error?.message !== undefined && (
+        <Text accessibilityLiveRegion="polite" className="-mt-1 px-4 pb-2.5 text-sm text-danger">
+          {fieldState.error.message}
+        </Text>
+      )}
     </View>
   );
 }

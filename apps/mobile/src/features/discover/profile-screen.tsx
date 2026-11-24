@@ -11,6 +11,7 @@ import { LinkButton } from 'heroui-native';
 import { Linking, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useBrandColourWhileFocused } from '../../shared/brand';
 import { EventImage } from '../../shared/event-image';
 import {
   eventsQuery,
@@ -88,6 +89,9 @@ export function ProfileScreen({ kind, slug }: ProfileScreenProps) {
   const words = useTranslations('common');
   const profile = useQuery(profileQuery(kind, slug));
   const events = useInfiniteQuery(eventsQuery({ [PROFILE_FILTER[kind]]: slug }));
+
+  // An organiser's page in their own colour while it's on top, as the storefront's is (1080).
+  useBrandColourWhileFocused(profile.data?.brandColor);
   const pull = usePull(async () => {
     await Promise.all([profile.refetch(), events.refetch()]);
   });

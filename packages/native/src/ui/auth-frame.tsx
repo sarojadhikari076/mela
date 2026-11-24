@@ -54,7 +54,7 @@ export function AuthFrame({ mark, title, lead, edges, isNews = false, children }
                 )}
               </View>
             </View>
-            <View className="gap-6">{children}</View>
+            <View className="gap-5">{children}</View>
           </Reveal>
         </ScrollView>
       </KeyboardAvoidingView>

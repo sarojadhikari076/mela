@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 import { saleOf } from '../../../features/event/event-sale';
 import { EventScreen } from '../../../features/event/event-screen';
 import { WEB_URL } from '../../../lib/config';
+import { useBrandColourWhileFocused } from '../../../shared/brand';
 import { mapsUrl } from '../../../shared/order-links';
 import { availabilityQuery, eventQuery, NotListed } from '../../../shared/public-events';
 
@@ -16,6 +17,9 @@ export default function EventRoute() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const event = useQuery(eventQuery(slug));
   const availability = useQuery(availabilityQuery(slug));
+
+  // The organiser's own colour while their event is on top, as the storefront's page wears it.
+  useBrandColourWhileFocused(event.data?.brandColor);
   const share = () => {
     const url = `${WEB_URL}/e/${encodeURIComponent(slug)}`;
     const name = event.data?.name ?? '';

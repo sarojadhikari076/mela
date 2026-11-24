@@ -13,6 +13,7 @@
     "./theme.css": "./theme.css",
     "./type.css": "./type.css",
     "./shape.css": "./shape.css",
+    "./fields.css": "./fields.css",
     "./providers": "./src/providers.tsx",
     "./phone-text": "./src/phone-text.ts",
     "./pull": "./src/pull.ts",
@@ -26,6 +27,7 @@
     "./device-store": "./src/device-store.ts",
     "./files": "./src/files.ts",
     "./appearance": "./src/appearance.ts",
+    "./brand": "./src/brand.ts",
     "./text": "./src/text.tsx",
     "./vault": "./src/vault.ts",
     "./cache": "./src/cache.tsx",
@@ -71,6 +73,7 @@
   },
   "devDependencies": {
     "@better-auth/expo": "catalog:",
+    "@lodev09/react-native-true-sheet": "catalog:mobile",
     "@jest/globals": "catalog:mobile",
     "@mela/config": "workspace:*",
     "@shopify/flash-list": "catalog:mobile",

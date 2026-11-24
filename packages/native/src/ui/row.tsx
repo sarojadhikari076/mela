@@ -195,7 +195,7 @@ export function ListRow({
   const look = useListLook();
   const end = rowEnd({ onPress, isSelected, accessory, pressOpens, ...words });
   const content = (
-    <View className={cn('min-h-[52px] flex-row items-center gap-3 py-2.5', ROW_PADDING[look])}>
+    <View className={cn('min-h-12 flex-row items-center gap-3 py-2', ROW_PADDING[look])}>
       {leading}
       <RowWords {...words} />
       <RowEnd trailing={trailing} value={value} valueDetail={valueDetail} valueTone={valueTone} />
@@ -356,4 +356,12 @@ type PlainRowsProps = { children: ReactNode };
 /** Rows drawn one at a time, as a recycled list draws them, in the plain look. */
 export function PlainRows({ children }: PlainRowsProps) {
   return <ListLookContext.Provider value="plain">{children}</ListLookContext.Provider>;
+}
+
+/**
+ * Rows drawn one at a time on a card the caller holds, in the inset look, as a list a finger
+ * reorders draws them (decision 1080).
+ */
+export function InsetRows({ children }: PlainRowsProps) {
+  return <ListLookContext.Provider value="inset">{children}</ListLookContext.Provider>;
 }

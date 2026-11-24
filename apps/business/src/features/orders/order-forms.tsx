@@ -10,14 +10,14 @@ import {
   type UpdateOrderBuyer,
 } from '@mela/contracts';
 import { Icon } from '@mela/native/ui/icon';
-import { Button, Description } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
-import { FormField, Notice } from '../../shared/form-parts';
+import { FormField, FormGroup, Notice } from '../../shared/form-parts';
 
 type FormWords = ReturnType<typeof useTranslations<'orders.form'>>;
 
@@ -56,7 +56,8 @@ export type BuyerFormProps = {
 };
 
 /**
- * The buyer's details, changed as the dashboard changes them (decision 448): the next email goes
+ * The buyer's details, in groups of rows: the name, how to reach them, the address (decision
+ * 1080), changed as the dashboard changes them (decision 448): the next email goes
  * to a changed address, and links already sent keep working. Sent with the order's version, so a
  * change someone else made first isn't overwritten.
  */
@@ -82,27 +83,21 @@ export function BuyerForm({ order, onSave }: BuyerFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField control={control} kind="familyName" label={t('firstName')} name="firstName" />
-      <FormField control={control} kind="familyName" label={t('lastName')} name="lastName" />
-      <FormField
-        control={control}
-        description={t('buyerEmailHint')}
-        kind="theirEmail"
-        label={t('email')}
-        name="email"
-      />
-      <FormField control={control} kind="phone" label={t('phone')} name="phone" />
-      <FormField control={control} kind="note" label={t('address')} name="addressLine1" />
-      <FormField control={control} kind="note" label={t('address2')} name="addressLine2" />
-      <FormField control={control} kind="familyName" label={t('city')} name="city" />
-      <FormField control={control} kind="reference" label={t('postcode')} name="postcode" />
-      <FormField
-        control={control}
-        description={t('countryHint')}
-        kind="reference"
-        label={t('country')}
-        name="country"
-      />
+      <FormGroup>
+        <FormField control={control} kind="givenName" label={t('firstName')} name="firstName" />
+        <FormField control={control} kind="surname" label={t('lastName')} name="lastName" />
+      </FormGroup>
+      <FormGroup footer={t('buyerEmailHint')}>
+        <FormField control={control} kind="theirEmail" label={t('email')} name="email" />
+        <FormField control={control} kind="phone" label={t('phone')} name="phone" />
+      </FormGroup>
+      <FormGroup footer={t('countryHint')}>
+        <FormField control={control} kind="street" label={t('address')} name="addressLine1" />
+        <FormField control={control} kind="street2" label={t('address2')} name="addressLine2" />
+        <FormField control={control} kind="town" label={t('city')} name="city" />
+        <FormField control={control} kind="postcode" label={t('postcode')} name="postcode" />
+        <FormField control={control} kind="reference" label={t('country')} name="country" />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting}
         onPress={() => {
@@ -150,21 +145,22 @@ export function HolderForm({ ticket, onSave }: HolderFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        control={control}
-        description={t('holderNameHint')}
-        kind="familyName"
-        label={t('name')}
-        name="name"
-      />
-      <FormField
-        control={control}
-        description={t('holderEmailHint')}
-        kind="theirEmail"
-        label={t('email')}
-        name="email"
-      />
-      <Description>{`${ticket.name} · ${ticket.manualCode}`}</Description>
+      <FormGroup footer={`${ticket.name} · ${ticket.manualCode}`}>
+        <FormField
+          control={control}
+          description={t('holderNameHint')}
+          kind="familyName"
+          label={t('name')}
+          name="name"
+        />
+        <FormField
+          control={control}
+          description={t('holderEmailHint')}
+          kind="theirEmail"
+          label={t('email')}
+          name="email"
+        />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting}
         onPress={() => {

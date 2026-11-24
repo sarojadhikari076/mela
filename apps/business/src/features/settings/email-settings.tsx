@@ -1,8 +1,6 @@
 import type { NotificationKind } from '@mela/contracts';
+import { FormGroup, SwitchRow } from '@mela/native/ui/form-group';
 import type { IconName } from '@mela/native/ui/icon';
-import { IconTile } from '@mela/native/ui/icon-tile';
-import { ListCard, ListRow } from '@mela/native/ui/row';
-import { Switch } from 'heroui-native';
 import { useTranslations } from 'use-intl';
 
 export type EmailSettingsProps = {
@@ -24,32 +22,27 @@ const EMAIL_ICONS = {
 /**
  * Settings › Emails (decision 846): a switch for each email to the team the person can turn off,
  * as the dashboard's Account › Notifications has them. They're the account's, so they follow the
- * person to the web; a failed payout, a sign-in alert and a change to their own place on a team
+ * person to the web, rows of one group (decision 1080); a failed payout, a sign-in alert and a change to their own place on a team
  * are always sent, so aren't here.
  */
 export function EmailSettings({ kinds, emails, onChange }: EmailSettingsProps) {
   const t = useTranslations('settings.emails');
 
   return (
-    <ListCard inset="leading" look="inset">
+    <FormGroup>
       {kinds.map((kind) => (
-        <ListRow
+        <SwitchRow
+          description={t(`${kind}.note`)}
+          icon={EMAIL_ICONS[kind]}
+          isDisabled={emails === undefined}
           key={kind}
-          leading={<IconTile name={EMAIL_ICONS[kind]} />}
-          subtitle={t(`${kind}.note`)}
-          title={t(`${kind}.label`)}
-          trailing={
-            <Switch
-              accessibilityLabel={t(`${kind}.label`)}
-              isDisabled={emails === undefined}
-              isSelected={emails?.[kind] ?? true}
-              onSelectedChange={(on) => {
-                onChange(kind, on);
-              }}
-            />
-          }
+          label={t(`${kind}.label`)}
+          onChange={(on) => {
+            onChange(kind, on);
+          }}
+          value={emails?.[kind] ?? true}
         />
       ))}
-    </ListCard>
+    </FormGroup>
   );
 }

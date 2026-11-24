@@ -627,10 +627,11 @@ date leaf or the hours (`TimeTile`). An explanation is the section's footnote (`
 | Where | Points | Class |
 |---|---|---|
 | Screen edges | 20 | `px-5` (from `TabScroll`, `RunningPage`, `SheetPage`, `PagedList`) |
-| Between a page's sections | 24 | `gap-6`, set by the page frame |
-| A section's heading to its content | 10 | `gap-2.5`, set by `Section` |
+| Between a page's sections | 20 | `gap-5`, set by the page frame (decision 1080) |
+| A section's heading to its content | 8 | `gap-2`, set by `Section` |
 | Inside a card | 16 | `p-4` |
-| A row | 20 across on a plain list, 16 on a card, 10 down, at least 52 tall | set by `ListRow` |
+| A row | 20 across on a plain list, 16 on a card, 8 down, at least 48 tall | set by `ListRow` |
+| A form's row | 16 across, at least 48 tall, a hairline under the words between rows | set by `FormGroup` |
 | A page's end | 12 past the home bar or tab bar | iOS's automatic insets do the rest (`SCROLLS_BELOW_HEADER`) |
 | A fitted sheet | 20 on every side, its foot too | `Sheet` reaches into the inset iOS adds |
 
@@ -672,7 +673,9 @@ a `Segment`; up to eight short ones pills in one row that scrolls sideways (`Fil
 `ChoiceField`); anything read from data (the team, a venue's packages, an event's tickets, the
 months a report covers, the gates) is a picker field (`SelectField`, through `Choice` or
 `ChoiceField` with `isOpenEnded`), a menu by the field, or past eight a sheet with a search. Several
-answers from such a list are a tick list (`ChoicesField`). A list section on a page shows five and a
+answers from such a list are a picker field too (`ChoicesField`): the field says what's chosen in a
+line ("Weekend Pass and 3 more") and opens a sheet to tick them, with a search past eight; a form
+never lists data inline (decision 1080). A list section on a page shows five and a
 "See all"; a long list pages (`PagedList`). A phone number carries its country code inside the
 field (`PhoneField`), however many countries there are.
 
@@ -681,10 +684,56 @@ a close mark (`FormSheet`, `FITTED_SHEETS`); anything that scrolls or holds a li
 with Cancel in the bar (`SheetPage`). The sheet's one job takes focus as it opens: the keyboard is
 already up on the field.
 
-**Fields.** Every field shows its edge against what it sits on: on a card, the contrasting fill
-(`isOnCard`). An amount carries its currency before the figure (`prefix`) and, where the likely
-answer is known, taps that fill it (the next instalment, everything due). A count steps with round
-buttons (`Stepper`). A value that is usually empty shows an example (`placeholder`).
+**Forms are grouped (decision 1080).** A form is cards of rows, as iOS's Settings, Calendar and
+Contacts lay one out and HeroUI's ListGroup draws one, not a column of labels over boxes: a
+`FormGroup` holds the fields that belong together, its few words over it (`text-sm` semibold, muted)
+and its explanation under it, and every field inside it draws itself as a row of 48 points, its
+name at the start and its answer at the end. `FormField` types at the row's end (a note or a
+paragraph under its name, across the row); `SelectField` and `ChoiceField` show the choice in the
+muted colour with iOS's up-and-down mark and open a menu by it (two or three short answers are a
+`Segment` under the name); `ChoicesField` says what's chosen and opens its sheet; `SwitchRow` is a
+yes or no with its line of explanation; `DateTimeField` shows the day and the time as two pills, as
+iOS's Calendar does. A field's own explanation is a line under its row, a group's under the card.
+The card is what stands out from the page in both themes, so a row draws no box. Outside a group
+(sign-in, a one-field fitted sheet, Mela's checkout) a field keeps its label over a boxed input,
+with a hairline edge in both themes (`fields.css`), and focus draws its edge in the text colour, not
+the accent: a red ring read as a refusal before anything was typed. An amount carries its currency
+before the figure (`prefix`) and, where the likely answer is known, taps that fill it (the next
+instalment, everything due). A count steps with round buttons (`Stepper`). A value that is usually
+empty shows an example (`placeholder`).
+
+**Dates and times (decision 1080)** are chosen in a sheet, as HeroUI Pro's DatePicker and iOS's
+Calendar choose them: the field's day and time pills each open the sheet on their pane, a month
+(`Calendar`: 40-point day circles, the chosen one filled in the accent, today's number in it, the
+month stepped by its buttons or a swipe) and iOS's time wheel, five minutes a step. A day chosen
+moves on to the time. Done keeps the draft and a drag down leaves the field as it was; a field that
+may be empty has Clear. Everything is on the event's or the venue's clock, never the phone's, and a
+palace's days carry their Bikram Sambat day under the AD one, Sunday first.
+
+**Reordering (decision 1080).** What buyers see in an order the organiser sets (tickets in their
+categories, the categories) is dragged into place: each row leads with a grip
+(`react-native-sortables`), the row lifts with a tick of the phone, and lands where it's dropped
+before the API answers, which then confirms it. The categories reorder in a sheet of their own from
+the page's menu. Move up and down stay in each row's menu for VoiceOver and TalkBack.
+
+**A page's actions are in its bar (decision 1080).** A pushed page's one job (add a promo code, a
+guest, a pool) is a symbol at the bar's end in the accent, and anything else (upload a CSV, share a
+list, reorder) is in a menu behind an ellipsis beside it (`HeaderActions`), as iOS's Mail and
+Reminders do, so a list starts at the top of its page rather than under a full-width button. A
+form's own Save stays at its foot.
+
+**The brand colour (decision 1080).** The organisation in use's colour (`Branding`) is Mela
+Business's accent, as it is the dashboard's: the buttons, links, chosen things, focused fields and
+the tab in use, in both themes (`applyBrandColour`, `@mela/native/brand`). In Mela, an organiser's
+event, organiser and checkout pages wear that organiser's colour while they're on top, as the
+storefront's do, and the house red returns as they're left. Danger, success and warning keep their
+own colours, and every brand colour holds white text at 4.5:1 (`branding.ts`).
+
+**Loading is in the shape of what's coming (decision 1080).** A list's first load is its rows
+(`RowsSkeleton`); a pushed page's is its chip, title, figure card and rows (`DetailSkeleton`, the
+default of `RunningPage`); a sheet's form is its groups (`FormSkeleton`); a rail of posters, an
+event's page, a ticket, a month and a conversation each have their own (`PostersSkeleton`,
+`HeroSkeleton`, `TicketSkeleton`, `CalendarSkeleton`, `ThreadSkeleton`).
 
 **The bar and chips.** On iOS 26 a header item sits in the bar's own glass capsule, so it draws no
 fill of its own: a pill inside it reads as two (Mela's hold clock is its icon and figure on the
@@ -705,9 +754,12 @@ side, so it sits in the chip's round end.
 | `ActionTile` | A way into a mode of work (the door, the box office), two to a row |
 | `Notice` | An offer, as iOS's TipKit draws a tip: its symbol, a short title, a close mark, the action as a link; or a quiet state line (offline) |
 | `EmptyState`, `ErrorState` | Bare and centred where it fills a page; `isInline`, a row's size, where it stands in for one section |
-| `RowsSkeleton`, `StatsSkeleton` | Every first load, in the shape of what's coming |
+| `RowsSkeleton`, `StatsSkeleton`, `DetailSkeleton`, `FormSkeleton`, `PostersSkeleton`, `HeroSkeleton`, `TicketSkeleton`, `CalendarSkeleton`, `ThreadSkeleton` | Every first load, in the shape of what's coming |
 | `Segment`, `FilterBar`, `TogglePill` | View choices; filters scrolling sideways; an on-or-off filter beside them |
-| `SelectField`, `ChoicesField`, `PhoneField`, `Stepper` | The form parts above |
+| `FormGroup`, `FieldRow`, `SwitchRow`, `ValueRow`, `WideRow` | A form's cards and their rows |
+| `SelectField`, `ChoicesField`, `DateTimeField`, `PhoneField`, `Stepper` | The form parts above |
+| `PickerSheet`, `Calendar` | A choice made in a sheet: a list to tick, a month, a time |
+| `HeaderActions` | A pushed page's "+" and its menu, in the bar |
 | `IconTile`, `DateTile`, `TimeTile`, `ProgressBar`, `Icon` | Leading marks, a day as a leaf, a function's hours, how far along, the icons |
 
 **Icons** are SF Symbols on iOS and Material Symbols on Android, through `Icon` and its registry

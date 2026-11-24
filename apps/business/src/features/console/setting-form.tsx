@@ -1,7 +1,7 @@
 import { platformReasonTextSchema, type PlatformSettingKey } from '@mela/contracts';
 import { SETTING_FORMS, type SettingField } from '@mela/i18n';
-import { ListCard, ListRow } from '@mela/native/ui/row';
-import { Button, Switch } from 'heroui-native';
+import { FormGroup, SwitchRow } from '@mela/native/ui/form-group';
+import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { View } from 'react-native';
@@ -20,22 +20,17 @@ type Values = Record<string, string>;
 
 type SwitchFieldProps = { control: Control<Values>; field: SettingField };
 
-/** A feature's switch at its row's end, which the shared form reads as "on" or "off". */
+/** A feature's switch row, which the shared form reads as "on" or "off" (decision 1080). */
 function SwitchField({ control, field }: SwitchFieldProps) {
   const { field: input } = useController({ control, name: field.id });
 
   return (
-    <ListRow
-      title={field.label}
-      trailing={
-        <Switch
-          accessibilityLabel={field.label}
-          isSelected={input.value === 'on'}
-          onSelectedChange={(on) => {
-            input.onChange(on ? 'on' : 'off');
-          }}
-        />
-      }
+    <SwitchRow
+      label={field.label}
+      onChange={(on) => {
+        input.onChange(on ? 'on' : 'off');
+      }}
+      value={input.value === 'on'}
     />
   );
 }
@@ -74,26 +69,26 @@ export function SettingForm({ settingKey, value, onSave }: SettingFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      {settingKey === 'features' ? (
-        // Switches down one card, as iOS's Settings lays them out.
-        <ListCard look="inset">
-          {form.fields.map((field) => (
-            <SwitchField control={control} field={field} key={field.id} />
-          ))}
-        </ListCard>
-      ) : (
-        form.fields.map((field) => (
-          <FormField
-            control={control}
-            description={field.hint}
-            key={field.id}
-            kind={settingKey === 'apps.minimumVersions' ? 'reference' : 'amount'}
-            label={field.label}
-            name={field.id}
-          />
-        ))
-      )}
-      <FormField control={control} kind="note" label="Why" name="reason" />
+      <FormGroup>
+        {settingKey === 'features'
+          ? // Switches down one card, as iOS's Settings lays them out.
+            form.fields.map((field) => (
+              <SwitchField control={control} field={field} key={field.id} />
+            ))
+          : form.fields.map((field) => (
+              <FormField
+                control={control}
+                description={field.hint}
+                key={field.id}
+                kind={settingKey === 'apps.minimumVersions' ? 'reference' : 'amount'}
+                label={field.label}
+                name={field.id}
+              />
+            ))}
+      </FormGroup>
+      <FormGroup footer="The log keeps it.">
+        <FormField control={control} kind="note" label="Why" name="reason" />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting || !formState.isDirty}
         onPress={() => {

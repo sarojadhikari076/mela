@@ -11,12 +11,10 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The platform audit is under way** (23 Nov): plan in `private/docs/audit-2026-11-23/`. Fixed
-1055-1073; **gated `165afebb`** (24 Nov). **Now, with the owner:** released everywhere (Neon snapshot
-`before-release-2026-11-24`); `api.` serves the phones and the web apps (1076). **Both apps are on
-the owner's iPhone** from Xcode on a free Apple ID (team `8X3622G5VT`, `.personal` ids, seven days
-per install, 1074); the APKs are in `private/builds/2026-11-24/`. **Then:** F3's
-rest (doc 20): MONEY-06, PAL-07, CORE-04 done (1077-1079); PAL-06 next.
+**The phones' UI pass is built** (24 Nov, 1080), on the iOS simulator: every Mela Business form as
+grouped rows, pickers in sheets, a date and time sheet, tickets dragged into order, the brand colour
+in both apps, a skeleton for each page. Not yet on Android or the owner's iPhone, whose installs
+are 24 Nov's personal-team builds (1074; reinstall from Xcode, doc 20). **Before it:** the platform audit, fixes 1055-1079, released at `165afebb`; F3's rest (doc 20): PAL-06 next.
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
 door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.
@@ -74,6 +72,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **The phones' UI pass** (24 Nov, lead): the owner's review of both apps answered with a grouped form kit, `ChoicesField` and `DateTimeField` sheets, drag-to-reorder, brand colours and shaped skeletons; four agents converted Mela Business by area; a cache crash at sign-in and a test that read the real clock fixed (1080).
 - **The audit overnight** (24 Nov, lead): key indexes and enum checks (1065), declared tenant reach and a venue's currency (1066), `sameBytes` and `PROBLEM_CODES` (1067), README facts and coverage floors (1068), unsaved-change guards and confirmed removals on the dashboard (1069) and in Mela Business (1070), use cases own their transactions (1071); the e2e run caught and fixed Security failing in the bare shell.
 - **Sweeps and the design system** (23 Nov, lead): ~95 web routes at two widths and both apps on the simulator; `ScreenTitle`, `PageTitle`, `DisplayTitle`, `PageShell`, route error and not-found screens, the home page's sideways scroll fixed (1064).
-- **The platform audit** (23 Nov, lead): sixteen area reviews and a HeroUI study by script and agents (`private/docs/audit-2026-11-23/`), the owner's four calls, and the first fix: reads inside a transaction go through it, with a one-connection gate step (1055).

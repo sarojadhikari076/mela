@@ -29,7 +29,9 @@ describe('a quote from the price card (decision 998)', () => {
 
     expect(screen.getByDisplayValue('300')).toBeTruthy();
 
-    await fireEvent.press(screen.getByText('Stage decoration · Rs 35,000 once'));
+    await fireEvent.press(screen.getByLabelText('Add-ons, None'));
+    await fireEvent.press(await screen.findByText('Stage decoration · Rs 35,000 once'));
+    await fireEvent.press(screen.getByText('Done'));
     await fireEvent.changeText(screen.getByLabelText('Discount (Rs)'), '5000');
     await fireEvent.press(screen.getByText('Make a quote'));
 

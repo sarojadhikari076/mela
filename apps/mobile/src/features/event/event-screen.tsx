@@ -1,6 +1,6 @@
 import type { PublicEvent } from '@mela/contracts';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
-import { RowsSkeleton } from '@mela/native/ui/skeletons';
+import { HeroSkeleton } from '@mela/native/ui/skeletons';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -47,13 +47,21 @@ export function EventScreen({
 
   if (event === undefined) {
     return (
-      <View className="flex-1 justify-center bg-background px-5">
+      // The poster's bones from the top, under the see-through bar, where the page will land; a
+      // gone or unread event says so in the middle (decision 1080).
+      <View
+        className={
+          isGone || isError
+            ? 'flex-1 justify-center bg-background px-5'
+            : 'flex-1 bg-background px-5 pt-28'
+        }
+      >
         {isGone ? (
           <EmptyState description={t('goneBody')} icon="event" title={t('goneTitle')} />
         ) : isError ? (
           <ErrorState onRetry={onRetry} retry={words('retry')} title={t('loadFailed')} />
         ) : (
-          <RowsSkeleton rows={4} />
+          <HeroSkeleton />
         )}
       </View>
     );

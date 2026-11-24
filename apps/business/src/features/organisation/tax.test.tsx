@@ -1,6 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { pick } from '../../../test/picker';
 import { renderScreen } from '../../../test/render';
 
 import { TaxForm, type TaxFormProps } from './tax-form';
@@ -27,7 +28,7 @@ describe('Settings › Organisation › Tax', () => {
     expect(onSave).not.toHaveBeenCalled();
 
     await fireEvent.changeText(screen.getByLabelText('VAT number'), 'GB 123 4567 89');
-    await fireEvent.press(screen.getByText('Reduced, 5%'));
+    await pick('VAT rate', 'Reduced, 5%');
     await fireEvent.press(screen.getByText('Save tax details'));
 
     await waitFor(() => {
@@ -48,7 +49,7 @@ describe('Settings › Organisation › Tax', () => {
     );
     await fireEvent(screen.getByRole('switch'), 'press');
     await fireEvent.changeText(screen.getByLabelText('PAN'), '123456789');
-    await fireEvent.press(screen.getByText('PAN only, no VAT'));
+    await pick('VAT', 'PAN only, no VAT');
     await fireEvent.press(screen.getByText('Save tax details'));
 
     await waitFor(() => {

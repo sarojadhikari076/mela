@@ -1,11 +1,11 @@
 import type { PoolView } from '@mela/contracts';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
-import { Icon } from '@mela/native/ui/icon';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
-import { Button } from 'heroui-native';
 import { useTranslations } from 'use-intl';
+
+import { HeaderActions } from '../../shared/header-actions';
 
 export type PoolsScreenProps = {
   /** Undefined until the API has answered. */
@@ -19,7 +19,7 @@ export type PoolsScreenProps = {
 /**
  * An event's shared capacity (decision 1023): the limits several tickets draw on, each with what's
  * sold and what's left, opened to change; and a new one. Most events need none, which its empty
- * state says.
+ * state says. Adding one is the "+" in the page's bar (decision 1080).
  */
 export function PoolsScreen({ pools, failed, onRetry, onAdd, onOpen }: PoolsScreenProps) {
   const t = useTranslations('capacity');
@@ -48,6 +48,7 @@ export function PoolsScreen({ pools, failed, onRetry, onAdd, onOpen }: PoolsScre
         />
       ) : (
         <>
+          <HeaderActions primary={{ label: t('addPool'), icon: 'add', onPress: onAdd }} />
           <ListCard look="inset">
             {pools.map((pool) => (
               <ListRow
@@ -65,10 +66,6 @@ export function PoolsScreen({ pools, failed, onRetry, onAdd, onOpen }: PoolsScre
               />
             ))}
           </ListCard>
-          <Button onPress={onAdd} variant="secondary">
-            <Icon name="add" size={17} tone="accent-soft-foreground" />
-            <Button.Label>{t('addPool')}</Button.Label>
-          </Button>
         </>
       )}
     </SettingsPage>

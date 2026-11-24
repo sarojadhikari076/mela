@@ -6,17 +6,17 @@ import {
   type OrganizationRole,
 } from '@mela/contracts';
 import { formatDayMonthIn } from '@mela/i18n';
-import { Icon } from '@mela/native/ui/icon';
+import { FormGroup } from '@mela/native/ui/form-group';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { InitialsAvatar } from '@mela/native/ui/initials-avatar';
 import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
-import { Button } from 'heroui-native';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { Choice } from '../../shared/choice';
+import { HeaderActions } from '../../shared/header-actions';
+import { SelectField } from '../../shared/select-field';
 
 export type TeamScreenProps = {
   /** The person looking, whose role decides whom they may manage and what they may hand out. */
@@ -116,7 +116,7 @@ function MemberLine({ member, isYou, canManage, onOpen }: MemberLineProps) {
 /**
  * Settings › Team (decision 1018), the dashboard's on a phone: invitations still open first, each
  * sent again or withdrawn; then everyone on the team, found by name or email and narrowed by role,
- * a page at a time. Whom someone may manage is the API's own rule (`canManageMember`): an owner
+ * a page at a time, the role a menu row rather than a row of pills (decision 1080). Whom someone may manage is the API's own rule (`canManageMember`): an owner
  * every role but another owner, an admin everyone below them, and nobody themselves.
  */
 export function TeamScreen(props: TeamScreenProps) {
@@ -127,69 +127,73 @@ export function TeamScreen(props: TeamScreenProps) {
   const isFiltered = props.search !== '' || props.role !== null;
 
   return (
-    <PagedList
-      emptyIcon="team"
-      failed={props.failed}
-      hasLeading
-      hasMore={props.hasMore}
-      isRefreshing={props.isRefreshing}
-      keyOf={({ id }) => id}
-      onMore={props.onMore}
-      onRefresh={props.onRefresh}
-      onRetry={props.onRetry}
-      render={(member) => (
-        <MemberLine
-          canManage={
-            member.userId !== props.actorUserId && canManageMember(props.actorRole, member.role)
-          }
-          isYou={member.userId === props.actorUserId}
-          member={member}
-          onOpen={props.onMember}
-        />
-      )}
-      rows={props.members}
-      top={
-        <View className="gap-6">
-          <Button onPress={props.onInvite}>
-            <Icon name="addPerson" size={17} tone="accent-foreground" />
-            <Button.Label>{t('invite.button')}</Button.Label>
-          </Button>
-          {invitations.length > 0 && (
-            <Section title={t('pending.heading')}>
-              <ListCard inset="leading">
-                {invitations.map((invitation) => (
-                  <InvitationLine
-                    invitation={invitation}
-                    key={invitation.id}
-                    onOpen={props.onInvitation}
-                    timeZone={props.timeZone}
-                  />
-                ))}
-              </ListCard>
+    <>
+      {/* Inviting is the page's one job, a symbol in its bar (decision 1080). */}
+      <HeaderActions
+        primary={{ label: t('invite.button'), icon: 'addPerson', onPress: props.onInvite }}
+      />
+      <PagedList
+        emptyIcon="team"
+        failed={props.failed}
+        hasLeading
+        hasMore={props.hasMore}
+        isRefreshing={props.isRefreshing}
+        keyOf={({ id }) => id}
+        onMore={props.onMore}
+        onRefresh={props.onRefresh}
+        onRetry={props.onRetry}
+        render={(member) => (
+          <MemberLine
+            canManage={
+              member.userId !== props.actorUserId && canManageMember(props.actorRole, member.role)
+            }
+            isYou={member.userId === props.actorUserId}
+            member={member}
+            onOpen={props.onMember}
+          />
+        )}
+        rows={props.members}
+        top={
+          <View className="gap-5">
+            {invitations.length > 0 && (
+              <Section title={t('pending.heading')}>
+                <ListCard inset="leading">
+                  {invitations.map((invitation) => (
+                    <InvitationLine
+                      invitation={invitation}
+                      key={invitation.id}
+                      onOpen={props.onInvitation}
+                      timeZone={props.timeZone}
+                    />
+                  ))}
+                </ListCard>
+              </Section>
+            )}
+            <Section title={t('members.label')}>
+              <ListSearch label={t('search')} onChange={props.onSearch} value={props.search} />
+              <FormGroup>
+                <SelectField
+                  label={t('filterLabel')}
+                  onChange={(value) => {
+                    props.onRole(value === EVERYONE ? null : (value as OrganizationRole));
+                  }}
+                  options={[
+                    { value: EVERYONE, label: t('allRoles') },
+                    ...ORGANIZATION_ROLES.map((value) => ({ value, label: roles(value) })),
+                  ]}
+                  value={props.role ?? EVERYONE}
+                />
+              </FormGroup>
             </Section>
-          )}
-          <Section title={t('members.label')}>
-            <ListSearch label={t('search')} onChange={props.onSearch} value={props.search} />
-            <Choice
-              label={t('filterLabel')}
-              onChange={(value) => {
-                props.onRole(value === EVERYONE ? null : value);
-              }}
-              options={[
-                { value: EVERYONE, label: t('allRoles') },
-                ...ORGANIZATION_ROLES.map((value) => ({ value, label: roles(value) })),
-              ]}
-              value={props.role ?? EVERYONE}
-            />
-          </Section>
-        </View>
-      }
-      words={{
-        emptyTitle: isFiltered ? t('members.emptyTitle') : words('emptyTitle'),
-        emptyHint: isFiltered ? t('members.emptyHint') : words('emptyHint'),
-        failed: words('failed'),
-        retry: words('retry'),
-      }}
-    />
+          </View>
+        }
+        words={{
+          emptyTitle: isFiltered ? t('members.emptyTitle') : words('emptyTitle'),
+          emptyHint: isFiltered ? t('members.emptyHint') : words('emptyHint'),
+          failed: words('failed'),
+          retry: words('retry'),
+        }}
+      />
+    </>
   );
 }

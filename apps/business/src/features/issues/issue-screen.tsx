@@ -2,16 +2,16 @@ import type { IssueDetail } from '@mela/contracts';
 import { formatDayMonthIn, formatTimeIn } from '@mela/i18n';
 import { SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
 import { Text } from '@mela/native/text';
+import { FieldRow, FormGroup, SwitchRow } from '@mela/native/ui/form-group';
 import { Icon, type IconName } from '@mela/native/ui/icon';
 import { Reveal } from '@mela/native/ui/reveal';
-import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
-import { Button, Chip, Switch } from 'heroui-native';
+import { Button, Chip } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 
-import { Choice } from '../../shared/choice';
+import { SelectField } from '../../shared/select-field';
 
 import { Composer, Thread } from './issue-thread';
 
@@ -95,8 +95,8 @@ type TriageProps = Pick<
 >;
 
 /**
- * Moving it on, resolving first, as buttons sharing one row; whether it's urgent, as a switch;
- * and giving it to someone (decision 1015).
+ * Moving it on, resolving first, as buttons sharing one row; then one group of rows (decision
+ * 1080): whether it's urgent, as a switch, and who has it, as a picker.
  */
 function Triage({ issue, assignees, isBusy, onStatus, onUrgent, onAssign }: TriageProps) {
   const t = useTranslations('issues.triage');
@@ -130,43 +130,40 @@ function Triage({ issue, assignees, isBusy, onStatus, onUrgent, onAssign }: Tria
           );
         })}
       </View>
-      <ListCard look="inset">
-        <ListRow
-          title={words('urgent')}
-          trailing={
-            <Switch
-              accessibilityLabel={isUrgent ? t('notUrgent') : t('markUrgent')}
-              isDisabled={isBusy}
-              isSelected={isUrgent}
-              onSelectedChange={onUrgent}
-            />
-          }
+      <FormGroup>
+        <SwitchRow
+          isDisabled={isBusy}
+          label={words('urgent')}
+          onChange={onUrgent}
+          value={isUrgent}
         />
-      </ListCard>
-      {assignees && (
-        <Choice
-          isLabelShown
-          isOpenEnded
-          label={t('assignedTo')}
-          onChange={(value) => {
-            onAssign(value === NOBODY ? null : value);
-          }}
-          options={[
-            { value: NOBODY, label: t('nobody') },
-            ...assignees.map(({ userId, name }) => ({ value: userId, label: name })),
-          ]}
-          value={issue.assigneeId ?? NOBODY}
-        />
-      )}
+        {assignees && (
+          <SelectField
+            label={t('assignedTo')}
+            onChange={(value) => {
+              onAssign(value === NOBODY ? null : value);
+            }}
+            options={[
+              { value: NOBODY, label: t('nobody') },
+              ...assignees.map(({ userId, name }) => ({ value: userId, label: name })),
+            ]}
+            value={issue.assigneeId ?? NOBODY}
+          />
+        )}
+      </FormGroup>
     </View>
   );
 }
 
 type ReportProps = IssuePartProps & { timeZone: string };
 
+/** A fact this long goes under its label, across the row, rather than at the row's end. */
+const LONG_FACT = 28;
+
 /**
- * What the reporter said (decision 405), as a contact card reads (decision 1015): each fact a row,
- * its value over its label, the empty ones left out; then their own words in full under them.
+ * What the reporter said (decision 405), as one group of rows (decision 1080): each fact its label
+ * at the start and its value at the end, a long one under its label, the empty ones left out; then
+ * their own words in full as the group's last row.
  */
 function Report({ issue, timeZone }: ReportProps) {
   const t = useTranslations('issues.drawer');
@@ -184,22 +181,26 @@ function Report({ issue, timeZone }: ReportProps) {
       label: t('reported'),
       value: `${formatDayMonthIn(issue.createdAt, zone)}, ${formatTimeIn(issue.createdAt, zone)}`,
     },
+    { label: t('details'), value: issue.details },
   ].filter(({ value }) => value !== '');
 
   return (
-    <Section title={t('report')}>
-      <ListCard>
-        {facts.map(({ label, value }) => (
-          <ListRow key={label} subtitle={label} title={value} titleLines={2} />
-        ))}
-      </ListCard>
-      {issue.details !== '' && (
-        <View accessible className="gap-1 pt-1">
-          <Text className="text-sm text-muted">{t('details')}</Text>
-          <Text className="text-base text-foreground">{issue.details}</Text>
-        </View>
-      )}
-    </Section>
+    <FormGroup title={t('report')}>
+      {facts.map(({ label, value }) => (
+        <FieldRow isStacked={value.length > LONG_FACT} key={label} label={label}>
+          <Text
+            className={
+              value.length > LONG_FACT
+                ? 'pb-1 text-base text-foreground'
+                : 'text-right text-base text-foreground'
+            }
+            selectable
+          >
+            {value}
+          </Text>
+        </FieldRow>
+      ))}
+    </FormGroup>
   );
 }
 
@@ -219,7 +220,7 @@ function Frame({ children }: FrameProps) {
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
       >
-        <Reveal className="gap-6">{children}</Reveal>
+        <Reveal className="gap-5">{children}</Reveal>
       </ScrollView>
     </Screen>
   );

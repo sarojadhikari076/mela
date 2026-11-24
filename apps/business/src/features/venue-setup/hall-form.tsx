@@ -8,7 +8,6 @@ import {
   type ShiftView,
 } from '@mela/contracts';
 import { currencySymbol } from '@mela/i18n';
-import { Section } from '@mela/native/ui/section';
 import { parseAmount } from '@mela/pricing';
 import { useState } from 'react';
 import { useForm, type Control } from 'react-hook-form';
@@ -19,7 +18,7 @@ import { z } from 'zod';
 import { amountText } from '../../shared/amount-text';
 import { ChoicesField } from '../../shared/choices-field';
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { FormField, Notice } from '../../shared/form-parts';
+import { FormField, FormGroup, Notice } from '../../shared/form-parts';
 
 import { FormButtons, FormNote, FormProblem } from './venue-form-parts';
 
@@ -80,20 +79,18 @@ function Rents({ control, shifts, symbol }: RentsProps) {
   const t = useTranslations('venue.hall');
 
   return (
-    <Section footer={t('rentHint')} title={t('rents')}>
-      <View className="gap-3">
-        {shifts.map(({ id, name }, index) => (
-          <FormField
-            control={control}
-            key={id}
-            kind="amount"
-            label={name}
-            name={`rents.${index}`}
-            prefix={symbol}
-          />
-        ))}
-      </View>
-    </Section>
+    <FormGroup footer={t('rentHint')} title={t('rents')}>
+      {shifts.map(({ id, name }, index) => (
+        <FormField
+          control={control}
+          key={id}
+          kind="amount"
+          label={name}
+          name={`rents.${index}`}
+          prefix={symbol}
+        />
+      ))}
+    </FormGroup>
   );
 }
 
@@ -138,7 +135,7 @@ function Parts({ control, hall, halls, error }: PartsProps) {
   }
 
   return (
-    <View className="gap-2">
+    <FormGroup footer={error === undefined ? undefined : <FormProblem>{error}</FormProblem>}>
       <ChoicesField
         control={control}
         description={`${t('partsHint')} ${words('partsNone')}`}
@@ -146,15 +143,15 @@ function Parts({ control, hall, halls, error }: PartsProps) {
         name="partIds"
         options={singles.map(({ id, name }) => ({ value: id, label: name }))}
       />
-      {error !== undefined && <FormProblem>{error}</FormProblem>}
-    </View>
+    </FormGroup>
   );
 }
 
 /**
  * A hall (decision 1020), as the dashboard's: its name, how many it seats and how many stand, the
  * halls it joins if it is a combined one, and its rent for each shift. Only single halls are offered
- * as parts, and a hall that is itself a part is offered none (decision 662).
+ * as parts, and a hall that is itself a part is offered none (decision 662). Its sizes, its parts
+ * and its rents are three cards of rows (decision 1080).
  */
 export function HallForm({ currency, halls, shifts, hall, onSave, onRemove }: HallFormProps) {
   const t = useTranslations('venue.hall');
@@ -173,15 +170,17 @@ export function HallForm({ currency, halls, shifts, hall, onSave, onRemove }: Ha
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        autoFocus={hall === undefined}
-        control={control}
-        kind="itemName"
-        label={t('name')}
-        name="name"
-      />
-      <FormField control={control} kind="count" label={t('seated')} name="seated" />
-      <FormField control={control} kind="count" label={t('floating')} name="floating" />
+      <FormGroup>
+        <FormField
+          autoFocus={hall === undefined}
+          control={control}
+          kind="itemName"
+          label={t('name')}
+          name="name"
+        />
+        <FormField control={control} kind="count" label={t('seated')} name="seated" />
+        <FormField control={control} kind="count" label={t('floating')} name="floating" />
+      </FormGroup>
       <Parts
         control={control}
         error={formState.errors.partIds?.message}

@@ -7,11 +7,10 @@ import {
 } from '@mela/contracts';
 import { currencySymbol } from '@mela/i18n';
 import { Text } from '@mela/native/text';
+import { FormGroup, SwitchRow } from '@mela/native/ui/form-group';
 import { Icon } from '@mela/native/ui/icon';
-import { Section } from '@mela/native/ui/section';
-import { Segment } from '@mela/native/ui/segment';
 import { parseAmount } from '@mela/pricing';
-import { Button, Description, Label, PressableFeedback, Switch } from 'heroui-native';
+import { Button, Card, PressableFeedback } from 'heroui-native';
 import { useState } from 'react';
 import { useController, useFieldArray, useForm, useWatch, type Control } from 'react-hook-form';
 import { View } from 'react-native';
@@ -20,7 +19,7 @@ import type { z } from 'zod';
 
 import { amountText, countOf } from '../../shared/amount-text';
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { FormField, Notice } from '../../shared/form-parts';
+import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
 
 export type OptionGroupInput = z.output<typeof optionGroupInputSchema>;
 
@@ -76,24 +75,19 @@ const valuesOf = (group: OptionGroupView | undefined): GroupValues =>
 
 type SwitchLineProps = { control: Control<GroupValues>; name: 'isRequired' | 'isSensitive' };
 
-/** A yes or no with what it means under its label, the switch at the line's end. */
+/** A yes or no on a row of the group, with what it means under its label. */
 function SwitchLine({ control, name }: SwitchLineProps) {
   const t = useTranslations('options.drawer');
   const { field } = useController({ control, name });
-  const label = name === 'isRequired' ? t('required') : t('sensitive');
+  const isRequired = name === 'isRequired';
 
   return (
-    <View className="flex-row items-center gap-3">
-      <View className="flex-1 gap-1">
-        <Label>{label}</Label>
-        <Description>{name === 'isRequired' ? t('requiredHint') : t('sensitiveHint')}</Description>
-      </View>
-      <Switch
-        accessibilityLabel={label}
-        isSelected={field.value}
-        onSelectedChange={field.onChange}
-      />
-    </View>
+    <SwitchRow
+      description={isRequired ? t('requiredHint') : t('sensitiveHint')}
+      label={isRequired ? t('required') : t('sensitive')}
+      onChange={field.onChange}
+      value={field.value}
+    />
   );
 }
 
@@ -105,7 +99,8 @@ const COLUMNS = { name: 'flex-1', extra: 'w-24', stock: 'w-20', remove: 'w-10' }
 /**
  * Each choice on one line (decision 1023): its name, what it adds to the price and its stock under
  * one heading, as a sheet of sizes reads, with a way to take it off. Three labelled fields a
- * choice made a six-size T-shirt option eighteen fields long.
+ * choice made a six-size T-shirt option eighteen fields long. Its card is laid out as a group's
+ * (decision 1080), but its fields keep their own boxes: they sit side by side, not as rows.
  */
 function Choices({ control, currency }: ChoicesProps) {
   const t = useTranslations('options.choices');
@@ -113,8 +108,11 @@ function Choices({ control, currency }: ChoicesProps) {
   const symbol = currencySymbol(currency);
 
   return (
-    <Section footer={`${t('hint')} ${t('noLimit')}.`} title={t('title')}>
-      <View className="gap-3">
+    <View className="gap-1.5">
+      <Text accessibilityRole="header" className="px-1 text-sm font-semibold text-muted">
+        {t('title')}
+      </Text>
+      <Card className="gap-3 p-3">
         {fields.length > 0 && (
           <View className="flex-row gap-2" importantForAccessibility="no-hide-descendants">
             <Text className={`${COLUMNS.name} text-sm text-muted`}>{t('choice')}</Text>
@@ -183,53 +181,50 @@ function Choices({ control, currency }: ChoicesProps) {
           <Icon name="add" size={15} tone="accent-soft-foreground" />
           <Button.Label>{t('add')}</Button.Label>
         </Button>
-      </View>
-    </Section>
+      </Card>
+      <Text className="px-1 text-sm text-muted">{`${t('hint')} ${t('noLimit')}.`}</Text>
+    </View>
   );
 }
 
 type AnswerPartProps = { control: Control<GroupValues> };
 
-/** How it's answered and how often, each as a few answers side by side. */
+/**
+ * How it's answered and how often, and whether it's required or health data: one group of four
+ * rows (decision 1080), the two answers' explanations under the card.
+ */
 function AnswerPart({ control }: AnswerPartProps) {
   const t = useTranslations('options.drawer');
   const labels = useTranslations('ticketLabels');
-  const type = useController({ control, name: 'type' });
-  const scope = useController({ control, name: 'scope' });
+  const type = useWatch({ control, name: 'type' });
+  const scope = useWatch({ control, name: 'scope' });
 
   return (
-    <Section title={t('answered')}>
-      <View className="gap-5">
-        <View className="gap-2">
-          <Label>{t('answer')}</Label>
-          <Segment
-            label={t('answer')}
-            onChange={type.field.onChange}
-            options={OPTION_GROUP_TYPES.map((value) => ({
-              value,
-              label: labels(`optionTypeBadge.${value}`),
-            }))}
-            value={type.field.value}
-          />
-          <Description>{labels(`optionType.${type.field.value}`)}</Description>
-        </View>
-        <View className="gap-2">
-          <Label>{t('ask')}</Label>
-          <Segment
-            label={t('ask')}
-            onChange={scope.field.onChange}
-            options={OPTION_GROUP_SCOPES.map((value) => ({
-              value,
-              label: labels(`optionScopeBadge.${value}`),
-            }))}
-            value={scope.field.value}
-          />
-          <Description>{labels(`optionScope.${scope.field.value}`)}</Description>
-        </View>
-        <SwitchLine control={control} name="isRequired" />
-        <SwitchLine control={control} name="isSensitive" />
-      </View>
-    </Section>
+    <FormGroup
+      footer={`${labels(`optionType.${type}`)} ${labels(`optionScope.${scope}`)}`}
+      title={t('answered')}
+    >
+      <ChoiceField
+        control={control}
+        label={t('answer')}
+        name="type"
+        options={OPTION_GROUP_TYPES.map((value) => ({
+          value,
+          label: labels(`optionTypeBadge.${value}`),
+        }))}
+      />
+      <ChoiceField
+        control={control}
+        label={t('ask')}
+        name="scope"
+        options={OPTION_GROUP_SCOPES.map((value) => ({
+          value,
+          label: labels(`optionScopeBadge.${value}`),
+        }))}
+      />
+      <SwitchLine control={control} name="isRequired" />
+      <SwitchLine control={control} name="isSensitive" />
+    </FormGroup>
   );
 }
 
@@ -289,21 +284,18 @@ export function OptionGroupForm({ group, currency, onSave }: OptionGroupFormProp
   });
 
   return (
-    <View className="gap-6">
+    <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <Section title={t('asking')}>
-        <View className="gap-5">
-          <FormField
-            autoFocus={group === undefined}
-            control={control}
-            description={t('nameHint')}
-            kind="itemName"
-            label={t('name')}
-            name="name"
-          />
-          <FormField control={control} kind="note" label={t('description')} name="description" />
-        </View>
-      </Section>
+      <FormGroup footer={t('nameHint')} title={t('asking')}>
+        <FormField
+          autoFocus={group === undefined}
+          control={control}
+          kind="itemName"
+          label={t('name')}
+          name="name"
+        />
+        <FormField control={control} kind="note" label={t('description')} name="description" />
+      </FormGroup>
       <AnswerPart control={control} />
       {type !== 'TEXT' && <Choices control={control} currency={currency} />}
       <Button

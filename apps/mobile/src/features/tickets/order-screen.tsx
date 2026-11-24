@@ -9,7 +9,7 @@ import { QuickActions, type QuickAction } from '@mela/native/ui/quick-actions';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { ScreenTitle } from '@mela/native/ui/screen-title';
 import { Section } from '@mela/native/ui/section';
-import { RowsSkeleton } from '@mela/native/ui/skeletons';
+import { TicketSkeleton } from '@mela/native/ui/skeletons';
 import { Card, Spinner } from 'heroui-native';
 import { ScrollView, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
@@ -182,13 +182,13 @@ export function OrderScreen({
   if (order === undefined) {
     return (
       <Screen edges={BELOW_HEADER}>
-        <View className="flex-1 justify-center px-5">
+        <View className={problem === null ? 'flex-1 px-5 pt-3' : 'flex-1 justify-center px-5'}>
           {problem === 'refused' ? (
             <EmptyState description={t('cantOpenBody')} icon="ticket" title={t('cantOpenTitle')} />
           ) : problem === 'unreachable' ? (
             <ErrorState onRetry={onRetry} retry={words('retry')} title={t('unreachableTitle')} />
           ) : (
-            <RowsSkeleton rows={3} />
+            <TicketSkeleton />
           )}
         </View>
       </Screen>

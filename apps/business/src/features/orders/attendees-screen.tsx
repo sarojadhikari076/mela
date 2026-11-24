@@ -1,10 +1,10 @@
 import type { Attendee } from '@mela/contracts';
-import { Icon } from '@mela/native/ui/icon';
 import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListRow } from '@mela/native/ui/row';
-import { Button } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
+
+import { HeaderActions } from '../../shared/header-actions';
 
 export type AttendeesScreenProps = {
   search: string;
@@ -59,7 +59,8 @@ function AttendeeLine({ attendee, onOpen }: AttendeeLineProps) {
 /**
  * An event's attendees (decision 1023), the dashboard's on a phone: everyone with a ticket, a
  * ticket a row, found by name, email, order code or door code, a page at a time. Each opens the
- * order it came from, and the whole list goes to the share sheet as the dashboard's CSV.
+ * order it came from, and the whole list goes to the share sheet as the dashboard's CSV, from the
+ * menu in the page's bar (decision 1080).
  */
 export function AttendeesScreen(props: AttendeesScreenProps) {
   const t = useTranslations('attendees');
@@ -69,36 +70,39 @@ export function AttendeesScreen(props: AttendeesScreenProps) {
   const hasAny = isSearching || (props.attendees?.length ?? 0) > 0;
 
   return (
-    <PagedList
-      emptyIcon={isSearching ? 'search' : 'guests'}
-      failed={props.failed}
-      hasMore={props.hasMore}
-      isRefreshing={props.isRefreshing}
-      keyOf={({ id }) => id}
-      onMore={props.onMore}
-      onRefresh={props.onRefresh}
-      onRetry={props.onRetry}
-      render={(attendee) => <AttendeeLine attendee={attendee} onOpen={props.onOpen} />}
-      rows={props.attendees}
-      top={
-        hasAny ? (
-          <View className="gap-4">
-            <Button isDisabled={props.isSharing} onPress={props.onShare} variant="secondary">
-              <Icon name="share" size={16} tone="accent-soft-foreground" />
-              <Button.Label>{words('shareCsv')}</Button.Label>
-            </Button>
-            <ListSearch label={t('search')} onChange={props.onSearch} value={props.search} />
-          </View>
-        ) : (
-          <View />
-        )
-      }
-      words={{
-        emptyTitle: isSearching ? t('emptyTitle') : t('noneTitle'),
-        emptyHint: isSearching ? t('filtered') : t('noneHint'),
-        failed: t('failed'),
-        retry: t('retry'),
-      }}
-    />
+    <>
+      {hasAny && !props.isSharing && (
+        <HeaderActions
+          more={[{ label: words('shareCsv'), icon: 'share', onPress: props.onShare }]}
+        />
+      )}
+      <PagedList
+        emptyIcon={isSearching ? 'search' : 'guests'}
+        failed={props.failed}
+        hasMore={props.hasMore}
+        isRefreshing={props.isRefreshing}
+        keyOf={({ id }) => id}
+        onMore={props.onMore}
+        onRefresh={props.onRefresh}
+        onRetry={props.onRetry}
+        render={(attendee) => <AttendeeLine attendee={attendee} onOpen={props.onOpen} />}
+        rows={props.attendees}
+        top={
+          hasAny ? (
+            <View className="gap-4">
+              <ListSearch label={t('search')} onChange={props.onSearch} value={props.search} />
+            </View>
+          ) : (
+            <View />
+          )
+        }
+        words={{
+          emptyTitle: isSearching ? t('emptyTitle') : t('noneTitle'),
+          emptyHint: isSearching ? t('filtered') : t('noneHint'),
+          failed: t('failed'),
+          retry: t('retry'),
+        }}
+      />
+    </>
   );
 }

@@ -1,5 +1,8 @@
+import { Text } from '@mela/native/text';
+import { useIsInFormGroup } from '@mela/native/ui/form-group';
+import { Icon } from '@mela/native/ui/icon';
 import { ListSearch } from '@mela/native/ui/paged-list';
-import { Description, Label, Select } from 'heroui-native';
+import { cn, Description, Label, Select } from 'heroui-native';
 import { useRef, useState } from 'react';
 import { Keyboard, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -39,12 +42,26 @@ export function SelectField({
   isDisabled,
 }: SelectFieldProps) {
   const t = useTranslations('picker');
+  const isInGroup = useIsInFormGroup();
   const chosen = options.find((option) => option.value === value);
   const isLong = options.length > MENU_MOST;
+  const trigger = isInGroup ? (
+    <RowTrigger
+      chosen={chosen?.label}
+      isDisabled={isDisabled === true}
+      label={label}
+      placeholder={placeholder ?? t('choose')}
+    />
+  ) : (
+    <Select.Trigger accessibilityLabel={label}>
+      <Select.Value placeholder={placeholder ?? label} />
+      <Select.TriggerIndicator />
+    </Select.Trigger>
+  );
 
   return (
-    <View className="gap-2">
-      <Label>{label}</Label>
+    <View className={isInGroup ? undefined : 'gap-2'}>
+      {!isInGroup && <Label>{label}</Label>}
       <Select
         isDisabled={isDisabled}
         // The keyboard goes as the list opens, and stays away once a choice is made.
@@ -61,10 +78,7 @@ export function SelectField({
         presentation={isLong ? 'bottom-sheet' : 'popover'}
         value={chosen ? { value: chosen.value, label: chosen.label } : undefined}
       >
-        <Select.Trigger accessibilityLabel={label}>
-          <Select.Value placeholder={placeholder ?? label} />
-          <Select.TriggerIndicator />
-        </Select.Trigger>
+        {trigger}
         <Select.Portal>
           <Select.Overlay />
           {isLong ? (
@@ -75,14 +89,68 @@ export function SelectField({
               searchLabel={t('search')}
             />
           ) : (
-            <Select.Content presentation="popover" width="trigger">
+            <Select.Content
+              align={isInGroup ? 'end' : undefined}
+              presentation="popover"
+              width={isInGroup ? 'content-fit' : 'trigger'}
+            >
               <Items options={options} />
             </Select.Content>
           )}
         </Select.Portal>
       </Select>
-      {description !== undefined && <Description>{description}</Description>}
+      <Note description={description} isInGroup={isInGroup} />
     </View>
+  );
+}
+
+type RowTriggerProps = {
+  label: string;
+  chosen: string | undefined;
+  placeholder: string;
+  isDisabled: boolean;
+};
+
+/**
+ * The field as a row of its group (decision 1080): the label at the start, the choice at the end
+ * in the muted colour with iOS's up-and-down mark for a menu, the menu opening by it.
+ */
+function RowTrigger({ label, chosen, placeholder, isDisabled }: RowTriggerProps) {
+  return (
+    <Select.Trigger
+      accessibilityLabel={label}
+      className={cn('min-h-12 flex-row items-center gap-3 px-4', isDisabled && 'opacity-50')}
+      variant="unstyled"
+    >
+      <Text className="max-w-[48%] shrink-0 py-2 text-base text-foreground" numberOfLines={2}>
+        {label}
+      </Text>
+      <Text
+        className={cn(
+          'flex-1 text-right text-base',
+          chosen === undefined ? 'text-field-placeholder' : 'text-muted',
+        )}
+        numberOfLines={1}
+      >
+        {chosen ?? placeholder}
+      </Text>
+      <Icon name="chevronUpDown" size={13} tone="muted" weight="semibold" />
+    </Select.Trigger>
+  );
+}
+
+type NoteProps = { description: string | undefined; isInGroup: boolean };
+
+/** What the field is for, under its row in a group or under its box elsewhere. */
+function Note({ description, isInGroup }: NoteProps) {
+  if (description === undefined) {
+    return null;
+  }
+
+  return isInGroup ? (
+    <Text className="-mt-1 px-4 pb-2.5 text-sm text-muted">{description}</Text>
+  ) : (
+    <Description>{description}</Description>
   );
 }
 

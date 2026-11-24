@@ -8,14 +8,15 @@ import {
   type VenueSetup,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { Button, Label, TagGroup } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
-import { useController, useForm, type Control } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { ChoicesField } from '../../shared/choices-field';
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
+import { ChoiceField, FormField, FormGroup, Notice } from '../../shared/form-parts';
 
 type QuoteFormProps = {
   booking: BookingView;
@@ -28,6 +29,7 @@ type QuoteFormProps = {
  * A quote from the price card (doc 22, P1e; decision 998): a package and its plates, or the hall
  * alone, the add-ons and any discount agreed on the phone. The server prices it for the booking's
  * hall, shift and day, with that day's peak rule and the VAT inside, so the form only chooses.
+ * One card of rows, the add-ons a picker field however many the card holds (decision 1080).
  */
 export function QuoteForm({ booking, setup, onSend }: QuoteFormProps) {
   const t = useTranslations('bookings.quote');
@@ -48,37 +50,35 @@ export function QuoteForm({ booking, setup, onSend }: QuoteFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <ChoiceField
-        control={control}
-        isOpenEnded
-        label={t('package')}
-        name="packageId"
-        options={[
-          ...setup.packages.map(({ id, name, pricePerPlateMinor }) => ({
-            value: id,
-            label: t('packageOption', { name, price: price(pricePerPlateMinor) }),
-          })),
-          { value: HALL_ONLY, label: t('hallOnly') },
-        ]}
-      />
-      <FormField control={control} kind="count" label={t('plates')} name="plates" />
-      {setup.addOns.length > 0 && (
-        <AddOns
+      <FormGroup footer={t('discountHint')}>
+        <ChoiceField
           control={control}
-          label={t('addOns')}
-          options={setup.addOns.map(({ id, name, priceMinor, per }) => ({
-            value: id,
-            label: `${name} · ${t(per === 'PLATE' ? 'perPlate' : 'perBooking', { price: price(priceMinor) })}`,
-          }))}
+          isOpenEnded
+          label={t('package')}
+          name="packageId"
+          options={[
+            ...setup.packages.map(({ id, name, pricePerPlateMinor }) => ({
+              value: id,
+              label: t('packageOption', { name, price: price(pricePerPlateMinor) }),
+            })),
+            { value: HALL_ONLY, label: t('hallOnly') },
+          ]}
         />
-      )}
-      <FormField
-        control={control}
-        description={t('discountHint')}
-        kind="count"
-        label={t('discount')}
-        name="discount"
-      />
+        <FormField control={control} kind="count" label={t('plates')} name="plates" />
+        {setup.addOns.length > 0 && (
+          <ChoicesField
+            control={control}
+            label={t('addOns')}
+            name="addOnIds"
+            noneLabel={t('addOnsNone')}
+            options={setup.addOns.map(({ id, name, priceMinor, per }) => ({
+              value: id,
+              label: `${name} · ${t(per === 'PLATE' ? 'perPlate' : 'perBooking', { price: price(priceMinor) })}`,
+            }))}
+          />
+        )}
+        <FormField control={control} kind="count" label={t('discount')} name="discount" />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting}
         onPress={() => {
@@ -88,38 +88,5 @@ export function QuoteForm({ booking, setup, onSend }: QuoteFormProps) {
         {formState.isSubmitting ? slot('sending') : t('make')}
       </Button>
     </View>
-  );
-}
-
-type AddOnsProps = {
-  control: Control<QuoteValues>;
-  label: string;
-  options: { value: string; label: string }[];
-};
-
-/** Any of the card's add-ons, as tags tapped on and off. */
-function AddOns({ control, label, options }: AddOnsProps) {
-  const {
-    field: { value, onChange },
-  } = useController({ control, name: 'addOnIds' });
-
-  return (
-    <TagGroup
-      accessibilityLabel={label}
-      onSelectionChange={(keys) => {
-        onChange([...keys].map(String));
-      }}
-      selectedKeys={value}
-      selectionMode="multiple"
-    >
-      <Label>{label}</Label>
-      <TagGroup.List>
-        {options.map((option) => (
-          <TagGroup.Item key={option.value} id={option.value}>
-            {option.label}
-          </TagGroup.Item>
-        ))}
-      </TagGroup.List>
-    </TagGroup>
   );
 }

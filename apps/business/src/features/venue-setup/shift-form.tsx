@@ -8,9 +8,9 @@ import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { FormField, Notice } from '../../shared/form-parts';
+import { FormField, FormGroup, Notice } from '../../shared/form-parts';
 
-import { ClockField, FormButtons, FormNote } from './venue-form-parts';
+import { ClockField, FormButtons } from './venue-form-parts';
 
 type ShiftWords = ReturnType<typeof useTranslations<'venue.shift'>>;
 
@@ -36,7 +36,8 @@ export type ShiftFormProps = {
 
 /**
  * A shift the halls are let for (decision 1020): its name and two times of day in the phone's own
- * pickers; an end before the start runs into the next day, as 18:00 to 01:00 does.
+ * pickers, as rows of one card (decision 1080); an end before the start runs into the next day, as
+ * 18:00 to 01:00 does.
  */
 export function ShiftForm({ shift, onSave, onRemove }: ShiftFormProps) {
   const t = useTranslations('venue.shift');
@@ -61,19 +62,18 @@ export function ShiftForm({ shift, onSave, onRemove }: ShiftFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        autoFocus={shift === undefined}
-        control={control}
-        description={t('nameHint')}
-        kind="itemName"
-        label={t('name')}
-        name="name"
-      />
-      <View className="gap-2">
+      <FormGroup footer={words('pastMidnight')}>
+        <FormField
+          autoFocus={shift === undefined}
+          control={control}
+          description={t('nameHint')}
+          kind="itemName"
+          label={t('name')}
+          name="name"
+        />
         <ClockField label={t('starts')} minutes={starts.value} onChange={starts.onChange} />
         <ClockField label={t('ends')} minutes={ends.value} onChange={ends.onChange} />
-        <FormNote>{words('pastMidnight')}</FormNote>
-      </View>
+      </FormGroup>
       <FormButtons
         isBusy={formState.isSubmitting}
         onRemove={onRemove}

@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { GATE_NAME_MAX_LENGTH, type GateInput, type GateView } from '@mela/contracts';
+import { FormGroup } from '@mela/native/ui/form-group';
 import { Icon } from '@mela/native/ui/icon';
 import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
@@ -40,10 +41,11 @@ export type GateFormProps = {
 
 /**
  * A gate: its name, and the tickets it lets through, none meaning every ticket, as the dashboard's
- * drawer. An open gate can be closed from here: scanners stop offering it (decision 233).
+ * drawer, as one group of rows with the tickets in a picker (decision 1080). An open gate can be closed from here: scanners stop offering it (decision 233).
  */
 export function GateForm({ gate, tickets, onSave, onClose, isBusy }: GateFormProps) {
   const t = useTranslations('eventDoor.gateForm');
+  const gates = useTranslations('eventDoor.gates');
   const schema = useMemo(() => gateSchema(t), [t]);
   const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm({
@@ -59,23 +61,26 @@ export function GateForm({ gate, tickets, onSave, onClose, isBusy }: GateFormPro
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        autoFocus={gate === null}
-        control={control}
-        kind="familyName"
-        label={t('name')}
-        name="name"
-        onReturn={{ send: () => void save() }}
-      />
-      {tickets.length > 0 && (
-        <ChoicesField
+      <FormGroup>
+        <FormField
+          autoFocus={gate === null}
           control={control}
-          description={t('ticketsHint')}
-          label={t('tickets')}
-          name="ticketTypeIds"
-          options={tickets.map(({ id, name }) => ({ value: id, label: name }))}
+          kind="familyName"
+          label={t('name')}
+          name="name"
+          onReturn={{ send: () => void save() }}
         />
-      )}
+        {tickets.length > 0 && (
+          <ChoicesField
+            control={control}
+            description={t('ticketsHint')}
+            label={t('tickets')}
+            name="ticketTypeIds"
+            noneLabel={gates('everyTicket')}
+            options={tickets.map(({ id, name }) => ({ value: id, label: name }))}
+          />
+        )}
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting || isBusy}
         onPress={() => {

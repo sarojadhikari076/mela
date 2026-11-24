@@ -1,4 +1,5 @@
 import { MAX_POOL_CAPACITY, type PoolView } from '@mela/contracts';
+import { FormGroup } from '@mela/native/ui/form-group';
 import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -22,7 +23,7 @@ export type PoolFormProps = {
 
 /**
  * A capacity pool (decision 1023): its name and the most tickets it lets sell, which can't go below
- * what's sold or held already.
+ * what's sold or held already. Its two fields are one group of rows (decision 1080).
  */
 export function PoolForm({ pool, onSave }: PoolFormProps) {
   const t = useTranslations('capacity.dialog');
@@ -53,21 +54,23 @@ export function PoolForm({ pool, onSave }: PoolFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        autoFocus
-        control={control}
-        description={t('nameHint')}
-        kind="itemName"
-        label={t('name')}
-        name="name"
-      />
-      <FormField
-        control={control}
-        description={t('capacityHint')}
-        kind="count"
-        label={t('capacity')}
-        name="capacity"
-      />
+      <FormGroup>
+        <FormField
+          autoFocus
+          control={control}
+          description={t('nameHint')}
+          kind="itemName"
+          label={t('name')}
+          name="name"
+        />
+        <FormField
+          control={control}
+          description={t('capacityHint')}
+          kind="count"
+          label={t('capacity')}
+          name="capacity"
+        />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting || (pool !== undefined && !formState.isDirty)}
         onPress={() => {

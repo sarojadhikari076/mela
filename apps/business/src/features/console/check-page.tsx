@@ -137,7 +137,7 @@ export function CheckPage(props: CheckPageProps) {
         </Section>
       )}
       {props.isAdmin && isWaiting && (
-        <View className="gap-3">
+        <View className="gap-5">
           <Button
             onPress={() => {
               props.onDecide('checkApprove');

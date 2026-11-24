@@ -1,18 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { taxRulesFor, toCurrencyCode, type TaxRules, type VatSettings } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { Icon } from '@mela/native/ui/icon';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { calculatePrice, money, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
-import { Button, Description, Label, Switch } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
-import { useController, useForm, useWatch, type Control } from 'react-hook-form';
+import { useForm, useWatch, type Control } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { FormField, Notice } from '../../shared/form-parts';
+import { ChoiceField, FormField, FormGroup, Notice } from '../../shared/form-parts';
+import { SwitchField } from '../../shared/switch-field';
 
 /** A ticket's price in the example under the rate: £24, or Rs 1,500. */
 const EXAMPLE_PRICE_MINOR: Record<TaxRules['country'], number> = {
@@ -90,16 +90,25 @@ type TaxWords = ReturnType<typeof useTaxWords>;
 type RateFieldProps = {
   control: Control<TaxValues>;
   rules: TaxRules;
-  currency: string;
   words: TaxWords;
 };
 
-/** The rate as a segmented choice, and what it does to a ticket's price under it. */
-function RateField({ control, rules, currency, words }: RateFieldProps) {
+/** The rate, each rate keeping its whole name: a menu row of the group (decision 1080). */
+function RateField({ control, rules, words }: RateFieldProps) {
+  return (
+    <ChoiceField
+      control={control}
+      label={words.rate}
+      name="vatRateBp"
+      options={rules.ratesBp.map((rate) => ({ value: String(rate), label: words.rateLabel(rate) }))}
+    />
+  );
+}
+
+/** What the chosen rate does to a ticket's price, as the group's footnote. */
+function useExample(control: Control<TaxValues>, rules: TaxRules, currency: string): string {
   const t = useTranslations('orgVat');
-  const {
-    field: { value, onChange },
-  } = useController({ control, name: 'vatRateBp' });
+  const rate = useWatch({ control, name: 'vatRateBp' });
   const code = toCurrencyCode(currency);
   const price = EXAMPLE_PRICE_MINOR[rules.country];
   const { vatMinor } = calculatePrice({
@@ -107,43 +116,13 @@ function RateField({ control, rules, currency, words }: RateFieldProps) {
     currency: code,
     feeMode: 'PASS_ON',
     feeSchedule: STANDARD_FEE_SCHEDULE,
-    vatRateBp: Number(value),
+    vatRateBp: Number(rate),
   });
 
-  return (
-    <View className="gap-2">
-      <Label>{words.rate}</Label>
-      {/* A tick list rather than a segmented control, so each rate keeps its whole name. */}
-      <ListCard look="inset">
-        {rules.ratesBp.map((rate) => {
-          const isChosen = String(rate) === value;
-
-          return (
-            <ListRow
-              isSelected={isChosen}
-              key={rate}
-              onPress={() => {
-                onChange(String(rate));
-              }}
-              pressOpens="action"
-              title={words.rateLabel(rate)}
-              trailing={
-                isChosen ? (
-                  <Icon name="check" size={17} tone="accent" weight="semibold" />
-                ) : undefined
-              }
-            />
-          );
-        })}
-      </ListCard>
-      <Description>
-        {t('example', {
-          price: formatMoney(money(price, code)),
-          vat: formatMoney(money(vatMinor, code)),
-        })}
-      </Description>
-    </View>
-  );
+  return t('example', {
+    price: formatMoney(money(price, code)),
+    vat: formatMoney(money(vatMinor, code)),
+  });
 }
 
 export type TaxFormProps = {
@@ -157,7 +136,8 @@ export type TaxFormProps = {
 /**
  * Settings › Organisation › Tax (decision 1026): VAT in the UK's terms, or a PAN and VAT in Nepal's
  * (decisions 467 and 572), as the dashboard's form. The number is checked by the country's own
- * rules before it's sent, and shown back as it was stored.
+ * rules before it's sent, and shown back as it was stored. One group of rows, the rate a menu
+ * with its example under (decision 1080).
  */
 export function TaxForm({ currency, settings, canEdit, onSave }: TaxFormProps) {
   const t = useTranslations('orgVat');
@@ -170,8 +150,8 @@ export function TaxForm({ currency, settings, canEdit, onSave }: TaxFormProps) {
     defaultValues: toValues(settings, rules),
   });
   useDiscardGuard(formState);
-  const registered = useController({ control, name: 'isRegistered' }).field;
   const isRegistered = useWatch({ control, name: 'isRegistered' });
+  const example = useExample(control, rules, currency);
   const submit = handleSubmit(async (values) => {
     setProblem(null);
 
@@ -200,27 +180,18 @@ export function TaxForm({ currency, settings, canEdit, onSave }: TaxFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <View className="gap-2">
-        <ListCard look="inset">
-          <ListRow
-            title={words.registeredLabel}
-            trailing={
-              <Switch
-                accessibilityLabel={words.registeredLabel}
-                isSelected={registered.value}
-                onSelectedChange={registered.onChange}
-              />
-            }
-          />
-        </ListCard>
-        <Description className="px-4">{words.registeredDescription}</Description>
-      </View>
-      {isRegistered && (
-        <>
+      <FormGroup footer={isRegistered ? example : undefined}>
+        <SwitchField
+          control={control}
+          description={words.registeredDescription}
+          label={words.registeredLabel}
+          name="isRegistered"
+        />
+        {isRegistered && (
           <FormField control={control} kind="reference" label={words.number} name="vatNumber" />
-          <RateField control={control} currency={currency} rules={rules} words={words} />
-        </>
-      )}
+        )}
+        {isRegistered && <RateField control={control} rules={rules} words={words} />}
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting || !formState.isDirty}
         onPress={() => {

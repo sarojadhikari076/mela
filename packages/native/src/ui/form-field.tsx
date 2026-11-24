@@ -1,109 +1,22 @@
-import { Alert, Description, FieldError, Input, InputGroup, Label, TextField } from 'heroui-native';
-import type { ReactNode } from 'react';
+import {
+  Alert,
+  cn,
+  Description,
+  FieldError,
+  Input,
+  InputGroup,
+  Label,
+  TextField,
+  useThemeColor,
+} from 'heroui-native';
+import type { ReactNode, Ref } from 'react';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
-import type { TextInputProps } from 'react-native';
+import { TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
 import { Text } from '../text';
 
-/** What each kind of field tells the keyboard and the phone's password manager. */
-const KINDS = {
-  // No autocorrect or spelling check: an address or a code is never a word to put right.
-  email: {
-    autoCapitalize: 'none',
-    autoComplete: 'email',
-    autoCorrect: false,
-    spellCheck: false,
-    keyboardType: 'email-address',
-    textContentType: 'username',
-  },
-  password: {
-    autoComplete: 'current-password',
-    secureTextEntry: true,
-    textContentType: 'password',
-  },
-  newPassword: {
-    autoComplete: 'new-password',
-    secureTextEntry: true,
-    textContentType: 'newPassword',
-  },
-  code: {
-    autoCapitalize: 'none',
-    autoComplete: 'one-time-code',
-    autoCorrect: false,
-    spellCheck: false,
-    textContentType: 'oneTimeCode',
-  },
-  // Someone else's address, such as a buyer's at the box office: not the account's own.
-  theirEmail: {
-    autoCapitalize: 'none',
-    autoComplete: 'off',
-    autoCorrect: false,
-    spellCheck: false,
-    keyboardType: 'email-address',
-    textContentType: 'none',
-  },
-  // The person's own name, which the phone fills in from their card.
-  name: { autoCapitalize: 'words', autoComplete: 'name', textContentType: 'name' },
-  // A buyer's own first and last name at checkout, each filled from their card (decision 1039).
-  givenName: { autoCapitalize: 'words', autoComplete: 'name-given', textContentType: 'givenName' },
-  surname: { autoCapitalize: 'words', autoComplete: 'name-family', textContentType: 'familyName' },
-  // Their own address for an invoice, filled from their card a line at a time.
-  street: {
-    autoCapitalize: 'words',
-    autoComplete: 'street-address',
-    textContentType: 'streetAddressLine1',
-  },
-  street2: { autoCapitalize: 'words', autoComplete: 'off', textContentType: 'streetAddressLine2' },
-  town: { autoCapitalize: 'words', autoComplete: 'off', textContentType: 'addressCity' },
-  postcode: {
-    autoCapitalize: 'characters',
-    autoComplete: 'postal-code',
-    autoCorrect: false,
-    textContentType: 'postalCode',
-  },
-  // An organisation's name, which the phone may know from the person's own card.
-  organisation: { autoCapitalize: 'words', autoComplete: 'organization', autoCorrect: false },
-  // What a venue calls a hall, a package or a dish: as written, nothing for the phone to fill in.
-  itemName: { autoCapitalize: 'sentences', autoComplete: 'off' },
-  // Someone else's name and number, taken down from a call: nothing for the phone to fill in.
-  familyName: { autoCapitalize: 'words', autoComplete: 'off', autoCorrect: false },
-  phone: { autoComplete: 'off', keyboardType: 'phone-pad', textContentType: 'none' },
-  // A count already there is selected as the field opens, so typing replaces it.
-  count: { autoComplete: 'off', keyboardType: 'number-pad', selectTextOnFocus: true },
-  amount: { autoComplete: 'off', keyboardType: 'decimal-pad' },
-  share: { autoComplete: 'off', keyboardType: 'decimal-pad' },
-  // A wallet's transaction id or a bill number: letters and digits as written, never corrected.
-  reference: {
-    autoCapitalize: 'characters',
-    autoComplete: 'off',
-    autoCorrect: false,
-    spellCheck: false,
-  },
-  // A page's address: lower case, never corrected, on the keyboard with a full stop and a slash.
-  address: {
-    autoCapitalize: 'none',
-    autoComplete: 'off',
-    autoCorrect: false,
-    keyboardType: 'url',
-    spellCheck: false,
-  },
-  // A web address, such as a family's livestream: typed as it is, with the keyboard's ".com".
-  url: {
-    autoCapitalize: 'none',
-    autoComplete: 'url',
-    autoCorrect: false,
-    keyboardType: 'url',
-    textContentType: 'URL',
-  },
-  note: { autoCapitalize: 'sentences', multiline: true, numberOfLines: 3 },
-  // A paragraph, such as an organisation's About or a venue's terms: tall enough to read back.
-  paragraph: {
-    autoCapitalize: 'sentences',
-    multiline: true,
-    style: { minHeight: 112, paddingTop: 12 },
-    textAlignVertical: 'top',
-  },
-} satisfies Record<string, TextInputProps>;
+import { KINDS, returnProps, type ReturnKey } from './field-kinds';
+import { FieldRow, useIsInFormGroup } from './form-group';
 
 type FormFieldProps<Values extends FieldValues, Output> = {
   control: Control<Values, unknown, Output>;
@@ -129,30 +42,22 @@ type FormFieldProps<Values extends FieldValues, Output> = {
    * What the keyboard's Return key does: moves on to the next field, which the form focuses, or
    * sends the form. Left out, it only puts the keyboard away, as for a step that can't be undone.
    */
-  onReturn?: { next: () => void } | { send: () => void };
+  onReturn?: ReturnKey;
+  /**
+   * In a group, the answer under its name across the row rather than at its end: a line of
+   * words, such as an event's summary, that a row's end would cut short.
+   */
+  isStacked?: boolean;
 };
 
-/**
- * What the keyboard's Return key does: moves on, keeping the keyboard up between the two fields,
- * or sends the form; with neither, it only puts the keyboard away.
- */
-function returnProps(onReturn: FormFieldProps<FieldValues, unknown>['onReturn']) {
-  if (onReturn === undefined) {
-    return { submitBehavior: 'blurAndSubmit' } as const;
-  }
-
-  return 'next' in onReturn
-    ? ({ onSubmitEditing: onReturn.next, returnKeyType: 'next', submitBehavior: 'submit' } as const)
-    : ({
-        onSubmitEditing: onReturn.send,
-        returnKeyType: 'go',
-        submitBehavior: 'blurAndSubmit',
-      } as const);
-}
+/** Focus draws a field's edge in the text colour: the accent is a brand's red, and a red ring
+ * read as a refusal before anything was typed (decision 1080). A refusal keeps the danger edge. */
+const FOCUS_IN_TEXT = 'ios:focus:outline-foreground android:focus:border-foreground';
 
 /**
  * One field of a form. The input names itself for VoiceOver and TalkBack, which HeroUI
- * Native's `Label` doesn't do for it, and says what the password manager should fill.
+ * Native's `Label` doesn't do for it, and says what the password manager should fill. In a
+ * `FormGroup` it is a row of the group's card (decision 1080); elsewhere, a label over a box.
  */
 export function FormField<Values extends FieldValues, Output>({
   control,
@@ -167,44 +72,175 @@ export function FormField<Values extends FieldValues, Output>({
   isOnCard = false,
   isLabelHidden = false,
   onReturn,
+  isStacked = false,
 }: FormFieldProps<Values, Output>) {
+  const isInGroup = useIsInFormGroup();
   // Taken apart, as the React Compiler's rules read the whole of `field` as a ref once its `ref` is used.
   const {
     field: { ref, value, onBlur, onChange },
     fieldState,
   } = useController({ control, name });
-  const input = {
+  const input: TextInputProps = {
     accessibilityLabel: label,
     autoFocus,
     onBlur,
     onChangeText: onChange,
     placeholder,
-    // So the form can focus the field, as the one before it moves on (`setFocus`).
-    ref,
     value: typeof value === 'string' ? value : '',
-    variant: isOnCard ? 'secondary' : 'primary',
     ...returnProps(onReturn),
     ...KINDS[kind],
+  };
+  const error = fieldState.error?.message;
+
+  return isInGroup ? (
+    <GroupedInput
+      description={description}
+      error={error}
+      input={input}
+      inputRef={ref}
+      isDisabled={isDisabled}
+      isMultiline={kind === 'note' || kind === 'paragraph'}
+      isStacked={isStacked}
+      label={label}
+      prefix={prefix}
+    />
+  ) : (
+    <BoxedInput
+      description={description}
+      error={error}
+      input={input}
+      inputRef={ref}
+      isDisabled={isDisabled}
+      isLabelHidden={isLabelHidden}
+      isOnCard={isOnCard}
+      label={label}
+      prefix={prefix}
+    />
+  );
+}
+
+type InputParts = {
+  label: string;
+  /** What the text input is given: its words, its keyboard, what Return does. */
+  input: TextInputProps;
+  /** So the form can focus the field, as the one before it moves on (`setFocus`). */
+  inputRef: Ref<TextInputInstance>;
+  prefix: string | undefined;
+  error: string | undefined;
+  description: string | undefined;
+  isDisabled: boolean | undefined;
+};
+
+type BoxedInputProps = InputParts & { isOnCard: boolean; isLabelHidden: boolean };
+
+/** A label over a boxed input, its explanation or refusal under it, as HeroUI draws a field. */
+function BoxedInput({
+  label,
+  input,
+  inputRef,
+  prefix,
+  error,
+  description,
+  isDisabled,
+  isOnCard,
+  isLabelHidden,
+}: BoxedInputProps) {
+  const isInvalid = error !== undefined;
+  const box = {
+    ...input,
+    ref: inputRef,
+    variant: isOnCard ? 'secondary' : 'primary',
+    className: isInvalid ? undefined : FOCUS_IN_TEXT,
   } as const;
 
   return (
-    <TextField isDisabled={isDisabled} isInvalid={fieldState.invalid}>
+    <TextField isDisabled={isDisabled} isInvalid={isInvalid}>
       {!isLabelHidden && <Label>{label}</Label>}
       {prefix === undefined ? (
-        <Input {...input} />
+        <Input {...box} />
       ) : (
         // The currency sits in the field, before the figure, as a till's display shows it.
         <InputGroup>
           <InputGroup.Prefix isDecorative>
             <Text className="text-base text-muted">{prefix}</Text>
           </InputGroup.Prefix>
-          <InputGroup.Input {...input} />
+          <InputGroup.Input {...box} />
         </InputGroup>
       )}
-      {description !== undefined && !fieldState.invalid && <Description>{description}</Description>}
-      <FieldError>{fieldState.error?.message}</FieldError>
+      {description !== undefined && !isInvalid && <Description>{description}</Description>}
+      <FieldError>{error}</FieldError>
     </TextField>
   );
+}
+
+type GroupedInputProps = InputParts & { isMultiline: boolean; isStacked: boolean };
+
+/**
+ * A field as a row of a `FormGroup` (decision 1080): its label at the start and what's typed at
+ * the end, in the text colour, with no box of its own; a note, a paragraph or a line of words
+ * under its label, across the row. An amount's currency sits just before its figure.
+ */
+function GroupedInput({
+  label,
+  input,
+  inputRef,
+  prefix,
+  error,
+  description,
+  isDisabled,
+  isMultiline,
+  isStacked,
+}: GroupedInputProps) {
+  const [placeholder, accent] = useThemeColor(['field-placeholder', 'accent']);
+  const isAcross = isMultiline || isStacked;
+  const field = (
+    <TextInput
+      {...input}
+      className={cn(
+        // Inter, as every other word on the row: a bare TextInput draws in the system's font.
+        'font-normal text-base text-foreground',
+        inputLayout({ isMultiline, isStacked, hasPrefix: prefix !== undefined }),
+        isDisabled === true && 'opacity-50',
+      )}
+      editable={isDisabled !== true}
+      placeholderTextColor={placeholder}
+      ref={inputRef}
+      selectionColor={accent}
+      // A line height lowers a one-line field's text on iOS, off its label's line: left to the
+      // field, the text centres on the row as the label does.
+      style={isMultiline ? input.style : { lineHeight: undefined }}
+      textAlignVertical={isMultiline ? 'top' : 'center'}
+    />
+  );
+
+  return (
+    <FieldRow description={description} error={error} isStacked={isAcross} label={label}>
+      {prefix === undefined || isAcross ? (
+        field
+      ) : (
+        <View className="flex-1 flex-row items-center justify-end gap-1.5">
+          <Text className="text-base text-muted">{prefix}</Text>
+          {field}
+        </View>
+      )}
+    </FieldRow>
+  );
+}
+
+type LayoutArgs = { isMultiline: boolean; isStacked: boolean; hasPrefix: boolean };
+
+/** Where the typed words sit: across the row under the label, or at its end. */
+function inputLayout({ isMultiline, isStacked, hasPrefix }: LayoutArgs): string {
+  if (isMultiline) {
+    return 'min-h-16 py-1';
+  }
+
+  if (isStacked) {
+    return 'min-h-10 py-1';
+  }
+
+  // After a currency the figure sizes to itself, so the two read together at the end.
+  return hasPrefix ? 'min-h-12 min-w-16 shrink py-3 text-right' : 'min-h-12 flex-1 py-3 text-right';
 }
 
 type NoticeProps = {

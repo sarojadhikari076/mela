@@ -128,6 +128,8 @@ export type Profile = {
   links: string[];
   logoUrl: string | null;
   upcomingCount: number;
+  /** An organiser's own colour, which their page wears (decision 1080); null for anyone else. */
+  brandColor: string | null;
 };
 
 async function readProfile(kind: ProfileKind, slug: string): Promise<Profile> {
@@ -146,7 +148,7 @@ async function readProfile(kind: ProfileKind, slug: string): Promise<Profile> {
         bodyOf(await publicDiscoveryControllerArtist({ client: api, path }), 'The artist'),
       );
 
-      return { ...artist, detail: '', about: '', links: [], logoUrl: null };
+      return { ...artist, detail: '', about: '', links: [], logoUrl: null, brandColor: null };
     }
     case 'venue': {
       const venue = publicVenueSchema.parse(
@@ -159,6 +161,7 @@ async function readProfile(kind: ProfileKind, slug: string): Promise<Profile> {
         about: '',
         links: [],
         logoUrl: null,
+        brandColor: null,
       };
     }
     case 'city': {
@@ -166,7 +169,7 @@ async function readProfile(kind: ProfileKind, slug: string): Promise<Profile> {
         bodyOf(await publicDiscoveryControllerCity({ client: api, path }), 'The city'),
       );
 
-      return { ...city, detail: '', about: '', links: [], logoUrl: null };
+      return { ...city, detail: '', about: '', links: [], logoUrl: null, brandColor: null };
     }
   }
 }

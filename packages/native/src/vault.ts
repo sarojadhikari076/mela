@@ -38,22 +38,22 @@ const open = new Map<string, SQLiteDatabase>();
 const fileOf = (app: NativeApp, userId: string) => `mela-${app}-${userId}.db`;
 const keyOf = (app: NativeApp, userId: string) => `mela-${app}_db-key-${userId}`;
 
-/** The account's key, made the first time its database opens. */
-function keyFor(app: NativeApp, userId: string): string {
-  const name = keyOf(app, userId);
-  const kept = SecureStore.getItem(name, KEY_ACCESS);
-
-  if (kept !== null && HEX_KEY.test(kept)) {
-    return kept;
-  }
-
+/** A new key, written over any the account had, before a database is made with it. */
+function newKeyFor(app: NativeApp, userId: string): string {
   const made = Array.from(getRandomBytes(32), (byte) => byte.toString(16).padStart(2, '0')).join(
     '',
   );
 
-  SecureStore.setItem(name, made, KEY_ACCESS);
+  SecureStore.setItem(keyOf(app, userId), made, KEY_ACCESS);
 
   return made;
+}
+
+/** The account's key, made the first time its database opens. */
+function keyFor(app: NativeApp, userId: string): string {
+  const kept = SecureStore.getItem(keyOf(app, userId), KEY_ACCESS);
+
+  return kept !== null && HEX_KEY.test(kept) ? kept : newKeyFor(app, userId);
 }
 
 function migrate(database: SQLiteDatabase): void {
@@ -73,13 +73,24 @@ function migrate(database: SQLiteDatabase): void {
   });
 }
 
-function openKeyed(app: NativeApp, userId: string): SQLiteDatabase {
+function openKeyed(app: NativeApp, userId: string, key: string): SQLiteDatabase {
   const database = openDatabaseSync(fileOf(app, userId));
 
-  // A raw key, checked to be hex above, so SQLCipher skips its key derivation. PRAGMA takes no
-  // bound parameters, which is why the format is checked rather than escaped.
-  database.execSync(`PRAGMA key = "x'${keyFor(app, userId)}'"`);
-  migrate(database);
+  try {
+    // A raw key, checked to be hex above, so SQLCipher skips its key derivation. PRAGMA takes no
+    // bound parameters, which is why the format is checked rather than escaped.
+    database.execSync(`PRAGMA key = "x'${key}'"`);
+    migrate(database);
+  } catch (error) {
+    // Closed before anything else is tried, as an open handle keeps the file from being deleted.
+    try {
+      database.closeSync();
+    } catch {
+      // Already closed.
+    }
+
+    throw error;
+  }
 
   return database;
 }
@@ -106,14 +117,17 @@ export function openAccountDatabase(app: NativeApp, userId: string): SQLiteDatab
   let database: SQLiteDatabase;
 
   try {
-    database = openKeyed(app, userId);
+    database = openKeyed(app, userId, keyFor(app, userId));
   } catch (error) {
     if (!isNotOpenedByItsKey(error)) {
       throw error;
     }
 
-    deleteAccountDatabase(app, userId);
-    database = openKeyed(app, userId);
+    // The file goes and a new key is written in its place before the new file is made with it
+    // (decision 1080): deleting the old key in the background, as signing out does, would land
+    // after the new file was made and lose it again at the next launch.
+    deleteDatabaseSync(name);
+    database = openKeyed(app, userId, newKeyFor(app, userId));
   }
 
   open.set(name, database);

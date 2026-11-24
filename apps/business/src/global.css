@@ -5,6 +5,8 @@
 @import '@mela/native/theme.css';
 /* The phone's own shapes: HeroUI Native's radius, not the web's (decision 1015). */
 @import '@mela/native/shape.css';
+/* Every field's hairline edge, in both themes and on a card too (decision 1080). */
+@import '@mela/native/fields.css';
 /* Line heights that keep Nepali's marks whole on iOS (decision 989), and the page title's size. */
 @import '@mela/native/type.css';
 

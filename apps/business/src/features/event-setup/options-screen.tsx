@@ -1,13 +1,13 @@
 import { OPTION_GROUP_PRESETS, type OptionGroupView, type TicketTypeView } from '@mela/contracts';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
-import { Icon } from '@mela/native/ui/icon';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { SettingsPage } from '@mela/native/ui/settings-page';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
-import { Button } from 'heroui-native';
 import { useTranslations } from 'use-intl';
+
+import { HeaderActions } from '../../shared/header-actions';
 
 /** Each preset's words, in the order `OPTION_GROUP_PRESETS` lists them. */
 const PRESET_WORDS = ['tshirt', 'access', 'dietary', 'vehicle'] as const;
@@ -60,7 +60,7 @@ function GroupLine({ group, tickets, onOpen }: GroupLineProps) {
 /**
  * An event's options (decision 1023), the questions buyers answer such as T-shirt size: each with
  * how it's answered and the tickets that ask it, opened to edit or remove. With none yet, a common
- * one to start from, as on the web.
+ * one to start from, as on the web. Adding one is the "+" in the page's bar (decision 1080).
  */
 export function OptionsScreen(props: OptionsScreenProps) {
   const t = useTranslations('options');
@@ -110,15 +110,12 @@ export function OptionsScreen(props: OptionsScreenProps) {
 
   return (
     <SettingsPage>
+      <HeaderActions primary={{ label: t('addOption'), icon: 'add', onPress: props.onAdd }} />
       <ListCard look="inset">
         {groups.map((group) => (
           <GroupLine group={group} key={group.id} onOpen={props.onOpen} tickets={props.tickets} />
         ))}
       </ListCard>
-      <Button onPress={props.onAdd} variant="secondary">
-        <Icon name="add" size={17} tone="accent-soft-foreground" />
-        <Button.Label>{t('addOption')}</Button.Label>
-      </Button>
     </SettingsPage>
   );
 }

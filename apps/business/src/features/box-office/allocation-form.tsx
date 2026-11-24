@@ -1,12 +1,12 @@
 import type { AllocationView, EventStaffList, SetAllocations } from '@mela/contracts';
-import { Text } from '@mela/native/text';
-import { Button, Description, Input, Label, TextField } from 'heroui-native';
+import { FieldRow, FormGroup } from '@mela/native/ui/form-group';
+import { Button, cn, useThemeColor } from 'heroui-native';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Choice } from '../../shared/choice';
 import { Notice } from '../../shared/form-parts';
+import { SelectField } from '../../shared/select-field';
 
 import { changesOf, type AllocationTicket } from './holdings';
 
@@ -43,34 +43,48 @@ type TicketLineProps = {
   onChange: (value: string) => void;
 };
 
-/** One ticket's number for the seller, saying what limits it: what they've sold, and what's left. */
+/**
+ * One ticket's number for the seller, as a row of the group (decision 1080): the ticket's name at
+ * the start, the number at the end, and under it what limits it: what they've sold, and what's left.
+ */
 function TicketLine({ ticket, value, sold, onChange }: TicketLineProps) {
   const t = useTranslations('allocations.form');
+  const [placeholder, accent] = useThemeColor(['field-placeholder', 'accent']);
+  const isInvalid = !WHOLE.test(value.trim());
 
   return (
-    <TextField isInvalid={!WHOLE.test(value.trim())}>
-      <Label>{ticket.name}</Label>
-      <Input
+    <FieldRow
+      description={
+        sold > 0
+          ? t('fieldSoldHint', { sold, available: ticket.available })
+          : t('fieldHint', { available: ticket.available })
+      }
+      label={ticket.name}
+    >
+      <TextInput
         accessibilityLabel={ticket.name}
         autoComplete="off"
+        className={cn(
+          'min-h-12 flex-1 py-3 text-right font-normal text-base',
+          isInvalid ? 'text-danger' : 'text-foreground',
+        )}
         keyboardType="number-pad"
         onChangeText={onChange}
         placeholder="0"
+        placeholderTextColor={placeholder}
+        selectionColor={accent}
+        style={{ lineHeight: undefined }}
         value={value}
       />
-      <Description>
-        {sold > 0
-          ? t('fieldSoldHint', { sold, available: ticket.available })
-          : t('fieldHint', { available: ticket.available })}
-      </Description>
-    </TextField>
+    </FieldRow>
   );
 }
 
 /**
  * Sets several tickets aside for one seller in one save, which lands whole or not at all
  * (decisions 457 and 459), as the dashboard's drawer. Lowering a number hands places back to
- * everyone; a seller already holding some shows what they hold, to change rather than retype.
+ * everyone; a seller already holding some shows what they hold, to change rather than retype. The
+ * seller is a picker and the tickets one group of number rows (decision 1080).
  */
 export function AllocationForm({
   seller,
@@ -126,10 +140,8 @@ export function AllocationForm({
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
       {seller === null && (
-        <View className="gap-1">
-          <Choice
-            isLabelShown
-            isOpenEnded
+        <FormGroup footer={t('whoHint')}>
+          <SelectField
             label={t('who')}
             onChange={(chosen) => {
               setUserId(chosen);
@@ -141,17 +153,12 @@ export function AllocationForm({
               value: candidate.userId,
               label: candidate.name,
             }))}
-            value={userId}
+            value={userId === '' ? null : userId}
           />
-          <Text className="text-sm text-muted">{t('whoHint')}</Text>
-        </View>
+        </FormGroup>
       )}
       {userId !== '' && (
-        <View className="gap-4">
-          <View className="gap-0.5">
-            <Text className="text-base font-semibold text-foreground">{t('ticketsLabel')}</Text>
-            <Text className="text-sm text-muted">{t('ticketsHint')}</Text>
-          </View>
+        <FormGroup footer={t('ticketsHint')} title={t('ticketsLabel')}>
           {tickets.map((ticket) => (
             <TicketLine
               key={ticket.id}
@@ -163,7 +170,7 @@ export function AllocationForm({
               value={quantities[ticket.id] ?? ''}
             />
           ))}
-        </View>
+        </FormGroup>
       )}
       <Button
         isDisabled={isSaving || userId === ''}

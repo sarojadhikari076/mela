@@ -1,11 +1,12 @@
 import { APPOINTMENT_KINDS, type AppointmentKind } from '@mela/contracts';
 import { addDays, dateInNepal } from '@mela/i18n';
-import { Button, Label, TagGroup, TextArea, TextField } from 'heroui-native';
+import { Segment } from '@mela/native/ui/segment';
+import { Button, useThemeColor } from 'heroui-native';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Notice } from '../../shared/form-parts';
+import { FieldRow, FormGroup, Notice, WideRow } from '../../shared/form-parts';
 import { WhenField } from '../../shared/when-field';
 
 export type AppointmentValues = { kind: AppointmentKind; at: Date; note: string };
@@ -21,8 +22,13 @@ type AppointmentFormProps = {
   now?: Date;
 };
 
-/** A visit to see the hall or a tasting of the menu, at a day and time in Nepal's clock. */
+/**
+ * A visit to see the hall or a tasting of the menu, at a day and time in Nepal's clock: the kind
+ * a segmented choice, the time its sheet's calendar with Bikram Sambat days, and the note under
+ * its label, all rows of one card (decision 1080).
+ */
 export function AppointmentForm({ onSend, now = new Date() }: AppointmentFormProps) {
+  const [placeholder, accent] = useThemeColor(['field-placeholder', 'accent']);
   const t = useTranslations('bookings.booking');
   const slot = useTranslations('slot');
   const kinds = useTranslations('bookings.appointmentKind');
@@ -37,46 +43,40 @@ export function AppointmentForm({ onSend, now = new Date() }: AppointmentFormPro
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <TagGroup
-        accessibilityLabel={t('appointmentKind')}
-        onSelectionChange={(keys) => {
-          const kind = APPOINTMENT_KINDS.find((each) => keys.has(each));
-
-          if (kind) {
-            setValues((before) => ({ ...before, kind }));
-          }
-        }}
-        selectedKeys={[values.kind]}
-        selectionMode="single"
-      >
-        <Label>{t('appointmentKind')}</Label>
-        <TagGroup.List>
-          {APPOINTMENT_KINDS.map((kind) => (
-            <TagGroup.Item key={kind} id={kind}>
-              {kinds(kind)}
-            </TagGroup.Item>
-          ))}
-        </TagGroup.List>
-      </TagGroup>
-      <WhenField
-        description={t('appointmentAtHint')}
-        label={t('appointmentAt')}
-        onChange={(at) => {
-          setValues((before) => ({ ...before, at }));
-        }}
-        value={values.at}
-      />
-      <TextField>
-        <Label>{t('appointmentNote')}</Label>
-        <TextArea
-          accessibilityLabel={t('appointmentNote')}
-          maxLength={1_000}
-          onChangeText={(note) => {
-            setValues((before) => ({ ...before, note }));
+      <FormGroup>
+        <WideRow>
+          <Segment
+            label={t('appointmentKind')}
+            onChange={(kind) => {
+              setValues((before) => ({ ...before, kind }));
+            }}
+            options={APPOINTMENT_KINDS.map((kind) => ({ value: kind, label: kinds(kind) }))}
+            value={values.kind}
+          />
+        </WideRow>
+        <WhenField
+          label={t('appointmentAt')}
+          onChange={(at) => {
+            setValues((before) => ({ ...before, at }));
           }}
-          value={values.note}
+          value={values.at}
         />
-      </TextField>
+        <FieldRow isStacked label={t('appointmentNote')}>
+          <TextInput
+            accessibilityLabel={t('appointmentNote')}
+            className="min-h-16 py-1 text-base font-normal text-foreground"
+            maxLength={1_000}
+            multiline
+            onChangeText={(note) => {
+              setValues((before) => ({ ...before, note }));
+            }}
+            placeholderTextColor={placeholder}
+            selectionColor={accent}
+            style={{ textAlignVertical: 'top' }}
+            value={values.note}
+          />
+        </FieldRow>
+      </FormGroup>
       <Button
         isDisabled={isSending}
         onPress={() => {

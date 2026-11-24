@@ -4,7 +4,7 @@ import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { QuickActions } from '@mela/native/ui/quick-actions';
 import { ScreenTitle } from '@mela/native/ui/screen-title';
-import { RowsSkeleton } from '@mela/native/ui/skeletons';
+import { FormSkeleton } from '@mela/native/ui/skeletons';
 import { Button, Spinner } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -142,11 +142,11 @@ export function CheckoutLoading({ isError, onRetry }: LoadingProps) {
   const words = useTranslations('common');
 
   return (
-    <View className="flex-1 justify-center px-5">
+    <View className={isError ? 'flex-1 justify-center px-5' : 'flex-1 px-5 pt-3'}>
       {isError ? (
         <ErrorState onRetry={onRetry} retry={words('retry')} title={t('unreachable')} />
       ) : (
-        <RowsSkeleton rows={4} />
+        <FormSkeleton groups={[2, 4]} />
       )}
     </View>
   );

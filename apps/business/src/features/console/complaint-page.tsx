@@ -5,6 +5,7 @@ import {
 } from '@mela/contracts';
 import { COMPLAINT_CATEGORY_LABELS, COMPLAINT_STATUS_LABELS, formatDate } from '@mela/i18n';
 import { Text } from '@mela/native/text';
+import { FormGroup } from '@mela/native/ui/form-group';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { SettingsPage } from '@mela/native/ui/settings-page';
@@ -37,15 +38,11 @@ function ReplyForm({ language, onReply }: ReplyFormProps) {
   );
 
   return (
-    <View className="gap-3">
+    <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        control={control}
-        description={`Emailed to them as written. They wrote in ${language}.`}
-        kind="paragraph"
-        label="Reply"
-        name="text"
-      />
+      <FormGroup footer={`Emailed to them as written. They wrote in ${language}.`}>
+        <FormField control={control} kind="paragraph" label="Reply" name="text" />
+      </FormGroup>
       <Button isDisabled={isSending} onPress={send}>
         Send reply
       </Button>
@@ -134,7 +131,7 @@ export function ComplaintPage({
         <ReplyForm language={LANGUAGE_NAMES[complaint.language]} onReply={onReply} />
       )}
       {isOpen && onAssign !== undefined && onResolve !== undefined && (
-        <View className="gap-3">
+        <View className="gap-5">
           <Button onPress={onAssign} variant="secondary">
             {isMine ? 'Hand it back' : 'Take it'}
           </Button>

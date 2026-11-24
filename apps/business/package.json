@@ -73,6 +73,7 @@
     "react-native-gesture-handler": "catalog:mobile",
     "react-native-reanimated": "catalog:mobile",
     "react-native-safe-area-context": "catalog:mobile",
+    "react-native-sortables": "catalog:mobile",
     "react-native-screens": "catalog:mobile",
     "react-native-svg": "catalog:mobile",
     "react-native-worklets": "catalog:mobile",

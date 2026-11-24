@@ -1,6 +1,5 @@
-import { Description, Label, Surface, Switch } from 'heroui-native';
+import { FormGroup, SwitchRow, useIsInFormGroup } from '@mela/native/ui/form-group';
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
-import { View } from 'react-native';
 
 type SwitchFieldProps<Values extends FieldValues, Output> = {
   control: Control<Values, unknown, Output>;
@@ -10,24 +9,23 @@ type SwitchFieldProps<Values extends FieldValues, Output> = {
   description: string;
 };
 
-/** A yes or no a form asks, such as emailing the tickets, with what saying yes does. */
+/**
+ * A yes or no a form asks, such as emailing the tickets, with what saying yes does: a row of its
+ * group, or a card of its own where it stands alone (decision 1080).
+ */
 export function SwitchField<Values extends FieldValues, Output>({
   control,
   name,
   label,
   description,
 }: SwitchFieldProps<Values, Output>) {
+  const isInGroup = useIsInFormGroup();
   const {
     field: { value, onChange },
   } = useController({ control, name });
-
-  return (
-    <Surface className="flex-row items-center gap-4">
-      <View className="flex-1 gap-1">
-        <Label>{label}</Label>
-        <Description>{description}</Description>
-      </View>
-      <Switch accessibilityLabel={label} isSelected={value === true} onSelectedChange={onChange} />
-    </Surface>
+  const row = (
+    <SwitchRow description={description} label={label} onChange={onChange} value={value === true} />
   );
+
+  return isInGroup ? row : <FormGroup>{row}</FormGroup>;
 }

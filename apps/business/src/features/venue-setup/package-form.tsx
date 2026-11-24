@@ -9,7 +9,6 @@ import {
   type MenuPackageView,
 } from '@mela/contracts';
 import { currencySymbol } from '@mela/i18n';
-import { Section } from '@mela/native/ui/section';
 import { parseAmount } from '@mela/pricing';
 import { useState } from 'react';
 import { useController, useFieldArray, useForm, type Control } from 'react-hook-form';
@@ -19,9 +18,9 @@ import { z } from 'zod';
 
 import { amountText } from '../../shared/amount-text';
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { FormField, Notice } from '../../shared/form-parts';
+import { FormField, FormGroup, Notice, SwitchRow } from '../../shared/form-parts';
 
-import { AddLineButton, FormButtons, LineField, SwitchCard } from './venue-form-parts';
+import { AddLineButton, FormButtons, LineField } from './venue-form-parts';
 
 type PackageWords = ReturnType<typeof useTranslations<'venue.package'>>;
 
@@ -84,7 +83,8 @@ type MenuProps = { control: Control<PackageValues> };
 
 /**
  * The menu, a dish a line, each with its own minus, and Add a dish under them up to the card's
- * forty: a list that grows down the sheet, never a wall of text to edit by the character.
+ * forty, as the rows of one card: a list that grows down the sheet, never a wall of text to edit
+ * by the character.
  */
 function Menu({ control }: MenuProps) {
   const t = useTranslations('venue.package');
@@ -92,30 +92,28 @@ function Menu({ control }: MenuProps) {
   const dishes = useFieldArray({ control, name: 'menu' });
 
   return (
-    <Section footer={t('menuHint')} title={t('menu')}>
-      <View className="gap-3">
-        {dishes.fields.map((dish, index) => (
-          <LineField
-            control={control}
-            key={dish.id}
-            label={words('dish', { number: index + 1 })}
-            name={`menu.${index}.line`}
-            onRemove={() => {
-              dishes.remove(index);
-            }}
-            removeLabel={words('removeDish', { number: index + 1 })}
-          />
-        ))}
-        {dishes.fields.length < MAX_MENU_LINES && (
-          <AddLineButton
-            label={words('addDish')}
-            onPress={() => {
-              dishes.append({ line: '' }, { shouldFocus: true });
-            }}
-          />
-        )}
-      </View>
-    </Section>
+    <FormGroup footer={t('menuHint')} title={t('menu')}>
+      {dishes.fields.map((dish, index) => (
+        <LineField
+          control={control}
+          key={dish.id}
+          label={words('dish', { number: index + 1 })}
+          name={`menu.${index}.line`}
+          onRemove={() => {
+            dishes.remove(index);
+          }}
+          removeLabel={words('removeDish', { number: index + 1 })}
+        />
+      ))}
+      {dishes.fields.length < MAX_MENU_LINES && (
+        <AddLineButton
+          label={words('addDish')}
+          onPress={() => {
+            dishes.append({ line: '' }, { shouldFocus: true });
+          }}
+        />
+      )}
+    </FormGroup>
   );
 }
 
@@ -129,18 +127,19 @@ function IncludesHall({ control }: IncludesHallProps) {
   } = useController({ control, name: 'includesHall' });
 
   return (
-    <SwitchCard
-      hint={t('includesHallHint')}
-      isOn={value}
+    <SwitchRow
+      description={t('includesHallHint')}
       label={t('includesHall')}
       onChange={onChange}
+      value={value}
     />
   );
 }
 
 /**
  * A per-plate package (decision 1020): its name, the price a plate over a guaranteed minimum,
- * whether the hall is included, and the menu the kitchen cooks for it.
+ * whether the hall is included, and the menu the kitchen cooks for it: the money on one card and
+ * the dishes on another, a row each (decision 1080).
  */
 export function PackageForm({ currency, item, isFirst, onSave, onRemove }: PackageFormProps) {
   const t = useTranslations('venue.package');
@@ -160,16 +159,18 @@ export function PackageForm({ currency, item, isFirst, onSave, onRemove }: Packa
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField control={control} kind="itemName" label={t('name')} name="name" />
-      <FormField
-        control={control}
-        kind="amount"
-        label={words('pricePerPlate')}
-        name="price"
-        prefix={symbol}
-      />
-      <FormField control={control} kind="count" label={t('minimumPlates')} name="minimumPlates" />
-      <IncludesHall control={control} />
+      <FormGroup>
+        <FormField control={control} kind="itemName" label={t('name')} name="name" />
+        <FormField
+          control={control}
+          kind="amount"
+          label={words('pricePerPlate')}
+          name="price"
+          prefix={symbol}
+        />
+        <FormField control={control} kind="count" label={t('minimumPlates')} name="minimumPlates" />
+        <IncludesHall control={control} />
+      </FormGroup>
       <Menu control={control} />
       <FormButtons
         isBusy={formState.isSubmitting}

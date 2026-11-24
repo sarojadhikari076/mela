@@ -152,22 +152,10 @@ export function EventSettingsScreen(props: EventSettingsScreenProps) {
         </ListCard>
       </Section>
       {problem !== null && <Notice status="danger" title={problem} />}
-      <Section title={t('tabs.details')}>
-        <View className="gap-5">
-          <BasicsFields control={control} />
-          <DetailsFields control={control} />
-        </View>
-      </Section>
-      <Section title={t('tabs.schedule')}>
-        <View className="gap-5">
-          <WhereFields control={control} />
-        </View>
-      </Section>
-      <Section title={t('tabs.rules')}>
-        <View className="gap-5">
-          <SellingFields canList={props.canList} control={control} />
-        </View>
-      </Section>
+      <BasicsFields control={control} title={t('tabs.details')} />
+      <DetailsFields control={control} />
+      <WhereFields control={control} title={t('tabs.schedule')} />
+      <SellingFields canList={props.canList} control={control} title={t('tabs.rules')} />
       <Button
         isDisabled={formState.isSubmitting || !formState.isDirty}
         onPress={() => {

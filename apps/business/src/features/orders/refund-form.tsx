@@ -8,19 +8,20 @@ import {
   type RefundSelection,
 } from '@mela/contracts';
 import { currencySymbol, formatMoney } from '@mela/i18n';
-import { Text } from '@mela/native/text';
 import { Icon } from '@mela/native/ui/icon';
-import { ListCard, ListRow } from '@mela/native/ui/row';
+import { Segment } from '@mela/native/ui/segment';
 import { HeadlineFigure } from '@mela/native/ui/stat';
 import { parseAmount } from '@mela/pricing';
 import { randomUUID } from 'expo-crypto';
-import { Button, Description, InputGroup, Label, Surface, Switch, TextField } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useState } from 'react';
+import { useForm, useWatch, type Control } from 'react-hook-form';
 import { Alert, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Choice } from '../../shared/choice';
-import { Notice } from '../../shared/form-parts';
+import { ChoicesField } from '../../shared/choices-field';
+import { FormField, FormGroup, Notice, SwitchRow, WideRow } from '../../shared/form-parts';
+import { SelectField } from '../../shared/select-field';
 
 import { useRefundQuote, type AskQuote } from './use-refund-quote';
 
@@ -44,6 +45,9 @@ type Choices = {
   amountText: string;
 };
 
+/** What's typed or ticked as a field of the form, rather than switched: the amount and the tickets. */
+type Typed = Pick<Choices, 'amountText'> & { ticketIds: string[] };
+
 /**
  * What the choices ask for, as the API reads it (`refundKindRules`), or null when they name
  * nothing yet or more money than is left. The server works out every amount but a typed one.
@@ -64,131 +68,127 @@ const selectionOf = (choices: Choices, order: OrderDetail): RefundSelection | nu
 const refundableTickets = (order: OrderDetail) =>
   order.tickets.filter(({ status, isRefunding }) => status === 'VALID' && !isRefunding);
 
-type TicketChoiceProps = {
+type FieldsProps = {
   order: OrderDetail;
-  chosen: readonly string[];
-  onToggle: (ticketId: string) => void;
+  kind: Kind;
+  control: Control<Typed>;
 };
 
 /**
- * The tickets left to refund, as a list of choices iOS ticks (decision 1015): each a row with a
- * tick at its end once chosen, a tap anywhere on its line to change it.
+ * What a kind of refund asks (decision 1080): the tickets, as a picker field that says how many
+ * are chosen rather than a list of every ticket, or an amount at the end of its row.
  */
-function TicketChoice({ order, chosen, onToggle }: TicketChoiceProps) {
-  return (
-    <ListCard look="inset">
-      {refundableTickets(order).map((ticket) => {
-        const isChosen = chosen.includes(ticket.id);
-
-        return (
-          <ListRow
-            accessibilityLabel={`${ticket.name}, ${ticket.manualCode}`}
-            isSelected={isChosen}
-            key={ticket.id}
-            onPress={() => {
-              onToggle(ticket.id);
-            }}
-            subtitle={`${ticket.name} · ${ticket.manualCode}`}
-            title={ticket.holderName.trim() || ticket.name}
-            trailing={
-              isChosen ? <Icon name="check" size={17} tone="accent" weight="semibold" /> : undefined
-            }
-          />
-        );
-      })}
-    </ListCard>
-  );
-}
-
-type ToggleProps = {
-  label: string;
-  hint: string;
-  isOn: boolean;
-  onChange: (isOn: boolean) => void;
-};
-
-/** One on-or-off choice, with what it does under it. */
-function Toggle({ label, hint, isOn, onChange }: ToggleProps) {
-  return (
-    <Surface className="flex-row items-center gap-4">
-      <View className="flex-1 gap-1">
-        <Label>{label}</Label>
-        <Description>{hint}</Description>
-      </View>
-      <Switch accessibilityLabel={label} isSelected={isOn} onSelectedChange={onChange} />
-    </Surface>
-  );
-}
-
-type FieldsProps = {
-  order: OrderDetail;
-  choices: Choices;
-  onChange: (part: Partial<Choices>) => void;
-};
-
-/** What a kind of refund asks: tickets to choose, an amount, or the fee and the places. */
-function KindFields({ order, choices, onChange }: FieldsProps) {
+function KindFields({ order, kind, control }: FieldsProps) {
   const t = useTranslations('orders.refund');
 
-  if (choices.kind === 'AMOUNT') {
+  if (kind === 'AMOUNT') {
     return (
-      <TextField>
-        <Label>{t('amount')}</Label>
-        {/* The currency in the field before the figure, the keyboard up as it opens (1015). */}
-        <InputGroup>
-          <InputGroup.Prefix isDecorative>
-            <Text className="text-base text-muted">
-              {currencySymbol(order.refundable.currency)}
-            </Text>
-          </InputGroup.Prefix>
-          <InputGroup.Input
-            accessibilityLabel={t('amount')}
-            autoFocus
-            keyboardType="decimal-pad"
-            onChangeText={(amountText) => {
-              onChange({ amountText });
-            }}
-            placeholder="0"
-            value={choices.amountText}
-          />
-        </InputGroup>
-        <Description>{t('amountHint', { most: formatMoney(order.refundable) })}</Description>
-      </TextField>
+      <FormGroup footer={t('amountHint', { most: formatMoney(order.refundable) })}>
+        {/* The currency in the row before the figure, the keyboard up as it opens (1015). */}
+        <FormField
+          autoFocus
+          control={control}
+          kind="amount"
+          label={t('amount')}
+          name="amountText"
+          placeholder="0"
+          prefix={currencySymbol(order.refundable.currency)}
+        />
+      </FormGroup>
     );
   }
 
+  if (kind === 'ITEMS') {
+    return (
+      <FormGroup>
+        <ChoicesField
+          control={control}
+          label={t('tickets')}
+          name="ticketIds"
+          noneLabel={t('noTickets')}
+          options={refundableTickets(order).map((ticket) => ({
+            value: ticket.id,
+            label: `${ticket.holderName.trim() || ticket.name} · ${ticket.manualCode}`,
+          }))}
+        />
+      </FormGroup>
+    );
+  }
+
+  return null;
+}
+
+type OptionsProps = {
+  kind: Kind;
+  switches: Pick<Choices, 'includeFees' | 'returnToSale'>;
+  isUsed: boolean;
+  overrideScanned: boolean;
+  reason: Reason;
+  onSwitch: (part: Partial<Pick<Choices, 'includeFees' | 'returnToSale'>>) => void;
+  onUsed: (isOn: boolean) => void;
+  onReason: (reason: Reason) => void;
+};
+
+/**
+ * What goes with the refund, as one group of rows rather than a card to each switch (decision
+ * 1080): the booking fee and the places for a refund of tickets, a used ticket on purpose, and why,
+ * as a menu.
+ */
+function RefundOptions({
+  kind,
+  switches,
+  isUsed,
+  overrideScanned,
+  reason,
+  onSwitch,
+  onUsed,
+  onReason,
+}: OptionsProps) {
+  const t = useTranslations('orders.refund');
+  const words = useTranslations('orders');
+
   return (
-    <>
-      {choices.kind === 'ITEMS' && (
-        <TicketChoice
-          chosen={choices.ticketIds}
-          onToggle={(ticketId) => {
-            onChange({
-              ticketIds: choices.ticketIds.includes(ticketId)
-                ? choices.ticketIds.filter((chosen) => chosen !== ticketId)
-                : [...choices.ticketIds, ticketId],
-            });
+    <FormGroup>
+      {kind !== 'AMOUNT' && (
+        <SwitchRow
+          description={t('feeHint')}
+          label={t('fee')}
+          onChange={(includeFees) => {
+            onSwitch({ includeFees });
           }}
-          order={order}
+          value={switches.includeFees}
         />
       )}
-      <Toggle
-        hint={t('feeHint')}
-        isOn={choices.includeFees}
-        label={t('fee')}
-        onChange={(includeFees) => {
-          onChange({ includeFees });
+      {kind !== 'AMOUNT' && (
+        <SwitchRow
+          description={t('sellAgainHint')}
+          label={t('sellAgain')}
+          onChange={(returnToSale) => {
+            onSwitch({ returnToSale });
+          }}
+          value={switches.returnToSale}
+        />
+      )}
+      {isUsed && (
+        <SwitchRow
+          description={t('usedHint')}
+          label={t('usedToo')}
+          onChange={onUsed}
+          value={overrideScanned}
+        />
+      )}
+      <SelectField
+        label={t('reason')}
+        onChange={(chosen) => {
+          onReason(chosen as Reason);
         }}
+        options={REFUND_REASONS.map((value) => ({
+          value,
+          label: words(`order.refundReason.${value}`),
+        }))}
+        value={reason}
       />
-      <Toggle
-        hint={t('sellAgainHint')}
-        isOn={choices.returnToSale}
-        label={t('sellAgain')}
-        onChange={(returnToSale) => {
-          onChange({ returnToSale });
-        }}
-      />
-    </>
+    </FormGroup>
   );
 }
 
@@ -204,21 +204,26 @@ const takesUsed = (order: OrderDetail, choices: Choices) =>
  * A refund of an order (doc 07; decisions 552 and 621), as the dashboard's: everything left, chosen
  * tickets, or an amount with every ticket left valid; the booking fee, and the places put back on
  * sale, if wanted; a used ticket only on purpose. The server quotes what the buyer gets back as the
- * choices settle, and the refund is sent once the amount is confirmed. The key follows the choice
+ * choices settle (laid out as groups of rows, decision 1080), and the refund is sent once the amount is confirmed. The key follows the choice
  * (decision 1057): the same refund sent again, after a dropped connection, keeps its key and
  * refunds once, and a changed choice gets a new one, so it isn't answered with the first refund.
  */
 export function RefundForm({ order, onQuote, onRefund, makeKey = randomUUID }: RefundFormProps) {
   const t = useTranslations('orders.refund');
-  const words = useTranslations('orders');
   const [keyFor] = useState(() => createRequestKeys(makeKey));
-  const [choices, setChoices] = useState<Choices>({
-    kind: 'FULL',
-    ticketIds: [],
+  const [switched, setSwitched] = useState({
+    kind: 'FULL' as Kind,
     includeFees: false,
     returnToSale: false,
-    amountText: '',
   });
+  // The amount and the chosen tickets are the form's fields (decision 1080).
+  const { control } = useForm<Typed>({ defaultValues: { amountText: '', ticketIds: [] } });
+  const typed = useWatch({ control });
+  const choices: Choices = {
+    ...switched,
+    amountText: typed.amountText ?? '',
+    ticketIds: typed.ticketIds ?? [],
+  };
   const [reason, setReason] = useState<Reason>('REQUESTED_BY_CUSTOMER');
   const [overrideScanned, setOverrideScanned] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -257,39 +262,30 @@ export function RefundForm({ order, onQuote, onRefund, makeKey = randomUUID }: R
 
   return (
     <View className="gap-5">
-      <Choice
-        isLabelShown
-        label={t('what')}
-        onChange={(kind) => {
-          setChoices((now) => ({ ...now, kind }));
+      <FormGroup title={t('what')}>
+        <WideRow>
+          <Segment
+            label={t('what')}
+            onChange={(kind) => {
+              setSwitched((now) => ({ ...now, kind }));
+            }}
+            options={REFUND_KINDS.map((value) => ({ value, label: t(`kind.${value}`) }))}
+            value={choices.kind}
+          />
+        </WideRow>
+      </FormGroup>
+      <KindFields control={control} kind={choices.kind} order={order} />
+      <RefundOptions
+        isUsed={isUsed}
+        kind={choices.kind}
+        onSwitch={(part) => {
+          setSwitched((now) => ({ ...now, ...part }));
         }}
-        options={REFUND_KINDS.map((value) => ({ value, label: t(`kind.${value}`) }))}
-        value={choices.kind}
-      />
-      <KindFields
-        choices={choices}
-        onChange={(part) => {
-          setChoices((now) => ({ ...now, ...part }));
-        }}
-        order={order}
-      />
-      {isUsed && (
-        <Toggle
-          hint={t('usedHint')}
-          isOn={overrideScanned}
-          label={t('usedToo')}
-          onChange={setOverrideScanned}
-        />
-      )}
-      <Choice
-        isLabelShown
-        label={t('reason')}
-        onChange={setReason}
-        options={REFUND_REASONS.map((value) => ({
-          value,
-          label: words(`order.refundReason.${value}`),
-        }))}
-        value={reason}
+        onUsed={setOverrideScanned}
+        onReason={setReason}
+        overrideScanned={overrideScanned}
+        reason={reason}
+        switches={choices}
       />
       {shownProblem !== null && <Notice status="danger" title={shownProblem} />}
       <RefundSubmit

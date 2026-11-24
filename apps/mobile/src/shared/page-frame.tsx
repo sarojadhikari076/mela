@@ -1,7 +1,7 @@
 import { BELOW_HEADER, SCROLLS_BELOW_HEADER, Screen } from '@mela/native/screen';
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import type { IconName } from '@mela/native/ui/icon';
-import { RowsSkeleton } from '@mela/native/ui/skeletons';
+import { DetailSkeleton } from '@mela/native/ui/skeletons';
 import type { ReactElement, ReactNode } from 'react';
 import { ScrollView, View, type RefreshControlProps } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -23,7 +23,7 @@ export function PageScroll({ children, hasFields = false, refreshControl }: Page
     <Screen edges={SCROLLS_BELOW_HEADER}>
       <ScrollView
         automaticallyAdjustKeyboardInsets={hasFields}
-        contentContainerClassName="gap-6 px-5 pb-3 pt-2"
+        contentContainerClassName="gap-5 px-5 pb-3 pt-2"
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode={hasFields ? 'interactive' : 'none'}
         keyboardShouldPersistTaps="handled"
@@ -43,6 +43,18 @@ export function Centred({ children }: CentredProps) {
   return (
     <Screen edges={BELOW_HEADER}>
       <View className="flex-1 justify-center px-5">{children}</View>
+    </Screen>
+  );
+}
+
+/**
+ * A page's bones while it's read, from the top where the page will land rather than centred, so
+ * nothing jumps as it arrives (decision 1080).
+ */
+export function Waiting({ children }: CentredProps) {
+  return (
+    <Screen edges={BELOW_HEADER}>
+      <View className="flex-1 px-5 pt-3">{children}</View>
     </Screen>
   );
 }
@@ -67,14 +79,20 @@ type LinkPageStateProps = {
 export function LinkPageState(props: LinkPageStateProps) {
   const words = useTranslations('common');
 
+  if (props.problem === null) {
+    return (
+      <Waiting>
+        <DetailSkeleton />
+      </Waiting>
+    );
+  }
+
   return (
     <Centred>
       {props.problem === 'refused' ? (
         <EmptyState description={props.refusedHint} icon={props.icon} title={props.refusedTitle} />
-      ) : props.problem === 'unreachable' ? (
-        <ErrorState onRetry={props.onRetry} retry={words('retry')} title={props.unreachableTitle} />
       ) : (
-        <RowsSkeleton rows={4} />
+        <ErrorState onRetry={props.onRetry} retry={words('retry')} title={props.unreachableTitle} />
       )}
     </Centred>
   );

@@ -51,7 +51,7 @@ export function Section({ title, description, link, action, footer, children }: 
   const end: SectionAction | ReactNode = link ?? action;
 
   return (
-    <View className="gap-2.5">
+    <View className="gap-2">
       <View className="gap-0.5">
         <View className="min-h-7 flex-row items-center justify-between gap-3">
           <Text

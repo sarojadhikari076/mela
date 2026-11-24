@@ -13,15 +13,14 @@ import {
   type OrganizationOffers,
 } from '@mela/contracts';
 import { Text } from '@mela/native/text';
-import { Segment } from '@mela/native/ui/segment';
-import { Button, Description, Label, PressableFeedback } from 'heroui-native';
+import { Button, PressableFeedback } from 'heroui-native';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useController, useForm, useWatch, type Control } from 'react-hook-form';
 import { View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 import type { z } from 'zod';
 
-import { FormField, Notice } from '../../shared/form-parts';
+import { ChoiceField, FormField, FormGroup, Notice } from '../../shared/form-parts';
 import { SelectField } from '../../shared/select-field';
 
 /** The country sets the currency and home zone on the API (decision 763), so neither is asked. */
@@ -50,25 +49,17 @@ export type CreateOrganisationFormProps = {
 
 type FieldProps = { control: Control<CreateOrganisationValues> };
 
-/** What the organisation runs, as three answers side by side, with what each means under them. */
+/** What the organisation runs: three answers under their name, what each means under the group. */
 function OffersField({ control }: FieldProps) {
   const t = useTranslations('offers');
-  const {
-    field: { value, onChange },
-  } = useController({ control, name: 'offers' });
-  const offers: OrganizationOffers = value;
 
   return (
-    <View className="gap-2">
-      <Label>{t('question')}</Label>
-      <Segment
-        label={t('question')}
-        onChange={onChange}
-        options={ORGANIZATION_OFFERS.map((each) => ({ value: each, label: t(`options.${each}`) }))}
-        value={offers}
-      />
-      <Description>{t(`hints.${offers}`)}</Description>
-    </View>
+    <ChoiceField
+      control={control}
+      label={t('question')}
+      name="offers"
+      options={ORGANIZATION_OFFERS.map((each) => ({ value: each, label: t(`options.${each}`) }))}
+    />
   );
 }
 
@@ -76,10 +67,9 @@ function OffersField({ control }: FieldProps) {
  * Where it is, which sets what its tickets sell in and the zone its days are read in: Nepal first
  * (decision 426), the rest by name in the reader's language, as the dashboard lists them.
  */
-function CountryField({ control, offers }: FieldProps & { offers: OrganizationOffers }) {
+function CountryField({ control }: FieldProps) {
   const t = useTranslations('createOrganisation');
   const names = useTranslations('countryNames');
-  const currencies = useTranslations('currencies');
   const locale = useLocale();
   const {
     field: { value, onChange },
@@ -94,31 +84,29 @@ function CountryField({ control, offers }: FieldProps & { offers: OrganizationOf
       (option) => option !== undefined,
     );
   }, [names, locale]);
-  const country = countryOf(value);
-  // Halls take no money through Mela (decision 427), so the note is for a seller of tickets alone.
-  const note = value === 'NP' && offers !== 'VENUE' ? t('rupeesComingSoon') : null;
 
-  return (
-    <SelectField
-      description={
-        country
-          ? [
-              t('countryHint', {
-                currency: currencies(country.currency),
-                zone: timeZoneLabel(country.timeZone),
-              }),
-              note,
-            ]
-              .filter((line) => line !== null)
-              .join('\n')
-          : undefined
-      }
-      label={t('country')}
-      onChange={onChange}
-      options={options}
-      value={value}
-    />
-  );
+  return <SelectField label={t('country')} onChange={onChange} options={options} value={value} />;
+}
+
+/** What the country sets: its currency and zone, and that rupees are coming, as the group's footnote. */
+function useCountryNote(country: string, offers: OrganizationOffers): string | undefined {
+  const t = useTranslations('createOrganisation');
+  const currencies = useTranslations('currencies');
+  const place = countryOf(country);
+  // Halls take no money through Mela (decision 427), so the note is for a seller of tickets alone.
+  const note = country === 'NP' && offers !== 'VENUE' ? t('rupeesComingSoon') : null;
+
+  return place
+    ? [
+        t('countryHint', {
+          currency: currencies(place.currency),
+          zone: timeZoneLabel(place.timeZone),
+        }),
+        note,
+      ]
+        .filter((line) => line !== null)
+        .join('\n')
+    : undefined;
 }
 
 type AddressLineProps = { address: string; onChange: () => void };
@@ -195,7 +183,10 @@ export function CreateOrganisationForm({
         country: countryForTimeZone(timeZone),
       },
     });
-  const [name, slug, offers] = useWatch({ control, name: ['name', 'slug', 'offers'] });
+  const [name, slug, offers, country] = useWatch({
+    control,
+    name: ['name', 'slug', 'offers', 'country'],
+  });
 
   // The address follows the name until the organiser changes it themselves.
   useEffect(() => {
@@ -219,12 +210,17 @@ export function CreateOrganisationForm({
       setProblem(answer.message);
     }
   });
+  const words = useTranslations('offers');
+  // What the answer to "What do you run?" means, then what the country sets (decision 1080).
+  const footnote = [words(`hints.${offers}`), useCountryNote(country, offers)]
+    .filter((line) => line !== undefined)
+    .join('\n');
   const showsAddressField = isEditingAddress || formState.errors.slug !== undefined;
 
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <View className="gap-2">
+      <FormGroup footer={footnote}>
         <FormField autoFocus control={control} kind="organisation" label={t('name')} name="name" />
         {showsAddressField ? (
           <FormField
@@ -236,16 +232,18 @@ export function CreateOrganisationForm({
             prefix={`${pageHost}/o/`}
           />
         ) : (
-          <AddressLine
-            address={`${pageHost}/o/${slug === '' ? '…' : slug}`}
-            onChange={() => {
-              setIsEditingAddress(true);
-            }}
-          />
+          <View className="px-4 py-3">
+            <AddressLine
+              address={`${pageHost}/o/${slug === '' ? '…' : slug}`}
+              onChange={() => {
+                setIsEditingAddress(true);
+              }}
+            />
+          </View>
         )}
-      </View>
-      <OffersField control={control} />
-      <CountryField control={control} offers={offers} />
+        <OffersField control={control} />
+        <CountryField control={control} />
+      </FormGroup>
       <View className="gap-3">
         <Button
           isDisabled={formState.isSubmitting}

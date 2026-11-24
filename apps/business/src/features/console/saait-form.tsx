@@ -1,5 +1,6 @@
 import { addSaaitDatesSchema, SAAIT_KINDS, type AddSaaitDates } from '@mela/contracts';
 import { bikramSambatMonth, SAAIT_KIND_LABELS } from '@mela/i18n';
+import { FormGroup } from '@mela/native/ui/form-group';
 import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -55,29 +56,25 @@ export function SaaitForm({ year, onAdd }: SaaitFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <ChoiceField
-        control={control}
-        label="Auspicious for"
-        name="kind"
-        options={SAAIT_KINDS.map((value) => ({ value, label: SAAIT_KIND_LABELS[value] }))}
-      />
-      <ChoiceField
-        control={control}
-        isOpenEnded
-        label={`Month of ${String(year)}`}
-        name="month"
-        options={Array.from({ length: 12 }, (_, index) => ({
-          value: String(index + 1),
-          label: bikramSambatMonth(index + 1),
-        }))}
-      />
-      <FormField
-        control={control}
-        description="Each day of the month, such as 3, 4, 12."
-        kind="reference"
-        label="Days"
-        name="days"
-      />
+      <FormGroup footer="Each day of the month, such as 3, 4, 12.">
+        <ChoiceField
+          control={control}
+          label="Auspicious for"
+          name="kind"
+          options={SAAIT_KINDS.map((value) => ({ value, label: SAAIT_KIND_LABELS[value] }))}
+        />
+        <ChoiceField
+          control={control}
+          isOpenEnded
+          label={`Month of ${String(year)}`}
+          name="month"
+          options={Array.from({ length: 12 }, (_, index) => ({
+            value: String(index + 1),
+            label: bikramSambatMonth(index + 1),
+          }))}
+        />
+        <FormField control={control} kind="reference" label="Days" name="days" />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting}
         onPress={() => {

@@ -1,0 +1,25 @@
+/*
+ * Where the phone's fields differ from the web's (decision 1080). HeroUI Native draws a field as a
+ * borderless fill, white on the page's near-white ground in light and a step lighter than black in
+ * dark, which left a field's edge at about 1.05:1 against what it sits on: on a card, a field
+ * vanished. Every field (inputs, text areas, pickers, search, the code boxes) now keeps a hairline
+ * edge in both themes, about 1.6:1 against both the page and a card, which reads as a field
+ * without turning a form into a grid of boxes; focus still draws HeroUI's accent ring over it.
+ * Colours stay the web's (`theme.css`, decision 987): only the edge is the phone's.
+ */
+@theme {
+  --field-border-width: 1px;
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --field-border: oklch(86% 0 27.99);
+    }
+
+    @variant dark {
+      --field-border: oklch(34% 0 27.99);
+      --field-background: oklch(17.5% 0 27.99);
+    }
+  }
+}

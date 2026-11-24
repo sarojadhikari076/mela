@@ -12,9 +12,9 @@ import {
   type Membership,
   type OrganizationOffers,
 } from '@mela/contracts';
-import { Section } from '@mela/native/ui/section';
+import { FieldRow } from '@mela/native/ui/form-group';
 import { Segment } from '@mela/native/ui/segment';
-import { Button, Description, FieldError, Label } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { View } from 'react-native';
@@ -22,7 +22,7 @@ import { useLocale, useTranslations } from 'use-intl';
 import { z } from 'zod';
 
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { FormField, Notice } from '../../shared/form-parts';
+import { FormField, FormGroup, Notice } from '../../shared/form-parts';
 import { SelectField } from '../../shared/select-field';
 import { zoneOptions } from '../../shared/zone-options';
 
@@ -81,28 +81,29 @@ function OffersField({ control, isTicketsLocked, error }: OffersFieldProps) {
   );
 
   return (
-    <View className="gap-2">
-      <Label>{t('label')}</Label>
-      <Segment
-        label={t('label')}
-        onChange={onChange}
-        options={choices.map((each) => ({ value: each, label: t(`options.${each}`) }))}
-        value={offers}
-      />
-      {error === undefined ? (
-        <Description>
-          {isTicketsLocked
-            ? `${t('stillSelling')} ${t('description')}`
-            : `${t(`hints.${offers}`)}. ${t('description')}`}
-        </Description>
-      ) : (
-        <FieldError isInvalid>{error}</FieldError>
-      )}
-    </View>
+    <FieldRow
+      description={
+        isTicketsLocked
+          ? `${t('stillSelling')} ${t('description')}`
+          : `${t(`hints.${offers}`)}. ${t('description')}`
+      }
+      error={error}
+      isStacked
+      label={t('label')}
+    >
+      <View className="pb-1 pt-1">
+        <Segment
+          label={t('label')}
+          onChange={onChange}
+          options={choices.map((each) => ({ value: each, label: t(`options.${each}`) }))}
+          value={offers}
+        />
+      </View>
+    </FieldRow>
   );
 }
 
-/** Country, currency and zone: three pickers, each long list searchable, none setting another. */
+/** Country, currency and zone, one group (decision 1080): three pickers, each long list searchable, none setting another. */
 function PlaceFields({ control }: FieldsProps) {
   const t = useTranslations('orgGeneral');
   const names = useTranslations('countryNames');
@@ -124,7 +125,7 @@ function PlaceFields({ control }: FieldsProps) {
   const zones = useMemo(() => zoneOptions(zone.value), [zone.value]);
 
   return (
-    <>
+    <FormGroup title={t('placeTitle')}>
       <SelectField
         description={t('countryHint')}
         label={t('country')}
@@ -146,7 +147,7 @@ function PlaceFields({ control }: FieldsProps) {
         options={zones}
         value={canonicalTimeZone(zone.value)}
       />
-    </>
+    </FormGroup>
   );
 }
 
@@ -182,41 +183,33 @@ export function GeneralForm({ organisation, isTicketsLocked, onSave }: GeneralFo
   });
 
   return (
-    <View className="gap-6">
+    <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <Section title={t('nameTitle')}>
-        <View className="gap-5">
-          <FormField
-            control={control}
-            description={t('nameHint')}
-            kind="organisation"
-            label={t('name')}
-            name="name"
-          />
-          <OffersField
-            control={control}
-            error={formState.errors.offers?.message}
-            // Only an organisation selling tickets now can have them held on (decision 903).
-            isTicketsLocked={isTicketsLocked && includesLine(organisation.offers, 'tickets')}
-          />
-        </View>
-      </Section>
-      <Section title={t('placeTitle')}>
-        <View className="gap-5">
-          <PlaceFields control={control} />
-        </View>
-      </Section>
-      <Section footer={t('supportHint')} title={t('contactTitle')}>
-        <View className="gap-5">
-          <FormField
-            control={control}
-            kind="theirEmail"
-            label={t('supportEmail')}
-            name="supportEmail"
-          />
-          <FormField control={control} kind="phone" label={t('supportPhone')} name="supportPhone" />
-        </View>
-      </Section>
+      <FormGroup title={t('nameTitle')}>
+        <FormField
+          control={control}
+          description={t('nameHint')}
+          kind="organisation"
+          label={t('name')}
+          name="name"
+        />
+        <OffersField
+          control={control}
+          error={formState.errors.offers?.message}
+          // Only an organisation selling tickets now can have them held on (decision 903).
+          isTicketsLocked={isTicketsLocked && includesLine(organisation.offers, 'tickets')}
+        />
+      </FormGroup>
+      <PlaceFields control={control} />
+      <FormGroup footer={t('supportHint')} title={t('contactTitle')}>
+        <FormField
+          control={control}
+          kind="theirEmail"
+          label={t('supportEmail')}
+          name="supportEmail"
+        />
+        <FormField control={control} kind="phone" label={t('supportPhone')} name="supportPhone" />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting || !formState.isDirty}
         onPress={() => {

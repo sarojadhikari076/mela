@@ -14,9 +14,9 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
-import { Choice } from '../../shared/choice';
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
+import { ChoiceField, FormField, FormGroup, Notice } from '../../shared/form-parts';
+import { SelectField } from '../../shared/select-field';
 
 type LogWords = ReturnType<typeof useTranslations<'issues'>>;
 
@@ -74,32 +74,28 @@ export function LogForm({ events, startEventId, onLog }: LogFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      {events.length > 1 && (
-        <Choice
-          isLabelShown
-          isOpenEnded
-          label={t('event')}
-          onChange={setEventId}
-          options={events.map(({ id, name }) => ({ value: id, label: name }))}
-          value={eventId}
+      <FormGroup footer={t('log.summaryHint')}>
+        {events.length > 1 && (
+          <SelectField
+            label={t('event')}
+            onChange={setEventId}
+            options={events.map(({ id, name }) => ({ value: id, label: name }))}
+            value={eventId}
+          />
+        )}
+        <ChoiceField
+          control={control}
+          label={t('log.kind')}
+          name="kind"
+          options={ISSUE_KINDS.map((value) => ({ value, label: t(`kind.${value}`) }))}
         />
-      )}
-      <ChoiceField
-        control={control}
-        label={t('log.kind')}
-        name="kind"
-        options={ISSUE_KINDS.map((value) => ({ value, label: t(`kind.${value}`) }))}
-      />
-      <FormField
-        control={control}
-        description={t('log.summaryHint')}
-        kind="note"
-        label={t('log.summary')}
-        name="summary"
-      />
-      <FormField control={control} kind="familyName" label={t('log.item')} name="item" />
-      <FormField control={control} kind="familyName" label={t('log.where')} name="location" />
-      <FormField control={control} kind="note" label={t('log.details')} name="details" />
+        <FormField control={control} kind="note" label={t('log.summary')} name="summary" />
+      </FormGroup>
+      <FormGroup>
+        <FormField control={control} kind="itemName" label={t('log.item')} name="item" />
+        <FormField control={control} kind="itemName" label={t('log.where')} name="location" />
+        <FormField control={control} kind="note" label={t('log.details')} name="details" />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting}
         onPress={() => {

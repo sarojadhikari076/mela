@@ -39,7 +39,7 @@ export function TabScroll({ children, refreshControl }: TabScrollProps) {
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
         >
-          <Reveal className="gap-6">{children}</Reveal>
+          <Reveal className="gap-5">{children}</Reveal>
         </Animated.ScrollView>
       </CompactTitleProvider>
       {compact.bar}

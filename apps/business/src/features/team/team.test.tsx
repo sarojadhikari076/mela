@@ -110,14 +110,13 @@ describe('Settings › Team', () => {
     expect(onMember).not.toHaveBeenCalled();
   });
 
-  it('invites, searches and narrows by role', async () => {
+  it('searches and narrows by role', async () => {
     const props = await openTeam();
 
-    await fireEvent.press(screen.getByText('Invite someone'));
     await fireEvent.changeText(screen.getByLabelText('Search names and emails'), 'eve');
-    await fireEvent.press(screen.getByText('Finance'));
+    // Inviting is a symbol in the page's bar (decision 1080), which Jest doesn't draw.
+    await pick('Filter by role', 'Finance');
 
-    expect(props.onInvite).toHaveBeenCalled();
     expect(props.onSearch).toHaveBeenCalledWith('eve');
     expect(props.onRole).toHaveBeenCalledWith('finance');
   });

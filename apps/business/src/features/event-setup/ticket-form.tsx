@@ -9,10 +9,9 @@ import {
   type TicketTypeView,
 } from '@mela/contracts';
 import { currencySymbol } from '@mela/i18n';
-import { Text } from '@mela/native/text';
-import { Section } from '@mela/native/ui/section';
+import { FormGroup, SwitchRow, WideRow } from '@mela/native/ui/form-group';
 import { Segment } from '@mela/native/ui/segment';
-import { Button, Description, Label, Switch } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { View } from 'react-native';
@@ -63,14 +62,7 @@ function WhatPart({ control, categories, isNew }: WhatPartProps) {
   const category = useController({ control, name: 'categoryId' });
 
   return (
-    <View className="gap-5">
-      <SelectField
-        description={t('typeHint')}
-        label={t('type')}
-        onChange={itemType.field.onChange}
-        options={TICKET_ITEM_TYPES.map((value) => ({ value, label: types(value) }))}
-        value={itemType.field.value}
-      />
+    <FormGroup footer={t('typeHint')}>
       {/* A new ticket starts at its name; one being changed opens to be read, keyboard away. */}
       <FormField
         autoFocus={isNew}
@@ -78,6 +70,12 @@ function WhatPart({ control, categories, isNew }: WhatPartProps) {
         kind="itemName"
         label={t('name')}
         name="name"
+      />
+      <SelectField
+        label={t('type')}
+        onChange={itemType.field.onChange}
+        options={TICKET_ITEM_TYPES.map((value) => ({ value, label: types(value) }))}
+        value={itemType.field.value}
       />
       {categories.length > 1 && (
         <SelectField
@@ -88,67 +86,56 @@ function WhatPart({ control, categories, isNew }: WhatPartProps) {
         />
       )}
       <FormField control={control} kind="note" label={t('description')} name="description" />
-    </View>
+    </FormGroup>
   );
 }
 
-/** How buyers pay: paid, free or a donation, and the price or the least a donation can be. */
-function PricePart({ control, currency }: PartProps & { currency: CurrencyCode }) {
+type PriceAndStockProps = PartProps & { currency: CurrencyCode; pools: readonly PoolView[] };
+
+/** How buyers pay and how many there are: paid, free or a donation, its price, its number. */
+function PriceAndStockPart({ control, currency, pools }: PriceAndStockProps) {
   const t = useTranslations('ticketDrawer.price');
   const kinds = useTranslations('ticketLabels.kind');
   const kind = useController({ control, name: 'kind' });
   const symbol = currencySymbol(currency);
 
   return (
-    <Section title={t('section')}>
-      <View className="gap-5">
+    <FormGroup footer={t('quantityHint')} title={t('section')}>
+      <WideRow>
         <Segment
           label={t('howBuyersPay')}
           onChange={kind.field.onChange}
           options={TICKET_KINDS.map((value) => ({ value, label: kinds(value) }))}
           value={kind.field.value}
         />
-        {kind.field.value !== 'FREE' && (
-          <FormField
-            control={control}
-            kind="amount"
-            label={
-              kind.field.value === 'DONATION' ? t('minimum', { symbol }) : t('price', { symbol })
-            }
-            name="price"
-            prefix={symbol}
-          />
-        )}
-      </View>
-    </Section>
-  );
-}
-
-/** How many: its own number, and the shared pools it also counts towards. */
-function QuantityPart({ control, pools }: PartProps & { pools: readonly PoolView[] }) {
-  const t = useTranslations('ticketDrawer.price');
-
-  return (
-    <Section title={t('available')}>
-      <View className="gap-5">
+      </WideRow>
+      {kind.field.value !== 'FREE' && (
         <FormField
           control={control}
-          description={t('quantityHint')}
-          kind="count"
-          label={t('quantity')}
-          name="quantity"
+          kind="amount"
+          label={kind.field.value === 'DONATION' ? t('minimumShort') : t('priceShort')}
+          name="price"
+          placeholder="0.00"
+          prefix={symbol}
         />
-        {pools.length > 0 && (
-          <ChoicesField
-            control={control}
-            description={t('poolsHint')}
-            label={t('pools')}
-            name="poolIds"
-            options={pools.map(({ id, name }) => ({ value: id, label: name }))}
-          />
-        )}
-      </View>
-    </Section>
+      )}
+      <FormField
+        control={control}
+        kind="count"
+        label={t('quantity')}
+        name="quantity"
+        placeholder="100"
+      />
+      {pools.length > 0 && (
+        <ChoicesField
+          control={control}
+          description={t('poolsHint')}
+          label={t('pools')}
+          name="poolIds"
+          options={pools.map(({ id, name }) => ({ value: id, label: name }))}
+        />
+      )}
+    </FormGroup>
   );
 }
 
@@ -165,43 +152,40 @@ function WhenPart({ control, timeZone, others }: WhenPartProps) {
   const visibility = useController({ control, name: 'visibility' });
 
   return (
-    <Section title={t('onSale')}>
-      <View className="gap-5">
-        <ZonedWhenField
-          canClear
-          placeholder={empty('salesStart')}
-          label={t('salesStart')}
-          onChange={starts.field.onChange}
-          timeZone={timeZone}
-          value={starts.field.value}
-        />
-        <ZonedWhenField
-          canClear
-          placeholder={empty('salesEnd')}
-          error={ends.fieldState.error?.message}
-          label={t('salesEnd')}
-          onChange={ends.field.onChange}
-          timeZone={timeZone}
-          value={ends.field.value}
-        />
-        <SelectField
-          description={t('releaseHint')}
-          label={t('releaseAfter')}
-          onChange={release.field.onChange}
-          options={[
-            { value: NO_RELEASE, label: t('noRelease') },
-            ...others.map(({ id, name }) => ({ value: id, label: name })),
-          ]}
-          value={release.field.value}
-        />
-        <SelectField
-          label={t('visibility')}
-          onChange={visibility.field.onChange}
-          options={TICKET_VISIBILITIES.map((value) => ({ value, label: visibilities(value) }))}
-          value={visibility.field.value}
-        />
-      </View>
-    </Section>
+    <FormGroup footer={t('releaseHint')} title={t('onSale')}>
+      <ZonedWhenField
+        canClear
+        label={t('salesStart')}
+        onChange={starts.field.onChange}
+        placeholder={empty('salesStart')}
+        timeZone={timeZone}
+        value={starts.field.value}
+      />
+      <ZonedWhenField
+        canClear
+        error={ends.fieldState.error?.message}
+        label={t('salesEnd')}
+        onChange={ends.field.onChange}
+        placeholder={empty('salesEnd')}
+        timeZone={timeZone}
+        value={ends.field.value}
+      />
+      <SelectField
+        label={t('visibility')}
+        onChange={visibility.field.onChange}
+        options={TICKET_VISIBILITIES.map((value) => ({ value, label: visibilities(value) }))}
+        value={visibility.field.value}
+      />
+      <SelectField
+        label={t('releaseAfter')}
+        onChange={release.field.onChange}
+        options={[
+          { value: NO_RELEASE, label: t('noRelease') },
+          ...others.map(({ id, name }) => ({ value: id, label: name })),
+        ]}
+        value={release.field.value}
+      />
+    </FormGroup>
   );
 }
 
@@ -217,54 +201,48 @@ function SoldPart({ control, entries, optionGroups }: SoldPartProps) {
   const isAddOn = mode.field.value === 'ADD_ON';
 
   return (
-    <Section title={t('howSold')}>
-      <View className="gap-5">
-        <View className="flex-row items-center gap-3">
-          <View className="flex-1 gap-1">
-            <Label>{t('addOn')}</Label>
-            <Description>{t('addOnHint')}</Description>
-          </View>
-          <Switch
-            accessibilityLabel={t('addOn')}
-            isSelected={isAddOn}
-            onSelectedChange={(on) => {
-              mode.field.onChange(on ? 'ADD_ON' : 'STANDALONE');
-            }}
-          />
-        </View>
-        {isAddOn && entries.length > 0 && (
-          <ChoicesField
-            control={control}
-            description={t('offeredHint')}
-            label={t('offeredWith')}
-            name="parentIds"
-            options={entries.map(({ id, name }) => ({ value: id, label: name }))}
-          />
-        )}
-        {isAddOn && (
-          <FormField
-            control={control}
-            description={t('limitHint')}
-            kind="count"
-            label={t('limitPerTicket')}
-            name="maxPerParent"
-          />
-        )}
-        {optionGroups.length > 0 ? (
-          <ChoicesField
-            control={control}
-            label={t('asked')}
-            name="optionGroupIds"
-            options={optionGroups.map(({ id, name }) => ({ value: id, label: name }))}
-          />
-        ) : (
-          // The web links the Options page; in a sheet, its name says where to go.
-          <Text className="text-sm text-muted">
-            {t.rich('noOptions', { link: (chunks) => chunks })}
-          </Text>
-        )}
-      </View>
-    </Section>
+    <FormGroup
+      footer={
+        // The web links the Options page; in a sheet, its name says where to go.
+        optionGroups.length === 0 ? t.rich('noOptions', { link: (chunks) => chunks }) : undefined
+      }
+      title={t('howSold')}
+    >
+      <SwitchRow
+        description={t('addOnHint')}
+        label={t('addOn')}
+        onChange={(on) => {
+          mode.field.onChange(on ? 'ADD_ON' : 'STANDALONE');
+        }}
+        value={isAddOn}
+      />
+      {isAddOn && entries.length > 0 && (
+        <ChoicesField
+          control={control}
+          description={t('offeredHint')}
+          label={t('offeredWith')}
+          name="parentIds"
+          options={entries.map(({ id, name }) => ({ value: id, label: name }))}
+        />
+      )}
+      {isAddOn && (
+        <FormField
+          control={control}
+          description={t('limitHint')}
+          kind="count"
+          label={t('limitPerTicket')}
+          name="maxPerParent"
+        />
+      )}
+      {optionGroups.length > 0 && (
+        <ChoicesField
+          control={control}
+          label={t('asked')}
+          name="optionGroupIds"
+          options={optionGroups.map(({ id, name }) => ({ value: id, label: name }))}
+        />
+      )}
+    </FormGroup>
   );
 }
 
@@ -299,11 +277,10 @@ export function TicketForm(props: TicketFormProps) {
   });
 
   return (
-    <View className="gap-6">
+    <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
       <WhatPart categories={props.categories} control={control} isNew={ticket === undefined} />
-      <PricePart control={control} currency={props.currency} />
-      <QuantityPart control={control} pools={props.pools} />
+      <PriceAndStockPart control={control} currency={props.currency} pools={props.pools} />
       <WhenPart control={control} others={others} timeZone={props.timeZone} />
       <SoldPart
         control={control}

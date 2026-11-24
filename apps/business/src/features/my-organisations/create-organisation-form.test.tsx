@@ -54,7 +54,7 @@ describe('creating an organisation', () => {
     await pick('Country', 'Australia');
     await fireEvent.press(screen.getByText('Create organisation'));
 
-    expect(screen.getByText('Take hall bookings')).toBeTruthy();
+    expect(screen.getByText(/Take hall bookings/)).toBeTruthy();
     await waitFor(() => {
       expect(onCreate).toHaveBeenCalledWith(
         expect.objectContaining({ offers: 'VENUE', country: 'AU' }),

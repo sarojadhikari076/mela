@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { FormField, Notice } from '../../shared/form-parts';
+import { FormField, FormGroup, Notice } from '../../shared/form-parts';
 import { SelectField, type SelectOptionItem } from '../../shared/select-field';
 
 const RESOLVER = zodResolver(inviteMemberSchema);
@@ -43,15 +43,10 @@ export function InviteForm({ roles, onSend }: InviteFormProps) {
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      <FormField
-        autoFocus
-        control={control}
-        description={words('emailHint')}
-        kind="theirEmail"
-        label={t('email')}
-        name="email"
-      />
-      <SelectField label={t('role')} onChange={onRole} options={roles} value={role} />
+      <FormGroup footer={words('emailHint')}>
+        <FormField autoFocus control={control} kind="theirEmail" label={t('email')} name="email" />
+        <SelectField label={t('role')} onChange={onRole} options={roles} value={role} />
+      </FormGroup>
       <Button
         isDisabled={formState.isSubmitting}
         onPress={() => {

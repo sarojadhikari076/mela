@@ -101,6 +101,8 @@ decision in doc 14 if it changes the design.
 | A live signal invalidates every cached read its topic can affect, across every event | Low | Low | Accepted. The generated query key carries no event id, so it cannot be filtered on, and a read is cheap next to the `router.refresh()` on the same beat. Revisit if an organiser running two events at once sees the dashboard working harder than it should |
 | A notice to several team members is sent again to the first ones if a later send fails | Low | Low | Rare, and a repeated notice is harmless. Fan out to one job per person if it is ever seen |
 | The published OpenAPI document can misdescribe a type without anything noticing | Low | High | `z.string().nullable()` reached every generated client as `string[]` for 28 fields, four of them on a buyer's checkout, because nestjs-zod's OpenAPI 3.0 downgrade translates only one of Zod's two spellings. Fixed by `orNull` and checked by `nullable-spelling.spec.ts`, which walks every exported schema — but that only sees the Zod side. Doc 08's promised OpenAPI diff contract test, which does not exist, is what would catch the next gap of a different shape |
+| The phones' reordering rests on one maintainer's library (`react-native-sortables`) | Low | Low | It is JavaScript over Reanimated and Gesture Handler, and each list keeps Move up and down in its menu, so an SDK that breaks it loses the drag, not the order (decision 1080) |
+| The phones' look has been judged on the iOS simulator, not yet on Android or a real phone | Medium | Medium | Walk both apps on the reference Android and an iPhone before R1 (doc 20) |
 
 ## Assumptions to validate
 

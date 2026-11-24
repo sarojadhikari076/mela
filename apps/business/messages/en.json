@@ -239,7 +239,8 @@
   },
   "header": {
     "organisation": "Organisation: {name}. Switch organisation",
-    "switchHint": "Opens your organisations"
+    "switchHint": "Opens your organisations",
+    "more": "More"
   },
   "organisations": {
     "title": "Your organisations",
@@ -502,7 +503,6 @@
       "holdHere": "Hold it here",
       "waitHere": "Wait for it",
       "waitlisted": "Waiting on it",
-      "appointmentAtHint": "Nepal time",
       "remove": "Remove",
       "markDone": "Mark done",
       "markNotDone": "Mark not done",
@@ -1267,7 +1267,9 @@
       "refundAmount": "Refund {amount}",
       "keepIt": "Keep it",
       "confirmTitle": "Refund {amount} to {name}?",
-      "confirmBody": "The money leaves your Stripe balance, and this can’t be undone. They’ll get an email to say so."
+      "confirmBody": "The money leaves your Stripe balance, and this can’t be undone. They’ll get an email to say so.",
+      "tickets": "Tickets",
+      "noTickets": "Choose tickets"
     },
     "audience": {
       "title": "Audience",
@@ -1886,7 +1888,21 @@
   },
   "picker": {
     "search": "Search",
-    "none": "Nothing matches."
+    "none": "Nothing matches.",
+    "choose": "Choose",
+    "done": "Done",
+    "clear": "Clear",
+    "chosen": "{count, plural, one {# chosen} other {# chosen}}",
+    "every": "All",
+    "nothing": "None",
+    "andMore": "{first} and {count, plural, one {# more} other {# more}}",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "date": "Date",
+    "time": "Time",
+    "nepalTime": "Nepal time",
+    "chooseWhen": "Choose a day and time",
+    "chooseDay": "Choose a day"
   },
   "profile": {
     "title": "Profile",
@@ -2476,11 +2492,12 @@
     "holdLabel": "A hold lasts",
     "guaranteeLabel": "Final plates due",
     "holdHint": "Days, without an advance",
-    "pastMidnight": "An end before the start is the next day: 18:00 to 01:00 runs past midnight."
+    "pastMidnight": "An end before the start is the next day: 18:00 to 01:00 runs past midnight.",
+    "tierTitle": "Rule {number}"
   },
   "orgBrand": {
     "label": "Brand colour",
-    "description": "Used on your pages and emails.",
+    "description": "Colours this app for everyone on your team, your pages, and your emails.",
     "saved": "Brand colour set to {colour}",
     "preview": "Preview",
     "getTickets": "Get tickets",
@@ -3168,7 +3185,9 @@
       "quantityHint": "The most you'll sell of this. Leave blank if shared capacity is the only limit.",
       "pools": "Also counts towards",
       "noPools": "No shared capacity",
-      "poolsHint": "Each sale uses one place in every pool you choose."
+      "poolsHint": "Each sale uses one place in every pool you choose.",
+      "priceShort": "Price",
+      "minimumShort": "Minimum"
     },
     "rules": {
       "onSale": "When it's on sale",
@@ -3581,7 +3600,11 @@
       "promoStart": "Straight away",
       "promoEnd": "No end date"
     },
-    "shareCsv": "Share as CSV"
+    "shareCsv": "Share as CSV",
+    "dragHint": "Hold the grip to drag it into place",
+    "dragLabel": "Move {name}",
+    "orderCategories": "Reorder categories",
+    "orderCategoriesHint": "Drag a category by its grip. Buyers see them in this order."
   },
   "screen": {
     "failed": "This screen hit a problem",

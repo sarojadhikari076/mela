@@ -12,13 +12,11 @@ import {
 import {
   CHECK_STATUS_LABELS,
   COMPLAINT_CATEGORY_LABELS,
-  COMPLAINT_STATUS_LABELS,
   formatDate,
   formatMoney,
   PAYMENT_PROVIDER_LABELS,
 } from '@mela/i18n';
-import { ListRow } from '@mela/native/ui/row';
-import { Chip } from 'heroui-native';
+import { ListRow, type RowTone } from '@mela/native/ui/row';
 
 type EventLineProps = { event: PlatformEvent; onOpen: (event: PlatformEvent) => void };
 
@@ -68,6 +66,15 @@ function dueIn(dueAt: string): { text: string; isLate: boolean } {
 export function RefundLine({ refund, onOpen }: RefundLineProps) {
   const due = dueIn(refund.dueAt);
   const isWaiting = refund.status === 'PENDING';
+  // Where it stands leads the line, in its colour (decision 1080), not a chip at its end.
+  const stateWord = isWaiting ? due.text : refund.status === 'SUCCEEDED' ? 'Sent' : 'Not sent';
+  const tone: RowTone = isWaiting
+    ? due.isLate
+      ? 'danger'
+      : 'warning'
+    : refund.status === 'SUCCEEDED'
+      ? 'success'
+      : 'danger';
 
   return (
     <ListRow
@@ -77,26 +84,13 @@ export function RefundLine({ refund, onOpen }: RefundLineProps) {
       }}
       pressOpens="menu"
       subtitle={[
+        stateWord,
         refund.buyer.name,
         PAYMENT_PROVIDER_LABELS[refund.provider],
         refund.event.name,
       ].join(' · ')}
+      subtitleTone={tone}
       title={`${formatMoney(refund.amount)} · ${refund.order.code}`}
-      trailing={
-        isWaiting ? (
-          <Chip color={due.isLate ? 'danger' : 'warning'} size="sm" variant="soft">
-            {due.text}
-          </Chip>
-        ) : (
-          <Chip
-            color={refund.status === 'SUCCEEDED' ? 'success' : 'danger'}
-            size="sm"
-            variant="soft"
-          >
-            {refund.status === 'SUCCEEDED' ? 'Sent' : 'Not sent'}
-          </Chip>
-        )
-      }
     />
   );
 }
@@ -122,17 +116,17 @@ export function PayoutLine({ payout, onOpen }: PayoutLineProps) {
   );
 }
 
-const CHECK_COLORS = {
-  DRAFT: 'default',
+const CHECK_TONES = {
+  DRAFT: 'muted',
   SUBMITTED: 'warning',
   CHANGES_REQUESTED: 'warning',
   APPROVED: 'success',
   REJECTED: 'danger',
-} as const satisfies Record<OrganizerCheckStatus, 'success' | 'warning' | 'danger' | 'default'>;
+} as const satisfies Record<OrganizerCheckStatus, RowTone>;
 
 type CheckLineProps = {
   check: OrganizerCheckRow;
-  /** Its state at the end, where the list isn't already one state. */
+  /** Its state leading the line, where the list isn't already one state. */
   isStateShown: boolean;
   onOpen: (check: OrganizerCheckRow) => void;
 };
@@ -145,20 +139,15 @@ export function CheckLine({ check, isStateShown, onOpen }: CheckLineProps) {
         onOpen(check);
       }}
       subtitle={[
+        isStateShown ? CHECK_STATUS_LABELS[check.status] : null,
         check.organization.name,
         check.kind === 'COMPANY' ? 'Company' : 'Person',
         check.submittedAt === null ? null : formatDate(check.submittedAt),
       ]
         .filter((part) => part !== null)
         .join(' · ')}
+      subtitleTone={isStateShown ? CHECK_TONES[check.status] : 'muted'}
       title={check.legalName === '' ? check.organization.name : check.legalName}
-      trailing={
-        isStateShown ? (
-          <Chip color={CHECK_COLORS[check.status]} size="sm" variant="soft">
-            {CHECK_STATUS_LABELS[check.status]}
-          </Chip>
-        ) : undefined
-      }
     />
   );
 }
@@ -168,36 +157,28 @@ type ComplaintLineProps = {
   onOpen: (complaint: PlatformComplaint) => void;
 };
 
-/** One complaint: its reference and who wrote, what about, who has it, and if it's overdue. */
+/**
+ * One complaint: its reference and who wrote, what about, who has it. Overdue or resolved leads the
+ * line as a word, as an open one says nothing (decision 1080).
+ */
 export function ComplaintLine({ complaint, onOpen }: ComplaintLineProps) {
+  const isLate = complaint.isOverdue && complaint.status !== 'RESOLVED';
+
   return (
     <ListRow
       onPress={() => {
         onOpen(complaint);
       }}
       subtitle={[
+        isLate ? 'Overdue' : complaint.status === 'RESOLVED' ? 'Resolved' : null,
         COMPLAINT_CATEGORY_LABELS[complaint.category],
         complaint.organizationName,
         complaint.assigneeName ?? 'Nobody has it',
       ]
         .filter((part) => part !== null)
         .join(' · ')}
+      subtitleTone={isLate ? 'danger' : complaint.status === 'RESOLVED' ? 'success' : 'muted'}
       title={`${complaint.reference} · ${complaint.name}`}
-      trailing={
-        complaint.isOverdue && complaint.status !== 'RESOLVED' ? (
-          <Chip color="danger" size="sm" variant="soft">
-            Overdue
-          </Chip>
-        ) : (
-          <Chip
-            color={complaint.status === 'RESOLVED' ? 'success' : 'default'}
-            size="sm"
-            variant="soft"
-          >
-            {COMPLAINT_STATUS_LABELS[complaint.status]}
-          </Chip>
-        )
-      }
     />
   );
 }

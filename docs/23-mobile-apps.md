@@ -115,6 +115,7 @@ These were the current versions on npm on 20 November 2026. M1 pins the newest s
 | Motion and gestures | Reanimated, Worklets, Gesture Handler | 4.7.1 / 0.13.0 / 3.3 | HeroUI Native's peers, at Expo's pins |
 | Sheets | `@lodev09/react-native-true-sheet` | 4.1 | HeroUI Native's bottom sheet is built on it |
 | Lists | FlashList | 2.3.2 | Recycling lists for orders, events, issues and attendees, in `PagedList` (decision 1015) |
+| Reordering | `react-native-sortables` | 1.10.1 | Tickets in their categories and the categories, dragged by a grip; JavaScript on Reanimated 4 and Gesture Handler 3 (decision 1080) |
 | Icons | expo-symbols | 58 | SF Symbols on iOS and Material Symbols on Android, the native tabs' own sets, named by meaning in one type-checked registry (decision 1015) |
 | Compiler | React Compiler, through Expo's `experiments.reactCompiler` | Expo's | Every component and hook memoised at build time, so rows and sections re-render only when what they read changes (decision 1015) |
 | Images | expo-image | 58 | Disk cache, placeholders, WebP and AVIF |
@@ -364,7 +365,10 @@ share: receipts, function sheets, and box office tickets at 80 mm. Bluetooth the
 ### Look and feel
 
 - **HeroUI Native at its defaults**, in Mela's colours, with the phone's own shapes, spacing, type
-  and parts: doc 04's "Mela Business on a phone" (decision 1015).
+  and parts: doc 04's "Mela Business on a phone" (decision 1015). Forms are cards of 48-point rows
+  (`FormGroup`), several answers are picked in a sheet, dates in Mela's own calendar sheet, and the
+  organisation's brand colour is Mela Business's accent, an organiser's on their pages in Mela
+  (decision 1080).
 - **One colour source.** The web's `packages/ui/theme.css` sets every colour. `pnpm native:theme`
   writes the tokens HeroUI Native reads into `packages/native/theme.css`, and a test fails when the
   two drift (decision 987). The phone's radius is HeroUI Native's own, in `packages/native/shape.css`

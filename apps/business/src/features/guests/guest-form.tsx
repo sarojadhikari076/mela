@@ -9,8 +9,9 @@ import {
   type GuestView,
 } from '@mela/contracts';
 import { Text } from '@mela/native/text';
+import { FieldRow } from '@mela/native/ui/form-group';
 import { Icon } from '@mela/native/ui/icon';
-import { Button, Label } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { useController, useForm, type Control } from 'react-hook-form';
 import { View } from 'react-native';
@@ -18,7 +19,7 @@ import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { ChoiceField, FormField, Notice } from '../../shared/form-parts';
+import { ChoiceField, FormField, FormGroup, Notice } from '../../shared/form-parts';
 import { Stepper } from '../../shared/stepper';
 import { SwitchField } from '../../shared/switch-field';
 
@@ -61,7 +62,7 @@ type GuestValues = z.infer<ReturnType<typeof guestSchema>>;
 
 type FieldsProps = { control: Control<GuestValues> };
 
-/** How many tickets the guest gets, each a place from the ticket's capacity. */
+/** How many tickets the guest gets, each a place from the ticket's capacity, stepped on a row. */
 function Quantity({ control }: FieldsProps) {
   const t = useTranslations('guests.form');
   const {
@@ -69,29 +70,28 @@ function Quantity({ control }: FieldsProps) {
   } = useController({ control, name: 'quantity' });
 
   return (
-    <View className="gap-2">
-      <Label>{t('quantity')}</Label>
+    <FieldRow description={t('quantityHint')} label={t('quantity')}>
       <Stepper
         fewerLabel={t('fewer')}
         max={GUEST_MAX_QUANTITY}
         min={1}
         moreLabel={t('more')}
         onChange={onChange}
+        size="line"
         value={value}
       />
-      <Text className="text-sm text-muted">{t('quantityHint')}</Text>
-    </View>
+    </FieldRow>
   );
 }
 
 type TicketsProps = FieldsProps & { tickets: readonly GuestTicket[] };
 
-/** A new guest's ticket and how many: an edit can't change these. */
+/** A new guest's ticket and how many, as one group: an edit can't change these. */
 function NewTickets({ control, tickets }: TicketsProps) {
   const t = useTranslations('guests.form');
 
   return (
-    <>
+    <FormGroup>
       <ChoiceField
         control={control}
         isOpenEnded
@@ -100,16 +100,19 @@ function NewTickets({ control, tickets }: TicketsProps) {
         options={tickets.map(({ id, name }) => ({ value: id, label: name }))}
       />
       <Quantity control={control} />
-    </>
+    </FormGroup>
   );
 }
 
-/** Who the guest is, which every guest has and an edit changes; a new one starts on the name. */
+/**
+ * Who the guest is, which every guest has and an edit changes, as one group of rows (decision
+ * 1080); a new one starts on the name.
+ */
 function Details({ control, isNew }: FieldsProps & { isNew: boolean }) {
   const t = useTranslations('guests.form');
 
   return (
-    <>
+    <FormGroup>
       <FormField
         autoFocus={isNew}
         control={control}
@@ -131,7 +134,7 @@ function Details({ control, isNew }: FieldsProps & { isNew: boolean }) {
         label={t('email')}
         name="email"
       />
-    </>
+    </FormGroup>
   );
 }
 
@@ -142,7 +145,7 @@ function NoteAndSend({ control, isNew }: NoteProps) {
   const t = useTranslations('guests.form');
 
   return (
-    <>
+    <FormGroup>
       <FormField
         control={control}
         description={t('noteHint')}
@@ -158,7 +161,7 @@ function NoteAndSend({ control, isNew }: NoteProps) {
           name="sendEmail"
         />
       )}
-    </>
+    </FormGroup>
   );
 }
 

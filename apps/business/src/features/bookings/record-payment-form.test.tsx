@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import type { RecordPaymentInput } from '@mela/contracts';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { pick } from '../../../test/picker';
 import { renderScreen } from '../../../test/render';
 
 import { RecordPaymentForm, type QuickAmount } from './record-payment-form';
@@ -89,7 +90,7 @@ describe('recording a payment (decision 724)', () => {
     const { onSend } = await renderRecord([null]);
 
     await fireEvent.changeText(screen.getByLabelText('Amount'), '50000');
-    await fireEvent.press(screen.getByText('QR'));
+    await pick('How they paid', 'QR');
     await fireEvent.changeText(screen.getByLabelText('Reference'), ' 0Q7XT2 ');
     await fireEvent.changeText(screen.getByLabelText('Your bill number'), '1043');
     await fireEvent(screen.getByLabelText('I have seen this money arrive'), 'selectedChange', true);

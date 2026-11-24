@@ -3,6 +3,7 @@ import '../global.css';
 
 import { AppRoot } from '@mela/native/app-root';
 import { applySavedTheme } from '@mela/native/appearance';
+import { useBrandColour } from '@mela/native/brand';
 import { connectQueriesToDevice } from '@mela/native/device';
 import { showPushesWhileOpen } from '@mela/native/push';
 import { SplashScreen, Stack } from 'expo-router';
@@ -18,6 +19,7 @@ import { useDoorInBackground } from '../shared/door-background';
 import { useSignOutAsking } from '../shared/door-sign-out';
 import { IS_FIRST_LAUNCH, useClearingTheLastInstall } from '../shared/install';
 import { LanguageProvider, useReadingLanguage } from '../shared/language';
+import { useActiveOrganisation } from '../shared/organisations';
 import { PHONE } from '../shared/phone';
 import { usePushOnThisPhone } from '../shared/push-taps';
 import { ScreenError } from '../shared/route-states';
@@ -183,6 +185,10 @@ function Routes({ isSignedIn }: RoutesProps) {
   // follows the theme in use here; left alone, a header kept the phone's scheme (decision 990).
   const { theme } = useUniwind();
 
+  const { organisation } = useActiveOrganisation();
+
+  // The organisation in use's colour accents the app, as it does its dashboard (decision 1080).
+  useBrandColour(organisation?.brandColor);
   // Here rather than above: once the session is read and a reinstall's leftovers are cleared (994).
   useLetGoOfRefusedSession();
   usePushOnThisPhone();

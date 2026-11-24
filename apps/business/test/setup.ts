@@ -17,6 +17,9 @@ jest.mock('expo-local-authentication', () => ({
 // Expo Router can't load its native views under Jest, so a form's discard guard is a no-op in the
 // forms' own tests; `discard-guard.test.tsx` tests the guard itself (decision 1070).
 jest.mock('../src/shared/discard-guard', () => ({ useDiscardGuard: jest.fn() }));
+// The same for a page's actions in its bar (decision 1080), which are Expo Router's toolbar: a
+// screen's own tests reach what they do through the screen's props.
+jest.mock('../src/shared/header-actions', () => ({ HeaderActions: () => null }));
 
 jest.mock('expo-print', () => ({ printAsync: jest.fn(() => Promise.resolve()) }));
 
@@ -52,3 +55,38 @@ jest.mock('expo-image', () => {
 
   return { Image: (props: object) => createElement(View, props) };
 });
+
+/**
+ * Lists a finger reorders (decision 1080), whose layout Jest's renderer never measures: the rows in
+ * order, each drawn as the app draws it, the grip a plain view. A test moves a row through the
+ * screen's own props, as `onDragEnd` would.
+ */
+jest.mock('react-native-sortables', () => {
+  const { createElement, Fragment } = jest.requireActual<typeof React>('react');
+  const { View } = jest.requireActual<typeof ReactNative>('react-native');
+
+  return {
+    __esModule: true,
+    default: {
+      Grid: ({ data, renderItem, keyExtractor }: MockGridProps) =>
+        createElement(
+          View,
+          null,
+          data.map((item, index) =>
+            createElement(Fragment, { key: keyExtractor(item) }, renderItem({ item, index })),
+          ),
+        ),
+      Handle: ({ children }: MockHandleProps) => createElement(Fragment, null, children),
+    },
+  };
+});
+
+type MockItemArgs = { item: unknown; index: number };
+
+type MockGridProps = {
+  data: readonly unknown[];
+  renderItem: (info: MockItemArgs) => React.ReactNode;
+  keyExtractor: (item: unknown) => string;
+};
+
+type MockHandleProps = { children: React.ReactNode };

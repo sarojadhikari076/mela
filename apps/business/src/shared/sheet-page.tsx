@@ -1,9 +1,9 @@
 import { useIsOnline } from '@mela/native/device';
 import { EmptyState } from '@mela/native/ui/empty-state';
 import { FormSheet as NativeFormSheet } from '@mela/native/ui/form-sheet';
+import { FormSkeleton } from '@mela/native/ui/skeletons';
 import { useIsFetching } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
-import { SkeletonGroup } from 'heroui-native';
 import { useRef, type ReactNode } from 'react';
 import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -31,7 +31,7 @@ export function SheetPage({ title, children }: SheetPageProps) {
       <ScrollView
         ref={scroll}
         automaticallyAdjustKeyboardInsets
-        contentContainerClassName="gap-5 px-5 pb-3 pt-4"
+        contentContainerClassName="gap-5 px-5 pb-3 pt-3"
         contentInsetAdjustmentBehavior="automatic"
         // A drag puts the keyboard away, as the number pads have no Return key to.
         keyboardDismissMode="interactive"
@@ -75,14 +75,12 @@ export function SheetWaiting() {
 
   return (
     <>
+      {/* No title yet rather than the route's own name, which the bar shows when none is set. */}
+      <Stack.Screen options={{ title: '' }} />
       <SheetCancel />
-      <View className="flex-1 px-5 pt-4">
+      <View className="flex-1 px-5 pt-3">
         {isLoading ? (
-          <SkeletonGroup className="gap-4" isLoading>
-            <SkeletonGroup.Item className="h-12 rounded-xl" />
-            <SkeletonGroup.Item className="h-12 rounded-xl" />
-            <SkeletonGroup.Item className="h-24 rounded-xl" />
-          </SkeletonGroup>
+          <FormSkeleton />
         ) : (
           <EmptyState
             action={{

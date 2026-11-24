@@ -1,6 +1,6 @@
 import type { EventStaffList, GateView } from '@mela/contracts';
 import { Icon } from '@mela/native/ui/icon';
-import { Button, Description } from 'heroui-native';
+import { Button } from 'heroui-native';
 import { useState } from 'react';
 import { useForm, useWatch, type Control } from 'react-hook-form';
 import { View } from 'react-native';
@@ -8,7 +8,7 @@ import { useTranslations } from 'use-intl';
 
 import { ChoicesField } from '../../shared/choices-field';
 import { useDiscardGuard } from '../../shared/discard-guard';
-import { ChoiceField, Notice } from '../../shared/form-parts';
+import { ChoiceField, FormGroup, Notice } from '../../shared/form-parts';
 
 import type { TeamMember } from './door-screen';
 
@@ -32,39 +32,61 @@ export type StaffFormProps = {
 type WhoProps = {
   control: Control<StaffValues>;
   candidates: readonly Candidate[];
+};
+
+/** Who to add, by name, as a row of the group. */
+function Who({ control, candidates }: WhoProps) {
+  const t = useTranslations('eventDoor.staffForm');
+
+  return (
+    <ChoiceField
+      control={control}
+      isOpenEnded
+      label={t('who')}
+      name="userId"
+      options={candidates.map(({ userId, name }) => ({ value: userId, label: name }))}
+    />
+  );
+}
+
+type WhoAndGatesProps = WhoProps & {
+  isNew: boolean;
+  /** The gates to choose from; none where the role isn't limited by gates. */
+  gates: readonly GateView[];
   role: Candidate['role'] | undefined;
 };
 
-/** Who to add, by name, with the role they'd have; or that there's nobody left to add. */
-function Who({ control, candidates, role }: WhoProps) {
+/** The one group: who to add, if new, and which gates, if door staff; the role under it. */
+function WhoAndGates({ control, candidates, isNew, gates, role }: WhoAndGatesProps) {
   const t = useTranslations('eventDoor.staffForm');
   const roles = useTranslations('roles');
+  const team = useTranslations('eventDoor.team');
 
-  if (candidates.length === 0) {
-    return (
-      <Notice status="warning" title={t('nobodyToAdd')}>
-        {t('whoHint')}
-      </Notice>
-    );
+  if (!isNew && gates.length === 0) {
+    return null;
   }
 
   return (
-    <View className="gap-1">
-      <ChoiceField
-        control={control}
-        isOpenEnded
-        label={t('who')}
-        name="userId"
-        options={candidates.map(({ userId, name }) => ({ value: userId, label: name }))}
-      />
-      {role !== undefined && <Description>{roles(role)}</Description>}
-    </View>
+    <FormGroup footer={role === undefined ? undefined : roles(role)}>
+      {isNew && <Who candidates={candidates} control={control} />}
+      {gates.length > 0 && (
+        <ChoicesField
+          control={control}
+          description={t('gatesHint')}
+          label={t('gates')}
+          name="gateIds"
+          noneLabel={team('anyGate')}
+          options={gates.map(({ id, name }) => ({ value: id, label: name }))}
+        />
+      )}
+    </FormGroup>
   );
 }
 
 /**
  * Puts an event manager on the event, or door staff at chosen gates or any, as the dashboard's
- * drawer; and for someone on it, changes their gates or takes them off.
+ * drawer; and for someone on it, changes their gates or takes them off. Who and which gates are
+ * rows of one group, the role they'd have said under it (decision 1080).
  */
 export function StaffForm({ person, candidates, gates, onSave, onRemove, isBusy }: StaffFormProps) {
   const t = useTranslations('eventDoor.staffForm');
@@ -79,6 +101,7 @@ export function StaffForm({ person, candidates, gates, onSave, onRemove, isBusy 
   const role = person ? person.role : candidates.find(({ userId }) => userId === chosen)?.role;
   // Gates only limit door staff: managers run the whole event, and sellers never scan.
   const hasGates = role === 'door_staff' && gates.length > 0;
+  const hasNobody = person === null && candidates.length === 0;
   const save = handleSubmit(async ({ userId, gateIds }) => {
     if (userId === '') {
       setProblem(t('chooseWho'));
@@ -92,14 +115,17 @@ export function StaffForm({ person, candidates, gates, onSave, onRemove, isBusy 
   return (
     <View className="gap-5">
       {problem !== null && <Notice status="danger" title={problem} />}
-      {person === null && <Who candidates={candidates} control={control} role={role} />}
-      {hasGates && (
-        <ChoicesField
+      {hasNobody ? (
+        <Notice status="warning" title={t('nobodyToAdd')}>
+          {t('whoHint')}
+        </Notice>
+      ) : (
+        <WhoAndGates
+          candidates={candidates}
           control={control}
-          description={t('gatesHint')}
-          label={t('gates')}
-          name="gateIds"
-          options={gates.map(({ id, name }) => ({ value: id, label: name }))}
+          gates={hasGates ? gates : []}
+          isNew={person === null}
+          role={role}
         />
       )}
       <StaffButtons

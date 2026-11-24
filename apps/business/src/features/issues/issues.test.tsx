@@ -129,7 +129,7 @@ describe('an issue in Mela Business (M5)', () => {
     expect(screen.getByText('It has my keys in it.')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Resolve'));
-    await fireEvent(screen.getByLabelText('Not urgent'), 'selectedChange', false);
+    await fireEvent(screen.getByLabelText('Urgent'), 'selectedChange', false);
     await pick('Assigned to', 'Dee Door');
 
     expect(props.onStatus).toHaveBeenCalledWith('RESOLVED');

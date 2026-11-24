@@ -54,7 +54,15 @@ export function Segment<Value extends string | number>({
             key={String(option.value)}
             value={String(option.value)}
           >
-            <Tabs.Label className="text-sm font-medium">{option.label}</Tabs.Label>
+            {/* One line, a little smaller if it must, rather than wrapping inside a form's card. */}
+            <Tabs.Label
+              adjustsFontSizeToFit
+              className="text-sm font-medium"
+              minimumFontScale={0.8}
+              numberOfLines={1}
+            >
+              {option.label}
+            </Tabs.Label>
           </Tabs.Trigger>
         ))}
       </Tabs.List>

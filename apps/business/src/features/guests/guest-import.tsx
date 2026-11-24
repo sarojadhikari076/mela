@@ -4,16 +4,17 @@ import {
   type GuestImportRow,
 } from '@mela/contracts';
 import { Text } from '@mela/native/text';
+import { FormGroup, SwitchRow } from '@mela/native/ui/form-group';
 import { Icon, type IconName } from '@mela/native/ui/icon';
 import { IconTile, type TileTone } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
-import { Button, Card, Chip, Description, Label, Spinner, Surface, Switch } from 'heroui-native';
+import { Button, Card, Spinner } from 'heroui-native';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Choice } from '../../shared/choice';
 import { Notice } from '../../shared/form-parts';
+import { SelectField } from '../../shared/select-field';
 
 import type { GuestTicket } from './guest-form';
 import type { useGuestImport } from './use-guest-import';
@@ -21,14 +22,17 @@ import type { useGuestImport } from './use-guest-import';
 /** Ready rows shown before "and more": every row with a problem is always shown. */
 const READY_SHOWN = 20;
 
-/** Each row's mark: ready green, skipped quiet, a problem red; and the chip for the two that aren't ready. */
+/**
+ * Each row's mark: ready green, skipped quiet, a problem red; and whether its state leads the line
+ * as a word, which the two that aren't ready do and a ready row, the usual state, doesn't (doc 04).
+ */
 const ROW_LOOKS = {
-  READY: { icon: 'checkCircle', tone: 'success', chip: null },
-  DUPLICATE: { icon: 'copy', tone: 'neutral', chip: 'default' },
-  ERROR: { icon: 'alert', tone: 'danger', chip: 'danger' },
+  READY: { icon: 'checkCircle', tone: 'success', hasWord: false },
+  DUPLICATE: { icon: 'copy', tone: 'neutral', hasWord: true },
+  ERROR: { icon: 'alert', tone: 'danger', hasWord: true },
 } as const satisfies Record<
   GuestImportRow['status'],
-  { icon: IconName; tone: TileTone; chip: 'default' | 'danger' | null }
+  { icon: IconName; tone: TileTone; hasWord: boolean }
 >;
 
 type SummaryProps = { preview: GuestImportPreview };
@@ -74,23 +78,17 @@ function RowLine({ row }: RowLineProps) {
   return (
     <ListRow
       leading={<IconTile name={look.icon} tone={look.tone} />}
-      subtitle={
-        hasProblems
-          ? row.problems.join(' · ')
-          : [row.ticketName, row.quantity > 1 ? `× ${String(row.quantity)}` : '', row.email]
-              .filter((part) => part !== '')
-              .join(' · ')
-      }
+      subtitle={[
+        look.hasWord ? t(`rowStatus.${row.status}`) : '',
+        ...(hasProblems
+          ? [row.problems.join(' · ')]
+          : [row.ticketName, row.quantity > 1 ? `× ${String(row.quantity)}` : '', row.email]),
+      ]
+        .filter((part) => part !== '')
+        .join(' · ')}
       subtitleLines={hasProblems ? 2 : 1}
       subtitleTone={hasProblems ? 'danger' : 'muted'}
       title={`${String(row.line)}. ${`${row.firstName} ${row.lastName}`.trim() || t('noName')}`}
-      trailing={
-        look.chip ? (
-          <Chip color={look.chip} size="sm" variant="soft">
-            {t(`rowStatus.${row.status}`)}
-          </Chip>
-        ) : undefined
-      }
     />
   );
 }
@@ -122,7 +120,10 @@ export type GuestImportProps = ReturnType<typeof useGuestImport> & {
   tickets: readonly GuestTicket[];
 };
 
-/** The file, the ticket for rows without one, and whether each guest is emailed. */
+/**
+ * The file, then one group for the ticket rows without one take and whether each guest is
+ * emailed (decision 1080).
+ */
 function ImportChoices(props: GuestImportProps) {
   const t = useTranslations('guests.import');
   const { upload, tickets } = props;
@@ -142,26 +143,22 @@ function ImportChoices(props: GuestImportProps) {
           </Text>
         </View>
       )}
-      {tickets.length > 0 && (
-        <Choice
-          isLabelShown
-          label={t('ticketLabel')}
-          onChange={props.setTicketTypeId}
-          options={tickets.map(({ id, name }) => ({ value: id, label: name }))}
-          value={props.ticketTypeId}
+      <FormGroup>
+        {tickets.length > 0 && (
+          <SelectField
+            label={t('ticketLabel')}
+            onChange={props.setTicketTypeId}
+            options={tickets.map(({ id, name }) => ({ value: id, label: name }))}
+            value={props.ticketTypeId}
+          />
+        )}
+        <SwitchRow
+          description={t('sendHint')}
+          label={t('send')}
+          onChange={props.setSendEmail}
+          value={props.sendEmail}
         />
-      )}
-      <Surface className="flex-row items-center gap-4">
-        <View className="flex-1 gap-1">
-          <Label>{t('send')}</Label>
-          <Description>{t('sendHint')}</Description>
-        </View>
-        <Switch
-          accessibilityLabel={t('send')}
-          isSelected={props.sendEmail}
-          onSelectedChange={props.setSendEmail}
-        />
-      </Surface>
+      </FormGroup>
     </>
   );
 }

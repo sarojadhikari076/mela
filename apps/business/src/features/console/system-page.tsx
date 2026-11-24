@@ -4,7 +4,6 @@ import { Text } from '@mela/native/text';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { SettingsPage } from '@mela/native/ui/settings-page';
-import { Chip } from 'heroui-native';
 import { View } from 'react-native';
 
 export type SystemPageProps = {
@@ -26,26 +25,18 @@ function Health({ system }: Pick<SystemPageProps, 'system'>) {
   return (
     <ListCard look="inset">
       <ListRow
+        subtitle={`${isReady ? 'Ready' : 'Unavailable'} · up ${describeDuration(environment.uptimeSeconds)}`}
+        subtitleTone={isReady ? 'success' : 'danger'}
         title="The API"
-        trailing={
-          <Chip color={isReady ? 'success' : 'danger'} size="sm" variant="soft">
-            {isReady ? 'Ready' : 'Unavailable'}
-          </Chip>
-        }
-        valueDetail={`Up ${describeDuration(environment.uptimeSeconds)}`}
       />
       <ListRow
-        subtitle={
+        subtitle={`${isWorking ? 'Running' : 'Stopped'} · ${
           readiness.worker.lastHeartbeatAt === null
-            ? 'No heartbeat yet'
-            : `Last heard ${formatDate(readiness.worker.lastHeartbeatAt)}`
-        }
+            ? 'no heartbeat yet'
+            : `last heard ${formatDate(readiness.worker.lastHeartbeatAt)}`
+        }`}
+        subtitleTone={isWorking ? 'success' : 'danger'}
         title="The worker"
-        trailing={
-          <Chip color={isWorking ? 'success' : 'danger'} size="sm" variant="soft">
-            {isWorking ? 'Running' : 'Stopped'}
-          </Chip>
-        }
       />
       <ListRow title="Release" value={environment.release} />
     </ListCard>
@@ -109,15 +100,9 @@ export function SystemPage({ system, onQueue }: SystemPageProps) {
                   : undefined
               }
               pressOpens="menu"
-              subtitle={`${formatCount(queue.waiting)} waiting · ${formatCount(queue.active)} running · ${formatCount(queue.delayed)} later`}
+              subtitle={`${queue.failed > 0 ? `${formatCount(queue.failed)} failed · ` : ''}${formatCount(queue.waiting)} waiting · ${formatCount(queue.active)} running · ${formatCount(queue.delayed)} later`}
+              subtitleTone={queue.failed > 0 ? 'danger' : 'muted'}
               title={queue.name}
-              trailing={
-                queue.failed > 0 ? (
-                  <Chip color="danger" size="sm" variant="soft">
-                    {`${formatCount(queue.failed)} failed`}
-                  </Chip>
-                ) : undefined
-              }
             />
           ))}
         </ListCard>

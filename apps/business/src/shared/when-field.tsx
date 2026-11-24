@@ -1,12 +1,6 @@
-import { whenInNepal } from '@mela/i18n';
-import { Text } from '@mela/native/text';
-import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { Button, Label, useThemeColor } from 'heroui-native';
-import { Platform, View } from 'react-native';
-import { useLocale } from 'use-intl';
+import { NEPAL_TIME_ZONE } from '@mela/i18n';
 
-/** A palace's clock is Nepal's, wherever the phone is (decision 693). */
-const NEPAL = 'Asia/Kathmandu';
+import { DateTimeField } from './date-time-field';
 
 type WhenFieldProps = {
   label: string;
@@ -14,71 +8,27 @@ type WhenFieldProps = {
   description?: string;
   value: Date;
   onChange: (value: Date) => void;
+  /** The first day that can be chosen, such as today for an appointment. */
+  minDay?: string;
 };
 
 /**
- * A day and a time, in the phone's own pickers and Nepal's clock: iOS's compact date and time
- * buttons, or Android's date dialog then its time dialog. What was chosen is written under it in
- * Bikram Sambat, as the palace reads it.
+ * A day and a time on Nepal's clock, wherever the phone is (decision 693), as a palace books a
+ * visit: the calendar with each day's Bikram Sambat date and the time's wheel (decision 1080).
  */
-export function WhenField({ label, description, value, onChange }: WhenFieldProps) {
-  const language = useLocale();
-  const accent = useThemeColor('accent');
-
+export function WhenField({ label, description, value, onChange, minDay }: WhenFieldProps) {
   return (
-    <View className="gap-2">
-      <Label>{label}</Label>
-      {Platform.OS === 'ios' ? (
-        <DateTimePicker
-          accentColor={accent}
-          accessibilityLabel={label}
-          display="compact"
-          minuteInterval={5}
-          mode="datetime"
-          onValueChange={(_, chosen) => {
-            onChange(chosen);
-          }}
-          // UIKit insets its compact pills 9 points inside the picker: back to the label's edge.
-          style={{ alignSelf: 'flex-start', marginLeft: -9 }}
-          timeZoneName={NEPAL}
-          value={value}
-        />
-      ) : (
-        <Button
-          className="self-start"
-          onPress={() => {
-            pickOnAndroid(value, onChange);
-          }}
-          variant="secondary"
-        >
-          {whenInNepal(value.toISOString(), language)}
-        </Button>
-      )}
-      <Text className="text-sm text-muted">
-        {[Platform.OS === 'ios' ? whenInNepal(value.toISOString(), language) : null, description]
-          .filter(Boolean)
-          .join(' · ')}
-      </Text>
-    </View>
+    <DateTimeField
+      description={description}
+      label={label}
+      minDay={minDay}
+      onChange={(next) => {
+        if (next !== null) {
+          onChange(new Date(next));
+        }
+      }}
+      timeZone={NEPAL_TIME_ZONE}
+      value={value.toISOString()}
+    />
   );
-}
-
-/** Android has no date-and-time picker: the date's dialog, then the time's on the day chosen. */
-function pickOnAndroid(value: Date, onChange: (value: Date) => void) {
-  DateTimePickerAndroid.open({
-    value,
-    mode: 'date',
-    timeZoneName: NEPAL,
-    onValueChange: (_, day) => {
-      DateTimePickerAndroid.open({
-        value: day,
-        mode: 'time',
-        is24Hour: true,
-        timeZoneName: NEPAL,
-        onValueChange: (_event, time) => {
-          onChange(time);
-        },
-      });
-    },
-  });
 }

@@ -205,7 +205,9 @@ describe('a hall', () => {
         shifts={[]}
       />,
     );
-    await fireEvent.press(screen.getByText('Hall A'));
+    await fireEvent.press(screen.getByLabelText('Joins these halls, None'));
+    await fireEvent.press(await screen.findByText('Hall A'));
+    await fireEvent.press(screen.getByText('Done'));
     await fireEvent.press(screen.getByText('Save hall'));
 
     expect(await screen.findByText('Choose two halls or more, or none')).toBeTruthy();

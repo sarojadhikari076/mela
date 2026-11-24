@@ -132,7 +132,10 @@ describe('refunding an order in Mela Business (M5)', () => {
     const { onQuote } = await openRefund({ onRefund });
 
     await fireEvent.press(screen.getByText('Choose items'));
-    await fireEvent.press(screen.getByLabelText('General entry, GEN00002'));
+    // The tickets are a picker field now, not a list in the form (decision 1080).
+    await fireEvent.press(screen.getByLabelText('Tickets, Choose tickets'));
+    await fireEvent.press(screen.getByText('Sita Thapa · GEN00002'));
+    await fireEvent.press(screen.getByText('Done'));
     await fireEvent(screen.getByLabelText('Refund the booking fee'), 'selectedChange', true);
 
     await waitFor(() => {

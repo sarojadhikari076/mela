@@ -6,6 +6,10 @@ import { renderScreen } from '../../../test/render';
 
 import { AttendeesScreen, type AttendeesScreenProps } from './attendees-screen';
 
+jest.mock('../../shared/header-actions', () =>
+  jest.requireActual<{ HeaderActions: unknown }>('../../../test/header-actions-stand-in'),
+);
+
 const id = (n: number) => `019a0000-0000-7000-8000-${String(n).padStart(12, '0')}`;
 
 const ASHA: Attendee = {
@@ -83,8 +87,8 @@ describe('an event’s attendees in Mela Business (decision 1023)', () => {
     expect(screen.queryByLabelText('Search attendees')).toBeNull();
   });
 
-  it('holds the CSV button while one is on its way to the share sheet', async () => {
+  it('takes the CSV action away while one is on its way to the share sheet', async () => {
     await renderScreen(<AttendeesScreen {...attendees({ isSharing: true })} />);
-    expect(screen.getByText('Share as CSV')).toBeDisabled();
+    expect(screen.queryByText('Share as CSV')).toBeNull();
   });
 });

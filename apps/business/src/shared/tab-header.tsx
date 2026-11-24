@@ -34,7 +34,7 @@ export function TabHeader({ title, subtitle, status, action }: TabHeaderProps) {
   useCompactTitle(title);
 
   return (
-    <View className="gap-4">
+    <View className="gap-3">
       <View className="flex-row items-center justify-between gap-3">
         <OrganisationPill />
         <AccountButton />
