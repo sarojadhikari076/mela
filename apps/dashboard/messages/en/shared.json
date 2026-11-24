@@ -247,6 +247,7 @@
     "READ_ONLY_VIEW": "You are viewing this organisation as Mela staff, so nothing can be changed.",
     "TICKETS_STILL_SELLING": "An event is still to come, so tickets can’t be switched off yet",
     "BOOKINGS_STILL_STANDING": "Bookings from today on are in this currency. Finish, release or cancel them, then change it.",
+    "BOOKING_CURRENCY_CHANGED": "This booking’s money is in its old currency, and the venue now prices in another. Cancel it and log it again to quote it.",
     "VENUE_ITEM_NOT_FOUND": "That isn’t on this venue’s price card any more. Reload the page.",
     "HALL_PART_NOT_FOUND": "Choose halls from this venue to combine",
     "HALL_PART_IS_ITSELF": "A hall can’t be one of its own parts",

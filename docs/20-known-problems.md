@@ -48,7 +48,7 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
   offline door's and the buyer's rules do, decision 1068).
 - **The audit's architecture items still open** (F3, after decision 1071). Venue money has no
   currency column of its own: a venue's currency can't change while a booking stands (decision
-  1066), but a past booking's figures are read in the venue's currency of today (CORE-04; a paid order has one writer, decision 1077); quotes and family pages prove a phone two ways, and each one-time code has its own store
+  1066), and a booking keeps its own (decision 1079), but the price card's amounts carry none, so a venue that changes currency must re-price its card by hand (CORE-04's rest; a paid order has one writer, decision 1077); quotes and family pages prove a phone two ways, and each one-time code has its own store
   (PAL-04, CAT-14; the compares are one, decision 1067); the catalog's repositories still open their own transactions (CAT-15; venues' did, decision 1071);
   `bookings` is four modules in one (PAL-06); money due reads only what still owes (decision 1078); old phone builds break on a new enum
   value in a response (PKG-07; problem codes are one registry, decision 1067).

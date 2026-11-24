@@ -10,9 +10,14 @@ export async function familyBooking(
   prisma: PrismaService,
   { organizationId, phone, isProved }: FamilyBookingArgs,
 ) {
+  const { currency } = await prisma.organization.findUniqueOrThrow({
+    where: { id: organizationId },
+    select: { currency: true },
+  });
   const booking = await prisma.booking.create({
     data: {
       organizationId,
+      currency,
       status: 'ENQUIRY',
       source: 'CALL',
       occasion: 'WEDDING',

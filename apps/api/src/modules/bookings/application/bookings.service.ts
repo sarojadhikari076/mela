@@ -90,18 +90,23 @@ export class BookingsService {
     return this.steps.get(id);
   }
 
-  logEnquiry(input: EnquiryInput): Promise<BookingView> {
+  async logEnquiry(input: EnquiryInput): Promise<BookingView> {
     const familyPhone = phoneOf(input);
+    const { currency } = await this.names.venue(this.tenant.organizationId);
 
     return this.prisma.client.$transaction(async (transaction) => {
-      const id = await this.bookings.create(transaction, {
-        source: input.source,
-        occasion: input.occasion,
-        familyName: input.familyName,
-        familyPhone,
-        guests: input.guests,
-        notes: input.notes,
-      });
+      const id = await this.bookings.create(
+        transaction,
+        {
+          source: input.source,
+          occasion: input.occasion,
+          familyName: input.familyName,
+          familyPhone,
+          guests: input.guests,
+          notes: input.notes,
+        },
+        currency,
+      );
       const booking: LockedBooking = {
         id,
         status: 'ENQUIRY',
@@ -109,6 +114,7 @@ export class BookingsService {
         slot: null,
         heldUntil: null,
         advanceMinor: null,
+        currency,
       };
 
       await this.steps.record(transaction, booking, 'logged');

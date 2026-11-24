@@ -73,6 +73,17 @@ export class QuoteAlreadyAcceptedError extends DomainError {
   readonly title = 'The family has accepted a quote, which stands as it is';
 }
 
+/**
+ * Money is already on this booking in the currency it was agreed in, and the venue now prices in
+ * another (decision 1079): a new quote can't be put against payments in a different currency.
+ */
+export class BookingCurrencyChangedError extends DomainError {
+  readonly code = 'BOOKING_CURRENCY_CHANGED';
+  readonly status = 409;
+  readonly title =
+    'This booking’s money is in the currency it was agreed in, not the venue’s new one';
+}
+
 /** Replaced by a newer quote, already accepted, or the booking isn't held any more. */
 export class QuoteNotOpenError extends DomainError {
   readonly code = 'QUOTE_NOT_OPEN';

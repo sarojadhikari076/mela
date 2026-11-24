@@ -39,15 +39,16 @@ export class BookingMoneyReads {
   ) {}
 
   async money(bookingId: string): Promise<BookingMoney> {
-    if (!(await this.bookings.view(bookingId))) {
+    const booking = await this.bookings.view(bookingId);
+
+    if (!booking) {
       throw new BookingNotFoundError();
     }
 
-    const [schedule, payments, waitingMinor, venue] = await Promise.all([
+    const [schedule, payments, waitingMinor] = await Promise.all([
       this.instalments.ofBooking(bookingId),
       this.payments.ofBooking(bookingId),
       this.payments.waiting(bookingId),
-      this.names.venue(this.tenant.organizationId),
     ]);
     // Oldest seen first, as the receipt and the reminders put them against the schedule.
     const paid = payments
@@ -58,7 +59,8 @@ export class BookingMoneyReads {
     const scheduled = schedule.length > 0;
 
     return {
-      currency: venue.currency,
+      // The booking's own, which a past booking keeps when the venue's changes (decision 1079).
+      currency: booking.currency,
       totalMinor: scheduled ? dues.totalMinor : null,
       instalments: dues.instalments.map(
         ({ id, stage, sequence, dueOn, payer, amountMinor, paidMinor, dueMinor, overdue }) => ({

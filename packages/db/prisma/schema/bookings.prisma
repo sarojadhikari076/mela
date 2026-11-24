@@ -75,6 +75,11 @@ model Booking {
   // the family agreed to, whatever the price card or the terms say later.
   quote             Json?
   terms             Json?
+  // The currency every amount on the booking is in: its quote's, its schedule's, its payments'
+  // and its receipts' (decision 1079). Set from the venue's when the booking is logged, moved with
+  // the venue's only while no money is on it, and fixed after. A trigger fills it for a writer
+  // that leaves it out, as the release a migration deploys over does.
+  currency          String          @db.Char(3)
   totalMinor        Int?            @map("total_minor")
   advanceMinor      Int?            @map("advance_minor")
   quoteAcceptedAt   DateTime?       @map("quote_accepted_at") @db.Timestamptz
@@ -105,6 +110,8 @@ model Booking {
   abroadPage   AbroadPage?
 
   @@unique([id, organizationId])
+  // What a payment's key points at, so a payment can only be in its booking's currency.
+  @@unique([id, organizationId, currency])
   @@index([organizationId, status])
   @@index([organizationId, date])
   @@index([heldUntil])

@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
-import { SUMMARY, toDay, toSummary } from './bookings.repository.js';
+import { SUMMARY, toDay, toSummary } from './booking-summary.js';
 
 /** A list the home shows the first of, with how many there are in all. */
 export type Counted<Item> = { count: number; items: Item[] };

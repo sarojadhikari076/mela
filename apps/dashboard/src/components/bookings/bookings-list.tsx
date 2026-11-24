@@ -52,7 +52,7 @@ export function BookingsList({
   canWrite,
 }: BookingsListProps) {
   const t = useTranslations('bookings');
-  const columns = useColumns(names, page.currency);
+  const columns = useColumns(names);
   const logEnquiry = canWrite && <LogEnquiryButton organizationId={organizationId} />;
   const header = <PageHeader actions={logEnquiry} title={t('list.title')} />;
   const isDated = status === 'HELD' || status === 'CONFIRMED';
@@ -131,12 +131,13 @@ export function BookingsList({
 }
 
 /** Family · Function · Occasion · Guests · Total · Due · Status, and which of them a card keeps. */
-function useColumns(names: Names, currency: string): DataColumn<BookingRow>[] {
+function useColumns(names: Names): DataColumn<BookingRow>[] {
   const t = useTranslations('bookings');
   const language = languageOf(useLocale());
   const slotText = useSlotText(names);
-  // A dash holds a table's column; a phone's ledger line just leaves the amount out.
-  const money = (amount: number | null) =>
+  // A dash holds a table's column; a phone's ledger line just leaves the amount out. Each row is
+  // in its own booking's currency, which a past one keeps when the venue's changes (1079).
+  const money = (amount: number | null, currency: string) =>
     amount === null ? (
       <span className="hidden text-muted @medium/grid:inline">—</span>
     ) : (
@@ -193,18 +194,20 @@ function useColumns(names: Names, currency: string): DataColumn<BookingRow>[] {
       card: 'off',
       align: 'end',
       from: 'wide',
-      cell: ({ totalMinor }) => <span className="tabular-nums">{money(totalMinor)}</span>,
+      cell: ({ totalMinor, currency }) => (
+        <span className="tabular-nums">{money(totalMinor, currency)}</span>
+      ),
     },
     {
       id: 'due',
       header: t('list.column.due'),
       card: 'amount',
       align: 'end',
-      cell: ({ dueMinor }) =>
+      cell: ({ dueMinor, currency }) =>
         dueMinor === 0 ? (
           <span className="text-muted">{t('list.paid')}</span>
         ) : (
-          <span className="tabular-nums">{money(dueMinor)}</span>
+          <span className="tabular-nums">{money(dueMinor, currency)}</span>
         ),
     },
     {

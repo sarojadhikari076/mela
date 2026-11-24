@@ -16,6 +16,7 @@ const KNOWN = [
   'PASSWORD_ALREADY_SET',
   'EMAIL_ADDRESS_NEEDED',
   'BOOKINGS_STILL_STANDING',
+  'BOOKING_CURRENCY_CHANGED',
   'DATABASE_BUSY',
 ] as const satisfies readonly ProblemCode[];
 

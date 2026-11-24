@@ -219,6 +219,9 @@ describe('the team’s morning', () => {
       .toISOString()
       .slice(0, 10);
 
+    // Seven in the morning in Nepal from here, when the job runs: today's evening is still to come
+    // then, where at the real time it may have started, and a started slot can't be held.
+    vi.spyOn(app.get(Clock), 'now').mockReturnValue(at('07:00'));
     await desk.logEnquiry(venue.id, {
       slot: { hallId: venue.hallB, shiftId: venue.evening, date: today },
       then: 'HOLD',
@@ -231,8 +234,6 @@ describe('the team’s morning', () => {
     }
     await cash.recorded(paid.id, { amountMinor: rupees(500_000), seen: true });
     await deliver();
-
-    vi.spyOn(app.get(Clock), 'now').mockReturnValue(at('07:00'));
     await app.get(MorningPushes).send();
     const pushes = await deliver();
 

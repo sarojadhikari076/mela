@@ -10,7 +10,7 @@ import {
 import type { ScheduledInstalment } from '../domain/instalment-dues.js';
 import type { Instalment } from '../domain/instalment-schedule.js';
 
-import { toDay } from './bookings.repository.js';
+import { toDay } from './booking-summary.js';
 
 const fromDay = (day: Date) => day.toISOString().slice(0, 10);
 

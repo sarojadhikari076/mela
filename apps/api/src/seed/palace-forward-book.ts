@@ -69,6 +69,8 @@ async function book(
     const { id } = await transaction.booking.create({
       data: {
         organizationId,
+        // Sagun Banquet prices in rupees, as its quotes and money below do.
+        currency: QUIET.currency,
         ...booking,
         source: 'CALL',
         hallId: hall.id,

@@ -1,14 +1,22 @@
 import { hallSchema, problemSchema, shiftSchema, type BookingView } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
+import { ClsService } from 'nestjs-cls';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '#core/database/prisma.service.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
+
+import { BookingCurrencyChangedError } from '../src/modules/bookings/domain/booking-errors.js';
+import { BookingsRepository } from '../src/modules/bookings/infrastructure/bookings.repository.js';
 
 import { createAccount, type Account } from './support/accounts.js';
+import { MoneyDesk } from './support/booking-money.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { assertOwnDatabase, useOwnDatabase } from './support/database.js';
 import { BookingDesk, type Venue } from './support/venue-bookings.js';
+import { QuoteDesk } from './support/venue-quotes.js';
 
 /**
  * A venue can't move the ground under a booking (decision 678): while a booking stands from today
@@ -249,5 +257,76 @@ describe('a venue’s currency', () => {
     await own.send('post', own.path(ownVenue.id, `/bookings/${booking.id}/release`)).expect(200);
     await setCurrency('GBP').expect(200);
     expect(await currencyOf()).toBe('GBP');
+  });
+
+  /*
+   * A booking keeps the currency its money was agreed and paid in (decision 1079), so a function
+   * from before a change still reads in its own currency, and the database refuses a payment in
+   * any other.
+   */
+  it('keeps a past booking’s money in its own currency after the venue changes', async () => {
+    const money = new MoneyDesk(own, () => ownVenue);
+    const prisma = app.get(PrismaService);
+    const booking = await own.logEnquiry(ownVenue.id, {
+      slot: { hallId: ownVenue.hallA, shiftId: ownVenue.evening, date: own.freshDate() },
+      then: 'HOLD',
+    });
+
+    await money.recorded(booking.id, { amountMinor: 500_00, seen: true });
+    // The function took place last year, so nothing stands in the way of a change.
+    await prisma.booking.update({
+      where: { id: booking.id },
+      data: { status: 'COMPLETED', heldUntil: null, date: new Date('2025-11-01T00:00:00Z') },
+    });
+    await setCurrency('NPR').expect(200);
+
+    const after = await money.moneyOf(booking.id);
+
+    expect(after.currency).toBe('GBP');
+    expect(
+      (await prisma.bookingPayment.findMany({ where: { bookingId: booking.id } })).map(
+        ({ currency }) => currency,
+      ),
+    ).toEqual(['GBP']);
+    // A payment in any other currency is refused by the database itself.
+    await expect(
+      prisma.$executeRaw`
+        INSERT INTO booking_payment (id, organization_id, booking_id, client_key, amount_minor,
+          currency, method, payer, received_by_id, received_by_name)
+        SELECT gen_random_uuid(), organization_id, booking_id, 'in-rupees', amount_minor, 'NPR', method, payer,
+          received_by_id, received_by_name
+        FROM booking_payment WHERE booking_id = ${booking.id}::uuid`,
+    ).rejects.toThrow(/foreign key/i);
+    // And a quote in the venue's new currency can't be put against that money.
+    await expect(
+      app.get(ClsService).run(() => {
+        app.get(TenantContext).enter(ownVenue.id);
+
+        return app
+          .get(TenantPrismaService)
+          .client.$transaction((transaction) =>
+            app.get(BookingsRepository).takeCurrency(transaction, booking.id, 'NPR'),
+          );
+      }),
+    ).rejects.toBeInstanceOf(BookingCurrencyChangedError);
+  });
+
+  it('moves a booking with no money on it to the venue’s new currency with its first quote', async () => {
+    const prisma = app.get(PrismaService);
+    const quotes = new QuoteDesk({ app: () => app, venue: () => ownVenue, desk: own });
+    const slot = { hallId: ownVenue.hallB, shiftId: ownVenue.evening, date: own.freshDate() };
+    const booking = await own.logEnquiry(ownVenue.id, { slot });
+    const currencyOfBooking = async () =>
+      (await prisma.booking.findUniqueOrThrow({ where: { id: booking.id } })).currency;
+
+    expect(await currencyOfBooking()).toBe('NPR');
+    await setCurrency('GBP').expect(200);
+    await quotes.setUpCard();
+    await own.hold(ownVenue.id, booking.id, slot).expect(200);
+
+    const quoted = await quotes.quoteOf(booking.id);
+
+    expect(quoted.quote?.currency).toBe('GBP');
+    expect(await currencyOfBooking()).toBe('GBP');
   });
 });

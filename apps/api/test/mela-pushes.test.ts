@@ -199,10 +199,16 @@ describe('Mela’s pushes about an event or a family', () => {
     const householdId = randomUUID();
     const { organizationId } = phoneSale.sale;
 
+    const { currency } = await phoneSale.prisma.organization.findUniqueOrThrow({
+      where: { id: organizationId },
+      select: { currency: true },
+    });
+
     await phoneSale.prisma.booking.create({
       data: {
         id: bookingId,
         organizationId,
+        currency,
         familyName: 'Shrestha',
         familyPhone: phone,
         occasion: 'WEDDING',

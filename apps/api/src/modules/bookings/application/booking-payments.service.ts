@@ -138,7 +138,8 @@ export class BookingPayments {
         bookingId: booking.id,
         clientKey: input.key,
         amountMinor: input.amountMinor,
-        currency: context.venue.currency,
+        // The booking's, which the database also holds it to (decision 1079).
+        currency: booking.currency,
         method: input.method,
         payer: input.payer,
         reference: input.reference,

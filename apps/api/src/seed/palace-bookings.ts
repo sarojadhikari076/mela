@@ -284,7 +284,7 @@ export async function writeBookings(
   organizationId: string,
   bookings: readonly SeedBooking[],
 ): Promise<void> {
-  const [halls, shifts] = await Promise.all([
+  const [halls, shifts, { currency }] = await Promise.all([
     prisma.hall.findMany({
       where: { organizationId },
       select: { id: true, name: true, parts: { select: { partId: true } } },
@@ -293,13 +293,17 @@ export async function writeBookings(
       where: { organizationId },
       select: { id: true, name: true, startMinute: true, endMinute: true },
     }),
+    prisma.organization.findUniqueOrThrow({
+      where: { id: organizationId },
+      select: { currency: true },
+    }),
   ]);
   const venue: Venue = { organizationId, today: dateInNepal(new Date()), halls, shifts };
 
   await prisma.$transaction(async (transaction) => {
     for (const booking of bookings) {
       const { id } = await transaction.booking.create({
-        data: rowOf(venue, booking),
+        data: { ...rowOf(venue, booking), currency },
         select: { id: true },
       });
 

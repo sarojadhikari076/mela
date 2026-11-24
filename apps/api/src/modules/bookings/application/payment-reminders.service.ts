@@ -106,7 +106,7 @@ export class PaymentReminders {
     for (const [dueOn, dueMinor] of owed) {
       const kind: Kind = dueOn > today ? 'soon' : 'overdue';
       const amount = formatMoney(
-        { amountMinor: dueMinor, currency: venue.currency },
+        { amountMinor: dueMinor, currency: booking.currency },
         LANGUAGE_LOCALES.ne,
       );
       const day =

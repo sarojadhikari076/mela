@@ -15,28 +15,11 @@ import {
   type TenantTransaction,
 } from '#core/tenancy/tenant-prisma.service.js';
 
+import { BookingCurrencyChangedError } from '../domain/booking-errors.js';
 import { STANDING } from '../domain/booking-status.js';
 import type { Occupant } from '../domain/slots.js';
 
-/** A calendar day as the database's `date` holds it: midnight UTC of that day. */
-export const toDay = (date: string) => new Date(`${date}T00:00:00Z`);
-const fromDay = (day: Date) => day.toISOString().slice(0, 10);
-
-export const SUMMARY = {
-  id: true,
-  status: true,
-  familyName: true,
-  familyPhone: true,
-  occasion: true,
-  source: true,
-  guests: true,
-  hallId: true,
-  shiftId: true,
-  date: true,
-  heldUntil: true,
-  lapsedAt: true,
-  createdAt: true,
-} as const;
+import { fromDay, iso, SUMMARY, toDay, toSummary } from './booking-summary.js';
 
 const VIEW = {
   ...SUMMARY,
@@ -64,44 +47,6 @@ const VIEW = {
   },
 } satisfies Prisma.BookingSelect;
 
-type SummaryRow = {
-  id: string;
-  status: BookingStatus;
-  familyName: string;
-  familyPhone: string | null;
-  occasion: BookingSummary['occasion'];
-  source: BookingSummary['source'];
-  guests: number | null;
-  hallId: string | null;
-  shiftId: string | null;
-  date: Date | null;
-  heldUntil: Date | null;
-  lapsedAt: Date | null;
-  createdAt: Date;
-};
-
-const iso = (value: Date | null) => value?.toISOString() ?? null;
-
-function slotOf({ hallId, shiftId, date }: SummaryRow): Slot | null {
-  return hallId && shiftId && date ? { hallId, shiftId, date: fromDay(date) } : null;
-}
-
-export function toSummary(row: SummaryRow): BookingSummary {
-  return {
-    id: row.id,
-    status: row.status,
-    familyName: row.familyName,
-    phone: row.familyPhone,
-    occasion: row.occasion,
-    source: row.source,
-    guests: row.guests,
-    slot: slotOf(row),
-    heldUntil: iso(row.heldUntil),
-    lapsedAt: iso(row.lapsedAt),
-    createdAt: row.createdAt.toISOString(),
-  };
-}
-
 /** The booking row as a step needs it, read under its lock. */
 export type LockedBooking = {
   id: string;
@@ -111,6 +56,8 @@ export type LockedBooking = {
   heldUntil: Date | null;
   /** The accepted quote's advance, or null before a quote is accepted. */
   advanceMinor: number | null;
+  /** What its money is in (decision 1079). */
+  currency: string;
 };
 
 export type BookingWrite = {
@@ -187,9 +134,11 @@ export class BookingsRepository {
         date: Date | null;
         held_until: Date | null;
         advance_minor: number | null;
+        currency: string;
       }[]
     >`
-      SELECT id, status, family_name, hall_id, shift_id, date, held_until, advance_minor FROM booking
+      SELECT id, status, family_name, hall_id, shift_id, date, held_until, advance_minor, currency
+      FROM booking
       WHERE id = ${id}::uuid AND organization_id = ${this.tenant.organizationId}::uuid
       FOR UPDATE ${skipLocked ? Prisma.sql`SKIP LOCKED` : Prisma.empty}`;
 
@@ -206,6 +155,7 @@ export class BookingsRepository {
       slot: hallId && shiftId && date ? { hallId, shiftId, date: fromDay(date) } : null,
       heldUntil: row.held_until,
       advanceMinor: row.advance_minor,
+      currency: row.currency,
     };
   }
 
@@ -213,10 +163,13 @@ export class BookingsRepository {
     transaction: TenantTransaction,
     write: Required<Pick<BookingWrite, 'source' | 'occasion' | 'familyName' | 'notes'>> &
       BookingWrite,
+    currency: string,
   ): Promise<string> {
     const { id } = await transaction.booking.create({
       data: {
         ...(columns(write) as Required<typeof write>),
+        // The venue's, as the booking is logged (decision 1079).
+        currency,
         organizationId: this.tenant.organizationId,
       },
       select: { id: true },
@@ -227,6 +180,32 @@ export class BookingsRepository {
 
   async update(transaction: TenantTransaction, id: string, write: BookingWrite): Promise<void> {
     await transaction.booking.updateMany({ where: { id }, data: columns(write) });
+  }
+
+  /**
+   * Puts a booking in the currency of the quote about to be written (decision 1079). One with no
+   * money on it yet, no payment and no quote accepted, moves with the venue's currency; one with
+   * money keeps its own, and a quote in another is refused rather than put against it.
+   */
+  async takeCurrency(transaction: TenantTransaction, id: string, currency: string): Promise<void> {
+    const booking = await transaction.booking.findFirstOrThrow({
+      where: { id },
+      select: {
+        currency: true,
+        quoteAcceptedAt: true,
+        payments: { select: { id: true }, take: 1 },
+      },
+    });
+
+    if (booking.currency === currency) {
+      return;
+    }
+
+    if (booking.quoteAcceptedAt !== null || booking.payments.length > 0) {
+      throw new BookingCurrencyChangedError();
+    }
+
+    await transaction.booking.updateMany({ where: { id }, data: { currency } });
   }
 
   async view(

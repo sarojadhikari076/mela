@@ -5,7 +5,7 @@ import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 import type { SheetSource } from '../domain/function-sheet.js';
 
-import { toDay } from './bookings.repository.js';
+import { toDay } from './booking-summary.js';
 
 const SELECT = {
   id: true,

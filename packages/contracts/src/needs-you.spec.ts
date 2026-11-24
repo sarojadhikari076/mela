@@ -22,6 +22,7 @@ const booking = (id: string, familyName: string, status: BookingSummary['status'
     slot: status === 'ENQUIRY' ? null : SLOT,
     heldUntil: status === 'HELD' ? '2026-11-20T12:15:00.000Z' : null,
     lapsedAt: null,
+    currency: 'NPR',
     createdAt: '2026-11-01T00:00:00.000Z',
   }) satisfies BookingSummary;
 

@@ -174,7 +174,7 @@ includes it in a composite foreign key.
 
 | Table | Holds |
 |---|---|
-| `booking` | One family's enquiry, then booking: status, source, occasion, family name and E.164 number, guests, notes, the slot (`hall_id`, `shift_id`, `date`, a calendar day in the venue's clock), `held_until`, `lapsed_at`, `confirmed_at`, `completed_at`, `cancelled_at`, `cancel_reason`. CHECKs: the slot is whole or absent and required once held; `held_until` exactly while HELD; `cancelled_at` exactly while CANCELLED |
+| `booking` | One family's enquiry, then booking: status, source, occasion, family name and E.164 number, guests, notes, the slot (`hall_id`, `shift_id`, `date`, a calendar day in the venue's clock), `held_until`, `lapsed_at`, `confirmed_at`, `completed_at`, `cancelled_at`, `cancel_reason`, and `currency`, the one every amount on it is in: the venue's when it is logged, moved with the venue's only while no money is on it, then fixed (decision 1079; a trigger fills it for a writer that leaves it out). CHECKs: the slot is whole or absent and required once held; `held_until` exactly while HELD; `cancelled_at` exactly while CANCELLED |
 | `hall_block` | One physical hall a booking stands in, for a `tstzrange` (`during`), until `released_at`. **`hall_block_no_overlap` excludes two unreleased blocks of one hall at overlapping times** (decision 691); a combined hall writes one for each part |
 | `waitlist_entry` | An enquiry waiting on a hall, shift and day; `freed_at` once that slot is wholly free. `UNIQUE (booking_id, hall_id, shift_id, date)` |
 | `booking_appointment` | A visit or tasting (`appointment_kind`) at a time, with a note and `done_at` |

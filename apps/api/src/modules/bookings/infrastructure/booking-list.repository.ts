@@ -11,7 +11,7 @@ import { Injectable } from '@nestjs/common';
 import { pageWindow } from '#core/http/pagination.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
-import { SUMMARY, toSummary } from './bookings.repository.js';
+import { SUMMARY, toSummary } from './booking-summary.js';
 
 /** Fewer digits than this are part of a name, not a run of a number worth matching. */
 const PHONE_DIGITS_MIN = 3;

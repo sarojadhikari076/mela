@@ -49,7 +49,6 @@ export function BookingsScreen(props: BookingsScreenProps) {
   const t = useTranslations('bookings.list');
   const words = useEmptyWords(props);
   const rows = pages?.flatMap(({ items }) => items);
-  const currency = pages?.[0]?.currency ?? 'NPR';
 
   return (
     <PagedList
@@ -74,7 +73,6 @@ export function BookingsScreen(props: BookingsScreenProps) {
       onRetry={props.onRetry}
       render={(row) => (
         <BookingLine
-          currency={currency}
           names={names}
           onOpen={() => {
             onOpen(row.id);
@@ -137,7 +135,7 @@ function Top({ header, notices, search, filter, pages, onSearch, onStatus }: Boo
   );
 }
 
-type BookingLineProps = { row: BookingRow; names: Names; currency: string; onOpen: () => void };
+type BookingLineProps = { row: BookingRow; names: Names; onOpen: () => void };
 
 /** What a state's line says by its colour: a hold amber, the rest quiet, a cancellation by its word. */
 const STATUS_TONES = {
@@ -154,7 +152,7 @@ const STATUS_TONES = {
  * still due at the end, or paid in green. Confirmed is how a booking usually stands, so only the
  * other states say so.
  */
-function BookingLine({ row, names, currency, onOpen }: BookingLineProps) {
+function BookingLine({ row, names, onOpen }: BookingLineProps) {
   const t = useTranslations('bookings.list');
   const status = useTranslations('booking.status');
   const slotText = useShortSlotText(names);
@@ -172,9 +170,10 @@ function BookingLine({ row, names, currency, onOpen }: BookingLineProps) {
         .join(' · ')}
       subtitleTone={STATUS_TONES[row.status]}
       title={row.familyName}
+      // In the booking's own currency, which a past one keeps when the venue's changes (1079).
       value={
         isDue
-          ? formatMoney({ amountMinor: row.dueMinor ?? 0, currency })
+          ? formatMoney({ amountMinor: row.dueMinor ?? 0, currency: row.currency })
           : isPaid
             ? t('paid')
             : undefined

@@ -223,6 +223,11 @@ const bookingFields = {
   heldUntil: z.iso.datetime({ offset: true }).nullable(),
   /** When a hold last lapsed on its own, so an enquiry can say "your hold lapsed". */
   lapsedAt: z.iso.datetime({ offset: true }).nullable(),
+  /**
+   * The currency every amount on the booking is in, which a past booking keeps when the venue's
+   * changes (decision 1079).
+   */
+  currency: z.string(),
   createdAt: z.iso.datetime({ offset: true }),
 };
 

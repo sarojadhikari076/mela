@@ -28,6 +28,8 @@ export type FamilyBookingRow = {
   /** The final count's days before the function, from the terms the family agreed, if they have. */
   guaranteeDays: number | null;
   cancellation: { keptMinor: number; refundMinor: number } | null;
+  /** What its money is in (decision 1079). */
+  currency: string;
 };
 
 const agreedPlates = pricedQuoteSchema.pick({ plates: true });
@@ -114,6 +116,7 @@ export class FamilyBookingsRepository {
         terms: true,
         cancelKeptMinor: true,
         cancelRefundMinor: true,
+        currency: true,
       },
     });
 
@@ -135,6 +138,7 @@ export class FamilyBookingsRepository {
       plates: copied(agreedPlates, row.quote, 'plates'),
       guaranteeDays: copied(agreedGuarantee, row.terms, 'guaranteeDays'),
       cancellation: keptMinor === null || refundMinor === null ? null : { keptMinor, refundMinor },
+      currency: row.currency,
     };
   }
 }

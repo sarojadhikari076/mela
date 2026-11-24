@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
-import { toDay } from './bookings.repository.js';
+import { toDay } from './booking-summary.js';
 
 /**
  * What the morning's pushes count across every venue (decision 1001): the functions on a day, and

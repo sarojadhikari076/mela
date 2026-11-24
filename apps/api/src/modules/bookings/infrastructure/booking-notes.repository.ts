@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';
 
-import { toDay } from './bookings.repository.js';
+import { toDay } from './booking-summary.js';
 
 /**
  * What a manager keeps beside a booking: the slots its family waits on and its visit and tasting

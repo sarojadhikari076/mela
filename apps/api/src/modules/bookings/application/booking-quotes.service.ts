@@ -31,7 +31,7 @@ import {
   BookingQuotesRepository,
   type QuoteRecord,
 } from '../infrastructure/booking-quotes.repository.js';
-import type { LockedBooking } from '../infrastructure/bookings.repository.js';
+import { BookingsRepository, type LockedBooking } from '../infrastructure/bookings.repository.js';
 
 import { BookingSteps } from './booking-steps.js';
 import { VenueTexts } from './venue-texts.js';
@@ -73,6 +73,7 @@ export class BookingQuotes {
   constructor(
     private readonly steps: BookingSteps,
     private readonly quotes: BookingQuotesRepository,
+    private readonly bookings: BookingsRepository,
     private readonly venue: VenueReads,
     private readonly saait: SaaitDates,
     private readonly organizations: OrganizationsService,
@@ -153,6 +154,7 @@ export class BookingQuotes {
     const parts = await this.partsFor(transaction, slot, input, context);
     const priced = priceQuote(parts);
 
+    await this.bookings.takeCurrency(transaction, bookingId, parts.currency);
     await this.quotes.replace(
       transaction,
       {
