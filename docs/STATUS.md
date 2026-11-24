@@ -13,9 +13,9 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 **The phones' second pass is built** (24 Nov, 1082, `138ff7f7`): Material 3's type sizes, row
 menus and swipes, list and pill counts, blurred short sheets, labels that focus; its API is live
-(`d29739fc`). **Walked on Android** (1083): Material's scrim, menu icons, no-match words. **The owner's iPhone runs a development build of Mela Business** tied to this Mac's
-Metro and `pnpm dev` over Wi-Fi (`192.168.0.254`), not a standalone one; Mela there is the old
-Release build, which expires 1 Dec.
+(`d29739fc`). **Walked on Android** (1083): Material's scrim, menu icons, no-match words. **The
+owner's iPhone has Release builds of both apps** at `711b2751` against the live demo (personal
+team, 24 Nov, until 1 Dec); the Android APKs are in `private/builds/2026-11-24-android-1083/`.
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
 door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.
@@ -45,8 +45,8 @@ pushes. B5's and B6's exit tests passed on the simulator. The storefront's accou
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
 (1055-1079). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
 (1072); its second found a reporter's first name surviving erasure (1073); the third passed.
-**Next:** standalone Release builds of both apps on the iPhone against the live API (doc 20); the
-Android APKs of 1083 on a real phone; then F3's rest in doc 20 (PAL-06, PKG-07).
+**Next:** the owner's next session plans Mela as one platform for every kind of event and
+function; F3's rest stays in doc 20 (PAL-06, PKG-07).
 
 ## The deployment
 
