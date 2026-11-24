@@ -196,6 +196,10 @@ function GroupedInput({
   const field = (
     <TextInput
       {...input}
+      // A line of words across the row wraps rather than scrolls: Android opens a one-line field
+      // scrolled to its cursor, which showed a summary's end and hid its start. Return still
+      // moves on or sends, as the form's own `returnProps` say (decision 1081).
+      multiline={isMultiline || isStacked}
       className={cn(
         // Inter, as every other word on the row: a bare TextInput draws in the system's font.
         'font-normal text-base text-foreground',

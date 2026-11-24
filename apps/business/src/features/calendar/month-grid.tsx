@@ -141,7 +141,12 @@ function DayCell({ onPress, ...cell }: DayCellProps & { onPress: () => void }) {
       onPress={onPress}
       style={{ borderCurve: 'continuous' }}
     >
-      <View className={cn('size-9 items-center justify-center rounded-full', circle)}>
+      {/* A new view for each state: Android dropped a circle's round corners when its fill came
+          with a tap, and drew the chosen day square (decision 1081). */}
+      <View
+        className={cn('size-9 items-center justify-center rounded-full', circle)}
+        key={circle === '' ? 'day' : circle}
+      >
         <Text
           className={cn(
             'text-base font-semibold tabular-nums',

@@ -1,3 +1,4 @@
+import { BarButton } from '@mela/native/ui/bar-button';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Linking, Platform, Share } from 'react-native';
@@ -39,6 +40,27 @@ export default function EventRoute() {
           headerStyle: { backgroundColor: 'transparent' },
         }}
       />
+      {/* Android's bar has no toolbar without `@expo/ui`: Share is its own button there (1081). */}
+      {Platform.OS === 'android' && (
+        <Stack.Screen
+          options={{
+            // Over the artwork, each on a filled circle, as a bare arrow was lost in the picture.
+            headerLeft: () => (
+              <BarButton
+                icon="back"
+                isOnImage
+                label={t('back')}
+                onPress={() => {
+                  router.back();
+                }}
+              />
+            ),
+            headerRight: () => (
+              <BarButton icon="share" isOnImage label={t('share')} onPress={share} />
+            ),
+          }}
+        />
+      )}
       {Platform.OS === 'ios' && (
         <Stack.Toolbar placement="right">
           <Stack.Toolbar.Button

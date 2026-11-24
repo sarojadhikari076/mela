@@ -25,3 +25,14 @@ export declare function forPersonalTeam<Config extends PersonalTeamConfig>(
   config: Config,
   withEntitlementsPlist: WithEntitlements<Config>,
 ): Config;
+
+/** Expo's config plugins, handed in by the app, as this package doesn't depend on Expo. */
+type ConfigPlugins = {
+  AndroidConfig: unknown;
+  withAndroidColors: unknown;
+  withAndroidColorsNight: unknown;
+  withAndroidStyles: unknown;
+};
+
+/** Android's dialogs and controls in Mela's ink rather than AppCompat's teal (decision 1081). */
+export declare function inkAccent(plugins: ConfigPlugins): <Config>(config: Config) => Config;

@@ -306,7 +306,8 @@
       "PAUSED": "Sales paused",
       "SOLD_OUT": "Sold out",
       "ENDED": "Sales ended"
-    }
+    },
+    "back": "Back"
   },
   "profile": {
     "kind": {

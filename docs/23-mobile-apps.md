@@ -113,7 +113,7 @@ These were the current versions on npm on 20 November 2026. M1 pins the newest s
 | Components | HeroUI Native | 1.1.1 | HeroUI's design language and accessibility on native, at HeroUI's defaults (decision 969) |
 | Styling | Uniwind on Tailwind | 1.14 / the repo's 4.3 | Tailwind 4 classes and CSS variables on native, so Mela's tokens are shared with the web. Pin a version only once the platform-variant leak (uniwind#668, heroui-native#507) is confirmed fixed in it |
 | Motion and gestures | Reanimated, Worklets, Gesture Handler | 4.7.1 / 0.13.0 / 3.3 | HeroUI Native's peers, at Expo's pins |
-| Sheets | `@lodev09/react-native-true-sheet` | 4.1 | HeroUI Native's bottom sheet is built on it |
+| Sheets | `@lodev09/react-native-true-sheet` | 4.1 | HeroUI Native's bottom sheet is built on it; both apps carry it, as Android's menus are a bottom sheet (decision 1081) |
 | Lists | FlashList | 2.3.2 | Recycling lists for orders, events, issues and attendees, in `PagedList` (decision 1015) |
 | Reordering | `react-native-sortables` | 1.10.1 | Tickets in their categories and the categories, dragged by a grip; JavaScript on Reanimated 4 and Gesture Handler 3 (decision 1080) |
 | Icons | expo-symbols | 58 | SF Symbols on iOS and Material Symbols on Android, the native tabs' own sets, named by meaning in one type-checked registry (decision 1015) |

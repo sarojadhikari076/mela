@@ -1,7 +1,9 @@
+import { showMenu } from '@mela/native/action-menu';
+import { BarButton } from '@mela/native/ui/bar-button';
 import { ICONS, type IconName } from '@mela/native/ui/icon';
 import { Stack } from 'expo-router';
 import { useThemeColor } from 'heroui-native';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 export type HeaderAction = {
@@ -23,7 +25,8 @@ type HeaderActionsProps = {
  * A pushed page's actions in its bar (decision 1080), as iOS's Mail, Notes and Reminders put them:
  * the one thing the page is for as a symbol in the accent, everything else in a menu, so a page's
  * list starts at the top rather than under a full-width red button. On iOS 26 they sit in the
- * bar's own glass. A page sheet keeps Cancel at the start; these go at the end.
+ * bar's own glass. On Android they are Material's icon buttons in the top app bar, the menu a
+ * bottom sheet (decision 1081). A page sheet keeps Cancel at the start; these go at the end.
  */
 export function HeaderActions({ primary, more = [] }: HeaderActionsProps) {
   const t = useTranslations('header');
@@ -32,6 +35,10 @@ export function HeaderActions({ primary, more = [] }: HeaderActionsProps) {
 
   if (primary === undefined && more.length === 0) {
     return null;
+  }
+
+  if (Platform.OS === 'android') {
+    return <AndroidActions more={more} moreLabel={t('more')} primary={primary} />;
   }
 
   return (
@@ -56,10 +63,55 @@ export function HeaderActions({ primary, more = [] }: HeaderActionsProps) {
           icon={symbol(primary.icon)}
           onPress={primary.onPress}
           tintColor={accent}
-        >
-          {Platform.OS === 'ios' ? undefined : primary.label}
-        </Stack.Toolbar.Button>
+        />
       )}
     </Stack.Toolbar>
+  );
+}
+
+type AndroidActionsProps = {
+  primary: HeaderAction | undefined;
+  more: readonly HeaderAction[];
+  moreLabel: string;
+};
+
+/** The same actions in Android's top app bar: the one job in the accent, then the overflow. */
+function AndroidActions({ primary, more, moreLabel }: AndroidActionsProps) {
+  const cancel = useTranslations('slot');
+
+  return (
+    <Stack.Screen
+      options={{
+        headerRight: () => (
+          <View className="-mr-2 flex-row items-center">
+            {primary !== undefined && (
+              <BarButton
+                icon={primary.icon}
+                label={primary.label}
+                onPress={primary.onPress}
+                tone="accent"
+              />
+            )}
+            {more.length > 0 && (
+              <BarButton
+                icon="more"
+                label={moreLabel}
+                onPress={() => {
+                  showMenu({
+                    title: moreLabel,
+                    actions: more.map(({ label, onPress, isDestructive }) => ({
+                      label,
+                      onPress,
+                      isDestructive,
+                    })),
+                    cancel: cancel('cancel'),
+                  });
+                }}
+              />
+            )}
+          </View>
+        ),
+      }}
+    />
   );
 }

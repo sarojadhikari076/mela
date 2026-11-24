@@ -14,7 +14,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 **The phones' UI pass is built** (24 Nov, 1080), on the iOS simulator: every Mela Business form as
 grouped rows, pickers in sheets, a date and time sheet, tickets dragged into order, the brand colour
 in both apps, a skeleton for each page. **On the owner's iPhone** from Xcode (personal team, until 1
-Dec, 1074); not yet on Android (doc 20). **Before it:** the platform audit, fixes 1055-1079, released at `165afebb`; F3's rest (doc 20): PAL-06 next.
+Dec, 1074); **on Android** (the emulator) with its own bar, menus and dialogs (1081). **Before it:** the platform audit, fixes 1055-1079, released at `165afebb`; F3's rest (doc 20): PAL-06 next.
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
 door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.

@@ -1,10 +1,12 @@
 import type { NativeApp } from '@mela/contracts';
 import type { DehydratedState, QueryClient, QueryKey } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { Platform } from 'react-native';
 
 import type { NativeAuth } from './auth';
 import { AccountQueryProvider } from './cache';
 import { Providers } from './providers';
+import { MenuHost } from './ui/menu-host';
 
 /** What an app's root needs to keep each account's answers in its own database (decision 994). */
 export type AppRootSetup = {
@@ -52,6 +54,8 @@ export function AppRoot({ setup, isClearing, children }: AppRootProps) {
       >
         {children}
       </AccountQueryProvider>
+      {/* Android's menus as Material's bottom sheet, mounted once for every screen (1081). */}
+      {Platform.OS === 'android' && <MenuHost />}
     </Providers>
   );
 }

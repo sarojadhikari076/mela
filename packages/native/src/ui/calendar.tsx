@@ -273,9 +273,11 @@ function DayCell({
       <View
         className={cn(
           'size-10 items-center justify-center rounded-full',
-          isSelected && 'bg-accent',
-          isToday && !isSelected && 'bg-accent-soft',
+          isSelected ? 'bg-accent' : isToday ? 'bg-accent-soft' : 'bg-transparent',
         )}
+        // A new view for each state: Android kept a circle's fill but dropped its round corners
+        // when the fill changed on a tap, and drew the chosen day square (decision 1081).
+        key={isSelected ? 'chosen' : isToday ? 'today' : 'day'}
       >
         <Text
           className={cn(

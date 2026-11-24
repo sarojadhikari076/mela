@@ -786,6 +786,10 @@ read as nothing) and its pill and ripple are the house red, from `useTabBarLook`
 the field always in view, as Android's toolbar has no large title and keeps search behind an icon.
 A page with fields and a foot sits in `KeyboardFrame`, which pads on both platforms, since the
 apps draw edge to edge and Android no longer shrinks the window for the keyboard (decision 1053).
+Android's top app bar has its own buttons (`BarButton`): a sheet's close mark at its start, a page's
+actions at its end, on filled circles over artwork; a menu is Material's bottom sheet (`MenuHost`),
+never the alert, which holds three buttons; native dialogs (the time, an alert's buttons) are in
+ink, as a brand colour chosen at run time can't reach them (decision 1081).
 
 ## Scanner experience
 

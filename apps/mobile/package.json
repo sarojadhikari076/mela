@@ -21,6 +21,7 @@
   "dependencies": {
     "@better-auth/expo": "catalog:",
     "@formatjs/intl-pluralrules": "catalog:mobile",
+    "@lodev09/react-native-true-sheet": "catalog:mobile",
     "@mela/api-client": "workspace:*",
     "@mela/buyer-core": "workspace:*",
     "@mela/contracts": "workspace:*",

@@ -1,5 +1,7 @@
 import { ActionSheetIOS, Alert, Platform } from 'react-native';
 
+import { presentMenuSheet } from './ui/menu-host';
+
 export type MenuAction = { label: string; onPress: () => void; isDestructive?: boolean };
 
 type MenuArgs = {
@@ -35,6 +37,12 @@ export function showMenu({ title, message, actions, cancel }: MenuArgs): void {
       },
     );
 
+    return;
+  }
+
+  // Android's alert shows at most three buttons, so a longer menu lost its end: Material's own
+  // bottom sheet holds any number (decision 1081), where the app has mounted it.
+  if (presentMenuSheet({ title, message, actions })) {
     return;
   }
 

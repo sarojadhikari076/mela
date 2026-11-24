@@ -18,6 +18,8 @@ export const ICONS = {
   addPerson: { ios: 'person.badge.plus', android: 'person_add' },
   alert: { ios: 'exclamationmark.triangle.fill', android: 'warning' },
   appointment: { ios: 'calendar.badge.clock', android: 'event_upcoming' },
+  // Back to the page before, as each platform's own bar draws it.
+  back: { ios: 'chevron.left', android: 'arrow_back' },
   arrival: { ios: 'figure.walk.arrival', android: 'login' },
   bank: { ios: 'building.columns', android: 'account_balance' },
   bell: { ios: 'bell', android: 'notifications' },

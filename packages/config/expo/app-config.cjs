@@ -89,4 +89,43 @@ function forPersonalTeam(config, withEntitlementsPlist) {
   };
 }
 
-module.exports = { ADAPTIVE_ICON, SHARED_PLUGINS, EXPERIMENTS, forPersonalTeam };
+/** Mela's ink, light and dark: the text colour, which marks a chosen thing that isn't an action. */
+const INK = { light: '#1c1c1c', dark: '#f5f5f5' };
+
+/**
+ * Android's own dialogs and controls in Mela's ink rather than AppCompat's teal (decision 1081):
+ * an alert's buttons, the time dialog's, a field's cursor handles. The theme's accent is native, so
+ * it can't follow the brand colour chosen at run time; ink is how the app marks a chosen thing that
+ * isn't an action (doc 04). The app hands in `expo/config-plugins`, as this package doesn't depend
+ * on Expo.
+ */
+function inkAccent({
+  AndroidConfig,
+  withAndroidColors,
+  withAndroidColorsNight,
+  withAndroidStyles,
+}) {
+  const colour = (value) => (mod) => ({
+    ...mod,
+    modResults: AndroidConfig.Colors.assignColorValue(mod.modResults, {
+      name: 'colorAccent',
+      value,
+    }),
+  });
+
+  return (expo) =>
+    withAndroidStyles(
+      withAndroidColorsNight(withAndroidColors(expo, colour(INK.light)), colour(INK.dark)),
+      (mod) => ({
+        ...mod,
+        modResults: AndroidConfig.Styles.assignStylesValue(mod.modResults, {
+          add: true,
+          parent: AndroidConfig.Styles.getAppThemeGroup(),
+          name: 'colorAccent',
+          value: '@color/colorAccent',
+        }),
+      }),
+    );
+}
+
+module.exports = { ADAPTIVE_ICON, SHARED_PLUGINS, EXPERIMENTS, forPersonalTeam, inkAccent };
