@@ -8,10 +8,10 @@ import { Container, SectionHeading } from './layout';
 import { money } from './money';
 import { digitsIn } from './palace-visuals';
 
-type CardFigureProps = { label: string; children: ReactNode };
+export type CardFigureProps = { label: string; children: ReactNode };
 
-/** The small figure at the top of each feature card on `/palaces`, on the card's own surface. */
-function CardFigure({ label, children }: CardFigureProps) {
+/** The small figure at the top of each feature card on `/palaces` and `/vendors`, on the card's own surface. */
+export function CardFigure({ label, children }: CardFigureProps) {
   return (
     <figure
       aria-label={label}

@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  Checkbox,
-  CheckboxGroup,
-  Description,
-  FieldError,
-  Label,
-  Radio,
-  RadioGroup,
-} from '@heroui/react';
+import { Checkbox, CheckboxGroup, FieldError, Label, Radio, RadioGroup } from '@heroui/react';
 import {
   VENDOR_AREAS,
   VENDOR_CATEGORIES,
@@ -22,8 +14,6 @@ import { useTranslations } from 'next-intl';
 import { Controller, useWatch, type Control } from 'react-hook-form';
 import type { z } from 'zod';
 
-import { RADIO_CARD } from '../radio-card';
-
 /** The form's values before the schema has parsed them. */
 export type VendorFormInput = z.input<typeof createVendorInterestSchema>;
 
@@ -31,13 +21,21 @@ export type VendorFieldsProps = {
   control: Control<VendorFormInput, unknown, CreateVendorInterest>;
 };
 
+/**
+ * A choice as a chip: a tap toggles it, the chosen ones take the accent, and a row of them flows
+ * onto the next line between chips rather than inside a label. Nine services as a list of boxes
+ * filled a phone's screen; as chips they take three or four lines.
+ */
+const CHIP =
+  'group flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-3.5 text-sm whitespace-nowrap transition-colors data-[hovered=true]:bg-surface-secondary data-[focus-visible=true]:ring-2 data-[focus-visible=true]:ring-focus data-[selected=true]:border-accent data-[selected=true]:bg-accent-soft data-[selected=true]:text-accent-soft-foreground';
+
 const isCategory = (value: string): value is VendorCategory =>
   (VENDOR_CATEGORIES as readonly string[]).includes(value);
 
 const isArea = (value: string): value is VendorArea =>
   (VENDOR_AREAS as readonly string[]).includes(value);
 
-/** One box a service, in doc 24's order, two to a row from `sm`. */
+/** The services, in doc 24's order, as chips. */
 export function CategoriesField({ control }: VendorFieldsProps) {
   const t = useTranslations('marketing.vendors.form');
 
@@ -47,7 +45,7 @@ export function CategoriesField({ control }: VendorFieldsProps) {
       name="categories"
       render={({ field, fieldState }) => (
         <CheckboxGroup
-          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+          className="flex flex-col gap-2"
           isInvalid={fieldState.invalid}
           isRequired
           name={field.name}
@@ -57,31 +55,33 @@ export function CategoriesField({ control }: VendorFieldsProps) {
             field.onChange(chosen.filter(isCategory));
           }}
         >
-          <Label className="sm:col-span-2">{t('categories')}</Label>
-          <Description className="sm:col-span-2">{t('categoriesHint')}</Description>
-          {VENDOR_CATEGORIES.map((category, index) => (
-            <Checkbox
-              key={category}
-              // The first box carries the field's ref, so a refused submit focuses the group.
-              inputRef={index === 0 ? field.ref : undefined}
-              value={category}
-            >
-              <Checkbox.Content>
-                <Checkbox.Control>
-                  <Checkbox.Indicator />
-                </Checkbox.Control>
-                <Label>{t(`category.${category}`)}</Label>
-              </Checkbox.Content>
-            </Checkbox>
-          ))}
-          <FieldError className="sm:col-span-2">{fieldState.error?.message}</FieldError>
+          <Label>{t('categories')}</Label>
+          <div className="flex flex-wrap gap-2">
+            {VENDOR_CATEGORIES.map((category, index) => (
+              <Checkbox
+                key={category}
+                // The first chip carries the field's ref, so a refused submit focuses the group.
+                inputRef={index === 0 ? field.ref : undefined}
+                className="mt-0"
+                value={category}
+              >
+                <Checkbox.Content className={CHIP}>
+                  <Checkbox.Control className="size-4">
+                    <Checkbox.Indicator />
+                  </Checkbox.Control>
+                  {t(`category.${category}`)}
+                </Checkbox.Content>
+              </Checkbox>
+            ))}
+          </div>
+          <FieldError>{fieldState.error?.message}</FieldError>
         </CheckboxGroup>
       )}
     />
   );
 }
 
-/** Where the vendor is based, as four cards a tap away, then the town when it's elsewhere. */
+/** Where the vendor is based, as four chips, then the town when it's elsewhere. */
 export function AreaField({ control }: VendorFieldsProps) {
   const t = useTranslations('marketing.vendors.form');
   const area = useWatch({ control, name: 'area' }) as VendorArea | undefined;
@@ -93,7 +93,7 @@ export function AreaField({ control }: VendorFieldsProps) {
         name="area"
         render={({ field, fieldState }) => (
           <RadioGroup
-            className="grid grid-cols-2 gap-2"
+            className="flex flex-col gap-2"
             isInvalid={fieldState.invalid}
             isRequired
             name={field.name}
@@ -105,23 +105,25 @@ export function AreaField({ control }: VendorFieldsProps) {
               }
             }}
           >
-            <Label className="col-span-2">{t('area')}</Label>
-            {VENDOR_AREAS.map((value, index) => (
-              <Radio
-                key={value}
-                inputRef={index === 0 ? field.ref : undefined}
-                className="mt-0"
-                value={value}
-              >
-                <Radio.Content className={RADIO_CARD}>
-                  <Radio.Control>
-                    <Radio.Indicator />
-                  </Radio.Control>
-                  <span className="text-sm font-medium">{t(`areas.${value}`)}</span>
-                </Radio.Content>
-              </Radio>
-            ))}
-            <FieldError className="col-span-2">{fieldState.error?.message}</FieldError>
+            <Label>{t('area')}</Label>
+            <div className="flex flex-wrap gap-2">
+              {VENDOR_AREAS.map((value, index) => (
+                <Radio
+                  key={value}
+                  inputRef={index === 0 ? field.ref : undefined}
+                  className="mt-0"
+                  value={value}
+                >
+                  <Radio.Content className={CHIP}>
+                    <Radio.Control className="size-4">
+                      <Radio.Indicator />
+                    </Radio.Control>
+                    {t(`areas.${value}`)}
+                  </Radio.Content>
+                </Radio>
+              ))}
+            </div>
+            <FieldError>{fieldState.error?.message}</FieldError>
           </RadioGroup>
         )}
       />
@@ -138,44 +140,47 @@ export function AreaField({ control }: VendorFieldsProps) {
   );
 }
 
-export function ContactFields({ control }: VendorFieldsProps) {
+/** Who they are and how to reach them, two to a row wherever two fit. */
+export function PersonFields({ control }: VendorFieldsProps) {
   const t = useTranslations('marketing.vendors.form');
 
   return (
     <>
-      <FormTextField
-        autoComplete="name"
-        control={control}
-        isRequired
-        label={t('name')}
-        name="name"
-      />
-      <FormTextField
-        autoComplete="organization"
-        control={control}
-        description={t('businessHint')}
-        isRequired={false}
-        label={t('business')}
-        name="business"
-      />
-      <FormTextField
-        autoComplete="tel"
-        control={control}
-        description={t('phoneHint')}
-        inputMode="tel"
-        isRequired
-        label={t('phone')}
-        name="phone"
-        type="tel"
-      />
-      <FormTextField
-        autoComplete="email"
-        control={control}
-        isRequired={false}
-        label={t('email')}
-        name="email"
-        type="email"
-      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <FormTextField
+          autoComplete="name"
+          control={control}
+          isRequired
+          label={t('name')}
+          name="name"
+        />
+        <FormTextField
+          autoComplete="tel"
+          control={control}
+          inputMode="tel"
+          isRequired
+          label={t('phone')}
+          name="phone"
+          type="tel"
+        />
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <FormTextField
+          autoComplete="organization"
+          control={control}
+          isRequired={false}
+          label={t('business')}
+          name="business"
+        />
+        <FormTextField
+          control={control}
+          description={t('linkHint')}
+          inputMode="url"
+          isRequired={false}
+          label={t('link')}
+          name="link"
+        />
+      </div>
     </>
   );
 }

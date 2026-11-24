@@ -1298,86 +1298,61 @@
       }
     },
     "vendors": {
-      "metaTitle": "For function vendors: requests from families planning functions",
-      "metaDescription": "Photographers, makeup artists, decorators, caterers, pandits and baja groups: join the list for Mela’s marketplace for functions, opening in the Kathmandu Valley. No commission, no charge per lead.",
+      "metaTitle": "For function vendors: get booked by families",
+      "metaDescription": "Photographers, makeup artists, decorators, caterers, pandits and baja groups: families send requests for your free dates. Opening in the Kathmandu Valley. Free to join, no commission, no fee per lead.",
       "eyebrow": "For function vendors",
-      "heading": "Requests from families planning their functions.",
-      "lead": "Mela is opening to photographers, makeup artists, decorators, caterers, pandits and baja groups, in the Kathmandu Valley first. Join the list and we’ll call you before it opens.",
+      "heading": "Get booked by families.",
+      "lead": "Families planning weddings, bratabandha and pujas send requests for your free dates. You reply with an offer.",
+      "opening": "Opening in the Kathmandu Valley first.",
+      "promises": {
+        "free": "Free to join",
+        "commission": "No commission",
+        "leads": "No fee per lead"
+      },
       "join": "Join the list",
-      "note": "Free to join. No commission, and no charge per lead.",
       "features": {
-        "eyebrow": "When it opens",
-        "title": "Your bookings, run from your phone",
-        "tag": "Coming",
+        "eyebrow": "When Mela opens",
+        "title": "What you’ll get",
         "requests": {
-          "title": "Requests on your free dates",
-          "text": "Families say what they need, where and when. You see requests only for dates you’re free and places you go."
-        },
-        "offer": {
-          "title": "An offer in a minute",
-          "text": "Start from your package, set the advance and send one all-in price. Each family compares a few offers, not fifty."
+          "title": "Requests that fit",
+          "text": "Only for dates you’re free and places you go, with the family’s budget up front."
         },
         "calendar": {
-          "title": "A calendar that can’t double-book",
-          "text": "Each team is booked once on a saait day. Families see when you’re free before they call."
+          "title": "No double bookings",
+          "text": "Each team is booked once on a saait day, and families see when you’re free."
         },
         "reviews": {
-          "title": "Receipts, and reviews from real clients",
-          "text": "Every advance recorded with a receipt. Only families who booked you can review you, and you can reply."
+          "title": "Reviews from real clients",
+          "text": "Only families who booked you can review you, and you can reply."
         }
       },
-      "start": {
-        "eyebrow": "How it starts",
-        "title": "Three steps to your first request",
-        "list": {
-          "title": "Join the list",
-          "text": "Tell us what you do and where. It takes two minutes."
-        },
-        "call": {
-          "title": "We call you",
-          "text": "Before Mela opens, we set up your page with you: packages, prices from, photos of your work."
-        },
-        "requests": {
-          "title": "Families send requests",
-          "text": "Once enough vendors in your service have joined, families start asking you for offers."
-        }
-      },
-      "promises": {
-        "eyebrow": "What we promise",
-        "title": "Your business stays yours",
-        "commission": {
-          "title": "No commission",
-          "text": "Families pay you directly, in cash, by QR or to your bank. Mela never holds the money."
-        },
-        "leads": {
-          "title": "No charge per lead",
-          "text": "A free plan, and later a monthly plan for busier businesses. Stop it any month."
-        },
-        "nepali": {
-          "title": "In Nepali, on your phone",
-          "text": "Every screen in Nepali, with Bikram Sambat dates and the saait calendar."
-        }
+      "figures": {
+        "requestLabel": "A family’s request, as a vendor sees it",
+        "occasion": "Wedding · Lalitpur",
+        "service": "Photo and video",
+        "offers": "2 of 6 offers in",
+        "send": "Send offer",
+        "calendarLabel": "A vendor’s week, its saait days marked",
+        "booked": "Booked",
+        "free": "Free",
+        "reviewLabel": "A review from a family who booked",
+        "bookedOnMela": "Booked on Mela",
+        "quote": "The album came in 40 days.",
+        "by": "Shrestha family"
       },
       "form": {
         "title": "Join the list",
-        "lead": "Tell us what you do and where. We’ll call you on this number.",
-        "name": "Your name",
-        "business": "Business name",
-        "businessHint": "If families know you by one",
-        "phone": "Mobile number",
-        "phoneHint": "We’ll call you on this number",
-        "email": "Email",
+        "lead": "We’ll call you before Mela opens.",
         "categories": "What do you offer?",
-        "categoriesHint": "Choose all that apply",
         "category": {
-          "VENUE": "Party palace or venue",
+          "VENUE": "Venue or palace",
           "PHOTO_VIDEO": "Photo and video",
           "MAKEUP_MEHENDI": "Makeup and mehendi",
-          "DRESS_TAILOR": "Dress, tailoring and rental",
-          "DECOR_TENT": "Decoration and tent",
+          "DRESS_TAILOR": "Dress and tailoring",
+          "DECOR_TENT": "Decor and tent",
           "CATERING": "Catering",
-          "MUSIC": "Panche baja, band, DJ or emcee",
-          "PANDIT": "Pandit or purohit",
+          "MUSIC": "Baja, band or DJ",
+          "PANDIT": "Pandit",
           "OTHER": "Something else"
         },
         "area": "Where are you based?",
@@ -1385,12 +1360,14 @@
           "KATHMANDU": "Kathmandu",
           "LALITPUR": "Lalitpur",
           "BHAKTAPUR": "Bhaktapur",
-          "ELSEWHERE": "Elsewhere in Nepal"
+          "ELSEWHERE": "Elsewhere"
         },
         "town": "Which town?",
-        "link": "Facebook, Instagram, TikTok or website",
-        "linkHint": "Where families can see your work",
-        "note": "Anything else we should know?",
+        "name": "Your name",
+        "phone": "Mobile",
+        "business": "Business name",
+        "link": "Link to your work",
+        "linkHint": "Facebook, Instagram or a website",
         "send": "Join the list",
         "unreachable": "We couldn’t reach Mela. Check your connection and try again.",
         "tooMany": "Too many sign-ups from here. Try again in a few minutes.",
@@ -1401,10 +1378,9 @@
         "errors": {
           "name": "Enter your name",
           "phone": "Enter a mobile number, like 98XXXXXXXX",
-          "email": "Enter an email address, like you@example.com",
           "categories": "Choose at least one service",
           "area": "Choose where you are based",
-          "town": "Enter the town you are based in",
+          "town": "Enter your town",
           "link": "Enter a web address, like facebook.com/yourpage",
           "tooLong": "That’s too long"
         }
@@ -1414,7 +1390,7 @@
       "faq": {
         "cost": {
           "question": "What does it cost?",
-          "answer": "Joining the list is free. When Mela opens there’s a free plan, and a monthly plan for busier businesses. No commission, and no charge per lead."
+          "answer": "Joining the list is free. When Mela opens there’s a free plan, and a monthly plan for busier businesses. No commission, and no fee per lead."
         },
         "when": {
           "question": "When does it open?",
@@ -1429,13 +1405,13 @@
           "answer": "Join anyway. Mela opens city by city, and we’ll call you when it reaches yours."
         },
         "pan": {
-          "question": "Do I need a PAN or a registered business?",
+          "question": "Do I need a PAN?",
           "answer": "Not to join the list. We’ll tell you what’s needed before it opens."
         }
       },
       "closing": {
-        "title": "Be one of the first vendors families find.",
-        "body": "Join the list, and we’ll set up your page with you before Mela opens."
+        "title": "Be first on the list.",
+        "body": "We’ll set up your page with you before Mela opens."
       }
     }
   },

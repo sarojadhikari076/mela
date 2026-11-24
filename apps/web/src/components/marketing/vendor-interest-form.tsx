@@ -5,7 +5,7 @@ import { Heading, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, vendorInterestControllerJoin } from '@mela/api-client';
 import { createVendorInterestSchema, languageOf, type CreateVendorInterest } from '@mela/contracts';
-import { Form, FormTextField, PendingButton, Problem, withFieldMessages } from '@mela/ui';
+import { Form, PendingButton, Problem, withFieldMessages } from '@mela/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -16,7 +16,7 @@ import { useProblemText } from '../../lib/use-problem-text';
 import {
   AreaField,
   CategoriesField,
-  ContactFields,
+  PersonFields,
   TrapField,
   type VendorFormInput,
 } from './vendor-interest-fields';
@@ -25,7 +25,6 @@ import {
 const FIELD_ERRORS = {
   name: 'name',
   phone: 'phone',
-  email: 'email',
   categories: 'categories',
   area: 'area',
   town: 'town',
@@ -42,11 +41,27 @@ function Sent({ phone }: SentProps) {
 
   return (
     <div className="flex flex-col gap-3" role="status">
-      <Heading level={3} className="text-2xl font-semibold tracking-tight">
+      <Heading level={2} className="text-2xl font-semibold tracking-tight">
         {t('heading')}
       </Heading>
       <Paragraph className="text-muted">{t('body', { phone })}</Paragraph>
     </div>
+  );
+}
+
+/** The form's own heading, inside its card, since the card stands beside the page's headline. */
+function FormHeader() {
+  const t = useTranslations('marketing.vendors.form');
+
+  return (
+    <header className="flex flex-col gap-1">
+      <Heading level={2} className="text-xl font-semibold tracking-tight" id="join-title">
+        {t('title')}
+      </Heading>
+      <Paragraph size="sm" className="text-muted">
+        {t('lead')}
+      </Paragraph>
+    </header>
   );
 }
 
@@ -83,11 +98,9 @@ export function VendorInterestForm() {
       name: '',
       business: '',
       phone: '',
-      email: '',
       categories: [],
       town: '',
       link: '',
-      note: '',
       language: languageOf(language),
       website: '',
     },
@@ -119,35 +132,29 @@ export function VendorInterestForm() {
   }
 
   return (
-    <Form
-      className="flex flex-col gap-5"
-      validationBehavior="aria"
-      onSubmit={(event) => void handleSubmit(send)(event)}
-    >
-      {error && <Problem message={error} />}
-      <CategoriesField control={control} />
-      <AreaField control={control} />
-      <ContactFields control={control} />
-      <FormTextField
-        control={control}
-        description={t('linkHint')}
-        inputMode="url"
-        isRequired={false}
-        label={t('link')}
-        name="link"
-      />
-      <FormTextField
-        control={control}
-        isRequired={false}
-        label={t('note')}
-        multiline
-        name="note"
-        rows={3}
-      />
-      <TrapField control={control} />
-      <PendingButton icon={PaperPlane} isPending={formState.isSubmitting} type="submit">
-        {t('send')}
-      </PendingButton>
-    </Form>
+    <div className="flex flex-col gap-5">
+      <FormHeader />
+      <Form
+        aria-labelledby="join-title"
+        className="flex flex-col gap-5"
+        validationBehavior="aria"
+        onSubmit={(event) => void handleSubmit(send)(event)}
+      >
+        {error && <Problem message={error} />}
+        <CategoriesField control={control} />
+        <AreaField control={control} />
+        <PersonFields control={control} />
+        <TrapField control={control} />
+        <PendingButton
+          className="w-full"
+          icon={PaperPlane}
+          isPending={formState.isSubmitting}
+          size="lg"
+          type="submit"
+        >
+          {t('send')}
+        </PendingButton>
+      </Form>
+    </div>
   );
 }

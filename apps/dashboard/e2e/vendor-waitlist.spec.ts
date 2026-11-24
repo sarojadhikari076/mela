@@ -21,8 +21,9 @@ test.describe('the vendor waitlist (decision 1104)', () => {
     ).newPage();
 
     await vendor.goto(`${STOREFRONT}/ne/vendors?from=visit`);
-    await expect(vendor.getByRole('heading', { level: 1 })).toContainText('परिवारबाट सिधै माग');
+    await expect(vendor.getByRole('heading', { level: 1 })).toContainText('परिवारबाट सिधै बुकिङ');
     await vendor.screenshot({ fullPage: true, path: `${SHOTS}/k0-vendors-page-ne-phone.png` });
+    await vendor.screenshot({ path: `${SHOTS}/k0-vendors-hero-ne-phone.png` });
 
     // Nothing filled: each refusal is the page's own, in Nepali.
     const send = vendor.getByRole('button', { name: 'सूचीमा नाम लेखाउनुहोस्' });
@@ -34,17 +35,15 @@ test.describe('the vendor waitlist (decision 1104)', () => {
     await vendor.getByText('फोटो र भिडियो', { exact: true }).click();
     await vendor.getByText('मेकअप र मेहन्दी', { exact: true }).click();
     // Outside the Valley asks for the town.
-    await vendor.getByText('नेपालको अरू ठाउँ', { exact: true }).click();
+    await vendor.getByText('अन्यत्र', { exact: true }).click();
     await expect(vendor.getByLabel('कुन सहर?')).toBeVisible();
     await vendor.getByText('ललितपुर', { exact: true }).click();
     await expect(vendor.getByLabel('कुन सहर?')).toBeHidden();
 
     await vendor.getByLabel('तपाईंको नाम').fill('सुनिल महर्जन');
     await vendor.getByLabel('व्यवसायको नाम').fill(business);
-    await vendor.getByLabel('मोबाइल नम्बर').fill(phone);
-    await vendor
-      .getByLabel('फेसबुक, इन्स्टाग्राम, टिकटक वा वेबसाइट')
-      .fill('facebook.com/kirtipurclicks');
+    await vendor.getByLabel('मोबाइल', { exact: true }).fill(phone);
+    await vendor.getByLabel('कामको लिङ्क').fill('facebook.com/kirtipurclicks');
     await vendor.screenshot({ fullPage: true, path: `${SHOTS}/k0-vendors-form-ne-phone.png` });
     await send.click();
 
@@ -58,8 +57,8 @@ test.describe('the vendor waitlist (decision 1104)', () => {
 
     const row = page.getByRole('row', { name: new RegExp(business) });
 
-    await expect(row).toContainText('Signed up at a visit');
-    await expect(row).toContainText('Photo and video, Makeup and mehendi');
+    await expect(row).toContainText('Visit');
+    await expect(row).toContainText('Photo and video · Makeup and mehendi');
     await expect(row).toContainText('Lalitpur');
     await expect(row.getByRole('link', { name: `+977${phone}` })).toHaveAttribute(
       'href',
@@ -80,12 +79,11 @@ test.describe('the vendor waitlist (decision 1104)', () => {
     ).newPage();
 
     await visitor.goto(`${STOREFRONT}/vendors`);
-    await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(
-      'Requests from families planning their functions.',
-    );
-    await expect(
-      visitor.getByText('Free to join. No commission, and no charge per lead.', { exact: true }),
-    ).toBeVisible();
+    await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('Get booked by families.');
+    await expect(visitor.getByText('No fee per lead', { exact: true })).toBeVisible();
     await visitor.screenshot({ fullPage: true, path: `${SHOTS}/k0-vendors-page-en-desktop.png` });
+    await visitor.screenshot({ path: `${SHOTS}/k0-vendors-hero-en-desktop.png` });
+    await visitor.goto(`${STOREFRONT}/ne/vendors`);
+    await visitor.screenshot({ path: `${SHOTS}/k0-vendors-hero-ne-desktop.png` });
   });
 });

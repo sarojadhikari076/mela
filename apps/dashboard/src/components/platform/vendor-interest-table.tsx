@@ -2,13 +2,14 @@
 
 import { Shapes4 } from '@gravity-ui/icons';
 import type { Page, PlatformVendorInterest } from '@mela/contracts';
+import { StatusChip } from '@mela/ui';
 
 import { VENDOR_AREA_LABELS, VENDOR_CATEGORY_LABELS } from '../../lib/labels/platform-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
 import { Empty, LINK, type Dated } from './platform-table-parts';
 
-/** A vendor's row: `when` is when they first joined, formatted on the server. */
+/** A vendor's row: `when` is the day they first joined, formatted on the server. */
 export type VendorInterestTableProps = { page: Page<Dated<PlatformVendorInterest>> };
 
 /** Where they are: a Valley district, or the town they named outside it. */
@@ -16,8 +17,9 @@ const placeOf = ({ area, town }: PlatformVendorInterest) =>
   area === 'ELSEWHERE' ? town : VENDOR_AREA_LABELS[area];
 
 /**
- * The vendor waitlist (decision 1104): who to call, what they offer and where, and a page of their
- * work. A number opens the phone's dialler and a link opens in a new tab; staff call each back.
+ * The vendor waitlist (decision 1104): who to call, what they offer and where, and their work.
+ * Five columns, each holding one thing a caller reads across; the names and numbers that must stay
+ * whole don't wrap, and what they offer may, under its place.
  */
 export function VendorInterestTable({ page }: VendorInterestTableProps) {
   const columns: DataColumn<Dated<PlatformVendorInterest>>[] = [
@@ -26,43 +28,36 @@ export function VendorInterestTable({ page }: VendorInterestTableProps) {
       header: 'Vendor',
       isRowHeader: true,
       cell: ({ name, business, source }) => (
-        <span className="cell-stack whitespace-normal">
-          <span className="font-medium">{business === '' ? name : business}</span>
-          <span className="text-xs text-muted">
-            {[business === '' ? null : name, source === 'VISIT' ? 'Signed up at a visit' : null]
-              .filter(Boolean)
-              .join(' · ') || 'Signed up on the page'}
+        <span className="cell-stack">
+          <span className="flex items-center gap-2 font-medium whitespace-nowrap">
+            {business === '' ? name : business}
+            {source === 'VISIT' && <StatusChip tone="neutral">Visit</StatusChip>}
           </span>
+          {business !== '' && <span className="text-xs whitespace-nowrap text-muted">{name}</span>}
         </span>
       ),
     },
     {
-      id: 'services',
+      id: 'offers',
       card: 'meta',
       header: 'Offers',
-      cell: ({ categories }) => (
-        <span className="whitespace-normal">
-          {categories.map((category) => VENDOR_CATEGORY_LABELS[category]).join(', ')}
+      cell: (row) => (
+        <span className="cell-stack min-w-48 whitespace-normal">
+          <span>
+            {row.categories.map((category) => VENDOR_CATEGORY_LABELS[category]).join(' · ')}
+          </span>
+          <span className="text-xs text-muted">{placeOf(row)}</span>
         </span>
       ),
     },
     {
-      id: 'place',
-      card: 'meta',
-      header: 'Based in',
-      cell: (row) => <span className="whitespace-nowrap">{placeOf(row)}</span>,
-    },
-    {
-      id: 'contact',
+      id: 'call',
       card: 'meta',
       header: 'Call',
-      cell: ({ phone, email }) => (
-        <span className="cell-stack">
-          <a className={`${LINK} tabular-nums`} href={`tel:${phone}`}>
-            {phone}
-          </a>
-          {email !== '' && <span className="text-xs text-muted">{email}</span>}
-        </span>
+      cell: ({ phone }) => (
+        <a className={`${LINK} whitespace-nowrap tabular-nums`} href={`tel:${phone}`}>
+          {phone}
+        </a>
       ),
     },
     {
@@ -74,25 +69,21 @@ export function VendorInterestTable({ page }: VendorInterestTableProps) {
         link === '' ? (
           <span className="text-muted">—</span>
         ) : (
-          <a className={LINK} href={link} rel="noopener noreferrer nofollow" target="_blank">
+          <a
+            className={`${LINK} whitespace-nowrap`}
+            href={link}
+            rel="noopener noreferrer nofollow"
+            target="_blank"
+          >
             {new URL(link).hostname.replace(/^www\./, '')}
           </a>
         ),
     },
     {
-      id: 'note',
-      card: 'meta',
-      header: 'Note',
-      from: 'widest',
-      cell: ({ note }) => (
-        <span className="line-clamp-2 whitespace-normal text-muted">{note || '—'}</span>
-      ),
-    },
-    {
       id: 'joined',
       card: 'meta',
       header: 'Joined',
-      cell: ({ when }) => <span className="whitespace-nowrap">{when}</span>,
+      cell: ({ when }) => <span className="whitespace-nowrap tabular-nums">{when}</span>,
     },
   ];
 

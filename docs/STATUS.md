@@ -45,7 +45,7 @@ pushes. B5's and B6's exit tests passed on the simulator. The storefront's accou
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
 (1055-1079). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
 (1072); its second found a reporter's first name surviving erasure (1073); the third passed.
-**Functions first** (doc 24, ADR 0013 as amended by 1105): K0's vendor waitlist built (1104). **Next:** K1.1, places and starting a function, test-first.
+**Functions first** (doc 24, ADR 0013 as amended by 1105): K0's vendor waitlist built (1104), its page redesigned after the owner's review (1106). **Next:** K1.1, test-first.
 **The owner checked the live emails (1086) in Gmail on the iPhone and the forms (1103), 24 Nov.** **The gate repeats nothing** (1102): a step passed on the same inputs is skipped, Turborepo runs at half the cores, a browser failure retries once and is named as flaky. **Every form waits for hydration** (1103). Gated `a0f097bc` in 10 min, its API suites skipped as unchanged, 293 browser tests with none flaky; the frontends are live with it.
 
 ## The deployment

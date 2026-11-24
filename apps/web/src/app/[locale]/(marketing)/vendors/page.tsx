@@ -1,5 +1,5 @@
-import { ArrowDown, Calendar, CircleCheck, Comments, FileText } from '@gravity-ui/icons';
-import { buttonVariants, Heading, Paragraph } from '@heroui/react';
+import { ArrowUp, CircleCheck } from '@gravity-ui/icons';
+import { buttonVariants, Paragraph } from '@heroui/react';
 import { DisplayTitle } from '@mela/ui';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl';
@@ -8,12 +8,11 @@ import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { HeroSection } from '../../../../components/hero-section';
 import {
   ClosingCall,
-  Container,
   Eyebrow,
   FaqSection,
   FaqStructuredData,
 } from '../../../../components/marketing/layout';
-import { CardGrid, DetailList, StepList } from '../../../../components/marketing/sections';
+import { VendorFeatures } from '../../../../components/marketing/vendor-cards';
 import { VendorInterestForm } from '../../../../components/marketing/vendor-interest-form';
 import { pageAddresses } from '../../../../lib/page-alternates';
 
@@ -28,31 +27,33 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const FAQ_KEYS = ['cost', 'when', 'money', 'outside', 'pan'] as const;
+const PROMISES = ['free', 'commission', 'leads'] as const;
 
-type JoinLinkProps = { label: string };
-
-/** The one action on the page, which every call to act scrolls to. */
-function JoinLink({ label }: JoinLinkProps) {
-  return (
-    <a className={buttonVariants({ size: 'lg', className: 'press' })} href="#join">
-      <ArrowDown aria-hidden />
-      {label}
-    </a>
-  );
-}
-
-/**
- * Mela for function vendors (doc 24, decision 1104), written in Nepali first like `/palaces`:
- * `/ne/vendors` is what the owner shares at visits and in vendors' groups, with `?from=visit`
- * when a vendor signs up beside him. Nothing on it is built for vendors yet, so it promises what
- * the plan holds to (no commission, no charge per lead) and says the rest is coming, with no date.
- */
 /** The words the form needs on the client: its own, and the API's refusals. */
 type FormMessages = {
   marketing: { vendors: { form: AbstractIntlMessages } };
   problems: AbstractIntlMessages;
 };
 
+type JoinLinkProps = { label: string };
+
+/** Back up to the form, from the foot of the page. */
+function JoinLink({ label }: JoinLinkProps) {
+  return (
+    <a className={buttonVariants({ size: 'lg', className: 'press' })} href="#join">
+      <ArrowUp aria-hidden />
+      {label}
+    </a>
+  );
+}
+
+/**
+ * Mela for function vendors (doc 24, decision 1104), Nepali first like `/palaces`: `/ne/vendors` is
+ * what the owner shares at visits and in vendors' groups, with `?from=visit` when a vendor signs up
+ * beside him. The form is the page's one job, so it stands in the hero beside a two-line headline
+ * and the three promises decision 1088 holds to; below are what a vendor will get, each with the
+ * small figure `/palaces` draws for its own, and the questions vendors ask. No date anywhere.
+ */
 export default async function VendorsPage() {
   const [t, messages] = await Promise.all([
     getTranslations('marketing.vendors'),
@@ -66,77 +67,45 @@ export default async function VendorsPage() {
   return (
     <main className="flex flex-1 flex-col">
       <FaqStructuredData items={faq} />
-      <HeroSection>
-        <div className="flex flex-col items-start gap-7">
+      <HeroSection compactAuto>
+        {/* Level with the form's top on a desktop, rather than centred on its height. */}
+        <div className="flex flex-col items-start gap-7 lg:self-start lg:pt-6">
           <Eyebrow>{t('eyebrow')}</Eyebrow>
           <DisplayTitle size="hero">{t('heading')}</DisplayTitle>
           <Paragraph className="max-w-xl text-xl text-pretty text-muted">{t('lead')}</Paragraph>
-          <JoinLink label={t('join')} />
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {PROMISES.map((key) => (
+              <li
+                key={key}
+                className="flex items-center gap-2 text-sm font-medium whitespace-nowrap"
+              >
+                <CircleCheck aria-hidden className="size-4 shrink-0 text-success" />
+                {t(`promises.${key}`)}
+              </li>
+            ))}
+          </ul>
           <Paragraph size="sm" className="text-muted">
-            {t('note')}
+            {t('opening')}
           </Paragraph>
         </div>
+        <section
+          aria-labelledby="join-title"
+          className="scroll-mt-24 rounded-2xl border border-separator bg-surface p-5 text-surface-foreground sm:p-7"
+          id="join"
+        >
+          {/* `marketing` is server-only (client-messages.ts), so the form gets its own words. */}
+          <NextIntlClientProvider
+            messages={{
+              marketing: { vendors: { form: messages.marketing.vendors.form } },
+              problems: messages.problems,
+            }}
+          >
+            <VendorInterestForm />
+          </NextIntlClientProvider>
+        </section>
       </HeroSection>
 
-      <CardGrid
-        cards={(['requests', 'offer', 'calendar', 'reviews'] as const).map((key, index) => ({
-          title: t(`features.${key}.title`),
-          text: t(`features.${key}.text`),
-          icon: [Comments, FileText, Calendar, CircleCheck][index],
-          tag: t('features.tag'),
-        }))}
-        eyebrow={t('features.eyebrow')}
-        id="features-title"
-        title={t('features.title')}
-      />
-
-      <StepList
-        eyebrow={t('start.eyebrow')}
-        id="start-title"
-        steps={(['list', 'call', 'requests'] as const).map((key) => ({
-          title: t(`start.${key}.title`),
-          text: t(`start.${key}.text`),
-        }))}
-        title={t('start.title')}
-      />
-
-      <DetailList
-        details={(['commission', 'leads', 'nepali'] as const).map((key) => ({
-          term: t(`promises.${key}.title`),
-          text: t(`promises.${key}.text`),
-        }))}
-        eyebrow={t('promises.eyebrow')}
-        id="promises-title"
-        title={t('promises.title')}
-      />
-
-      <section aria-labelledby="join-title" className="border-b border-separator" id="join">
-        <Container className="grid grid-cols-1 gap-10 py-16 sm:py-24 lg:grid-cols-[2fr_3fr]">
-          <div className="flex flex-col gap-4">
-            <Heading
-              level={2}
-              className="text-3xl leading-[1.05] text-balance sm:text-4xl"
-              id="join-title"
-            >
-              {t('form.title')}
-            </Heading>
-            <Paragraph className="max-w-md text-lg text-pretty text-muted">
-              {t('form.lead')}
-            </Paragraph>
-          </div>
-          <div className="rounded-xl border border-separator bg-surface p-6 text-surface-foreground sm:p-8">
-            {/* `marketing` is server-only (client-messages.ts), so the form gets its own words. */}
-            <NextIntlClientProvider
-              messages={{
-                marketing: { vendors: { form: messages.marketing.vendors.form } },
-                problems: messages.problems,
-              }}
-            >
-              <VendorInterestForm />
-            </NextIntlClientProvider>
-          </div>
-        </Container>
-      </section>
+      <VendorFeatures />
 
       <FaqSection eyebrow={t('faqEyebrow')} items={faq} title={t('faqTitle')} />
 
