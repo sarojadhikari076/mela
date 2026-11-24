@@ -134,7 +134,8 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
     if (await isOwnPage()) {
       return (
         <BareShell email={user.email} name={user.name}>
-          {children}
+          {/* As in the full shell, so an account page's reads share one cache (decision 1070). */}
+          <QueryProvider>{children}</QueryProvider>
         </BareShell>
       );
     }

@@ -321,7 +321,9 @@ test('a ticket can be paused, copied and archived', async ({ page }) => {
   await open('Tier 1', 'Duplicate');
   await expect(card(page, 'Tier 1 (copy)')).toContainText('Draft');
 
+  // Archiving stops sales at once, so it asks first (decision 1069).
   await open('Tier 1 (copy)', 'Archive');
+  await page.getByRole('button', { name: 'Archive ticket' }).click();
   await expect(card(page, 'Tier 1 (copy)')).toBeHidden();
 
   await page.getByRole('button', { name: 'Filter by status' }).click();
@@ -340,6 +342,8 @@ test('only empty categories can be removed', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Access options' }).click();
   await page.getByRole('menuitem', { name: 'Remove category' }).click();
+  // A removed category doesn't come back, so it asks first (decision 1069).
+  await page.getByRole('button', { name: 'Remove category' }).click();
   await expect(page.getByRole('region', { name: 'Access' })).toBeHidden();
 });
 

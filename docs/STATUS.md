@@ -44,7 +44,7 @@ Search, events, checkout to Stripe's sheet, Tickets offline, links, Account; B5 
 family pack; B6 (1048-1051) problems, complaints, your data and deletion, legal pages and six
 pushes. B5's and B6's exit tests passed on the simulator. The storefront's account downloads and
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
-(1055-1071) are committed and pass `pnpm coverage`, not gated: `pnpm gate` refuses while `pnpm dev`
+(1055-1071) pass `pnpm coverage`, `test:one-connection` and `test:e2e`, not gated: `pnpm gate` refuses while `pnpm dev`
 runs here. **Next:** stop `pnpm dev`, run `pnpm gate`, then F3's and F4's rest in doc 20.
 
 ## The deployment
