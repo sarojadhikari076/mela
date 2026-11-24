@@ -312,10 +312,16 @@ type SwipeActionsProps = {
   methods: SwipeableMethods;
 };
 
-/** The actions behind a row, side by side, filled in their colours. */
+/**
+ * The actions behind a row, side by side, filled in their colours. Drawn only while the row is
+ * moved off them (decision 1083): Gesture Handler keeps them behind a closed row, and Android
+ * fades a row in child by child, so a fill showed through a row that was fading in.
+ */
 function SwipeActions({ actions, progress, methods }: SwipeActionsProps) {
+  const shown = useAnimatedStyle(() => ({ opacity: progress.value > 0 ? 1 : 0 }));
+
   return (
-    <View className="flex-row" style={{ width: ACTION_WIDTH * actions.length }}>
+    <Animated.View className="flex-row" style={[{ width: ACTION_WIDTH * actions.length }, shown]}>
       {actions.map((action) => (
         <SwipeAction
           action={action}
@@ -326,7 +332,7 @@ function SwipeActions({ actions, progress, methods }: SwipeActionsProps) {
           progress={progress}
         />
       ))}
-    </View>
+    </Animated.View>
   );
 }
 

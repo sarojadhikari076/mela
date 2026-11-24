@@ -1,19 +1,19 @@
 import { BottomSheet, LinkButton, type BottomSheetRef } from 'heroui-native';
 import type { ReactNode, Ref, RefObject } from 'react';
-import { View, type ScrollViewInstance } from 'react-native';
+import { Platform, View, type ScrollViewInstance } from 'react-native';
 
 export type { BottomSheetRef as PickerSheetRef } from 'heroui-native';
 
 /**
- * How a picker's or a menu's sheet treats the page behind it (decision 1082): blurred rather than
- * only dimmed, as HeroUI Pro's sheets and iOS's own pickers set what's chosen from apart from where
- * it goes. The sheet library blurs natively, on iOS and on Android 12 and later; elsewhere it dims.
- * Spread onto a `BottomSheet`.
+ * How a picker's or a menu's sheet treats the page behind it. On iOS it is blurred rather than
+ * only dimmed (decision 1082), as HeroUI Pro's sheets and iOS's own pickers set what's chosen from
+ * apart from where it goes. Android keeps Material's scrim, as its form sheets do (decision 1083):
+ * the sheet library's Android blur at iOS's strength leaves nothing of the page to recognise, and
+ * where the phone can't blur (Android 11 and earlier, battery saver, many budget phones) it paints
+ * the page over in solid grey. Spread onto a `BottomSheet`.
  */
-export const BLURRED_BACKDROP = {
-  dimBlur: 'system-ultra-thin-material',
-  dimOpacity: 1,
-} as const;
+export const BLURRED_BACKDROP =
+  Platform.OS === 'ios' ? ({ dimBlur: 'system-ultra-thin-material', dimOpacity: 1 } as const) : {};
 
 type PickerSheetProps = {
   ref: Ref<BottomSheetRef>;

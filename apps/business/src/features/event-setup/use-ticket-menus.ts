@@ -98,7 +98,7 @@ function ticketActions(
   if (index > 0) {
     actions.push({
       label: words('moveUp'),
-      icon: 'trendUp',
+      icon: 'moveUp',
       onPress: () => {
         move(ticket.categoryId, beforeFor(list, index, -1));
       },
@@ -108,7 +108,7 @@ function ticketActions(
   if (index < list.length - 1) {
     actions.push({
       label: words('moveDown'),
-      icon: 'trendDown',
+      icon: 'moveDown',
       onPress: () => {
         move(ticket.categoryId, beforeFor(list, index, 1));
       },

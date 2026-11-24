@@ -115,7 +115,7 @@ describe('Settings › Security', () => {
 
     await fireEvent.press(screen.getByText('iOS'));
     await fireEvent.press(screen.getByText('Safari on macOS'));
-    await fireEvent.press(screen.getByText('Sign out everywhere else'));
+    await fireEvent.press(screen.getByText('Sign out others'));
 
     expect(screen.getByText('This device')).toBeTruthy();
     expect(screen.getByText(/^Active 3 days ago · Signed in/)).toBeTruthy();
@@ -127,6 +127,6 @@ describe('Settings › Security', () => {
   it('offers no signing out everywhere else when this phone is the only one', async () => {
     await openSecurity({ devices: [THIS_PHONE] });
 
-    expect(screen.queryByText('Sign out everywhere else')).toBeNull();
+    expect(screen.queryByText('Sign out others')).toBeNull();
   });
 });

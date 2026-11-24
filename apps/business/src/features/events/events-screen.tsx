@@ -202,6 +202,7 @@ function EventLine({ event, sales, onOpen, actions }: EventLineProps) {
 export function EventsScreen(props: EventsScreenProps) {
   const t = useTranslations('events');
   const byEvent = new Map(props.sales?.map((sales) => [sales.eventId, sales]));
+  const isNarrowed = props.search.trim() !== '' || props.status !== null;
 
   return (
     <PagedList
@@ -212,7 +213,7 @@ export function EventsScreen(props: EventsScreenProps) {
       onMore={props.onMore}
       onRefresh={props.onRefresh}
       onRetry={props.onRetry}
-      emptyIcon="event"
+      emptyIcon={isNarrowed ? 'search' : 'event'}
       hasLeading
       render={(event) => (
         <EventLine
@@ -252,8 +253,9 @@ export function EventsScreen(props: EventsScreenProps) {
         </View>
       }
       words={{
-        emptyTitle: t('list.noEvents'),
-        emptyHint: t('list.noEventsViewer'),
+        // A search or a status that finds nothing isn't an organisation with no events (1083).
+        emptyTitle: isNarrowed ? t('list.noMatch') : t('list.noEvents'),
+        emptyHint: isNarrowed ? t('list.noMatchHint') : t('list.noEventsViewer'),
         failed: t('failed'),
         retry: t('retry'),
       }}

@@ -78,6 +78,9 @@ export const ICONS = {
   message: { ios: 'message', android: 'sms' },
   money: { ios: 'banknote', android: 'payments' },
   moon: { ios: 'moon', android: 'dark_mode' },
+  // A row moved one place in its list, from its menu (decision 1083).
+  moveDown: { ios: 'arrow.down', android: 'arrow_downward' },
+  moveUp: { ios: 'arrow.up', android: 'arrow_upward' },
   minus: { ios: 'minus', android: 'remove' },
   // Where an account is signed in, by what kind of device it is (decision 1017).
   devicePhone: { ios: 'iphone', android: 'smartphone' },

@@ -77,41 +77,45 @@ async function openEvent(change: Partial<EventScreenProps> = {}) {
   return props;
 }
 
+/** The Events tab's list, two events with one's sales, as a test changes it. */
+const eventsProps = (change: Partial<EventsScreenProps> = {}): EventsScreenProps => ({
+  header: null,
+  search: '',
+  onSearch: jest.fn(),
+  status: null,
+  onStatus: jest.fn(),
+  events: [EVENT, { ...EVENT, id: id(9), name: 'Riverside Lates', status: 'DRAFT' }],
+  sales: [
+    {
+      eventId: id(1),
+      orders: 181,
+      items: 461,
+      gross: pounds(5_511_955),
+      organiserReceives: pounds(5_300_000),
+    },
+  ],
+  failed: false,
+  onRetry: jest.fn(),
+  hasMore: false,
+  onMore: jest.fn(),
+  isRefreshing: false,
+  onRefresh: jest.fn(),
+  onOpen: jest.fn(),
+  total: 2,
+  counts: { ALL: 2, DRAFT: 1, PUBLISHED: 1, CANCELLED: 3, ARCHIVED: 0 },
+  actions: {
+    onDoor: jest.fn(),
+    onBoxOffice: jest.fn(),
+    onEdit: jest.fn(),
+    onShare: jest.fn(),
+    onSeePage: jest.fn(),
+  },
+  ...change,
+});
+
 describe('the Events tab in Mela Business (M5)', () => {
   it('lists events with their status and what each has sold, and narrows by status', async () => {
-    const props: EventsScreenProps = {
-      header: null,
-      search: '',
-      onSearch: jest.fn(),
-      status: null,
-      onStatus: jest.fn(),
-      events: [EVENT, { ...EVENT, id: id(9), name: 'Riverside Lates', status: 'DRAFT' }],
-      sales: [
-        {
-          eventId: id(1),
-          orders: 181,
-          items: 461,
-          gross: pounds(5_511_955),
-          organiserReceives: pounds(5_300_000),
-        },
-      ],
-      failed: false,
-      onRetry: jest.fn(),
-      hasMore: false,
-      onMore: jest.fn(),
-      isRefreshing: false,
-      onRefresh: jest.fn(),
-      onOpen: jest.fn(),
-      total: 2,
-      counts: { ALL: 2, DRAFT: 1, PUBLISHED: 1, CANCELLED: 3, ARCHIVED: 0 },
-      actions: {
-        onDoor: jest.fn(),
-        onBoxOffice: jest.fn(),
-        onEdit: jest.fn(),
-        onShare: jest.fn(),
-        onSeePage: jest.fn(),
-      },
-    };
+    const props = eventsProps();
 
     await renderScreen(<EventsScreen {...props} />);
 
@@ -151,6 +155,18 @@ describe('the Events tab in Mela Business (M5)', () => {
     expect(
       (draft.props.accessibilityActions as { name: string }[]).map(({ name }) => name),
     ).toEqual(['Open event', 'Door', 'Box office', 'Edit details']);
+  });
+
+  it('says a search or a status found nothing, rather than that there are no events (1083)', async () => {
+    await renderScreen(<EventsScreen {...eventsProps({ events: [], search: 'zzzz' })} />);
+    expect(screen.getByText('No events match')).toBeTruthy();
+    expect(screen.queryByText('No events yet')).toBeNull();
+
+    await renderScreen(<EventsScreen {...eventsProps({ events: [], status: 'CANCELLED' })} />);
+    expect(screen.getByText('No events match')).toBeTruthy();
+
+    await renderScreen(<EventsScreen {...eventsProps({ events: [] })} />);
+    expect(screen.getByText('No events yet')).toBeTruthy();
   });
 });
 

@@ -193,3 +193,17 @@ describe('the Orders tab in Mela Business (M5)', () => {
     expect(onRetry).toHaveBeenCalled();
   });
 });
+
+describe('the Orders tab with nothing found', () => {
+  it('says a search or a status found nothing, rather than that nothing is sold (1083)', async () => {
+    await openOrders({ orders: [], search: 'zzzz' });
+    expect(screen.getByText('No orders match')).toBeTruthy();
+    expect(screen.queryByText('No orders yet')).toBeNull();
+
+    await openOrders({ orders: [], status: 'REFUNDED' });
+    expect(screen.getByText('No orders match')).toBeTruthy();
+
+    await openOrders({ view: 'audience', audience: [], search: 'zzzz' });
+    expect(screen.getByText('No buyers match')).toBeTruthy();
+  });
+});

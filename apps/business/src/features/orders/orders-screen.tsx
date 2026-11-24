@@ -104,6 +104,29 @@ function ListTop({
 }
 
 /**
+ * What an empty list says: nothing sold yet, or, under a search or a status, nothing found, with
+ * the search's icon as Issues gives it (decision 1083). A business with 496 orders was told to
+ * share a link to start selling.
+ */
+function emptyState({
+  view,
+  search,
+  status,
+}: Pick<OrdersScreenProps, 'view' | 'search' | 'status'>) {
+  const list = view === 'orders' ? 'page' : 'audience';
+
+  if (search.trim() !== '' || (view === 'orders' && status !== null)) {
+    return { icon: 'search', title: `${list}.noMatch`, hint: `${list}.noMatchHint` } as const;
+  }
+
+  return {
+    icon: view === 'orders' ? 'orders' : 'guests',
+    title: `${list}.emptyTitle`,
+    hint: `${list}.emptyHint`,
+  } as const;
+}
+
+/**
  * The Orders tab (doc 23's M5): every event's orders, newest first, found by code, name or email
  * and narrowed by status, a page at a time as it scrolls; and the audience, everyone who has
  * bought. An order opens on its own screen.
@@ -117,13 +140,14 @@ export function OrdersScreen(props: OrdersScreenProps) {
       ? orders?.map((order) => ({ kind: 'order', order }))
       : audience?.map((buyer) => ({ kind: 'buyer', buyer }));
   const events = new Set(orders?.map(({ eventId }) => eventId));
+  const empty = emptyState(props);
 
   return (
     <PagedList
       failed={props.failed}
       hasMore={props.hasMore}
       isRefreshing={props.isRefreshing}
-      emptyIcon={view === 'orders' ? 'orders' : 'guests'}
+      emptyIcon={empty.icon}
       hasLeading
       keyOf={(row) =>
         row.kind === 'order'
@@ -158,8 +182,8 @@ export function OrdersScreen(props: OrdersScreenProps) {
       summary={props.total === undefined ? undefined : count('count', countArgs(props.total))}
       top={<ListTop {...props} />}
       words={{
-        emptyTitle: view === 'orders' ? t('page.emptyTitle') : t('audience.emptyTitle'),
-        emptyHint: view === 'orders' ? t('page.emptyHint') : t('audience.emptyHint'),
+        emptyTitle: t(empty.title),
+        emptyHint: t(empty.hint),
         failed: t('failed'),
         retry: t('retry'),
       }}

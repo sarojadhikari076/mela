@@ -427,7 +427,8 @@ and the API client reads once more after a dropped connection or a 502 or 503 (U
 **Empty states** (`EmptyState`): a bare 24px muted icon, never in a disc; a surface card on a bare
 page, nothing inside a card, and a dashed edge only where something can be dropped in
 (`isDropTarget`). First use: "No X yet", one sentence on what makes X appear, one action. No
-results: no icon, "No X match", never the create action. Not permitted: a lock and "Ask an owner
+results: no icon, "No X match", never the create action; a phone's list keeps the search's icon
+there, and a search or status that finds nothing never says "No X yet" (decision 1083). Not permitted: a lock and "Ask an owner
 for access." A draft shows no figures of zero.
 
 **Overlays.** A **page** has its own URL, more than about eight fields, or tabs. A `SheetPanel` reads
@@ -690,18 +691,22 @@ field (`PhoneField`), however many countries there are.
 **Sheets.** A form of a few rows is a fitted sheet at the foot of the screen, as tall as what it
 holds, with its title and a close mark (`FormSheet`, `FITTED_SHEETS`); anything that scrolls or
 holds a list is a page sheet with Cancel in the bar (`SheetPage`). The sheet's one job takes focus
-as it opens: the keyboard is already up on the field. **Behind a short sheet the page blurs**
-(decision 1082), as HeroUI Pro's sheets and iOS's pickers set what's chosen apart: a picker's or a
-menu's sheet blurs natively (`BLURRED_BACKDROP`, iOS and Android 12+), a fitted form sheet over a
-blur the root draws while it's up (`SheetBackdrop`, iOS; Android keeps Material's scrim).
+as it opens: the keyboard is already up on the field. **On iOS the page blurs behind a short
+sheet** (decision 1082), as HeroUI Pro's sheets and iOS's pickers set what's chosen apart: a
+picker's or a menu's sheet blurs natively (`BLURRED_BACKDROP`), a fitted form sheet over a blur the
+root draws while it's up (`SheetBackdrop`). **Android keeps Material's scrim behind every sheet**
+(decision 1083): its window blur hides the page entirely at iOS's strength, and a phone that can't
+blur paints the page solid grey.
 
 **What a row offers (decision 1082).** A row that stands for a thing with things to do has them
 behind a long press (`ListRow`'s `menu`): iOS's own context menu, the row lifted over the blurred
-page, or on Android the same bottom sheet its ellipsis opens. The menu is the thing's page's own
+page, or on Android the same bottom sheet its ellipsis opens, each action with its icon (1083).
+The menu is the thing's page's own
 actions, "Open" first and anything that ends something last, in red. A busy list's rows also swipe
 (`swipes`), as Mail's and Reminders' do: from the end one or two of the quickest actions (Record a
 payment, Resend tickets), from the start at most one (Call), and only on a tab's own list, since a
-pushed page swipes back from its start. One row is open at a time, a tick marks it opening, and
+pushed page swipes back from its start. The actions are drawn only while the row is moved (1083).
+One row is open at a time, a tick marks it opening, and
 VoiceOver and TalkBack reach every one of these as the row's own actions. A long list says how many
 it holds over its rows ("21 bookings", `summary`), and each status pill its count.
 

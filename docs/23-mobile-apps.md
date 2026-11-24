@@ -115,7 +115,7 @@ These were the current versions on npm on 20 November 2026. M1 pins the newest s
 | Motion and gestures | Reanimated, Worklets, Gesture Handler | 4.7.1 / 0.13.0 / 3.3 | HeroUI Native's peers, at Expo's pins |
 | Sheets | `@lodev09/react-native-true-sheet` | 4.1 | HeroUI Native's bottom sheet is built on it; both apps carry it, as Android's menus are a bottom sheet (decision 1081) |
 | Lists | FlashList | 2.3.2 | Recycling lists for orders, events, issues and attendees, in `PagedList` (decision 1015) |
-| Blur | `expo-blur` | 58.0.6 | The page blurred behind a short form's sheet on iOS (`SheetBackdrop`, decision 1082); pickers and menus blur through the sheet library's own `dimBlur` |
+| Blur | `expo-blur` | 58.0.6 | The page blurred behind a short form's sheet on iOS (`SheetBackdrop`, decision 1082); pickers and menus blur through the sheet library's own `dimBlur`, on iOS only (Android keeps Material's scrim, decision 1083) |
 | Reordering | `react-native-sortables` | 1.10.1 | Tickets in their categories and the categories, dragged by a grip; JavaScript on Reanimated 4 and Gesture Handler 3 (decision 1080) |
 | Icons | expo-symbols | 58 | SF Symbols on iOS and Material Symbols on Android, the native tabs' own sets, named by meaning in one type-checked registry (decision 1015) |
 | Compiler | React Compiler, through Expo's `experiments.reactCompiler` | Expo's | Every component and hook memoised at build time, so rows and sections re-render only when what they read changes (decision 1015) |

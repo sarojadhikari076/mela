@@ -580,7 +580,7 @@ record a real payment on it.
 - [x] The owner's iPhone review answered: Material 3's type sizes, long-press menus and swipe
   actions on every list, each list's count and its status pills' counts, short sheets at the foot
   over a blurred page, labels that focus their field, centred empty states, haptic toasts
-  (decision 1082)
+  (decision 1082), walked on Android with its scrim, menu icons and no-match words (1083)
 
 **M5 exit test:** as `admin@mela.com`, refund one ticket of a Riverside order with the two-step
 code, reply to an issue, import five guests from a CSV in Files, and get the sold-out notification

@@ -4,10 +4,17 @@ import { View } from 'react-native';
 
 import { Text } from '../text';
 
+import { Icon, type IconName } from './icon';
 import { BLURRED_BACKDROP } from './picker-sheet';
 
 /** One thing a menu offers: its words, what it does, and whether it ends something. */
-export type MenuAction = { label: string; onPress: () => void; isDestructive?: boolean };
+export type MenuAction = {
+  label: string;
+  onPress: () => void;
+  isDestructive?: boolean;
+  /** Drawn before the words on Android's sheet, as a row's long-press menu gives each (1083). */
+  icon?: IconName;
+};
 
 export type MenuRequest = {
   title: string;
@@ -86,10 +93,17 @@ export function MenuHost() {
                 }}
               >
                 <PressableFeedback.Ripple />
-                <View className="min-h-12 justify-center px-6 py-3">
+                <View className="min-h-12 flex-row items-center gap-4 px-6 py-3">
+                  {action.icon !== undefined && (
+                    <Icon
+                      name={action.icon}
+                      size={22}
+                      tone={action.isDestructive === true ? 'danger' : 'muted'}
+                    />
+                  )}
                   <Text
                     className={cn(
-                      'text-base',
+                      'flex-1 text-base',
                       action.isDestructive === true ? 'text-danger' : 'text-foreground',
                     )}
                   >

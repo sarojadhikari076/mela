@@ -13,7 +13,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 **The phones' second pass is built** (24 Nov, 1082, `138ff7f7`): Material 3's type sizes, row
 menus and swipes, list and pill counts, blurred short sheets, labels that focus; its API is live
-(`d29739fc`). **The owner's iPhone runs a development build of Mela Business** tied to this Mac's
+(`d29739fc`). **Walked on Android** (1083): Material's scrim, menu icons, no-match words. **The owner's iPhone runs a development build of Mela Business** tied to this Mac's
 Metro and `pnpm dev` over Wi-Fi (`192.168.0.254`), not a standalone one; Mela there is the old
 Release build, which expires 1 Dec.
 
@@ -45,8 +45,8 @@ pushes. B5's and B6's exit tests passed on the simulator. The storefront's accou
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
 (1055-1079). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
 (1072); its second found a reporter's first name surviving erasure (1073); the third passed.
-**Next:** standalone Release builds of both apps on the iPhone against the live API (doc 20); walk
-1082 on Android; then F3's rest in doc 20 (PAL-06, PKG-07).
+**Next:** standalone Release builds of both apps on the iPhone against the live API (doc 20); the
+Android APKs of 1083 on a real phone; then F3's rest in doc 20 (PAL-06, PKG-07).
 
 ## The deployment
 
@@ -74,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **Android's second pass** (24 Nov, lead): 1082 walked on the emulator in both apps, light, dark and Nepali; the blur's grey fallback, menu icons, a swipe's colour through a fading row and "No orders yet" under a search fixed (1083).
 - **The phones' second pass** (24 Nov, lead): the iPhone review answered (1082); three agents for the API's counts and the lists' menus and swipes; Bookings' error was the live API behind the app.
 - **The phones' UI pass** (24 Nov, lead): the owner's review of both apps answered with a grouped form kit, `ChoicesField` and `DateTimeField` sheets, drag-to-reorder, brand colours and shaped skeletons; four agents converted Mela Business by area; a cache crash at sign-in and a test that read the real clock fixed (1080).
-- **The audit overnight** (24 Nov, lead): key indexes and enum checks (1065), declared tenant reach and a venue's currency (1066), `sameBytes` and `PROBLEM_CODES` (1067), README facts and coverage floors (1068), unsaved-change guards and confirmed removals on the dashboard (1069) and in Mela Business (1070), use cases own their transactions (1071); the e2e run caught and fixed Security failing in the bare shell.
