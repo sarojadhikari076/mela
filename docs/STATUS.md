@@ -15,7 +15,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 menus and swipes, list and pill counts, blurred short sheets, labels that focus; its API is live
 (`d29739fc`). **Walked on Android** (1083): Material's scrim, menu icons, no-match words. **The
 owner's iPhone has Release builds of both apps** at `711b2751` against the live demo (personal
-team, 24 Nov, until 1 Dec); the Android APKs are in `private/builds/2026-11-24-android-1083/`.
+team, 24 Nov, until 1 Dec), and **their Redmi the Android APKs** (`private/builds/2026-11-24-android-1083/`).
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
 door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.
