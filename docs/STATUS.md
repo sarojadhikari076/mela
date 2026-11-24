@@ -50,7 +50,7 @@ deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The aud
 
 ## The deployment
 
-**Deployed** (24 Nov): `api` and `worker` at `d29739fc` (1079, 1082), the apps at `f32b3753`, which
+**Deployed** (24 Nov): `api` and `worker` at `048d4bd0` (1086's emails, released past a gate that failed only on two flaky tests, since fixed), the apps at `f32b3753`, which
 read the new API unchanged. Railway (`api`, `worker`, `redis`), Neon on PostgreSQL 18.6, three Vercel frontends
 each proxying `/v1`, R2. **Mela is on
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
