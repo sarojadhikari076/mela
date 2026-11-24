@@ -19,7 +19,7 @@ Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **MN*
 | Finance | Organization | Orders, refunds, reports, no event editing |
 | Door staff | Assigned events | Scan and search attendees only; at a venue, read the function sheets without the family's number or money (decision 680) |
 | Host | Their own functions | Everything on the function: plan, budget, vendors, requests, guests, money, the sagun ledger; adds and removes co-hosts (doc 24) |
-| Co-host | Functions a host trusted them on | What the host's permissions allow: `PLAN`, `VENDORS`, `MONEY`, `GUESTS`, `GIFT_TABLE`, `GIFTS` |
+| Co-host | Functions a host trusted them on | What the host's permissions allow: `PLAN`, `VENDORS`, `MONEY`, `GUESTS`, `GATE`, `GIFT_TABLE`, `GIFTS` |
 | Vendor | Their organisation, when it offers services | Their page, packages, calendar, leads, offers, vendor bookings, receipts and replies to reviews, by the organisation's roles |
 | Platform admin | Whole platform | Moderate, support, suspend, every action audited |
 

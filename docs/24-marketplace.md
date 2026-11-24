@@ -153,8 +153,9 @@ shraddha.
   and guests' invitations can name ceremonies.
 - **Members.** The host is the mobile that started it, or the booking's mobile when a palace made
   it. Co-hosts are doc 22's delegates, generalised: up to ten, each proving their own number, with
-  permissions `PLAN`, `VENDORS`, `MONEY`, `GUESTS`, `GIFT_TABLE` and `GIFTS`. Only the host adds
-  and removes them. A corporate or college function's host may be an organisation, whose members
+  permissions `PLAN`, `VENDORS`, `MONEY`, `GUESTS`, `GATE` (count arrivals without the guest
+  list), `GIFT_TABLE` and `GIFTS`. The host is a member too, holding every permission (decision
+  1105). Only the host adds and removes them. A corporate or college function's host may be an organisation, whose members
   with a role are its co-hosts.
 - **The plan.** A checklist from the kind's template, each task timed from the day ("book the
   photographer three to six months before") and assigned to a member, with reminders.

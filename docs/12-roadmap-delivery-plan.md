@@ -733,26 +733,41 @@ commit that finishes it.
 
 **K0 exit test:** the four numbers above, and the lawyer's answer on listing vendors without a PAN.
 
-**K1, the family's own function**
+**K1, the family's own function.** Eight test-first slices, in this order (decision 1105, ADR 0013
+as amended). Every commit keeps the seeded palace demo working; slices 3 and 8 are the migration's
+expand and contract, with a release and the owner's test between them.
 
-- [ ] ADR 0013 accepted; `occasions` with `Occasion`, `Ceremony` and `OccasionMember`, scoped by
-  membership in the schema, the client and the authorization tests; `OCCASION_MODELS` beside
-  `TENANT_MODELS`
-- [ ] The migration: an occasion for each booking with family data; delegates become members;
-  households, the function's event, gifts, abroad pages and blessings re-keyed; gifts re-sealed
-  against the occasion
-- [ ] `places`: provinces, districts, local levels and wards as reference data
-- [ ] Starting a function: kinds and their ceremony templates, the saait finder, at home or at a
-  venue, a guest estimate, a budget
-- [ ] The plan: template tasks timed from the day, assigned to members, reminders
-- [ ] The budget by category: planned, offered, booked, paid
-- [ ] Vendors added by hand, with payments, and the one claim text with the host's consent
-  (decision 1093)
-- [ ] A function at home: its passes' event in the Mela-owned functions organisation, the gate run
-  from a co-host's phone
-- [ ] A palace booking links to the family's occasion or makes one
-- [ ] Mela's Home tab and the function hub (overview, plan, vendors, guests, money, sagun,
-  abroad), and the same on the web
+- [ ] K1.1, places and starting a function: `places` (7 provinces, 77 districts, 753 local levels,
+  their wards, from MoFAGA's list, checked in with its source); the `occasions` module with
+  `Occasion`, `Ceremony` and `OccasionMember`; `core/occasion-scope` (the occasion-scoped client
+  over `OCCASION_MODELS`, `@RequireOccasion`, `OccasionGuard`) beside the tenant client, sharing
+  `core/scoping/scope-args.ts`; `scoped-models.spec.ts` deciding every model as a tenant's, an
+  occasion's or the platform's; `POST` and `GET /v1/occasions` with the family proof; ceremony
+  templates by kind; the saait finder; `occasion-authorization.test.ts` derived from the OpenAPI
+  routes
+- [ ] K1.2, co-hosts: the host as a `HOST` member row; `OccasionReach` replacing `FamilyReach`'s
+  booking-only reach; texted codes only once the host has proved their number, with a daily cap
+  per host; ten co-hosts at most, held under a lock
+- [ ] K1.3, moving the family pack (expand): an occasion for every booking with family data,
+  **taking the booking's id**, so links, pushes and gift seals stay valid and no gift is re-sealed;
+  delegates become members with their ids; `occasion_id` on households, function events, gifts,
+  abroad pages and blessings, filled from `booking_id`, with a trigger so the old release keeps
+  writing valid rows; `hosts`, `gifts` and `abroad` read through the occasion client; `/v1/family`
+  routes kept as aliases; `occasions-migration.test.ts` proving reach, gifts, passes and links the
+  same before and after
+- [ ] K1.4, passes and the gate at home: the Mela-owned functions organisation; a function at home
+  issues its passes there; `FunctionDoor` and `TenantContext.enterFunctionDoor` so a co-host with
+  `GATE` scans that one event and no other; `/v1/occasions/:id/gate/*`; a scanner screen in Mela
+  from `@mela/door-core`, the scanner UI moved into `packages/native`
+- [ ] K1.5, the plan: template tasks timed from the day, assigned to members, a daily reminder push
+- [ ] K1.6, the budget and vendors added by hand: `BudgetLine`, `OccasionVendor` and its payments,
+  booked and paid totals, the one claim text with the host's consent (decision 1093)
+- [ ] K1.7, palace bookings and the hub: a booking links to the host's occasion only on an
+  unambiguous match, else makes one; each venue's card on the function; Mela's Home tab and the
+  function hub (overview, plan, vendors, guests, money, sagun, abroad), and the same on the web
+- [ ] K1.8, contract: `occasion_id` NOT NULL; the old booking keys, `booking_delegate` and the
+  trigger dropped; the `/v1/family/bookings` aliases removed once Mela's minimum version moves;
+  ADR 0013 accepted; doc 06 updated
 
 **K1 exit test:** a family plans a home bratabandha with no venue: four vendors added by hand with
 their payments, 50 households invited, arrivals counted at the gate from a co-host's phone, and the

@@ -191,6 +191,9 @@ decision in doc 14 if it changes the design.
 | What do vendors pay, and does the palace plan include Pro for a palace that also caters or decorates? | Saroj, from K0 | Before K5 |
 | Are vendors who serve liquor listed? | Saroj, with the lawyer | Before K2 |
 | Do professional planners get a workspace of their own, or stay co-hosts? | Saroj | K8 |
+| Where do Nepal's places come from: provinces, districts, 753 local levels and their wards? The K1 design recommends MoFAGA's published list, checked in with its source and date, and a test of the counts | Saroj, before K1.1 | K1.1 |
+| A function at home issues its passes in Mela's functions organisation; if it later books a palace, do the passes move to the palace's event? The K1 design recommends they stay, with the host warned, and moving them later | Saroj | K1.7 |
+| A wedding's budget can pass the Rs 2.14 crore an integer of paisa holds; the K1 design recommends `BigInt` for the occasion's total, decided before K1.1's migration because changing a type later is destructive | Saroj | K1.1 |
 
 ### Recently closed
 
