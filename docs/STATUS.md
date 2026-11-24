@@ -12,9 +12,9 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **The platform audit is under way** (23 Nov): plan in `private/docs/audit-2026-11-23/`. Fixed
-1055-1073; **gated `165afebb`** (24 Nov). **Now, with the owner:** its API and worker are live
-(Neon snapshot `before-release-2026-11-24`); the apps failed on Vercel's stale modules and go again
-with `--no-build-cache` (1075). `api.` has its certificate (1076); now both apps on real phones for free: APKs, and Xcode on a free Apple ID (1074). **Then:** F3's
+1055-1073; **gated `165afebb`** (24 Nov). **Now, with the owner:** released everywhere (Neon snapshot
+`before-release-2026-11-24`); `api.` has its certificate (1076). Both apps go on real phones
+for free: APKs in `private/builds/2026-11-24/`, the iPhone from Xcode on a free Apple ID (1074). **Then:** F3's
 rest (doc 20), MONEY-06 first.
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
@@ -49,8 +49,8 @@ deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The aud
 
 ## The deployment
 
-**Deployed:** `api` and `worker` at `165afebb` (24 Nov, gated); the apps at `54293cf3` until
-re-released. Railway (`api`, `worker`, `redis`), Neon on PostgreSQL 18.6, three Vercel frontends
+**Deployed** (24 Nov): `api` and `worker` at `165afebb`, the apps at `f32b3753` (the same web
+code, 1075). Railway (`api`, `worker`, `redis`), Neon on PostgreSQL 18.6, three Vercel frontends
 each proxying `/v1`, R2. **Mela is on
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
 via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390). **`api.` serves
