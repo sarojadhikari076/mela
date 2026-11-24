@@ -74,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
+- **Emails, one open page** (24 Nov, lead): the owner's iPhone showed Gmail's dark mode turning the dark header light over a dark card, and boxes squeezing the words; every email is now one light 560px column with hairlines, tinted callouts and a ticket pass in the brand colour (1086). Seen in Chromium light, dark and inverted only; not yet in a real inbox, which needs `pnpm release`.
 - **Android's second pass** (24 Nov, lead): 1082 walked on the emulator in both apps, light, dark and Nepali; the blur's grey fallback, menu icons, a swipe's colour through a fading row and "No orders yet" under a search fixed (1083); a Release build now reads the live addresses with none set, as the morning's builds shared links to this Mac (1084); every Android release build, the morning's too, closed at launch until R8 kept Room's database, now in the shared config (1085).
 - **The phones' second pass** (24 Nov, lead): the iPhone review answered (1082); three agents for the API's counts and the lists' menus and swipes; Bookings' error was the live API behind the app.
-- **The phones' UI pass** (24 Nov, lead): the owner's review of both apps answered with a grouped form kit, `ChoicesField` and `DateTimeField` sheets, drag-to-reorder, brand colours and shaped skeletons; four agents converted Mela Business by area; a cache crash at sign-in and a test that read the real clock fixed (1080).

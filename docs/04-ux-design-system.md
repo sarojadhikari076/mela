@@ -123,18 +123,21 @@ Red is the default, so an organiser who never chooses sees no change.
 
 ## Email
 
-Every email uses one frame from `packages/emails/src/components` (doc 14, decision 254), in the preset's colours written out as hex.
+Every email uses one frame from `packages/emails/src/components` (doc 14, decisions 254 and 1086), in the preset's colours written out as hex. It is **one light page and one 560px column**, with no card on a grey page and no dark band: Gmail on a phone inverts every colour in dark mode and reads none of our dark rules, so a near-black header came out light grey over a dark body. A white page with dark words inverts into one dark email instead.
 
-- **Header:** near-black, with the logo and wordmark, and a 3px red rule under it. An order code or label sits at the right in small monospace.
-- **Buyers' event emails** (tickets, guest list, attendee, reminder) open with the organiser's artwork, then the event's name in Archivo at 125% width, uppercase, on near-black, with the date and venue under it. Then a heading in Space Grotesk, one red button, and the facts in a bordered list.
-- **Account and team emails** are calm: a small red label, a heading in sentence case, short paragraphs, the facts, a panel with a coloured edge for anything to check, and at most one button. Red stays the action colour, so warnings are amber and security alerts dark red.
-- **Tickets** are stubs: "Admit one", the name and holder, a dashed tear, the QR code on white in every theme, and the door code as text for blocked images.
-- **Footer:** the wordmark, why this person got it and who to ask, links for buyers or for organisers, and a line saying it's a service email with no marketing.
-- **Dark mode:** the page stays light by default. Apple Mail and others that read a style block get dark surfaces through classes, and the QR code stays on white. On a dark page the sheet would otherwise be the same near-black as the page behind it, so it sits a step above it and takes a hairline edge, which is what the grey page does for it in light mode.
+- **Header:** the mark and "Mela" in ink on the page, with an order code or label at the right in small monospace.
+- **Parts are told apart by space and hairlines, not boxes.** Facts sit on the column's own edge, a hairline above each, label beside value on a desktop and over it on a phone. A receipt is lines with amounts at the right edge, a hairline, then the total. Sections are 36px either side of a hairline.
+- **Only three things are panels:** a ticket, a one-time code and a callout. A callout's tone is its tint (neutral grey, success green, warning amber, danger pink), never a coloured edge.
+- **Buyers' event emails** (tickets, guest list, attendee, reminder) open with the organiser's artwork as a rounded image, then the event's name as the `h1` in Archivo at 125% width, uppercase, with the date and venue under it. Then a heading in Space Grotesk, one button, and the facts.
+- **Account and team emails** are calm: a small red label, an `h1` in sentence case, short paragraphs, the facts, a callout for anything to check, and at most one button. Red stays the action colour, so warnings are amber and security alerts dark red.
+- **Tickets** are passes: a strip in the brand colour with "Admit one" and the count in white (the brand colours pass AA only with white on them, not as words on grey), the name and holder, a dashed tear, the QR code on its own white tile in every theme, and the door code as text for blocked images.
+- **Footer:** a hairline, the small mark, why this person got it and who to ask, links for buyers or for organisers with a middle dot between them, and a line saying it's a service email with no marketing.
+- **Phones:** the column is the screen less a 24px gutter, with no gutter outside it. Below 480px the facts stack, the button goes full width and the headings step down a size. All of this works with no style block at all, which is what the Gmail app gets with a non-Google account; the phone's rules use only class selectors, so Gmail keeps them.
+- **Dark mode:** clients that read `prefers-color-scheme`, such as Apple Mail, get the Stage's near-black page through classes, in a style block of its own, because Gmail drops that query. Clients that invert get one dark page by themselves.
 - **The accent is the organiser's brand colour,** from the same list as the pages, written as hex because mail clients read no variables. Mela's own emails keep the house red.
-- **Phones:** 600px wide at most, with less side padding and a smaller hero title below 480px.
+- **Nepali labels have no letter-spacing**, which would break Devanagari's headline bar, and are a step larger.
 
-Run `pnpm emails:preview` to render every email to `packages/emails/preview/`, and `--send` to see them in Mailpit.
+Run `pnpm emails:preview` to render every email to `packages/emails/preview/`, and `--send` to see them in Mailpit. `emails.spec.tsx` holds the frame to its rules: one `h1`, `lang` on the body, only light surfaces and the brand colour painted inline, and an order with 20 tickets under 80% of the size Gmail clips at.
 
 ## Motion
 

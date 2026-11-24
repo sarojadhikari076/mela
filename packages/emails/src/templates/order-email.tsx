@@ -156,7 +156,7 @@ export function OrderEmail({
       site={site}
     >
       <Block isFirst>
-        <Heading>{t(isGuest ? 'order.guestHeading' : 'order.heading', words)}</Heading>
+        <Heading as="h2">{t(isGuest ? 'order.guestHeading' : 'order.heading', words)}</Heading>
         <Paragraph>{t(isGuest ? 'order.guestBody' : 'order.body', words)}</Paragraph>
         <Actions>
           <Button href={url}>{t('order.viewTickets')}</Button>

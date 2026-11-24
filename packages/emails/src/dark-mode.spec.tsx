@@ -1,12 +1,79 @@
 import { BRAND_COLORS } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { CLASS, COLORS, contrastBetween, darkModeCss, readableOnDark } from './components/theme.js';
+import {
+  CLASS,
+  COLORS,
+  contrastBetween,
+  DARK_TEXT_SURFACE,
+  darkModeCss,
+  luminanceOf,
+  phoneCss,
+  readableOnDark,
+  TONES,
+} from './components/theme.js';
 import { EMAIL_FIXTURES } from './fixtures.js';
 
-/** The card is `stageSurface`, and a panel on it a step lighter: the worst case for light text. */
-const DARK_SURFACES = [COLORS.stageSurface, '#222222'];
+/** Every surface words sit on in dark mode: the page, the panel and each callout's tint. */
+const DARK_SURFACES = [
+  COLORS.darkPage,
+  COLORS.darkPanel,
+  ...Object.values(TONES).map(({ dark }) => dark),
+];
+const LIGHT_SURFACES = [
+  COLORS.page,
+  COLORS.panel,
+  ...Object.values(TONES).map(({ light }) => light),
+];
 const AA_TEXT = 4.5;
+
+describe('the surfaces words sit on', () => {
+  it('are no lighter in dark mode than the surface the brand tints are measured on', () => {
+    for (const surface of DARK_SURFACES) {
+      expect(luminanceOf(surface)).toBeLessThanOrEqual(luminanceOf(DARK_TEXT_SURFACE));
+    }
+  });
+
+  it('carry ink and muted words at AA, light and dark', () => {
+    for (const surface of LIGHT_SURFACES) {
+      expect(contrastBetween(COLORS.ink, surface)).toBeGreaterThanOrEqual(AA_TEXT);
+      expect(contrastBetween(COLORS.muted, surface)).toBeGreaterThanOrEqual(AA_TEXT);
+    }
+
+    for (const surface of DARK_SURFACES) {
+      expect(contrastBetween(COLORS.darkInk, surface)).toBeGreaterThanOrEqual(AA_TEXT);
+      expect(contrastBetween(COLORS.darkMuted, surface)).toBeGreaterThanOrEqual(AA_TEXT);
+    }
+  });
+
+  it('tell a callout from the page, light and dark', () => {
+    for (const { light, dark } of Object.values(TONES)) {
+      expect(light).not.toBe(COLORS.page);
+      expect(dark).not.toBe(COLORS.darkPage);
+    }
+  });
+});
+
+describe("the phone's style block", () => {
+  // Gmail throws the whole block away for one selector it doesn't accept, and only reads
+  // lowercase `max-width` queries (developers.google.com/workspace/gmail/design/css).
+  it('uses only class selectors and a max-width query, so Gmail keeps it', () => {
+    const selectors = [...phoneCss.matchAll(/([^{}]+)\{/g)].map(([, selector = '']) =>
+      selector.trim(),
+    );
+
+    expect(selectors[0]).toBe('@media only screen and (max-width: 480px)');
+
+    for (const selector of selectors.slice(1)) {
+      expect(selector).toMatch(/^\.ml-[a-z-]+$/);
+    }
+  });
+
+  it('is apart from dark mode, which Gmail drops', () => {
+    expect(phoneCss).not.toContain('prefers-color-scheme');
+    expect(darkModeCss(COLORS.accent)).not.toContain('max-width');
+  });
+});
 
 describe('dark mode colours', () => {
   it.each(Object.entries(BRAND_COLORS))(
@@ -22,7 +89,7 @@ describe('dark mode colours', () => {
 
   it('leaves a colour that already reads on the dark card as it is', () => {
     expect(readableOnDark('#ffffff')).toBe('#ffffff');
-    expect(readableOnDark(COLORS.stageMuted)).toBe(COLORS.stageMuted);
+    expect(readableOnDark(COLORS.darkMuted)).toBe(COLORS.darkMuted);
   });
 
   it('makes the danger red readable, which was 2.4:1 untouched', () => {
@@ -30,13 +97,6 @@ describe('dark mode colours', () => {
     expect(contrastBetween(readableOnDark(COLORS.danger), '#222222')).toBeGreaterThanOrEqual(
       AA_TEXT,
     );
-  });
-
-  it('keeps the dark ink and muted text at AA on every dark surface', () => {
-    for (const surface of DARK_SURFACES) {
-      expect(contrastBetween(COLORS.stageInk, surface)).toBeGreaterThanOrEqual(AA_TEXT);
-      expect(contrastBetween(COLORS.stageMuted, surface)).toBeGreaterThanOrEqual(AA_TEXT);
-    }
   });
 
   it('writes the brand colour of this email into the dark rule', () => {

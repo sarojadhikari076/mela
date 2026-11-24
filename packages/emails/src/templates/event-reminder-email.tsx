@@ -79,7 +79,7 @@ export function EventReminderEmail({
       site={site}
     >
       <Block isFirst>
-        <Heading>{t('reminder.heading', words)}</Heading>
+        <Heading as="h2">{t('reminder.heading', words)}</Heading>
         <Paragraph>{t('reminder.body', words)}</Paragraph>
         <Actions>
           <Button href={url}>{t('reminder.openTickets')}</Button>

@@ -69,7 +69,7 @@ export function AttendeeEmail({
       site={site}
     >
       <Block isFirst>
-        <Heading>{t('attendee.heading', words)}</Heading>
+        <Heading as="h2">{t('attendee.heading', words)}</Heading>
         <Paragraph>{t('attendee.body', words)}</Paragraph>
         <EventFactList
           calendarUrl={calendarUrl}

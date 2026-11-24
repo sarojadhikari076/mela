@@ -72,7 +72,7 @@ const GRACE = {
 
 const event = {
   eventName: 'Riverside Festival 2027',
-  imageUrl: `${PREVIEW_SITE.webUrl}/opengraph-image.png`,
+  imageUrl: `${PREVIEW_SITE.webUrl}/en/opengraph-image`,
   when: 'Fri, 2 Jul 2027, 16:00',
   venueName: 'Riverside Park',
   venueAddress: '1 River Road, Bristol',

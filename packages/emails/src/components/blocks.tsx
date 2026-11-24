@@ -1,8 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Column, Hr, Row, Section, Text } from 'react-email';
+import { Column, Heading as EmailHeading, Hr, Row, Section, Text } from 'react-email';
+
+import { useLanguage } from '../i18n.js';
 
 import { useAccent } from './brand.js';
-import { CARD_PADDING, CLASS, COLORS, FONTS, text } from './theme.js';
+import { CLASS, COLORS, FONTS, labelIn, LAYOUT, text, TONES, type Tone } from './theme.js';
 
 export type BlockProps = {
   isFirst?: boolean;
@@ -10,13 +12,15 @@ export type BlockProps = {
   children: ReactNode;
 };
 
-/** A run of the card, padded at the sides. `isFirst` and `isLast` pad the top and bottom too. */
+/**
+ * A run of the column, at the gutter. `isFirst` leaves room under the header, and `isLast` under
+ * the email before the footer's hairline.
+ */
 export function Block({ isFirst = false, isLast = false, children }: BlockProps) {
   return (
     <Section
-      className="ml-pad"
       style={{
-        padding: `${isFirst ? CARD_PADDING : '0'} ${CARD_PADDING} ${isLast ? CARD_PADDING : '0'}`,
+        padding: `${isFirst ? '40px' : '0'} ${LAYOUT.gutter} ${isLast ? LAYOUT.section : '0'}`,
       }}
     >
       {children}
@@ -32,11 +36,12 @@ export type EyebrowProps = {
 /** A small line in the brand colour over a heading, saying what kind of email this is. */
 export function Eyebrow({ children, color }: EyebrowProps) {
   const accent = useAccent();
+  const label = labelIn(useLanguage());
 
   return (
     <Text
       className={eyebrowClass(color)}
-      style={{ ...text.label, color: color ?? accent, marginBottom: '10px' }}
+      style={{ ...label, color: color ?? accent, marginBottom: '10px' }}
     >
       {children}
     </Text>
@@ -56,13 +61,18 @@ function eyebrowClass(color: string | undefined): string | undefined {
   }[color];
 }
 
-export type HeadingProps = { children: ReactNode };
+export type HeadingProps = {
+  children: ReactNode;
+  /** `h2` under an event's hero, where the event's name is the `h1`. */
+  as?: 'h1' | 'h2';
+};
 
-export function Heading({ children }: HeadingProps) {
+/** The email's headline, in sentence case. A real heading, so a screen reader can jump to it. */
+export function Heading({ children, as = 'h1' }: HeadingProps) {
   return (
-    <Text className={CLASS.ink} style={text.heading}>
+    <EmailHeading as={as} className={`${CLASS.ink} ${CLASS.heading}`} style={text.heading}>
       {children}
-    </Text>
+    </EmailHeading>
   );
 }
 
@@ -76,7 +86,7 @@ export function Paragraph({ children, isMuted = false, style }: ParagraphProps) 
   return (
     <Text
       className={isMuted ? CLASS.muted : CLASS.ink}
-      style={{ ...(isMuted ? text.small : text.body), marginTop: '12px', ...style }}
+      style={{ ...(isMuted ? text.small : text.body), marginTop: '14px', ...style }}
     >
       {children}
     </Text>
@@ -85,14 +95,15 @@ export function Paragraph({ children, isMuted = false, style }: ParagraphProps) 
 
 export type SectionTitleProps = { children: ReactNode; detail?: ReactNode };
 
+/** A part of the email's title, such as "Your 2 tickets", with a line under it if it needs one. */
 export function SectionTitle({ children, detail }: SectionTitleProps) {
   return (
     <>
-      <Text className={CLASS.ink} style={text.title}>
+      <EmailHeading as="h2" className={CLASS.ink} style={text.title}>
         {children}
-      </Text>
+      </EmailHeading>
       {detail && (
-        <Text className={CLASS.muted} style={{ ...text.small, marginTop: '2px' }}>
+        <Text className={CLASS.muted} style={{ ...text.small, marginTop: '4px' }}>
           {detail}
         </Text>
       )}
@@ -102,7 +113,8 @@ export function SectionTitle({ children, detail }: SectionTitleProps) {
 
 export type DividerProps = { spacing?: string };
 
-export function Divider({ spacing = '28px' }: DividerProps) {
+/** The hairline between two parts of an email, with the same space either side. */
+export function Divider({ spacing = LAYOUT.section }: DividerProps) {
   return (
     <Hr
       className={CLASS.rule}
@@ -111,40 +123,35 @@ export function Divider({ spacing = '28px' }: DividerProps) {
   );
 }
 
-const TONES = {
-  neutral: COLORS.ink,
-  success: COLORS.success,
-  warning: COLORS.warning,
-  danger: COLORS.danger,
-};
-
 export type CalloutProps = {
-  tone?: keyof typeof TONES;
+  tone?: Tone;
   title?: ReactNode;
   children: ReactNode;
 };
 
-/** A panel with a coloured edge. Red is the action colour, so a warning is amber, not red. */
+/**
+ * A note to read before acting, on a tint of its tone. The one kind of panel an email's words sit
+ * in, so it stands out from the page rather than from a box around it.
+ */
 export function Callout({ tone = 'neutral', title, children }: CalloutProps) {
   return (
     <Section
-      className={CLASS.panel}
+      className={CLASS.tone(tone)}
       style={{
-        backgroundColor: COLORS.panel,
-        borderLeft: `3px solid ${TONES[tone]}`,
-        borderRadius: '6px',
-        marginTop: '20px',
-        padding: '14px 18px',
+        backgroundColor: TONES[tone].light,
+        borderRadius: LAYOUT.radius,
+        marginTop: '24px',
+        padding: '16px 20px',
       }}
     >
       {title && (
-        <Text className={CLASS.ink} style={{ ...text.body, fontSize: '15px', fontWeight: 700 }}>
+        <Text className={CLASS.ink} style={{ ...text.body, fontWeight: 700, lineHeight: '24px' }}>
           {title}
         </Text>
       )}
       <Text
         className={CLASS.ink}
-        style={{ ...text.body, fontSize: '15px', lineHeight: '22px', marginTop: title ? '4px' : 0 }}
+        style={{ ...text.body, fontSize: '15px', lineHeight: '24px', marginTop: title ? '4px' : 0 }}
       >
         {children}
       </Text>
@@ -156,28 +163,28 @@ export type DetailRow = { label: string; value: ReactNode };
 
 export type DetailsProps = { rows: readonly DetailRow[] };
 
-/** Labels and values side by side, for facts like a role or a time. */
+/**
+ * Facts like a role or a time: a label and its value under a hairline each, set on the column's
+ * own edge rather than inside a box, so whatever follows draws the closing line or needs none. Side by side on a desktop, and the label over its value on a
+ * phone, so a long value never wraps in a narrow column.
+ */
 export function Details({ rows }: DetailsProps) {
   return (
-    <Section
-      className={CLASS.rule}
-      style={{ border: `1px solid ${COLORS.line}`, borderRadius: '8px', marginTop: '20px' }}
-    >
-      {rows.map(({ label, value }, index) => (
-        <Row
-          key={label}
-          className={CLASS.rule}
-          style={index > 0 ? { borderTop: `1px solid ${COLORS.line}` } : {}}
-        >
-          <Column style={{ padding: '12px 16px', verticalAlign: 'top', width: '38%' }}>
-            <Text className={CLASS.muted} style={{ ...text.small }}>
+    <Section style={{ marginTop: '24px' }}>
+      {rows.map(({ label, value }) => (
+        <Row key={label} className={CLASS.rule} style={{ borderTop: `1px solid ${COLORS.line}` }}>
+          <Column
+            className={CLASS.factLabel}
+            style={{ padding: '14px 16px 14px 0', verticalAlign: 'top', width: '34%' }}
+          >
+            <Text className={CLASS.muted} style={text.small}>
               {label}
             </Text>
           </Column>
-          <Column style={{ padding: '12px 16px', verticalAlign: 'top' }}>
+          <Column className={CLASS.factValue} style={{ padding: '14px 0', verticalAlign: 'top' }}>
             <Text
               className={CLASS.ink}
-              style={{ ...text.small, color: COLORS.ink, fontWeight: 500 }}
+              style={{ ...text.small, color: COLORS.ink, fontSize: '15px', fontWeight: 500 }}
             >
               {value}
             </Text>
@@ -193,17 +200,17 @@ export type StepsProps = { steps: readonly { title: string; detail: ReactNode }[
 /** Numbered steps, for what to do next. Numbers are text, so they read without images. */
 export function Steps({ steps }: StepsProps) {
   return (
-    <Section style={{ marginTop: '12px' }}>
+    <Section style={{ marginTop: '8px' }}>
       {steps.map(({ title, detail }, index) => (
-        <Row key={title} style={{ marginTop: '16px' }}>
-          <Column style={{ verticalAlign: 'top', width: '40px' }}>
+        <Row key={title} style={{ marginTop: '20px' }}>
+          <Column style={{ verticalAlign: 'top', width: '44px' }}>
             <Text
+              className={`${CLASS.panel} ${CLASS.ink}`}
               style={{
-                backgroundColor: COLORS.stage,
-                borderRadius: '6px',
-                color: COLORS.stageInk,
-                fontFamily: FONTS.mono,
-                fontSize: '13px',
+                backgroundColor: COLORS.panel,
+                borderRadius: '50%',
+                color: COLORS.ink,
+                fontSize: '14px',
                 fontWeight: 700,
                 height: '28px',
                 lineHeight: '28px',
@@ -212,11 +219,14 @@ export function Steps({ steps }: StepsProps) {
                 width: '28px',
               }}
             >
-              {String(index + 1).padStart(2, '0')}
+              {index + 1}
             </Text>
           </Column>
           <Column style={{ verticalAlign: 'top' }}>
-            <Text className={CLASS.ink} style={{ ...text.body, fontWeight: 700 }}>
+            <Text
+              className={CLASS.ink}
+              style={{ ...text.body, fontWeight: 700, lineHeight: '28px' }}
+            >
               {title}
             </Text>
             <Text className={CLASS.muted} style={{ ...text.small, marginTop: '2px' }}>
@@ -238,10 +248,9 @@ export function CodeBox({ code, caption }: CodeBoxProps) {
       className={CLASS.panel}
       style={{
         backgroundColor: COLORS.panel,
-        border: `1px solid ${COLORS.line}`,
-        borderRadius: '8px',
-        marginTop: '24px',
-        padding: '24px 16px',
+        borderRadius: LAYOUT.radius,
+        marginTop: '28px',
+        padding: '28px 16px 24px',
         textAlign: 'center',
       }}
     >
@@ -252,15 +261,15 @@ export function CodeBox({ code, caption }: CodeBoxProps) {
           fontFamily: FONTS.mono,
           fontSize: '34px',
           fontWeight: 700,
-          letterSpacing: '0.28em',
+          letterSpacing: '0.24em',
           lineHeight: '40px',
           margin: 0,
-          paddingLeft: '0.28em',
+          paddingLeft: '0.24em',
         }}
       >
         {code}
       </Text>
-      <Text className={CLASS.muted} style={{ ...text.small, marginTop: '8px' }}>
+      <Text className={CLASS.muted} style={{ ...text.small, marginTop: '10px' }}>
         {caption}
       </Text>
     </Section>

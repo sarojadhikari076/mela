@@ -1,4 +1,4 @@
-import { CHALLENGE_AGE, INVITATION_VALID_DAYS } from '@mela/contracts';
+import { BRAND_COLORS, CHALLENGE_AGE, INVITATION_VALID_DAYS } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -20,6 +20,7 @@ import {
   renderRefundNoticeEmail,
   renderTicketHolderRefundEmail,
 } from './buyer-notices.js';
+import { COLORS, TONES } from './components/theme.js';
 import { EMAIL_FIXTURES, NEPALI_FIXTURES, ORDER_FIXTURE, PREVIEW_SITE } from './fixtures.js';
 import {
   renderInvitationEmail,
@@ -51,6 +52,58 @@ describe.each(Object.entries(EMAIL_FIXTURES))('%s', (_, render) => {
 
     expect(text).toContain('Find Mela on');
     expect(html).toContain('href="https://www.instagram.com/melatickets"');
+  });
+
+  it('has one h1, and says its language on the body too', async () => {
+    const { html } = await render();
+
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(html).toMatch(/<body[^>]* lang="en-GB"/);
+  });
+
+  // Gmail on a phone inverts every colour in dark mode and reads none of our dark rules, so a
+  // dark band would come out light over a dark body. Only light surfaces and the brand's own
+  // colour, which white words sit on, are painted inline (decision 1086).
+  it('paints only light surfaces and the brand colour, so an inverted inbox shows one page', async () => {
+    const { html } = await render();
+    const painted = [...html.matchAll(/style="[^"]*background-color:\s*(#[0-9a-f]{6})/gi)].map(
+      ([, hex = '']) => hex.toLowerCase(),
+    );
+
+    for (const hex of painted) {
+      expect(PAINTABLE).toContain(hex);
+    }
+  });
+});
+
+const PAINTABLE = [
+  COLORS.page,
+  COLORS.panel,
+  ...Object.values(TONES).map(({ light }) => light),
+  ...Object.values(BRAND_COLORS).map(({ hex }) => hex.toLowerCase()),
+];
+
+/** The API's `MAX_TICKETS_IN_EMAIL`: more than this go only in the PDF. */
+const MOST_TICKETS_IN_AN_EMAIL = 20;
+/** Gmail hides everything past 102KB behind "View entire message", footer and all. */
+const GMAIL_CLIPS_AT = 102 * 1024;
+
+describe('an order with as many tickets as an email carries', () => {
+  it('stays well under the size Gmail clips at', async () => {
+    const [ticket] = ORDER_FIXTURE.tickets;
+
+    if (ticket === undefined) {
+      throw new Error('The order fixture needs a ticket to copy');
+    }
+
+    const tickets = Array.from({ length: MOST_TICKETS_IN_AN_EMAIL }, (_, index) => ({
+      ...ticket,
+      code: `CODE${String(index).padStart(4, '0')}`,
+      imageId: `ticket-${String(index)}`,
+    }));
+    const { html } = await renderOrderEmail({ ...ORDER_FIXTURE, tickets });
+
+    expect(new TextEncoder().encode(html).length).toBeLessThan(GMAIL_CLIPS_AT * 0.8);
   });
 });
 
@@ -111,7 +164,7 @@ describe('order email', () => {
       minimumAge: null,
     });
 
-    expect(html).not.toContain('opengraph-image.png');
+    expect(html).not.toContain('opengraph-image');
     expect(text).not.toContain('Booking fee');
     expect(text).not.toContain('VAT');
     expect(text).not.toContain('Age limit');

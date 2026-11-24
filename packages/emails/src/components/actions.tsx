@@ -4,7 +4,7 @@ import { Button as EmailButton, Link, Section, Text } from 'react-email';
 import { useWords } from '../i18n.js';
 
 import { useAccent } from './brand.js';
-import { CLASS, COLORS, FONTS, text } from './theme.js';
+import { CLASS, COLORS, FONTS, LAYOUT, text } from './theme.js';
 
 export type ButtonProps = {
   href: string;
@@ -12,26 +12,29 @@ export type ButtonProps = {
   variant?: 'primary' | 'secondary';
 };
 
-/** One primary action per email, as on every screen (doc 04). 48px tall, for a thumb. */
+/**
+ * One primary action per email, as on every screen (doc 04). 48px tall, for a thumb, and the
+ * column's full width on a phone. Classic Outlook draws its corners square, which is fine.
+ */
 export function Button({ href, children, variant = 'primary' }: ButtonProps) {
   const isPrimary = variant === 'primary';
   const accent = useAccent();
 
   return (
     <EmailButton
-      className={isPrimary ? undefined : CLASS.secondary}
+      className={isPrimary ? CLASS.button : `${CLASS.button} ${CLASS.secondary}`}
       href={href}
       style={{
         backgroundColor: isPrimary ? accent : 'transparent',
         border: `1px solid ${isPrimary ? accent : COLORS.ink}`,
-        borderRadius: '6px',
+        borderRadius: LAYOUT.controlRadius,
         color: isPrimary ? COLORS.onAccent : COLORS.ink,
         display: 'inline-block',
         fontFamily: FONTS.body,
         fontSize: '16px',
         fontWeight: 700,
         lineHeight: '22px',
-        padding: '13px 22px',
+        padding: '13px 24px',
         textAlign: 'center',
         textDecoration: 'none',
       }}
@@ -44,7 +47,7 @@ export function Button({ href, children, variant = 'primary' }: ButtonProps) {
 export type ActionsProps = { children: ReactNode };
 
 export function Actions({ children }: ActionsProps) {
-  return <Section style={{ marginTop: '24px' }}>{children}</Section>;
+  return <Section style={{ marginTop: '28px' }}>{children}</Section>;
 }
 
 export type FallbackLinkProps = {
@@ -57,7 +60,7 @@ export function FallbackLink({ href, label }: FallbackLinkProps) {
   const t = useWords();
 
   return (
-    <Text className={CLASS.muted} style={{ ...text.small, fontSize: '13px', marginTop: '16px' }}>
+    <Text className={CLASS.muted} style={{ ...text.fine, marginTop: '16px' }}>
       {label ?? t('layout.orOpen')}:{' '}
       <Link
         className={CLASS.muted}

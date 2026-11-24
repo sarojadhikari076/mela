@@ -1,11 +1,12 @@
 import { storefrontPath, type BrandColorId, type SocialLink } from '@mela/contracts';
 import { LANGUAGE_LOCALES } from '@mela/i18n';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import {
   Body,
   Column,
   Container,
   Head,
+  Hr,
   Html,
   Img,
   Link,
@@ -18,7 +19,7 @@ import {
 import { useLanguage, useWords } from '../i18n.js';
 
 import { accentOf, BrandProvider } from './brand.js';
-import { CLASS, COLORS, darkModeCss, FONTS, text } from './theme.js';
+import { CLASS, COLORS, darkModeCss, FONTS, LAYOUT, phoneCss, text } from './theme.js';
 
 /**
  * Where the email's own links and images point, and Mela's own social accounts, from the API's
@@ -55,32 +56,33 @@ const FOOTER_LINKS: Record<EmailAudience, FooterLink[]> = {
   ],
 };
 
-export type WordmarkProps = { site: EmailSite; isLarge?: boolean };
+export type WordmarkProps = { site: EmailSite; isSmall?: boolean };
 
-function Wordmark({ site, isLarge = false }: WordmarkProps) {
-  const size = isLarge ? 28 : 20;
+/** The mark and the name. The mark is a picture, so the name beside it is words. */
+function Wordmark({ site, isSmall = false }: WordmarkProps) {
+  const size = isSmall ? 20 : 28;
 
   return (
     <table cellPadding={0} cellSpacing={0} role="presentation">
       <tbody>
         <tr>
-          <td style={{ paddingRight: '10px', verticalAlign: 'middle' }}>
+          <td style={{ paddingRight: isSmall ? '8px' : '10px', verticalAlign: 'middle' }}>
             <Img
               alt=""
               height={size}
               src={`${site.webUrl}/icon-192.png`}
-              style={{ borderRadius: '5px', display: 'block' }}
+              style={{ borderRadius: isSmall ? '5px' : '7px', display: 'block' }}
               width={size}
             />
           </td>
           <td style={{ verticalAlign: 'middle' }}>
             <Text
-              className={isLarge ? undefined : CLASS.muted}
+              className={isSmall ? CLASS.muted : CLASS.ink}
               style={{
-                color: isLarge ? COLORS.stageInk : COLORS.muted,
-                fontSize: isLarge ? '18px' : '14px',
+                color: isSmall ? COLORS.muted : COLORS.ink,
+                fontSize: isSmall ? '14px' : '19px',
                 fontWeight: 700,
-                letterSpacing: '-0.01em',
+                letterSpacing: '-0.02em',
                 lineHeight: `${String(size)}px`,
                 margin: 0,
               }}
@@ -92,6 +94,28 @@ function Wordmark({ site, isLarge = false }: WordmarkProps) {
       </tbody>
     </table>
   );
+}
+
+export type InlineLinksProps = { links: readonly { key: string; href: string; label: string }[] };
+
+/** Links in a line, with a middle dot between them that a screen reader skips. */
+function InlineLinks({ links }: InlineLinksProps) {
+  return links.map(({ key, href, label }, index) => (
+    <Fragment key={key}>
+      {index > 0 && (
+        <span aria-hidden="true" style={{ padding: '0 6px' }}>
+          ·
+        </span>
+      )}
+      <Link
+        className={CLASS.muted}
+        href={href}
+        style={{ color: COLORS.muted, textDecoration: 'underline' }}
+      >
+        {label}
+      </Link>
+    </Fragment>
+  ));
 }
 
 /**
@@ -109,20 +133,11 @@ function MelaElsewhere({ social }: MelaElsewhereProps) {
   }
 
   return (
-    <Text className={CLASS.muted} style={{ ...text.small, fontSize: '13px', marginTop: '8px' }}>
+    <Text className={CLASS.muted} style={{ ...text.fine, marginTop: '6px' }}>
       {t('layout.findMelaOn')}{' '}
-      {social.map(({ network, name, url }, index) => (
-        <span key={network}>
-          {index > 0 && <span style={{ color: COLORS.line, padding: '0 8px' }}>|</span>}
-          <Link
-            className={CLASS.muted}
-            href={url}
-            style={{ color: COLORS.muted, textDecoration: 'underline' }}
-          >
-            {name}
-          </Link>
-        </span>
-      ))}
+      <InlineLinks
+        links={social.map(({ network, name, url }) => ({ key: network, href: url, label: name }))}
+      />
     </Text>
   );
 }
@@ -143,9 +158,10 @@ export type EmailLayoutProps = {
 };
 
 /**
- * Every email's frame: the dark Stage header with the red rule, an optional dark hero that runs
- * on from it, one card, and a footer that says who sent it and why. The page stays light, because
- * most clients ignore dark mode, and those that honour it get the classes in `theme.ts`.
+ * Every email's frame: one light page and one column, with the mark at the top, an optional
+ * hero, the email itself, and a footer that says who sent it and why (decision 1086). Nothing
+ * is a card on a page: parts are told apart by space and hairlines, so on a phone the words get
+ * the screen's whole width, and a client that inverts colours turns it into one dark page.
  */
 export function EmailLayout({
   preview,
@@ -159,7 +175,7 @@ export function EmailLayout({
 }: EmailLayoutProps) {
   const language = useLanguage();
   const t = useWords();
-  const links = FOOTER_LINKS[audience];
+  const locale = LANGUAGE_LOCALES[language];
   const accent = accentOf(brand);
 
   /** The dashboard's own, or the storefront's in the email's language (decision 440). */
@@ -174,110 +190,86 @@ export function EmailLayout({
   }
 
   return (
-    <Html dir="ltr" lang={LANGUAGE_LOCALES[language]}>
+    <Html dir="ltr" lang={locale}>
       <Head>
         <meta content="width=device-width, initial-scale=1" name="viewport" />
         <meta content="light dark" name="color-scheme" />
         <meta content="light dark" name="supported-color-schemes" />
         <meta content="telephone=no, date=no, address=no, email=no" name="format-detection" />
+        <style>{phoneCss}</style>
         <style>{darkModeCss(accent)}</style>
       </Head>
       <Preview>{preview}</Preview>
+      {/* Some clients drop `lang` from <html>, so the body says it again (WCAG 3.1.1). */}
       <Body
         className={CLASS.page}
+        dir="ltr"
+        lang={locale}
         style={{
           backgroundColor: COLORS.page,
+          color: COLORS.ink,
           fontFamily: FONTS.body,
           margin: 0,
-          padding: '24px 12px 40px',
+          padding: 0,
           WebkitFontSmoothing: 'antialiased',
         }}
       >
-        <Container style={{ margin: '0 auto', maxWidth: '600px', width: '100%' }}>
-          {/*
-            The header, the hero and the card are one sheet. On the light page the grey behind it
-            is enough to say so; on a dark page everything is near-black, so the sheet gets a
-            hairline edge and a background a step above the page instead (doc 04).
-          */}
-          <Section
-            className={CLASS.frame}
-            style={{ border: '1px solid transparent', borderRadius: '10px' }}
-          >
-            <Section
-              className={CLASS.header}
-              style={{
-                backgroundColor: COLORS.stage,
-                borderBottom: `3px solid ${accent}`,
-                borderRadius: '10px 10px 0 0',
-              }}
-            >
-              <Row>
-                <Column className="ml-pad" style={{ padding: '20px 32px' }}>
-                  <Link href={site.webUrl} style={{ textDecoration: 'none' }}>
-                    <Wordmark isLarge site={site} />
-                  </Link>
-                </Column>
-                {label && (
-                  <Column
-                    align="right"
-                    className="ml-pad"
-                    style={{ padding: '20px 32px', verticalAlign: 'middle' }}
+        <Container
+          style={{ margin: '0 auto', maxWidth: `${String(LAYOUT.width)}px`, width: '100%' }}
+        >
+          <Section style={{ padding: `32px ${LAYOUT.gutter} 0` }}>
+            <Row>
+              <Column style={{ verticalAlign: 'middle' }}>
+                <Link href={site.webUrl} style={{ textDecoration: 'none' }}>
+                  <Wordmark site={site} />
+                </Link>
+              </Column>
+              {label && (
+                <Column align="right" style={{ verticalAlign: 'middle' }}>
+                  <Text
+                    className={CLASS.muted}
+                    style={{
+                      ...text.label,
+                      fontFamily: FONTS.mono,
+                      fontWeight: 500,
+                      letterSpacing: '0.04em',
+                      textAlign: 'right',
+                    }}
                   >
-                    <Text
-                      style={{
-                        ...text.label,
-                        color: COLORS.stageMuted,
-                        fontFamily: FONTS.mono,
-                        letterSpacing: '0.06em',
-                        textAlign: 'right',
-                      }}
-                    >
-                      {label}
-                    </Text>
-                  </Column>
-                )}
-              </Row>
-            </Section>
-
-            <BrandProvider brand={brand}>{hero}</BrandProvider>
-
-            <Section
-              className={CLASS.card}
-              style={{ backgroundColor: COLORS.card, borderRadius: '0 0 10px 10px' }}
-            >
-              <BrandProvider brand={brand}>{children}</BrandProvider>
-            </Section>
+                    {label}
+                  </Text>
+                </Column>
+              )}
+            </Row>
           </Section>
 
-          <Section style={{ padding: '28px 32px 0' }} className="ml-pad">
-            <Wordmark site={site} />
-            <Text
-              className={CLASS.muted}
-              style={{ ...text.small, fontSize: '13px', marginTop: '12px' }}
-            >
+          <BrandProvider brand={brand}>
+            {hero}
+            {children}
+          </BrandProvider>
+
+          <Section style={{ padding: `0 ${LAYOUT.gutter} 48px` }}>
+            <Hr
+              className={CLASS.rule}
+              style={{ borderColor: COLORS.line, borderTopWidth: '1px', margin: '0 0 28px' }}
+            />
+            <Wordmark isSmall site={site} />
+            <Text className={CLASS.muted} style={{ ...text.fine, marginTop: '12px' }}>
               {footer}
             </Text>
-            <Text
-              className={CLASS.muted}
-              style={{ ...text.small, fontSize: '13px', marginTop: '16px' }}
-            >
-              {links.map((link, index) => (
-                <span key={link.word}>
-                  {index > 0 && <span style={{ color: COLORS.line, padding: '0 8px' }}>|</span>}
-                  <Link
-                    className={CLASS.muted}
-                    href={hrefOf(link)}
-                    style={{ color: COLORS.muted, textDecoration: 'underline' }}
-                  >
-                    {t(`layout.${link.word}`)}
-                  </Link>
-                </span>
-              ))}
+            <Text className={CLASS.muted} style={{ ...text.fine, marginTop: '14px' }}>
+              <InlineLinks
+                links={FOOTER_LINKS[audience].map((link) => ({
+                  key: link.word,
+                  href: hrefOf(link),
+                  label: t(`layout.${link.word}`),
+                }))}
+              />
             </Text>
             <MelaElsewhere social={site.social} />
             <Text
               className={CLASS.muted}
-              style={{ ...text.small, fontSize: '12px', lineHeight: '18px', marginTop: '16px' }}
+              style={{ ...text.fine, fontSize: '12px', lineHeight: '18px', marginTop: '14px' }}
             >
               {t('layout.service')}
             </Text>

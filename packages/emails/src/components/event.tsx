@@ -1,12 +1,12 @@
 import type { BrandColorId } from '@mela/contracts';
-import { Column, Img, Row, Section, Text } from 'react-email';
+import { Column, Heading as EmailHeading, Hr, Img, Row, Section, Text } from 'react-email';
 
-import { useWords } from '../i18n.js';
+import { useLanguage, useWords } from '../i18n.js';
 
 import { TextLink } from './actions.js';
 import { Details, Eyebrow } from './blocks.js';
 import { useAccent } from './brand.js';
-import { CLASS, COLORS, FONTS, text } from './theme.js';
+import { CLASS, COLORS, COLUMN_WIDTH, FONTS, labelIn, LAYOUT, text } from './theme.js';
 
 /** What every email about an event says about it. */
 export type EventFacts = {
@@ -23,8 +23,9 @@ export type EventFacts = {
 };
 
 /**
- * The storefront's Stage, carried into the inbox: the organiser's artwork, then the event's name
- * in wide uppercase Archivo on near-black. The artwork brings the colour, as on the event page.
+ * The poster, then the event's name as the storefront's Stage sets it: wide uppercase Archivo,
+ * the email's `h1`. It sits on the page like everything else, so a client that inverts colours
+ * can't turn it into a light band over a dark email; the artwork brings the colour.
  */
 export function EventHero({
   eyebrow,
@@ -34,40 +35,38 @@ export function EventHero({
   venueName,
 }: Pick<EventFacts, 'eventName' | 'imageUrl' | 'when' | 'venueName'> & { eyebrow: string }) {
   return (
-    <Section style={{ backgroundColor: COLORS.stage }}>
+    <Section style={{ padding: `24px ${LAYOUT.gutter} 0` }}>
       {imageUrl && (
         <Img
           alt=""
           src={imageUrl}
-          style={{ display: 'block', height: 'auto', maxWidth: '100%', width: '100%' }}
-          width="600"
+          style={{
+            borderRadius: LAYOUT.radius,
+            display: 'block',
+            height: 'auto',
+            marginBottom: '28px',
+            maxWidth: '100%',
+            width: '100%',
+          }}
+          width={String(COLUMN_WIDTH)}
         />
       )}
-      <Section className="ml-pad" style={{ padding: '28px 32px 30px' }}>
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <Text
-          className="ml-hero-title"
-          style={{
-            color: COLORS.stageInk,
-            fontFamily: FONTS.display,
-            fontSize: '34px',
-            fontStretch: '125%',
-            fontWeight: 900,
-            letterSpacing: '-0.01em',
-            lineHeight: '38px',
-            margin: 0,
-            overflowWrap: 'anywhere',
-            textTransform: 'uppercase',
-          }}
-        >
-          {eventName}
-        </Text>
-        <Text style={{ ...text.body, color: COLORS.stageMuted, marginTop: '12px' }}>
-          {when}
-          <br />
-          {venueName}
-        </Text>
-      </Section>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <EmailHeading
+        as="h1"
+        className={`${CLASS.ink} ${CLASS.display}`}
+        style={{ ...text.display, fontStretch: '125%' }}
+      >
+        {eventName}
+      </EmailHeading>
+      <Text
+        className={CLASS.muted}
+        style={{ ...text.body, color: COLORS.muted, marginTop: '10px' }}
+      >
+        {when}
+        <br />
+        {venueName}
+      </Text>
     </Section>
   );
 }
@@ -128,7 +127,7 @@ export type EmailTicket = {
   holderName: string | null;
 };
 
-const QR_SIZE = 184;
+const QR_SIZE = 200;
 
 export type TicketStubProps = {
   ticket: EmailTicket;
@@ -137,9 +136,11 @@ export type TicketStubProps = {
 };
 
 /**
- * The ticket stub, doc 04's motif, kept for issued tickets. The QR code sits on white in every
- * theme, so a scanner always has contrast, and the door code stays text, so an email with images
- * blocked still gets someone in.
+ * The ticket, doc 04's stub, as a pass: the one panel in an email that carries tickets, because a
+ * ticket is a thing you hold. Its strip is the brand colour with white words, which every brand
+ * colour passes AA with by design; the colour as words on the grey panel would not. The QR code
+ * sits on its own white tile in every theme, so a scanner always has contrast and a quiet zone,
+ * and the door code stays text, so an email with images blocked still gets someone in.
  */
 export function TicketStub({
   ticket: { name, code, imageId, holderName },
@@ -148,59 +149,65 @@ export function TicketStub({
 }: TicketStubProps) {
   const accent = useAccent();
   const t = useWords();
+  const label = labelIn(useLanguage());
+  const onStrip = { ...label, color: COLORS.onAccent, lineHeight: '20px' };
 
   return (
     <Section
-      className={CLASS.rule}
-      style={{ border: `1px solid ${COLORS.line}`, borderRadius: '10px', marginTop: '14px' }}
+      className={CLASS.panel}
+      style={{ backgroundColor: COLORS.panel, borderRadius: LAYOUT.radius, marginTop: '16px' }}
     >
-      <Row>
-        <Column style={{ padding: '18px 20px 16px', verticalAlign: 'top' }}>
-          <Text className={CLASS.accent} style={{ ...text.label, color: accent }}>
-            {t('event.admitOne')}
-          </Text>
-          <Text className={CLASS.ink} style={{ ...text.title, marginTop: '4px' }}>
-            {name}
-          </Text>
-          {holderName && (
-            <Text
-              className={CLASS.ink}
-              style={{ ...text.small, color: COLORS.ink, marginTop: '2px' }}
-            >
-              {t('event.holder', { name: holderName })}
-            </Text>
-          )}
+      <Row
+        style={{
+          backgroundColor: accent,
+          borderRadius: `${LAYOUT.radius} ${LAYOUT.radius} 0 0`,
+        }}
+      >
+        <Column style={{ padding: '10px 0 10px 20px', verticalAlign: 'middle' }}>
+          <Text style={onStrip}>{t('event.admitOne')}</Text>
         </Column>
-        <Column
-          align="right"
-          style={{ padding: '18px 20px 16px 0', verticalAlign: 'top', width: '96px' }}
-        >
+        <Column align="right" style={{ padding: '10px 20px 10px 12px', verticalAlign: 'middle' }}>
           <Text
-            className={CLASS.muted}
-            style={{ ...text.small, textAlign: 'right', whiteSpace: 'nowrap' }}
+            style={{
+              ...onStrip,
+              fontWeight: 500,
+              letterSpacing: '0.02em',
+              textAlign: 'right',
+              textTransform: 'none',
+              whiteSpace: 'nowrap',
+            }}
           >
             {t('event.position', { position, count })}
           </Text>
         </Column>
       </Row>
-      <Section
-        className={CLASS.rule}
-        style={{ borderTop: `2px dashed ${COLORS.line}`, padding: '20px', textAlign: 'center' }}
-      >
+      <Section style={{ padding: '18px 20px 24px' }}>
+        <Text className={CLASS.ink} style={text.title}>
+          {name}
+        </Text>
+        {holderName && (
+          <Text className={CLASS.muted} style={{ ...text.small, marginTop: '2px' }}>
+            {t('event.holder', { name: holderName })}
+          </Text>
+        )}
+        <Hr
+          className={CLASS.tear}
+          style={{ border: 'none', borderTop: `2px dashed ${COLORS.tear}`, margin: '20px 0 24px' }}
+        />
         <Img
           alt={t('event.qrAlt', { name })}
           height={QR_SIZE}
           src={`cid:${imageId}`}
           style={{
             backgroundColor: '#ffffff',
-            border: '8px solid #ffffff',
-            borderRadius: '6px',
+            border: '12px solid #ffffff',
+            borderRadius: LAYOUT.radius,
             display: 'block',
             margin: '0 auto',
           }}
           width={QR_SIZE}
         />
-        <Text className={CLASS.muted} style={{ ...text.label, marginTop: '14px' }}>
+        <Text className={CLASS.muted} style={{ ...label, marginTop: '18px', textAlign: 'center' }}>
           {t('event.doorCode')}
         </Text>
         <Text
@@ -208,8 +215,11 @@ export function TicketStub({
           style={{
             ...text.title,
             fontFamily: FONTS.mono,
-            letterSpacing: '0.14em',
-            marginTop: '2px',
+            fontSize: '20px',
+            letterSpacing: '0.16em',
+            marginTop: '4px',
+            paddingLeft: '0.16em',
+            textAlign: 'center',
           }}
         >
           {code}
@@ -229,12 +239,12 @@ export type ReceiptRowProps = {
 };
 
 function ReceiptRow({ label, detail, value, isStrong = false }: ReceiptRowProps) {
-  const weight = isStrong ? { fontWeight: 700 } : {};
+  const size = isStrong ? { fontSize: '18px', fontWeight: 700, lineHeight: '26px' } : {};
 
   return (
-    <Row style={{ marginTop: '10px' }}>
+    <Row style={{ marginTop: isStrong ? '0' : '12px' }}>
       <Column style={{ verticalAlign: 'top' }}>
-        <Text className={CLASS.ink} style={{ ...text.body, ...weight }}>
+        <Text className={CLASS.ink} style={{ ...text.body, ...size }}>
           {label}
         </Text>
         {detail && (
@@ -243,14 +253,15 @@ function ReceiptRow({ label, detail, value, isStrong = false }: ReceiptRowProps)
           </Text>
         )}
       </Column>
-      <Column align="right" style={{ verticalAlign: 'top', width: '110px' }}>
+      <Column align="right" style={{ paddingLeft: '16px', verticalAlign: 'top', width: '120px' }}>
         <Text
           className={CLASS.ink}
           style={{
             ...text.body,
-            ...weight,
+            ...size,
             fontVariantNumeric: 'tabular-nums',
             textAlign: 'right',
+            whiteSpace: 'nowrap',
           }}
         >
           {value}
@@ -267,20 +278,15 @@ export type ReceiptProps = {
   vat: string | null;
 };
 
-/** A receipt: each line, the fee, then the total with any VAT it includes. */
+/**
+ * A receipt as a till prints one: each line with its amount at the right edge, the fee, then a
+ * hairline and the total. No panel, so the amounts line up with everything else on the page.
+ */
 export function Receipt({ lines, bookingFee, total, vat }: ReceiptProps) {
   const t = useWords();
 
   return (
-    <Section
-      className={CLASS.panel}
-      style={{
-        backgroundColor: COLORS.panel,
-        borderRadius: '8px',
-        marginTop: '16px',
-        padding: '6px 18px 16px',
-      }}
-    >
+    <Section style={{ marginTop: '8px' }}>
       {lines.map(({ name, quantity, choices, total: lineTotal }) => (
         <ReceiptRow
           key={`${name}-${choices.join()}`}
@@ -292,7 +298,7 @@ export function Receipt({ lines, bookingFee, total, vat }: ReceiptProps) {
       {bookingFee && <ReceiptRow label={t('event.bookingFee')} value={bookingFee} />}
       <Section
         className={CLASS.rule}
-        style={{ borderTop: `1px solid ${COLORS.line}`, marginTop: '14px', paddingTop: '4px' }}
+        style={{ borderTop: `1px solid ${COLORS.line}`, marginTop: '16px', paddingTop: '14px' }}
       >
         <ReceiptRow isStrong label={t('event.totalPaid')} value={total} />
         {vat && (
