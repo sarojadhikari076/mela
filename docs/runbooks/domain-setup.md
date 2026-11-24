@@ -220,7 +220,7 @@ Re-read `requiredValue` after any recreate and update Cloudflare to match.
 
 **None of this blocks the product.** The browser only ever calls each app's own origin, and Next
 proxies `/v1` server-side to Railway's generated `*.up.railway.app` URL, which is healthy
-throughout. The custom API hostname matters for Sign in with Apple and the wallet buttons, not for
+throughout. Step 4 moved the apps onto `api.` on 24 Nov. The custom API hostname matters for Sign in with Apple and the wallet buttons, not for
 selling a ticket.
 
 Wait for the green tick beside the domain before going on.

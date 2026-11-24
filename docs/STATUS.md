@@ -54,7 +54,7 @@ code, 1075). Railway (`api`, `worker`, `redis`), Neon on PostgreSQL 18.6, three 
 each proxying `/v1`, R2. **Mela is on
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
 via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390). **`api.` serves
-the API** for the apps (24 Nov, 1076). `pnpm ops` runs every service's CLI (613).
+the API** for the phones and the web apps' `/v1` (24 Nov, 1076). `pnpm ops` runs every service's CLI (613).
 **The live database holds the demo seed** with P2 (wiped and reseeded 20 Nov after the release, by
 the owner's call; Neon branch `before-demo-seed-2026-11-20`, R2 copy in `private/backups/`): staff
 are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow (doc 20).
