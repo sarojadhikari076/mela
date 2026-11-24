@@ -167,6 +167,10 @@ export class ErasureRepository {
     const reports = await this.eraseReports(transaction, keys, write);
 
     await eraseComplaints(transaction, keys.complaints, write);
+    // A vendor's waitlist row is nobody's record but theirs, so it goes whole (decision 1104).
+    if (keys.vendorInterest) {
+      await transaction.vendorInterest.deleteMany({ where: keys.vendorInterest });
+    }
     const pack = await this.familyPack.erase(transaction, keys.bookings, phone);
     const bookings = await eraseBookings(transaction, keys.bookings, write);
 

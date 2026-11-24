@@ -1,0 +1,63 @@
+// Owned by the vendors module (doc 24, Phase K). For now only the waitlist that K0 keeps from the
+// storefront's `/vendors` page and the owner's visits (decision 1104); Phase K's K2 adds vendors'
+// pages, packages and calendars beside it.
+
+// The services a function needs, in doc 24's eight groups, plus something else.
+enum VendorCategory {
+  VENUE
+  PHOTO_VIDEO
+  MAKEUP_MEHENDI
+  DRESS_TAILOR
+  DECOR_TENT
+  CATERING
+  MUSIC
+  PANDIT
+  OTHER
+
+  @@map("vendor_category")
+}
+
+// The Valley's three districts, where the marketplace opens first (decision 1090), or elsewhere.
+enum VendorArea {
+  KATHMANDU
+  LALITPUR
+  BHAKTAPUR
+  ELSEWHERE
+
+  @@map("vendor_area")
+}
+
+// The page on its own, or with the owner at a visit.
+enum VendorInterestSource {
+  WEB
+  VISIT
+
+  @@map("vendor_interest_source")
+}
+
+// A vendor who asked to hear when Mela opens to vendors. One row a number: sending the form again
+// from the same number updates it. Platform data, read by staff; the person's own export and
+// erasure reach it by the number or address they gave (decision 1104).
+model VendorInterest {
+  id         String               @id @default(uuid(7)) @db.Uuid
+  name       String
+  // The name families know the business by, or none.
+  business   String               @default("")
+  // E.164, as the form's phone field leaves it.
+  phone      String               @unique
+  email      String               @default("")
+  categories VendorCategory[]
+  area       VendorArea
+  // Named only when the area is elsewhere.
+  town       String               @default("")
+  // A page of their work, http or https, or none.
+  link       String               @default("")
+  note       String               @default("")
+  source     VendorInterestSource @default(WEB)
+  language   String               @default("en")
+  createdAt  DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([createdAt])
+  @@map("vendor_interest")
+}

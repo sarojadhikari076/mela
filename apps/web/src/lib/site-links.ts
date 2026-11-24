@@ -9,6 +9,7 @@ export const ORGANISER_PAGES = [
   { href: '/organisers/check-in', key: 'doorApp' },
   { href: '/pricing', key: 'pricing' },
   { href: '/palaces', key: 'palaces' },
+  { href: '/vendors', key: 'vendors' },
 ] as const;
 
 export type OrganiserPageKey = (typeof ORGANISER_PAGES)[number]['key'];
@@ -19,9 +20,12 @@ export type OrganiserPageKey = (typeof ORGANISER_PAGES)[number]['key'];
  */
 export type DashboardLinks = { signUp: string; signIn: string; whatsapp: string | null };
 
-/** Venue pages, where the next step is a conversation rather than a sign-up. */
+/**
+ * Venue and vendor pages, where the next step is a conversation rather than a sign-up: palaces are
+ * set up by hand, and vendors join a waitlist (decision 1104).
+ */
 export function isVenuePath(pathname: string): boolean {
-  return pathname === '/palaces';
+  return pathname === '/palaces' || pathname === '/vendors';
 }
 
 /**

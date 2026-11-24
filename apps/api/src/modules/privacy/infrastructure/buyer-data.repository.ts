@@ -165,13 +165,39 @@ export class BuyerDataRepository {
     });
   }
 
+  /** The vendor waitlist's row for the contact, if it joined (decision 1104). */
+  async vendorInterestFor(contact: LookupContact) {
+    const where = buyerKeysOf(contact).vendorInterest;
+
+    if (where === null) {
+      return [];
+    }
+
+    return this.prisma.vendorInterest.findMany({
+      where,
+      select: {
+        name: true,
+        business: true,
+        phone: true,
+        email: true,
+        categories: true,
+        area: true,
+        town: true,
+        link: true,
+        note: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   /**
    * Whether the contact is known at all. Checked before a code is sent, so this cannot be used to
    * fill a stranger's inbox or text a stranger, and an unknown contact is told nothing either way.
    */
   async isKnown(contact: LookupContact): Promise<boolean> {
     const keys = buyerKeysOf(contact);
-    const [order, checkout, report, account, booking, complaint] = await Promise.all([
+    const [order, checkout, report, account, booking, complaint, vendor] = await Promise.all([
       this.prisma.order.findFirst({ where: keys.orders, select: { id: true } }),
       // A checkout nobody finished still holds what they typed, which erasure takes too.
       this.prisma.checkout.findFirst({ where: keys.checkouts, select: { id: true } }),
@@ -183,9 +209,12 @@ export class BuyerDataRepository {
       // A complaint is in the export and erasure too (decision 805), so its maker is known.
       keys.complaints &&
         this.prisma.complaint.findFirst({ where: keys.complaints, select: { id: true } }),
+      // So is a vendor's waitlist row (decision 1104).
+      keys.vendorInterest &&
+        this.prisma.vendorInterest.findFirst({ where: keys.vendorInterest, select: { id: true } }),
     ]);
 
-    return Boolean(order ?? checkout ?? report ?? account ?? booking ?? complaint);
+    return Boolean(order ?? checkout ?? report ?? account ?? booking ?? complaint ?? vendor);
   }
 
   /** Most buyers have no account, so this is usually null, and always for a number. */

@@ -98,6 +98,8 @@ export {
   PAYOUT_STATUS_LABELS,
   PLATFORM_ACTION_LABELS,
   SAAIT_KIND_LABELS,
+  VENDOR_AREA_LABELS,
+  VENDOR_CATEGORY_LABELS,
 } from './console-words.js';
 export {
   describeFee,

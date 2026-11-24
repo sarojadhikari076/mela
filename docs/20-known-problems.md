@@ -78,6 +78,8 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
 
 ### Storefront, dashboard and door
 
+- **The vendor waitlist (decision 1104) is web only and silent.** Mela Business's console has no list yet (the dashboard's `/platform/vendors` has it); nothing is sent to a vendor who joins, nor to staff when one does, so staff check the list; a vendor changes or leaves it only by sending the form again or through My data; how long rows are kept waits on the solicitor (doc 09).
+- **`pnpm dev`'s storefront kept serving its old messages after a new namespace was added** to `messages/*.json` (24 Nov, for `/vendors`): the page answered 500 with `MISSING_MESSAGE` until checked on a fresh build. Restart the storefront after adding a namespace, and check a new page on `pnpm test:e2e`'s build if the shared dev server can't be restarted.
 - **A shared search field focused before its panel settles opens no suggestions** until it is typed in again or opened with the arrow key: React Aria never heard of the focus, as when an event Settings tab renders again under the field (the venue and artist fields, `search-or-create.tsx`). `discovery-dashboard.spec.ts` types again; a person pausing on the tab never meets it.
 - **Some refusals on the Nepali storefront are in English.** The ticket picker, the My data steps and an order's actions show the API's own words instead of `useProblemText`, and `basket.ts` builds "Choose {option} for {ticket}." in English.
 - **The storefront's headings load Archivo's width axis** (decision 423), so the preloaded file is 90 KB; its effect on the event page's LCP is unmeasured (`pnpm lighthouse` or the deployed page will say).

@@ -39,6 +39,7 @@ import { PrivacyModule } from './modules/privacy/index.js';
 import { PromotionsModule } from './modules/promotions/index.js';
 import { RefundsModule } from './modules/refunds/index.js';
 import { TicketingModule } from './modules/ticketing/index.js';
+import { VendorsModule } from './modules/vendors/index.js';
 import { VenuesModule } from './modules/venues/index.js';
 
 @Module({
@@ -61,6 +62,7 @@ import { VenuesModule } from './modules/venues/index.js';
     CatalogModule,
     DiscoveryModule,
     ComplaintsModule,
+    VendorsModule,
     CheckoutModule,
     PrivacyModule,
     TicketingModule,

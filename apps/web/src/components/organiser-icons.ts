@@ -1,4 +1,4 @@
-import { Calendar, House, Smartphone, Tag, Ticket, Wallet } from '@gravity-ui/icons';
+import { Briefcase, Calendar, House, Smartphone, Tag, Ticket, Wallet } from '@gravity-ui/icons';
 import type { ComponentType, SVGProps } from 'react';
 
 import type { OrganiserPageKey } from '../lib/site-links';
@@ -13,4 +13,5 @@ export const ORGANISER_ICONS: Readonly<
   doorApp: Smartphone,
   pricing: Tag,
   palaces: Calendar,
+  vendors: Briefcase,
 };

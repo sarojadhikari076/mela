@@ -100,6 +100,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   promotions: ['PromoCode', 'PromoCodeTicket', 'PromoRedemption'],
   refunds: ['Refund', 'RefundRun'],
   ticketing: ['IssuedTicket', 'TicketLookup'],
+  vendors: ['VendorInterest'],
   venues: [
     'BookingTerms',
     'Hall',
@@ -145,6 +146,7 @@ const FOREIGN_WRITES: Record<string, string> = {
   'privacy:User':
     'A buyer with no team membership has their account erased with their orders; one who is on ' +
     'a team keeps it, which doc 20 records.',
+  'privacy:VendorInterest': 'A waitlist row is the vendor’s alone, so erasure deletes it (1104).',
 };
 
 /**
@@ -263,6 +265,7 @@ const FOREIGN_READS: Record<string, string> = {
   'privacy:Order': 'The export is the buyer’s orders before anything else.',
   'privacy:OrderEvent': 'Reading the timeline to find the addresses in it.',
   'privacy:User': 'Whether the address has an account, and whether it is on a team.',
+  'privacy:VendorInterest': 'The export covers a vendor’s waitlist row, by its number (1104).',
   'refunds:Event': 'A bulk refund is for a cancelled event, so the run reads the event’s state.',
   'refunds:Order':
     'Which orders a run still owes, and how much. Moving these into `orders` would put ' +

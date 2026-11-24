@@ -9,8 +9,21 @@ change. Decisions 1087 to 1101. The research behind it is in `private/docs/02-ma
 (functions and vendors, 24 November 2026) and the plan the owner reviewed
 (`claude.ai/artifact/Af1kQpYCoMnwphF82wtpby`, private).
 
-**Nothing in this doc is built yet.** Each section becomes true as its Phase K slice lands, and doc
-06 gets the model then, as it did for doc 22.
+**Only the vendor waitlist is built** (K0, decision 1104): the storefront's `/vendors` page and the
+console's list, below. Each other section becomes true as its Phase K slice lands, and doc 06 gets
+the model then, as it did for doc 22.
+
+## The vendor waitlist (K0, built)
+
+Vendors join a list from `/vendors` (`/ne/vendors` is the address shared at visits and in vendors'
+groups; `?from=visit` marks one signed up beside the owner). The page promises only what decision
+1088 holds to: no commission, no charge per lead, families paying vendors directly, and the rest
+"coming", with no date. The form asks for the services (doc 24's categories, as `VENDOR_CATEGORIES`
+in `@mela/contracts`, which K2 builds on), where they are based (a Valley district or a town
+elsewhere), a name, a mobile Mela can call and later text, and a link to their work. One row a
+number: sending again updates it. Staff read the list at `/platform/vendors`, newest first, with
+each service's count everywhere and in the Valley, which is the density MK waits on (decision 1090).
+A vendor's own export and erasure reach their row (doc 09).
 
 ## The idea
 

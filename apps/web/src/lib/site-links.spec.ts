@@ -10,6 +10,7 @@ describe('the organiser pages, as the header knows them', () => {
     '/organisers/check-in',
     '/pricing',
     '/palaces',
+    '/vendors',
   ])('counts %s', (path) => {
     expect(isOrganiserPath(path)).toBe(true);
   });
@@ -25,8 +26,9 @@ describe('the organiser pages, as the header knows them', () => {
     expect(isOrganiserPath(path)).toBe(false);
   });
 
-  it('sends palaces to a conversation, not to sign-up', () => {
+  it('sends palaces and vendors to a conversation, not to sign-up', () => {
     expect(isVenuePath('/palaces')).toBe(true);
+    expect(isVenuePath('/vendors')).toBe(true);
     expect(isVenuePath('/organisers')).toBe(false);
   });
 });

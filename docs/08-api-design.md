@@ -165,6 +165,7 @@ POST /v1/buyer-data/export              everything held about an email or a prov
 POST /v1/buyer-data/erasure             and the irreversible half, behind its own purpose
 POST /v1/events/:slug/issues            public, rate limited. With x-order-token and orderCode, linked to that order
 POST /v1/complaints                     public, rate limited as issue reports → {reference, dueAt} (decision 501)
+POST /v1/vendor-interest                public, rate limited as issue reports: the vendor waitlist → {received} (1104)
 GET  /v1/issues/:reference              with x-issue-token: status and the public thread
 POST /v1/issues/:reference/messages     with x-issue-token: the reporter replies
 
@@ -609,6 +610,7 @@ Server-Sent Events. The stream opens with `ready`, carrying `retry: 3000`, then 
 /v1/platform/complaints/:id/assign                    POST {isMine}, staff
 /v1/platform/complaints/:id/replies                   POST {body}, staff; emailed to the buyer
 /v1/platform/complaints/:id/resolve                   POST {reason}, staff; again changes nothing
+/v1/platform/vendor-interest                          GET ?category=&area=, staff; with counts by service (1104)
 ```
 
 Viewing an organisation (decision 499) lets the member of staff call that organisation's read

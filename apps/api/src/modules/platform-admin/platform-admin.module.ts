@@ -8,6 +8,7 @@ import { EventsModule } from '../events/index.js';
 import { IdentityModule } from '../identity/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
+import { VendorsModule } from '../vendors/index.js';
 
 import { PlatformComplaintsController } from './api/platform-complaints.controller.js';
 import { PlatformDiscoveryController } from './api/platform-discovery.controller.js';
@@ -18,6 +19,7 @@ import {
   PlatformViewController,
 } from './api/platform-policy.controllers.js';
 import { PlatformSaaitController } from './api/platform-saait.controller.js';
+import { PlatformVendorInterestController } from './api/platform-vendor-interest.controller.js';
 import {
   PlatformController,
   PlatformEventsController,
@@ -33,6 +35,7 @@ import { PlatformPolicyReadService } from './application/platform-policy-read.se
 import { PlatformReadService } from './application/platform-read.service.js';
 import { PlatformSaaitService } from './application/platform-saait.service.js';
 import { PlatformSystemService } from './application/platform-system.service.js';
+import { PlatformVendorInterestService } from './application/platform-vendor-interest.service.js';
 import { PlatformViewService } from './application/platform-view.service.js';
 import { PlatformAuditRepository } from './infrastructure/platform-audit.repository.js';
 import { PlatformOrganizationsRepository } from './infrastructure/platform-organizations.repository.js';
@@ -49,6 +52,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformSettingsModule,
     DiscoveryModule,
     ComplaintsModule,
+    VendorsModule,
   ],
   controllers: [
     PlatformController,
@@ -61,6 +65,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformAnnouncementsController,
     PlatformDiscoveryController,
     PlatformComplaintsController,
+    PlatformVendorInterestController,
     PlatformSaaitController,
   ],
   providers: [
@@ -77,6 +82,7 @@ import { PlatformPeopleRepository } from './infrastructure/platform-people.repos
     PlatformViewService,
     PlatformAnnouncementsService,
     PlatformComplaintsService,
+    PlatformVendorInterestService,
     PlatformSaaitService,
   ],
 })

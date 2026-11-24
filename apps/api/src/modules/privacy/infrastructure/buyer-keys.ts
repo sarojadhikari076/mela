@@ -26,6 +26,12 @@ export type BuyerKeys = {
    * Null for an address, which bookings don't carry. A number staff only typed reaches nothing.
    */
   bookings: Prisma.BookingWhereInput | null;
+  /**
+   * The vendor waitlist's row (decision 1104), by the number or address on it. Unlike a report's
+   * typed number, a waitlist row exists only for its number, which is the one Mela will call: its
+   * owner, once proved, sees and erases what Mela holds against it.
+   */
+  vendorInterest: Prisma.VendorInterestWhereInput | null;
 };
 
 export function buyerKeysOf(contact: LookupContact): BuyerKeys {
@@ -38,6 +44,7 @@ export function buyerKeysOf(contact: LookupContact): BuyerKeys {
       complaints: { email: contact.email },
       accountEmail: contact.email,
       bookings: null,
+      vendorInterest: { email: contact.email },
     };
   }
 
@@ -48,6 +55,7 @@ export function buyerKeysOf(contact: LookupContact): BuyerKeys {
     complaints: null,
     accountEmail: null,
     bookings: { familyPhone: contact.phone, phoneVerifiedAt: { not: null } },
+    vendorInterest: { phone: contact.phone },
   };
 }
 
@@ -67,5 +75,6 @@ export function accountReportKeys(userId: string): BuyerKeys {
     complaints: null,
     accountEmail: null,
     bookings: null,
+    vendorInterest: null,
   };
 }

@@ -45,7 +45,7 @@ pushes. B5's and B6's exit tests passed on the simulator. The storefront's accou
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
 (1055-1079). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
 (1072); its second found a reporter's first name surviving erasure (1073); the third passed.
-**Planned (24 Nov):** functions first (doc 24, ADR 0013, 1087-1101). **Next:** Phase K's K0, then K1.
+**Functions first** (doc 24, ADR 0013, 1087-1101): K0's vendor waitlist built (1104). **Next:** K1's design into ADR 0013 and doc 12, then K1 test-first.
 **The owner checked the live emails (1086) in Gmail on the iPhone and the forms (1103), 24 Nov.** **The gate repeats nothing** (1102): a step passed on the same inputs is skipped, Turborepo runs at half the cores, a browser failure retries once and is named as flaky. **Every form waits for hydration** (1103). Gated `a0f097bc` in 10 min, its API suites skipped as unchanged, 293 browser tests with none flaky; the frontends are live with it.
 
 ## The deployment
@@ -75,5 +75,5 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
 - **The gate, made to stop wasting time** (24 Nov, lead): four 17-minute runs for one release, from load and two flaky tests; steps now skip on unchanged inputs, retry once and name flakes (1102), and all 60 forms are `@mela/ui`'s `Form`, disabled until hydrated, lint-enforced (1103).
-- **Functions first** (24 Nov, lead): three research passes and the owner's 13 answers made a plan (private artifact `Af1kQpYCoMnwphF82wtpby`), recorded as doc 24, ADR 0013, decisions 1087-1101 and Phase K (K, as the audit's findings are F-numbered). No code changed.
+- **Functions first** (24 Nov, lead): three research passes and the owner's 13 answers made a plan (private artifact `Af1kQpYCoMnwphF82wtpby`), recorded as doc 24, ADR 0013, decisions 1087-1101 and Phase K; then K0's vendor waitlist, `/vendors` and the console's list (1104), and a design for K1 from an agent, kept for the next step.
 - **Emails, one open page** (24 Nov, lead): the owner's iPhone showed Gmail's dark mode turning the dark header light over a dark card, and boxes squeezing the words; every email is now one light 560px column with hairlines, tinted callouts and a ticket pass in the brand colour (1086). The gate then failed on two flaky dashboard browser tests, both fixed (doc 20). Not yet in a real inbox until `pnpm release backend`.

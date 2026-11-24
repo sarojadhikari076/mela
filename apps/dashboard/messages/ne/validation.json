@@ -159,6 +159,10 @@
     "blessingName": "आफ्नो नाम लेख्नुहोस्",
     "blessingMessage": "शुभकामना लेख्नुहोस्",
     "streamUrl": "YouTube वा Facebook को लिङ्क टाँस्नुहोस्",
-    "plainText": "सादा अक्षर मात्र प्रयोग गर्नुहोस्"
+    "plainText": "सादा अक्षर मात्र प्रयोग गर्नुहोस्",
+    "chooseService": "कम्तीमा एउटा सेवा छान्नुहोस्",
+    "chooseBase": "तपाईं कहाँ हुनुहुन्छ, छान्नुहोस्",
+    "enterTown": "तपाईं बस्ने सहर लेख्नुहोस्",
+    "enterWebAddress": "वेब ठेगाना लेख्नुहोस्, जस्तै facebook.com/yourpage"
   }
 }

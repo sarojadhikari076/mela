@@ -11,6 +11,7 @@ import {
   Persons,
   Receipt,
   Server,
+  Shapes4,
   ShieldCheck,
   Sparkles,
   Wallet,
@@ -50,6 +51,7 @@ export const PLATFORM_NAV: { label: string | null; items: PlatformLink[] }[] = [
     items: [
       { href: '/platform/organizations', label: 'Organisations', icon: Briefcase },
       { href: '/platform/users', label: 'People', icon: Persons },
+      { href: '/platform/vendors', label: 'Vendor waitlist', icon: Shapes4 },
     ],
   },
   {
@@ -78,6 +80,8 @@ export {
   PAYOUT_STATUS_LABELS,
   PLATFORM_ACTION_LABELS,
   SAAIT_KIND_LABELS,
+  VENDOR_AREA_LABELS,
+  VENDOR_CATEGORY_LABELS,
 } from '@mela/i18n';
 
 /** Where each of the front page's attention lines goes; the words are shared (decision 1029). */

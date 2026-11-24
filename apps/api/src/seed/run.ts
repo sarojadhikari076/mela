@@ -31,6 +31,7 @@ import { seedRefundsByHand } from './refunds-by-hand.js';
 import { ORGANIZATION, PASSWORD, SEEDED_STRIPE_ACCOUNT, SEEDED_VAT, USERS } from './shared.js';
 import { seedTicketsBySms } from './sms.js';
 import { seedInvitation, seedPreferences, seedUser } from './users.js';
+import { seedVendorInterest } from './vendor-interest.js';
 
 /**
  * The shared test data for local development: run it with `pnpm db:seed`. It is safe to repeat and
@@ -130,6 +131,7 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedAnnouncements(prisma);
   await seedDiscovery(prisma, storage);
   await seedComplaints(prisma);
+  await seedVendorInterest(prisma);
   const palaceId = await seedPalace(prisma, password);
 
   await seedPalaceWeek(prisma, palaceId);

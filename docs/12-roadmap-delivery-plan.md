@@ -727,7 +727,9 @@ commit that finishes it.
 - [ ] The Pro price chosen from the answers (decision 1088)
 - [ ] The lawyer's answers to doc 24's seven questions, the PAN and E-commerce ones first
 - [ ] The Nepal company started, for `mela.com.np`, wallets and E-commerce registration (1097)
-- [ ] A vendor waitlist on the storefront's `/vendors`, so interest is kept from the first visit
+- [x] A vendor waitlist on the storefront's `/vendors`, so interest is kept from the first visit:
+  the page in Nepali and English, `?from=visit` for sign-ups taken in person, and the console's
+  list with each service's count in the Valley (decision 1104)
 
 **K0 exit test:** the four numbers above, and the lawyer's answer on listing vendors without a PAN.
 

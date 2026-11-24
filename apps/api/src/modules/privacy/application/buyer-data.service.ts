@@ -118,12 +118,13 @@ export class BuyerDataService {
 
   /** Everything one proved contact reaches, which only a spent code or a session may ask for. */
   private async exportOf(contact: LookupContact): Promise<BuyerDataExport> {
-    const [orders, reports, account, complaints, bookings] = await Promise.all([
+    const [orders, reports, account, complaints, bookings, vendorInterest] = await Promise.all([
       this.buyer.ordersFor(contact),
       this.buyer.reportsFor(contact),
       this.buyer.accountFor(contact),
       this.buyer.complaintsFor(contact),
       this.buyer.bookingsFor(contact),
+      this.buyer.vendorInterestFor(contact),
     ]);
     const gifts = await this.gifts.exportFor(
       bookings.map(({ id }) => id),
@@ -194,6 +195,10 @@ export class BuyerDataService {
           })),
       })),
       givenGifts: gifts.given,
+      vendorInterest: vendorInterest.map((row) => ({
+        ...row,
+        createdAt: row.createdAt.toISOString(),
+      })),
     };
   }
 }

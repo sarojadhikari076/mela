@@ -23,6 +23,7 @@ export const PAGES_WITH_OWN_CARD: ReadonlySet<string> = new Set([
   '/organisers/payments',
   '/pricing',
   '/palaces',
+  '/vendors',
 ]);
 
 /**

@@ -9,6 +9,8 @@ import type {
   PlatformAction,
   PlatformAttentionKind,
   SaaitKind,
+  VendorArea,
+  VendorCategory,
   VerificationDocumentKind,
 } from '@mela/contracts';
 
@@ -166,6 +168,26 @@ export const COMPLAINT_CATEGORY_LABELS: Record<(typeof COMPLAINT_CATEGORIES)[num
   PAYMENT: 'A payment',
   PRIVACY: 'Personal data',
   OTHER: 'Something else',
+};
+
+/** What each service on the vendor waitlist is called in the console (decision 1104). */
+export const VENDOR_CATEGORY_LABELS: Record<VendorCategory, string> = {
+  VENUE: 'Venue',
+  PHOTO_VIDEO: 'Photo and video',
+  MAKEUP_MEHENDI: 'Makeup and mehendi',
+  DRESS_TAILOR: 'Dress and tailor',
+  DECOR_TENT: 'Decor and tent',
+  CATERING: 'Catering',
+  MUSIC: 'Baja and music',
+  PANDIT: 'Pandit',
+  OTHER: 'Something else',
+};
+
+export const VENDOR_AREA_LABELS: Record<VendorArea, string> = {
+  KATHMANDU: 'Kathmandu',
+  LALITPUR: 'Lalitpur',
+  BHAKTAPUR: 'Bhaktapur',
+  ELSEWHERE: 'Outside the Valley',
 };
 
 /** "Old name: Riverside · Currency: NPR", what a platform log entry recorded beside its reason. */

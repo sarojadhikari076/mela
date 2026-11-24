@@ -211,7 +211,7 @@ and have no row yet, and `discovery` is built (decisions 520 to 534).
 | `gifts` | **(planned, doc 12 Phase P2)** The sagun ledger, which belongs to the family and is kept from the venue (decision 666) |
 | `occasions` | **(planned, doc 12 Phase K1)** The family's own function (ADR 0013): ceremonies, members and permissions, the plan, the budget, vendors added by hand. Absorbs `hosts`; scoped by membership, not by organisation |
 | `places` | **(planned, Phase K1)** Nepal's provinces, districts, local levels and wards, as reference data |
-| `vendors` | **(planned, Phase K2)** Vendor pages, categories, areas, packages, portfolios, crews and their calendar blocks, verification (doc 24) |
+| `vendors` | The vendor waitlist (K0, decision 1104): `POST /v1/vendor-interest`, public, and the repository `platform-admin` reads for staff. **(planned, Phase K2)** Vendor pages, categories, areas, packages, portfolios, crews and their calendar blocks, verification (doc 24) |
 | `requests` | **(planned, Phase K3)** Families' requests, matching to vendors, offers and revisions |
 | `engagements` | **(planned, Phase K3)** Vendor bookings, their schedules and delivery dates |
 | `conversations` | **(planned, Phase K3)** Chat between a family and a vendor |

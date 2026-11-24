@@ -17,6 +17,7 @@ import {
   platformOrganizationsControllerList,
   platformUsersControllerFind,
   platformUsersControllerList,
+  platformVendorInterestControllerList,
 } from '@mela/api-client';
 import {
   platformAuditListSchema,
@@ -36,11 +37,13 @@ import {
   platformSystemSchema,
   platformUserDetailSchema,
   platformUserListSchema,
+  platformVendorInterestListSchema,
   type ListPlatformAuditQuery,
   type ListPlatformEventsQuery,
   type ListPlatformOrdersQuery,
   type ListPlatformOrganizationsQuery,
   type ListPlatformUsersQuery,
+  type ListPlatformVendorInterestQuery,
   type CurrencyCode,
 } from '@mela/contracts';
 import { headers } from 'next/headers';
@@ -204,6 +207,15 @@ export async function getPlatformComplaints(query: ListPlatformComplaintsQuery) 
     platformComplaintListSchema,
     'complaints',
     platformComplaintsControllerList({ ...(await signedIn()), query }),
+  );
+}
+
+/** The vendor waitlist, newest first, with how many offer each service where (decision 1104). */
+export async function getPlatformVendorInterest(query: ListPlatformVendorInterestQuery) {
+  return read(
+    platformVendorInterestListSchema,
+    'vendor waitlist',
+    platformVendorInterestControllerList({ ...(await signedIn()), query }),
   );
 }
 

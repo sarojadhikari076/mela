@@ -79,6 +79,7 @@ export * from './social.js';
 export * from './terms.js';
 export * from './text.js';
 export * from './time-zones.js';
+export * from './vendor-interest.js';
 export * from './venues.js';
 export * from './bookings.js';
 export * from './booking-payments.js';

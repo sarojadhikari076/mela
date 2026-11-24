@@ -149,6 +149,20 @@ const exportedGivenGiftSchema = z.object({
   givenOn: z.string(),
 });
 
+/** What a vendor told the waitlist, by the number it gave (decision 1104). */
+const exportedVendorInterestSchema = z.object({
+  name: z.string(),
+  business: z.string(),
+  phone: z.string(),
+  email: z.string(),
+  categories: z.array(z.string()),
+  area: z.string(),
+  town: z.string(),
+  link: z.string(),
+  note: z.string(),
+  createdAt: z.iso.datetime(),
+});
+
 /**
  * A buyer's own copy of everything held about them, for the UK GDPR right of access (doc 09). The
  * address is proved with an emailed code, as a ticket lookup is, because buyers have no accounts.
@@ -172,6 +186,8 @@ export const buyerDataExportSchema = z.object({
   bookings: z.array(exportedBookingSchema),
   /** What the proved number noted its family gave at other households' functions (957). */
   givenGifts: z.array(exportedGivenGiftSchema),
+  /** The vendor waitlist's row for the proved number, or address (1104). */
+  vendorInterest: z.array(exportedVendorInterestSchema),
 });
 
 /**

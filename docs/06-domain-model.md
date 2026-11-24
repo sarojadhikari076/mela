@@ -278,6 +278,9 @@ complaint                  reference (UNIQUE), name, email, phone, order_code, o
                            category, message, language, status, assignee_id, assignee_name,
                            due_at, created_at, resolved_at
 complaint_reply            complaint_id (FK cascade), author_id, author_name, body, created_at
+vendor_interest            name, business, phone (UNIQUE, E.164), email, categories (vendor_category[]),
+                           area (vendor_area), town, link, note, source (WEB | VISIT), language,
+                           created_at, updated_at
 ```
 
 A saait date (decisions 665 and 676) is Mela's reference data, not any organisation's, so it has
@@ -287,6 +290,10 @@ will match; the BS day beside it is what staff typed, kept so the console lists 
 months. The console converts with `adDayOf` (`packages/i18n`), which refuses a day the month
 doesn't have, and a CHECK holds the month to 1-12 and the day to 1-32. The migration loads BS
 2083's 41 marriage dates.
+
+The vendor waitlist (decision 1104, doc 24's K0) keeps one row a number, which a second sign-up
+from the same number updates. CHECKs hold at least one category, a known language, and a town for
+a vendor based outside the Valley. It has no `organization_id`: a vendor on it isn't on Mela yet.
 
 A complaint (decision 501) is `OPEN`, `ANSWERED` once staff reply, or `RESOLVED`. CHECKs hold its
 reference to `CMP-` and six characters, its language and category to the known ones, `due_at` to
