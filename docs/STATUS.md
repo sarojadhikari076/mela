@@ -46,7 +46,7 @@ deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The aud
 (1055-1079). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
 (1072); its second found a reporter's first name surviving erasure (1073); the third passed.
 **Planned (24 Nov):** functions first (doc 24, ADR 0013, 1087-1101). **Next:** Phase K's K0, then K1.
-**Owner:** check the live emails (1086) in Gmail on the iPhone. **The gate repeats nothing** (1102): a step passed on the same inputs is skipped, Turborepo runs at half the cores, a browser failure retries once and is named as flaky. **Every form waits for hydration** (1103), on `main` but not deployed. **Next:** gate `main` (the first run under 1102 found 1103's fieldset read as a group, fixed in `600bb84e`), then `pnpm release frontends` once the owner has tried a form.
+**Owner:** check the live emails (1086) in Gmail on the iPhone. **The gate repeats nothing** (1102): a step passed on the same inputs is skipped, Turborepo runs at half the cores, a browser failure retries once and is named as flaky. **Every form waits for hydration** (1103), on `main` but not deployed. Gated `a0f097bc` in 10 min, its API suites skipped as unchanged, 293 browser tests with none flaky. **Next:** `pnpm release frontends` once the owner has tried a form.
 
 ## The deployment
 
