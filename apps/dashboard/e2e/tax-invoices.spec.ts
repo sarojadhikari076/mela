@@ -47,12 +47,15 @@ test('Finance reports the entertainment tax on admissions, at a rate the organis
   await expect(page.getByText("You're managing Dhun Live.")).toBeVisible();
 
   await page.goto('/finance');
-  await page.getByRole('link', { name: 'Entertainment tax' }).click();
-  // A tab of Finance now, under Finance's own title (decision 742).
-  await expect(page.getByRole('link', { name: 'Entertainment tax' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+
+  // A tab of Finance now, under Finance's own title (decision 742). Found among the tabs, because
+  // mid-navigation the breadcrumbs name the page too, and two links of one name is a clash.
+  const tab = page
+    .getByRole('navigation', { name: 'Finance pages' })
+    .getByRole('link', { name: 'Entertainment tax' });
+
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-current', 'page');
   await expect(page.getByText(/^At 5%\./)).toBeVisible();
   await expect(
     page.getByRole('grid', { name: 'Entertainment tax' }).getByText('Dhun Nights: Pokhara'),

@@ -1,10 +1,25 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, FINANCE, followLink, signIn, STORAGE_STATE, test } from './support';
 
 /** Settings' own sub-navigation (decision 841): a strip of tabs over the page at every width (900). */
 const settingsPages = (page: Page) => page.getByRole('navigation', { name: 'Settings pages' });
 const saveBar = (page: Page) => page.getByRole('region', { name: 'Unsaved changes' });
+
+/**
+ * Types into a settings form until the form has seen it. Each form is its route's own client
+ * component, which can still be claiming the server's markup after the shell has hydrated (see
+ * `untilHydrated`): text typed then is lost, or, in a text area, lands in front of what the server
+ * sent, as "And more.Festivals by the river" once did. Typed again until the field holds exactly
+ * this and the save bar shows the form noticed.
+ */
+async function change(page: Page, field: Locator, value: string) {
+  await expect(async () => {
+    await field.fill(value);
+    await expect(field).toHaveValue(value, { timeout: 1_000 });
+    await expect(saveBar(page)).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+}
 
 test.describe('as the owner', () => {
   test.use({ storageState: STORAGE_STATE });
@@ -52,8 +67,7 @@ test.describe('as the owner', () => {
     const saved = await about.inputValue();
 
     await expect(saveBar(page)).toBeHidden();
-    await about.fill(`${saved} And more.`);
-    await expect(saveBar(page)).toBeVisible();
+    await change(page, about, `${saved} And more.`);
 
     const question = page.getByRole('alertdialog', { name: 'Leave without saving?' });
     const branding = settingsPages(page).getByRole('link', { name: 'Branding' });
@@ -82,7 +96,7 @@ test.describe('as the owner', () => {
     const name = page.getByLabel('Organisation name');
     const saved = await name.inputValue();
 
-    await name.fill('Somebody Else');
+    await change(page, name, 'Somebody Else');
     await saveBar(page).getByRole('button', { name: 'Discard' }).click();
     await expect(name).toHaveValue(saved);
     await expect(saveBar(page)).toBeHidden();
@@ -102,7 +116,7 @@ test.describe('as the owner', () => {
     // The bar says where to look and takes the person there (decision 902).
     const name = page.getByLabel('Organisation name');
 
-    await name.fill('');
+    await change(page, name, '');
     await saveBar(page).getByRole('button', { name: 'Save' }).click();
     await expect(saveBar(page)).toContainText("Couldn't save. Check the fields marked in red.");
     await expect(name).toBeFocused();
