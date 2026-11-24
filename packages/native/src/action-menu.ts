@@ -1,8 +1,8 @@
 import { ActionSheetIOS, Alert, Platform } from 'react-native';
 
-import { presentMenuSheet } from './ui/menu-host';
+import { presentMenuSheet, type MenuAction } from './ui/menu-host';
 
-export type MenuAction = { label: string; onPress: () => void; isDestructive?: boolean };
+export type { MenuAction } from './ui/menu-host';
 
 type MenuArgs = {
   title: string;

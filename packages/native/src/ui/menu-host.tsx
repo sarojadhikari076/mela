@@ -2,10 +2,12 @@ import { BottomSheet, cn, PressableFeedback, type BottomSheetRef } from 'heroui-
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
-import type { MenuAction } from '../action-menu';
 import { Text } from '../text';
 
 import { BLURRED_BACKDROP } from './picker-sheet';
+
+/** One thing a menu offers: its words, what it does, and whether it ends something. */
+export type MenuAction = { label: string; onPress: () => void; isDestructive?: boolean };
 
 export type MenuRequest = {
   title: string;
