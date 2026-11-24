@@ -14,8 +14,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 **The platform audit is under way** (23 Nov): plan in `private/docs/audit-2026-11-23/`. Fixed
 1055-1073; **gated `165afebb`** (24 Nov). **Now, with the owner:** its API and worker are live
 (Neon snapshot `before-release-2026-11-24`); the apps failed on Vercel's stale modules and go again
-with `--no-build-cache` (1075). `api.` waits on the `_railway-verify.api` TXT record Railway names;
-then both apps on real phones for free: APKs, and Xcode on a free Apple ID (1074). **Then:** F3's
+with `--no-build-cache` (1075). `api.` has its certificate (1076); now both apps on real phones for free: APKs, and Xcode on a free Apple ID (1074). **Then:** F3's
 rest (doc 20), MONEY-06 first.
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
@@ -54,8 +53,8 @@ deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The aud
 re-released. Railway (`api`, `worker`, `redis`), Neon on PostgreSQL 18.6, three Vercel frontends
 each proxying `/v1`, R2. **Mela is on
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
-via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390). **`api.` is
-parked**, but the apps need it (M0, 975). `pnpm ops` runs every service's CLI (613).
+via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390). **`api.` serves
+the API** for the apps (24 Nov, 1076). `pnpm ops` runs every service's CLI (613).
 **The live database holds the demo seed** with P2 (wiped and reseeded 20 Nov after the release, by
 the owner's call; Neon branch `before-demo-seed-2026-11-20`, R2 copy in `private/backups/`): staff
 are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow (doc 20).

@@ -203,7 +203,8 @@ on.
 `verified: false` with a `verificationDnsHost` of `_railway-verify.api` and a
 `railway-verify=…` `verificationToken`: the `TXT` ownership record this section said Railway never
 asked for, which no dashboard view had shown. Add it as `TXT`, DNS only; that is what the
-certificate below was stuck on.
+certificate below was stuck on. With it in place, `customDomainIssueCertificate` verified the domain
+and issued the certificate within twenty seconds (decision 1076).
 
 **The certificate can stick at `CERTIFICATE_STATUS_TYPE_VALIDATING_OWNERSHIP`, and it did here** —
 through two domain creations and an explicit `customDomainIssueCertificate` (which returns `true`

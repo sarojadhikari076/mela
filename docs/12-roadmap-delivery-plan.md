@@ -467,7 +467,7 @@ phones, against doc 23's budgets. Tick an item in the commit that finishes it.
   Apple Pay merchant id `merchant.com.melatickets`
 - [ ] Google OAuth client ids for iOS and Android, for each app
 - [ ] An Expo account, and a Firebase project whose service-account key EAS uses for Android push
-- [ ] `api.melatickets.com` serving the API (decision 975, doc 20)
+- [x] `api.melatickets.com` serving the API (decisions 975, 1076)
 - [ ] Two test phones: an iPhone, and a low-end Android like those palace staff carry, which becomes
   the reference for doc 23's budgets
 - [ ] Twelve testers for Google's closed test, while the Play account is personal
