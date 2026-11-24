@@ -11,12 +11,11 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The phones' second pass is built** (24 Nov, 1082, `138ff7f7`), from the owner's iPhone review:
-Material 3's type sizes, long-press menus and swipes on every list, counts on lists and status
-pills (orders and events lists now return them), short sheets over a blurred page, labels that
-focus; walked on the iOS simulator only. **Broken on the owner's iPhone until the backend ships:**
-its builds read a booking's `currency` (1079) and lists' `counts` (1082), which the live API
-(`165afebb`) doesn't send, so Bookings, Orders and Events fail there (doc 16).
+**The phones' second pass is built** (24 Nov, 1082, `138ff7f7`; iOS simulator only): Material 3's
+type sizes, row menus and swipes, list and pill counts, blurred short sheets, labels that focus.
+**Broken on the owner's iPhone until the backend ships:** it reads a booking's `currency` (1079)
+and lists' `counts` (1082), which the live API (`165afebb`) lacks, so Bookings, Orders and Events
+fail there (doc 16).
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
 door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.
