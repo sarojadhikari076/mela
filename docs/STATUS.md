@@ -11,17 +11,17 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The platform audit is under way** (23 Nov): plan in `private/docs/audit-2026-11-23/`, by severity.
-Fixed 1055-1063 (the highs), one type scale per platform (1064), key indexes and checks (1065),
-tenant reach, venue currency (1066), compares, problem codes (1067), README facts, floors (1068),
-unsaved editors and confirmed removals (1069, 1070). **Next:** F3/F4's rest (doc 20), `pnpm gate`.
+**The platform audit is under way** (23 Nov): plan in `private/docs/audit-2026-11-23/`. Fixed
+1055-1073; **gated `165afebb`** (24 Nov). **Now, with the owner:** its API and worker are live
+(Neon snapshot `before-release-2026-11-24`); the apps failed on Vercel's stale modules and go again
+with `--no-build-cache` (1075). `api.` waits on the `_railway-verify.api` TXT record Railway names;
+then both apps on real phones for free: APKs, and Xcode on a free Apple ID (1074). **Then:** F3's
+rest (doc 20), MONEY-06 first.
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
 door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.
 
-**Built and live:** P2, the family pack (914-965; its exit test needs real functions); before it,
-ticketing, Phase N (426-461), the site, P1 (660-730), the pre-launch pass, redesign and demo.
-
+**Built and live:** P2 (914-965), ticketing, Phase N (426-461), the site, P1 (660-730), the demo.
 **What the owner decided on 18 Nov:**
 
 - **Launch scope:** palace software in Nepal; UK and diaspora ticketing through Stripe. Khalti,
@@ -45,14 +45,14 @@ family pack; B6 (1048-1051) problems, complaints, your data and deletion, legal 
 pushes. B5's and B6's exit tests passed on the simulator. The storefront's account downloads and
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
 (1055-1073). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
-(1072); its second found a reporter's first name surviving erasure (1073). **Next:** `pnpm gate`
-again, then F3's rest in doc 20 (CORE-04, MONEY-06, PAL-06, PAL-07, PKG-07).
+(1072); its second found a reporter's first name surviving erasure (1073); the third passed.
+**Next:** see "Now", then F3's rest in doc 20 (MONEY-06, PAL-07, CORE-04, PAL-06, PKG-07).
 
 ## The deployment
 
-**Deployed through `54293cf3`** (20 Nov, gated, every service; `STORAGE_ENDPOINT` added to the
-storefront's Vercel project for the QR upload): Railway (`api`, `worker`, `redis`),
-Neon on PostgreSQL 18.6, three Vercel frontends each proxying `/v1`, R2. **Mela is on
+**Deployed:** `api` and `worker` at `165afebb` (24 Nov, gated); the apps at `54293cf3` until
+re-released. Railway (`api`, `worker`, `redis`), Neon on PostgreSQL 18.6, three Vercel frontends
+each proxying `/v1`, R2. **Mela is on
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
 via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390). **`api.` is
 parked**, but the apps need it (M0, 975). `pnpm ops` runs every service's CLI (613).

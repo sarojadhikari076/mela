@@ -49,6 +49,10 @@ each needs only the API's schema; on Vercel's Hobby plan the apps still build on
 line it prints is a state change. A failed API stops the release; a failure among the rest lets the
 others finish, then names every one that failed, with the command that shows why.
 
+**An app fails in `pnpm install` with `ERR_PNPM_HOIST_PATTERN_DIFF`** when the workspace's hoist
+settings changed since its last build: Vercel restored the old `node_modules`. Release that app
+again with `--no-build-cache` (decision 1075); the build after it uses the cache again.
+
 **Release only what changed.** A docs-only commit needs nothing. A change under `apps/api` or
 `packages/` needs `backend`, and `frontends` too if an app reads what changed. A change only under
 `apps/web`, `apps/dashboard` or `apps/door` needs that app.

@@ -7,6 +7,7 @@
  *   pnpm release frontends      storefront, dashboard and door app
  *   pnpm release api door       any of api, worker, web, dashboard, door
  *   pnpm release all --skip-gate     the same, on a commit `pnpm gate` has not passed
+ *   pnpm release frontends --no-build-cache   the apps built without Vercel's cached modules
  *
  * A push deploys nothing and runs no CI until Mela earns money, so this is the only way code
  * reaches production. It deploys the pushed commit from GitHub, never the files on this machine,
@@ -52,6 +53,13 @@ const GROUPS = {
 const POLL_MS = 10_000;
 const TIMEOUT_MS = 30 * 60_000;
 const SKIP_GATE = '--skip-gate';
+/**
+ * Vercel restores the last build's `node_modules`, and pnpm refuses one installed with another
+ * hoist pattern (`ERR_PNPM_HOIST_PATTERN_DIFF`), so a change to it fails every app's next build
+ * until one runs without the cache (decision 1075). `forceNew=1` is the API's way to ask for that.
+ */
+const NO_BUILD_CACHE = '--no-build-cache';
+const FLAGS = new Set([SKIP_GATE, NO_BUILD_CACHE]);
 
 /**
  * What a released target must answer once it is out. The API and the worker are asked through the
@@ -76,8 +84,9 @@ export function smokeChecksFor(targets) {
 /** The release targets and whether the gate is skipped, from the command line. */
 export function readArguments(argv) {
   return {
-    names: argv.filter((argument) => argument !== SKIP_GATE),
+    names: argv.filter((argument) => !FLAGS.has(argument)),
     skipGate: argv.includes(SKIP_GATE),
+    noBuildCache: argv.includes(NO_BUILD_CACHE),
   };
 }
 
@@ -253,9 +262,10 @@ async function releaseService(token, { environmentId, serviceIds }, target, sha)
   }
 }
 
-async function releaseApp(token, target, sha) {
+async function releaseApp(token, target, sha, noBuildCache) {
   const project = VERCEL.projects[target];
-  const { id, inspectorUrl } = await vercel(token, '/v13/deployments', {
+  const path = noBuildCache ? '/v13/deployments?forceNew=1' : '/v13/deployments';
+  const { id, inspectorUrl } = await vercel(token, path, {
     method: 'POST',
     body: JSON.stringify({
       name: project,
@@ -278,7 +288,7 @@ async function releaseApp(token, target, sha) {
 async function main() {
   process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
-  const { names, skipGate } = readArguments(process.argv.slice(2));
+  const { names, skipGate, noBuildCache } = readArguments(process.argv.slice(2));
   const targets = planRelease(names);
 
   git('fetch', '--quiet', 'origin', 'main');
@@ -315,7 +325,7 @@ async function main() {
   const release = (target) =>
     RAILWAY.services.includes(target)
       ? releaseService(RAILWAY_TOKEN, railwayProject, target, head)
-      : releaseApp(VERCEL_TOKEN, target, head);
+      : releaseApp(VERCEL_TOKEN, target, head, noBuildCache);
 
   for (const stage of releaseStages(targets)) {
     // Every deployment in a stage runs to its end, so one failure doesn't hide another's.

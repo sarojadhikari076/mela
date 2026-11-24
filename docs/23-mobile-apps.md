@@ -462,6 +462,9 @@ app versions) get integration tests like any other module.
   - `pnpm release business` and `pnpm release mobile` build or update only a commit `pnpm gate` has
     stamped.
   - The gate gains each app's types, lint, tests and an `expo export`.
+- **On real phones before the paid accounts** (decision 1074): the iPhone from Xcode on a free
+  Apple ID, built with `APPLE_PERSONAL_TEAM=<team id>` (no push, Apple Pay, Sign in with Apple or
+  links; seven days per install), and Android as a release APK installed from a file.
 - **The way to the stores:**
   1. TestFlight and Play's internal testing.
   2. While the Play account is personal, a closed test with 12 testers for 14 days.

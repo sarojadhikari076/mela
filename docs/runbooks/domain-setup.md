@@ -199,6 +199,12 @@ domains certainly get one. So: add whatever Railway shows you, and if a `TXT` ap
 domain later, add it then. Railway publishes no static IP, so there is no `A` record to fall back
 on.
 
+**Ask Railway's API for the domain's `status`, not only its `dnsRecords`.** On 24 Nov it showed
+`verified: false` with a `verificationDnsHost` of `_railway-verify.api` and a
+`railway-verify=…` `verificationToken`: the `TXT` ownership record this section said Railway never
+asked for, which no dashboard view had shown. Add it as `TXT`, DNS only; that is what the
+certificate below was stuck on.
+
 **The certificate can stick at `CERTIFICATE_STATUS_TYPE_VALIDATING_OWNERSHIP`, and it did here** —
 through two domain creations and an explicit `customDomainIssueCertificate` (which returns `true`
 and changes nothing), with the `CNAME` reading `DNS_RECORD_STATUS_PROPAGATED`, no CAA record on the

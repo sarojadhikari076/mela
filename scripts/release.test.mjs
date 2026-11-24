@@ -63,9 +63,22 @@ test('another branch, changes on disk, or a commit GitHub lacks cannot', () => {
   assert.match(whyNotReleasable({ ...clean, head: 'def' }), /Push it first/);
 });
 
-test('--skip-gate is a flag, not a target', () => {
-  assert.deepEqual(readArguments(['all', '--skip-gate']), { names: ['all'], skipGate: true });
-  assert.deepEqual(readArguments(['api', 'door']), { names: ['api', 'door'], skipGate: false });
+test('--skip-gate and --no-build-cache are flags, not targets', () => {
+  assert.deepEqual(readArguments(['all', '--skip-gate']), {
+    names: ['all'],
+    skipGate: true,
+    noBuildCache: false,
+  });
+  assert.deepEqual(readArguments(['frontends', '--no-build-cache']), {
+    names: ['frontends'],
+    skipGate: false,
+    noBuildCache: true,
+  });
+  assert.deepEqual(readArguments(['api', 'door']), {
+    names: ['api', 'door'],
+    skipGate: false,
+    noBuildCache: false,
+  });
 });
 
 test('a commit is released only once the gate has stamped it', () => {

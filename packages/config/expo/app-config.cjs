@@ -47,4 +47,46 @@ const EXPERIMENTS = {
   reactCompiler: true,
 };
 
-module.exports = { ADAPTIVE_ICON, SHARED_PLUGINS, EXPERIMENTS };
+/** What only a paid Apple Developer team can sign: push, Apple Pay, Sign in with Apple, links. */
+const PAID_ENTITLEMENTS = [
+  'aps-environment',
+  'com.apple.developer.in-app-payments',
+  'com.apple.developer.applesignin',
+  'com.apple.developer.associated-domains',
+];
+
+/**
+ * The app as a free Apple ID's personal team can sign, when `APPLE_PERSONAL_TEAM` names that
+ * team, so it installs on its owner's iPhone from Xcode for seven days with no paid membership
+ * (decision 1074). Push, Apple Pay, Sign in with Apple and links are left out, which such a team
+ * can't sign, and the bundle id gains `.personal`, so the real one stays free for Mela's paid team.
+ * The app hands in Expo's `withEntitlementsPlist`, as this package doesn't depend on Expo.
+ */
+function forPersonalTeam(config, withEntitlementsPlist) {
+  const team = process.env.APPLE_PERSONAL_TEAM;
+
+  if (!team) {
+    return config;
+  }
+
+  // First in the list, so its change runs after every other plugin has added its entitlements.
+  const withoutPaid = (expo) =>
+    withEntitlementsPlist(expo, (mod) => ({
+      ...mod,
+      modResults: Object.fromEntries(
+        Object.entries(mod.modResults).filter(([key]) => !PAID_ENTITLEMENTS.includes(key)),
+      ),
+    }));
+
+  return {
+    ...config,
+    ios: {
+      ...config.ios,
+      bundleIdentifier: `${config.ios.bundleIdentifier}.personal`,
+      appleTeamId: team,
+    },
+    plugins: [withoutPaid, ...(config.plugins ?? [])],
+  };
+}
+
+module.exports = { ADAPTIVE_ICON, SHARED_PLUGINS, EXPERIMENTS, forPersonalTeam };
