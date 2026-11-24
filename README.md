@@ -19,7 +19,7 @@ A single-developer, production-intent SaaS: multi-tenant, real money, two countr
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Stack**     | TypeScript · NestJS 11 · Next.js 16 · Expo with HeroUI Native · PostgreSQL 18 + Prisma 7 · Redis + BullMQ · Stripe Connect, Khalti, eSewa · Better Auth |
 | **Shape**     | 3 Next.js apps, 2 Expo apps and 1 API (HTTP and worker) in a pnpm + Turborepo monorepo · 33 API modules · 95 tables · 353 API operations                |
-| **Tested by** | 398 unit and component spec files · 135 integration suites against real Postgres, PgBouncer and Redis · 70 browser specs                                |
+| **Tested by** | 399 unit and component spec files · 135 integration suites against real Postgres, PgBouncer and Redis · 70 browser specs                                |
 | **Decisions** | [13 ADRs](docs/adr) for the load-bearing ones, and [every decision](docs/14-decision-log.md) with the option rejected and why                           |
 | **Licence**   | [AGPL-3.0](LICENSE)                                                                                                                                     |
 
