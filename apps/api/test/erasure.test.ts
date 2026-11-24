@@ -430,14 +430,18 @@ describe('a buyer asks to be forgotten', () => {
   it('keeps a report readable, without the reporter in it', async () => {
     const email = address();
 
-    await addReport(email);
+    const { id } = await addReport(email);
+
     await erase(email, await codeFor(email)).expect(200);
 
-    const issue = await prisma.issue.findFirstOrThrow({
-      where: { reporterEmail: { startsWith: 'erased-' } },
+    // This report, not the first erased one: other files erase their own reporters in the same
+    // database.
+    const issue = await prisma.issue.findUniqueOrThrow({
+      where: { id },
       include: { messages: { orderBy: { createdAt: 'asc' } } },
     });
 
+    expect(issue.reporterEmail).toMatch(/^erased-[0-9a-f]+@erased\.invalid$/);
     expect(issue.item).toBe('Blue wool coat');
     expect(issue.location).toBe('Near the bar');
     expect(issue.summary).toBe('Erased lost a blue coat');

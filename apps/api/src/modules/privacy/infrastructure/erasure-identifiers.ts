@@ -57,7 +57,12 @@ export async function identifiersOf(
   }
 
   for (const { reporterName, reporterPhone, reporterEmail } of issues) {
+    // A report keeps the name as one string, but its summary may use either half: "Ada lost a
+    // coat". A lone initial is left, or every "a" in the report would go with it.
     others.add(reporterName);
+    for (const part of reporterName.split(/\s+/u).filter((word) => word.length > 1)) {
+      others.add(part);
+    }
     addPhone(reporterPhone);
     emails.add(reporterEmail);
   }

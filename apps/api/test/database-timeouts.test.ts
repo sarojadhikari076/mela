@@ -1,3 +1,4 @@
+import { createDatabaseAdapter, PrismaClient } from '@mela/db';
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -40,9 +41,14 @@ describe('the database timeouts', () => {
   });
 
   it('end a lock wait that runs past its limit, in words the API answers as busy (1072)', async () => {
+    // The lock is held on a client of its own, so a one-connection run (`test:one-connection`)
+    // leaves the API's only connection free to wait on it.
+    const other = new PrismaClient({
+      adapter: createDatabaseAdapter(process.env.DATABASE_URL ?? ''),
+    });
     const holding = Promise.withResolvers<undefined>();
     const release = Promise.withResolvers<undefined>();
-    const holder = prisma.$transaction(async (transaction) => {
+    const holder = other.$transaction(async (transaction) => {
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(1072)`;
       holding.resolve(undefined);
       await release.promise;
@@ -63,6 +69,7 @@ describe('the database timeouts', () => {
 
     release.resolve(undefined);
     await holder;
+    await other.$disconnect();
 
     expect(error).not.toBeNull();
     expect(isLockTimeout(error)).toBe(true);
