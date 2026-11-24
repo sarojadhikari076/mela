@@ -57,16 +57,22 @@ type SheetLifecycle = {
  * unmounts it) only once the exit animation ends. `onOpenChange`, not `onClose`, which fires
  * the instant a close is requested.
  */
-function useSheetLifecycle(onClose: () => void): SheetLifecycle {
+function useSheetLifecycle(
+  onClose: () => void,
+  shouldClose: (() => boolean) | undefined,
+): SheetLifecycle {
   const [isOpen, setIsOpen] = useState(true);
 
   return {
     isOpen,
-    onOpenChange: useCallback((open: boolean) => {
-      if (!open) {
-        setIsOpen(false);
-      }
-    }, []),
+    onOpenChange: useCallback(
+      (open: boolean) => {
+        if (!open && (shouldClose?.() ?? true)) {
+          setIsOpen(false);
+        }
+      },
+      [shouldClose],
+    ),
     onAnimationEnd: useCallback(
       (open: boolean) => {
         if (!open) {
@@ -92,6 +98,8 @@ type SheetShellProps = {
   className?: string;
   hasCloseTrigger?: boolean;
   onClose: () => void;
+  /** Asked before the sheet starts to close; false keeps it open, as an editor with changes does. */
+  shouldClose?: () => boolean;
   children: ReactNode;
 };
 
@@ -105,10 +113,11 @@ function SheetShell({
   className = '',
   hasCloseTrigger = false,
   onClose,
+  shouldClose,
   children,
 }: SheetShellProps) {
   const isCompact = useIsCompactWindow();
-  const { isOpen, onOpenChange, onAnimationEnd } = useSheetLifecycle(onClose);
+  const { isOpen, onOpenChange, onAnimationEnd } = useSheetLifecycle(onClose, shouldClose);
 
   return (
     <SheetRoot
@@ -142,12 +151,24 @@ export type SheetPanelProps = {
   width: keyof typeof PANEL_WIDTHS;
   className?: string;
   onClose: () => void;
+  /**
+   * Asked when the close button, Escape, the backdrop or a swipe would close the panel: false
+   * keeps it open, so an editor with unsaved changes can ask first (decision 1069).
+   */
+  shouldClose?: () => boolean;
   /** `SheetHeader`, `SheetBody` and `SheetFooter` from `@heroui/react`. */
   children: ReactNode;
 };
 
 /** Quick work over the page without losing your place: an order, a ticket type, the filters. */
-export function SheetPanel({ label, width, className, onClose, children }: SheetPanelProps) {
+export function SheetPanel({
+  label,
+  width,
+  className,
+  onClose,
+  shouldClose,
+  children,
+}: SheetPanelProps) {
   return (
     <SheetShell
       hasCloseTrigger
@@ -155,6 +176,7 @@ export function SheetPanel({ label, width, className, onClose, children }: Sheet
       edge="right"
       label={label}
       pointerContent={PANEL_WIDTHS[width]}
+      shouldClose={shouldClose}
       onClose={onClose}
     >
       {children}

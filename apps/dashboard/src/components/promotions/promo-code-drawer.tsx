@@ -38,6 +38,7 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { useResolver } from '../../lib/browser/use-resolver';
 import { useStaleProblem } from '../../lib/browser/use-stale-problem';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
+import { useUnsavedGuard } from '../../shared/forms/use-unsaved-guard';
 
 import {
   batchSchema,
@@ -109,6 +110,7 @@ export function PromoCodeDrawer({
     },
     mode: 'onTouched',
   });
+  const guard = useUnsavedGuard(formState.isDirty, onClose);
   const discountType = useWatch({ control, name: 'discountType' });
 
   const path = { orgId: organizationId, eventId };
@@ -175,75 +177,78 @@ export function PromoCodeDrawer({
   }
 
   return (
-    <SheetPanel label={title} width="md" onClose={onClose}>
-      <SheetHeader>
-        <SheetHeading>{title}</SheetHeading>
-      </SheetHeader>
-      <SheetBody>
-        <Form
-          className="flex flex-col gap-4"
-          id={FORM_ID}
-          validationBehavior="aria"
-          onSubmit={(submitEvent) => void handleSubmit(save)(submitEvent)}
-        >
-          {isLocked && (
-            <Paragraph size="sm" className="text-muted">
-              {t('locked')}
-            </Paragraph>
-          )}
-          {isBatch ? (
-            <>
+    <>
+      <SheetPanel label={title} shouldClose={guard.shouldClose} width="md" onClose={onClose}>
+        <SheetHeader>
+          <SheetHeading>{title}</SheetHeading>
+        </SheetHeader>
+        <SheetBody>
+          <Form
+            className="flex flex-col gap-4"
+            id={FORM_ID}
+            validationBehavior="aria"
+            onSubmit={(submitEvent) => void handleSubmit(save)(submitEvent)}
+          >
+            {isLocked && (
+              <Paragraph size="sm" className="text-muted">
+                {t('locked')}
+              </Paragraph>
+            )}
+            {isBatch ? (
+              <>
+                <FormTextField
+                  control={control}
+                  name="batchName"
+                  label={t('batchName')}
+                  description={t('batchNameHint')}
+                />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormTextField
+                    control={control}
+                    name="prefix"
+                    label={t('prefix')}
+                    description={t('prefixHint')}
+                  />
+                  <FormTextField
+                    control={control}
+                    name="quantity"
+                    label={t('howMany')}
+                    description={t('howManyHint', { max: MAX_PROMO_BATCH })}
+                  />
+                </div>
+              </>
+            ) : (
               <FormTextField
                 control={control}
-                name="batchName"
-                label={t('batchName')}
-                description={t('batchNameHint')}
+                name="code"
+                label={t('code')}
+                description={t('codeHint')}
+                isDisabled={isLocked}
               />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <FormTextField
-                  control={control}
-                  name="prefix"
-                  label={t('prefix')}
-                  description={t('prefixHint')}
-                />
-                <FormTextField
-                  control={control}
-                  name="quantity"
-                  label={t('howMany')}
-                  description={t('howManyHint', { max: MAX_PROMO_BATCH })}
-                />
-              </div>
-            </>
-          ) : (
-            <FormTextField
+            )}
+            <PromoCodeTerms
               control={control}
-              name="code"
-              label={t('code')}
-              description={t('codeHint')}
-              isDisabled={isLocked}
+              currency={currency}
+              discountType={discountType}
+              isBatch={isBatch}
+              isLocked={isLocked}
+              tickets={tickets}
             />
-          )}
-          <PromoCodeTerms
-            control={control}
-            currency={currency}
-            discountType={discountType}
-            isBatch={isBatch}
-            isLocked={isLocked}
-            tickets={tickets}
-          />
-        </Form>
-      </SheetBody>
-      <SheetFooter className="flex-col items-stretch">
-        {problem && <Problem message={problem} />}
-        <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
-          {({ isPending }) => (
-            <>
-              {isPending && <Spinner color="current" size="sm" />}
-              {promoCode ? t('saveChanges') : addTitle}
-            </>
-          )}
-        </Button>
-      </SheetFooter>
-    </SheetPanel>
+          </Form>
+        </SheetBody>
+        <SheetFooter className="flex-col items-stretch">
+          {problem && <Problem message={problem} />}
+          <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
+            {({ isPending }) => (
+              <>
+                {isPending && <Spinner color="current" size="sm" />}
+                {promoCode ? t('saveChanges') : addTitle}
+              </>
+            )}
+          </Button>
+        </SheetFooter>
+      </SheetPanel>
+      {guard.dialog}
+    </>
   );
 }

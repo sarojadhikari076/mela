@@ -40,7 +40,10 @@
       "leave": "Leave",
       "leaveTitle": "Leave without saving?",
       "leaveBody": "Your changes on this page will be lost.",
-      "checkFields": "Couldn't save. Check the fields marked in red."
+      "checkFields": "Couldn't save. Check the fields marked in red.",
+      "keepEditing": "Keep editing",
+      "discardTitle": "Discard your changes?",
+      "discardBody": "What you changed here hasn’t been saved, and will be lost."
     }
   },
   "live": {

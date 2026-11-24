@@ -15,6 +15,8 @@ import { formatCount, formatMoney } from '@mela/i18n';
 import { STATUS_TONES, StatusChip } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 
+import { MeterBar } from '../../shared/charts/meter-bar';
+
 /*
  * Its own table rather than a `DataGrid`, for the category rows, but it opts into the same card
  * layout (`globals.css`): one set of cells, restyled as a ledger line in a narrow container, so a
@@ -50,7 +52,6 @@ export type StockProps = { ticket: TicketTypeView };
 /** `available` is the only stock figure that's true of one ticket when pools are shared. */
 function Stock({ ticket: { stock, name } }: StockProps) {
   const { capacity, available } = stock;
-  const used = capacity > 0 ? ((capacity - available) / capacity) * 100 : 0;
   const t = useTranslations('eventDetail.table');
 
   return (
@@ -66,9 +67,7 @@ function Stock({ ticket: { stock, name } }: StockProps) {
           muted: (words) => <span className="text-muted">{words}</span>,
         })}
       </span>
-      <div aria-hidden className="on-card-hidden h-1.5 overflow-hidden rounded-sm bg-default">
-        <div className="h-full bg-accent" style={{ width: `${String(used)}%` }} />
-      </div>
+      <MeterBar className="on-card-hidden" max={capacity} value={capacity - available} />
     </div>
   );
 }

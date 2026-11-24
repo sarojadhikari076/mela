@@ -15,7 +15,7 @@ import { FormSheet, FormTextField, PendingButton, Problem } from '@mela/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useForm, useWatch, type Control } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -109,6 +109,8 @@ export function FirstTicketSheet({
   const router = useRouter();
   const sayProblem = useProblem();
   const [formError, setFormError] = useState<string | null>(null);
+  // The column a failed attempt already made, so trying again uses it rather than making a second.
+  const madeCategory = useRef<string | undefined>(undefined);
   const resolver = useMemo(() => zodResolver(firstTicketSchema(errors)), [errors]);
   const { control, formState, handleSubmit } = useForm<FirstTicketValues>({
     resolver,
@@ -123,7 +125,7 @@ export function FirstTicketSheet({
     setFormError(null);
 
     const path = { orgId: organizationId, eventId: event.id };
-    let categoryId = categories[0]?.id;
+    let categoryId = categories[0]?.id ?? madeCategory.current;
 
     // A new event has no columns yet, so its first ticket brings one.
     if (categoryId === undefined) {
@@ -141,6 +143,7 @@ export function FirstTicketSheet({
       }
 
       categoryId = made.data.id;
+      madeCategory.current = categoryId;
     }
 
     const body = toInput(

@@ -414,6 +414,14 @@
       "description": "Description",
       "saveChanges": "Save changes",
       "add": "Add category"
+    },
+    "confirm": {
+      "archiveTitle": "Archive {name}?",
+      "archiveBody": "It stops selling now. Its orders and tickets stay valid, and Activate puts it back on sale.",
+      "archive": "Archive ticket",
+      "removeTitle": "Remove the {name} category?",
+      "removeBody": "Only an empty category can go, so move its tickets to another one first. This can’t be undone.",
+      "remove": "Remove category"
     }
   },
   "ticketLabels": {

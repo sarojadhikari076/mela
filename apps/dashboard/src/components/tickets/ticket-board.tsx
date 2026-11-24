@@ -17,6 +17,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import type { BoardTicket } from '../../lib/ticket-timing';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { EventSectionHeader } from '../../shared/shell/event-section-header';
 
 import { detectCollisions } from './board-columns';
@@ -59,7 +60,11 @@ export function TicketBoard({
   const [panel, setPanel] = useState<OpenPanel>(null);
   const { query, setQuery, stateFilter, setStateFilter, isFiltered, visible } =
     useBoardFilter(columns);
-  const { onCardAction, onColumnAction, addStarter } = useBoardActions({ path, moveTo, setPanel });
+  const { onCardAction, onColumnAction, addStarter, confirm } = useBoardActions({
+    path,
+    moveTo,
+    setPanel,
+  });
 
   const isDragDisabled = !canEdit || isFiltered;
 
@@ -265,6 +270,7 @@ export function TicketBoard({
           pools={pools}
           setPanel={setPanel}
         />
+        {confirm && <ConfirmDialog {...confirm} />}
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import type { CapacityRow, describeCountdown } from '../../lib/event-summary';
 import { Kpi, KpiGroup } from '../../shared/charts/kpi';
+import { MeterBar, shareOf } from '../../shared/charts/meter-bar';
 import { Sparkline } from '../../shared/charts/sparkline';
 
 export type SoldKpiProps = { headline: CapacityRow | null };
@@ -22,20 +23,13 @@ function SoldKpi({ headline }: SoldKpiProps) {
       trend={
         headline && (
           <span className="text-sm text-muted tabular-nums">
-            {formatPercent(headline.sold / headline.capacity)}
+            {formatPercent(shareOf(headline.sold, headline.capacity))}
           </span>
         )
       }
       value={formatCount(headline?.sold ?? 0)}
     >
-      {headline && (
-        <span aria-hidden className="block h-1.5 overflow-hidden rounded-sm bg-default">
-          <span
-            className="block h-full bg-accent"
-            style={{ width: `${String((headline.sold / headline.capacity) * 100)}%` }}
-          />
-        </span>
-      )}
+      {headline && <MeterBar max={headline.capacity} value={headline.sold} />}
     </Kpi>
   );
 }

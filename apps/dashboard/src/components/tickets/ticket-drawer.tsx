@@ -37,6 +37,7 @@ import { useStaleProblem } from '../../lib/browser/use-stale-problem';
 import type { BoardTicket } from '../../lib/ticket-timing';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { ImagePicker } from '../../shared/forms/image-picker';
+import { useUnsavedGuard } from '../../shared/forms/use-unsaved-guard';
 import { PageTabPanel, PageTabs, TabList } from '../../shared/url-tabs';
 
 import { TicketAdvancedFields } from './ticket-advanced-fields';
@@ -123,6 +124,7 @@ export function TicketDrawer({
     defaultValues: toFormValues(ticket, category.id, event.timezone),
     mode: 'onTouched',
   });
+  const guard = useUnsavedGuard(formState.isDirty, onClose);
   const kind = useWatch({ control, name: 'kind' });
   const price = useWatch({ control, name: 'price' });
   const isAddOn = useWatch({ control, name: 'isAddOn' });
@@ -166,141 +168,144 @@ export function TicketDrawer({
   const title = ticket ? t('editTitle') : t('addTo', { category: category.name });
 
   return (
-    <SheetPanel label={title} width="md" onClose={onClose}>
-      <SheetHeader>
-        <SheetHeading>{title}</SheetHeading>
-      </SheetHeader>
-      <SheetBody>
-        <Form
-          className="flex flex-col gap-6"
-          id={FORM_ID}
-          validationBehavior="aria"
-          onSubmit={(submitEvent) => {
-            void handleSubmit(save, (errors) => {
-              const refused = tabWithError(errors);
+    <>
+      <SheetPanel label={title} shouldClose={guard.shouldClose} width="md" onClose={onClose}>
+        <SheetHeader>
+          <SheetHeading>{title}</SheetHeading>
+        </SheetHeader>
+        <SheetBody>
+          <Form
+            className="flex flex-col gap-6"
+            id={FORM_ID}
+            validationBehavior="aria"
+            onSubmit={(submitEvent) => {
+              void handleSubmit(save, (errors) => {
+                const refused = tabWithError(errors);
 
-              if (refused) {
-                setTab(refused);
-              }
+                if (refused) {
+                  setTab(refused);
+                }
 
-              if (hasAdvancedError(errors)) {
-                setAdvancedOpen(true);
-              }
-            })(submitEvent);
-          }}
-        >
-          <PageTabs
-            selectedKey={tab}
-            onSelectionChange={(key) => {
-              setTab(key as DrawerTab);
+                if (hasAdvancedError(errors)) {
+                  setAdvancedOpen(true);
+                }
+              })(submitEvent);
             }}
           >
-            <TabList
-              label={title}
-              tabs={[
-                {
-                  id: 'ticket',
-                  label: t('tabs.ticket'),
-                  icon: <Ticket aria-hidden className={TAB_ICON} />,
-                },
-                {
-                  id: 'details',
-                  label: t('tabs.details'),
-                  icon: <CircleInfo aria-hidden className={TAB_ICON} />,
-                },
-                {
-                  id: 'rules',
-                  label: t('tabs.rules'),
-                  icon: <Sliders aria-hidden className={TAB_ICON} />,
-                },
-              ]}
-            />
-            <PageTabPanel className="flex flex-col gap-8" id="ticket">
-              <FormTextField control={control} name="name" label={t('name')} />
-              <TicketPriceFields
-                control={control}
-                event={event}
-                kind={kind}
-                pools={pools}
-                price={price}
+            <PageTabs
+              selectedKey={tab}
+              onSelectionChange={(key) => {
+                setTab(key as DrawerTab);
+              }}
+            >
+              <TabList
+                label={title}
+                tabs={[
+                  {
+                    id: 'ticket',
+                    label: t('tabs.ticket'),
+                    icon: <Ticket aria-hidden className={TAB_ICON} />,
+                  },
+                  {
+                    id: 'details',
+                    label: t('tabs.details'),
+                    icon: <CircleInfo aria-hidden className={TAB_ICON} />,
+                  },
+                  {
+                    id: 'rules',
+                    label: t('tabs.rules'),
+                    icon: <Sliders aria-hidden className={TAB_ICON} />,
+                  },
+                ]}
               />
-            </PageTabPanel>
-            <PageTabPanel className="flex flex-col gap-4" id="details">
-              <FormSelectField
-                control={control}
-                name="itemType"
-                label={t('type')}
-                description={t('typeHint')}
-                options={TICKET_ITEM_TYPES.map((value) => ({
-                  value,
-                  label: labels(`itemType.${value}`),
-                }))}
-              />
-              <FormTextField
-                control={control}
-                multiline
-                name="description"
-                label={t('description')}
-                isRequired={false}
-              />
-              <ImagePicker
-                label={t('image')}
-                description={t('imageHint')}
-                imageUrl={imageUrl}
-                onFile={async (file) => {
-                  const image = await uploadImage(
-                    { orgId: organizationId, eventId: event.id },
-                    'TICKET_IMAGE',
-                    file,
-                  );
+              <PageTabPanel className="flex flex-col gap-8" id="ticket">
+                <FormTextField control={control} name="name" label={t('name')} />
+                <TicketPriceFields
+                  control={control}
+                  event={event}
+                  kind={kind}
+                  pools={pools}
+                  price={price}
+                />
+              </PageTabPanel>
+              <PageTabPanel className="flex flex-col gap-4" id="details">
+                <FormSelectField
+                  control={control}
+                  name="itemType"
+                  label={t('type')}
+                  description={t('typeHint')}
+                  options={TICKET_ITEM_TYPES.map((value) => ({
+                    value,
+                    label: labels(`itemType.${value}`),
+                  }))}
+                />
+                <FormTextField
+                  control={control}
+                  multiline
+                  name="description"
+                  label={t('description')}
+                  isRequired={false}
+                />
+                <ImagePicker
+                  label={t('image')}
+                  description={t('imageHint')}
+                  imageUrl={imageUrl}
+                  onFile={async (file) => {
+                    const image = await uploadImage(
+                      { orgId: organizationId, eventId: event.id },
+                      'TICKET_IMAGE',
+                      file,
+                    );
 
-                  setValue('imageId', image.id);
-                  setImageUrl(image.url);
-                }}
-                onRemove={() => {
-                  setValue('imageId', null);
-                  setImageUrl(null);
+                    setValue('imageId', image.id);
+                    setImageUrl(image.url);
+                  }}
+                  onRemove={() => {
+                    setValue('imageId', null);
+                    setImageUrl(null);
 
-                  return Promise.resolve();
-                }}
-              />
-            </PageTabPanel>
-            <PageTabPanel className="flex flex-col gap-8" id="rules">
-              <TicketSalesRules
-                control={control}
-                event={event}
-                isAddOn={isAddOn}
-                optionGroups={optionGroups}
-                others={others}
-                parents={parents}
-              />
-              <TicketAdvancedFields
-                control={control}
-                isExpanded={advancedOpen}
-                onExpandedChange={setAdvancedOpen}
-              />
-            </PageTabPanel>
-          </PageTabs>
-        </Form>
-      </SheetBody>
-      <SheetFooter className="flex-col items-stretch">
-        {/* Beside the button, because a long form can scroll its top out of view. `Problem` is the alert itself, so it needs no wrapper to announce it. */}
-        {formError && <Problem message={formError} />}
-        <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
-          {({ isPending }) => (
-            <>
-              {isPending ? (
-                <Spinner color="current" size="sm" />
-              ) : ticket ? (
-                <FloppyDisk aria-hidden />
-              ) : (
-                <Plus aria-hidden />
-              )}
-              {ticket ? t('saveChanges') : t('addTicket')}
-            </>
-          )}
-        </Button>
-      </SheetFooter>
-    </SheetPanel>
+                    return Promise.resolve();
+                  }}
+                />
+              </PageTabPanel>
+              <PageTabPanel className="flex flex-col gap-8" id="rules">
+                <TicketSalesRules
+                  control={control}
+                  event={event}
+                  isAddOn={isAddOn}
+                  optionGroups={optionGroups}
+                  others={others}
+                  parents={parents}
+                />
+                <TicketAdvancedFields
+                  control={control}
+                  isExpanded={advancedOpen}
+                  onExpandedChange={setAdvancedOpen}
+                />
+              </PageTabPanel>
+            </PageTabs>
+          </Form>
+        </SheetBody>
+        <SheetFooter className="flex-col items-stretch">
+          {/* Beside the button, because a long form can scroll its top out of view. `Problem` is the alert itself, so it needs no wrapper to announce it. */}
+          {formError && <Problem message={formError} />}
+          <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
+            {({ isPending }) => (
+              <>
+                {isPending ? (
+                  <Spinner color="current" size="sm" />
+                ) : ticket ? (
+                  <FloppyDisk aria-hidden />
+                ) : (
+                  <Plus aria-hidden />
+                )}
+                {ticket ? t('saveChanges') : t('addTicket')}
+              </>
+            )}
+          </Button>
+        </SheetFooter>
+      </SheetPanel>
+      {guard.dialog}
+    </>
   );
 }

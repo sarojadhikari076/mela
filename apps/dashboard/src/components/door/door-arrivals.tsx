@@ -5,6 +5,8 @@ import type { CheckinStats, GateView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
 import { useTranslations } from 'next-intl';
 
+import { MeterBar } from '../../shared/charts/meter-bar';
+
 export type ArrivalsProps = { stats: CheckinStats; gates: GateView[] };
 
 export function Arrivals({ stats, gates }: ArrivalsProps) {
@@ -34,17 +36,7 @@ export function Arrivals({ stats, gates }: ArrivalsProps) {
                 <dt className="min-w-0 flex-1 truncate">{name}</dt>
                 <dd className="flex shrink-0 items-center gap-3">
                   <span className="tabular-nums">{formatCount(admitted)}</span>
-                  <span
-                    aria-hidden
-                    className="block h-1.5 w-16 overflow-hidden rounded-sm bg-default"
-                  >
-                    <span
-                      className="block h-full bg-accent"
-                      style={{
-                        width: `${String((admitted / Math.max(stats.admitted, 1)) * 100)}%`,
-                      }}
-                    />
-                  </span>
+                  <MeterBar className="w-16" max={stats.admitted} value={admitted} />
                 </dd>
               </div>
             );

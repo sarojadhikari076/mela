@@ -11,6 +11,7 @@ import { useEffect, useMemo, type ComponentProps, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { useResolver } from '../../lib/browser/use-resolver';
+import { useUnsavedGuard } from '../../shared/forms/use-unsaved-guard';
 import { PageTabPanel, PageTabs, TabList, useUrlTab, type UrlTab } from '../../shared/url-tabs';
 
 import { EventDetailsFields, EventRulesFields, EventScheduleFields } from './event-form-fields';
@@ -46,6 +47,9 @@ function settingsTabs(t: FormWords): UrlTab[] {
     { id: 'images', label: t('tabs.images'), icon: <Picture aria-hidden className={TAB_ICON} /> },
   ];
 }
+
+/** The form is a page, not a sheet: discarding only lets the link go on. */
+const STAYS_OPEN = () => undefined;
 
 export type EventFormProps = {
   organizationId: string;
@@ -94,6 +98,8 @@ export function EventForm({
   const refundPolicy = useWatch({ control, name: 'refundPolicy' });
   const feeMode = useWatch({ control, name: 'feeMode' });
   const { formError, save } = useEventSave({ organizationId, event, onSaved, reset });
+  // A link away asks while there are changes; a save resets the form, so it stops asking.
+  const guard = useUnsavedGuard(canEdit && formState.isDirty, STAYS_OPEN);
 
   useEffect(
     () =>
@@ -186,6 +192,7 @@ export function EventForm({
           {/* Images save as each one is chosen, so that tab has nothing to submit. */}
           {images && <PageTabPanel id={NO_FORM_TAB}>{images}</PageTabPanel>}
         </PageTabs>
+        {guard.dialog}
       </Form>
     );
   }
@@ -205,6 +212,7 @@ export function EventForm({
         {rules}
       </div>
       {canEdit && saveButton(isPanel ? 'w-full' : 'justify-self-start lg:col-span-2')}
+      {guard.dialog}
     </Form>
   );
 }
