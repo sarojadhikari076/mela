@@ -109,7 +109,7 @@ export class RefundRunsService {
   async view(eventId: string): Promise<RefundRun> {
     await this.events.find(eventId);
 
-    return this.viewOf(eventId, await this.runs.find(this.tenant.organizationId, eventId));
+    return this.viewOf(eventId, await this.runs.find(eventId));
   }
 
   /** Starting twice is the same as starting once, because an event has one run. */
@@ -166,7 +166,7 @@ export class RefundRunsService {
   }
 
   async report(eventId: string): Promise<string> {
-    const run = await this.runs.find(this.tenant.organizationId, eventId);
+    const run = await this.runs.find(eventId);
 
     await this.cancelledEvent(eventId);
 

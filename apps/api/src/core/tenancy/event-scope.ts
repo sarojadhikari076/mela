@@ -36,6 +36,7 @@ export const EVENT_SCOPED_FIELDS: Partial<Record<string, string>> = {
   OrderItem: 'eventId',
   PromoCode: 'eventId',
   PromoCodeTicket: 'eventId',
+  RefundRun: 'eventId',
   Scan: 'eventId',
   TicketAddOn: 'eventId',
   TicketCategory: 'eventId',

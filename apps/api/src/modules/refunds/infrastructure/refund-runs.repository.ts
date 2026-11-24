@@ -2,6 +2,7 @@ import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 import { REFUNDING_PROVIDERS } from '../../payments/index.js';
 
@@ -34,10 +35,14 @@ type NextArgs = { id: string; eventId: string; attempt: number };
 /** Raw orders read here always name the event, which belongs to the caller or the worker's run. */
 @Injectable()
 export class RefundRunsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly tenantPrisma: TenantPrismaService,
+  ) {}
 
-  find(organizationId: string, eventId: string) {
-    return this.prisma.refundRun.findFirst({ where: { organizationId, eventId } });
+  /** An organiser's own run, through the tenant client (decision 1066). */
+  find(eventId: string) {
+    return this.tenantPrisma.client.refundRun.findFirst({ where: { eventId } });
   }
 
   running() {

@@ -14,6 +14,7 @@ const KNOWN = [
   'FORBIDDEN',
   'PASSWORD_ALREADY_SET',
   'EMAIL_ADDRESS_NEEDED',
+  'BOOKINGS_STILL_STANDING',
 ] as const;
 
 const isKnown = (code: string | null): code is (typeof KNOWN)[number] =>

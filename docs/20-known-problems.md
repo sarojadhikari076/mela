@@ -45,10 +45,9 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
   and copy that already diverge: PKG-01/02, DA-01/02); 62 of 89 dashboard pages still bypass the
   templates (DF-01), though every title is now `PageTitle` or `ScreenTitle` (decision 1064); the
   Expo apps have no coverage floors (X-02). The README describes three apps (X-01).
-- **The audit's architecture items still open** (F3, after decision 1065). Refunds, payouts,
-  invoices and fee payments are read through the raw client with a hand-written organisation
-  filter, not the tenant client (CORE-03); venue money has no currency column, and a payment takes
-  the venue's current currency (CORE-04, PAL-02); a paid order is written by hand in three places
+- **The audit's architecture items still open** (F3, after decision 1066). Venue money has no
+  currency column of its own: a venue's currency can't change while a booking stands (decision
+  1066), but a past booking's figures are read in the venue's currency of today (CORE-04); a paid order is written by hand in three places
   (MONEY-06); quotes and family pages prove a phone two ways, and six token compares are
   hand-rolled (PAL-04, CAT-14); some repositories open their own transactions (PAL-05, CAT-15);
   `bookings` is four modules in one (PAL-06); money due reads every past booking with a schedule

@@ -203,7 +203,9 @@ const FOREIGN_READS: Record<string, string> = {
   'organizations:Event':
     'Tickets stay on while a published event is to come (670), and `events` sits above us.',
   // The readiness read model (decision 765): counts only, for the steps to a first sale.
-  'organizations:Booking': 'Readiness: a first booking ends the setup steps.',
+  'organizations:Booking':
+    'Readiness: a first booking ends the setup steps; and a venue keeps its currency while a ' +
+    'booking stands (1066).',
   'organizations:BookingTerms': 'Readiness: whether a venue has set its booking terms.',
   'organizations:Hall': 'Readiness: whether a venue has a hall.',
   'organizations:MenuPackage': 'Readiness: whether a venue has a price card.',

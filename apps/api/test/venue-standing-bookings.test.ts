@@ -214,3 +214,40 @@ describe('another venue', () => {
     }
   });
 });
+
+/*
+ * A venue's currency is part of the ground too (decision 1066): a standing booking's quote,
+ * advance and payments are all in the currency it was agreed in, and a payment is recorded in the
+ * venue's, so the venue keeps its currency until none stands.
+ */
+describe('a venue’s currency', () => {
+  let ownOwner: Account;
+  let ownVenue: Venue;
+  const own = new BookingDesk({ app: () => app, owner: () => ownOwner, venue: () => ownVenue });
+  const setCurrency = (currency: string) =>
+    own.send('patch', `/v1/organizations/${ownVenue.id}`, { currency });
+  const currencyOf = async () =>
+    (await app.get(PrismaService).organization.findUniqueOrThrow({ where: { id: ownVenue.id } }))
+      .currency;
+
+  beforeAll(async () => {
+    ownOwner = await createAccount(app);
+    ownVenue = await own.createVenue(ownOwner);
+  });
+
+  it('stays while a booking stands, and changes once none does', async () => {
+    const booking = await own.logEnquiry(ownVenue.id, {
+      slot: { hallId: ownVenue.hallA, shiftId: ownVenue.morning, date: own.freshDate() },
+      then: 'HOLD',
+    });
+
+    const response = await setCurrency('GBP').expect(409);
+
+    expect(refused(response.body)).toMatchObject({ code: 'BOOKINGS_STILL_STANDING', count: 1 });
+    expect(await currencyOf()).toBe('NPR');
+
+    await own.send('post', own.path(ownVenue.id, `/bookings/${booking.id}/release`)).expect(200);
+    await setCurrency('GBP').expect(200);
+    expect(await currencyOf()).toBe('GBP');
+  });
+});

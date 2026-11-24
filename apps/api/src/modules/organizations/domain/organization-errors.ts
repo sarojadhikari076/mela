@@ -70,6 +70,26 @@ export class TicketsStillSellingError extends DomainError {
   readonly title = 'An event is still to come, so tickets can’t be switched off yet';
 }
 
+/**
+ * Decision 1066: a standing booking's quote, advance and payments are in the currency it was
+ * agreed in, and a payment is recorded in the venue's, so the venue keeps its currency until no
+ * booking from today on stands.
+ */
+export class BookingsStillStandingError extends DomainError {
+  readonly code = 'BOOKINGS_STILL_STANDING';
+  readonly status = 409;
+  readonly title = 'Bookings from today on are in this currency, so it can’t change yet';
+
+  constructor(count: number) {
+    super(
+      count === 1
+        ? '1 booking from today on is held or confirmed in this currency. Finish, release or cancel it first.'
+        : `${String(count)} bookings from today on are held or confirmed in this currency. Finish, release or cancel them first.`,
+      { count },
+    );
+  }
+}
+
 /** Decision 767: an organisation can't be left with nobody to answer for what it still owes. */
 export class AccountDeletionBlockedError extends DomainError {
   readonly code = 'ACCOUNT_DELETION_BLOCKED';

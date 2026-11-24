@@ -25,7 +25,6 @@ import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { pageWindow, toPage } from '#core/http/pagination.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
-import { Clock } from '#core/time/clock.js';
 
 import { SignInMethodPolicy, UserDirectory } from '../../identity/index.js';
 import { FeatureGate, OrganizationLimits } from '../../platform-settings/index.js';
@@ -33,15 +32,16 @@ import {
   MemberNotFoundError,
   OrganizationNotFoundError,
   RoleNotAllowedError,
-  TicketsStillSellingError,
 } from '../domain/organization-errors.js';
-import { dropsTickets, settingChanges } from '../domain/setting-changes.js';
+import { settingChanges } from '../domain/setting-changes.js';
 import { MembersRepository } from '../infrastructure/members.repository.js';
 import {
   OrganizationsRepository,
   type MembershipRow,
 } from '../infrastructure/organizations.repository.js';
 import { writeMemberRemoved, writeMemberRoleChanged } from '../infrastructure/team-notices.js';
+
+import { SettingChangeRules } from './setting-change-rules.js';
 
 /** Who answers for an organisation. Finance and the event-scoped roles are not told. */
 const RESPONSIBLE: readonly OrganizationRole[] = ['owner', 'admin'];
@@ -64,8 +64,8 @@ export class OrganizationsService {
     private readonly tenant: TenantContext,
     private readonly limits: OrganizationLimits,
     private readonly features: FeatureGate,
-    private readonly clock: Clock,
     private readonly signIn: SignInMethodPolicy,
+    private readonly rules: SettingChangeRules,
   ) {}
 
   /**
@@ -213,13 +213,8 @@ export class OrganizationsService {
     return this.prisma.$transaction(async (transaction) => {
       const before = await this.organizations.lockSettings(transaction, organizationId);
 
-      // Under the row lock, so an event can't be published between the check and the change.
-      if (
-        dropsTickets(changes, before) &&
-        (await this.organizations.hasEventsToCome(transaction, organizationId, this.clock.now()))
-      ) {
-        throw new TicketsStillSellingError();
-      }
+      // Under the row lock, so nothing can come to stand on a setting between the check and the change.
+      await this.rules.check(transaction, organizationId, before, changes);
 
       const after = await this.organizations.update(transaction, organizationId, changes);
 

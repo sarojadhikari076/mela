@@ -14,6 +14,7 @@ import { InvitationsService } from './application/invitations.service.js';
 import { MyOrganizationsService } from './application/my-organizations.service.js';
 import { OrganizationsService } from './application/organizations.service.js';
 import { ReadinessService } from './application/readiness.service.js';
+import { SettingChangeRules } from './application/setting-change-rules.js';
 import { TeamUsage } from './application/team-usage.js';
 import { AccountDeletionReadModel } from './infrastructure/account-deletion.read-model.js';
 import { EventStaffRepository } from './infrastructure/event-staff.repository.js';
@@ -21,6 +22,7 @@ import { InvitationsRepository } from './infrastructure/invitations.repository.j
 import { MembersRepository } from './infrastructure/members.repository.js';
 import { OrganizationsRepository } from './infrastructure/organizations.repository.js';
 import { ReadinessReadModel } from './infrastructure/readiness.read-model.js';
+import { StandingBookingsReadModel } from './infrastructure/standing-bookings.read-model.js';
 
 @Module({
   imports: [IdentityModule, PlatformSettingsModule],
@@ -36,6 +38,8 @@ import { ReadinessReadModel } from './infrastructure/readiness.read-model.js';
     OrganizationsRepository,
     OrganizationsService,
     ReadinessReadModel,
+    StandingBookingsReadModel,
+    SettingChangeRules,
     ReadinessService,
     TeamUsage,
     { provide: APP_GUARD, useClass: PolicyGuard },

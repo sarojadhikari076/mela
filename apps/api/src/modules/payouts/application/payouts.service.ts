@@ -45,10 +45,7 @@ export class PayoutsService {
   ) {}
 
   async list(query: ListPayoutsQuery): Promise<BankPayoutList> {
-    const { rows, total } = await this.payouts.listForOrganization(
-      this.tenant.organizationId,
-      query,
-    );
+    const { rows, total } = await this.payouts.listOwn(query);
 
     return toPage(rows.map(toPayoutView), total, query);
   }

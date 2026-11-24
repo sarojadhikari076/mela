@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 import { pageWindow } from '#core/http/pagination.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 type Window = { page: number; pageSize: number };
 
@@ -25,7 +26,10 @@ export type PayoutRecord = Prisma.PayoutGetPayload<{ include: typeof WITH_ORGANI
 /** `payout`, owned by this module (decision 466). Every write takes the caller's transaction. */
 @Injectable()
 export class PayoutsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly tenantPrisma: TenantPrismaService,
+  ) {}
 
   /**
    * One organisation's money in one currency, held for the rest of the transaction. A payout asked
@@ -84,16 +88,15 @@ export class PayoutsRepository {
     await transaction.payout.update({ where: { id }, data: account });
   }
 
-  async listForOrganization(organizationId: string, { page, pageSize }: Window) {
-    const where = { organizationId };
+  /** The organiser's own payouts, newest first, through the tenant client (decision 1066). */
+  async listOwn({ page, pageSize }: Window) {
     const [rows, total] = await Promise.all([
-      this.prisma.payout.findMany({
-        where,
+      this.tenantPrisma.client.payout.findMany({
         orderBy: [{ requestedAt: 'desc' }, { id: 'desc' }],
         ...pageWindow({ page, pageSize }),
         include: WITH_ORGANIZATION,
       }),
-      this.prisma.payout.count({ where }),
+      this.tenantPrisma.client.payout.count(),
     ]);
 
     return { rows, total };

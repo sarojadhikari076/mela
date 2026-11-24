@@ -397,7 +397,8 @@
     "BOOKING_TERMS_MISSING": "Save the venue’s booking terms first, so a hold knows how long it lasts",
     "FORBIDDEN": "You don’t have permission to do that",
     "PASSWORD_ALREADY_SET": "This account already has a password. Change it from Security.",
-    "EMAIL_ADDRESS_NEEDED": "This account was made with a mobile number, so it has no email to sign in with. Make your business account with your email address."
+    "EMAIL_ADDRESS_NEEDED": "This account was made with a mobile number, so it has no email to sign in with. Make your business account with your email address.",
+    "BOOKINGS_STILL_STANDING": "Bookings from today on are in this currency. Finish, release or cancel them, then change it."
   },
   "bookings": {
     "list": {
