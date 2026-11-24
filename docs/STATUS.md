@@ -11,11 +11,11 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The phones' second pass is built** (24 Nov, 1082, `138ff7f7`; iOS simulator only): Material 3's
-type sizes, row menus and swipes, list and pill counts, blurred short sheets, labels that focus.
-**Broken on the owner's iPhone until the backend ships:** it reads a booking's `currency` (1079)
-and lists' `counts` (1082), which the live API (`165afebb`) lacks, so Bookings, Orders and Events
-fail there (doc 16).
+**The phones' second pass is built** (24 Nov, 1082, `138ff7f7`): Material 3's type sizes, row
+menus and swipes, list and pill counts, blurred short sheets, labels that focus; its API is live
+(`d29739fc`). **The owner's iPhone runs a development build of Mela Business** tied to this Mac's
+Metro and `pnpm dev` over Wi-Fi (`192.168.0.254`), not a standalone one; Mela there is the old
+Release build, which expires 1 Dec.
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
 door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.
@@ -45,13 +45,13 @@ pushes. B5's and B6's exit tests passed on the simulator. The storefront's accou
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
 (1055-1079). The gate's first run found a lock wait answered as a 500 under load, now a 503 busy
 (1072); its second found a reporter's first name surviving erasure (1073); the third passed.
-**Next:** on the owner's yes, stop `pnpm dev`, `pnpm gate`, `pnpm release backend`, reinstall the
-iPhone's apps (doc 20); walk 1082 on Android; then F3's rest in doc 20 (PAL-06, PKG-07).
+**Next:** standalone Release builds of both apps on the iPhone against the live API (doc 20); walk
+1082 on Android; then F3's rest in doc 20 (PAL-06, PKG-07).
 
 ## The deployment
 
-**Deployed** (24 Nov): `api` and `worker` at `165afebb`, the apps at `f32b3753` (the same web
-code, 1075). Railway (`api`, `worker`, `redis`), Neon on PostgreSQL 18.6, three Vercel frontends
+**Deployed** (24 Nov): `api` and `worker` at `d29739fc` (1079, 1082), the apps at `f32b3753`, which
+read the new API unchanged. Railway (`api`, `worker`, `redis`), Neon on PostgreSQL 18.6, three Vercel frontends
 each proxying `/v1`, R2. **Mela is on
 `melatickets.com`** (388): eleven Cloudflare records, all DNS only. Stripe completes synchronously
 via `/checkouts/:id/payment/confirm`; `API_URL` is the dashboard origin (389, 390). **`api.` serves
