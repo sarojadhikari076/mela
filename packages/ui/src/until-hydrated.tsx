@@ -32,8 +32,10 @@ export type FieldsetUntilHydratedProps = { children: ReactNode };
 export function FieldsetUntilHydrated({ children }: FieldsetUntilHydratedProps) {
   const isHydrated = useIsHydrated();
 
+  // `presentation`, because this fieldset only disables: it is no group a screen reader should
+  // announce, and an unnamed one around a whole form made `getByRole('group')` find two.
   return (
-    <fieldset className="contents" disabled={!isHydrated}>
+    <fieldset className="contents" disabled={!isHydrated} role="presentation">
       {children}
     </fieldset>
   );
