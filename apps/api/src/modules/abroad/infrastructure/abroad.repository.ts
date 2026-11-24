@@ -6,8 +6,6 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
-import { writeBuyerPush } from '../../notifications/index.js';
-
 /** A page as the abroad module reads it. */
 export type PageRow = {
   id: string;
@@ -110,33 +108,32 @@ export class AbroadRepository {
     return this.root.blessing.count({ where: { pageId } });
   }
 
-  /**
-   * A guest's blessing, waiting for the host. Counted and written under the page's own lock, so
-   * a burst of guests can't pass the page's limit together. False when the page is full.
-   */
-  bless(page: PageRow, blessing: NewBlessing, limit: number) {
-    return this.root.$transaction(async (transaction) => {
-      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`abroad-blessings:${page.id}`}, 0))`;
+  /** The root client's transaction: a guest's blessing is written with no organiser in context. */
+  inTransaction<Result>(work: (transaction: Prisma.TransactionClient) => Promise<Result>) {
+    return this.root.$transaction(work);
+  }
 
-      if ((await transaction.blessing.count({ where: { pageId: page.id } })) >= limit) {
-        return false;
-      }
+  /** Held to the end of the transaction, so a burst of guests can't pass a page's limit together. */
+  async lockBlessings(transaction: Prisma.TransactionClient, pageId: string): Promise<void> {
+    await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`abroad-blessings:${pageId}`}, 0))`;
+  }
 
-      const waiting = await transaction.blessing.count({
-        where: { pageId: page.id, status: 'PENDING' },
-      });
+  /** A page's blessings, or only those in one state, read inside the caller's transaction. */
+  countBlessings(
+    transaction: Prisma.TransactionClient,
+    pageId: string,
+    status?: BlessingStatus,
+  ): Promise<number> {
+    return transaction.blessing.count({ where: { pageId, ...(status && { status }) } });
+  }
 
-      await transaction.blessing.create({
-        data: { organizationId: page.organizationId, pageId: page.id, ...blessing },
-      });
-
-      // The host hears in Mela as the first one waits (decision 1050); more before they look
-      // are in the same list, so a busy evening doesn't buzz their phone for each.
-      if (waiting === 0) {
-        await writeBuyerPush(transaction, { kind: 'BLESSING_WAITING', bookingId: page.bookingId });
-      }
-
-      return true;
+  async addBlessing(
+    transaction: Prisma.TransactionClient,
+    page: PageRow,
+    blessing: NewBlessing,
+  ): Promise<void> {
+    await transaction.blessing.create({
+      data: { organizationId: page.organizationId, pageId: page.id, ...blessing },
     });
   }
 

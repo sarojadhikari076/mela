@@ -46,11 +46,11 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
   templates (DF-01), though every title is now `PageTitle` or `ScreenTitle` (decision 1064); the
   Expo apps and `packages/native` have no coverage floors and no screen-state specs (X-02; the
   offline door's and the buyer's rules do, decision 1068).
-- **The audit's architecture items still open** (F3, after decision 1067). Venue money has no
+- **The audit's architecture items still open** (F3, after decision 1071). Venue money has no
   currency column of its own: a venue's currency can't change while a booking stands (decision
   1066), but a past booking's figures are read in the venue's currency of today (CORE-04); a paid order is written by hand in three places
   (MONEY-06); quotes and family pages prove a phone two ways, and each one-time code has its own store
-  (PAL-04, CAT-14; the compares are one, decision 1067); some repositories open their own transactions (PAL-05, CAT-15);
+  (PAL-04, CAT-14; the compares are one, decision 1067); the catalog's repositories still open their own transactions (CAT-15; venues' did, decision 1071);
   `bookings` is four modules in one (PAL-06); money due reads every past booking with a schedule
   (PAL-07); old phone builds break on a new enum
   value in a response (PKG-07; problem codes are one registry, decision 1067).

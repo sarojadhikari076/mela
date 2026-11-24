@@ -15,6 +15,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { FamilyBookings, type FamilyBookingFacts } from '../../bookings/index.js';
 import { ObjectStorage } from '../../media/index.js';
+import { writeBuyerPush } from '../../notifications/index.js';
 import { AbroadPageNotFoundError, BlessingLimitError } from '../domain/abroad-errors.js';
 import { isShowable } from '../domain/abroad.js';
 import {
@@ -93,11 +94,25 @@ export class AbroadPages {
 
     await this.botCheck.assertHuman(input.botCheckToken, clientAddress);
 
-    const isTaken = await this.pages.bless(
-      page,
-      { name: input.name, message: input.message },
-      MAX_BLESSINGS,
-    );
+    const isTaken = await this.pages.inTransaction(async (transaction) => {
+      await this.pages.lockBlessings(transaction, page.id);
+
+      if ((await this.pages.countBlessings(transaction, page.id)) >= MAX_BLESSINGS) {
+        return false;
+      }
+
+      const waiting = await this.pages.countBlessings(transaction, page.id, 'PENDING');
+
+      await this.pages.addBlessing(transaction, page, { name: input.name, message: input.message });
+
+      // The host hears in Mela as the first one waits (decision 1050); more before they look are
+      // in the same list, so a busy evening doesn't buzz their phone for each.
+      if (waiting === 0) {
+        await writeBuyerPush(transaction, { kind: 'BLESSING_WAITING', bookingId: page.bookingId });
+      }
+
+      return true;
+    });
 
     if (!isTaken) {
       throw new BlessingLimitError();

@@ -4,9 +4,11 @@ import { ClsService } from 'nestjs-cls';
 
 import { EnvService } from '#core/config/env.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { FamilyBookings, type FamilyBookingFacts } from '../../bookings/index.js';
+import { writeBuyerPush } from '../../notifications/index.js';
 import {
   InvitationNotFoundError,
   RsvpAboveInvitedError,
@@ -32,6 +34,7 @@ type Opened = { facts: FamilyBookingFacts; household: HouseholdRow };
 @Injectable()
 export class Invitations {
   constructor(
+    private readonly prisma: TenantPrismaService,
     private readonly households: HouseholdsRepository,
     private readonly bookings: FamilyBookings,
     private readonly book: GuestBook,
@@ -74,7 +77,16 @@ export class Invitations {
         throw new RsvpAboveInvitedError();
       }
 
-      await this.households.answer(household.id, facts.id, count, this.clock.now());
+      // The answer and its host's push in Mela in one transaction (decision 1050).
+      await this.prisma.client.$transaction(async (transaction) => {
+        if (await this.households.answer(transaction, household.id, count, this.clock.now())) {
+          await writeBuyerPush(transaction, {
+            kind: 'HOUSEHOLD_ANSWERED',
+            bookingId: facts.id,
+            householdId: household.id,
+          });
+        }
+      });
 
       const answered = { ...household, rsvpCount: count, rsvpAt: this.clock.now() };
 
