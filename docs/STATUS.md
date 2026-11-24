@@ -44,8 +44,9 @@ Search, events, checkout to Stripe's sheet, Tickets offline, links, Account; B5 
 family pack; B6 (1048-1051) problems, complaints, your data and deletion, legal pages and six
 pushes. B5's and B6's exit tests passed on the simulator. The storefront's account downloads and
 deletes too (1052). Android (1053). One mark, no-cover posters (1054). **The audit's fixes**
-(1055-1071) pass `pnpm coverage`, `test:one-connection` and `test:e2e`, not gated: `pnpm gate` refuses while `pnpm dev`
-runs here. **Next:** stop `pnpm dev`, run `pnpm gate`, then F3's and F4's rest in doc 20.
+(1055-1071, through `ea244709`) pass `pnpm coverage`, `test:one-connection` and `test:e2e`; not
+gated, as `pnpm gate` refuses while `pnpm dev` runs here. Nothing known broken. **Next:** stop
+`pnpm dev`, run `pnpm gate`, then F3's rest in doc 20 (CORE-04, MONEY-06, PAL-06, PAL-07, PKG-07).
 
 ## The deployment
 
@@ -73,6 +74,6 @@ are `@melatickets.com` with `DEMO_PASSWORD`. No SMS goes out live until Sparrow 
 
 ## Recent sessions (newest first, last three; `git log` has the rest)
 
-- **The audit overnight** (24 Nov, lead): key indexes and enum checks (1065), declared tenant reach and a venue's currency (1066), `sameBytes` and `PROBLEM_CODES` (1067), README facts and coverage floors (1068), unsaved-change guards and confirmed removals on the dashboard (1069) and in Mela Business (1070), use cases own their transactions (1071).
+- **The audit overnight** (24 Nov, lead): key indexes and enum checks (1065), declared tenant reach and a venue's currency (1066), `sameBytes` and `PROBLEM_CODES` (1067), README facts and coverage floors (1068), unsaved-change guards and confirmed removals on the dashboard (1069) and in Mela Business (1070), use cases own their transactions (1071); the e2e run caught and fixed Security failing in the bare shell.
 - **Sweeps and the design system** (23 Nov, lead): ~95 web routes at two widths and both apps on the simulator; `ScreenTitle`, `PageTitle`, `DisplayTitle`, `PageShell`, route error and not-found screens, the home page's sideways scroll fixed (1064).
 - **The platform audit** (23 Nov, lead): sixteen area reviews and a HeroUI study by script and agents (`private/docs/audit-2026-11-23/`), the owner's four calls, and the first fix: reads inside a transaction go through it, with a one-connection gate step (1055).
