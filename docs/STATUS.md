@@ -11,10 +11,10 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The platform audit is under way** (23 Nov): plan in `private/docs/audit-2026-11-23/` (git-ignored),
-fixes by severity, seams only. Fixed: transaction reads (1055), lapsed holds (1056), request keys
-(1057), code-only owners (1058), proofs (1059), ticket keys (1060), order items (1061), search (1062),
-the apps' highs (1063), sweeps and one type scale and title per platform (1064). **Next:** F3.
+**The platform audit is under way** (23 Nov): plan in `private/docs/audit-2026-11-23/`, by severity.
+Fixed: transaction reads (1055), lapsed holds (1056), request keys (1057), code-only owners (1058),
+proofs (1059), ticket keys (1060), order items (1061), search (1062), the apps' highs (1063), one
+type scale per platform (1064), key indexes and checks (1065). **Next:** F3's money items (doc 20).
 
 **Phase M, the mobile apps** (20 Nov; 966-981, ADRs 0011, 0012, doc 23): **Mela Business** (palace,
 door, box office, organiser, console), then **Mela** (buyers, families, guests), on HeroUI Native.

@@ -55,6 +55,7 @@ model LedgerEntry {
   // A statement reads one organisation's currency newest first, and a balance sums the same rows.
   @@index([organizationId, currency, occurredAt(sort: Desc), id(sort: Desc)])
   @@index([orderId])
+  @@index([payoutId])
   @@map("ledger_entry")
 }
 

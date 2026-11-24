@@ -98,9 +98,12 @@ export class CheckinService {
     }
   }
 
-  /** A repeat of a scan already recorded answers as it did, rather than as a second scan. */
-  private async replay(clientId: string): Promise<ScanResult | null> {
-    const earlier = await this.scans.findByClientId(clientId);
+  /**
+   * A repeat of a scan already recorded answers as it did, rather than as a second scan. The
+   * device's id is unique within the event (decision 1065), so the replay is looked for there.
+   */
+  private async replay(eventId: string, clientId: string): Promise<ScanResult | null> {
+    const earlier = await this.scans.findByClientId(eventId, clientId);
     const ticket = earlier && (await this.scans.findTicket(earlier.ticketId));
 
     return earlier && ticket ? replayOf(earlier, ticket) : null;
@@ -108,7 +111,7 @@ export class CheckinService {
 
   async scan(eventId: string, input: CreateScan): Promise<ScanResult> {
     const event = await this.events.find(eventId);
-    const replayed = input.clientId ? await this.replay(input.clientId) : null;
+    const replayed = input.clientId ? await this.replay(eventId, input.clientId) : null;
 
     if (replayed) {
       return replayed;
@@ -176,7 +179,7 @@ export class CheckinService {
     const [gates, door, earlier] = await Promise.all([
       this.gates.list(eventId, true),
       this.scanJudge.doorContext(event),
-      this.scans.findByClientIds(clientIds),
+      this.scans.findByClientIds(eventId, clientIds),
     ]);
     const tickets = await this.scans.findTickets([
       ...new Set([...scans, ...earlier].map(({ ticketId }) => ticketId)),
@@ -220,7 +223,7 @@ export class CheckinService {
       );
     }
 
-    const conflicts = await this.scans.conflictsAmong(clientIds);
+    const conflicts = await this.scans.conflictsAmong(eventId, clientIds);
 
     if (scans.length > 0) {
       this.published(eventId);

@@ -123,6 +123,7 @@ model EventStaff {
 
   @@unique([eventId, userId])
   @@index([organizationId, userId])
+  @@index([userId])
   @@map("event_staff")
 }
 
@@ -144,5 +145,6 @@ model Invitation {
 
   @@index([organizationId])
   @@index([email])
+  @@index([inviterId])
   @@map("invitation")
 }

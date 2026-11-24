@@ -86,5 +86,6 @@ model FunctionEvent {
   @@unique([bookingId, organizationId])
   @@unique([eventId, organizationId])
   @@index([organizationId])
+  @@index([ticketTypeId])
   @@map("function_event")
 }

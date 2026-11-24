@@ -148,6 +148,7 @@ model TicketType {
   @@index([categoryId, position])
   @@index([eventId])
   @@index([organizationId])
+  // Indexed in SQL where set, as Prisma has no partial index: image_id, release_after_id (decision 1065).
   @@map("ticket_type")
 }
 

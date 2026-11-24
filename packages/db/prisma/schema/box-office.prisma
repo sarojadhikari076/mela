@@ -23,5 +23,6 @@ model Allocation {
   @@unique([eventId, userId, ticketTypeId])
   @@index([organizationId])
   @@index([userId])
+  @@index([ticketTypeId])
   @@map("allocation")
 }

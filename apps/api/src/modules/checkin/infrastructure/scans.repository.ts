@@ -58,25 +58,26 @@ export class ScansRepository {
     });
   }
 
-  findByClientId(clientId: string) {
+  /** A scan this event already recorded under the device's id (decision 1065). */
+  findByClientId(eventId: string, clientId: string) {
     return this.prisma.client.scan.findFirst({
-      where: { clientId },
+      where: { eventId, clientId },
       include: { gate: { select: { name: true } } },
     });
   }
 
-  /** The scans a device has already sent, which a sync answers as it did the first time. */
-  findByClientIds(clientIds: readonly string[]) {
+  /** The scans a device has already sent this event, which a sync answers as it did the first time. */
+  findByClientIds(eventId: string, clientIds: readonly string[]) {
     return this.prisma.client.scan.findMany({
-      where: { clientId: { in: [...clientIds] } },
+      where: { eventId, clientId: { in: [...clientIds] } },
       select: { id: true, clientId: true, ticketId: true, result: true, people: true },
     });
   }
 
   /** Which of these were recorded as conflicts, for the phone to list under Check these. */
-  async conflictsAmong(clientIds: readonly string[]): Promise<Set<string>> {
+  async conflictsAmong(eventId: string, clientIds: readonly string[]): Promise<Set<string>> {
     const rows = await this.prisma.client.scan.findMany({
-      where: { clientId: { in: [...clientIds] }, isConflict: true },
+      where: { eventId, clientId: { in: [...clientIds] }, isConflict: true },
       select: { clientId: true },
     });
 

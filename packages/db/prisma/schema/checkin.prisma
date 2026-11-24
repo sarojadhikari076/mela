@@ -35,8 +35,9 @@ model Scan {
   result         String
   method         String
   actorName      String    @map("actor_name")
-  // Made by the device, so a retry or a second sync of the same scan records it once.
-  clientId       String?   @unique @map("client_id") @db.Uuid
+  // Made by the device, so a retry or a second sync of the same scan records it once. Unique in
+  // its event, where every replay is looked for (decision 1065).
+  clientId       String?   @map("client_id") @db.Uuid
   deviceId       String?   @map("device_id")
   // Scanned with no signal, and sent later. `scanned_at` is then the device's clock.
   isOffline      Boolean   @default(false) @map("is_offline")
@@ -60,5 +61,8 @@ model Scan {
   @@index([eventId, result])
   @@index([eventId, updatedAt])
   @@index([organizationId])
+  @@index([gateId])
+  @@index([occurrenceId])
+  @@unique([eventId, clientId])
   @@map("scan")
 }

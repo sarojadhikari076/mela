@@ -108,6 +108,8 @@ model Booking {
   @@index([organizationId, status])
   @@index([organizationId, date])
   @@index([heldUntil])
+  @@index([hallId])
+  @@index([shiftId])
   @@map("booking")
 }
 
@@ -149,6 +151,8 @@ model WaitlistEntry {
 
   @@unique([bookingId, hallId, shiftId, date])
   @@index([organizationId, date])
+  @@index([hallId])
+  @@index([shiftId])
   @@map("waitlist_entry")
 }
 

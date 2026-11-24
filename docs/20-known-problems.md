@@ -45,6 +45,15 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
   and copy that already diverge: PKG-01/02, DA-01/02); 62 of 89 dashboard pages still bypass the
   templates (DF-01), though every title is now `PageTitle` or `ScreenTitle` (decision 1064); the
   Expo apps have no coverage floors (X-02). The README describes three apps (X-01).
+- **The audit's architecture items still open** (F3, after decision 1065). Refunds, payouts,
+  invoices and fee payments are read through the raw client with a hand-written organisation
+  filter, not the tenant client (CORE-03); venue money has no currency column, and a payment takes
+  the venue's current currency (CORE-04, PAL-02); a paid order is written by hand in three places
+  (MONEY-06); quotes and family pages prove a phone two ways, and six token compares are
+  hand-rolled (PAL-04, CAT-14); some repositories open their own transactions (PAL-05, CAT-15);
+  `bookings` is four modules in one (PAL-06); money due reads every past booking with a schedule
+  (PAL-07); the server and the phone each decide a scan (CAT-12); problem codes are untyped strings
+  with four mappers, and old phone builds break on a new enum value (PKG-06, PKG-07).
 - **Left by the design-system pass (decision 1064).** The audit's web parts not yet built:
   `SectionTitle` for the storefront, `Figure`, `KpiGroup` (a phone's two columns), `BulkBar` for
   Orders, Audience and Issues, `SettingRow`, one `CheckoutState`, and one `SheetPanel` on HeroUI's

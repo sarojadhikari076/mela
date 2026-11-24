@@ -148,6 +148,7 @@ model Event {
   @@index([venueId])
   @@index([searchVector], type: Gin)
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin)
+  // Indexed in SQL where set, as Prisma has no partial index: cover_image_id, logo_image_id (decision 1065).
   @@map("event")
 }
 
