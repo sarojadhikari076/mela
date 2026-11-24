@@ -17,6 +17,7 @@ import {
   WaitlistTexts,
 } from '../src/modules/bookings/application/waitlist-notices.js';
 import { PaidSoFar, PaymentReminders } from '../src/modules/bookings/index.js';
+import { InstalmentsRepository } from '../src/modules/bookings/infrastructure/instalments.repository.js';
 
 import { addMember, createAccount, type Account } from './support/accounts.js';
 import { MoneyDesk, rupees } from './support/booking-money.js';
@@ -108,6 +109,32 @@ describe('money due', () => {
 
     // The advance of Rs 3 lakh less the 1 lakh paid, and the instalment of Rs 2 lakh.
     expect(row).toMatchObject({ dueByMinor: rupees(400_000), nextDueOn: nepalDay() });
+  });
+
+  /*
+   * Only bookings that still owe are read (decision 1078): one paid in full is left in the
+   * database, however long ago its instalments fell due, so years of settled weddings don't come
+   * back with every money-due page, forward book and morning push.
+   */
+  it('reads no booking that is paid in full, however long ago its instalments fell due', async () => {
+    const owing = await heldBooking();
+    const settled = await heldBooking();
+
+    // Day 10, past the reminders' three days, so neither family is texted by the tests below.
+    for (const { id } of [owing, settled]) {
+      await schedule(id, { between: [{ dueOn: nepalDay(10), shareBp: 2_000 }] }).expect(200);
+    }
+
+    await recorded(settled.id, { amountMinor: rupees(1_000_000), seen: true });
+
+    const read = await asVenue(() => app.get(InstalmentsRepository).owingBy(nepalDay(30)));
+    const ids = read.map(({ bookingId }) => bookingId);
+
+    expect(ids).toContain(owing.id);
+    expect(ids).not.toContain(settled.id);
+    // Each comes with its whole schedule, as payments go against all of it: the advance, the
+    // instalment on day 10 and the balance.
+    expect(read.find(({ bookingId }) => bookingId === owing.id)?.instalments).toHaveLength(3);
   });
 });
 

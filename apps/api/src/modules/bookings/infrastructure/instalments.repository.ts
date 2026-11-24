@@ -36,6 +36,9 @@ type Row = {
 
 const scheduled = ({ dueOn, ...row }: Row) => ({ ...row, dueOn: fromDay(dueOn) });
 
+/** A booking with something due, and its whole schedule, as Postgres returns it. */
+type OwingRow = Omit<OwingBooking, 'date'> & { date: Date | null };
+
 /** A booking with something due, and its whole schedule. */
 export type OwingBooking = {
   bookingId: string;
@@ -47,7 +50,8 @@ export type OwingBooking = {
 /**
  * `booking_instalment`, owned by the bookings module (decision 722): a booking's schedule, replaced
  * whole when the family agrees a new one. The reminder sweep reads across every venue with the
- * plain client, and only ids and amounts, each booking then handled in its venue's own context.
+ * plain client, and only ids and amounts, each booking then handled in its venue's own context;
+ * money owing reads with it too, scoped to the venue in its SQL (decision 1078).
  */
 @Injectable()
 export class InstalmentsRepository {
@@ -91,30 +95,33 @@ export class InstalmentsRepository {
   }
 
   /**
-   * This venue's bookings that still stand and have an instalment due on or before the day, each
-   * with its whole schedule, so payments go against all of it.
+   * This venue's bookings that still stand, still owe on their schedule, and have an instalment due
+   * on or before the day, each with its whole schedule, so payments go against all of it. Payments
+   * fill a schedule in order (`instalmentDues`), so a booking whose confirmed payments cover it owes
+   * nothing on any instalment and is left in the database (decision 1078): years of settled
+   * weddings no longer come back with every money-due page, forward book and morning push. One
+   * statement, scoped to the venue by hand, as the tenant client takes no raw SQL.
    */
   async owingBy(day: string): Promise<OwingBooking[]> {
-    const bookings = await this.prisma.client.booking.findMany({
-      where: {
-        status: { in: ['HELD', 'CONFIRMED', 'COMPLETED'] },
-        instalments: { some: { dueOn: { lte: toDay(day) } } },
-      },
-      orderBy: [{ date: 'asc' }, { id: 'asc' }],
-      select: {
-        id: true,
-        familyName: true,
-        date: true,
-        instalments: { orderBy: [{ sequence: 'asc' }, { id: 'asc' }], select: SELECT },
-      },
-    });
+    const rows = await this.root.$queryRaw<OwingRow[]>`
+      SELECT b.id AS "bookingId", b.family_name AS "familyName", b.date,
+        json_agg(json_build_object(
+          'id', i.id, 'bookingId', i.booking_id, 'stage', i.stage, 'sequence', i.sequence,
+          'dueOn', i.due_on, 'payer', i.payer, 'amountMinor', i.amount_minor
+        ) ORDER BY i.sequence, i.id) AS instalments
+      FROM booking b
+      JOIN booking_instalment i ON i.booking_id = b.id AND i.organization_id = b.organization_id
+      WHERE b.organization_id = ${this.tenant.organizationId}::uuid
+        AND b.status IN ('HELD', 'CONFIRMED', 'COMPLETED')
+      GROUP BY b.id
+      HAVING min(i.due_on) <= ${day}::date
+        AND sum(i.amount_minor) > (
+          SELECT coalesce(sum(p.amount_minor), 0) FROM booking_payment p
+          WHERE p.booking_id = b.id AND p.status = 'CONFIRMED'
+        )
+      ORDER BY b.date, b.id`;
 
-    return bookings.map(({ id, familyName, date, instalments }) => ({
-      bookingId: id,
-      familyName,
-      date: date ? fromDay(date) : '',
-      instalments: instalments.map(scheduled),
-    }));
+    return rows.map(({ date, ...row }) => ({ ...row, date: date ? fromDay(date) : '' }));
   }
 
   /**
