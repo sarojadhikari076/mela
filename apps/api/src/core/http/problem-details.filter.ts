@@ -13,9 +13,13 @@ import type { Request, Response } from 'express';
 import { ZodValidationException } from 'nestjs-zod';
 import { ZodError } from 'zod';
 
+import { isLockTimeout } from '../database/prisma-errors.js';
 import { DomainError } from '../errors/domain-error.js';
 
 const PROBLEM_TYPE_BASE = 'https://melatickets.com/errors';
+
+/** A lock wait gave up after `lock_timeout`; a second later the holder has usually committed. */
+const BUSY_RETRY_SECONDS = 1;
 
 type ProblemBody = Omit<Problem, 'type' | 'requestId'>;
 
@@ -35,7 +39,11 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     const request = http.getRequest<Request & { id?: string }>();
     const body = this.toProblem(exception);
 
-    if (body.status >= 500) {
+    if (body.code === 'DATABASE_BUSY') {
+      // Contention, not a fault: said once in the log, and the client is told when to come back.
+      this.logger.warn({ err: exception, method: request.method }, 'Gave up waiting for a lock');
+      http.getResponse<Response>().setHeader('Retry-After', String(BUSY_RETRY_SECONDS));
+    } else if (body.status >= 500) {
       this.logger.error(exception);
       // The path itself carries ids, which would make every error its own group, so the method
       // and our own code are the tags and Sentry names the transaction from the route.
@@ -85,6 +93,14 @@ export class ProblemDetailsFilter implements ExceptionFilter {
           .join(' '),
         status: exception.getStatus(),
         code: title,
+      };
+    }
+
+    if (isLockTimeout(exception)) {
+      return {
+        title: 'Busy right now. Try again in a moment.',
+        status: HttpStatus.SERVICE_UNAVAILABLE,
+        code: 'DATABASE_BUSY',
       };
     }
 

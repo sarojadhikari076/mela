@@ -8,6 +8,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { addMember, createAccount, type Account } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { assertOwnDatabase, useOwnDatabase } from './support/database.js';
+import { raceOutcome } from './support/races.js';
 import { BookingDesk, type Venue } from './support/venue-bookings.js';
 
 /**
@@ -65,8 +66,10 @@ describe('one physical hall, one booking at a time', () => {
       hold(venue.id, second.id, slot),
     ]);
 
-    expect(responses.map(({ status }) => status).toSorted((a, b) => a - b)).toEqual([200, 409]);
-    expect(codeOf(responses.find(({ status }) => status === 409)?.body)).toBe('SLOT_TAKEN');
+    expect(raceOutcome(responses, 200, 'SLOT_TAKEN')).toEqual({
+      winners: 1,
+      everyLoserRefused: true,
+    });
     expect(await activeBlocks(slot.hallId, slot.date)).toBe(1);
   });
 
@@ -79,8 +82,10 @@ describe('one physical hall, one booking at a time', () => {
       hold(venue.id, combined.id, { hallId: venue.grand, shiftId: venue.evening, date }),
     ]);
 
-    expect(responses.map(({ status }) => status).toSorted((a, b) => a - b)).toEqual([200, 409]);
-    expect(codeOf(responses.find(({ status }) => status === 409)?.body)).toBe('SLOT_TAKEN');
+    expect(raceOutcome(responses, 200, 'SLOT_TAKEN')).toEqual({
+      winners: 1,
+      everyLoserRefused: true,
+    });
   });
 
   it('logs an enquiry and holds the hall in one step, all or nothing', async () => {

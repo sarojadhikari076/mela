@@ -16,6 +16,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { createAccount, DASHBOARD_ORIGIN, type Account } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { FakeKhalti } from './support/fake-khalti.js';
+import { raceOutcome } from './support/races.js';
 import { BUYER_PAYS_MINOR, rupeeCheckout, rupeeSale, type RupeeSale } from './support/rupees.js';
 
 /** Rs 1,500 at a negotiated 3%, in paisa. */
@@ -216,12 +217,12 @@ describe('a negotiated fee: one at a time, scheduled and ended', () => {
         capMinor: 400,
         reason: 'Two staff adding a deal at once',
       });
-    const statuses = (await Promise.all([add(100), add(120), add(140)])).map(
-      ({ status }) => status,
-    );
+    const answers = await Promise.all([add(100), add(120), add(140)]);
 
-    expect(statuses.filter((status) => status === 204)).toHaveLength(1);
-    expect(statuses.filter((status) => status === 409)).toHaveLength(2);
+    expect(raceOutcome(answers, 204, 'FEE_OVERRIDE_OVERLAPS')).toEqual({
+      winners: 1,
+      everyLoserRefused: true,
+    });
   });
 
   it('can be scheduled ahead, which changes nothing until it starts, and withdrawn', async () => {

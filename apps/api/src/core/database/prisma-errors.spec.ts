@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { retryOnUniqueViolation } from './prisma-errors.js';
+import { isLockTimeout, retryOnUniqueViolation } from './prisma-errors.js';
 
 const taken = Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
 
@@ -45,5 +45,19 @@ describe('retryOnUniqueViolation', () => {
       }),
     ).rejects.toBe(broken);
     expect(runs).toBe(1);
+  });
+});
+
+describe('isLockTimeout (decision 1072)', () => {
+  it('knows the database giving up on a lock, by its words or its SQLSTATE', () => {
+    expect(isLockTimeout(new Error('canceling statement due to lock timeout'))).toBe(true);
+    expect(isLockTimeout(new Error('query failed', { cause: new Error('55P03') }))).toBe(true);
+    expect(isLockTimeout({ cause: { originalCode: '55P03' } })).toBe(true);
+  });
+
+  it('is false for any other failure', () => {
+    expect(isLockTimeout(taken)).toBe(false);
+    expect(isLockTimeout(new Error('canceling statement due to statement timeout'))).toBe(false);
+    expect(isLockTimeout(null)).toBe(false);
   });
 });

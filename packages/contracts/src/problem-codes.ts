@@ -248,6 +248,7 @@ export const DOMAIN_PROBLEM_CODES = [
 
 /** Made by the problem filter itself: validation, rate limits, and anything unexpected. */
 export const FILTER_PROBLEM_CODES = [
+  'DATABASE_BUSY',
   'INTERNAL_ERROR',
   'TOO_MANY_REQUESTS',
   'VALIDATION_FAILED',

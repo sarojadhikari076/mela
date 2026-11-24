@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { isLockTimeout } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 
 import { createHttpApp } from './support/create-http-app.js';
@@ -36,6 +37,35 @@ describe('the database timeouts', () => {
     expect(await setting('statement_timeout')).toBe('10s');
     expect(await setting('lock_timeout')).toBe('3s');
     expect(await setting('idle_in_transaction_session_timeout')).toBe('15s');
+  });
+
+  it('end a lock wait that runs past its limit, in words the API answers as busy (1072)', async () => {
+    const holding = Promise.withResolvers<undefined>();
+    const release = Promise.withResolvers<undefined>();
+    const holder = prisma.$transaction(async (transaction) => {
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(1072)`;
+      holding.resolve(undefined);
+      await release.promise;
+    });
+
+    await holding.promise;
+
+    const waiter = prisma
+      .$transaction(async (transaction) => {
+        await transaction.$executeRaw`SET LOCAL lock_timeout = '50ms'`;
+        await transaction.$executeRaw`SELECT pg_advisory_xact_lock(1072)`;
+      })
+      .then(
+        () => null,
+        (error: unknown) => error,
+      );
+    const error = await waiter;
+
+    release.resolve(undefined);
+    await holder;
+
+    expect(error).not.toBeNull();
+    expect(isLockTimeout(error)).toBe(true);
   });
 
   it('end a statement that runs past its limit', async () => {

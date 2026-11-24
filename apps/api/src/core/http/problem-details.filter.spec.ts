@@ -18,6 +18,7 @@ function respondTo(exception: unknown) {
     status: vi.fn().mockReturnThis(),
     type: vi.fn().mockReturnThis(),
     json: vi.fn().mockReturnThis(),
+    setHeader: vi.fn().mockReturnThis(),
   };
   const host = {
     switchToHttp: () => ({
@@ -27,12 +28,14 @@ function respondTo(exception: unknown) {
   } as unknown as ArgumentsHost;
 
   vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+  vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
   new ProblemDetailsFilter().catch(exception, host);
 
   return {
     status: response.status.mock.calls[0]?.[0] as number,
     contentType: response.type.mock.calls[0]?.[0] as string,
     body: response.json.mock.calls[0]?.[0] as Record<string, unknown>,
+    headers: Object.fromEntries(response.setHeader.mock.calls as [string, string][]),
   };
 }
 
@@ -71,6 +74,17 @@ describe('ProblemDetailsFilter', () => {
       code: 'VALIDATION_FAILED',
       meta: { fields: [{ path: 'name', message: expect.any(String) as string }] },
     });
+  });
+
+  it('answers a lock the database gave up waiting for as busy, with when to try again (1072)', () => {
+    const timeout = new Error('canceling statement due to lock timeout', {
+      cause: { code: '55P03' },
+    });
+    const { status, body, headers } = respondTo(timeout);
+
+    expect(status).toBe(HttpStatus.SERVICE_UNAVAILABLE);
+    expect(body).toMatchObject({ code: 'DATABASE_BUSY' });
+    expect(headers).toEqual({ 'Retry-After': '1' });
   });
 
   it('never leaks the message of an unexpected error', () => {

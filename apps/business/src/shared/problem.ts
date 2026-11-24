@@ -16,6 +16,7 @@ const KNOWN = [
   'PASSWORD_ALREADY_SET',
   'EMAIL_ADDRESS_NEEDED',
   'BOOKINGS_STILL_STANDING',
+  'DATABASE_BUSY',
 ] as const satisfies readonly ProblemCode[];
 
 const isKnown = (code: string | null): code is (typeof KNOWN)[number] =>

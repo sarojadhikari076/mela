@@ -40,8 +40,23 @@ export async function retryOnUniqueViolation<Result>(
  * code of its own, so this looks for the name, which PostgreSQL puts in its message.
  */
 export function violatesConstraint(error: unknown, constraint: string): boolean {
+  return describes(error, constraint);
+}
+
+/**
+ * Whether the database stopped waiting for a lock: another transaction held what this one needed
+ * for longer than `lock_timeout` (decision 1056), as when two staff take the same hall or fee at
+ * once and the first is slow to commit. Nothing was written, so trying again is safe (decision
+ * 1072). Postgres says so as SQLSTATE `55P03`, which the adapter carries in its cause or text.
+ */
+export function isLockTimeout(error: unknown): boolean {
+  return describes(error, '55P03') || describes(error, 'lock timeout');
+}
+
+/** Whether an error, its causes or its serialised form mention `words`. */
+function describes(error: unknown, words: string): boolean {
   const text = (value: unknown): string =>
     value instanceof Error ? `${value.message} ${text(value.cause)}` : '';
 
-  return text(error).includes(constraint) || JSON.stringify(error ?? null).includes(constraint);
+  return text(error).includes(words) || JSON.stringify(error ?? null).includes(words);
 }

@@ -274,7 +274,8 @@
     "BOOKING_TERMS_MISSING": "Save the venue’s booking terms first, so a hold knows how long it lasts",
     "SIGN_IN_METHOD_NEEDED": "Set a password, or connect Google or Apple, to continue",
     "PASSWORD_ALREADY_SET": "This account already has a password. Change it from Security",
-    "EMAIL_ADDRESS_NEEDED": "This account was made with a mobile number, so it has no email to sign in with. Make your business account with your email address"
+    "EMAIL_ADDRESS_NEEDED": "This account was made with a mobile number, so it has no email to sign in with. Make your business account with your email address",
+    "DATABASE_BUSY": "Busy right now. Try again in a moment."
   },
   "limits": {
     "eventsLive": "live events",
