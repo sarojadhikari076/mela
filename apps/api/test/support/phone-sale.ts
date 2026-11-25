@@ -63,9 +63,10 @@ export function phoneSaleSteps(current: () => PhoneSale) {
   const http = () => request(current().app.getHttpServer());
   const withToken = (call: request.Test, { token }: CreatedCheckout) =>
     call.set('x-checkout-token', token);
-  // Redis is shared by every file in a run, and a number may have five codes an hour, so each
-  // file's numbers start somewhere of their own.
-  const base = randomInt(100, 999) * 10_000;
+  // Redis and the database are shared by every file in a run, and a number may have five codes an
+  // hour, so each file's numbers start somewhere of their own: one of 100,000 runs of a hundred,
+  // where 900 had two of a dozen files meet about one run in ten (25 Nov, one-connection gate).
+  const base = randomInt(0, 99_999) * 100;
   let numbers = 0;
 
   const askCode = (checkout: CreatedCheckout, phone: string, country: SmsCountry = 'NP') =>
