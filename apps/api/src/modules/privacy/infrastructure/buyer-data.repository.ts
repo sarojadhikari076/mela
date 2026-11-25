@@ -203,6 +203,7 @@ export class BuyerDataRepository {
       where,
       select: {
         role: true,
+        removedAt: true,
         occasion: {
           select: {
             kind: true,

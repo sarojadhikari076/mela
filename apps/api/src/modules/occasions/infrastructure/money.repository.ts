@@ -2,6 +2,7 @@ import type { VendorCategory, VendorPaymentMethod } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
+import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
 import { OccasionPrismaService } from '#core/occasion-scope/occasion-prisma.service.js';
 
@@ -125,9 +126,23 @@ export class MoneyRepository {
       data: { plannedMinor: BigInt(plannedMinor) },
     });
 
-    if (updated.count === 0) {
+    if (updated.count > 0) {
+      return;
+    }
+
+    try {
       await this.occasions.client.budgetLine.create({
         data: { occasionId: this.context.occasionId, category, plannedMinor: BigInt(plannedMinor) },
+      });
+    } catch (error) {
+      // Two sets at once: the other made the line, so this one changes it.
+      if (!isUniqueViolation(error)) {
+        throw error;
+      }
+
+      await this.occasions.client.budgetLine.updateMany({
+        where: { category },
+        data: { plannedMinor: BigInt(plannedMinor) },
       });
     }
   }

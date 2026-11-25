@@ -130,7 +130,7 @@ describe('who sees and records the money (K1.6)', () => {
         name: 'Sita Didi',
         phone: mobile,
         country: 'NP',
-        permissions: ['VENDORS'],
+        permissions: ['VENDORS', 'PLAN'],
       })
       .expect(201);
 
@@ -177,6 +177,21 @@ describe('who sees and records the money (K1.6)', () => {
     expect([priced.status, codeOf(priced.body)]).toEqual([403, 'OCCASION_NOT_ALLOWED']);
     expect([paying.status, codeOf(paying.body)]).toEqual([403, 'OCCASION_NOT_ALLOWED']);
     await door.as(didi).get(`/${occasion.id}/budget`).expect(403);
+
+    // The function's budget is the money's too: hidden from her, and not hers to set (1113).
+    const read = occasionSchema.parse(
+      (await door.as(didi).get(`/${occasion.id}`).expect(200)).body,
+    );
+    const budgeting = await door
+      .as(didi)
+      .send('patch', `/${occasion.id}`, { budgetMinor: lakh(80) });
+
+    expect(read.budgetMinor).toBeNull();
+    expect([budgeting.status, codeOf(budgeting.body)]).toEqual([403, 'OCCASION_NOT_ALLOWED']);
+    await door
+      .as(didi)
+      .send('patch', `/${occasion.id}`, { title: 'Aarav’s bratabandha' })
+      .expect(200);
   });
 });
 

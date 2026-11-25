@@ -36,3 +36,10 @@ export class HostStaysError extends DomainError {
   readonly status = 409;
   readonly title = 'The host stays on their own function';
 }
+
+/** A palace booking's function (decision 1113): who opens it is managed on its family page. */
+export class MembersOnFamilyPageError extends DomainError {
+  readonly code = 'MEMBERS_ON_FAMILY_PAGE';
+  readonly status = 409;
+  readonly title = 'A palace function’s people are managed on its family page';
+}

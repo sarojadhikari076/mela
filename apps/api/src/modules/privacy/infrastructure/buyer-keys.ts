@@ -33,8 +33,10 @@ export type BuyerKeys = {
    */
   vendorInterest: Prisma.VendorInterestWhereInput | null;
   /**
-   * The functions a number belongs to (ADR 0013): each member proved their own number with a code,
-   * so it is a key, removed or not. Null for an address, which no member row carries.
+   * The functions a number belongs to that no palace booking stands behind (ADR 0013, decision
+   * 1113): their members proved their numbers or were added by a proved host. A booking's own
+   * function mirrors a number the venue typed, which is a key only as `bookings` says. Null for an
+   * address, which no member row carries.
    */
   occasionMembers: Prisma.OccasionMemberWhereInput | null;
 };
@@ -62,7 +64,7 @@ export function buyerKeysOf(contact: LookupContact): BuyerKeys {
     accountEmail: null,
     bookings: { familyPhone: contact.phone, phoneVerifiedAt: { not: null } },
     vendorInterest: { phone: contact.phone },
-    occasionMembers: { phone: contact.phone },
+    occasionMembers: { phone: contact.phone, occasion: { bookings: { none: {} } } },
   };
 }
 

@@ -86,12 +86,35 @@ function FunctionCards({ occasion, token, onChanged }: FunctionViewProps) {
       <PlanCard occasion={occasion} token={token} />
       <CeremonyList canEdit={canPlan} occasion={occasion} token={token} onChanged={onChanged} />
       {seesVendors && <MoneyCard occasion={occasion} token={token} />}
-      {occasion.access.role === 'HOST' ? (
-        <PeopleCard occasion={occasion} token={token} />
-      ) : (
-        <CohostNote occasion={occasion} token={token} />
-      )}
+      <FunctionPeople occasion={occasion} token={token} />
     </>
+  );
+}
+
+/**
+ * The host manages co-hosts; a co-host sees who they are and may leave. A palace booking's
+ * function takes its people from the booking's page, where the family trusts them (1113).
+ */
+function FunctionPeople({ occasion, token }: Pick<FunctionViewProps, 'occasion' | 'token'>) {
+  const t = useTranslations('functions.people');
+
+  if (occasion.venueBooked) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Paragraph className="text-muted" size="sm">
+          {t('onBooking')}
+        </Paragraph>
+        <Link className="text-sm" href="/f">
+          {t('openBookings')}
+        </Link>
+      </div>
+    );
+  }
+
+  return occasion.access.role === 'HOST' ? (
+    <PeopleCard occasion={occasion} token={token} />
+  ) : (
+    <CohostNote occasion={occasion} token={token} />
   );
 }
 

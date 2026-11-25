@@ -17,6 +17,7 @@ import { Clock } from '#core/time/clock.js';
 import { LookupContacts } from '../../ticketing/index.js';
 import {
   HostStaysError,
+  MembersOnFamilyPageError,
   MemberDailyLimitError,
   MemberExistsError,
   MemberLimitError,
@@ -24,6 +25,7 @@ import {
 } from '../domain/member-errors.js';
 import { MembersRepository, type MemberRow } from '../infrastructure/members.repository.js';
 import { permissionsOf } from '../infrastructure/occasion-rows.js';
+import { OccasionsRepository } from '../infrastructure/occasions.repository.js';
 import { PlanRepository } from '../infrastructure/plan.repository.js';
 
 /** Nepal is five hours forty-five ahead of UTC, all year. */
@@ -48,6 +50,7 @@ const toMember = (row: MemberRow): OccasionMember => ({
 export class MembersService {
   constructor(
     private readonly members: MembersRepository,
+    private readonly occasions: OccasionsRepository,
     private readonly plan: PlanRepository,
     private readonly contacts: LookupContacts,
     private readonly context: OccasionContext,
@@ -59,6 +62,8 @@ export class MembersService {
   }
 
   async add(input: NewOccasionMember): Promise<OccasionMember> {
+    await this.assertOwnMembers();
+
     const contact = this.contacts.read({ phone: input.phone, country: input.country });
 
     if (!('phone' in contact)) {
@@ -67,14 +72,16 @@ export class MembersService {
 
     const startOfDay = new Date(`${dateInNepal(this.clock.now())}T00:00:00${NEPAL_OFFSET}`);
 
-    if (
-      (await this.members.addedByHostSince(this.context.phone, startOfDay)) >= COHOSTS_ADDED_A_DAY
-    ) {
-      throw new MemberDailyLimitError();
-    }
-
     return toMember(
-      await this.members.inLock(async (transaction) => {
+      // The host's lock, then the function's: the day's cap is the host's across functions.
+      await this.members.inLock(this.context.phone, async (transaction) => {
+        if (
+          (await this.members.addedByHostSince(transaction, this.context.phone, startOfDay)) >=
+          COHOSTS_ADDED_A_DAY
+        ) {
+          throw new MemberDailyLimitError();
+        }
+
         const live = await this.members.liveIn(transaction);
 
         if (live.some(({ phone }) => phone === contact.phone)) {
@@ -95,12 +102,16 @@ export class MembersService {
   }
 
   async change(memberId: string, change: OccasionMemberChange): Promise<OccasionMember> {
+    await this.assertOwnMembers();
+
     const member = await this.cohost(memberId);
 
     return toMember(await this.members.change(member.id, change));
   }
 
   async remove(memberId: string): Promise<void> {
+    await this.assertOwnMembers();
+
     const member = await this.cohost(memberId);
 
     await this.members.remove(member.id, this.clock.now());
@@ -115,6 +126,7 @@ export class MembersService {
       throw new HostStaysError();
     }
 
+    await this.assertOwnMembers();
     await this.members.remove(id, this.clock.now());
     await this.plan.unassign(id);
   }
@@ -132,5 +144,18 @@ export class MembersService {
     }
 
     return member;
+  }
+
+  /**
+   * A palace booking's function mirrors the family page's delegates one way (decision 1112), so
+   * changing its people here wouldn't reach the page that decides what they open: the family
+   * page manages them (decision 1113).
+   */
+  private async assertOwnMembers(): Promise<void> {
+    const { occasion } = await this.occasions.current();
+
+    if (occasion.venueBooked === true) {
+      throw new MembersOnFamilyPageError();
+    }
   }
 }

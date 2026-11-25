@@ -282,3 +282,61 @@ describe('a palace booking’s function for the family (K1.3, expand)', () => {
       .expect(200);
   });
 });
+
+describe('a palace booking’s people (decision 1113)', () => {
+  const liveMembers = async (id: string) =>
+    (await occasionOf(id))?.members
+      .filter(({ removedAt }) => removedAt === null)
+      .map(({ role, phone }) => [role, phone]);
+
+  it('moves the host onto a co-host’s number as the venue corrects it, and drops it once cleared', async () => {
+    const host = newMobile();
+    const delegate = newMobile();
+    const booking = await heldFor(host);
+    const token = await prove(host);
+
+    await asFamily(token, 'post', `/bookings/${booking.id}/delegates`, {
+      name: 'Ram Mama',
+      phone: delegate,
+      country: 'NP',
+      permissions: [],
+    }).expect(201);
+    await prisma.booking.update({
+      where: { id: booking.id },
+      data: { familyPhone: e164(delegate) },
+    });
+    expect(await liveMembers(booking.id)).toEqual([['HOST', e164(delegate)]]);
+
+    await prisma.booking.update({ where: { id: booking.id }, data: { familyPhone: null } });
+    expect(await liveMembers(booking.id)).toEqual([]);
+  });
+
+  it('keeps them on the family page, where the family trusts them', async () => {
+    const host = newMobile();
+    const delegate = newMobile();
+    const booking = await heldFor(host);
+    const token = await prove(host);
+
+    await asFamily(token, 'post', `/bookings/${booking.id}/delegates`, {
+      name: 'Sita Didi',
+      phone: delegate,
+      country: 'NP',
+      permissions: [],
+    }).expect(201);
+
+    const adding = await http()
+      .post(`/v1/occasions/${booking.id}/members`)
+      .set(FAMILY_TOKEN_HEADER, token)
+      .send({ name: 'Hari Dai', phone: newMobile(), country: 'NP', permissions: [] });
+    const leaving = await http()
+      .post(`/v1/occasions/${booking.id}/leave`)
+      .set(FAMILY_TOKEN_HEADER, await prove(delegate));
+
+    for (const refused of [adding, leaving]) {
+      expect([refused.status, (refused.body as { code: string }).code]).toEqual([
+        409,
+        'MEMBERS_ON_FAMILY_PAGE',
+      ]);
+    }
+  });
+});

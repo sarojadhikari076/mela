@@ -376,11 +376,11 @@ all three on every `{occasionId}` route, read from the live route list.
 /v1/occasions/saait                       GET ?kind&from&to, public, cached an hour: the kind's saait days in up to 400 days → {known, dates}
 /v1/occasions                             GET, proof: the number's functions, planning soonest first, then undated, then cancelled and done
                                           POST, proof: starts one {kind, title, date, setting, place, guestEstimate, budgetMinor} with the kind's ceremonies; the caller is its host. 422 OCCASION_DATE_PASSED, PLACE_NOT_FOUND, OCCASION_LIMIT (20 in planning)
-/v1/occasions/:occasionId                 GET, VIEW: the function and its ceremonies. PATCH, PLAN: anything but the kind; ceremonies move with the day. 409 OCCASION_NOT_PLANNING, 422 OCCASION_PLACE_REQUIRED
+/v1/occasions/:occasionId                 GET, VIEW: the function and its ceremonies. PATCH, PLAN: anything but the kind; ceremonies move with the day; the budget reads as null without MONEY and needs it to change (1113). 409 OCCASION_NOT_PLANNING, OCCASION_DAY_IS_VENUES for a palace booking's day, setting or place; 422 OCCASION_PLACE_REQUIRED
 /v1/occasions/:occasionId/cancel          POST, the host's alone
 /v1/occasions/:occasionId/ceremonies      POST, PLAN: a ceremony; 422 CEREMONY_LIMIT (12)
 /v1/occasions/:occasionId/ceremonies/:id  PATCH and DELETE, PLAN; 404 CEREMONY_NOT_FOUND for another function's
-/v1/occasions/:occasionId/members         GET, the host's: the host then co-hosts, with numbers. POST, the host's: {name, phone, country, permissions}; 409 MEMBER_EXISTS, 422 MEMBER_LIMIT (10), 429 MEMBER_DAILY_LIMIT (20 a host a day) (1109)
+/v1/occasions/:occasionId/members         GET, the host's: the host then co-hosts, with numbers. POST, the host's: {name, phone, country, permissions}; 409 MEMBER_EXISTS, 422 MEMBER_LIMIT (10), 429 MEMBER_DAILY_LIMIT (20 a host a day) (1109); 409 MEMBERS_ON_FAMILY_PAGE here, on a member and on leaving, for a palace booking's function (1113)
 /v1/occasions/:occasionId/members/:id     PATCH {name, permissions} and DELETE, the host's; 404 MEMBER_NOT_FOUND, 409 HOST_STAYS for the host
 /v1/occasions/:occasionId/leave           POST, any co-host: takes themselves off; 409 HOST_STAYS for the host
 /v1/occasions/:occasionId/plan            GET, any member: the tasks, undone soonest first, and the people a task can go to, by name (1110)

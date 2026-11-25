@@ -6,11 +6,13 @@ import {
   type Place,
   type UpdateOccasion,
   createOccasionSchema,
+  occasionCan,
 } from '@mela/contracts';
 import { dateInNepal } from '@mela/i18n';
 import { Injectable } from '@nestjs/common';
 
 import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
+import { OccasionNotAllowedError } from '#core/occasion-scope/occasion-errors.js';
 import { Clock } from '#core/time/clock.js';
 
 import { PlaceNotFoundError, PlacesRepository } from '../../places/index.js';
@@ -27,6 +29,7 @@ import {
   toCeremony,
   toOccasionSummary,
   type MemberAccess,
+  type OccasionRow,
 } from '../infrastructure/occasion-rows.js';
 import {
   OccasionsRepository,
@@ -95,15 +98,7 @@ export class OccasionsService {
   async update(change: UpdateOccasion): Promise<Occasion> {
     const { occasion, ceremonies } = await this.occasions.current();
 
-    if (occasion.status !== 'PLANNING') {
-      throw new OccasionNotPlanningError();
-    }
-
-    const movesIt = [change.date, change.setting, change.place].some((part) => part !== undefined);
-
-    if (occasion.venueBooked === true && movesIt) {
-      throw new OccasionDayIsVenuesError();
-    }
+    this.assertChangeable(occasion, change);
 
     const from = dayOf(occasion.date);
 
@@ -150,6 +145,23 @@ export class OccasionsService {
   }
 
   /** Today in Nepal or later: a family plans what is still to come. */
+  private assertChangeable(occasion: OccasionRow, change: UpdateOccasion): void {
+    if (occasion.status !== 'PLANNING') {
+      throw new OccasionNotPlanningError();
+    }
+
+    const movesIt = [change.date, change.setting, change.place].some((part) => part !== undefined);
+
+    if (occasion.venueBooked === true && movesIt) {
+      throw new OccasionDayIsVenuesError();
+    }
+
+    // The budget is the money's (decision 1113).
+    if (change.budgetMinor !== undefined && !occasionCan(this.context.member, 'MONEY')) {
+      throw new OccasionNotAllowedError();
+    }
+  }
+
   private assertNotPast(date: string | null): void {
     if (date !== null && date < dateInNepal(this.clock.now())) {
       throw new OccasionDatePassedError();

@@ -2388,6 +2388,8 @@
       "leave": "Leave this function",
       "leaveTitle": "Leave {function}?",
       "leaveBody": "You won’t see it again unless the host adds you.",
+      "onBooking": "Your booking’s page sets who else opens this function.",
+      "openBookings": "Your bookings",
       "permission": {
         "PLAN": "Plan and ceremonies",
         "VENDORS": "Vendors",

@@ -213,14 +213,39 @@ function dayOf(date: Date | null): string | null {
 
 type ExportedOccasionRow = Awaited<ReturnType<BuyerDataRepository['occasionsFor']>>[number];
 
-/** A function the number belongs to, as its export writes it (K1.1 to K1.6). */
-function exportedOccasion({ role, occasion }: ExportedOccasionRow) {
-  return {
+/**
+ * A function the number belongs to, as its export writes it (K1.1 to K1.6). Its contents are the
+ * family's, so only a live host's export carries them; a co-host, or a member the host removed,
+ * gets that they were on it, and what it was (decision 1113).
+ */
+function exportedOccasion(row: ExportedOccasionRow) {
+  const { role, removedAt, occasion } = row;
+  const whatItIs = {
     role,
     kind: occasion.kind,
     title: occasion.title,
     status: occasion.status,
     date: dayOf(occasion.date),
+    createdAt: occasion.createdAt.toISOString(),
+  };
+
+  if (role !== 'HOST' || removedAt !== null) {
+    return {
+      ...whatItIs,
+      guestEstimate: null,
+      budgetMinor: null,
+      ceremonies: [],
+      tasks: [],
+      vendors: [],
+    };
+  }
+
+  return { ...whatItIs, ...contentsOf(occasion) };
+}
+
+/** What a host wrote on the function: its size, ceremonies, plan and vendors. */
+function contentsOf(occasion: ExportedOccasionRow['occasion']) {
+  return {
     guestEstimate: occasion.guestEstimate,
     budgetMinor: occasion.budgetMinor === null ? null : Number(occasion.budgetMinor),
     ceremonies: occasion.ceremonies.map(({ kind, name, date }) => ({
@@ -228,16 +253,11 @@ function exportedOccasion({ role, occasion }: ExportedOccasionRow) {
       name,
       date: dayOf(date),
     })),
-    tasks: occasion.tasks.map(({ key, title, doneAt }) => ({
-      key,
-      title,
-      done: doneAt !== null,
-    })),
+    tasks: occasion.tasks.map(({ key, title, doneAt }) => ({ key, title, done: doneAt !== null })),
     vendors: occasion.vendors.map(({ agreedMinor, payments, ...vendor }) => ({
       ...vendor,
       agreedMinor: agreedMinor === null ? null : Number(agreedMinor),
       paidMinor: payments.reduce((total, { amountMinor }) => total + Number(amountMinor), 0),
     })),
-    createdAt: occasion.createdAt.toISOString(),
   };
 }

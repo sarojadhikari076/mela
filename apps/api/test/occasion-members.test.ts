@@ -1,4 +1,5 @@
 import {
+  buyerDataExportSchema,
   COHOSTS_ADDED_A_DAY,
   MAX_COHOSTS,
   occasionListSchema,
@@ -15,7 +16,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { fakeEmails } from './support/emails.js';
 import { fakeSms, type FakeSms } from './support/fake-sms.js';
-import { occasionCodeHandler } from './support/handlers.js';
+import { lookupCodeHandlers, occasionCodeHandler } from './support/handlers.js';
 import { OccasionDoor } from './support/occasion-door.js';
 
 /**
@@ -229,5 +230,48 @@ describe('who may be added (K1.2)', () => {
     // A minute between codes for one number: the first request sent nothing, so none is waiting.
     await door.askCode(ukMobile, 'GB');
     expect(texted()).toBe(1);
+  });
+});
+
+describe('a co-host’s own data (decision 1113)', () => {
+  it('exports that they help with a function, not what the host keeps in it, and erases only them', async () => {
+    const { token, occasion } = await hostWithFunction();
+    const mobile = newMobile();
+    const phone = `+977${mobile}`;
+    const added = occasionMemberSchema.parse(
+      (await addCohost(token, occasion.id, mobile, ['MONEY']).expect(201)).body,
+    );
+    const { buyerData } = lookupCodeHandlers(app, fakeEmails().sender, sms.sender);
+    const codeFor = async (purpose: 'access' | 'erasure') => {
+      await buyerData.handle({ phone, purpose });
+
+      return sms.codeFor(mobile) ?? '';
+    };
+    const exportOf = async () =>
+      buyerDataExportSchema.parse(
+        (
+          await door
+            .http()
+            .post('/v1/buyer-data/export')
+            .send({ phone: mobile, country: 'NP', code: await codeFor('access') })
+            .expect(200)
+        ).body,
+      ).occasions;
+    const minimal = { role: 'COHOST', kind: 'BRATABANDHA', ceremonies: [], vendors: [] };
+
+    expect(await exportOf()).toEqual([expect.objectContaining(minimal)]);
+
+    // Removed, they keep only the line that they once helped.
+    await door.as(token).send('delete', `/${occasion.id}/members/${added.id}`).expect(204);
+    expect(await exportOf()).toEqual([expect.objectContaining(minimal)]);
+
+    await door
+      .http()
+      .post('/v1/buyer-data/erasure')
+      .send({ phone: mobile, country: 'NP', code: await codeFor('erasure') })
+      .expect(200);
+
+    expect(await prisma.occasionMember.count({ where: { phone } })).toBe(0);
+    expect(await prisma.occasion.findUnique({ where: { id: occasion.id } })).not.toBeNull();
   });
 });

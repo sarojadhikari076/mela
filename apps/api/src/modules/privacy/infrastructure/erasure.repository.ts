@@ -176,7 +176,7 @@ export class ErasureRepository {
     const bookings = await eraseBookings(transaction, keys.bookings, write);
     // After the bookings' family fields, so the database's mirror of a booking (decision 1112)
     // isn't made again on the way; the number's member rows still name it.
-    await eraseOccasions(transaction, keys.occasionMembers);
+    await eraseOccasions(transaction, keys.occasionMembers, phone);
 
     return {
       images: pack.images,

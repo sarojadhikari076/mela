@@ -2,7 +2,6 @@ import type { OccasionPermission } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
-import { PrismaService } from '#core/database/prisma.service.js';
 import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
 import {
   OccasionPrismaService,
@@ -29,7 +28,6 @@ const live = { removedAt: null };
 @Injectable()
 export class MembersRepository {
   constructor(
-    private readonly prisma: PrismaService,
     private readonly occasions: OccasionPrismaService,
     private readonly context: OccasionContext,
   ) {}
@@ -50,8 +48,12 @@ export class MembersRepository {
    * One function's changes at a time, so two adds can't both pass the limit of ten. An advisory
    * lock keyed by the function, held to the end of the transaction.
    */
-  inLock<Result>(work: (transaction: OccasionTransaction) => Promise<Result>): Promise<Result> {
+  inLock<Result>(
+    hostPhone: string,
+    work: (transaction: OccasionTransaction) => Promise<Result>,
+  ): Promise<Result> {
     return this.occasions.client.$transaction(async (transaction) => {
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`occasion-host:${hostPhone}`}, 0))`;
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`occasion-members:${this.context.occasionId}`}, 0))`;
 
       return work(transaction);
@@ -92,16 +94,24 @@ export class MembersRepository {
   }
 
   /**
-   * Co-hosts added since `since` to any function the number hosts: read across functions, since
-   * the cap is the host's, not one function's (decision 1109).
+   * Co-hosts added since `since` to any function the number hosts: read across functions in SQL,
+   * inside the transaction that holds the host's lock, since the cap is the host's (1109).
    */
-  addedByHostSince(phone: string, since: Date): Promise<number> {
-    return this.prisma.occasionMember.count({
-      where: {
-        role: 'COHOST',
-        createdAt: { gte: since },
-        occasion: { members: { some: { phone, role: 'HOST', removedAt: null } } },
-      },
-    });
+  async addedByHostSince(
+    transaction: OccasionTransaction,
+    phone: string,
+    since: Date,
+  ): Promise<number> {
+    const [row] = await transaction.$queryRaw<{ added: bigint }[]>`
+      SELECT count(*) AS added
+      FROM "occasion_member" cohost
+      WHERE cohost."role" = 'COHOST' AND cohost."created_at" >= ${since}
+        AND EXISTS (
+          SELECT 1 FROM "occasion_member" host
+          WHERE host."occasion_id" = cohost."occasion_id" AND host."role" = 'HOST'
+            AND host."phone" = ${phone} AND host."removed_at" IS NULL
+        )`;
+
+    return Number(row?.added ?? 0);
   }
 }

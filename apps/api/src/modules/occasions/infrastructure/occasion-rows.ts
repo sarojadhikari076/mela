@@ -47,8 +47,12 @@ export function toOccasionSummary(row: OccasionRow, member: MemberAccess): Occas
     setting: row.setting,
     place: row.localLevelId === null ? null : { localLevelId: row.localLevelId, ward: row.ward },
     guestEstimate: row.guestEstimate,
-    // A bigint column, within a JavaScript number by the schema's own cap (decision 1107).
-    budgetMinor: row.budgetMinor === null ? null : Number(row.budgetMinor),
+    // A bigint column, within a JavaScript number by the schema's own cap (decision 1107), and
+    // the money's, so only a member with `MONEY` sees it (decision 1113).
+    budgetMinor:
+      row.budgetMinor === null || !permissionsOf(member).includes('MONEY')
+        ? null
+        : Number(row.budgetMinor),
     currency: OCCASION_CURRENCY,
     venueBooked: row.venueBooked ?? false,
     access: accessOf(member),

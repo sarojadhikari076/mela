@@ -192,6 +192,7 @@ decision in doc 14 if it changes the design.
 | Are vendors who serve liquor listed? | Saroj, with the lawyer | Before K2 |
 | Do professional planners get a workspace of their own, or stay co-hosts? | Saroj | K8 |
 | Starting a function texts a code to any Nepali mobile that asks (decision 1107), within a buyer number's caps and Mela's daily ceiling and behind the bot check once it has a key. Is that ceiling right for SMS pumping, and should Turnstile's key be set before the Valley opens? | Saroj | Before MK |
+| K2 adds services to what an organisation offers, which today is one of tickets, venue or both (`Organization.offers`, decision 670). Recommended: make it a set of lines (`TICKETS`, `VENUE`, `SERVICES`, at least one), migrated from the three values, with `includesLine` and `@RequireLine` reading the set, rather than seven combined values or a separate flag; it touches sign-up, settings, menus and both apps, so it waits for your yes | Saroj | Before K2 |
 | A function at home issues its passes in Mela's functions organisation; if it later books a palace, do the passes move to the palace's event? The K1 design recommends they stay, with the host warned, and moving them later | Saroj | K1.7 |
 
 ### Recently closed
