@@ -16,6 +16,14 @@ export const OCCASION_MODELS: Readonly<Record<string, string>> = {
 
 /**
  * Models that carry an occasion but belong to an organisation, which the tenant client scopes and
- * never follows to the occasion's own rows: a palace's booking, once K1.3 links it (decision 1105).
+ * never follows to the occasion's own rows: a palace's booking, and the family pack's rows while
+ * both keys stand, from K1.3's expand half to its contract half (decisions 1105 and 1112).
  */
-export const OCCASION_LINKS: ReadonlySet<string> = new Set([]);
+export const OCCASION_LINKS: ReadonlySet<string> = new Set([
+  'AbroadPage',
+  'Blessing',
+  'Booking',
+  'FunctionEvent',
+  'Gift',
+  'Household',
+]);

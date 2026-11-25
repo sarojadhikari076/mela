@@ -172,9 +172,11 @@ export class ErasureRepository {
     if (keys.vendorInterest) {
       await transaction.vendorInterest.deleteMany({ where: keys.vendorInterest });
     }
-    await eraseOccasions(transaction, keys.occasionMembers);
     const pack = await this.familyPack.erase(transaction, keys.bookings, phone);
     const bookings = await eraseBookings(transaction, keys.bookings, write);
+    // After the bookings' family fields, so the database's mirror of a booking (decision 1112)
+    // isn't made again on the way; the number's member rows still name it.
+    await eraseOccasions(transaction, keys.occasionMembers);
 
     return {
       images: pack.images,

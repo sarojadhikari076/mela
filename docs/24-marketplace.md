@@ -44,7 +44,9 @@ function's link; a co-host proves their own number and sees only what they were 
 decision 1109). The plan is the kind's checklist timed from the day, and the family's own
 tasks, each given to someone who ticks it off (K1.5, decision 1110). Every vendor of the function is in one
 list with what was agreed and each payment recorded, against a budget by service (K1.6,
-decision 1111).
+decision 1111). A palace booking held for a family is the family's function too, with the
+booking's own id, its host the booking's number and its delegates as co-hosts (K1.3, decision
+1112).
 
 ## The idea
 

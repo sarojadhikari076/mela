@@ -100,6 +100,13 @@ model Occasion {
   tasks      PlanTask[]
   vendors    OccasionVendor[]
   budget     BudgetLine[]
+  // The family pack, beside its booking until K1.8 (ADR 0013, K1.3).
+  bookings      Booking[]
+  households    Household[]
+  functionEvents FunctionEvent[]
+  gifts         Gift[]
+  abroadPages   AbroadPage[]
+  blessings     Blessing[]
 
   @@index([localLevelId])
   @@index([date])

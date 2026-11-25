@@ -16,6 +16,8 @@ model AbroadPage {
   id             String   @id @default(uuid(7)) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   bookingId      String   @map("booking_id") @db.Uuid
+  // The family's function this belongs to (ADR 0013, K1.3): the booking's own id, beside it until K1.8.
+  occasionId     String?   @map("occasion_id") @db.Uuid
   // 16 random bytes, base64url: the link's only secret (decision 959).
   key            String
   isOpen         Boolean  @default(false) @map("is_open")
@@ -28,6 +30,7 @@ model AbroadPage {
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   booking   Booking    @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  occasion  Occasion?  @relation(fields: [occasionId], references: [id], onDelete: SetNull)
   blessings Blessing[]
 
   // One a booking: a booking's id is unique, so its pair with the venue is too.
@@ -35,6 +38,7 @@ model AbroadPage {
   @@unique([key])
   @@unique([id, organizationId])
   @@index([organizationId])
+  @@index([occasionId])
   @@map("abroad_page")
 }
 
@@ -43,6 +47,8 @@ model Blessing {
   id             String         @id @default(uuid(7)) @db.Uuid
   organizationId String         @map("organization_id") @db.Uuid
   pageId         String         @map("page_id") @db.Uuid
+  // The family's function this belongs to (ADR 0013, K1.3): the booking's own id, beside it until K1.8.
+  occasionId     String?   @map("occasion_id") @db.Uuid
   name           String
   message        String
   status         BlessingStatus @default(PENDING)
@@ -50,8 +56,10 @@ model Blessing {
   decidedAt      DateTime?      @map("decided_at") @db.Timestamptz
 
   page AbroadPage @relation(fields: [pageId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  occasion Occasion?   @relation(fields: [occasionId], references: [id], onDelete: SetNull)
 
   @@index([pageId, status, createdAt])
   @@index([organizationId])
+  @@index([occasionId])
   @@map("blessing")
 }

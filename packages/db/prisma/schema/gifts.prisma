@@ -9,6 +9,8 @@ model Gift {
   id             String    @id @default(uuid(7)) @db.Uuid
   organizationId String    @map("organization_id") @db.Uuid
   bookingId      String    @map("booking_id") @db.Uuid
+  // The family's function this belongs to (ADR 0013, K1.3): the booking's own id, beside it until K1.8.
+  occasionId     String?   @map("occasion_id") @db.Uuid
   // The key the phone made for the entry, so a send retried after a lost answer writes it once.
   clientKey      String    @map("client_key") @db.Uuid
   // The delegate who wrote it, or null for the host: who may strike it besides the ledger's readers.
@@ -24,9 +26,11 @@ model Gift {
   struckAt       DateTime? @map("struck_at") @db.Timestamptz
 
   booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  occasion Occasion? @relation(fields: [occasionId], references: [id], onDelete: SetNull)
 
   @@unique([bookingId, clientKey])
   @@index([organizationId])
+  @@index([occasionId])
   @@map("gift")
 }
 

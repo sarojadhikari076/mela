@@ -47,6 +47,8 @@ enum AppointmentKind {
 model Booking {
   id                String          @id @default(uuid(7)) @db.Uuid
   organizationId    String          @map("organization_id") @db.Uuid
+  // The family's function (ADR 0013, K1.3): the booking's own id once it has family data.
+  occasionId        String?         @map("occasion_id") @db.Uuid
   status            BookingStatus   @default(ENQUIRY)
   source            BookingSource
   occasion          BookingOccasion
@@ -89,6 +91,7 @@ model Booking {
   updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz
 
   organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  familyOccasion Occasion?          @relation(fields: [occasionId], references: [id], onDelete: SetNull)
   hall         Hall?                @relation(fields: [hallId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "booking_hall_fkey")
   shift        Shift?               @relation(fields: [shiftId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "booking_shift_fkey")
   blocks       HallBlock[]
@@ -117,6 +120,7 @@ model Booking {
   @@index([heldUntil])
   @@index([hallId])
   @@index([shiftId])
+  @@index([occasionId])
   @@map("booking")
 }
 

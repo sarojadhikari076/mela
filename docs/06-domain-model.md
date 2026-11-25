@@ -255,6 +255,17 @@ empty, `agreed_minor` bigint paisa to Rs 100 crore), each payment recorded again
 composite key `(vendor_id, occasion_id)` (`amount_minor` from 1 paisa, `paid_on`, `method` as
 `vendor_payment_method`), and one planned sum a service (`PK(occasion_id, category)`).
 
+**The family pack's expand half** (K1.3, decision 1112): `booking`, `household`, `function_event`,
+`gift`, `abroad_page` and `blessing` carry `occasion_id` beside their booking (`ON DELETE SET
+NULL`), and the database keeps it: `mela_ensure_booking_occasion(booking)` makes a booking's
+occasion with the booking's own id, its host the booking's number and its co-hosts the delegates
+by their ids; the trigger `booking_follows` makes it once a booking is held for a family and
+follows its day, guests, name, kind, state and number; `booking_delegate_follows` keeps each
+delegate the same co-host; the pack's tables get their occasion on insert, a blessing its page's;
+and `mela_backfill_family_occasions()` makes it all for what exists. `hosts`, `gifts` and
+`abroad` still read by the booking; K1.3's second step moves them onto the occasion client, and
+K1.8 drops the old keys and the triggers.
+
 A number may host twenty functions in planning at once, counted under an advisory lock on the
 number. Erasure of a proved number deletes the functions it hosts, with their ceremonies and
 co-hosts, and its member rows on others' (ADR 0013).
