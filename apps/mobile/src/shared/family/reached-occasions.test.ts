@@ -1,14 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import type { OccasionSummary } from '@mela/contracts';
 
-import type { FamilyProof } from './kept-proofs';
-import { reachedOccasions } from './reached-occasions';
-
-const proof = (phone: string): FamilyProof => ({
-  phone,
-  token: `proof-${phone}`,
-  expiresAt: '2026-12-01T00:00:00Z',
-});
+import { plannedOccasions } from './reached-occasions';
 
 const summary = (id: string, venueBooked = false): OccasionSummary => ({
   id,
@@ -25,25 +18,10 @@ const summary = (id: string, venueBooked = false): OccasionSummary => ({
   access: { memberId: `${id}-member`, role: 'HOST', name: '', permissions: [] },
 });
 
-describe('the functions a phone’s numbers plan (decision 1114)', () => {
-  it('takes each once, by the first number reaching it, and leaves a palace’s to its family page', () => {
-    const host = proof('+9779861000001');
-    const cohost = proof('+9779861000002');
-    const reached = reachedOccasions(
-      [host, cohost],
-      [
-        [summary('puja'), summary('palace', true)],
-        [summary('puja'), summary('pasni')],
-      ],
-    );
+describe('the functions an account plans (decisions 1114, 1127)', () => {
+  it('leaves a palace’s function to its family page', () => {
+    const planned = plannedOccasions([summary('puja'), summary('palace', true), summary('pasni')]);
 
-    expect(reached.map(({ id, proof: { phone } }) => [id, phone])).toEqual([
-      ['puja', host.phone],
-      ['pasni', cohost.phone],
-    ]);
-  });
-
-  it('waits for a number still being read', () => {
-    expect(reachedOccasions([proof('+9779861000003')], [undefined])).toEqual([]);
+    expect(planned.map(({ id }) => id)).toEqual(['puja', 'pasni']);
   });
 });

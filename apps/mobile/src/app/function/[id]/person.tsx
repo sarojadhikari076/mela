@@ -10,22 +10,21 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
 import { PersonForm } from '../../../features/family/person-form';
-import { familyBookingQuery, familyHeaders, familyKeys } from '../../../shared/family/family-api';
+import { familyBookingQuery, familyKeys } from '../../../shared/family/family-api';
 import { FunctionSheet, type FunctionPageProps } from '../../../shared/family/with-function';
 import { useProblemWords } from '../../../shared/problem-words';
 import { api } from '../../../shared/session';
 
 type PersonProps = FunctionPageProps & { delegateId?: string };
 
-function Person({ proof, bookingId, delegateId }: PersonProps) {
+function Person({ bookingId, delegateId }: PersonProps) {
   const t = useTranslations('family.delegates');
   const router = useRouter();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const problemWords = useProblemWords();
-  const booking = useQuery(familyBookingQuery(proof, bookingId));
+  const booking = useQuery(familyBookingQuery(bookingId));
   const delegate = booking.data?.delegates?.find(({ id }) => id === delegateId);
-  const headers = familyHeaders(proof.token);
 
   if (delegateId !== undefined && delegate === undefined) {
     return null;
@@ -36,7 +35,7 @@ function Person({ proof, bookingId, delegateId }: PersonProps) {
       return problemWords(result);
     }
 
-    await queryClient.invalidateQueries({ queryKey: familyKeys.booking(proof.phone, bookingId) });
+    await queryClient.invalidateQueries({ queryKey: familyKeys.booking(bookingId) });
     toast.show({ variant: 'success', label: said });
     router.back();
 
@@ -49,7 +48,7 @@ function Person({ proof, bookingId, delegateId }: PersonProps) {
       onAdd={async (body) =>
         done(
           await attempt(() =>
-            familyControllerAddDelegate({ client: api, path: { bookingId }, headers, body }),
+            familyControllerAddDelegate({ client: api, path: { bookingId }, body }),
           ),
           t('added', { name: body.name }),
         )
@@ -60,7 +59,6 @@ function Person({ proof, bookingId, delegateId }: PersonProps) {
             familyControllerChangeDelegate({
               client: api,
               path: { bookingId, delegateId: delegateId ?? '' },
-              headers,
               body: { permissions },
             }),
           ),

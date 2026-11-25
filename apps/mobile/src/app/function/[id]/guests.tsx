@@ -15,12 +15,12 @@ import {
   type FunctionPageProps,
 } from '../../../shared/family/with-function';
 
-function Guests({ proof, bookingId }: FunctionPageProps) {
+function Guests({ bookingId }: FunctionPageProps) {
   const router = useRouter();
   const t = useTranslations('family.guests');
-  const booking = useQuery(familyBookingQuery(proof, bookingId));
+  const booking = useQuery(familyBookingQuery(bookingId));
   const invites = booking.data?.access.permissions.includes('GUESTS') === true;
-  const calls = familyPageGuests(proof, bookingId);
+  const calls = familyPageGuests(bookingId);
   const guests = useQuery({ ...guestsQuery(calls), enabled: invites });
   const pull = usePull(() => Promise.all([booking.refetch(), guests.refetch()]));
   const actions = useGuestActions({
@@ -40,6 +40,8 @@ function Guests({ proof, bookingId }: FunctionPageProps) {
           onAdd={() => {
             router.push(calls.sheet());
           }}
+          onFromContacts={actions.fromContacts}
+          onKeep={() => void actions.keep()}
           onOpen={actions.open}
           onRefresh={pull.onRefresh}
           onRetry={() => {

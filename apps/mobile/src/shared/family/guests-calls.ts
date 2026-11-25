@@ -18,8 +18,7 @@ import type { Href } from 'expo-router';
 
 import { api } from '../session';
 
-import { familyHeaders, familyKeys, read, retryUnlessRefused } from './family-api';
-import type { FamilyProof } from './kept-proofs';
+import { familyKeys, read, retryUnlessRefused } from './family-api';
 import { occasionKeys } from './occasions-api';
 
 type Call = Promise<Attempt<unknown>>;
@@ -39,52 +38,52 @@ export type GuestsCalls = {
   text: (householdId: string) => Call;
   /** The sheet that invites a household, or changes one. */
   sheet: (householdId?: string) => Href;
+  /** The sheet that invites from the account's contacts (decision 1127). */
+  contactsSheet: Href;
+  /** The function whose list it is, for the contacts' calls: a palace's is its booking's id (1112). */
+  occasionId: string;
 };
 
-export function familyPageGuests({ phone, token }: FamilyProof, bookingId: string): GuestsCalls {
-  const headers = familyHeaders(token);
+export function familyPageGuests(bookingId: string): GuestsCalls {
   const at = (householdId: string) => ({ bookingId, householdId });
 
   return {
-    keys: [familyKeys.guests(phone, bookingId), familyKeys.booking(phone, bookingId)],
-    read: () =>
-      attempt(() => familyGuestsControllerGuests({ client: api, path: { bookingId }, headers })),
+    occasionId: bookingId,
+    keys: [familyKeys.guests(bookingId), familyKeys.booking(bookingId)],
+    read: () => attempt(() => familyGuestsControllerGuests({ client: api, path: { bookingId } })),
     add: (body) =>
-      attempt(() => familyGuestsControllerAdd({ client: api, path: { bookingId }, headers, body })),
+      attempt(() => familyGuestsControllerAdd({ client: api, path: { bookingId }, body })),
     change: (id, body) =>
-      attempt(() => familyGuestsControllerChange({ client: api, path: at(id), headers, body })),
-    remove: (id) =>
-      attempt(() => familyGuestsControllerRemove({ client: api, path: at(id), headers })),
-    text: (id) => attempt(() => familyGuestsControllerText({ client: api, path: at(id), headers })),
+      attempt(() => familyGuestsControllerChange({ client: api, path: at(id), body })),
+    remove: (id) => attempt(() => familyGuestsControllerRemove({ client: api, path: at(id) })),
+    text: (id) => attempt(() => familyGuestsControllerText({ client: api, path: at(id) })),
     sheet: (householdId) => ({
       pathname: '/function/[id]/household',
       params: { id: bookingId, ...(householdId && { householdId }) },
     }),
+    contactsSheet: { pathname: '/function/[id]/from-contacts', params: { id: bookingId } },
   };
 }
 
-export function functionGuests({ phone, token }: FamilyProof, occasionId: string): GuestsCalls {
-  const headers = familyHeaders(token);
+export function functionGuests(occasionId: string): GuestsCalls {
   const at = (householdId: string) => ({ occasionId, householdId });
 
   return {
-    keys: [occasionKeys.guests(phone, occasionId)],
+    occasionId,
+    keys: [occasionKeys.guests(occasionId)],
     read: () =>
-      attempt(() => occasionGuestsControllerGuests({ client: api, path: { occasionId }, headers })),
+      attempt(() => occasionGuestsControllerGuests({ client: api, path: { occasionId } })),
     add: (body) =>
-      attempt(() =>
-        occasionGuestsControllerAdd({ client: api, path: { occasionId }, headers, body }),
-      ),
+      attempt(() => occasionGuestsControllerAdd({ client: api, path: { occasionId }, body })),
     change: (id, body) =>
-      attempt(() => occasionGuestsControllerChange({ client: api, path: at(id), headers, body })),
-    remove: (id) =>
-      attempt(() => occasionGuestsControllerRemove({ client: api, path: at(id), headers })),
-    text: (id) =>
-      attempt(() => occasionGuestsControllerText({ client: api, path: at(id), headers })),
+      attempt(() => occasionGuestsControllerChange({ client: api, path: at(id), body })),
+    remove: (id) => attempt(() => occasionGuestsControllerRemove({ client: api, path: at(id) })),
+    text: (id) => attempt(() => occasionGuestsControllerText({ client: api, path: at(id) })),
     sheet: (householdId) => ({
       pathname: '/occasion/[id]/household',
       params: { id: occasionId, ...(householdId && { householdId }) },
     }),
+    contactsSheet: { pathname: '/occasion/[id]/from-contacts', params: { id: occasionId } },
   };
 }
 

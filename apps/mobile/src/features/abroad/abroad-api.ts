@@ -23,8 +23,7 @@ import {
 import { queryOptions } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 
-import { FamilyCallFailed, failureOf, familyHeaders } from '../../shared/family/family-api';
-import type { FamilyProof } from '../../shared/family/kept-proofs';
+import { FamilyCallFailed, failureOf } from '../../shared/family/family-api';
 import { api } from '../../shared/session';
 
 /** The page from abroad by its key, public to whoever has the link (decision 959). */
@@ -58,16 +57,15 @@ async function settled(call: () => Promise<Attempt<unknown>>): Promise<SettingsA
   return result.ok ? { settings: abroadSettingsSchema.parse(result.data) } : { refused: result };
 }
 
-type HostArgs = { proof: FamilyProof; bookingId: string };
+type HostArgs = { bookingId: string };
 
 /** Whether the page is open, its stream and how to send sagun, saved together. */
-export const saveAbroad = ({ proof, bookingId }: HostArgs, body: AbroadSettingsInput) =>
+export const saveAbroad = ({ bookingId }: HostArgs, body: AbroadSettingsInput) =>
   settled(() =>
     attempt(() =>
       familyAbroadControllerSave({
         client: api,
         path: { bookingId },
-        headers: familyHeaders(proof.token),
         body,
       }),
     ),
@@ -75,7 +73,7 @@ export const saveAbroad = ({ proof, bookingId }: HostArgs, body: AbroadSettingsI
 
 /** A blessing shown on the page and the hall's screen, or hidden from both. */
 export const decideBlessing = (
-  { proof, bookingId }: HostArgs,
+  { bookingId }: HostArgs,
   blessingId: string,
   status: 'SHOWN' | 'HIDDEN',
 ) =>
@@ -84,20 +82,18 @@ export const decideBlessing = (
       familyAbroadControllerDecide({
         client: api,
         path: { bookingId, blessingId },
-        headers: familyHeaders(proof.token),
         body: { status },
       }),
     ),
   );
 
 /** The family's QR taken off the page. */
-export const removeSagunQr = ({ proof, bookingId }: HostArgs) =>
+export const removeSagunQr = ({ bookingId }: HostArgs) =>
   settled(() =>
     attempt(() =>
       familyAbroadControllerRemoveQr({
         client: api,
         path: { bookingId },
-        headers: familyHeaders(proof.token),
       }),
     ),
   );
@@ -114,7 +110,6 @@ export type QrFailure = 'cancelled' | 'unsuitable' | 'failed';
  * on the page. Never the camera: a QR from a bank or wallet is a saved image.
  */
 export async function addSagunQr({
-  proof,
   bookingId,
 }: HostArgs): Promise<{ settings: AbroadSettings } | { why: QrFailure }> {
   const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
@@ -130,10 +125,9 @@ export async function addSagunQr({
     return { why: 'unsuitable' };
   }
 
-  const headers = familyHeaders(proof.token);
   const body = { contentType: asset.mimeType, sizeBytes: file.size };
   const prepared = await attempt(() =>
-    familyAbroadControllerPrepareQr({ client: api, path: { bookingId }, headers, body }),
+    familyAbroadControllerPrepareQr({ client: api, path: { bookingId }, body }),
   );
   const upload = prepared.ok ? sagunQrUploadSchema.parse(prepared.data) : null;
   const sent =
@@ -147,7 +141,6 @@ export async function addSagunQr({
           familyAbroadControllerCompleteQr({
             client: api,
             path: { bookingId, uploadId: upload.uploadId },
-            headers,
           }),
         ),
       )

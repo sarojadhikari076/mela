@@ -1,19 +1,29 @@
-import { useQueries } from '@tanstack/react-query';
+import type { OccasionSummary } from '@mela/contracts';
+import { useQuery } from '@tanstack/react-query';
+
+import { useCurrentSession } from '../session';
 
 import { occasionListQuery } from './occasions-api';
-import { reachedOccasions, type ReachedOccasion } from './reached-occasions';
-import { useFamilyProofs } from './use-family';
+import { plannedOccasions } from './reached-occasions';
 
-/** Every function the phone's numbers plan on Mela, and whether they are still being read. */
-export function useHomeFunctions(): { functions: ReachedOccasion[]; isReading: boolean } {
-  const { proofs, isReading } = useFamilyProofs();
-  const lists = useQueries({ queries: proofs.map((proof) => occasionListQuery(proof)) });
+export type HomeFunctions = {
+  functions: OccasionSummary[];
+  /** Still reading the list, with nothing kept to show. */
+  isReading: boolean;
+  /** The list couldn't be read: no signal, and nothing kept from before. */
+  isUnreachable: boolean;
+  refetch: () => Promise<unknown>;
+};
+
+/** Every function the account plans on Mela, read on its session (decision 1127). */
+export function useHomeFunctions(): HomeFunctions {
+  const { isSignedIn } = useCurrentSession();
+  const list = useQuery({ ...occasionListQuery, enabled: isSignedIn });
 
   return {
-    functions: reachedOccasions(
-      proofs,
-      lists.map(({ data }) => data),
-    ),
-    isReading: isReading || lists.some((list) => list.isPending && list.fetchStatus !== 'idle'),
+    functions: plannedOccasions(list.data ?? []),
+    isReading: list.isPending && list.fetchStatus !== 'idle',
+    isUnreachable: list.isError && list.data === undefined,
+    refetch: list.refetch,
   };
 }

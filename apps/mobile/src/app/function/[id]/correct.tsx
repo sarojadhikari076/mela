@@ -13,13 +13,13 @@ import { useProblemWords } from '../../../shared/problem-words';
 
 type CorrectProps = FunctionPageProps & { entryKey: string };
 
-function Correct({ proof, bookingId, entryKey }: CorrectProps) {
+function Correct({ bookingId, entryKey }: CorrectProps) {
   const t = useTranslations('gifts.ledger');
   const router = useRouter();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const problemWords = useProblemWords();
-  const ledger = useQuery(giftLedgerQuery(proof, bookingId));
+  const ledger = useQuery(giftLedgerQuery(bookingId));
   const entry = ledger.data?.entries.find(({ key }) => key === entryKey);
 
   if (entry === undefined) {
@@ -32,7 +32,7 @@ function Correct({ proof, bookingId, entryKey }: CorrectProps) {
       <GiftForm
         initial={entry}
         onSubmit={async (fields) => {
-          const result = await applyGiftOps({ proof, bookingId }, correctionOps(entry, fields));
+          const result = await applyGiftOps({ bookingId }, correctionOps(entry, fields));
 
           if (!result.ok) {
             toast.show({ variant: 'danger', label: problemWords(result) });
@@ -40,7 +40,7 @@ function Correct({ proof, bookingId, entryKey }: CorrectProps) {
           }
 
           await queryClient.invalidateQueries({
-            queryKey: familyKeys.ledger(proof.phone, bookingId),
+            queryKey: familyKeys.ledger(bookingId),
           });
           toast.show({ variant: 'success', label: t('corrected', { giver: fields.giver }) });
           router.back();

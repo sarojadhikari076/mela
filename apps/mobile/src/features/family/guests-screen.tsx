@@ -55,19 +55,40 @@ export type GuestsScreenProps = {
   onRefresh: () => void;
   onRetry: () => void;
   onAdd: () => void;
+  /** Picking households from the account's contacts (decision 1127). */
+  onFromContacts: () => void;
+  /** Keeping the households as the account's contacts, for the next function. */
+  onKeep: () => void;
   onOpen: (household: HouseholdView) => void;
 };
 
-type TopProps = Pick<GuestsScreenProps, 'header' | 'guests' | 'onAdd'> & {
+type TopProps = Pick<
+  GuestsScreenProps,
+  'header' | 'guests' | 'onAdd' | 'onFromContacts' | 'onKeep'
+> & {
   search: string;
   onSearch: (search: string) => void;
   answered: Answered;
   onAnswered: (answered: Answered) => void;
 };
 
-/** Over the list: whose guests, the headcount, the way to invite one more, and finding one. */
-function Top({ header, guests, onAdd, search, onSearch, answered, onAnswered }: TopProps) {
+/**
+ * Over the list: whose guests, the headcount, the ways to invite (one household, or many from the
+ * account's contacts), keeping them for the next function, and finding one.
+ */
+function Top({
+  header,
+  guests,
+  onAdd,
+  onFromContacts,
+  onKeep,
+  search,
+  onSearch,
+  answered,
+  onAnswered,
+}: TopProps) {
   const t = useTranslations('family.guests');
+  const contacts = useTranslations('family.contacts');
   const households = guests?.households ?? [];
   const count = (each: Answered) => households.filter(SHOWS[each]).length;
 
@@ -76,9 +97,19 @@ function Top({ header, guests, onAdd, search, onSearch, answered, onAnswered }: 
       {header}
       {/* Nobody invited yet: the list's own empty state says so, once. */}
       {guests && guests.headcount.households > 0 && <HeadcountCard headcount={guests.headcount} />}
-      <Button onPress={onAdd} size="lg">
-        {t('add')}
-      </Button>
+      <View className="gap-3">
+        <Button onPress={onAdd} size="lg">
+          {t('add')}
+        </Button>
+        <Button onPress={onFromContacts} size="lg" variant="secondary">
+          {contacts('fromContacts')}
+        </Button>
+        {households.length > 0 && (
+          <Button onPress={onKeep} variant="ghost">
+            {contacts('keep')}
+          </Button>
+        )}
+      </View>
       {households.length > FINDS_AT && (
         <View className="gap-3">
           <ListSearch label={t('find')} onChange={onSearch} value={search} />
@@ -148,6 +179,8 @@ export function GuestsScreen(props: GuestsScreenProps) {
           guests={props.guests}
           onAdd={props.onAdd}
           onAnswered={setAnswered}
+          onFromContacts={props.onFromContacts}
+          onKeep={props.onKeep}
           onSearch={setSearch}
           search={search}
         />

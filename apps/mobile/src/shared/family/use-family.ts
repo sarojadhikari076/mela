@@ -1,98 +1,67 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
-import { useNow } from 'use-intl';
+import type { FamilyBookingSummary } from '@mela/contracts';
+import { useQuery } from '@tanstack/react-query';
 
 import { useCurrentSession } from '../session';
 
-import { accountFamilySessionsQuery, failureOf, familyListQuery } from './family-api';
-import { forgetFamilyProof, useKeptFamilyProofs, type FamilyProof } from './kept-proofs';
-import { liveProofs, reachedFunctions, type ReachedFunction } from './reach';
-
-const MINUTE_MS = 60_000;
-
-/** Every number this phone may open family pages with, as `liveProofs` orders them. */
-export function useFamilyProofs(): { proofs: FamilyProof[]; isReading: boolean } {
-  const { isSignedIn } = useCurrentSession();
-  const sessions = useQuery({ ...accountFamilySessionsQuery, enabled: isSignedIn });
-  const kept = useKeptFamilyProofs();
-  // A proof that ended while the app was open drops out as use-intl's clock moves on.
-  const now = useNow({ updateInterval: MINUTE_MS }).getTime();
-
-  return {
-    proofs: liveProofs(isSignedIn ? (sessions.data ?? []) : [], kept, now),
-    isReading: isSignedIn && sessions.isPending,
-  };
-}
+import { familyListQuery } from './family-api';
 
 export type FamilyReach = {
-  proofs: FamilyProof[];
-  /** Each function once, by the first number that reaches it, the soonest first. */
-  functions: ReachedFunction[];
-  /** Still reading which numbers there are, or what they reach, with nothing kept to show. */
+  /** Every palace function the account's mobiles are on, the soonest first. */
+  functions: FamilyBookingSummary[];
+  /** Still reading them, with nothing kept to show. */
   isReading: boolean;
-  /** Some number's functions couldn't be read: no signal, and nothing kept from before. */
+  /** They couldn't be read: no signal, and nothing kept from before. */
   isUnreachable: boolean;
   refetch: () => Promise<unknown>;
 };
 
-/**
- * What every number on this phone reaches, read and kept by number. A number the API refuses is
- * one whose proof has run out: a proof kept on the phone goes, and the gate asks for it again.
- */
+/** What the account reaches at palaces, on its session (decisions 1124, 1127). */
 export function useFamilyReach(): FamilyReach {
-  const { proofs, isReading } = useFamilyProofs();
-  const lists = useQueries({ queries: proofs.map((proof) => familyListQuery(proof)) });
-  // Joined, so the effect below runs when the refused numbers change, not on every render.
-  const refused = lists
-    .flatMap((list, index) =>
-      failureOf(list.error) === 'gate' && list.data === undefined
-        ? [proofs[index]?.phone ?? '']
-        : [],
-    )
-    .join(' ');
-  const functions = reachedFunctions(
-    proofs,
-    lists.map(({ data }) => data),
-  );
-
-  useEffect(() => {
-    for (const phone of refused.split(' ').filter(Boolean)) {
-      forgetFamilyProof(phone);
-    }
-  }, [refused]);
+  const { isSignedIn } = useCurrentSession();
+  const list = useQuery({ ...familyListQuery, enabled: isSignedIn });
 
   return {
-    proofs,
-    functions,
-    isReading: isReading || lists.some((list) => list.isPending && list.fetchStatus !== 'idle'),
-    isUnreachable: lists.some((list) => list.isError && list.data === undefined),
-    refetch: () => Promise.all(lists.map((list) => list.refetch())),
+    functions: list.data ?? [],
+    isReading: list.isPending && list.fetchStatus !== 'idle',
+    isUnreachable: list.isError && list.data === undefined,
+    refetch: list.refetch,
   };
 }
 
-/** How a function's own page stands: still finding which number opens it, none does, or found. */
-export type FunctionAccess =
-  | { state: 'reading' }
-  | { state: 'gate' }
-  | { state: 'unreachable' }
-  | { state: 'found'; proof: FamilyProof };
+/** How a function's own page stands for the account, from the list it is found in. */
+export type FunctionAccess = 'signedOut' | 'reading' | 'gate' | 'unreachable' | 'found';
+
+type Listed = { functions: readonly { id: string }[]; isReading: boolean; isUnreachable: boolean };
 
 /**
- * Which of this phone's numbers opens a function (decision 923): the first whose list holds it. A
- * function no number reaches asks for one, as a link from Viber opens for someone new; with no
- * signal and nothing kept, it says so rather than ask for a code it couldn't send.
+ * Whether the account opens a function (decision 1127): signed out, it asks to sign in; while
+ * the session or the list is read, a placeholder; a function none of the account's mobiles is on
+ * asks for the mobile the venue or the family has; with no signal and nothing kept, it says so.
+ * A link from Viber lands here as readily as a tap in the list.
  */
+export function useAccessIn(listed: Listed, id: string): FunctionAccess {
+  const { isRestoring, isSignedIn } = useCurrentSession();
+
+  if (isRestoring) {
+    return 'reading';
+  }
+
+  if (!isSignedIn) {
+    return 'signedOut';
+  }
+
+  if (listed.functions.some((each) => each.id === id)) {
+    return 'found';
+  }
+
+  if (listed.isReading) {
+    return 'reading';
+  }
+
+  return listed.isUnreachable ? 'unreachable' : 'gate';
+}
+
+/** A palace function's page, found in what the account reaches. */
 export function useFunctionAccess(bookingId: string): FunctionAccess {
-  const reach = useFamilyReach();
-  const found = reach.functions.find(({ id }) => id === bookingId);
-
-  if (found) {
-    return { state: 'found', proof: found.proof };
-  }
-
-  if (reach.isReading) {
-    return { state: 'reading' };
-  }
-
-  return reach.isUnreachable ? { state: 'unreachable' } : { state: 'gate' };
+  return useAccessIn(useFamilyReach(), bookingId);
 }

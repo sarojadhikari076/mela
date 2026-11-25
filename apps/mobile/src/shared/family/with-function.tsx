@@ -1,81 +1,97 @@
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { FormSheet } from '@mela/native/ui/form-sheet';
 import { DetailSkeleton } from '@mela/native/ui/skeletons';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import type { ComponentType, ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { Centred, Waiting } from '../page-frame';
 
 import { failureOf } from './family-api';
-import type { FamilyProof } from './kept-proofs';
-import { useFunctionAccess } from './use-family';
+import { useFunctionAccess, type FunctionAccess } from './use-family';
 
-type NotReachedProps = { bookingId: string };
-
-/** No number on this phone opens the function: a code to the one the venue has, then back here. */
-function NotReached({ bookingId }: NotReachedProps) {
-  const router = useRouter();
-  const t = useTranslations('functions');
-
-  return (
-    <Centred>
-      <EmptyState
-        action={{
-          label: t('prove'),
-          icon: 'message',
-          onPress: () => {
-            router.push({ pathname: '/function-gate', params: { next: `/function/${bookingId}` } });
-          },
-        }}
-        description={t('gateLead')}
-        icon="function"
-        title={t('gateTitle')}
-      />
-    </Centred>
-  );
-}
-
-type WithFunctionProps = {
-  bookingId: string;
-  children: (proof: FamilyProof) => ReactNode;
-};
+type NotOpenProps = { access: Exclude<FunctionAccess, 'found'>; retryTo: Href };
 
 /**
- * Each of a function's pages, opened by whichever number on this phone reaches it (decision 923):
- * while that's found, a placeholder; when none does, the way in by code; with no signal and
- * nothing kept, saying so. A link from Viber lands here as readily as a tap in the list.
+ * A function the account can't open yet, and the way in (decision 1127): signed out, signing in,
+ * a sheet that closes back onto the page; on none of the account's mobiles, adding the one the
+ * venue or the family has; with no signal and nothing kept, saying so.
  */
-function WithFunction({ bookingId, children }: WithFunctionProps) {
-  const access = useFunctionAccess(bookingId);
+export function FunctionNotOpen({ access, retryTo }: NotOpenProps) {
+  const router = useRouter();
   const t = useTranslations('functions');
   const words = useTranslations('common');
-  const router = useRouter();
 
-  switch (access.state) {
+  switch (access) {
     case 'reading':
       return (
         <Waiting>
           <DetailSkeleton />
         </Waiting>
       );
+    case 'signedOut':
+      return (
+        <Centred>
+          <EmptyState
+            action={{
+              label: t('signIn'),
+              icon: 'person',
+              onPress: () => {
+                router.push('/sign-in');
+              },
+            }}
+            description={t('openLead')}
+            icon="function"
+            title={t('openTitle')}
+          />
+        </Centred>
+      );
     case 'gate':
-      return <NotReached bookingId={bookingId} />;
+      return (
+        <Centred>
+          <EmptyState
+            action={{
+              label: t('addMobile'),
+              icon: 'message',
+              onPress: () => {
+                router.push('/function-gate');
+              },
+            }}
+            description={t('gateAccountLead')}
+            icon="function"
+            title={t('gateTitle')}
+          />
+        </Centred>
+      );
     case 'unreachable':
       return (
         <Centred>
           <ErrorState
             onRetry={() => {
-              router.replace({ pathname: '/function/[id]', params: { id: bookingId } });
+              router.replace(retryTo);
             }}
             retry={words('retry')}
             title={t('loadFailed')}
           />
         </Centred>
       );
-    case 'found':
-      return children(access.proof);
   }
+}
+
+type WithFunctionProps = { bookingId: string; children: ReactNode };
+
+/** Each of a palace function's pages, once the account is found to reach it. */
+function WithFunction({ bookingId, children }: WithFunctionProps) {
+  const access = useFunctionAccess(bookingId);
+
+  return access === 'found' ? (
+    children
+  ) : (
+    <FunctionNotOpen
+      access={access}
+      retryTo={{ pathname: '/function/[id]', params: { id: bookingId } }}
+    />
+  );
 }
 
 type FamilyLoadingProps = {
@@ -127,7 +143,7 @@ export function FamilyLoading({ query, refusedTitle, refusedHint, children }: Fa
 
 type FamilyRefusedProps = { title: string; hint?: string };
 
-/** A page this number may not see, said plainly with what to ask the family. */
+/** A page the account may not see, said plainly with what to ask the family. */
 export function FamilyRefused({ title, hint }: FamilyRefusedProps) {
   return (
     <Centred>
@@ -136,14 +152,14 @@ export function FamilyRefused({ title, hint }: FamilyRefusedProps) {
   );
 }
 
-/** What each of a function's own pages is given: the number that opens it, and the function. */
-export type FunctionPageProps = { proof: FamilyProof; bookingId: string };
+/** What each of a function's own pages is given: the function. */
+export type FunctionPageProps = { bookingId: string };
 
 type FunctionPageArgs = { page: ComponentType<FunctionPageProps> };
 
 /**
  * A function's own page as a route: the function from its address, the bar's way back with no
- * title (the page's own heading says it), and the page itself once a number opens it.
+ * title (the page's own heading says it), and the page itself once the account opens it.
  */
 export function FunctionPage({ page: Page }: FunctionPageArgs) {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -151,7 +167,9 @@ export function FunctionPage({ page: Page }: FunctionPageArgs) {
   return (
     <>
       <Stack.Screen options={{ title: '' }} />
-      <WithFunction bookingId={id}>{(proof) => <Page bookingId={id} proof={proof} />}</WithFunction>
+      <WithFunction bookingId={id}>
+        <Page bookingId={id} />
+      </WithFunction>
     </>
   );
 }
@@ -163,7 +181,7 @@ type FunctionSheetProps = {
 
 /**
  * A short form over a function's page, as a fitted sheet: its title and close, and the form once
- * the number that opens the function is known, which the page under it already found.
+ * the account is known to open the function, which the page under it already found.
  */
 export function FunctionSheet({ title, children }: FunctionSheetProps) {
   const common = useTranslations('common');
@@ -179,7 +197,7 @@ export function FunctionSheet({ title, children }: FunctionSheetProps) {
       }}
       title={title}
     >
-      {access.state === 'found' && children({ bookingId: id, proof: access.proof })}
+      {access === 'found' && children({ bookingId: id })}
     </FormSheet>
   );
 }

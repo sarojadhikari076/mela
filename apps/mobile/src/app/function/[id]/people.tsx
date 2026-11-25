@@ -9,7 +9,7 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { PeopleScreen } from '../../../features/family/people-screen';
 import { WEB_URL } from '../../../lib/config';
-import { familyBookingQuery, familyHeaders, familyKeys } from '../../../shared/family/family-api';
+import { familyBookingQuery, familyKeys } from '../../../shared/family/family-api';
 import {
   FamilyLoading,
   FamilyRefused,
@@ -19,7 +19,7 @@ import {
 import { useProblemWords } from '../../../shared/problem-words';
 import { api } from '../../../shared/session';
 
-function People({ proof, bookingId }: FunctionPageProps) {
+function People({ bookingId }: FunctionPageProps) {
   const t = useTranslations('family.delegates');
   const words = useTranslations('common');
   const language = useLocale() === 'ne' ? 'ne' : 'en';
@@ -27,7 +27,7 @@ function People({ proof, bookingId }: FunctionPageProps) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const problemWords = useProblemWords();
-  const booking = useQuery(familyBookingQuery(proof, bookingId));
+  const booking = useQuery(familyBookingQuery(bookingId));
   const { data } = booking;
 
   const remove = async (delegate: DelegateView) => {
@@ -35,13 +35,12 @@ function People({ proof, bookingId }: FunctionPageProps) {
       familyControllerRemoveDelegate({
         client: api,
         path: { bookingId, delegateId: delegate.id },
-        headers: familyHeaders(proof.token),
       }),
     );
 
     if (result.ok) {
       toast.show({ variant: 'success', label: t('removed', { name: delegate.name }) });
-      await queryClient.invalidateQueries({ queryKey: familyKeys.booking(proof.phone, bookingId) });
+      await queryClient.invalidateQueries({ queryKey: familyKeys.booking(bookingId) });
     } else {
       toast.show({ variant: 'danger', label: problemWords(result) });
     }

@@ -10,13 +10,13 @@ import { FunctionSheet, type FunctionPageProps } from '../../../shared/family/wi
 type HouseholdProps = FunctionPageProps & { householdId?: string };
 
 /** The form, once the number that opens the function is known. */
-function Household({ proof, bookingId, householdId }: HouseholdProps) {
+function Household({ bookingId, householdId }: HouseholdProps) {
   const t = useTranslations('family.guests');
-  const booking = useQuery(familyBookingQuery(proof, bookingId));
+  const booking = useQuery(familyBookingQuery(bookingId));
 
   return (
     <HouseholdSaver
-      calls={familyPageGuests(proof, bookingId)}
+      calls={familyPageGuests(bookingId)}
       householdId={householdId}
       shareText={(link) => t('shareText', { family: booking.data?.familyName ?? '', link })}
     />

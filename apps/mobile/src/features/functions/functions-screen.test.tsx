@@ -1,15 +1,14 @@
 import { describe, expect, it, jest } from '@jest/globals';
+import type { FamilyBookingSummary, OccasionSummary } from '@mela/contracts';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { renderScreen } from '../../../test/render';
-import type { ReachedFunction } from '../../shared/family/reach';
-import type { ReachedOccasion } from '../../shared/family/reached-occasions';
 
 import { FunctionsScreen, type FunctionsScreenProps } from './functions-screen';
 
 const TODAY = '2026-11-23';
 
-const fn = (familyName: string, date: string): ReachedFunction => ({
+const fn = (familyName: string, date: string): FamilyBookingSummary => ({
   id: familyName,
   venueName: 'Utsav Party Palace',
   familyName,
@@ -21,10 +20,9 @@ const fn = (familyName: string, date: string): ReachedFunction => ({
   startMinute: 1_020,
   endMinute: 1_320,
   access: { role: 'HOST', name: null, permissions: [] },
-  proof: { phone: '+9779841000001', token: 'proof', expiresAt: '2026-11-30T00:00:00Z' },
 });
 
-const plan = (title: string, status: ReachedOccasion['status'], date: string | null) =>
+const plan = (title: string, status: OccasionSummary['status'], date: string | null) =>
   ({
     id: `${title}-${status}`,
     kind: 'BRATABANDHA',
@@ -38,18 +36,15 @@ const plan = (title: string, status: ReachedOccasion['status'], date: string | n
     currency: 'NPR',
     venueBooked: false,
     access: { memberId: 'host', role: 'HOST', name: '', permissions: [] },
-    proof: { phone: '+9779861000001', token: 'proof', expiresAt: '2026-11-30T00:00:00Z' },
-  }) satisfies ReachedOccasion;
+  }) satisfies OccasionSummary;
 
 function show(props: Partial<FunctionsScreenProps>) {
   const handlers = {
     onOpen: jest.fn(),
     onOpenPlan: jest.fn(),
     onPlan: jest.fn(),
-    onProve: jest.fn(),
     onSignIn: jest.fn(),
     onAddMobile: jest.fn(),
-    onForget: jest.fn(),
     onRetry: jest.fn(),
   };
 
@@ -59,7 +54,6 @@ function show(props: Partial<FunctionsScreenProps>) {
       renderScreen(
         <FunctionsScreen
           functions={[]}
-          hasKeptProofs={false}
           isReading={false}
           isSignedIn={false}
           isUnreachable={false}
@@ -73,22 +67,21 @@ function show(props: Partial<FunctionsScreenProps>) {
 }
 
 describe('the Functions tab (doc 23’s B5)', () => {
-  it('offers planning a function, a code to the venue’s number and signing in to an empty phone', async () => {
+  it('asks a phone with nobody signed in to sign in, and offers planning (1127)', async () => {
     const { handlers, render } = show({});
 
     await render();
-    await fireEvent.press(screen.getByText('Plan a function'));
-    await fireEvent.press(screen.getByText('Open with my mobile'));
     await fireEvent.press(screen.getByText('Sign in'));
+    await fireEvent.press(screen.getByText('Plan a function'));
 
-    expect(handlers.onPlan).toHaveBeenCalled();
-    expect(handlers.onProve).toHaveBeenCalled();
     expect(handlers.onSignIn).toHaveBeenCalled();
+    expect(handlers.onPlan).toHaveBeenCalled();
+    expect(screen.queryByText('Open with my mobile')).toBeNull();
   });
 
-  it('lists what the numbers reach, coming up before past, each a tap from its page', async () => {
+  it('lists what the account reaches, coming up before past, each a tap from its page', async () => {
     const { handlers, render } = show({
-      hasKeptProofs: true,
+      isSignedIn: true,
       functions: [fn('Karki family', '2026-10-01'), fn('Shrestha family', '2026-11-30')],
     });
 
@@ -102,12 +95,12 @@ describe('the Functions tab (doc 23’s B5)', () => {
     expect(handlers.onOpen).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'Shrestha family' }),
     );
-    expect(screen.getByText('Forget the numbers on this phone')).toBeTruthy();
+    expect(screen.getByText('Add a mobile')).toBeTruthy();
   });
 
   it('lists the family’s own plans with the palace’s, a plan coming up until it is over (1114)', async () => {
     const { handlers, render } = show({
-      hasKeptProofs: true,
+      isSignedIn: true,
       functions: [fn('Shrestha family', '2026-11-30')],
       plans: [plan('', 'PLANNING', null), plan('Aarav’s bratabandha', 'CANCELLED', '2026-12-20')],
     });

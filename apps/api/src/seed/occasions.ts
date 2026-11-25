@@ -7,7 +7,7 @@ import { templatedCeremonies } from '../modules/occasions/domain/ceremony-dates.
 import { DAY_MS } from './orders.js';
 
 /** The Pokharel family's host, a number no palace booking knows; its code lands in Mailpit. */
-const FUNCTIONS_HOST_PHONE = '+9779841000004';
+export const FUNCTIONS_HOST_PHONE = '+9779841000004';
 
 /** Budhanilkantha Municipality, Kathmandu; Lalitpur Metropolitan City. */
 const BUDHANILKANTHA = 316;

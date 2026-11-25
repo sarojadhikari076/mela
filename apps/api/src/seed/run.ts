@@ -3,6 +3,7 @@ import type { PrismaClient } from '@mela/db';
 import { hashPassword } from '../modules/identity/infrastructure/password.js';
 import { createStorageClient } from '../modules/media/infrastructure/object-storage.js';
 
+import { seedAddressBook } from './address-book.js';
 import { seedAuditLog } from './audit.js';
 import { seedBoxOffice } from './box-office.js';
 import { seedComplaints } from './complaints.js';
@@ -134,6 +135,7 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedComplaints(prisma);
   await seedVendorInterest(prisma);
   await seedOccasions(prisma);
+  await seedAddressBook(prisma);
   const palaceId = await seedPalace(prisma, password);
 
   await seedPalaceWeek(prisma, palaceId);

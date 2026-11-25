@@ -2,11 +2,8 @@ import {
   accountControllerRequestContact,
   accountControllerVerifyContact,
   attempt,
-  familyControllerProve,
-  familyControllerRequestCode,
-  occasionsControllerRequestCode,
 } from '@mela/api-client';
-import { familySessionSchema, type Language } from '@mela/contracts';
+import type { Language } from '@mela/contracts';
 import { BELOW_HEADER } from '@mela/native/screen';
 import { useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
@@ -15,87 +12,34 @@ import { useLocale, useTranslations } from 'use-intl';
 import { codeProblem, useCodeWords } from '../shared/code-problem';
 import { ContactCodeForm, type CodeContact } from '../shared/contact-code-form';
 import { familyKeys } from '../shared/family/family-api';
-import { keepFamilyProof } from '../shared/family/kept-proofs';
+import { FunctionNotOpen } from '../shared/family/with-function';
 import { api, useCurrentSession } from '../shared/session';
 
-/** A family's page asks only for a mobile: the number the venue has, or the host trusted. */
+/** A function asks only for a mobile: the number the venue has, or the host trusted. */
 const mobileOf = (contact: CodeContact) =>
   'phone' in contact ? contact : { phone: '', country: 'NP' as const };
 
-/** The family's own code spent: its proof is kept on this phone, signed in or not. */
-async function proveFamily(contact: CodeContact, code: string) {
-  const result = await attempt(() =>
-    familyControllerProve({ client: api, body: { ...mobileOf(contact), code } }),
-  );
-  const proof = result.ok ? keepFamilyProof(familySessionSchema.parse(result.data)) : null;
-
-  return { result, phone: proof?.phone ?? null };
-}
-
 /**
- * The calls that send and spend the code: the account's own, or the family's with no account. A
- * function being started asks the start code, which any Nepali mobile may be texted (decision
- * 1107), as the number may be on nothing yet.
- */
-function useCalls(language: Language, isStart: boolean) {
-  const { isSignedIn } = useCurrentSession();
-
-  if (isStart) {
-    return {
-      send: (contact: CodeContact) =>
-        attempt(() =>
-          occasionsControllerRequestCode({
-            client: api,
-            body: { ...mobileOf(contact), language },
-          }),
-        ),
-      verify: proveFamily,
-    };
-  }
-
-  return isSignedIn
-    ? {
-        send: (contact: CodeContact) =>
-          attempt(() =>
-            accountControllerRequestContact({
-              client: api,
-              body: { ...mobileOf(contact), language },
-            }),
-          ),
-        verify: async (contact: CodeContact, code: string) => {
-          const result = await attempt(() =>
-            accountControllerVerifyContact({ client: api, body: { ...mobileOf(contact), code } }),
-          );
-
-          return { result, phone: null };
-        },
-      }
-    : {
-        send: (contact: CodeContact) =>
-          attempt(() =>
-            familyControllerRequestCode({ client: api, body: { ...mobileOf(contact), language } }),
-          ),
-        verify: proveFamily,
-      };
-}
-
-/**
- * How a family gets in (decision 922), in Mela: the mobile the venue has, then the six digits
- * texted to it. Signed in, the number joins the account, which opens its functions from then on
- * (decision 1033); signed out, the proof is kept on this phone for its seven days. Either way the
- * family's page it came from (`next`) opens, or the list. Starting a function (`purpose=start`,
- * decision 1115) asks the start code instead, keeps its proof, and goes on to the form.
+ * Adding a mobile to the account (decisions 1033, 1127), the way into a function it isn't on yet:
+ * the mobile the venue or the family has, then the six digits texted to it. The account reaches
+ * the number's functions from then on, and a mobile proved again is fresh for the sagun book for a
+ * day (decision 955). The function's page it came from (`next`) opens, or the page under it. An
+ * account with no mobile starting a function (`purpose=start`) proves its first, then goes on to
+ * the form; any Nepali mobile may be texted this code (decision 1125).
  */
 export default function FunctionGateRoute() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const language: Language = useLocale() === 'ne' ? 'ne' : 'en';
   const { next, purpose } = useLocalSearchParams<{ next?: string; purpose?: string }>();
+  const { isRestoring, isSignedIn } = useCurrentSession();
   const isStart = purpose === 'start';
-  const { isSignedIn } = useCurrentSession();
   const t = useTranslations('functions');
-  const calls = useCalls(language, isStart);
   const words = useCodeWords();
+
+  if (!isRestoring && !isSignedIn) {
+    return <FunctionNotOpen access="signedOut" retryTo="/function-gate" />;
+  }
 
   return (
     <>
@@ -103,18 +47,31 @@ export default function FunctionGateRoute() {
       <ContactCodeForm
         edges={BELOW_HEADER}
         icon="function"
-        lead={isStart ? t('startLead') : isSignedIn ? t('gateAccountLead') : t('gateLead')}
-        onSend={async (contact) => ({ problem: codeProblem(await calls.send(contact), words) })}
-        onVerify={async (contact, typed) => {
-          const { result, phone } = await calls.verify(contact, typed);
+        lead={isStart ? t('startLead') : t('gateAccountLead')}
+        onSend={async (contact) => ({
+          problem: codeProblem(
+            await attempt(() =>
+              accountControllerRequestContact({
+                client: api,
+                body: { ...mobileOf(contact), language },
+              }),
+            ),
+            words,
+          ),
+        })}
+        onVerify={async (contact, code) => {
+          const result = await attempt(() =>
+            accountControllerVerifyContact({ client: api, body: { ...mobileOf(contact), code } }),
+          );
 
           if (result.ok) {
-            await queryClient.invalidateQueries({
-              queryKey: phone === null ? ['account'] : familyKeys.ofPhone(phone),
-            });
+            await Promise.all([
+              queryClient.invalidateQueries({ queryKey: ['account'] }),
+              queryClient.invalidateQueries({ queryKey: familyKeys.all }),
+            ]);
 
-            // Only a family's own page, or starting a function, is gone on to: a link can't send
-            // the code anywhere else.
+            // Only a function's own page, or starting one, is gone on to: a link can't send the
+            // code anywhere else.
             if (isStart) {
               router.replace('/occasion/new');
             } else if (next?.startsWith('/function/') === true) {

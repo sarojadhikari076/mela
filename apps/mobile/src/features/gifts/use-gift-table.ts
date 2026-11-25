@@ -16,8 +16,6 @@ import { randomUUID } from 'expo-crypto';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { familyHeaders } from '../../shared/family/family-api';
-import { forgetFamilyProof, type FamilyProof } from '../../shared/family/kept-proofs';
 import { sendWaitingGifts, type Sending } from '../../shared/gift-sending';
 import { holdTableOnScreen, loadTable, saveTable } from '../../shared/gift-store';
 import { api } from '../../shared/session';
@@ -25,17 +23,18 @@ import { api } from '../../shared/session';
 /** As the door sends its scans (decision 1007): every fifteen seconds while anything waits. */
 const RETRY_MS = 15_000;
 
-/** Opens the table by `@mela/buyer-core`'s rules, which the storefront runs too (decision 952). */
-async function openTable(bookingId: string, token: string | null): Promise<OpenedTable> {
-  const ask = beforeOpening(token, await loadTable(bookingId).catch(() => null));
+/**
+ * Opens the table by `@mela/buyer-core`'s rules, which the storefront runs too (decision 952), as
+ * the signed-in account: Mela asks on its session (decision 1127).
+ */
+async function openTable(bookingId: string, writer: string | null): Promise<OpenedTable> {
+  const ask = beforeOpening(writer, await loadTable(bookingId).catch(() => null));
 
   if ('opening' in ask) {
     return ask;
   }
 
-  const result = await attempt(() =>
-    familyControllerView({ client: api, path: { bookingId }, headers: familyHeaders(ask.token) }),
-  );
+  const result = await attempt(() => familyControllerView({ client: api, path: { bookingId } }));
 
   return openedTable(
     result.ok ? { booking: familyBookingSchema.parse(result.data) } : { status: result.status },
@@ -92,15 +91,15 @@ function useKeepSending(isWaiting: boolean, flush: () => Promise<void>) {
  * The gift table on this phone (doc 22's P2d, decision 952's rules in Mela's encrypted database):
  * each gift kept on the phone first, then sent to Mela at once with signal and again whenever it
  * returns, so a gift typed in a hall with no signal is never lost. It opens with no signal for
- * twelve hours from Mela's last answer, and only for the number that wrote it.
+ * twelve hours from Mela's last answer, and only for the account that wrote it (decision 1127):
+ * `writer` is its id.
  */
-export function useGiftTable(bookingId: string, proof: FamilyProof | null) {
-  const token = proof?.token ?? null;
-  const phone = proof?.phone ?? null;
+export function useGiftTable(bookingId: string, writer: string | null) {
   const [opening, setOpening] = useState<TableOpening>({ state: 'loading' });
   const [sending, setSending] = useState<Sending>({ state: 'idle' });
   const { book, bookRef, save, show } = useTableBook(bookingId);
   const isFlushing = useRef(false);
+  const [round, setRound] = useState(0);
 
   // While it's on screen, this table's own loop sends it, and the background leaves it alone.
   useEffect(() => holdTableOnScreen(bookingId), [bookingId]);
@@ -108,7 +107,7 @@ export function useGiftTable(bookingId: string, proof: FamilyProof | null) {
   useEffect(() => {
     const run = { isCurrent: true };
 
-    void openTable(bookingId, token).then(async (opened) => {
+    void openTable(bookingId, writer).then(async (opened) => {
       if (!run.isCurrent) {
         return;
       }
@@ -119,10 +118,6 @@ export function useGiftTable(bookingId: string, proof: FamilyProof | null) {
         show(null);
       }
 
-      if (opened.shouldForget && phone !== null) {
-        forgetFamilyProof(phone);
-      }
-
       setSending(opened.isOnline ? { state: 'idle' } : { state: 'offline' });
       setOpening(opened.opening);
     });
@@ -130,21 +125,21 @@ export function useGiftTable(bookingId: string, proof: FamilyProof | null) {
     return () => {
       run.isCurrent = false;
     };
-  }, [bookingId, token, phone, save, show]);
+  }, [bookingId, writer, save, show, round]);
 
   const flush = useCallback(async () => {
-    if (isFlushing.current || token === null) {
+    if (isFlushing.current || writer === null) {
       return;
     }
 
     isFlushing.current = true;
 
     try {
-      setSending(await sendWaitingGifts({ current: () => bookRef.current, token, save }));
+      setSending(await sendWaitingGifts({ current: () => bookRef.current, save }));
     } finally {
       isFlushing.current = false;
     }
-  }, [token, save, bookRef]);
+  }, [writer, save, bookRef]);
 
   const waiting = book ? waitingCount(book) : 0;
   const mayKeepSending = sending.state === 'idle' || sending.state === 'offline';
@@ -171,16 +166,13 @@ export function useGiftTable(bookingId: string, proof: FamilyProof | null) {
     change: (key: string, fields: GiftFields) => keep({ kind: 'change', key, fields }),
     drop: (key: string) => keep({ kind: 'drop', key }),
     strike: (key: string) => keep({ kind: 'strike', key }),
-    /** Signing out of the table here: its book goes from the phone, and a code proof with it. */
+    /** Signing out of the table here: its book goes from the phone; the account stays signed in. */
     signOut: async () => {
       await saveTable(bookingId, null);
       show(null);
-
-      if (phone !== null) {
-        forgetFamilyProof(phone);
-      }
-
-      setOpening({ state: 'gate' });
+      setOpening({ state: 'loading' });
+      // Opened again as the account, now with no book of anyone's on the phone.
+      setRound((now) => now + 1);
     },
   };
 }

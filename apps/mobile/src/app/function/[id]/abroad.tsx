@@ -30,21 +30,21 @@ import {
 import { useProblemWords } from '../../../shared/problem-words';
 
 /** The page's actions: each answers with the whole page, which the screen then follows. */
-function useAbroadActions({ proof, bookingId }: FunctionPageProps) {
+function useAbroadActions({ bookingId }: FunctionPageProps) {
   const t = useTranslations('abroad.host');
   const words = useTranslations('common');
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const problemWords = useProblemWords();
   const [isQrBusy, setQrBusy] = useState(false);
-  const host = { proof, bookingId };
+  const host = { bookingId };
 
   const apply = (answer: SettingsAnswer): string | null => {
     if ('refused' in answer) {
       return problemWords(answer.refused);
     }
 
-    queryClient.setQueryData(familyKeys.abroad(proof.phone, bookingId), answer.settings);
+    queryClient.setQueryData(familyKeys.abroad(bookingId), answer.settings);
 
     return null;
   };
@@ -102,16 +102,16 @@ function useAbroadActions({ proof, bookingId }: FunctionPageProps) {
   };
 }
 
-function Abroad({ proof, bookingId }: FunctionPageProps) {
+function Abroad({ bookingId }: FunctionPageProps) {
   const t = useTranslations('abroad.host');
   const occasions = useTranslations('family.occasion');
   const router = useRouter();
-  const booking = useQuery(familyBookingQuery(proof, bookingId));
+  const booking = useQuery(familyBookingQuery(bookingId));
   const settings = useQuery({
-    ...abroadSettingsQuery(proof, bookingId),
+    ...abroadSettingsQuery(bookingId),
     enabled: booking.data?.access.role === 'HOST',
   });
-  const actions = useAbroadActions({ proof, bookingId });
+  const actions = useAbroadActions({ bookingId });
   const key = settings.data?.key ?? null;
   const link = key === null ? null : `${WEB_URL}/ne/a/${key}`;
 

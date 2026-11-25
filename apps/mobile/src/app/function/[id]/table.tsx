@@ -1,19 +1,24 @@
 import type { TableEntry } from '@mela/buyer-core';
 import { confirm, showMenu } from '@mela/native/action-menu';
 import { useToast } from '@mela/native/toast';
+import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
 import { TableScreen } from '../../../features/gifts/table-screen';
 import { useGiftTable } from '../../../features/gifts/use-gift-table';
 import { FunctionPage, type FunctionPageProps } from '../../../shared/family/with-function';
+import { Waiting } from '../../../shared/page-frame';
+import { useCurrentSession } from '../../../shared/session';
 
-function Table({ proof, bookingId }: FunctionPageProps) {
+type TableProps = FunctionPageProps & { writer: string };
+
+function Table({ bookingId, writer }: TableProps) {
   const t = useTranslations('gifts');
   const words = useTranslations('common');
   const router = useRouter();
   const { toast } = useToast();
-  const table = useGiftTable(bookingId, proof);
+  const table = useGiftTable(bookingId, writer);
 
   /** A write the phone couldn't keep is said at once, never passed off as kept. */
   const kept = async (change: () => Promise<void>) => {
@@ -74,10 +79,7 @@ function Table({ proof, bookingId }: FunctionPageProps) {
       onChange={(key, fields) => kept(() => table.change(key, fields))}
       onOpenEntry={openEntry}
       onProve={() => {
-        router.push({
-          pathname: '/function-gate',
-          params: { next: `/function/${bookingId}/table` },
-        });
+        router.push('/sign-in');
       }}
       onSignOut={signOut}
       onWrite={(fields) => kept(() => table.write(fields))}
@@ -88,10 +90,23 @@ function Table({ proof, bookingId }: FunctionPageProps) {
   );
 }
 
+/** The table, written as the signed-in account once Mela, or the phone, says who that is. */
+function TableAsAccount({ bookingId }: FunctionPageProps) {
+  const { user } = useCurrentSession();
+
+  return user === null ? (
+    <Waiting>
+      <RowsSkeleton rows={4} />
+    </Waiting>
+  ) : (
+    <Table bookingId={bookingId} writer={user.id} />
+  );
+}
+
 /**
  * The gift table on this phone (doc 22's P2d), for whoever the host trusts with it: written
  * first to the phone's encrypted database, then sent, with or without signal.
  */
 export default function FunctionTableRoute() {
-  return <FunctionPage page={Table} />;
+  return <FunctionPage page={TableAsAccount} />;
 }

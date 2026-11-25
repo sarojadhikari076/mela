@@ -11,9 +11,9 @@ import {
   type FunctionPageProps,
 } from '../../../shared/family/with-function';
 
-function Family({ proof, bookingId }: FunctionPageProps) {
+function Family({ bookingId }: FunctionPageProps) {
   const router = useRouter();
-  const booking = useQuery(familyBookingQuery(proof, bookingId));
+  const booking = useQuery(familyBookingQuery(bookingId));
   const pull = usePull(booking.refetch);
   const open = (page: FamilyPage) => {
     router.push({ pathname: `/function/[id]/${page}`, params: { id: bookingId } });

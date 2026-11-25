@@ -9,7 +9,6 @@ import { inNepaliDigits } from '@mela/i18n';
 import { confirm } from '@mela/native/action-menu';
 import { usePull } from '@mela/native/pull';
 import { useToast } from '@mela/native/toast';
-import { DetailSkeleton } from '@mela/native/ui/skeletons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useLocale, useTranslations } from 'use-intl';
@@ -17,7 +16,6 @@ import { useLocale, useTranslations } from 'use-intl';
 import { OccasionScreen } from '../../../features/occasion/occasion-screen';
 import { useOccasionWords } from '../../../features/occasion/occasion-words';
 import { functionGuests, guestsQuery } from '../../../shared/family/guests-calls';
-import type { FamilyProof } from '../../../shared/family/kept-proofs';
 import {
   occasionKeys,
   occasionPlanQuery,
@@ -26,9 +24,9 @@ import {
   removeTask,
   tickTask,
 } from '../../../shared/family/occasions-api';
+import { useAccessIn } from '../../../shared/family/use-family';
 import { useHomeFunctions } from '../../../shared/family/use-occasions';
-import { FamilyLoading, FamilyRefused } from '../../../shared/family/with-function';
-import { Waiting } from '../../../shared/page-frame';
+import { FamilyLoading, FunctionNotOpen } from '../../../shared/family/with-function';
 import { placeName } from '../../../shared/place-words';
 import { placesQuery } from '../../../shared/places';
 
@@ -46,7 +44,7 @@ function usePlaceLabel(place: Place | null): string | null {
 }
 
 /** Adding and changing a task open its sheet; removing one asks first, then takes it off. */
-function usePlanActions(proof: FamilyProof, occasionId: string) {
+function usePlanActions(occasionId: string) {
   const t = useTranslations('occasion.task');
   const words = useOccasionWords();
   const router = useRouter();
@@ -67,9 +65,9 @@ function usePlanActions(proof: FamilyProof, occasionId: string) {
         yes: t('remove'),
         no: t('keep'),
         onYes: () => {
-          void removeTask(proof, occasionId, task.id).then(async (result) => {
+          void removeTask(occasionId, task.id).then(async (result) => {
             await queryClient.invalidateQueries({
-              queryKey: occasionKeys.plan(proof.phone, occasionId),
+              queryKey: occasionKeys.plan(occasionId),
             });
             toast.show(
               result.ok
@@ -87,14 +85,10 @@ function usePlanActions(proof: FamilyProof, occasionId: string) {
  * The function's guests for whoever invites them (decision 1121): the headcount, the sheet that
  * invites one more, and the households a tap away.
  */
-function useOccasionGuests(
-  proof: FamilyProof,
-  occasionId: string,
-  access: Occasion['access'] | undefined,
-) {
+function useOccasionGuests(occasionId: string, access: Occasion['access'] | undefined) {
   const router = useRouter();
   const invites = access !== undefined && occasionCan(access, 'GUESTS');
-  const calls = functionGuests(proof, occasionId);
+  const calls = functionGuests(occasionId);
   const guests = useQuery({ ...guestsQuery(calls), enabled: invites });
 
   return {
@@ -111,34 +105,33 @@ function useOccasionGuests(
   };
 }
 
-type OccasionPageProps = { proof: FamilyProof; occasionId: string };
+type OccasionPageProps = { occasionId: string };
 
 type TickArgs = { task: PlanTask; isDone: boolean };
 
-function OccasionPage({ proof, occasionId }: OccasionPageProps) {
+function OccasionPage({ occasionId }: OccasionPageProps) {
   const t = useTranslations('occasion');
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const occasion = useQuery(occasionQuery(proof, occasionId));
-  const plan = useQuery(occasionPlanQuery(proof, occasionId));
+  const occasion = useQuery(occasionQuery(occasionId));
+  const plan = useQuery(occasionPlanQuery(occasionId));
   const access = occasion.data?.access;
   const seesVendors =
     access !== undefined &&
     (access.role === 'HOST' ||
       access.permissions.includes('VENDORS') ||
       access.permissions.includes('MONEY'));
-  const vendors = useQuery({ ...occasionVendorsQuery(proof, occasionId), enabled: seesVendors });
-  const guests = useOccasionGuests(proof, occasionId, access);
+  const vendors = useQuery({ ...occasionVendorsQuery(occasionId), enabled: seesVendors });
+  const guests = useOccasionGuests(occasionId, access);
   const place = usePlaceLabel(occasion.data?.place ?? null);
   const tick = useMutation({
-    mutationFn: ({ task, isDone }: TickArgs) => tickTask(proof, occasionId, task.id, isDone),
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: occasionKeys.plan(proof.phone, occasionId) }),
+    mutationFn: ({ task, isDone }: TickArgs) => tickTask(occasionId, task.id, isDone),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: occasionKeys.plan(occasionId) }),
     onError: () => {
       toast.show({ variant: 'danger', label: t('tickFailed') });
     },
   });
-  const planActions = usePlanActions(proof, occasionId);
+  const planActions = usePlanActions(occasionId);
   const pull = usePull(() =>
     Promise.all([occasion.refetch(), plan.refetch(), vendors.refetch(), guests.refetch()]),
   );
@@ -165,25 +158,17 @@ function OccasionPage({ proof, occasionId }: OccasionPageProps) {
 }
 
 /**
- * A function planned on Mela (K1.7's first step, decision 1114), opened from the Functions tab by
- * whichever number on this phone belongs to it. A palace booking's own function opens on the
- * family's page instead, which it is the same function as (decision 1112).
+ * A function planned on Mela (K1.7's first step, decision 1114), opened from the Functions tab, a
+ * push or a link, once the account is found on it (decision 1127). A palace booking's own function
+ * opens on the family's page instead, which it is the same function as (decision 1112).
  */
 export default function OccasionRoute() {
-  const t = useTranslations('occasion');
   const { id } = useLocalSearchParams<{ id: string }>();
-  const home = useHomeFunctions();
-  const found = home.functions.find((each) => each.id === id);
+  const access = useAccessIn(useHomeFunctions(), id);
 
-  if (found) {
-    return <OccasionPage occasionId={id} proof={found.proof} />;
-  }
-
-  return home.isReading ? (
-    <Waiting>
-      <DetailSkeleton />
-    </Waiting>
+  return access === 'found' ? (
+    <OccasionPage occasionId={id} />
   ) : (
-    <FamilyRefused title={t('notFound')} />
+    <FunctionNotOpen access={access} retryTo={{ pathname: '/occasion/[id]', params: { id } }} />
   );
 }

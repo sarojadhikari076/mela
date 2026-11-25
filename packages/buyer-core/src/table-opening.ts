@@ -1,11 +1,13 @@
 import type { BookingStatus, DelegatePermission, FamilyBooking } from '@mela/contracts';
 
-import { isWithinOfflineWindow, proofNumber, waitingCount, type TableBook } from './gift-table.js';
+import { isWithinOfflineWindow, waitingCount, type TableBook } from './gift-table.js';
 
 /**
  * Whether the gift table opens on a phone (P2d, decision 952), the storefront's and Mela's alike:
- * from Mela's answer with signal, which says afresh whether this number may write; from the phone's
- * own book without, for the number that wrote it, within the offline window.
+ * from Mela's answer with signal, which says afresh whether this writer may write; from the phone's
+ * own book without, for the writer who wrote it, within the offline window. A writer is whoever
+ * the phone writes as: on the storefront the number a family proof is for, in Mela the signed-in
+ * account (decision 1127).
  */
 
 /** What a family's page offers about gifts: the table to write at, the ledger to read. */
@@ -37,7 +39,7 @@ export type TableOpening =
   | { state: 'notAllowed' }
   | { state: 'closed' }
   | { state: 'unreachable' }
-  /** Another number's gifts are waiting on this phone, and only that number may send them. */
+  /** Another writer's gifts are waiting on this phone, and only that writer may send them. */
   | { state: 'otherWriter'; waiting: number }
   | { state: 'ready' };
 
@@ -49,8 +51,8 @@ export type OpenedTable = {
   shouldForget?: boolean;
 };
 
-/** What Mela is asked with: the proof, its number, and that number's book on this phone. */
-export type TableAsk = { token: string; writer: string; mine: TableBook | null };
+/** Who Mela is asked about: the writer, and that writer's book on this phone. */
+export type TableAsk = { writer: string; mine: TableBook | null };
 
 /** Mela's read of the family's page, or the status it refused with: null when nothing answered. */
 export type TableAnswer = { booking: FamilyBooking } | { status: number | null };
@@ -60,21 +62,24 @@ const NOT_FOUND = 404;
 
 type Shut = Exclude<TableOpening['state'], 'otherWriter' | 'ready'>;
 
-const shut = (state: Shut): OpenedTable => ({ opening: { state }, book: null, isOnline: true });
+/** A table that doesn't open, and why. */
+export const shutTable = (state: Shut): OpenedTable => ({
+  opening: { state },
+  book: null,
+  isOnline: true,
+});
 
 /**
- * Before asking Mela: no proof opens the gate, and another number's unsent gifts keep this one
- * out, since only the number that wrote them may send them. Otherwise, who to ask about.
+ * Before asking Mela: nobody to write as opens the gate, and another writer's unsent gifts keep
+ * this one out, since only the writer who wrote them may send them. Otherwise, who to ask about.
  */
 export function beforeOpening(
-  token: string | null,
+  writer: string | null,
   kept: TableBook | null,
 ): OpenedTable | TableAsk {
-  if (!token) {
-    return shut('gate');
+  if (!writer) {
+    return shutTable('gate');
   }
-
-  const writer = proofNumber(token);
 
   if (kept && kept.writer !== writer && waitingCount(kept) > 0) {
     return {
@@ -84,19 +89,19 @@ export function beforeOpening(
     };
   }
 
-  return { token, writer, mine: kept?.writer === writer ? kept : null };
+  return { writer, mine: kept?.writer === writer ? kept : null };
 }
 
-/** The table from Mela's answer: writable by this number on an agreed function, or why not. */
+/** The table from Mela's answer: writable by this writer on an agreed function, or why not. */
 function fromBooking(booking: FamilyBooking, { writer, mine }: TableAsk, now: Date): OpenedTable {
   const access = giftsAccess(booking.access.permissions, booking.status);
 
   if (!access.writes) {
-    return shut('notAllowed');
+    return shutTable('notAllowed');
   }
 
   if (!access.isOpen) {
-    return shut('closed');
+    return shutTable('closed');
   }
 
   return {
@@ -130,8 +135,8 @@ export function openedTable(answer: TableAnswer, ask: TableAsk, now: Date): Open
   }
 
   if (answer.status === UNAUTHORISED) {
-    return { ...shut('gate'), shouldForget: true };
+    return { ...shutTable('gate'), shouldForget: true };
   }
 
-  return shut(answer.status === NOT_FOUND ? 'missing' : 'unreachable');
+  return shutTable(answer.status === NOT_FOUND ? 'missing' : 'unreachable');
 }

@@ -11,14 +11,14 @@ import { occasionQuery } from '../../../shared/family/occasions-api';
 type HouseholdProps = OccasionSheetArgs & { householdId?: string };
 
 /** The form, once the number that opens the function is known. */
-function Household({ proof, occasionId, householdId }: HouseholdProps) {
+function Household({ occasionId, householdId }: HouseholdProps) {
   const t = useTranslations('family.guests');
   const words = useOccasionWords();
-  const occasion = useQuery(occasionQuery(proof, occasionId));
+  const occasion = useQuery(occasionQuery(occasionId));
 
   return (
     <HouseholdSaver
-      calls={functionGuests(proof, occasionId)}
+      calls={functionGuests(occasionId)}
       householdId={householdId}
       shareText={(link) =>
         t('shareFunctionText', { function: occasion.data ? words.name(occasion.data) : '', link })

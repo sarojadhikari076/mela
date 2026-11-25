@@ -755,7 +755,9 @@ personal workspace. Each slice is whole across the API, the dashboard and Mela.
   contacts (search, tags, many at once); a household remembers its contact; a contact's history
   (functions, answers; sagun given and received with A6's sagun book); a past function's guests
   kept as contacts; in the account's export and erasure
-- [ ] A5, Mela on the account: its Functions from the account, the contacts picker when inviting
+- [x] A5, Mela on the account (decision 1127): its Functions from the account's session, signing
+  in where a family code was; the gift table writing as the account; the contacts picker and
+  "Keep as contacts" on every guest list
 - [ ] A6, the rest of the pack in Mine: the sagun book and gift table, the page from abroad; the
   storefront keeps only the household's link, the page from abroad and the hall screen
 

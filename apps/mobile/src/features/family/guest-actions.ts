@@ -7,6 +7,8 @@ import { useRouter } from 'expo-router';
 import { Share } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { addressBookQuery, keepAsContacts } from '../../shared/family/contacts-calls';
+import { useFunctionWords } from '../../shared/family/function-words';
 import type { GuestsCalls } from '../../shared/family/guests-calls';
 import { useProblemWords } from '../../shared/problem-words';
 
@@ -25,7 +27,9 @@ type GuestActionsArgs = {
  */
 export function useGuestActions({ calls, shareText, canText }: GuestActionsArgs) {
   const t = useTranslations('family.guests');
+  const contactWords = useTranslations('family.contacts');
   const words = useTranslations('common');
+  const digits = useFunctionWords().digits;
   const problemWords = useProblemWords();
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -59,8 +63,31 @@ export function useGuestActions({ calls, shareText, canText }: GuestActionsArgs)
     });
   };
 
+  /** The households kept as the account's contacts (decision 1127), with how many were new. */
+  const keep = async () => {
+    const result = await keepAsContacts(calls.occasionId);
+
+    if (!result.ok) {
+      toast.show({ variant: 'danger', label: problemWords(result) });
+      return;
+    }
+
+    toast.show({
+      variant: 'success',
+      label: contactWords('kept', { count: result.kept, shown: digits(String(result.kept)) }),
+    });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: addressBookQuery.queryKey }),
+      ...calls.keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    ]);
+  };
+
   return {
     send,
+    keep,
+    fromContacts: () => {
+      router.push(calls.contactsSheet);
+    },
     /** Everything that may be done to one household, as iOS's action sheet offers it. */
     open: (household: HouseholdView) => {
       const textsIt = canText && household.phone !== null && household.textedAt === null;

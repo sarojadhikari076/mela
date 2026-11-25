@@ -1,5 +1,4 @@
 import {
-  accountControllerFamilySessions,
   attempt,
   familyAbroadControllerRead,
   familyControllerList,
@@ -10,8 +9,6 @@ import {
 import { familyFailure, type FamilyFailure } from '@mela/buyer-core';
 import {
   abroadSettingsSchema,
-  accountFamilySessionsSchema,
-  FAMILY_TOKEN_HEADER,
   familyBookingListSchema,
   familyBookingSchema,
   giftLedgerSchema,
@@ -20,11 +17,6 @@ import { queryOptions } from '@tanstack/react-query';
 import type { z } from 'zod';
 
 import { api } from '../session';
-
-import type { FamilyProof } from './kept-proofs';
-
-/** The header the family's proof goes in, so no address or log ever holds it (decision 923). */
-export const familyHeaders = (token: string) => ({ [FAMILY_TOKEN_HEADER]: token });
 
 /** A family call the API refused or nobody answered, with what that means for the page. */
 export class FamilyCallFailed extends Error {
@@ -41,7 +33,7 @@ export class FamilyCallFailed extends Error {
   }
 }
 
-/** What a failed read means: a refusal of the proof, a page not there, or no answer. */
+/** What a failed read means: signed out, a page not there, or no answer. */
 export const failureOf = (error: unknown): FamilyFailure =>
   error instanceof FamilyCallFailed ? error.failure : 'unreachable';
 
@@ -64,49 +56,33 @@ export const retryUnlessRefused = (count: number, error: unknown) =>
   failureOf(error) === 'unreachable' && count < 2;
 
 /**
- * Each family read is kept by the number that opened it, not by its proof: the account mints a
- * fresh proof each time it's asked, and a key with the proof in it would never be read again.
+ * Every family read, on the signed-in account's session (decision 1127), which reaches what the
+ * account's proved mobiles are on (decision 1124). Each account keeps its answers in its own
+ * database (decision 994), so the keys need not name it.
  */
 export const familyKeys = {
   all: ['family'] as const,
-  ofPhone: (phone: string) => ['family', phone] as const,
-  list: (phone: string) => ['family', phone, 'list'] as const,
-  booking: (phone: string, id: string) => ['family', phone, 'booking', id] as const,
-  guests: (phone: string, id: string) => ['family', phone, 'guests', id] as const,
-  ledger: (phone: string, id: string) => ['family', phone, 'ledger', id] as const,
-  abroad: (phone: string, id: string) => ['family', phone, 'abroad', id] as const,
+  list: ['family', 'list'] as const,
+  booking: (id: string) => ['family', 'booking', id] as const,
+  guests: (id: string) => ['family', 'guests', id] as const,
+  ledger: (id: string) => ['family', 'ledger', id] as const,
+  abroad: (id: string) => ['family', 'abroad', id] as const,
 };
 
-/** A proof for each of the account's proved mobiles a palace booking knows (decision 923). */
-export const accountFamilySessionsQuery = queryOptions({
-  queryKey: ['account', 'family-sessions'],
-  queryFn: async () => {
-    const result = await attempt(() => accountControllerFamilySessions({ client: api }));
-
-    if (!result.ok) {
-      throw new FamilyCallFailed(result.status, result.code);
-    }
-
-    return accountFamilySessionsSchema.parse(result.data).items;
-  },
+/** Every palace function the account's mobiles reach, at any venue, the soonest first. */
+export const familyListQuery = queryOptions({
+  queryKey: familyKeys.list,
+  queryFn: () =>
+    read(() => attempt(() => familyControllerList({ client: api })), familyBookingListSchema).then(
+      ({ bookings }) => bookings,
+    ),
+  retry: retryUnlessRefused,
 });
 
-/** Every function a number reaches, at any venue, the soonest first. */
-export const familyListQuery = ({ phone, token }: FamilyProof) =>
+/** One function as the account reads it: the host sees everything, a delegate what they may. */
+export const familyBookingQuery = (bookingId: string) =>
   queryOptions({
-    queryKey: familyKeys.list(phone),
-    queryFn: () =>
-      read(
-        () => attempt(() => familyControllerList({ client: api, headers: familyHeaders(token) })),
-        familyBookingListSchema,
-      ).then(({ bookings }) => bookings),
-    retry: retryUnlessRefused,
-  });
-
-/** One function as this number reads it: the host sees everything, a delegate what they may. */
-export const familyBookingQuery = ({ phone, token }: FamilyProof, bookingId: string) =>
-  queryOptions({
-    queryKey: familyKeys.booking(phone, bookingId),
+    queryKey: familyKeys.booking(bookingId),
     queryFn: () =>
       read(
         () =>
@@ -114,7 +90,6 @@ export const familyBookingQuery = ({ phone, token }: FamilyProof, bookingId: str
             familyControllerView({
               client: api,
               path: { bookingId },
-              headers: familyHeaders(token),
             }),
           ),
         familyBookingSchema,
@@ -122,10 +97,10 @@ export const familyBookingQuery = ({ phone, token }: FamilyProof, bookingId: str
     retry: retryUnlessRefused,
   });
 
-/** The sagun ledger, for the host and `GIFTS`, on a proof from the last day (decision 955). */
-export const giftLedgerQuery = ({ phone, token }: FamilyProof, bookingId: string) =>
+/** The sagun ledger, for the host and `GIFTS`, on a mobile proved in the last day (decision 955). */
+export const giftLedgerQuery = (bookingId: string) =>
   queryOptions({
-    queryKey: familyKeys.ledger(phone, bookingId),
+    queryKey: familyKeys.ledger(bookingId),
     queryFn: () =>
       read(
         () =>
@@ -133,7 +108,6 @@ export const giftLedgerQuery = ({ phone, token }: FamilyProof, bookingId: string
             giftsControllerRead({
               client: api,
               path: { bookingId },
-              headers: familyHeaders(token),
             }),
           ),
         giftLedgerSchema,
@@ -142,9 +116,9 @@ export const giftLedgerQuery = ({ phone, token }: FamilyProof, bookingId: string
   });
 
 /** The host's page from abroad, its blessings waiting first (decision 958). */
-export const abroadSettingsQuery = ({ phone, token }: FamilyProof, bookingId: string) =>
+export const abroadSettingsQuery = (bookingId: string) =>
   queryOptions({
-    queryKey: familyKeys.abroad(phone, bookingId),
+    queryKey: familyKeys.abroad(bookingId),
     queryFn: () =>
       read(
         () =>
@@ -152,7 +126,6 @@ export const abroadSettingsQuery = ({ phone, token }: FamilyProof, bookingId: st
             familyAbroadControllerRead({
               client: api,
               path: { bookingId },
-              headers: familyHeaders(token),
             }),
           ),
         abroadSettingsSchema,

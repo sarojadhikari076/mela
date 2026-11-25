@@ -12,10 +12,10 @@ import {
   type FunctionPageProps,
 } from '../../../shared/family/with-function';
 
-function Money({ proof, bookingId }: FunctionPageProps) {
+function Money({ bookingId }: FunctionPageProps) {
   const router = useRouter();
   const t = useTranslations('family.money');
-  const booking = useQuery(familyBookingQuery(proof, bookingId));
+  const booking = useQuery(familyBookingQuery(bookingId));
   const { data } = booking;
 
   return (

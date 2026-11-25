@@ -27,37 +27,30 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { api } from '../session';
 
-import { familyHeaders, FamilyCallFailed, read, retryUnlessRefused } from './family-api';
-import type { FamilyProof } from './kept-proofs';
+import { FamilyCallFailed, read, retryUnlessRefused } from './family-api';
 
-/**
- * A family's functions (ADR 0013), kept under the number that opened them beside its palace
- * bookings, so forgetting a number forgets both (`familyKeys.ofPhone`).
- */
+/** A family's functions (ADR 0013), on the account's session beside its palace bookings. */
 export const occasionKeys = {
-  list: (phone: string) => ['family', phone, 'occasions'] as const,
-  one: (phone: string, id: string) => ['family', phone, 'occasion', id] as const,
-  plan: (phone: string, id: string) => ['family', phone, 'occasion', id, 'plan'] as const,
-  vendors: (phone: string, id: string) => ['family', phone, 'occasion', id, 'vendors'] as const,
-  guests: (phone: string, id: string) => ['family', phone, 'occasion', id, 'guests'] as const,
+  list: ['family', 'occasions'] as const,
+  one: (id: string) => ['family', 'occasion', id] as const,
+  plan: (id: string) => ['family', 'occasion', id, 'plan'] as const,
+  vendors: (id: string) => ['family', 'occasion', id, 'vendors'] as const,
+  guests: (id: string) => ['family', 'occasion', id, 'guests'] as const,
 };
 
-/** Every function a number belongs to, as host or co-host: what comes next first. */
-export const occasionListQuery = ({ phone, token }: FamilyProof) =>
-  queryOptions({
-    queryKey: occasionKeys.list(phone),
-    queryFn: () =>
-      read(
-        () =>
-          attempt(() => occasionsControllerList({ client: api, headers: familyHeaders(token) })),
-        occasionListSchema,
-      ).then(({ occasions }) => occasions),
-    retry: retryUnlessRefused,
-  });
+/** Every function the account's mobiles belong to, as host or co-host: what comes next first. */
+export const occasionListQuery = queryOptions({
+  queryKey: occasionKeys.list,
+  queryFn: () =>
+    read(() => attempt(() => occasionsControllerList({ client: api })), occasionListSchema).then(
+      ({ occasions }) => occasions,
+    ),
+  retry: retryUnlessRefused,
+});
 
-export const occasionQuery = ({ phone, token }: FamilyProof, occasionId: string) =>
+export const occasionQuery = (occasionId: string) =>
   queryOptions({
-    queryKey: occasionKeys.one(phone, occasionId),
+    queryKey: occasionKeys.one(occasionId),
     queryFn: () =>
       read(
         () =>
@@ -65,7 +58,6 @@ export const occasionQuery = ({ phone, token }: FamilyProof, occasionId: string)
             occasionsControllerRead({
               client: api,
               path: { occasionId },
-              headers: familyHeaders(token),
             }),
           ),
         occasionSchema,
@@ -73,9 +65,9 @@ export const occasionQuery = ({ phone, token }: FamilyProof, occasionId: string)
     retry: retryUnlessRefused,
   });
 
-export const occasionPlanQuery = ({ phone, token }: FamilyProof, occasionId: string) =>
+export const occasionPlanQuery = (occasionId: string) =>
   queryOptions({
-    queryKey: occasionKeys.plan(phone, occasionId),
+    queryKey: occasionKeys.plan(occasionId),
     queryFn: () =>
       read(
         () =>
@@ -83,7 +75,6 @@ export const occasionPlanQuery = ({ phone, token }: FamilyProof, occasionId: str
             occasionPlanControllerReadPlan({
               client: api,
               path: { occasionId },
-              headers: familyHeaders(token),
             }),
           ),
         occasionPlanSchema,
@@ -92,9 +83,9 @@ export const occasionPlanQuery = ({ phone, token }: FamilyProof, occasionId: str
   });
 
 /** The vendors, with their sums only for a member who may see the money. */
-export const occasionVendorsQuery = ({ phone, token }: FamilyProof, occasionId: string) =>
+export const occasionVendorsQuery = (occasionId: string) =>
   queryOptions({
-    queryKey: occasionKeys.vendors(phone, occasionId),
+    queryKey: occasionKeys.vendors(occasionId),
     queryFn: () =>
       read(
         () =>
@@ -102,7 +93,6 @@ export const occasionVendorsQuery = ({ phone, token }: FamilyProof, occasionId: 
             occasionMoneyControllerListVendors({
               client: api,
               path: { occasionId },
-              headers: familyHeaders(token),
             }),
           ),
         occasionVendorListSchema,
@@ -111,17 +101,11 @@ export const occasionVendorsQuery = ({ phone, token }: FamilyProof, occasionId: 
   });
 
 /** Ticks a task off, or back on; thrown as what the screen should say if refused. */
-export async function tickTask(
-  { token }: FamilyProof,
-  occasionId: string,
-  taskId: string,
-  isDone: boolean,
-): Promise<void> {
+export async function tickTask(occasionId: string, taskId: string, isDone: boolean): Promise<void> {
   const result = await attempt(() =>
     occasionPlanControllerChangeTask({
       client: api,
       path: { occasionId, taskId },
-      headers: familyHeaders(token),
       body: { isDone },
     }),
   );
@@ -156,11 +140,9 @@ export const saaitQuery = (kind: OccasionKind) =>
     staleTime: DAY_MS,
   });
 
-/** Starts a function with the number as its host; refused, what the API said. */
-export async function startOccasion({ token }: FamilyProof, body: CreateOccasion) {
-  const result = await attempt(() =>
-    occasionsControllerStart({ client: api, headers: familyHeaders(token), body }),
-  );
+/** Starts a function with the account's mobile as its host; refused, what the API said. */
+export async function startOccasion(body: CreateOccasion) {
+  const result = await attempt(() => occasionsControllerStart({ client: api, body }));
 
   return result.ok
     ? ({ ok: true, occasion: occasionSchema.parse(result.data) } as const satisfies {
@@ -171,38 +153,30 @@ export async function startOccasion({ token }: FamilyProof, body: CreateOccasion
 }
 
 /** Adds a task to the plan (PLAN); the call's own result, for the form to say a refusal. */
-export const addTask = ({ token }: FamilyProof, occasionId: string, body: NewPlanTask) =>
+export const addTask = (occasionId: string, body: NewPlanTask) =>
   attempt(() =>
     occasionPlanControllerAddTask({
       client: api,
       path: { occasionId },
-      headers: familyHeaders(token),
       body,
     }),
   );
 
 /** Changes a task: its words, its day, who has it (PLAN). */
-export const changeTask = (
-  { token }: FamilyProof,
-  occasionId: string,
-  taskId: string,
-  body: PlanTaskChange,
-) =>
+export const changeTask = (occasionId: string, taskId: string, body: PlanTaskChange) =>
   attempt(() =>
     occasionPlanControllerChangeTask({
       client: api,
       path: { occasionId, taskId },
-      headers: familyHeaders(token),
       body,
     }),
   );
 
 /** Takes a task off the plan (PLAN). */
-export const removeTask = ({ token }: FamilyProof, occasionId: string, taskId: string) =>
+export const removeTask = (occasionId: string, taskId: string) =>
   attempt(() =>
     occasionPlanControllerRemoveTask({
       client: api,
       path: { occasionId, taskId },
-      headers: familyHeaders(token),
     }),
   );

@@ -70,6 +70,7 @@ export {
   giftsAccess,
   isGiftTableOpen,
   openedTable,
+  shutTable,
   type GiftsAccess,
   type OpenedTable,
   type TableAnswer,

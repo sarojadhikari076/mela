@@ -82,7 +82,9 @@ storefront (1040); tickets kept on the phone without an account (1041); and the 
 guests rows below (1042 to 1045); help and rights (1048, 1049, 1051); pushes (1050); and a
 family's own functions planned on Mela in the Functions tab, each with its plan to tick off, its
 ceremonies and its vendors and money (1114, K1.7's first step), starting one (1115), and its
-plan kept on the phone (1117).
+plan kept on the phone (1117). Since A5 (1127) every function is the account's, read on its
+session: signed out, Functions asks to sign in, and every guest list invites from the account's
+contacts.
 
 | Area | Screens | From | Phase |
 |---|---|---|---|
@@ -240,8 +242,8 @@ packages/
   works (decision 455).
   - Nothing is moved or merged, and no order is re-pointed.
   - A number someone merely typed on an order still reaches nothing.
-- **Family pages.** A proved mobile also opens the family pages that number reaches, without
-  another code: the family's seven-day proof is issued from the session.
+- **Family pages.** A proved mobile also opens the family pages and functions that number
+  reaches, on the account's session (decisions 1124, 1127); Mela keeps no family proof of its own.
 - **Guest checkout stays.** A guest's order appears in the account once its contact is proved.
 - **Deleting and exporting.** Both run through the existing self-service erasure and export, keyed
   by the account's proved contacts, in the app and on the web. Apple requires deletion inside the

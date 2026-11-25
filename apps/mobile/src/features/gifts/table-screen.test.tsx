@@ -59,9 +59,9 @@ describe('the gift table (doc 22’s P2d) in Mela', () => {
     expect(screen.getByText('Every gift written here is with Mela.')).toBeTruthy();
   });
 
-  it('keeps another number out while the gifts it wrote wait to be sent', async () => {
+  it('keeps another account out while the gifts it wrote wait to be sent (1127)', async () => {
     await show({ opening: { state: 'otherWriter', waiting: 3 }, book: null });
 
-    expect(screen.getByText('3 gifts written here by another number are waiting')).toBeTruthy();
+    expect(screen.getByText('3 gifts written here by another account are waiting')).toBeTruthy();
   });
 });

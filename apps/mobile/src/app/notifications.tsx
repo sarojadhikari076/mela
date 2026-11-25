@@ -6,7 +6,8 @@ import { Stack } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
 import { NotificationsScreen } from '../features/notifications/notifications-screen';
-import { accountFamilySessionsQuery } from '../shared/family/family-api';
+import { useFamilyReach } from '../shared/family/use-family';
+import { useHomeFunctions } from '../shared/family/use-occasions';
 import { api, useCurrentSession } from '../shared/session';
 
 const preferencesQuery = preferencesQueryOf(api);
@@ -17,7 +18,8 @@ export default function NotificationsRoute() {
   const { isSignedIn } = useCurrentSession();
   const permission = useQuery(pushPermissionQuery).data;
   const preferences = useQuery({ ...preferencesQuery, enabled: isSignedIn }).data;
-  const families = useQuery({ ...accountFamilySessionsQuery, enabled: isSignedIn }).data;
+  // A family's pushes are offered to an account on a function, a palace's or its own.
+  const hasFunctions = useFamilyReach().functions.length + useHomeFunctions().functions.length > 0;
   const askForPushes = useAskForPushes();
   const change = useChangePreference(api, t('failed'));
 
@@ -26,7 +28,7 @@ export default function NotificationsRoute() {
       <Stack.Screen options={{ title: t('title') }} />
       <NotificationsScreen
         canTakePushes={CAN_TAKE_PUSHES}
-        hasFunctions={(families?.length ?? 0) > 0}
+        hasFunctions={hasFunctions}
         onAsk={() => {
           void askForPushes();
         }}

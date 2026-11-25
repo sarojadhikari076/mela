@@ -1,6 +1,5 @@
 import { occasionCan } from '@mela/contracts';
 import { usePull } from '@mela/native/pull';
-import { DetailSkeleton } from '@mela/native/ui/skeletons';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
@@ -10,21 +9,24 @@ import { GuestsScreen } from '../../../features/family/guests-screen';
 import { OccasionTitle } from '../../../features/occasion/occasion-title';
 import { useOccasionWords } from '../../../features/occasion/occasion-words';
 import { functionGuests, guestsQuery } from '../../../shared/family/guests-calls';
-import type { FamilyProof } from '../../../shared/family/kept-proofs';
 import { occasionQuery } from '../../../shared/family/occasions-api';
+import { useAccessIn } from '../../../shared/family/use-family';
 import { useHomeFunctions } from '../../../shared/family/use-occasions';
-import { FamilyLoading, FamilyRefused } from '../../../shared/family/with-function';
-import { Waiting } from '../../../shared/page-frame';
+import {
+  FamilyLoading,
+  FamilyRefused,
+  FunctionNotOpen,
+} from '../../../shared/family/with-function';
 
-type OccasionGuestsProps = { proof: FamilyProof; occasionId: string };
+type OccasionGuestsProps = { occasionId: string };
 
-function OccasionGuests({ proof, occasionId }: OccasionGuestsProps) {
+function OccasionGuests({ occasionId }: OccasionGuestsProps) {
   const router = useRouter();
   const t = useTranslations('family.guests');
   const words = useOccasionWords();
-  const occasion = useQuery(occasionQuery(proof, occasionId));
+  const occasion = useQuery(occasionQuery(occasionId));
   const invites = occasion.data !== undefined && occasionCan(occasion.data.access, 'GUESTS');
-  const calls = functionGuests(proof, occasionId);
+  const calls = functionGuests(occasionId);
   const guests = useQuery({ ...guestsQuery(calls), enabled: invites });
   const pull = usePull(() => Promise.all([occasion.refetch(), guests.refetch()]));
   const actions = useGuestActions({
@@ -45,6 +47,8 @@ function OccasionGuests({ proof, occasionId }: OccasionGuestsProps) {
           onAdd={() => {
             router.push(calls.sheet());
           }}
+          onFromContacts={actions.fromContacts}
+          onKeep={() => void actions.keep()}
           onOpen={actions.open}
           onRefresh={pull.onRefresh}
           onRetry={() => {
@@ -63,20 +67,12 @@ function OccasionGuests({ proof, occasionId }: OccasionGuestsProps) {
  * family's guests are: each its own link sent from this phone, and its pass once it answers.
  */
 export default function OccasionGuestsRoute() {
-  const occasionWords = useTranslations('occasion');
   const { id } = useLocalSearchParams<{ id: string }>();
-  const home = useHomeFunctions();
-  const found = home.functions.find((each) => each.id === id);
+  const access = useAccessIn(useHomeFunctions(), id);
 
-  if (found) {
-    return <OccasionGuests occasionId={id} proof={found.proof} />;
-  }
-
-  return home.isReading ? (
-    <Waiting>
-      <DetailSkeleton />
-    </Waiting>
+  return access === 'found' ? (
+    <OccasionGuests occasionId={id} />
   ) : (
-    <FamilyRefused title={occasionWords('notFound')} />
+    <FunctionNotOpen access={access} retryTo={{ pathname: '/occasion/[id]', params: { id } }} />
   );
 }

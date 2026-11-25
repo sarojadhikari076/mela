@@ -1,10 +1,9 @@
+import type { FamilyBookingSummary, OccasionSummary } from '@mela/contracts';
 import { ListCard, ListRow } from '@mela/native/ui/row';
 import { Section } from '@mela/native/ui/section';
 import { useTranslations } from 'use-intl';
 
 import { FunctionLeaf } from '../../shared/family/function-leaf';
-import type { ReachedFunction } from '../../shared/family/reach';
-import type { ReachedOccasion } from '../../shared/family/reached-occasions';
 
 import { groupFunctions } from './function-groups';
 
@@ -54,11 +53,11 @@ const latestFirst = (rows: FunctionRow[]) =>
   rows.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
 
 type RowsInput = {
-  functions: readonly ReachedFunction[];
-  plans: readonly ReachedOccasion[];
+  functions: readonly FamilyBookingSummary[];
+  plans: readonly OccasionSummary[];
   today: string;
-  onOpen: (fn: ReachedFunction) => void;
-  onOpenPlan: (occasion: ReachedOccasion) => void;
+  onOpen: (fn: FamilyBookingSummary) => void;
+  onOpenPlan: (occasion: OccasionSummary) => void;
 };
 
 /**
@@ -69,7 +68,7 @@ export function useFunctionRows({ functions, plans, today, onOpen, onOpenPlan }:
   const family = useTranslations('family');
   const t = useTranslations('occasion');
   const { upcoming, past } = groupFunctions(functions, today);
-  const palaceRow = (fn: ReachedFunction): FunctionRow => ({
+  const palaceRow = (fn: FamilyBookingSummary): FunctionRow => ({
     key: fn.id,
     date: fn.date,
     title: fn.familyName,
@@ -80,7 +79,7 @@ export function useFunctionRows({ functions, plans, today, onOpen, onOpenPlan }:
       onOpen(fn);
     },
   });
-  const planRow = (occasion: ReachedOccasion): FunctionRow => ({
+  const planRow = (occasion: OccasionSummary): FunctionRow => ({
     key: occasion.id,
     date: occasion.date,
     title: occasion.title || t(`kind.${occasion.kind}`),
@@ -98,7 +97,7 @@ export function useFunctionRows({ functions, plans, today, onOpen, onOpenPlan }:
       onOpenPlan(occasion);
     },
   });
-  const isPlanning = ({ status }: ReachedOccasion) => status === 'PLANNING';
+  const isPlanning = ({ status }: OccasionSummary) => status === 'PLANNING';
 
   return {
     upcoming: soonestFirst([...upcoming.map(palaceRow), ...plans.filter(isPlanning).map(planRow)]),

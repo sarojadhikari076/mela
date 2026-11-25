@@ -42,7 +42,7 @@ function Shut({ opening, onProve, onSignOut }: ShutProps) {
     case 'gate':
       return (
         <EmptyState
-          action={{ label: t('prove'), icon: 'message', onPress: onProve }}
+          action={{ label: t('prove'), icon: 'person', onPress: onProve }}
           description={t('gateIntro')}
           icon="gift"
           title={t('gateTitle')}

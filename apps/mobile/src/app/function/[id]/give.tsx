@@ -8,12 +8,12 @@ import { useTranslations } from 'use-intl';
 
 import { BsDateField } from '../../../features/gifts/bs-date-field';
 import { GiftForm } from '../../../features/gifts/gift-form';
-import { familyHeaders, familyKeys } from '../../../shared/family/family-api';
+import { familyKeys } from '../../../shared/family/family-api';
 import { FunctionSheet, type FunctionPageProps } from '../../../shared/family/with-function';
 import { useProblemWords } from '../../../shared/problem-words';
 import { api } from '../../../shared/session';
 
-function Give({ proof, bookingId }: FunctionPageProps) {
+function Give({ bookingId }: FunctionPageProps) {
   const t = useTranslations('gifts.given');
   const form = useTranslations('gifts.form');
   const router = useRouter();
@@ -31,7 +31,6 @@ function Give({ proof, bookingId }: FunctionPageProps) {
           giftsControllerGive({
             client: api,
             path: { bookingId },
-            headers: familyHeaders(proof.token),
             body,
           }),
         );
@@ -42,7 +41,7 @@ function Give({ proof, bookingId }: FunctionPageProps) {
         }
 
         await queryClient.invalidateQueries({
-          queryKey: familyKeys.ledger(proof.phone, bookingId),
+          queryKey: familyKeys.ledger(bookingId),
         });
         router.back();
       }}

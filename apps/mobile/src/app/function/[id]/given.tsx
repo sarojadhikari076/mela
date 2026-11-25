@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
 import { GivenScreen } from '../../../features/gifts/given-screen';
-import { familyHeaders, familyKeys, giftLedgerQuery } from '../../../shared/family/family-api';
+import { familyKeys, giftLedgerQuery } from '../../../shared/family/family-api';
 import {
   FamilyLoading,
   FamilyRefused,
@@ -17,14 +17,14 @@ import {
 import { useProblemWords } from '../../../shared/problem-words';
 import { api } from '../../../shared/session';
 
-function Given({ proof, bookingId }: FunctionPageProps) {
+function Given({ bookingId }: FunctionPageProps) {
   const t = useTranslations('gifts.given');
   const words = useTranslations('common');
   const router = useRouter();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const problemWords = useProblemWords();
-  const ledger = useQuery(giftLedgerQuery(proof, bookingId));
+  const ledger = useQuery(giftLedgerQuery(bookingId));
 
   const remove = (gift: GivenGift) => {
     confirm({
@@ -36,12 +36,11 @@ function Given({ proof, bookingId }: FunctionPageProps) {
           giftsControllerUngive({
             client: api,
             path: { bookingId, givenId: gift.id },
-            headers: familyHeaders(proof.token),
           }),
         ).then(async (result) => {
           if (result.ok) {
             await queryClient.invalidateQueries({
-              queryKey: familyKeys.ledger(proof.phone, bookingId),
+              queryKey: familyKeys.ledger(bookingId),
             });
           } else {
             toast.show({ variant: 'danger', label: problemWords(result) });

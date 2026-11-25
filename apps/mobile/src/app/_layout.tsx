@@ -90,6 +90,9 @@ const FAMILY_FORMS = [
   'occasion/[id]/household',
 ] as const;
 
+/** Picking from the account's contacts: a page sheet over the guests, with its button at its foot. */
+const CONTACT_PICKERS = ['function/[id]/from-contacts', 'occasion/[id]/from-contacts'] as const;
+
 /** Every route drawn as a short sheet, which the page behind blurs for (decision 1082). */
 const SHEETS: ReadonlySet<string> = new Set(['name', 'place', ...FAMILY_FORMS]);
 
@@ -160,6 +163,9 @@ function Routes() {
         {/* Inviting a household, or adding someone the host trusts: a short form's fitted sheet. */}
         {FAMILY_FORMS.map((name) => (
           <Stack.Screen key={name} name={name} options={FITTED_SHEET} />
+        ))}
+        {CONTACT_PICKERS.map((name) => (
+          <Stack.Screen key={name} name={name} options={{ ...header, presentation: 'modal' }} />
         ))}
         <Stack.Screen name="add-contact" options={{ ...header, title: '' }} />
         {HELP_PAGES.map((name) => (

@@ -9,7 +9,6 @@ const NOW = new Date('2026-12-05T13:00:00.000Z');
 const HOUR_MS = 3_600_000;
 const HOST = '9779841000001';
 const WRITER = '9779851000009';
-const tokenOf = (digits: string) => `1765000000.${digits}.tag`;
 
 const book = (writer: string, reachedAt = NOW): TableBook =>
   writeEntry(
@@ -61,27 +60,23 @@ function booking(overrides: Partial<FamilyBooking> = {}): FamilyBooking {
   };
 }
 
-const ask = (writer: string, mine: TableBook | null = null): TableAsk => ({
-  token: tokenOf(writer),
-  writer,
-  mine,
-});
+const ask = (writer: string, mine: TableBook | null = null): TableAsk => ({ writer, mine });
 
 describe('who may open the gift table', () => {
-  it('asks for a number first', () => {
+  it('asks who is writing first', () => {
     expect(beforeOpening(null, null)).toMatchObject({ opening: { state: 'gate' } });
   });
 
-  it('keeps another number out while the gifts it wrote are still to send', () => {
-    expect(beforeOpening(tokenOf(HOST), book(WRITER))).toMatchObject({
+  it('keeps another writer out while the gifts it wrote are still to send', () => {
+    expect(beforeOpening(HOST, book(WRITER))).toMatchObject({
       opening: { state: 'otherWriter', waiting: 1 },
     });
   });
 
-  it('asks Mela about the number’s own book, and nobody else’s', () => {
+  it('asks Mela about the writer’s own book, and nobody else’s', () => {
     const mine = book(WRITER);
 
-    expect(beforeOpening(tokenOf(WRITER), mine)).toEqual(ask(WRITER, mine));
+    expect(beforeOpening(WRITER, mine)).toEqual(ask(WRITER, mine));
   });
 
   it('opens for the table or the ledger at an agreed function, and for nobody else', () => {

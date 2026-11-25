@@ -1,14 +1,12 @@
 import { usePull } from '@mela/native/pull';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { useLedgerActions } from '../../../features/gifts/ledger-actions';
 import { useLedgerFile } from '../../../features/gifts/ledger-file';
 import { LedgerScreen } from '../../../features/gifts/ledger-screen';
 import {
-  accountFamilySessionsQuery,
   FamilyCallFailed,
   familyBookingQuery,
   giftLedgerQuery,
@@ -20,16 +18,15 @@ import {
   type FunctionPageProps,
 } from '../../../shared/family/with-function';
 
-/** The ledger refused a proof older than a day (decision 955). */
+/** The ledger refused a mobile proved more than a day ago (decision 955). */
 const isStale = (error: unknown) =>
   error instanceof FamilyCallFailed && error.code === 'FAMILY_PROOF_NOT_FRESH';
 
-function Ledger({ proof, bookingId }: FunctionPageProps) {
+function Ledger({ bookingId }: FunctionPageProps) {
   const t = useTranslations('gifts.ledger');
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const booking = useQuery(familyBookingQuery(proof, bookingId));
-  const ledger = useQuery(giftLedgerQuery(proof, bookingId));
+  const booking = useQuery(familyBookingQuery(bookingId));
+  const ledger = useQuery(giftLedgerQuery(bookingId));
   const pull = usePull(() => Promise.all([booking.refetch(), ledger.refetch()]));
   const download = useLedgerFile();
   const share = () => {
@@ -37,19 +34,10 @@ function Ledger({ proof, bookingId }: FunctionPageProps) {
       void download(ledger.data.entries, booking.data?.date ?? bookingId);
     }
   };
-  const actions = useLedgerActions({ proof, bookingId }, share);
-  const hasRenewed = useRef(false);
-  const stale = isStale(ledger.error);
+  const actions = useLedgerActions({ bookingId }, share);
 
-  // An account's proof is made afresh whenever it's asked for: ask once, then read again.
-  useEffect(() => {
-    if (stale && !hasRenewed.current) {
-      hasRenewed.current = true;
-      void queryClient.invalidateQueries({ queryKey: accountFamilySessionsQuery.queryKey });
-    }
-  }, [stale, queryClient]);
-
-  if (stale && ledger.data === undefined) {
+  // A mobile proved more than a day ago is proved again by a new code, which the gate sends.
+  if (isStale(ledger.error) && ledger.data === undefined) {
     return <NotFresh next={`/function/${bookingId}/gifts`} />;
   }
 
@@ -82,7 +70,7 @@ function Ledger({ proof, bookingId }: FunctionPageProps) {
   );
 }
 
-/** The sagun ledger, for the host and `GIFTS`, on a proof from the last day (decision 955). */
+/** The sagun ledger, for the host and `GIFTS`, on a mobile proved in the last day (decision 955). */
 export default function FunctionGiftsRoute() {
   return <FunctionPage page={Ledger} />;
 }

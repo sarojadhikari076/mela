@@ -13,20 +13,18 @@ import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
-import { familyHeaders, familyKeys } from '../../shared/family/family-api';
-import type { FamilyProof } from '../../shared/family/kept-proofs';
+import { familyKeys } from '../../shared/family/family-api';
 import { useProblemWords } from '../../shared/problem-words';
 import { api } from '../../shared/session';
 
-type LedgerArgs = { proof: FamilyProof; bookingId: string };
+type LedgerArgs = { bookingId: string };
 
 /** Sends ops on the ledger's behalf, as the gift table does, keyed so a retry writes nothing twice. */
-export const applyGiftOps = ({ proof, bookingId }: LedgerArgs, ops: GiftOp[]) =>
+export const applyGiftOps = ({ bookingId }: LedgerArgs, ops: GiftOp[]) =>
   attempt(() =>
     giftsControllerApply({
       client: api,
       path: { bookingId },
-      headers: familyHeaders(proof.token),
       body: { ops },
     }),
   );
@@ -57,7 +55,7 @@ export function useLedgerActions(args: LedgerArgs, onDownload: () => void) {
 
     toast.show({ variant: 'success', label: said });
     await queryClient.invalidateQueries({
-      queryKey: familyKeys.ledger(args.proof.phone, args.bookingId),
+      queryKey: familyKeys.ledger(args.bookingId),
     });
   };
 
@@ -110,7 +108,6 @@ export function useLedgerActions(args: LedgerArgs, onDownload: () => void) {
                 giftsControllerErase({
                   client: api,
                   path: { bookingId: args.bookingId },
-                  headers: familyHeaders(args.proof.token),
                 }),
               ).then((result) => settle(result, t('erase.done')));
             },

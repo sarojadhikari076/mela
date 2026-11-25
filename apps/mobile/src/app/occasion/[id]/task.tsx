@@ -16,13 +16,13 @@ import { useProblemWords } from '../../../shared/problem-words';
 type TaskProps = OccasionSheetArgs & { taskId?: string };
 
 /** The form, once the plan it changes is known. */
-function Task({ proof, occasionId, taskId }: TaskProps) {
+function Task({ occasionId, taskId }: TaskProps) {
   const t = useTranslations('occasion.task');
   const router = useRouter();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const problemWords = useProblemWords();
-  const plan = useQuery(occasionPlanQuery(proof, occasionId));
+  const plan = useQuery(occasionPlanQuery(occasionId));
   const task = plan.data?.tasks.find(({ id }) => id === taskId);
 
   if (plan.data === undefined || (taskId !== undefined && task === undefined)) {
@@ -39,14 +39,14 @@ function Task({ proof, occasionId, taskId }: TaskProps) {
 
     const result =
       task === undefined
-        ? await addTask(proof, occasionId, { title: input.title ?? '', ...input })
-        : await changeTask(proof, occasionId, task.id, input);
+        ? await addTask(occasionId, { title: input.title ?? '', ...input })
+        : await changeTask(occasionId, task.id, input);
 
     if (!result.ok) {
       return problemWords(result);
     }
 
-    await queryClient.invalidateQueries({ queryKey: occasionKeys.plan(proof.phone, occasionId) });
+    await queryClient.invalidateQueries({ queryKey: occasionKeys.plan(occasionId) });
     toast.show({ variant: 'success', label: task === undefined ? t('added') : t('saved') });
     router.back();
 
