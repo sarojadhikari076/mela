@@ -262,9 +262,11 @@ occasion with the booking's own id, its host the booking's number and its co-hos
 by their ids; the trigger `booking_follows` makes it once a booking is held for a family and
 follows its day, guests, name, kind, state and number; `booking_delegate_follows` keeps each
 delegate the same co-host; the pack's tables get their occasion on insert, a blessing its page's;
-and `mela_backfill_family_occasions()` makes it all for what exists. `hosts`, `gifts` and
-`abroad` still read by the booking; K1.3's second step moves them onto the occasion client, and
-K1.8 drops the old keys and the triggers.
+and `mela_backfill_family_occasions()` makes it all for what exists. The family page asks the
+function's live members who a number is (decision 1118), and `gift`, `abroad_page` and `blessing`
+are the function's tables, read and written by the occasion client with the venue's keys still
+beside (`VENUE_KEYED_OCCASION_MODELS`, decision 1119); `household` and `function_event` stay the
+venue's until K1.4 moves passes, and K1.8 drops the old keys and the triggers.
 
 A number may host twenty functions in planning at once, counted under an advisory lock on the
 number. Erasure of a proved number deletes the functions it hosts, with their ceremonies and

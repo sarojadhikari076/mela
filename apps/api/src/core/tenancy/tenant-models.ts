@@ -10,10 +10,8 @@
  * through `PrismaService`, for every tenant, as the refund sweeper and staff's queues do.
  */
 export const TENANT_MODELS: ReadonlySet<string> = new Set([
-  'AbroadPage',
   'Allocation',
   'AuditLog',
-  'Blessing',
   'Booking',
   'BookingAppointment',
   'BookingDelegate',
@@ -26,7 +24,6 @@ export const TENANT_MODELS: ReadonlySet<string> = new Set([
   'EventStaff',
   'FunctionEvent',
   'Gate',
-  'Gift',
   'GuestImport',
   'Hall',
   'HallBlock',

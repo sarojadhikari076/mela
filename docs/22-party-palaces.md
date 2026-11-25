@@ -412,7 +412,9 @@ abroad (2.19 million Nepalis, 2021 census) watch from a phone.
 
 The family's actions are never in the venue's audit log, which its admins read. No venue role has
 a route into `hosts`' tables but counts, and a test reads every venue response for a booking with
-delegates and households and finds none of their names or numbers.
+delegates and households and finds none of their names or numbers. The gifts, the page from abroad
+and its blessings are the function's own tables, which the venue's tenant client refuses outright
+(decision 1119).
 
 ## Price
 

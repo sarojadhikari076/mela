@@ -8,9 +8,9 @@ import {
 import { Injectable } from '@nestjs/common';
 
 import {
-  TenantPrismaService,
-  type TenantTransaction,
-} from '#core/tenancy/tenant-prisma.service.js';
+  OccasionPrismaService,
+  type OccasionTransaction,
+} from '#core/occasion-scope/occasion-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { FamilyPages } from '../../hosts/index.js';
@@ -51,7 +51,7 @@ export class GiftTable {
     private readonly pages: FamilyPages,
     private readonly gifts: GiftsRepository,
     private readonly seal: GiftSeal,
-    private readonly prisma: TenantPrismaService,
+    private readonly prisma: OccasionPrismaService,
     private readonly clock: Clock,
   ) {}
 
@@ -96,7 +96,7 @@ export class GiftTable {
     });
   }
 
-  private async applyOne(transaction: TenantTransaction, hand: Hand, op: GiftOp, room: Room) {
+  private async applyOne(transaction: OccasionTransaction, hand: Hand, op: GiftOp, room: Room) {
     const existing = await this.gifts.byKey(transaction, hand.bookingId, op.key);
 
     if (op.op === 'WRITE') {
@@ -126,7 +126,7 @@ export class GiftTable {
     return 'STRUCK' as const;
   }
 
-  private async write(transaction: TenantTransaction, hand: Hand, op: GiftWrite): Promise<void> {
+  private async write(transaction: OccasionTransaction, hand: Hand, op: GiftWrite): Promise<void> {
     const { key, giver, method, amountMinor, note, writtenAt } = op;
 
     await this.gifts.add(transaction, {

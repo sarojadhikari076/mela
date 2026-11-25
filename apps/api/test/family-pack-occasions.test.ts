@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import {
   FAMILY_TOKEN_HEADER,
   familyBookingListSchema,
@@ -6,10 +8,15 @@ import {
   type BookingView,
 } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
+import { ClsService } from 'nestjs-cls';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '#core/database/prisma.service.js';
+import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
+import { OccasionPrismaService } from '#core/occasion-scope/occasion-prisma.service.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { OccasionReach } from '../src/modules/occasions/index.js';
@@ -185,5 +192,72 @@ describe('the family pack opened by its function’s members (decision 1118)', (
     const own = await heldFor(delegate);
 
     expect((await listed(delegateToken)).toSorted()).toEqual([booking.id, own.id].toSorted());
+  });
+});
+
+describe('the family’s gifts and pages from abroad, on the occasion client (decision 1119)', () => {
+  const gift = (giver: string) => ({
+    op: 'WRITE',
+    key: randomUUID(),
+    giver,
+    method: 'CASH',
+    amountMinor: 500_100,
+    note: null,
+    writtenAt: new Date().toISOString(),
+  });
+
+  it('can’t be read by a venue’s tenant client, even in that venue', async () => {
+    const tenant = app.get(TenantContext);
+    const { client } = app.get(TenantPrismaService);
+
+    await app.get(ClsService).run(async () => {
+      tenant.enter(venue.id);
+
+      for (const read of [
+        () => client.gift.findMany(),
+        () => client.abroadPage.findMany(),
+        () => client.blessing.findMany(),
+      ]) {
+        await expect(read()).rejects.toThrow(/not tenant-owned/);
+      }
+    });
+  });
+
+  it('reads one function’s gifts on the occasion client, and no other function’s', async () => {
+    const [ourHost, theirHost] = [newMobile(), newMobile()];
+    const ours = await heldFor(ourHost);
+    const theirs = await heldFor(theirHost);
+
+    // Agreed, so the gift table is open; the quote and its advance are P1's, not this test's.
+    await prisma.booking.updateMany({
+      where: { id: { in: [ours.id, theirs.id] } },
+      data: { status: 'CONFIRMED', heldUntil: null },
+    });
+
+    for (const [booking, host, giver] of [
+      [ours, ourHost, 'Thapa family'],
+      [theirs, theirHost, 'Rai family'],
+    ] as const) {
+      const token = await prove(host);
+
+      await asFamily(token)
+        .send('post', `/bookings/${booking.id}/gifts/ops`, { ops: [gift(giver)] })
+        .expect(200);
+    }
+
+    const member = await prisma.occasionMember.findFirstOrThrow({
+      where: { occasionId: ours.id, role: 'HOST' },
+      select: { id: true, role: true, name: true, permissions: true },
+    });
+    // Awaited inside the context: a Prisma query runs when it is awaited, not when it is made.
+    const read = await app.get(ClsService).run(async () => {
+      app.get(OccasionContext).enter(ours.id, member);
+
+      return await app
+        .get(OccasionPrismaService)
+        .client.gift.findMany({ select: { bookingId: true } });
+    });
+
+    expect(read).toEqual([{ bookingId: ours.id }]);
   });
 });

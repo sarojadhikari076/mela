@@ -3,7 +3,11 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { OCCASION_LINKS, OCCASION_MODELS } from '../occasion-scope/occasion-models.js';
+import {
+  OCCASION_LINKS,
+  OCCASION_MODELS,
+  VENUE_KEYED_OCCASION_MODELS,
+} from '../occasion-scope/occasion-models.js';
 import { PLATFORM_REACH, TENANT_MODELS } from '../tenancy/tenant-models.js';
 
 import { PLATFORM_MODELS } from './platform-models.js';
@@ -47,7 +51,12 @@ describe('every model is a tenant’s, an occasion’s or the platform’s (ADR 
     const withOrganisation = [...schema].filter(([, body]) => has(body, 'organizationId'));
 
     expect(sorted(withOrganisation.map(([name]) => name))).toEqual(
-      sorted([...TENANT_MODELS, ...Object.keys(PLATFORM_REACH)]),
+      sorted([
+        ...TENANT_MODELS,
+        ...Object.keys(PLATFORM_REACH),
+        // The venue's keys, kept beside the occasion's until K1.8 (decision 1119).
+        ...VENUE_KEYED_OCCASION_MODELS,
+      ]),
     );
   });
 
@@ -70,6 +79,16 @@ describe('every model is a tenant’s, an occasion’s or the platform’s (ADR 
     expect(Object.entries(OCCASION_MODELS).filter(([, field]) => field === 'id')).toEqual([
       ['Occasion', 'id'],
     ]);
+  });
+
+  it('keeps the family’s gifts, pages from abroad and blessings off the tenant client (1119)', () => {
+    for (const name of ['AbroadPage', 'Blessing', 'Gift']) {
+      expect([name, OCCASION_MODELS[name], TENANT_MODELS.has(name)]).toEqual([
+        name,
+        'occasionId',
+        false,
+      ]);
+    }
   });
 
   it('gives every model reached past both clients a reason', () => {

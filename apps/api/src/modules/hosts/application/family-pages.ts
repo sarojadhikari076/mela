@@ -8,7 +8,11 @@ import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { FamilyProofs } from '#core/family-proof/family-proofs.js';
-import { OccasionMemberLookup } from '#core/occasion-scope/occasion-members.js';
+import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
+import {
+  OccasionMemberLookup,
+  type OccasionMemberAccess,
+} from '#core/occasion-scope/occasion-members.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -25,6 +29,9 @@ export type OpenedBooking = {
   access: FamilyAccess;
   delegates: DelegateView[];
 };
+
+/** Who the reader is on the booking's function, as the occasion client's context holds it. */
+type Readable = OpenedBooking & { member: OccasionMemberAccess };
 
 export const summaryOf = ({ facts, access }: OpenedBooking): FamilyBookingSummary => ({
   id: facts.id,
@@ -62,6 +69,7 @@ export class FamilyPages {
     private readonly bookings: FamilyBookings,
     private readonly delegates: DelegatesRepository,
     private readonly members: OccasionMemberLookup,
+    private readonly occasion: OccasionContext,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly proofs: FamilyProofs,
@@ -107,7 +115,12 @@ export class FamilyPages {
     return { bookings: pages.toSorted(byDay) };
   }
 
-  /** Enters the booking's venue and runs `work` for a number that reaches it, or throws 404. */
+  /**
+   * Enters the booking's venue and its function, and runs `work` for a number that reaches it, or
+   * throws 404. In both, so the venue's rows (the booking, its passes) are read by the tenant
+   * client and the family's own (its gifts, its page from abroad) by the occasion client, which
+   * no venue route has (decision 1119).
+   */
   async open<Result>(
     phone: string,
     bookingId: string,
@@ -120,11 +133,16 @@ export class FamilyPages {
     }
 
     return this.inVenue(organizationId, async () => {
-      const opened = await this.readable(bookingId, phone);
+      const readable = await this.readable(bookingId, phone);
 
-      if (!opened) {
+      if (!readable) {
         throw new FamilyBookingNotFoundError();
       }
+
+      const { member, ...opened } = readable;
+
+      this.occasion.enterProof(phone);
+      this.occasion.enter(bookingId, member);
 
       return work(opened);
     });
@@ -143,7 +161,7 @@ export class FamilyPages {
    * booking's id (decision 1105). Its status is still the booking's: a hold that lapsed back to an
    * enquiry keeps its function, but isn't the family's to open.
    */
-  private async readable(bookingId: string, phone: string): Promise<OpenedBooking | null> {
+  private async readable(bookingId: string, phone: string): Promise<Readable | null> {
     const [facts, member, delegates] = await Promise.all([
       this.bookings.facts(bookingId),
       this.members.liveMember(bookingId, phone),
@@ -151,10 +169,10 @@ export class FamilyPages {
     ]);
     const access = familyAccessOf(member);
 
-    if (!facts || !isShownToFamily(facts.status) || !access) {
+    if (!facts || !isShownToFamily(facts.status) || !access || !member) {
       return null;
     }
 
-    return { facts, access, delegates };
+    return { facts, access, delegates, member };
   }
 }

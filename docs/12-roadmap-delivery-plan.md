@@ -748,15 +748,18 @@ expand and contract, with a release and the owner's test between them.
 - [x] K1.2, co-hosts (decision 1109; `OccasionReach` reads functions, and takes in the bookings' reach with K1.3): the host as a `HOST` member row; `OccasionReach` replacing `FamilyReach`'s
   booking-only reach; texted codes only once the host has proved their number, with a daily cap
   per host; ten co-hosts at most, held under a lock
-- [ ] K1.3, moving the family pack (expand; its database half is built, decision 1112; the family page asks the function's members who a number is, 1118; the modules' reads and routes move next): an occasion for every booking with family data,
-  **taking the booking's id**, so links, pushes and gift seals stay valid and no gift is re-sealed;
-  delegates become members with their ids; `occasion_id` on households, function events, gifts,
-  abroad pages and blessings, filled from `booking_id`, with a trigger so the old release keeps
-  writing valid rows; `hosts`, `gifts` and `abroad` read through the occasion client; `/v1/family`
-  routes kept as aliases; `occasions-migration.test.ts` proving reach, gifts, passes and links the
-  same before and after
+- [x] K1.3, moving the family pack (expand; decisions 1112, 1118 and 1119): an occasion for every
+  booking with family data, **taking the booking's id**, so links, pushes and gift seals stay valid
+  and no gift is re-sealed; delegates become members with their ids; `occasion_id` on households,
+  function events, gifts, abroad pages and blessings, filled from `booking_id`, with a trigger so
+  the old release keeps writing valid rows; the family page asks the function's members who a
+  number is (1118); gifts, abroad pages and blessings read through the occasion client, no tenant
+  client reaching them (1119); `occasions-migration.test.ts` and `family-pack-occasions.test.ts`
+  proving reach, gifts, passes and links the same before and after. Households and the function's
+  event move with K1.4's passes, and the `/v1/occasions/:id` routes with K1.7's hub (1119)
 - [ ] K1.4, passes and the gate at home: the Mela-owned functions organisation; a function at home
-  issues its passes there; `FunctionDoor` and `TenantContext.enterFunctionDoor` so a co-host with
+  issues its passes there; households and the function's event onto the occasion client, the
+  venue reading its headcount and arrivals through `OccasionCounts` (decision 1119); `FunctionDoor` and `TenantContext.enterFunctionDoor` so a co-host with
   `GATE` scans that one event and no other; `/v1/occasions/:id/gate/*`; a scanner screen in Mela
   from `@mela/door-core`, the scanner UI moved into `packages/native`
 - [x] K1.5, the plan: template tasks timed from the day, assigned to members (decision 1110, built before K1.3), and its morning reminder push to Mela (decision 1116)
@@ -768,7 +771,9 @@ expand and contract, with a release and the owner's test between them.
   (its first steps are built: Mela's Functions tab lists the family's own functions beside the
   palace's, and a function's page shows its plan to tick off, its ceremonies and its vendors and
   money, decision 1114; Mela starts one, decision 1115, and keeps its plan, decision 1117; changing
-  its details, ceremonies, vendors and people stays on the web for now)
+  its details, ceremonies, vendors and people stays on the web for now); the hub's guests, sagun
+  and abroad answer at `/v1/occasions/:id/…`, the `/v1/family/bookings/:id/…` routes kept as
+  aliases until K1.8 (decision 1119)
 - [ ] K1.8, contract: `occasion_id` NOT NULL; the old booking keys, `booking_delegate` and the
   trigger dropped; the `/v1/family/bookings` aliases removed once Mela's minimum version moves;
   ADR 0013 accepted; doc 06 updated

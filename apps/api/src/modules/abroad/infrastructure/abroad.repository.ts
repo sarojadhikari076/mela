@@ -3,8 +3,8 @@ import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
+import { OccasionPrismaService } from '#core/occasion-scope/occasion-prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
-import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 /** A page as the abroad module reads it. */
 export type PageRow = {
@@ -45,25 +45,26 @@ export type NewBlessing = { name: string; message: string };
 
 /**
  * The page from abroad and its blessings (P2e), owned by `abroad`. The host's reads and writes run
- * in the venue's context by the tenant client; a guest's arrive by the page's key alone, which is
- * found across venues by the root client, as a family's number is.
+ * in the function's own context by the occasion client (decision 1119), still carrying the venue's
+ * keys until K1.8; a guest's arrive by the page's key alone, which is found across functions by
+ * the root client, as a family's number is. No tenant client reaches a page or a blessing.
  */
 @Injectable()
 export class AbroadRepository {
   constructor(
-    private readonly prisma: TenantPrismaService,
+    private readonly occasion: OccasionPrismaService,
     private readonly root: PrismaService,
     private readonly tenant: TenantContext,
   ) {}
 
-  /** Across venues: the page a link's key opens, or null. */
+  /** Across functions: the page a link's key opens, or null. */
   byKey(key: string): Promise<PageRow | null> {
     return this.root.abroadPage.findUnique({ where: { key }, select: PAGE });
   }
 
-  /** In the venue's context: the booking's page, or null before the host first saves it. */
+  /** In the function's context: its page, or null before the host first saves it. */
   ofBooking(bookingId: string): Promise<PageRow | null> {
-    return this.prisma.client.abroadPage.findFirst({ where: { bookingId }, select: PAGE });
+    return this.occasion.client.abroadPage.findFirst({ where: { bookingId }, select: PAGE });
   }
 
   /** The host's save: the first one makes the page, with its key; later ones change it. */
@@ -71,7 +72,7 @@ export class AbroadRepository {
     const existing = await this.ofBooking(bookingId);
 
     if (existing) {
-      await this.prisma.client.abroadPage.updateMany({
+      await this.occasion.client.abroadPage.updateMany({
         where: { id: existing.id },
         data: settings,
       });
@@ -79,19 +80,22 @@ export class AbroadRepository {
       return { ...existing, ...settings };
     }
 
-    return this.prisma.client.abroadPage.create({
+    return this.occasion.client.abroadPage.create({
       data: { organizationId: this.tenant.organizationId, bookingId, key, ...settings },
       select: PAGE,
     });
   }
 
   async setQr(pageId: string, sagunQrKey: string | null): Promise<void> {
-    await this.prisma.client.abroadPage.updateMany({ where: { id: pageId }, data: { sagunQrKey } });
+    await this.occasion.client.abroadPage.updateMany({
+      where: { id: pageId },
+      data: { sagunQrKey },
+    });
   }
 
   /** Every blessing on the page, for its host. */
   blessingsOf(pageId: string): Promise<BlessingRow[]> {
-    return this.prisma.client.blessing.findMany({ where: { pageId }, select: BLESSING });
+    return this.occasion.client.blessing.findMany({ where: { pageId }, select: BLESSING });
   }
 
   /** The newest shown blessings, for the page and the hall screen. */
@@ -144,7 +148,7 @@ export class AbroadRepository {
     status: Exclude<BlessingStatus, 'PENDING'>,
     now: Date,
   ): Promise<boolean> {
-    const { count } = await this.prisma.client.blessing.updateMany({
+    const { count } = await this.occasion.client.blessing.updateMany({
       where: { id, pageId },
       data: { status, decidedAt: now },
     });
