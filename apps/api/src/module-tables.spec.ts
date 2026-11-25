@@ -212,6 +212,9 @@ const FOREIGN_READS: Record<string, string> = {
     'The attendee list and its CSV are a reading of an order by its tickets, and the guest list ' +
     'counts the places an order holds. Reads only: the writes moved to `TicketsRepository`.',
   'orders:Occurrence': 'Sensitive answers are deleted once the event is over (doc 09).',
+  'occasions:Booking':
+    'A palace booking’s function is the family’s only while one of its bookings is (decision ' +
+    '1118): the bookings’ status, by the function’s id, for the plan’s morning push.',
   'orders:Organization':
     'The console’s door fees owed (decision 470) name each organisation beside its total, in one ' +
     'statement grouped by organisation and currency.',

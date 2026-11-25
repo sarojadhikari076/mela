@@ -1,12 +1,15 @@
 import {
   DELEGATE_PERMISSIONS,
+  FAMILY_BOOKING_STATUSES,
   MAX_DELEGATES,
   type BookingStatus,
   type DelegatePermission,
   type FamilyAccess,
+  type OccasionPermission,
+  type OccasionRole,
 } from '@mela/contracts';
 
-/** A delegate the host has not removed, as access is decided from it. */
+/** A delegate the host has not removed, as adding another is checked against them. */
 export type LiveDelegate = {
   id: string;
   name: string;
@@ -17,25 +20,34 @@ export type LiveDelegate = {
 /** The booking's side of it: whose number the venue took down. */
 export type HostedBooking = { familyPhone: string | null };
 
+/** A number's live row on the booking's function, as `occasions` reads it (ADR 0013). */
+export type FunctionMember = {
+  role: OccasionRole;
+  name: string;
+  permissions: readonly OccasionPermission[];
+};
+
+const isDelegatePermission = (permission: OccasionPermission): permission is DelegatePermission =>
+  (DELEGATE_PERMISSIONS as readonly OccasionPermission[]).includes(permission);
+
 /**
- * Who a proved number is on a booking (decision 924): its host, by the booking's own number, with
- * every permission; a delegate the host added, with what the host chose; or nobody. One function,
- * asked on every request, so a removed delegate or a corrected number is out at once (923).
+ * Who a proved number is on a booking (decisions 924 and 1118): read from its function's live
+ * member row, which the database keeps as the booking's number (the host, with every permission)
+ * and the delegates the host added (with what the host chose). One function, asked on every
+ * request, so a removed delegate or a corrected number is out at once (923).
  */
-export function accessOf(
-  booking: HostedBooking,
-  delegates: readonly LiveDelegate[],
-  phone: string,
-): FamilyAccess | null {
-  if (booking.familyPhone !== null && booking.familyPhone === phone) {
-    return { role: 'HOST', name: null, permissions: [...DELEGATE_PERMISSIONS] };
+export function familyAccessOf(member: FunctionMember | null): FamilyAccess | null {
+  if (member === null) {
+    return null;
   }
 
-  const delegate = delegates.find((candidate) => candidate.phone === phone);
-
-  return delegate
-    ? { role: 'DELEGATE', name: delegate.name, permissions: [...delegate.permissions] }
-    : null;
+  return member.role === 'HOST'
+    ? { role: 'HOST', name: null, permissions: [...DELEGATE_PERMISSIONS] }
+    : {
+        role: 'DELEGATE',
+        name: member.name,
+        permissions: member.permissions.filter(isDelegatePermission),
+      };
 }
 
 /**
@@ -71,12 +83,7 @@ export function delegateProblem(
   return live.length >= MAX_DELEGATES ? 'LIMIT' : null;
 }
 
-/**
- * The bookings a family reads: anything the venue has held for them. An enquiry is the venue's
- * lead, with no hall held and nothing to pay, so it isn't the family's yet.
- */
-export const FAMILY_STATUSES = ['HELD', 'CONFIRMED', 'COMPLETED', 'CANCELLED'] as const;
-
+/** Whether the family reads a booking in this state (`FAMILY_BOOKING_STATUSES`). */
 export function isShownToFamily(status: BookingStatus): boolean {
-  return (FAMILY_STATUSES as readonly BookingStatus[]).includes(status);
+  return (FAMILY_BOOKING_STATUSES as readonly BookingStatus[]).includes(status);
 }

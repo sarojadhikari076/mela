@@ -51,11 +51,6 @@ export class FamilyBookings {
     private readonly tenant: TenantContext,
   ) {}
 
-  /** Across venues: the bookings whose own number is `phone`, in the statuses asked for. */
-  hostedBy(phone: string, statuses: readonly BookingStatus[]): Promise<BookingAt[]> {
-    return this.bookings.hostedBy(phone, statuses);
-  }
-
   /** Across venues: which of these bookings are in the statuses asked for, and where. */
   standing(ids: readonly string[], statuses: readonly BookingStatus[]): Promise<BookingAt[]> {
     return this.bookings.standing(ids, statuses);

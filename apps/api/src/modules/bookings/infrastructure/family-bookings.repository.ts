@@ -48,9 +48,9 @@ function copied<Shape extends z.ZodType<Record<string, unknown>>, Key extends ke
 
 /**
  * What the family's page reads of a booking (decision 921). A family has no venue, so finding
- * their bookings by number reads across venues, as finding a buyer's orders does (decision 455),
- * through the partial index on `booking.family_phone`; everything else is read in the venue's
- * own context, by the tenant client.
+ * which of the bookings their functions name still stand reads across venues, as finding a
+ * buyer's orders does (decision 455); everything else is read in the venue's own context, by the
+ * tenant client. Who a number is on a booking is its function's to say (decision 1118).
  */
 @Injectable()
 export class FamilyBookingsRepository {
@@ -58,15 +58,6 @@ export class FamilyBookingsRepository {
     private readonly prisma: PrismaService,
     private readonly tenantPrisma: TenantPrismaService,
   ) {}
-
-  /** Across venues: the bookings whose own number is `phone`, in the statuses asked for. */
-  hostedBy(phone: string, statuses: readonly BookingStatus[]): Promise<BookingAt[]> {
-    return this.prisma.booking.findMany({
-      where: { familyPhone: phone, status: { in: [...statuses] } },
-      select: { id: true, organizationId: true },
-      orderBy: { id: 'asc' },
-    });
-  }
 
   /** Across venues: which of these bookings are in the statuses asked for, and where. */
   standing(ids: readonly string[], statuses: readonly BookingStatus[]): Promise<BookingAt[]> {

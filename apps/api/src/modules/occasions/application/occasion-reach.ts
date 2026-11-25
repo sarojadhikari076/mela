@@ -1,3 +1,4 @@
+import { FAMILY_BOOKING_STATUSES } from '@mela/contracts';
 import { dateInNepal } from '@mela/i18n';
 import { Injectable } from '@nestjs/common';
 
@@ -31,9 +32,24 @@ export class OccasionReach {
   }
 
   /**
-   * A member still on a function still planning, as a push to them needs it (decision 1116): the
-   * number whose accounts hear it, the function's own name (empty for its kind's), and how many of
-   * their open tasks fall due in the week from today in Nepal. A task given to nobody is the host's.
+   * The palace bookings' functions a number is live on, as host or co-host, whatever their state:
+   * the family page's reach (decision 1118), which then asks `bookings` which still stand.
+   */
+  async onBookings(phone: string): Promise<string[]> {
+    const rows = await this.prisma.occasionMember.findMany({
+      where: { phone, removedAt: null, occasion: { bookings: { some: {} } } },
+      select: { occasionId: true },
+      orderBy: { occasionId: 'asc' },
+    });
+
+    return rows.map(({ occasionId }) => occasionId);
+  }
+
+  /**
+   * A member still on a function still planning and open to them (decision 1118), as a push to
+   * them needs it (1116): the number whose accounts hear it, the function's own name (empty for its
+   * kind's), and how many of their open tasks fall due in the week from today in Nepal. A task
+   * given to nobody is the host's.
    */
   async member(occasionId: string, memberId: string): Promise<MemberToTell | null> {
     const today = dateInNepal(this.clock.now());
@@ -47,6 +63,9 @@ export class OccasionReach {
           BETWEEN ${today}::date AND ${today}::date + ${WEEK_DAYS}::int
       WHERE m."id" = ${memberId}::uuid AND m."occasion_id" = ${occasionId}::uuid
         AND m."removed_at" IS NULL
+        AND (NOT EXISTS (SELECT 1 FROM "booking" b WHERE b."occasion_id" = o."id")
+          OR EXISTS (SELECT 1 FROM "booking" b WHERE b."occasion_id" = o."id"
+            AND b."status"::text = ANY(${[...FAMILY_BOOKING_STATUSES]}::text[])))
       GROUP BY m."phone", o."title"`;
 
     return row ?? null;

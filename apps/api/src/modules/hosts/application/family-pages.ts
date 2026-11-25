@@ -8,13 +8,14 @@ import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { FamilyProofs } from '#core/family-proof/family-proofs.js';
+import { OccasionMemberLookup } from '#core/occasion-scope/occasion-members.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { FamilyBookings, type FamilyBookingFacts } from '../../bookings/index.js';
-import { accessOf, isShownToFamily } from '../domain/family-access.js';
+import { familyAccessOf, isShownToFamily } from '../domain/family-access.js';
 import { FamilyBookingNotFoundError, FamilyProofNotFreshError } from '../domain/host-errors.js';
-import { asLive, DelegatesRepository } from '../infrastructure/delegates.repository.js';
+import { DelegatesRepository } from '../infrastructure/delegates.repository.js';
 
 import { FamilyReach } from './family-reach.js';
 
@@ -47,8 +48,9 @@ const byDay = (a: FamilyBookingSummary, b: FamilyBookingSummary) =>
 
 /**
  * The family's way in (P2a, decisions 922 to 925). Every call starts from the browser's proof of a
- * number and decides afresh, in the booking's venue, who that number is on the booking: so a
- * delegate the host removed, or a host number the venue corrected, is out on the next request.
+ * number and decides afresh who that number is on the booking, from its function's live members
+ * (decision 1118): so a delegate the host removed, or a host number the venue corrected, is out on
+ * the next request.
  * A booking the number doesn't reach is the same 404 as one that doesn't exist. Access alone, so
  * `gifts` reaches it through `FamilyAccessModule` without the guests and their passes (decision
  * 914); the page itself is `FamilyView`.
@@ -59,6 +61,7 @@ export class FamilyPages {
     private readonly reach: FamilyReach,
     private readonly bookings: FamilyBookings,
     private readonly delegates: DelegatesRepository,
+    private readonly members: OccasionMemberLookup,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly proofs: FamilyProofs,
@@ -135,18 +138,23 @@ export class FamilyPages {
     });
   }
 
+  /**
+   * The booking, while the family may see it, for a number live on its function, which shares the
+   * booking's id (decision 1105). Its status is still the booking's: a hold that lapsed back to an
+   * enquiry keeps its function, but isn't the family's to open.
+   */
   private async readable(bookingId: string, phone: string): Promise<OpenedBooking | null> {
-    const [facts, delegates] = await Promise.all([
+    const [facts, member, delegates] = await Promise.all([
       this.bookings.facts(bookingId),
+      this.members.liveMember(bookingId, phone),
       this.delegates.live(bookingId),
     ]);
+    const access = familyAccessOf(member);
 
-    if (!facts || !isShownToFamily(facts.status)) {
+    if (!facts || !isShownToFamily(facts.status) || !access) {
       return null;
     }
 
-    const access = accessOf({ familyPhone: facts.familyPhone }, asLive(delegates), phone);
-
-    return access && { facts, access, delegates };
+    return { facts, access, delegates };
   }
 }

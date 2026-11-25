@@ -8,6 +8,7 @@ import { CheckinModule } from '../checkin/index.js';
 import { EventsModule, EventsWorkerModule } from '../events/index.js';
 import { GuestsModule, GuestsWorkerModule } from '../guests/index.js';
 import { MessagingModule } from '../messaging/index.js';
+import { OccasionReachModule } from '../occasions/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { TicketingModule, TicketingWorkerModule } from '../ticketing/index.js';
 
@@ -85,6 +86,7 @@ export class HostsModule {}
     EventsWorkerModule,
     FamilyBookingsModule,
     GuestsWorkerModule,
+    OccasionReachModule,
     OutboxWorkerModule,
     PlatformSettingsModule,
     TicketingWorkerModule,

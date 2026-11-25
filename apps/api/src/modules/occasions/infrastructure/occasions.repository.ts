@@ -15,6 +15,7 @@ import type { TemplatedCeremony } from '../domain/ceremony-dates.js';
 import { OccasionLimitError } from '../domain/occasion-errors.js';
 
 import { dateOf, type CeremonyRow, type MemberAccess, type OccasionRow } from './occasion-rows.js';
+import { OPEN_TO_FAMILY } from './open-to-family.js';
 
 export type StartedOccasion = { occasion: OccasionRow; ceremonies: CeremonyRow[] };
 export type CreatedOccasion = StartedOccasion & { hostId: string };
@@ -89,10 +90,10 @@ export class OccasionsRepository {
     });
   }
 
-  /** Every function the number is a live member of, with who it is on each. */
+  /** Every function the number is a live member of and may open, with who it is on each. */
   async reachedBy(phone: string): Promise<ReachedOccasion[]> {
     const rows = await this.prisma.occasion.findMany({
-      where: { members: { some: { phone, removedAt: null } } },
+      where: { members: { some: { phone, removedAt: null } }, ...OPEN_TO_FAMILY },
       include: { members: { where: { phone, removedAt: null }, take: 1 }, ...BOOKED },
     });
 

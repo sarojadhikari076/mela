@@ -1,36 +1,27 @@
+import { FAMILY_BOOKING_STATUSES } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { FamilyBookings, type BookingAt } from '../../bookings/index.js';
+import { OccasionReach } from '../../occasions/index.js';
 import { FeatureGate, OrganizationLimits } from '../../platform-settings/index.js';
-import { FAMILY_STATUSES } from '../domain/family-access.js';
-import { DelegatesRepository } from '../infrastructure/delegates.repository.js';
 
 /**
- * Which bookings a number reaches, across venues (decision 922): those whose own number it is, as
- * host, and those a host trusted it on, as a delegate, while the family can see them. Asked afresh
- * by every request and every code, so nothing about it is ever stored with a proof (923).
+ * Which bookings a number reaches, across venues (decisions 922 and 1118): those whose function it
+ * is live on, as host (the booking's own number) or co-host (a delegate the host trusted), while
+ * the family can see them. Asked afresh by every request and every code, so nothing about it is
+ * ever stored with a proof (923).
  */
 @Injectable()
 export class FamilyReach {
   constructor(
     private readonly bookings: FamilyBookings,
-    private readonly delegates: DelegatesRepository,
+    private readonly occasions: OccasionReach,
     private readonly features: FeatureGate,
     private readonly limits: OrganizationLimits,
   ) {}
 
   async bookingsOf(phone: string): Promise<BookingAt[]> {
-    const [hosted, delegated] = await Promise.all([
-      this.bookings.hostedBy(phone, FAMILY_STATUSES),
-      this.delegates.delegatedTo(phone),
-    ]);
-    const trusted = await this.bookings.standing(
-      delegated.map(({ bookingId }) => bookingId),
-      FAMILY_STATUSES,
-    );
-    const byId = new Map([...hosted, ...trusted].map((booking) => [booking.id, booking]));
-
-    return [...byId.values()];
+    return this.bookings.standing(await this.occasions.onBookings(phone), FAMILY_BOOKING_STATUSES);
   }
 
   /**

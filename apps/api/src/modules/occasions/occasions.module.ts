@@ -33,12 +33,27 @@ import { OccasionsRepository } from './infrastructure/occasions.repository.js';
 import { PlanRepository } from './infrastructure/plan.repository.js';
 
 /**
- * A family's functions (doc 24, ADR 0013): occasions, their ceremonies and their members, reached
- * with the family's proof of a number. K1.2 adds co-hosts, K1.3 moves the family pack from
- * `hosts` onto occasions. Provides the member lookup `OccasionGuard` reads.
+ * Whether a number belongs to any function, and who it is on one: for `buyers`' sessions, the
+ * family pack's way in (decision 1118) and every route `OccasionGuard` keeps. No routes, so
+ * importing it adds no door of its own.
  */
 @Module({
-  imports: [PlacesModule, PlatformSettingsModule, TicketingModule],
+  providers: [
+    OccasionReach,
+    OccasionMembersRepository,
+    { provide: OccasionMemberLookup, useExisting: OccasionMembersRepository },
+  ],
+  exports: [OccasionReach, OccasionMemberLookup],
+})
+export class OccasionReachModule {}
+
+/**
+ * A family's functions (doc 24, ADR 0013): occasions, their ceremonies and their members, reached
+ * with the family's proof of a number. K1.2 adds co-hosts, K1.3 moves the family pack from
+ * `hosts` onto occasions. The member lookup `OccasionGuard` reads comes from `OccasionReachModule`.
+ */
+@Module({
+  imports: [OccasionReachModule, PlacesModule, PlatformSettingsModule, TicketingModule],
   controllers: [
     OccasionsController,
     OccasionPeopleController,
@@ -58,21 +73,9 @@ import { PlanRepository } from './infrastructure/plan.repository.js';
     PlanRepository,
     PlanService,
     SaaitFinderService,
-    OccasionMembersRepository,
-    { provide: OccasionMemberLookup, useExisting: OccasionMembersRepository },
   ],
 })
 export class OccasionsModule {}
-
-/**
- * Whether a number belongs to any function, for `buyers` and `hosts`' code handlers, with no
- * routes, so importing it adds no door of its own.
- */
-@Module({
-  providers: [OccasionReach],
-  exports: [OccasionReach],
-})
-export class OccasionReachModule {}
 
 /**
  * The worker's side: it texts the code a family starts its first function with (decision 1107),

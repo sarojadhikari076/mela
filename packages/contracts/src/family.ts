@@ -23,6 +23,14 @@ import { singleLine } from './text.js';
 export const DELEGATE_PERMISSIONS = ['MONEY', 'GUESTS', 'GIFT_TABLE', 'GIFTS'] as const;
 export type DelegatePermission = (typeof DELEGATE_PERMISSIONS)[number];
 
+/**
+ * The bookings a family reads: anything the venue has held for them. An enquiry is the venue's
+ * lead, with no hall held and nothing to pay, so it isn't the family's yet, nor is a hold that
+ * lapsed back into one; the function a palace booking made is the family's while one of its
+ * bookings is in these (decision 1118).
+ */
+export const FAMILY_BOOKING_STATUSES = ['HELD', 'CONFIRMED', 'COMPLETED', 'CANCELLED'] as const;
+
 /** Who a proved number is on a booking: its host, or someone the host trusts. */
 export const FAMILY_ROLES = ['HOST', 'DELEGATE'] as const;
 export type FamilyRole = (typeof FAMILY_ROLES)[number];

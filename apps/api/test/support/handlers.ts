@@ -16,7 +16,6 @@ import {
 } from '../../src/modules/buyers/index.js';
 import { EventsService } from '../../src/modules/events/index.js';
 import {
-  DelegatesRepository,
   FamilyCodeHandler,
   FamilyReach,
   FunctionFollower,
@@ -140,6 +139,18 @@ export function lookupCodeHandlers(
   };
 }
 
+/** Which bookings a number reaches, from their functions' members (decision 1118). */
+const occasionReach = (app: INestApplicationContext) =>
+  new OccasionReach(app.get(PrismaService, { strict: false }), app.get(Clock, { strict: false }));
+
+const familyReach = (app: INestApplicationContext) =>
+  new FamilyReach(
+    app.get(FamilyBookings, { strict: false }),
+    occasionReach(app),
+    app.get(FeatureGate, { strict: false }),
+    app.get(OrganizationLimits, { strict: false }),
+  );
+
 /**
  * The handler that texts a palace family's code (decision 922), on the issuer Find my tickets uses,
  * with the senders you give it. A family's code is never emailed, but the issuer is one class.
@@ -151,16 +162,7 @@ export function familyCodeHandler(
 ) {
   const issuer = lookupIssuer(app, emails, sms);
 
-  return new FamilyCodeHandler(
-    NO_REGISTRY,
-    issuer,
-    new FamilyReach(
-      app.get(FamilyBookings, { strict: false }),
-      app.get(DelegatesRepository, { strict: false }),
-      app.get(FeatureGate, { strict: false }),
-      app.get(OrganizationLimits, { strict: false }),
-    ),
-  );
+  return new FamilyCodeHandler(NO_REGISTRY, issuer, familyReach(app));
 }
 
 /**
@@ -172,11 +174,7 @@ export function occasionCodeHandler(
   emails: EmailSender,
   sms: SmsSender,
 ) {
-  return new OccasionCodeHandler(
-    NO_REGISTRY,
-    lookupIssuer(app, emails, sms),
-    new OccasionReach(app.get(PrismaService, { strict: false }), app.get(Clock, { strict: false })),
-  );
+  return new OccasionCodeHandler(NO_REGISTRY, lookupIssuer(app, emails, sms), occasionReach(app));
 }
 
 /**
@@ -208,13 +206,8 @@ export function accountContactHandler(
     NO_REGISTRY,
     issuer,
     app.get(OrdersRepository, { strict: false }),
-    new FamilyReach(
-      app.get(FamilyBookings, { strict: false }),
-      app.get(DelegatesRepository, { strict: false }),
-      app.get(FeatureGate, { strict: false }),
-      app.get(OrganizationLimits, { strict: false }),
-    ),
-    new OccasionReach(app.get(PrismaService, { strict: false }), app.get(Clock, { strict: false })),
+    familyReach(app),
+    occasionReach(app),
   );
 }
 

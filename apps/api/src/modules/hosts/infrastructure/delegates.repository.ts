@@ -1,7 +1,6 @@
 import type { DelegatePermission, DelegateView } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
-import { PrismaService } from '#core/database/prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
@@ -40,30 +39,17 @@ export type NewDelegateRow = {
   permissions: readonly DelegatePermission[];
 };
 
-/** Where a number is trusted, found across venues as the family's own number is. */
-export type DelegatedBooking = { bookingId: string; organizationId: string };
-
 /**
  * The people a host trusts with a booking (P2a, decision 924), owned by `hosts`. Read and written
- * in the venue's context by the tenant client, except finding a number's bookings, which reads
- * across venues by the partial index of live numbers.
+ * in the venue's context by the tenant client; the database mirrors each as a co-host on the
+ * booking's function (decision 1112), which is what access reads (1118).
  */
 @Injectable()
 export class DelegatesRepository {
   constructor(
     private readonly prisma: TenantPrismaService,
-    private readonly root: PrismaService,
     private readonly tenant: TenantContext,
   ) {}
-
-  /** Across venues: the bookings a number is a live delegate on. */
-  delegatedTo(phone: string): Promise<DelegatedBooking[]> {
-    return this.root.bookingDelegate.findMany({
-      where: { phone, ...LIVE },
-      select: { bookingId: true, organizationId: true },
-      orderBy: { bookingId: 'asc' },
-    });
-  }
 
   /** The booking's live delegates, oldest first, as access is decided and the host reads them. */
   async live(bookingId: string, transaction?: TenantTransaction): Promise<DelegateView[]> {
@@ -141,6 +127,6 @@ export class DelegatesRepository {
   }
 }
 
-/** Live delegates as `accessOf` reads them. */
+/** Live delegates as `delegateProblem` reads them. */
 export const asLive = (delegates: readonly DelegateView[]): LiveDelegate[] =>
   delegates.map(({ id, name, phone, permissions }) => ({ id, name, phone, permissions }));

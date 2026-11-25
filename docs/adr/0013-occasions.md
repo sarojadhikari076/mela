@@ -21,8 +21,8 @@ one.
    generalised) with permissions `PLAN`, `VENDORS`, `MONEY`, `GUESTS`, `GATE`, `GIFT_TABLE` and
    `GIFTS`. `GATE` lets a co-host count arrivals without reading the guest list, as door staff do.
    Each member proves their own number, or an account proves it (ADR 0012). Which occasions a
-   number reaches is read afresh on every request from the live member rows, as `FamilyReach` does
-   now (decisions 922 and 923); nothing about it is stored with a proof.
+   number reaches is read afresh on every request from the live member rows, which the family page
+   asks too (decisions 922, 923 and 1118); nothing about it is stored with a proof.
 2. **It is scoped like a tenant, in ADR 0003's three places.**
    - *The schema.* Child rows carry `occasion_id`, with composite foreign keys to
      `(id, occasion_id)`, so a row can't reference another occasion's parent.

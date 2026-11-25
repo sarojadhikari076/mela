@@ -102,10 +102,12 @@ A palace family reaches their own booking with no account (doc 22, P2a; decision
 3. **The proof.** `POST /v1/family/sessions` spends the code with `LookupCodeVerifier` and answers
    a signed token for the number, `<ends>.<digits>.<tag>`, good for seven days. The browser keeps
    it in local storage and sends it as `x-family-token`.
-4. **Every request** reads the number back from the token, finds its bookings across venues (as
-   host by the booking's number, as delegate by `booking_delegate`), enters the booking's venue,
-   and decides access with `accessOf`. Not reached is 404, so a delegate the host removed, or a
-   number the venue corrected, is out at once, whatever the token says.
+4. **Every request** reads the number back from the token, finds the booked functions it is live
+   on (as host, the booking's number, or co-host, a delegate the host added; the database keeps
+   both as member rows, decision 1112), enters the booking's venue, and decides access with
+   `familyAccessOf` from that row (decision 1118), while the booking is the family's. Not reached
+   is 404, so a delegate the host removed, or a number the venue corrected, is out at once,
+   whatever the token says.
 5. **Delegates** are the host's to add, change and remove, one change at a time under an advisory
    lock keyed by the booking, so two adds can't pass the limit of ten.
 

@@ -748,7 +748,7 @@ expand and contract, with a release and the owner's test between them.
 - [x] K1.2, co-hosts (decision 1109; `OccasionReach` reads functions, and takes in the bookings' reach with K1.3): the host as a `HOST` member row; `OccasionReach` replacing `FamilyReach`'s
   booking-only reach; texted codes only once the host has proved their number, with a daily cap
   per host; ten co-hosts at most, held under a lock
-- [ ] K1.3, moving the family pack (expand; its database half is built, decision 1112, and the modules' reads move with the owner at hand): an occasion for every booking with family data,
+- [ ] K1.3, moving the family pack (expand; its database half is built, decision 1112; the family page asks the function's members who a number is, 1118; the modules' reads and routes move next): an occasion for every booking with family data,
   **taking the booking's id**, so links, pushes and gift seals stay valid and no gift is re-sealed;
   delegates become members with their ids; `occasion_id` on households, function events, gifts,
   abroad pages and blessings, filled from `booking_id`, with a trigger so the old release keeps

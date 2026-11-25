@@ -2,10 +2,11 @@ import { DELEGATE_PERMISSIONS } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
-  accessOf,
   canDo,
   delegateProblem,
+  familyAccessOf,
   isShownToFamily,
+  type FunctionMember,
   type LiveDelegate,
 } from './family-access.js';
 
@@ -21,9 +22,16 @@ const delegate = (overrides: Partial<LiveDelegate> = {}): LiveDelegate => ({
   ...overrides,
 });
 
-describe('who a proved number is on a booking (decision 924)', () => {
-  it('is the host when it is the booking’s own number, with every permission', () => {
-    expect(accessOf({ familyPhone: HOST }, [delegate()], HOST)).toEqual({
+const host: FunctionMember = { role: 'HOST', name: '', permissions: [] };
+const cohost = (permissions: FunctionMember['permissions'] = []): FunctionMember => ({
+  role: 'COHOST',
+  name: 'Ram Mama',
+  permissions,
+});
+
+describe('who a proved number is on a booking (decisions 924 and 1118)', () => {
+  it('is the host when its row on the function is the host’s, with every permission', () => {
+    expect(familyAccessOf(host)).toEqual({
       role: 'HOST',
       name: null,
       permissions: [...DELEGATE_PERMISSIONS],
@@ -31,49 +39,40 @@ describe('who a proved number is on a booking (decision 924)', () => {
   });
 
   it('is a delegate when the host added it, with what the host chose', () => {
-    expect(accessOf({ familyPhone: HOST }, [delegate({ permissions: ['MONEY'] })], UNCLE)).toEqual({
+    expect(familyAccessOf(cohost(['MONEY']))).toEqual({
       role: 'DELEGATE',
       name: 'Ram Mama',
       permissions: ['MONEY'],
     });
   });
 
-  it('is nobody when it is neither', () => {
-    expect(accessOf({ familyPhone: HOST }, [delegate()], STRANGER)).toBeNull();
+  it('is nobody with no live row on the function', () => {
+    expect(familyAccessOf(null)).toBeNull();
   });
 
-  it('is nobody on a booking with no number and no delegates', () => {
-    expect(accessOf({ familyPhone: null }, [], HOST)).toBeNull();
-  });
-
-  it('is the host first, should the host’s number also be a delegate’s', () => {
-    // The database refuses that row (decision 924), but the host's own number wins regardless.
-    expect(accessOf({ familyPhone: HOST }, [delegate({ phone: HOST })], HOST)?.role).toBe('HOST');
+  it('gives a delegate only what the family page knows, whatever the function holds', () => {
+    expect(familyAccessOf(cohost(['PLAN', 'GIFTS', 'GATE']))?.permissions).toEqual(['GIFTS']);
   });
 });
 
 describe('what a reader may do', () => {
   it('lets the host see the money and manage delegates', () => {
-    const host = accessOf({ familyPhone: HOST }, [], HOST);
+    const access = familyAccessOf(host);
 
-    expect(host && canDo(host, 'MONEY')).toBe(true);
-    expect(host && canDo(host, 'DELEGATES')).toBe(true);
+    expect(access && canDo(access, 'MONEY')).toBe(true);
+    expect(access && canDo(access, 'DELEGATES')).toBe(true);
   });
 
   it('lets a delegate see the money only when the host said so', () => {
-    const without = accessOf({ familyPhone: HOST }, [delegate()], UNCLE);
-    const withMoney = accessOf(
-      { familyPhone: HOST },
-      [delegate({ permissions: ['MONEY'] })],
-      UNCLE,
-    );
+    const without = familyAccessOf(cohost());
+    const withMoney = familyAccessOf(cohost(['MONEY']));
 
     expect(without && canDo(without, 'MONEY')).toBe(false);
     expect(withMoney && canDo(withMoney, 'MONEY')).toBe(true);
   });
 
   it('never lets a delegate manage delegates, whatever they were given', () => {
-    const trusted = accessOf({ familyPhone: HOST }, [delegate({ permissions: ['MONEY'] })], UNCLE);
+    const trusted = familyAccessOf(cohost(['MONEY']));
 
     expect(trusted && canDo(trusted, 'DELEGATES')).toBe(false);
   });
