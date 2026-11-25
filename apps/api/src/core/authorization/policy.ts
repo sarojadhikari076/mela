@@ -3,6 +3,7 @@ import {
   type AbilityAction,
   type AbilitySubject,
   type Feature,
+  type OccasionAbility,
   type PlatformRole,
   type ProductLine,
 } from '@mela/contracts';
@@ -20,7 +21,13 @@ export type Policy =
   | { kind: 'public' }
   | { kind: 'authenticated' }
   | { kind: 'organization'; action: AbilityAction; subject: AbilitySubject }
-  | { kind: 'platform'; roles: readonly PlatformRole[] };
+  | { kind: 'platform'; roles: readonly PlatformRole[] }
+  /**
+   * A family's proof of a number, with no Better Auth session (ADR 0013): `OccasionGuard`, which
+   * `@RequireOccasion` and `@RequireFamilyProof` put on the route, decides. `ability` is what the
+   * member must hold on the route's `:occasionId`, or null for a route about no function yet.
+   */
+  | { kind: 'family'; ability: OccasionAbility | null };
 
 /** Anyone may call this route. */
 export const Public = () =>

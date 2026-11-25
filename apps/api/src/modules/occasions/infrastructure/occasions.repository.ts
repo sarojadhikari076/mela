@@ -1,0 +1,171 @@
+import {
+  MAX_PLANNING_OCCASIONS,
+  type CeremonyValues,
+  type CreateOccasionValues,
+  type UpdateOccasion,
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
+
+import { PrismaService } from '#core/database/prisma.service.js';
+import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
+import { OccasionPrismaService } from '#core/occasion-scope/occasion-prisma.service.js';
+
+import type { TemplatedCeremony } from '../domain/ceremony-dates.js';
+import { OccasionLimitError } from '../domain/occasion-errors.js';
+
+import { dateOf, type CeremonyRow, type MemberAccess, type OccasionRow } from './occasion-rows.js';
+
+export type StartedOccasion = { occasion: OccasionRow; ceremonies: CeremonyRow[] };
+export type ReachedOccasion = { occasion: OccasionRow; member: MemberAccess };
+
+const byPosition = { orderBy: [{ position: 'asc' as const }, { createdAt: 'asc' as const }] };
+
+/**
+ * A family's functions (ADR 0013). Starting one, and listing a number's, cross functions, so they
+ * go through `PrismaService`, as `FamilyReach` reads bookings across venues; everything about one
+ * function goes through the occasion client, scoped to the function `OccasionGuard` entered.
+ */
+@Injectable()
+export class OccasionsRepository {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly occasions: OccasionPrismaService,
+    private readonly context: OccasionContext,
+  ) {}
+
+  /**
+   * The function, its ceremonies and its host in one transaction, under a lock on the host's
+   * number so two starts at once can't both pass the cap.
+   */
+  async start(
+    phone: string,
+    input: CreateOccasionValues,
+    ceremonies: readonly TemplatedCeremony[],
+  ): Promise<StartedOccasion> {
+    return this.prisma.$transaction(async (transaction) => {
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`occasion-start:${phone}`}))`;
+
+      const planning = await transaction.occasionMember.count({
+        where: { phone, role: 'HOST', removedAt: null, occasion: { status: 'PLANNING' } },
+      });
+
+      if (planning >= MAX_PLANNING_OCCASIONS) {
+        throw new OccasionLimitError();
+      }
+
+      const occasion = await transaction.occasion.create({
+        data: {
+          kind: input.kind,
+          title: input.title,
+          date: dateOf(input.date),
+          setting: input.setting,
+          localLevelId: input.place?.localLevelId ?? null,
+          ward: input.place?.ward ?? null,
+          guestEstimate: input.guestEstimate,
+          budgetMinor: input.budgetMinor === null ? null : BigInt(input.budgetMinor),
+          members: { create: { role: 'HOST', phone } },
+          ceremonies: {
+            create: ceremonies.map(({ kind, date, position }) => ({
+              kind,
+              date: dateOf(date),
+              position,
+            })),
+          },
+        },
+        include: { ceremonies: byPosition },
+      });
+      const { ceremonies: rows, ...row } = occasion;
+
+      return { occasion: row, ceremonies: rows };
+    });
+  }
+
+  /** Every function the number is a live member of, with who it is on each. */
+  async reachedBy(phone: string): Promise<ReachedOccasion[]> {
+    const rows = await this.prisma.occasion.findMany({
+      where: { members: { some: { phone, removedAt: null } } },
+      include: { members: { where: { phone, removedAt: null }, take: 1 } },
+    });
+
+    return rows.flatMap(({ members: [member], ...occasion }) =>
+      member ? [{ occasion, member }] : [],
+    );
+  }
+
+  /** The function in context, and its ceremonies in order. */
+  async current(): Promise<StartedOccasion> {
+    const { ceremonies, ...occasion } = await this.occasions.client.occasion.findUniqueOrThrow({
+      where: { id: this.context.occasionId },
+      include: { ceremonies: byPosition },
+    });
+
+    return { occasion, ceremonies };
+  }
+
+  /** Changes the function, and moves its ceremonies with its day, together. */
+  async update(change: UpdateOccasion, moved: readonly { id: string; date: string }[]) {
+    const { place, budgetMinor, date, ...rest } = change;
+
+    await this.occasions.client.$transaction(async (transaction) => {
+      await transaction.occasion.update({
+        where: { id: this.context.occasionId },
+        data: {
+          ...rest,
+          ...(date === undefined ? {} : { date: dateOf(date) }),
+          ...(place === undefined
+            ? {}
+            : { localLevelId: place?.localLevelId ?? null, ward: place?.ward ?? null }),
+          ...(budgetMinor === undefined
+            ? {}
+            : { budgetMinor: budgetMinor === null ? null : BigInt(budgetMinor) }),
+        },
+      });
+
+      for (const { id, date: day } of moved) {
+        await transaction.ceremony.update({ where: { id }, data: { date: dateOf(day) } });
+      }
+    });
+  }
+
+  async cancel(now: Date): Promise<void> {
+    await this.occasions.client.occasion.update({
+      where: { id: this.context.occasionId },
+      data: { status: 'CANCELLED', cancelledAt: now },
+    });
+  }
+
+  async addCeremony(values: CeremonyValues): Promise<CeremonyRow> {
+    const last = await this.occasions.client.ceremony.aggregate({ _max: { position: true } });
+
+    return this.occasions.client.ceremony.create({
+      data: {
+        occasionId: this.context.occasionId,
+        ...this.ceremonyData(values),
+        position: (last._max.position ?? -1) + 1,
+      },
+    });
+  }
+
+  ceremonyCount(): Promise<number> {
+    return this.occasions.client.ceremony.count();
+  }
+
+  findCeremony(id: string): Promise<CeremonyRow | null> {
+    return this.occasions.client.ceremony.findFirst({ where: { id } });
+  }
+
+  changeCeremony(id: string, values: CeremonyValues): Promise<CeremonyRow> {
+    return this.occasions.client.ceremony.update({
+      where: { id },
+      data: this.ceremonyData(values),
+    });
+  }
+
+  async removeCeremony(id: string): Promise<void> {
+    await this.occasions.client.ceremony.deleteMany({ where: { id } });
+  }
+
+  private ceremonyData(values: CeremonyValues) {
+    return { ...values, date: dateOf(values.date) };
+  }
+}

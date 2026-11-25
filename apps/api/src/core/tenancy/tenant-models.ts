@@ -1,7 +1,7 @@
 /**
  * Every model that carries `organization_id` is in exactly one of these two (decision 1066, the
- * audit's CORE-03), and `tenant-models.spec.ts` fails on a model in neither, so a new table is
- * decided rather than reached by a hand-written filter nobody chose.
+ * audit's CORE-03), and `scoping/scoped-models.spec.ts` fails on a model in neither, so a new
+ * table is decided rather than reached by a hand-written filter nobody chose.
  */
 
 /**

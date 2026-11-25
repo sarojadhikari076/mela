@@ -163,6 +163,10 @@
     "chooseService": "Choose at least one service",
     "chooseBase": "Choose where you are based",
     "enterTown": "Enter the town you are based in",
-    "enterWebAddress": "Enter a web address, like facebook.com/yourpage"
+    "enterWebAddress": "Enter a web address, like facebook.com/yourpage",
+    "lookAhead": "Look at most {count, number, count} days ahead",
+    "chooseHome": "Choose where the home is",
+    "nameCeremony": "Name this ceremony",
+    "endAfterStart": "End after it starts"
   }
 }

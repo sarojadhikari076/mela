@@ -360,6 +360,29 @@ admins); the schedule `write Booking`. Money is taken only once the hall is held
 /v1/receipts/:receiptId?language                                                GET, public, with `x-receipt-token`: the receipt as the family's link shows it. 404 RECEIPT_NOT_FOUND for a wrong key
 ```
 
+
+### A family's functions (doc 24, ADR 0013; K1.1, decision 1107)
+
+Owned by `occasions`. The family's proof of a number (`x-family-token`, the family page's own) is
+the whole of a family's authority: `@RequireFamilyProof` for the list and a new function,
+`@RequireOccasion(ability)` for one function's routes, which reads afresh who the number is on it.
+No proof, or a forged or ended one, is 401 `FAMILY_SESSION_NOT_VALID`; a function the number
+doesn't reach is 404 `OCCASION_NOT_FOUND`, the same as one that doesn't exist; a co-host asking for
+what the host didn't give is 403 `OCCASION_NOT_ALLOWED`. `occasion-authorization.test.ts` proves
+all three on every `{occasionId}` route, read from the live route list.
+
+```
+/v1/occasions/codes                       POST {phone, country, language, botCheckToken}: 202 for every number; the worker texts the family code to a Nepali mobile only, within a buyer number's caps. Typed back at /v1/family/sessions (1107)
+/v1/occasions/saait                       GET ?kind&from&to, public, cached an hour: the kind's saait days in up to 400 days → {known, dates}
+/v1/occasions                             GET, proof: the number's functions, planning soonest first, then undated, then cancelled and done
+                                          POST, proof: starts one {kind, title, date, setting, place, guestEstimate, budgetMinor} with the kind's ceremonies; the caller is its host. 422 OCCASION_DATE_PASSED, PLACE_NOT_FOUND, OCCASION_LIMIT (20 in planning)
+/v1/occasions/:occasionId                 GET, VIEW: the function and its ceremonies. PATCH, PLAN: anything but the kind; ceremonies move with the day. 409 OCCASION_NOT_PLANNING, 422 OCCASION_PLACE_REQUIRED
+/v1/occasions/:occasionId/cancel          POST, the host's alone
+/v1/occasions/:occasionId/ceremonies      POST, PLAN: a ceremony; 422 CEREMONY_LIMIT (12)
+/v1/occasions/:occasionId/ceremonies/:id  PATCH and DELETE, PLAN; 404 CEREMONY_NOT_FOUND for another function's
+/v1/places                                GET, public, cached a day: Nepal's provinces, districts and local levels with their ward counts
+```
+
 ### The family's page
 
 Doc 22, P2a (decisions 922 to 925), owned by `hosts`. Public: a family has no account. A code

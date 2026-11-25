@@ -1,39 +1,24 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../database/prisma.service.js';
+import { alongside, scopeArgs, type Where } from '../scoping/scope-args.js';
 
 import { EVENT_SCOPED_FIELDS, EventNotAssignedError } from './event-scope.js';
 import { TenantContext } from './tenant-context.js';
 import { TENANT_MODELS } from './tenant-models.js';
 
-const FILTERED_OPERATIONS = new Set([
-  'findUnique',
-  'findUniqueOrThrow',
-  'findFirst',
-  'findFirstOrThrow',
-  'findMany',
-  'count',
-  'aggregate',
-  'groupBy',
-  'update',
-  'updateMany',
-  'delete',
-  'deleteMany',
-]);
-
 type Scope = {
-  organizationId: string;
   field: string | undefined;
   eventIds: readonly string[] | null;
 };
 
 /** Added beside any `AND` already there, so a caller's own conditions all still apply. */
-function eventFilter({ field, eventIds }: Scope, where: { AND?: unknown } | undefined) {
+function eventFilter({ field, eventIds }: Scope, where: Where) {
   if (!field || !eventIds) {
     return {};
   }
 
-  return { AND: [where?.AND ?? []].flat().concat({ [field]: { in: [...eventIds] } }) };
+  return alongside(where, { [field]: { in: [...eventIds] } });
 }
 
 function checkRow({ field, eventIds }: Scope, row: object): void {
@@ -42,38 +27,6 @@ function checkRow({ field, eventIds }: Scope, row: object): void {
   if (field && eventIds && (typeof eventId !== 'string' || !eventIds.includes(eventId))) {
     throw new EventNotAssignedError();
   }
-}
-
-function scope(operation: string, args: object, tenant: Scope): object {
-  const { organizationId } = tenant;
-
-  if (FILTERED_OPERATIONS.has(operation)) {
-    const { where } = args as { where?: { AND?: unknown } };
-
-    return { ...args, where: { ...where, organizationId, ...eventFilter(tenant, where) } };
-  }
-
-  if (operation === 'create') {
-    const { data } = args as { data: object };
-
-    checkRow(tenant, data);
-
-    return { ...args, data: { ...data, organizationId } };
-  }
-
-  if (operation === 'createManyAndReturn') {
-    const { data } = args as { data: object | object[] };
-    const rows = [data].flat();
-
-    rows.forEach((row) => {
-      checkRow(tenant, row);
-    });
-
-    return { ...args, data: rows.map((row) => ({ ...row, organizationId })) };
-  }
-
-  // Failing closed: an operation nobody has thought about shouldn't run unscoped.
-  throw new Error(`${operation} is not supported on the tenant client`);
 }
 
 function createTenantClient(prisma: PrismaService, tenant: TenantContext) {
@@ -85,11 +38,17 @@ function createTenantClient(prisma: PrismaService, tenant: TenantContext) {
             throw new Error(`${model} is not tenant-owned, so it can't use the tenant client`);
           }
 
+          const events = { field: EVENT_SCOPED_FIELDS[model], eventIds: tenant.eventScope };
+
           return query(
-            scope(operation, args, {
-              organizationId: tenant.organizationId,
-              field: EVENT_SCOPED_FIELDS[model],
-              eventIds: tenant.eventScope,
+            scopeArgs(operation, args, {
+              client: 'tenant client',
+              field: 'organizationId',
+              value: tenant.organizationId,
+              narrow: (where) => eventFilter(events, where),
+              checkRow: (row) => {
+                checkRow(events, row);
+              },
             }),
           );
         },

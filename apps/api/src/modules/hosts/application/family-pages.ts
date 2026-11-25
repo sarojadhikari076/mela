@@ -7,18 +7,13 @@ import type {
 import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
-import { EnvService } from '#core/config/env.service.js';
+import { FamilyProofs } from '#core/family-proof/family-proofs.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { FamilyBookings, type FamilyBookingFacts } from '../../bookings/index.js';
 import { accessOf, isShownToFamily } from '../domain/family-access.js';
-import { readFamilySession } from '../domain/family-session.js';
-import {
-  FamilyBookingNotFoundError,
-  FamilyProofNotFreshError,
-  FamilySessionNotValidError,
-} from '../domain/host-errors.js';
+import { FamilyBookingNotFoundError, FamilyProofNotFreshError } from '../domain/host-errors.js';
 import { asLive, DelegatesRepository } from '../infrastructure/delegates.repository.js';
 
 import { FamilyReach } from './family-reach.js';
@@ -66,7 +61,7 @@ export class FamilyPages {
     private readonly delegates: DelegatesRepository,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
-    private readonly env: EnvService,
+    private readonly proofs: FamilyProofs,
     private readonly clock: Clock,
   ) {}
 
@@ -90,16 +85,7 @@ export class FamilyPages {
   }
 
   private proofOf(token: string | undefined) {
-    const proof =
-      token === undefined
-        ? null
-        : readFamilySession(token, this.env.get('TICKET_SIGNING_SECRET'), this.clock.now());
-
-    if (proof === null) {
-      throw new FamilySessionNotValidError();
-    }
-
-    return proof;
+    return this.proofs.read(token);
   }
 
   async list(token: string | undefined): Promise<FamilyBookingList> {

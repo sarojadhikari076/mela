@@ -30,9 +30,11 @@ import { InventoryModule } from './modules/inventory/index.js';
 import { InvoicesModule } from './modules/invoices/index.js';
 import { IssuesModule } from './modules/issues/index.js';
 import { NotificationsModule } from './modules/notifications/index.js';
+import { OccasionsModule } from './modules/occasions/index.js';
 import { OrganizationsModule } from './modules/organizations/index.js';
 import { PaymentsModule } from './modules/payments/index.js';
 import { PayoutsModule } from './modules/payouts/index.js';
+import { PlacesModule } from './modules/places/index.js';
 import { PlatformAdminModule } from './modules/platform-admin/index.js';
 import { PlatformSettingsHttpModule } from './modules/platform-settings/index.js';
 import { PrivacyModule } from './modules/privacy/index.js';
@@ -63,6 +65,8 @@ import { VenuesModule } from './modules/venues/index.js';
     DiscoveryModule,
     ComplaintsModule,
     VendorsModule,
+    PlacesModule,
+    OccasionsModule,
     CheckoutModule,
     PrivacyModule,
     TicketingModule,

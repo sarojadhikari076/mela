@@ -20,6 +20,7 @@ const HELD = {
   bookings: [],
   givenGifts: [],
   vendorInterest: [],
+  occasions: [],
 };
 
 /** Every code asked for, by purpose, so a test can prove which half asked for which. */

@@ -79,11 +79,13 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   media: ['Media'],
   messaging: ['Message'],
   notifications: ['Device'],
+  occasions: ['Ceremony', 'Occasion', 'OccasionMember'],
   orders: ['Order', 'OrderAnswer', 'OrderEvent', 'OrderItem'],
   organizations: ['EventStaff', 'Invitation', 'Member', 'Organization'],
   // Writes through `orders`, `payouts` and `invoices`, and owns nothing (decision 1077).
   'paid-orders': [],
   payments: ['PaymentAccount', 'WebhookEvent'],
+  places: ['District', 'LocalLevel', 'Province', 'Ward'],
   payouts: ['FeePayment', 'LedgerEntry', 'OrganizerVerification', 'Payout', 'VerificationDocument'],
   'platform-admin': ['PlatformAuditEntry', 'PlatformNote'],
   'platform-settings': [
@@ -146,6 +148,8 @@ const FOREIGN_WRITES: Record<string, string> = {
   'privacy:User':
     'A buyer with no team membership has their account erased with their orders; one who is on ' +
     'a team keeps it, which doc 20 records.',
+  'privacy:Occasion': 'A function its number hosts is the family’s own plan; erasure deletes it.',
+  'privacy:OccasionMember': 'A number’s place on others’ functions goes with it on erasure.',
   'privacy:VendorInterest': 'A waitlist row is the vendor’s alone, so erasure deletes it (1104).',
 };
 
@@ -265,6 +269,7 @@ const FOREIGN_READS: Record<string, string> = {
   'privacy:Order': 'The export is the buyer’s orders before anything else.',
   'privacy:OrderEvent': 'Reading the timeline to find the addresses in it.',
   'privacy:User': 'Whether the address has an account, and whether it is on a team.',
+  'privacy:OccasionMember': 'The export lists the functions a proved number belongs to.',
   'privacy:VendorInterest': 'The export covers a vendor’s waitlist row, by its number (1104).',
   'refunds:Event': 'A bulk refund is for a cancelled event, so the run reads the event’s state.',
   'refunds:Order':

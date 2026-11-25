@@ -14,6 +14,7 @@ import { added, NOTHING_ERASED, type Erased } from './erasure-counts.js';
 import { identifiersOf, type Identifiers } from './erasure-identifiers.js';
 import type { ErasureWrite, ScrubTerm } from './erasure-write.js';
 import { FamilyPackErasure } from './family-pack-erasure.js';
+import { eraseOccasions } from './occasion-erasure.js';
 
 export type { ScrubTerm } from './erasure-write.js';
 
@@ -171,6 +172,7 @@ export class ErasureRepository {
     if (keys.vendorInterest) {
       await transaction.vendorInterest.deleteMany({ where: keys.vendorInterest });
     }
+    await eraseOccasions(transaction, keys.occasionMembers);
     const pack = await this.familyPack.erase(transaction, keys.bookings, phone);
     const bookings = await eraseBookings(transaction, keys.bookings, write);
 

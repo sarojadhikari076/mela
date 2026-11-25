@@ -16,6 +16,7 @@ import { IdentityWorkerModule } from './modules/identity/index.js';
 import { InventoryWorkerModule } from './modules/inventory/index.js';
 import { IssuesWorkerModule } from './modules/issues/index.js';
 import { MediaWorkerModule } from './modules/media/index.js';
+import { OccasionsWorkerModule } from './modules/occasions/index.js';
 import { OrganizationsWorkerModule } from './modules/organizations/index.js';
 import { PaymentsWorkerModule } from './modules/payments/index.js';
 import { PlatformAdminWorkerModule } from './modules/platform-admin/index.js';
@@ -39,6 +40,7 @@ import { TicketingWorkerModule } from './modules/ticketing/index.js';
     InventoryWorkerModule,
     BookingsWorkerModule,
     HostsWorkerModule,
+    OccasionsWorkerModule,
     BuyersWorkerModule,
     MediaWorkerModule,
     OrganizationsWorkerModule,

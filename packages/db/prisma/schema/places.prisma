@@ -1,0 +1,63 @@
+// Owned by the places module (doc 24, decision 1107): Nepal's provinces, districts, local levels
+// and wards as MoFAGA lists them, reference data the same for everyone. Written once by the
+// migration that made these tables, from the checked-in list it names, and read by everyone.
+
+enum LocalLevelKind {
+  METROPOLITAN
+  SUB_METROPOLITAN
+  MUNICIPALITY
+  RURAL_MUNICIPALITY
+
+  @@map("local_level_kind")
+}
+
+model Province {
+  id     Int    @id @db.SmallInt
+  nameEn String @map("name_en")
+  nameNe String @map("name_ne")
+
+  districts District[]
+
+  @@map("province")
+}
+
+model District {
+  id         Int    @id @db.SmallInt
+  provinceId Int    @map("province_id") @db.SmallInt
+  nameEn     String @map("name_en")
+  nameNe     String @map("name_ne")
+
+  province    Province     @relation(fields: [provinceId], references: [id], onDelete: Restrict)
+  localLevels LocalLevel[]
+
+  @@index([provinceId])
+  @@map("district")
+}
+
+// A local level by its own name, "Lalitpur", with `kind` saying it is a metropolitan city.
+model LocalLevel {
+  id         Int            @id @db.SmallInt
+  districtId Int            @map("district_id") @db.SmallInt
+  kind       LocalLevelKind
+  nameEn     String         @map("name_en")
+  nameNe     String         @map("name_ne")
+
+  district  District   @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  wards     Ward[]
+  occasions Occasion[]
+
+  @@index([districtId])
+  @@map("local_level")
+}
+
+// Each ward by its number, so a function's place can name one only of a local level that has it.
+model Ward {
+  localLevelId Int @map("local_level_id") @db.SmallInt
+  number       Int @db.SmallInt
+
+  localLevel LocalLevel @relation(fields: [localLevelId], references: [id], onDelete: Restrict)
+  occasions  Occasion[]
+
+  @@id([localLevelId, number])
+  @@map("ward")
+}

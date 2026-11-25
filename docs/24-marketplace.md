@@ -25,6 +25,18 @@ number: sending again updates it. Staff read the list at `/platform/vendors`, ne
 each service's count everywhere and in the Valley, which is the density MK waits on (decision 1090).
 A vendor's own export and erasure reach their row (doc 09).
 
+## Starting a function (K1.1, built)
+
+A family proves its mobile with a code (`/v1/occasions/codes` for a number no booking knows, the
+family page's own code otherwise) and starts a function: the kind, a title, the day (with the
+kind's saait days to pick from, or none yet), where (at home by local level and ward, at a venue,
+or not decided), a guest estimate and a budget. The kind's ceremonies come with it, dated from the
+day and moved with it, and the family adds, changes or removes its own. The number that started
+it is the host, a member row holding every permission; K1.2 adds co-hosts. Nepal's 753 local
+levels and their wards are reference data (`places`), and a function reaches its members only, on
+its own scope (ADR 0013, decision 1107). The seed's Pokharel family (`9841000004`) has a home
+bratabandha in Budhanilkantha, a wedding with no day yet, and a cancelled puja.
+
 ## The idea
 
 **A Nepali function is a small project run by a family**: a dozen vendors, a few hundred guests,

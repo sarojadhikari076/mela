@@ -230,6 +230,35 @@ Owned by `abroad`. The host manages it; anyone with its link reads it; the venue
 
 Erasure deletes the page, its blessings and its image with the family's bookings (965).
 
+### A family's functions (doc 24, ADR 0013; K1.1, decision 1107)
+
+Owned by `occasions`. A function belongs to its members, not to any organisation, so these tables
+carry `occasion_id` and the occasion client (`core/occasion-scope`) adds it to every query, as the
+tenant client adds `organization_id`. `scoping/scoped-models.spec.ts` decides every model in the
+schema as a tenant's, an occasion's or the platform's.
+
+| Table | Holds |
+|---|---|
+| `occasion` | `kind` (`occasion_kind`: wedding, engagement, bratabandha, pasni, birthday, puja, memorial, corporate, college, other), `title` (80, or empty for the kind's name), `status` (`PLANNING` → `DONE`, or `CANCELLED`, with `cancelled_at` set exactly then: `occasion_cancelled_when`), `date` (the function's own day, or null while it isn't fixed), `setting` (`HOME`, `VENUE`, `UNDECIDED`), `local_level_id` and `ward` (the composite key `occasion_ward_fkey` to `ward` holds the pair; a home has a local level, `occasion_home_has_place`; a ward has one, `occasion_ward_has_local_level`), `guest_estimate`, `budget_minor` (**bigint** paisa up to Rs 100 crore, `occasion_budget_in_range`, since a wedding's budget passes the Rs 2.14 crore an integer holds), `currency` (`NPR` only, `occasion_currency_rupees`) |
+| `ceremony` | A part of the function: `kind` (`ceremony_kind`), `name` (the family's own, required for `OTHER`: `ceremony_other_is_named`), `date`, `start_minute` and `end_minute` (minutes of the day, the end after the start: `ceremony_minutes_in_day`), `place` (free text), `position`. Started from the kind's template (`CEREMONY_TEMPLATES`), each dated from the function's day, and moved with it |
+| `occasion_member` | The people it belongs to: `role` (`HOST`, `COHOST`), `name`, `phone` (E.164, `occasion_member_phone_e164`), `permissions` (`occasion_permission[]`: `PLAN`, `VENDORS`, `MONEY`, `GUESTS`, `GATE`, `GIFT_TABLE`, `GIFTS`), `removed_at`. One live row a number on a function (`occasion_member_live_phone_key`) and one live host (`occasion_member_live_host_key`), both partial unique indexes. The host holds every permission whatever the row says |
+
+A number may host twenty functions in planning at once, counted under an advisory lock on the
+number. Erasure of a proved number deletes the functions it hosts, with their ceremonies and
+co-hosts, and its member rows on others' (ADR 0013).
+
+### Nepal's places (doc 24, decision 1107)
+
+Owned by `places`; reference data, the same for everyone, written once by the migration
+`places_and_occasions` from the list it names and never by the API.
+
+| Table | Holds |
+|---|---|
+| `province` | 7: `id`, `name_en`, `name_ne`, under their constitutional names |
+| `district` | 77: `province_id`, `name_en`, `name_ne` |
+| `local_level` | 753: `district_id`, `kind` (`local_level_kind`: 6 metropolitan cities, 11 sub-metropolitan, 276 municipalities, 460 rural municipalities), `name_en`, `name_ne`, without the kind in the name |
+| `ward` | 6,743: `PK(local_level_id, number)`, numbered from 1 (`ward_number_positive`) |
+
 ### Checkout
 
 ```
@@ -718,9 +747,18 @@ Shared schema with `organization_id`.
 **Protection layers:**
 
 1. An authorization guard resolves the organization from the route and verifies membership.
-2. Tenant context is stored in request-scoped CLS (`TenantContext`). `TenantPrismaService` adds the scope to every query, refuses models outside its list and operations it doesn't know, and throws if no tenant is set. Every table with `organization_id` is in one of two declared sets (`core/tenancy/tenant-models.ts`, decision 1066): `TENANT_MODELS`, which an organiser's routes reach only through it, and `PLATFORM_REACH`, each with the reason it is reached where no organiser is in context (a buyer's checkout, Stripe's webhooks, platform staff's queues); `tenant-models.spec.ts` fails on a table in neither. Child tables use a composite foreign key that includes `organization_id`, so a row can't point at another tenant's parent. Every child table has one, and every other foreign key between tenant tables carries the tenant too (doc 14, decisions 299 and 413). The one exception is `issue.related_issue_id`, whose `SET NULL` can't be composite, so the issues service checks the event instead. `scan.result`, `scan.method` and `webhook_event.status` are text held by CHECK constraints, and `scan-vocabulary.spec.ts` keeps the scan lists in step with `SCAN_OUTCOMES`. `audit_log` and `platform_note` are the deliberate exceptions: both outlive the organisation they describe, so neither may hold a foreign key to it.
+2. Tenant context is stored in request-scoped CLS (`TenantContext`). `TenantPrismaService` adds the scope to every query, refuses models outside its list and operations it doesn't know, and throws if no tenant is set. Every table with `organization_id` is in one of two declared sets (`core/tenancy/tenant-models.ts`, decision 1066): `TENANT_MODELS`, which an organiser's routes reach only through it, and `PLATFORM_REACH`, each with the reason it is reached where no organiser is in context (a buyer's checkout, Stripe's webhooks, platform staff's queues); `scoping/scoped-models.spec.ts` fails on a table in neither, and decides every other model as an occasion's (below) or the platform's (`core/scoping/platform-models.ts`, with a reason each). Child tables use a composite foreign key that includes `organization_id`, so a row can't point at another tenant's parent. Every child table has one, and every other foreign key between tenant tables carries the tenant too (doc 14, decisions 299 and 413). The one exception is `issue.related_issue_id`, whose `SET NULL` can't be composite, so the issues service checks the event instead. `scan.result`, `scan.method` and `webhook_event.status` are text held by CHECK constraints, and `scan-vocabulary.spec.ts` keeps the scan lists in step with `SCAN_OUTCOMES`. `audit_log` and `platform_note` are the deliberate exceptions: both outlive the organisation they describe, so neither may hold a foreign key to it.
 3. Lookup by id always includes `organization_id`, so a wrong tenant behaves like a missing record.
 4. An automated test iterates through every tenant route and attempts cross-tenant access.
+
+**A family's function is a second scope** (ADR 0013, K1.1): `OccasionGuard` reads the family's
+proof of a number and its live member row, `OccasionContext` holds the function, and
+`OccasionPrismaService` adds `occasion_id` to every query over `OCCASION_MODELS`
+(`core/occasion-scope/occasion-models.ts`), refusing any other model. Both clients rewrite their
+arguments with `core/scoping/scope-args.ts`. `Occasion` is the scope's root: its id is added beside
+a caller's conditions, never over them, and it is created only through `PrismaService`, by
+`occasions`, since there is no scope until it exists. `occasion-authorization.test.ts` tries every
+`{occasionId}` route with no proof, a stranger's and another function's host.
 
 PostgreSQL row-level security is a planned hardening step. It is deferred because `SET LOCAL` needs a transaction around each query, which adds pooling and performance cost that should be measured first.
 

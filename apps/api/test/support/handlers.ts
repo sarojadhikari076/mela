@@ -27,6 +27,7 @@ import {
   MessagesRepository,
   PaidMessages,
 } from '../../src/modules/messaging/index.js';
+import { OccasionCodeHandler } from '../../src/modules/occasions/index.js';
 import { OrdersRepository, OrderTimeline } from '../../src/modules/orders/index.js';
 import { FeatureGate, OrganizationLimits } from '../../src/modules/platform-settings/index.js';
 import { BuyerDataCodeHandler } from '../../src/modules/privacy/application/buyer-data-code.handler.js';
@@ -159,6 +160,18 @@ export function familyCodeHandler(
       app.get(OrganizationLimits, { strict: false }),
     ),
   );
+}
+
+/**
+ * The handler that texts the code a family starts its first function with (decision 1107), on the
+ * same issuer, so it passes every limit a family's own code does.
+ */
+export function occasionCodeHandler(
+  app: INestApplicationContext,
+  emails: EmailSender,
+  sms: SmsSender,
+) {
+  return new OccasionCodeHandler(NO_REGISTRY, lookupIssuer(app, emails, sms));
 }
 
 /**

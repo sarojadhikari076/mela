@@ -163,6 +163,10 @@
     "chooseService": "कम्तीमा एउटा सेवा छान्नुहोस्",
     "chooseBase": "तपाईं कहाँ हुनुहुन्छ, छान्नुहोस्",
     "enterTown": "तपाईं बस्ने सहर लेख्नुहोस्",
-    "enterWebAddress": "वेब ठेगाना लेख्नुहोस्, जस्तै facebook.com/yourpage"
+    "enterWebAddress": "वेब ठेगाना लेख्नुहोस्, जस्तै facebook.com/yourpage",
+    "lookAhead": "बढीमा {count, number, count} दिन अगाडिसम्म हेर्नुहोस्",
+    "chooseHome": "घर कहाँ छ, छान्नुहोस्",
+    "nameCeremony": "यो विधिको नाम लेख्नुहोस्",
+    "endAfterStart": "सुरु भएपछिको समयमा सकिनुपर्छ"
   }
 }

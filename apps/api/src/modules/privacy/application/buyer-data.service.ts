@@ -118,14 +118,16 @@ export class BuyerDataService {
 
   /** Everything one proved contact reaches, which only a spent code or a session may ask for. */
   private async exportOf(contact: LookupContact): Promise<BuyerDataExport> {
-    const [orders, reports, account, complaints, bookings, vendorInterest] = await Promise.all([
-      this.buyer.ordersFor(contact),
-      this.buyer.reportsFor(contact),
-      this.buyer.accountFor(contact),
-      this.buyer.complaintsFor(contact),
-      this.buyer.bookingsFor(contact),
-      this.buyer.vendorInterestFor(contact),
-    ]);
+    const [orders, reports, account, complaints, bookings, vendorInterest, occasions] =
+      await Promise.all([
+        this.buyer.ordersFor(contact),
+        this.buyer.reportsFor(contact),
+        this.buyer.accountFor(contact),
+        this.buyer.complaintsFor(contact),
+        this.buyer.bookingsFor(contact),
+        this.buyer.vendorInterestFor(contact),
+        this.buyer.occasionsFor(contact),
+      ]);
     const gifts = await this.gifts.exportFor(
       bookings.map(({ id }) => id),
       'phone' in contact ? contact.phone : null,
@@ -199,6 +201,26 @@ export class BuyerDataService {
         ...row,
         createdAt: row.createdAt.toISOString(),
       })),
+      occasions: occasions.map(({ role, occasion }) => ({
+        role,
+        kind: occasion.kind,
+        title: occasion.title,
+        status: occasion.status,
+        date: dayOf(occasion.date),
+        guestEstimate: occasion.guestEstimate,
+        budgetMinor: occasion.budgetMinor === null ? null : Number(occasion.budgetMinor),
+        ceremonies: occasion.ceremonies.map(({ kind, name, date }) => ({
+          kind,
+          name,
+          date: dayOf(date),
+        })),
+        createdAt: occasion.createdAt.toISOString(),
+      })),
     };
   }
+}
+
+/** A `@db.Date` as the calendar day it holds. */
+function dayOf(date: Date | null): string | null {
+  return date === null ? null : date.toISOString().slice(0, 10);
 }

@@ -50,6 +50,16 @@ const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 
 const organizationIdSchema = z.uuid();
 
+/**
+ * Policies this guard lets through: a public route, and a family's, whose own guard checks the
+ * proof of a number (ADR 0013).
+ */
+function isDecidedElsewhere(
+  policy: Policy,
+): policy is Extract<Policy, { kind: 'public' | 'family' }> {
+  return policy.kind === 'public' || policy.kind === 'family';
+}
+
 /** Requests that change nothing, which a suspended organisation can still make. */
 const READS = new Set(['GET', 'HEAD']);
 
@@ -91,7 +101,7 @@ export class PolicyGuard implements CanActivate {
       throw new ForbiddenException();
     }
 
-    if (policy.kind === 'public') {
+    if (isDecidedElsewhere(policy)) {
       return true;
     }
 

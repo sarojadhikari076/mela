@@ -5,9 +5,9 @@ import type { App } from 'supertest/types.js';
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import { signFamilySession } from '#core/family-proof/family-session.js';
 import { Clock } from '#core/time/clock.js';
 
-import { signFamilySession } from '../../src/modules/hosts/domain/family-session.js';
 import { FAMILY_CODE_REQUESTED_TOPIC } from '../../src/modules/hosts/index.js';
 
 import type { FakeSms } from './fake-sms.js';

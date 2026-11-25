@@ -7,4 +7,4 @@ export { FunctionPasses } from './application/function-passes.js';
 export { FamilyAccessModule } from './family-access.module.js';
 export { HostsModule, HostsWorkerModule } from './hosts.module.js';
 export { DelegatesRepository } from './infrastructure/delegates.repository.js';
-export { signFamilySession } from './domain/family-session.js';
+export { signFamilySession } from '#core/family-proof/family-session.js';

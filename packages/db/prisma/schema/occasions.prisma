@@ -1,0 +1,148 @@
+// Owned by the occasions module (doc 24, ADR 0013 as amended by decision 1105): a family's
+// function, a root no organisation owns, and the people it belongs to. Every child table carries
+// `occasion_id`, and the occasion client adds it to every query (core/occasion-scope), as the
+// tenant client adds an organisation's.
+
+enum OccasionKind {
+  WEDDING
+  ENGAGEMENT
+  BRATABANDHA
+  PASNI
+  BIRTHDAY
+  PUJA
+  MEMORIAL
+  CORPORATE
+  COLLEGE
+  OTHER
+
+  @@map("occasion_kind")
+}
+
+enum OccasionStatus {
+  PLANNING
+  DONE
+  CANCELLED
+
+  @@map("occasion_status")
+}
+
+enum OccasionSetting {
+  HOME
+  VENUE
+  UNDECIDED
+
+  @@map("occasion_setting")
+}
+
+enum OccasionRole {
+  HOST
+  COHOST
+
+  @@map("occasion_role")
+}
+
+enum OccasionPermission {
+  PLAN
+  VENDORS
+  MONEY
+  GUESTS
+  GATE
+  GIFT_TABLE
+  GIFTS
+
+  @@map("occasion_permission")
+}
+
+enum CeremonyKind {
+  TILAK
+  MEHENDI
+  JANTI
+  WEDDING
+  RECEPTION
+  ENGAGEMENT
+  BRATABANDHA
+  PASNI
+  BIRTHDAY
+  PUJA
+  MEMORIAL
+  FEAST
+  EVENT
+  OTHER
+
+  @@map("ceremony_kind")
+}
+
+// One family's function: PLANNING → DONE, or CANCELLED. Its place is a local level and, if the
+// family gives one, a ward of it, which the composite key holds; a function at home has a local
+// level, which a CHECK holds. The budget is paisa in a bigint, since a wedding's passes the
+// Rs 2.14 crore an integer holds (decision 1107), always in rupees for now.
+model Occasion {
+  id            String          @id @default(uuid(7)) @db.Uuid
+  kind          OccasionKind
+  title         String          @default("")
+  status        OccasionStatus  @default(PLANNING)
+  // The function's own day, or null while it isn't fixed.
+  date          DateTime?       @db.Date
+  setting       OccasionSetting
+  localLevelId  Int?            @map("local_level_id") @db.SmallInt
+  ward          Int?            @db.SmallInt
+  guestEstimate Int?            @map("guest_estimate")
+  budgetMinor   BigInt?         @map("budget_minor")
+  currency      String          @default("NPR") @db.Char(3)
+  cancelledAt   DateTime?       @map("cancelled_at") @db.Timestamptz
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  localLevel LocalLevel?      @relation(fields: [localLevelId], references: [id], onDelete: Restrict)
+  wardOf     Ward?            @relation(fields: [localLevelId, ward], references: [localLevelId, number], onDelete: Restrict, map: "occasion_ward_fkey")
+  ceremonies Ceremony[]
+  members    OccasionMember[]
+
+  @@index([localLevelId])
+  @@index([date])
+  @@map("occasion")
+}
+
+// A part of the function with its own day, time and place: the kind's own name, or the family's.
+model Ceremony {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  occasionId  String       @map("occasion_id") @db.Uuid
+  kind        CeremonyKind
+  name        String       @default("")
+  date        DateTime?    @db.Date
+  startMinute Int?         @map("start_minute") @db.SmallInt
+  endMinute   Int?         @map("end_minute") @db.SmallInt
+  place       String       @default("")
+  position    Int          @db.SmallInt
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  occasion Occasion @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+
+  @@unique([id, occasionId])
+  @@index([occasionId])
+  @@map("ceremony")
+}
+
+// Someone the function belongs to (from doc 22's delegates): the host, holding every permission,
+// and up to ten co-hosts the host adds. Each proves their own mobile. Removed, not deleted, so the
+// family keeps its history; one live row a number and one live host, by partial unique indexes.
+model OccasionMember {
+  id          String               @id @default(uuid(7)) @db.Uuid
+  occasionId  String               @map("occasion_id") @db.Uuid
+  role        OccasionRole
+  name        String               @default("")
+  // E.164, a mobile Mela can text, since the member proves it with a code.
+  phone       String
+  permissions OccasionPermission[] @default([])
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+  removedAt   DateTime?            @map("removed_at") @db.Timestamptz
+
+  occasion Occasion @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+
+  @@unique([id, occasionId])
+  @@index([occasionId])
+  @@index([phone])
+  @@map("occasion_member")
+}

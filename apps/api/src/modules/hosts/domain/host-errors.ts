@@ -10,13 +10,6 @@ export class FamilyBookingNotFoundError extends DomainError {
   readonly title = 'This number has no such booking';
 }
 
-/** No proof, a forged or edited one, or one past its seven days: prove the number again. */
-export class FamilySessionNotValidError extends DomainError {
-  readonly code = 'FAMILY_SESSION_NOT_VALID';
-  readonly status = 401;
-  readonly title = 'Prove your number again to open this page';
-}
-
 /**
  * A proof older than the sagun ledger accepts (decision 955): the number proves itself again, and
  * the ledger opens. The function's own page still opens with the older proof.

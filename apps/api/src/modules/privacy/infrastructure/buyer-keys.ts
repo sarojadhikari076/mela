@@ -32,6 +32,11 @@ export type BuyerKeys = {
    * owner, once proved, sees and erases what Mela holds against it.
    */
   vendorInterest: Prisma.VendorInterestWhereInput | null;
+  /**
+   * The functions a number belongs to (ADR 0013): each member proved their own number with a code,
+   * so it is a key, removed or not. Null for an address, which no member row carries.
+   */
+  occasionMembers: Prisma.OccasionMemberWhereInput | null;
 };
 
 export function buyerKeysOf(contact: LookupContact): BuyerKeys {
@@ -45,6 +50,7 @@ export function buyerKeysOf(contact: LookupContact): BuyerKeys {
       accountEmail: contact.email,
       bookings: null,
       vendorInterest: { email: contact.email },
+      occasionMembers: null,
     };
   }
 
@@ -56,6 +62,7 @@ export function buyerKeysOf(contact: LookupContact): BuyerKeys {
     accountEmail: null,
     bookings: { familyPhone: contact.phone, phoneVerifiedAt: { not: null } },
     vendorInterest: { phone: contact.phone },
+    occasionMembers: { phone: contact.phone },
   };
 }
 
@@ -76,5 +83,6 @@ export function accountReportKeys(userId: string): BuyerKeys {
     accountEmail: null,
     bookings: null,
     vendorInterest: null,
+    occasionMembers: null,
   };
 }

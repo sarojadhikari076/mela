@@ -164,6 +164,24 @@ const exportedVendorInterestSchema = z.object({
 });
 
 /**
+ * A function the proved number belongs to (ADR 0013), as host or co-host, with what the family
+ * wrote about it. K1.3 adds the family pack's guests and gifts once they move onto functions.
+ */
+const exportedOccasionSchema = z.object({
+  role: z.string(),
+  kind: z.string(),
+  title: z.string(),
+  status: z.string(),
+  date: z.iso.date().nullable(),
+  guestEstimate: z.int().nullable(),
+  budgetMinor: z.int().nullable(),
+  ceremonies: z.array(
+    z.object({ kind: z.string(), name: z.string(), date: z.iso.date().nullable() }),
+  ),
+  createdAt: z.iso.datetime(),
+});
+
+/**
  * A buyer's own copy of everything held about them, for the UK GDPR right of access (doc 09). The
  * address is proved with an emailed code, as a ticket lookup is, because buyers have no accounts.
  *
@@ -188,6 +206,8 @@ export const buyerDataExportSchema = z.object({
   givenGifts: z.array(exportedGivenGiftSchema),
   /** The vendor waitlist's row for the proved number, or address (1104). */
   vendorInterest: z.array(exportedVendorInterestSchema),
+  /** The functions the proved number is a member of (K1.1). None for an address. */
+  occasions: z.array(exportedOccasionSchema),
 });
 
 /**

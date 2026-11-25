@@ -10,13 +10,13 @@ import { z } from 'zod';
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import { signFamilySession } from '#core/family-proof/family-session.js';
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { PhoneNotTextableError } from '#core/sms/sms-errors.js';
 import { Clock } from '#core/time/clock.js';
 
 import { LookupCodeIssuer, LookupCodeVerifier, LookupContacts } from '../../ticketing/index.js';
-import { signFamilySession } from '../domain/family-session.js';
 
 import { FamilyReach } from './family-reach.js';
 

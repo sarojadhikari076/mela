@@ -17,6 +17,7 @@ import { seedInvoices } from './invoices.js';
 import { seedIssues } from './issues.js';
 import { seedKathmandu } from './kathmandu.js';
 import { seedLedger } from './ledger.js';
+import { seedOccasions } from './occasions.js';
 import { seedAttendees, seedOrderAnswers, seedOrders } from './orders.js';
 import { seedSecondOrganization } from './organizations.js';
 import { seedOrganizerChecks } from './organizer-checks.js';
@@ -132,6 +133,7 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedDiscovery(prisma, storage);
   await seedComplaints(prisma);
   await seedVendorInterest(prisma);
+  await seedOccasions(prisma);
   const palaceId = await seedPalace(prisma, password);
 
   await seedPalaceWeek(prisma, palaceId);

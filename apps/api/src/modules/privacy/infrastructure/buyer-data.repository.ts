@@ -191,30 +191,63 @@ export class BuyerDataRepository {
     });
   }
 
+  /** The functions the number belongs to, with who it is on each (ADR 0013). */
+  async occasionsFor(contact: LookupContact) {
+    const where = buyerKeysOf(contact).occasionMembers;
+
+    if (where === null) {
+      return [];
+    }
+
+    return this.prisma.occasionMember.findMany({
+      where,
+      select: {
+        role: true,
+        occasion: {
+          select: {
+            kind: true,
+            title: true,
+            status: true,
+            date: true,
+            guestEstimate: true,
+            budgetMinor: true,
+            createdAt: true,
+            ceremonies: {
+              select: { kind: true, name: true, date: true },
+              orderBy: { position: 'asc' },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   /**
    * Whether the contact is known at all. Checked before a code is sent, so this cannot be used to
    * fill a stranger's inbox or text a stranger, and an unknown contact is told nothing either way.
    */
   async isKnown(contact: LookupContact): Promise<boolean> {
     const keys = buyerKeysOf(contact);
-    const [order, checkout, report, account, booking, complaint, vendor] = await Promise.all([
-      this.prisma.order.findFirst({ where: keys.orders, select: { id: true } }),
+    const id = { id: true } as const;
+    const found = await Promise.all([
+      this.prisma.order.findFirst({ where: keys.orders, select: id }),
       // A checkout nobody finished still holds what they typed, which erasure takes too.
-      this.prisma.checkout.findFirst({ where: keys.checkouts, select: { id: true } }),
-      keys.reports && this.prisma.issue.findFirst({ where: keys.reports, select: { id: true } }),
+      this.prisma.checkout.findFirst({ where: keys.checkouts, select: id }),
+      keys.reports && this.prisma.issue.findFirst({ where: keys.reports, select: id }),
       keys.accountEmail &&
-        this.prisma.user.findUnique({ where: { email: keys.accountEmail }, select: { id: true } }),
-      keys.bookings &&
-        this.prisma.booking.findFirst({ where: keys.bookings, select: { id: true } }),
+        this.prisma.user.findUnique({ where: { email: keys.accountEmail }, select: id }),
+      keys.bookings && this.prisma.booking.findFirst({ where: keys.bookings, select: id }),
       // A complaint is in the export and erasure too (decision 805), so its maker is known.
-      keys.complaints &&
-        this.prisma.complaint.findFirst({ where: keys.complaints, select: { id: true } }),
-      // So is a vendor's waitlist row (decision 1104).
+      keys.complaints && this.prisma.complaint.findFirst({ where: keys.complaints, select: id }),
+      // So is a vendor's waitlist row (decision 1104), and a function's member (ADR 0013).
       keys.vendorInterest &&
-        this.prisma.vendorInterest.findFirst({ where: keys.vendorInterest, select: { id: true } }),
+        this.prisma.vendorInterest.findFirst({ where: keys.vendorInterest, select: id }),
+      keys.occasionMembers &&
+        this.prisma.occasionMember.findFirst({ where: keys.occasionMembers, select: id }),
     ]);
 
-    return Boolean(order ?? checkout ?? report ?? account ?? booking ?? complaint ?? vendor);
+    return found.some(Boolean);
   }
 
   /** Most buyers have no account, so this is usually null, and always for a number. */
