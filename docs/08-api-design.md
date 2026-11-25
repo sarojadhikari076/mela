@@ -363,13 +363,19 @@ admins); the schedule `write Booking`. Money is taken only once the hall is held
 
 ### A family's functions (doc 24, ADR 0013; K1.1, decision 1107)
 
-Owned by `occasions`. The family's proof of a number (`x-family-token`, the family page's own) is
-the whole of a family's authority: `@RequireFamilyProof` for the list and a new function,
-`@RequireOccasion(ability)` for one function's routes, which reads afresh who the number is on it.
-No proof, or a forged or ended one, is 401 `FAMILY_SESSION_NOT_VALID`; a function the number
-doesn't reach is 404 `OCCASION_NOT_FOUND`, the same as one that doesn't exist; a co-host asking for
-what the host didn't give is 403 `OCCASION_NOT_ALLOWED`. `occasion-authorization.test.ts` proves
-all three on every `{occasionId}` route, read from the live route list.
+Owned by `occasions`. A family's authority is a mobile it proved: by the family's proof of a number
+(`x-family-token`, which Mela builds in the field send), or by a Mela account's session, which
+reaches functions through the mobiles the account proved (ADR 0014, decision 1124). A proof wins
+when sent, so a bad one is refused rather than passed over for the session. `@RequireFamilyProof`
+guards the list and a new function, `@RequireOccasion(ability)` one function's routes, which reads
+afresh who those mobiles are on it, the host before a co-host. No proof and no session, or a forged
+or ended proof, is 401 `FAMILY_SESSION_NOT_VALID`; a function none of the mobiles reaches is 404
+`OCCASION_NOT_FOUND`, the same as one that doesn't exist; a co-host asking for what the host didn't
+give is 403 `OCCASION_NOT_ALLOWED`; an account with no mobile starting a function is 409
+`ACCOUNT_MOBILE_NEEDED`. `occasion-authorization.test.ts` proves them on every `{occasionId}` route,
+read from the live route list, for a proof and for an account. The family page's routes
+(`/v1/family/bookings/*`, the gifts and the page from abroad) take the same two, through
+`FamilyCallers`.
 
 ```
 /v1/occasions/codes                       POST {phone, country, language, botCheckToken}: 202 for every number; the worker texts the family code to a Nepali mobile only, within a buyer number's caps. Typed back at /v1/family/sessions (1107)

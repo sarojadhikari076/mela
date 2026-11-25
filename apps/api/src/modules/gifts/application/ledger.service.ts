@@ -9,6 +9,8 @@ import {
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import type { FamilyCredential } from '#core/family-proof/family-callers.js';
+
 import { FamilyPages } from '../../hosts/index.js';
 import {
   GiftsNotAllowedError,
@@ -53,12 +55,12 @@ export class Ledger {
     private readonly seal: GiftSeal,
   ) {}
 
-  async read(token: string | undefined, bookingId: string): Promise<GiftLedger> {
-    const phone = this.pages.freshPhoneOf(token, LEDGER_PROOF_HOURS);
-    const { currency, rows, isHost } = await this.pages.open(
-      phone,
+  async read(credential: FamilyCredential, bookingId: string): Promise<GiftLedger> {
+    const caller = await this.pages.freshCallerOf(credential, LEDGER_PROOF_HOURS);
+    const { currency, rows, isHost, phone } = await this.pages.open(
+      caller,
       bookingId,
-      async ({ facts, access }) => {
+      async ({ facts, access, phone: memberPhone }) => {
         if (!mayReadLedger(access)) {
           throw new GiftsNotAllowedError();
         }
@@ -67,6 +69,8 @@ export class Ledger {
           currency: facts.currency,
           rows: await this.gifts.ofBooking(bookingId),
           isHost: keepsTheBook(access),
+          // What the family gave is kept under the mobile its host is on the booking by.
+          phone: memberPhone,
         };
       },
     );
@@ -75,7 +79,7 @@ export class Ledger {
       ? (await this.gifts.givenOf(phone)).map((row) => this.givenOf(row, phone))
       : null;
     const earlier =
-      given === null ? null : earlierByHousehold(await this.earlier(token, bookingId, given));
+      given === null ? null : earlierByHousehold(await this.earlier(credential, bookingId, given));
 
     return {
       currency,
@@ -90,11 +94,11 @@ export class Ledger {
 
   /** The host notes a gift the family gave at another household's function (decision 956). */
   async give(
-    token: string | undefined,
+    credential: FamilyCredential,
     bookingId: string,
     input: NewGivenGift,
   ): Promise<GivenGift> {
-    const { phone, currency } = await this.asKeeper(token, bookingId);
+    const { phone, currency } = await this.asKeeper(credential, bookingId);
 
     if ((await this.gifts.countGiven(phone)) >= MAX_GIVEN_GIFTS) {
       throw new GivenGiftLimitError();
@@ -112,8 +116,8 @@ export class Ledger {
   }
 
   /** The host takes a given gift out of the book, as their own note to change. */
-  async ungive(token: string | undefined, bookingId: string, givenId: string): Promise<void> {
-    const { phone } = await this.asKeeper(token, bookingId);
+  async ungive(credential: FamilyCredential, bookingId: string, givenId: string): Promise<void> {
+    const { phone } = await this.asKeeper(credential, bookingId);
 
     if (!isUuid(givenId) || !(await this.gifts.removeGiven(phone, givenId))) {
       throw new GivenGiftNotFoundError();
@@ -125,9 +129,9 @@ export class Ledger {
    * number hosts, at any venue, and everything it noted it gave. It can't be undone; the page asks
    * first and offers the download.
    */
-  async erase(token: string | undefined, bookingId: string): Promise<void> {
-    const { phone } = await this.asKeeper(token, bookingId);
-    const hosted = await this.functionsOf(token);
+  async erase(credential: FamilyCredential, bookingId: string): Promise<void> {
+    const { phone } = await this.asKeeper(credential, bookingId);
+    const hosted = await this.functionsOf(credential);
 
     await this.gifts.transaction((transaction) =>
       this.gifts.erase(
@@ -139,10 +143,10 @@ export class Ledger {
   }
 
   /** The host, by a fresh proof, on a booking that is theirs. */
-  private asKeeper(token: string | undefined, bookingId: string) {
-    const phone = this.pages.freshPhoneOf(token, LEDGER_PROOF_HOURS);
+  private async asKeeper(credential: FamilyCredential, bookingId: string) {
+    const caller = await this.pages.freshCallerOf(credential, LEDGER_PROOF_HOURS);
 
-    return this.pages.open(phone, bookingId, ({ facts, access }) => {
+    return this.pages.open(caller, bookingId, ({ facts, access, phone }) => {
       if (!keepsTheBook(access)) {
         throw new GiftsNotAllowedError();
       }
@@ -152,8 +156,8 @@ export class Ledger {
   }
 
   /** Every function the number hosts, at any venue, as the family's page lists them. */
-  private async functionsOf(token: string | undefined): Promise<FamilyFunction[]> {
-    const { bookings } = await this.pages.list(token);
+  private async functionsOf(credential: FamilyCredential): Promise<FamilyFunction[]> {
+    const { bookings } = await this.pages.list(credential);
 
     return bookings
       .filter(({ access }) => access.role === 'HOST')
@@ -162,11 +166,11 @@ export class Ledger {
 
   /** What each household gave at the family's other functions, and what the family gave them. */
   private async earlier(
-    token: string | undefined,
+    credential: FamilyCredential,
     bookingId: string,
     given: readonly GivenGift[],
   ): Promise<EarlierFrom[]> {
-    const others = (await this.functionsOf(token)).filter(({ id }) => id !== bookingId);
+    const others = (await this.functionsOf(credential)).filter(({ id }) => id !== bookingId);
     const byId = new Map(others.map((other) => [other.id, other]));
     const received = (await this.gifts.liveOfBookings([...byId.keys()])).map((row) => {
       const gift = this.opened(row);

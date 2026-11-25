@@ -6,6 +6,7 @@ import {
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import type { FamilyCredential } from '#core/family-proof/family-callers.js';
 import { OccasionPrismaService } from '#core/occasion-scope/occasion-prisma.service.js';
 import { PhoneNotTextableError } from '#core/sms/sms-errors.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -54,18 +55,22 @@ export class Households {
   ) {}
 
   /** The family page's way in: the host, or a delegate the host let see and invite the guests. */
-  onFamilyPage<Result>(
-    token: string | undefined,
+  async onFamilyPage<Result>(
+    credential: FamilyCredential,
     bookingId: string,
     work: (guestFunction: GuestFunction) => Promise<Result>,
   ): Promise<Result> {
-    return this.pages.open(this.pages.phoneOf(token), bookingId, ({ access, facts }) => {
-      if (!canDo(access, 'GUESTS')) {
-        throw new FamilyNotAllowedError();
-      }
+    return this.pages.open(
+      await this.pages.callerOf(credential),
+      bookingId,
+      ({ access, facts }) => {
+        if (!canDo(access, 'GUESTS')) {
+          throw new FamilyNotAllowedError();
+        }
 
-      return work(fromBooking(facts, this.tenant.organizationId));
-    });
+        return work(fromBooking(facts, this.tenant.organizationId));
+      },
+    );
   }
 
   async guests(guestFunction: GuestFunction): Promise<FamilyGuests> {

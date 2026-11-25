@@ -1,6 +1,7 @@
 import type { FamilyBooking } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import type { FamilyCredential } from '#core/family-proof/family-callers.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { FamilyBookings } from '../../bookings/index.js';
@@ -25,8 +26,8 @@ export class FamilyView {
     private readonly tenant: TenantContext,
   ) {}
 
-  read(token: string | undefined, bookingId: string): Promise<FamilyBooking> {
-    return this.pages.open(this.pages.phoneOf(token), bookingId, async (opened) => {
+  async read(credential: FamilyCredential, bookingId: string): Promise<FamilyBooking> {
+    return this.pages.open(await this.pages.callerOf(credential), bookingId, async (opened) => {
       const { facts, access, delegates } = opened;
 
       return {

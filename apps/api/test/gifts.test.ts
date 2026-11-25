@@ -487,7 +487,8 @@ describe('what the venue reads (rule 4)', () => {
       expect(venueSees).not.toContain(secret);
     }
 
-    // And no venue member reaches the family's routes: they answer to a family's proof alone.
-    await desk.read(`/v1/family/bookings/${booking.id}/gifts`).expect(401);
+    // And no venue member reaches the family's routes: they answer to the family's own mobiles,
+    // by a proof or an account that proved them (decision 1124), which the venue's isn't.
+    await desk.read(`/v1/family/bookings/${booking.id}/gifts`).expect(404);
   });
 });

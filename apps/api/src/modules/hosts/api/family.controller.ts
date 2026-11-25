@@ -19,7 +19,6 @@ import {
   Delete,
   Get,
   Header,
-  Headers,
   HttpCode,
   Param,
   Patch,
@@ -30,6 +29,7 @@ import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';
+import { FamilyCredentials, type FamilyCredential } from '#core/family-proof/family-callers.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { ORDER_LOOKUP_LIMIT, TICKET_LOOKUP_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
@@ -87,68 +87,68 @@ export class FamilyController {
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
   @Header('Cache-Control', 'no-store')
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ type: FamilyBookingListDto })
   @ApiProblems('unauthorized')
-  list(@Headers(FAMILY_TOKEN_HEADER) token: string | undefined): Promise<FamilyBookingList> {
-    return this.pages.list(token);
+  list(@FamilyCredentials() credential: FamilyCredential): Promise<FamilyBookingList> {
+    return this.pages.list(credential);
   }
 
   @Get('bookings/:bookingId')
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
   @Header('Cache-Control', 'no-store')
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ type: FamilyBookingDto })
   @ApiProblems('unauthorized', 'notFound')
   view(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
   ): Promise<FamilyBooking> {
-    return this.page.read(token, bookingId);
+    return this.page.read(credential, bookingId);
   }
 
   @Post('bookings/:bookingId/delegates')
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ status: 201, type: DelegateDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound', 'conflict', 'unprocessable')
   addDelegate(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
     @Body() body: NewDelegateDto,
   ): Promise<DelegateView> {
-    return this.delegates.add(token, bookingId, body);
+    return this.delegates.add(credential, bookingId, body);
   }
 
   @Patch('bookings/:bookingId/delegates/:delegateId')
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ type: DelegateDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound')
   changeDelegate(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
     @Param('delegateId') delegateId: string,
     @Body() body: DelegateChangeDto,
   ): Promise<DelegateView> {
-    return this.delegates.change(token, bookingId, delegateId, body);
+    return this.delegates.change(credential, bookingId, delegateId, body);
   }
 
   @Delete('bookings/:bookingId/delegates/:delegateId')
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
   @HttpCode(204)
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ApiNoContentResponse()
   @ApiProblems('unauthorized', 'forbidden', 'notFound')
   removeDelegate(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
     @Param('delegateId') delegateId: string,
   ): Promise<void> {
-    return this.delegates.remove(token, bookingId, delegateId);
+    return this.delegates.remove(credential, bookingId, delegateId);
   }
 }

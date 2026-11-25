@@ -7,7 +7,11 @@ import type {
 import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
-import { FamilyProofs } from '#core/family-proof/family-proofs.js';
+import {
+  FamilyCallers,
+  type FamilyCaller,
+  type FamilyCredential,
+} from '#core/family-proof/family-callers.js';
 import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
 import {
   OccasionMemberLookup,
@@ -33,6 +37,9 @@ export type OpenedBooking = {
 /** Who the reader is on the booking's function, as the occasion client's context holds it. */
 type Readable = OpenedBooking & { member: OccasionMemberAccess };
 
+/** An opened booking, with the mobile the caller is on it by, of the ones they proved. */
+export type OpenedByMobile = OpenedBooking & { phone: string };
+
 export const summaryOf = ({ facts, access }: OpenedBooking): FamilyBookingSummary => ({
   id: facts.id,
   venueName: facts.venueName,
@@ -54,11 +61,11 @@ const byDay = (a: FamilyBookingSummary, b: FamilyBookingSummary) =>
   (a.date ?? '9999').localeCompare(b.date ?? '9999');
 
 /**
- * The family's way in (P2a, decisions 922 to 925). Every call starts from the browser's proof of a
- * number and decides afresh who that number is on the booking, from its function's live members
- * (decision 1118): so a delegate the host removed, or a host number the venue corrected, is out on
- * the next request.
- * A booking the number doesn't reach is the same 404 as one that doesn't exist. Access alone, so
+ * The family's way in (P2a, decisions 922 to 925). Every call starts from a proof of a number, or
+ * an account's session and the mobiles it proved (decision 1124), and decides afresh who they are
+ * on the booking, from its function's live members (decision 1118): so a delegate the host
+ * removed, or a host number the venue corrected, is out on the next request.
+ * A booking no mobile of theirs reaches is the same 404 as one that doesn't exist. Access alone, so
  * `gifts` reaches it through `FamilyAccessModule` without the guests and their passes (decision
  * 914); the page itself is `FamilyView`.
  */
@@ -72,40 +79,53 @@ export class FamilyPages {
     private readonly occasion: OccasionContext,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
-    private readonly proofs: FamilyProofs,
+    private readonly callers: FamilyCallers,
     private readonly clock: Clock,
   ) {}
 
-  /** The number a proof was made for; anything else is told to prove it again. */
-  phoneOf(token: string | undefined): string {
-    return this.proofOf(token).phone;
+  /**
+   * Who is calling (ADR 0014, decision 1124): the number a family proof was made for, or the
+   * mobiles an account proved; with neither, they are told to prove a number.
+   */
+  callerOf(credential: FamilyCredential): Promise<FamilyCaller> {
+    return this.callers.read(credential);
   }
 
   /**
-   * The number, for a proof made within the last `hours` (decision 955): what opens a family's
-   * gifts asks for a code typed recently, not one a phone has carried all week.
+   * The caller, by the mobiles proved within the last `hours` (decision 955): what opens a family's
+   * gifts asks for a code typed recently, not one a phone has carried all week. An account made by
+   * a texted code typed it when it signed in.
    */
-  freshPhoneOf(token: string | undefined, hours: number): string {
-    const { phone, provedAt } = this.proofOf(token);
+  async freshCallerOf(credential: FamilyCredential, hours: number): Promise<FamilyCaller> {
+    const { mobiles } = await this.callerOf(credential);
+    const since = this.clock.now().getTime() - hours * HOUR_MS;
+    const fresh = mobiles.filter(
+      ({ provedAt }) => provedAt !== null && provedAt.getTime() >= since,
+    );
 
-    if (this.clock.now().getTime() - provedAt.getTime() > hours * HOUR_MS) {
+    if (mobiles.length > 0 && fresh.length === 0) {
       throw new FamilyProofNotFreshError();
     }
 
-    return phone;
+    return { mobiles: fresh };
   }
 
-  private proofOf(token: string | undefined) {
-    return this.proofs.read(token);
-  }
+  async list(credential: FamilyCredential): Promise<FamilyBookingList> {
+    const caller = await this.callerOf(credential);
+    const phones = caller.mobiles.map(({ phone }) => phone);
+    const reached = new Map<string, string>();
 
-  async list(token: string | undefined): Promise<FamilyBookingList> {
-    const phone = this.phoneOf(token);
+    for (const phone of phones) {
+      for (const { id, organizationId } of await this.reach.bookingsOf(phone)) {
+        reached.set(id, organizationId);
+      }
+    }
+
     const pages: FamilyBookingSummary[] = [];
 
     // One venue at a time, each in its own context: a family has a handful of functions.
-    for (const { id, organizationId } of await this.reach.bookingsOf(phone)) {
-      const opened = await this.inVenue(organizationId, () => this.readable(id, phone));
+    for (const [id, organizationId] of reached) {
+      const opened = await this.inVenue(organizationId, () => this.readable(id, phones));
 
       if (opened) {
         pages.push(summaryOf(opened));
@@ -122,9 +142,9 @@ export class FamilyPages {
    * no venue route has (decision 1119).
    */
   async open<Result>(
-    phone: string,
+    caller: FamilyCaller,
     bookingId: string,
-    work: (opened: OpenedBooking) => Promise<Result>,
+    work: (opened: OpenedByMobile) => Promise<Result>,
   ): Promise<Result> {
     const organizationId = await this.bookings.venueOf(bookingId);
 
@@ -133,7 +153,10 @@ export class FamilyPages {
     }
 
     return this.inVenue(organizationId, async () => {
-      const readable = await this.readable(bookingId, phone);
+      const readable = await this.readable(
+        bookingId,
+        caller.mobiles.map(({ phone }) => phone),
+      );
 
       if (!readable) {
         throw new FamilyBookingNotFoundError();
@@ -141,10 +164,10 @@ export class FamilyPages {
 
       const { member, ...opened } = readable;
 
-      this.occasion.enterProof(phone);
+      this.occasion.enterCaller(caller);
       this.occasion.enter(bookingId, member);
 
-      return work(opened);
+      return work({ ...opened, phone: member.phone });
     });
   }
 
@@ -157,14 +180,14 @@ export class FamilyPages {
   }
 
   /**
-   * The booking, while the family may see it, for a number live on its function, which shares the
+   * The booking, while the family may see it, for a mobile live on its function, which shares the
    * booking's id (decision 1105). Its status is still the booking's: a hold that lapsed back to an
    * enquiry keeps its function, but isn't the family's to open.
    */
-  private async readable(bookingId: string, phone: string): Promise<Readable | null> {
+  private async readable(bookingId: string, phones: readonly string[]): Promise<Readable | null> {
     const [facts, member, delegates] = await Promise.all([
       this.bookings.facts(bookingId),
-      this.members.liveMember(bookingId, phone),
+      this.members.liveMember(bookingId, phones),
       this.delegates.live(bookingId),
     ]);
     const access = familyAccessOf(member);

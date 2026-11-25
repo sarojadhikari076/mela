@@ -18,6 +18,7 @@ import { Clock } from '#core/time/clock.js';
 import { PlaceNotFoundError, PlacesRepository } from '../../places/index.js';
 import { movedCeremonies, templatedCeremonies } from '../domain/ceremony-dates.js';
 import {
+  AccountMobileNeededError,
   OccasionDatePassedError,
   OccasionDayIsVenuesError,
   OccasionNotPlanningError,
@@ -68,6 +69,11 @@ export class OccasionsService {
   async start(input: CreateOccasion): Promise<Occasion> {
     const values = createOccasionSchema.parse(input);
 
+    // The host is a member by mobile: an account starts one only once it has proved one (1124).
+    if (this.context.phones.length === 0) {
+      throw new AccountMobileNeededError();
+    }
+
     this.assertNotPast(values.date);
     await this.assertPlace(values.place);
 
@@ -82,7 +88,7 @@ export class OccasionsService {
   }
 
   async list(): Promise<OccasionList> {
-    const reached = await this.occasions.reachedBy(this.context.phone);
+    const reached = await this.occasions.reachedBy(this.context.phones);
 
     return {
       occasions: reached

@@ -742,10 +742,10 @@ personal workspace. Each slice is whole across the API, the dashboard and Mela.
   organisation lands in **Mine**, which the workspace switcher lists beside its organisations;
   two-step stays for the organisation roles that need it. Google and Apple on the storefront and
   in the apps are still to build (doc 20)
-- [ ] A2, functions on the account: `/v1/occasions` and the family pack's routes accept an account's
-  session and reach functions through the mobiles it has proved, by a port in `core`;
-  `occasion-authorization.test.ts` runs both ways; the family proof kept only for Mela builds in
-  the field
+- [x] A2, functions on the account (decision 1124): `/v1/occasions` and the family pack's routes
+  accept an account's session and reach functions through the mobiles it has proved, by a port in
+  `core`; `occasion-authorization.test.ts` runs both ways; the family proof kept only for Mela
+  builds in the field
 - [ ] A3, Mine's functions: the list (planning, past, cancelled, with filters and search), starting
   one, and a function's console with tabs (overview, plan, ceremonies, guests, vendors and money,
   people), a palace booking's function with its money and delegates; the storefront's `/functions`

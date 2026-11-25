@@ -431,6 +431,8 @@ describe('what the venue reads (rule 4)', () => {
       expect(venueSees).not.toContain(secret);
     }
 
-    await desk.read(`/v1/family/bookings/${booking.id}/abroad`).expect(401);
+    // A venue member's session is an account like any other (decision 1124): its mobiles aren't
+    // the family's, so the booking isn't there for it.
+    await desk.read(`/v1/family/bookings/${booking.id}/abroad`).expect(404);
   });
 });

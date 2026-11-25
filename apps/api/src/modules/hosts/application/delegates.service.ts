@@ -1,6 +1,7 @@
 import { isUuid, type DelegateChange, type DelegateView, type NewDelegate } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import type { FamilyCredential } from '#core/family-proof/family-callers.js';
 import { PhoneNotTextableError } from '#core/sms/sms-errors.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
@@ -41,8 +42,8 @@ export class Delegates {
     private readonly clock: Clock,
   ) {}
 
-  add(token: string | undefined, bookingId: string, input: NewDelegate): Promise<DelegateView> {
-    return this.asHost(token, bookingId, async ({ facts }) => {
+  add(credential: FamilyCredential, bookingId: string, input: NewDelegate): Promise<DelegateView> {
+    return this.asHost(credential, bookingId, async ({ facts }) => {
       const contact = this.contacts.read({ phone: input.phone, country: input.country });
 
       if (!('phone' in contact)) {
@@ -73,12 +74,12 @@ export class Delegates {
   }
 
   change(
-    token: string | undefined,
+    credential: FamilyCredential,
     bookingId: string,
     delegateId: string,
     { permissions }: DelegateChange,
   ): Promise<DelegateView> {
-    return this.asHost(token, bookingId, async () => {
+    return this.asHost(credential, bookingId, async () => {
       if (!isUuid(delegateId)) {
         throw new DelegateNotFoundError();
       }
@@ -97,8 +98,8 @@ export class Delegates {
     });
   }
 
-  remove(token: string | undefined, bookingId: string, delegateId: string): Promise<void> {
-    return this.asHost(token, bookingId, async () => {
+  remove(credential: FamilyCredential, bookingId: string, delegateId: string): Promise<void> {
+    return this.asHost(credential, bookingId, async () => {
       const removed =
         isUuid(delegateId) &&
         (await this.prisma.client.$transaction(async (transaction) => {
@@ -113,12 +114,12 @@ export class Delegates {
     });
   }
 
-  private asHost<Result>(
-    token: string | undefined,
+  private async asHost<Result>(
+    credential: FamilyCredential,
     bookingId: string,
     work: (opened: OpenedBooking) => Promise<Result>,
   ): Promise<Result> {
-    return this.pages.open(this.pages.phoneOf(token), bookingId, (opened) => {
+    return this.pages.open(await this.pages.callerOf(credential), bookingId, (opened) => {
       if (!canDo(opened.access, 'DELEGATES')) {
         throw new NotTheHostError();
       }

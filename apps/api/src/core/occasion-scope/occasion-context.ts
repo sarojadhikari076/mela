@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
+import type { FamilyCaller } from '../family-proof/family-callers.js';
+
 import type { OccasionMemberAccess } from './occasion-members.js';
 
-const PHONE = 'occasion.phone';
+const MOBILES = 'occasion.mobiles';
 const OCCASION_ID = 'occasion.id';
 const MEMBER = 'occasion.member';
 
@@ -16,15 +18,19 @@ function required<Value>(value: Value | undefined): Value {
 }
 
 /**
- * The family's side of a request (ADR 0013): the number it proved, and, on a function's own
- * routes, which function and who the number is on it. Set by `OccasionGuard` once it has checked.
+ * The family's side of a request (ADR 0013): the mobiles the caller proved, by a family's code or
+ * an account's (ADR 0014), and, on a function's own routes, which function and who the caller is
+ * on it. Set by `OccasionGuard` once it has checked.
  */
 @Injectable()
 export class OccasionContext {
   constructor(private readonly cls: ClsService) {}
 
-  enterProof(phone: string): void {
-    this.cls.set(PHONE, phone);
+  enterCaller({ mobiles }: FamilyCaller): void {
+    this.cls.set(
+      MOBILES,
+      mobiles.map(({ phone }) => phone),
+    );
   }
 
   enter(occasionId: string, member: OccasionMemberAccess): void {
@@ -41,9 +47,19 @@ export class OccasionContext {
     this.cls.set(OCCASION_ID, occasionId);
   }
 
-  /** The proved number. Throws on a route that didn't ask for a proof. */
+  /** Every mobile the caller proved, none for an account with none. Throws without a caller. */
+  get phones(): readonly string[] {
+    return required(this.cls.get<readonly string[] | undefined>(MOBILES));
+  }
+
+  /**
+   * The mobile the caller acts as: on a function, the one it is a member by; else the first it
+   * proved, which an account's sign-in mobile is. Throws for a caller with no mobile.
+   */
   get phone(): string {
-    return required(this.cls.get<string | undefined>(PHONE));
+    const member = this.cls.get<OccasionMemberAccess | undefined>(MEMBER);
+
+    return member?.phone ?? required(this.phones[0]);
   }
 
   /** Throws rather than returning nothing, so a query can never run without a function. */

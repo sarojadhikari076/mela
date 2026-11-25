@@ -782,8 +782,9 @@ Shared schema with `organization_id`.
 3. Lookup by id always includes `organization_id`, so a wrong tenant behaves like a missing record.
 4. An automated test iterates through every tenant route and attempts cross-tenant access.
 
-**A family's function is a second scope** (ADR 0013, K1.1): `OccasionGuard` reads the family's
-proof of a number and its live member row, `OccasionContext` holds the function, and
+**A family's function is a second scope** (ADR 0013, K1.1): `OccasionGuard` reads the mobiles the
+caller proved, by a family's proof or an account's (ADR 0014, decision 1124), and the live member
+row one of them has, `OccasionContext` holds the function, and
 `OccasionPrismaService` adds `occasion_id` to every query over `OCCASION_MODELS`
 (`core/occasion-scope/occasion-models.ts`), refusing any other model. Both clients rewrite their
 arguments with `core/scoping/scope-args.ts`. `Occasion` is the scope's root: its id is added beside

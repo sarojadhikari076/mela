@@ -46,3 +46,13 @@ export class OccasionDayIsVenuesError extends DomainError {
   readonly status = 409;
   readonly title = 'The venue sets this function’s day and place. Ask them to change the booking';
 }
+
+/**
+ * An account with no mobile starting a function (decision 1124): a function's members are keyed
+ * by mobile, so the host's must be one the account proved.
+ */
+export class AccountMobileNeededError extends DomainError {
+  readonly code = 'ACCOUNT_MOBILE_NEEDED';
+  readonly status = 409;
+  readonly title = 'Add your mobile number to your account to plan a function';
+}

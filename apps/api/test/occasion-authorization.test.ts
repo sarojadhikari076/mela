@@ -10,6 +10,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { POLICY_KEY, type Policy } from '#core/authorization/policy.js';
 import { createOpenApiDocument } from '#core/http/openapi.js';
 
+import { AccountMobiles } from './support/account-mobiles.js';
+import { createAccount, type Account } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { fakeEmails } from './support/emails.js';
 import { fakeSms, type FakeSms } from './support/fake-sms.js';
@@ -32,6 +34,7 @@ let sms: FakeSms;
 let handler: ReturnType<typeof occasionCodeHandler>;
 let routes: RouteUnderTest[];
 const door = new OccasionDoor({ app: () => app, sms: () => sms, handler: () => handler });
+const mobiles = new AccountMobiles({ app: () => app, sms: () => sms });
 
 beforeAll(async () => {
   sms = fakeSms();
@@ -48,10 +51,12 @@ afterAll(async () => {
   await app.close();
 });
 
-const send = ({ method, path }: RouteUnderTest, occasionId: string, token?: string) => {
-  const call = request(app.getHttpServer())[method](
-    path.replace('{occasionId}', occasionId).replace(/\{\w+\}/g, randomUUID()),
-  );
+/** The route's address for this function, every other id in it one that exists nowhere. */
+const path = (route: RouteUnderTest, occasionId: string) =>
+  route.path.replace('{occasionId}', occasionId).replace(/\{\w+\}/g, randomUUID());
+
+const send = (route: RouteUnderTest, occasionId: string, token?: string) => {
+  const call = request(app.getHttpServer())[route.method](path(route, occasionId));
 
   return token === undefined ? call : call.set(FAMILY_TOKEN_HEADER, token);
 };
@@ -139,5 +144,43 @@ describe('authorization across every function route (ADR 0013)', () => {
     const response = await door.as(token).get('/not-an-id').expect(404);
 
     expect(problemSchema.parse(response.body).code).toBe('OCCASION_NOT_FOUND');
+  });
+});
+
+/**
+ * The same rules for an account's session (ADR 0014, decision 1124), which reaches a function
+ * through the mobiles it proved: one whose mobiles are no member's is told nothing is there, and
+ * one with no mobile at all, on every route.
+ */
+describe('authorization across every function route, for an account (ADR 0014)', () => {
+  const sendAs = (route: RouteUnderTest, occasionId: string, account: Account) =>
+    mobiles.as(account).send(route.method, path(route, occasionId).replace(/^\/v1/, ''));
+
+  it('tells an account with no mobile that no function is there', async () => {
+    const occasionId = await startOne(await door.prove());
+    const account = await createAccount(app);
+
+    for (const route of routes) {
+      const response = await sendAs(route, occasionId, account);
+
+      expect([route.path, response.status]).toEqual([route.path, 404]);
+      expect(problemSchema.parse(response.body).code).toBe('OCCASION_NOT_FOUND');
+    }
+  });
+
+  it('tells an account whose mobile is no member’s that the function isn’t there', async () => {
+    const occasionId = await startOne(await door.prove());
+    const host = door.newMobile();
+
+    // Its own mobile hosts a function of its own, which reaches nothing of the other.
+    await startOne(await door.prove(host));
+
+    const account = await mobiles.signIn(host);
+
+    for (const route of routes) {
+      const response = await sendAs(route, occasionId, account);
+
+      expect([route.path, response.status]).toEqual([route.path, 404]);
+    }
   });
 });

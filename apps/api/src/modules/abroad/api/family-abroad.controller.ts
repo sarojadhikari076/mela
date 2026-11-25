@@ -14,7 +14,6 @@ import {
   Delete,
   Get,
   Header,
-  Headers,
   HttpCode,
   Param,
   Patch,
@@ -26,6 +25,7 @@ import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';
+import { FamilyCredentials, type FamilyCredential } from '#core/family-proof/family-callers.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { ORDER_LOOKUP_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
@@ -50,85 +50,85 @@ export class FamilyAbroadController {
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
   @Header('Cache-Control', 'no-store')
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ type: AbroadSettingsDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound')
   read(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
   ): Promise<AbroadSettings> {
-    return this.host.read(token, bookingId);
+    return this.host.read(credential, bookingId);
   }
 
   @Put()
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ type: AbroadSettingsDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound', 'conflict', 'unprocessable')
   save(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
     @Body() body: AbroadSettingsInputDto,
   ): Promise<AbroadSettings> {
-    return this.host.save(token, bookingId, body);
+    return this.host.save(credential, bookingId, body);
   }
 
   @Patch('blessings/:blessingId')
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ type: AbroadSettingsDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound')
   decide(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
     @Param('blessingId') blessingId: string,
     @Body() body: BlessingDecisionDto,
   ): Promise<AbroadSettings> {
-    return this.host.decide(token, bookingId, blessingId, body);
+    return this.host.decide(credential, bookingId, blessingId, body);
   }
 
   @Post('qr')
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
   @HttpCode(200)
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ status: 200, type: SagunQrUploadDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound', 'conflict', 'unprocessable')
   prepareQr(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
     @Body() body: SagunQrUploadInputDto,
   ): Promise<SagunQrUpload> {
-    return this.host.prepareQr(token, bookingId, body);
+    return this.host.prepareQr(credential, bookingId, body);
   }
 
   @Post('qr/:uploadId/complete')
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
   @HttpCode(200)
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ status: 200, type: AbroadSettingsDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound', 'conflict', 'unprocessable')
   completeQr(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
     @Param('uploadId') uploadId: string,
   ): Promise<AbroadSettings> {
-    return this.host.completeQr(token, bookingId, uploadId);
+    return this.host.completeQr(credential, bookingId, uploadId);
   }
 
   @Delete('qr')
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ type: AbroadSettingsDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound', 'conflict')
   removeQr(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
   ): Promise<AbroadSettings> {
-    return this.host.removeQr(token, bookingId);
+    return this.host.removeQr(credential, bookingId);
   }
 }

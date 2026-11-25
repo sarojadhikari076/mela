@@ -250,7 +250,7 @@ describe('the family’s gifts and pages from abroad, on the occasion client (de
 
     const member = await prisma.occasionMember.findFirstOrThrow({
       where: { occasionId: ours.id, role: 'HOST' },
-      select: { id: true, role: true, name: true, permissions: true },
+      select: { id: true, phone: true, role: true, name: true, permissions: true },
     });
     // Awaited inside the context: a Prisma query runs when it is awaited, not when it is made.
     const read = await app.get(ClsService).run(async () => {

@@ -7,6 +7,7 @@ import {
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import type { FamilyCredential } from '#core/family-proof/family-callers.js';
 import {
   OccasionPrismaService,
   type OccasionTransaction,
@@ -55,10 +56,14 @@ export class GiftTable {
     private readonly clock: Clock,
   ) {}
 
-  apply(token: string | undefined, bookingId: string, { ops }: GiftOps): Promise<GiftOpsResult> {
-    const phone = this.pages.phoneOf(token);
+  async apply(
+    credential: FamilyCredential,
+    bookingId: string,
+    { ops }: GiftOps,
+  ): Promise<GiftOpsResult> {
+    const caller = await this.pages.callerOf(credential);
 
-    return this.pages.open(phone, bookingId, async ({ facts, access, delegates }) => {
+    return this.pages.open(caller, bookingId, async ({ facts, access, delegates, phone }) => {
       if (!mayWrite(access)) {
         throw new GiftsNotAllowedError();
       }

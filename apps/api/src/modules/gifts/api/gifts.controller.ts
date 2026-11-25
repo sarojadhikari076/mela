@@ -9,22 +9,13 @@ import {
   type GiftOpsResult,
   type GivenGift,
 } from '@mela/contracts';
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Header,
-  Headers,
-  HttpCode,
-  Param,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiHeader, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';
+import { FamilyCredentials, type FamilyCredential } from '#core/family-proof/family-callers.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { ORDER_LOOKUP_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
@@ -55,71 +46,71 @@ export class GiftsController {
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
   @HttpCode(200)
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ status: 200, type: GiftOpsResultDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound', 'conflict', 'unprocessable')
   apply(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
     @Body() body: GiftOpsDto,
   ): Promise<GiftOpsResult> {
-    return this.table.apply(token, bookingId, body);
+    return this.table.apply(credential, bookingId, body);
   }
 
   @Get()
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
   @Header('Cache-Control', 'no-store')
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ type: GiftLedgerDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound')
   read(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
   ): Promise<GiftLedger> {
-    return this.ledger.read(token, bookingId);
+    return this.ledger.read(credential, bookingId);
   }
 
   @Delete()
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
   @HttpCode(204)
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ApiNoContentResponse()
   @ApiProblems('unauthorized', 'forbidden', 'notFound')
   erase(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
   ): Promise<void> {
-    return this.ledger.erase(token, bookingId);
+    return this.ledger.erase(credential, bookingId);
   }
 
   @Post('given')
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ZodResponse({ status: 201, type: GivenGiftDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound', 'unprocessable')
   give(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
     @Body() body: NewGivenGiftDto,
   ): Promise<GivenGift> {
-    return this.ledger.give(token, bookingId, body);
+    return this.ledger.give(credential, bookingId, body);
   }
 
   @Delete('given/:givenId')
   @Public()
   @Throttle(ORDER_LOOKUP_LIMIT)
   @HttpCode(204)
-  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: true })
+  @ApiHeader({ name: FAMILY_TOKEN_HEADER, required: false })
   @ApiNoContentResponse()
   @ApiProblems('unauthorized', 'forbidden', 'notFound')
   ungive(
-    @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
+    @FamilyCredentials() credential: FamilyCredential,
     @Param('bookingId') bookingId: string,
     @Param('givenId') givenId: string,
   ): Promise<void> {
-    return this.ledger.ungive(token, bookingId, givenId);
+    return this.ledger.ungive(credential, bookingId, givenId);
   }
 }

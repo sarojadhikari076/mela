@@ -19,10 +19,16 @@ export class OccasionMembersRepository extends OccasionMemberLookup {
     super();
   }
 
-  liveMember(occasionId: string, phone: string): Promise<OccasionMemberAccess | null> {
+  liveMember(occasionId: string, phones: readonly string[]): Promise<OccasionMemberAccess | null> {
+    if (phones.length === 0) {
+      return Promise.resolve(null);
+    }
+
     return this.prisma.occasionMember.findFirst({
-      where: { occasionId, phone, removedAt: null, occasion: OPEN_TO_FAMILY },
-      select: { id: true, role: true, name: true, permissions: true },
+      where: { occasionId, phone: { in: [...phones] }, removedAt: null, occasion: OPEN_TO_FAMILY },
+      select: { id: true, phone: true, role: true, name: true, permissions: true },
+      // The enum's own order, host before co-host, for an account that is both by two mobiles.
+      orderBy: { role: 'asc' },
     });
   }
 }

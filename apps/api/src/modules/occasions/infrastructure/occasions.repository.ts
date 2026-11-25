@@ -95,11 +95,13 @@ export class OccasionsRepository {
     });
   }
 
-  /** Every function the number is a live member of and may open, with who it is on each. */
-  async reachedBy(phone: string): Promise<ReachedOccasion[]> {
+  /** Every function one of the mobiles is a live member of and may open, with who it is on each. */
+  async reachedBy(phones: readonly string[]): Promise<ReachedOccasion[]> {
+    const live = { phone: { in: [...phones] }, removedAt: null };
     const rows = await this.prisma.occasion.findMany({
-      where: { members: { some: { phone, removedAt: null } }, ...OPEN_TO_FAMILY },
-      include: { members: { where: { phone, removedAt: null }, take: 1 }, ...BOOKED },
+      where: { members: { some: live }, ...OPEN_TO_FAMILY },
+      // The host first, for an account that is host and co-host by two of its mobiles.
+      include: { members: { where: live, orderBy: { role: 'asc' }, take: 1 }, ...BOOKED },
     });
 
     return rows.flatMap(({ members: [member], _count, ...occasion }) =>

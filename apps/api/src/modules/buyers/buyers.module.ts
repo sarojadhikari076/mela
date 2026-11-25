@@ -13,11 +13,13 @@ import { AccountController } from './api/account.controller.js';
 import { AccountContacts } from './application/account-contacts.js';
 import { AccountData } from './application/account-data.js';
 import { AccountReach } from './application/account-reach.js';
+import { AccountMobilesModule } from './infrastructure/account-mobiles.js';
 import { BuyerContactsRepository } from './infrastructure/buyer-contacts.repository.js';
 
 /** Buyer accounts (ADR 0012): what an account proved, and the orders and pages that reaches. */
 @Module({
   imports: [
+    AccountMobilesModule,
     FamilyAccessModule,
     OccasionReachModule,
     IssuesModule,

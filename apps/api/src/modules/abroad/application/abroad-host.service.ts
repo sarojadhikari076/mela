@@ -10,6 +10,7 @@ import {
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import type { FamilyCredential } from '#core/family-proof/family-callers.js';
 import { Clock } from '#core/time/clock.js';
 
 import { FamilyPages, NotTheHostError, type OpenedBooking } from '../../hosts/index.js';
@@ -51,8 +52,8 @@ export class AbroadHost {
     private readonly clock: Clock,
   ) {}
 
-  read(token: string | undefined, bookingId: string): Promise<AbroadSettings> {
-    return this.asHost(token, bookingId, async () => {
+  read(credential: FamilyCredential, bookingId: string): Promise<AbroadSettings> {
+    return this.asHost(credential, bookingId, async () => {
       const page = await this.pages.ofBooking(bookingId);
 
       return page ? this.settingsOf(page) : UNSAVED;
@@ -60,11 +61,11 @@ export class AbroadHost {
   }
 
   save(
-    token: string | undefined,
+    credential: FamilyCredential,
     bookingId: string,
     input: AbroadSettingsInput,
   ): Promise<AbroadSettings> {
-    return this.asHost(token, bookingId, async ({ facts }) => {
+    return this.asHost(credential, bookingId, async ({ facts }) => {
       // Closing is always allowed; opening only for an agreed function.
       if (input.isOpen && !isShowable(facts.status)) {
         throw new AbroadPageClosedError();
@@ -75,12 +76,12 @@ export class AbroadHost {
   }
 
   decide(
-    token: string | undefined,
+    credential: FamilyCredential,
     bookingId: string,
     blessingId: string,
     { status }: BlessingDecision,
   ): Promise<AbroadSettings> {
-    return this.asHost(token, bookingId, async () => {
+    return this.asHost(credential, bookingId, async () => {
       const page = await this.pages.ofBooking(bookingId);
       const isDecided =
         page !== null &&
@@ -97,11 +98,11 @@ export class AbroadHost {
 
   /** Where the browser puts the family's QR image, straight into the private uploads bucket. */
   prepareQr(
-    token: string | undefined,
+    credential: FamilyCredential,
     bookingId: string,
     { contentType, sizeBytes }: SagunQrUploadInput,
   ): Promise<SagunQrUpload> {
-    return this.asHost(token, bookingId, async () => {
+    return this.asHost(credential, bookingId, async () => {
       const page = await this.savedPage(bookingId);
       const uploadId = randomUUID();
       const uploadUrl = await this.storage.presignUpload(
@@ -126,11 +127,11 @@ export class AbroadHost {
    * the original but its pixels, then published, and the one it replaces taken down.
    */
   completeQr(
-    token: string | undefined,
+    credential: FamilyCredential,
     bookingId: string,
     uploadId: string,
   ): Promise<AbroadSettings> {
-    return this.asHost(token, bookingId, async () => {
+    return this.asHost(credential, bookingId, async () => {
       const page = await this.savedPage(bookingId);
       const uploaded = isUuid(uploadId)
         ? qrUploadKey(page.organizationId, page.id, uploadId)
@@ -154,8 +155,8 @@ export class AbroadHost {
     });
   }
 
-  removeQr(token: string | undefined, bookingId: string): Promise<AbroadSettings> {
-    return this.asHost(token, bookingId, async () => {
+  removeQr(credential: FamilyCredential, bookingId: string): Promise<AbroadSettings> {
+    return this.asHost(credential, bookingId, async () => {
       const page = await this.savedPage(bookingId);
 
       await this.replaceQr(page, null);
@@ -199,12 +200,12 @@ export class AbroadHost {
     };
   }
 
-  private asHost<Result>(
-    token: string | undefined,
+  private async asHost<Result>(
+    credential: FamilyCredential,
     bookingId: string,
     work: (opened: OpenedBooking) => Promise<Result>,
   ): Promise<Result> {
-    return this.family.open(this.family.phoneOf(token), bookingId, (opened) => {
+    return this.family.open(await this.family.callerOf(credential), bookingId, (opened) => {
       if (opened.access.role !== 'HOST') {
         throw new NotTheHostError();
       }
