@@ -74,9 +74,14 @@ async function tryHold(page: Page, hold: Locator, family: Family): Promise<boole
   await sheet.getByRole('button', { name: 'Log and hold' }).click();
 
   const taken = sheet.getByText('That hall is already taken for that shift');
+  // Today's shift that has begun in Nepal is offered but refused, so a run in the afternoon tries
+  // the next slot rather than wait on it.
+  const passed = sheet.getByText('That date has already passed');
 
   await expect(async () => {
-    expect((await sheet.isHidden()) || (await taken.isVisible())).toBe(true);
+    expect(
+      (await sheet.isHidden()) || (await taken.isVisible()) || (await passed.isVisible()),
+    ).toBe(true);
   }).toPass();
 
   if (await sheet.isHidden()) {
