@@ -27,6 +27,8 @@ export type SignInFormProps = {
   adding?: boolean;
   /** Notices and Google and Apple, above the form, while the form is showing. */
   before?: ReactNode;
+  /** A code first, for someone headed into Mine, as a family is (decision 1125). */
+  startByCode?: boolean;
   after?: ReactNode;
 };
 
@@ -104,12 +106,13 @@ export function SignInForm({
   adding = false,
   before,
   after,
+  startByCode = false,
 }: SignInFormProps) {
   const t = useTranslations('auth');
   const signIn = usePasswordSignIn({ next, adding });
   const [formError, setFormError] = useState<string | null>(null);
   const [unconfirmed, setUnconfirmed] = useState<SignInInput | null>(null);
-  const [isByCode, setIsByCode] = useState(false);
+  const [isByCode, setIsByCode] = useState(startByCode);
   const signedInByCode = useSignedInByCode(next, adding);
   const switchWays = () => {
     setFormError(null);

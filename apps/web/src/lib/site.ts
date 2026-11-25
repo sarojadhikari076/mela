@@ -22,7 +22,22 @@ export function siteUrl(): string {
   return process.env.WEB_URL ?? 'http://localhost:3000';
 }
 
-/** Where organisers sign up and sign in. The dashboard is its own app on its own address. */
-export function dashboardUrl(path: '/sign-up' | '/sign-in' = '/sign-up'): string {
+/**
+ * The dashboard, its own app on its own address: where organisers sign up and sign in, and where a
+ * family's functions live, in Mine (ADR 0014, decision 1125).
+ */
+export function dashboardUrl(
+  path: '/sign-up' | '/sign-in' | `/mine${string}` = '/sign-up',
+): string {
   return `${process.env.DASHBOARD_URL ?? 'http://localhost:3001'}${path}`;
+}
+
+/**
+ * A page of the dashboard's Mine, reached through its language route so the family's language
+ * goes with them: `/ne/functions` opens Mine's sign-in in Nepali (decision 1125).
+ */
+export function mineUrl(path: `/mine${string}`, language: string): string {
+  const query = new URLSearchParams({ to: language, next: path });
+
+  return `${process.env.DASHBOARD_URL ?? 'http://localhost:3001'}/language?${query.toString()}`;
 }

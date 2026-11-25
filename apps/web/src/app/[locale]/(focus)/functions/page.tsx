@@ -1,28 +1,16 @@
-import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import type { Route } from 'next';
+import { redirect } from 'next/navigation';
 
-import { FocusFooter, FocusHeader } from '../../../../components/focus-chrome';
-import { FunctionsLoading, FunctionsPage } from '../../../../components/functions/functions-page';
-import { PageShell } from '../../../../components/page-shell';
-import { SmsCountriesFromClaims } from '../../../../components/sms-countries-from-claims';
+import { mineUrl } from '../../../../lib/site';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('functions');
+/**
+ * A family's functions live in the dashboard's Mine since Phase A's A3 (ADR 0014, decision 1125):
+ * this address, which pages and texts have carried, opens them there.
+ */
+type DoorProps = { params: Promise<{ locale: string }> };
 
-  return { title: t('metaTitle'), robots: { index: false } };
-}
+export default async function FunctionsRoute({ params }: DoorProps): Promise<never> {
+  const { locale } = await params;
 
-/** Every function a family's proved number belongs to (doc 24, K1.1). */
-export default function FunctionsRoute() {
-  return (
-    <>
-      <FocusHeader />
-      <PageShell>
-        <SmsCountriesFromClaims fallback={<FunctionsLoading />}>
-          <FunctionsPage />
-        </SmsCountriesFromClaims>
-      </PageShell>
-      <FocusFooter />
-    </>
-  );
+  redirect(mineUrl('/mine/functions', locale) as Route);
 }

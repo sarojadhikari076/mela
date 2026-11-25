@@ -1,14 +1,19 @@
-import { ArrowUpRightFromSquare, Gift, LayoutCells, Ticket } from '@gravity-ui/icons';
-import { buttonVariants, Heading, Paragraph } from '@heroui/react';
-import { storefrontPath } from '@mela/contracts';
-import type { Metadata } from 'next';
+import { Gift, LayoutCells, Ticket } from '@gravity-ui/icons';
+import { Heading, Paragraph } from '@heroui/react';
+import { languageOf, type OccasionSummary } from '@mela/contracts';
+import { adDay, bsDate } from '@mela/i18n';
+import type { Metadata, Route } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
+import { FUNCTION_CARD } from '../../../components/functions/function-card-class';
 import { NameStep } from '../../../components/mine/name-step';
+import { getFunctions } from '../../../lib/server/functions';
 import { getCurrentUser } from '../../../lib/server/session';
 import { ButtonLink } from '../../../shared/button-link';
+import { Panel } from '../../../shared/panel';
 import { PageHeader } from '../../../shared/shell/page-header';
+import { TextLink } from '../../../shared/text-link';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('mine');
@@ -26,7 +31,7 @@ type StartCardProps = {
 /** One thing a person comes to Mela to do, with the way to start it. */
 function StartCard({ icon: Icon, title, lead, action }: StartCardProps) {
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-separator bg-surface p-5 text-surface-foreground">
+    <li className={`${FUNCTION_CARD} flex flex-col gap-3`}>
       <span
         aria-hidden
         className="flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground"
@@ -46,17 +51,64 @@ function StartCard({ icon: Icon, title, lead, action }: StartCardProps) {
   );
 }
 
+/** How many of the functions in planning Home lists, the soonest first. */
+const COMING_UP = 3;
+
+type ComingUpProps = { functions: readonly OccasionSummary[] };
+
+/** The next functions in planning, each opening its console (A3). */
+async function ComingUp({ functions }: ComingUpProps) {
+  const [t, words, language] = await Promise.all([
+    getTranslations('mine'),
+    getTranslations('functions'),
+    getLocale().then(languageOf),
+  ]);
+
+  return (
+    <Panel
+      action={
+        <TextLink className="text-sm" href="/mine/functions">
+          {t('allFunctions')}
+        </TextLink>
+      }
+      title={t('comingUp')}
+    >
+      <ul className="flex flex-col divide-y divide-separator">
+        {functions.map(({ id, title, kind, date }) => (
+          <li
+            key={id}
+            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5"
+          >
+            <TextLink className="font-medium" href={`/mine/functions/${id}` as Route}>
+              {title || words(`kind.${kind}`)}
+            </TextLink>
+            <span className="text-sm text-muted">
+              {date === null
+                ? words('page.noDay')
+                : `${bsDate(date, language)} · ${adDay(date, language)}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 /**
- * Mine's Home (ADR 0014, decision 1123): where an account with no organisation lands. It asks a
- * new account its name, then offers what people come to Mela for: planning a family's function,
- * which Phase A brings into Mine and opens on the storefront until then, or setting up a business.
+ * Mine's Home (ADR 0014, decisions 1123 and 1125): where an account with no organisation lands. It
+ * asks a new account its name, shows the functions coming up, then offers what people come to Mela
+ * for: planning a family's function, or setting up a business.
  */
 export default async function MinePage() {
   const t = await getTranslations('mine');
-  const user = await getCurrentUser().catch(() => null);
-  const locale = await getLocale();
+  const [user, list] = await Promise.all([
+    getCurrentUser().catch(() => null),
+    getFunctions().catch(() => null),
+  ]);
   const name = user?.name.trim() ?? '';
-  const functions = `${process.env.WEB_URL ?? ''}${storefrontPath(locale === 'ne' ? 'ne' : 'en', '/functions')}`;
+  const comingUp = (list?.occasions ?? [])
+    .filter(({ status }) => status === 'PLANNING')
+    .slice(0, COMING_UP);
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
@@ -65,19 +117,14 @@ export default async function MinePage() {
         title={name === '' ? t('welcomeNoName') : t('welcome', { name })}
       />
       {name === '' && <NameStep />}
+      {comingUp.length > 0 && <ComingUp functions={comingUp} />}
       <section aria-labelledby="mine-start" className="flex flex-col gap-3">
         <Heading className="text-lg font-semibold" id="mine-start" level={2}>
           {t('start')}
         </Heading>
         <ul className="grid gap-4 md:grid-cols-3">
           <StartCard
-            action={
-              // The storefront's, until Phase A's A3 brings functions into Mine.
-              <a className={buttonVariants()} href={functions}>
-                {t('plan')}
-                <ArrowUpRightFromSquare aria-hidden />
-              </a>
-            }
+            action={<ButtonLink href="/mine/functions/new">{t('plan')}</ButtonLink>}
             icon={Gift}
             lead={t('planLead')}
             title={t('planTitle')}

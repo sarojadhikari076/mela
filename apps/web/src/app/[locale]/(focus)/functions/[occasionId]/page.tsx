@@ -1,29 +1,20 @@
-import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import type { Route } from 'next';
+import { redirect } from 'next/navigation';
 
-import { FocusFooter, FocusHeader } from '../../../../../components/focus-chrome';
-import { FunctionPage } from '../../../../../components/functions/function-page';
-import { FunctionsLoading } from '../../../../../components/functions/functions-page';
-import { PageShell } from '../../../../../components/page-shell';
-import { SmsCountriesFromClaims } from '../../../../../components/sms-countries-from-claims';
+import { mineUrl } from '../../../../../lib/site';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('functions');
+type FunctionRouteProps = { params: Promise<{ locale: string; occasionId: string }> };
 
-  return { title: t('metaTitle'), robots: { index: false } };
+/** Cache Components needs one path to check the route against at build time. */
+export function generateStaticParams() {
+  return [{ occasionId: '__build-check__' }];
 }
 
-/** One function and its ceremonies, for its members (doc 24, ADR 0013). */
-export default function FunctionRoute() {
-  return (
-    <>
-      <FocusHeader />
-      <PageShell>
-        <SmsCountriesFromClaims fallback={<FunctionsLoading />}>
-          <FunctionPage />
-        </SmsCountriesFromClaims>
-      </PageShell>
-      <FocusFooter />
-    </>
-  );
+/**
+ * One function, now its console in Mine (decision 1125).
+ */
+export default async function FunctionRoute({ params }: FunctionRouteProps): Promise<never> {
+  const { locale, occasionId } = await params;
+
+  redirect(mineUrl(`/mine/functions/${encodeURIComponent(occasionId)}`, locale) as Route);
 }

@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 
 import { householdInvitationSchema, INVITE_TOKEN_HEADER, manifestSchema } from '@mela/contracts';
 
-import { DESKTOP, atUtsav, householdLink, PHONE, signInAsHost } from './family-support';
+import { DESKTOP, atUtsav, householdLink, PHONE, openAsHost } from './family-support';
+import { openFunctionTab } from './mine-support';
 import { ADMIN, API, DASHBOARD, expect, followLink, test, type Page } from './support';
 
 /**
@@ -65,12 +66,8 @@ test('a family makes its households’ passes, one opens its own, and arrivals a
 
   // The host, on their phone: the bratabandha's guests, answered before it was confirmed.
   await page.setViewportSize(PHONE);
-  await signInAsHost(page, HOST);
-  await page
-    .getByRole('link', { name: /Bhattarai family/ })
-    .first()
-    .click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Bhattarai family' })).toBeVisible();
+  await openAsHost(page, HOST, 'Bhattarai family');
+  await openFunctionTab(page, 'पाहुना');
 
   const guests = page.getByRole('region', { name: 'पाहुना' });
 

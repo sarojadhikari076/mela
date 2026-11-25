@@ -52,6 +52,8 @@ export {
   adMonthSpan,
   bsDate,
   bsMonthTitle,
+  digitsIn,
+  shiftClock,
   stepMonth,
   timeOf,
   weekdayName,

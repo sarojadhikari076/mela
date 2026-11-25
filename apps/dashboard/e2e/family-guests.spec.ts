@@ -1,4 +1,5 @@
-import { DESKTOP, atUtsav, householdLink, PHONE, signInAsHost } from './family-support';
+import { DESKTOP, atUtsav, householdLink, PHONE, openAsHost } from './family-support';
+import { openFunctionTab } from './mine-support';
 import { expect, followLink, test } from './support';
 
 /**
@@ -23,12 +24,8 @@ test('a family invites a household, which answers by its link, and the venue see
 
   // The host, on their phone: the Karkis' reception and its guests.
   await page.setViewportSize(PHONE);
-  await signInAsHost(page, HOST);
-  await page
-    .getByRole('link', { name: /Karki family/ })
-    .first()
-    .click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Karki family' })).toBeVisible();
+  await openAsHost(page, HOST, 'Karki family');
+  await openFunctionTab(page, 'पाहुना');
 
   const guests = page.getByRole('region', { name: 'पाहुना' });
 

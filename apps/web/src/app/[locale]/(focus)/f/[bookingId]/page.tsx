@@ -1,17 +1,9 @@
-import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { Suspense } from 'react';
+import type { Route } from 'next';
+import { redirect } from 'next/navigation';
 
-import { FamilyLoading, FamilyBookingPage } from '../../../../../components/family/family-page';
-import { FocusFooter, FocusHeader } from '../../../../../components/focus-chrome';
-import { PageShell } from '../../../../../components/page-shell';
-import { SmsCountriesFromClaims } from '../../../../../components/sms-countries-from-claims';
+import { mineUrl } from '../../../../../lib/site';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('family');
-
-  return { title: t('metaTitle'), robots: { index: false } };
-}
+type FamilyBookingRouteProps = { params: Promise<{ locale: string; bookingId: string }> };
 
 /** Cache Components needs one path to check the route against at build time. */
 export function generateStaticParams() {
@@ -19,22 +11,13 @@ export function generateStaticParams() {
 }
 
 /**
- * A palace family's own page for their booking (doc 22, P2a), from the link the venue shares in
- * Viber or WhatsApp. It opens with a code texted to the host's or a delegate's mobile, never with
- * the link alone.
+ * A palace family's booking, from the link the venue shares in Viber or WhatsApp: now its
+ * function's Booking tab in Mine, opened by the account's mobile (decisions 1124 and 1125).
  */
-export default function FamilyBookingRoute() {
-  return (
-    <>
-      <FocusHeader />
-      <PageShell>
-        <SmsCountriesFromClaims fallback={<FamilyLoading />}>
-          <Suspense fallback={null}>
-            <FamilyBookingPage />
-          </Suspense>
-        </SmsCountriesFromClaims>
-      </PageShell>
-      <FocusFooter />
-    </>
-  );
+export default async function FamilyBookingRoute({
+  params,
+}: FamilyBookingRouteProps): Promise<never> {
+  const { locale, bookingId } = await params;
+
+  redirect(mineUrl(`/mine/functions/${encodeURIComponent(bookingId)}/booking`, locale) as Route);
 }

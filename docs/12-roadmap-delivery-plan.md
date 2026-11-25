@@ -746,10 +746,11 @@ personal workspace. Each slice is whole across the API, the dashboard and Mela.
   accept an account's session and reach functions through the mobiles it has proved, by a port in
   `core`; `occasion-authorization.test.ts` runs both ways; the family proof kept only for Mela
   builds in the field
-- [ ] A3, Mine's functions: the list (planning, past, cancelled, with filters and search), starting
-  one, and a function's console with tabs (overview, plan, ceremonies, guests, vendors and money,
-  people), a palace booking's function with its money and delegates; the storefront's `/functions`
-  and `/f` open it; Nepali and English, at a phone's width as well as a laptop's
+- [x] A3, Mine's functions (decision 1125): the list (planning, past, cancelled, with filters and
+  search), starting one, and a function's console with tabs (overview, plan, ceremonies, guests,
+  vendors and money, people), a palace booking's function with its money and delegates; the
+  storefront's `/functions` and `/f` open it; Nepali and English, at a phone's width as well as a
+  laptop's
 - [ ] A4, contacts: the account's households with its own tags; inviting by picking contacts
   (search, tags, many at once); a household remembers its contact; a contact's history (functions,
   answers, sagun given and received); a past function's guests kept as contacts; in the account's

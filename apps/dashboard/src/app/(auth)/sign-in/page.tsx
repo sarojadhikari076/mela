@@ -39,6 +39,8 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
         heading={t('heading')}
         lead={t('lead')}
         next={next}
+        // A family's link opens Mine, and a family signs in by a code to its mobile (1125).
+        startByCode={next.startsWith('/mine')}
         before={
           <>
             {isReset && (

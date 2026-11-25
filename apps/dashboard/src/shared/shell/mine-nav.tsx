@@ -1,14 +1,14 @@
 'use client';
 
-import { House } from '@gravity-ui/icons';
+import { Gift, House } from '@gravity-ui/icons';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { SidebarLink } from './sidebar-link';
 
 /**
- * Mine's own pages (ADR 0014): Home now; a family's functions, contacts and tickets join it as
- * Phase A builds them.
+ * Mine's own pages (ADR 0014): Home and the account's functions (A3); contacts and tickets join
+ * them as Phase A builds them.
  */
 export function MineNav() {
   const t = useTranslations('nav');
@@ -21,6 +21,12 @@ export function MineNav() {
         icon={House}
         isCurrent={pathname === '/mine'}
         label={t('mineHome')}
+      />
+      <SidebarLink
+        href="/mine/functions"
+        icon={Gift}
+        isCurrent={pathname.startsWith('/mine/functions')}
+        label={t('mineFunctions')}
       />
     </nav>
   );

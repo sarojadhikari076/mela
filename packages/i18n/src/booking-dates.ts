@@ -115,3 +115,13 @@ export function timeOf(minutes: number): string {
 
   return `${hours}:${String(inDay % 60).padStart(2, '0')}`;
 }
+
+/** A number, or a time written with one, in the reader's own digits: Devanagari on a Nepali page. */
+export function digitsIn(value: number | string, language: Language): string {
+  return language === 'ne' ? inNepaliDigits(value) : String(value);
+}
+
+/** "17:00", a shift's time of day, in the reader's digits, as a family reads it (decision 1125). */
+export function shiftClock(minutes: number, language: Language): string {
+  return digitsIn(timeOf(minutes), language);
+}

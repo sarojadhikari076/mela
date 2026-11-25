@@ -1,28 +1,16 @@
-import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import type { Route } from 'next';
+import { redirect } from 'next/navigation';
 
-import { FamilyLoading, FamilyBookingsPage } from '../../../../components/family/family-page';
-import { FocusFooter, FocusHeader } from '../../../../components/focus-chrome';
-import { PageShell } from '../../../../components/page-shell';
-import { SmsCountriesFromClaims } from '../../../../components/sms-countries-from-claims';
+import { mineUrl } from '../../../../lib/site';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('family');
+/**
+ * A palace family's bookings, now their functions in Mine (decision 1125): a booking is a
+ * function with the booking's id (decision 1112).
+ */
+type DoorProps = { params: Promise<{ locale: string }> };
 
-  return { title: t('listMetaTitle'), robots: { index: false } };
-}
+export default async function FamilyBookingsRoute({ params }: DoorProps): Promise<never> {
+  const { locale } = await params;
 
-/** Every function a family's proved number reaches, at any venue (doc 22, P2a). */
-export default function FamilyBookingsRoute() {
-  return (
-    <>
-      <FocusHeader />
-      <PageShell>
-        <SmsCountriesFromClaims fallback={<FamilyLoading />}>
-          <FamilyBookingsPage />
-        </SmsCountriesFromClaims>
-      </PageShell>
-      <FocusFooter />
-    </>
-  );
+  redirect(mineUrl('/mine/functions', locale) as Route);
 }

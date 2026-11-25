@@ -1,13 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
-import {
-  expect,
-  followLink,
-  proveFamilyNumber as prove,
-  STOREFRONT,
-  test,
-  type Page,
-} from './support';
+import { openAsHost } from './family-support';
+import { openFunctionTab } from './mine-support';
+import { expect, followLink, proveFamilyNumber as prove, test, type Page } from './support';
 
 /**
  * The sagun ledger (doc 22, P2d; decisions 950 to 957), as a family keeps it on the night: the
@@ -43,15 +38,15 @@ test('a family keeps its sagun at the table, with no signal too, and reads the l
   const hostPhone = await browser.newContext({ viewport: PHONE });
   const host = await hostPhone.newPage();
 
-  await host.goto(`${STOREFRONT}/ne/f`);
-  await prove(host, HOST);
-  await followLink(host, host.getByRole('link', { name: /Shrestha family/ }).first());
-  await expect(host.getByRole('heading', { level: 2, name: 'सगुन' })).toBeVisible();
-  await host.getByRole('heading', { level: 2, name: 'सगुन' }).scrollIntoViewIfNeeded();
-  await host.screenshot({ path: `${SHOTS}/p2d-family-sagun-card-phone.png` });
+  // Their function in Mine, signed in by their number; the sagun book opens on the storefront
+  // until Phase A's A6, by its own code (decision 1125).
+  await openAsHost(host, HOST, 'Shrestha family');
+  await openFunctionTab(host, 'बुकिङ');
+  await host.screenshot({ path: `${SHOTS}/a3-booking-sagun-link-phone.png` });
 
   // The ledger at midnight: the total, cash and QR side by side, and what came before.
-  await followLink(host, host.getByRole('link', { name: 'सगुनको हिसाब' }));
+  await followLink(host, host.getByRole('link', { name: 'सगुनको किताब खोल्नुहोस्' }));
+  await prove(host, HOST);
   await expect(
     host.getByRole('heading', { level: 1, name: 'Shrestha family को सगुन' }),
   ).toBeVisible();

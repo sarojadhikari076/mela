@@ -63,7 +63,8 @@
     "notificationSettings": "Notifications",
     "organisations": "Organisations",
     "mine": "Mine",
-    "mineHome": "Home"
+    "mineHome": "Home",
+    "mineFunctions": "Functions"
   },
   "account": {
     "menu": "Account menu",
@@ -185,7 +186,7 @@
     "signIn": {
       "metaTitle": "Sign in",
       "heading": "Welcome back",
-      "lead": "Sign in to manage your events and ticket sales.",
+      "lead": "Your family’s functions, your events and your hall bookings, in one place.",
       "resetDone": "Your password was changed, and every device was signed out. Sign in with the new one.",
       "newToMela": "New to Mela? <link>Create an account</link>",
       "email": "Email",
@@ -481,6 +482,8 @@
     "ticketsLead": "A concert, a festival or a night out, with tickets that scan at the door.",
     "venueTitle": "Run a party palace or venue",
     "venueLead": "Halls, saait days, holds and payments, for your team.",
-    "business": "Set it up"
+    "business": "Set it up",
+    "comingUp": "Coming up",
+    "allFunctions": "All functions"
   }
 }

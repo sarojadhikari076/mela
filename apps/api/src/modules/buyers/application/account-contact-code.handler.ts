@@ -1,4 +1,4 @@
-import { DEFAULT_LANGUAGE, LANGUAGES, type LookupContact } from '@mela/contracts';
+import { DEFAULT_LANGUAGE, LANGUAGES, SMS_DIAL_CODES, type LookupContact } from '@mela/contracts';
 import { renderTicketLookupEmail } from '@mela/emails';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { z } from 'zod';
@@ -11,6 +11,9 @@ import { OrdersRepository } from '../../orders/index.js';
 import { LookupCodeIssuer } from '../../ticketing/index.js';
 
 import { ACCOUNT_CONTACT_REQUESTED_TOPIC } from './account-contacts.js';
+
+/** Nepal's mobiles, which may start a function (decision 1107). */
+const NEPAL_PREFIX = `+${SMS_DIAL_CODES.NP}`;
 
 const language = z.enum(LANGUAGES).default(DEFAULT_LANGUAGE);
 
@@ -58,9 +61,12 @@ export class AccountContactCodeHandler implements OnModuleInit {
     // A mobile only a palace booking knows is texted as the family's own code would be: only for a
     // venue staff approved to text, so a booking can't make Mela text a stranger (decision 738).
     // A function's member proved their number with a code already, or a proved host added them.
+    // A Nepali mobile may start a function, as anyone's may by the start code (decisions 1107 and
+    // 1125), which an account needs one proved for.
     return (
       'phone' in contact &&
-      ((await this.occasions.reaches(contact.phone)) ||
+      (contact.phone.startsWith(NEPAL_PREFIX) ||
+        (await this.occasions.reaches(contact.phone)) ||
         (await this.families.mayBeTexted(contact.phone)))
     );
   }

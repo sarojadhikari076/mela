@@ -368,7 +368,7 @@ const NUMBER_LOCK_POLL_MS = 500;
  * would spend each other's codes or clear each other's texts. A directory is the lock, because
  * `mkdir` either makes it or fails, in one step, across processes.
  */
-async function withNumberLock(mobile: string, work: () => Promise<void>): Promise<void> {
+export async function withNumberLock(mobile: string, work: () => Promise<void>): Promise<void> {
   const lock = path.join(os.tmpdir(), `mela-e2e-family-${mobile}.lock`);
 
   for (;;) {

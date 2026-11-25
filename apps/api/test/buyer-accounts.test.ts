@@ -22,9 +22,8 @@ import { phoneSaleSteps, startPhoneSale, type PhoneSale } from './support/phone-
 let phoneSale: PhoneSale;
 let handler: ReturnType<typeof accountContactHandler>;
 const emails = fakeEmails();
-const { http, saveDetails, newCheckout, pay, nextNumber, e164, paidByPhone } = phoneSaleSteps(
-  () => phoneSale,
-);
+const { http, saveDetails, newCheckout, pay, nextNumber, nextUkNumber, e164, paidByPhone } =
+  phoneSaleSteps(() => phoneSale);
 
 const as = (account: Account) => ({
   get: (path: string) =>
@@ -156,13 +155,22 @@ describe('a buyer account', () => {
     expect(await orderCodes(account)).toContain(proved.code);
   });
 
-  it('texts nothing to a mobile with nothing to open', async () => {
+  it('texts nothing to a mobile abroad with nothing to open', async () => {
     const account = await createAccount(phoneSale.app);
 
-    await as(account).post('/contacts', { phone: nextNumber(), country: 'NP' }).expect(202);
+    await as(account).post('/contacts', { phone: nextUkNumber(), country: 'GB' }).expect(202);
     await handler.handle(await queued());
 
     expect(phoneSale.sms.sent).toHaveLength(0);
+  });
+
+  it('texts a Nepali mobile with nothing yet, which may start a function (decision 1125)', async () => {
+    const account = await createAccount(phoneSale.app);
+    const phone = nextNumber();
+
+    const contacts = await proveMobile(account, phone);
+
+    expect(contacts.items.map(({ value }) => value)).toContain(e164(phone));
   });
 
   it('refuses a wrong code, and adds nothing', async () => {

@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 
 import { Link, useRouter } from '../../i18n/navigation';
 import { signOutBuyer } from '../../lib/buyer-auth';
-import { forgetFamilySession, saveFamilySession } from '../family/family-session';
+import { forgetFamilySession } from '../family/family-session';
 import { Orders } from '../found-orders';
 
 import { AccountContacts } from './account-contacts';
@@ -51,12 +51,11 @@ function MyTickets({ orders }: TicketsProps) {
 type FunctionsProps = { families: AccountFamilySessions['items'] };
 
 /**
- * A family page for each proved mobile a palace booking knows (decision 923): its session is kept
- * as a texted code would keep it, and the family's own page opens with no code of its own.
+ * The functions each proved mobile reaches (decision 923), which open in the dashboard's Mine since
+ * Phase A's A3 (decision 1125), signed in there by the same mobile.
  */
 function MyFunctions({ families }: FunctionsProps) {
   const t = useTranslations('account.page');
-  const router = useRouter();
 
   return (
     <section aria-labelledby="account-functions" className="flex flex-col gap-3">
@@ -69,15 +68,12 @@ function MyFunctions({ families }: FunctionsProps) {
         </Paragraph>
       </div>
       <ul className="flex flex-col divide-y divide-separator overflow-hidden rounded-lg border border-border bg-surface">
-        {families.map(({ phone, token, expiresAt }) => (
+        {families.map(({ phone }) => (
           <li key={phone}>
-            <button
+            {/* The storefront's door, which goes on to Mine in this page's language (1125). */}
+            <Link
               className="flex w-full items-center gap-3 p-4 text-start transition-colors hover:bg-surface-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-              type="button"
-              onClick={() => {
-                saveFamilySession({ token, expiresAt });
-                router.push('/f');
-              }}
+              href="/functions"
             >
               <House aria-hidden className="shrink-0 text-muted" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -85,7 +81,7 @@ function MyFunctions({ families }: FunctionsProps) {
                 <span className="text-sm text-muted">{t('bookedWith', { phone })}</span>
               </span>
               <ChevronRight aria-hidden className="shrink-0 text-muted" />
-            </button>
+            </Link>
           </li>
         ))}
       </ul>

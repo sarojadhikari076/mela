@@ -22,7 +22,7 @@ import { browserApi } from '../lib/browser-api';
 import { adDay, bsDay, shiftClock } from '../lib/palace-dates';
 import { useProblemText } from '../lib/use-problem-text';
 
-import { useFunctionWords } from './functions/function-words';
+import { usePlannedPlace } from './functions/planned-place';
 import { usePlaces } from './functions/use-places';
 import { HouseholdPass } from './household-pass';
 
@@ -41,10 +41,10 @@ type PlannedPlaceProps = { planned: NonNullable<HouseholdInvitation['planned']> 
 
 /** Where a function at home is (decision 1121): its ward and local level, or its setting. */
 function PlannedPlace({ planned }: PlannedPlaceProps) {
-  const words = useFunctionWords();
+  const placeOf = usePlannedPlace();
   const book = usePlaces();
 
-  return <>{words.place(planned, book)}</>;
+  return <>{placeOf(planned, book)}</>;
 }
 
 /** Where and when, the day in Bikram Sambat with its AD day beside it. */

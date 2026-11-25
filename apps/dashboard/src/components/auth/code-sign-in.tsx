@@ -2,16 +2,10 @@
 
 import { ArrowLeft, Comment } from '@gravity-ui/icons';
 import { Button, Paragraph } from '@heroui/react';
-import {
-  authFailureMessage,
-  phoneSchema,
-  SMS_COUNTRY_CODES,
-  SMS_DIAL_CODES,
-  type SmsCountry,
-} from '@mela/contracts';
+import { authFailureMessage, phoneSchema, type SmsCountry } from '@mela/contracts';
 import { Announce, Form, FormTextField, PendingButton, Problem, Segmented } from '@mela/ui';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -19,6 +13,7 @@ import { sendSignInCode, signInWithCode, type CodeContact } from '../../lib/brow
 import { useAuthCalls } from '../../lib/browser/use-auth-calls';
 import { CodeInput } from '../../shared/forms/code-input';
 import { FormSelectField } from '../../shared/forms/form-select-field';
+import { useSmsCountryOptions } from '../../shared/forms/sms-countries';
 
 /** As long as the API's own limit allows three a minute, with room to read the text. */
 const RESEND_WAIT_SECONDS = 30;
@@ -54,27 +49,13 @@ function useCountdown(): [number, () => void] {
   ];
 }
 
-/** The seven countries Mela texts, Nepal first, each with its dialling code. */
-function useCountryOptions() {
-  const names = useTranslations('countryNames');
-
-  return useMemo(
-    () =>
-      SMS_COUNTRY_CODES.map((code) => ({
-        value: code,
-        label: `${names(code)} +${SMS_DIAL_CODES[code]}`,
-      })),
-    [names],
-  );
-}
-
 type ContactStepProps = { onSent: (contact: CodeContact) => void };
 
 /** A mobile or an address, which gets the code. A new one makes the account (decision 1034). */
 function ContactStep({ onSent }: ContactStepProps) {
   const t = useTranslations('auth.code');
   const { messages } = useAuthCalls();
-  const countries = useCountryOptions();
+  const countries = useSmsCountryOptions();
   const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, setError, setValue, formState } = useForm<ContactValues>({
     defaultValues: DEFAULTS,

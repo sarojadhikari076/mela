@@ -1,6 +1,8 @@
 import path from 'node:path';
 
-import { expect, followLink, proveFamilyNumber, STOREFRONT, test } from './support';
+import { openAsHost } from './family-support';
+import { openFunctionTab } from './mine-support';
+import { expect, followLink, proveFamilyNumber, test } from './support';
 
 /**
  * The page from abroad (doc 22, P2e; decisions 958 to 965), as a family and a grandson in Tokyo
@@ -28,10 +30,12 @@ test('a grandson abroad watches, sends a blessing, and the hall’s screen shows
   // The host, on their phone: the page from abroad from their booking.
   const host = await (await browser.newContext({ viewport: PHONE })).newPage();
 
-  await host.goto(`${STOREFRONT}/ne/f`);
+  // Their function in Mine, signed in by their number; the page from abroad's settings open on
+  // the storefront until Phase A's A6, by its own code (decision 1125).
+  await openAsHost(host, HOST, 'Shrestha family');
+  await openFunctionTab(host, 'बुकिङ');
+  await followLink(host, host.getByRole('link', { name: 'विदेशबाट हेर्ने पृष्ठ खोल्नुहोस्' }));
   await proveFamilyNumber(host, HOST);
-  await followLink(host, host.getByRole('link', { name: /Shrestha family/ }).first());
-  await followLink(host, host.getByRole('link', { name: 'पेज मिलाउनुहोस्' }));
   await expect(
     host.getByRole('heading', { level: 1, name: 'Shrestha family को विदेशबाट हेर्ने पेज' }),
   ).toBeVisible();
