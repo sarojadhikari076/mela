@@ -1,6 +1,7 @@
 import type { Language } from '@mela/contracts';
 
 import enBookings from '../../messages/en/bookings.json';
+import enContacts from '../../messages/en/contacts.json';
 import enCore from '../../messages/en/core.json';
 import enEvents from '../../messages/en/events.json';
 import enFamily from '../../messages/en/family.json';
@@ -13,6 +14,7 @@ import enShared from '../../messages/en/shared.json';
 import enValidation from '../../messages/en/validation.json';
 import enVenue from '../../messages/en/venue.json';
 import neBookings from '../../messages/ne/bookings.json';
+import neContacts from '../../messages/ne/contacts.json';
 import neCore from '../../messages/ne/core.json';
 import neEvents from '../../messages/ne/events.json';
 import neFamily from '../../messages/ne/family.json';
@@ -45,6 +47,7 @@ export const MESSAGE_FILES = {
     money: enMoney,
     family: enFamily,
     functions: enFunctions,
+    contacts: enContacts,
   },
   ne: {
     core: neCore,
@@ -59,6 +62,7 @@ export const MESSAGE_FILES = {
     money: neMoney,
     family: neFamily,
     functions: neFunctions,
+    contacts: neContacts,
   },
 } as const;
 
@@ -76,6 +80,7 @@ export const en = {
   ...enMoney,
   ...enFamily,
   ...enFunctions,
+  ...enContacts,
 };
 
 export type Messages = typeof en;
@@ -96,5 +101,6 @@ export const MESSAGES: Record<Language, Messages> = {
     ...neMoney,
     ...neFamily,
     ...neFunctions,
+    ...neContacts,
   },
 };

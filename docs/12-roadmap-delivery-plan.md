@@ -751,10 +751,10 @@ personal workspace. Each slice is whole across the API, the dashboard and Mela.
   vendors and money, people), a palace booking's function with its money and delegates; the
   storefront's `/functions` and `/f` open it; Nepali and English, at a phone's width as well as a
   laptop's
-- [ ] A4, contacts: the account's households with its own tags; inviting by picking contacts
-  (search, tags, many at once); a household remembers its contact; a contact's history (functions,
-  answers, sagun given and received); a past function's guests kept as contacts; in the account's
-  export and erasure
+- [x] A4, contacts (decision 1126): the account's households with its own tags; inviting by picking
+  contacts (search, tags, many at once); a household remembers its contact; a contact's history
+  (functions, answers; sagun given and received with A6's sagun book); a past function's guests
+  kept as contacts; in the account's export and erasure
 - [ ] A5, Mela on the account: its Functions from the account, the contacts picker when inviting
 - [ ] A6, the rest of the pack in Mine: the sagun book and gift table, the page from abroad; the
   storefront keeps only the household's link, the page from abroad and the hall screen

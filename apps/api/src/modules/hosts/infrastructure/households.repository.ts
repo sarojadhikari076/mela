@@ -19,6 +19,7 @@ const ROW = {
   rsvpAt: true,
   textedAt: true,
   passOrderId: true,
+  contactId: true,
 } as const;
 
 export type HouseholdRow = {
@@ -30,6 +31,7 @@ export type HouseholdRow = {
   rsvpAt: Date | null;
   textedAt: Date | null;
   passOrderId: string | null;
+  contactId: string | null;
 };
 
 export type HouseholdFields = { name: string; invited: number; phone: string | null };
@@ -104,11 +106,37 @@ export class HouseholdsRepository {
     return transaction.household.count({ where: LIVE });
   }
 
-  /** In the organisation the function's passes are issued in, beside its booking if it has one. */
-  add(transaction: OccasionTransaction, bookingId: string | null, fields: HouseholdFields) {
+  /**
+   * In the organisation the function's passes are issued in, beside its booking if it has one, and
+   * from the inviter's contact when it came from one (decision 1126).
+   */
+  add(
+    transaction: OccasionTransaction,
+    bookingId: string | null,
+    fields: HouseholdFields,
+    contactId: string | null = null,
+  ) {
     return transaction.household.create({
-      data: { organizationId: this.tenant.organizationId, bookingId, ...fields },
+      data: { organizationId: this.tenant.organizationId, bookingId, contactId, ...fields },
       select: ROW,
+    });
+  }
+
+  /** The contacts the function's live households came from, to invite each only once. */
+  async invitedContacts(transaction: OccasionTransaction): Promise<Set<string>> {
+    const rows = await transaction.household.findMany({
+      where: { ...LIVE, contactId: { not: null } },
+      select: { contactId: true },
+    });
+
+    return new Set(rows.flatMap(({ contactId }) => (contactId ? [contactId] : [])));
+  }
+
+  /** A household kept as a contact remembers it, unless it already came from one. */
+  async linkContact(id: string, contactId: string): Promise<void> {
+    await this.prisma.client.household.updateMany({
+      where: { id, ...LIVE, contactId: null },
+      data: { contactId },
     });
   }
 

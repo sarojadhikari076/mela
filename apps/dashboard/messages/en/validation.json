@@ -155,6 +155,7 @@
     "delegatePermissionOnce": "Choose each once",
     "householdName": "Enter the household’s name",
     "householdInvited": "Invite at least one person",
+    "contactTags": "Keep to {count, number, count} tags",
     "giftGiver": "Enter who gave it",
     "blessingName": "Enter your name",
     "blessingMessage": "Write a blessing",

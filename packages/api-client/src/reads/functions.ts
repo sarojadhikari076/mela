@@ -1,12 +1,16 @@
 import { required, signedIn, unlessMissing, type ApiClient } from '../client.js';
 import {
   accountControllerListContacts,
+  contactsControllerList,
+  contactsControllerRead,
   familyControllerView,
   occasionsControllerList,
   occasionsControllerRead,
 } from '../generated/sdk.gen.js';
 import type {
   AccountContactListDtoOutput,
+  ContactDetailDtoOutput,
+  ContactListDtoOutput,
   FamilyBookingDtoOutput,
   OccasionDtoOutput,
   OccasionListDtoOutput,
@@ -53,4 +57,24 @@ export async function listMyContacts(
   cookie: string,
 ): Promise<AccountContactListDtoOutput> {
   return required('your contacts', await accountControllerListContacts(signedIn(client, cookie)));
+}
+
+/** The households the account keeps to invite, and its tags (decision 1126). */
+export async function listMyAddressBook(
+  client: ApiClient,
+  cookie: string,
+): Promise<ContactListDtoOutput> {
+  return required('your contacts', await contactsControllerList(signedIn(client, cookie)));
+}
+
+/** One of the account's contacts, with the functions it was invited to; null for another's. */
+export async function getMyContact(
+  client: ApiClient,
+  cookie: string,
+  contactId: string,
+): Promise<ContactDetailDtoOutput | null> {
+  return unlessMissing(
+    'the contact',
+    await contactsControllerRead({ ...signedIn(client, cookie), path: { contactId } }),
+  );
 }

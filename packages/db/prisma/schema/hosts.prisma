@@ -57,6 +57,9 @@ model Household {
   // The household's pass (P2c): a guest order on the function's event, one admission ticket for
   // up to `invited` people. Null until the household says some are coming at a confirmed booking.
   passOrderId    String?   @map("pass_order_id") @db.Uuid
+  // The inviting account's contact it was invited from (decision 1126), or none. Only that account
+  // reads it; the row keeps its own name, count and mobile whatever becomes of the contact.
+  contactId      String?   @map("contact_id") @db.Uuid
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
   removedAt      DateTime? @map("removed_at") @db.Timestamptz
@@ -64,12 +67,14 @@ model Household {
   booking   Booking?  @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Cascade)
   occasion  Occasion? @relation(fields: [occasionId], references: [id], onDelete: SetNull)
   passOrder Order?    @relation(fields: [passOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "household_pass_order_fkey")
+  contact   Contact?  @relation(fields: [contactId], references: [id], onDelete: SetNull)
 
   @@unique([id, organizationId])
   @@unique([passOrderId])
   @@index([bookingId])
   @@index([organizationId])
   @@index([occasionId])
+  @@index([contactId])
   @@map("household")
 }
 

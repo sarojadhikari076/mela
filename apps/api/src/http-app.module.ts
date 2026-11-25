@@ -20,6 +20,7 @@ import { CatalogModule } from './modules/catalog/index.js';
 import { CheckinModule } from './modules/checkin/index.js';
 import { CheckoutModule } from './modules/checkout/index.js';
 import { ComplaintsModule } from './modules/complaints/index.js';
+import { ContactsModule } from './modules/contacts/index.js';
 import { DiscoveryModule } from './modules/discovery/index.js';
 import { EventsModule } from './modules/events/index.js';
 import { GiftsModule } from './modules/gifts/index.js';
@@ -79,6 +80,7 @@ import { VenuesModule } from './modules/venues/index.js';
     BookingsModule,
     HostsModule,
     BuyersModule,
+    ContactsModule,
     GiftsModule,
     AbroadModule,
     AuditModule,

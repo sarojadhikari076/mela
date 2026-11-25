@@ -18,6 +18,7 @@ import { useProblem } from '../../lib/browser/use-problem';
 import { AddHousehold } from './add-household';
 import { FamilyHeadcount } from './family-headcount';
 import { FUNCTION_CARD } from './function-card-class';
+import { GuestContacts } from './guest-contacts';
 import type { GuestsCalls } from './guests-calls';
 import { HouseholdRow } from './household-row';
 
@@ -127,6 +128,20 @@ function Said({ said, problem }: SaidProps) {
   );
 }
 
+type ContactsBarProps = {
+  occasionId: string | undefined;
+  /** Null while the list loads. */
+  guests: Guests | null;
+  onDone: (said: string) => void;
+};
+
+/** Inviting from contacts, on a function's own list once it has loaded (decision 1126). */
+function ContactsBar({ occasionId, guests, onDone }: ContactsBarProps) {
+  return occasionId && guests ? (
+    <GuestContacts households={guests.households} occasionId={occasionId} onDone={onDone} />
+  ) : null;
+}
+
 export type GuestListProps = {
   calls: GuestsCalls;
   /** The card it sits in, as the page around it draws its other cards. */
@@ -134,6 +149,8 @@ export type GuestListProps = {
   /** The message a household's link is sent in, from WhatsApp or Viber. */
   shareText: (link: string) => string;
   onChanged?: () => void;
+  /** The function, for inviting from the caller's own contacts (decision 1126). */
+  occasionId?: string;
 };
 
 /**
@@ -141,7 +158,13 @@ export type GuestListProps = {
  * each household and its answer, a way to send each its link, and a form to invite another. The
  * venue never sees this list, only the counts (rule 4).
  */
-export function GuestList({ calls, className = SECTION, shareText, onChanged }: GuestListProps) {
+export function GuestList({
+  calls,
+  className = SECTION,
+  shareText,
+  onChanged,
+  occasionId,
+}: GuestListProps) {
   const t = useTranslations('family.guests');
   const { guests, reload } = useGuests(calls);
   const [isAdding, setAdding] = useState(false);
@@ -159,6 +182,14 @@ export function GuestList({ calls, className = SECTION, shareText, onChanged }: 
         canAdd={!isAdding && households.length < MAX_HOUSEHOLDS}
         onAdd={() => {
           setAdding(true);
+        }}
+      />
+      <ContactsBar
+        guests={guests}
+        occasionId={occasionId}
+        onDone={(said) => {
+          actions.say(said);
+          changed();
         }}
       />
       {guests ? <FamilyHeadcount headcount={guests.headcount} /> : <Skeleton className="h-16" />}

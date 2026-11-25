@@ -28,6 +28,7 @@ export function FunctionGuests({ occasion }: FunctionGuestsProps) {
   return (
     <GuestList
       calls={calls}
+      occasionId={occasion.id}
       className={FUNCTION_CARD}
       shareText={(link) => t('shareFunctionText', { function: words.name(occasion), link })}
     />

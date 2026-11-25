@@ -5,6 +5,7 @@ import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
 import { FamilyBookingsModule } from '../bookings/index.js';
 import { CatalogModule, CatalogWorkerModule } from '../catalog/index.js';
 import { CheckinModule } from '../checkin/index.js';
+import { ContactsModule } from '../contacts/index.js';
 import { EventsModule, EventsWorkerModule } from '../events/index.js';
 import { GuestsModule, GuestsWorkerModule } from '../guests/index.js';
 import { MessagingModule } from '../messaging/index.js';
@@ -25,12 +26,14 @@ import { FunctionFollower } from './application/function-follower.js';
 import { FunctionPasses } from './application/function-passes.js';
 import { FunctionReads } from './application/function-reads.js';
 import { GuestBook } from './application/guest-book.js';
+import { GuestContacts } from './application/guest-contacts.js';
 import { GuestFunctions } from './application/guest-functions.js';
 import { GuestTexts } from './application/guest-texts.js';
 import { Households } from './application/households.service.js';
 import { Invitations } from './application/invitations.service.js';
 import { VenueHeadcount } from './application/venue-headcount.service.js';
 import { FamilyAccessModule } from './family-access.module.js';
+import { ContactInvitationsModule } from './infrastructure/contact-invitations.js';
 import { DelegatesRepository } from './infrastructure/delegates.repository.js';
 import { FunctionEventsRepository } from './infrastructure/function-events.repository.js';
 import { HouseholdsRepository } from './infrastructure/households.repository.js';
@@ -61,6 +64,8 @@ const GUESTS = [
   imports: [
     CatalogModule,
     CheckinModule,
+    ContactInvitationsModule,
+    ContactsModule,
     EventsModule,
     FamilyAccessModule,
     FamilyBookingsModule,
@@ -77,7 +82,7 @@ const GUESTS = [
     OccasionGuestsController,
     VenueHeadcountController,
   ],
-  providers: [Delegates, FamilyCodes, FamilyView, ...GUESTS],
+  providers: [Delegates, FamilyCodes, FamilyView, GuestContacts, ...GUESTS],
 })
 export class HostsModule {}
 

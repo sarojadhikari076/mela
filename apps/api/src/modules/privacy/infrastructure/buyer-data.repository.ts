@@ -60,6 +60,15 @@ export class BuyerDataRepository {
     return this.reportsWhere(accountReportKeys(userId).reports);
   }
 
+  /** The account's address book, in its own copy (decision 1126). */
+  addressBookOf(userId: string) {
+    return this.prisma.contact.findMany({
+      where: { userId },
+      select: { name: true, invited: true, phone: true, tags: true, createdAt: true },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
+  }
+
   /** The account's name and when it was made, for its own copy (decision 1048). */
   accountById(userId: string) {
     return this.prisma.user.findUnique({

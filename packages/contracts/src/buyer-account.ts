@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { ISSUE_KINDS, ISSUE_STATUSES, issueReferenceSchema, reportIssueSchema } from './issues.js';
 import { LANGUAGES } from './languages.js';
+import { orNull } from './nullable.js';
 import { buyerDataExportSchema, erasureResultSchema, exportedReportSchema } from './privacy.js';
 import {
   lookupCodeSchema,
@@ -66,6 +67,16 @@ export const accountDataExportSchema = z.object({
   contacts: z.array(buyerDataExportSchema),
   /** Reports made signed in, which no proved address may reach (decision 1049). */
   reports: z.array(exportedReportSchema),
+  /** The households the account keeps to invite, with its own tags (decision 1126). */
+  addressBook: z.array(
+    z.object({
+      name: z.string(),
+      invited: z.int(),
+      phone: orNull(z.string()),
+      tags: z.array(z.string()),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
 });
 
 /** Asks for the code that deletes the account, sent to what it signs in with (decision 1048). */

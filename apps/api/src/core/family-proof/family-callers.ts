@@ -21,8 +21,11 @@ export type FamilyCredential = {
   account: { holder: SessionHolder; signedInAt: Date } | null;
 };
 
-/** Who is calling: the mobiles they reach a family's functions through (ADR 0014). */
-export type FamilyCaller = { mobiles: readonly ProvedMobile[] };
+/**
+ * Who is calling: the mobiles they reach a family's functions through (ADR 0014), and their account,
+ * or null for a family proof, which has none.
+ */
+export type FamilyCaller = { mobiles: readonly ProvedMobile[]; accountId: string | null };
 
 /**
  * The mobiles an account reaches functions through, each with when it was proved (ADR 0014,
@@ -77,9 +80,12 @@ export class FamilyCallers {
     if (token !== undefined || account === null) {
       const { phone, provedAt } = this.proofs.read(token);
 
-      return { mobiles: [{ phone, provedAt }] };
+      return { mobiles: [{ phone, provedAt }], accountId: null };
     }
 
-    return { mobiles: (await this.accounts?.of(account.holder, account.signedInAt)) ?? [] };
+    return {
+      mobiles: (await this.accounts?.of(account.holder, account.signedInAt)) ?? [],
+      accountId: account.holder.id,
+    };
   }
 }

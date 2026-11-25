@@ -291,6 +291,22 @@
         "booking": "Booking"
       },
       "noDay": "Day not fixed yet"
+    },
+    "contacts": {
+      "fromContacts": "Invite from contacts",
+      "keep": "Keep as contacts",
+      "pickTitle": "Invite from your contacts",
+      "search": "Search by name",
+      "allTags": "All tags",
+      "tag": "Tag",
+      "invite": "{count, plural, =0 {Pick households to invite} one {Invite {shown} household} other {Invite {shown} households}}",
+      "alreadyInvited": "Invited",
+      "none": "You have no contacts yet. Add them under Contacts, or keep a function’s guests as contacts.",
+      "noMatch": "No contact matches.",
+      "invited": "{count, plural, one {{shown} household invited} other {{shown} households invited}}",
+      "kept": "{count, plural, =0 {Every household is in your contacts already} one {{shown} household kept as a contact} other {{shown} households kept as contacts}}",
+      "selectShown": "Pick all shown",
+      "people": "{count, plural, one {{shown} person} other {{shown} people}}"
     }
   }
 }

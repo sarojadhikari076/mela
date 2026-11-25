@@ -316,7 +316,10 @@
     "PLAN_TASK_NOT_FOUND": "This function’s plan has no such task",
     "VENDOR_PAYMENT_LIMIT": "A vendor can have thirty payments recorded",
     "VENDOR_PAYMENT_NOT_FOUND": "This vendor has no such payment",
-    "ACCOUNT_MOBILE_NEEDED": "Add your mobile number to your account to plan a function"
+    "ACCOUNT_MOBILE_NEEDED": "Add your mobile number to your account to plan a function",
+    "CONTACT_LIMIT": "An account keeps two thousand contacts. Remove some first",
+    "CONTACT_NOT_FOUND": "There’s no such contact",
+    "CONTACTS_NEED_AN_ACCOUNT": "Sign in to Mela to invite from your contacts"
   },
   "limits": {
     "eventsLive": "live events",

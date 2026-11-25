@@ -2,8 +2,13 @@ import {
   familyGuestsSchema,
   householdInputSchema,
   householdSchema,
+  inviteContactsSchema,
+  invitedContactsSchema,
+  keptContactsSchema,
   type FamilyGuests,
   type HouseholdView,
+  type InvitedContacts,
+  type KeptContacts,
 } from '@mela/contracts';
 import { Body, Controller, Delete, Get, Header, HttpCode, Param, Post, Put } from '@nestjs/common';
 import { ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
@@ -14,12 +19,16 @@ import { ApiProblems } from '#core/http/problem-responses.js';
 import { RequireOccasion } from '#core/occasion-scope/require-occasion.js';
 import { ORDER_LOOKUP_LIMIT, PHONE_CODE_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
+import { GuestContacts } from '../application/guest-contacts.js';
 import { GuestFunctions } from '../application/guest-functions.js';
 import { Households } from '../application/households.service.js';
 
 class FamilyGuestsDto extends createZodDto(familyGuestsSchema) {}
 class HouseholdInputDto extends createZodDto(householdInputSchema) {}
 class HouseholdDto extends createZodDto(householdSchema) {}
+class InviteContactsDto extends createZodDto(inviteContactsSchema) {}
+class InvitedContactsDto extends createZodDto(invitedContactsSchema) {}
+class KeptContactsDto extends createZodDto(keptContactsSchema) {}
 
 /**
  * A function's guest list (decision 1121), for any function, a palace's or one no venue booked:
@@ -34,6 +43,7 @@ export class OccasionGuestsController {
   constructor(
     private readonly functions: GuestFunctions,
     private readonly households: Households,
+    private readonly contacts: GuestContacts,
   ) {}
 
   @Get('guests')
@@ -53,6 +63,27 @@ export class OccasionGuestsController {
     @Body() body: HouseholdInputDto,
   ): Promise<HouseholdView> {
     return this.functions.open(occasionId, (at) => this.households.add(at, body));
+  }
+
+  /** The caller's own contacts, picked, each invited once (decision 1126). */
+  @Post('households/from-contacts')
+  @RequireOccasion('GUESTS')
+  @ZodResponse({ status: 201, type: InvitedContactsDto })
+  @ApiProblems('unprocessable')
+  inviteContacts(
+    @Param('occasionId') occasionId: string,
+    @Body() body: InviteContactsDto,
+  ): Promise<InvitedContacts> {
+    return this.functions.open(occasionId, (at) => this.contacts.invite(at, body));
+  }
+
+  /** The function's households kept as the caller's contacts, for the next one (decision 1126). */
+  @Post('households/keep-as-contacts')
+  @RequireOccasion('GUESTS')
+  @ZodResponse({ status: 201, type: KeptContactsDto })
+  @ApiProblems('unprocessable')
+  keepAsContacts(@Param('occasionId') occasionId: string): Promise<KeptContacts> {
+    return this.functions.open(occasionId, () => this.contacts.keep());
   }
 
   @Put('households/:householdId')

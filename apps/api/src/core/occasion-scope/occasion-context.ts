@@ -6,6 +6,7 @@ import type { FamilyCaller } from '../family-proof/family-callers.js';
 import type { OccasionMemberAccess } from './occasion-members.js';
 
 const MOBILES = 'occasion.mobiles';
+const ACCOUNT = 'occasion.account';
 const OCCASION_ID = 'occasion.id';
 const MEMBER = 'occasion.member';
 
@@ -26,11 +27,17 @@ function required<Value>(value: Value | undefined): Value {
 export class OccasionContext {
   constructor(private readonly cls: ClsService) {}
 
-  enterCaller({ mobiles }: FamilyCaller): void {
+  enterCaller({ mobiles, accountId }: FamilyCaller): void {
     this.cls.set(
       MOBILES,
       mobiles.map(({ phone }) => phone),
     );
+    this.cls.set(ACCOUNT, accountId);
+  }
+
+  /** The caller's account, or null for a family proof (decision 1126). Throws without a caller. */
+  get accountId(): string | null {
+    return required(this.cls.get<string | null | undefined>(ACCOUNT));
   }
 
   enter(occasionId: string, member: OccasionMemberAccess): void {

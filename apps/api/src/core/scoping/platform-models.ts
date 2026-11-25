@@ -8,6 +8,7 @@ export const PLATFORM_MODELS: Readonly<Record<string, string>> = {
   AnnouncementDismissal: 'which of Mela’s notices a person has closed',
   Artist: 'discovery’s public pages for artists, the same for everyone',
   BuyerContact: 'a buyer account’s proved contacts, one person’s own',
+  Contact: 'an account’s address book, one person’s own, always read by its user id (1126)',
   CheckoutItem: 'a buyer’s checkout lines, before any organiser is in context',
   City: 'discovery’s cities, reference data the same for everyone',
   ComplaintReply: 'Mela’s staff answering a buyer’s complaint',

@@ -1,0 +1,54 @@
+{
+  "contacts": {
+    "title": "Contacts",
+    "label": "Contacts",
+    "lead": "The households you invite, kept once and picked for each function.",
+    "add": "Add contact",
+    "search": "Search by name or mobile",
+    "tag": "Tag",
+    "allTags": "All tags",
+    "list": "Contacts",
+    "column": {
+      "name": "Household",
+      "invited": "Usually invites",
+      "phone": "Mobile",
+      "tags": "Tags"
+    },
+    "people": "{count, plural, one {{shown} person} other {{shown} people}}",
+    "none": "No contacts yet",
+    "noneHint": "Add the relatives and friends you invite, or keep a function’s guests from its Guests tab, then invite them to the next one by picking them.",
+    "noMatch": "No contact matches",
+    "noMatchHint": "Try another name, or another tag.",
+    "form": {
+      "addTitle": "Add a contact",
+      "editTitle": "Edit {name}",
+      "name": "Household",
+      "nameHint": "Like Thapa family, Baneshwor",
+      "invited": "Usually invites",
+      "country": "Country",
+      "phone": "Mobile number",
+      "phoneHint": "Optional. Used to send their invitation.",
+      "tags": "Tags",
+      "tagsHint": "Separate them with commas, like Mother’s side, Office",
+      "save": "Save",
+      "saved": "{name} saved",
+      "nameError": "Enter the household’s name",
+      "invitedError": "Between 1 and 30 people",
+      "phoneError": "Type a mobile number, like 9841234567"
+    },
+    "detail": {
+      "edit": "Edit",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "Their past invitations stay as they were.",
+      "keep": "Keep",
+      "invitedTo": "Invited to",
+      "notInvited": "Not invited to a function yet.",
+      "coming": "{count, plural, other {{shown} coming}}",
+      "noAnswer": "No answer yet",
+      "of": "{coming} of {invited}",
+      "noDay": "Day not fixed yet",
+      "facts": "Usually invites {people}"
+    }
+  }
+}

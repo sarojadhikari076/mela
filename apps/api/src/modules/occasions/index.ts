@@ -10,3 +10,4 @@ export {
   occasionChangedSchema,
   type UnbookedFunction,
 } from './application/occasion-facts.js';
+export { OPEN_TO_FAMILY } from './infrastructure/open-to-family.js';

@@ -97,7 +97,8 @@ export class FamilyPages {
    * a texted code typed it when it signed in.
    */
   async freshCallerOf(credential: FamilyCredential, hours: number): Promise<FamilyCaller> {
-    const { mobiles } = await this.callerOf(credential);
+    const caller = await this.callerOf(credential);
+    const { mobiles } = caller;
     const since = this.clock.now().getTime() - hours * HOUR_MS;
     const fresh = mobiles.filter(
       ({ provedAt }) => provedAt !== null && provedAt.getTime() >= since,
@@ -107,7 +108,7 @@ export class FamilyPages {
       throw new FamilyProofNotFreshError();
     }
 
-    return { mobiles: fresh };
+    return { mobiles: fresh, accountId: caller.accountId };
   }
 
   async list(credential: FamilyCredential): Promise<FamilyBookingList> {

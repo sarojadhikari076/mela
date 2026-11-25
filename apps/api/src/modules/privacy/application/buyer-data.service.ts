@@ -93,16 +93,18 @@ export class BuyerDataService {
 
   /**
    * A buyer account's own copy (decision 1048): My data's download for each contact it proved, as
-   * each one's code would open it, and the reports made from the account itself.
+   * each one's code would open it, the reports made from the account itself, and the households it
+   * keeps to invite (decision 1126).
    */
   async exportForAccount(
     userId: string,
     contacts: readonly LookupContact[],
   ): Promise<AccountDataExport> {
-    const [account, exports, reports] = await Promise.all([
+    const [account, exports, reports, addressBook] = await Promise.all([
       this.buyer.accountById(userId),
       Promise.all(contacts.map((contact) => this.exportOf(contact))),
       this.buyer.reportsOfAccount(userId),
+      this.buyer.addressBookOf(userId),
     ]);
 
     return {
@@ -113,6 +115,10 @@ export class BuyerDataService {
       },
       contacts: exports,
       reports: reports.map(exportedReport),
+      addressBook: addressBook.map(({ createdAt, ...contact }) => ({
+        ...contact,
+        createdAt: createdAt.toISOString(),
+      })),
     };
   }
 

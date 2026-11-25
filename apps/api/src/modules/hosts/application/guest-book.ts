@@ -74,6 +74,7 @@ export class GuestBook {
       textedAt: row.textedAt?.toISOString() ?? null,
       hasPass: row.passOrderId !== null,
       link: this.linkOf(row.id),
+      contactId: row.contactId,
     };
   }
 }

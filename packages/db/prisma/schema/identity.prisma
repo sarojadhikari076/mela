@@ -47,6 +47,8 @@ model User {
   devices        Device[]
   // The addresses and mobiles a buyer account has proved (ADR 0012).
   buyerContacts  BuyerContact[]
+  // The households it keeps to invite (ADR 0014, decision 1126).
+  contacts       Contact[]
   // Problems reported signed in, which keep their record when the account goes (decision 1049).
   reportedIssues Issue[]
 

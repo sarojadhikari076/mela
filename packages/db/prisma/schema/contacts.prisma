@@ -1,0 +1,24 @@
+// Owned by the contacts module (ADR 0014, decision 1126).
+
+// An account's own address book: a household it invites, kept once and picked for each function.
+// The account's personal data: in its export, gone with it, never shown to a co-host. A function's
+// households copy the name, the count and the mobile, so changing a contact rewrites no invitation.
+model Contact {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String
+  // How many the household is usually invited for, 1 to 30 as a household's is.
+  invited   Int      @default(1)
+  // E.164, or none.
+  phone     String?
+  // The account's own words for it, such as "Mother's side": up to eight.
+  tags      String[] @default([])
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  households Household[]
+
+  @@index([userId])
+  @@map("contact")
+}

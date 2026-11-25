@@ -48,6 +48,8 @@ export const householdSchema = z.object({
   hasPass: z.boolean(),
   /** The household's own link, to share from the family's phone. */
   link: z.string(),
+  /** The contact it was invited from (decision 1126), so a picker shows it as invited; or null. */
+  contactId: orNull(z.uuid()),
 });
 
 /**
