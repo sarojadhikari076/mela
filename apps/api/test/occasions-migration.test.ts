@@ -199,7 +199,9 @@ describe('the family pack on its occasion (K1.3, expand)', () => {
 
     expect(households.map(({ occasionId }) => occasionId)).toEqual([booking.id]);
   });
+});
 
+describe('a palace booking’s function for the family (K1.3, expand)', () => {
   it('opens on the host’s functions, and no one else’s', async () => {
     const host = newMobile();
     const booking = await heldFor(host);
@@ -254,5 +256,29 @@ describe('the family pack on its occasion (K1.3, expand)', () => {
         ({ occasionId }) => occasionId,
       ),
     ).toEqual([booking.id]);
+  });
+
+  it('leaves a booked function’s day and place to the venue', async () => {
+    const host = newMobile();
+    const booking = await heldFor(host);
+    const token = await prove(host);
+    const read = await http().get(`/v1/occasions/${booking.id}`).set(FAMILY_TOKEN_HEADER, token);
+
+    expect((read.body as { venueBooked: boolean }).venueBooked).toBe(true);
+
+    const moving = await http()
+      .patch(`/v1/occasions/${booking.id}`)
+      .set(FAMILY_TOKEN_HEADER, token)
+      .send({ date: '2030-01-01' });
+
+    expect([moving.status, (moving.body as { code: string }).code]).toEqual([
+      409,
+      'OCCASION_DAY_IS_VENUES',
+    ]);
+    await http()
+      .patch(`/v1/occasions/${booking.id}`)
+      .set(FAMILY_TOKEN_HEADER, token)
+      .send({ budgetMinor: 80_000_000 })
+      .expect(200);
   });
 });

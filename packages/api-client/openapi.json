@@ -41509,6 +41509,9 @@
                     "NPR"
                   ]
                 },
+                "venueBooked": {
+                  "type": "boolean"
+                },
                 "access": {
                   "type": "object",
                   "properties": {
@@ -41563,6 +41566,7 @@
                 "guestEstimate",
                 "budgetMinor",
                 "currency",
+                "venueBooked",
                 "access"
               ],
               "additionalProperties": false
@@ -41746,6 +41750,9 @@
               "NPR"
             ]
           },
+          "venueBooked": {
+            "type": "boolean"
+          },
           "access": {
             "type": "object",
             "properties": {
@@ -41871,6 +41878,7 @@
           "guestEstimate",
           "budgetMinor",
           "currency",
+          "venueBooked",
           "access",
           "ceremonies",
           "createdAt"

@@ -107,7 +107,9 @@ function FunctionView({ occasion, token, onChanged }: FunctionViewProps) {
   const headers = familyHeaders(token);
   const path = { occasionId: occasion.id };
 
-  const saveDetails = async ({ kind: _kind, ...change }: FunctionDetails) => {
+  const saveDetails = async ({ kind: _kind, date, setting, place, ...rest }: FunctionDetails) => {
+    // A palace booking's day and place are the venue's, so they aren't sent (decision 1112).
+    const change = occasion.venueBooked ? rest : { ...rest, date, setting, place };
     const result = await attempt(() =>
       occasionsControllerUpdate({ client: browserApi, headers, path, body: change }),
     );
@@ -172,6 +174,7 @@ function FunctionView({ occasion, token, onChanged }: FunctionViewProps) {
           <FunctionForm
             initial={occasion}
             isKindFixed
+            isVenueBooked={occasion.venueBooked}
             submitLabel={t('form.save')}
             onSubmit={saveDetails}
           />

@@ -2333,7 +2333,8 @@
       "budgetHint": "0.5 for Rs 50,000",
       "submit": "Start planning",
       "save": "Save",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "venueSets": "The venue sets the day and the place. Ask them to change the booking."
     },
     "page": {
       "guests": "{count, plural, one {{shown} guest} other {{shown} guests}}",

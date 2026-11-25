@@ -270,6 +270,8 @@ export const occasionSummarySchema = z.object({
   guestEstimate: orNull(z.int().min(1)),
   budgetMinor: orNull(z.int().min(0)),
   currency: z.literal(OCCASION_CURRENCY),
+  /** A palace booking's function (decision 1112), whose day and place are the venue's to set. */
+  venueBooked: z.boolean(),
   access: occasionAccessSchema,
 });
 

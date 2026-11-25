@@ -17,6 +17,7 @@ import { PlaceNotFoundError, PlacesRepository } from '../../places/index.js';
 import { movedCeremonies, templatedCeremonies } from '../domain/ceremony-dates.js';
 import {
   OccasionDatePassedError,
+  OccasionDayIsVenuesError,
   OccasionNotPlanningError,
   OccasionPlaceRequiredError,
 } from '../domain/occasion-errors.js';
@@ -96,6 +97,12 @@ export class OccasionsService {
 
     if (occasion.status !== 'PLANNING') {
       throw new OccasionNotPlanningError();
+    }
+
+    const movesIt = [change.date, change.setting, change.place].some((part) => part !== undefined);
+
+    if (occasion.venueBooked === true && movesIt) {
+      throw new OccasionDayIsVenuesError();
     }
 
     const from = dayOf(occasion.date);

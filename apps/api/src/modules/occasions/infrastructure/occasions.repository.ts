@@ -20,6 +20,9 @@ export type StartedOccasion = { occasion: OccasionRow; ceremonies: CeremonyRow[]
 export type CreatedOccasion = StartedOccasion & { hostId: string };
 export type ReachedOccasion = { occasion: OccasionRow; member: MemberAccess };
 
+/** Whether a palace's booking stands behind the function (decision 1112): a count, never the booking. */
+const BOOKED = { _count: { select: { bookings: true } } } as const;
+
 const byPosition = { orderBy: [{ position: 'asc' as const }, { createdAt: 'asc' as const }] };
 
 /**
@@ -90,22 +93,23 @@ export class OccasionsRepository {
   async reachedBy(phone: string): Promise<ReachedOccasion[]> {
     const rows = await this.prisma.occasion.findMany({
       where: { members: { some: { phone, removedAt: null } } },
-      include: { members: { where: { phone, removedAt: null }, take: 1 } },
+      include: { members: { where: { phone, removedAt: null }, take: 1 }, ...BOOKED },
     });
 
-    return rows.flatMap(({ members: [member], ...occasion }) =>
-      member ? [{ occasion, member }] : [],
+    return rows.flatMap(({ members: [member], _count, ...occasion }) =>
+      member ? [{ occasion: { ...occasion, venueBooked: _count.bookings > 0 }, member }] : [],
     );
   }
 
   /** The function in context, and its ceremonies in order. */
   async current(): Promise<StartedOccasion> {
-    const { ceremonies, ...occasion } = await this.occasions.client.occasion.findUniqueOrThrow({
-      where: { id: this.context.occasionId },
-      include: { ceremonies: byPosition },
-    });
+    const { ceremonies, _count, ...occasion } =
+      await this.occasions.client.occasion.findUniqueOrThrow({
+        where: { id: this.context.occasionId },
+        include: { ceremonies: byPosition, ...BOOKED },
+      });
 
-    return { occasion, ceremonies };
+    return { occasion: { ...occasion, venueBooked: _count.bookings > 0 }, ceremonies };
   }
 
   /** Changes the function, and moves its ceremonies with its day, together. */

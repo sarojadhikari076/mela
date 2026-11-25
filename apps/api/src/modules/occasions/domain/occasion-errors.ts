@@ -39,3 +39,10 @@ export class CeremonyLimitError extends DomainError {
   readonly status = 422;
   readonly title = 'A function can have twelve ceremonies at most';
 }
+
+/** A palace booking's function (decision 1112): its day and place are the venue's to change. */
+export class OccasionDayIsVenuesError extends DomainError {
+  readonly code = 'OCCASION_DAY_IS_VENUES';
+  readonly status = 409;
+  readonly title = 'The venue sets this function’s day and place. Ask them to change the booking';
+}

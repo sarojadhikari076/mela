@@ -220,6 +220,8 @@ export type FunctionFormProps = {
   initial?: FunctionDetails;
   /** Once started, the kind shaped the ceremonies and stays. */
   isKindFixed?: boolean;
+  /** A palace booking's function: its day and place are the venue's (decision 1112). */
+  isVenueBooked?: boolean;
   submitLabel: string;
   /** Says what went wrong, or null once it is saved. */
   onSubmit: (details: FunctionDetails) => Promise<string | null>;
@@ -232,6 +234,7 @@ export type FunctionFormProps = {
 export function FunctionForm({
   initial,
   isKindFixed = false,
+  isVenueBooked = false,
   submitLabel,
   onSubmit,
 }: FunctionFormProps) {
@@ -290,25 +293,31 @@ export function FunctionForm({
         <Input autoComplete="off" />
         <Description>{t('titleHint')}</Description>
       </TextField>
-      <DayField
-        kind={draft.kind}
-        value={draft.date}
-        onChange={(date) => {
-          change({ date });
-        }}
-      />
-      <PlaceFields
-        book={book}
-        isPlaceInvalid={shown('place')}
-        place={draft.place}
-        setting={draft.setting}
-        onPlace={(place) => {
-          change({ place });
-        }}
-        onSetting={(setting) => {
-          change({ setting });
-        }}
-      />
+      {isVenueBooked ? (
+        <Description>{t('venueSets')}</Description>
+      ) : (
+        <>
+          <DayField
+            kind={draft.kind}
+            value={draft.date}
+            onChange={(date) => {
+              change({ date });
+            }}
+          />
+          <PlaceFields
+            book={book}
+            isPlaceInvalid={shown('place')}
+            place={draft.place}
+            setting={draft.setting}
+            onPlace={(place) => {
+              change({ place });
+            }}
+            onSetting={(setting) => {
+              change({ setting });
+            }}
+          />
+        </>
+      )}
       <SizeFields
         budget={draft.budget}
         guests={draft.guests}

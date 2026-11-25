@@ -8,7 +8,7 @@ import {
 } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 
-export type OccasionRow = Prisma.OccasionGetPayload<object>;
+export type OccasionRow = Prisma.OccasionGetPayload<object> & { venueBooked?: boolean };
 export type CeremonyRow = Prisma.CeremonyGetPayload<object>;
 
 /** A `@db.Date` as the calendar day it holds. */
@@ -50,6 +50,7 @@ export function toOccasionSummary(row: OccasionRow, member: MemberAccess): Occas
     // A bigint column, within a JavaScript number by the schema's own cap (decision 1107).
     budgetMinor: row.budgetMinor === null ? null : Number(row.budgetMinor),
     currency: OCCASION_CURRENCY,
+    venueBooked: row.venueBooked ?? false,
     access: accessOf(member),
   };
 }
