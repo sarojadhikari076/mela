@@ -81,7 +81,8 @@ signing in by code or password, Find my tickets, and an account's contacts; link
 storefront (1040); tickets kept on the phone without an account (1041); and the families and
 guests rows below (1042 to 1045); help and rights (1048, 1049, 1051); pushes (1050); and a
 family's own functions planned on Mela in the Functions tab, each with its plan to tick off, its
-ceremonies and its vendors and money (1114, K1.7's first step), and starting one (1115).
+ceremonies and its vendors and money (1114, K1.7's first step), starting one (1115), and its
+plan kept on the phone (1117).
 
 | Area | Screens | From | Phase |
 |---|---|---|---|
@@ -89,7 +90,7 @@ ceremonies and its vendors and money (1114, K1.7's first step), and starting one
 | Tickets | My tickets with QR codes offline; Find my tickets without an account; an order with its PDFs, invoice, calendar, directions and sharing | `/find-tickets`, `/orders/[code]` | B2 |
 | Discover | Home, events with filters, an event page, organiser, artist, venue and city pages, sharing | `/`, `/events`, `/e/[slug]`, `/o`, `/artists`, `/venues`, `/cities` | B3 |
 | Checkout | Tickets, details (email or mobile, tickets by SMS with a phone code, names, billing, promo code, the hold's timer and an ended hold), paying, a free order, confirming, done | `/e/[slug]/checkout/[id]` | B4 |
-| Families | My functions, a palace's and the family's own (1114); starting one (1115); a function's page with its plan, ceremonies and money; the family's page (the day in BS and AD, money and receipts, headcount, households, delegates, sharing); accepting a quote; receipts; the gift table, offline; the sagun ledger; setting up the page from abroad | `/f`, `/f/[bookingId]/*`, `/functions/[occasionId]`, `/q/[quoteId]`, `/receipts/[receiptId]` | B5, K1.7 |
+| Families | My functions, a palace's and the family's own (1114); starting one (1115); its plan (1117); a function's page with its plan, ceremonies and money; the family's page (the day in BS and AD, money and receipts, headcount, households, delegates, sharing); accepting a quote; receipts; the gift table, offline; the sagun ledger; setting up the page from abroad | `/f`, `/f/[bookingId]/*`, `/functions/[occasionId]`, `/q/[quoteId]`, `/receipts/[receiptId]` | B5, K1.7 |
 | Guests | A household's invitation and pass; the page from abroad and its blessings | `/i/[householdId]`, `/a/[key]` | B5 |
 | Help and rights | Reporting a problem and following it, complaints to Mela, my data (export and erase), legal pages | `/e/[slug]/help`, `/issues/[reference]`, `/complaints`, `/my-data`, legal pages | B6 |
 

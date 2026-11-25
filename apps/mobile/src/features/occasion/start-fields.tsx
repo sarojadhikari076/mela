@@ -16,8 +16,12 @@ const ANY_WARD = 'any';
 /** The day as the form holds it: a saait day, any other day, or not fixed yet. */
 export type DayChoice = { date: string | null; isOther: boolean };
 
+/** The field's words where it isn't a function's day, such as a task's. */
+type DayLabels = { day: string; open: string; other: string };
+
 type WhenGroupProps = {
   language: Language;
+  labels?: DayLabels;
   /** The kind's saait days still to come, or none while they load or for a kind with none. */
   saait: readonly string[];
   day: DayChoice;
@@ -29,8 +33,9 @@ type WhenGroupProps = {
  * families pick it, or any other day from a calendar with its Bikram Sambat day under each, or left
  * open. A saait day is said in Bikram Sambat with its AD day under it.
  */
-export function WhenGroup({ language, saait, day, onDay }: WhenGroupProps) {
+export function WhenGroup({ language, labels, saait, day, onDay }: WhenGroupProps) {
   const t = useTranslations('occasion.start');
+  const said = labels ?? { day: t('day'), open: t('dayOpen'), other: t('dayOther') };
   const words = useFunctionWords();
   const today = dateInNepal(new Date());
   // A day off the list, picked on the calendar or a saait day of a kind since changed, is "another".
@@ -41,7 +46,7 @@ export function WhenGroup({ language, saait, day, onDay }: WhenGroupProps) {
     <>
       <FormGroup>
         <SelectField
-          label={t('day')}
+          label={said.day}
           onChange={(value) => {
             onDay(
               value === OPEN || value === OTHER
@@ -50,7 +55,7 @@ export function WhenGroup({ language, saait, day, onDay }: WhenGroupProps) {
             );
           }}
           options={[
-            { value: OPEN, label: t('dayOpen') },
+            { value: OPEN, label: said.open },
             ...saait.map((date) => ({
               value: date,
               label: words.bs(date),
@@ -59,7 +64,7 @@ export function WhenGroup({ language, saait, day, onDay }: WhenGroupProps) {
             // Once a day is picked off the list, the field says which.
             {
               value: OTHER,
-              label: isOther && day.date !== null ? words.bs(day.date) : t('dayOther'),
+              label: isOther && day.date !== null ? words.bs(day.date) : said.other,
             },
           ]}
           value={selected}

@@ -1349,7 +1349,33 @@
       "guestsPlaceholder": "जस्तै २५०",
       "budgetPlaceholder": "जस्तै ८"
     },
-    "wardOf": "वडा {ward}"
+    "wardOf": "वडा {ward}",
+    "task": {
+      "addTitle": "काम थप्नुहोस्",
+      "changeTitle": "काम बदल्नुहोस्",
+      "title": "काम",
+      "titlePlaceholder": "के गर्ने",
+      "titleNeeded": "के गर्ने, लेख्नुहोस्।",
+      "assignee": "कसले गर्ने",
+      "nobody": "अझै कसैलाई होइन",
+      "host": "आयोजक",
+      "due": "कहिलेसम्म",
+      "noDue": "मिति छैन",
+      "pickDue": "दिन छान्नुहोस्…",
+      "save": "सुरक्षित गर्नुहोस्",
+      "added": "योजनामा थपियो",
+      "saved": "सुरक्षित भयो",
+      "removed": "योजनाबाट हटाइयो",
+      "change": "बदल्नुहोस्",
+      "remove": "हटाउनुहोस्",
+      "removeTitle": "“{task}” हटाउने?",
+      "removeBody": "यो समारोहका सबैको योजनाबाट हट्छ।",
+      "keep": "राख्नुहोस्",
+      "failed": "सुरक्षित गर्न सकिएन। फेरि प्रयास गर्नुहोस्।"
+    },
+    "addTask": "थप्नुहोस्",
+    "showDone": "भएका देखाउनुहोस् ({count})",
+    "hideDone": "भएका लुकाउनुहोस्"
   },
   "select": {
     "choose": "छान्नुहोस्",

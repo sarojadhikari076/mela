@@ -1,8 +1,10 @@
 import {
   attempt,
   occasionMoneyControllerListVendors,
+  occasionPlanControllerAddTask,
   occasionPlanControllerChangeTask,
   occasionPlanControllerReadPlan,
+  occasionPlanControllerRemoveTask,
   occasionsControllerFindSaait,
   occasionsControllerList,
   occasionsControllerRead,
@@ -15,8 +17,10 @@ import {
   occasionVendorListSchema,
   saaitFinderSchema,
   type CreateOccasion,
+  type NewPlanTask,
   type Occasion,
   type OccasionKind,
+  type PlanTaskChange,
 } from '@mela/contracts';
 import { dateInNepal } from '@mela/i18n';
 import { queryOptions } from '@tanstack/react-query';
@@ -164,3 +168,40 @@ export async function startOccasion({ token }: FamilyProof, body: CreateOccasion
       })
     : result;
 }
+
+/** Adds a task to the plan (PLAN); the call's own result, for the form to say a refusal. */
+export const addTask = ({ token }: FamilyProof, occasionId: string, body: NewPlanTask) =>
+  attempt(() =>
+    occasionPlanControllerAddTask({
+      client: api,
+      path: { occasionId },
+      headers: familyHeaders(token),
+      body,
+    }),
+  );
+
+/** Changes a task: its words, its day, who has it (PLAN). */
+export const changeTask = (
+  { token }: FamilyProof,
+  occasionId: string,
+  taskId: string,
+  body: PlanTaskChange,
+) =>
+  attempt(() =>
+    occasionPlanControllerChangeTask({
+      client: api,
+      path: { occasionId, taskId },
+      headers: familyHeaders(token),
+      body,
+    }),
+  );
+
+/** Takes a task off the plan (PLAN). */
+export const removeTask = ({ token }: FamilyProof, occasionId: string, taskId: string) =>
+  attempt(() =>
+    occasionPlanControllerRemoveTask({
+      client: api,
+      path: { occasionId, taskId },
+      headers: familyHeaders(token),
+    }),
+  );

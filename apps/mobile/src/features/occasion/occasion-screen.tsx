@@ -1,5 +1,4 @@
-import type { Occasion, OccasionPlan, OccasionVendorList, PlanTask } from '@mela/contracts';
-import { dateInNepal } from '@mela/i18n';
+import type { Occasion, OccasionPlan, OccasionVendorList } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ProgressBar } from '@mela/native/ui/progress-bar';
@@ -14,6 +13,7 @@ import { FunctionLeaf } from '../../shared/family/function-leaf';
 import { PageScroll } from '../../shared/page-frame';
 
 import { useOccasionWords } from './occasion-words';
+import { PlanSection, type PlanActions } from './plan-section';
 
 type HeaderProps = { occasion: Occasion; placeLabel: string | null };
 
@@ -50,78 +50,6 @@ function OccasionHeader({ occasion, placeLabel }: HeaderProps) {
         {size.length > 0 && <Text className="text-sm text-muted">{size.join(' · ')}</Text>}
       </View>
     </View>
-  );
-}
-
-type PlanProps = {
-  occasion: Occasion;
-  plan: OccasionPlan;
-  onTick: (task: PlanTask) => void;
-};
-
-/** What is still to do, soonest first, each ticked by whoever it was given to. */
-function PlanSection({ occasion, plan, onTick }: PlanProps) {
-  const t = useTranslations('occasion');
-  const words = useOccasionWords();
-  const startedOn = dateInNepal(new Date(occasion.createdAt));
-  const open = plan.tasks.filter(({ doneAt }) => doneAt === null);
-  const done = plan.tasks.length - open.length;
-  const canPlan =
-    occasion.status === 'PLANNING' &&
-    (occasion.access.role === 'HOST' || occasion.access.permissions.includes('PLAN'));
-  const mayTick = (task: PlanTask) =>
-    canPlan || (occasion.status === 'PLANNING' && task.assignee?.id === occasion.access.memberId);
-
-  return (
-    <Section
-      description={
-        plan.tasks.length > 0
-          ? t('progress', {
-              done: words.digits(String(done)),
-              total: words.digits(String(plan.tasks.length)),
-            })
-          : undefined
-      }
-      footer={done > 0 ? t('doneCount', { count: words.digits(String(done)) }) : undefined}
-      title={t('plan')}
-    >
-      {open.length === 0 ? (
-        <Text className="text-base text-muted">{t('planEmpty')}</Text>
-      ) : (
-        <ListCard inset="leading" look="inset">
-          {open.map((task) => {
-            const when = words.when(task, startedOn);
-            const who =
-              task.assignee === null
-                ? null
-                : task.assignee.role === 'HOST'
-                  ? t('host')
-                  : task.assignee.name;
-            const title = words.task(task);
-
-            return (
-              <ListRow
-                key={task.id}
-                accessibilityLabel={t('markDone', { task: title })}
-                leading={<IconTile name="toDo" tone={mayTick(task) ? 'accent' : 'neutral'} />}
-                onPress={
-                  mayTick(task)
-                    ? () => {
-                        onTick(task);
-                      }
-                    : undefined
-                }
-                pressOpens="action"
-                subtitle={[when?.text, who].filter(Boolean).join(' · ') || undefined}
-                subtitleTone={when?.tone === 'danger' ? 'danger' : undefined}
-                title={title}
-                titleLines={2}
-              />
-            );
-          })}
-        </ListCard>
-      )}
-    </Section>
   );
 }
 
@@ -234,8 +162,7 @@ export type OccasionScreenProps = {
   plan: OccasionPlan | null;
   /** Null for a member who may not see the vendors. */
   vendors: OccasionVendorList | null;
-  onTick: (task: PlanTask) => void;
-};
+} & PlanActions;
 
 /**
  * A function planned on Mela (K1.7's first step, decision 1114): its day and place, the plan with
@@ -249,7 +176,7 @@ export function OccasionScreen({
   onRefresh,
   plan,
   vendors,
-  onTick,
+  ...actions
 }: OccasionScreenProps) {
   const t = useTranslations('occasion');
 
@@ -259,7 +186,7 @@ export function OccasionScreen({
       {occasion.access.role === 'COHOST' && (
         <Text className="text-sm text-muted">{t('asCohost', { name: occasion.access.name })}</Text>
       )}
-      {plan && <PlanSection occasion={occasion} plan={plan} onTick={onTick} />}
+      {plan && <PlanSection {...actions} occasion={occasion} plan={plan} />}
       <CeremoniesSection occasion={occasion} />
       {vendors && <VendorsSection vendors={vendors} />}
       <Text className="text-sm text-muted">{t('onWeb')}</Text>

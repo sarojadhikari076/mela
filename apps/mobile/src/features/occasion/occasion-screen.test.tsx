@@ -41,14 +41,17 @@ function show(occasion: Occasion, tasks: PlanTask[], vendors: OccasionVendorList
 
   return {
     onTick,
-    render: () =>
+    render: (onAdd = jest.fn()) =>
       renderScreen(
         <OccasionScreen
           isRefreshing={false}
           occasion={occasion}
           plan={plan(tasks)}
           vendors={vendors}
+          onAdd={onAdd}
+          onChange={jest.fn()}
           onRefresh={jest.fn()}
+          onRemove={jest.fn()}
           onTick={onTick}
         />,
       ),
@@ -71,7 +74,7 @@ describe('a function planned on Mela, on the phone (decision 1114)', () => {
 
     await fireEvent.press(screen.getByLabelText('Mark Book the pandit done'));
 
-    expect(onTick).toHaveBeenCalledWith(expect.objectContaining({ id: 'Book the pandit' }));
+    expect(onTick).toHaveBeenCalledWith(expect.objectContaining({ id: 'Book the pandit' }), true);
   });
 
   it('lets a co-host tick off only the task given to them, and says who they are', async () => {
@@ -91,6 +94,23 @@ describe('a function planned on Mela, on the phone (decision 1114)', () => {
     expect(onTick).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByLabelText('Mark Collect the topi done'));
-    expect(onTick).toHaveBeenCalledWith(expect.objectContaining({ id: 'Collect the topi' }));
+    expect(onTick).toHaveBeenCalledWith(expect.objectContaining({ id: 'Collect the topi' }), true);
+  });
+
+  it('lets a planner add a task, and tick a done one back on from under the list', async () => {
+    const onAdd = jest.fn();
+    const { onTick, render } = show(
+      pasni({ memberId: 'host', role: 'HOST', name: '', permissions: [] }),
+      [task('Buy the plate', { doneAt: '2026-11-24T10:00:00.000Z' })],
+    );
+
+    await render(onAdd);
+    await fireEvent.press(screen.getByText('Add'));
+    expect(onAdd).toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByText('Show the done ones (1)'));
+    await fireEvent.press(screen.getByLabelText('Mark Buy the plate not done'));
+
+    expect(onTick).toHaveBeenCalledWith(expect.objectContaining({ id: 'Buy the plate' }), false);
   });
 });

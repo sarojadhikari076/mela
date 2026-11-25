@@ -1349,7 +1349,33 @@
       "guestsPlaceholder": "Like 250",
       "budgetPlaceholder": "Like 8"
     },
-    "wardOf": "Ward {ward}"
+    "wardOf": "Ward {ward}",
+    "task": {
+      "addTitle": "Add a task",
+      "changeTitle": "Change the task",
+      "title": "Task",
+      "titlePlaceholder": "What to do",
+      "titleNeeded": "Say what to do.",
+      "assignee": "Who does it",
+      "nobody": "Nobody yet",
+      "host": "The host",
+      "due": "By",
+      "noDue": "No date",
+      "pickDue": "Pick a day…",
+      "save": "Save",
+      "added": "Added to the plan",
+      "saved": "Saved",
+      "removed": "Taken off the plan",
+      "change": "Change",
+      "remove": "Remove",
+      "removeTitle": "Remove “{task}”?",
+      "removeBody": "It comes off the plan for everyone on the function.",
+      "keep": "Keep it",
+      "failed": "Couldn’t save that. Try again."
+    },
+    "addTask": "Add",
+    "showDone": "Show the done ones ({count})",
+    "hideDone": "Hide the done ones"
   },
   "select": {
     "choose": "Choose",
