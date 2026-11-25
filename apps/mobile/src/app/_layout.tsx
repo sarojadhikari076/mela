@@ -62,6 +62,7 @@ const FAMILY_PAGES = [
   'function/[id]/given',
   'function/[id]/abroad',
   'occasion/[id]',
+  'occasion/new',
   'quote/[id]',
   'receipt/[id]',
   'invitation/[id]',

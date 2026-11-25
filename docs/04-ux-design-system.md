@@ -795,7 +795,7 @@ side, so it sits in the chip's round end.
 | `RowsSkeleton`, `StatsSkeleton`, `DetailSkeleton`, `FormSkeleton`, `PostersSkeleton`, `HeroSkeleton`, `TicketSkeleton`, `CalendarSkeleton`, `ThreadSkeleton` | Every first load, in the shape of what's coming |
 | `Segment`, `FilterBar`, `TogglePill` | View choices; filters scrolling sideways; an on-or-off filter beside them |
 | `FormGroup`, `FieldRow`, `SwitchRow`, `ValueRow`, `WideRow` | A form's cards and their rows |
-| `SelectField`, `ChoicesField`, `DateTimeField`, `PhoneField`, `Stepper` | The form parts above |
+| `SelectField`, `ChoicesField`, `DateTimeField`, `PhoneField`, `Stepper` | The form parts above; `SelectField` is in `packages/native`, each app wrapping it in its own words (1115) |
 | `PickerSheet`, `Calendar` | A choice made in a sheet: a list to tick, a month, a time |
 | `HeaderActions` | A pushed page's "+" and its menu, in the bar |
 | `IconTile`, `DateTile`, `TimeTile`, `ProgressBar`, `Icon` | Leading marks, a day as a leaf, a function's hours, how far along, the icons |

@@ -1,10 +1,11 @@
-import type { PlanTask } from '@mela/contracts';
+import type { Language, Place, PlanTask } from '@mela/contracts';
+import { inNepaliDigits } from '@mela/i18n';
 import { usePull } from '@mela/native/pull';
 import { useToast } from '@mela/native/toast';
 import { DetailSkeleton } from '@mela/native/ui/skeletons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
-import { useTranslations } from 'use-intl';
+import { useLocale, useTranslations } from 'use-intl';
 
 import { OccasionScreen } from '../../features/occasion/occasion-screen';
 import type { FamilyProof } from '../../shared/family/kept-proofs';
@@ -18,6 +19,21 @@ import {
 import { useHomeFunctions } from '../../shared/family/use-occasions';
 import { FamilyLoading, FamilyRefused } from '../../shared/family/with-function';
 import { Waiting } from '../../shared/page-frame';
+import { placeName } from '../../shared/place-words';
+import { placesQuery } from '../../shared/places';
+
+/** Where a function at home is, by name, once Nepal's places are read; null till then. */
+function usePlaceLabel(place: Place | null): string | null {
+  const t = useTranslations('occasion');
+  const language: Language = useLocale() === 'ne' ? 'ne' : 'en';
+  const places = useQuery({ ...placesQuery, enabled: place !== null });
+
+  return place && places.data
+    ? placeName(places.data, place, language, (ward) =>
+        t('wardOf', { ward: language === 'ne' ? inNepaliDigits(ward) : String(ward) }),
+      )
+    : null;
+}
 
 type OccasionPageProps = { proof: FamilyProof; occasionId: string };
 
@@ -34,6 +50,7 @@ function OccasionPage({ proof, occasionId }: OccasionPageProps) {
       access.permissions.includes('VENDORS') ||
       access.permissions.includes('MONEY'));
   const vendors = useQuery({ ...occasionVendorsQuery(proof, occasionId), enabled: seesVendors });
+  const place = usePlaceLabel(occasion.data?.place ?? null);
   const tick = useMutation({
     mutationFn: (task: PlanTask) => tickTask(proof, occasionId, task.id, task.doneAt === null),
     onSettled: () =>
@@ -50,6 +67,7 @@ function OccasionPage({ proof, occasionId }: OccasionPageProps) {
         <OccasionScreen
           isRefreshing={pull.isRefreshing}
           occasion={occasion.data}
+          placeLabel={place}
           plan={plan.data ?? null}
           vendors={seesVendors ? (vendors.data ?? null) : null}
           onRefresh={pull.onRefresh}

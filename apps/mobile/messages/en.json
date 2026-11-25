@@ -388,7 +388,11 @@
     "ISSUE_REPORTING_CLOSED": "This event isn’t taking reports any more",
     "FEATURE_OFF": "This organiser isn’t taking reports in Mela",
     "ACCOUNT_ON_A_TEAM": "This account is on an organiser’s team, so delete it in Mela Business",
-    "ACCOUNT_NOT_PROVED": "Prove the email or mobile you sign in with first"
+    "ACCOUNT_NOT_PROVED": "Prove the email or mobile you sign in with first",
+    "OCCASION_LIMIT": "This number already plans 20 functions. Finish or cancel one first.",
+    "OCCASION_DATE_PASSED": "That day has passed. Choose a day still to come.",
+    "PLACE_NOT_FOUND": "That municipality isn’t on Mela’s list. Choose it again.",
+    "OCCASION_PLACE_REQUIRED": "Choose the municipality for a function at home."
   },
   "picker": {
     "title": "Tickets",
@@ -1019,7 +1023,7 @@
   "functions": {
     "title": "Functions",
     "welcomeTitle": "Your functions",
-    "welcomeLead": "When a party palace has your mobile on a booking, it opens here: the day, payments, guests and sagun.",
+    "welcomeLead": "Plan a wedding, bratabandha or puja here with your family, free. A party palace’s booking with your mobile on it opens here too.",
     "prove": "Open with my mobile",
     "signIn": "Sign in",
     "upcoming": "Coming up",
@@ -1043,7 +1047,12 @@
     "kept": "Couldn’t reach Mela. This is what the phone kept on {day} at {time}.",
     "invitations": "Invitations",
     "invitedBy": "{family} invites you",
-    "invitedAs": "As {household}"
+    "invitedAs": "As {household}",
+    "plan": "Plan a function",
+    "startTitle": "Plan your function",
+    "startLead": "Free for families. Enter your mobile and we’ll text you a code.",
+    "startHint": "Your function is kept under this number.",
+    "startSent": "A code is on its way to {phone}. It can take a minute."
   },
   "help": {
     "reportTitle": "Report a problem",
@@ -1197,6 +1206,10 @@
       "BLESSING_WAITING": {
         "label": "Blessings from abroad",
         "note": "When a blessing waits for you to let it through"
+      },
+      "PLAN_DUE": {
+        "label": "Your function’s plan",
+        "note": "When tasks of yours come due in the next week"
       }
     }
   },
@@ -1310,6 +1323,37 @@
     "host": "You’re the host",
     "onWeb": "Change the details, ceremonies and vendors on Mela’s website for now.",
     "notFound": "This number has no such function",
-    "tickFailed": "Couldn’t save that. Try again."
+    "tickFailed": "Couldn’t save that. Try again.",
+    "start": {
+      "title": "Start a function",
+      "kind": "Function",
+      "name": "Name",
+      "namePlaceholder": "Optional",
+      "day": "Day",
+      "dayOpen": "Not fixed yet",
+      "dayOther": "Another day…",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "setting": "Where",
+      "localLevel": "Municipality",
+      "ward": "Ward",
+      "wardAny": "Any",
+      "guests": "Guests, roughly",
+      "budget": "Budget, in lakh",
+      "budgetHint": "0.5 lakh is Rs 50,000.",
+      "submit": "Start planning",
+      "kindNeeded": "Choose what you’re planning.",
+      "placeNeeded": "Choose the municipality for a function at home.",
+      "guestsNotValid": "Enter the guests as a whole number.",
+      "budgetNotValid": "Enter the budget in lakh, like 8 or 0.5.",
+      "guestsPlaceholder": "Like 250",
+      "budgetPlaceholder": "Like 8"
+    },
+    "wardOf": "Ward {ward}"
+  },
+  "select": {
+    "choose": "Choose",
+    "none": "Nothing matches.",
+    "search": "Search"
   }
 }

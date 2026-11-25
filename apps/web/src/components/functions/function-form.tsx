@@ -18,6 +18,7 @@ import {
   type OccasionSetting,
   type Place,
 } from '@mela/contracts';
+import { countFromTyped, lakhOfMinor, minorFromLakh } from '@mela/i18n';
 import { Form, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -37,40 +38,14 @@ export type FunctionDetails = {
   budgetMinor: number | null;
 };
 
-const PAISA_IN_LAKH = 100_000 * 100;
 const MOST_LAKH = 10_000;
 
 const isKind = (value: unknown): value is OccasionKind =>
   (OCCASION_KINDS as readonly unknown[]).includes(value);
 
-/** "8.5" lakh as paisa, or null for an empty box; NaN for anything that isn't a sum. */
-function lakhToMinor(typed: string): number | null {
-  const trimmed = typed.trim();
-
-  if (trimmed === '') {
-    return null;
-  }
-
-  const lakh = Number(trimmed);
-
-  return Number.isFinite(lakh) && lakh >= 0 && lakh <= MOST_LAKH
-    ? Math.round(lakh * PAISA_IN_LAKH)
-    : Number.NaN;
-}
-
-function guestsOf(typed: string): number | null {
-  const trimmed = typed.trim();
-
-  if (trimmed === '') {
-    return null;
-  }
-
-  const count = Number(trimmed);
-
-  return Number.isInteger(count) && count >= 1 && count <= MAX_GUEST_ESTIMATE ? count : Number.NaN;
-}
-
-const typedLakh = (minor: number | null) => (minor === null ? '' : String(minor / PAISA_IN_LAKH));
+const lakhToMinor = (typed: string) => minorFromLakh(typed, MOST_LAKH);
+const guestsOf = (typed: string) => countFromTyped(typed, MAX_GUEST_ESTIMATE);
+const typedLakh = lakhOfMinor;
 
 /** The form as typed: the sums as the boxes hold them, until they are read as numbers. */
 type Draft = Omit<FunctionDetails, 'kind' | 'guestEstimate' | 'budgetMinor'> & {

@@ -80,6 +80,9 @@ export default function FunctionsRoute() {
       onOpenPlan={({ id }) => {
         router.push({ pathname: '/occasion/[id]', params: { id } });
       }}
+      onPlan={() => {
+        router.push('/occasion/new');
+      }}
       onProve={() => {
         router.push({ pathname: '/function-gate', params: {} });
       }}

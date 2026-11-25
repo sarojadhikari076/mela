@@ -29,6 +29,11 @@ export function inNepaliDigits(value: number | string): string {
   return String(value).replace(/\d/g, (digit) => DIGITS[Number(digit)] ?? digit);
 }
 
+/** Digits as a keyboard typed them, in either script, read as the ones a number is parsed from. */
+export function inLatinDigits(typed: string): string {
+  return typed.replace(/[०-९]/g, (digit) => String(DIGITS.indexOf(digit)));
+}
+
 type Parts = { year: number; month: number; day: number; hour: number; minute: number };
 
 /** One per zone, since building one costs far more than using it. */

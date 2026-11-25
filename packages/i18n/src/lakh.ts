@@ -1,4 +1,4 @@
-import { inNepaliDigits } from './nepali-dates.js';
+import { inLatinDigits, inNepaliDigits } from './nepali-dates.js';
 
 const PAISA_IN_RUPEE = 100;
 const LAKH = 100_000;
@@ -39,4 +39,41 @@ export function formatLakh(amountMinor: number, language: 'en' | 'ne'): string {
   return language === 'ne'
     ? `${mark} ${inNepaliDigits(number)} ${scale.ne}`
     : `${mark} ${number} ${scale.en}`;
+}
+
+const PAISA_IN_LAKH = LAKH * PAISA_IN_RUPEE;
+
+/**
+ * A sum typed in lakh, "8.5" or "८.५", as paisa (doc 24): null for an empty box, and NaN for
+ * anything that isn't a sum from nothing up to `mostLakh`.
+ */
+export function minorFromLakh(typed: string, mostLakh: number): number | null {
+  const trimmed = inLatinDigits(typed.trim());
+
+  if (trimmed === '') {
+    return null;
+  }
+
+  const lakh = Number(trimmed);
+
+  return Number.isFinite(lakh) && lakh >= 0 && lakh <= mostLakh
+    ? Math.round(lakh * PAISA_IN_LAKH)
+    : Number.NaN;
+}
+
+/** A sum in paisa as a lakh box shows it: "8.5", or empty for none. */
+export const lakhOfMinor = (amountMinor: number | null): string =>
+  amountMinor === null ? '' : String(amountMinor / PAISA_IN_LAKH);
+
+/** A count typed in either script, such as guests: null for an empty box, NaN outside 1 to `most`. */
+export function countFromTyped(typed: string, most: number): number | null {
+  const trimmed = inLatinDigits(typed.trim());
+
+  if (trimmed === '') {
+    return null;
+  }
+
+  const count = Number(trimmed);
+
+  return Number.isInteger(count) && count >= 1 && count <= most ? count : Number.NaN;
 }

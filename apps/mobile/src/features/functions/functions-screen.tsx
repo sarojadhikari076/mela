@@ -14,19 +14,26 @@ import { Welcome } from '../../shared/welcome';
 
 import { FunctionRows, useFunctionRows } from './function-rows';
 
-type MoreWaysProps = { hasKept: boolean; onProve: () => void; onForget: () => void };
+type MoreWaysProps = {
+  hasKept: boolean;
+  onPlan: () => void;
+  onProve: () => void;
+  onForget: () => void;
+};
 
-/** Under the list: a function on another number, and forgetting the numbers kept here. */
-function MoreWays({ hasKept, onProve, onForget }: MoreWaysProps) {
+/** Under the list: planning another, a function on another number, and forgetting the numbers. */
+function MoreWays({ hasKept, onPlan, onProve, onForget }: MoreWaysProps) {
   const t = useTranslations('functions');
 
   return (
     <ListCard inset="leading" look="inset">
       <ListRow
         leading={<IconTile name="add" tone="accent" />}
-        onPress={onProve}
-        title={t('another')}
+        onPress={onPlan}
+        pressOpens="page"
+        title={t('plan')}
       />
+      <ListRow leading={<IconTile name="message" />} onPress={onProve} title={t('another')} />
       {hasKept && (
         <ListRow
           isDestructive
@@ -54,6 +61,8 @@ export type FunctionsScreenProps = {
   today: string;
   onOpen: (fn: ReachedFunction) => void;
   onOpenPlan: (occasion: ReachedOccasion) => void;
+  /** Starting a function of the family's own (decision 1115). */
+  onPlan: () => void;
   onProve: () => void;
   onSignIn: () => void;
   onAddMobile: () => void;
@@ -88,8 +97,9 @@ function Body(props: BodyProps) {
         <Welcome
           icon="function"
           lead={t('welcomeLead')}
-          primary={{ label: t('prove'), onPress: props.onProve }}
-          secondary={{ label: t('signIn'), onPress: props.onSignIn }}
+          primary={{ label: t('plan'), onPress: props.onPlan }}
+          secondary={{ label: t('prove'), onPress: props.onProve }}
+          tertiary={{ label: t('signIn'), onPress: props.onSignIn }}
           title={t('welcomeTitle')}
         />
       </>
@@ -114,7 +124,12 @@ function Body(props: BodyProps) {
       <FunctionRows rows={upcoming} title={t('upcoming')} />
       {props.invitations}
       <FunctionRows rows={past} title={t('past')} />
-      <MoreWays hasKept={hasKeptProofs} onForget={props.onForget} onProve={props.onProve} />
+      <MoreWays
+        hasKept={hasKeptProofs}
+        onForget={props.onForget}
+        onPlan={props.onPlan}
+        onProve={props.onProve}
+      />
     </>
   );
 }

@@ -45,6 +45,7 @@ function show(props: Partial<FunctionsScreenProps>) {
   const handlers = {
     onOpen: jest.fn(),
     onOpenPlan: jest.fn(),
+    onPlan: jest.fn(),
     onProve: jest.fn(),
     onSignIn: jest.fn(),
     onAddMobile: jest.fn(),
@@ -72,13 +73,15 @@ function show(props: Partial<FunctionsScreenProps>) {
 }
 
 describe('the Functions tab (doc 23’s B5)', () => {
-  it('offers a code to the venue’s number, and signing in, on a phone with no numbers', async () => {
+  it('offers planning a function, a code to the venue’s number and signing in to an empty phone', async () => {
     const { handlers, render } = show({});
 
     await render();
+    await fireEvent.press(screen.getByText('Plan a function'));
     await fireEvent.press(screen.getByText('Open with my mobile'));
     await fireEvent.press(screen.getByText('Sign in'));
 
+    expect(handlers.onPlan).toHaveBeenCalled();
     expect(handlers.onProve).toHaveBeenCalled();
     expect(handlers.onSignIn).toHaveBeenCalled();
   });

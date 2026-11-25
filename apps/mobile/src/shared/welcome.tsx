@@ -12,13 +12,15 @@ type WelcomeProps = {
   lead: string;
   primary: WelcomeAction;
   secondary: WelcomeAction;
+  /** A third way in, quieter still, where a tab has one. */
+  tertiary?: WelcomeAction;
 };
 
 /**
- * A tab with nothing of the person's in it yet: what it holds once there's something, and the two
+ * A tab with nothing of the person's in it yet: what it holds once there's something, and the
  * ways in, the main one first. Tickets' and Functions' alike.
  */
-export function Welcome({ icon, title, lead, primary, secondary }: WelcomeProps) {
+export function Welcome({ icon, title, lead, primary, secondary, tertiary }: WelcomeProps) {
   return (
     <View className="items-center gap-6 pt-10">
       <IconTile name={icon} size="lg" />
@@ -33,6 +35,11 @@ export function Welcome({ icon, title, lead, primary, secondary }: WelcomeProps)
         <Button onPress={secondary.onPress} size="lg" variant="ghost">
           {secondary.label}
         </Button>
+        {tertiary && (
+          <Button onPress={tertiary.onPress} size="lg" variant="ghost">
+            {tertiary.label}
+          </Button>
+        )}
       </View>
     </View>
   );

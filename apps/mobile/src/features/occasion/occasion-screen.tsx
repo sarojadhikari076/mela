@@ -15,10 +15,10 @@ import { PageScroll } from '../../shared/page-frame';
 
 import { useOccasionWords } from './occasion-words';
 
-type HeaderProps = { occasion: Occasion };
+type HeaderProps = { occasion: Occasion; placeLabel: string | null };
 
 /** The kind and state, the name, the day in Bikram Sambat, where, and how big. */
-function OccasionHeader({ occasion }: HeaderProps) {
+function OccasionHeader({ occasion, placeLabel }: HeaderProps) {
   const t = useTranslations('occasion');
   const words = useOccasionWords();
   const size = [
@@ -46,7 +46,7 @@ function OccasionHeader({ occasion }: HeaderProps) {
         <Text className="text-base text-foreground">
           {occasion.date === null ? t('noDay') : words.bs(occasion.date)}
         </Text>
-        <Text className="text-sm text-muted">{t(`setting.${occasion.setting}`)}</Text>
+        <Text className="text-sm text-muted">{placeLabel ?? t(`setting.${occasion.setting}`)}</Text>
         {size.length > 0 && <Text className="text-sm text-muted">{size.join(' · ')}</Text>}
       </View>
     </View>
@@ -227,6 +227,8 @@ function VendorsSection({ vendors }: VendorsProps) {
 
 export type OccasionScreenProps = {
   occasion: Occasion;
+  /** "Ward 4, Budhanilkantha, Kathmandu" for a function at home, once Nepal's places are read. */
+  placeLabel?: string | null;
   isRefreshing: boolean;
   onRefresh: () => void;
   plan: OccasionPlan | null;
@@ -242,6 +244,7 @@ export type OccasionScreenProps = {
  */
 export function OccasionScreen({
   occasion,
+  placeLabel,
   isRefreshing,
   onRefresh,
   plan,
@@ -252,7 +255,7 @@ export function OccasionScreen({
 
   return (
     <PageScroll refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={isRefreshing} />}>
-      <OccasionHeader occasion={occasion} />
+      <OccasionHeader occasion={occasion} placeLabel={placeLabel ?? null} />
       {occasion.access.role === 'COHOST' && (
         <Text className="text-sm text-muted">{t('asCohost', { name: occasion.access.name })}</Text>
       )}

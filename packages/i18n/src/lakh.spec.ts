@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatLakh } from './lakh.js';
+import { countFromTyped, formatLakh, lakhOfMinor, minorFromLakh } from './lakh.js';
 
 const rupees = (amount: number) => amount * 100;
 
@@ -19,5 +19,27 @@ describe('a family’s sums in lakh and crore (doc 24)', () => {
   it('writes a sum under a lakh in full, grouped the South Asian way', () => {
     expect(formatLakh(rupees(50_000), 'en')).toBe('Rs 50,000');
     expect(formatLakh(rupees(99_999), 'ne')).toBe('रु ९९,९९९');
+  });
+});
+
+describe('sums and counts as a family types them (doc 24)', () => {
+  it('reads lakh in either script, and an empty box as none', () => {
+    expect(minorFromLakh('8.5', 10_000)).toBe(rupees(850_000));
+    expect(minorFromLakh(' ८.५ ', 10_000)).toBe(rupees(850_000));
+    expect(minorFromLakh('', 10_000)).toBeNull();
+    expect(lakhOfMinor(rupees(850_000))).toBe('8.5');
+  });
+
+  it('refuses what isn’t a sum, or is past the most', () => {
+    expect(minorFromLakh('eight', 10_000)).toBeNaN();
+    expect(minorFromLakh('-1', 10_000)).toBeNaN();
+    expect(minorFromLakh('10001', 10_000)).toBeNaN();
+  });
+
+  it('reads a count in either script, whole and at least one', () => {
+    expect(countFromTyped('२५०', 5_000)).toBe(250);
+    expect(countFromTyped('', 5_000)).toBeNull();
+    expect(countFromTyped('2.5', 5_000)).toBeNaN();
+    expect(countFromTyped('0', 5_000)).toBeNaN();
   });
 });

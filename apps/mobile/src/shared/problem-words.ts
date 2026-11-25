@@ -53,6 +53,11 @@ const KNOWN = [
   'FEATURE_OFF',
   'ACCOUNT_ON_A_TEAM',
   'ACCOUNT_NOT_PROVED',
+  // Starting a function (decision 1115).
+  'OCCASION_LIMIT',
+  'OCCASION_DATE_PASSED',
+  'PLACE_NOT_FOUND',
+  'OCCASION_PLACE_REQUIRED',
 ] as const satisfies readonly ProblemCode[];
 
 /** What `attempt` says of a call that failed. */
