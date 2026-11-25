@@ -118,34 +118,59 @@ function FunctionPeople({ occasion, token }: Pick<FunctionViewProps, 'occasion' 
   );
 }
 
-/** One function: what, when and where, its ceremonies, and for the host, changing or cancelling. */
-function FunctionView({ occasion, token, onChanged }: FunctionViewProps) {
-  const t = useTranslations('functions');
+/**
+ * Saves a function's details. A palace booking's day and place are the venue's (decision 1112),
+ * and the budget is the money's (1113): neither is sent by a member who may not set it.
+ */
+function useDetailsSaver(occasion: Occasion, token: string, onSaved: () => void) {
   const problemText = useProblemText();
-  const book = usePlaces();
-  const [sheet, setSheet] = useState<'details' | 'cancel' | null>(null);
-  const isPlanning = occasion.status === 'PLANNING';
-  const canPlan = isPlanning && occasionCan(occasion.access, 'PLAN');
-  const canCancel = isPlanning && occasionCan(occasion.access, 'MEMBERS');
-  const headers = familyHeaders(token);
-  const path = { occasionId: occasion.id };
+  const seesMoney = occasionCan(occasion.access, 'MONEY');
 
-  const saveDetails = async ({ kind: _kind, date, setting, place, ...rest }: FunctionDetails) => {
-    // A palace booking's day and place are the venue's, so they aren't sent (decision 1112).
-    const change = occasion.venueBooked ? rest : { ...rest, date, setting, place };
+  return async ({
+    kind: _kind,
+    date,
+    setting,
+    place,
+    budgetMinor,
+    ...rest
+  }: FunctionDetails): Promise<string | null> => {
+    const change = {
+      ...rest,
+      ...(!occasion.venueBooked && { date, setting, place }),
+      ...(seesMoney && { budgetMinor }),
+    };
     const result = await attempt(() =>
-      occasionsControllerUpdate({ client: browserApi, headers, path, body: change }),
+      occasionsControllerUpdate({
+        client: browserApi,
+        headers: familyHeaders(token),
+        path: { occasionId: occasion.id },
+        body: change,
+      }),
     );
 
     if (!result.ok) {
       return problemText(result);
     }
 
-    setSheet(null);
-    onChanged();
+    onSaved();
 
     return null;
   };
+}
+
+/** One function: what, when and where, its ceremonies, and for the host, changing or cancelling. */
+function FunctionView({ occasion, token, onChanged }: FunctionViewProps) {
+  const t = useTranslations('functions');
+  const book = usePlaces();
+  const [sheet, setSheet] = useState<'details' | 'cancel' | null>(null);
+  const isPlanning = occasion.status === 'PLANNING';
+  const canPlan = isPlanning && occasionCan(occasion.access, 'PLAN');
+  const canCancel = isPlanning && occasionCan(occasion.access, 'MEMBERS');
+  const seesMoney = occasionCan(occasion.access, 'MONEY');
+  const saveDetails = useDetailsSaver(occasion, token, () => {
+    setSheet(null);
+    onChanged();
+  });
 
   return (
     <div className="flex flex-col gap-5">
@@ -198,6 +223,7 @@ function FunctionView({ occasion, token, onChanged }: FunctionViewProps) {
             initial={occasion}
             isKindFixed
             isVenueBooked={occasion.venueBooked}
+            seesMoney={seesMoney}
             submitLabel={t('form.save')}
             onSubmit={saveDetails}
           />

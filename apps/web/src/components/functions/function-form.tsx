@@ -148,6 +148,8 @@ type Sizes = { guests?: string; budget?: string };
 type SizeFieldsProps = {
   guests: string;
   budget: string;
+  /** The budget is the money's: shown only to a member who may see it (decision 1113). */
+  seesBudget: boolean;
   isGuestsInvalid: boolean;
   isBudgetInvalid: boolean;
   onChange: (sizes: Sizes) => void;
@@ -157,6 +159,7 @@ type SizeFieldsProps = {
 function SizeFields({
   guests,
   budget,
+  seesBudget,
   isGuestsInvalid,
   isBudgetInvalid,
   onChange,
@@ -176,17 +179,19 @@ function SizeFields({
         <Input inputMode="numeric" />
         <FieldError />
       </TextField>
-      <TextField
-        isInvalid={isBudgetInvalid}
-        value={budget}
-        onChange={(typed) => {
-          onChange({ budget: typed });
-        }}
-      >
-        <Label>{t('budget')}</Label>
-        <Input inputMode="decimal" />
-        <Description>{t('budgetHint')}</Description>
-      </TextField>
+      {seesBudget && (
+        <TextField
+          isInvalid={isBudgetInvalid}
+          value={budget}
+          onChange={(typed) => {
+            onChange({ budget: typed });
+          }}
+        >
+          <Label>{t('budget')}</Label>
+          <Input inputMode="decimal" />
+          <Description>{t('budgetHint')}</Description>
+        </TextField>
+      )}
     </div>
   );
 }
@@ -197,6 +202,8 @@ export type FunctionFormProps = {
   isKindFixed?: boolean;
   /** A palace booking's function: its day and place are the venue's (decision 1112). */
   isVenueBooked?: boolean;
+  /** Whether this member may see and set the budget, which is the money's (decision 1113). */
+  seesMoney?: boolean;
   submitLabel: string;
   /** Says what went wrong, or null once it is saved. */
   onSubmit: (details: FunctionDetails) => Promise<string | null>;
@@ -210,6 +217,7 @@ export function FunctionForm({
   initial,
   isKindFixed = false,
   isVenueBooked = false,
+  seesMoney = true,
   submitLabel,
   onSubmit,
 }: FunctionFormProps) {
@@ -295,6 +303,7 @@ export function FunctionForm({
       )}
       <SizeFields
         budget={draft.budget}
+        seesBudget={seesMoney}
         guests={draft.guests}
         isBudgetInvalid={shown('budget')}
         isGuestsInvalid={shown('guests')}
