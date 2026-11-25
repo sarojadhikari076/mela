@@ -32,6 +32,15 @@ export class OccasionContext {
     this.cls.set(MEMBER, member);
   }
 
+  /**
+   * A function with nobody on it in context (decision 1120): what a household's own link, the
+   * worker making a function's passes follow it, and a venue counting its booking's guests reach.
+   * The caller has decided the function is theirs to reach; `member` still throws.
+   */
+  enterFunction(occasionId: string): void {
+    this.cls.set(OCCASION_ID, occasionId);
+  }
+
   /** The proved number. Throws on a route that didn't ask for a proof. */
   get phone(): string {
     return required(this.cls.get<string | undefined>(PHONE));

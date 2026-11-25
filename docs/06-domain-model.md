@@ -265,8 +265,10 @@ delegate the same co-host; the pack's tables get their occasion on insert, a ble
 and `mela_backfill_family_occasions()` makes it all for what exists. The family page asks the
 function's live members who a number is (decision 1118), and `gift`, `abroad_page` and `blessing`
 are the function's tables, read and written by the occasion client with the venue's keys still
-beside (`VENUE_KEYED_OCCASION_MODELS`, decision 1119); `household` and `function_event` stay the
-venue's until K1.4 moves passes, and K1.8 drops the old keys and the triggers.
+beside (`VENUE_KEYED_OCCASION_MODELS`, decision 1119), and so are `household` and
+`function_event` (decision 1120), whose event stays in the organisation that runs the door; a
+household's link, the worker and a venue's headcount enter the function with no member
+(`OccasionContext.enterFunction`). K1.8 drops the old keys and the triggers.
 
 A number may host twenty functions in planning at once, counted under an advisory lock on the
 number. Erasure of a proved number deletes the functions it hosts, with their ceremonies and

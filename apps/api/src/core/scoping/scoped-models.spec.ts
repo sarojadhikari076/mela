@@ -81,8 +81,8 @@ describe('every model is a tenant’s, an occasion’s or the platform’s (ADR 
     ]);
   });
 
-  it('keeps the family’s gifts, pages from abroad and blessings off the tenant client (1119)', () => {
-    for (const name of ['AbroadPage', 'Blessing', 'Gift']) {
+  it('keeps the family’s own rows off the tenant client (decisions 1119 and 1120)', () => {
+    for (const name of ['AbroadPage', 'Blessing', 'FunctionEvent', 'Gift', 'Household']) {
       expect([name, OCCASION_MODELS[name], TENANT_MODELS.has(name)]).toEqual([
         name,
         'occasionId',

@@ -217,6 +217,9 @@ describe('the family’s gifts and pages from abroad, on the occasion client (de
         () => client.gift.findMany(),
         () => client.abroadPage.findMany(),
         () => client.blessing.findMany(),
+        // The guest list and its function's event too (decision 1120).
+        () => client.household.findMany(),
+        () => client.functionEvent.findMany(),
       ]) {
         await expect(read()).rejects.toThrow(/not tenant-owned/);
       }

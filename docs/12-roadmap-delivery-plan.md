@@ -759,7 +759,7 @@ expand and contract, with a release and the owner's test between them.
   event move with K1.4's passes, and the `/v1/occasions/:id` routes with K1.7's hub (1119)
 - [ ] K1.4, passes and the gate at home: the Mela-owned functions organisation; a function at home
   issues its passes there; households and the function's event onto the occasion client, the
-  venue reading its headcount and arrivals through `OccasionCounts` (decision 1119); `FunctionDoor` and `TenantContext.enterFunctionDoor` so a co-host with
+  venue reading its headcount and arrivals through `OccasionCounts` (decision 1119; built, 1120); `FunctionDoor` and `TenantContext.enterFunctionDoor` so a co-host with
   `GATE` scans that one event and no other; `/v1/occasions/:id/gate/*`; a scanner screen in Mela
   from `@mela/door-core`, the scanner UI moved into `packages/native`
 - [x] K1.5, the plan: template tasks timed from the day, assigned to members (decision 1110, built before K1.3), and its morning reminder push to Mela (decision 1116)

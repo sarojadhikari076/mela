@@ -1,15 +1,19 @@
 import { Injectable } from '@nestjs/common';
 
+import { OccasionPrismaService } from '#core/occasion-scope/occasion-prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
-import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 export type FunctionEventRow = { eventId: string; ticketTypeId: string };
 
-/** A confirmed booking's function as its private event (P2c, decision 931), owned by `hosts`. */
+/**
+ * A function's private event, which its passes are issued on (P2c, decision 931), owned by
+ * `hosts`: the function's own row, read by the occasion client (decision 1120), naming an event in
+ * the organisation that runs its door.
+ */
 @Injectable()
 export class FunctionEventsRepository {
   constructor(
-    private readonly prisma: TenantPrismaService,
+    private readonly prisma: OccasionPrismaService,
     private readonly tenant: TenantContext,
   ) {}
 

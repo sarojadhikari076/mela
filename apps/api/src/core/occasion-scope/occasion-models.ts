@@ -9,7 +9,9 @@ export const OCCASION_MODELS: Readonly<Record<string, string>> = {
   Blessing: 'occasionId',
   BudgetLine: 'occasionId',
   Ceremony: 'occasionId',
+  FunctionEvent: 'occasionId',
   Gift: 'occasionId',
+  Household: 'occasionId',
   Occasion: 'id',
   OccasionMember: 'occasionId',
   OccasionVendor: 'occasionId',
@@ -19,23 +21,21 @@ export const OCCASION_MODELS: Readonly<Record<string, string>> = {
 
 /**
  * Models that carry an occasion but belong to an organisation, which the tenant client scopes and
- * never follows to the occasion's own rows: a palace's booking, and its function's event and guest
- * list, whose passes are the venue's orders, scanned at its door, until K1.4 moves them (decisions
- * 1105, 1112 and 1119).
+ * never follows to the occasion's own rows: a palace's booking (decision 1105).
  */
-export const OCCASION_LINKS: ReadonlySet<string> = new Set([
-  'Booking',
-  'FunctionEvent',
-  'Household',
-]);
+export const OCCASION_LINKS: ReadonlySet<string> = new Set(['Booking']);
 
 /**
  * Occasion models that still carry the venue's `organization_id` and `booking_id` beside their
- * occasion, written by both releases while K1.3's expand half stands (decision 1119): the family's
- * gifts, its page from abroad and its blessings. No tenant client reaches them; K1.8 drops the keys.
+ * occasion, written by both releases while K1.3's expand half stands (decisions 1119 and 1120):
+ * the family's gifts, its page from abroad and its blessings, its guest list, and the event its
+ * passes are issued on, which stays in the organisation that runs the door. No tenant client
+ * reaches them; K1.8 drops the booking's keys.
  */
 export const VENUE_KEYED_OCCASION_MODELS: ReadonlySet<string> = new Set([
   'AbroadPage',
   'Blessing',
+  'FunctionEvent',
   'Gift',
+  'Household',
 ]);

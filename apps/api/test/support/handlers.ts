@@ -4,6 +4,7 @@ import { ClsService } from 'nestjs-cls';
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import type { EmailSender } from '#core/email/email-sender.js';
+import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
 import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { SmsSender } from '#core/sms/sms-sender.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -187,6 +188,7 @@ export function functionFollower(app: INestApplicationContext) {
     app.get(FamilyBookings, { strict: false }),
     app.get(FunctionPasses, { strict: false }),
     app.get(TenantContext, { strict: false }),
+    app.get(OccasionContext, { strict: false }),
     app.get(ClsService, { strict: false }),
   );
 }

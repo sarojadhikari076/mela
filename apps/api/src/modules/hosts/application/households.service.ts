@@ -6,9 +6,9 @@ import {
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import { OccasionPrismaService } from '#core/occasion-scope/occasion-prisma.service.js';
 import { PhoneNotTextableError } from '#core/sms/sms-errors.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
-import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { LookupContacts } from '../../ticketing/index.js';
@@ -44,7 +44,7 @@ export class Households {
     private readonly texts: GuestTexts,
     private readonly passes: FunctionPasses,
     private readonly contacts: LookupContacts,
-    private readonly prisma: TenantPrismaService,
+    private readonly prisma: OccasionPrismaService,
     private readonly tenant: TenantContext,
     private readonly clock: Clock,
   ) {}

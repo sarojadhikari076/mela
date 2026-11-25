@@ -3,8 +3,9 @@ import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { EnvService } from '#core/config/env.service.js';
+import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
+import { OccasionPrismaService } from '#core/occasion-scope/occasion-prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
-import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { FamilyBookings, type FamilyBookingFacts } from '../../bookings/index.js';
@@ -34,13 +35,14 @@ type Opened = { facts: FamilyBookingFacts; household: HouseholdRow };
 @Injectable()
 export class Invitations {
   constructor(
-    private readonly prisma: TenantPrismaService,
+    private readonly prisma: OccasionPrismaService,
     private readonly households: HouseholdsRepository,
     private readonly bookings: FamilyBookings,
     private readonly book: GuestBook,
     private readonly passes: FunctionPasses,
     private readonly reads: FunctionReads,
     private readonly tenant: TenantContext,
+    private readonly occasion: OccasionContext,
     private readonly cls: ClsService,
     private readonly env: EnvService,
     private readonly clock: Clock,
@@ -113,8 +115,16 @@ export class Invitations {
       throw new InvitationNotFoundError();
     }
 
+    if (at.occasionId === null) {
+      throw new InvitationNotFoundError();
+    }
+
+    const { occasionId } = at;
+
     return this.cls.run(async () => {
       this.tenant.enter(at.organizationId);
+      // The link is the household's own way in: its function, with nobody on it (decision 1120).
+      this.occasion.enterFunction(occasionId);
 
       const [facts, household] = await Promise.all([
         this.bookings.facts(at.bookingId),

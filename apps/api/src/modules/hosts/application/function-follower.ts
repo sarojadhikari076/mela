@@ -2,6 +2,7 @@ import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
+import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
@@ -25,6 +26,7 @@ export class FunctionFollower implements OnModuleInit {
     private readonly bookings: FamilyBookings,
     private readonly passes: FunctionPasses,
     private readonly tenant: TenantContext,
+    private readonly occasion: OccasionContext,
     private readonly cls: ClsService,
   ) {}
 
@@ -37,6 +39,8 @@ export class FunctionFollower implements OnModuleInit {
 
     await this.cls.run(async () => {
       this.tenant.enter(organizationId);
+      // The booking's function, which shares its id (1105): its guests and event (decision 1120).
+      this.occasion.enterFunction(bookingId);
 
       const facts = await this.bookings.facts(bookingId);
 

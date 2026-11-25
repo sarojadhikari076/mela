@@ -2,11 +2,11 @@ import { isUuid } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
-import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {
-  TenantPrismaService,
-  type TenantTransaction,
-} from '#core/tenancy/tenant-prisma.service.js';
+  OccasionPrismaService,
+  type OccasionTransaction,
+} from '#core/occasion-scope/occasion-prisma.service.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 const LIVE = { removedAt: null } as const;
 
@@ -34,22 +34,23 @@ export type HouseholdRow = {
 
 export type HouseholdFields = { name: string; invited: number; phone: string | null };
 
-/** Where a household is, found across venues from its link (P2b, decision 927). */
-export type HouseholdAt = { bookingId: string; organizationId: string };
+/** Where a household is, found across functions from its link (P2b, decision 927). */
+export type HouseholdAt = { bookingId: string; organizationId: string; occasionId: string | null };
 
 /**
- * A booking's households and their answers (P2b, decisions 926 to 929), owned by `hosts`. Read and
- * written in the venue's context by the tenant client, except finding the venue a link names.
+ * A function's households and their answers (P2b, decisions 926 to 929), owned by `hosts`. Read
+ * and written in the function's own context by the occasion client (decision 1120), still carrying
+ * the venue's keys until K1.8, except finding the function a link names, across functions.
  */
 @Injectable()
 export class HouseholdsRepository {
   constructor(
-    private readonly prisma: TenantPrismaService,
+    private readonly prisma: OccasionPrismaService,
     private readonly root: PrismaService,
     private readonly tenant: TenantContext,
   ) {}
 
-  /** Across venues: the booking a household's link belongs to, or null for none or a removed one. */
+  /** Across functions: where a household's link belongs, or null for none or a removed one. */
   async locate(id: string): Promise<HouseholdAt | null> {
     if (!isUuid(id)) {
       return null;
@@ -57,12 +58,12 @@ export class HouseholdsRepository {
 
     return this.root.household.findFirst({
       where: { id, ...LIVE },
-      select: { bookingId: true, organizationId: true },
+      select: { bookingId: true, organizationId: true, occasionId: true },
     });
   }
 
   /** A booking's live households, in the order the family added them. */
-  live(bookingId: string, transaction?: TenantTransaction): Promise<HouseholdRow[]> {
+  live(bookingId: string, transaction?: OccasionTransaction): Promise<HouseholdRow[]> {
     return (transaction ?? this.prisma.client).household.findMany({
       where: { bookingId, ...LIVE },
       select: ROW,
@@ -80,7 +81,7 @@ export class HouseholdsRepository {
     return rows.flatMap(({ passOrderId }) => (passOrderId ? [passOrderId] : []));
   }
 
-  async one(bookingId: string, id: string, transaction?: TenantTransaction) {
+  async one(bookingId: string, id: string, transaction?: OccasionTransaction) {
     if (!isUuid(id)) {
       return null;
     }
@@ -92,29 +93,29 @@ export class HouseholdsRepository {
   }
 
   /** One booking's changes at a time, so two adds can't pass the limit together. */
-  async lock(transaction: TenantTransaction, bookingId: string): Promise<void> {
+  async lock(transaction: OccasionTransaction, bookingId: string): Promise<void> {
     await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`booking-households:${bookingId}`}, 0))`;
   }
 
-  countLive(transaction: TenantTransaction, bookingId: string): Promise<number> {
+  countLive(transaction: OccasionTransaction, bookingId: string): Promise<number> {
     return transaction.household.count({ where: { bookingId, ...LIVE } });
   }
 
-  add(transaction: TenantTransaction, bookingId: string, fields: HouseholdFields) {
+  add(transaction: OccasionTransaction, bookingId: string, fields: HouseholdFields) {
     return transaction.household.create({
       data: { organizationId: this.tenant.organizationId, bookingId, ...fields },
       select: ROW,
     });
   }
 
-  async change(transaction: TenantTransaction, id: string, fields: HouseholdFields) {
+  async change(transaction: OccasionTransaction, id: string, fields: HouseholdFields) {
     await transaction.household.updateMany({ where: { id, ...LIVE }, data: fields });
 
     return transaction.household.findFirstOrThrow({ where: { id }, select: ROW });
   }
 
   /** Removed, not deleted. False if it was already. */
-  async remove(transaction: TenantTransaction, bookingId: string, id: string, now: Date) {
+  async remove(transaction: OccasionTransaction, bookingId: string, id: string, now: Date) {
     const { count } = await transaction.household.updateMany({
       where: { id, bookingId, ...LIVE },
       data: { removedAt: now },
@@ -124,7 +125,7 @@ export class HouseholdsRepository {
   }
 
   /** The household's answer, held to those invited by the table's own CHECK; false once removed. */
-  async answer(transaction: TenantTransaction, id: string, count: number, now: Date) {
+  async answer(transaction: OccasionTransaction, id: string, count: number, now: Date) {
     const { count: changed } = await transaction.household.updateMany({
       where: { id, ...LIVE },
       data: { rsvpCount: count, rsvpAt: now },
