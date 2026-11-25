@@ -13,6 +13,7 @@ import {
 import { PersonalPreferences } from '../../src/modules/identity/index.js';
 import { Pushes, type OutgoingPush } from '../../src/modules/notifications/index.js';
 import { DevicesRepository } from '../../src/modules/notifications/infrastructure/devices.repository.js';
+import { OccasionReach } from '../../src/modules/occasions/index.js';
 
 import type { Account } from './accounts.js';
 import { FakeExpo, PushDesk } from './push-desk.js';
@@ -48,6 +49,7 @@ export class MelaPushDesk {
       new AccountsReaching(prisma),
       app.get(PersonalPreferences, strict),
       new Pushes(app.get(DevicesRepository, strict), this.expo, app.get(Clock)),
+      new OccasionReach(prisma, app.get(Clock)),
     );
 
     handler.onModuleInit();

@@ -15,10 +15,15 @@ const PUSH_ICONS = {
   HOUSEHOLD_ANSWERED: 'guests',
   BLESSING_WAITING: 'gift',
   PROBLEM_REPLY: 'message',
+  PLAN_DUE: 'list',
 } as const satisfies Record<BuyerPushKind, IconName>;
 
 /** A family's pushes go to its host alone, so an account with no function isn't offered them. */
-const FAMILY_PUSHES: readonly BuyerPushKind[] = ['HOUSEHOLD_ANSWERED', 'BLESSING_WAITING'];
+const FAMILY_PUSHES: readonly BuyerPushKind[] = [
+  'HOUSEHOLD_ANSWERED',
+  'BLESSING_WAITING',
+  'PLAN_DUE',
+];
 
 export type NotificationsScreenProps = {
   permission: PushPermission | undefined;

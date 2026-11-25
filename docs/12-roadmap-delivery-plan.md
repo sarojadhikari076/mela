@@ -759,7 +759,7 @@ expand and contract, with a release and the owner's test between them.
   issues its passes there; `FunctionDoor` and `TenantContext.enterFunctionDoor` so a co-host with
   `GATE` scans that one event and no other; `/v1/occasions/:id/gate/*`; a scanner screen in Mela
   from `@mela/door-core`, the scanner UI moved into `packages/native`
-- [x] K1.5, the plan: template tasks timed from the day, assigned to members (decision 1110, built before K1.3; the daily reminder push comes with K1.7's phone screens)
+- [x] K1.5, the plan: template tasks timed from the day, assigned to members (decision 1110, built before K1.3), and its morning reminder push to Mela (decision 1116)
 - [x] K1.6, the budget and vendors added by hand: `BudgetLine`, `OccasionVendor` and its payments,
   booked and paid totals (decision 1111; the claim text with the host's consent waits for K2's pages)
 - [ ] K1.7, palace bookings and the hub: a booking links to the host's occasion only on an

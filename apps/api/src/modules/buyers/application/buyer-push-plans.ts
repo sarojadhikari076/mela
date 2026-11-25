@@ -10,8 +10,11 @@ export const ORDERS_HEARING: Record<'tomorrow' | 'moved' | 'cancelled', readonly
   cancelled: ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'],
 };
 
-/** Facts a push's words name: an event, a household. Never a code, an amount or a number. */
-export type PushFacts = { event?: string; household?: string };
+/**
+ * Facts a push's words name: an event, a household, a function and how many of its tasks are due.
+ * Never a code, an amount or a number.
+ */
+export type PushFacts = { event?: string; household?: string; function?: string; due?: number };
 
 /** Each of Mela's pushes, as `@mela/emails` names its words under `push.mela`. */
 type MelaPushWords =
@@ -45,13 +48,26 @@ export function buyerPushWords(push: BuyerPush, facts: PushFacts, language: Lang
       return words('blessingWaiting', {});
     case 'PROBLEM_REPLY':
       return words('problemReply', { event });
+    case 'PLAN_DUE':
+      return planDueWords(facts, language);
   }
 }
 
-/** Mela's screen a tap opens (doc 23): the order, the family's page, or the report. */
+/** A function's tasks coming due: its own name, or "Your function", over how many (1116). */
+function planDueWords({ function: name, due }: PushFacts, language: Language): PushWords {
+  const t = translatorFor(language);
+
+  return {
+    title: name || t('push.mela.planDue.untitled'),
+    body: t('push.mela.planDue.body', { count: due ?? 0 }),
+  };
+}
+
+/** Mela's screen a tap opens (doc 23): the order, the family's page, the report, or a function. */
 export const melaPaths = {
   order: (code: string) => `/order/${code}`,
   guests: (bookingId: string) => `/function/${bookingId}/guests`,
   abroad: (bookingId: string) => `/function/${bookingId}/abroad`,
   problem: (reference: string) => `/problem/${reference}`,
+  occasion: (occasionId: string) => `/occasion/${occasionId}`,
 };

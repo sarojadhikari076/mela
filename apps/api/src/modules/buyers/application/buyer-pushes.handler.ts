@@ -13,6 +13,7 @@ import {
   type BuyerPush,
   type PushRecipient,
 } from '../../notifications/index.js';
+import { OccasionReach } from '../../occasions/index.js';
 import { AccountsReaching, contactKey } from '../infrastructure/accounts-reaching.js';
 import {
   BuyerPushFacts,
@@ -45,6 +46,7 @@ export class BuyerPushesHandler implements OnModuleInit {
     private readonly reaching: AccountsReaching,
     private readonly preferences: PersonalPreferences,
     private readonly pushes: Pushes,
+    private readonly occasions: OccasionReach,
   ) {}
 
   onModuleInit(): void {
@@ -83,7 +85,31 @@ export class BuyerPushesHandler implements OnModuleInit {
         return this.toHost(push, push.bookingId, melaPaths.abroad(push.bookingId));
       case 'PROBLEM_REPLY':
         return this.toReporter(push, push.issueId);
+      case 'PLAN_DUE':
+        return this.toMember(push, push.occasionId, push.memberId);
     }
+  }
+
+  /**
+   * A function's member, to the accounts that proved their number (decision 1116): with nothing
+   * due by the time it is sent, ticked off since the morning's run, nobody is pushed.
+   */
+  private async toMember(push: BuyerPush, occasionId: string, memberId: string): Promise<void> {
+    const member = await this.occasions.member(occasionId, memberId);
+
+    if (!member || member.due === 0) {
+      return;
+    }
+
+    const contact = { phone: member.phone };
+    const userIds = (await this.reaching.byContact([contact])).get(contactKey(contact)) ?? [];
+    const opens = { path: melaPaths.occasion(occasionId) };
+
+    await this.deliver(
+      push,
+      { function: member.title, due: member.due },
+      userIds.map((userId) => ({ userId, opens })),
+    );
   }
 
   private async toOrder(push: BuyerPush, orderId: string): Promise<void> {

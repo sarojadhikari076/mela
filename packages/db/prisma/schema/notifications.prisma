@@ -60,6 +60,8 @@ enum PushKind {
   HOUSEHOLD_ANSWERED
   BLESSING_WAITING
   PROBLEM_REPLY
+  // A function's tasks coming due, to whoever has them (decision 1116).
+  PLAN_DUE
 
   @@map("push_kind")
 }

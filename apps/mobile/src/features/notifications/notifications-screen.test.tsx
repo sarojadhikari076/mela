@@ -28,11 +28,12 @@ describe('Account › Notifications in Mela (decision 1050)', () => {
     expect(screen.queryByText('Guests’ answers')).toBeNull();
   });
 
-  it('lists a household’s answers and blessings for a host', async () => {
+  it('lists a household’s answers, blessings and the plan for someone with a function', async () => {
     await show({ hasFunctions: true });
 
     expect(screen.getByText('Guests’ answers')).toBeTruthy();
     expect(screen.getByText('Blessings from abroad')).toBeTruthy();
+    expect(screen.getByText('Your function’s plan')).toBeTruthy();
   });
 
   it('says so when this build can’t take pushes', async () => {

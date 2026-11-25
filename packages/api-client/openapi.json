@@ -28626,6 +28626,9 @@
               },
               "PROBLEM_REPLY": {
                 "type": "boolean"
+              },
+              "PLAN_DUE": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -28640,7 +28643,8 @@
               "EVENT_CHANGED",
               "HOUSEHOLD_ANSWERED",
               "BLESSING_WAITING",
-              "PROBLEM_REPLY"
+              "PROBLEM_REPLY",
+              "PLAN_DUE"
             ],
             "additionalProperties": false
           }
@@ -28719,6 +28723,9 @@
                 "type": "boolean"
               },
               "PROBLEM_REPLY": {
+                "type": "boolean"
+              },
+              "PLAN_DUE": {
                 "type": "boolean"
               }
             },

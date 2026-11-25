@@ -175,7 +175,7 @@ export function occasionCodeHandler(
   return new OccasionCodeHandler(
     NO_REGISTRY,
     lookupIssuer(app, emails, sms),
-    new OccasionReach(app.get(PrismaService, { strict: false })),
+    new OccasionReach(app.get(PrismaService, { strict: false }), app.get(Clock, { strict: false })),
   );
 }
 
@@ -214,7 +214,7 @@ export function accountContactHandler(
       app.get(FeatureGate, { strict: false }),
       app.get(OrganizationLimits, { strict: false }),
     ),
-    new OccasionReach(app.get(PrismaService, { strict: false })),
+    new OccasionReach(app.get(PrismaService, { strict: false }), app.get(Clock, { strict: false })),
   );
 }
 

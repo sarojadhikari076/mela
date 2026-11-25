@@ -60,6 +60,10 @@ export const pushEn = {
         title: 'A reply to your report',
         body: 'The organiser of {event} replied. Open it to read and answer.',
       },
+      planDue: {
+        untitled: 'Your function',
+        body: '{count, plural, one {# task is} other {# tasks are}} due in the next week. Open the plan to tick them off.',
+      },
     },
   },
 };

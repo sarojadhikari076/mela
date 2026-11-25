@@ -57,6 +57,10 @@ export const pushNe: Translation<typeof pushEn> = {
         title: 'तपाईंको रिपोर्टको जवाफ',
         body: '{event} का आयोजकले जवाफ दिए। पढ्न र जवाफ दिन खोल्नुहोस्।',
       },
+      planDue: {
+        untitled: 'तपाईंको समारोह',
+        body: 'अर्को एक हप्तामा {count, plural, other {# काम}} गर्नुपर्ने छ। सकिएपछि चिनो लगाउन योजना खोल्नुहोस्।',
+      },
     },
   },
 };

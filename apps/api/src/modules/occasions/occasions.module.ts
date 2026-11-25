@@ -1,3 +1,4 @@
+import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 
 import { BotCheckService } from '#core/bot-check/bot-check.service.js';
@@ -18,6 +19,11 @@ import { MoneyService } from './application/money.service.js';
 import { OccasionCodeHandler, OccasionCodes } from './application/occasion-codes.js';
 import { OccasionReach } from './application/occasion-reach.js';
 import { OccasionsService } from './application/occasions.service.js';
+import { PlanReminders } from './application/plan-reminders.js';
+import {
+  PLAN_REMINDERS_QUEUE,
+  PlanRemindersProcessor,
+} from './application/plan-reminders.processor.js';
 import { PlanService } from './application/plan.service.js';
 import { SaaitFinderService } from './application/saait-finder.js';
 import { MembersRepository } from './infrastructure/members.repository.js';
@@ -68,9 +74,16 @@ export class OccasionsModule {}
 })
 export class OccasionReachModule {}
 
-/** The worker's side: it texts the code a family starts its first function with (decision 1107). */
+/**
+ * The worker's side: it texts the code a family starts its first function with (decision 1107),
+ * and writes the plan's morning reminders (decision 1116).
+ */
 @Module({
-  imports: [OutboxWorkerModule, TicketingWorkerModule],
-  providers: [OccasionCodeHandler, OccasionReach],
+  imports: [
+    BullModule.registerQueue({ name: PLAN_REMINDERS_QUEUE }),
+    OutboxWorkerModule,
+    TicketingWorkerModule,
+  ],
+  providers: [OccasionCodeHandler, OccasionReach, PlanReminders, PlanRemindersProcessor],
 })
 export class OccasionsWorkerModule {}

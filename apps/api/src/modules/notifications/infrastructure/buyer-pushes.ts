@@ -29,6 +29,8 @@ export const buyerPushSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('BLESSING_WAITING'), bookingId: z.uuid() }),
   /** To whoever reported it: the team replied (decision 1049). */
   z.object({ kind: z.literal('PROBLEM_REPLY'), issueId: z.uuid() }),
+  /** To a member of a function: tasks of theirs come due this week (decision 1116). */
+  z.object({ kind: z.literal('PLAN_DUE'), occasionId: z.uuid(), memberId: z.uuid() }),
 ]);
 
 export type BuyerPush = z.infer<typeof buyerPushSchema>;

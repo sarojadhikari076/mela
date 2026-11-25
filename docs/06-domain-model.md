@@ -618,7 +618,8 @@ apart from any organisation: `start_page` (`HOME`, `EVENTS`, `CALENDAR`, `BOOKIN
 signing in lands, and `emails_off`, the `notification_kind`s they switched off (`URGENT_ISSUE`,
 `PUBLISH_FAILED`, `REFUNDS_OWED`, `PAYOUT_SENT`). No row is every default, and only what is off is
 stored, so a kind added later starts on for everyone. `pushes_off` does the same for the pushes
-to Mela Business (`push_kind`: `NEW_ENQUIRY`, `PAYMENT_DUE`, `MORNING_FUNCTIONS`, decision 1001).
+to Mela Business (`push_kind`: `NEW_ENQUIRY`, `PAYMENT_DUE`, `MORNING_FUNCTIONS`, decision 1001) and
+Mela (decision 1050; `PLAN_DUE`, a function's tasks coming due, decision 1116).
 One row per user, its primary key the user's id, deleted with the account's other personal data.
 The dashboard's language stays on `user`, and the theme in the browser.
 

@@ -361,8 +361,9 @@ Mela Business already answers it at that path, through its own scheme until thes
     finished.
   - Mela: built (decision 1050), tickets ready, the day before (from 10:00 on the event's own
     clocks), an event moved or cancelled (once an account, however many orders it has), a
-    household's answer and a blessing waiting (to accounts that proved the host's number), and a
-    reply to a reported problem.
+    household's answer and a blessing waiting (to accounts that proved the host's number), a
+    reply to a reported problem, and a function's plan at 08:00 in Nepal to whoever has tasks
+    falling due that day or a week on (decision 1116).
 - **What a notification says.** What happened and where. Never a code, an amount, a mobile number
   or an email address: the app fetches the rest once it's opened. Each kind can be turned off in
   Account › Notifications, which the dashboard already has.
