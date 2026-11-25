@@ -15,6 +15,8 @@ import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useFunctionWords } from '../../shared/family/function-words';
+
 /** Guests are texted in Nepal; a household abroad is sent its link by WhatsApp or Viber. */
 const COUNTRY = 'NP';
 const PEOPLE_BY_DEFAULT = 4;
@@ -25,6 +27,8 @@ type HouseholdFormValues = { name: string; phone: string; country: typeof COUNTR
 export type HouseholdFormProps = {
   /** The invitation being changed; none for a new one. */
   household?: HouseholdView;
+  /** Whether to ask for their mobile: only where Mela texts the link, a palace's function. */
+  asksPhone?: boolean;
   /** Saves it; a problem to show, or null once it's kept. */
   onSave: (input: HouseholdInput) => Promise<string | null>;
 };
@@ -38,6 +42,7 @@ type PeopleProps = { people: number; onChange: (people: number) => void };
 /** How many the invitation is for, a thumb's stepper from one to a joint family's thirty. */
 function People({ people, onChange }: PeopleProps) {
   const t = useTranslations('family.guests');
+  const words = useFunctionWords();
 
   return (
     <View className="flex-row items-center justify-between gap-4">
@@ -54,6 +59,7 @@ function People({ people, onChange }: PeopleProps) {
         onChange={(direction) => {
           onChange(people + direction);
         }}
+        shown={words.digits(String(people))}
         value={people}
       />
     </View>
@@ -62,10 +68,10 @@ function People({ people, onChange }: PeopleProps) {
 
 /**
  * One invitation (doc 22's P2b): the household's name, how many it invites, and its mobile if the
- * family has it, so the venue can text the link once. A household with no number is sent its link
- * from the family's own phone.
+ * family has it, so the venue can text the link once. A household with no number, or of a function
+ * no venue booked (decision 1121), is sent its link from the family's own phone.
  */
-export function HouseholdForm({ household, onSave }: HouseholdFormProps) {
+export function HouseholdForm({ household, asksPhone = true, onSave }: HouseholdFormProps) {
   const t = useTranslations('family.guests');
   const [people, setPeople] = useState(household?.invited ?? PEOPLE_BY_DEFAULT);
   const [problem, setProblem] = useState<string | null>(null);
@@ -107,14 +113,16 @@ export function HouseholdForm({ household, onSave }: HouseholdFormProps) {
         placeholder={t('nameHint')}
       />
       <People onChange={setPeople} people={people} />
-      <PhoneField
-        control={control}
-        countries={[{ value: COUNTRY, label: COUNTRY, dial: SMS_DIAL_CODES[COUNTRY] }]}
-        countryName="country"
-        description={t('phoneHint')}
-        label={t('phone')}
-        name="phone"
-      />
+      {asksPhone && (
+        <PhoneField
+          control={control}
+          countries={[{ value: COUNTRY, label: COUNTRY, dial: SMS_DIAL_CODES[COUNTRY] }]}
+          countryName="country"
+          description={t('phoneHint')}
+          label={t('phone')}
+          name="phone"
+        />
+      )}
       <Button isDisabled={formState.isSubmitting} onPress={() => void save()} size="lg">
         {household ? t('saveChange') : t('save')}
       </Button>

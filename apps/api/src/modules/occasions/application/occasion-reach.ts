@@ -45,6 +45,16 @@ export class OccasionReach {
     return rows.map(({ occasionId }) => occasionId);
   }
 
+  /** The live host's number of a function no venue booked, whom its guests' answers reach. */
+  async hostOf(occasionId: string): Promise<string | null> {
+    const host = await this.prisma.occasionMember.findFirst({
+      where: { occasionId, role: 'HOST', removedAt: null, occasion: { bookings: { none: {} } } },
+      select: { phone: true },
+    });
+
+    return host?.phone ?? null;
+  }
+
   /**
    * A member still on a function still planning and open to them (decision 1118), as a push to
    * them needs it (1116): the number whose accounts hear it, the function's own name (empty for its

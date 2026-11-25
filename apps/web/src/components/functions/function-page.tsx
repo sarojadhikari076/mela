@@ -25,6 +25,7 @@ import { CeremonyList } from './ceremony-list';
 import { CohostNote } from './cohost-note';
 import { FunctionHeading } from './function-card';
 import { FunctionForm, type FunctionDetails } from './function-form';
+import { FunctionGuests } from './function-guests';
 import { useFunctionWords } from './function-words';
 import { FunctionsGate, FunctionsLoading, FunctionsUnreachable } from './functions-page';
 import { MoneyCard } from './money-card';
@@ -85,6 +86,7 @@ function FunctionCards({ occasion, token, onChanged }: FunctionViewProps) {
     <>
       <PlanCard occasion={occasion} token={token} />
       <CeremonyList canEdit={canPlan} occasion={occasion} token={token} onChanged={onChanged} />
+      <FunctionGuests occasion={occasion} token={token} />
       {seesVendors && <MoneyCard occasion={occasion} token={token} />}
       <FunctionPeople occasion={occasion} token={token} />
     </>

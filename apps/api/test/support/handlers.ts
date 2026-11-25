@@ -21,6 +21,7 @@ import {
   FamilyReach,
   FunctionFollower,
   FunctionPasses,
+  GuestFunctions,
 } from '../../src/modules/hosts/index.js';
 import { SignInCodeHandler } from '../../src/modules/identity/index.js';
 import {
@@ -186,6 +187,7 @@ export function functionFollower(app: INestApplicationContext) {
   return new FunctionFollower(
     NO_REGISTRY,
     app.get(FamilyBookings, { strict: false }),
+    app.get(GuestFunctions, { strict: false }),
     app.get(FunctionPasses, { strict: false }),
     app.get(TenantContext, { strict: false }),
     app.get(OccasionContext, { strict: false }),

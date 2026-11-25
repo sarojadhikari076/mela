@@ -5,7 +5,6 @@ import { AuditLog, SYSTEM_ACTOR } from '#core/audit/audit-log.js';
 import { DomainError } from '#core/errors/domain-error.js';
 import { reportProblem } from '#core/errors/report-problem.js';
 
-import type { FamilyBookingFacts } from '../../bookings/index.js';
 import { TicketCategoriesService, TicketTypesService } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
 import { GuestsService } from '../../guests/index.js';
@@ -19,6 +18,8 @@ import {
   type HouseholdRow,
 } from '../infrastructure/households.repository.js';
 
+import type { GuestFunction } from './guest-function.js';
+
 /** As many passes as a booking may invite households (`MAX_HOUSEHOLDS`). */
 const PASS_CAPACITY = 600;
 const MINUTE_MS = 60_000;
@@ -31,18 +32,20 @@ const startOfNepalDay = (date: string) => Date.parse(`${date}T00:00:00+05:45`);
 
 /**
  * The function as an event: unlisted, on the booking's day and shift in Nepal's time, at its hall,
- * named by the family. Made from this, and moved to it whenever the booking changes (decision 934).
+ * named by the family; a function no venue booked, the whole of its day, at home (decision 1121).
+ * Made from this, and moved to it whenever the function changes (decision 934).
  */
-function functionEventInput(facts: FamilyBookingFacts): EventInput {
+function functionEventInput(facts: GuestFunction): EventInput {
   const day = startOfNepalDay(facts.date ?? '');
+  const where = facts.venueName || 'At home';
 
   return {
-    name: `${facts.familyName} · ${facts.venueName}`,
+    name: facts.familyName ? `${facts.familyName} · ${where}` : where,
     eventType: 'OTHER',
     summary: '',
     description: 'Household passes for a family’s function. Not for sale.',
-    venueName: facts.venueName,
-    venueAddress: facts.hallName ?? facts.venueName,
+    venueName: where,
+    venueAddress: facts.hallName ?? where,
     city: 'Nepal',
     timezone: 'Asia/Kathmandu',
     minimumAge: null,
@@ -84,11 +87,11 @@ export class FunctionPasses {
    * effort: an answer stands even if its pass can't be made now, and the pass is made when the
    * household next opens its link or the booking next changes (decision 935).
    */
-  async issueIfDue(facts: FamilyBookingFacts, household: HouseholdRow): Promise<void> {
+  async issueIfDue(facts: GuestFunction, household: HouseholdRow): Promise<void> {
     try {
       await this.issue(facts, household);
     } catch (error) {
-      reportProblem(this.logger, { err: error, bookingId: facts.id }, 'A household pass failed');
+      reportProblem(this.logger, { err: error, functionId: facts.id }, 'A household pass failed');
     }
   }
 
@@ -98,11 +101,11 @@ export class FunctionPasses {
    * and every pass still due issued; cancelled, the passes not yet used revoked and the event off
    * the door's list. A failure throws, so the worker tries again.
    */
-  async follow(facts: FamilyBookingFacts): Promise<void> {
+  async follow(facts: GuestFunction): Promise<void> {
     this.audit.enter(FAMILY_PAGE);
 
     if (facts.status === 'CANCELLED') {
-      await this.retire(facts.id);
+      await this.retire();
       return;
     }
 
@@ -112,7 +115,7 @@ export class FunctionPasses {
 
     await this.move(facts);
 
-    for (const household of await this.households.live(facts.id)) {
+    for (const household of await this.households.live()) {
       await this.issue(facts, household);
     }
   }
@@ -128,8 +131,8 @@ export class FunctionPasses {
    * A removed household's pass, revoked so it opens nothing at the door. One already used stays,
    * as any guest's does once let in (doc 07). Best effort, as issuing is.
    */
-  async withdraw(bookingId: string, household: HouseholdRow): Promise<void> {
-    const made = household.passOrderId === null ? null : await this.functionEvents.find(bookingId);
+  async withdraw(functionId: string, household: HouseholdRow): Promise<void> {
+    const made = household.passOrderId === null ? null : await this.functionEvents.find();
 
     if (!made || household.passOrderId === null) {
       return;
@@ -139,12 +142,12 @@ export class FunctionPasses {
       this.audit.enter(FAMILY_PAGE);
       await this.revoke(made.eventId, household.passOrderId);
     } catch (error) {
-      reportProblem(this.logger, { err: error, bookingId }, 'A household pass was not revoked');
+      reportProblem(this.logger, { err: error, functionId }, 'A household pass was not revoked');
     }
   }
 
   /** Issues one household's pass if it is due, and throws if it can't. */
-  private async issue(facts: FamilyBookingFacts, household: HouseholdRow): Promise<void> {
+  private async issue(facts: GuestFunction, household: HouseholdRow): Promise<void> {
     if (!isDue(facts, household)) {
       return;
     }
@@ -171,9 +174,9 @@ export class FunctionPasses {
     }
   }
 
-  /** The event at the booking's day, hall and shift, and named by its family; unchanged if so. */
-  private async move(facts: FamilyBookingFacts): Promise<void> {
-    const made = await this.functionEvents.find(facts.id);
+  /** The event at the function's day, hall and shift, and named by its family; unchanged if so. */
+  private async move(facts: GuestFunction): Promise<void> {
+    const made = await this.functionEvents.find();
 
     if (!made) {
       return;
@@ -197,14 +200,14 @@ export class FunctionPasses {
    * and the event unpublished and archived, so no door lists it. A pass already used stays, as a
    * guest's does once let in, and so do the arrivals it counted.
    */
-  private async retire(bookingId: string): Promise<void> {
-    const made = await this.functionEvents.find(bookingId);
+  private async retire(): Promise<void> {
+    const made = await this.functionEvents.find();
 
     if (!made) {
       return;
     }
 
-    for (const orderId of await this.households.passOrders(bookingId)) {
+    for (const orderId of await this.households.passOrders()) {
       await this.revoke(made.eventId, orderId);
     }
 
@@ -234,15 +237,15 @@ export class FunctionPasses {
    * The booking's event, made the first time it's needed. Two requests making it at once both
    * make one; the first named stands, and the other is taken off the door's list and archived.
    */
-  private async eventFor(facts: FamilyBookingFacts): Promise<FunctionEventRow> {
-    const known = await this.functionEvents.find(facts.id);
+  private async eventFor(facts: GuestFunction): Promise<FunctionEventRow> {
+    const known = await this.functionEvents.find();
 
     if (known) {
       return known;
     }
 
     const { made, version } = await this.make(facts);
-    const won = await this.functionEvents.claim(facts.id, made);
+    const won = await this.functionEvents.claim(facts.bookingId, made);
 
     if (won.eventId !== made.eventId) {
       const draft = await this.events.transition(made.eventId, String(version), 'UNPUBLISH');
@@ -258,9 +261,7 @@ export class FunctionPasses {
    * door lists it, and nobody can take a pass at checkout. Published by its transition alone,
    * without the readiness checks a sale needs (decision 931).
    */
-  private async make(
-    facts: FamilyBookingFacts,
-  ): Promise<{ made: FunctionEventRow; version: number }> {
+  private async make(facts: GuestFunction): Promise<{ made: FunctionEventRow; version: number }> {
     // Made by the booking, and so outside the venue's plan of events (decision 936).
     const event = await this.events.create(
       functionEventInput(facts),
@@ -304,7 +305,7 @@ export class FunctionPasses {
 }
 
 /** A household that said some are coming, at a confirmed booking with a day, and no pass yet. */
-function isDue(facts: FamilyBookingFacts, household: HouseholdRow): boolean {
+function isDue(facts: GuestFunction, household: HouseholdRow): boolean {
   return (
     facts.status === 'CONFIRMED' &&
     facts.date !== null &&

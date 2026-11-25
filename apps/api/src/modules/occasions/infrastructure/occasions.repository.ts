@@ -9,8 +9,13 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
-import { OccasionPrismaService } from '#core/occasion-scope/occasion-prisma.service.js';
+import {
+  OccasionPrismaService,
+  type OccasionTransaction,
+} from '#core/occasion-scope/occasion-prisma.service.js';
+import { writeOutboxEventIn } from '#core/outbox/outbox.js';
 
+import { OCCASION_CHANGED_TOPIC } from '../application/occasion-facts.js';
 import type { TemplatedCeremony } from '../domain/ceremony-dates.js';
 import { OccasionLimitError } from '../domain/occasion-errors.js';
 
@@ -135,13 +140,25 @@ export class OccasionsRepository {
       for (const { id, date: day } of moved) {
         await transaction.ceremony.update({ where: { id }, data: { date: dateOf(day) } });
       }
+
+      await this.changed(transaction);
     });
   }
 
   async cancel(now: Date): Promise<void> {
-    await this.occasions.client.occasion.update({
-      where: { id: this.context.occasionId },
-      data: { status: 'CANCELLED', cancelledAt: now },
+    await this.occasions.client.$transaction(async (transaction) => {
+      await transaction.occasion.update({
+        where: { id: this.context.occasionId },
+        data: { status: 'CANCELLED', cancelledAt: now },
+      });
+      await this.changed(transaction);
+    });
+  }
+
+  /** Tells `hosts` the function changed, in the change's own transaction (decision 1121). */
+  private changed(transaction: OccasionTransaction): Promise<void> {
+    return writeOutboxEventIn(transaction, OCCASION_CHANGED_TOPIC, {
+      occasionId: this.context.occasionId,
     });
   }
 

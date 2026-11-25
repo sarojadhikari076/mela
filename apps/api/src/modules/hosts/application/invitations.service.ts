@@ -5,10 +5,8 @@ import { ClsService } from 'nestjs-cls';
 import { EnvService } from '#core/config/env.service.js';
 import { OccasionContext } from '#core/occasion-scope/occasion-context.js';
 import { OccasionPrismaService } from '#core/occasion-scope/occasion-prisma.service.js';
-import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
-import { FamilyBookings, type FamilyBookingFacts } from '../../bookings/index.js';
 import { writeBuyerPush } from '../../notifications/index.js';
 import {
   InvitationNotFoundError,
@@ -24,8 +22,10 @@ import {
 import { FunctionPasses } from './function-passes.js';
 import { FunctionReads } from './function-reads.js';
 import { GuestBook } from './guest-book.js';
+import type { GuestFunction } from './guest-function.js';
+import { GuestFunctions } from './guest-functions.js';
 
-type Opened = { facts: FamilyBookingFacts; household: HouseholdRow };
+type Opened = { facts: GuestFunction; household: HouseholdRow };
 
 /**
  * A household's side of its invitation (P2b, decision 927): its own link opens the function's
@@ -37,11 +37,10 @@ export class Invitations {
   constructor(
     private readonly prisma: OccasionPrismaService,
     private readonly households: HouseholdsRepository,
-    private readonly bookings: FamilyBookings,
+    private readonly functions: GuestFunctions,
     private readonly book: GuestBook,
     private readonly passes: FunctionPasses,
     private readonly reads: FunctionReads,
-    private readonly tenant: TenantContext,
     private readonly occasion: OccasionContext,
     private readonly cls: ClsService,
     private readonly env: EnvService,
@@ -59,7 +58,7 @@ export class Invitations {
 
       return this.invitationOf({
         facts,
-        household: (await this.households.one(facts.id, household.id)) ?? household,
+        household: (await this.households.one(household.id)) ?? household,
       });
     });
   }
@@ -84,6 +83,7 @@ export class Invitations {
         if (await this.households.answer(transaction, household.id, count, this.clock.now())) {
           await writeBuyerPush(transaction, {
             kind: 'HOUSEHOLD_ANSWERED',
+            // The function's id, which a palace's shares with its booking (decision 1121).
             bookingId: facts.id,
             householdId: household.id,
           });
@@ -97,7 +97,7 @@ export class Invitations {
 
       return this.invitationOf({
         facts,
-        household: (await this.households.one(facts.id, household.id)) ?? answered,
+        household: (await this.households.one(household.id)) ?? answered,
       });
     });
   }
@@ -109,27 +109,19 @@ export class Invitations {
   ): Promise<Result> {
     const isSigned =
       key !== undefined && verifyInvite(householdId, key, this.env.get('TICKET_SIGNING_SECRET'));
-    const at = isSigned ? await this.households.locate(householdId) : null;
+    const occasionId = isSigned ? (await this.households.locate(householdId))?.occasionId : null;
 
-    if (!at) {
+    if (!occasionId) {
       throw new InvitationNotFoundError();
     }
-
-    if (at.occasionId === null) {
-      throw new InvitationNotFoundError();
-    }
-
-    const { occasionId } = at;
 
     return this.cls.run(async () => {
-      this.tenant.enter(at.organizationId);
+      const facts = await this.functions.enter(occasionId);
+
       // The link is the household's own way in: its function, with nobody on it (decision 1120).
       this.occasion.enterFunction(occasionId);
 
-      const [facts, household] = await Promise.all([
-        this.bookings.facts(at.bookingId),
-        this.households.one(at.bookingId, householdId),
-      ]);
+      const household = facts && (await this.households.one(householdId));
 
       if (!facts || !household) {
         throw new InvitationNotFoundError();
@@ -161,6 +153,7 @@ export class Invitations {
       rsvp: household.rsvpCount,
       isOpen,
       guaranteeBy,
+      planned: facts.planned,
       pass,
     };
   }

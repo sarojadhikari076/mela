@@ -10,13 +10,18 @@ import {
   DropdownRoot,
   Label,
 } from '@heroui/react';
-import type { FamilyBooking, HouseholdView } from '@mela/contracts';
+import { languageOf, type HouseholdView } from '@mela/contracts';
 import { IconButton } from '@mela/ui';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+
+import { digits } from '../../lib/palace-dates';
 
 export type HouseholdRowProps = {
-  booking: FamilyBooking;
   household: HouseholdView;
+  /** The message its link is sent in. */
+  shareText: string;
+  /** Whether Mela texts links for this function: a palace's, on the venue's plan (1121). */
+  canText: boolean;
   isBusy: boolean;
   onText: () => void;
   onCopied: () => void;
@@ -26,13 +31,21 @@ export type HouseholdRowProps = {
 /** "3 of 4 coming", "Not coming" or "Not answered": a household's answer in a few words. */
 function useAnswerText() {
   const t = useTranslations('family.guests');
+  const language = languageOf(useLocale());
 
   return ({ rsvp, invited }: HouseholdView) => {
     if (rsvp === null) {
       return t('notAnswered');
     }
 
-    return rsvp.count === 0 ? t('notComing') : t('answer', { count: rsvp.count, invited });
+    return rsvp.count === 0
+      ? t('notComing')
+      : t('answer', {
+          count: rsvp.count,
+          invited,
+          shownCount: digits(rsvp.count, language),
+          shownInvited: digits(invited, language),
+        });
   };
 }
 
@@ -41,19 +54,19 @@ function useAnswerText() {
  * and Text when there is a number not yet texted), so a row stays one line on a phone.
  */
 export function HouseholdRow({
-  booking,
   household,
+  shareText,
+  canText: textsLinks,
   isBusy,
   onText,
   onCopied,
   onRemove,
 }: HouseholdRowProps) {
   const t = useTranslations('family.guests');
+  const language = languageOf(useLocale());
   const answerText = useAnswerText();
-  const message = encodeURIComponent(
-    t('shareText', { family: booking.familyName, link: household.link }),
-  );
-  const canText = household.phone !== null && household.textedAt === null;
+  const message = encodeURIComponent(shareText);
+  const canText = textsLinks && household.phone !== null && household.textedAt === null;
 
   return (
     <li className="flex items-start gap-3 py-3">
@@ -61,7 +74,8 @@ export function HouseholdRow({
         <span className="font-medium">{household.name}</span>
         <span className="text-sm text-muted">
           {answerText(household)}
-          {household.rsvp === null && ` · ${t('invitedOnly', { invited: household.invited })}`}
+          {household.rsvp === null &&
+            ` · ${t('invitedOnly', { invited: household.invited, shownInvited: digits(household.invited, language) })}`}
         </span>
         {(household.textedAt !== null || household.hasPass) && (
           <span className="flex flex-wrap gap-1">

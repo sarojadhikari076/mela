@@ -9,9 +9,10 @@ import type { RefreshControlProps } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { FamilyHeader, KeptNotice } from '../../shared/family/family-header';
+import { GuestsSection } from '../../shared/family/guests-section';
 import { PageScroll } from '../../shared/page-frame';
 
-import { HeadcountCard, MoneyCard, WhereAndWhen } from './family-sections';
+import { MoneyCard, WhereAndWhen } from './family-sections';
 
 /** The family's own pages, each a screen of its own pushed over this one. */
 export type FamilyPage = 'money' | 'guests' | 'people' | 'table' | 'gifts' | 'abroad';
@@ -60,33 +61,15 @@ function Money({ booking, onOpen }: PartProps) {
 
 /** The headcount for everyone; the households for the host and `GUESTS`. */
 function Guests({ booking, onOpen, onInvite }: PartProps & Pick<FamilyScreenProps, 'onInvite'>) {
-  const t = useTranslations('family.guests');
-  const invites = booking.access.permissions.includes('GUESTS');
-
-  if (!invites && booking.headcount.households === 0) {
-    return null;
-  }
-
   return (
-    <Section
-      action={invites ? { label: t('add'), icon: 'addPerson', onPress: onInvite } : undefined}
-      title={t('title')}
-    >
-      <HeadcountCard headcount={booking.headcount} />
-      {invites && (
-        <ListCard inset="leading" look="inset">
-          <ListRow
-            leading={<IconTile name="guests" />}
-            onPress={() => {
-              onOpen('guests');
-            }}
-            pressOpens="page"
-            title={t('households')}
-            value={String(booking.headcount.households)}
-          />
-        </ListCard>
-      )}
-    </Section>
+    <GuestsSection
+      headcount={booking.headcount}
+      invites={booking.access.permissions.includes('GUESTS')}
+      onInvite={onInvite}
+      onOpen={() => {
+        onOpen('guests');
+      }}
+    />
   );
 }
 

@@ -62,6 +62,7 @@ const FAMILY_PAGES = [
   'function/[id]/given',
   'function/[id]/abroad',
   'occasion/[id]/index',
+  'occasion/[id]/guests',
   'occasion/new',
   'quote/[id]',
   'receipt/[id]',
@@ -86,6 +87,7 @@ const FAMILY_FORMS = [
   'function/[id]/correct',
   'function/[id]/give',
   'occasion/[id]/task',
+  'occasion/[id]/household',
 ] as const;
 
 /** Every route drawn as a short sheet, which the page behind blurs for (decision 1082). */

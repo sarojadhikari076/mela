@@ -2,7 +2,9 @@ import { z } from 'zod';
 
 import { BOOKING_OCCASIONS, calendarDateSchema } from './bookings.js';
 import { orNull } from './nullable.js';
+import { OCCASION_KINDS, OCCASION_SETTINGS } from './occasion-kinds.js';
 import { phoneSchema, SMS_COUNTRY_CODES } from './phone.js';
+import { placeSchema } from './places.js';
 import { singleLine } from './text.js';
 
 /**
@@ -73,6 +75,11 @@ export const headcountSchema = z.object({
 export const familyGuestsSchema = z.object({
   headcount: headcountSchema,
   households: z.array(householdSchema),
+  /**
+   * Whether Mela texts a household its link, on the venue's SMS plan (decision 738). A function no
+   * venue booked shares its links from the family's phone (decision 1121).
+   */
+  canText: z.boolean(),
 });
 
 /** What a household's link opens: the invitation, and its answer so far. No code, no account. */
@@ -90,6 +97,17 @@ export const householdInvitationSchema = z.object({
   rsvp: orNull(z.int()),
   isOpen: z.boolean(),
   guaranteeBy: orNull(calendarDateSchema),
+  /**
+   * A function no palace booking stands behind (decision 1121): its kind, and where it is, a home's
+   * local level and ward or none. Null for a palace's, which the venue's fields above describe.
+   */
+  planned: orNull(
+    z.object({
+      kind: z.enum(OCCASION_KINDS),
+      setting: z.enum(OCCASION_SETTINGS),
+      place: orNull(placeSchema),
+    }),
+  ),
   /**
    * The household's pass for the gate (P2c): its QR, its code for a damaged screen, and how many
    * it lets in. Null until they say some are coming and the booking is confirmed.

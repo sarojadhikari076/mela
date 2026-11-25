@@ -5,7 +5,9 @@ import { useTranslations } from 'use-intl';
 
 import { useGuestActions } from '../../../features/family/guest-actions';
 import { GuestsScreen } from '../../../features/family/guests-screen';
-import { familyBookingQuery, familyGuestsQuery } from '../../../shared/family/family-api';
+import { familyBookingQuery } from '../../../shared/family/family-api';
+import { FamilyHeader } from '../../../shared/family/family-header';
+import { familyPageGuests, guestsQuery } from '../../../shared/family/guests-calls';
 import {
   FamilyLoading,
   FamilyRefused,
@@ -17,27 +19,26 @@ function Guests({ proof, bookingId }: FunctionPageProps) {
   const router = useRouter();
   const t = useTranslations('family.guests');
   const booking = useQuery(familyBookingQuery(proof, bookingId));
-  const guests = useQuery({
-    ...familyGuestsQuery(proof, bookingId),
-    enabled: booking.data?.access.permissions.includes('GUESTS') === true,
-  });
+  const invites = booking.data?.access.permissions.includes('GUESTS') === true;
+  const calls = familyPageGuests(proof, bookingId);
+  const guests = useQuery({ ...guestsQuery(calls), enabled: invites });
   const pull = usePull(() => Promise.all([booking.refetch(), guests.refetch()]));
   const actions = useGuestActions({
-    proof,
-    bookingId,
-    familyName: booking.data?.familyName ?? '',
+    calls,
+    canText: guests.data?.canText ?? true,
+    shareText: (link) => t('shareText', { family: booking.data?.familyName ?? '', link }),
   });
 
   return (
     <FamilyLoading query={booking}>
-      {booking.data?.access.permissions.includes('GUESTS') ? (
+      {booking.data && invites ? (
         <GuestsScreen
-          booking={booking.data}
           guests={guests.data}
+          header={<FamilyHeader booking={booking.data} eyebrow={t('title')} />}
           isFailing={guests.isError}
           isRefreshing={pull.isRefreshing}
           onAdd={() => {
-            router.push({ pathname: '/function/[id]/household', params: { id: bookingId } });
+            router.push(calls.sheet());
           }}
           onOpen={actions.open}
           onRefresh={pull.onRefresh}

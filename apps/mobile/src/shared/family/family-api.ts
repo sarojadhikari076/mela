@@ -4,7 +4,6 @@ import {
   familyAbroadControllerRead,
   familyControllerList,
   familyControllerView,
-  familyGuestsControllerGuests,
   giftsControllerRead,
   type Attempt,
 } from '@mela/api-client';
@@ -15,7 +14,6 @@ import {
   FAMILY_TOKEN_HEADER,
   familyBookingListSchema,
   familyBookingSchema,
-  familyGuestsSchema,
   giftLedgerSchema,
 } from '@mela/contracts';
 import { queryOptions } from '@tanstack/react-query';
@@ -120,25 +118,6 @@ export const familyBookingQuery = ({ phone, token }: FamilyProof, bookingId: str
             }),
           ),
         familyBookingSchema,
-      ),
-    retry: retryUnlessRefused,
-  });
-
-/** The households and the headcount, for the host and a delegate with `GUESTS`. */
-export const familyGuestsQuery = ({ phone, token }: FamilyProof, bookingId: string) =>
-  queryOptions({
-    queryKey: familyKeys.guests(phone, bookingId),
-    queryFn: () =>
-      read(
-        () =>
-          attempt(() =>
-            familyGuestsControllerGuests({
-              client: api,
-              path: { bookingId },
-              headers: familyHeaders(token),
-            }),
-          ),
-        familyGuestsSchema,
       ),
     retry: retryUnlessRefused,
   });

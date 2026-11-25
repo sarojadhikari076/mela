@@ -1,5 +1,11 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import type { Occasion, OccasionPlan, OccasionVendorList, PlanTask } from '@mela/contracts';
+import type {
+  Headcount,
+  Occasion,
+  OccasionPlan,
+  OccasionVendorList,
+  PlanTask,
+} from '@mela/contracts';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { renderScreen } from '../../../test/render';
@@ -36,20 +42,31 @@ const pasni = (access: Occasion['access']): Occasion => ({
 
 const plan = (tasks: PlanTask[]): OccasionPlan => ({ tasks, people: [] });
 
-function show(occasion: Occasion, tasks: PlanTask[], vendors: OccasionVendorList | null = null) {
+type ShowArgs = { vendors?: OccasionVendorList | null; headcount?: Headcount | null };
+
+function show(
+  occasion: Occasion,
+  tasks: PlanTask[],
+  { vendors = null, headcount = null }: ShowArgs = {},
+) {
   const onTick = jest.fn();
+  const onOpenGuests = jest.fn();
 
   return {
     onTick,
+    onOpenGuests,
     render: (onAdd = jest.fn()) =>
       renderScreen(
         <OccasionScreen
+          headcount={headcount}
           isRefreshing={false}
           occasion={occasion}
           plan={plan(tasks)}
           vendors={vendors}
           onAdd={onAdd}
           onChange={jest.fn()}
+          onInvite={jest.fn()}
+          onOpenGuests={onOpenGuests}
           onRefresh={jest.fn()}
           onRemove={jest.fn()}
           onTick={onTick}
@@ -112,5 +129,44 @@ describe('a function planned on Mela, on the phone (decision 1114)', () => {
     await fireEvent.press(screen.getByLabelText('Mark Buy the plate not done'));
 
     expect(onTick).toHaveBeenCalledWith(expect.objectContaining({ id: 'Buy the plate' }), false);
+  });
+});
+
+describe('a function’s guests on the phone (decision 1121)', () => {
+  const headcount: Headcount = {
+    households: 3,
+    invited: 14,
+    answered: 2,
+    coming: 4,
+    awaiting: 1,
+    awaitingInvited: 6,
+    guaranteeBy: null,
+    isOpen: true,
+    arrived: null,
+  };
+
+  it('shows whoever invites the headcount, and opens the households from it', async () => {
+    const { onOpenGuests, render } = show(
+      pasni({ memberId: 'host', role: 'HOST', name: '', permissions: [] }),
+      [],
+      { headcount },
+    );
+
+    await render();
+
+    expect(screen.getByText('4 coming')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Households'));
+    expect(onOpenGuests).toHaveBeenCalled();
+  });
+
+  it('shows no guests to a co-host without GUESTS', async () => {
+    const { render } = show(
+      pasni({ memberId: 'cohost', role: 'COHOST', name: 'Ram Mama', permissions: ['PLAN'] }),
+      [],
+    );
+
+    await render();
+
+    expect(screen.queryByText('Households')).toBeNull();
   });
 });

@@ -1,4 +1,10 @@
-import type { Language, Place, PlanTask } from '@mela/contracts';
+import {
+  occasionCan,
+  type Language,
+  type Occasion,
+  type Place,
+  type PlanTask,
+} from '@mela/contracts';
 import { inNepaliDigits } from '@mela/i18n';
 import { confirm } from '@mela/native/action-menu';
 import { usePull } from '@mela/native/pull';
@@ -10,6 +16,7 @@ import { useLocale, useTranslations } from 'use-intl';
 
 import { OccasionScreen } from '../../../features/occasion/occasion-screen';
 import { useOccasionWords } from '../../../features/occasion/occasion-words';
+import { functionGuests, guestsQuery } from '../../../shared/family/guests-calls';
 import type { FamilyProof } from '../../../shared/family/kept-proofs';
 import {
   occasionKeys,
@@ -76,6 +83,34 @@ function usePlanActions(proof: FamilyProof, occasionId: string) {
   };
 }
 
+/**
+ * The function's guests for whoever invites them (decision 1121): the headcount, the sheet that
+ * invites one more, and the households a tap away.
+ */
+function useOccasionGuests(
+  proof: FamilyProof,
+  occasionId: string,
+  access: Occasion['access'] | undefined,
+) {
+  const router = useRouter();
+  const invites = access !== undefined && occasionCan(access, 'GUESTS');
+  const calls = functionGuests(proof, occasionId);
+  const guests = useQuery({ ...guestsQuery(calls), enabled: invites });
+
+  return {
+    refetch: guests.refetch,
+    screen: {
+      headcount: invites ? (guests.data?.headcount ?? null) : null,
+      onInvite: () => {
+        router.push(calls.sheet());
+      },
+      onOpenGuests: () => {
+        router.push({ pathname: '/occasion/[id]/guests', params: { id: occasionId } });
+      },
+    },
+  };
+}
+
 type OccasionPageProps = { proof: FamilyProof; occasionId: string };
 
 type TickArgs = { task: PlanTask; isDone: boolean };
@@ -93,6 +128,7 @@ function OccasionPage({ proof, occasionId }: OccasionPageProps) {
       access.permissions.includes('VENDORS') ||
       access.permissions.includes('MONEY'));
   const vendors = useQuery({ ...occasionVendorsQuery(proof, occasionId), enabled: seesVendors });
+  const guests = useOccasionGuests(proof, occasionId, access);
   const place = usePlaceLabel(occasion.data?.place ?? null);
   const tick = useMutation({
     mutationFn: ({ task, isDone }: TickArgs) => tickTask(proof, occasionId, task.id, isDone),
@@ -103,7 +139,9 @@ function OccasionPage({ proof, occasionId }: OccasionPageProps) {
     },
   });
   const planActions = usePlanActions(proof, occasionId);
-  const pull = usePull(() => Promise.all([occasion.refetch(), plan.refetch(), vendors.refetch()]));
+  const pull = usePull(() =>
+    Promise.all([occasion.refetch(), plan.refetch(), vendors.refetch(), guests.refetch()]),
+  );
 
   return (
     <FamilyLoading query={occasion} refusedTitle={t('notFound')}>
@@ -114,6 +152,7 @@ function OccasionPage({ proof, occasionId }: OccasionPageProps) {
           placeLabel={place}
           plan={plan.data ?? null}
           vendors={seesVendors ? (vendors.data ?? null) : null}
+          {...guests.screen}
           onRefresh={pull.onRefresh}
           {...planActions}
           onTick={(task, isDone) => {

@@ -4,7 +4,7 @@ import { Paragraph } from '@heroui/react';
 import { languageOf, type Headcount } from '@mela/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { bsDay } from '../../lib/palace-dates';
+import { bsDay, digits } from '../../lib/palace-dates';
 
 export type FamilyHeadcountProps = { headcount: Headcount };
 
@@ -22,11 +22,20 @@ export function FamilyHeadcount({ headcount }: FamilyHeadcountProps) {
   return (
     <div className="flex flex-col gap-1">
       <Paragraph>
-        <span className="text-2xl font-semibold tabular-nums">{t('coming', { coming })}</span>
-        <span className="ms-2 text-muted">{t('ofInvited', { invited })}</span>
+        <span className="text-2xl font-semibold tabular-nums">
+          {t('coming', { coming, shownComing: digits(coming, language) })}
+        </span>
+        <span className="ms-2 text-muted">
+          {t('ofInvited', { invited, shownInvited: digits(invited, language) })}
+        </span>
       </Paragraph>
       <Paragraph className="text-muted" size="sm">
-        {t('awaiting', { awaiting, people: awaitingInvited })}
+        {t('awaiting', {
+          awaiting,
+          people: awaitingInvited,
+          shownAwaiting: digits(awaiting, language),
+          shownPeople: digits(awaitingInvited, language),
+        })}
       </Paragraph>
       {guaranteeBy && (
         <Paragraph size="sm">
@@ -35,7 +44,12 @@ export function FamilyHeadcount({ headcount }: FamilyHeadcountProps) {
       )}
       {arrived !== null && (
         <Paragraph className="font-medium" size="sm">
-          {t('arrived', { arrived, coming })}
+          {t('arrived', {
+            arrived,
+            coming,
+            shownArrived: digits(arrived, language),
+            shownComing: digits(coming, language),
+          })}
         </Paragraph>
       )}
     </div>

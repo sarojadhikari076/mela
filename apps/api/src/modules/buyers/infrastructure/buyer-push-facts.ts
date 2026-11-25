@@ -93,10 +93,13 @@ export class BuyerPushFacts {
     return row?.familyPhone ? { phone: row.familyPhone } : null;
   }
 
-  /** A household still on the guest list, by its name, for its host's push. */
-  household(bookingId: string, householdId: string) {
+  /**
+   * A household still on its function's guest list, by its name, for its host's push; by the
+   * function's id, which a palace's shares with its booking (decision 1121).
+   */
+  household(functionId: string, householdId: string) {
     return this.prisma.household.findFirst({
-      where: { id: householdId, bookingId, removedAt: null },
+      where: { id: householdId, occasionId: functionId, removedAt: null },
       select: { name: true },
     });
   }

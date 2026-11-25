@@ -4,3 +4,9 @@ export {
 } from './application/occasion-codes.js';
 export { OccasionReach } from './application/occasion-reach.js';
 export { OccasionReachModule, OccasionsModule, OccasionsWorkerModule } from './occasions.module.js';
+export {
+  OCCASION_CHANGED_TOPIC,
+  OccasionFacts,
+  occasionChangedSchema,
+  type UnbookedFunction,
+} from './application/occasion-facts.js';

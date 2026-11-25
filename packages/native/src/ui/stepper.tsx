@@ -46,6 +46,8 @@ type StepperProps = {
   /** What is counted, read out with the count, such as the ticket's name. */
   label: string;
   value: number;
+  /** The count in the reader's digits, such as Nepali's; the number itself by default. */
+  shown?: string;
   /** "Add one Weekend Pass", "One fewer person": what each button does, in the reader's words. */
   increaseLabel: string;
   decreaseLabel: string;
@@ -63,6 +65,7 @@ type StepperProps = {
 export function Stepper({
   label,
   value,
+  shown = String(value),
   increaseLabel,
   decreaseLabel,
   canIncrease,
@@ -77,7 +80,7 @@ export function Stepper({
       ]}
       accessibilityLabel={label}
       accessibilityRole="adjustable"
-      accessibilityValue={{ text: String(value) }}
+      accessibilityValue={{ text: shown }}
       accessible
       className="flex-row items-center gap-3"
       onAccessibilityAction={({ nativeEvent }) => {
@@ -97,7 +100,7 @@ export function Stepper({
         }}
       />
       <Text className="min-w-6 text-center text-lg font-semibold tabular-nums text-foreground">
-        {value}
+        {shown}
       </Text>
       <StepButton
         icon="add"

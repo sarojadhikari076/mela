@@ -22,6 +22,8 @@ import { browserApi } from '../lib/browser-api';
 import { adDay, bsDay, shiftClock } from '../lib/palace-dates';
 import { useProblemText } from '../lib/use-problem-text';
 
+import { useFunctionWords } from './functions/function-words';
+import { usePlaces } from './functions/use-places';
 import { HouseholdPass } from './household-pass';
 
 /** The link's key, from its fragment, which no server ever sees in a URL. */
@@ -35,10 +37,20 @@ type Loaded =
 
 type WhenProps = { invitation: HouseholdInvitation };
 
+type PlannedPlaceProps = { planned: NonNullable<HouseholdInvitation['planned']> };
+
+/** Where a function at home is (decision 1121): its ward and local level, or its setting. */
+function PlannedPlace({ planned }: PlannedPlaceProps) {
+  const words = useFunctionWords();
+  const book = usePlaces();
+
+  return <>{words.place(planned, book)}</>;
+}
+
 /** Where and when, the day in Bikram Sambat with its AD day beside it. */
 function WhereAndWhen({ invitation }: WhenProps) {
   const language = languageOf(useLocale());
-  const { date, hallName, shiftName, startMinute, endMinute, venueName } = invitation;
+  const { date, hallName, shiftName, startMinute, endMinute, venueName, planned } = invitation;
 
   return (
     <div className="flex flex-col gap-1">
@@ -50,7 +62,11 @@ function WhereAndWhen({ invitation }: WhenProps) {
       )}
       <Paragraph className="flex flex-wrap items-center gap-x-2 text-muted" size="sm">
         <MapPin aria-hidden />
-        {[venueName, hallName].filter(Boolean).join(', ')}
+        {planned ? (
+          <PlannedPlace planned={planned} />
+        ) : (
+          [venueName, hallName].filter(Boolean).join(', ')
+        )}
         {shiftName && startMinute !== null && endMinute !== null && (
           <>
             <Clock aria-hidden className="ms-2" />
@@ -142,6 +158,7 @@ function Answer({ invitation, onAnswered }: AnswerProps) {
 export function HouseholdInvitationView() {
   const t = useTranslations('invitation');
   const occasions = useTranslations('family.occasion');
+  const kinds = useTranslations('functions.kind');
   const { householdId } = useParams<{ householdId: string }>();
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
   const [tries, setTries] = useState(0);
@@ -201,9 +218,13 @@ export function HouseholdInvitationView() {
         <Paragraph className="text-muted" size="sm">
           {t('dear', { household: invitation.householdName })}
         </Paragraph>
-        <PageTitle density="public">{t('from', { family: invitation.familyName })}</PageTitle>
+        <PageTitle density="public">
+          {invitation.planned
+            ? t('toFunction', { function: invitation.familyName || kinds(invitation.planned.kind) })
+            : t('from', { family: invitation.familyName })}
+        </PageTitle>
         <Chip className="self-start" size="sm" variant="soft">
-          {occasions(invitation.occasion)}
+          {invitation.planned ? kinds(invitation.planned.kind) : occasions(invitation.occasion)}
         </Chip>
       </div>
       <WhereAndWhen invitation={invitation} />

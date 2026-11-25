@@ -391,6 +391,8 @@ all three on every `{occasionId}` route, read from the live route list.
 /v1/occasions/:occasionId/vendors/:id     PATCH and DELETE, VENDORS; a sum, or a vendor with payments, needs MONEY; 404 OCCASION_VENDOR_NOT_FOUND
 /v1/occasions/:occasionId/vendors/:id/payments      POST, MONEY: {amountMinor, paidOn, method, note}; 422 VENDOR_PAYMENT_LIMIT (30)
 /v1/occasions/:occasionId/vendors/:id/payments/:id  DELETE, MONEY
+/v1/occasions/:occasionId/guests          GET, GUESTS: the headcount, the households and canText, for any function, a palace's or one at home (1121)
+/v1/occasions/:occasionId/households      POST, GUESTS: {name, invited, phone, country}; 422 HOUSEHOLD_LIMIT (600). PUT and DELETE …/households/:id; POST …/:id/text, a palace's only: 409 GUESTS_NOT_TEXTED at home
 /v1/occasions/:occasionId/budget          GET, MONEY: each service's planned, agreed and paid, and the totals
 /v1/occasions/:occasionId/budget/:category  PUT, MONEY: {plannedMinor}, null takes the line away
 /v1/places                                GET, public, cached a day: Nepal's provinces, districts and local levels with their ward counts

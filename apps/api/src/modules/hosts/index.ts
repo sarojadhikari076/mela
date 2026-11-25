@@ -4,6 +4,7 @@ export { NotTheHostError } from './domain/host-errors.js';
 export { FamilyReach } from './application/family-reach.js';
 export { FunctionFollower } from './application/function-follower.js';
 export { FunctionPasses } from './application/function-passes.js';
+export { GuestFunctions } from './application/guest-functions.js';
 export { FamilyAccessModule } from './family-access.module.js';
 export { HostsModule, HostsWorkerModule } from './hosts.module.js';
 export { DelegatesRepository } from './infrastructure/delegates.repository.js';

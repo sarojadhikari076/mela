@@ -2,12 +2,7 @@
 
 import { Plus } from '@gravity-ui/icons';
 import { Button, Heading, Paragraph, Skeleton } from '@heroui/react';
-import {
-  attempt,
-  familyGuestsControllerGuests,
-  familyGuestsControllerRemove,
-  familyGuestsControllerText,
-} from '@mela/api-client';
+import { attempt } from '@mela/api-client';
 import {
   MAX_HOUSEHOLDS,
   familyGuestsSchema,
@@ -17,33 +12,26 @@ import {
 } from '@mela/contracts';
 import { Announce, Problem } from '@mela/ui';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
 import { useProblemText } from '../../lib/use-problem-text';
 
 import { AddHousehold } from './add-household';
 import { FamilyHeadcount } from './family-headcount';
-import { familyHeaders } from './family-session';
+import { familyPageGuests, type GuestsCalls } from './guests-calls';
 import { HouseholdRow } from './household-row';
 
 const SECTION = 'flex flex-col gap-3 rounded-2xl border border-separator p-4';
 
 /** The guest list, read on its own route, and reread after every change to it. */
-function useGuests(bookingId: string, token: string) {
+function useGuests(calls: GuestsCalls) {
   const [guests, setGuests] = useState<Guests | null>(null);
   const [tries, setTries] = useState(0);
 
   useEffect(() => {
     let isCurrent = true;
 
-    void attempt(() =>
-      familyGuestsControllerGuests({
-        client: browserApi,
-        path: { bookingId },
-        headers: familyHeaders(token),
-      }),
-    ).then((result) => {
+    void attempt(calls.read).then((result) => {
       if (isCurrent && result.ok) {
         setGuests(familyGuestsSchema.parse(result.data));
       }
@@ -52,7 +40,7 @@ function useGuests(bookingId: string, token: string) {
     return () => {
       isCurrent = false;
     };
-  }, [bookingId, token, tries]);
+  }, [calls, tries]);
 
   const reload = useCallback(() => {
     setTries((count) => count + 1);
@@ -62,7 +50,7 @@ function useGuests(bookingId: string, token: string) {
 }
 
 /** Each change to a household, said under the list when done, or what went wrong. */
-function useGuestActions(bookingId: string, token: string, onDone: () => void) {
+function useGuestActions(calls: GuestsCalls, onDone: () => void) {
   const t = useTranslations('family.guests');
   const problemText = useProblemText();
   const [busy, setBusy] = useState<string | null>(null);
@@ -85,26 +73,15 @@ function useGuestActions(bookingId: string, token: string, onDone: () => void) {
     }
   }
 
-  const path = (household: HouseholdView) => ({ bookingId, householdId: household.id });
-  const headers = familyHeaders(token);
-
   return {
     busy,
     said,
     problem,
     say: setSaid,
     remove: (household: HouseholdView) =>
-      act(
-        household,
-        () => familyGuestsControllerRemove({ client: browserApi, path: path(household), headers }),
-        t('removed', { name: household.name }),
-      ),
+      act(household, calls.remove(household.id), t('removed', { name: household.name })),
     text: (household: HouseholdView) =>
-      act(
-        household,
-        () => familyGuestsControllerText({ client: browserApi, path: path(household), headers }),
-        t('textedNow', { name: household.name }),
-      ),
+      act(household, calls.text(household.id), t('textedNow', { name: household.name })),
   };
 }
 
@@ -114,21 +91,21 @@ function GuestsHeading({ canAdd, onAdd }: GuestsHeadingProps) {
   const t = useTranslations('family.guests');
 
   return (
-    <div className="flex flex-wrap items-start justify-between gap-2">
-      <div className="flex min-w-0 flex-col gap-1">
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center justify-between gap-3">
         <Heading className="text-lg font-semibold" id="family-guests" level={2}>
           {t('title')}
         </Heading>
-        <Paragraph className="text-muted" size="sm">
-          {t('description')}
-        </Paragraph>
+        {canAdd && (
+          <Button className="shrink-0" size="sm" variant="secondary" onPress={onAdd}>
+            <Plus aria-hidden />
+            {t('add')}
+          </Button>
+        )}
       </div>
-      {canAdd && (
-        <Button className="shrink-0" size="sm" variant="secondary" onPress={onAdd}>
-          <Plus aria-hidden />
-          {t('add')}
-        </Button>
-      )}
+      <Paragraph className="text-muted" size="sm">
+        {t('description')}
+      </Paragraph>
     </div>
   );
 }
@@ -150,26 +127,36 @@ function Said({ said, problem }: SaidProps) {
   );
 }
 
-export type FamilyGuestsProps = { booking: FamilyBooking; token: string; onChanged: () => void };
+export type GuestListProps = {
+  calls: GuestsCalls;
+  /** The card it sits in, as the page around it draws its other cards. */
+  className?: string;
+  /** The message a household's link is sent in, from WhatsApp or Viber. */
+  shareText: (link: string) => string;
+  onChanged?: () => void;
+};
 
 /**
- * The family's guests (P2b), for the host and a delegate with GUESTS: the headcount, each
- * household and its answer, a way to send each its link, and a form to invite another. The venue
- * never sees this list, only the counts (rule 4).
+ * A function's guests (P2b, decision 1121), for the host and a member with GUESTS: the headcount,
+ * each household and its answer, a way to send each its link, and a form to invite another. The
+ * venue never sees this list, only the counts (rule 4).
  */
-export function FamilyGuests({ booking, token, onChanged }: FamilyGuestsProps) {
+export function GuestList({ calls, className = SECTION, shareText, onChanged }: GuestListProps) {
   const t = useTranslations('family.guests');
-  const { guests, reload } = useGuests(booking.id, token);
+  const { guests, reload } = useGuests(calls);
   const [isAdding, setAdding] = useState(false);
-  const actions = useGuestActions(booking.id, token, () => {
+  const changed = () => {
     reload();
-    onChanged();
-  });
+    onChanged?.();
+  };
+  const actions = useGuestActions(calls, changed);
+  const canText = guests?.canText === true;
+  const households = guests?.households ?? [];
 
   return (
-    <section aria-labelledby="family-guests" className={SECTION}>
+    <section aria-labelledby="family-guests" className={className}>
       <GuestsHeading
-        canAdd={!isAdding && (guests?.households.length ?? 0) < MAX_HOUSEHOLDS}
+        canAdd={!isAdding && households.length < MAX_HOUSEHOLDS}
         onAdd={() => {
           setAdding(true);
         }}
@@ -177,13 +164,12 @@ export function FamilyGuests({ booking, token, onChanged }: FamilyGuestsProps) {
       {guests ? <FamilyHeadcount headcount={guests.headcount} /> : <Skeleton className="h-16" />}
       {isAdding && (
         <AddHousehold
-          bookingId={booking.id}
-          token={token}
+          add={calls.add}
+          asksPhone={canText}
           onAdded={(name) => {
             setAdding(false);
             actions.say(t('added', { name }));
-            reload();
-            onChanged();
+            changed();
           }}
           onCancel={() => {
             setAdding(false);
@@ -191,19 +177,20 @@ export function FamilyGuests({ booking, token, onChanged }: FamilyGuestsProps) {
         />
       )}
       <Said problem={actions.problem} said={actions.said} />
-      {guests?.households.length === 0 && !isAdding && (
+      {guests && households.length === 0 && !isAdding && (
         <Paragraph className="text-muted" size="sm">
           {t('none')}
         </Paragraph>
       )}
-      {guests && guests.households.length > 0 && (
+      {households.length > 0 && (
         <ul className="flex flex-col divide-y divide-separator">
-          {guests.households.map((household) => (
+          {households.map((household) => (
             <HouseholdRow
               key={household.id}
-              booking={booking}
+              canText={canText}
               household={household}
               isBusy={actions.busy === household.id}
+              shareText={shareText(household.link)}
               onCopied={() => {
                 actions.say(t('copied'));
               }}
@@ -214,5 +201,21 @@ export function FamilyGuests({ booking, token, onChanged }: FamilyGuestsProps) {
         </ul>
       )}
     </section>
+  );
+}
+
+export type FamilyGuestsProps = { booking: FamilyBooking; token: string; onChanged: () => void };
+
+/** The family page's guests, by the palace booking (P2b). */
+export function FamilyGuests({ booking, token, onChanged }: FamilyGuestsProps) {
+  const t = useTranslations('family.guests');
+  const calls = useMemo(() => familyPageGuests(booking.id, token), [booking.id, token]);
+
+  return (
+    <GuestList
+      calls={calls}
+      shareText={(link) => t('shareText', { family: booking.familyName, link })}
+      onChanged={onChanged}
+    />
   );
 }

@@ -52,7 +52,7 @@ export class FamilyGuestsController {
     @Headers(FAMILY_TOKEN_HEADER) token: string | undefined,
     @Param('bookingId') bookingId: string,
   ): Promise<FamilyGuests> {
-    return this.households.guests(token, bookingId);
+    return this.households.onFamilyPage(token, bookingId, (at) => this.households.guests(at));
   }
 
   @Post('households')
@@ -64,7 +64,7 @@ export class FamilyGuestsController {
     @Param('bookingId') bookingId: string,
     @Body() body: HouseholdInputDto,
   ): Promise<HouseholdView> {
-    return this.households.add(token, bookingId, body);
+    return this.households.onFamilyPage(token, bookingId, (at) => this.households.add(at, body));
   }
 
   @Put('households/:householdId')
@@ -77,7 +77,9 @@ export class FamilyGuestsController {
     @Param('householdId') householdId: string,
     @Body() body: HouseholdInputDto,
   ): Promise<HouseholdView> {
-    return this.households.change(token, bookingId, householdId, body);
+    return this.households.onFamilyPage(token, bookingId, (at) =>
+      this.households.change(at, householdId, body),
+    );
   }
 
   @Delete('households/:householdId')
@@ -89,7 +91,9 @@ export class FamilyGuestsController {
     @Param('bookingId') bookingId: string,
     @Param('householdId') householdId: string,
   ): Promise<void> {
-    return this.households.remove(token, bookingId, householdId);
+    return this.households.onFamilyPage(token, bookingId, (at) =>
+      this.households.remove(at, householdId),
+    );
   }
 
   @Post('households/:householdId/text')
@@ -103,6 +107,8 @@ export class FamilyGuestsController {
     @Param('bookingId') bookingId: string,
     @Param('householdId') householdId: string,
   ): Promise<HouseholdView> {
-    return this.households.text(token, bookingId, householdId);
+    return this.households.onFamilyPage(token, bookingId, (at) =>
+      this.households.text(at, householdId),
+    );
   }
 }

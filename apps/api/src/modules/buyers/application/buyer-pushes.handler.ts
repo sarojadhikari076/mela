@@ -80,7 +80,7 @@ export class BuyerPushesHandler implements OnModuleInit {
           push.change === 'MOVED' ? ORDERS_HEARING.moved : ORDERS_HEARING.cancelled,
         );
       case 'HOUSEHOLD_ANSWERED':
-        return this.toHost(push, push.bookingId, melaPaths.guests(push.bookingId));
+        return this.toGuestsHost(push, push.bookingId, push.householdId);
       case 'BLESSING_WAITING':
         return this.toHost(push, push.bookingId, melaPaths.abroad(push.bookingId));
       case 'PROBLEM_REPLY':
@@ -147,6 +147,38 @@ export class BuyerPushesHandler implements OnModuleInit {
       await this.deliver(push, { event: event.name }, recipients);
       after = page.at(-1)?.id;
     } while (page.length === ORDERS_PER_PAGE);
+  }
+
+  /**
+   * A household's answer, to its function's host (decision 1121): a palace booking's number, on
+   * the family page's guests; or the host of a function no venue booked, on its own guests.
+   */
+  private async toGuestsHost(
+    push: BuyerPush,
+    functionId: string,
+    householdId: string,
+  ): Promise<void> {
+    if (await this.facts.host(functionId)) {
+      return this.toHost(push, functionId, melaPaths.guests(functionId));
+    }
+
+    const [phone, household] = await Promise.all([
+      this.occasions.hostOf(functionId),
+      this.facts.household(functionId, householdId),
+    ]);
+
+    if (!phone || !household) {
+      return;
+    }
+
+    const host = { phone };
+    const userIds = (await this.reaching.byContact([host])).get(contactKey(host)) ?? [];
+
+    await this.deliver(
+      push,
+      { household: household.name },
+      userIds.map((userId) => ({ userId, opens: { path: melaPaths.occasionGuests(functionId) } })),
+    );
   }
 
   /** The host's family pages, to the accounts that proved the host's number. */

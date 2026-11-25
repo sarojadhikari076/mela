@@ -3,6 +3,13 @@ import { z } from 'zod';
 import { calendarDateSchema } from './bookings.js';
 import { familyCodeRequestSchema } from './family.js';
 import { orNull } from './nullable.js';
+import {
+  OCCASION_KINDS,
+  OCCASION_SETTINGS,
+  OCCASION_STATUSES,
+  type OccasionKind,
+  type OccasionSetting,
+} from './occasion-kinds.js';
 import { placeSchema, wardSchema } from './places.js';
 import type { SaaitKind } from './saait.js';
 import { singleLine } from './text.js';
@@ -13,30 +20,7 @@ import { singleLine } from './text.js';
  * venue or vendor, and is reached with the family's proof of a number, as the family page is.
  */
 
-/** What the function is. Kaj-kriya and shraddha are one kind, as families plan them alike. */
-export const OCCASION_KINDS = [
-  'WEDDING',
-  'ENGAGEMENT',
-  'BRATABANDHA',
-  'PASNI',
-  'BIRTHDAY',
-  'PUJA',
-  'MEMORIAL',
-  'CORPORATE',
-  'COLLEGE',
-  'OTHER',
-] as const;
-
-export type OccasionKind = (typeof OCCASION_KINDS)[number];
-
-export const OCCASION_STATUSES = ['PLANNING', 'DONE', 'CANCELLED'] as const;
-
-export type OccasionStatus = (typeof OCCASION_STATUSES)[number];
-
-/** Where it is held: at home, by local level and ward; at a venue; or not decided yet. */
-export const OCCASION_SETTINGS = ['HOME', 'VENUE', 'UNDECIDED'] as const;
-
-export type OccasionSetting = (typeof OCCASION_SETTINGS)[number];
+export * from './occasion-kinds.js';
 
 /**
  * What a co-host may do beyond seeing the function (ADR 0013): the plan, the vendors, the money,

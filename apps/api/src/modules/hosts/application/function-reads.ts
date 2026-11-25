@@ -33,8 +33,8 @@ export class FunctionReads {
   }
 
   /** People the door has let in at the function, or null before it has an event. */
-  async arrived(bookingId: string): Promise<number | null> {
-    const made = await this.functionEvents.find(bookingId);
+  async arrived(): Promise<number | null> {
+    const made = await this.functionEvents.find();
 
     return made ? this.arrivals.at(made.eventId) : null;
   }

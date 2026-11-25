@@ -42,7 +42,8 @@ model BookingDelegate {
 model Household {
   id             String    @id @default(uuid(7)) @db.Uuid
   organizationId String    @map("organization_id") @db.Uuid
-  bookingId      String    @map("booking_id") @db.Uuid
+  // The palace booking whose function this is; none for a function at home (decision 1121).
+  bookingId      String?   @map("booking_id") @db.Uuid
   // The family's function this belongs to (ADR 0013, K1.3): the booking's own id, beside it until K1.8.
   occasionId     String?   @map("occasion_id") @db.Uuid
   name           String
@@ -60,9 +61,9 @@ model Household {
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
   removedAt      DateTime? @map("removed_at") @db.Timestamptz
 
-  booking   Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  booking   Booking?  @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Cascade)
   occasion  Occasion? @relation(fields: [occasionId], references: [id], onDelete: SetNull)
-  passOrder Order?  @relation(fields: [passOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "household_pass_order_fkey")
+  passOrder Order?    @relation(fields: [passOrderId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "household_pass_order_fkey")
 
   @@unique([id, organizationId])
   @@unique([passOrderId])
@@ -76,16 +77,18 @@ model Household {
 // households' passes are issued on, so the door app's QR codes, offline vault, manifests and gates
 // work unchanged. One a booking, and one booking an event.
 model FunctionEvent {
-  bookingId      String   @id @map("booking_id") @db.Uuid
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  // The palace booking whose function this is; none for a function at home (decision 1121).
+  bookingId      String?  @unique @map("booking_id") @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   // The family's function this belongs to (ADR 0013, K1.3): the booking's own id, beside it until K1.8.
-  occasionId     String?   @map("occasion_id") @db.Uuid
+  occasionId     String?  @unique @map("occasion_id") @db.Uuid
   eventId        String   @unique @map("event_id") @db.Uuid
   // The event's one ticket, "Household pass": staff only, so nobody can take one at checkout.
   ticketTypeId   String   @map("ticket_type_id") @db.Uuid
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-  booking    Booking    @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  booking    Booking?   @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict)
   occasion   Occasion?  @relation(fields: [occasionId], references: [id], onDelete: SetNull)
   event      Event      @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
   ticketType TicketType @relation(fields: [ticketTypeId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict)
@@ -94,6 +97,5 @@ model FunctionEvent {
   @@unique([eventId, organizationId])
   @@index([organizationId])
   @@index([ticketTypeId])
-  @@index([occasionId])
   @@map("function_event")
 }

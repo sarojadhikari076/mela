@@ -15,6 +15,7 @@ import { TicketingModule, TicketingWorkerModule } from '../ticketing/index.js';
 import { FamilyGuestsController } from './api/family-guests.controller.js';
 import { FamilyController } from './api/family.controller.js';
 import { HouseholdInvitationsController } from './api/invitations.controller.js';
+import { OccasionGuestsController } from './api/occasion-guests.controller.js';
 import { VenueHeadcountController } from './api/venue-headcount.controller.js';
 import { Delegates } from './application/delegates.service.js';
 import { FamilyCodeHandler, FamilyCodes } from './application/family-codes.js';
@@ -24,6 +25,7 @@ import { FunctionFollower } from './application/function-follower.js';
 import { FunctionPasses } from './application/function-passes.js';
 import { FunctionReads } from './application/function-reads.js';
 import { GuestBook } from './application/guest-book.js';
+import { GuestFunctions } from './application/guest-functions.js';
 import { GuestTexts } from './application/guest-texts.js';
 import { Households } from './application/households.service.js';
 import { Invitations } from './application/invitations.service.js';
@@ -42,6 +44,7 @@ const GUESTS = [
   FunctionPasses,
   FunctionReads,
   GuestBook,
+  GuestFunctions,
   GuestTexts,
   Households,
   HouseholdsRepository,
@@ -63,6 +66,7 @@ const GUESTS = [
     FamilyBookingsModule,
     GuestsModule,
     MessagingModule,
+    OccasionReachModule,
     PlatformSettingsModule,
     TicketingModule,
   ],
@@ -70,6 +74,7 @@ const GUESTS = [
     FamilyController,
     FamilyGuestsController,
     HouseholdInvitationsController,
+    OccasionGuestsController,
     VenueHeadcountController,
   ],
   providers: [Delegates, FamilyCodes, FamilyView, ...GUESTS],
@@ -98,6 +103,7 @@ export class HostsModule {}
     FunctionEventsRepository,
     FunctionFollower,
     FunctionPasses,
+    GuestFunctions,
     HouseholdsRepository,
   ],
 })

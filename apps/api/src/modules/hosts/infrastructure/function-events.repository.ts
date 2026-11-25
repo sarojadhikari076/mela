@@ -17,23 +17,23 @@ export class FunctionEventsRepository {
     private readonly tenant: TenantContext,
   ) {}
 
-  find(bookingId: string): Promise<FunctionEventRow | null> {
+  /** The function's event, once made. */
+  find(): Promise<FunctionEventRow | null> {
     return this.prisma.client.functionEvent.findFirst({
-      where: { bookingId },
       select: { eventId: true, ticketTypeId: true },
     });
   }
 
   /**
-   * Names the booking's event once. Two requests making one at the same moment both try; the
-   * first row stands and the other is told whose event won.
+   * Names the function's event once, beside its booking if it has one. Two requests making one at
+   * the same moment both try; the first row stands and the other is told whose event won.
    */
-  async claim(bookingId: string, made: FunctionEventRow): Promise<FunctionEventRow> {
+  async claim(bookingId: string | null, made: FunctionEventRow): Promise<FunctionEventRow> {
     await this.prisma.client.functionEvent.createManyAndReturn({
       data: [{ organizationId: this.tenant.organizationId, bookingId, ...made }],
       skipDuplicates: true,
     });
 
-    return (await this.find(bookingId)) ?? made;
+    return (await this.find()) ?? made;
   }
 }

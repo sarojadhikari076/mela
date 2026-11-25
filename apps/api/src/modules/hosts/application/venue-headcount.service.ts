@@ -9,6 +9,7 @@ import { FamilyBookings } from '../../bookings/index.js';
 import { VenueBookingNotFoundError } from '../domain/guest-errors.js';
 
 import { GuestBook } from './guest-book.js';
+import { fromBooking } from './guest-function.js';
 
 /**
  * What the venue reads of a family's guests (rule 4, decisions 929 and 1120): the counts, for its
@@ -39,7 +40,7 @@ export class VenueHeadcount {
       this.tenant.enter(organizationId);
       this.occasion.enterFunction(facts.id);
 
-      return await this.book.headcount(facts);
+      return await this.book.headcount(fromBooking(facts, organizationId));
     });
   }
 }

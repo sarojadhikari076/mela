@@ -39,6 +39,7 @@ export const occasionKeys = {
   one: (phone: string, id: string) => ['family', phone, 'occasion', id] as const,
   plan: (phone: string, id: string) => ['family', phone, 'occasion', id, 'plan'] as const,
   vendors: (phone: string, id: string) => ['family', phone, 'occasion', id, 'vendors'] as const,
+  guests: (phone: string, id: string) => ['family', phone, 'occasion', id, 'guests'] as const,
 };
 
 /** Every function a number belongs to, as host or co-host: what comes next first. */

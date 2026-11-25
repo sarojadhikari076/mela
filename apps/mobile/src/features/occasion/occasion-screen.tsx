@@ -1,4 +1,4 @@
-import type { Occasion, OccasionPlan, OccasionVendorList } from '@mela/contracts';
+import type { Headcount, Occasion, OccasionPlan, OccasionVendorList } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ProgressBar } from '@mela/native/ui/progress-bar';
@@ -10,6 +10,7 @@ import { RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { FunctionLeaf } from '../../shared/family/function-leaf';
+import { GuestsSection } from '../../shared/family/guests-section';
 import { PageScroll } from '../../shared/page-frame';
 
 import { useOccasionWords } from './occasion-words';
@@ -162,12 +163,16 @@ export type OccasionScreenProps = {
   plan: OccasionPlan | null;
   /** Null for a member who may not see the vendors. */
   vendors: OccasionVendorList | null;
+  /** The headcount for whoever has `GUESTS`, once read; null for anyone else (decision 1121). */
+  headcount: Headcount | null;
+  onInvite: () => void;
+  onOpenGuests: () => void;
 } & PlanActions;
 
 /**
  * A function planned on Mela (K1.7's first step, decision 1114): its day and place, the plan with
- * each task ticked off by whoever has it, its ceremonies, and its vendors and money for those who
- * may see them. Changing the rest is the storefront's for now, which the footer says.
+ * each task ticked off by whoever has it, its ceremonies, its guests for whoever invites them
+ * (decision 1121), and its vendors and money for those who may see them. Changing the rest is the storefront's for now, which the footer says.
  */
 export function OccasionScreen({
   occasion,
@@ -176,6 +181,9 @@ export function OccasionScreen({
   onRefresh,
   plan,
   vendors,
+  headcount,
+  onInvite,
+  onOpenGuests,
   ...actions
 }: OccasionScreenProps) {
   const t = useTranslations('occasion');
@@ -188,6 +196,9 @@ export function OccasionScreen({
       )}
       {plan && <PlanSection {...actions} occasion={occasion} plan={plan} />}
       <CeremoniesSection occasion={occasion} />
+      {headcount && (
+        <GuestsSection headcount={headcount} invites onInvite={onInvite} onOpen={onOpenGuests} />
+      )}
       {vendors && <VendorsSection vendors={vendors} />}
       <Text className="text-sm text-muted">{t('onWeb')}</Text>
     </PageScroll>

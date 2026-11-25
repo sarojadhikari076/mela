@@ -89,7 +89,7 @@ test('a family makes its households’ passes, one opens its own, and arrivals a
   await guest.goto(link);
   await expect(guest.getByRole('heading', { name: 'गेटका लागि तपाईंको पास' })).toBeVisible();
   await expect(guest.getByRole('img', { name: `${HOUSEHOLD} को पास` })).toBeVisible();
-  await expect(guest.getByText('5 जनासम्म भित्र जान दिन्छ')).toBeVisible();
+  await expect(guest.getByText('५ जनासम्म भित्र जान दिन्छ')).toBeVisible();
   await guest.screenshot({ fullPage: true, path: `${SHOTS}/p2c-household-pass-phone.png` });
   await guest.setViewportSize(DESKTOP);
   await guest.screenshot({ fullPage: true, path: `${SHOTS}/p2c-household-pass-desktop.png` });
@@ -101,7 +101,7 @@ test('a family makes its households’ passes, one opens its own, and arrivals a
 
   // The family sees them arrive.
   await page.reload();
-  await expect(guests.getByText('11 मध्ये 3 जना आइपुगे')).toBeVisible();
+  await expect(guests.getByText('११ मध्ये ३ जना आइपुगे')).toBeVisible();
   await page.screenshot({ fullPage: true, path: `${SHOTS}/p2c-family-arrived-phone.png` });
   await page.setViewportSize(DESKTOP);
   await page.screenshot({ fullPage: true, path: `${SHOTS}/p2c-family-arrived-desktop.png` });

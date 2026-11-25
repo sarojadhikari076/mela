@@ -1,8 +1,10 @@
 'use client';
 
 import { Heading, Paragraph } from '@heroui/react';
-import type { HouseholdInvitation } from '@mela/contracts';
-import { useTranslations } from 'next-intl';
+import { languageOf, type HouseholdInvitation } from '@mela/contracts';
+import { useLocale, useTranslations } from 'next-intl';
+
+import { digits } from '../lib/palace-dates';
 
 export type HouseholdPassProps = {
   pass: NonNullable<HouseholdInvitation['pass']>;
@@ -17,6 +19,7 @@ export type HouseholdPassProps = {
  */
 export function HouseholdPass({ pass, householdName }: HouseholdPassProps) {
   const t = useTranslations('invitation');
+  const language = languageOf(useLocale());
 
   return (
     <section
@@ -33,7 +36,9 @@ export function HouseholdPass({ pass, householdName }: HouseholdPassProps) {
         role="img"
       />
       <Paragraph className="font-mono text-lg tracking-widest">{pass.code}</Paragraph>
-      <Paragraph size="sm">{t('passAdmits', { admits: pass.admits })}</Paragraph>
+      <Paragraph size="sm">
+        {t('passAdmits', { admits: pass.admits, shown: digits(pass.admits, language) })}
+      </Paragraph>
       <Paragraph className="text-muted" size="xs">
         {t('passHint')}
       </Paragraph>

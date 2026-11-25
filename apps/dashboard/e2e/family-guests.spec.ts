@@ -33,7 +33,7 @@ test('a family invites a household, which answers by its link, and the venue see
   const guests = page.getByRole('region', { name: 'पाहुना' });
 
   await expect(guests.getByText('Adhikari family, Chabahil', { exact: true })).toBeVisible();
-  await expect(guests.getByText('4 जना आउने', { exact: false }).first()).toBeVisible();
+  await expect(guests.getByText('४ जना आउने', { exact: false }).first()).toBeVisible();
   await page.screenshot({ fullPage: true, path: `${SHOTS}/p2b-family-guests-phone.png` });
 
   // A household invited, for three people, with no number: its link is sent by hand.
@@ -69,8 +69,8 @@ test('a family invites a household, which answers by its link, and the venue see
 
   // Back on the host's phone: the headcount moved by the household's two.
   await page.reload();
-  await expect(guests.getByText('6 जना आउने', { exact: false }).first()).toBeVisible();
-  await expect(guests.getByText('3 मध्ये 2 जना आउने', { exact: false }).first()).toBeVisible();
+  await expect(guests.getByText('६ जना आउने', { exact: false }).first()).toBeVisible();
+  await expect(guests.getByText('३ मध्ये २ जना आउने', { exact: false }).first()).toBeVisible();
   await page.setViewportSize(DESKTOP);
   await page.screenshot({ fullPage: true, path: `${SHOTS}/p2b-family-guests-desktop.png` });
 

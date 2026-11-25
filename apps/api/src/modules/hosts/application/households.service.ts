@@ -15,6 +15,7 @@ import { LookupContacts } from '../../ticketing/index.js';
 import { canDo } from '../domain/family-access.js';
 import {
   FamilyNotAllowedError,
+  GuestsNotTextedError,
   HouseholdLimitError,
   HouseholdNoPhoneError,
   HouseholdNotFoundError,
@@ -25,15 +26,18 @@ import {
   type HouseholdFields,
 } from '../infrastructure/households.repository.js';
 
-import { FamilyPages, type OpenedBooking } from './family-pages.js';
+import { FamilyPages } from './family-pages.js';
 import { FunctionPasses } from './function-passes.js';
 import { GuestBook } from './guest-book.js';
+import { fromBooking, type GuestFunction } from './guest-function.js';
 import { GuestTexts } from './guest-texts.js';
 
 /**
- * The family's guest list (P2b, decisions 926 to 929): households added, changed and removed by
- * the host or a delegate with `GUESTS`, each sent its own link, free from the family's phone or
- * texted on the venue's plan. Every change is one transaction under the booking's own lock.
+ * The family's guest list (P2b, decisions 926 to 929), for any function (decision 1121): households
+ * added, changed and removed by the host or a member with `GUESTS`, each sent its own link, free
+ * from the family's phone, or texted on a palace's plan. Every change is one transaction under the
+ * function's own lock. Each method runs with the function and its organisation entered, by
+ * `onFamilyPage` for the family page's routes or `GuestFunctions` for a member's.
  */
 @Injectable()
 export class Households {
@@ -49,122 +53,122 @@ export class Households {
     private readonly clock: Clock,
   ) {}
 
-  guests(token: string | undefined, bookingId: string): Promise<FamilyGuests> {
-    return this.withGuests(token, bookingId, async ({ facts }) => ({
-      headcount: await this.book.headcount(facts),
-      households: (await this.households.live(facts.id)).map((row) => this.book.viewOf(row)),
-    }));
-  }
+  /** The family page's way in: the host, or a delegate the host let see and invite the guests. */
+  onFamilyPage<Result>(
+    token: string | undefined,
+    bookingId: string,
+    work: (guestFunction: GuestFunction) => Promise<Result>,
+  ): Promise<Result> {
+    return this.pages.open(this.pages.phoneOf(token), bookingId, ({ access, facts }) => {
+      if (!canDo(access, 'GUESTS')) {
+        throw new FamilyNotAllowedError();
+      }
 
-  add(token: string | undefined, bookingId: string, input: HouseholdInput): Promise<HouseholdView> {
-    return this.withGuests(token, bookingId, async () => {
-      const fields = this.fieldsOf(input);
-      const row = await this.prisma.client.$transaction(async (transaction) => {
-        await this.households.lock(transaction, bookingId);
-
-        if ((await this.households.countLive(transaction, bookingId)) >= MAX_HOUSEHOLDS) {
-          throw new HouseholdLimitError();
-        }
-
-        return this.households.add(transaction, bookingId, fields);
-      });
-
-      return this.book.viewOf(row);
+      return work(fromBooking(facts, this.tenant.organizationId));
     });
   }
 
-  change(
-    token: string | undefined,
-    bookingId: string,
+  async guests(guestFunction: GuestFunction): Promise<FamilyGuests> {
+    return {
+      headcount: await this.book.headcount(guestFunction),
+      households: (await this.households.live()).map((row) => this.book.viewOf(row)),
+      canText: guestFunction.bookingId !== null,
+    };
+  }
+
+  async add(guestFunction: GuestFunction, input: HouseholdInput): Promise<HouseholdView> {
+    const fields = this.fieldsOf(input);
+    const row = await this.prisma.client.$transaction(async (transaction) => {
+      await this.households.lock(transaction, guestFunction.id);
+
+      if ((await this.households.countLive(transaction)) >= MAX_HOUSEHOLDS) {
+        throw new HouseholdLimitError();
+      }
+
+      return this.households.add(transaction, guestFunction.bookingId, fields);
+    });
+
+    return this.book.viewOf(row);
+  }
+
+  async change(
+    guestFunction: GuestFunction,
     householdId: string,
     input: HouseholdInput,
   ): Promise<HouseholdView> {
-    return this.withGuests(token, bookingId, async () => {
-      const fields = this.fieldsOf(input);
-      const row = await this.prisma.client.$transaction(async (transaction) => {
-        await this.households.lock(transaction, bookingId);
+    const fields = this.fieldsOf(input);
+    const row = await this.prisma.client.$transaction(async (transaction) => {
+      await this.households.lock(transaction, guestFunction.id);
 
-        const household = await this.households.one(bookingId, householdId, transaction);
-
-        if (!household) {
-          throw new HouseholdNotFoundError();
-        }
-
-        // Their answer stands: the family can't invite fewer than said they are coming.
-        if (household.rsvpCount !== null && household.rsvpCount > fields.invited) {
-          throw new InvitedBelowAnswerError();
-        }
-
-        return this.households.change(transaction, householdId, fields);
-      });
-
-      // A pass already issued admits who the household now invites (P2c).
-      await this.passes.followInvited(row);
-
-      return this.book.viewOf(row);
-    });
-  }
-
-  remove(token: string | undefined, bookingId: string, householdId: string): Promise<void> {
-    return this.withGuests(token, bookingId, async () => {
-      const household = await this.households.one(bookingId, householdId);
-      const removed = await this.prisma.client.$transaction(async (transaction) => {
-        await this.households.lock(transaction, bookingId);
-
-        return this.households.remove(transaction, bookingId, householdId, this.clock.now());
-      });
-
-      if (!removed || !household) {
-        throw new HouseholdNotFoundError();
-      }
-
-      // A household no longer invited has no pass to the gate (P2c).
-      await this.passes.withdraw(bookingId, household);
-    });
-  }
-
-  /** Texts the household its link, once a number; a second press sends nothing more. */
-  text(token: string | undefined, bookingId: string, householdId: string): Promise<HouseholdView> {
-    return this.withGuests(token, bookingId, async ({ facts }) => {
-      const household = await this.households.one(bookingId, householdId);
+      const household = await this.households.one(householdId, transaction);
 
       if (!household) {
         throw new HouseholdNotFoundError();
       }
 
-      if (household.phone === null) {
-        throw new HouseholdNoPhoneError();
+      // Their answer stands: the family can't invite fewer than said they are coming.
+      if (household.rsvpCount !== null && household.rsvpCount > fields.invited) {
+        throw new InvitedBelowAnswerError();
       }
 
-      await this.texts.invite({
-        organizationId: this.tenant.organizationId,
-        bookingId,
-        householdId,
-        phone: household.phone,
-        family: facts.familyName,
-        link: this.book.linkOf(householdId),
-      });
-      await this.households.markTexted(householdId, this.clock.now());
-
-      const texted = await this.households.one(bookingId, householdId);
-
-      return this.book.viewOf(texted ?? household);
+      return this.households.change(transaction, householdId, fields);
     });
+
+    // A pass already issued admits who the household now invites (P2c).
+    await this.passes.followInvited(row);
+
+    return this.book.viewOf(row);
   }
 
-  /** The host, or a delegate the host let see and invite the guests. */
-  private withGuests<Result>(
-    token: string | undefined,
-    bookingId: string,
-    work: (opened: OpenedBooking) => Promise<Result>,
-  ): Promise<Result> {
-    return this.pages.open(this.pages.phoneOf(token), bookingId, (opened) => {
-      if (!canDo(opened.access, 'GUESTS')) {
-        throw new FamilyNotAllowedError();
-      }
+  async remove(guestFunction: GuestFunction, householdId: string): Promise<void> {
+    const household = await this.households.one(householdId);
+    const removed = await this.prisma.client.$transaction(async (transaction) => {
+      await this.households.lock(transaction, guestFunction.id);
 
-      return work(opened);
+      return this.households.remove(transaction, householdId, this.clock.now());
     });
+
+    if (!removed || !household) {
+      throw new HouseholdNotFoundError();
+    }
+
+    // A household no longer invited has no pass to the gate (P2c).
+    await this.passes.withdraw(guestFunction.id, household);
+  }
+
+  /**
+   * Texts the household its link, once a number; a second press sends nothing more. Only on a
+   * palace's plan (decision 738): a function no venue booked shares its links from the family's
+   * phone (decision 1121).
+   */
+  async text(guestFunction: GuestFunction, householdId: string): Promise<HouseholdView> {
+    if (guestFunction.bookingId === null) {
+      throw new GuestsNotTextedError();
+    }
+
+    const household = await this.households.one(householdId);
+
+    if (!household) {
+      throw new HouseholdNotFoundError();
+    }
+
+    if (household.phone === null) {
+      throw new HouseholdNoPhoneError();
+    }
+
+    await this.texts.invite({
+      organizationId: this.tenant.organizationId,
+      bookingId: guestFunction.bookingId,
+      householdId,
+      phone: household.phone,
+      family: guestFunction.familyName,
+      link: this.book.linkOf(householdId),
+    });
+    await this.households.markTexted(householdId, this.clock.now());
+
+    const texted = await this.households.one(householdId);
+
+    return this.book.viewOf(texted ?? household);
   }
 
   /** A mobile, if one is given, read as checkout reads one: a number Mela can text, as E.164. */

@@ -17,6 +17,7 @@ import { CeremoniesService } from './application/ceremonies.service.js';
 import { MembersService } from './application/members.service.js';
 import { MoneyService } from './application/money.service.js';
 import { OccasionCodeHandler, OccasionCodes } from './application/occasion-codes.js';
+import { OccasionFacts } from './application/occasion-facts.js';
 import { OccasionReach } from './application/occasion-reach.js';
 import { OccasionsService } from './application/occasions.service.js';
 import { PlanReminders } from './application/plan-reminders.js';
@@ -34,16 +35,18 @@ import { PlanRepository } from './infrastructure/plan.repository.js';
 
 /**
  * Whether a number belongs to any function, and who it is on one: for `buyers`' sessions, the
- * family pack's way in (decision 1118) and every route `OccasionGuard` keeps. No routes, so
+ * family pack's way in (decision 1118) and every route `OccasionGuard` keeps; and what a function
+ * no venue booked is, for its guests and passes (decision 1121). No routes, so
  * importing it adds no door of its own.
  */
 @Module({
   providers: [
+    OccasionFacts,
     OccasionReach,
     OccasionMembersRepository,
     { provide: OccasionMemberLookup, useExisting: OccasionMembersRepository },
   ],
-  exports: [OccasionReach, OccasionMemberLookup],
+  exports: [OccasionFacts, OccasionReach, OccasionMemberLookup],
 })
 export class OccasionReachModule {}
 

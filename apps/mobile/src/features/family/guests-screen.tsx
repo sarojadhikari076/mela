@@ -1,15 +1,14 @@
-import type { FamilyBooking, FamilyGuests, HouseholdView } from '@mela/contracts';
+import type { FamilyGuests, HouseholdView } from '@mela/contracts';
 import { ListSearch, PagedList } from '@mela/native/ui/paged-list';
 import { ListRow } from '@mela/native/ui/row';
 import { Segment } from '@mela/native/ui/segment';
 import { Button } from 'heroui-native';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { FamilyHeader } from '../../shared/family/family-header';
-
-import { HeadcountCard } from './family-sections';
+import { useFunctionWords } from '../../shared/family/function-words';
+import { HeadcountCard } from '../../shared/family/guests-section';
 
 /** Which households the list shows: all, those yet to answer, coming, or not. */
 type Answered = 'all' | 'waiting' | 'coming' | 'notComing';
@@ -27,21 +26,29 @@ const FINDS_AT = 8;
 /** "3 of 4 coming", "Not coming", or "Not answered · 4 invited": an answer in a few words. */
 function useAnswerText() {
   const t = useTranslations('family.guests');
+  const words = useFunctionWords();
+  const shown = (count: number) => words.digits(String(count));
 
   return ({ rsvp, invited, textedAt }: HouseholdView) => {
     const answer =
       rsvp === null
-        ? `${t('notAnswered')} · ${t('invitedOnly', { invited })}`
+        ? `${t('notAnswered')} · ${t('invitedOnly', { invited, shownInvited: shown(invited) })}`
         : rsvp.count === 0
           ? t('notComing')
-          : t('answer', { count: rsvp.count, invited });
+          : t('answer', {
+              count: rsvp.count,
+              invited,
+              shownCount: shown(rsvp.count),
+              shownInvited: shown(invited),
+            });
 
     return textedAt === null ? answer : `${answer} · ${t('texted')}`;
   };
 }
 
 export type GuestsScreenProps = {
-  booking: FamilyBooking;
+  /** Whose guests: the family page's header, or the function's (decision 1121). */
+  header: ReactNode;
   guests: FamilyGuests | undefined;
   isFailing: boolean;
   isRefreshing: boolean;
@@ -51,7 +58,7 @@ export type GuestsScreenProps = {
   onOpen: (household: HouseholdView) => void;
 };
 
-type TopProps = Pick<GuestsScreenProps, 'booking' | 'guests' | 'onAdd'> & {
+type TopProps = Pick<GuestsScreenProps, 'header' | 'guests' | 'onAdd'> & {
   search: string;
   onSearch: (search: string) => void;
   answered: Answered;
@@ -59,15 +66,16 @@ type TopProps = Pick<GuestsScreenProps, 'booking' | 'guests' | 'onAdd'> & {
 };
 
 /** Over the list: whose guests, the headcount, the way to invite one more, and finding one. */
-function Top({ booking, guests, onAdd, search, onSearch, answered, onAnswered }: TopProps) {
+function Top({ header, guests, onAdd, search, onSearch, answered, onAnswered }: TopProps) {
   const t = useTranslations('family.guests');
   const households = guests?.households ?? [];
   const count = (each: Answered) => households.filter(SHOWS[each]).length;
 
   return (
     <View className="gap-5 pb-2">
-      <FamilyHeader booking={booking} eyebrow={t('title')} />
-      <HeadcountCard headcount={guests?.headcount ?? booking.headcount} />
+      {header}
+      {/* Nobody invited yet: the list's own empty state says so, once. */}
+      {guests && guests.headcount.households > 0 && <HeadcountCard headcount={guests.headcount} />}
       <Button onPress={onAdd} size="lg">
         {t('add')}
       </Button>
@@ -136,7 +144,7 @@ export function GuestsScreen(props: GuestsScreenProps) {
       top={
         <Top
           answered={answered}
-          booking={props.booking}
+          header={props.header}
           guests={props.guests}
           onAdd={props.onAdd}
           onAnswered={setAnswered}

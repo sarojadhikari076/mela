@@ -33,6 +33,14 @@ export class HouseholdNoPhoneError extends DomainError {
   readonly title = 'Add their mobile to text them, or send the link yourself';
 }
 
+/** Mela texts households only on a venue's plan; a function no venue booked shares its links. */
+export class GuestsNotTextedError extends DomainError {
+  readonly code = 'GUESTS_NOT_TEXTED';
+  readonly status = 409;
+  readonly title =
+    'Send the link from your phone: Mela texts invitations only for a palace booking';
+}
+
 /** One answer for a wrong key, a household that doesn't exist and one that was removed. */
 export class InvitationNotFoundError extends DomainError {
   readonly code = 'INVITATION_NOT_FOUND';

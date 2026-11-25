@@ -5,7 +5,6 @@ import { Injectable } from '@nestjs/common';
 import { EnvService } from '#core/config/env.service.js';
 import { Clock } from '#core/time/clock.js';
 
-import type { FamilyBookingFacts } from '../../bookings/index.js';
 import { guaranteeDeadline, headcountOf, isRsvpOpen } from '../domain/headcount.js';
 import { signInvite } from '../domain/invite-token.js';
 import {
@@ -14,6 +13,7 @@ import {
 } from '../infrastructure/households.repository.js';
 
 import { FunctionReads } from './function-reads.js';
+import type { GuestFunction } from './guest-function.js';
 
 /** The answering window of a booking: its deadline, and whether answers are still taken. */
 export type GuestWindow = Pick<Headcount, 'guaranteeBy' | 'isOpen'>;
@@ -32,7 +32,7 @@ export class GuestBook {
     private readonly clock: Clock,
   ) {}
 
-  windowOf(facts: FamilyBookingFacts): GuestWindow {
+  windowOf(facts: GuestFunction): GuestWindow {
     const guaranteeBy = guaranteeDeadline(facts.date, facts.guaranteeDays);
     const today = dateInNepal(this.clock.now());
 
@@ -42,13 +42,16 @@ export class GuestBook {
     };
   }
 
-  async headcount(facts: FamilyBookingFacts): Promise<Headcount> {
-    const [households, arrived] = await Promise.all([
-      this.households.live(facts.id),
-      this.reads.arrived(facts.id),
-    ]);
+  async headcount(facts: GuestFunction): Promise<Headcount> {
+    const [households, arrived] = await Promise.all([this.households.live(), this.reads.arrived()]);
 
-    return headcountOf(households, { ...this.windowOf(facts), arrived });
+    // "0 arrived" says nothing before the day: arrivals show once someone is in, or it has come.
+    const dayHasCome = facts.date !== null && facts.date <= dateInNepal(this.clock.now());
+
+    return headcountOf(households, {
+      ...this.windowOf(facts),
+      arrived: arrived !== null && (arrived > 0 || dayHasCome) ? arrived : null,
+    });
   }
 
   /** The household's own link: the storefront's Nepali page, its key after the `#`. */

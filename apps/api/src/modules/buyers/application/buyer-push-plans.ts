@@ -70,4 +70,5 @@ export const melaPaths = {
   abroad: (bookingId: string) => `/function/${bookingId}/abroad`,
   problem: (reference: string) => `/problem/${reference}`,
   occasion: (occasionId: string) => `/occasion/${occasionId}`,
+  occasionGuests: (occasionId: string) => `/occasion/${occasionId}/guests`,
 };

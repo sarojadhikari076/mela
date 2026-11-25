@@ -1,4 +1,4 @@
-import type { FamilyBooking, FamilyMoney, Headcount } from '@mela/contracts';
+import type { FamilyBooking, FamilyMoney } from '@mela/contracts';
 import { Text } from '@mela/native/text';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ProgressBar } from '@mela/native/ui/progress-bar';
@@ -117,51 +117,6 @@ export function MoneyCard({ money }: MoneyCardProps) {
       {money.waitingMinor > 0 && (
         <Text className="text-sm text-muted">
           {t('waiting', { amount: price(money.waitingMinor) })}
-        </Text>
-      )}
-    </Card>
-  );
-}
-
-type HeadcountCardProps = { headcount: Headcount };
-
-/**
- * The expected headcount (P2b): the people the households said are coming, of those invited, who
- * is yet to answer, and the day the venue needs the final count; on the night, those the door has
- * let in. Every reader of the page sees it, and the venue the same figures (rule 4).
- */
-export function HeadcountCard({ headcount }: HeadcountCardProps) {
-  const t = useTranslations('family.guests');
-  const words = useFunctionWords();
-  const { coming, invited, awaiting, awaitingInvited, guaranteeBy, isOpen, arrived } = headcount;
-
-  return (
-    <Card className="gap-3 p-4">
-      <View className="flex-row items-baseline gap-2">
-        <Text className="text-3xl font-semibold text-foreground tabular-nums">
-          {t('coming', { coming })}
-        </Text>
-        <Text className="text-base text-muted">{t('ofInvited', { invited })}</Text>
-      </View>
-      {invited > 0 && (
-        <ProgressBar
-          accessibilityLabel={`${t('coming', { coming })} ${t('ofInvited', { invited })}`}
-          value={coming / invited}
-        />
-      )}
-      <Text className="text-sm text-muted">
-        {headcount.households === 0
-          ? t('none')
-          : t('awaiting', { awaiting, people: awaitingInvited })}
-      </Text>
-      {guaranteeBy && (
-        <Text className="text-sm text-foreground">
-          {t(isOpen ? 'guaranteeBy' : 'closed', { day: words.bs(guaranteeBy) })}
-        </Text>
-      )}
-      {arrived !== null && arrived > 0 && (
-        <Text className="text-sm font-semibold text-success">
-          {t('arrived', { arrived, coming })}
         </Text>
       )}
     </Card>

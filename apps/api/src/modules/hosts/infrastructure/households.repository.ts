@@ -35,7 +35,7 @@ export type HouseholdRow = {
 export type HouseholdFields = { name: string; invited: number; phone: string | null };
 
 /** Where a household is, found across functions from its link (P2b, decision 927). */
-export type HouseholdAt = { bookingId: string; organizationId: string; occasionId: string | null };
+export type HouseholdAt = { occasionId: string | null };
 
 /**
  * A function's households and their answers (P2b, decisions 926 to 929), owned by `hosts`. Read
@@ -58,50 +58,54 @@ export class HouseholdsRepository {
 
     return this.root.household.findFirst({
       where: { id, ...LIVE },
-      select: { bookingId: true, organizationId: true, occasionId: true },
+      select: { occasionId: true },
     });
   }
 
-  /** A booking's live households, in the order the family added them. */
-  live(bookingId: string, transaction?: OccasionTransaction): Promise<HouseholdRow[]> {
+  /** The function's live households, in the order the family added them. */
+  live(transaction?: OccasionTransaction): Promise<HouseholdRow[]> {
     return (transaction ?? this.prisma.client).household.findMany({
-      where: { bookingId, ...LIVE },
+      where: LIVE,
       select: ROW,
       orderBy: { createdAt: 'asc' },
     });
   }
 
-  /** Every pass a booking's households were given, removed households' included (P2c). */
-  async passOrders(bookingId: string): Promise<string[]> {
+  /** Every pass the function's households were given, removed households' included (P2c). */
+  async passOrders(): Promise<string[]> {
     const rows = await this.prisma.client.household.findMany({
-      where: { bookingId, passOrderId: { not: null } },
+      where: { passOrderId: { not: null } },
       select: { passOrderId: true },
     });
 
     return rows.flatMap(({ passOrderId }) => (passOrderId ? [passOrderId] : []));
   }
 
-  async one(bookingId: string, id: string, transaction?: OccasionTransaction) {
+  async one(id: string, transaction?: OccasionTransaction) {
     if (!isUuid(id)) {
       return null;
     }
 
     return (transaction ?? this.prisma.client).household.findFirst({
-      where: { id, bookingId, ...LIVE },
+      where: { id, ...LIVE },
       select: ROW,
     });
   }
 
-  /** One booking's changes at a time, so two adds can't pass the limit together. */
-  async lock(transaction: OccasionTransaction, bookingId: string): Promise<void> {
-    await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`booking-households:${bookingId}`}, 0))`;
+  /**
+   * One function's changes at a time, so two adds can't pass the limit together. Keyed by the
+   * function's id, which a palace's shares with its booking, as the release before 1121 keyed it.
+   */
+  async lock(transaction: OccasionTransaction, occasionId: string): Promise<void> {
+    await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`booking-households:${occasionId}`}, 0))`;
   }
 
-  countLive(transaction: OccasionTransaction, bookingId: string): Promise<number> {
-    return transaction.household.count({ where: { bookingId, ...LIVE } });
+  countLive(transaction: OccasionTransaction): Promise<number> {
+    return transaction.household.count({ where: LIVE });
   }
 
-  add(transaction: OccasionTransaction, bookingId: string, fields: HouseholdFields) {
+  /** In the organisation the function's passes are issued in, beside its booking if it has one. */
+  add(transaction: OccasionTransaction, bookingId: string | null, fields: HouseholdFields) {
     return transaction.household.create({
       data: { organizationId: this.tenant.organizationId, bookingId, ...fields },
       select: ROW,
@@ -115,9 +119,9 @@ export class HouseholdsRepository {
   }
 
   /** Removed, not deleted. False if it was already. */
-  async remove(transaction: OccasionTransaction, bookingId: string, id: string, now: Date) {
+  async remove(transaction: OccasionTransaction, id: string, now: Date) {
     const { count } = await transaction.household.updateMany({
-      where: { id, bookingId, ...LIVE },
+      where: { id, ...LIVE },
       data: { removedAt: now },
     });
 

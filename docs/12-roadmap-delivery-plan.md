@@ -733,6 +733,35 @@ commit that finishes it.
 
 **K0 exit test:** the four numbers above, and the lawyer's answer on listing vendors without a PAN.
 
+**Phase A, one account and Mine** (ADR 0014, decision 1122; proposed, for the owner's approval).
+Built next, before the rest of K1, since every family screen after it lives in the dashboard's
+personal workspace. Each slice is whole across the API, the dashboard and Mela.
+
+- [ ] A1, one way to sign in everywhere: the dashboard's sign-in and sign-up offer a code by text
+  and by email beside email and password, Google and Apple, as the storefront and Mela do (ADR
+  0012); an account with no organisation lands in **Mine**, which the workspace switcher lists
+  beside its organisations; two-step stays for the organisation roles that need it
+- [ ] A2, functions on the account: `/v1/occasions` and the family pack's routes accept an account's
+  session and reach functions through the mobiles it has proved, by a port in `core`;
+  `occasion-authorization.test.ts` runs both ways; the family proof kept only for Mela builds in
+  the field
+- [ ] A3, Mine's functions: the list (planning, past, cancelled, with filters and search), starting
+  one, and a function's console with tabs (overview, plan, ceremonies, guests, vendors and money,
+  people), a palace booking's function with its money and delegates; the storefront's `/functions`
+  and `/f` open it; Nepali and English, at a phone's width as well as a laptop's
+- [ ] A4, contacts: the account's households with its own tags; inviting by picking contacts
+  (search, tags, many at once); a household remembers its contact; a contact's history (functions,
+  answers, sagun given and received); a past function's guests kept as contacts; in the account's
+  export and erasure
+- [ ] A5, Mela on the account: its Functions from the account, the contacts picker when inviting
+- [ ] A6, the rest of the pack in Mine: the sagun book and gift table, the page from abroad; the
+  storefront keeps only the household's link, the page from abroad and the hall screen
+
+**A exit test:** a person with only a Nepali mobile signs up on the dashboard by a texted code,
+lands in Mine, plans a bratabandha there in Nepali on a phone, invites 50 households, and invites
+the same 50 to a second function by picking them; the same account opens both in Mela; no family
+screen is left on the storefront but the public ones.
+
 **K1, the family's own function.** Eight test-first slices, in this order (decision 1105, ADR 0013
 as amended). Every commit keeps the seeded palace demo working; slices 3 and 8 are the migration's
 expand and contract, with a release and the owner's test between them.
@@ -758,8 +787,10 @@ expand and contract, with a release and the owner's test between them.
   proving reach, gifts, passes and links the same before and after. Households and the function's
   event move with K1.4's passes, and the `/v1/occasions/:id` routes with K1.7's hub (1119)
 - [ ] K1.4, passes and the gate at home: the Mela-owned functions organisation; a function at home
-  issues its passes there; households and the function's event onto the occasion client, the
-  venue reading its headcount and arrivals through `OccasionCounts` (decision 1119; built, 1120); `FunctionDoor` and `TenantContext.enterFunctionDoor` so a co-host with
+  issues its passes there (built, decision 1121: the functions organisation, a home function's
+  guest list and passes, `/v1/occasions/:id/guests`, on the web and in Mela); households and the
+  function's event onto the occasion client, the venue reading its headcount and arrivals through
+  `OccasionCounts` (decision 1119; built, 1120); `FunctionDoor` and `TenantContext.enterFunctionDoor` so a co-host with
   `GATE` scans that one event and no other; `/v1/occasions/:id/gate/*`; a scanner screen in Mela
   from `@mela/door-core`, the scanner UI moved into `packages/native`
 - [x] K1.5, the plan: template tasks timed from the day, assigned to members (decision 1110, built before K1.3), and its morning reminder push to Mela (decision 1116)

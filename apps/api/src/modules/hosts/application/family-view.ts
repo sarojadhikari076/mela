@@ -1,11 +1,14 @@
 import type { FamilyBooking } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import { FamilyBookings } from '../../bookings/index.js';
 import { canDo } from '../domain/family-access.js';
 
 import { FamilyPages, summaryOf } from './family-pages.js';
 import { GuestBook } from './guest-book.js';
+import { fromBooking } from './guest-function.js';
 
 /**
  * One booking as the family's page shows it (P2a and P2b): the function, the payments for a
@@ -19,6 +22,7 @@ export class FamilyView {
     private readonly pages: FamilyPages,
     private readonly bookings: FamilyBookings,
     private readonly guests: GuestBook,
+    private readonly tenant: TenantContext,
   ) {}
 
   read(token: string | undefined, bookingId: string): Promise<FamilyBooking> {
@@ -30,7 +34,7 @@ export class FamilyView {
         plates: facts.plates,
         money: canDo(access, 'MONEY') ? await this.bookings.money(facts) : null,
         delegates: canDo(access, 'DELEGATES') ? delegates : null,
-        headcount: await this.guests.headcount(facts),
+        headcount: await this.guests.headcount(fromBooking(facts, this.tenant.organizationId)),
       };
     });
   }

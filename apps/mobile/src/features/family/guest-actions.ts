@@ -1,9 +1,4 @@
-import {
-  attempt,
-  familyGuestsControllerRemove,
-  familyGuestsControllerText,
-  type Attempt,
-} from '@mela/api-client';
+import type { Attempt } from '@mela/api-client';
 import type { HouseholdView } from '@mela/contracts';
 import { confirm, showMenu } from '@mela/native/action-menu';
 import { useToast } from '@mela/native/toast';
@@ -12,36 +7,36 @@ import { useRouter } from 'expo-router';
 import { Share } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { familyHeaders, familyKeys } from '../../shared/family/family-api';
-import type { FamilyProof } from '../../shared/family/kept-proofs';
+import type { GuestsCalls } from '../../shared/family/guests-calls';
 import { useProblemWords } from '../../shared/problem-words';
-import { api } from '../../shared/session';
 
-type GuestActionsArgs = { proof: FamilyProof; bookingId: string; familyName: string };
+type GuestActionsArgs = {
+  calls: GuestsCalls;
+  /** The message a household's link is sent in. */
+  shareText: (link: string) => string;
+  /** Whether Mela texts links for this function: a palace's, on the venue's plan (1121). */
+  canText: boolean;
+};
 
 /**
- * What the host, or a delegate with `GUESTS`, does to a household (doc 22's P2b): send its link
- * from this phone at no cost, have the venue text it once, change it, or take the invitation
- * back. Each change reads the households and the headcount again.
+ * What the host, or a member with `GUESTS`, does to a household (doc 22's P2b, decision 1121):
+ * send its link from this phone at no cost, have the venue text it once, change it, or take the
+ * invitation back. Each change reads the households and the headcount again.
  */
-export function useGuestActions({ proof, bookingId, familyName }: GuestActionsArgs) {
+export function useGuestActions({ calls, shareText, canText }: GuestActionsArgs) {
   const t = useTranslations('family.guests');
   const words = useTranslations('common');
   const problemWords = useProblemWords();
   const queryClient = useQueryClient();
   const router = useRouter();
   const { toast } = useToast();
-  const headers = familyHeaders(proof.token);
 
   const run = async (call: () => Promise<Attempt<unknown>>, done: string) => {
     const result = await call();
 
     if (result.ok) {
       toast.show({ variant: 'success', label: done });
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: familyKeys.guests(proof.phone, bookingId) }),
-        queryClient.invalidateQueries({ queryKey: familyKeys.booking(proof.phone, bookingId) }),
-      ]);
+      await Promise.all(calls.keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
     } else {
       toast.show({ variant: 'danger', label: problemWords(result) });
     }
@@ -49,21 +44,8 @@ export function useGuestActions({ proof, bookingId, familyName }: GuestActionsAr
 
   /** The household's own link, sent from this phone into WhatsApp, Viber or a message. */
   const send = (household: HouseholdView) => {
-    void Share.share({ message: t('shareText', { family: familyName, link: household.link }) });
+    void Share.share({ message: shareText(household.link) });
   };
-
-  const text = (household: HouseholdView) =>
-    run(
-      () =>
-        attempt(() =>
-          familyGuestsControllerText({
-            client: api,
-            path: { bookingId, householdId: household.id },
-            headers,
-          }),
-        ),
-      t('textedNow', { name: household.name }),
-    );
 
   const remove = (household: HouseholdView) => {
     confirm({
@@ -72,17 +54,7 @@ export function useGuestActions({ proof, bookingId, familyName }: GuestActionsAr
       yes: t('removeYes'),
       no: words('cancel'),
       onYes: () => {
-        void run(
-          () =>
-            attempt(() =>
-              familyGuestsControllerRemove({
-                client: api,
-                path: { bookingId, householdId: household.id },
-                headers,
-              }),
-            ),
-          t('removed', { name: household.name }),
-        );
+        void run(() => calls.remove(household.id), t('removed', { name: household.name }));
       },
     });
   };
@@ -91,7 +63,7 @@ export function useGuestActions({ proof, bookingId, familyName }: GuestActionsAr
     send,
     /** Everything that may be done to one household, as iOS's action sheet offers it. */
     open: (household: HouseholdView) => {
-      const canText = household.phone !== null && household.textedAt === null;
+      const textsIt = canText && household.phone !== null && household.textedAt === null;
 
       showMenu({
         title: household.name,
@@ -103,14 +75,22 @@ export function useGuestActions({ proof, bookingId, familyName }: GuestActionsAr
               send(household);
             },
           },
-          ...(canText ? [{ label: t('text'), onPress: () => void text(household) }] : []),
+          ...(textsIt
+            ? [
+                {
+                  label: t('text'),
+                  onPress: () =>
+                    void run(
+                      () => calls.text(household.id),
+                      t('textedNow', { name: household.name }),
+                    ),
+                },
+              ]
+            : []),
           {
             label: t('change'),
             onPress: () => {
-              router.push({
-                pathname: '/function/[id]/household',
-                params: { id: bookingId, householdId: household.id },
-              });
+              router.push(calls.sheet(household.id));
             },
           },
           {
