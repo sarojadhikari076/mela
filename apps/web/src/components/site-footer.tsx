@@ -15,6 +15,7 @@ const COLUMNS = [
     links: [
       { href: '/', label: 'whatsOn' },
       { href: '/find-tickets', label: 'findTickets' },
+      { href: '/functions', label: 'functions' },
       { href: '/my-data', label: 'myData' },
       { href: '/complaints', label: 'complaints' },
     ],

@@ -19,7 +19,7 @@ export class OccasionMembersRepository extends OccasionMemberLookup {
   liveMember(occasionId: string, phone: string): Promise<OccasionMemberAccess | null> {
     return this.prisma.occasionMember.findFirst({
       where: { occasionId, phone, removedAt: null },
-      select: { id: true, role: true, permissions: true },
+      select: { id: true, role: true, name: true, permissions: true },
     });
   }
 }

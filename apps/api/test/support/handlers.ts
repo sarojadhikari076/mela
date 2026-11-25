@@ -2,6 +2,7 @@ import type { INestApplicationContext } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 import type { EmailSender } from '#core/email/email-sender.js';
 import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { SmsSender } from '#core/sms/sms-sender.js';
@@ -27,7 +28,7 @@ import {
   MessagesRepository,
   PaidMessages,
 } from '../../src/modules/messaging/index.js';
-import { OccasionCodeHandler } from '../../src/modules/occasions/index.js';
+import { OccasionCodeHandler, OccasionReach } from '../../src/modules/occasions/index.js';
 import { OrdersRepository, OrderTimeline } from '../../src/modules/orders/index.js';
 import { FeatureGate, OrganizationLimits } from '../../src/modules/platform-settings/index.js';
 import { BuyerDataCodeHandler } from '../../src/modules/privacy/application/buyer-data-code.handler.js';
@@ -171,7 +172,11 @@ export function occasionCodeHandler(
   emails: EmailSender,
   sms: SmsSender,
 ) {
-  return new OccasionCodeHandler(NO_REGISTRY, lookupIssuer(app, emails, sms));
+  return new OccasionCodeHandler(
+    NO_REGISTRY,
+    lookupIssuer(app, emails, sms),
+    new OccasionReach(app.get(PrismaService, { strict: false })),
+  );
 }
 
 /**
@@ -209,6 +214,7 @@ export function accountContactHandler(
       app.get(FeatureGate, { strict: false }),
       app.get(OrganizationLimits, { strict: false }),
     ),
+    new OccasionReach(app.get(PrismaService, { strict: false })),
   );
 }
 

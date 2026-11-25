@@ -380,6 +380,19 @@ all three on every `{occasionId}` route, read from the live route list.
 /v1/occasions/:occasionId/cancel          POST, the host's alone
 /v1/occasions/:occasionId/ceremonies      POST, PLAN: a ceremony; 422 CEREMONY_LIMIT (12)
 /v1/occasions/:occasionId/ceremonies/:id  PATCH and DELETE, PLAN; 404 CEREMONY_NOT_FOUND for another function's
+/v1/occasions/:occasionId/members         GET, the host's: the host then co-hosts, with numbers. POST, the host's: {name, phone, country, permissions}; 409 MEMBER_EXISTS, 422 MEMBER_LIMIT (10), 429 MEMBER_DAILY_LIMIT (20 a host a day) (1109)
+/v1/occasions/:occasionId/members/:id     PATCH {name, permissions} and DELETE, the host's; 404 MEMBER_NOT_FOUND, 409 HOST_STAYS for the host
+/v1/occasions/:occasionId/leave           POST, any co-host: takes themselves off; 409 HOST_STAYS for the host
+/v1/occasions/:occasionId/plan            GET, any member: the tasks, undone soonest first, and the people a task can go to, by name (1110)
+/v1/occasions/:occasionId/plan/suggested  POST, PLAN: adds the kind's checklist tasks the plan lacks
+/v1/occasions/:occasionId/plan/tasks      POST, PLAN: {title, dueOn, assigneeId}; 422 PLAN_TASK_LIMIT (60), ASSIGNEE_NOT_FOUND
+/v1/occasions/:occasionId/plan/tasks/:id  PATCH {title, dueOn, assigneeId, isDone}: PLAN, or the task's own member ticking it; DELETE, PLAN
+/v1/occasions/:occasionId/vendors         GET, VENDORS: every vendor, with sums and totals only for MONEY. POST, VENDORS: {category, name, phone, agreedMinor, note}; a sum needs MONEY (1111)
+/v1/occasions/:occasionId/vendors/:id     PATCH and DELETE, VENDORS; a sum, or a vendor with payments, needs MONEY; 404 OCCASION_VENDOR_NOT_FOUND
+/v1/occasions/:occasionId/vendors/:id/payments      POST, MONEY: {amountMinor, paidOn, method, note}; 422 VENDOR_PAYMENT_LIMIT (30)
+/v1/occasions/:occasionId/vendors/:id/payments/:id  DELETE, MONEY
+/v1/occasions/:occasionId/budget          GET, MONEY: each service's planned, agreed and paid, and the totals
+/v1/occasions/:occasionId/budget/:category  PUT, MONEY: {plannedMinor}, null takes the line away
 /v1/places                                GET, public, cached a day: Nepal's provinces, districts and local levels with their ward counts
 ```
 

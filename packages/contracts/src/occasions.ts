@@ -250,7 +250,11 @@ export type UpdateOccasion = z.input<typeof updateOccasionSchema>;
 
 /** Who the reader is on the function, and so what the screens show them. */
 export const occasionAccessSchema = z.object({
+  /** The reader's own member row, which tasks are given to. */
+  memberId: z.uuid(),
   role: z.enum(OCCASION_ROLES),
+  /** The name the host gave this co-host; empty for the host. */
+  name: z.string(),
   permissions: z.array(z.enum(OCCASION_PERMISSIONS)),
 });
 

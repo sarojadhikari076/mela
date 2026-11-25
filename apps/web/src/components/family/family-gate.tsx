@@ -2,7 +2,12 @@
 
 import { ArrowLeft, ArrowRight } from '@gravity-ui/icons';
 import { Button, FieldError, Input, Label, Paragraph, Spinner, TextField } from '@heroui/react';
-import { attempt, familyControllerProve, familyControllerRequestCode } from '@mela/api-client';
+import {
+  attempt,
+  familyControllerProve,
+  familyControllerRequestCode,
+  occasionsControllerRequestCode,
+} from '@mela/api-client';
 import {
   familyCodeSchema,
   familySessionSchema,
@@ -31,15 +36,24 @@ const PhoneCountrySelect = dynamic(
 
 type Mobile = { phone: string; country: SmsCountry };
 
-export type FamilyGateProps = { onProved: (token: string) => void };
+/**
+ * What the code is for: a booking a venue made, whose number it texts only at a venue approved to
+ * text (decision 738), or a function a family starts itself, which any Nepali mobile may ask for
+ * (decision 1107). Both prove the same number, the same way.
+ */
+export type GatePurpose = 'booking' | 'function';
+
+const WORDS = { booking: 'family.gate', function: 'functions.gate' } as const;
+
+export type FamilyGateProps = { onProved: (token: string) => void; purpose?: GatePurpose };
 
 /**
  * How a family gets in (decision 922): their mobile, then the six digits texted to it. There is
  * no account and no password; the proof is kept on this phone for seven days. A deployment that
  * can text nobody says so rather than ask for a number it can't reach.
  */
-export function FamilyGate({ onProved }: FamilyGateProps) {
-  const t = useTranslations('family.gate');
+export function FamilyGate({ onProved, purpose = 'booking' }: FamilyGateProps) {
+  const t = useTranslations(WORDS[purpose]);
   const countries = useSmsCountries();
   const [mobile, setMobile] = useState<Mobile | null>(null);
 
@@ -53,31 +67,32 @@ export function FamilyGate({ onProved }: FamilyGateProps) {
       {mobile ? (
         <CodeStep
           mobile={mobile}
+          purpose={purpose}
           onBack={() => {
             setMobile(null);
           }}
           onProved={onProved}
         />
       ) : (
-        <PhoneStep countries={countries} onSent={setMobile} />
+        <PhoneStep countries={countries} purpose={purpose} onSent={setMobile} />
       )}
     </div>
   );
 }
 
 /** Asks for a code, and says what went wrong, or null once one is on its way. */
-function useRequestCode() {
+function useRequestCode(purpose: GatePurpose) {
   const t = useTranslations('family');
   const language = languageOf(useLocale());
   const problemText = useProblemText();
 
   return async ({ phone, country }: Mobile): Promise<string | null> => {
+    const body = { phone, country, language };
     const result = await attempt(
       () =>
-        familyControllerRequestCode({
-          client: browserApi,
-          body: { phone, country, language },
-        }),
+        purpose === 'function'
+          ? occasionsControllerRequestCode({ client: browserApi, body })
+          : familyControllerRequestCode({ client: browserApi, body }),
       t('unreachable'),
     );
 
@@ -85,11 +100,15 @@ function useRequestCode() {
   };
 }
 
-type PhoneStepProps = { countries: readonly SmsCountry[]; onSent: (mobile: Mobile) => void };
+type PhoneStepProps = {
+  countries: readonly SmsCountry[];
+  purpose: GatePurpose;
+  onSent: (mobile: Mobile) => void;
+};
 
-function PhoneStep({ countries, onSent }: PhoneStepProps) {
-  const t = useTranslations('family.gate');
-  const requestCode = useRequestCode();
+function PhoneStep({ countries, purpose, onSent }: PhoneStepProps) {
+  const t = useTranslations(WORDS[purpose]);
+  const requestCode = useRequestCode(purpose);
   const [country, setCountry] = useState<SmsCountry>(
     countries.includes('NP') ? 'NP' : (countries[0] ?? 'NP'),
   );
@@ -168,13 +187,19 @@ function PhoneStep({ countries, onSent }: PhoneStepProps) {
   );
 }
 
-type CodeStepProps = { mobile: Mobile; onBack: () => void; onProved: (token: string) => void };
+type CodeStepProps = {
+  mobile: Mobile;
+  purpose: GatePurpose;
+  onBack: () => void;
+  onProved: (token: string) => void;
+};
 
 /** Six slots that send the code the moment the last is filled, as Find my tickets' do (868). */
-function CodeStep({ mobile, onBack, onProved }: CodeStepProps) {
+function CodeStep({ mobile, purpose, onBack, onProved }: CodeStepProps) {
   const t = useTranslations('family');
+  const words = useTranslations(WORDS[purpose]);
   const problemText = useProblemText();
-  const requestCode = useRequestCode();
+  const requestCode = useRequestCode(purpose);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isVerifying, setVerifying] = useState(false);
@@ -185,7 +210,7 @@ function CodeStep({ mobile, onBack, onProved }: CodeStepProps) {
     const parsed = familyCodeSchema.safeParse(typed);
 
     if (!parsed.success) {
-      setError(t('gate.codeError'));
+      setError(words('codeError'));
 
       return;
     }
@@ -230,13 +255,13 @@ function CodeStep({ mobile, onBack, onProved }: CodeStepProps) {
       }}
     >
       <Paragraph className="text-muted" size="sm">
-        {t('gate.codeSent', { phone: contactShown(mobile) })}
+        {words('codeSent', { phone: contactShown(mobile) })}
       </Paragraph>
       <CodeEntry
         error={error}
         isDisabled={isVerifying}
         isTexted
-        label={t('gate.code')}
+        label={words('code')}
         value={code}
         onChange={(typed) => {
           setCode(typed);
@@ -245,12 +270,12 @@ function CodeStep({ mobile, onBack, onProved }: CodeStepProps) {
         onComplete={(typed) => void verify(typed)}
       />
       <Button fullWidth isPending={isVerifying} size="lg" type="submit">
-        {t('gate.open')}
+        {words('open')}
       </Button>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <Button size="sm" variant="tertiary" onPress={onBack}>
           <ArrowLeft aria-hidden />
-          {t('gate.back')}
+          {words('back')}
         </Button>
         <ResendCode onResend={() => requestCode(mobile)} />
       </div>

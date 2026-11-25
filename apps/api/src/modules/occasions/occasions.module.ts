@@ -8,13 +8,23 @@ import { PlacesModule } from '../places/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { TicketingModule, TicketingWorkerModule } from '../ticketing/index.js';
 
+import { OccasionMoneyController } from './api/occasion-money.controller.js';
+import { OccasionPeopleController } from './api/occasion-people.controller.js';
+import { OccasionPlanController } from './api/occasion-plan.controller.js';
 import { OccasionsController } from './api/occasions.controller.js';
 import { CeremoniesService } from './application/ceremonies.service.js';
+import { MembersService } from './application/members.service.js';
+import { MoneyService } from './application/money.service.js';
 import { OccasionCodeHandler, OccasionCodes } from './application/occasion-codes.js';
+import { OccasionReach } from './application/occasion-reach.js';
 import { OccasionsService } from './application/occasions.service.js';
+import { PlanService } from './application/plan.service.js';
 import { SaaitFinderService } from './application/saait-finder.js';
+import { MembersRepository } from './infrastructure/members.repository.js';
+import { MoneyRepository } from './infrastructure/money.repository.js';
 import { OccasionMembersRepository } from './infrastructure/occasion-members.repository.js';
 import { OccasionsRepository } from './infrastructure/occasions.repository.js';
+import { PlanRepository } from './infrastructure/plan.repository.js';
 
 /**
  * A family's functions (doc 24, ADR 0013): occasions, their ceremonies and their members, reached
@@ -23,13 +33,24 @@ import { OccasionsRepository } from './infrastructure/occasions.repository.js';
  */
 @Module({
   imports: [PlacesModule, PlatformSettingsModule, TicketingModule],
-  controllers: [OccasionsController],
+  controllers: [
+    OccasionsController,
+    OccasionPeopleController,
+    OccasionPlanController,
+    OccasionMoneyController,
+  ],
   providers: [
     BotCheckService,
     CeremoniesService,
+    MembersRepository,
+    MembersService,
+    MoneyRepository,
+    MoneyService,
     OccasionCodes,
     OccasionsRepository,
     OccasionsService,
+    PlanRepository,
+    PlanService,
     SaaitFinderService,
     OccasionMembersRepository,
     { provide: OccasionMemberLookup, useExisting: OccasionMembersRepository },
@@ -37,9 +58,19 @@ import { OccasionsRepository } from './infrastructure/occasions.repository.js';
 })
 export class OccasionsModule {}
 
+/**
+ * Whether a number belongs to any function, for `buyers` and `hosts`' code handlers, with no
+ * routes, so importing it adds no door of its own.
+ */
+@Module({
+  providers: [OccasionReach],
+  exports: [OccasionReach],
+})
+export class OccasionReachModule {}
+
 /** The worker's side: it texts the code a family starts its first function with (decision 1107). */
 @Module({
   imports: [OutboxWorkerModule, TicketingWorkerModule],
-  providers: [OccasionCodeHandler],
+  providers: [OccasionCodeHandler, OccasionReach],
 })
 export class OccasionsWorkerModule {}

@@ -31,6 +31,11 @@ function createOccasionClient(prisma: PrismaService, context: OccasionContext) {
   });
 }
 
+type OccasionClient = ReturnType<typeof createOccasionClient>;
+
+/** Hand this to a repository's writes that must succeed together, inside one function. */
+export type OccasionTransaction = Parameters<Parameters<OccasionClient['$transaction']>[0]>[0];
+
 /**
  * The only way a repository reaches a function's rows once the function is in context (ADR 0013).
  * No transaction spans this and the tenant client, as each refuses the other's models, so a step
@@ -38,7 +43,7 @@ function createOccasionClient(prisma: PrismaService, context: OccasionContext) {
  */
 @Injectable()
 export class OccasionPrismaService {
-  readonly client: ReturnType<typeof createOccasionClient>;
+  readonly client: OccasionClient;
 
   constructor(prisma: PrismaService, context: OccasionContext) {
     this.client = createOccasionClient(prisma, context);

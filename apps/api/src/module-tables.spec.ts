@@ -79,7 +79,15 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   media: ['Media'],
   messaging: ['Message'],
   notifications: ['Device'],
-  occasions: ['Ceremony', 'Occasion', 'OccasionMember'],
+  occasions: [
+    'BudgetLine',
+    'Ceremony',
+    'Occasion',
+    'OccasionMember',
+    'OccasionVendor',
+    'PlanTask',
+    'VendorPayment',
+  ],
   orders: ['Order', 'OrderAnswer', 'OrderEvent', 'OrderItem'],
   organizations: ['EventStaff', 'Invitation', 'Member', 'Organization'],
   // Writes through `orders`, `payouts` and `invoices`, and owns nothing (decision 1077).

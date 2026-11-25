@@ -201,21 +201,7 @@ export class BuyerDataService {
         ...row,
         createdAt: row.createdAt.toISOString(),
       })),
-      occasions: occasions.map(({ role, occasion }) => ({
-        role,
-        kind: occasion.kind,
-        title: occasion.title,
-        status: occasion.status,
-        date: dayOf(occasion.date),
-        guestEstimate: occasion.guestEstimate,
-        budgetMinor: occasion.budgetMinor === null ? null : Number(occasion.budgetMinor),
-        ceremonies: occasion.ceremonies.map(({ kind, name, date }) => ({
-          kind,
-          name,
-          date: dayOf(date),
-        })),
-        createdAt: occasion.createdAt.toISOString(),
-      })),
+      occasions: occasions.map(exportedOccasion),
     };
   }
 }
@@ -223,4 +209,35 @@ export class BuyerDataService {
 /** A `@db.Date` as the calendar day it holds. */
 function dayOf(date: Date | null): string | null {
   return date === null ? null : date.toISOString().slice(0, 10);
+}
+
+type ExportedOccasionRow = Awaited<ReturnType<BuyerDataRepository['occasionsFor']>>[number];
+
+/** A function the number belongs to, as its export writes it (K1.1 to K1.6). */
+function exportedOccasion({ role, occasion }: ExportedOccasionRow) {
+  return {
+    role,
+    kind: occasion.kind,
+    title: occasion.title,
+    status: occasion.status,
+    date: dayOf(occasion.date),
+    guestEstimate: occasion.guestEstimate,
+    budgetMinor: occasion.budgetMinor === null ? null : Number(occasion.budgetMinor),
+    ceremonies: occasion.ceremonies.map(({ kind, name, date }) => ({
+      kind,
+      name,
+      date: dayOf(date),
+    })),
+    tasks: occasion.tasks.map(({ key, title, doneAt }) => ({
+      key,
+      title,
+      done: doneAt !== null,
+    })),
+    vendors: occasion.vendors.map(({ agreedMinor, payments, ...vendor }) => ({
+      ...vendor,
+      agreedMinor: agreedMinor === null ? null : Number(agreedMinor),
+      paidMinor: payments.reduce((total, { amountMinor }) => total + Number(amountMinor), 0),
+    })),
+    createdAt: occasion.createdAt.toISOString(),
+  };
 }

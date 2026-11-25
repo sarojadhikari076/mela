@@ -4,6 +4,7 @@ import type { OccasionPermission, OccasionRole } from '@mela/contracts';
 export type OccasionMemberAccess = {
   id: string;
   role: OccasionRole;
+  name: string;
   permissions: readonly OccasionPermission[];
 };
 

@@ -119,7 +119,7 @@ describe('starting a function (K1.1)', () => {
       guestEstimate: 300,
       budgetMinor: null,
       currency: 'NPR',
-      access: { role: 'HOST', permissions: [...OCCASION_PERMISSIONS] },
+      access: { role: 'HOST', name: '', permissions: [...OCCASION_PERMISSIONS] },
     });
     expect(occasion.ceremonies.map(({ kind, date }) => [kind, date])).toEqual([
       ['BRATABANDHA', day],

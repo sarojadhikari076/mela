@@ -216,6 +216,20 @@ export class BuyerDataRepository {
               select: { kind: true, name: true, date: true },
               orderBy: { position: 'asc' },
             },
+            tasks: {
+              select: { key: true, title: true, doneAt: true },
+              orderBy: { position: 'asc' },
+            },
+            vendors: {
+              select: {
+                category: true,
+                name: true,
+                phone: true,
+                agreedMinor: true,
+                payments: { select: { amountMinor: true } },
+              },
+              orderBy: { createdAt: 'asc' },
+            },
           },
         },
       },

@@ -20,7 +20,7 @@ type OccasionDoorArgs = {
   handler: () => ReturnType<typeof occasionCodeHandler>;
 };
 
-type Method = 'post' | 'patch' | 'delete';
+type Method = 'post' | 'put' | 'patch' | 'delete';
 
 const DAY_MS = 86_400_000;
 

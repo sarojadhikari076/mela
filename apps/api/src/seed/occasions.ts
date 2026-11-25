@@ -1,3 +1,4 @@
+import { PLAN_TEMPLATES } from '@mela/contracts';
 import type { PrismaClient } from '@mela/db';
 import { dateInNepal } from '@mela/i18n';
 
@@ -29,7 +30,7 @@ type SeededFunction = {
  * One family planning its functions with no venue booked (K1.1, doc 24), so the owner sees each
  * state: a home bratabandha with its day and place, a wedding with no day yet, and a puja it
  * cancelled. Days count from the seed's own day, so the bratabandha is always still to come.
- * Writes nothing once the family has a function.
+ * Writes no function once the family has one, but gives the bratabandha its plan and money.
  */
 const FUNCTIONS: SeededFunction[] = [
   {
@@ -65,18 +66,81 @@ const FUNCTIONS: SeededFunction[] = [
   },
 ];
 
-export async function seedOccasions(prisma: PrismaClient): Promise<void> {
-  if (await prisma.occasionMember.findFirst({ where: { phone: FUNCTIONS_HOST_PHONE } })) {
+/**
+ * The Pokharels' bratabandha planned as a family would have it a few weeks out: its checklist with
+ * the first two tasks done, the pandit and the caterer added by hand with what was agreed, and an
+ * advance paid to the pandit. Added to a function that has none yet, so a database seeded before
+ * K1.5 gets them too.
+ */
+async function seedPlanAndMoney(prisma: PrismaClient, occasionId: string, now: number) {
+  if ((await prisma.planTask.count({ where: { occasionId } })) === 0) {
+    await prisma.planTask.createMany({
+      data: PLAN_TEMPLATES.BRATABANDHA.map(({ key, daysBefore }, position) => ({
+        occasionId,
+        key,
+        daysBefore,
+        position,
+        doneAt: position < 2 ? new Date(now - (2 - position) * DAY_MS) : null,
+      })),
+    });
+  }
+
+  if ((await prisma.occasionVendor.count({ where: { occasionId } })) > 0) {
     return;
   }
 
+  const pandit = await prisma.occasionVendor.create({
+    data: {
+      occasionId,
+      category: 'PANDIT',
+      name: 'हरि प्रसाद अधिकारी',
+      phone: '+9779840000003',
+      agreedMinor: BigInt(25_000 * 100),
+      note: 'व्रतबन्धको बिहान ६ बजे',
+    },
+  });
+
+  await prisma.vendorPayment.create({
+    data: {
+      occasionId,
+      vendorId: pandit.id,
+      amountMinor: BigInt(10_000 * 100),
+      paidOn: new Date(`${dateInNepal(new Date(now - 3 * DAY_MS))}T00:00:00Z`),
+      method: 'CASH',
+      note: 'अग्रिम',
+    },
+  });
+  await prisma.occasionVendor.create({
+    data: {
+      occasionId,
+      category: 'CATERING',
+      name: 'Valley Caterers',
+      agreedMinor: BigInt(320_000 * 100),
+    },
+  });
+  await prisma.budgetLine.create({
+    data: { occasionId, category: 'CATERING', plannedMinor: BigInt(350_000 * 100) },
+  });
+}
+
+export async function seedOccasions(prisma: PrismaClient): Promise<void> {
   const now = Date.now();
+  const hosted = await prisma.occasionMember.findFirst({
+    where: { phone: FUNCTIONS_HOST_PHONE, role: 'HOST', occasion: { kind: 'BRATABANDHA' } },
+    select: { occasionId: true },
+  });
+
+  if (hosted) {
+    await seedPlanAndMoney(prisma, hosted.occasionId, now);
+
+    return;
+  }
 
   for (const seeded of FUNCTIONS) {
     const day =
       seeded.daysAhead === null ? null : dateInNepal(new Date(now + seeded.daysAhead * DAY_MS));
 
-    await prisma.occasion.create({
+    const created = await prisma.occasion.create({
       data: {
         kind: seeded.kind,
         title: seeded.title,
@@ -97,5 +161,9 @@ export async function seedOccasions(prisma: PrismaClient): Promise<void> {
         },
       },
     });
+
+    if (seeded.kind === 'BRATABANDHA') {
+      await seedPlanAndMoney(prisma, created.id, now);
+    }
   }
 }

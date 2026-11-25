@@ -178,6 +178,17 @@ const exportedOccasionSchema = z.object({
   ceremonies: z.array(
     z.object({ kind: z.string(), name: z.string(), date: z.iso.date().nullable() }),
   ),
+  /** The plan's tasks, and the vendors the family added with what it paid them (K1.5, K1.6). */
+  tasks: z.array(z.object({ key: orNull(z.string()), title: z.string(), done: z.boolean() })),
+  vendors: z.array(
+    z.object({
+      category: z.string(),
+      name: z.string(),
+      phone: z.string(),
+      agreedMinor: z.int().nullable(),
+      paidMinor: z.int(),
+    }),
+  ),
   createdAt: z.iso.datetime(),
 });
 

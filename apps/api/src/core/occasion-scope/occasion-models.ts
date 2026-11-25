@@ -5,9 +5,13 @@
  * schema as a tenant's, an occasion's or the platform's, so a new table is never left undecided.
  */
 export const OCCASION_MODELS: Readonly<Record<string, string>> = {
+  BudgetLine: 'occasionId',
   Ceremony: 'occasionId',
   Occasion: 'id',
   OccasionMember: 'occasionId',
+  OccasionVendor: 'occasionId',
+  PlanTask: 'occasionId',
+  VendorPayment: 'occasionId',
 };
 
 /**

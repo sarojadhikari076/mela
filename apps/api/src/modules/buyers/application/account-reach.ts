@@ -5,6 +5,7 @@ import { EnvService } from '#core/config/env.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { FamilyReach, signFamilySession } from '../../hosts/index.js';
+import { OccasionReach } from '../../occasions/index.js';
 import { OrdersRepository, signOrder } from '../../orders/index.js';
 
 import { AccountContacts, type AccountHolder } from './account-contacts.js';
@@ -23,6 +24,7 @@ export class AccountReach {
     private readonly contacts: AccountContacts,
     private readonly buyerOrders: OrdersRepository,
     private readonly families: FamilyReach,
+    private readonly occasions: OccasionReach,
     private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
@@ -56,7 +58,7 @@ export class AccountReach {
   }
 
   /**
-   * A session for each proved mobile with a booking, as its texted code would have given, carrying
+   * A session for each proved mobile with a booking or a function (K1.2), as its texted code would have given, carrying
    * when the mobile was really proved (decision 1059): the sagun ledger asks for a proof from the
    * last day, which a session made today from a code typed months ago is not. The mobile it signs
    * in with has no proof date here, so its session never counts as fresh for the ledger.
@@ -68,9 +70,7 @@ export class AccountReach {
       'phone' in contact ? [{ phone: contact.phone, provedAt }] : [],
     );
     const reached = await Promise.all(
-      phones.map(async (reach) =>
-        (await this.families.bookingsOf(reach.phone)).length > 0 ? reach : null,
-      ),
+      phones.map(async (reach) => ((await this.opensAFamilyPage(reach.phone)) ? reach : null)),
     );
 
     return {
@@ -82,5 +82,12 @@ export class AccountReach {
           return { phone, token, expiresAt: expiresAt.toISOString() };
         }),
     };
+  }
+
+  /** A palace booking the number is on, or a function it belongs to. */
+  private async opensAFamilyPage(phone: string): Promise<boolean> {
+    return (
+      (await this.occasions.reaches(phone)) || (await this.families.bookingsOf(phone)).length > 0
+    );
   }
 }

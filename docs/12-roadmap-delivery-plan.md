@@ -737,7 +737,7 @@ commit that finishes it.
 as amended). Every commit keeps the seeded palace demo working; slices 3 and 8 are the migration's
 expand and contract, with a release and the owner's test between them.
 
-- [ ] K1.1, places and starting a function: `places` (7 provinces, 77 districts, 753 local levels,
+- [x] K1.1, places and starting a function (decisions 1107 and 1108; the storefront's `/functions`, Mela's screens with K1.7): `places` (7 provinces, 77 districts, 753 local levels,
   their wards, from MoFAGA's list, checked in with its source); the `occasions` module with
   `Occasion`, `Ceremony` and `OccasionMember`; `core/occasion-scope` (the occasion-scoped client
   over `OCCASION_MODELS`, `@RequireOccasion`, `OccasionGuard`) beside the tenant client, sharing
@@ -745,7 +745,7 @@ expand and contract, with a release and the owner's test between them.
   occasion's or the platform's; `POST` and `GET /v1/occasions` with the family proof; ceremony
   templates by kind; the saait finder; `occasion-authorization.test.ts` derived from the OpenAPI
   routes
-- [ ] K1.2, co-hosts: the host as a `HOST` member row; `OccasionReach` replacing `FamilyReach`'s
+- [x] K1.2, co-hosts (decision 1109; `OccasionReach` reads functions, and takes in the bookings' reach with K1.3): the host as a `HOST` member row; `OccasionReach` replacing `FamilyReach`'s
   booking-only reach; texted codes only once the host has proved their number, with a daily cap
   per host; ten co-hosts at most, held under a lock
 - [ ] K1.3, moving the family pack (expand): an occasion for every booking with family data,
@@ -759,9 +759,9 @@ expand and contract, with a release and the owner's test between them.
   issues its passes there; `FunctionDoor` and `TenantContext.enterFunctionDoor` so a co-host with
   `GATE` scans that one event and no other; `/v1/occasions/:id/gate/*`; a scanner screen in Mela
   from `@mela/door-core`, the scanner UI moved into `packages/native`
-- [ ] K1.5, the plan: template tasks timed from the day, assigned to members, a daily reminder push
-- [ ] K1.6, the budget and vendors added by hand: `BudgetLine`, `OccasionVendor` and its payments,
-  booked and paid totals, the one claim text with the host's consent (decision 1093)
+- [x] K1.5, the plan: template tasks timed from the day, assigned to members (decision 1110, built before K1.3; the daily reminder push comes with K1.7's phone screens)
+- [x] K1.6, the budget and vendors added by hand: `BudgetLine`, `OccasionVendor` and its payments,
+  booked and paid totals (decision 1111; the claim text with the host's consent waits for K2's pages)
 - [ ] K1.7, palace bookings and the hub: a booking links to the host's occasion only on an
   unambiguous match, else makes one; each venue's card on the function; Mela's Home tab and the
   function hub (overview, plan, vendors, guests, money, sagun, abroad), and the same on the web

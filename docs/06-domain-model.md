@@ -243,6 +243,18 @@ schema as a tenant's, an occasion's or the platform's.
 | `ceremony` | A part of the function: `kind` (`ceremony_kind`), `name` (the family's own, required for `OTHER`: `ceremony_other_is_named`), `date`, `start_minute` and `end_minute` (minutes of the day, the end after the start: `ceremony_minutes_in_day`), `place` (free text), `position`. Started from the kind's template (`CEREMONY_TEMPLATES`), each dated from the function's day, and moved with it |
 | `occasion_member` | The people it belongs to: `role` (`HOST`, `COHOST`), `name`, `phone` (E.164, `occasion_member_phone_e164`), `permissions` (`occasion_permission[]`: `PLAN`, `VENDORS`, `MONEY`, `GUESTS`, `GATE`, `GIFT_TABLE`, `GIFTS`), `removed_at`. One live row a number on a function (`occasion_member_live_phone_key`) and one live host (`occasion_member_live_host_key`), both partial unique indexes. The host holds every permission whatever the row says |
 
+`plan_task` (K1.5, decision 1110) holds the plan: `key` (`plan_task_key`, a template's task,
+worded by the screens) or `title` (the family's own; `plan_task_named` asks one), `days_before`
+(a template's timing from the function's day) or `due_on` (a date the family set, which wins),
+`assignee_id` with a composite key to `occasion_member(id, occasion_id)` and `ON DELETE SET NULL
+(assignee_id)`, `done_at`, `position`; one task a template key a function.
+
+`occasion_vendor`, `vendor_payment` and `budget_line` (K1.6, decision 1111) keep its money as a
+record: a vendor the family added (`category` as `vendor_category`, `name`, `phone` in E.164 or
+empty, `agreed_minor` bigint paisa to Rs 100 crore), each payment recorded against it under the
+composite key `(vendor_id, occasion_id)` (`amount_minor` from 1 paisa, `paid_on`, `method` as
+`vendor_payment_method`), and one planned sum a service (`PK(occasion_id, category)`).
+
 A number may host twenty functions in planning at once, counted under an advisory lock on the
 number. Erasure of a proved number deletes the functions it hosts, with their ceremonies and
 co-hosts, and its member rows on others' (ADR 0013).

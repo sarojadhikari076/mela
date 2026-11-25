@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { FamilyAccessModule } from '../hosts/index.js';
 import { IssuesModule } from '../issues/index.js';
+import { OccasionReachModule } from '../occasions/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { PrivacyModule } from '../privacy/index.js';
 import { TicketingModule } from '../ticketing/index.js';
@@ -16,7 +17,14 @@ import { BuyerContactsRepository } from './infrastructure/buyer-contacts.reposit
 
 /** Buyer accounts (ADR 0012): what an account proved, and the orders and pages that reaches. */
 @Module({
-  imports: [FamilyAccessModule, IssuesModule, OrdersModule, PrivacyModule, TicketingModule],
+  imports: [
+    FamilyAccessModule,
+    OccasionReachModule,
+    IssuesModule,
+    OrdersModule,
+    PrivacyModule,
+    TicketingModule,
+  ],
   controllers: [AccountController, AccountDataController, AccountIssuesController],
   providers: [AccountContacts, AccountData, AccountReach, BuyerContactsRepository],
 })

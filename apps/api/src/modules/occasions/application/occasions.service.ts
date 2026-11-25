@@ -20,6 +20,7 @@ import {
   OccasionNotPlanningError,
   OccasionPlaceRequiredError,
 } from '../domain/occasion-errors.js';
+import { missingTemplateTasks } from '../domain/plan-order.js';
 import {
   dayOf,
   toCeremony,
@@ -70,9 +71,10 @@ export class OccasionsService {
       this.context.phone,
       values,
       templatedCeremonies(values.kind, values.date),
+      missingTemplateTasks(values.kind, new Set()),
     );
 
-    return toOccasion(started, { role: 'HOST', permissions: [] });
+    return toOccasion(started, { id: started.hostId, role: 'HOST', name: '', permissions: [] });
   }
 
   async list(): Promise<OccasionList> {

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
 import { FamilyReach } from '../../hosts/index.js';
+import { OccasionReach } from '../../occasions/index.js';
 import { OrdersRepository } from '../../orders/index.js';
 import { LookupCodeIssuer } from '../../ticketing/index.js';
 
@@ -30,6 +31,7 @@ export class AccountContactCodeHandler implements OnModuleInit {
     private readonly issuer: LookupCodeIssuer,
     private readonly orders: OrdersRepository,
     private readonly families: FamilyReach,
+    private readonly occasions: OccasionReach,
   ) {}
 
   onModuleInit(): void {
@@ -55,6 +57,11 @@ export class AccountContactCodeHandler implements OnModuleInit {
 
     // A mobile only a palace booking knows is texted as the family's own code would be: only for a
     // venue staff approved to text, so a booking can't make Mela text a stranger (decision 738).
-    return 'phone' in contact && this.families.mayBeTexted(contact.phone);
+    // A function's member proved their number with a code already, or a proved host added them.
+    return (
+      'phone' in contact &&
+      ((await this.occasions.reaches(contact.phone)) ||
+        (await this.families.mayBeTexted(contact.phone)))
+    );
   }
 }

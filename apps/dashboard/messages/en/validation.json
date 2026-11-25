@@ -167,6 +167,8 @@
     "lookAhead": "Look at most {count, number, count} days ahead",
     "chooseHome": "Choose where the home is",
     "nameCeremony": "Name this ceremony",
-    "endAfterStart": "End after it starts"
+    "endAfterStart": "End after it starts",
+    "sayWhatToDo": "Say what to do",
+    "enterPaid": "Enter what was paid"
   }
 }

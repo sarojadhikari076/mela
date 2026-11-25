@@ -6,6 +6,7 @@ import { FamilyBookingsModule } from '../bookings/index.js';
 import { FamilyReach, DelegatesRepository } from '../hosts/index.js';
 import { IdentityModule } from '../identity/index.js';
 import { PushModule } from '../notifications/index.js';
+import { OccasionReachModule } from '../occasions/index.js';
 import { OrdersWorkerModule } from '../orders/index.js';
 import { PlatformSettingsModule } from '../platform-settings/index.js';
 import { TicketingWorkerModule } from '../ticketing/index.js';
@@ -24,6 +25,7 @@ import { BuyerPushFacts } from './infrastructure/buyer-push-facts.js';
   imports: [
     FamilyBookingsModule,
     IdentityModule,
+    OccasionReachModule,
     OrdersWorkerModule,
     OutboxWorkerModule,
     PlatformSettingsModule,

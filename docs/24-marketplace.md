@@ -35,7 +35,16 @@ day and moved with it, and the family adds, changes or removes its own. The numb
 it is the host, a member row holding every permission; K1.2 adds co-hosts. Nepal's 753 local
 levels and their wards are reference data (`places`), and a function reaches its members only, on
 its own scope (ADR 0013, decision 1107). The seed's Pokharel family (`9841000004`) has a home
-bratabandha in Budhanilkantha, a wedding with no day yet, and a cancelled puja.
+bratabandha in Budhanilkantha, a wedding with no day yet, and a cancelled puja. On the storefront
+(decision 1108), `/functions` lists a number's functions, `/functions/new` starts one (the day
+from the kind's saait days, the municipality searched by name, the budget in lakh), and
+`/functions/<id>` shows it with its ceremonies, each edited in a sheet. The host adds up to ten
+co-hosts by name and mobile, each with the permissions the host chooses, and sends them the
+function's link; a co-host proves their own number and sees only what they were given (K1.2,
+decision 1109). The plan is the kind's checklist timed from the day, and the family's own
+tasks, each given to someone who ticks it off (K1.5, decision 1110). Every vendor of the function is in one
+list with what was agreed and each payment recorded, against a budget by service (K1.6,
+decision 1111).
 
 ## The idea
 

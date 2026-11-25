@@ -19,12 +19,22 @@ export const dayOf = (date: Date | null): string | null =>
 export const dateOf = (day: string | null): Date | null =>
   day === null ? null : new Date(`${day}T00:00:00Z`);
 
-export type MemberAccess = { role: OccasionRole; permissions: readonly OccasionPermission[] };
+export type MemberAccess = {
+  id: string;
+  role: OccasionRole;
+  name: string;
+  permissions: readonly OccasionPermission[];
+};
 
 /** The host holds every permission, whatever the row lists (ADR 0013). */
-const accessOf = ({ role, permissions }: MemberAccess) => ({
-  role,
-  permissions: role === 'HOST' ? [...OCCASION_PERMISSIONS] : [...permissions],
+export const permissionsOf = ({ role, permissions }: Pick<MemberAccess, 'role' | 'permissions'>) =>
+  role === 'HOST' ? [...OCCASION_PERMISSIONS] : [...permissions];
+
+const accessOf = (member: MemberAccess) => ({
+  memberId: member.id,
+  role: member.role,
+  name: member.name,
+  permissions: permissionsOf(member),
 });
 
 export function toOccasionSummary(row: OccasionRow, member: MemberAccess): OccasionSummary {

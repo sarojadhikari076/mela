@@ -10,6 +10,8 @@ import { PhoneNotTextableError } from '#core/sms/sms-errors.js';
 
 import { LookupCodeIssuer, LookupContacts } from '../../ticketing/index.js';
 
+import { OccasionReach } from './occasion-reach.js';
+
 export const OCCASION_CODE_REQUESTED_TOPIC = 'occasion_code.requested';
 
 /** The country a function is planned in, whose mobiles may ask for a code to start one. */
@@ -53,16 +55,18 @@ export class OccasionCodes {
 }
 
 /**
- * Texts it, in the worker, to a Nepali mobile only, within every limit a buyer's number has: one
- * live code a number, a minute between codes, the number's hourly and daily caps and Mela's daily
- * ceiling (decisions 803 and 814). The person typing the number is the one who will hold it, as at
- * any sign-up, so no venue's approval is asked, as decision 738 asks of a number a venue wrote.
+ * Texts it, in the worker, to a Nepali mobile, or to a number abroad that a proved host added to
+ * their function (K1.2, decision 1109), within every limit a buyer's number has: one live code a
+ * number, a minute between codes, the number's hourly and daily caps and Mela's daily ceiling
+ * (decisions 803 and 814). The person typing the number is the one who will hold it, as at any
+ * sign-up, so no venue's approval is asked, as decision 738 asks of a number a venue wrote.
  */
 @Injectable()
 export class OccasionCodeHandler implements OnModuleInit {
   constructor(
     private readonly registry: DomainEventRegistry,
     private readonly issuer: LookupCodeIssuer,
+    private readonly reach: OccasionReach,
   ) {}
 
   onModuleInit(): void {
@@ -76,7 +80,7 @@ export class OccasionCodeHandler implements OnModuleInit {
       phone,
       purpose: 'family',
       language,
-      isKnown: () => Promise.resolve(phone.startsWith(NEPAL_PREFIX)),
+      isKnown: async () => phone.startsWith(NEPAL_PREFIX) || (await this.reach.reaches(phone)),
       tag: 'occasion-code',
     });
   }

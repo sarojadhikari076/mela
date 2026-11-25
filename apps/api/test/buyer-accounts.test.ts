@@ -1,4 +1,8 @@
-import { accountContactListSchema, accountOrdersSchema } from '@mela/contracts';
+import {
+  accountContactListSchema,
+  accountFamilySessionsSchema,
+  accountOrdersSchema,
+} from '@mela/contracts';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -203,5 +207,27 @@ describe('a buyer account', () => {
   it('answers nothing to someone signed out', async () => {
     await http().get('/v1/account/orders').expect(401);
     await http().get('/v1/account/contacts').expect(401);
+  });
+});
+
+describe('a buyer account and a family’s functions (K1.2)', () => {
+  it('opens a family session for a proved mobile that hosts a function (K1.2)', async () => {
+    const account = await createAccount(phoneSale.app);
+    const phone = nextNumber();
+
+    await phoneSale.prisma.occasion.create({
+      data: {
+        kind: 'PASNI',
+        setting: 'UNDECIDED',
+        members: { create: { role: 'HOST', phone: e164(phone) } },
+      },
+    });
+    await proveMobile(account, phone);
+
+    const { items } = accountFamilySessionsSchema.parse(
+      (await as(account).get('/family-sessions').expect(200)).body,
+    );
+
+    expect(items.map((item) => item.phone)).toEqual([e164(phone)]);
   });
 });

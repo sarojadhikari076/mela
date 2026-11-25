@@ -97,6 +97,9 @@ model Occasion {
   wardOf     Ward?            @relation(fields: [localLevelId, ward], references: [localLevelId, number], onDelete: Restrict, map: "occasion_ward_fkey")
   ceremonies Ceremony[]
   members    OccasionMember[]
+  tasks      PlanTask[]
+  vendors    OccasionVendor[]
+  budget     BudgetLine[]
 
   @@index([localLevelId])
   @@index([date])
@@ -139,10 +142,119 @@ model OccasionMember {
   updatedAt   DateTime             @updatedAt @map("updated_at") @db.Timestamptz
   removedAt   DateTime?            @map("removed_at") @db.Timestamptz
 
-  occasion Occasion @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+  occasion Occasion   @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+  tasks    PlanTask[]
 
   @@unique([id, occasionId])
   @@index([occasionId])
   @@index([phone])
   @@map("occasion_member")
+}
+
+enum PlanTaskKey {
+  FIX_DAY
+  BOOK_PANDIT
+  BOOK_VENUE
+  BOOK_PHOTO
+  BOOK_MAKEUP
+  BOOK_DECOR
+  BOOK_CATERING
+  BOOK_MUSIC
+  BUY_CLOTHES
+  BUY_PUJA_ITEMS
+  PRINT_CARDS
+  INVITE_GUESTS
+  CONFIRM_COUNT
+  PAY_BALANCES
+
+  @@map("plan_task_key")
+}
+
+// One thing to do before the function (K1.5): the template's, worded by its key and timed in days
+// before the function's day, or the family's own words and date. Assigned to one of the function's
+// members, whom the composite key keeps to this function; a member erased takes only the
+// assignment with them (`ON DELETE SET NULL (assignee_id)`, written in the migration).
+model PlanTask {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  occasionId String       @map("occasion_id") @db.Uuid
+  key        PlanTaskKey?
+  title      String       @default("")
+  daysBefore Int?         @map("days_before") @db.SmallInt
+  dueOn      DateTime?    @map("due_on") @db.Date
+  assigneeId String?      @map("assignee_id") @db.Uuid
+  doneAt     DateTime?    @map("done_at") @db.Timestamptz
+  position   Int          @db.SmallInt
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  occasion Occasion        @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+  assignee OccasionMember? @relation(fields: [assigneeId, occasionId], references: [id, occasionId], onDelete: SetNull, map: "plan_task_assignee_fkey")
+
+  @@unique([occasionId, key])
+  @@index([occasionId])
+  @@index([assigneeId])
+  @@map("plan_task")
+}
+
+enum VendorPaymentMethod {
+  CASH
+  BANK
+  WALLET
+  CHEQUE
+  OTHER
+
+  @@map("vendor_payment_method")
+}
+
+// A vendor of the function the family added by hand (K1.6, decision 1111): who, for what, and what
+// was agreed. Mela texts nobody from here; claiming a page from it is K2's (decision 1093).
+model OccasionVendor {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  occasionId  String         @map("occasion_id") @db.Uuid
+  category    VendorCategory
+  name        String
+  // E.164, or empty: the family's note of who to call.
+  phone       String         @default("")
+  agreedMinor BigInt?        @map("agreed_minor")
+  note        String         @default("")
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  occasion Occasion        @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+  payments VendorPayment[]
+
+  @@unique([id, occasionId])
+  @@index([occasionId])
+  @@map("occasion_vendor")
+}
+
+// What the family paid a vendor, as they record it: a record, never money Mela held (1088).
+model VendorPayment {
+  id          String              @id @default(uuid(7)) @db.Uuid
+  occasionId  String              @map("occasion_id") @db.Uuid
+  vendorId    String              @map("vendor_id") @db.Uuid
+  amountMinor BigInt              @map("amount_minor")
+  paidOn      DateTime            @map("paid_on") @db.Date
+  method      VendorPaymentMethod
+  note        String              @default("")
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz
+
+  vendor OccasionVendor @relation(fields: [vendorId, occasionId], references: [id, occasionId], onDelete: Cascade, map: "vendor_payment_vendor_fkey")
+
+  @@index([vendorId])
+  @@index([occasionId])
+  @@map("vendor_payment")
+}
+
+// What the family plans to spend on one category, against which agreed and paid are shown.
+model BudgetLine {
+  occasionId   String         @map("occasion_id") @db.Uuid
+  category     VendorCategory
+  plannedMinor BigInt         @map("planned_minor")
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  occasion Occasion @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+
+  @@id([occasionId, category])
+  @@map("budget_line")
 }

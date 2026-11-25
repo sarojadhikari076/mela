@@ -2,6 +2,7 @@ import {
   MAX_PLANNING_OCCASIONS,
   type CeremonyValues,
   type CreateOccasionValues,
+  type PlanTaskKey,
   type UpdateOccasion,
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
@@ -16,6 +17,7 @@ import { OccasionLimitError } from '../domain/occasion-errors.js';
 import { dateOf, type CeremonyRow, type MemberAccess, type OccasionRow } from './occasion-rows.js';
 
 export type StartedOccasion = { occasion: OccasionRow; ceremonies: CeremonyRow[] };
+export type CreatedOccasion = StartedOccasion & { hostId: string };
 export type ReachedOccasion = { occasion: OccasionRow; member: MemberAccess };
 
 const byPosition = { orderBy: [{ position: 'asc' as const }, { createdAt: 'asc' as const }] };
@@ -41,7 +43,8 @@ export class OccasionsRepository {
     phone: string,
     input: CreateOccasionValues,
     ceremonies: readonly TemplatedCeremony[],
-  ): Promise<StartedOccasion> {
+    tasks: readonly { key: PlanTaskKey; daysBefore: number }[],
+  ): Promise<CreatedOccasion> {
     return this.prisma.$transaction(async (transaction) => {
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`occasion-start:${phone}`}))`;
 
@@ -71,12 +74,15 @@ export class OccasionsRepository {
               position,
             })),
           },
+          tasks: {
+            create: tasks.map(({ key, daysBefore }, position) => ({ key, daysBefore, position })),
+          },
         },
-        include: { ceremonies: byPosition },
+        include: { ceremonies: byPosition, members: { select: { id: true } } },
       });
-      const { ceremonies: rows, ...row } = occasion;
+      const { ceremonies: rows, members, ...row } = occasion;
 
-      return { occasion: row, ceremonies: rows };
+      return { occasion: row, ceremonies: rows, hostId: members[0]?.id ?? '' };
     });
   }
 
