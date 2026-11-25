@@ -28,6 +28,7 @@ Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **MN*
 | Feature | Pri | Milestone |
 |---|---|---|
 | Sign up with email, Google, Apple, or passkey | M | M1 |
+| Anyone signs up or in on the dashboard by a code texted to a mobile or emailed, and with no organisation lands in Mine, their own workspace (ADR 0014, decision 1123) | M | A1 |
 | Reset a forgotten password from an emailed link | M | M1 |
 | Change a password while signed in, or add one to a Google or Apple account | M | M1 |
 | Create organization, profile, logo, brand colour | M | M1 |

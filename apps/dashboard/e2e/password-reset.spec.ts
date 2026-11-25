@@ -72,7 +72,7 @@ test('a forgotten password is reset from an emailed link, which works once', asy
   await expect(page.getByText("That email or password isn't right.")).toBeVisible();
 
   await signIn(page, email, NEW_PASSWORD);
-  await expect(page).toHaveURL('/organizations/new');
+  await expect(page).toHaveURL('/mine');
 
   // Used once, so the same link is refused.
   await page.goto(link);
@@ -121,7 +121,7 @@ test('a signed-in person changes their password on Security', async ({ page, bro
   const otherPage = await other.newPage();
 
   await signIn(otherPage, email, OLD_PASSWORD);
-  await expect(otherPage).toHaveURL('/organizations/new');
+  await expect(otherPage).toHaveURL('/mine');
 
   await page.goto('/account/security');
 
@@ -164,5 +164,5 @@ test('a signed-in person changes their password on Security', async ({ page, bro
   await signIn(page, email, OLD_PASSWORD);
   await expect(page.getByText("That email or password isn't right")).toBeVisible();
   await signIn(page, email, NEW_PASSWORD);
-  await expect(page).toHaveURL('/organizations/new');
+  await expect(page).toHaveURL('/mine');
 });

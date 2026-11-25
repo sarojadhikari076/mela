@@ -18,9 +18,12 @@ setup('sign in as the seeded admin', async ({ page }) => {
   await page.context().storageState({ path: STORAGE_STATE });
 });
 
-setup('a new organiser has to create an organisation first', async ({ page }) => {
+setup('a new organiser starts in Mine and creates an organisation from it', async ({ page }) => {
   await signUpAndConfirm(page, { name: NAME, email: organiserEmail(), password: PASSWORD });
+  // An organisation's pages need one; without, the person is in Mine (decision 1123).
   await page.goto('/events');
+  await expect(page).toHaveURL('/mine');
+  await page.getByRole('link', { name: 'Set it up' }).first().click();
   await expect(page).toHaveURL('/organizations/new');
 
   // The country sets pounds, where the Stripe account opens (decisions 433, 763).

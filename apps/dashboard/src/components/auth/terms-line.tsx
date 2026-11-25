@@ -26,7 +26,11 @@ export async function TermsLine({ kind = 'account' }: TermsLineProps) {
 
   return (
     <Paragraph className="text-xs text-muted">
-      {t.rich('terms', { terms: link('/organiser-terms'), privacy: link('/privacy') })}
+      {t.rich('terms', {
+        // An account is anyone's (decision 1123); the organiser's terms come with an organisation.
+        terms: link(kind === 'account' ? '/terms' : '/organiser-terms'),
+        privacy: link('/privacy'),
+      })}
     </Paragraph>
   );
 }

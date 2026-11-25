@@ -128,7 +128,7 @@ export function SocialSignIn({
       </div>
       <div className="flex items-center gap-3 text-xs text-muted">
         <Separator className="flex-1" />
-        {t('orEmail')}
+        {t('or')}
         <Separator className="flex-1" />
       </div>
     </div>

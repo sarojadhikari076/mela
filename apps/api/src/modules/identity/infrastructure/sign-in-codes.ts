@@ -2,6 +2,7 @@ import {
   DEFAULT_LANGUAGE,
   SMS_COUNTRY_CODES,
   languageOf,
+  standInEmailOf,
   type Language,
   type SmsCountry,
 } from '@mela/contracts';
@@ -47,9 +48,7 @@ const CLOSED_PHONE_PATHS: readonly string[] = [
  * reserved (RFC 2606), so nothing is ever delivered to it, and it is never confirmed, so it reaches
  * no orders. Erased buyers' addresses end the same way (decision 319).
  */
-function placeholderEmail(phone: string): string {
-  return `${phone.replace(/^\+/, '')}@phone.invalid`;
-}
+const placeholderEmail = standInEmailOf;
 
 type Body = Record<string, unknown> | null | undefined;
 

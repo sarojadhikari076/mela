@@ -1,11 +1,12 @@
 'use client';
 
 import { PersonPlus } from '@gravity-ui/icons';
-import { Paragraph } from '@heroui/react';
+import { Button, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PASSWORD_MIN_LENGTH, signUpSchema, type SignUpInput } from '@mela/contracts';
 import { Form, FormTextField, PendingButton, Problem, useFocusOnChange } from '@mela/ui';
 import type { Route } from 'next';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
@@ -17,6 +18,7 @@ import { useResolver } from '../../lib/browser/use-resolver';
 import { TextLink } from '../../shared/text-link';
 
 import { AuthHeader } from './auth-header';
+import { CodeSignIn } from './code-sign-in';
 import { ConfirmEmailStep } from './confirm-email-step';
 import { usePasswordSignIn } from './use-password-sign-in';
 
@@ -34,7 +36,8 @@ const RESOLVER = zodResolver(signUpSchema);
  * Name, email and password, then the emailed code on the same screen (decision 761). The values
  * stay in the form, so "Change email" comes back to them and the code step can sign in after.
  */
-export function SignUpForm({ next = '/', before, after }: SignUpFormProps) {
+/** Email and password, the way a business has signed up (decision 761). */
+function PasswordSignUp({ next = '/', before, after, switchWay }: PasswordSignUpProps) {
   const t = useTranslations('auth');
   const { runAuthCall } = useAuthCalls();
   const signIn = usePasswordSignIn({ next, adding: false });
@@ -124,6 +127,54 @@ export function SignUpForm({ next = '/', before, after }: SignUpFormProps) {
           {t('signUp.submit')}
         </PendingButton>
       </Form>
+      {switchWay}
+      {after}
+    </>
+  );
+}
+
+type PasswordSignUpProps = SignUpFormProps & { switchWay: ReactNode };
+
+/**
+ * Making an account (ADR 0014, decision 1123): a code to a mobile or address first, as a family
+ * comes, which makes the account when it comes back; or an email and password, as a business has.
+ */
+export function SignUpForm({ next = '/', before, after }: SignUpFormProps) {
+  const t = useTranslations('auth');
+  const router = useRouter();
+  const [isByCode, setIsByCode] = useState(true);
+  const switchWay = (
+    <Button
+      className="self-start"
+      size="sm"
+      variant="tertiary"
+      onPress={() => {
+        setIsByCode(!isByCode);
+      }}
+    >
+      {isByCode ? t('code.withPassword') : t('code.withCode')}
+    </Button>
+  );
+
+  if (!isByCode) {
+    return <PasswordSignUp after={after} before={before} next={next} switchWay={switchWay} />;
+  }
+
+  return (
+    <>
+      <AuthHeader heading={t('signUp.heading')} lead={t('signUp.lead')} />
+      {before}
+      <CodeSignIn
+        onSignedIn={() => {
+          router.replace(next);
+          router.refresh();
+        }}
+        onUsePassword={() => {
+          // An account already on a team: it signs in with its password.
+          router.push(`/sign-in${nextQuery(next)}` as Route);
+        }}
+      />
+      {switchWay}
       {after}
     </>
   );

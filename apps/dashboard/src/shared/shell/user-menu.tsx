@@ -19,7 +19,7 @@ import {
   DropdownTrigger,
   Label,
 } from '@heroui/react';
-import type { OrganizationRole, PlatformRole } from '@mela/contracts';
+import { phoneOfStandIn, type OrganizationRole, type PlatformRole } from '@mela/contracts';
 import { initials } from '@mela/i18n';
 import { ThemeSegment } from '@mela/ui';
 import { useRouter } from 'next/navigation';
@@ -107,19 +107,32 @@ export type UserMenuProps = {
   shape?: 'avatar' | 'block';
 };
 
-function BlockTrigger({ name, role }: Pick<UserMenuProps, 'name' | 'role'>) {
+type MonogramProps = { name: string };
+
+/** The name's initials, or a figure for an account with no name yet, never a number's "+". */
+function Monogram({ name }: MonogramProps) {
+  const letters = initials(name);
+
+  return (
+    <AvatarFallback>{letters ? letters : <Person aria-hidden className="size-4" />}</AvatarFallback>
+  );
+}
+
+type BlockTriggerProps = Pick<UserMenuProps, 'name' | 'role'> & { shownName: string };
+
+function BlockTrigger({ name, shownName, role }: BlockTriggerProps) {
   const roles = useTranslations('roles');
   const { isCollapsed } = useSidebar();
 
   return (
     <>
       <AvatarRoot className="shrink-0" size="sm">
-        <AvatarFallback>{initials(name)}</AvatarFallback>
+        <Monogram name={name} />
       </AvatarRoot>
       {!isCollapsed && (
         <>
           <span className="flex min-w-0 flex-1 flex-col text-start">
-            <span className="truncate text-sm font-medium">{name}</span>
+            <span className="truncate text-sm font-medium">{shownName}</span>
             {role && <span className="truncate text-xs text-muted">{roles(role)}</span>}
           </span>
           <ChevronsExpandVertical aria-hidden className="size-4 shrink-0 text-muted" />
@@ -203,11 +216,14 @@ export function UserMenu({
   const { isCollapsed } = useSidebar();
   const { others, canSignOutOfThis, onAction } = useUserMenuActions(email, doorUrl);
   const isBlock = shape === 'block';
+  // An account made by a texted code has a stand-in address and, at first, no name (1123).
+  const contact = phoneOfStandIn(email) ?? email;
+  const shownName = name.trim() || contact;
 
   return (
     <DropdownRoot>
       <DropdownTrigger
-        aria-label={t('menuFor', { name })}
+        aria-label={t('menuFor', { name: shownName })}
         className={
           isBlock
             ? `flex min-h-12 w-full min-w-0 items-center gap-2.5 rounded-lg outline-none hover:bg-default focus-visible:ring-2 focus-visible:ring-focus ${isCollapsed ? 'justify-center' : 'px-2'}`
@@ -215,10 +231,10 @@ export function UserMenu({
         }
       >
         {isBlock ? (
-          <BlockTrigger name={name} role={role} />
+          <BlockTrigger name={name} role={role} shownName={shownName} />
         ) : (
           <AvatarRoot size="sm">
-            <AvatarFallback>{initials(name)}</AvatarFallback>
+            <Monogram name={name} />
           </AvatarRoot>
         )}
       </DropdownTrigger>
@@ -226,7 +242,7 @@ export function UserMenu({
         className="w-72 max-w-[calc(100vw-1rem)]"
         placement={isBlock ? 'top start' : 'bottom end'}
       >
-        <SignedInAs email={email} name={name} role={role} />
+        <SignedInAs email={contact} name={shownName} role={role} />
         <PreferenceRows />
         <DropdownMenu aria-label={t('account')} onAction={onAction}>
           <DropdownSection>

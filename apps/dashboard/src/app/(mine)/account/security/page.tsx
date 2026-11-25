@@ -1,5 +1,10 @@
 import { getApiClient, getSignInMethods } from '@mela/api-client';
-import { needsTwoFactor, TWO_FACTOR_ROLES, type SignedInDevice } from '@mela/contracts';
+import {
+  needsTwoFactor,
+  phoneOfStandIn,
+  TWO_FACTOR_ROLES,
+  type SignedInDevice,
+} from '@mela/contracts';
 import { formatDateIn } from '@mela/i18n';
 import { Problem } from '@mela/ui';
 import type { Metadata } from 'next';
@@ -75,6 +80,8 @@ export default async function SecurityPage({ searchParams }: SecurityPageProps) 
     user.twoFactor.enforced &&
     user.hasPassword &&
     memberships.some(({ role }) => TWO_FACTOR_ROLES.some((needed) => needed === role));
+  // An account made by a texted code signs in by it, with a stand-in address (decision 1123).
+  const mobile = phoneOfStandIn(user.email);
   const t = await getTranslations('security');
   const providerError = providerErrorMessage(error, await getTranslations('auth.provider'));
 
@@ -87,13 +94,15 @@ export default async function SecurityPage({ searchParams }: SecurityPageProps) 
       )}
       {providerError && <Problem message={providerError} />}
 
-      <PasswordPanel email={user.email} hasPassword={user.hasPassword} />
+      <PasswordPanel email={user.email} hasPassword={user.hasPassword} mobile={mobile} />
       <TwoFactorPanel
+        byMobile={mobile !== null}
         hasPassword={user.hasPassword}
         isEnabled={user.twoFactor.enabled}
         isRequired={isRequired}
       />
-      <ConnectedAccountsPanel methods={methods} />
+      {/* Google and Apple link only to a matching address (decision 248), which a mobile's lacks. */}
+      {mobile === null && <ConnectedAccountsPanel methods={methods} />}
       <SignedInDevicesPanel devices={await deviceRows(devices)} />
     </div>
   );

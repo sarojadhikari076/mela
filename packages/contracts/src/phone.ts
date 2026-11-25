@@ -60,3 +60,20 @@ export const smsNumberFields = {
   phone: phoneSchema,
   country: z.enum(SMS_COUNTRY_CODES),
 };
+
+/**
+ * The address an account made by a texted code is given until it adds a real one (decision 1034):
+ * its mobile's digits at a domain that can never receive mail. No screen shows it (decision 1123).
+ */
+export const STAND_IN_EMAIL_DOMAIN = 'phone.invalid';
+
+export function standInEmailOf(phone: string): string {
+  return `${phone.replace(/^\+/, '')}@${STAND_IN_EMAIL_DOMAIN}`;
+}
+
+/** The mobile a stand-in address stands for, as `+9779812345678`; null for a real address. */
+export function phoneOfStandIn(email: string): string | null {
+  const [digits, domain] = email.split('@');
+
+  return domain === STAND_IN_EMAIL_DOMAIN && digits && /^\d+$/.test(digits) ? `+${digits}` : null;
+}

@@ -38,6 +38,10 @@ export async function createOrganisation(
   page: Page,
   { name, offers = 'Events', country = 'United Kingdom' }: NewOrganisation,
 ): Promise<void> {
+  if (!page.url().endsWith('/organizations/new')) {
+    await page.goto('/organizations/new');
+  }
+
   // A dev server can still be hydrating here, and text typed before that doesn't reach the form:
   // the address under the name follows it only once it has.
   await expect(async () => {
@@ -59,6 +63,8 @@ export async function signUpAndConfirm(
   { name, email, password }: SignUpArgs,
 ): Promise<void> {
   await page.goto('/sign-up');
+  // A code comes first, as a family signs up (decision 1123); a business may use a password.
+  await page.getByRole('button', { name: 'Use a password instead' }).click();
   await page.getByLabel('Your name').fill(name);
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password').fill(password);
@@ -68,5 +74,6 @@ export async function signUpAndConfirm(
     .getByRole('textbox')
     .first()
     .fill(await emailedCode(page, email));
-  await expect(page).toHaveURL('/organizations/new');
+  // An account with no organisation lands in Mine, its own workspace (decision 1123).
+  await expect(page).toHaveURL('/mine');
 }

@@ -11,5 +11,5 @@ export default async function AuthLayout({ children }: AuthLayoutProps) {
     redirect('/');
   }
 
-  return <AuthShell>{children}</AuthShell>;
+  return <AuthShell canChooseLanguage>{children}</AuthShell>;
 }

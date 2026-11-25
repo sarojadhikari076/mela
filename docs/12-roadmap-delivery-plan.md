@@ -733,14 +733,15 @@ commit that finishes it.
 
 **K0 exit test:** the four numbers above, and the lawyer's answer on listing vendors without a PAN.
 
-**Phase A, one account and Mine** (ADR 0014, decision 1122; proposed, for the owner's approval).
+**Phase A, one account and Mine** (ADR 0014, decision 1122; approved by the owner, 25 Nov).
 Built next, before the rest of K1, since every family screen after it lives in the dashboard's
 personal workspace. Each slice is whole across the API, the dashboard and Mela.
 
-- [ ] A1, one way to sign in everywhere: the dashboard's sign-in and sign-up offer a code by text
-  and by email beside email and password, Google and Apple, as the storefront and Mela do (ADR
-  0012); an account with no organisation lands in **Mine**, which the workspace switcher lists
-  beside its organisations; two-step stays for the organisation roles that need it
+- [x] A1, one way to sign in everywhere (decision 1123): the dashboard's sign-in and sign-up offer
+  a code by text and by email beside email and password, Google and Apple; an account with no
+  organisation lands in **Mine**, which the workspace switcher lists beside its organisations;
+  two-step stays for the organisation roles that need it. Google and Apple on the storefront and
+  in the apps are still to build (doc 20)
 - [ ] A2, functions on the account: `/v1/occasions` and the family pack's routes accept an account's
   session and reach functions through the mobiles it has proved, by a port in `core`;
   `occasion-authorization.test.ts` runs both ways; the family proof kept only for Mela builds in

@@ -159,9 +159,14 @@ function AddPassword({ email }: AddPasswordProps) {
   );
 }
 
-export type PasswordPanelProps = { email: string; hasPassword: boolean };
+export type PasswordPanelProps = {
+  email: string;
+  hasPassword: boolean;
+  /** An account made by a texted code, which signs in by it and has no address (decision 1123). */
+  mobile?: string | null;
+};
 
-export function PasswordPanel({ email, hasPassword }: PasswordPanelProps) {
+export function PasswordPanel({ email, hasPassword, mobile = null }: PasswordPanelProps) {
   const t = useTranslations('security.password');
   const [isChanging, setIsChanging] = useState(false);
   const heading = useFocusOnChange(isChanging);
@@ -187,7 +192,9 @@ export function PasswordPanel({ email, hasPassword }: PasswordPanelProps) {
         )
       }
     >
-      {!hasPassword ? (
+      {!hasPassword && mobile ? (
+        <Paragraph size="sm">{t('byMobile', { mobile })}</Paragraph>
+      ) : !hasPassword ? (
         <AddPassword email={email} />
       ) : isChanging ? (
         <ChangePasswordForm

@@ -1,6 +1,6 @@
 # 0014. One account for everyone, and a personal workspace in the dashboard for families
 
-**Status:** Proposed · Log: 1122
+**Status:** Accepted · Log: 1122
 
 ## Context
 

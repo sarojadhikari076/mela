@@ -10,7 +10,7 @@ import type { EventChoice } from '../../lib/event-choice';
 import { requestTime } from '../../lib/event-summary';
 import { SIDEBAR_COOKIE, SIDEBAR_EVENT_COOKIE } from '../../lib/navigation';
 import { getEventChoices } from '../../lib/server/event-directory';
-import { isOwnPage, signInReturningHere } from '../../lib/server/return-path';
+import { signInReturningHere } from '../../lib/server/return-path';
 import {
   getActiveMembership,
   getBell,
@@ -24,7 +24,6 @@ import { LiveIndicator } from '../../shared/live/live-indicator';
 import { LiveProvider } from '../../shared/live/live-provider';
 import { PlanProvider } from '../../shared/plan/plan-provider';
 import { QueryProvider } from '../../shared/query/query-provider';
-import { BareShell } from '../../shared/shell/bare-shell';
 import { BottomNav } from '../../shared/shell/bottom-nav';
 import { CommandPalette } from '../../shared/shell/command-palette';
 import { EventNav } from '../../shared/shell/event-nav';
@@ -130,17 +129,9 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
   const [memberships, active, cookieStore] = session;
 
   if (!active) {
-    // Their own account and how they sign in need no organisation. Everything else does.
-    if (await isOwnPage()) {
-      return (
-        <BareShell email={user.email} name={user.name}>
-          {/* As in the full shell, so an account page's reads share one cache (decision 1070). */}
-          <QueryProvider>{children}</QueryProvider>
-        </BareShell>
-      );
-    }
-
-    redirect('/organizations/new');
+    // Everything here is an organisation's; a person with none is in Mine (decision 1123). Never
+    // decided by the page asked for: Next reuses a layout's answer across the pages under it.
+    redirect('/mine');
   }
 
   const { sellsTickets, canEditEvents, canReadOrders } = ticketingFor(active);

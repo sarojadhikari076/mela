@@ -19,9 +19,16 @@ export type TwoFactorPanelProps = {
   hasPassword: boolean;
   /** A role this person holds needs it, so turning it off locks them out of that organisation. */
   isRequired: boolean;
+  /** Signs in by a code to this mobile, which already asks for the phone (decision 1123). */
+  byMobile?: boolean;
 };
 
-export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactorPanelProps) {
+export function TwoFactorPanel({
+  isEnabled,
+  hasPassword,
+  isRequired,
+  byMobile = false,
+}: TwoFactorPanelProps) {
   const t = useTranslations('security.twoFactor');
   const { runAuthCall, runAuthCallFor } = useAuthCalls();
   const router = useRouter();
@@ -95,7 +102,9 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
 
   let body;
 
-  if (!hasPassword) {
+  if (!hasPassword && byMobile) {
+    body = <Paragraph size="sm">{t('byMobile')}</Paragraph>;
+  } else if (!hasPassword) {
     body = <Paragraph size="sm">{t('providerOnly')}</Paragraph>;
   } else if (step.kind === 'password') {
     body = (
@@ -169,7 +178,12 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
   }
 
   return (
-    <Panel action={status} description={t('description')} headingRef={heading} title={t('title')}>
+    <Panel
+      action={byMobile ? undefined : status}
+      description={t('description')}
+      headingRef={heading}
+      title={t('title')}
+    >
       {body}
     </Panel>
   );

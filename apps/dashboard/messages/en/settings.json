@@ -289,6 +289,7 @@
       "changed": "Password changed. Other devices are signed out.",
       "linkSent": "We’ve emailed a link to {email}. Open it within 30 minutes to choose a password.",
       "none": "You sign in with Google or Apple, so there’s no password. To add one, we email a link to {email}.",
+      "byMobile": "You sign in with a code texted to {mobile}, so there’s no password to remember.",
       "emailLink": "Email me a link"
     },
     "twoFactor": {
@@ -301,6 +302,7 @@
       "turnedOff": "Two-step verification is off",
       "turnedOn": "Two-step verification is on",
       "providerOnly": "You sign in with Google or Apple, so they check it’s you. Turn on 2-step verification in that account to protect it.",
+      "byMobile": "Each sign-in already needs a code texted to your mobile, so nobody gets in without your phone.",
       "enabledRequired": "Your role needs it, so turning it off asks you to set it up again.",
       "newCodes": "New backup codes",
       "turnOff": "Turn off",
@@ -366,6 +368,7 @@
       "title": "Profile",
       "name": "Your name",
       "email": "Email",
+      "mobile": "Mobile",
       "saved": "Name saved"
     },
     "preferences": {
@@ -403,6 +406,7 @@
       "question": "Delete your account?",
       "body": "You’ll be signed out everywhere. This can’t be undone.",
       "email": "Type your email to confirm",
+      "mobile": "Type your mobile number to confirm",
       "cancel": "Keep account",
       "confirm": "Delete account",
       "blocked": "Transfer or close these first:"

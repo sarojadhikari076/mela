@@ -2,7 +2,16 @@ import { Logo } from '@mela/ui';
 import { HeroField } from '@mela/ui/hero-field';
 import type { ReactNode } from 'react';
 
-export type AuthShellProps = { children: ReactNode };
+import { AuthLanguage } from './auth-language';
+
+export type AuthShellProps = {
+  children: ReactNode;
+  /**
+   * Signed out, where the browser's choice is the language (decision 1123). Not where someone may
+   * be signed in, since their account's language would win and the switch would do nothing.
+   */
+  canChooseLanguage?: boolean;
+};
 
 /**
  * The frame of every page someone reaches before or instead of the dashboard.
@@ -14,7 +23,7 @@ export type AuthShellProps = { children: ReactNode };
  * Signing in is Mela's own surface, so the accent stays the house red (doc 04): there is
  * no organiser yet to be branded for.
  */
-export function AuthShell({ children }: AuthShellProps) {
+export function AuthShell({ children, canChooseLanguage = false }: AuthShellProps) {
   return (
     <main
       className="relative grid min-h-dvh place-items-center overflow-hidden px-4 py-12"
@@ -33,7 +42,10 @@ export function AuthShell({ children }: AuthShellProps) {
       />
       {/* Above both, and the field takes no pointer events of its own. */}
       <div className="relative flex w-full max-w-sm flex-col gap-8">
-        <Logo />
+        <div className="flex items-center justify-between gap-4">
+          <Logo />
+          {canChooseLanguage && <AuthLanguage />}
+        </div>
         {children}
       </div>
     </main>

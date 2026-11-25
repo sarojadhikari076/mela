@@ -17,7 +17,7 @@ async function signInElsewhere(browser: Browser, email: string) {
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL('/organizations/new');
+  await expect(page).toHaveURL('/mine');
 
   return { context, page };
 }

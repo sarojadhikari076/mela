@@ -61,7 +61,9 @@
     "activity": "Activity",
     "preferences": "Preferences",
     "notificationSettings": "Notifications",
-    "organisations": "Organisations"
+    "organisations": "Organisations",
+    "mine": "Mine",
+    "mineHome": "Home"
   },
   "account": {
     "menu": "Account menu",
@@ -174,7 +176,10 @@
       "noMatch": "No events match that.",
       "placeholder": "Choose an event",
       "new": "New event"
-    }
+    },
+    "mine": "Mine",
+    "mineDetail": "Your functions, family and tickets",
+    "workspace": "Workspace: {name}. Switch workspace"
   },
   "auth": {
     "signIn": {
@@ -191,7 +196,7 @@
     "signUp": {
       "metaTitle": "Create your account",
       "heading": "Create your account",
-      "lead": "Sell tickets or take hall bookings.",
+      "lead": "Plan your family’s functions, sell tickets, or take hall bookings.",
       "haveAccount": "Already have an account? <link>Sign in</link>",
       "name": "Your name",
       "passwordHint": "At least {count, number, count} characters.",
@@ -233,7 +238,7 @@
     "social": {
       "continueWith": "Continue with {provider}",
       "signUpWith": "Sign up with {provider}",
-      "orEmail": "or with your email"
+      "or": "or"
     },
     "errors": {
       "byCode": {
@@ -255,7 +260,10 @@
         "INVALID_OTP": "That code isn't right. Check it and try again.",
         "OTP_EXPIRED": "That code has expired. We've sent a new one.",
         "TOO_MANY_ATTEMPTS": "Too many tries. Ask for a new code.",
-        "EMAIL_NOT_VERIFIED": "Confirm your email to sign in."
+        "EMAIL_NOT_VERIFIED": "Confirm your email to sign in.",
+        "SIGN_IN_WITH_PASSWORD": "This account signs in with its password and two-step, as a team’s does.",
+        "OTP_NOT_FOUND": "That code has run out. Send a new one.",
+        "ACCOUNT_DISABLED": "This account is disabled. Contact Mela’s support."
       },
       "unreachable": "We couldn't reach the server. Check your connection and try again.",
       "tooManyAttempts": "Too many attempts. Wait a minute, then try again."
@@ -275,7 +283,7 @@
       "lead": "Sign in to another account. You'll stay signed in to this one, and can switch between them from the account menu.",
       "back": "Back to the dashboard"
     },
-    "terms": "By continuing you agree to the <terms>Organiser terms</terms> and <privacy>Privacy notice</privacy>.",
+    "terms": "By continuing you agree to Mela’s <terms>terms</terms> and <privacy>privacy notice</privacy>.",
     "confirmEmail": {
       "heading": "Check your email",
       "lead": "We sent a 6-digit code to {email}.",
@@ -286,6 +294,29 @@
       "resent": "New code sent.",
       "changeEmail": "Change email",
       "verified": "Email confirmed. Sign in to carry on."
+    },
+    "code": {
+      "withCode": "Use a code instead",
+      "withPassword": "Use a password instead",
+      "by": "Send the code to",
+      "byPhone": "Mobile",
+      "byEmail": "Email",
+      "phone": "Mobile number",
+      "phoneHint": "A code comes by text. No password needed.",
+      "phoneError": "Enter a mobile number, like 98XXXXXXXX",
+      "country": "Country",
+      "email": "Email",
+      "emailError": "Enter an email address like you@example.com",
+      "send": "Send me a code",
+      "codeHeading": "Enter your code",
+      "codeLeadPhone": "We texted a 6-digit code to {phone}. It works for 10 minutes.",
+      "codeLeadEmail": "We emailed a 6-digit code to {email}. It works for 10 minutes, and may be in spam.",
+      "code": "6-digit code",
+      "resend": "Send a new code",
+      "resendIn": "Send a new code in {seconds}s",
+      "sent": "A new code is on its way.",
+      "back": "Use another number or address",
+      "newHere": "New to Mela? The code makes your account."
     }
   },
   "charts": {
@@ -430,5 +461,26 @@
     "notMemberHeading": "This link is for another team",
     "notMemberLead": "You're not on the team it opens. Ask its owner for an invitation.",
     "back": "Back to the dashboard"
+  },
+  "mine": {
+    "metaTitle": "Mine",
+    "welcome": "Welcome, {name}",
+    "welcomeNoName": "Welcome to Mela",
+    "lead": "Your family’s functions, the people you invite, and your tickets, in one place.",
+    "nameTitle": "What should we call you?",
+    "nameLead": "Your name goes on the invitations you send and the functions you plan.",
+    "name": "Your name",
+    "nameSave": "Save",
+    "nameSaved": "Saved.",
+    "nameError": "Enter your name",
+    "start": "What would you like to do?",
+    "planTitle": "Plan a family function",
+    "planLead": "A wedding, bratabandha, pasni or puja: the plan, the guests and the money in one place.",
+    "plan": "Plan a function",
+    "ticketsTitle": "Sell tickets for an event",
+    "ticketsLead": "A concert, a festival or a night out, with tickets that scan at the door.",
+    "venueTitle": "Run a party palace or venue",
+    "venueLead": "Halls, saait days, holds and payments, for your team.",
+    "business": "Set it up"
   }
 }
