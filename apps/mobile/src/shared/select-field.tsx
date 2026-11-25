@@ -4,8 +4,6 @@ import {
 } from '@mela/native/ui/select-field';
 import { useTranslations } from 'use-intl';
 
-export type { SelectOptionItem } from '@mela/native/ui/select-field';
-
 /** The phone's picker field (decision 1015) in Mela's own words. */
 export function SelectField(props: Omit<SelectFieldProps, 'words'>) {
   const t = useTranslations('select');
