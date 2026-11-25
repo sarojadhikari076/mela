@@ -1,0 +1,96 @@
+import { describe, expect, it, jest } from '@jest/globals';
+import type { Occasion, OccasionPlan, OccasionVendorList, PlanTask } from '@mela/contracts';
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import { renderScreen } from '../../../test/render';
+
+import { OccasionScreen } from './occasion-screen';
+
+const task = (id: string, change: Partial<PlanTask> = {}): PlanTask => ({
+  id,
+  key: null,
+  title: id,
+  due: null,
+  daysBefore: null,
+  assignee: null,
+  doneAt: null,
+  ...change,
+});
+
+const pasni = (access: Occasion['access']): Occasion => ({
+  id: '0f3f6d1e-5b9c-4c41-9d0e-3b2f8e7a1c55',
+  kind: 'PASNI',
+  title: '',
+  status: 'PLANNING',
+  date: null,
+  setting: 'HOME',
+  place: { localLevelId: 316, ward: 4 },
+  guestEstimate: 120,
+  budgetMinor: null,
+  currency: 'NPR',
+  venueBooked: false,
+  access,
+  ceremonies: [],
+  createdAt: '2026-11-24T00:00:00.000Z',
+});
+
+const plan = (tasks: PlanTask[]): OccasionPlan => ({ tasks, people: [] });
+
+function show(occasion: Occasion, tasks: PlanTask[], vendors: OccasionVendorList | null = null) {
+  const onTick = jest.fn();
+
+  return {
+    onTick,
+    render: () =>
+      renderScreen(
+        <OccasionScreen
+          isRefreshing={false}
+          occasion={occasion}
+          plan={plan(tasks)}
+          vendors={vendors}
+          onRefresh={jest.fn()}
+          onTick={onTick}
+        />,
+      ),
+  };
+}
+
+describe('a function planned on Mela, on the phone (decision 1114)', () => {
+  it('lets the host tick off any task, and counts what is done', async () => {
+    const { onTick, render } = show(
+      pasni({ memberId: 'host', role: 'HOST', name: '', permissions: [] }),
+      [task('Book the pandit'), task('Buy the plate', { doneAt: '2026-11-24T10:00:00.000Z' })],
+    );
+
+    await render();
+
+    expect(screen.getByText('Pasni')).toBeTruthy();
+    expect(screen.getByText('Day not fixed yet')).toBeTruthy();
+    expect(screen.getByText('120 guests')).toBeTruthy();
+    expect(screen.queryByText('Buy the plate')).toBeNull();
+
+    await fireEvent.press(screen.getByLabelText('Mark Book the pandit done'));
+
+    expect(onTick).toHaveBeenCalledWith(expect.objectContaining({ id: 'Book the pandit' }));
+  });
+
+  it('lets a co-host tick off only the task given to them, and says who they are', async () => {
+    const { onTick, render } = show(
+      pasni({ memberId: 'mama', role: 'COHOST', name: 'Ram Mama', permissions: [] }),
+      [
+        task('Collect the topi', { assignee: { id: 'mama', name: 'Ram Mama', role: 'COHOST' } }),
+        task('Book the pandit'),
+      ],
+    );
+
+    await render();
+
+    expect(screen.getByText('You’re here as Ram Mama, added by the host.')).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('Mark Book the pandit done'));
+    expect(onTick).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByLabelText('Mark Collect the topi done'));
+    expect(onTick).toHaveBeenCalledWith(expect.objectContaining({ id: 'Collect the topi' }));
+  });
+});

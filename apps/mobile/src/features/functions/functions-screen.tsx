@@ -1,55 +1,18 @@
 import { EmptyState, ErrorState } from '@mela/native/ui/empty-state';
 import { IconTile } from '@mela/native/ui/icon-tile';
 import { ListCard, ListRow } from '@mela/native/ui/row';
-import { Section } from '@mela/native/ui/section';
 import { RowsSkeleton } from '@mela/native/ui/skeletons';
 import { TabScroll } from '@mela/native/ui/tab-scroll';
 import type { ReactElement, ReactNode } from 'react';
 import type { RefreshControlProps } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { FunctionLeaf } from '../../shared/family/function-leaf';
 import type { ReachedFunction } from '../../shared/family/reach';
+import type { ReachedOccasion } from '../../shared/family/reached-occasions';
 import { PageTitle } from '../../shared/page-title';
 import { Welcome } from '../../shared/welcome';
 
-import { groupFunctions } from './function-groups';
-
-type FunctionRowsProps = {
-  title: string;
-  functions: readonly ReachedFunction[];
-  onOpen: (fn: ReachedFunction) => void;
-};
-
-/** A run of functions, each led by its Bikram Sambat day, with whose it is and where. */
-function FunctionRows({ title, functions, onOpen }: FunctionRowsProps) {
-  const t = useTranslations('family');
-
-  if (functions.length === 0) {
-    return null;
-  }
-
-  return (
-    <Section title={title}>
-      <ListCard inset="leading">
-        {functions.map((fn) => (
-          <ListRow
-            key={fn.id}
-            leading={<FunctionLeaf date={fn.date} />}
-            onPress={() => {
-              onOpen(fn);
-            }}
-            pressOpens="page"
-            subtitle={`${t(`occasion.${fn.occasion}`)} · ${fn.venueName}`}
-            title={fn.familyName}
-            value={t(`status.${fn.status}`)}
-            valueTone={fn.status === 'CANCELLED' ? 'danger' : undefined}
-          />
-        ))}
-      </ListCard>
-    </Section>
-  );
-}
+import { FunctionRows, useFunctionRows } from './function-rows';
 
 type MoreWaysProps = { hasKept: boolean; onProve: () => void; onForget: () => void };
 
@@ -80,6 +43,8 @@ function MoreWays({ hasKept, onProve, onForget }: MoreWaysProps) {
 export type FunctionsScreenProps = {
   isSignedIn: boolean;
   functions: readonly ReachedFunction[];
+  /** The functions the family plans on Mela, which no palace booking stands behind. */
+  plans: readonly ReachedOccasion[];
   /** The household invitations opened on this phone, each a row of its own. */
   invitations?: ReactNode;
   /** Numbers proved by a code on this phone, which can be forgotten here. */
@@ -88,6 +53,7 @@ export type FunctionsScreenProps = {
   isUnreachable: boolean;
   today: string;
   onOpen: (fn: ReachedFunction) => void;
+  onOpenPlan: (occasion: ReachedOccasion) => void;
   onProve: () => void;
   onSignIn: () => void;
   onAddMobile: () => void;
@@ -102,18 +68,20 @@ type BodyProps = Omit<FunctionsScreenProps, 'refreshControl'>;
 function Body(props: BodyProps) {
   const t = useTranslations('functions');
   const words = useTranslations('common');
-  const { functions, isReading, isUnreachable, isSignedIn, hasKeptProofs } = props;
+  const { isReading, isUnreachable, isSignedIn, hasKeptProofs } = props;
   const hasNumbers = isSignedIn || hasKeptProofs;
+  const { upcoming, past } = useFunctionRows(props);
+  const isEmpty = upcoming.length + past.length === 0;
 
-  if (functions.length === 0 && isReading) {
+  if (isEmpty && isReading) {
     return <RowsSkeleton rows={3} />;
   }
 
-  if (functions.length === 0 && isUnreachable) {
+  if (isEmpty && isUnreachable) {
     return <ErrorState onRetry={props.onRetry} retry={words('retry')} title={t('loadFailed')} />;
   }
 
-  if (functions.length === 0 && !hasNumbers) {
+  if (isEmpty && !hasNumbers) {
     return (
       <>
         {props.invitations}
@@ -128,11 +96,9 @@ function Body(props: BodyProps) {
     );
   }
 
-  const { upcoming, past } = groupFunctions(functions, props.today);
-
   return (
     <>
-      {functions.length === 0 && (
+      {isEmpty && (
         <EmptyState
           action={
             isSignedIn
@@ -145,9 +111,9 @@ function Body(props: BodyProps) {
           isInline
         />
       )}
-      <FunctionRows functions={upcoming} onOpen={props.onOpen} title={t('upcoming')} />
+      <FunctionRows rows={upcoming} title={t('upcoming')} />
       {props.invitations}
-      <FunctionRows functions={past} onOpen={props.onOpen} title={t('past')} />
+      <FunctionRows rows={past} title={t('past')} />
       <MoreWays hasKept={hasKeptProofs} onForget={props.onForget} onProve={props.onProve} />
     </>
   );
@@ -155,8 +121,8 @@ function Body(props: BodyProps) {
 
 /**
  * The Functions tab (doc 23's B5): every palace function the phone's numbers reach, at any venue,
- * the soonest first, each a tap from the family's page; the invitations opened here; and the way
- * in for a family with no account, by a code to the mobile the venue has.
+ * and every function they plan on Mela (decision 1114), the soonest first, each a tap from its
+ * page; the invitations opened here; and the way in for a family with no account, by a code.
  */
 export function FunctionsScreen({ refreshControl, ...props }: FunctionsScreenProps) {
   const t = useTranslations('functions');

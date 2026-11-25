@@ -765,6 +765,9 @@ expand and contract, with a release and the owner's test between them.
 - [ ] K1.7, palace bookings and the hub: a booking links to the host's occasion only on an
   unambiguous match, else makes one; each venue's card on the function; Mela's Home tab and the
   function hub (overview, plan, vendors, guests, money, sagun, abroad), and the same on the web
+  (its first step is built, decision 1114: Mela's Functions tab lists the family's own functions
+  beside the palace's, and a function's page shows its plan to tick off, its ceremonies and its
+  vendors and money; starting and changing one stay on the web for now)
 - [ ] K1.8, contract: `occasion_id` NOT NULL; the old booking keys, `booking_delegate` and the
   trigger dropped; the `/v1/family/bookings` aliases removed once Mela's minimum version moves;
   ADR 0013 accepted; doc 06 updated

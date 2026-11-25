@@ -37,6 +37,8 @@ export const ICONS = {
   chart: { ios: 'chart.bar', android: 'bar_chart' },
   check: { ios: 'checkmark', android: 'check' },
   checkCircle: { ios: 'checkmark.circle.fill', android: 'check_circle' },
+  // A task still to do: an empty circle, as Reminders draws one.
+  toDo: { ios: 'circle', android: 'radio_button_unchecked' },
   chevronDown: { ios: 'chevron.down', android: 'expand_more' },
   chevronLeft: { ios: 'chevron.left', android: 'chevron_left' },
   chevronRight: { ios: 'chevron.right', android: 'chevron_right' },

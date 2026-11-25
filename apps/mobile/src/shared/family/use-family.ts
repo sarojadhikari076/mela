@@ -11,7 +11,7 @@ import { liveProofs, reachedFunctions, type ReachedFunction } from './reach';
 const MINUTE_MS = 60_000;
 
 /** Every number this phone may open family pages with, as `liveProofs` orders them. */
-function useFamilyProofs(): { proofs: FamilyProof[]; isReading: boolean } {
+export function useFamilyProofs(): { proofs: FamilyProof[]; isReading: boolean } {
   const { isSignedIn } = useCurrentSession();
   const sessions = useQuery({ ...accountFamilySessionsQuery, enabled: isSignedIn });
   const kept = useKeptFamilyProofs();

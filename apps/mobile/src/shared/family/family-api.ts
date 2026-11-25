@@ -48,7 +48,7 @@ export const failureOf = (error: unknown): FamilyFailure =>
   error instanceof FamilyCallFailed ? error.failure : 'unreachable';
 
 /** One call, parsed by its contract, or thrown as what the page should say. */
-async function read<Schema extends z.ZodType>(
+export async function read<Schema extends z.ZodType>(
   call: () => Promise<Attempt<unknown>>,
   schema: Schema,
 ): Promise<z.infer<Schema>> {
@@ -62,7 +62,7 @@ async function read<Schema extends z.ZodType>(
 }
 
 /** A refusal is the answer; only no answer, or a server failing, is worth asking again. */
-const retryUnlessRefused = (count: number, error: unknown) =>
+export const retryUnlessRefused = (count: number, error: unknown) =>
   failureOf(error) === 'unreachable' && count < 2;
 
 /**

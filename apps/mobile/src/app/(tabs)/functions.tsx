@@ -12,6 +12,7 @@ import { InvitationRows } from '../../features/functions/invitation-rows';
 import { familyKeys } from '../../shared/family/family-api';
 import { forgetFamilyProofs, useKeptFamilyProofs } from '../../shared/family/kept-proofs';
 import { useFamilyReach } from '../../shared/family/use-family';
+import { useHomeFunctions } from '../../shared/family/use-occasions';
 import { useKeptInvitations } from '../../shared/kept-invitations';
 import { useCurrentSession } from '../../shared/session';
 
@@ -23,11 +24,17 @@ export default function FunctionsRoute() {
   const queryClient = useQueryClient();
   const { isSignedIn } = useCurrentSession();
   const reach = useFamilyReach();
+  const home = useHomeFunctions();
   const kept = useKeptFamilyProofs();
   const invitations = useKeptInvitations();
   const pull = usePull(async () => {
     await queryClient.invalidateQueries({ queryKey: ['account', 'family-sessions'] });
-    await reach.refetch();
+    await Promise.all([
+      reach.refetch(),
+      queryClient.invalidateQueries({
+        predicate: ({ queryKey }) => queryKey[0] === 'family' && queryKey[2] === 'occasions',
+      }),
+    ]);
   });
   // Read once as the tab opens: what counts as past moves on with a refresh, not every render.
   const [today] = useState(() => dateInNepal(new Date()));
@@ -46,7 +53,7 @@ export default function FunctionsRoute() {
           />
         ) : undefined
       }
-      isReading={reach.isReading}
+      isReading={reach.isReading || home.isReading}
       isSignedIn={isSignedIn}
       isUnreachable={reach.isUnreachable}
       onAddMobile={() => {
@@ -70,12 +77,16 @@ export default function FunctionsRoute() {
       onOpen={({ id }) => {
         router.push({ pathname: '/function/[id]', params: { id } });
       }}
+      onOpenPlan={({ id }) => {
+        router.push({ pathname: '/occasion/[id]', params: { id } });
+      }}
       onProve={() => {
         router.push({ pathname: '/function-gate', params: {} });
       }}
       onRetry={() => {
         void reach.refetch();
       }}
+      plans={home.functions}
       onSignIn={() => {
         router.push('/sign-in');
       }}
