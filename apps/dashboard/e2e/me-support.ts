@@ -65,6 +65,8 @@ export async function signInToMe(
     await page.goto(storefrontUrl(`/sign-in?next=${encodeURIComponent(next)}`, language));
   }
 
+  // Visible fields only: Next.js keeps a page it left mounted and hidden, so a sign-in page shown
+  // a second time can have a hidden twin (decision 1137).
   await withLock(key, async () => {
     let tries = 0;
 
@@ -79,12 +81,12 @@ export async function signInToMe(
 
         await page.getByRole('radio', { name: words.byPhone }).click();
         await clearTexts(page, inbox);
-        await page.getByLabel(words.phone).fill(who.mobile);
+        await page.getByLabel(words.phone).filter({ visible: true }).fill(who.mobile);
         await page.getByRole('button', { name: words.sendPhone }).click();
         await typeCode(page, await readText(page, inbox, /^(\d{6}) /));
       } else {
         await clearTexts(page, who.email);
-        await page.getByLabel(words.email).fill(who.email);
+        await page.getByLabel(words.email).filter({ visible: true }).fill(who.email);
         await page.getByRole('button', { name: words.sendEmail }).click();
         await typeCode(page, await emailedCode(page, who.email));
       }
