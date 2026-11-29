@@ -178,6 +178,8 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
 
 - **The event page ships 60.8 KB of its own JavaScript against a 25 KB budget** (measured 29 Nov, decision 1141). 31.4 KB is Zod, which the page loads on the client; the rest is the share row, the organiser's avatar and the API client, added while CI and its budgets were off (13 to 29 Nov). CI's gate holds it at 62 KB so it can't grow further; taking Zod off the page's client code is the fix.
 
+- **A hall-hold race once ended with its loser refused some other way** (CI, 29 Nov, `bookings.test.ts`, "two people holding one hall and shift at the same moment"): exactly one hold won and one block was written, so the guarantee held, but the loser's answer was neither `SLOT_TAKEN` nor `DATABASE_BUSY`. It passed on the runs either side and in the local gate. `raceOutcome` now writes any such answer to the run's log; the next one says what it was, and a deadlock between the two holds is the first suspect.
+
 ## Unproven
 
 - **Payments beyond a plain card on real Stripe**: 3-D Secure, declined cards and the wallet buttons, which need HTTPS and a device with a wallet. The declined 3-D Secure return (decision 371) can only be tried by appending `?redirect_status=failed` by hand, and the payment step's heading focus has never run in a browser test.

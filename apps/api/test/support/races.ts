@@ -12,12 +12,20 @@ export function raceOutcome(answers: readonly Answer[], won: number, refusedAs: 
   const losers = answers.filter(({ status }) => status !== won);
   const codeOf = (body: unknown) => problemSchema.safeParse(body).data?.code;
 
+  const refused = ({ status, body }: Answer) =>
+    (status === 409 && codeOf(body) === refusedAs) ||
+    (status === 503 && codeOf(body) === 'DATABASE_BUSY');
+  const otherwise = losers.filter((answer) => !refused(answer));
+
+  if (otherwise.length > 0) {
+    // In the run's log, so a race that ends some other way says how (doc 20, 29 Nov).
+    process.stderr.write(
+      `A race lost some other way: ${JSON.stringify(otherwise.map(({ status, body }) => ({ status, body })))}\n`,
+    );
+  }
+
   return {
     winners: answers.length - losers.length,
-    everyLoserRefused: losers.every(
-      ({ status, body }) =>
-        (status === 409 && codeOf(body) === refusedAs) ||
-        (status === 503 && codeOf(body) === 'DATABASE_BUSY'),
-    ),
+    everyLoserRefused: otherwise.length === 0,
   };
 }
