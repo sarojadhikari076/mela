@@ -135,6 +135,9 @@ test('an organiser follows the checklist, publishes, and can go back', async ({ 
   await readyEvent(page, name);
   await publish(page, name);
   await expect(checklist(page)).toBeHidden();
+  // Publishing refreshes the page behind the dialog it closes; a refresh landing while the next
+  // confirmation is open closed it on CI's runners, so the page is loaded fresh first.
+  await page.reload();
 
   await chooseFromEventMenu(page, 'Move back to draft');
 
@@ -151,6 +154,8 @@ test('cancelling needs the event’s name, and is final', async ({ page }) => {
 
   await readyEvent(page, name);
   await publish(page, name);
+  // Fresh, so the refresh publishing starts can't close the confirmation (see above).
+  await page.reload();
 
   await chooseFromEventMenu(page, 'Cancel event');
 

@@ -180,6 +180,8 @@ high ones still open, by the report's ID; decisions 1055 on fixed what it marks 
 
 - **A hall-hold race once ended with its loser refused some other way** (CI, 29 Nov, `bookings.test.ts`, "two people holding one hall and shift at the same moment"): exactly one hold won and one block was written, so the guarantee held, but the loser's answer was neither `SLOT_TAKEN` nor `DATABASE_BUSY`. It passed on the runs either side and in the local gate. `raceOutcome` now writes any such answer to the run's log; the next one says what it was, and a deadlock between the two holds is the first suspect.
 
+- **A confirmation opened in the seconds after publishing can close by itself** (seen on CI, 29 Nov, `event-lifecycle.spec.ts`): "Move back to draft?" opened and came to rest, then vanished before its button was pressed, which fits the refresh that publishing starts landing and remounting the event's menu. The spec now reloads after publishing; whether an organiser can meet it by hand is not yet checked.
+
 ## Unproven
 
 - **Payments beyond a plain card on real Stripe**: 3-D Secure, declined cards and the wallet buttons, which need HTTPS and a device with a wallet. The declined 3-D Secure return (decision 371) can only be tried by appending `?redirect_status=failed` by hand, and the payment step's heading focus has never run in a browser test.
